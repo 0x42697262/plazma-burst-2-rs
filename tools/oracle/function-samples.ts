@@ -40,6 +40,13 @@ export async function watchFunctions(session: CDPSession, output: string) {
   let failure;
   let tick = 0;
   for (const plan of physicsScope()) {
+    // play_sound_full reads the display timeline through a getter. At this
+    // sound boundary record arguments and the return without invoking it.
+    if (plan.line === 3723) {
+      plan.globals = [];
+      plan.computed = [];
+      plan.properties = [];
+    }
     const point = await session.send("Debugger.setBreakpointByUrl", {
       urlRegex: "/scripts/frame2[.]js",
       lineNumber: plan.entry.line - 1,
