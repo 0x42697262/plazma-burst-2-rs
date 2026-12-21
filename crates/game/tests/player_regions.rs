@@ -1,0 +1,180 @@
+//! Regions used from `player_logic` (frame2.js:33720–33839), on worlds
+//! built by hand.
+#![cfg(feature = "physics")]
+
+use pb2_game::atom::{Atoms, World};
+use pb2_game::contact::{Event, Events, Player, Sound, State};
+use pb2_game::player_logic::player_logic;
+use pb2_game::region::{Region, Timer, Trigger, UseTarget};
+
+/// Atoms of two characters, which share indices 0 to 7 in these worlds.
+const ATOMS: usize = 16;
+
+fn character(index: f64) -> Player {
+    Player {
+        io: true,
+        isplayer: index == 0.0,
+        hea: 100.0,
+        hmax: 100.0,
+        incar: -1.0,
+        hunt: -1.0,
+        char: 1.0,
+        team: 1.0,
+        position_horizontal: 50.0,
+        position_vertical: 100.0,
+        b_toe: 1.0,
+        b_leg1: 2.0,
+        b_leg2: 3.0,
+        b_arm1: 4.0,
+        b_arm2: 5.0,
+        b_head_start: 6.0,
+        b_head_end: 7.0,
+        idd: index,
+        ..Player::default()
+    }
+}
+
+fn world(players: u32, place: Region) -> World {
+    let zeros = vec![0.0; ATOMS];
+    World {
+        atoms: Atoms {
+            ax: zeros.clone(),
+            ay: zeros.clone(),
+            atox: zeros.clone(),
+            atoy: zeros,
+            ..Atoms::default()
+        },
+        mens: (0..players)
+            .map(|index| character(f64::from(index)))
+            .collect(),
+        regions: vec![place],
+        ..World::default()
+    }
+}
+
+fn state(players: f64) -> State {
+    State {
+        playerstotal: players,
+        regionstotal: 1.0,
+        gspeed: 1.0,
+        gspeed2: 1.0,
+        global_regen_delay: 1.0,
+        render_min_x: -1000.0,
+        render_max_x: 1000.0,
+        render_min_y: -1000.0,
+        render_max_y: 1000.0,
+        trigger_player_initiator: -1.0,
+        ..State::default()
+    }
+}
+
+fn region(use_on: f64, uses_timer: bool) -> Region {
+    Region {
+        position_horizontal: 0.0,
+        position_vertical: 0.0,
+        width: 100.0,
+        height: 100.0,
+        use_on,
+        use_target: UseTarget::Index(0.0),
+        play_sound: true,
+        uses_timer,
+        has_button: true,
+    }
+}
+
+#[test]
+fn a_region_starts_its_timer() {
+    let mut world = world(1, region(4.0, true));
+    world.timers = vec![Some(Timer::default())];
+    let mut state = state(1.0);
+    let mut events = Events::default();
+    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert_eq!(world.timers, vec![Some(Timer { enabledd: true })]);
+    assert_eq!(state.trigger_player_initiator.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(state.i2.to_bits(), 1.0_f64.to_bits());
+}
+
+#[test]
+fn missing_timer_throws_while_e_is_undefined() {
+    let mut world = world(1, region(4.0, true));
+    let mut state = state(1.0);
+    let mut events = Events::default();
+    assert_eq!(player_logic(&mut state, &mut world, &mut events), None);
+}
+
+#[test]
+fn feet_must_be_41_units_inside() {
+    let mut place = region(4.0, true);
+    place.position_vertical = 59.0;
+    let mut world = world(1, place);
+    world.timers = vec![Some(Timer::default())];
+    let mut state = state(1.0);
+    let mut events = Events::default();
+    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert_eq!(world.timers, vec![Some(Timer { enabledd: false })]);
+}
+
+#[test]
+fn a_button_needs_the_use_key_and_sounds_and_shows_its_state() {
+    let mut world = world(1, region(1.0, true));
+    world.timers = vec![Some(Timer::default())];
+    world.triggers = vec![Some(Trigger {
+        enabledd: true,
+        maxcalls: -1.0,
+    })];
+    let mut state = state(1.0);
+    let mut events = Events::default();
+    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert_eq!(world.timers, vec![Some(Timer { enabledd: false })]);
+    state.key_pick = true;
+    let mut events = Events::default();
+    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert!(!state.key_pick);
+    assert_eq!(world.timers, vec![Some(Timer { enabledd: true })]);
+    assert_eq!(
+        events.0,
+        vec![
+            Event::PlaySound(Sound::TSwitch2, 50.0, 50.0),
+            Event::RegionButton(0.0, 2.0)
+        ]
+    );
+}
+
+#[test]
+fn an_unresolved_target_throws_at_its_trigger() {
+    let mut place = region(1.0, true);
+    place.use_target = UseTarget::Name("#door".to_owned());
+    let mut world = world(1, place);
+    let mut state = state(1.0);
+    state.key_pick = true;
+    let mut events = Events::default();
+    assert_eq!(player_logic(&mut state, &mut world, &mut events), None);
+}
+
+#[test]
+fn a_trigger_is_not_run_yet() {
+    let mut world = world(1, region(4.0, false));
+    world.triggers = vec![Some(Trigger::default())];
+    let mut state = state(1.0);
+    let mut events = Events::default();
+    assert_eq!(player_logic(&mut state, &mut world, &mut events), None);
+}
+
+#[test]
+fn rule_seven_counts_the_team_inside() {
+    let mut world = world(2, region(7.0, true));
+    world.timers = vec![Some(Timer::default())];
+    let mut state = state(2.0);
+    let mut events = Events::default();
+    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert!(state.ok2);
+    assert_eq!(state.i4.to_bits(), 2.0_f64.to_bits());
+    assert_eq!(world.timers, vec![Some(Timer { enabledd: true })]);
+    if let Some(teammate) = world.mens.get_mut(1) {
+        teammate.position_horizontal = 500.0;
+    }
+    world.timers = vec![Some(Timer::default())];
+    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert!(!state.ok2);
+    assert_eq!(state.i4.to_bits(), 1.0_f64.to_bits());
+}

@@ -48,3 +48,6 @@ pub mod bone;
 
 #[cfg(feature = "physics")]
 pub mod player_logic;
+
+#[cfg(feature = "physics")]
+pub mod region;

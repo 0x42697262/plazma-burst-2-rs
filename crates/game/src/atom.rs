@@ -5,6 +5,7 @@ use crate::constraint::Chains;
 use crate::contact::Player;
 use crate::integration::{Gun, Pushers, Water};
 use crate::interpolation::InterpolationSample;
+use crate::region::{Region, Timer, Trigger};
 use crate::script_value::ScriptValue;
 use alloc::vec::Vec;
 use pb2_js_number::to_int32;
@@ -108,6 +109,12 @@ pub struct World {
     pub pushers: Pushers,
     /// Water regions.
     pub water: Water,
+    /// Map regions in slot order.
+    pub regions: Vec<Region>,
+    /// Triggers by index; `None` for an `undefined` or `null` slot.
+    pub triggers: Vec<Option<Trigger>>,
+    /// Timers by index; `None` for an `undefined` slot.
+    pub timers: Vec<Option<Timer>>,
 }
 
 /// Array slot named by a number, or `None` where the original property

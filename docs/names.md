@@ -6,7 +6,7 @@ Each obfuscated identifier of `game/scripts/frame2.js` and the Rust name it gets
 name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks HTML5-only code.
 "In Rust" lists doc comments that cite the identifier as `Original:`.
 
-1156 identifiers.
+1157 identifiers.
 
 ## Functions (187)
 
@@ -17,7 +17,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$0pHАс` | `connect` | Connect | frame2.js:7128 | MainTimeline.as:9650 | automatic | — |
 | `$0АO0o` | `trace_line_f_nopushers` | TraceLineF_nopushers | frame2.js:18935 | MainTimeline.as:17399 | automatic | crates/game/src/trace.rs:140 |
 | `$0АeT0М` | `explosion_sound_barrel` | ExplosionSoundBarrel | frame2.js:17464 | MainTimeline.as:16757 | automatic | — |
-| `$0Мpеol` | `player_logic` | PlayerLogic | frame2.js:33269 | MainTimeline.as:29656 | automatic | crates/game/src/player_logic.rs:112 |
+| `$0Мpеol` | `player_logic` | PlayerLogic | frame2.js:33269 | MainTimeline.as:29656 | automatic | crates/game/src/player_logic.rs:123 |
 | `$0Н0Тl` | `wake_up_atom` | WakeUpAtom | frame2.js:7065 | MainTimeline.as:9593 | automatic | crates/game/src/atom_life.rs:49 |
 | `$0Оо1р` | `on_enter_frame_alt` | onEnterFrame_alt | frame2.js:1054 | MainTimeline.as:5681 | automatic | — |
 | `$0р1AH` | `dist3_dm` | Dist3Dm | frame2.js:3642 | MainTimeline.as:7821 | automatic | — |
@@ -193,7 +193,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$сМсlc` | `find_custom_image_object` | FindCustomImageObject | frame2.js:692 | MainTimeline.as:5386 | automatic | — |
 | `$ср1О0` | `r2` | r2 | frame2.js:28191 | MainTimeline.as:25778 | automatic | — |
 | `ChatNewMsg` | `chat_new_msg` | ChatNewMsg | frame2.js:19774 | MainTimeline.as:18273 | automatic | — |
-| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:695 |
+| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:729 |
 | `decode` | `decode` | decode | frame2.js:1158 | MainTimeline.as:5707 | automatic | — |
 | `lib` | `lib` | lib | frame2.js:4370 | MainTimeline.as:7946 | automatic | — |
 | `limit` | `limit` | limit | frame2.js:23599 | MainTimeline.as:21906 | automatic | crates/game/src/physics.rs:5 |
@@ -711,7 +711,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `x3` | `x3` | x3 | frame2.js:4814 | MainTimeline.as:2485 | automatic | — |
 | `x4` | `x4` | x4 | frame2.js:4814 | MainTimeline.as:2489 | automatic | — |
 
-## Properties (463)
+## Properties (464)
 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
@@ -900,6 +900,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$pеMHH` | `txt1` | txt1 | — | — | automatic | — |
 | `$pо1MHе` | `csolver_minx` | csolver_minx | — | — | automatic | — |
 | `$pсНoТ` | `last_say_sound` | last_say_sound | — | — | automatic | — |
+| `$АMToHH` | `uses_timer` | uses_timer | — | MainTimeline.as:12757 | manual | — |
 | `$АTТМc` | `lastshotby` | lastshotby | — | — | automatic | — |
 | `$Аc01о` | `mdl_arm1_lower` | mdl_arm1_lower | — | — | automatic | — |
 | `$АoОcIT` | `wep1` | wep1 | — | — | automatic | — |

@@ -7,8 +7,9 @@
 use crate::atom::{World, element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::bone::{NetworkPull, turn_mp_bone2, verift_mp};
-use crate::contact::{Events, Player, State, js_min};
+use crate::contact::{Events, Player, Sound, State, js_min};
 use crate::physics::{get_lite_phys, math_abs, vector_dist2_d};
+use crate::region::{Region, Trigger, UseTarget};
 use crate::script_value::{ScriptValue, read, write};
 use crate::trace::{ThinRectangles, trace_line_f_nopushers};
 use core::f64::consts::PI;
@@ -70,6 +71,10 @@ struct Frame {
     /// Correction length above which atoms are pulled, not slowed; `var`
     /// at 33543, read below it in the same block.
     correction_distance: f64,
+    /// The local `e`, the loop variable of the effects loop (`var` at
+    /// frame2.js:36904): `undefined` until a player reaches that loop,
+    /// then a number. Read by [`start_target`].
+    effect_index: ScriptValue,
 }
 
 impl Frame {
@@ -86,6 +91,7 @@ impl Frame {
             is_body_path_clear: false,
             correction_share: f64::NAN,
             correction_distance: f64::NAN,
+            effect_index: ScriptValue::Undefined,
         }
     }
 }
@@ -106,8 +112,13 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 /// throw on a missing object.
 ///
 /// # Incomplete
-/// Lines 33717–37835 of the visible branch are not translated yet: each
-/// visible player runs lines 33276–33715 and then nothing further.
+/// Not translated yet: frame2.js:33845–34992 (the local player's
+/// controls, inside the living-character block) and 34994–37835 (the rest
+/// of the visible branch), and the trigger executor `$pАTIТ`
+/// (game/scripts/actions.js:47–6504), which a region would run at
+/// frame2.js:33818. Each visible player runs lines 33276–33839 and then
+/// nothing further; a region that would run a trigger makes this return
+/// `None`.
 ///
 /// Original: `$0Мpеol`, game/scripts/frame2.js:33269–37846
 /// Flash: `PlayerLogic`, `flash/pb2_re34_fla/MainTimeline.as:29656`
@@ -271,7 +282,7 @@ fn is_in_view(state: &State, world: &World, frame: &Frame) -> Option<bool> {
 
 /// The player is out of view: mark it inactive and hide it.
 ///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33836–33844
+/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37836–37844
 fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     write(
         &mut world.atoms.aactive,
@@ -286,7 +297,7 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     Some(())
 }
 
-/// Visible branch, translated up to frame2.js:33715.
+/// Visible branch, translated up to frame2.js:33839.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
 fn update_visible_player(
@@ -302,7 +313,250 @@ fn update_visible_player(
     if state.mp_mode {
         verify_atoms(state, world, CHECKPOINT_AFTER)?;
     }
+    if character(state, world)?.hea > 0.0 {
+        use_regions(state, world, events, frame)?;
+    }
     Some(())
+}
+
+/// The character the global `mc` names; [`activate`] set it to this
+/// player at frame2.js:33357.
+fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
+    world.mens.get(state.mc?)
+}
+
+fn region(world: &World, index: f64) -> Option<&Region> {
+    world.regions.get(slot(index)?)
+}
+
+/// `triggers[use_target]`, `None` where the original reads a property of
+/// `undefined` or `null` and throws.
+fn trigger<'world>(world: &'world World, target: &UseTarget) -> Option<&'world Trigger> {
+    world.triggers.get(target.slot()?)?.as_ref()
+}
+
+/// The character stands inside the region, feet 41 units above `y`.
+///
+/// Original: tests in `$0Мpеol`, game/scripts/frame2.js:33722–33725 and
+/// 33759–33762
+fn is_inside(character: &Player, region: &Region) -> bool {
+    character.position_horizontal > region.position_horizontal
+        && character.position_horizontal < region.position_horizontal + region.width
+        && character.position_vertical - 41.0 > region.position_vertical
+        && character.position_vertical - 41.0 < region.position_vertical + region.height
+}
+
+/// Use every region the living character stands in, in slot order, with
+/// the global `i2` as the loop variable.
+///
+/// Original: loop in `$0Мpеol`, game/scripts/frame2.js:33720–33839
+fn use_regions(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    frame: &Frame,
+) -> Option<()> {
+    state.i2 = 0.0;
+    while state.i2 < state.regionstotal {
+        let place = region(world, state.i2)?;
+        let mover = character(state, world)?;
+        if place.use_on != 0.0 && is_inside(mover, place) && is_region_used(state, world, frame)? {
+            use_region(state, world, events, frame)?;
+        }
+        state.i2 += 1.0;
+    }
+    Some(())
+}
+
+/// The use rule of region `i2` holds for the character: the use key for
+/// rules 1, 9 and 10, on foot or in a vehicle for 2 and 3, always for 4,
+/// a living player for 6 and 7, a team for 13 and 14, a living bot for 17
+/// and an enemy bot for 18. Short-circuits as the original does.
+///
+/// Original: condition in `$0Мpеol`, game/scripts/frame2.js:33727–33748
+#[expect(clippy::float_cmp, reason = "The original compares exactly")]
+fn is_region_used(state: &State, world: &World, frame: &Frame) -> Option<bool> {
+    let place = region(world, state.i2)?;
+    let mover = character(state, world)?;
+    let index = frame.player_index;
+    let rule = place.use_on;
+    let is_me = index == state.mp_myid && !state.mp_spectator;
+    let on_foot = mover.incar == -1.0;
+    let is_alive = mover.hea > 0.0;
+    if rule == 1.0 && is_me && state.key_pick && on_foot {
+        return Some(true);
+    }
+    if (rule == 2.0 && on_foot) || (rule == 3.0 && mover.incar != -1.0) || rule == 4.0 {
+        return Some(true);
+    }
+    let is_local_or_single = !state.mp_mode || (index == state.mp_myid && !state.mp_spectator);
+    if (rule == 6.0 || rule == 7.0) && mover.isplayer && is_local_or_single && is_alive {
+        return Some(true);
+    }
+    if rule == 9.0 && is_me && state.key_pick && mover.team == 12.0 && on_foot {
+        return Some(true);
+    }
+    if rule == 10.0 && is_me && state.key_pick && mover.team == 13.0 && on_foot {
+        return Some(true);
+    }
+    if rule == 13.0 && is_me && mover.team == 12.0 && on_foot && is_alive {
+        return Some(true);
+    }
+    if rule == 14.0 && is_me && mover.team == 13.0 && on_foot && is_alive {
+        return Some(true);
+    }
+    if rule == 17.0 && !mover.isplayer && is_alive {
+        return Some(true);
+    }
+    if rule == 18.0 && !mover.isplayer {
+        let my_team = world.mens.get(slot(state.mp_myid)?)?.team;
+        return Some(mover.team != my_team && is_alive);
+    }
+    Some(false)
+}
+
+/// Rule 7: `ok2` stays true only while every living teammate of the
+/// character with model 1, 3 or 13 stands in the region; `i4` counts
+/// them. The global `i3` is the loop variable.
+///
+/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33750–33768
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    reason = "Keep the original exact comparisons and nested tests"
+)]
+fn count_team_in_region(state: &mut State, world: &World) -> Option<()> {
+    state.ok2 = true;
+    state.i4 = 0.0;
+    state.i3 = 0.0;
+    while state.i3 < state.playerstotal {
+        let place = region(world, state.i2)?;
+        let team = character(state, world)?.team;
+        let other = world.mens.get(slot(state.i3)?)?;
+        if other.team == team {
+            if other.char == 1.0 || other.char == 3.0 || other.char == 13.0 {
+                if is_inside(other, place) && !other.dying {
+                    state.i4 += 1.0;
+                } else {
+                    state.ok2 = false;
+                }
+            }
+        }
+        state.i3 += 1.0;
+    }
+    Some(())
+}
+
+/// Use region `i2`: count a team for rule 7, then, when its rule allows
+/// it and it has a target, play the switch sound and clear the use key,
+/// tell the server, start the timer or the trigger, and show the button.
+///
+/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33749–33838
+///
+/// # Incomplete
+/// The trigger executor `$pАTIТ` (game/scripts/actions.js:47–6504) is not
+/// translated: where the original runs it (frame2.js:33818) this returns
+/// `None`, so no tick that starts a trigger from a region passes.
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    clippy::double_comparisons,
+    reason = "Keep the original exact comparisons, nested tests and `==6||<6`"
+)]
+fn use_region(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    frame: &Frame,
+) -> Option<()> {
+    if region(world, state.i2)?.use_on == 7.0 {
+        count_team_in_region(state, world)?;
+    }
+    let place = region(world, state.i2)?.clone();
+    let rule = place.use_on;
+    let is_allowed = rule == 6.0
+        || rule < 6.0
+        || state.ok2
+        || rule == 9.0
+        || rule == 10.0
+        || rule == 13.0
+        || rule == 14.0
+        || rule == 17.0
+        || rule == 18.0;
+    if is_allowed {
+        if place.use_target.is_set() {
+            let is_button = rule == 1.0 || rule == 9.0 || rule == 10.0;
+            if is_button {
+                if place.play_sound {
+                    let center_horizontal = place.position_horizontal + place.width / 2.0;
+                    let center_vertical = place.position_vertical + place.height / 2.0;
+                    let sound = if trigger(world, &place.use_target)?.is_callable() {
+                        Sound::TSwitch2
+                    } else {
+                        Sound::TSwitchDenied
+                    };
+                    events.play_sound(sound, center_horizontal, center_vertical);
+                }
+                state.key_pick = false;
+            }
+            if state.mp_mode
+                && frame.player_index == state.mp_myid
+                && !state.mp_spectator
+                && trigger(world, &place.use_target)?.is_callable()
+            {
+                events.send_exec_trigger(place.use_target.clone(), state.i2);
+            }
+            start_target(state, world, events, frame, &place)?;
+            if is_button {
+                if place.has_button {
+                    let button_frame = if trigger(world, &place.use_target)?.is_callable() {
+                        2.0
+                    } else {
+                        3.0
+                    };
+                    events.region_button(state.i2, button_frame);
+                }
+            }
+        }
+    }
+    Some(())
+}
+
+/// Record the initiator, then start the region's timer, report a missing
+/// one, or run its trigger.
+///
+/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33801–33820
+///
+/// # Quirk
+/// The report reads `e.stack` and `e.message` (frame2.js:14842) of the
+/// function's local `e`, which only the effects loop at 36904 sets to a
+/// number: before any player reached that loop, `e` is `undefined` and
+/// the report throws. Pinned by `missing_timer_throws_while_e_is_undefined`.
+fn start_target(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    frame: &Frame,
+    place: &Region,
+) -> Option<()> {
+    state.trigger_player_initiator = frame.player_index;
+    if place.uses_timer {
+        let timer = place
+            .use_target
+            .slot()
+            .and_then(|index| world.timers.get_mut(index))
+            .and_then(Option::as_mut);
+        if let Some(timer) = timer {
+            timer.enabledd = true;
+        } else {
+            if frame.effect_index.is_loosely_null() {
+                return None;
+            }
+            events.region_timer_missing(state.i2);
+        }
+        return Some(());
+    }
+    None
 }
 
 /// Mark the player active, keep its confirmed health, spawn it when due

@@ -3,6 +3,7 @@ use crate::atom::World;
 use crate::bone::turn_bone;
 use crate::hurt::{DEFAULT_HURT_POWER, hurt};
 use crate::physics::{math_abs, math_pow2};
+use crate::region::UseTarget;
 use crate::script_value::ScriptValue;
 use crate::spatial::{Door, SpatialIndex};
 use alloc::{collections::VecDeque, string::String, vec::Vec};
@@ -123,6 +124,10 @@ pub enum Sound {
     BoxVer3,
     /// Sound class `robo_bug_hit`, game/scripts/sounds.js.
     RoboBugHit,
+    /// Sound class `t_switch2`, game/scripts/sounds.js:46.
+    TSwitch2,
+    /// Sound class `t_switch_denied`, game/scripts/sounds.js:47.
+    TSwitchDenied,
 }
 
 /// Calls crossing the simulation boundary, in source order.
@@ -161,6 +166,16 @@ pub enum Event {
     /// Debug output `trace("mp_x, mp_y glitch:", u, v, "[" + i + "]")`:
     /// both corrections and the player index.
     NetworkPositionGlitch(f64, f64, f64),
+    /// Network message `RELIABLE_EXEC_TRIGGER` with the trigger and the
+    /// region index (frame2.js:33788–33797).
+    SendExecTrigger(UseTarget, f64),
+    /// `spawn_level_logic_error_if_needed` with the message
+    /// "Region <uid> starts non-existing timer" for this region index
+    /// (frame2.js:33812), which only logs and shows the text.
+    RegionTimerMissing(f64),
+    /// `$OcОAp(region, frame)`: the button clip of this region index shows
+    /// frame 2 (usable) or 3 (denied) (frame2.js:37847–37858); display only.
+    RegionButton(f64, f64),
 }
 
 /// Output log retained by the caller across contacts.
@@ -233,6 +248,15 @@ impl Events {
     }
     pub(crate) fn hurt_nopain(&mut self, player_index: f64) {
         self.0.push(Event::HurtNopain(player_index));
+    }
+    pub(crate) fn send_exec_trigger(&mut self, target: UseTarget, region: f64) {
+        self.0.push(Event::SendExecTrigger(target, region));
+    }
+    pub(crate) fn region_timer_missing(&mut self, region: f64) {
+        self.0.push(Event::RegionTimerMissing(region));
+    }
+    pub(crate) fn region_button(&mut self, region: f64, frame: f64) {
+        self.0.push(Event::RegionButton(region, frame));
     }
     pub(crate) fn network_position_glitch(
         &mut self,
@@ -400,6 +424,8 @@ pub struct Player {
     pub voice_quiet_until: f64,
     /// Number of pain lines of the character's voice, `voice.hurt.length`.
     pub voice_hurt_lines: f64,
+    /// Character model number, the property `char`.
+    pub char: f64,
 }
 
 /// Simulation globals accessed by player contact.
@@ -634,6 +660,14 @@ pub struct State {
     pub arms_hit: f64,
     /// Legs hit identifier.
     pub legs_hit: f64,
+    /// Region count.
+    pub regionstotal: f64,
+    /// The use key was pressed; regions clear it when used.
+    pub key_pick: bool,
+    /// Player index of the character that started the running trigger.
+    pub trigger_player_initiator: f64,
+    /// Global counter `i4`.
+    pub i4: f64,
 }
 
 impl State {
