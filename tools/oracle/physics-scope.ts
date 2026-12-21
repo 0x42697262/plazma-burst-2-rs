@@ -47,6 +47,12 @@ export function physicsScope() {
         if (node.id.type === "Identifier") locals.add(node.id.name);
       },
       Identifier(node) { references.add(node.name); },
+      AssignmentExpression(node) {
+        if (node.left.type === "Identifier") references.add(node.left.name);
+      },
+      UpdateExpression(node) {
+        if (node.argument.type === "Identifier") references.add(node.argument.name);
+      },
       MemberExpression(node) {
         if (!node.computed) properties.add(node.property.name);
         else if (node.property.type === "Identifier") computed.add(node.property.name);

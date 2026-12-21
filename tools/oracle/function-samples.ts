@@ -82,9 +82,11 @@ export async function watchFunctions(session: CDPSession, output: string) {
       if (frame.returnValue) pending.delete(depth);
       if (current.slot === undefined || (!entry && !frame.returnValue)) return;
       const keys = [...plan.properties.map(key => JSON.stringify(key)), ...plan.computed];
+      const globals = plan.globals.map(name =>
+        `(() => { if (typeof ${name} === "undefined") return undefined; return ${name}; })()`);
       const result = await session.send("Debugger.evaluateOnCallFrame", {
         callFrameId: frame.callFrameId, throwOnSideEffect: true,
-        expression: `(${sampleValues.toString()})([...arguments],[${plan.globals.join(",")}],[${keys.join(",")}].filter(key => typeof key === "string" || typeof key === "number"))`,
+        expression: `(${sampleValues.toString()})([...arguments],[${globals.join(",")}],[${keys.join(",")}].filter(key => typeof key === "string" || typeof key === "number"))`,
         returnByValue: true, timeout: 3000,
       });
       if (result.exceptionDetails) throw Error("Unreadable values at " + plan.line);

@@ -47,3 +47,12 @@ test("windows include late first hits and skip repeated branches", async () => {
   ticks[8].push("rare");
   assert.deepEqual([...selectWindows(ticks)], [0, 1, 7, 20, 21]);
 });
+
+test("collision includes write-only globals in both snapshots", async () => {
+  const { physicsScope } = await import("#oracle/physics-scope");
+  const collision = physicsScope().find(plan => plan.line === 23609);
+  assert.ok(collision.globals.includes("$pНАMA"));
+  assert.ok(collision.globals.includes("ok"));
+  assert.ok(collision.globals.includes("rx"));
+  assert.ok(!collision.globals.includes("cx"));
+});
