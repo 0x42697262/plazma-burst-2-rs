@@ -18,7 +18,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$0pHАс` | `connect` | Connect | frame2.js:7128 | MainTimeline.as:9650 | automatic | — |
 | `$0АO0o` | `trace_line_f_nopushers` | TraceLineF_nopushers | frame2.js:18935 | MainTimeline.as:17399 | automatic | crates/game/src/trace.rs:291 |
 | `$0АeT0М` | `explosion_sound_barrel` | ExplosionSoundBarrel | frame2.js:17464 | MainTimeline.as:16757 | automatic | — |
-| `$0Мpеol` | `player_logic` | PlayerLogic | frame2.js:33269 | MainTimeline.as:29656 | automatic | crates/game/src/player_logic.rs:179 |
+| `$0Мpеol` | `player_logic` | PlayerLogic | frame2.js:33269 | MainTimeline.as:29656 | automatic | crates/game/src/player_logic.rs:180 |
 | `$0Н0Тl` | `wake_up_atom` | WakeUpAtom | frame2.js:7065 | MainTimeline.as:9593 | automatic | crates/game/src/atom_life.rs:53 |
 | `$0Оо1р` | `on_enter_frame_alt` | onEnterFrame_alt | frame2.js:1054 | MainTimeline.as:5681 | automatic | — |
 | `$0ТсTо` | `create_point` | CreatePoint | frame2.js:6990 | MainTimeline.as:9528 | manual | crates/game/src/projectile.rs:72 |
@@ -207,7 +207,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$ср1О0` | `r2` | r2 | frame2.js:28191 | MainTimeline.as:25778 | automatic | — |
 | `$ссссol` | `sync_projectile_create` | — | frame2.js:31576 | — | manual | crates/game/src/projectile.rs:310 |
 | `ChatNewMsg` | `chat_new_msg` | ChatNewMsg | frame2.js:19774 | MainTimeline.as:18273 | automatic | — |
-| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1266 |
+| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1286 |
 | `decode` | `decode` | decode | frame2.js:1158 | MainTimeline.as:5707 | automatic | — |
 | `lib` | `lib` | lib | frame2.js:4370 | MainTimeline.as:7946 | automatic | — |
 | `limit` | `limit` | limit | frame2.js:23599 | MainTimeline.as:21906 | automatic | crates/game/src/physics.rs:5 |

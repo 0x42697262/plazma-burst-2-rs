@@ -41,6 +41,7 @@ fn world(players: Vec<Player>) -> World {
             atox: zeros.clone(),
             atoy: zeros,
             arad: vec![10.0; ATOMS],
+            atim: vec![0.0; ATOMS],
             ..Atoms::default()
         },
         mens: players,

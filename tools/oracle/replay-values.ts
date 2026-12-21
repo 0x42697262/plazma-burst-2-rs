@@ -45,6 +45,11 @@ names.set("$АеpOМТ", "was_firing");
 // blocks read; Flash names it water_friction (MainTimeline.as:32474) and
 // player_logic.rs keeps it in Frame under that name.
 names.set("$0с0Мlс", "water_friction");
+// The health effects' locals (frame2.js:36903, 36928), Flash dot_effects and
+// target_frame (MainTimeline.as:33004, 33026); health_effects.rs shows the
+// frame through the GuiFrame event, from which the block replay reads both.
+names.set("$lHIOНА", "dot_effects");
+names.set("$сTс0eс", "target_frame");
 
 function decode(graph, value) {
   if (!Array.isArray(value)) return value;

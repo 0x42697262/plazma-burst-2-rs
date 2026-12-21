@@ -196,6 +196,7 @@ fn casual_rules_hand_the_controls_to_the_nearest_teammate() {
             Event::ShowNewActive,
             Event::PlaySoundFull(Sound::TeamSwitch),
             Event::UpdateWeps,
+            Event::GuiFrame(2.0, 1.0),
         ]
     );
     assert!(!state.darkness_visible);

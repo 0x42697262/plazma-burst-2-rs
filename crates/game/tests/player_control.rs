@@ -42,6 +42,7 @@ fn world(players: Vec<Player>) -> World {
             ay: zeros.clone(),
             atox: zeros.clone(),
             atoy: zeros,
+            atim: vec![0.0; ATOMS],
             ..Atoms::default()
         },
         mens: players,
@@ -125,13 +126,23 @@ fn a_new_shot_is_announced_and_skips_the_draw() {
         Some(())
     );
     assert!(first(&world).act_fire);
-    assert_eq!(events.0, vec![Event::AnnounceShot(0.0, 0.0, 0.0)]);
+    assert_eq!(
+        events.0,
+        vec![
+            Event::AnnounceShot(0.0, 0.0, 0.0),
+            Event::GuiFrame(0.0, 1.0)
+        ]
+    );
     let mut events = Events::default();
     assert_eq!(
         player_logic(&mut state, &mut world, &mut events, 0.0),
         Some(())
     );
-    assert!(events.0.is_empty(), "only the first tick of fire announces");
+    assert_eq!(
+        events.0,
+        vec![Event::GuiFrame(0.0, 1.0)],
+        "only the first tick of fire announces"
+    );
 }
 
 #[test]
@@ -153,7 +164,11 @@ fn an_enemy_near_the_aim_becomes_the_hunt_with_an_alert() {
     assert_eq!(first(&world).last_contact.to_bits(), 0.0_f64.to_bits());
     assert_eq!(
         events.0,
-        vec![Event::Say(0.0, VoiceList::EnemySpotted, 2.0)]
+        vec![
+            Event::Say(0.0, VoiceList::EnemySpotted, 2.0),
+            Event::GuiFrame(0.0, 1.0),
+            Event::GuiFrame(1.0, 1.0)
+        ]
     );
 }
 
@@ -173,7 +188,14 @@ fn a_dead_hunt_is_dropped_with_a_cheer() {
         Some(())
     );
     assert_eq!(first(&world).hunt.to_bits(), (-1.0_f64).to_bits());
-    assert_eq!(events.0, vec![Event::Say(0.0, VoiceList::EnemyDown, 1.0)]);
+    assert_eq!(
+        events.0,
+        vec![
+            Event::Say(0.0, VoiceList::EnemyDown, 1.0),
+            Event::GuiFrame(0.0, 1.0),
+            Event::GuiFrame(1.0, 1.0)
+        ]
+    );
 }
 
 #[test]
@@ -188,5 +210,8 @@ fn a_hunt_out_of_range_is_reported() {
         player_logic(&mut state, &mut world, &mut events, 0.0),
         Some(())
     );
-    assert_eq!(events.0, vec![Event::HuntOutOfRange(5.0)]);
+    assert_eq!(
+        events.0,
+        vec![Event::HuntOutOfRange(5.0), Event::GuiFrame(0.0, 1.0)]
+    );
 }

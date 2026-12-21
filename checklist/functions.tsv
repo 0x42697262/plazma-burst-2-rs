@@ -807,7 +807,7 @@ game/scripts/frame2.js	32403	7	32413
 game/scripts/frame2.js	32986	0	32993	$рНе01							
 game/scripts/frame2.js	32994	0	33001	$АAp0O							
 game/scripts/frame2.js	33002	0	33267	$роIсАА	effects_logic	names/map.jsonl automatic					
-game/scripts/frame2.js	33269	0	37846	$0Мpеol	player_logic	names/map.jsonl automatic					branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; catch blocks at 35276-35282 and 35310-35316 guard code that cannot throw; fire_pending ($pо1НО) at 35427-35432 is only ever set false; the mp offset reset at 36376-36377 never runs, because its wall test traces from mc.b_p2, which no character has (undefined, NaN bounds); function translation in progress (33276-36900 and 37836-37844 done; 36901-37835 and trigger execution at 33818, 35405 and 35540 not translated)
+game/scripts/frame2.js	33269	0	37846	$0Мpеol	player_logic	names/map.jsonl automatic					branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; catch blocks at 35276-35282 and 35310-35316 guard code that cannot throw; fire_pending ($pо1НО) at 35427-35432 is only ever set false; the mp offset reset at 36376-36377 never runs, because its wall test traces from mc.b_p2, which no character has (undefined, NaN bounds); function translation in progress (33276-37070 and 37836-37844 done; 37071-37835 and trigger execution at 33818, 35405 and 35540 not translated)
 game/scripts/frame2.js	33423	0	33436	rotate			crates/game/src/player_logic.rs::rotate				
 game/scripts/frame2.js	37847	0	37858	$OcОAp							
 game/scripts/frame2.js	37883	0	37894	$pcМТlс							

@@ -470,12 +470,17 @@ const SPAWN_ASIDE: [&str; 33] = [
 
 /// Properties of a character that are no plain field of [`Player`]: its
 /// part clips (the arms' psi blades are read apart), its voice lists, its
-/// death trigger, its clip frame, its methods and what only its spawn
-/// writes ([`SPAWN_ASIDE`]).
+/// death trigger, its clip frame, its methods, what only its spawn
+/// writes ([`SPAWN_ASIDE`]), the time stamp of `say` (`last_say_sound`,
+/// frame2.js:6823, which only `say` reads) and the chain of a broken body
+/// (`ch_brk1` and `ch_brk2`, written only by `hurt_nopain`, owed).
 fn is_kept_aside(key: &str, value: &Value) -> bool {
     matches!(
         key,
         "voice"
+            | "last_say_sound"
+            | "ch_brk1"
+            | "ch_brk2"
             | "ondeath"
             | "current_frame"
             | "effects"
@@ -1530,6 +1535,7 @@ fn fire_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
         ),
         ("horizontal_contact", &mut state.horizontal_contact),
         ("xx", &mut state.xx),
+        ("mp_gamestate", &mut state.mp_gamestate),
         ("yy", &mut state.yy),
         ("xx2", &mut state.xx2),
         ("i3", &mut state.i3),
@@ -1976,10 +1982,19 @@ struct BlockReplay {
     scenes: BTreeMap<String, usize>,
 }
 
+/// Locals of `PlayerLogic` that live across its blocks, which the
+/// samples record by these names.
+#[derive(Debug, Clone, Copy)]
+struct BlockLocals {
+    /// `water_friction` (`$0с0Мlс`, frame2.js:36301).
+    water_friction: ScriptValue,
+    /// `e`, the effects loop variable (frame2.js:36904).
+    effect_index: ScriptValue,
+}
+
 /// The block's function: state, world, events, player index,
-/// `getTimer()` and `PlayerLogic`'s local `water_friction`
-/// (frame2.js:36301), which the samples record by that name.
-type BlockCall = fn(&mut State, &mut World, &mut Events, f64, f64, &mut ScriptValue) -> Option<()>;
+/// `getTimer()` and the locals of `PlayerLogic` it reads or writes.
+type BlockCall = fn(&mut State, &mut World, &mut Events, f64, f64, &mut BlockLocals) -> Option<()>;
 
 /// Plain properties of a barrel by snapshot name.
 fn barrel_slots(barrel: &mut pb2_game::atom::Barrel) -> Vec<(&'static str, Slot<'_>)> {
@@ -2168,7 +2183,16 @@ fn replay_update_motion() -> ReplayResult<()> {
 /// of the hurt it calls.
 #[test]
 fn replay_update_water_and_aim() -> ReplayResult<()> {
-    let replayed = replay_world_block(36300, pb2_game::water::update_water_and_aim)?;
+    let replayed = replay_world_block(36300, |state, world, events, index, now, locals| {
+        pb2_game::water::update_water_and_aim(
+            state,
+            world,
+            events,
+            index,
+            now,
+            &mut locals.water_friction,
+        )
+    })?;
     assert!(replayed.count > 0, "no water snapshots");
     eprintln!(
         "replay_update_water_and_aim: {} samples from {:?}, events {:?}",
@@ -2191,6 +2215,33 @@ fn replay_update_standing() -> ReplayResult<()> {
     assert!(replayed.count > 0, "no standing snapshots");
     eprintln!(
         "replay_update_standing: {} samples from {:?}, events {:?}",
+        replayed.count, replayed.scenes, replayed.owed
+    );
+    Ok(())
+}
+
+/// Health effects (frame2.js:36901–37070), for each living character of
+/// the finished scenes in each sampled tick, with the effects loop's `e`
+/// and the local `water_friction`: the health bar's frame, the limbs'
+/// health of the local player and the wake-up of its atoms. No sample has
+/// an effect or is dying, so `player_health_effects.rs` pins those by
+/// hand.
+#[test]
+fn replay_update_health_effects() -> ReplayResult<()> {
+    let replayed = replay_world_block(36901, |state, world, events, index, now, locals| {
+        pb2_game::health_effects::update_health_effects(
+            state,
+            world,
+            events,
+            index,
+            now,
+            locals.water_friction,
+            &mut locals.effect_index,
+        )
+    })?;
+    assert!(replayed.count > 0, "no health effects snapshots");
+    eprintln!(
+        "replay_update_health_effects: {} samples from {:?}, events {:?}",
         replayed.count, replayed.scenes, replayed.owed
     );
     Ok(())
@@ -2255,7 +2306,10 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
             Some(index) => number(index)?,
             None => number(field(field(input, "mc")?, "idd")?)?,
         };
-        let mut water_friction = ScriptValue::Undefined;
+        let mut locals = BlockLocals {
+            water_friction: ScriptValue::Undefined,
+            effect_index: ScriptValue::Undefined,
+        };
         let mut unset_flags = Vec::new();
         for (key, value) in object(input)? {
             if let Some((_, target)) = fire_numbers(&mut state)
@@ -2321,9 +2375,16 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
                 "near_box_bsp_empty" => state.spatial.near_box_bsp_empty = list(value, box_index)?,
                 "tracep" => state.tracep = box_index(value)?,
                 "doors" => state.doors = list(value, load_door)?,
-                "water_friction" => water_friction = script_value(value)?,
-                "guns" | "puls" | "mc2" | "atom_interpolation_samples" | "barrels" | "vehicles" => {
-                }
+                "water_friction" => locals.water_friction = script_value(value)?,
+                "e" => locals.effect_index = script_value(value)?,
+                "guns"
+                | "puls"
+                | "mc2"
+                | "atom_interpolation_samples"
+                | "barrels"
+                | "vehicles"
+                | "target_frame"
+                | "dot_effects" => {}
                 _ if FIRE_UNCHANGED.contains(&key.as_str())
                     || CALLEE_UNCHANGED.contains(&key.as_str())
                     || key.starts_with('$') => {}
@@ -2352,7 +2413,7 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
             &mut events,
             player_index,
             date_now,
-            &mut water_friction,
+            &mut locals,
         );
         *queue = std::mem::take(&mut state.draws);
         result.ok_or_else(|| format!("{label}: the original would throw or run a trigger"))?;
@@ -2489,7 +2550,13 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
                         |sound| hex_or_undefined(sound.left_volume),
                     ),
                     "tracep" => hex(f64::from(u32::try_from(state.tracep)?)),
-                    "water_friction" => script_json(water_friction),
+                    "water_friction" => script_json(locals.water_friction),
+                    "e" => script_json(locals.effect_index),
+                    "target_frame" => gui_frame(&events).map_or_else(|| before.clone(), hex),
+                    "dot_effects" => gui_frame(&events).map_or_else(
+                        || before.clone(),
+                        |frame| json!(frame.to_bits() == DOT_FRAME.to_bits()),
+                    ),
                     EFFECT_KINDS => common_keys(&label, before, expected)?,
                     "chtotal" => hex(world.chains.chtotal),
                     "effcolor" => state.effcolor.map_or(json!(["undefined"]), hex),
@@ -2603,6 +2670,21 @@ fn sound_after(input: &Value, events: &Events) -> ReplayResult<Option<SoundGloba
         }
     }
     Ok(Some(sound))
+}
+
+/// Health bar frame while a damage over time effect runs
+/// (frame2.js:36930).
+const DOT_FRAME: f64 = 2.0;
+
+/// The frame of the block's [`Event::GuiFrame`]: the local `target_frame`
+/// (`$сTс0eс`, frame2.js:36928), which is 2 exactly when the local
+/// `dot_effects` (`$lHIOНА`, 36903) holds. Both are read only by the
+/// lines that set the bar's frame.
+fn gui_frame(events: &Events) -> Option<f64> {
+    events.0.iter().rev().find_map(|event| match *event {
+        Event::GuiFrame(_, frame) => Some(frame),
+        _ => None,
+    })
 }
 
 /// The recorded gun `mc2` becomes in the block: `guns[gun]` before it.

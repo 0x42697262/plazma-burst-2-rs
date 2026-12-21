@@ -317,6 +317,11 @@ pub enum Event {
     /// `mc2.$OМoMА()` (frame2.js:5326, defined at 7891): the character
     /// clip of this index is placed at its atoms; display only.
     RedrawCharacter(f64),
+    /// `if(mc.gui.currentFrame!==frame) mc.gui.gotoAndStop(frame)`
+    /// (frame2.js:36931–36932): the health bar of this character index
+    /// shows frame 1, or 2 while a damage over time effect runs. Only
+    /// these lines read or write the bar's frame; display only.
+    GuiFrame(f64, f64),
 }
 
 /// Output log retained by the caller across contacts.
@@ -414,6 +419,9 @@ impl Events {
     }
     pub(crate) fn redraw_clip_scales(&mut self, player_index: f64) {
         self.0.push(Event::RedrawClipScales(player_index));
+    }
+    pub(crate) fn gui_frame(&mut self, player_index: f64, frame: f64) {
+        self.0.push(Event::GuiFrame(player_index, frame));
     }
     pub(crate) fn push(&mut self, event: Event) {
         self.0.push(event);
@@ -729,9 +737,21 @@ pub struct ShotCorrection {
     pub time: f64,
 }
 
+/// The `type` of a [`StatusEffect`]: every effect the game pushes is of
+/// type `"DOT"` (`$1oMс`, frame2.js:22183, 32805, 32807 and
+/// actions.js:3734).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum EffectKind {
+    /// `"DOT"`: damage over time.
+    #[default]
+    Dot,
+}
+
 /// One effect of [`Player::effects`]: `{type, power, duration}`.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct StatusEffect {
+    /// Effect type, `type`.
+    pub kind: EffectKind,
     /// Effect power, `power`.
     pub power: f64,
     /// Ticks left, `duration`.

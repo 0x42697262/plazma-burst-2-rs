@@ -111,3 +111,9 @@ pub mod walk;
 
 #[cfg(feature = "physics")]
 pub mod airborne_legs;
+
+#[cfg(feature = "physics")]
+pub mod health_effects;
+
+#[cfg(feature = "physics")]
+pub mod dying_pose;

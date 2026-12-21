@@ -45,6 +45,7 @@ fn world(players: u32, place: Region) -> World {
             ay: vec![100.0; ATOMS],
             atox: zeros.clone(),
             atoy: zeros,
+            atim: vec![0.0; ATOMS],
             ..Atoms::default()
         },
         mens: (0..players)
@@ -163,7 +164,8 @@ fn a_button_needs_the_use_key_and_sounds_and_shows_its_state() {
         events.0,
         vec![
             Event::PlaySound(Sound::TSwitch2, 50.0, 50.0),
-            Event::RegionButton(0.0, 2.0)
+            Event::RegionButton(0.0, 2.0),
+            Event::GuiFrame(0.0, 1.0)
         ]
     );
 }
