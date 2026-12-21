@@ -634,8 +634,9 @@ fn load_gun(label: &str, recorded: &Value) -> ReplayResult<Gun> {
 
 /// `mc2` is a gun or a character: one of `guns` with the same `idd`, or a
 /// character: the element of the recorded `mens` it equals, else the one
-/// at its `idd`. Anything else (a barrel, a gun of an earlier scene state)
-/// is `None`, the value this crate keeps for an object it does not model.
+/// at its `idd`. Anything else (a barrel, which alone of the three has
+/// `hea` without `isplayer`, or a gun of an earlier scene state) is `None`,
+/// the value this crate keeps for an object it does not model.
 fn load_subject(
     label: &str,
     recorded: &Value,
@@ -656,6 +657,9 @@ fn load_subject(
         return Ok(Some(Subject::Character(load_character(
             label, recorded, world, position,
         )?)));
+    }
+    if object(recorded)?.contains_key("hea") {
+        return Ok(None);
     }
     let gun = load_gun(label, recorded)?;
     let position = world
@@ -1598,7 +1602,6 @@ fn fire_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
         ("max_x", &mut state.max_x),
         ("min_y", &mut state.min_y),
         ("max_y", &mut state.max_y),
-        ("dx", &mut state.dx),
         ("a", &mut state.slope),
         ("b", &mut state.intercept),
         ("tmp2", &mut state.tmp2),
@@ -2003,6 +2006,12 @@ struct BlockLocals {
     water_friction: ScriptValue,
     /// `e`, the effects loop variable (frame2.js:36904).
     effect_index: ScriptValue,
+    /// `dx`, a `var` local of `PlayerLogic` (frame2.js:37664). The
+    /// samples of every block record it, never the global `dx` the line
+    /// traces write, which it shadows.
+    separation_horizontal: ScriptValue,
+    /// `dy` (frame2.js:37665), as `dx`.
+    separation_vertical: ScriptValue,
 }
 
 /// The block's function: state, world, events, player index,
@@ -2340,9 +2349,22 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
         let mut locals = BlockLocals {
             water_friction: ScriptValue::Undefined,
             effect_index: ScriptValue::Undefined,
+            separation_horizontal: ScriptValue::Undefined,
+            separation_vertical: ScriptValue::Undefined,
         };
         let mut unset_flags = Vec::new();
         for (key, value) in object(input)? {
+            match key.as_str() {
+                "dx" => {
+                    locals.separation_horizontal = script_value(value)?;
+                    continue;
+                }
+                "dy" => {
+                    locals.separation_vertical = script_value(value)?;
+                    continue;
+                }
+                _ => {}
+            }
             if let Some((_, target)) = fire_numbers(&mut state)
                 .into_iter()
                 .find(|(name, _)| name == key)
@@ -2583,6 +2605,8 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
                     "tracep" => hex(f64::from(u32::try_from(state.tracep)?)),
                     "water_friction" => script_json(locals.water_friction),
                     "e" => script_json(locals.effect_index),
+                    "dx" => script_json(locals.separation_horizontal),
+                    "dy" => script_json(locals.separation_vertical),
                     "target_frame" => gui_frame(&events).map_or_else(|| before.clone(), hex),
                     "dot_effects" => gui_frame(&events).map_or_else(
                         || before.clone(),
