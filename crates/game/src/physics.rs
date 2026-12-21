@@ -71,6 +71,19 @@ pub fn get_lite_phys(lite_phys: bool) -> bool {
     lite_phys
 }
 
+/// `arr[Math.floor(arr.length*Math.random())]`: one draw picks an element.
+/// `None` without a draw; a draw is below 1, so the index is in range.
+///
+/// Original: `$MОTHА`, game/scripts/frame2.js:7259–7262
+pub(crate) fn random_element<Item: Copy>(
+    state: &mut crate::contact::State,
+    list: &[Item],
+) -> Option<Item> {
+    let length = crate::atom::index_value(list.len())?;
+    let index = pb2_js_number::js_floor(length * state.random()?);
+    list.get(crate::atom::slot(index)?).copied()
+}
+
 #[cfg(test)]
 mod tests {
     use crate::physics::limit;

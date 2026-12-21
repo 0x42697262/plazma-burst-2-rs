@@ -1125,11 +1125,13 @@ fn world(values: &Value) -> ReplayResult<World> {
         barrels: list(field(values, "barrels")?, |barrel| {
             Ok(Barrel {
                 hea: number(field(barrel, "hea")?)?,
+                ..Barrel::default()
             })
         })?,
         vehicles: list(field(values, "vehicles")?, |vehicle| {
             Ok(Vehicle {
                 hea: number(field(vehicle, "hea")?)?,
+                ..Vehicle::default()
             })
         })?,
         puls: list(field(values, "puls")?, projectile)?,

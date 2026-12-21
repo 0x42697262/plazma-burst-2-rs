@@ -8,6 +8,7 @@ use crate::alert::{alerted, make_happy};
 use crate::atom::{World, element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::bone::{NetworkPull, turn_mp_bone2, verift_mp};
+use crate::bot_control::control_bot;
 use crate::contact::{Events, Player, Sound, State, js_min};
 use crate::physics::{dist2_d, get_lite_phys, math_abs, vector_dist2_d};
 use crate::region::{Region, Trigger, UseTarget};
@@ -101,6 +102,9 @@ struct Frame {
     /// frame2.js:36904): `undefined` until a player reaches that loop,
     /// then a number. Read by [`start_target`].
     effect_index: ScriptValue,
+    /// The local `$АеpOМТ`, the bot's fire button before its control
+    /// cleared it; `var` at 33958 and read at 34986 in the same block.
+    was_firing: bool,
 }
 
 impl Frame {
@@ -118,6 +122,7 @@ impl Frame {
             correction_share: f64::NAN,
             correction_distance: f64::NAN,
             effect_index: ScriptValue::Undefined,
+            was_firing: false,
         }
     }
 }
@@ -138,13 +143,13 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 /// throw on a missing object.
 ///
 /// # Incomplete
-/// Not translated yet: frame2.js:33948–34992 (the bot and half-bot
-/// control, the `else` of the local player's controls inside the
-/// living-character block), 34994–37835 (the rest of the visible branch),
-/// and the trigger executor `$pАTIТ` (game/scripts/actions.js:47–6504),
-/// which a region would run at frame2.js:33818. Each visible player runs
-/// lines 33276–33947 except 33948–34992 and then nothing further; a region
-/// that would run a trigger makes this return `None`.
+/// Not translated yet: frame2.js:34994–37835 (the rest of the visible
+/// branch: movement, jumping, crouch, ragdoll and limp, stability, swords
+/// and blade poses, aiming), and the trigger executor `$pАTIТ`
+/// (game/scripts/actions.js:47–6504), which a region would run at
+/// frame2.js:33818. Each visible player runs lines 33276–34992 and then
+/// nothing further; a region that would run a trigger makes this return
+/// `None`.
 ///
 /// Original: `$0Мpеol`, game/scripts/frame2.js:33269–37846
 /// Flash: `PlayerLogic`, `flash/pb2_re34_fla/MainTimeline.as:29656`
@@ -323,15 +328,10 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     Some(())
 }
 
-/// Visible branch, translated up to frame2.js:33947 except the bot
-/// control at 33948–34992.
+/// Visible branch, translated up to frame2.js:34992.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
-#[expect(
-    clippy::float_cmp,
-    clippy::collapsible_if,
-    reason = "Keep the original exact comparisons and nested tests"
-)]
+#[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
 fn update_visible_player(
     state: &mut State,
     world: &mut World,
@@ -351,6 +351,14 @@ fn update_visible_player(
             if !state.mp_spectator {
                 control_local_player(state, world, events)?;
             }
+        } else {
+            control_bot(
+                state,
+                world,
+                events,
+                frame.player_index,
+                &mut frame.was_firing,
+            )?;
         }
     }
     Some(())

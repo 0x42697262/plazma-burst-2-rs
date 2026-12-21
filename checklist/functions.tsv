@@ -568,7 +568,7 @@ game/scripts/frame2.js	4911	0	4949	$cНOМH	handle_hp_beep	names/map.jsonl autom
 game/scripts/frame2.js	4953	0	5125	$pрMТl	update_weps	names/map.jsonl automatic					
 game/scripts/frame2.js	5127	0	5143	$ТеTAo							
 game/scripts/frame2.js	5144	0	5151	$HсТoТ	explode_shield	names/map.jsonl automatic					
-game/scripts/frame2.js	5153	0	5218	$еTорl	calc_wep_priority	names/map.jsonl automatic					
+game/scripts/frame2.js	5153	0	5218	$еTорl	calc_wep_priority	names/map.jsonl automatic	crates/game/src/weapon.rs::calc_wep_priority				
 game/scripts/frame2.js	5222	0	5411	$еHТТе	heal_gun_applied	names/map.jsonl automatic					
 game/scripts/frame2.js	5415	0	5422	$M0cО0	min_max	names/map.jsonl automatic					
 game/scripts/frame2.js	5424	0	5431	$ееlTO	zero_one	names/map.jsonl automatic					
@@ -611,7 +611,7 @@ game/scripts/frame2.js	7089	0	7126	$oОI10	dispose_atom	names/map.jsonl automati
 game/scripts/frame2.js	7128	0	7190	$0pHАс	connect	names/map.jsonl automatic					
 game/scripts/frame2.js	7191	0	7209	$loсАТ	re_connect	names/map.jsonl automatic					
 game/scripts/frame2.js	7210	0	7257	$ТTTTH	set_player_scale	names/map.jsonl automatic					
-game/scripts/frame2.js	7259	0	7262	$MОTHА							
+game/scripts/frame2.js	7259	0	7262	$MОTHА	random_element	names/map.jsonl manual	crates/game/src/physics.rs::random_element				
 game/scripts/frame2.js	7283	0	8238	$cНе0I							
 game/scripts/frame2.js	7328	0	7331								
 game/scripts/frame2.js	7332	0	7349								
@@ -717,21 +717,21 @@ game/scripts/frame2.js	18232	7	18236	$MIОеТM
 game/scripts/frame2.js	18242	0	18269	$ТMTOM							
 game/scripts/frame2.js	18270	0	18334	$oОMOО0							
 game/scripts/frame2.js	18281	12	18306	$МlТp01							
-game/scripts/frame2.js	18745	0	18933	$МАрМcl	trace_line	names/map.jsonl automatic					
+game/scripts/frame2.js	18745	0	18933	$МАрМcl	trace_line	names/map.jsonl automatic	crates/game/src/line_trace.rs::trace_line		replay_trace_line (2 snapshots)		
 game/scripts/frame2.js	18935	0	19040	$0АO0o	trace_line_f_nopushers	names/map.jsonl automatic	crates/game/src/trace.rs::trace_line_f_nopushers				
-game/scripts/frame2.js	19042	0	19151	$МIMlMО	trace_line_f	names/map.jsonl automatic					
+game/scripts/frame2.js	19042	0	19151	$МIMlMО	trace_line_f	names/map.jsonl automatic	crates/game/src/line_trace.rs::trace_line_f				
 game/scripts/frame2.js	19154	0	19241	$OM1МеА	trace_line_no_doors	names/map.jsonl automatic					
-game/scripts/frame2.js	19245	0	19447	$АОlTО1	trace_ally_line	names/map.jsonl automatic					
+game/scripts/frame2.js	19245	0	19447	$АОlTО1	trace_ally_line	names/map.jsonl automatic	crates/game/src/line_trace.rs::trace_ally_line				
 game/scripts/frame2.js	19449	0	19466	$cOToA	update_cur_gun	names/map.jsonl automatic					
 game/scripts/frame2.js	19468	0	19503	$ААHМpc							
-game/scripts/frame2.js	19505	0	19550	$TОpе0р	check_cross	names/map.jsonl automatic					
+game/scripts/frame2.js	19505	0	19550	$TОpе0р	check_cross	names/map.jsonl automatic	crates/game/src/trace.rs::check_cross				
 game/scripts/frame2.js	19551	0	19569	$AOIoTO	check_cross_simple	names/map.jsonl automatic	crates/game/src/trace.rs::check_cross_simple		replay_check_cross_simple (202 snapshots)		
 game/scripts/frame2.js	19570	0	19602	$oе1AеН	check_cross_simple_opti	names/map.jsonl automatic					
-game/scripts/frame2.js	19603	0	19634	$рeHТрT	trace_point	names/map.jsonl automatic					
+game/scripts/frame2.js	19603	0	19634	$рeHТрT	trace_point	names/map.jsonl automatic	crates/game/src/trace.rs::trace_point				
 game/scripts/frame2.js	19636	0	19647	$ТНOМНI	trace_point_only_boxes	names/map.jsonl automatic					
 game/scripts/frame2.js	19660	0	19678	$0oеcН	trace_point_no_ragdolls	names/map.jsonl automatic	crates/game/src/trace.rs::trace_point_no_ragdolls		replay_trace_point_no_ragdolls (453 snapshots)		
-game/scripts/frame2.js	19680	0	19738	$о1eНp	redraw_psi	names/map.jsonl automatic					
-game/scripts/frame2.js	19739	0	19755	$o0MIс	changed_gun	names/map.jsonl automatic					
+game/scripts/frame2.js	19680	0	19738	$о1eНp	redraw_psi	names/map.jsonl automatic	crates/game/src/weapon.rs::redraw_psi				
+game/scripts/frame2.js	19739	0	19755	$o0MIс	changed_gun	names/map.jsonl automatic	crates/game/src/weapon.rs::changed_gun				
 game/scripts/frame2.js	19774	0	19842	ChatNewMsg	chat_new_msg	names/map.jsonl automatic					
 game/scripts/frame2.js	19803	11	19809								
 game/scripts/frame2.js	19956	0	20005	$TO1eH	goto_map	names/map.jsonl automatic					
@@ -807,7 +807,7 @@ game/scripts/frame2.js	32403	7	32413
 game/scripts/frame2.js	32986	0	32993	$рНе01							
 game/scripts/frame2.js	32994	0	33001	$АAp0O							
 game/scripts/frame2.js	33002	0	33267	$роIсАА	effects_logic	names/map.jsonl automatic					
-game/scripts/frame2.js	33269	0	37846	$0Мpеol	player_logic	names/map.jsonl automatic					branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; function translation in progress (33276-33947 except the bot control 33948-34992, and 37836-37844 done; trigger execution at 33818 not translated)
+game/scripts/frame2.js	33269	0	37846	$0Мpеol	player_logic	names/map.jsonl automatic					branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; function translation in progress (33276-34992 and 37836-37844 done; 34994-37835 and trigger execution at 33818 not translated)
 game/scripts/frame2.js	33423	0	33436	rotate			crates/game/src/player_logic.rs::rotate				
 game/scripts/frame2.js	37847	0	37858	$OcОAp							
 game/scripts/frame2.js	37883	0	37894	$pcМТlс							

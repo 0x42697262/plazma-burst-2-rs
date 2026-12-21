@@ -22,6 +22,30 @@ pub struct Gun {
     pub io: bool,
     /// Vehicle weapon flag.
     pub forcars: bool,
+    /// Weapon class: `7` is the defibrillator, `2` a shotgun.
+    pub stat_class: f64,
+    /// Weapon slot of the gun; positive for a gun a bot may choose.
+    pub wep: f64,
+    /// Ready to fire.
+    pub ready: bool,
+    /// Horizontal position, the property `x`.
+    pub position_horizontal: f64,
+    /// Vertical position, the property `y`.
+    pub position_vertical: f64,
+    /// Team that may pick the gun up, `-1` for any.
+    pub command: f64,
+    /// Damage per bullet.
+    pub stat_power: f64,
+    /// Bullets per shot.
+    pub stat_count: f64,
+    /// Frame count of the gun's clip, its reload length.
+    pub total_frames: f64,
+    /// Current frame of the gun's clip.
+    pub current_frame: f64,
+    /// Base spread.
+    pub stat_averange: f64,
+    /// Added spread.
+    pub av: f64,
 }
 
 /// Pusher regions by pusher index.

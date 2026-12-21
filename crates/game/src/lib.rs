@@ -54,3 +54,12 @@ pub mod region;
 
 #[cfg(feature = "physics")]
 pub mod alert;
+
+#[cfg(feature = "physics")]
+pub mod line_trace;
+
+#[cfg(feature = "physics")]
+pub mod weapon;
+
+#[cfg(feature = "physics")]
+mod bot_control;

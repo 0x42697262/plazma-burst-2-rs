@@ -1,7 +1,8 @@
 //! Segment crossings and point traces against world boxes and doors.
-use crate::atom::{index_value, slot};
+use crate::atom::{World, element, index_value, slot};
 use crate::contact::State;
 use crate::physics::math_abs;
+use crate::script_value::read;
 
 /// Smaller of two values, preferring the second when they compare unordered
 /// or equal, as `(first<second ?first:second)` does.
@@ -34,10 +35,6 @@ fn greater(first: f64, second: f64) -> f64 {
 /// # Quirk
 /// The final `return false` follows a nested chain whose innermost body is
 /// `return true`; there is no other path to `true`.
-#[expect(
-    clippy::collapsible_if,
-    reason = "Keep the eight original nested boundary tests"
-)]
 pub fn check_cross_simple(
     state: &mut State,
     first_horizontal: f64,
@@ -49,6 +46,78 @@ pub fn check_cross_simple(
     fourth_horizontal: f64,
     fourth_vertical: f64,
 ) -> bool {
+    cross_segments(
+        state,
+        [
+            first_horizontal,
+            first_vertical,
+            second_horizontal,
+            second_vertical,
+        ],
+        [
+            third_horizontal,
+            third_vertical,
+            fourth_horizontal,
+            fourth_vertical,
+        ],
+    )
+}
+
+/// [`check_cross_simple`] with a ninth parameter the body never reads; the
+/// two bodies are the same statements.
+///
+/// Original: `$TОpе0р`, game/scripts/frame2.js:19505–19550
+/// Flash: `CheckCross`, `flash/pb2_re34_fla/MainTimeline.as:17943`
+pub fn check_cross(
+    state: &mut State,
+    first_horizontal: f64,
+    first_vertical: f64,
+    second_horizontal: f64,
+    second_vertical: f64,
+    third_horizontal: f64,
+    third_vertical: f64,
+    fourth_horizontal: f64,
+    fourth_vertical: f64,
+    _unused: f64,
+) -> bool {
+    cross_segments(
+        state,
+        [
+            first_horizontal,
+            first_vertical,
+            second_horizontal,
+            second_vertical,
+        ],
+        [
+            third_horizontal,
+            third_vertical,
+            fourth_horizontal,
+            fourth_vertical,
+        ],
+    )
+}
+
+/// The body shared by [`check_cross`] and [`check_cross_simple`]; each
+/// segment is horizontal and vertical of its first end, then of its second.
+///
+/// Original: body of `$AOIoTO`, game/scripts/frame2.js:19553–19568
+#[expect(
+    clippy::collapsible_if,
+    reason = "Keep the eight original nested boundary tests"
+)]
+fn cross_segments(state: &mut State, first: [f64; 4], second: [f64; 4]) -> bool {
+    let [
+        first_horizontal,
+        first_vertical,
+        second_horizontal,
+        second_vertical,
+    ] = first;
+    let [
+        third_horizontal,
+        third_vertical,
+        fourth_horizontal,
+        fourth_vertical,
+    ] = second;
     state.vertical_contact = ((first_horizontal - second_horizontal)
         * (third_vertical - second_vertical)
         + (first_vertical - second_vertical) * (second_horizontal - third_horizontal))
@@ -119,6 +188,88 @@ pub fn trace_point_no_ragdolls(state: &mut State, horizontal: f64, vertical: f64
         state.i3 += 1.0;
     }
     Some(true)
+}
+
+/// Whether a point lies outside every nearby world box, every door and,
+/// with atom collisions on, every awake or sleeping atom larger than 5
+/// units. The global `i2` is the loop variable: the box loop leaves it at
+/// the last box id it visited.
+///
+/// Original: `$рeHТрT`, game/scripts/frame2.js:19603–19634
+/// Flash: `TracePoint`, `flash/pb2_re34_fla/MainTimeline.as:18080`
+#[expect(
+    clippy::collapsible_if,
+    reason = "Keep the original boundary tests separate"
+)]
+pub fn trace_point(
+    state: &mut State,
+    world: &World,
+    horizontal: f64,
+    vertical: f64,
+) -> Option<bool> {
+    let (mut column, mut row) = (horizontal, vertical);
+    for &index in state.spatial.get_near_box_bsp_at(&mut column, &mut row)? {
+        state.i2 = index_value(index)?;
+        if horizontal >= *state.spatial.boxx.get(index)? {
+            if horizontal <= state.spatial.boxx.get(index)? + state.spatial.boxw.get(index)? {
+                if vertical >= *state.spatial.boxy.get(index)? {
+                    if vertical <= state.spatial.boxy.get(index)? + state.spatial.boxh.get(index)? {
+                        return Some(false);
+                    }
+                }
+            }
+        }
+    }
+    state.i2 = 0.0;
+    while state.i2 < state.doorstotal {
+        let door = state.doors.get(slot(state.i2)?)?;
+        if horizontal >= door.position_horizontal {
+            if horizontal <= door.position_horizontal + door.width {
+                if vertical >= door.position_vertical {
+                    if vertical <= door.position_vertical + door.height {
+                        return Some(false);
+                    }
+                }
+            }
+        }
+        state.i2 += 1.0;
+    }
+    if state.ragdoll_collide {
+        state.i2 = 0.0;
+        while state.i2 < state.atotal {
+            if is_solid_atom_at(state, world, horizontal, vertical)? {
+                return Some(false);
+            }
+            state.i2 += 1.0;
+        }
+    }
+    Some(true)
+}
+
+/// Atom `i2` is larger than 5 units, awake or asleep, and its square
+/// holds the point, edges excluded.
+///
+/// Original: block in `$рeHТрT`, game/scripts/frame2.js:19624–19630
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+fn is_solid_atom_at(state: &State, world: &World, horizontal: f64, vertical: f64) -> Option<bool> {
+    let atoms = &world.atoms;
+    let atom = state.i2;
+    if element(&atoms.arad, atom).unwrap_or(f64::NAN) > 5.0 {
+        let life = read(&atoms.aio, atom);
+        if life.loosely_equals_boolean(true) || life.loosely_equals_boolean(false) {
+            let radius = element(&atoms.arad, atom)?;
+            if horizontal > element(&atoms.ax, atom)? - radius {
+                if horizontal < element(&atoms.ax, atom)? + radius {
+                    if vertical > element(&atoms.ay, atom)? - radius {
+                        if vertical < element(&atoms.ay, atom)? + radius {
+                            return Some(true);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Some(false)
 }
 
 /// Rectangles at most this wide or high are skipped by

@@ -195,6 +195,17 @@ pub enum Event {
     /// `$OcОAp(region, frame)`: the button clip of this region index shows
     /// frame 2 (usable) or 3 (denied) (frame2.js:37847–37858); display only.
     RegionButton(f64, f64),
+    /// Debug output `trace(text)` with one of the bot logic's fixed texts
+    /// (game/_strings.js).
+    DebugTrace(&'static str),
+    /// `update_weps` (frame2.js:4953–5003): redraw the weapon bar of the
+    /// local player. It writes only the bar's clips and its own loop
+    /// variables.
+    UpdateWeps,
+    /// The clip scales `redraw_psi` sets for this player index
+    /// (frame2.js:19717–19736): each part's `scaleX` is `side*scale` and
+    /// its `scaleY` is `scale`; display only.
+    RedrawClipScales(f64),
 }
 
 /// Output log retained by the caller across contacts.
@@ -283,6 +294,15 @@ impl Events {
     }
     pub(crate) fn region_button(&mut self, region: f64, frame: f64) {
         self.0.push(Event::RegionButton(region, frame));
+    }
+    pub(crate) fn debug_trace(&mut self, text: &'static str) {
+        self.0.push(Event::DebugTrace(text));
+    }
+    pub(crate) fn update_weps(&mut self) {
+        self.0.push(Event::UpdateWeps);
+    }
+    pub(crate) fn redraw_clip_scales(&mut self, player_index: f64) {
+        self.0.push(Event::RedrawClipScales(player_index));
     }
     pub(crate) fn network_position_glitch(
         &mut self,
@@ -468,6 +488,52 @@ pub struct Player {
     /// The voice's `enemy_down_sp_chance`, `undefined` for the voices of
     /// frame2.js:4183–4363 that leave it out.
     pub voice_enemy_down_chance: ScriptValue,
+    /// The head is cut off.
+    pub brk_head: bool,
+    /// An arm is cut off.
+    pub brk_arms: bool,
+    /// A leg is cut off.
+    pub brk_legs: bool,
+    /// Ticks since death; a bot reviving the character resets it.
+    pub deadtim: f64,
+    /// Ticks a bot keeps aiming at its hunted enemy after losing sight.
+    pub enemy_vis_tim: f64,
+    /// First random number of a bot's aim, drawn at frame2.js:34077.
+    pub rand: f64,
+    /// Second random number of a bot's aim, drawn at frame2.js:34078.
+    pub rand2: f64,
+    /// Third random number of a bot's aim, drawn at frame2.js:34079.
+    pub rand3: f64,
+    /// Direction of a bot's idle look, `1`, `-1` or `0` before the first.
+    pub randtim: f64,
+    /// The psi blade of the first arm is shown: `arm1.lower.psi.visible`.
+    /// The bot logic reads it (frame2.js:34276, 34286, 34871), so it is
+    /// simulation state although it lives on a display clip.
+    pub arm1_psi_visible: bool,
+    /// The psi blade of the second arm is shown: `arm2.lower.psi.visible`.
+    pub arm2_psi_visible: bool,
+    /// Ticks before the gun may fire after a change of weapon.
+    pub wep_pause: f64,
+    /// The character never shows the psi blade: the property `$сllсl`,
+    /// Flash `no_psi` (`RedrawPsi`, MainTimeline.as:18218).
+    pub no_psi: bool,
+    /// Horizontal position at the last step of a walking bot; `undefined`
+    /// until frame2.js:34946 first sets it.
+    pub walk_x: ScriptValue,
+    /// Time a walking bot has not moved; `undefined` until frame2.js:34936
+    /// or 34945 sets a number.
+    pub walk_bug: ScriptValue,
+}
+
+/// What the global `mc2` names: a character or a gun. The bot logic
+/// stores a gun in it while it looks for a gun to pick up
+/// (frame2.js:34462) and then reads properties a gun does not have.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Subject {
+    /// An element of `mens`.
+    Character(usize),
+    /// An element of `guns`.
+    Gun(usize),
 }
 
 /// Simulation globals accessed by player contact.
@@ -736,6 +802,57 @@ pub struct State {
     pub is_fire_held: bool,
     /// Shots are announced by the shooter's own messages.
     pub mp_favor_the_shooter: bool,
+    /// A bot stands in an enemy's bug swarm this tick: the global `$0сТсp`.
+    pub bugs: bool,
+    /// A bot is reviving or helping a fallen teammate this tick: the global
+    /// `$ОMНlI`.
+    pub injured: bool,
+    /// Easy difficulty.
+    pub easy_mode: bool,
+    /// Highest projectile slot.
+    pub pulsmax: f64,
+    /// Casual rules.
+    pub casual_mode: bool,
+    /// Bots revive fallen teammates: the global `$оОTоo`, Flash
+    /// `AUTO_REVIVE` (MainTimeline.as:30167); `true` at frame2.js:2360, set
+    /// `false` by a map setting at 12009.
+    pub auto_revive: bool,
+    /// Gun slot count.
+    pub gunstotal: f64,
+    /// The global `mc2`; `None` while it holds a value this crate does not
+    /// model, such as `undefined`.
+    pub mc2: Option<Subject>,
+    /// Projectile speed bots lead their aim by.
+    pub pspeed: f64,
+    /// Reduced health setting.
+    pub low_hps: bool,
+    /// A custom map is forced.
+    pub force_custom_map: bool,
+    /// Ticks without contact after which a bot gives up its hunt.
+    pub hunt_lost: f64,
+    /// Half the screen width, the global `$АOTIl` (400 at frame2.js:2158).
+    pub hscreen_x: f64,
+    /// Half the screen height.
+    pub hscreen_y: f64,
+    /// Screen width, the global `screenX` (800 at frame2.js:2161).
+    pub screen_x: f64,
+    /// Screen height, the global `screenY` (400 at frame2.js:2162).
+    pub screen_y: f64,
+    /// No character shows the psi blade: the global `$ToTTT`, Flash
+    /// `NO_PSI` (`RedrawPsi`, MainTimeline.as:18218); `false` at
+    /// frame2.js:19679.
+    pub no_psi: bool,
+    /// Result of the last `calc_wep_priority`.
+    pub cwp: f64,
+    /// Distance from the holder to its aim point in `calc_wep_priority`;
+    /// kept from an earlier call when the gun has no holder.
+    pub cwp_d: f64,
+    /// Barrel count.
+    pub barrelstotal: f64,
+    /// A teammate stands near the barrel in `trace_ally_line`.
+    pub tracer_ok: bool,
+    /// Player loop variable of `trace_ally_line`.
+    pub tracer_i5: f64,
 }
 
 impl State {

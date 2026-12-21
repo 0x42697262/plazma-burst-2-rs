@@ -180,3 +180,191 @@ fn replay_turn_bone() -> ReplayResult<()> {
     println!("replay_turn_bone: {count} snapshots");
     Ok(())
 }
+
+/// Stand-in for `undefined` in a number global: a NaN with a payload no
+/// arithmetic produces, so an untouched global keeps its bits.
+const UNDEFINED_NUMBER: u64 = 0x7ff8_dead_0000_0001;
+
+fn number_or_undefined(value: &Value) -> ReplayResult<f64> {
+    if value == &json!(["undefined"]) {
+        return Ok(f64::from_bits(UNDEFINED_NUMBER));
+    }
+    number(value)
+}
+
+fn hex_or_undefined(value: f64) -> Value {
+    if value.to_bits() == UNDEFINED_NUMBER {
+        return json!(["undefined"]);
+    }
+    hex(value)
+}
+
+fn script_value(value: &Value) -> ReplayResult<pb2_game::script_value::ScriptValue> {
+    use pb2_game::script_value::ScriptValue;
+    if let Some(flag) = value.as_bool() {
+        return Ok(ScriptValue::Boolean(flag));
+    }
+    if value == &json!(["undefined"]) {
+        return Ok(ScriptValue::Undefined);
+    }
+    Ok(ScriptValue::Number(number(value)?))
+}
+
+/// Every global `trace_line` reads or writes, compared by bits after the
+/// call, with its result. The scratch globals start `undefined` in some
+/// snapshots and must stay so where the trace does not reach them.
+#[test]
+fn replay_trace_line() -> ReplayResult<()> {
+    use pb2_game::atom::Vehicle;
+    use pb2_game::line_trace::trace_line;
+    let rows = samples(18745)?;
+    let mut count = 0_usize;
+    for row in &rows {
+        let label = field(row, "label")?;
+        let input = field(row, "input")?;
+        let globals = object(field(input, "globals")?)?;
+        let scratch = [
+            "tracer_i4",
+            "a_rectangle_min_x",
+            "a_rectangle_min_y",
+            "a_rectangle_max_x",
+            "a_rectangle_max_y",
+            "min_x",
+            "max_x",
+            "min_y",
+            "max_y",
+            "dx",
+            "a",
+            "b",
+            "tmp2",
+        ];
+        for key in globals.keys() {
+            assert!(
+                scratch.contains(&key.as_str())
+                    || matches!(
+                        key.as_str(),
+                        "boxestotal"
+                            | "doorstotal"
+                            | "boxx"
+                            | "boxy"
+                            | "boxw"
+                            | "boxh"
+                            | "doors"
+                            | "atotal"
+                            | "aio"
+                            | "arad"
+                            | "aof"
+                            | "owner_base_vehicles"
+                            | "owner_range"
+                            | "vehicles"
+                            | "ax"
+                            | "ay"
+                    ),
+                "{label}: unknown global {key}"
+            );
+        }
+        assert_eq!(global(globals, "doors")?, &json!([]), "{label}: doors");
+        let mut state = State {
+            boxestotal: number(global(globals, "boxestotal")?)?,
+            doorstotal: number(global(globals, "doorstotal")?)?,
+            atotal: number(global(globals, "atotal")?)?,
+            owner_base_vehicles: number(global(globals, "owner_base_vehicles")?)?,
+            owner_range: number(global(globals, "owner_range")?)?,
+            ..State::default()
+        };
+        state.spatial.boxx = numbers(global(globals, "boxx")?)?;
+        state.spatial.boxy = numbers(global(globals, "boxy")?)?;
+        state.spatial.boxw = numbers(global(globals, "boxw")?)?;
+        state.spatial.boxh = numbers(global(globals, "boxh")?)?;
+        let mut scratch_values = Vec::new();
+        for key in scratch {
+            scratch_values.push(number_or_undefined(global(globals, key)?)?);
+        }
+        let [
+            tracer_i4,
+            rectangle_left,
+            rectangle_top,
+            rectangle_right,
+            rectangle_bottom,
+            min_x,
+            max_x,
+            min_y,
+            max_y,
+            dx,
+            slope,
+            intercept,
+            tmp2,
+        ] = <[f64; 13]>::try_from(scratch_values).map_err(|_| "scratch count")?;
+        state.tracer_i4 = tracer_i4;
+        state.a_rectangle_min_x = rectangle_left;
+        state.a_rectangle_min_y = rectangle_top;
+        state.a_rectangle_max_x = rectangle_right;
+        state.a_rectangle_max_y = rectangle_bottom;
+        state.min_x = min_x;
+        state.max_x = max_x;
+        state.min_y = min_y;
+        state.max_y = max_y;
+        state.dx = dx;
+        state.slope = slope;
+        state.intercept = intercept;
+        state.tmp2 = tmp2;
+        let mut world = World::default();
+        world.atoms.ax = numbers(global(globals, "ax")?)?;
+        world.atoms.ay = numbers(global(globals, "ay")?)?;
+        world.atoms.arad = numbers(global(globals, "arad")?)?;
+        world.atoms.aof = numbers(global(globals, "aof")?)?;
+        world.atoms.aio = global(globals, "aio")?
+            .as_array()
+            .ok_or("aio is not a list")?
+            .iter()
+            .map(script_value)
+            .collect::<ReplayResult<_>>()?;
+        let vehicles = global(globals, "vehicles")?;
+        world.vehicles = vehicles
+            .as_array()
+            .ok_or("vehicles is not a list")?
+            .iter()
+            .map(|vehicle| {
+                Ok(Vehicle {
+                    dead: field(vehicle, "dead")?.as_bool().ok_or("dead")?,
+                    io: field(vehicle, "io")?.as_bool().ok_or("io")?,
+                    ..Vehicle::default()
+                })
+            })
+            .collect::<ReplayResult<_>>()?;
+        let result = trace_line(
+            &mut state,
+            &world,
+            number(argument(input, 0)?)?,
+            number(argument(input, 1)?)?,
+            number(argument(input, 2)?)?,
+            number(argument(input, 3)?)?,
+        )
+        .ok_or("trace_line failed")?;
+        let mut actual = globals.clone();
+        for (key, value) in [
+            ("tracer_i4", state.tracer_i4),
+            ("a_rectangle_min_x", state.a_rectangle_min_x),
+            ("a_rectangle_min_y", state.a_rectangle_min_y),
+            ("a_rectangle_max_x", state.a_rectangle_max_x),
+            ("a_rectangle_max_y", state.a_rectangle_max_y),
+            ("min_x", state.min_x),
+            ("max_x", state.max_x),
+            ("min_y", state.min_y),
+            ("max_y", state.max_y),
+            ("dx", state.dx),
+            ("a", state.slope),
+            ("b", state.intercept),
+            ("tmp2", state.tmp2),
+        ] {
+            actual.insert(key.to_owned(), hex_or_undefined(value));
+        }
+        let expected = object(field(field(row, "output")?, "globals")?)?;
+        assert_eq!(&actual, expected, "{label}");
+        assert_eq!(field(row, "returned")?, &json!(result), "{label}");
+        count += 1;
+    }
+    assert!(count > 0, "no trace_line snapshots in target/player-values");
+    println!("replay_trace_line: {count} snapshots");
+    Ok(())
+}

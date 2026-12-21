@@ -119,12 +119,40 @@
     "translated": "crates/game/src/player_logic.rs::rotate"
   },
   "frame2.js:33269:0": {
-    "dead_candidate": "branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; function translation in progress (33276-33947 except the bot control 33948-34992, and 37836-37844 done; trigger execution at 33818 not translated)"
+    "dead_candidate": "branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; function translation in progress (33276-34992 and 37836-37844 done; 34994-37835 and trigger execution at 33818 not translated)"
   },
   "frame2.js:15710:0": {
     "translated": "crates/game/src/alert.rs::alerted"
   },
   "frame2.js:16695:0": {
     "translated": "crates/game/src/alert.rs::make_happy"
+  },
+  "frame2.js:5153:0": {
+    "translated": "crates/game/src/weapon.rs::calc_wep_priority"
+  },
+  "frame2.js:7259:0": {
+    "translated": "crates/game/src/physics.rs::random_element"
+  },
+  "frame2.js:18745:0": {
+    "translated": "crates/game/src/line_trace.rs::trace_line",
+    "function_checked": "replay_trace_line (2 snapshots)"
+  },
+  "frame2.js:19042:0": {
+    "translated": "crates/game/src/line_trace.rs::trace_line_f"
+  },
+  "frame2.js:19245:0": {
+    "translated": "crates/game/src/line_trace.rs::trace_ally_line"
+  },
+  "frame2.js:19505:0": {
+    "translated": "crates/game/src/trace.rs::check_cross"
+  },
+  "frame2.js:19603:0": {
+    "translated": "crates/game/src/trace.rs::trace_point"
+  },
+  "frame2.js:19680:0": {
+    "translated": "crates/game/src/weapon.rs::redraw_psi"
+  },
+  "frame2.js:19739:0": {
+    "translated": "crates/game/src/weapon.rs::changed_gun"
   }
 }

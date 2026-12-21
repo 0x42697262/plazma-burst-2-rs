@@ -55,6 +55,10 @@ pub struct Atoms {
 pub struct Barrel {
     /// Health.
     pub hea: f64,
+    /// Horizontal position, the property `x`.
+    pub position_horizontal: f64,
+    /// Vertical position, the property `y`.
+    pub position_vertical: f64,
 }
 
 /// Vehicle fields accessed by atom contact.
@@ -62,6 +66,14 @@ pub struct Barrel {
 pub struct Vehicle {
     /// Health.
     pub hea: f64,
+    /// Destroyed.
+    pub dead: bool,
+    /// Slot in use.
+    pub io: bool,
+    /// The property `$МАMНMМ`, read as `ecosystem` by the naming tool: a
+    /// bot in a vehicle without it turns toward its hunted enemy
+    /// (frame2.js:34561).
+    pub ecosystem: bool,
 }
 
 /// Projectile fields accessed by atom contact.
@@ -75,6 +87,19 @@ pub struct Projectile {
     pub maxbulletlife: f64,
     /// Owner index of the shooter.
     pub master: f64,
+    /// Display flag; a hidden slot is free.
+    pub visible: bool,
+    /// Horizontal position, the property `x`.
+    pub position_horizontal: f64,
+    /// Vertical position, the property `y`.
+    pub position_vertical: f64,
+    /// Kind, the property `"cclass"`: one of the numbers declared at
+    /// frame2.js:4779–4786.
+    pub cclass: f64,
+    /// Horizontal speed.
+    pub spx: f64,
+    /// Vertical speed.
+    pub spy: f64,
 }
 
 /// Atoms and the objects that own them.

@@ -529,6 +529,7 @@ fn load(globals: &Value, state: &mut State, world: &mut World) -> ReplayResult<(
         world.barrels = list(value, |barrel| {
             Ok(Barrel {
                 hea: number(field(barrel, "hea")?)?,
+                ..Barrel::default()
             })
         })?;
     }
@@ -536,6 +537,7 @@ fn load(globals: &Value, state: &mut State, world: &mut World) -> ReplayResult<(
         world.vehicles = list(value, |vehicle| {
             Ok(Vehicle {
                 hea: number(field(vehicle, "hea")?)?,
+                ..Vehicle::default()
             })
         })?;
     }

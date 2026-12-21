@@ -165,9 +165,14 @@ fn a_trigger_is_not_run_yet() {
     assert_eq!(player_logic(&mut state, &mut world, &mut events), None);
 }
 
+/// The teammate is a turret (`botaction` 4), so the bot control
+/// (frame2.js:33949), which writes `i4` itself, leaves the count alone.
 #[test]
 fn rule_seven_counts_the_team_inside() {
     let mut world = world(2, region(7.0, true));
+    if let Some(teammate) = world.mens.get_mut(1) {
+        teammate.botaction = 4.0;
+    }
     world.timers = vec![Some(Timer::default())];
     let mut state = state(2.0);
     let mut events = Events::default();
