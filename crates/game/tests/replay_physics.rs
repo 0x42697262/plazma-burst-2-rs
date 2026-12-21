@@ -5,12 +5,12 @@
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
 use pb2_game::atom::{Barrel, Projectile, Vehicle, World};
-use pb2_game::atom_hash::AtomHashCell;
+use pb2_game::atom_hash::{AtomHashCell, CellRef, NO_ATOM};
 use pb2_game::atom_life::PositionCorrection;
 use pb2_game::contact::{Hit, Player, State};
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::{
-    InterpolationSample, MAX_INTERPOLATION_MORPH, MAX_INTERPOLATION_SAMPLES,
+    InterpolationSample, MAX_INTERPOLATION_MORPH, MAX_INTERPOLATION_SAMPLES, Point,
 };
 use pb2_game::script_value::ScriptValue;
 use pb2_game::spatial::{Door, SpatialIndex};
@@ -819,6 +819,18 @@ fn globals<'data>(sample: &'data Value, side: &str) -> ReplayResult<&'data Value
     field(field(sample, side)?, "globals")
 }
 
+fn arguments<'data>(sample: &'data Value, side: &str) -> ReplayResult<&'data Value> {
+    field(field(sample, side)?, "args")
+}
+
+fn argument(sample: &Value, side: &str, position: usize) -> ReplayResult<f64> {
+    number(
+        arguments(sample, side)?
+            .get(position)
+            .ok_or_else(|| format!("missing argument {position}"))?,
+    )
+}
+
 #[test]
 fn replay_physics2() -> ReplayResult<()> {
     let mut count = 0_usize;
@@ -845,4 +857,189 @@ fn replay_physics2() -> ReplayResult<()> {
     }
     assert!(count > 0, "no physics2 snapshots");
     Ok(())
+}
+
+/// Load the entry globals of a sample and give the state, the world and
+/// the produced globals after `call`, compared with the exit globals.
+fn replay(
+    line: u32,
+    mut call: impl FnMut(&Value, &str, &mut State, &mut World) -> ReplayResult<()>,
+) -> ReplayResult<usize> {
+    let mut count = 0_usize;
+    for sample in samples(line)? {
+        let label = label(&sample)?;
+        let mut state = State::default();
+        let mut world = World::default();
+        let input = globals(&sample, "input")?;
+        load(input, &mut state, &mut world)?;
+        call(&sample, &label, &mut state, &mut world)?;
+        let produced = produce(&mut state, &mut world)?;
+        compare_globals(
+            &label,
+            input,
+            globals(&sample, "output")?,
+            &produced,
+            &BTreeSet::new(),
+        )?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+#[test]
+fn replay_atom_hash_key() -> ReplayResult<()> {
+    let count = replay(6912, |sample, label, _, world| {
+        let returned = world
+            .atom_hash
+            .atom_hash_key(argument(sample, "input", 0)?, argument(sample, "input", 1)?);
+        compare(label, "return", field(sample, "returned")?, &hex(returned))
+    })?;
+    assert!(count > 0, "no atom_hash_key snapshots");
+    Ok(())
+}
+
+#[test]
+fn replay_atom_hash_cell() -> ReplayResult<()> {
+    let count = replay(6924, |sample, label, state, world| {
+        let atom = match arguments(sample, "input")?.get(1) {
+            Some(value) => number(value)?,
+            None => NO_ATOM,
+        };
+        let cell = world
+            .atom_hash
+            .atom_hash_cell(argument(sample, "input", 0)?, atom, state.fps_last)
+            .ok_or_else(|| format!("{label} add on the shared cell"))?;
+        let returned = match cell {
+            CellRef::SharedEmpty => json!({"atoms": [], "delete": ["function"]}),
+            CellRef::Cell(index) => {
+                cell_json(world.atom_hash.cells.get(index).ok_or("missing cell")?)
+            }
+        };
+        compare(label, "return", field(sample, "returned")?, &returned)
+    })?;
+    assert!(count > 0, "no atom_hash_cell snapshots");
+    Ok(())
+}
+
+#[test]
+fn replay_get_atom_original_position() -> ReplayResult<()> {
+    let count = replay(4649, |sample, label, _, world| {
+        let returned =
+            pb2_game::atom_life::get_atom_original_position(world, argument(sample, "input", 0)?);
+        let returned = match returned {
+            None => Value::Null,
+            Some(correction) => json!({"a": hex(correction.atom),
+                "position_horizontal": hex(correction.position_horizontal),
+                "position_vertical": hex(correction.position_vertical)}),
+        };
+        compare(label, "return", field(sample, "returned")?, &returned)
+    })?;
+    assert!(count > 0, "no get_atom_original_position snapshots");
+    Ok(())
+}
+
+#[test]
+fn replay_interpolated_atom_position() -> ReplayResult<()> {
+    let count = replay(25011, |sample, label, state, world| {
+        let target = arguments(sample, "input")?.get(2).ok_or("missing point")?;
+        let mut point = Point {
+            position_horizontal: number(field(target, "position_horizontal")?)?,
+            position_vertical: number(field(target, "position_vertical")?)?,
+        };
+        pb2_game::interpolation::interpolated_atom_position(
+            state,
+            world,
+            argument(sample, "input", 0)?,
+            argument(sample, "input", 1)?,
+            &mut point,
+        )
+        .ok_or_else(|| format!("{label} missing position"))?;
+        let produced = json!({"position_horizontal": hex(point.position_horizontal),
+            "position_vertical": hex(point.position_vertical)});
+        let exit = arguments(sample, "output")?
+            .get(2)
+            .ok_or("missing exit point")?;
+        compare(label, "argument 2", exit, &produced)?;
+        compare(label, "return", field(sample, "returned")?, &produced)?;
+        for position in 0..2 {
+            compare(
+                label,
+                &format!("argument {position}"),
+                &hex(argument(sample, "output", position)?),
+                &hex(argument(sample, "input", position)?),
+            )?;
+        }
+        Ok(())
+    })?;
+    assert!(count > 0, "no interpolated_atom_position snapshots");
+    Ok(())
+}
+
+#[test]
+fn replay_push_atom_interpolation_sample() -> ReplayResult<()> {
+    let count = replay(25779, |sample, label, _, world| {
+        pb2_game::interpolation::push_atom_interpolation_sample(
+            world,
+            argument(sample, "input", 0)?,
+            argument(sample, "input", 1)?,
+        )
+        .ok_or_else(|| format!("{label} missing position"))?;
+        compare(
+            label,
+            "return",
+            field(sample, "returned")?,
+            &json!(["undefined"]),
+        )
+    })?;
+    assert!(count > 0, "no push_atom_interpolation_sample snapshots");
+    Ok(())
+}
+
+/// The caller records only its own globals; the samples it changes come
+/// from the first and last push of the tick.
+#[test]
+fn replay_record_atom_interpolation() -> ReplayResult<()> {
+    let count = replay(25773, |sample, label, state, world| {
+        load_lite(sample, state)?;
+        let calls = field(sample, "calls")?;
+        let pushes = number_of(calls, "count")?;
+        if pushes > 0 {
+            assert!(flag(field(calls, "complete")?)?, "{label} misses pushes");
+            let first = field(field(calls, "first")?, "globals")?;
+            load(first, state, world)?;
+        }
+        pb2_game::interpolation::record_atom_interpolation(
+            state,
+            world,
+            argument(sample, "input", 0)?,
+        )
+        .ok_or_else(|| format!("{label} missing position"))?;
+        compare(
+            label,
+            "return",
+            field(sample, "returned")?,
+            &json!(["undefined"]),
+        )?;
+        if pushes > 0 {
+            let last = field(field(calls, "last")?, "globals")?;
+            let produced = produce(state, world)?;
+            compare(
+                label,
+                "atom_interpolation_samples",
+                field(last, "atom_interpolation_samples")?,
+                produced
+                    .get("atom_interpolation_samples")
+                    .ok_or("missing samples")?,
+            )?;
+        }
+        Ok(())
+    })?;
+    assert!(count > 0, "no record_atom_interpolation snapshots");
+    Ok(())
+}
+
+fn number_of(object: &Value, key: &str) -> ReplayResult<u64> {
+    field(object, key)?
+        .as_u64()
+        .ok_or_else(|| format!("{key} is not a count").into())
 }

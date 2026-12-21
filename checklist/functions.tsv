@@ -561,7 +561,7 @@ game/scripts/frame2.js	4407	7	4429
 game/scripts/frame2.js	4453	0	4491	$ОМсIp	damage_sound_logic	names/map.jsonl automatic					
 game/scripts/frame2.js	4468	11	4471								
 game/scripts/frame2.js	4641	0	4648	$Нер1с							
-game/scripts/frame2.js	4649	0	4659	$МlНMo	get_atom_original_position	names/map.jsonl automatic					
+game/scripts/frame2.js	4649	0	4659	$МlНMo	get_atom_original_position	names/map.jsonl automatic	crates/game/src/atom_life.rs::get_atom_original_position		replay_get_atom_original_position (1616 snapshots)		
 game/scripts/frame2.js	4805	0	4810	$TсТMp							
 game/scripts/frame2.js	4900	0	4906	$eМорН							
 game/scripts/frame2.js	4911	0	4949	$cНOМH	handle_hp_beep	names/map.jsonl automatic					
@@ -599,11 +599,11 @@ game/scripts/frame2.js	6880	0	6894	$НIТОT	sim_hit_sound	names/map.jsonl autom
 game/scripts/frame2.js	6896	0	6899	$НOНОН	dist2_d	names/map.jsonl automatic	crates/game/src/physics.rs::dist2_d		replay_dist2_d (53 snapshots)		
 game/scripts/frame2.js	6900	0	6903	$Н1еHl	vector_dist2_d	names/map.jsonl automatic					
 game/scripts/frame2.js	6904	0	6907	$МНeТ0							
-game/scripts/frame2.js	6912	0	6919	$Т0leo	atom_hash_key	names/map.jsonl manual					
-game/scripts/frame2.js	6922	9	6922								
-game/scripts/frame2.js	6924	0	6986	$О1р0Т	atom_hash_cell	names/map.jsonl manual					
-game/scripts/frame2.js	6945	4	6948	add							
-game/scripts/frame2.js	6950	7	6967	delete							
+game/scripts/frame2.js	6912	0	6919	$Т0leo	atom_hash_key	names/map.jsonl manual	crates/game/src/atom_hash.rs::AtomHash::atom_hash_key		replay_atom_hash_key (2653 snapshots)		
+game/scripts/frame2.js	6922	9	6922				crates/game/src/atom_hash.rs::AtomHash::delete				
+game/scripts/frame2.js	6924	0	6986	$О1р0Т	atom_hash_cell	names/map.jsonl manual	crates/game/src/atom_hash.rs::AtomHash::atom_hash_cell		replay_atom_hash_cell (2647 snapshots)		
+game/scripts/frame2.js	6945	4	6948	add			crates/game/src/atom_hash.rs::AtomHash::add		replay_atom_hash_cell (2647 snapshots, through atom_hash_cell)		
+game/scripts/frame2.js	6950	7	6967	delete			crates/game/src/atom_hash.rs::AtomHash::delete				
 game/scripts/frame2.js	6990	0	7064	$0ТсTо							
 game/scripts/frame2.js	7065	0	7080	$0Н0Тl	wake_up_atom	names/map.jsonl automatic	crates/game/src/atom_life.rs::wake_up_atom				
 game/scripts/frame2.js	7081	0	7088	$рНсоО	force_atom_sleep	names/map.jsonl automatic	crates/game/src/atom_life.rs::force_atom_sleep				
@@ -757,12 +757,12 @@ game/scripts/frame2.js	23609	0	24107	Collision	collision	names/map.jsonl automat
 game/scripts/frame2.js	24108	0	24125	$ОTсcО	update_team_color	names/map.jsonl automatic					
 game/scripts/frame2.js	24126	0	24272	$AOеоО	spawn_player_immediately	names/map.jsonl automatic					
 game/scripts/frame2.js	24281	0	24928	$pllсTc	phys_hit	names/map.jsonl automatic	crates/game/src/phys_hit.rs::phys_hit		replay_phys_hit (808 snapshots)		
-game/scripts/frame2.js	25006	0	25009	$pМ1Аe	clear_atom_interpolation	names/map.jsonl manual					
-game/scripts/frame2.js	25011	0	25052	$plA0оo	interpolated_atom_position	names/map.jsonl manual					
+game/scripts/frame2.js	25006	0	25009	$pМ1Аe	clear_atom_interpolation	names/map.jsonl manual	crates/game/src/interpolation.rs::clear_atom_interpolation				
+game/scripts/frame2.js	25011	0	25052	$plA0оo	interpolated_atom_position	names/map.jsonl manual	crates/game/src/interpolation.rs::interpolated_atom_position		replay_interpolated_atom_position (2620 snapshots)		
 game/scripts/frame2.js	25054	0	25061	$АТоМММ							
 game/scripts/frame2.js	25063	0	25772	$lMoе0е	physics	names/map.jsonl automatic					
-game/scripts/frame2.js	25773	0	25830	$ТА01р1	record_atom_interpolation	names/map.jsonl manual					
-game/scripts/frame2.js	25779	0	25809	$АIcОоТ	push_atom_interpolation_sample	names/map.jsonl manual					
+game/scripts/frame2.js	25773	0	25830	$ТА01р1	record_atom_interpolation	names/map.jsonl manual	crates/game/src/interpolation.rs::record_atom_interpolation		replay_record_atom_interpolation (263 snapshots)		
+game/scripts/frame2.js	25779	0	25809	$АIcОоТ	push_atom_interpolation_sample	names/map.jsonl manual	crates/game/src/interpolation.rs::push_atom_interpolation_sample		replay_push_atom_interpolation_sample (1616 snapshots)		
 game/scripts/frame2.js	25835	0	26076	$АIрIОе	physics2	names/map.jsonl automatic	crates/game/src/constraint.rs::physics2		replay_physics2 (234 snapshots)		
 game/scripts/frame2.js	26079	0	26101	$HpООАA	start_mini_scenario	names/map.jsonl automatic					
 game/scripts/frame2.js	26102	0	26117	$еOpcl							
