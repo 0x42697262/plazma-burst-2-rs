@@ -52,6 +52,8 @@ export async function watchFunctions(session: CDPSession, output: string) {
         urlRegex: "/scripts/frame2[.]js", lineNumber: line - 1, columnNumber: column,
       });
       if (point.locations.length !== 1) throw Error("Missing breakpoint at " + where);
+      // V8 moves a breakpoint to the next location it can break at.
+      if (point.locations[0].lineNumber !== line - 1) throw Error("Moved breakpoint at " + where);
       breakpointId = point.breakpointId;
       located.set(where, breakpointId);
       active.set(breakpointId, []);

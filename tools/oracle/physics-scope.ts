@@ -15,8 +15,15 @@ import { readFileSync } from "node:fs";
  * is_fast_firing (31628), p_alert (17934), heal_gun_applied (5222) with
  * make_dying (16656) and apply_lowered_hp (2228), and
  * set_atom_original_position (4641), and the map's bounds and pushers
- * (35915, before 36010) with verift_mp, hurt and flow_at. A block reads
- * what is referenced from its first statement up to its first exit.
+ * (35915, before 36010) with verift_mp, hurt and flow_at. Inside
+ * `if(mc.hea>0)` (36010) it samples the step and contacts (36015, before
+ * 36300), water and aim (36300, before 36386), standing and the mp verify
+ * (36386, before 36901), the effects (36901, before 37071), the pose
+ * (37071, before 37374) and the local player's aim (37374, before 37485),
+ * and after it the rest of the loop body (37485), which ends at the loop's
+ * update `i++` (33273). A block reads what is referenced from its first
+ * statement up to its first exit, or to the end of the block that lists its
+ * first statement when it ends at a loop's update.
  */
 /**
  * Functions the fire block calls, directly or through them, whose globals
@@ -29,6 +36,21 @@ import { readFileSync } from "node:fs";
  */
 const fireCallees = [31688, 31646, 31628, 17934, 5222, 16656, 2228, 4641, 6725, 6744, 31432,
   31576, 31611, 6990, 18935, 18745, 19739, 19680, 16730, 7065, 7089, 4649];
+
+/**
+ * Functions hurt calls, directly or through them, that keep simulation
+ * state: make_dying, hurt_nopain, say, spawn_player_immediately with the
+ * gun change and create_point, connect, the atom hash, inc_badge, and
+ * effect with what it calls. Their network, save, hint and color helpers
+ * are left out.
+ */
+const hurtCallees = [16730, 16656, 16273, 6811, 24126, 19739, 19680, 6990, 7128, 6912, 6924,
+  1262, 6674];
+/**
+ * effect, the effect slot release (32986, 32994), p_alert, dist2_d,
+ * trace_line, play_sound and dist3_dm.
+ */
+const effectCallees = [6101, 32986, 32994, 17934, 6896, 5450, 18745, 5443, 3652, 3642];
 
 const scopes = {
   physics: {
@@ -45,7 +67,14 @@ const scopes = {
     ],
     follows: [],
     blocks: [[33949, [34994]], [35007, [35415]], [35427, [35510, 35915]], [35510, [35915], fireCallees],
-      [35915, [36010], [17682, 16730, 6674]]],
+      [35915, [36010], [17682, 16730, 6674]],
+      [36015, [36300], [17682, 10348, 23609, 19636, 15581, 17783, 336, ...hurtCallees, ...effectCallees]],
+      [36300, [36386], [19660, 10348, 15581, 17682, 18935, ...hurtCallees, ...effectCallees]],
+      [36386, [36901], [17682, 5443, 17783, 336, 3652, 3642, 6900]],
+      [36901, [37071], [7065, 17682, ...hurtCallees, ...effectCallees]],
+      [37071, [37374], [17783, 336, 6900, 15710, 6811, ...effectCallees]],
+      [37374, [37485], [18745, 5443, 19660, 10348]],
+      [37485, [{ update: 33273 }], [7065, 7089, 4649, 6924, ...effectCallees]]],
   },
 };
 
@@ -60,6 +89,33 @@ function statementAt(body, line: number) {
   }, { ...base, Function() {} });
   if (!found) throw Error("No statement at " + line);
   return found;
+}
+
+/**
+ * The statement a block ends at, or the update of the for statement at a
+ * line, which follows the last statement of the loop's body. V8 breaks at
+ * an update `i++` at its operator: a breakpoint at `i` moves into the body.
+ */
+function exitAt(body, exit: number | { update: number }) {
+  if (typeof exit === "number") return statementAt(body, exit);
+  const loop = statementAt(body, exit.update);
+  const update = loop.type === "ForStatement" ? loop.update : null;
+  if (update?.type !== "UpdateExpression" || update.prefix || update.loc.end.line !== update.loc.start.line)
+    throw Error("No postfix loop update at " + exit.update);
+  const { line, column } = update.loc.start;
+  return { start: update.start, loc: { start: { line, column: column + update.argument.end - update.start } } };
+}
+
+/** The end of the innermost block statement that lists a statement. */
+function enclosingEnd(body, statement) {
+  let end;
+  ancestor(body, {
+    BlockStatement(node) {
+      if (node.body.includes(statement)) end = node.end;
+    },
+  }, { ...base, Function() {} });
+  if (end === undefined) throw Error("No block around " + statement.loc.start.line);
+  return end;
 }
 
 /**
@@ -109,6 +165,13 @@ function references(node, from: number, to: number) {
     if (!declared.some(([first, last]) => start >= first && start < last)) names.add(name);
   }
   return { names, computed, properties };
+}
+
+/** The callees a block of the player scope that starts at a line records. */
+export function blockCallees(line: number): number[] {
+  const found = scopes.player.blocks.find(([first]) => first === line);
+  if (!found) throw Error("No player block at " + line);
+  return found[2] ?? [];
 }
 
 export function scopeName() {
@@ -204,8 +267,9 @@ export function physicsScope() {
     if (!enclosing) throw Error("No sampled function around " + first);
     const { statement } = declarations.get(enclosing.name);
     const entry = statementAt(statement.body, first);
-    const exits = after.map(line => statementAt(statement.body, line));
-    const found = references(statement.body, entry.start, exits[0].start);
+    const exits = after.map(exit => exitAt(statement.body, exit));
+    const last = typeof after[0] === "number" ? exits[0].start : enclosingEnd(statement.body, entry);
+    const found = references(statement.body, entry.start, last);
     const globals = new Set([...found.names].filter(name => !declarations.has(name)));
     const properties = new Set(found.properties);
     const computed = new Set([...found.computed].filter(key => found.names.has(key)));
@@ -219,7 +283,7 @@ export function physicsScope() {
     }
     plans.push({
       name: enclosing.name, offset: enclosing.offset, owner: enclosing.owner,
-      line: first, end: after.at(-1), block: true,
+      line: first, end: exits.at(-1).loc.start.line, block: true,
       entry: entry.loc.start, exits: exits.map(exit => exit.loc.start), returns: [],
       computed: [...computed], properties: [...properties], globals: [...globals],
     });

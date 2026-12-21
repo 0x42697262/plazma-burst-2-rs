@@ -4,6 +4,7 @@ import { gunzipSync } from "node:zlib";
 import { deserialize } from "node:v8";
 import assert from "node:assert/strict";
 import { valueCaptures } from "#oracle/captures";
+import { blockCallees } from "#oracle/physics-scope";
 
 function load(path: string) {
   return deserialize(gunzipSync(readFileSync(path)));
@@ -230,6 +231,48 @@ function surroundingsDraws(directory) {
   });
 }
 
+// The blocks of PlayerLogic after its bounds and pushers (physics-scope.ts),
+// by first line, to the line before the statement that follows: inside
+// if(mc.hea>0) (36010) the step and contacts, water and aim, standing and
+// the mp verify, the effects, the pose and the local player's aim, then the
+// rest of the loop body.
+const laterBlocks = new Map([[36015, 36299], [36300, 36385], [36386, 36900], [36901, 37070],
+  [37071, 37373], [37374, 37484], [37485, 37835]]);
+// Callees no code outside these blocks calls: Collision (frame2.js:23609),
+// called from the block at 36015 only.
+const exclusiveCallees = new Set([23609]);
+
+// Last lines of the declarations of frame2.js, by first line.
+function declarationEnds() {
+  return new Map(readFileSync("inventory/functions.jsonl", "utf8").trim().split("\n")
+    .map(row => JSON.parse(row)).filter(row => row.file === "frame2.js")
+    .map(row => [row.line, row.end]));
+}
+
+// A later block's draws: its own sites and those of the callees only it
+// calls, and the sites of its other callees (hurt's pain line 16875,
+// make_dying's 16688, effect, flow_at, alerted …), which code before the
+// block also reaches, after the block's first own draw of the tick.
+function blockDraws(directory, line) {
+  const [trace] = globSync(join(directory, "*.pb2trace"));
+  if (!trace) return null;
+  const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
+  const site = origin => Number(origin.split(":")[1]);
+  const ends = declarationEnds();
+  const own = new Set(randomSites(line, laterBlocks.get(line)));
+  const shared = new Set();
+  for (const callee of blockCallees(line)) {
+    const sites = randomSites(callee, ends.get(callee));
+    for (const found of sites) (exclusiveCallees.has(callee) ? own : shared).add(found);
+  }
+  return observation.ticks.map(tick => {
+    const origins = tick.expected.origins;
+    const start = origins.findIndex(origin => own.has(site(origin)));
+    return tick.input.draws.filter((_, index) => own.has(site(origins[index])) ||
+      (shared.has(site(origins[index])) && start >= 0 && index > start));
+  });
+}
+
 // phys_hit's Math.random sites, frame2.js:24477 and 24632.
 function physHitDraws(directory) {
   return siteDraws(directory, [24477, 24632]);
@@ -267,23 +310,25 @@ function staticGlobals(inputs, line, skip) {
   return JSON.parse([...states][0]);
 }
 
-// PlayerLogic, its callees and four of its blocks (bot control 33949, death
-// 35007, gun drop 35427, fire 35510) are sampled with PB2_SCOPE=player into
-// their own roots.
+// PlayerLogic, its callees and its blocks (bot control 33949, death 35007,
+// gun drop 35427, fire 35510, bounds and pushers 35915 and the later blocks)
+// are sampled with PB2_SCOPE=player into their own roots.
 const playerLines = new Set([33269, 33423, 2325, 17682, 17742, 17783, 23593, 19505, 19603,
   18745, 19042, 19245, 2193, 7259, 31646, 6990, 6725, 6744, 31432, 31576, 31611, 32052, 5153,
   19739, 19680, 7065, 7081, 7089, 15710, 16695, 33949, 35007, 35427, 35510, 31688, 31628,
-  17934, 5222, 4641, 16656, 2228, 35915]);
+  17934, 5222, 4641, 16656, 2228, 35915, ...laterBlocks.keys()]);
 const line = Number(process.argv[2]);
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";
 const fixtureRoot = "crates/game/tests/fixtures";
 // The movement scenes and the scenes with characters, guns and physical
-// elements (maps/test/README.md) are captured into separate roots.
-const localRoots = playerLines.has(line) && !fromPhysics
-  ? ["target/player-values", "target/scenes-player", "target/scenes-fire", "target/scenes-world"]
-  : ["target/physics-values", "target/scenes-physics"];
+// elements (maps/test/README.md) are captured into separate roots; the
+// later blocks only into target/scenes-blocks, which may not exist yet.
+const localRoots = laterBlocks.has(line) && !fromPhysics ? ["target/scenes-blocks"]
+  : playerLines.has(line) && !fromPhysics
+    ? ["target/player-values", "target/scenes-player", "target/scenes-fire", "target/scenes-world"]
+    : ["target/physics-values", "target/scenes-physics"];
 // Committed fixtures are always read; player fixtures hold only player lines.
 const fixtures = globSync(join(fixtureRoot, "*/inputs.bin.gz")).map(path => dirname(path))
   .filter(directory => (playerLines.has(line) && !fromPhysics) === directory.includes("/player-")).sort();
@@ -342,7 +387,8 @@ for (const directory of [...fixtures, ...local.complete]) {
     const draws = line === 35007 ? siteDraws(directory, [35128, 35142, 35196, 35216])
       : line === 33949 ? siteDraws(directory, [7261, ...randomSites(33949, 34993)])
       : line === 35510 ? fireDraws(directory)
-      : line === 35915 ? surroundingsDraws(directory) : null;
+      : line === 35915 ? surroundingsDraws(directory)
+        : laterBlocks.has(line) ? blockDraws(directory, line) : null;
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);

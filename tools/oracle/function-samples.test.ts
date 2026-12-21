@@ -79,6 +79,13 @@ test("blocks of PlayerLogic read only what comes before their first exit", async
       .find(row => row.includes('"rust":"xx"'))).obfuscated;
     const death = physicsScope().find(plan => plan.block && plan.line === 35007);
     assert.ok(death.globals.includes(xx));
+    // The last block of the loop body ends at the operator of the loop's
+    // update i++ and reads up to the end of that body.
+    const rest = physicsScope().find(plan => plan.block && plan.line === 37485);
+    assert.deepEqual(rest.exits.map(({ line, column }) => [line, column]), [[33273, 18]]);
+    assert.ok(rest.properties.length > 0);
+    const standing = physicsScope().find(plan => plan.block && plan.line === 36386);
+    assert.deepEqual(standing.exits.map(exit => exit.line), [36901]);
   } finally {
     delete process.env.PB2_SCOPE;
   }

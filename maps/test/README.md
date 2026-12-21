@@ -95,7 +95,8 @@ ticks. Capture them with
 The block of the map's bounds and pushers (35915–36008) was sampled
 later, into `target/scenes-world`, with
 `PB2_PLAYER_SCENES="pool bot death fire walk limp"`; the pool's pusher
-reaches it.
+reaches it. The blocks after it (36015–37835) are sampled into
+`target/scenes-blocks` with every scene above, at 20 Hz full, then lite.
 Capture both snapshot scopes into new directories with
 `PB2_PLAYER_SCENES="bot death gun pool barrel" sh tools/oracle/player-capture.sh "$PWD/target/scenes-player"`
 and the same with `PB2_SCOPE=physics` into `target/scenes-physics`.
