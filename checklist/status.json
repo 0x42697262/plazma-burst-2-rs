@@ -14,5 +14,9 @@
   "frame2.js:23609:0": {
     "translated": "crates/game/src/contact.rs::collision",
     "function_checked": "replay_collision (1 snapshot)"
+  },
+  "frame2.js:6896:0": {
+    "translated": "crates/game/src/physics.rs::dist2_d",
+    "function_checked": "replay_dist2_d (53 snapshots)"
   }
 }

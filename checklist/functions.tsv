@@ -596,7 +596,7 @@ game/scripts/frame2.js	6744	0	6789	$HeI1с	nextpul	names/map.jsonl automatic
 game/scripts/frame2.js	6793	0	6809	$оpHНI							
 game/scripts/frame2.js	6811	0	6878	$MрТ1o	say	names/map.jsonl automatic					
 game/scripts/frame2.js	6880	0	6894	$НIТОT	sim_hit_sound	names/map.jsonl automatic					
-game/scripts/frame2.js	6896	0	6899	$НOНОН	dist2_d	names/map.jsonl automatic					
+game/scripts/frame2.js	6896	0	6899	$НOНОН	dist2_d	names/map.jsonl automatic	crates/game/src/physics.rs::dist2_d		replay_dist2_d (53 snapshots)		
 game/scripts/frame2.js	6900	0	6903	$Н1еHl	vector_dist2_d	names/map.jsonl automatic					
 game/scripts/frame2.js	6904	0	6907	$МНeТ0							
 game/scripts/frame2.js	6912	0	6919	$Т0leo	atom_hash_key	names/map.jsonl manual					

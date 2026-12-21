@@ -124,7 +124,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$Мс01HН` | `number_limited` | NumberLimited | frame2.js:10458 | MainTimeline.as:12211 | automatic | — |
 | `$Н1еHl` | `vector_dist2_d` | VectorDist2D | frame2.js:6900 | MainTimeline.as:9523 | automatic | — |
 | `$НIТОT` | `sim_hit_sound` | SimHitSound | frame2.js:6880 | MainTimeline.as:9499 | automatic | — |
-| `$НOНОН` | `dist2_d` | Dist2D | frame2.js:6896 | MainTimeline.as:9518 | automatic | — |
+| `$НOНОН` | `dist2_d` | Dist2D | frame2.js:6896 | MainTimeline.as:9518 | automatic | crates/game/src/physics.rs:41 |
 | `$Нclcс` | `no_mouse2` | NoMouse2 | frame2.js:3791 | MainTimeline.as:7936 | automatic | — |
 | `$Нecрl` | `int` | int | frame2.js:703 | — | automatic | — |
 | `$НoОIoс` | `trace_bg_falloff` | TraceBgFalloff | frame2.js:9158 | MainTimeline.as:10862 | automatic | — |

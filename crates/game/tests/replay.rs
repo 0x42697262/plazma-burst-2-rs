@@ -538,3 +538,25 @@ fn replay_collision() -> ReplayResult<()> {
     }
     Ok(())
 }
+
+#[test]
+fn replay_dist2_d() -> ReplayResult<()> {
+    for row in samples(6896)?.lines() {
+        let mut fields = row.split_whitespace();
+        let label = fields.next().ok_or("missing label")?;
+        let mut argument = || -> ReplayResult<f64> {
+            Ok(f64::from_bits(u64::from_str_radix(
+                fields.next().ok_or("missing argument")?,
+                16,
+            )?))
+        };
+        let actual = pb2_game::physics::dist2_d(argument()?, argument()?, argument()?, argument()?)
+            .to_bits();
+        let expected = argument()?.to_bits();
+        assert_eq!(
+            actual, expected,
+            "{label} return expected {expected:016x}, actual {actual:016x}"
+        );
+    }
+    Ok(())
+}

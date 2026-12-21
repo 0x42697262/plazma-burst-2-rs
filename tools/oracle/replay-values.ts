@@ -81,6 +81,11 @@ for (const root of ["crates/game/tests/fixtures", "target/physics-values"]) {
         continue;
       }
       assert.deepEqual(pair.input, result.output, label);
+      if (line === 6896) {
+        assert.equal(pair.input.args.length, 4);
+        console.log(label, ...pair.input.args.map(bits), bits(result.returned.args[0]));
+        continue;
+      }
       assert.equal(pair.input.args.length, 1);
       assert.equal(group.globals.length, 0);
       console.log(label, bits(pair.input.args[0]), bits(result.returned.args[0]));

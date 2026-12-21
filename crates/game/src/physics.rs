@@ -36,6 +36,23 @@ pub fn math_pow2(number: f64) -> f64 {
     number * number
 }
 
+/// Distance between two world positions.
+///
+/// Original: `$НOНОН`, game/scripts/frame2.js:6896–6899
+/// Flash: `Dist2D`, `flash/pb2_re34_fla/MainTimeline.as:9518`
+#[must_use]
+pub fn dist2_d(
+    first_horizontal: f64,
+    first_vertical: f64,
+    second_horizontal: f64,
+    second_vertical: f64,
+) -> f64 {
+    pb2_js_number::js_sqrt(
+        math_pow2(first_horizontal - second_horizontal)
+            + math_pow2(first_vertical - second_vertical),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use crate::physics::limit;
