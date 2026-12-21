@@ -1,0 +1,3 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="80" y="-250" w="40" h="250" m="1" />
+<player x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />

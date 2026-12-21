@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const [, , path, rate, mode, length, sequence, map] = process.argv;
+const rates = ["20", "30", "60"];
+const trace = JSON.parse(readFileSync(path, "utf8"));
+const source = readFileSync(resolve("maps/test", map + ".xml"));
+assert.equal(trace.schema, 2);
+assert.equal(trace.build, "v1769098419");
+assert.equal(trace.browser, "156.0.8078.4");
+assert.equal(trace.scene, map + "-" + sequence);
+assert.equal(trace.mapHash, createHash("sha256").update(source).digest("hex"));
+assert.ok(rates.includes(rate));
+assert.equal(trace.initial.rate, rates.indexOf(rate) + 1);
+assert.ok(["full", "lite"].includes(mode));
+assert.equal(trace.initial.lite, mode === "lite");
+assert.equal(trace.count, trace.ticks.length);
+assert.equal(trace.count, Number(length) + (trace.neutralTicks ?? 0));

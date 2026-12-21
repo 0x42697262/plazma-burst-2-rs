@@ -1,0 +1,324 @@
+import { captureWindows, scanWindows } from "#oracle/windows";
+import { beginCoverage,finishCoverage,resetCoverage } from "#oracle/coverage";
+import { watchLoad } from "#oracle/boundary";
+import { authored, verifyParsed } from "#oracle/authored";
+import { scenarios } from "#oracle/input";
+import { projection, record } from "#oracle/trace";
+import { observe, advance, checkBootAnchor, BootAnchorMismatch } from "#oracle/sample";
+import { launch, serve, version, captureSeed } from "#oracle/browser";
+import { checkNames, identifier } from "#oracle/names";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { build } from "#oracle/source";
+import { setTimeout } from "node:timers/promises";
+
+import type { Request } from "playwright-core";
+
+const map = process.argv[7] && (await authored(process.argv[7]));
+const campaign = map && map.boxes.length === 0;
+let served = false;
+let parsed;
+let repeatability;
+let anchor;
+const BOOT_RETRY_STATUS = 75;
+const scene = process.argv[6] ?? "entry";
+if (!scenarios.includes(scene)) throw Error("Unknown scene");
+const output = process.argv[2];
+const rates = [20, 30, 60];
+const rate = rates.indexOf(Number(process.argv[3] ?? 60)) + 1;
+const lite = process.argv[4] === "lite";
+const count = Number(process.argv[5] ?? 24);
+if (
+  !["lite", "full"].includes(process.argv[4] ?? "full") ||
+  !rate ||
+  !Number.isInteger(count) ||
+  count < 1 ||
+  count > 180
+)
+  throw Error("Invalid settings");
+let complete = false;
+const actions = ["370,280", "name", "300,320", "102,339"];
+if (lite) actions.push("506,214");
+actions.push(
+  String(505 + (rate - 1) * 53) + ",235",
+  "104,475",
+  "94,290",
+  "42,188",
+  "400,320",
+);
+if (map) actions.splice(-2, 1, "500,475", "400,295", "map", "300,335");
+if (!output) throw Error("Supply new output directory");
+await checkNames();
+await mkdir(output);
+const browser = await launch(Boolean(map));
+const { server, origin } = await serve();
+const blocked: string[] = [];
+const errors: string[] = [];
+try {
+  const context = await browser.newContext({
+    ignoreHTTPSErrors: true,
+    viewport: { width: 800, height: 600 },
+    serviceWorkers: "block",
+  });
+  function isMapRequest(request: Request) {
+    if (!map || request.method() !== "POST") return false;
+    if (new URL(request.url()).pathname !== "/pb2/server.php") return false;
+    return [...new URLSearchParams(request.postData() ?? "").values()].includes(
+      map.requestId,
+    );
+  }
+  await context.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (map && !served && isMapRequest(route.request())) {
+      served = true;
+      return route.fulfill({ body: map.body, contentType: "text/plain" });
+    }
+    if (url.origin === origin) return route.continue();
+    blocked.push(url.origin + url.pathname);
+    await route.abort();
+  });
+  await context.routeWebSocket("**/*", (socket) => {
+    blocked.push(new URL(socket.url()).origin);
+    void socket.close();
+  });
+  const page = await context.newPage();
+  page.on("pageerror", (error) =>
+    errors.push(error.name + " " + error.message.slice(0, 100)),
+  );
+  page.on("response", (response) => {
+    if (!response.ok())
+      errors.push(
+        String(response.status()) + " " + new URL(response.url()).pathname,
+      );
+  });
+  const session = await context.newCDPSession(page);
+  await observe(page);
+  await beginCoverage(session);
+  let policy: "pauseIfNetworkFetchesPending" | "advance" =
+    "pauseIfNetworkFetchesPending";
+  const delay = async (budget: number) => {
+    if (map) return advance(session, budget, policy, true);
+    await setTimeout(budget);
+  };
+  if (map) {
+    await session.send("Emulation.setVirtualTimePolicy", {
+      policy: "pause",
+      initialVirtualTime: 1800000000,
+    });
+    await page.goto(origin, { timeout: 30000, waitUntil: "commit" });
+    await delay(5000);
+    for (let attempt = 0; attempt < 100; attempt++) {
+      if (await page.evaluate(() => globalThis.currentLabel === "name_prompt"))
+        break;
+      await delay(250);
+    }
+    await delay(1000);
+    for (let frame = 0; frame < 10; frame++) await delay(40);
+    anchor = await checkBootAnchor(page);
+  } else {
+    await page.goto(origin, { timeout: 30000, waitUntil: "domcontentloaded" });
+    await delay(5000);
+  }
+  let readLoad;
+  if (map) readLoad = await watchLoad(session, campaign);
+  await resetCoverage(session);
+  for (const item of actions) {
+    const [horizontal, vertical] = item.split(",").map(Number);
+    if (vertical) {
+      const position = { x: horizontal, y: vertical };
+      if (item === "400,320") policy = "advance";
+      const mouse = async (params: {
+        type: "mouseMoved" | "mousePressed" | "mouseReleased";
+        x: number;
+        y: number;
+        button?: "left";
+        clickCount?: number;
+      }) => {
+        const sent = session.send("Input.dispatchMouseEvent", params);
+        if (map) await delay(1);
+        await sent;
+      };
+      const click = async () => {
+        await mouse({
+          type: "mouseMoved",
+          ...position,
+        });
+        await delay(130);
+        await mouse({
+          type: "mousePressed",
+          button: "left",
+          clickCount: 1,
+          ...position,
+        });
+        if (map) await delay(17);
+        else await delay(90);
+        await mouse({
+          type: "mouseReleased",
+          button: "left",
+          clickCount: 1,
+          ...position,
+        });
+      };
+      if (map && item === "400,320") {
+        /** Keep the first dispatch budget paused until the authored POST finishes. */
+        await Promise.all([
+          page.waitForEvent("requestfinished", {
+            predicate: isMapRequest,
+            timeout: 15000,
+          }),
+          click(),
+        ]);
+      } else await click();
+    } else if (item === "name")
+      await session.send("Input.insertText", { text: "Observer" });
+    if (item === "map" && map) {
+      await page.keyboard.press("Control+a");
+      await page.keyboard.type(map.requestId);
+    }
+    if (item === "400,320") continue;
+    if (map) {
+      for (let frame = 0; frame < 4; frame++) await delay(100);
+    } else await delay(800);
+  }
+  /** Restore network-aware scheduling after the authored map POST has completed. */
+  if (map && !campaign) policy = "pauseIfNetworkFetchesPending";
+  const ready = ({ players, local, vehicle, standing, scene }) => {
+    const player = globalThis[players]?.[globalThis[local]];
+    if (currentLabel !== "gaming" || !player || !$e1lOco?.[2]) return false;
+    if (scene === "entry") return true;
+    return player[vehicle] === -1 && (scene === "fall" || player[standing]);
+  };
+  const fields = {
+    players: identifier("mens"),
+    local: identifier("MP_myid"),
+    vehicle: identifier("incar"),
+    standing: identifier("stand"),
+    scene: map ? "entry" : scene,
+  };
+  if (map) {
+    for (let attempt = 0; attempt < 240; attempt++) {
+      if (await page.evaluate(ready, fields)) break;
+      await delay(Math.ceil(1000 / rates[rate - 1]));
+    }
+    if (!(await page.evaluate(ready, fields)))
+      throw Error("Scene did not start");
+  } else await page.waitForFunction(ready, fields, { timeout: 15000 });
+  if (map) {
+    if (!served) throw Error("No test map request");
+    if (!campaign) parsed = await verifyParsed(page, map);
+  }
+  if (map && process.env.PB2_SCREENSHOT) {
+    const dispatches = 61;
+    const elapsed = [];
+    for (let index = 1; index <= dispatches; index++) {
+      if (index > 1) await delay(Math.ceil(1000 / rates[rate - 1]));
+      const current = await page.evaluate(
+        (delta) => ({ tick: $e1lOco[2], elapsed: globalThis[delta] }),
+        identifier("fps_delta"),
+      );
+      if (current.tick !== index || !Number.isInteger(current.elapsed))
+        throw Error("Missed screenshot dispatch " + JSON.stringify(current));
+      elapsed.push(current.elapsed);
+    }
+    const frame = await session.send("HeadlessExperimental.beginFrame", {
+      screenshot: { format: "png" },
+    });
+    if (await page.evaluate(() => $e1lOco[2]) !== dispatches)
+      throw Error("Screenshot advanced logic");
+    await writeFile(output + "/elapsed.txt", elapsed.join("\n"), { flag: "wx" });
+    await writeFile(output + "/original.png", Buffer.from(frame.screenshotData, "base64"), { flag: "wx" });
+  } else if (campaign && map && readLoad) {
+    await writeFile(output + "/static.json", JSON.stringify({
+      name: map.name, hash: map.hash, ...readLoad(),
+    }), {flag: "wx"});
+  } else {
+    let snapshots;
+    if (process.env.PB2_SNAPSHOTS === "1" && map)
+      snapshots = await captureWindows(session, output);
+    else if (process.env.PB2_SNAPSHOTS === "scan" && map)
+      snapshots = await scanWindows(session, output);
+    const trace = await record(
+      page,
+      session,
+      count,
+      rate,
+      lite,
+      scene,
+      parsed,
+      readLoad?.(),
+      snapshots,
+    );
+    await snapshots?.finish();
+    if (map) {
+      const hashes = projection(trace);
+      const reference = process.argv[8];
+      repeatability = {
+        ...hashes,
+        virtualTimeFromNavigation: true,
+        captureSeed,
+        compared: false,
+      };
+      if (reference) {
+        const previous = projection(
+          JSON.parse(await readFile(reference, "utf8")),
+        );
+        repeatability = {
+          ...repeatability,
+          compared: true,
+          initialMatches: previous.initial === hashes.initial,
+          projectionMatches: previous.projectedTrace === hashes.projectedTrace,
+        };
+        if (!repeatability.initialMatches || !repeatability.projectionMatches)
+          throw Error("Repeat projection differs");
+      }
+    }
+    console.log(
+      "ticks",
+      trace.initial.counter,
+      trace.ticks.at(-1)?.expected.counter,
+      "vehicle",
+      trace.initial.vehicle,
+      trace.ticks.at(-1)?.expected.vehicle,
+    );
+    if (
+      errors.some(
+        (error) =>
+          !error.startsWith("404 /cdn-cgi/") &&
+          !error.startsWith("404 /h5/index.php"),
+      ) ||
+      blocked.length
+    )
+      throw Error("Review blocked requests");
+    await writeFile(
+      output + "/" + scene + ".pb2trace",
+      JSON.stringify(trace) + "\n",
+      { flag: "wx" },
+    );
+  }
+  await finishCoverage(session,origin,output);
+  complete = true;
+} catch (error) {
+  if (!(error instanceof BootAnchorMismatch)) throw error;
+  anchor = error.message;
+  process.exitCode = BOOT_RETRY_STATUS;
+} finally {
+  await browser.close();
+  server.close();
+  await writeFile(
+    output + "/manifest.json",
+    JSON.stringify(
+      {
+        build,
+        version,
+        blocked,
+        errors,
+        actions,
+        parsed,
+        repeatability,
+        anchor,
+        complete,
+      },
+      null,
+      2,
+    ),
+  );
+}

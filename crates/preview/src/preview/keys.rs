@@ -1,0 +1,10 @@
+/// Original symbol spellings from `game/flash_export/skins.js:5,16,38,49,60,71,82,93,104`.
+pub(crate) const FOOT: &str = "FootLeg_instance_1";
+pub(crate) const SHIN: &str = "LowerLeg_instance_1";
+pub(crate) const HIP: &str = "Toe_copy_instance_1";
+pub(crate) const THIGH: &str = "UpperLeg_instance_1";
+pub(crate) const BODY: &str = "body_instance_1";
+pub(crate) const HEAD: &str = "head_instance_1";
+pub(crate) const GLOW: &str = "lowrerarm_copy_2_instance_1";
+pub(crate) const FOREARM: &str = "lowrerarm_copy_instance_1";
+pub(crate) const ARM: &str = "upperarm_instance_1";

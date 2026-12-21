@@ -1,0 +1,57 @@
+[package]
+name = "pb2_sim"
+version = "0.1.0"
+edition = "2024"
+publish = false
+autotests = false
+
+[features]
+debug-views = ["player-motion"]
+authored-world = ["wall-grid"]
+player-motion = ["authored-world", "floor-fall", "wall-grid", "bones"]
+default = ["trace-tests", "player-motion", "spawn-pose"]
+bones = []
+spawn-pose = ["bones", "dep:pb2_js_number", "pb2_js_number/number-semantics"]
+wall-grid = ["dep:pb2_js_number", "pb2_js_number/number-semantics"]
+floor-fall = ["offline-time"]
+offline-time = []
+trace-tests = []
+
+[[test]]
+name = "traces"
+required-features = ["trace-tests"]
+
+[lints]
+workspace = true
+
+[[test]]
+name = "draws"
+required-features = ["trace-tests"]
+
+[[test]]
+name = "floor"
+required-features = ["trace-tests", "floor-fall"]
+
+[dependencies]
+pb2_js_number = { workspace = true, optional = true }
+
+[[test]]
+name = "grid"
+required-features = ["trace-tests", "wall-grid"]
+
+[[test]]
+name = "bones"
+required-features = ["trace-tests", "bones"]
+
+[dev-dependencies]
+flate2.workspace = true
+serde_json.workspace = true
+serde = {version="1",features=["derive"]}
+
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+stats_alloc.workspace = true
+criterion.workspace = true
+
+[[test]]
+name = "allocation"
+required-features = ["player-motion", "trace-tests"]

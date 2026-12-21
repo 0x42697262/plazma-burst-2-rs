@@ -1,0 +1,93 @@
+import type { CDPSession } from "playwright-core";
+
+export const scenarios = [
+  "blade",
+  "clock",
+  "tap",
+  "aliases",
+  "limp",
+  "slow",
+  "kinetic",
+  "entry",
+  "fall",
+  "walk",
+  "jump",
+  "crouch",
+  "wall",
+];
+export function held(scene: string, step: number, count: number) {
+  const phase = Math.floor((step * 6) / count);
+  if (scene === "clock" && (step === 9 || step === 37)) return ["Z"];
+  if (scene === "tap") {
+    if (step === 8) return ["D", "W"];
+    if (phase < 3) return ["D"];
+  }
+  if (scene === "aliases" && step % 12 < 6)
+    return [
+      ["A", "ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", "Space"][phase],
+    ];
+  if (scene === "limp" && phase === 0) return ["X"];
+  if (scene === "limp" && phase === 3) return ["D", "X"];
+  if (scene === "kinetic" && phase < 2) return ["C"];
+  if (scene === "slow") {
+    if (step === 0 || step === 12) return ["Z"];
+    if (step === 24) return ["PageUp"];
+    if (step === 42) return ["PageDown"];
+    if (phase === 2) return ["D"];
+  }
+  if (scene === "walk") {
+    if (phase < 2) return ["D"];
+    if (phase >= 4) return ["A"];
+  }
+  if (scene === "jump") {
+    if (phase === 0) return ["W"];
+    if (phase === 4) return ["D", "W"];
+    if (phase >= 3) return ["D"];
+  }
+  if (scene === "crouch") {
+    if (phase < 2) return ["S"];
+    if (phase < 4) return ["S", "D"];
+  }
+  if (scene === "wall") {
+    if (phase < 4) return ["D"];
+    return ["W"];
+  }
+  return [];
+}
+
+const codes: Record<string, number> = {
+  Space: 32,
+  PageUp: 33,
+  PageDown: 34,
+  ArrowLeft: 37,
+  ArrowUp: 38,
+  ArrowRight: 39,
+  ArrowDown: 40,
+};
+export function virtualCode(key: string) {
+  return codes[key] ?? key.charCodeAt(0);
+}
+export async function transition(
+  session: CDPSession,
+  prior: string[],
+  next: string[],
+) {
+  for (const key of new Set([...prior, ...next])) {
+    if (prior.includes(key) === next.includes(key)) continue;
+    let type: "keyDown" | "keyUp" = "keyUp";
+    if (next.includes(key)) type = "keyDown";
+    let label = key;
+    let code = key;
+    if (key.length === 1) {
+      label = key.toLowerCase();
+      code = "Key" + key;
+    }
+    if (key === "Space") label = " ";
+    await session.send("Input.dispatchKeyEvent", {
+      type,
+      key: label,
+      code,
+      windowsVirtualKeyCode: virtualCode(key),
+    });
+  }
+}

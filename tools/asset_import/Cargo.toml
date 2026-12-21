@@ -1,0 +1,23 @@
+[package]
+name = "pb2_asset_import_cli"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+spawn-preview = ["sprite-sheets","dep:pb2_sim","pb2_preview/spawn-preview"]
+default = ["sprite-sheets"]
+sprite-sheets = ["dep:pb2_asset_import", "pb2_asset_import/sprite-sheets", "dep:pb2_preview", "pb2_preview/sprite-sheets"]
+
+[dependencies]
+pb2_preview = { workspace = true, optional = true }
+pb2_sim = { workspace = true, optional = true, features = ["spawn-pose","player-motion"] }
+pb2_asset_import = { workspace = true, optional = true }
+
+[[bin]]
+name = "pb2_asset_import_cli"
+path = "src/main.rs"
+required-features = ["sprite-sheets"]
+
+[lints]
+workspace = true

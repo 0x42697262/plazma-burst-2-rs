@@ -1,0 +1,127 @@
+import { sampleValues } from "#oracle/sample-values";
+import type { CDPSession } from "playwright-core";
+import { physicsScope } from "#oracle/physics-scope";
+import { writeFile } from "node:fs/promises";
+import { serialize } from "node:v8";
+import { gzipSync } from "node:zlib";
+
+const capacity = 200;
+
+/** Keep the first invocation and a deterministic reservoir over subsequent calls. */
+export function sampleSlot(ordinal: number) {
+  if (ordinal <= capacity) return ordinal - 1;
+  let hash = Math.imul(ordinal, 0x9e3779b1);
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+  const slot = 1 + ((hash >>> 0) % (ordinal - 1));
+  if (slot < capacity) return slot;
+}
+
+async function readReturn(session: CDPSession, remote, plan) {
+  if (remote.objectId) {
+    const result = await session.send("Runtime.callFunctionOn", {
+      objectId: remote.objectId,
+      functionDeclaration: `function() { return (${sampleValues.toString()})([this],[],${JSON.stringify(plan.properties)}); }`,
+      returnByValue: true, throwOnSideEffect: true,
+    });
+    if (result.exceptionDetails) throw Error("Unreadable return at " + plan.line);
+    return result.result.value;
+  }
+  let value = remote.value;
+  if (remote.unserializableValue !== undefined)
+    value = Number(remote.unserializableValue);
+  return sampleValues([value], [], []);
+}
+
+/** Keep return breakpoints active and pair recursive invocations by stack depth. */
+export async function watchFunctions(session: CDPSession, output: string) {
+  const active = new Map();
+  const pending = new Map();
+  const samples = new Map();
+  let failure;
+  let tick = 0;
+  for (const plan of physicsScope()) {
+    const point = await session.send("Debugger.setBreakpointByUrl", {
+      urlRegex: "/scripts/frame2[.]js",
+      lineNumber: plan.entry.line - 1,
+      columnNumber: plan.entry.column,
+    });
+    if (point.locations.length !== 1) throw Error("Missing entry " + plan.line);
+    active.set(point.breakpointId, { plan, entry: true });
+    const start = point.locations[0];
+    const { locations } = await session.send("Debugger.getPossibleBreakpoints", {
+      start, end: { scriptId: start.scriptId, lineNumber: plan.end },
+      restrictToFunction: true,
+    });
+    const lines = new Set([plan.last, ...plan.returns].map(site => site.line - 1));
+    for (const location of locations) {
+      if (location.type !== "return" && !lines.delete(location.lineNumber)) continue;
+      if (location.lineNumber === start.lineNumber &&
+          location.columnNumber === start.columnNumber) continue;
+      const stop = await session.send("Debugger.setBreakpoint", { location });
+      active.set(stop.breakpointId, { plan, entry: false });
+    }
+  }
+  async function paused(event) {
+    try {
+      const frame = event.callFrames[0];
+      const key = event.hitBreakpoints?.find(id => active.has(id));
+      if (!key) throw Error("Unexpected pause");
+      const { plan, entry } = active.get(key);
+      if (frame.functionName !== plan.name) throw Error("Wrong frame at " + plan.line);
+      const depth = event.callFrames.length;
+      if (entry) {
+        if (!samples.has(plan.line))
+          samples.set(plan.line, { count: 0, globals: plan.globals, pairs: [] });
+        const group = samples.get(plan.line);
+        const ordinal = ++group.count;
+        if (pending.has(depth)) throw Error("Unpaired entry at " + plan.line);
+        pending.set(depth, { plan, ordinal, slot: sampleSlot(ordinal) });
+      }
+      const current = pending.get(depth);
+      if (current?.plan !== plan) throw Error("Missing entry at " + plan.line);
+      if (frame.returnValue) pending.delete(depth);
+      if (current.slot === undefined || (!entry && !frame.returnValue)) return;
+      const keys = [...plan.properties.map(key => JSON.stringify(key)), ...plan.computed];
+      const result = await session.send("Debugger.evaluateOnCallFrame", {
+        callFrameId: frame.callFrameId, throwOnSideEffect: true,
+        expression: `(${sampleValues.toString()})([...arguments],[${plan.globals.join(",")}],[${keys.join(",")}].filter(key => typeof key === "string" || typeof key === "number"))`,
+        returnByValue: true, timeout: 3000,
+      });
+      if (result.exceptionDetails) throw Error("Unreadable values at " + plan.line);
+      if (entry) current.input = result.result.value;
+      if (frame.returnValue) {
+        const returned = await readReturn(session, frame.returnValue, plan);
+        const { ordinal, input, slot } = current;
+        samples.get(plan.line).pairs[slot] = {
+          ordinal, tick, input, output: result.result.value, returned,
+          returnLine: frame.location.lineNumber + 1,
+        };
+      }
+    } catch (error) {
+      failure ??= error;
+      await session.send("Debugger.setSkipAllPauses", { skip: true });
+    } finally {
+      await session.send("Debugger.resume");
+    }
+  }
+  session.on("Debugger.paused", paused);
+  async function finish() {
+    if (failure) throw failure;
+    if (pending.size) throw Error("Incomplete function samples");
+    session.off("Debugger.paused", paused);
+    for (const breakpointId of active.keys())
+      await session.send("Debugger.removeBreakpoint", { breakpointId });
+    const inputs = new Map();
+    const expected = new Map();
+    for (const [line, group] of samples) {
+      const { count, globals, pairs } = group;
+      pairs.sort((left, right) => left.ordinal - right.ordinal);
+      inputs.set(line, { count, globals, pairs: pairs.map(({ordinal, tick, input}) => ({ordinal, tick, input})) });
+      expected.set(line, pairs.map(({ordinal, output, returned, returnLine}) =>
+        ({ordinal, output, returned, returnLine})));
+    }
+    for (const [name, data] of [["inputs", inputs], ["expected", expected]])
+      await writeFile(output + "/" + name + ".bin.gz", gzipSync(serialize(data)), { flag: "wx" });
+  }
+  return { finish, tick(index: number) { tick = index; } };
+}

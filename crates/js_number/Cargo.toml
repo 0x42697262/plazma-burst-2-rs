@@ -1,0 +1,19 @@
+[package]
+name = "pb2_js_number"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+default = ["number-semantics"]
+number-semantics = ["dep:libm"]
+
+[dependencies]
+libm = { workspace = true, optional = true }
+
+[[test]]
+name = "browser"
+required-features = ["number-semantics"]
+
+[lints]
+workspace = true

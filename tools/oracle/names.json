@@ -1,0 +1,576 @@
+[
+  {
+    "identifier": "$НAlНc",
+    "name": "MP_myid",
+    "kind": "global",
+    "line": 2174,
+    "flash": 1107,
+    "evidence": "Selects local speed at 33276 and 29685"
+  },
+  {
+    "identifier": "$0Ме1А",
+    "name": "mens",
+    "kind": "global",
+    "line": 4691,
+    "flash": 2353,
+    "evidence": "Player loop tests io at 33274 and 29683"
+  },
+  {
+    "identifier": "$eсАeA",
+    "name": "playerstotal",
+    "kind": "global",
+    "line": 4712,
+    "flash": 2381,
+    "evidence": "Loop bound at 33273 and 29681"
+  },
+  {
+    "identifier": "$ll1lА",
+    "name": "GSPEED",
+    "kind": "global",
+    "line": 2439,
+    "flash": 1249,
+    "evidence": "Nonlocal player speed at 33279 and 29691"
+  },
+  {
+    "identifier": "$I00le",
+    "name": "GSPEED2",
+    "kind": "global",
+    "line": 2440,
+    "flash": 1251,
+    "evidence": "Local speed at 33277 and 29687"
+  },
+  {
+    "identifier": "$cAATе",
+    "name": "WSPEED",
+    "kind": "global",
+    "line": 2441,
+    "flash": 1253,
+    "evidence": "Third speed factor updated in timing routine"
+  },
+  {
+    "identifier": "$HсOМe",
+    "name": "fps_delta",
+    "kind": "global",
+    "line": 4157,
+    "flash": 1525,
+    "evidence": "Difference of successive timer readings at 5539 and 8589"
+  },
+  {
+    "identifier": "$HI1OH",
+    "name": "get_fps",
+    "kind": "function",
+    "line": 5535,
+    "flash": 8585,
+    "evidence": "Advances both timer samples before smoothing"
+  },
+  {
+    "identifier": "$0Мpеol",
+    "name": "PlayerLogic",
+    "kind": "function",
+    "line": 33269,
+    "flash": 29656,
+    "evidence": "Loops through active players before movement"
+  },
+  {
+    "identifier": "$cHIIH",
+    "name": "onEnterFrame",
+    "kind": "function",
+    "line": 38276,
+    "flash": 34146,
+    "evidence": "Calls player logic and timing at 38489 and 41605"
+  },
+  {
+    "identifier": "$ееААT",
+    "name": "LoadMap",
+    "kind": "function",
+    "line": 10515,
+    "flash": 12238,
+    "evidence": "Outer map initialization enclosing reset at 10522"
+  },
+  {
+    "identifier": "$TO1eH",
+    "name": "GotoMap",
+    "kind": "function",
+    "line": 19956,
+    "flash": 18412,
+    "evidence": "Assigns cmap request fields at 19990 and 18429"
+  },
+  {
+    "identifier": "$lMoе0е",
+    "name": "Physics",
+    "kind": "function",
+    "line": 25063,
+    "flash": 23034,
+    "evidence": "Advances atom positions using per-player speed"
+  },
+  {
+    "identifier": "$Il",
+    "name": "ax",
+    "kind": "global",
+    "line": 4537,
+    "flash": 2275,
+    "evidence": "Horizontal position integration at 25381"
+  },
+  {
+    "identifier": "$0OA",
+    "name": "ay",
+    "kind": "global",
+    "line": 4538,
+    "flash": 2277,
+    "evidence": "Vertical position integration at 25382"
+  },
+  {
+    "identifier": "$OTpc1",
+    "name": "atox",
+    "kind": "global",
+    "line": 4543,
+    "flash": 2283,
+    "evidence": "Horizontal speed term at 25381"
+  },
+  {
+    "identifier": "$IрТ0H",
+    "name": "atoy",
+    "kind": "global",
+    "line": 4544,
+    "flash": 2285,
+    "evidence": "Vertical speed term at 25382"
+  },
+  {
+    "identifier": "stand",
+    "name": "stand",
+    "kind": "property",
+    "line": 7698,
+    "flash": 32215,
+    "evidence": "Contact cleared before collision at 36020"
+  },
+  {
+    "identifier": "sit",
+    "name": "sit",
+    "kind": "property",
+    "line": 7699,
+    "flash": 32758,
+    "evidence": "Crouch reset at 36601"
+  },
+  {
+    "identifier": "$MОеМ1",
+    "name": "b_toe",
+    "kind": "property",
+    "line": 7785,
+    "flash": 9909,
+    "evidence": "Point creation order and matching offsets"
+  },
+  {
+    "identifier": "$НТсМТ",
+    "name": "b_leg1",
+    "kind": "property",
+    "line": 7789,
+    "flash": 9910,
+    "evidence": "Point creation order and matching offsets"
+  },
+  {
+    "identifier": "$р1eНM",
+    "name": "b_leg2",
+    "kind": "property",
+    "line": 7790,
+    "flash": 9911,
+    "evidence": "Point creation order and matching offsets"
+  },
+  {
+    "identifier": "$оОlТМ",
+    "name": "b_arm1",
+    "kind": "property",
+    "line": 7792,
+    "flash": 9912,
+    "evidence": "Point creation order and matching offsets"
+  },
+  {
+    "identifier": "$1O1lM",
+    "name": "b_arm2",
+    "kind": "property",
+    "line": 7793,
+    "flash": 9913,
+    "evidence": "Point creation order and matching offsets"
+  },
+  {
+    "identifier": "$рсOОА",
+    "name": "b_body",
+    "kind": "property",
+    "line": 7795,
+    "flash": 9914,
+    "evidence": "Point creation order and matching offsets"
+  },
+  {
+    "identifier": "$pМHHo",
+    "name": "b_head_start",
+    "kind": "property",
+    "line": 7801,
+    "flash": 9917,
+    "evidence": "Point creation order and matching offsets"
+  },
+  {
+    "identifier": "$e1IOМ",
+    "name": "b_head_end",
+    "kind": "property",
+    "line": 7802,
+    "flash": 9918,
+    "evidence": "Point creation order and matching offsets"
+  },
+  {
+    "identifier": "$сIоTТ",
+    "name": "lite",
+    "kind": "global",
+    "line": 2407,
+    "flash": null,
+    "evidence": "HTML5 Settings.js:452–453 selector"
+  },
+  {
+    "identifier": "$e0cо0",
+    "name": "rate",
+    "kind": "global",
+    "line": 1138,
+    "flash": null,
+    "evidence": "HTML5 Settings.js:452–453 selector"
+  },
+  {
+    "identifier": "$HНрНТ",
+    "name": "incar",
+    "kind": "property",
+    "line": 7755,
+    "flash": 9888,
+    "evidence": "Map vehicle index read at 12301–12311 and 13616–13622"
+  },
+  {
+    "identifier": "$eТоM",
+    "name": "positionHorizontal",
+    "kind": "property",
+    "key": "x",
+    "line": 12253,
+    "flash": 32212,
+    "evidence": "Indirect key from _strings.js:1 used for player integration at 36015–36016"
+  },
+  {
+    "identifier": "$рHОМ",
+    "name": "positionVertical",
+    "kind": "property",
+    "key": "y",
+    "line": 12254,
+    "flash": 32213,
+    "evidence": "Indirect key from _strings.js:1 used for player integration at 36015–36016"
+  },
+  {
+    "identifier": "$АсТOе",
+    "name": "velocityHorizontal",
+    "kind": "property",
+    "key": "tox",
+    "line": 7700,
+    "flash": 32212,
+    "evidence": "Indirect key from _strings.js:1 used for player integration at 36015–36016"
+  },
+  {
+    "identifier": "$МcеAH",
+    "name": "velocityVertical",
+    "kind": "property",
+    "key": "toy",
+    "line": 7701,
+    "flash": 32213,
+    "evidence": "Indirect key from _strings.js:1 used for player integration at 36015–36016"
+  },
+  {
+    "identifier": "$poToНA",
+    "name": "CACHED_MAPS",
+    "kind": "global",
+    "line": 19857,
+    "flash": 2761,
+    "evidence": "Cache hit in frame2.js:19975–19978 and MainTimeline.as:18418–18420"
+  },
+  {
+    "identifier": "$e1lOco",
+    "name": "tickStatistics",
+    "kind": "global",
+    "script": "main.js",
+    "line": 8,
+    "flash": null,
+    "evidence": "Lexical binding, element two increments after ENTER_FRAME at main.js:100,120"
+  },
+  {
+    "identifier": "$IcМMc",
+    "name": "lax",
+    "kind": "global",
+    "line": 4540,
+    "flash": 2279,
+    "evidence": "Atom arrays at 4537–4638 and 2275–2307, insertion at 7012–7062 and 9551–9566"
+  },
+  {
+    "identifier": "$MA0е1",
+    "name": "lay",
+    "kind": "global",
+    "line": 4541,
+    "flash": 2281,
+    "evidence": "Atom arrays at 4537–4638 and 2275–2307, insertion at 7012–7062 and 9551–9566"
+  },
+  {
+    "identifier": "$AМlоН",
+    "name": "aio",
+    "kind": "global",
+    "line": 4556,
+    "flash": 2287,
+    "evidence": "Atom arrays at 4537–4638 and 2275–2307, insertion at 7012–7062 and 9551–9566"
+  },
+  {
+    "identifier": "$о1oHМ",
+    "name": "aof",
+    "kind": "global",
+    "line": 4557,
+    "flash": 2289,
+    "evidence": "Atom arrays at 4537–4638 and 2275–2307, insertion at 7012–7062 and 9551–9566"
+  },
+  {
+    "identifier": "$оОlHT",
+    "name": "arad",
+    "kind": "global",
+    "line": 4623,
+    "flash": 2291,
+    "evidence": "Atom arrays at 4537–4638 and 2275–2307, insertion at 7012–7062 and 9551–9566"
+  },
+  {
+    "identifier": "around",
+    "name": "around",
+    "kind": "global",
+    "line": 4624,
+    "flash": 2293,
+    "evidence": "Atom arrays at 4537–4638 and 2275–2307, insertion at 7012–7062 and 9551–9566"
+  },
+  {
+    "identifier": "$оcMlO",
+    "name": "amat",
+    "kind": "global",
+    "line": 4625,
+    "flash": 2295,
+    "evidence": "Atom arrays at 4537–4638 and 2275–2307, insertion at 7012–7062 and 9551–9566"
+  },
+  {
+    "identifier": "$MАTАl",
+    "name": "atim",
+    "kind": "global",
+    "line": 4626,
+    "flash": 2297,
+    "evidence": "Atom arrays at 4537–4638 and 2275–2307, insertion at 7012–7062 and 9551–9566"
+  },
+  {
+    "identifier": "$еeсрo",
+    "name": "acollided",
+    "kind": "global",
+    "line": 4627,
+    "flash": 2299,
+    "evidence": "Atom arrays at 4537–4638 and 2275–2307, insertion at 7012–7062 and 9551–9566"
+  },
+  {
+    "identifier": "$lАоIО",
+    "name": "ainwater",
+    "kind": "global",
+    "line": 4628,
+    "flash": 2301,
+    "evidence": "Atom arrays at 4537–4638 and 2275–2307, insertion at 7012–7062 and 9551–9566"
+  },
+  {
+    "identifier": "$рeМрp",
+    "name": "ablood",
+    "kind": "global",
+    "line": 4629,
+    "flash": 2303,
+    "evidence": "Atom arrays at 4537–4638 and 2275–2307, insertion at 7012–7062 and 9551–9566"
+  },
+  {
+    "identifier": "$оОHMT",
+    "name": "aactive",
+    "kind": "global",
+    "line": 4630,
+    "flash": 2305,
+    "evidence": "Atom arrays at 4537–4638 and 2275–2307, insertion at 7012–7062 and 9551–9566"
+  },
+  {
+    "identifier": "$HTOОe",
+    "name": "ainwater_shape",
+    "kind": "global",
+    "line": 4638,
+    "flash": 2307,
+    "evidence": "Atom arrays at 4537–4638 and 2275–2307, insertion at 7012–7062 and 9551–9566"
+  },
+  {
+    "identifier": "$Т1eeе",
+    "name": "chtypa",
+    "kind": "global",
+    "line": 4668,
+    "flash": 2321,
+    "evidence": "Constraint arrays at 4668–4677 and 2321–2337, insertion at 7146–7167 and 9665–9687"
+  },
+  {
+    "identifier": "$HHeMo",
+    "name": "chP",
+    "kind": "global",
+    "line": 4669,
+    "flash": 2323,
+    "evidence": "Constraint arrays at 4668–4677 and 2321–2337, insertion at 7146–7167 and 9665–9687"
+  },
+  {
+    "identifier": "$МpeMo",
+    "name": "chC",
+    "kind": "global",
+    "line": 4670,
+    "flash": 2325,
+    "evidence": "Constraint arrays at 4668–4677 and 2321–2337, insertion at 7146–7167 and 9665–9687"
+  },
+  {
+    "identifier": "$cТеМо",
+    "name": "chdef",
+    "kind": "global",
+    "line": 4671,
+    "flash": 2327,
+    "evidence": "Constraint arrays at 4668–4677 and 2321–2337, insertion at 7146–7167 and 9665–9687"
+  },
+  {
+    "identifier": "$еMрAе",
+    "name": "chdamp",
+    "kind": "global",
+    "line": 4672,
+    "flash": 2329,
+    "evidence": "Constraint arrays at 4668–4677 and 2321–2337, insertion at 7146–7167 and 9665–9687"
+  },
+  {
+    "identifier": "$НOрНр",
+    "name": "chio",
+    "kind": "global",
+    "line": 4673,
+    "flash": 2331,
+    "evidence": "Constraint arrays at 4668–4677 and 2321–2337, insertion at 7146–7167 and 9665–9687"
+  },
+  {
+    "identifier": "$lМleO",
+    "name": "chtsilp",
+    "kind": "global",
+    "line": 4674,
+    "flash": 2333,
+    "evidence": "Constraint arrays at 4668–4677 and 2321–2337, insertion at 7146–7167 and 9665–9687"
+  },
+  {
+    "identifier": "$pООро",
+    "name": "atotal",
+    "kind": "global",
+    "line": 4676,
+    "flash": 2335,
+    "evidence": "Constraint arrays at 4668–4677 and 2321–2337, insertion at 7146–7167 and 9665–9687"
+  },
+  {
+    "identifier": "$0lHре",
+    "name": "chtotal",
+    "kind": "global",
+    "line": 4677,
+    "flash": 2337,
+    "evidence": "Constraint arrays at 4668–4677 and 2321–2337, insertion at 7146–7167 and 9665–9687"
+  },
+  {
+    "identifier": "$Oeoо0",
+    "name": "key_fall",
+    "kind": "global",
+    "line": 4745,
+    "flash": 2455,
+    "evidence": "X down at 27402–27403 and up at 27806–27807, Flash 25072–25074"
+  },
+  {
+    "identifier": "$eO1Мс",
+    "name": "key_alt",
+    "kind": "global",
+    "line": 4741,
+    "flash": 2449,
+    "evidence": "Z and Page key debounce at 27405–27409, Flash 25076–25082"
+  },
+  {
+    "identifier": "$1НeOO",
+    "name": "timeshift",
+    "kind": "global",
+    "line": 4753,
+    "flash": 2465,
+    "evidence": "Single-player toggle at 27411–27430, Flash 25083–25102"
+  },
+  {
+    "identifier": "$eTeАO",
+    "name": "key_left",
+    "kind": "global",
+    "line": 4735,
+    "flash": 2437,
+    "evidence": "Keyboard flags in frame2.js:27189–27488 and Flash 24915–25160"
+  },
+  {
+    "identifier": "$рНcpо",
+    "name": "key_right",
+    "kind": "global",
+    "line": 4736,
+    "flash": 2439,
+    "evidence": "Keyboard flags in frame2.js:27189–27488 and Flash 24915–25160"
+  },
+  {
+    "identifier": "$Т0Tlс",
+    "name": "key_up",
+    "kind": "global",
+    "line": 4737,
+    "flash": 2441,
+    "evidence": "Keyboard flags in frame2.js:27189–27488 and Flash 24915–25160"
+  },
+  {
+    "identifier": "$0eеAT",
+    "name": "key_down",
+    "kind": "global",
+    "line": 4738,
+    "flash": 2443,
+    "evidence": "Keyboard flags in frame2.js:27189–27488 and Flash 24915–25160"
+  },
+  {
+    "identifier": "$MрAОО",
+    "name": "key_grenade",
+    "kind": "global",
+    "line": 4739,
+    "flash": 2445,
+    "evidence": "Keyboard flags in frame2.js:27189–27488 and Flash 24915–25160"
+  },
+  {
+    "identifier": "$AОHMT",
+    "name": "key_pick",
+    "kind": "global",
+    "line": 4740,
+    "flash": 2447,
+    "evidence": "Keyboard flags in frame2.js:27189–27488 and Flash 24915–25160"
+  },
+  {
+    "identifier": "$lo0Тр",
+    "name": "key_grab",
+    "kind": "global",
+    "line": 4743,
+    "flash": 2451,
+    "evidence": "V or Backspace at 27302–27303, Flash 25003–25005, item release at 35436–35447"
+  },
+  {
+    "identifier": "$pllсTc",
+    "name": "PhysHit",
+    "kind": "function",
+    "line": 24281,
+    "flash": 22448,
+    "evidence": "Contact response called by Physics at frame2.js:25063 onward"
+  },
+  {
+    "identifier": "$1oOоI",
+    "name": "key_kinetic",
+    "kind": "global",
+    "line": 4744,
+    "flash": 2453,
+    "evidence": "C at 27494–27498, Flash 25165–25170"
+  },
+  {
+    "identifier": "$OOeрcc",
+    "name": "logicDeadline",
+    "kind": "global",
+    "script": "main.js",
+    "line": 62,
+    "flash": null,
+    "evidence": "Next logic dispatch time: compared at main.js:91, clamped to t-1000 at 145–146, stepped by the rate interval at 148–149"
+  }
+]

@@ -1,0 +1,19 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  workspace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - uses: bytecodealliance/actions/wasmtime/setup@9152e710e9f7182e4c29ad218e4f335a7b203613
+        with:
+          version: "51.0.0"
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+      - run: rustup target add wasm32-wasip1
+      - run: npm ci --ignore-scripts
+      - run: sh tools/ci.sh

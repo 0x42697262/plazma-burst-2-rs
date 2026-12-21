@@ -1,0 +1,22 @@
+[package]
+name = "pb2_map_format"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+default = []
+campaign = ["dep:serde_json", "dep:pb2_sim", "pb2_sim/player-motion"]
+play = ["campaign"]
+
+[dependencies]
+pb2_sim = {workspace=true, optional=true}
+serde_json = {workspace = true, optional = true}
+
+[[bin]]
+name = "campaign_inventory"
+path = "src/main.rs"
+required-features = ["campaign"]
+
+[lints]
+workspace = true

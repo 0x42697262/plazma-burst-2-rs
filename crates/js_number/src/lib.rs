@@ -1,0 +1,15 @@
+//! Pure binary64 operations for matching browser numeric behavior.
+//! Uses core and libm for deterministic arithmetic without a script runtime.
+#![no_std]
+#![forbid(unsafe_code)]
+#[cfg(feature = "number-semantics")]
+mod angle;
+
+#[cfg(feature = "number-semantics")]
+mod constants;
+
+#[cfg(feature = "number-semantics")]
+mod number;
+
+#[cfg(feature = "number-semantics")]
+pub use crate::number::{js_atan2, js_cos, js_floor, js_round, js_sin, js_sqrt, to_int32};

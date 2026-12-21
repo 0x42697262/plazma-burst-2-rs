@@ -1,0 +1,16 @@
+[package]
+name = "pb2_asset_import"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+default = ["sprite-sheets"]
+sprite-sheets = ["dep:png", "dep:serde_json"]
+
+[dependencies]
+png = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+
+[lints]
+workspace = true
