@@ -121,7 +121,7 @@
     "translated": "crates/game/src/player_logic.rs::rotate"
   },
   "frame2.js:33269:0": {
-    "dead_candidate": "branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; catch blocks at 35276-35282 and 35310-35316 guard code that cannot throw; fire_pending ($pо1НО) at 35427-35432 is only ever set false; function translation in progress (33276-35509 and 37836-37844 done; 35510-37835 and trigger execution at 33818 and 35405 not translated)"
+    "dead_candidate": "branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; catch blocks at 35276-35282 and 35310-35316 guard code that cannot throw; fire_pending ($pо1НО) at 35427-35432 is only ever set false; function translation in progress (33276-36298 and 37836-37844 done; 36300-37835 and trigger execution at 33818, 35405 and 35540 not translated)"
   },
   "frame2.js:15710:0": {
     "translated": "crates/game/src/alert.rs::alerted"

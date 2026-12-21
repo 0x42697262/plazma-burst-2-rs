@@ -107,8 +107,8 @@ pub fn prepare_shot(
 }
 
 /// `!mc2.isplayer||(guns[mc.curwea].picken_by===mp_myid&&!mp_spectator)
-/// ||!mp_mode`, where `mc2` is whatever the global holds: a gun has no
-/// `isplayer`. `None` while `mc2` holds a value this crate does not
+/// ||!mp_mode`, where `mc2` is whatever the global holds: a gun or a
+/// barrel has no `isplayer`. `None` while `mc2` holds a value this crate does not
 /// model, where reading `isplayer` of `undefined` would throw.
 ///
 /// Original: condition in `$0Мpеol`, game/scripts/frame2.js:35441–35441
@@ -116,7 +116,7 @@ pub fn prepare_shot(
 fn may_drop(state: &State, world: &World, mover: &Player) -> Option<bool> {
     let subject_is_player = match state.mc2? {
         Subject::Character(other) => world.mens.get(other)?.isplayer,
-        Subject::Gun(_) => false,
+        Subject::Gun(_) | Subject::Barrel(_) => false,
     };
     if !subject_is_player {
         return Some(true);

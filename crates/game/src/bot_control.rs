@@ -1254,7 +1254,8 @@ fn share_hunt_with(
 }
 
 /// What `mc2` reads as at frame2.js:34579: a gun has no `dying`, `hea`,
-/// `incar` or `dead`, which read `undefined` (NaN in comparisons).
+/// `incar` or `dead`, and a barrel no `dying`, `io`, `incar` or `dead`,
+/// which read `undefined` (NaN in comparisons).
 #[derive(Debug, Clone, Copy)]
 struct HuntedView {
     is_dying: bool,
@@ -1280,6 +1281,13 @@ fn hunted_view(state: &State, world: &World) -> Option<HuntedView> {
             is_dying: false,
             io: world.guns.get(index)?.io,
             hea: f64::NAN,
+            incar: f64::NAN,
+            is_dead: false,
+        }),
+        Subject::Barrel(index) => Some(HuntedView {
+            is_dying: false,
+            io: false,
+            hea: world.barrels.get(index)?.hea,
             incar: f64::NAN,
             is_dead: false,
         }),

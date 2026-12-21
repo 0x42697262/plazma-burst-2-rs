@@ -1,0 +1,372 @@
+//! The step and contacts of `PlayerLogic` (frame2.js:36015–36298) with
+//! doors, barrels and vehicles, on worlds built by hand. The finished
+//! scene captures have no door or barrel and only vehicles of kind 6,
+//! which no contact touches, so these pin the globals each `Collision`
+//! call is given (`cx`, `xx`, `cy`, `yy`, `xx2`, `yy2`, `ok3`, `x4`,
+//! `y4`, the loop variables `i2`, `i3`, `i4` and `mc2`), worked out by
+//! hand from the original's statements.
+#![cfg(feature = "physics")]
+#![expect(
+    clippy::indexing_slicing,
+    clippy::float_cmp,
+    reason = "Hand-built worlds of fixed size, compared exactly as the original computes"
+)]
+
+use pb2_game::atom::{Atoms, Barrel, Vehicle, World};
+use pb2_game::contact::{Events, Player, State, Subject};
+use pb2_game::motion::update_motion;
+use pb2_game::spatial::Door;
+
+/// A character standing at (0, 145), scale 1, no crouch, on foot.
+fn character() -> Player {
+    Player {
+        io: true,
+        isplayer: true,
+        hea: 100.0,
+        hmax: 100.0,
+        incar: -1.0,
+        stability: 1.0,
+        scale: 1.0,
+        position_horizontal: 0.0,
+        position_vertical: 145.0,
+        ..Player::default()
+    }
+}
+
+/// Gravity 0.5, width 10, crouch height 14, unit speeds, an empty grid.
+fn state() -> State {
+    let mut state = State {
+        mc: Some(0),
+        gravity: 0.5,
+        thispulspeed: 1.0,
+        player_width: 10.0,
+        sitmax: 14.0,
+        gspeed: 1.0,
+        gspeed2: 1.0,
+        i4: 9.0,
+        ..State::default()
+    };
+    state.spatial.near_box_bsp_stepsize = 100.0;
+    state
+}
+
+fn world(atoms: Atoms) -> World {
+    World {
+        atoms,
+        mens: vec![character()],
+        ..World::default()
+    }
+}
+
+fn run(state: &mut State, world: &mut World) {
+    let mut events = Events::default();
+    assert_eq!(update_motion(state, world, &mut events, 0.0), Some(()));
+    assert!(events.0.is_empty(), "{:?}", events.0);
+}
+
+/// The arguments of the last `Collision` call: `cx`, `xx`, `cy`, `yy`,
+/// `xx2`, `yy2`, `x4`, `y4`.
+fn arguments(state: &State) -> [f64; 8] {
+    [
+        state.cx, state.xx, state.cy, state.yy, state.xx2, state.yy2, state.x4, state.y4,
+    ]
+}
+
+#[test]
+fn a_door_moves_its_box_with_its_speed() {
+    let mut state = state();
+    state.doorstotal = 1.0;
+    state.doors = vec![Door {
+        position_horizontal: 300.0,
+        position_vertical: 0.0,
+        width: 50.0,
+        height: 20.0,
+        tox: 1.0,
+        toy: 2.0,
+    }];
+    let mut world = world(Atoms::default());
+    run(&mut state, &mut world);
+    assert_eq!(
+        arguments(&state),
+        [290.0, 360.0, 0.0, 102.0, 50.0, 20.0, 1.0, 2.0]
+    );
+    assert_eq!(state.i2, 0.0, "the barrel loop resets i2");
+    assert!(state.ok3);
+    assert!(!state.ok2);
+    assert_eq!(world.mens[0].toy, 0.5);
+}
+
+#[test]
+fn an_intact_barrel_is_a_box_widened_by_half_its_speed() {
+    let mut state = state();
+    state.barrelstotal = 1.0;
+    let mut world = world(Atoms {
+        atox: vec![2.0, 4.0],
+        atoy: vec![-1.0, -3.0],
+        ..Atoms::default()
+    });
+    world.barrels = vec![Barrel {
+        hea: 15.0,
+        position_horizontal: 500.0,
+        position_vertical: 0.0,
+        b_left_top: 0.0,
+        b_right_bottom: 1.0,
+        ..Barrel::default()
+    }];
+    run(&mut state, &mut world);
+    assert_eq!(
+        arguments(&state),
+        [481.5, 518.5, -16.0, 98.0, 20.0, 30.0, 3.0, -2.0]
+    );
+    assert!(state.ok3);
+    assert_eq!(state.mc2, Some(Subject::Barrel(0)));
+    assert_eq!(state.i2, 1.0);
+}
+
+/// A broken barrel's moving upper half: its box's bottom subtracts half
+/// the vertical speed (frame2.js:36152); the slow lower half leaves `x4`
+/// and `y4` at its own means.
+#[test]
+fn a_broken_barrel_upper_half_subtracts_its_speed_from_its_bottom() {
+    let mut state = state();
+    state.barrelstotal = 1.0;
+    let mut world = world(Atoms {
+        ax: vec![10.0, 30.0, 0.0, 0.0],
+        ay: vec![40.0, 60.0, 0.0, 0.0],
+        atox: vec![3.0, 3.0, 0.0, 0.0],
+        atoy: vec![1.0, 1.0, 0.0, 0.0],
+        ..Atoms::default()
+    });
+    world.barrels = vec![Barrel {
+        hea: 0.0,
+        b_left_top: 0.0,
+        b_right1: 1.0,
+        b_left_bottom: 2.0,
+        b_right2: 3.0,
+        ..Barrel::default()
+    }];
+    run(&mut state, &mut world);
+    assert_eq!(
+        arguments(&state),
+        [8.5, 31.5, 39.5, 141.5, 20.0, 20.0, 0.0, 0.0]
+    );
+    assert!(!state.ok3);
+}
+
+/// The moving lower half adds half the vertical speed to its bottom
+/// (frame2.js:36164); the slow upper half makes no call.
+#[test]
+fn a_broken_barrel_lower_half_adds_its_speed_to_its_bottom() {
+    let mut state = state();
+    state.barrelstotal = 1.0;
+    let mut world = world(Atoms {
+        ax: vec![0.0, 0.0, 100.0, 200.0],
+        ay: vec![0.0, 0.0, 10.0, 30.0],
+        atox: vec![1.0, 1.0, 5.0, 3.0],
+        atoy: vec![1.0, 1.0, -4.0, -2.0],
+        ..Atoms::default()
+    });
+    world.barrels = vec![Barrel {
+        hea: 0.0,
+        b_left_top: 0.0,
+        b_right1: 1.0,
+        b_left_bottom: 2.0,
+        b_right2: 3.0,
+        ..Barrel::default()
+    }];
+    run(&mut state, &mut world);
+    assert_eq!(
+        arguments(&state),
+        [138.0, 162.0, 8.5, 113.5, 20.0, 20.0, 4.0, -3.0]
+    );
+    assert!(!state.ok3);
+}
+
+#[test]
+fn a_two_atom_vehicle_is_touched_at_b_c_then_b_c1() {
+    let mut state = state();
+    state.vehiclestotal = 1.0;
+    let mut world = world(Atoms {
+        ax: vec![1000.0, 2000.0],
+        ay: vec![0.0, 0.0],
+        atox: vec![1.5, -2.0],
+        atoy: vec![0.5, -1.0],
+        arad: vec![10.0, 20.0],
+        ..Atoms::default()
+    });
+    world.vehicles = vec![Vehicle {
+        io: true,
+        typ: 7.0,
+        b_c: 0.0,
+        b_c1: 1.0,
+        ..Vehicle::default()
+    }];
+    run(&mut state, &mut world);
+    assert_eq!(
+        arguments(&state),
+        [1968.0, 2032.0, -21.0, 103.0, 40.0, 40.0, -2.0, -1.0]
+    );
+    assert_eq!((state.i2, state.i3, state.i4), (1.0, 1.0, 2.0));
+    assert!(state.ok3);
+}
+
+/// Kind 1 widens each box by half its atom's speed, its last atom being
+/// `b_w2b`.
+#[test]
+fn a_legged_vehicle_adds_half_the_speed_of_seven_atoms() {
+    let mut state = state();
+    state.vehiclestotal = 1.0;
+    let mut world = world(Atoms {
+        ax: vec![1000.0, 1100.0, 1200.0, 1300.0, 1400.0, 1500.0, 1600.0],
+        ay: vec![0.0; 7],
+        atox: vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0],
+        atoy: vec![-1.0, -2.0, -3.0, -4.0, -5.0, -6.0, -7.0],
+        arad: vec![5.0; 7],
+        ..Atoms::default()
+    });
+    world.vehicles = vec![Vehicle {
+        io: true,
+        typ: 1.0,
+        b_w1: 0.0,
+        b_w2: 1.0,
+        b_p1: 2.0,
+        b_p2: 3.0,
+        b_p3: 4.0,
+        b_w1b: 5.0,
+        b_w2b: 6.0,
+        ..Vehicle::default()
+    }];
+    run(&mut state, &mut world);
+    assert_eq!(
+        arguments(&state),
+        [1581.5, 1618.5, -8.5, 90.5, 10.0, 10.0, 7.0, -7.0]
+    );
+    assert_eq!((state.i2, state.i4), (6.0, 7.0));
+}
+
+/// A wheeled vehicle adds the whole speed; its last atom is `b_w2b`.
+#[test]
+fn a_wheeled_vehicle_adds_the_whole_speed_of_seven_atoms() {
+    let mut state = state();
+    state.vehiclestotal = 1.0;
+    let mut world = world(Atoms {
+        ax: vec![1000.0, 1100.0, 1200.0, 1300.0, 1400.0, 1500.0, 1600.0],
+        ay: vec![0.0; 7],
+        atox: vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0],
+        atoy: vec![-1.0, -2.0, -3.0, -4.0, -5.0, -6.0, -7.0],
+        arad: vec![5.0; 7],
+        ..Atoms::default()
+    });
+    world.vehicles = vec![Vehicle {
+        io: true,
+        typ: 0.0,
+        b_w1: 0.0,
+        b_w2: 1.0,
+        b_c: 2.0,
+        b_c2: 3.0,
+        b_c3: 4.0,
+        b_w1b: 5.0,
+        b_w2b: 6.0,
+        ..Vehicle::default()
+    }];
+    run(&mut state, &mut world);
+    assert_eq!(
+        arguments(&state),
+        [1578.0, 1622.0, -12.0, 94.0, 10.0, 10.0, 7.0, -7.0]
+    );
+    assert_eq!((state.i2, state.i4), (6.0, 7.0));
+}
+
+/// A rope, a dead kind 3, a vehicle out of use and kind 6 make no call;
+/// `x4` keeps the 0 of frame2.js:36049 and `i4` its earlier value.
+#[test]
+fn ropes_dead_drones_and_unused_vehicles_are_not_touched() {
+    let mut state = state();
+    state.vehiclestotal = 4.0;
+    let mut world = world(Atoms {
+        ax: vec![1000.0],
+        ay: vec![0.0],
+        atox: vec![1.0],
+        atoy: vec![1.0],
+        arad: vec![5.0],
+        ..Atoms::default()
+    });
+    world.vehicles = vec![
+        Vehicle {
+            io: true,
+            typ: 2.0,
+            ..Vehicle::default()
+        },
+        Vehicle {
+            io: true,
+            typ: 3.0,
+            dead: true,
+            ..Vehicle::default()
+        },
+        Vehicle {
+            io: false,
+            typ: 4.0,
+            ..Vehicle::default()
+        },
+        Vehicle {
+            io: true,
+            typ: 6.0,
+            ..Vehicle::default()
+        },
+    ];
+    run(&mut state, &mut world);
+    assert_eq!((state.x4, state.i4, state.i3), (0.0, 9.0, 4.0));
+    assert!(state.ok3);
+}
+
+/// A character whose feet are inside the top of a living drone's atom
+/// lands on it: `Collision` sets `ok2`, stands it 1 below the box's top
+/// and sets `ry`; not pinned (`retuy` is 0), it keeps its stability.
+#[test]
+fn a_character_lands_on_a_living_drone() {
+    let mut state = state();
+    state.vehiclestotal = 1.0;
+    let mut world = world(Atoms {
+        ax: vec![0.0],
+        ay: vec![150.0],
+        atox: vec![0.0],
+        atoy: vec![0.0],
+        arad: vec![10.0],
+        ..Atoms::default()
+    });
+    world.vehicles = vec![Vehicle {
+        io: true,
+        typ: 3.0,
+        b_c: 0.0,
+        ..Vehicle::default()
+    }];
+    run(&mut state, &mut world);
+    assert_eq!(
+        arguments(&state),
+        [-20.0, 20.0, 140.0, 242.0, 20.0, 20.0, 0.0, 0.0]
+    );
+    let mover = &world.mens[0];
+    assert_eq!(mover.position_vertical, 141.0);
+    assert_eq!(mover.toy, 0.0);
+    assert!(mover.stand);
+    assert!(state.ok2);
+    assert_eq!((state.ry, state.retuy), (1.0, 0.0));
+    assert_eq!(mover.stability, 1.0);
+}
+
+/// An unstable character or one in a vehicle makes no contact.
+#[test]
+fn unstable_or_driving_characters_skip_the_contacts() {
+    for (stability, incar) in [(-0.5, -1.0), (1.0, 0.0)] {
+        let mut state = state();
+        state.x4 = 7.0;
+        let mut world = world(Atoms::default());
+        world.mens[0].stability = stability;
+        world.mens[0].incar = incar;
+        run(&mut state, &mut world);
+        assert_eq!(state.x4, 7.0);
+        assert_eq!(world.mens[0].position_vertical, 145.0);
+        assert_eq!(world.mens[0].toy, 0.5);
+        assert!(!world.mens[0].stand);
+    }
+}

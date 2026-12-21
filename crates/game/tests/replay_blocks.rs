@@ -421,9 +421,50 @@ fn compare(label: &str, path: &str, expected: &Value, actual: &Value) {
     }
 }
 
+/// Properties of a character only `spawn_player_immediately`
+/// (frame2.js:24126–24272, not translated) writes among the callees the
+/// samples record: its colors, joints, models and names. A replay in
+/// which the original spawned a character fails on them.
+const SPAWN_ASIDE: [&str; 33] = [
+    "blood_red",
+    "blood_green",
+    "blood_blue",
+    "ch_leg1_max",
+    "ch_leg2_max",
+    "ch_leg1_damp",
+    "ch_leg2_damp",
+    "ch_body_ang1",
+    "ch_body_ang2",
+    "ch_body",
+    "ch_spine",
+    "$еТр1O",
+    "info",
+    "palette",
+    "mdl_leg1_upper",
+    "mdl_leg1_middle",
+    "mdl_leg1_lower",
+    "mdl_leg2_upper",
+    "mdl_leg2_middle",
+    "mdl_leg2_lower",
+    "mdl_arm1_upper",
+    "mdl_arm1_lower",
+    "mdl_arm2_upper",
+    "mdl_arm2_lower",
+    "mdl_toe",
+    "mdl_body",
+    "mdl_head",
+    "blending",
+    "graphics",
+    "nickname",
+    "login",
+    "voice_channel",
+    "transform",
+];
+
 /// Properties of a character that are no plain field of [`Player`]: its
 /// part clips (the arms' psi blades are read apart), its voice lists, its
-/// death trigger, its clip frame and its methods.
+/// death trigger, its clip frame, its methods and what only its spawn
+/// writes ([`SPAWN_ASIDE`]).
 fn is_kept_aside(key: &str, value: &Value) -> bool {
     matches!(
         key,
@@ -435,6 +476,7 @@ fn is_kept_aside(key: &str, value: &Value) -> bool {
             | "total_frames"
             | "rotation"
     ) || DISPLAY_EVENT_KEYS.contains(&key)
+        || SPAWN_ASIDE.contains(&key)
         || value.is_object()
         || value == &json!(["function"])
 }
@@ -709,6 +751,9 @@ fn replay_prepare_shot() -> ReplayResult<()> {
                         expected,
                         player_slots(world.mens.get_mut(other).ok_or("character")?),
                     )?,
+                    Some(Subject::Barrel(_)) => {
+                        return Err(format!("{label}: mc2 became a barrel").into());
+                    }
                     None => input.get("mc2").cloned().unwrap_or(Value::Null),
                 },
                 "guns" => Value::Array(
@@ -1348,6 +1393,9 @@ fn replay_control_bot() -> ReplayResult<()> {
                             expected,
                             world.mens.get_mut(other).ok_or("character")?,
                         )?,
+                        Some(Subject::Barrel(_)) => {
+                            return Err(format!("{label}: mc2 became a barrel").into());
+                        }
                         None => before.clone(),
                     },
                     "arad" => hexes(&world.atoms.arad),
@@ -1548,6 +1596,51 @@ fn fire_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
         ("cy", &mut state.cy),
         ("vertical_contact", &mut state.vertical_contact),
         ("game_scale", &mut state.game_scale),
+        ("gravity", &mut state.gravity),
+        ("sitmax", &mut state.sitmax),
+        ("player_width", &mut state.player_width),
+        ("fall_impact_height", &mut state.fall_impact_height),
+        (
+            "global_fall_sensitivity_mult",
+            &mut state.global_fall_sensitivity_mult,
+        ),
+        (
+            "global_fall_damage_mult",
+            &mut state.global_fall_damage_mult,
+        ),
+        (
+            "global_fall_damage_mult_limbs",
+            &mut state.global_fall_damage_mult_limbs,
+        ),
+        ("global_regen_delay", &mut state.global_regen_delay),
+        ("global_regen_speed", &mut state.global_regen_speed),
+        ("game_mode", &mut state.game_mode),
+        ("wall_hit", &mut state.wall_hit),
+        ("gspeed", &mut state.gspeed),
+        ("gspeed2", &mut state.gspeed2),
+        ("retux", &mut state.retux),
+        ("retuy", &mut state.retuy),
+        ("rx", &mut state.rx),
+        ("ry", &mut state.ry),
+        ("x4", &mut state.x4),
+        ("y4", &mut state.y4),
+        ("yy2", &mut state.yy2),
+        ("i4", &mut state.i4),
+        ("vehiclestotal", &mut state.vehiclestotal),
+        ("barrelstotal", &mut state.barrelstotal),
+        ("owner_base_players", &mut state.owner_base_players),
+        ("screen_y", &mut state.screen_y),
+        ("near_box_bsp_left", &mut state.spatial.near_box_bsp_left),
+        ("near_box_bsp_top", &mut state.spatial.near_box_bsp_top),
+        (
+            "near_box_bsp_stepsize",
+            &mut state.spatial.near_box_bsp_stepsize,
+        ),
+        ("near_box_bsp_width", &mut state.spatial.near_box_bsp_width),
+        (
+            "near_box_bsp_height",
+            &mut state.spatial.near_box_bsp_height,
+        ),
     ]
 }
 
@@ -1572,6 +1665,14 @@ fn fire_flags(state: &mut State) -> Vec<(&'static str, &mut bool)> {
         ("open_top", &mut state.open_top),
         ("casual_mode", &mut state.casual_mode),
         ("violence", &mut state.violence),
+        ("ok", &mut state.ok),
+        ("ok2", &mut state.ok2),
+        ("ok3", &mut state.ok3),
+        ("hup", &mut state.hup),
+        ("fall_impact_stability", &mut state.fall_impact_stability),
+        ("lite_phys", &mut state.lite_phys),
+        ("force_custom_map", &mut state.force_custom_map),
+        ("hints", &mut state.hints),
     ]
 }
 
@@ -1637,10 +1738,10 @@ fn fire_bools(world: &mut World) -> Vec<(&'static str, &mut Vec<bool>)> {
 /// Globals of the fire block a replay leaves as they were: display
 /// objects (but for the number of children of the layers a bullet clip
 /// is added to), sounds, the method table `Event`, the trace's fixed limit,
-/// lists no callee of a gun or sword shot changes, the vehicles and the
-/// interpolation samples, and the `var` locals of the shot correction,
-/// which are written before they are read.
-const FIRE_UNCHANGED: [&str; 19] = [
+/// the water damage's cause `acid` (frame2.js:4791), lists no callee of a
+/// gun or sword shot changes and the interpolation samples, and the `var`
+/// locals of the shot correction, which are written before they are read.
+const FIRE_UNCHANGED: [&str; 18] = [
     "game",
     "graphics_3d_front",
     "s_psi1",
@@ -1648,8 +1749,7 @@ const FIRE_UNCHANGED: [&str; 19] = [
     "s_psi3",
     "Event",
     "thin_rectangle_limit",
-    "vehicles",
-    "doors",
+    "acid",
     "mp_myspecials",
     "mp_specials",
     "temp_keep_dmg_belows",
@@ -1661,6 +1761,76 @@ const FIRE_UNCHANGED: [&str; 19] = [
     "voice",
     "error",
 ];
+
+/// Globals of the callees of `hurt` and of the contacts that this crate
+/// emits as events or has not translated, which the samples of the
+/// blocks from 36015 on record: `hurt_my_player`'s screen edges and
+/// beeps (frame2.js:15581), the death screen, `effect`'s slots (6101), `inc_badge`'s
+/// stats, and `spawn_player_immediately`'s joints and atom hash (24126).
+/// A replay requires them unchanged, so a sample in which the original
+/// ran one of those fails on them.
+const CALLEE_UNCHANGED: [&str; 42] = [
+    "BEEP_ON_DEATH",
+    "darkness",
+    "BEEP_ON_LOW_HEALTH",
+    "Blending",
+    "atom_hash_cell_size",
+    "atom_hash_cells",
+    "badge_reached",
+    "badge_stat",
+    "badge_stat_max",
+    "badges_enabled",
+    "chdamp",
+    "chdef",
+    "chtypa",
+    "dist_to_face",
+    "ef",
+    "ef_xx",
+    "ef_yy",
+    "eftemp",
+    "fx_volume",
+    "hp_warn_max",
+    "hpbeepch",
+    "hpwarning",
+    "hurt_i4",
+    "last_badge",
+    "last_channel",
+    "max_channels",
+    "nextef",
+    "nonmute",
+    "plazma_game",
+    "psychoblood_mode",
+    "s_channel",
+    "screen_effects",
+    "shared_empty_atom_hash_cell",
+    "show_exp_bar",
+    "smod",
+    "smod2",
+    "spawn_text_for",
+    "stage",
+    "str",
+    "strict_mode",
+    "vol",
+    "vol3d",
+];
+
+/// `effect`'s table of kinds, `$peM1Т` (frame2.js:6083–6098), assigned
+/// only where it is declared. The walk scene's samples record different
+/// keys of it before and after a block, so a replay compares the keys
+/// both record.
+const EFFECT_KINDS: &str = "$peM1Т";
+
+/// The keys of a constant table both snapshots record, as before.
+fn common_keys(label: &str, before: &Value, after: &Value) -> ReplayResult<Value> {
+    let mut produced = Map::new();
+    for (key, value) in object(after)? {
+        if let Some(recorded) = object(before)?.get(key) {
+            assert_eq!(recorded, value, "{label} {key} changed");
+        }
+        produced.insert(key.clone(), value.clone());
+    }
+    Ok(Value::Object(produced))
+}
 
 /// A projectile field by its snapshot name.
 fn projectile_slots(bullet: &mut pb2_game::atom::Projectile) -> Vec<(&'static str, Slot<'_>)> {
@@ -1790,11 +1960,141 @@ struct BlockReplay {
     shots: usize,
     /// Events by kind.
     owed: BTreeMap<String, usize>,
+    /// Samples by capture directory.
+    scenes: BTreeMap<String, usize>,
 }
 
-/// The block's function: state, world, events, player index and
-/// `getTimer()`.
-type BlockCall = fn(&mut State, &mut World, &mut Events, f64, f64) -> Option<()>;
+/// The block's function: state, world, events, player index,
+/// `getTimer()` and `PlayerLogic`'s local `water_friction`
+/// (frame2.js:36301), which the samples record by that name.
+type BlockCall = fn(&mut State, &mut World, &mut Events, f64, f64, &mut ScriptValue) -> Option<()>;
+
+/// Plain properties of a barrel by snapshot name.
+fn barrel_slots(barrel: &mut pb2_game::atom::Barrel) -> Vec<(&'static str, Slot<'_>)> {
+    vec![
+        ("hea", Slot::Number(&mut barrel.hea)),
+        (
+            "position_horizontal",
+            Slot::Number(&mut barrel.position_horizontal),
+        ),
+        (
+            "position_vertical",
+            Slot::Number(&mut barrel.position_vertical),
+        ),
+        ("b_left_top", Slot::Number(&mut barrel.b_left_top)),
+        ("b_right_bottom", Slot::Number(&mut barrel.b_right_bottom)),
+        ("b_left_bottom", Slot::Number(&mut barrel.b_left_bottom)),
+        ("b_right1", Slot::Number(&mut barrel.b_right1)),
+        ("b_right2", Slot::Number(&mut barrel.b_right2)),
+    ]
+}
+
+/// Plain properties of a vehicle the contacts of `PlayerLogic` read, by
+/// snapshot name.
+fn contact_vehicle_slots(vehicle: &mut pb2_game::atom::Vehicle) -> Vec<(&'static str, Slot<'_>)> {
+    vec![
+        ("typ", Slot::Number(&mut vehicle.typ)),
+        ("b_c", Slot::Number(&mut vehicle.b_c)),
+        ("b_c1", Slot::Number(&mut vehicle.b_c1)),
+        ("b_c2", Slot::Number(&mut vehicle.b_c2)),
+        ("b_c3", Slot::Number(&mut vehicle.b_c3)),
+        ("b_w1", Slot::Number(&mut vehicle.b_w1)),
+        ("b_w2", Slot::Number(&mut vehicle.b_w2)),
+        ("b_w1b", Slot::Number(&mut vehicle.b_w1b)),
+        ("b_w2b", Slot::Number(&mut vehicle.b_w2b)),
+        ("b_p1", Slot::Number(&mut vehicle.b_p1)),
+        ("b_p2", Slot::Number(&mut vehicle.b_p2)),
+        ("b_p3", Slot::Number(&mut vehicle.b_p3)),
+        ("hea", Slot::Number(&mut vehicle.hea)),
+        ("dead", Slot::Flag(&mut vehicle.dead)),
+        ("io", Slot::Flag(&mut vehicle.io)),
+        ("ecosystem", Slot::Flag(&mut vehicle.ecosystem)),
+    ]
+}
+
+/// Load the recorded properties `slots` names; the others are the
+/// object's clip and driver, which [`produce_known`] requires unchanged.
+fn load_known(
+    label: &str,
+    recorded: &Value,
+    slots: Vec<(&'static str, Slot<'_>)>,
+) -> ReplayResult<()> {
+    let mut plain = object(recorded)?.clone();
+    plain.retain(|key, _| slots.iter().any(|(name, _)| name == key));
+    load_slots(label, &Value::Object(plain), slots)
+}
+
+/// The recorded properties after the block: those `slots` names read
+/// back, and the others as they were before, which must not change.
+fn produce_known(
+    label: &str,
+    before: &Value,
+    after: &Value,
+    slots: Vec<(&'static str, Slot<'_>)>,
+) -> ReplayResult<Value> {
+    let names: Vec<&str> = slots.iter().map(|(name, _)| *name).collect();
+    let mut produced = produce_slots(after, slots)?;
+    let fields = produced.as_object_mut().ok_or("object")?;
+    for (key, value) in object(after)? {
+        if !names.contains(&key.as_str()) && !DISPLAY_EVENT_KEYS.contains(&key.as_str()) {
+            assert_eq!(before.get(key), Some(value), "{label} {key} changed");
+            fields.insert(key.clone(), value.clone());
+        }
+    }
+    Ok(produced)
+}
+
+/// Each recorded object of a list after the block, by [`produce_known`].
+fn produce_list<Item>(
+    label: &str,
+    before: &Value,
+    after: &Value,
+    items: &mut [Item],
+    slots: fn(&mut Item) -> Vec<(&'static str, Slot<'_>)>,
+) -> ReplayResult<Value> {
+    let wanted = after.as_array().ok_or("list")?;
+    assert_eq!(wanted.len(), items.len(), "{label} list length");
+    Ok(Value::Array(
+        wanted
+            .iter()
+            .zip(before.as_array().ok_or("list")?)
+            .zip(items.iter_mut())
+            .map(|((after, recorded), item)| produce_known(label, recorded, after, slots(item)))
+            .collect::<ReplayResult<_>>()?,
+    ))
+}
+
+fn door_json(door: &pb2_game::spatial::Door) -> Value {
+    json!({
+        "position_horizontal": hex(door.position_horizontal),
+        "position_vertical": hex(door.position_vertical),
+        "w": hex(door.width),
+        "h": hex(door.height),
+        "tox": hex(door.tox),
+        "toy": hex(door.toy),
+    })
+}
+
+fn load_door(recorded: &Value) -> ReplayResult<pb2_game::spatial::Door> {
+    let mut door = pb2_game::spatial::Door::default();
+    for (key, target) in [
+        ("position_horizontal", &mut door.position_horizontal),
+        ("position_vertical", &mut door.position_vertical),
+        ("w", &mut door.width),
+        ("h", &mut door.height),
+        ("tox", &mut door.tox),
+        ("toy", &mut door.toy),
+    ] {
+        if let Some(value) = recorded.get(key) {
+            *target = number(value)?;
+        }
+    }
+    Ok(door)
+}
+
+fn box_index(value: &Value) -> ReplayResult<usize> {
+    index(number(value)?)
+}
 
 /// The fire block (frame2.js:35510–35911) with every callee, for each
 /// character of the authored scenes in each sampled tick: guns of each
@@ -1803,7 +2103,9 @@ type BlockCall = fn(&mut State, &mut World, &mut Events, f64, f64) -> Option<()>
 /// draws at the block's sites and in its callees, in sample order.
 #[test]
 fn replay_update_fire() -> ReplayResult<()> {
-    let replayed = replay_world_block(35510, pb2_game::fire::update_fire)?;
+    let replayed = replay_world_block(35510, |state, world, events, index, now, _| {
+        pb2_game::fire::update_fire(state, world, events, index, now)
+    })?;
     assert!(replayed.count > 0, "no fire block snapshots");
     assert!(replayed.shots > 0, "no snapshot fires");
     eprintln!(
@@ -1819,11 +2121,31 @@ fn replay_update_fire() -> ReplayResult<()> {
 /// the hurt they call.
 #[test]
 fn replay_update_surroundings() -> ReplayResult<()> {
-    let replayed = replay_world_block(35915, pb2_game::surroundings::update_surroundings)?;
+    let replayed = replay_world_block(35915, |state, world, events, index, now, _| {
+        pb2_game::surroundings::update_surroundings(state, world, events, index, now)
+    })?;
     assert!(replayed.count > 0, "no surroundings snapshots");
     eprintln!(
         "replay_update_surroundings: {} samples, events {:?}",
         replayed.count, replayed.owed
+    );
+    Ok(())
+}
+
+/// The step and the contacts (frame2.js:36015–36298), for each living
+/// character of the finished scenes in each sampled tick: the world
+/// boxes' `Collision` and the vehicle loop with the walk scene's four
+/// vehicles of kind 6, which none of the contacts touches. Its draws are
+/// `Collision`'s and those of the hurt it calls.
+#[test]
+fn replay_update_motion() -> ReplayResult<()> {
+    let replayed = replay_world_block(36015, |state, world, events, _, now, _| {
+        pb2_game::motion::update_motion(state, world, events, now)
+    })?;
+    assert!(replayed.count > 0, "no motion snapshots");
+    eprintln!(
+        "replay_update_motion: {} samples from {:?}, events {:?}",
+        replayed.count, replayed.scenes, replayed.owed
     );
     Ok(())
 }
@@ -1836,6 +2158,7 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
     let mut count = 0_usize;
     let mut shots = 0_usize;
     let mut owed = BTreeMap::<String, usize>::new();
+    let mut scenes = BTreeMap::<String, usize>::new();
     for sample in samples(line)? {
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         let input = field(field(&sample, "input")?, "globals")?;
@@ -1853,6 +2176,7 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
         } else {
             list(draws, number)?.into()
         };
+        *scenes.entry(key.0.clone()).or_default() += 1;
         let queue = queues.entry(key).or_insert(recorded_draws);
         let mut state = State::default();
         let mut world = World::default();
@@ -1867,7 +2191,25 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
         if let Some(puls) = input.get("puls") {
             world.puls = list(puls, |recorded| load_projectile(&label, recorded))?;
         }
-        let player_index = number(field(input, "i")?)?;
+        if let Some(barrels) = input.get("barrels") {
+            world.barrels = list(barrels, |recorded| {
+                let mut barrel = pb2_game::atom::Barrel::default();
+                load_known(&label, recorded, barrel_slots(&mut barrel))?;
+                Ok(barrel)
+            })?;
+        }
+        if let Some(vehicles) = input.get("vehicles") {
+            world.vehicles = list(vehicles, |recorded| {
+                let mut vehicle = pb2_game::atom::Vehicle::default();
+                load_known(&label, recorded, contact_vehicle_slots(&mut vehicle))?;
+                Ok(vehicle)
+            })?;
+        }
+        let player_index = match input.get("i") {
+            Some(index) => number(index)?,
+            None => number(field(field(input, "mc")?, "idd")?)?,
+        };
+        let mut water_friction = ScriptValue::Undefined;
         let mut unset_flags = Vec::new();
         for (key, value) in object(input)? {
             if let Some((_, target)) = fire_numbers(&mut state)
@@ -1926,13 +2268,31 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
                         })
                     })?;
                 }
-                "guns" | "puls" | "mc2" | "atom_interpolation_samples" => {}
-                _ if FIRE_UNCHANGED.contains(&key.as_str()) || key.starts_with('$') => {}
+                "near_box_bsp" => {
+                    state.spatial.near_box_bsp =
+                        list(value, |column| list(column, |row| list(row, box_index)))?;
+                }
+                "near_box_bsp_empty" => state.spatial.near_box_bsp_empty = list(value, box_index)?,
+                "tracep" => state.tracep = box_index(value)?,
+                "doors" => state.doors = list(value, load_door)?,
+                "water_friction" => water_friction = script_value(value)?,
+                "guns" | "puls" | "mc2" | "atom_interpolation_samples" | "barrels" | "vehicles" => {
+                }
+                _ if FIRE_UNCHANGED.contains(&key.as_str())
+                    || CALLEE_UNCHANGED.contains(&key.as_str())
+                    || key.starts_with('$') => {}
                 _ => return Err(format!("{label}: unknown global {key}").into()),
             }
         }
         if let Some(subject) = input.get("mc2") {
-            state.mc2 = load_subject(&label, subject, input.get("mens"), &mut world)?;
+            let barrel = input
+                .get("barrels")
+                .and_then(Value::as_array)
+                .and_then(|barrels| barrels.iter().position(|barrel| barrel == subject));
+            state.mc2 = match barrel {
+                Some(position) => Some(Subject::Barrel(position)),
+                None => load_subject(&label, subject, input.get("mens"), &mut world)?,
+            };
         }
         let interpolation = world.atoms.ax.len();
         world.atom_interpolation_samples.resize(interpolation, None);
@@ -1940,7 +2300,14 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
         state.draws = std::mem::take(queue);
         let mut events = Events::default();
         let made = world.puls.iter().filter(|slot| slot.is_some()).count();
-        let result = call(&mut state, &mut world, &mut events, player_index, date_now);
+        let result = call(
+            &mut state,
+            &mut world,
+            &mut events,
+            player_index,
+            date_now,
+            &mut water_friction,
+        );
         *queue = std::mem::take(&mut state.draws);
         result.ok_or_else(|| format!("{label}: the original would throw or run a trigger"))?;
         if world.puls.iter().filter(|slot| slot.is_some()).count() > made {
@@ -2044,8 +2411,28 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
                             expected,
                             world.mens.get_mut(other).ok_or("character")?,
                         )?,
+                        Some(Subject::Barrel(barrel)) => produce_known(
+                            &label,
+                            before,
+                            expected,
+                            barrel_slots(world.barrels.get_mut(barrel).ok_or("barrel")?),
+                        )?,
                         None => before.clone(),
                     },
+                    "barrels" => {
+                        produce_list(&label, before, expected, &mut world.barrels, barrel_slots)?
+                    }
+                    "vehicles" => produce_list(
+                        &label,
+                        before,
+                        expected,
+                        &mut world.vehicles,
+                        contact_vehicle_slots,
+                    )?,
+                    "doors" => Value::Array(state.doors.iter().map(door_json).collect()),
+                    "tracep" => hex(f64::from(u32::try_from(state.tracep)?)),
+                    "water_friction" => script_json(water_friction),
+                    EFFECT_KINDS => common_keys(&label, before, expected)?,
                     "chtotal" => hex(world.chains.chtotal),
                     "effcolor" => state.effcolor.map_or(json!(["undefined"]), hex),
                     "atom_interpolation_samples" => {
@@ -2071,11 +2458,10 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
                             })
                             .collect(),
                     ),
-                    "game" | "graphics_3d_front" => with_number(
-                        before,
-                        "num_children",
-                        number(field(expected, "num_children")?)?,
-                    )?,
+                    "game" | "graphics_3d_front" => match expected.get("num_children") {
+                        Some(children) => with_number(before, "num_children", number(children)?)?,
+                        None => before.clone(),
+                    },
                     _ => before.clone(),
                 },
             };
@@ -2089,7 +2475,12 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
             "{directory} tick {tick} left draws {queue:?}"
         );
     }
-    Ok(BlockReplay { count, shots, owed })
+    Ok(BlockReplay {
+        count,
+        shots,
+        owed,
+        scenes,
+    })
 }
 
 /// The recorded gun `mc2` becomes in the block: `guns[gun]` before it.

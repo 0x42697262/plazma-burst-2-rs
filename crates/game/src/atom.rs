@@ -59,6 +59,19 @@ pub struct Barrel {
     pub position_horizontal: f64,
     /// Vertical position, the property `y`.
     pub position_vertical: f64,
+    /// Top left atom, `b_left_top`, made by `create_barrel`
+    /// (frame2.js:15138).
+    pub b_left_top: f64,
+    /// Bottom right atom, `b_right_bottom` (frame2.js:15140).
+    pub b_right_bottom: f64,
+    /// Bottom left atom, `b_left_bottom` (frame2.js:15141).
+    pub b_left_bottom: f64,
+    /// Right atom of the upper half of a broken barrel, `b_right1`, made
+    /// when it breaks (frame2.js:17595); `undefined`, here NaN, before.
+    pub b_right1: f64,
+    /// Right atom of the lower half of a broken barrel, `b_right2`
+    /// (frame2.js:17601); as [`Barrel::b_right1`].
+    pub b_right2: f64,
 }
 
 /// Vehicle fields accessed by atom contact.
@@ -74,6 +87,31 @@ pub struct Vehicle {
     /// bot in a vehicle without it turns toward its hunted enemy
     /// (frame2.js:34561).
     pub ecosystem: bool,
+    /// Kind, the property `typ`; the characters' contacts
+    /// (frame2.js:36178–36287) test for 0, 1, 2, 3, 4 and 7.
+    pub typ: f64,
+    /// Atom `b_c` of kinds 0, 3, 4 and 7.
+    pub b_c: f64,
+    /// Atom `b_c1` of kinds 4 and 7.
+    pub b_c1: f64,
+    /// Atom `b_c2` of kind 0.
+    pub b_c2: f64,
+    /// Atom `b_c3` of kind 0.
+    pub b_c3: f64,
+    /// Atom `b_w1` of kinds 0 and 1.
+    pub b_w1: f64,
+    /// Atom `b_w2` of kinds 0 and 1.
+    pub b_w2: f64,
+    /// Atom `b_w1b` of kinds 0 and 1.
+    pub b_w1b: f64,
+    /// Atom `b_w2b` of kinds 0 and 1.
+    pub b_w2b: f64,
+    /// Atom `b_p1` of kind 1.
+    pub b_p1: f64,
+    /// Atom `b_p2` of kind 1.
+    pub b_p2: f64,
+    /// Atom `b_p3` of kind 1.
+    pub b_p3: f64,
 }
 
 /// Projectile fields accessed by atom contact.

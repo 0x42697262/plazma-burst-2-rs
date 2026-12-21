@@ -13,6 +13,7 @@ use crate::contact::{Events, Player, Sound, State, js_min};
 use crate::death::update_death;
 use crate::fire::update_fire;
 use crate::gun_drop::prepare_shot;
+use crate::motion::update_motion;
 use crate::physics::{dist2_d, get_lite_phys, math_abs, vector_dist2_d};
 use crate::region::{Region, Trigger, UseTarget};
 use crate::script_value::{ScriptValue, read, write};
@@ -157,12 +158,12 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 /// throw on a missing object.
 ///
 /// # Incomplete
-/// Not translated yet: frame2.js:36010–37835 (the rest of the visible
-/// branch: movement, jumping, crouch, ragdoll
+/// Not translated yet: frame2.js:36300–37835 (the rest of the visible
+/// branch: water, aiming, standing, jumping, crouch, ragdoll
 /// and limp, stability, swords and blade poses, aiming), and the trigger
 /// executor `$pАTIТ` (game/scripts/actions.js:47–6504), which a region
 /// would run at frame2.js:33818, a death at 35405 and a gun's `onshot` at
-/// 35540. Each visible player runs lines 33276–36008 and then nothing
+/// 35540. Each visible player runs lines 33276–36298 and then nothing
 /// further; a region, a death or a shot that would run a trigger makes
 /// this return `None`. `date_now` is the value of `getTimer()`, which is
 /// `Date.now()` (flash.js:3625).
@@ -350,9 +351,13 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     Some(())
 }
 
-/// Visible branch, translated up to frame2.js:36008.
+/// Visible branch, translated up to frame2.js:36298.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
+///
+/// # Incomplete
+/// Lines 36300–37484 of the living branch ([`update_living_player`])
+/// and 37485–37835 after it are not translated.
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
 fn update_visible_player(
     state: &mut State,
@@ -394,7 +399,28 @@ fn update_visible_player(
     if prepare_shot(state, world, events, frame.player_index, date_now)? {
         update_fire(state, world, events, frame.player_index, date_now)?;
     }
-    update_surroundings(state, world, events, frame.player_index, date_now)
+    update_surroundings(state, world, events, frame.player_index, date_now)?;
+    if character(state, world)?.hea > 0.0 {
+        update_living_player(state, world, events, date_now)?;
+    }
+    Some(())
+}
+
+/// The branch of a living character, `if(mc.hea>0)`: its blocks run in
+/// source order.
+///
+/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36010–37484
+///
+/// # Incomplete
+/// Lines 36300–37484 are not translated: the character runs the step and
+/// contacts (36015–36298) only.
+fn update_living_player(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    date_now: f64,
+) -> Option<()> {
+    update_motion(state, world, events, date_now)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {

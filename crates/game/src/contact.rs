@@ -731,6 +731,10 @@ pub enum Subject {
     Character(usize),
     /// An element of `guns`.
     Gun(usize),
+    /// An element of `barrels`: the barrel contacts of `PlayerLogic` store
+    /// each barrel in it (frame2.js:36114). A barrel has no `isplayer`,
+    /// `io`, `dying`, `dead` or `incar`, which read `undefined`.
+    Barrel(usize),
 }
 
 /// Simulation globals accessed by player contact.
@@ -1046,6 +1050,25 @@ pub struct State {
     pub cwp_d: f64,
     /// Barrel count.
     pub barrelstotal: f64,
+    /// Vehicle count, `vehiclestotal` (0 at frame2.js:4719).
+    pub vehiclestotal: f64,
+    /// Collision resolves the contact it tests: the global `ok3`
+    /// (declared without a value at frame2.js:4730), passed as
+    /// `Collision`'s ninth argument; the contacts of `PlayerLogic` assign
+    /// it before every call (36057, 36133, 36140, 36180).
+    pub ok3: bool,
+    /// Horizontal surface speed passed to `Collision`, the global `x4`
+    /// (declared without a value at frame2.js:4814); the contacts of
+    /// `PlayerLogic` assign it before every call (36049 and below). `NaN`
+    /// stands for `undefined` before its first assignment.
+    pub x4: f64,
+    /// Vertical surface speed passed to `Collision`, the global `y4`, as
+    /// [`State::x4`].
+    pub y4: f64,
+    /// Height passed to `Collision`, the global `yy2` (declared without a
+    /// value at frame2.js:4814); the contacts of `PlayerLogic` assign it
+    /// before every call (36068 and below).
+    pub yy2: f64,
     /// A teammate stands near the barrel in `trace_ally_line`.
     pub tracer_ok: bool,
     /// Player loop variable of `trace_ally_line`.

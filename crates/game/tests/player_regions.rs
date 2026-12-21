@@ -187,6 +187,8 @@ fn a_trigger_is_not_run_yet() {
 
 /// The teammate is a turret (`botaction` 4), so the bot control
 /// (frame2.js:33949), which writes `i4` itself, leaves the count alone.
+/// The contacts of each living character clear `ok2` afterwards
+/// (frame2.js:36073), so the timer shows whether it held.
 #[test]
 fn rule_seven_counts_the_team_inside() {
     let mut world = world(2, region(7.0, true));
@@ -200,7 +202,7 @@ fn rule_seven_counts_the_team_inside() {
         player_logic(&mut state, &mut world, &mut events, 0.0),
         Some(())
     );
-    assert!(state.ok2);
+    assert!(!state.ok2);
     assert_eq!(state.i4.to_bits(), 2.0_f64.to_bits());
     assert_eq!(world.timers, vec![Some(Timer { enabledd: true })]);
     if let Some(teammate) = world.mens.get_mut(1) {
@@ -213,4 +215,5 @@ fn rule_seven_counts_the_team_inside() {
     );
     assert!(!state.ok2);
     assert_eq!(state.i4.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(world.timers, vec![Some(Timer::default())]);
 }
