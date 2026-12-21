@@ -109,13 +109,24 @@ function namedGlobals(group, graph) {
     [names.get(key) ?? key, decode(graph, graph.globals[slot])]));
 }
 
-// Draws taken at phys_hit's Math.random sites, frame2.js:24477 and 24632, per tick.
-function physHitDraws(directory) {
+// Draws taken at the given Math.random sites of frame2.js, per tick.
+function siteDraws(directory, sites) {
   const [trace] = globSync(join(directory, "*.pb2trace"));
   if (!trace) return null;
   const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
+  const origin = new RegExp("^scripts/frame2\\.js:(" + sites.join("|") + "):");
   return observation.ticks.map(tick => tick.input.draws.filter((_, index) =>
-    /^scripts\/frame2\.js:(24477|24632):/.test(tick.expected.origins[index])));
+    origin.test(tick.expected.origins[index])));
+}
+
+// phys_hit's Math.random sites, frame2.js:24477 and 24632.
+function physHitDraws(directory) {
+  return siteDraws(directory, [24477, 24632]);
+}
+
+// Collision's flow_at arguments, frame2.js:23829, 23831, 23956 and 23958.
+function collisionDraws(directory) {
+  return siteDraws(directory, [23829, 23831, 23956, 23958]);
 }
 
 // World boxes, doors and grid; every sample of the readers in a directory must agree.
@@ -149,9 +160,10 @@ for (const directory of [...fixtures, ...local.complete]) {
   const inputs = load(join(directory, "inputs.bin.gz"));
   const group = inputs.get(line);
   if (!group) continue;
-  const draws = line === 24281 ? physHitDraws(directory) : null;
-  const traced = line === 24281 ? staticGlobals(inputs, 19660, ["i3"]) : null;
-  const grid = line === 24281 || line === 19660 ? staticGlobals(inputs, 10348, []) : null;
+  const draws = line === 24281 ? physHitDraws(directory)
+    : line === 23609 ? collisionDraws(directory) : null;
+  const traced = line === 24281 || line === 23609 ? staticGlobals(inputs, 19660, ["i3"]) : null;
+  const grid = line === 24281 || line === 23609 || line === 19660 ? staticGlobals(inputs, 10348, []) : null;
   const allOutputs = load(join(directory, "expected.bin.gz"));
   const outputs = allOutputs.get(line);
   assert.equal(group.pairs.length, outputs.length);
@@ -208,7 +220,11 @@ for (const directory of [...fixtures, ...local.complete]) {
         const [player, ...args] = graph.args.map(value => decode(graph, value));
         return {globals, player, args};
       }
-      console.log(JSON.stringify({label, input: contact(pair.input), output: contact(result.output)}));
+      console.log(JSON.stringify({label, directory, tick: pair.tick,
+        complete: group.count === group.pairs.length && !group.incomplete,
+        draws: draws?.[pair.tick] ?? null,
+        world: traced && grid && {...traced, ...grid},
+        input: contact(pair.input), output: contact(result.output)}));
       continue;
     }
     if (line === 24281) {

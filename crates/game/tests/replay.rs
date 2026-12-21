@@ -211,13 +211,40 @@ fn compare_number(
     Ok(())
 }
 
+/// Collision draws for its `flow_at` arguments from the tick's queue at
+/// frame2.js:23829, 23831, 23956 and 23958, in call order, so every call of
+/// a tick must be sampled. Its callees `hurt`, `hurt_my_player`,
+/// `inc_badge` and `turn_bone` write state outside Collision's snapshot;
+/// they are counted as owed.
 #[test]
 fn replay_collision() -> ReplayResult<()> {
+    let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
+    let mut count = 0_usize;
+    let mut owed = BTreeMap::<String, usize>::new();
     for row in samples(23609)?.lines() {
         let sample: Value = serde_json::from_str(row)?;
         let label = field(&sample, "label")?
             .as_str()
             .ok_or("missing sample label")?;
+        assert!(
+            flag(field(&sample, "complete")?)?,
+            "{label} belongs to a partly sampled run; its draws cannot be placed"
+        );
+        let key = (
+            field(&sample, "directory")?
+                .as_str()
+                .ok_or("missing directory")?
+                .to_owned(),
+            field(&sample, "tick")?.as_u64().ok_or("missing tick")?,
+        );
+        let draws = field(&sample, "draws")?;
+        let recorded_draws = if draws.is_null() {
+            VecDeque::new()
+        } else {
+            list(draws, number)?.into()
+        };
+        let queue = queues.entry(key).or_insert(recorded_draws);
+        let geometry = field(&sample, "world")?;
         let input = field(&sample, "input")?;
         let output = field(&sample, "output")?;
 
@@ -250,6 +277,8 @@ fn replay_collision() -> ReplayResult<()> {
             gravity: number(field(values, "gravity")?)?,
             retuy: number(field(values, "retuy")?)?,
             ry: number(field(values, "ry")?)?,
+            spatial: spatial_index(geometry)?,
+            draws: std::mem::take(queue),
             ..State::default()
         };
         let values = field(input, "player")?;
@@ -292,13 +321,27 @@ fn replay_collision() -> ReplayResult<()> {
             surface_vertical: number(values.get(9).ok_or("missing argument 9")?)?,
         };
         let mut events = Events::default();
-        collision(&mut state, &mut player, &mut contact, &mut events)
-            .ok_or_else(|| format!("{label} missing world geometry or random draws"))?;
-        assert!(
-            events.0.is_empty(),
-            "{label} lacks boundary evidence for {:?}",
-            events.0
-        );
+        let result = collision(&mut state, &mut player, &mut contact, &mut events);
+        *queue = std::mem::take(&mut state.draws);
+        result.ok_or_else(|| format!("{label} missing world geometry or random draws"))?;
+        for event in &events.0 {
+            if is_replayed_boundary(event) {
+                continue;
+            }
+            assert!(
+                matches!(
+                    event,
+                    Event::Hurt(..)
+                        | Event::HurtMyPlayer(..)
+                        | Event::IncBadge(..)
+                        | Event::TurnBone(..)
+                ),
+                "{label} lacks boundary evidence for {event:?}"
+            );
+            let name = format!("{event:?}");
+            let kind = name.split('(').next().unwrap_or_default().to_owned();
+            *owed.entry(kind).or_default() += 1;
+        }
         let values = field(output, "globals")?;
         compare_number(label, "sitmax", state.sitmax, field(values, "sitmax")?)?;
         assert_eq!(state.hup, flag(field(values, "hup")?)?, "{label} hup");
@@ -537,7 +580,16 @@ fn replay_collision() -> ReplayResult<()> {
             contact.surface_vertical,
             values.get(9).ok_or("missing argument 9")?,
         )?;
+        count += 1;
     }
+    for ((directory, tick), queue) in &queues {
+        assert!(
+            queue.is_empty(),
+            "{directory} tick {tick} left draws {queue:?}"
+        );
+    }
+    assert!(count > 0);
+    eprintln!("replay_collision: {count} samples replayed, owed events {owed:?}");
     Ok(())
 }
 
