@@ -577,7 +577,8 @@ fn replay_get_lite_phys() -> ReplayResult<()> {
     Ok(())
 }
 
-use pb2_game::trace::check_cross_simple;
+use pb2_game::spatial::Door;
+use pb2_game::trace::{check_cross_simple, trace_point_no_ragdolls};
 
 fn compare_list(label: &str, name: &str, actual: &[f64], expected: &Value) -> ReplayResult<()> {
     let expected = list(expected, number)?;
@@ -647,6 +648,83 @@ fn replay_check_cross_simple() -> ReplayResult<()> {
         )?;
         compare_number(label, "retux", state.retux, field(values, "retux")?)?;
         compare_number(label, "retuy", state.retuy, field(values, "retuy")?)?;
+        compare_list(label, "args", &arguments, field(output, "args")?)?;
+    }
+    Ok(())
+}
+
+fn spatial_index(world: &Value) -> ReplayResult<SpatialIndex> {
+    Ok(SpatialIndex {
+        boxx: list(field(world, "boxx")?, number)?,
+        boxy: list(field(world, "boxy")?, number)?,
+        boxw: list(field(world, "boxw")?, number)?,
+        boxh: list(field(world, "boxh")?, number)?,
+        near_box_bsp_left: number(field(world, "near_box_bsp_left")?)?,
+        near_box_bsp_top: number(field(world, "near_box_bsp_top")?)?,
+        near_box_bsp_stepsize: number(field(world, "near_box_bsp_stepsize")?)?,
+        near_box_bsp_width: number(field(world, "near_box_bsp_width")?)?,
+        near_box_bsp_height: number(field(world, "near_box_bsp_height")?)?,
+        near_box_bsp: list(field(world, "near_box_bsp")?, |column| {
+            list(column, indices)
+        })?,
+        near_box_bsp_empty: indices(field(world, "near_box_bsp_empty")?)?,
+    })
+}
+
+fn doors(world: &Value) -> ReplayResult<Vec<Door>> {
+    list(field(world, "doors")?, |door| {
+        Ok(Door {
+            position_horizontal: number(field(door, "position_horizontal")?)?,
+            position_vertical: number(field(door, "position_vertical")?)?,
+            width: number(field(door, "w")?)?,
+            height: number(field(door, "h")?)?,
+        })
+    })
+}
+
+#[test]
+fn replay_trace_point_no_ragdolls() -> ReplayResult<()> {
+    for row in samples(19660)?.lines() {
+        let sample: Value = serde_json::from_str(row)?;
+        let label = field(&sample, "label")?.as_str().ok_or("missing label")?;
+        let input = field(&sample, "input")?;
+        let values = field(input, "globals")?;
+        let grid = field(&sample, "grid")?;
+        let mut world = values.as_object().ok_or("missing globals")?.clone();
+        world.extend(grid.as_object().ok_or("missing grid")?.clone());
+        let world = Value::Object(world);
+        let mut state = State {
+            i3: number(field(values, "i3")?)?,
+            doorstotal: number(field(values, "doorstotal")?)?,
+            doors: doors(values)?,
+            spatial: spatial_index(&world)?,
+            ..State::default()
+        };
+        let arguments = list(field(input, "args")?, number)?;
+        let [horizontal, vertical] = arguments[..] else {
+            return Err(format!("{label} expected two arguments").into());
+        };
+        let returned = trace_point_no_ragdolls(&mut state, horizontal, vertical)
+            .ok_or_else(|| format!("{label} missing geometry"))?;
+        assert_eq!(
+            returned,
+            flag(field(&sample, "returned")?)?,
+            "{label} return"
+        );
+        let output = field(&sample, "output")?;
+        let values = field(output, "globals")?;
+        compare_number(label, "i3", state.i3, field(values, "i3")?)?;
+        compare_number(
+            label,
+            "doorstotal",
+            state.doorstotal,
+            field(values, "doorstotal")?,
+        )?;
+        assert_eq!(state.doors, doors(values)?, "{label} doors");
+        compare_list(label, "boxx", &state.spatial.boxx, field(values, "boxx")?)?;
+        compare_list(label, "boxy", &state.spatial.boxy, field(values, "boxy")?)?;
+        compare_list(label, "boxw", &state.spatial.boxw, field(values, "boxw")?)?;
+        compare_list(label, "boxh", &state.spatial.boxh, field(values, "boxh")?)?;
         compare_list(label, "args", &arguments, field(output, "args")?)?;
     }
     Ok(())

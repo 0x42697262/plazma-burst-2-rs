@@ -3,6 +3,19 @@
 use alloc::vec::Vec;
 use pb2_js_number::{js_floor, to_int32};
 
+/// Door fields read by point traces.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct Door {
+    /// Left edge.
+    pub position_horizontal: f64,
+    /// Top edge.
+    pub position_vertical: f64,
+    /// Width, the original `w` property.
+    pub width: f64,
+    /// Height, the original `h` property.
+    pub height: f64,
+}
+
 /// Parallel arrays and cell lists used to select nearby world boxes.
 #[derive(Debug, Default)]
 pub struct SpatialIndex {

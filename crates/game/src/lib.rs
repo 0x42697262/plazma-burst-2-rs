@@ -14,4 +14,7 @@ pub mod spatial;
 pub mod contact;
 
 #[cfg(feature = "physics")]
+pub mod atom;
+
+#[cfg(feature = "physics")]
 pub mod trace;

@@ -729,7 +729,7 @@ game/scripts/frame2.js	19551	0	19569	$AOIoTO	check_cross_simple	names/map.jsonl 
 game/scripts/frame2.js	19570	0	19602	$oе1AеН	check_cross_simple_opti	names/map.jsonl automatic					
 game/scripts/frame2.js	19603	0	19634	$рeHТрT	trace_point	names/map.jsonl automatic					
 game/scripts/frame2.js	19636	0	19647	$ТНOМНI	trace_point_only_boxes	names/map.jsonl automatic					
-game/scripts/frame2.js	19660	0	19678	$0oеcН	trace_point_no_ragdolls	names/map.jsonl automatic					
+game/scripts/frame2.js	19660	0	19678	$0oеcН	trace_point_no_ragdolls	names/map.jsonl automatic	crates/game/src/trace.rs::trace_point_no_ragdolls		replay_trace_point_no_ragdolls (453 snapshots)		
 game/scripts/frame2.js	19680	0	19738	$о1eНp	redraw_psi	names/map.jsonl automatic					
 game/scripts/frame2.js	19739	0	19755	$o0MIс	changed_gun	names/map.jsonl automatic					
 game/scripts/frame2.js	19774	0	19842	ChatNewMsg	chat_new_msg	names/map.jsonl automatic					

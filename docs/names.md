@@ -13,7 +13,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
 | `$0cТeо` | `update_player_color_sp` | UpdatePlayerColorSP | frame2.js:2654 | MainTimeline.as:7099 | automatic | — |
-| `$0oеcН` | `trace_point_no_ragdolls` | TracePointNoRagdolls | frame2.js:19660 | MainTimeline.as:18167 | automatic | — |
+| `$0oеcН` | `trace_point_no_ragdolls` | TracePointNoRagdolls | frame2.js:19660 | MainTimeline.as:18167 | automatic | crates/game/src/trace.rs:83 |
 | `$0pHАс` | `connect` | Connect | frame2.js:7128 | MainTimeline.as:9650 | automatic | — |
 | `$0АO0o` | `trace_line_f_nopushers` | TraceLineF_nopushers | frame2.js:18935 | MainTimeline.as:17399 | automatic | — |
 | `$0АeT0М` | `explosion_sound_barrel` | ExplosionSoundBarrel | frame2.js:17464 | MainTimeline.as:16757 | automatic | — |
@@ -29,7 +29,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$A1IТMe` | `turn_bone2` | TurnBone2 | frame2.js:17882 | MainTimeline.as:17048 | automatic | — |
 | `$AH01cр` | `user_says` | UserSays | frame2.js:10476 | MainTimeline.as:12228 | automatic | — |
 | `$AMТНI` | `add_badge` | addBadge | frame2.js:1253 | MainTimeline.as:5788 | automatic | — |
-| `$AOIoTO` | `check_cross_simple` | CheckCrossSimple | frame2.js:19551 | MainTimeline.as:18002 | automatic | crates/game/src/trace.rs:29 |
+| `$AOIoTO` | `check_cross_simple` | CheckCrossSimple | frame2.js:19551 | MainTimeline.as:18002 | automatic | crates/game/src/trace.rs:30 |
 | `$AOеоО` | `spawn_player_immediately` | SpawnPlayerImmediately | frame2.js:24126 | MainTimeline.as:22322 | automatic | — |
 | `$AeМHI` | `update_framerate` | UpdateFramerate | frame2.js:1073 | MainTimeline.as:5698 | automatic | — |
 | `$AА1Нl` | `mov2` | mov2 | frame2.js:28113 | MainTimeline.as:25706 | automatic | — |
@@ -148,7 +148,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$ТTTTH` | `set_player_scale` | SetPlayerScale | frame2.js:7210 | MainTimeline.as:9716 | automatic | — |
 | `$Тo1MM` | `manage_game_timer` | ManageGameTimer | frame2.js:1067 | MainTimeline.as:5693 | automatic | — |
 | `$ТА01р1` | `record_atom_interpolation` | — | frame2.js:25773 | — | manual | — |
-| `$ТНOМНI` | `trace_point_only_boxes` | TracePointOnlyBoxes | frame2.js:19636 | MainTimeline.as:18146 | automatic | crates/game/src/spatial.rs:66 |
+| `$ТНOМНI` | `trace_point_only_boxes` | TracePointOnlyBoxes | frame2.js:19636 | MainTimeline.as:18146 | automatic | crates/game/src/spatial.rs:79 |
 | `$е10Oс` | `spawn_level_logic_error_if_needed` | SpawnLevelLogicErrorIfNeeded | frame2.js:14840 | MainTimeline.as:15470 | automatic | — |
 | `$еHТТе` | `heal_gun_applied` | HealGunApplied | frame2.js:5222 | MainTimeline.as:8363 | automatic | — |
 | `$еMpll` | `gun_model_to_gun_name` | GunModelToGunName | frame2.js:8363 | MainTimeline.as:10007 | automatic | — |
@@ -158,7 +158,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$еТ11Мl` | `player_can_give_exp` | PlayerCanGiveExp | frame2.js:44137 | MainTimeline.as:38975 | automatic | — |
 | `$ееlTO` | `zero_one` | zero_one | frame2.js:5424 | MainTimeline.as:8539 | automatic | — |
 | `$ееААT` | `load_map` | LoadMap | frame2.js:10515 | MainTimeline.as:12238 | automatic | — |
-| `$о001lO` | `get_near_box_bsp_at` | GetNearBoxBSP_at | frame2.js:10348 | MainTimeline.as:12139 | automatic | crates/game/src/spatial.rs:37 |
+| `$о001lO` | `get_near_box_bsp_at` | GetNearBoxBSP_at | frame2.js:10348 | MainTimeline.as:12139 | automatic | crates/game/src/spatial.rs:50 |
 | `$о1eНp` | `redraw_psi` | RedrawPsi | frame2.js:19680 | MainTimeline.as:18206 | automatic | — |
 | `$оAAАМТ` | `make_happy` | MakeHappy | frame2.js:16695 | MainTimeline.as:16404 | automatic | — |
 | `$оHеTоc` | `exp_handle_tasks` | ExpHandleTasks | frame2.js:44214 | MainTimeline.as:39054 | automatic | — |
@@ -193,7 +193,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$сМсlc` | `find_custom_image_object` | FindCustomImageObject | frame2.js:692 | MainTimeline.as:5386 | automatic | — |
 | `$ср1О0` | `r2` | r2 | frame2.js:28191 | MainTimeline.as:25778 | automatic | — |
 | `ChatNewMsg` | `chat_new_msg` | ChatNewMsg | frame2.js:19774 | MainTimeline.as:18273 | automatic | — |
-| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:270 |
+| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:276 |
 | `decode` | `decode` | decode | frame2.js:1158 | MainTimeline.as:5707 | automatic | — |
 | `lib` | `lib` | lib | frame2.js:4370 | MainTimeline.as:7946 | automatic | — |
 | `limit` | `limit` | limit | frame2.js:23599 | MainTimeline.as:21906 | automatic | crates/game/src/physics.rs:5 |

@@ -44,6 +44,19 @@ function namedGlobals(group, graph) {
     [names.get(key) ?? key, decode(graph, graph.globals[slot])]));
 }
 
+// World boxes, doors and grid; every sample of the readers in a directory must agree.
+function staticGlobals(inputs, line, skip) {
+  const group = inputs.get(line);
+  if (!group) return null;
+  const states = new Set(group.pairs.map(pair => {
+    const globals = namedGlobals(group, pair.input);
+    for (const key of skip) delete globals[key];
+    return JSON.stringify(globals);
+  }));
+  assert.equal(states.size, 1, "changing globals at " + line);
+  return JSON.parse([...states][0]);
+}
+
 const line = Number(process.argv[2]);
 for (const root of ["crates/game/tests/fixtures", "target/physics-values"]) {
   for (const path of globSync(join(root, "**/inputs.bin.gz")).sort()) {
@@ -54,8 +67,10 @@ for (const root of ["crates/game/tests/fixtures", "target/physics-values"]) {
       if (!globSync(manifest).length) continue;
       if (!JSON.parse(readFileSync(manifest,"utf8")).complete) continue;
     }
-    const group = load(path).get(line);
+    const inputs = load(path);
+    const group = inputs.get(line);
     if (!group) continue;
+    const grid = line === 19660 ? staticGlobals(inputs, 10348, []) : null;
     const outputs = load(join(directory, "expected.bin.gz")).get(line);
     assert.equal(group.pairs.length, outputs.length);
     for (const [index, pair] of group.pairs.entries()) {
@@ -74,10 +89,10 @@ for (const root of ["crates/game/tests/fixtures", "target/physics-values"]) {
         console.log(JSON.stringify({label, input: contact(pair.input), output: contact(result.output)}));
         continue;
       }
-      if (line === 19551) {
+      if (line === 19551 || line === 19660) {
         const sample = graph => ({globals: namedGlobals(group, graph),
           args: graph.args.map(value => decode(graph, value))});
-        console.log(JSON.stringify({label, input: sample(pair.input),
+        console.log(JSON.stringify({label, grid, input: sample(pair.input),
           output: sample(result.output),
           returned: decode(result.returned, result.returned.args[0])}));
         continue;

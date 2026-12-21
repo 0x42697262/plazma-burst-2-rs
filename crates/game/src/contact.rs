@@ -1,6 +1,6 @@
 //! Player contacts with moving and static world boxes.
 use crate::physics::{math_abs, math_pow2};
-use crate::spatial::SpatialIndex;
+use crate::spatial::{Door, SpatialIndex};
 use alloc::{collections::VecDeque, string::String, vec::Vec};
 
 /// Original: `$ММ.$IсОeо`, game/scripts/libs/flash.js:37–37
@@ -213,6 +213,12 @@ pub struct State {
     pub spatial: SpatialIndex,
     /// Draws supplied by the caller in original consumption order.
     pub draws: VecDeque<f64>,
+    /// Shared loop and random sound variable.
+    pub i3: f64,
+    /// Doors in slot order.
+    pub doors: Vec<Door>,
+    /// Door count used by traces.
+    pub doorstotal: f64,
 }
 
 impl State {
