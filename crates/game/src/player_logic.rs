@@ -57,6 +57,11 @@ const CHECKPOINT_BEFORE: f64 = -7.0;
 /// Original: literal in `$0Мpеol`, game/scripts/frame2.js:33707–33714
 const CHECKPOINT_AFTER: f64 = -6.0;
 
+/// Checkpoint number `verift_mp` receives after the controls.
+///
+/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:34996–35003
+const CHECKPOINT_CONTROLLED: f64 = -5.0;
+
 /// Locals of `PlayerLogic` that are hoisted to the whole function. A
 /// local not yet assigned is `undefined` in the original. Each field is
 /// written before every read on every path, so the starting NaN is never
@@ -143,11 +148,11 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 /// throw on a missing object.
 ///
 /// # Incomplete
-/// Not translated yet: frame2.js:34994–37835 (the rest of the visible
+/// Not translated yet: frame2.js:35007–37835 (the rest of the visible
 /// branch: movement, jumping, crouch, ragdoll and limp, stability, swords
 /// and blade poses, aiming), and the trigger executor `$pАTIТ`
 /// (game/scripts/actions.js:47–6504), which a region would run at
-/// frame2.js:33818. Each visible player runs lines 33276–34992 and then
+/// frame2.js:33818. Each visible player runs lines 33276–35004 and then
 /// nothing further; a region that would run a trigger makes this return
 /// `None`.
 ///
@@ -328,7 +333,7 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     Some(())
 }
 
-/// Visible branch, translated up to frame2.js:34992.
+/// Visible branch, translated up to frame2.js:35004.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
@@ -360,6 +365,9 @@ fn update_visible_player(
                 &mut frame.was_firing,
             )?;
         }
+    }
+    if state.mp_mode {
+        verify_atoms(state, world, CHECKPOINT_CONTROLLED)?;
     }
     Some(())
 }
@@ -776,8 +784,8 @@ fn activate(
 
 /// `verift_mp` on the eight atoms of `mc`, in the original order.
 ///
-/// Original: calls in `$0Мpеol`, game/scripts/frame2.js:33369–33376 and
-/// 33707–33714
+/// Original: calls in `$0Мpеol`, game/scripts/frame2.js:33369–33376,
+/// 33707–33714 and 34996–35003
 fn verify_atoms(state: &State, world: &mut World, checkpoint: f64) -> Option<()> {
     let character = world.mens.get(state.mc?)?;
     let atoms = [

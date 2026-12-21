@@ -119,7 +119,7 @@
     "translated": "crates/game/src/player_logic.rs::rotate"
   },
   "frame2.js:33269:0": {
-    "dead_candidate": "branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; function translation in progress (33276-34992 and 37836-37844 done; 34994-37835 and trigger execution at 33818 not translated)"
+    "dead_candidate": "branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; function translation in progress (33276-35004 and 37836-37844 done; 35007-37835 and trigger execution at 33818 not translated)"
   },
   "frame2.js:15710:0": {
     "translated": "crates/game/src/alert.rs::alerted"
