@@ -9,3 +9,6 @@ pub mod physics;
 
 #[cfg(feature = "physics")]
 pub mod spatial;
+
+#[cfg(feature = "physics")]
+pub mod contact;

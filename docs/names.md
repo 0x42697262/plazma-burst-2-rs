@@ -193,7 +193,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$сМсlc` | `find_custom_image_object` | FindCustomImageObject | frame2.js:692 | MainTimeline.as:5386 | automatic | — |
 | `$ср1О0` | `r2` | r2 | frame2.js:28191 | MainTimeline.as:25778 | automatic | — |
 | `ChatNewMsg` | `chat_new_msg` | ChatNewMsg | frame2.js:19774 | MainTimeline.as:18273 | automatic | — |
-| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | — |
+| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:270 |
 | `decode` | `decode` | decode | frame2.js:1158 | MainTimeline.as:5707 | automatic | — |
 | `lib` | `lib` | lib | frame2.js:4370 | MainTimeline.as:7946 | automatic | — |
 | `limit` | `limit` | limit | frame2.js:23599 | MainTimeline.as:21906 | automatic | crates/game/src/physics.rs:5 |

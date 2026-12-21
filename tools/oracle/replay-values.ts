@@ -17,6 +17,14 @@ function bits(value) {
 const names = new Map(readFileSync("names/map.jsonl", "utf8").trim().split("\n")
   .map(row => JSON.parse(row)).map(row => [row.obfuscated, row.rust]));
 
+// Assignment targets and collision switches in frame2.js:23609–24107.
+const contactNames = {
+  u: "horizontal_contact", v: "vertical_contact", $00MMр: "fall_impact_stability",
+  $IcеНе: "game_mode", $АAНHe: "body_hit", $IAАОН: "wall_hit",
+  $НHоАH: "lastshot", x: "position_horizontal", y: "position_vertical",
+};
+for (const [key, name] of Object.entries(contactNames)) names.set(key, name);
+
 function decode(graph, value) {
   if (!Array.isArray(value)) return value;
   if (value[0] === "bits") return bits(value);
@@ -50,6 +58,17 @@ for (const root of ["crates/game/tests/fixtures", "target/physics-values"]) {
       assert.equal(pair.ordinal, result.ordinal);
       const label = directory + "#" + pair.ordinal;
 
+      if (line === 23609) {
+        assert.deepEqual(result.returned.args, [["undefined"]], label);
+        function contact(graph) {
+          const globals = Object.fromEntries(group.globals.map((key, slot) =>
+            [names.get(key) ?? key, decode(graph, graph.globals[slot])]));
+          const [player, ...args] = graph.args.map(value => decode(graph, value));
+          return {globals, player, args};
+        }
+        console.log(JSON.stringify({label, input: contact(pair.input), output: contact(result.output)}));
+        continue;
+      }
       if (line === 10348) {
         assert.deepEqual(pair.input.globals, result.output.globals, label);
         assert.deepEqual(pair.input.objects, result.output.objects, label);
