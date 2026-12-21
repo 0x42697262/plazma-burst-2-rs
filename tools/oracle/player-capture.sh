@@ -1,6 +1,7 @@
 #!/bin/sh
 # Scan, then sample PlayerLogic and its listed callees for a few scenes at one setting.
 # Usage: sh tools/oracle/player-capture.sh <absolute new directory> [rate] [mode]
+# PB2_SCOPE=physics samples the physics scope instead; PB2_PLAYER_SCENES picks scenes.
 set -eu
 root=${1:?supply an absolute output directory}
 rate=${2:-20}
@@ -9,7 +10,7 @@ case "$root" in /*) ;; *) exit 2 ;; esac
 mkdir -p "$root"
 export PB2_MAPS="$PWD/maps/test"
 export FLASH_SCRIPTS="$PWD/flash"
-export PB2_SCOPE=player
+export PB2_SCOPE="${PB2_SCOPE:-player}"
 boot_retry_status=75
 attempt_run() {
     output=$1
@@ -55,6 +56,11 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         limp) scene_run limp limp limp 72 ;;
         blade) scene_run blade blade blade 42 ;;
         wall) scene_run wall wall wall "$duration" ;;
+        bot) scene_run bot bot entry $((rate * 3 / 2)) ;;
+        death) scene_run death death entry $((rate * 4 > 180 ? 180 : rate * 4)) ;;
+        gun) scene_run gun gun drop "$duration" ;;
+        pool) scene_run pool pool entry $((rate * 9 / 2 > 180 ? 180 : rate * 9 / 2)) ;;
+        barrel) scene_run barrel barrel walk "$duration" ;;
         *) exit 2 ;;
     esac
 done

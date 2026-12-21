@@ -62,13 +62,22 @@ test("authored maps reject unknown names and changed game geometry", async () =>
     const map = await authored(name);
     const state = {
       source: map.body.toString(),
-      players: 1,
+      players: map.players,
       boxes: structuredClone(map.boxes),
+      extra: structuredClone(map.extra),
     };
     const page = { evaluate: async () => state };
     assert.equal((await verifyParsed(page, map)).hash, map.hash);
     state.boxes[0][0]++;
     await assert.rejects(verifyParsed(page, map), /Loaded map differs/);
+    state.boxes[0][0]--;
+    for (const tag of Object.keys(map.extra)) {
+      if (tag === "enemy") state.players++;
+      else state.extra[tag]++;
+      await assert.rejects(verifyParsed(page, map), /Loaded map differs/);
+      if (tag === "enemy") state.players--;
+      else state.extra[tag]--;
+    }
   }
 });
 
