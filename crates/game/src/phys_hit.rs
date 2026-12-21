@@ -4,6 +4,7 @@ use crate::atom::{Projectile, World, slot};
 use crate::contact::{
     Events, FIRST_REDUCED_MODE, Hit, SECOND_REDUCED_MODE, Sound, State, js_max, js_min,
 };
+use crate::hurt::{DEFAULT_HURT_POWER, hurt};
 use crate::physics::math_abs;
 use crate::trace::{check_cross_simple, trace_point_no_ragdolls};
 use pb2_js_number::{js_pow, parse_int_of_number};
@@ -567,7 +568,14 @@ pub fn phys_hit(
                             3.0,
                             state.mp_myid == owner,
                         );
-                        events.hurt(owner);
+                        hurt(
+                            state,
+                            &mut world.mens,
+                            atoms,
+                            events,
+                            owner,
+                            DEFAULT_HURT_POWER,
+                        )?;
                         if owner == state.mp_myid {
                             events.hurt_my_player(
                                 value(&atoms.atox, atom)?,

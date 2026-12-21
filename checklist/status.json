@@ -89,7 +89,11 @@
   },
   "frame2.js:25063:0": {
     "translated": "crates/game/src/integration.rs::physics",
-    "function_checked": "replay_physics (312 snapshots)"
+    "function_checked": "replay_physics (1432 snapshots)"
+  },
+  "frame2.js:16730:0": {
+    "translated": "crates/game/src/hurt.rs::hurt",
+    "function_checked": "replay_hurt (3 snapshots)"
   },
   "frame2.js:6900:0": {
     "translated": "crates/game/src/physics.rs::vector_dist2_d",

@@ -687,7 +687,7 @@ game/scripts/frame2.js	16656	0	16694	$Нес1p	make_dying	names/map.jsonl automa
 game/scripts/frame2.js	16695	0	16721	$оAAАМТ	make_happy	names/map.jsonl automatic					
 game/scripts/frame2.js	16722	32	16729								
 game/scripts/frame2.js	16729	2	16729								
-game/scripts/frame2.js	16730	0	16952	$оo1pO	hurt	names/map.jsonl automatic					
+game/scripts/frame2.js	16730	0	16952	$оo1pO	hurt	names/map.jsonl automatic	crates/game/src/hurt.rs::hurt		replay_hurt (3 snapshots)		
 game/scripts/frame2.js	16955	0	17035	$сМTОс0							
 game/scripts/frame2.js	17036	0	17052	$0oоАlc							
 game/scripts/frame2.js	17097	0	17438	$рeOАНс	physics_explosion_no_sprite	names/map.jsonl automatic					
@@ -760,7 +760,7 @@ game/scripts/frame2.js	24281	0	24928	$pllсTc	phys_hit	names/map.jsonl automatic
 game/scripts/frame2.js	25006	0	25009	$pМ1Аe	clear_atom_interpolation	names/map.jsonl manual	crates/game/src/interpolation.rs::clear_atom_interpolation				
 game/scripts/frame2.js	25011	0	25052	$plA0оo	interpolated_atom_position	names/map.jsonl manual	crates/game/src/interpolation.rs::interpolated_atom_position		replay_interpolated_atom_position (2620 snapshots)		
 game/scripts/frame2.js	25054	0	25061	$АТоМММ							
-game/scripts/frame2.js	25063	0	25772	$lMoе0е	physics	names/map.jsonl automatic	crates/game/src/integration.rs::physics		replay_physics (312 snapshots)		
+game/scripts/frame2.js	25063	0	25772	$lMoе0е	physics	names/map.jsonl automatic	crates/game/src/integration.rs::physics		replay_physics (1432 snapshots)		
 game/scripts/frame2.js	25773	0	25830	$ТА01р1	record_atom_interpolation	names/map.jsonl manual	crates/game/src/interpolation.rs::record_atom_interpolation		replay_record_atom_interpolation (263 snapshots)		
 game/scripts/frame2.js	25779	0	25809	$АIcОоТ	push_atom_interpolation_sample	names/map.jsonl manual	crates/game/src/interpolation.rs::push_atom_interpolation_sample		replay_push_atom_interpolation_sample (1616 snapshots)		branch only: throw at frame2.js:25787–25788 needs MAX_INTERPOLATION_SAMPLES !== 2; the constant is 2 at flash.js:60
 game/scripts/frame2.js	25835	0	26076	$АIрIОе	physics2	names/map.jsonl automatic	crates/game/src/constraint.rs::physics2		replay_physics2 (234 snapshots)		

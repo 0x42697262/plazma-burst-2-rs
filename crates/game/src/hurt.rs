@@ -1,0 +1,163 @@
+//! Pain reaction of a character: the voice line, the jolt of its limbs by
+//! the region last hit, and the hand-over to dying.
+use crate::atom::{Atoms, slot};
+use crate::contact::{Events, Player, State};
+use pb2_js_number::js_floor;
+
+/// Strength of a hit when the caller passes none.
+///
+/// Original: default `$ррpОео=1` in `$оo1pO`, game/scripts/frame2.js:16730–16730
+pub const DEFAULT_HURT_POWER: f64 = 1.0;
+
+/// Minimum alpha of a ghost that is hurt.
+///
+/// Original: literal in `$оo1pO`, game/scripts/frame2.js:16750–16751
+const GHOST_HURT_ALPHA: f64 = 0.3;
+
+/// Stability of a dying character after a hit.
+///
+/// Original: literal in `$оo1pO`, game/scripts/frame2.js:16950–16950
+const DYING_STABILITY: f64 = -2.0;
+
+/// Effect kind of the splash at the head of a character in water.
+///
+/// Original: literal in `$оo1pO`, game/scripts/frame2.js:16939–16939
+const WATER_SPLASH_EFFECT: f64 = 2.0;
+
+/// Add to one element of an atom array; `None` where the original would
+/// write to a property that is not an element.
+fn add(list: &mut [f64], atom: f64, amount: f64) -> Option<()> {
+    let element = list.get_mut(slot(atom)?)?;
+    *element += amount;
+    Some(())
+}
+
+/// Subtract from one element of an atom array; `None` as for `add`.
+fn subtract(list: &mut [f64], atom: f64, amount: f64) -> Option<()> {
+    let element = list.get_mut(slot(atom)?)?;
+    *element -= amount;
+    Some(())
+}
+
+/// Jolt the limbs of a character away from the region last hit,
+/// frame2.js:16877–16935.
+fn jolt(state: &State, atoms: &mut Atoms, player: &Player, power: f64) -> Option<()> {
+    let side = player.side;
+    if player.lastshot.loosely_equals_number(state.head_hit)? {
+        subtract(&mut atoms.atox, player.b_head_end, side * 4.0 * power)?;
+        subtract(&mut atoms.atox, player.b_head_start, side * 3.0 * power)?;
+        subtract(&mut atoms.atoy, player.b_arm1, 3.0 * power)?;
+        subtract(&mut atoms.atoy, player.b_arm2, 2.0 * power)?;
+        add(&mut atoms.atox, player.b_leg1, side * 3.0 * power)?;
+        subtract(&mut atoms.atoy, player.b_leg1, 2.0 * power)?;
+    } else if player.lastshot.loosely_equals_number(state.body_hit)? {
+        add(&mut atoms.atox, player.b_head_end, side * 1.0 * power)?;
+        subtract(&mut atoms.atox, player.b_head_start, side * 1.0 * power)?;
+        subtract(&mut atoms.atox, player.b_toe, side * 2.0 * power)?;
+        subtract(&mut atoms.atox, player.b_arm1, side * 1.0 * power)?;
+        subtract(&mut atoms.atox, player.b_arm2, side * 2.0 * power)?;
+        add(&mut atoms.atoy, player.b_arm1, 1.0 * power)?;
+        add(&mut atoms.atoy, player.b_arm2, 2.0 * power)?;
+        add(&mut atoms.atox, player.b_leg1, side * 2.0 * power)?;
+        subtract(&mut atoms.atox, player.b_leg2, side * 1.0 * power)?;
+    } else if player.lastshot.loosely_equals_number(state.arms_hit)? {
+        add(&mut atoms.atox, player.b_head_end, side * 1.0 * power)?;
+        subtract(&mut atoms.atox, player.b_head_start, side * 1.0 * power)?;
+        subtract(&mut atoms.atox, player.b_body, side * 2.0 * power)?;
+        subtract(&mut atoms.atox, player.b_arm1, side * 2.0 * power)?;
+        subtract(&mut atoms.atox, player.b_arm2, side * 2.0 * power)?;
+        subtract(&mut atoms.atoy, player.b_arm1, 4.0 * power)?;
+        subtract(&mut atoms.atoy, player.b_arm2, 3.0 * power)?;
+    } else if player.lastshot.loosely_equals_number(state.legs_hit)? {
+        subtract(&mut atoms.atox, player.b_head_end, side * 1.0 * power)?;
+        add(&mut atoms.atox, player.b_head_start, side * 1.0 * power)?;
+        subtract(&mut atoms.atox, player.b_toe, side * 1.0 * power)?;
+        add(&mut atoms.atox, player.b_arm1, side * 1.0 * power)?;
+        add(&mut atoms.atox, player.b_arm2, side * 1.0 * power)?;
+        subtract(&mut atoms.atoy, player.b_arm1, 2.0 * power)?;
+        subtract(&mut atoms.atoy, player.b_arm2, 3.0 * power)?;
+        subtract(&mut atoms.atox, player.b_leg1, side * 3.0 * power)?;
+        subtract(&mut atoms.atox, player.b_leg2, side * 4.0 * power)?;
+    }
+    Some(())
+}
+
+/// React to a hit on the character `player_index` with strength `power`
+/// (1 by default in the original). Returns `None` where the original would
+/// throw on a missing character or write outside the atom arrays, or where
+/// a random draw is missing.
+///
+/// `say`, `spawn_player_immediately`, `effect`, `make_dying` and
+/// `hurt_nopain` are not translated; they are emitted as events in call
+/// order.
+///
+/// Original: `$оo1pO`, game/scripts/frame2.js:16730–16952
+/// Flash: `Hurt`, `flash/pb2_re34_fla/MainTimeline.as:16421`
+#[expect(
+    clippy::collapsible_if,
+    clippy::float_cmp,
+    reason = "Preserve the original nested tests and exact comparisons"
+)]
+pub fn hurt(
+    state: &mut State,
+    mens: &mut [Player],
+    atoms: &mut Atoms,
+    events: &mut Events,
+    player_index: f64,
+    power: f64,
+) -> Option<()> {
+    let mut power = power;
+    let index = slot(player_index)?;
+    let isplayer = mens.get(index)?.isplayer;
+    if !state.mp_mode
+        || state.apply_remote_impulses
+        || (player_index == state.mp_myid && !state.mp_spectator)
+        || !isplayer
+    {
+    } else {
+        power = 0.0;
+    }
+    let player = mens.get_mut(index)?;
+    player.regentim = 0.0;
+    if player.notspawned {
+        events.spawn_player_immediately(player_index);
+    }
+    player.last_contact = 0.0;
+    if player.hea > 0.0 {
+        if player.is_ghost {
+            if player.alpha < GHOST_HURT_ALPHA {
+                player.alpha = GHOST_HURT_ALPHA;
+            }
+        }
+        if state.date_now > player.voice_quiet_until {
+            if player.voice_hurt_lines > 0.0 {
+                let line = js_floor(state.random()? * player.voice_hurt_lines);
+                events.say(player_index, line);
+            }
+        }
+        let player = mens.get(index)?;
+        jolt(state, atoms, player, power)?;
+        if player.inwater {
+            let head = slot(player.b_head_start)?;
+            events.effect(
+                *atoms.ax.get(head)?,
+                *atoms.ay.get(head)?,
+                WATER_SPLASH_EFFECT,
+                0.0,
+                0.0,
+            );
+        }
+    }
+    let player = mens.get(index)?;
+    if player.hea < state.dying_after
+        && (player_index != state.mp_myid || state.mp_spectator || state.mp_mode || state.pro_bots)
+    {
+        events.make_dying(player_index);
+    }
+    events.hurt_nopain(player_index);
+    let player = mens.get_mut(index)?;
+    if player.dying {
+        player.stability = DYING_STABILITY;
+    }
+    Some(())
+}

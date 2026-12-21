@@ -23,6 +23,9 @@ pub mod trace;
 pub mod phys_hit;
 
 #[cfg(feature = "physics")]
+pub mod hurt;
+
+#[cfg(feature = "physics")]
 pub mod script_value;
 
 #[cfg(feature = "physics")]

@@ -5,6 +5,7 @@ use crate::atom_hash::{AtomHash, CellRef, NO_ATOM};
 use crate::atom_life::{SleepTimer, force_atom_sleep, get_atom_original_position, wake_up_atom};
 use crate::constraint::{ALWAYS_ACTIVE, physics2};
 use crate::contact::{Events, State, js_max, js_min};
+use crate::hurt::{DEFAULT_HURT_POWER, hurt};
 use crate::phys_hit::{Obstacle, phys_hit};
 use crate::physics::{dist2_d, get_lite_phys, vector_dist2_d};
 use crate::script_value::{ScriptValue, read, read_optional};
@@ -949,7 +950,6 @@ fn crush(state: &mut State, world: &mut World, events: &mut Events, index: f64) 
         let player_index = slot(owner)?;
         if world.mens.get(player_index)?.io {
             state.mc = Some(player_index);
-            let my_team = world.mens.get(slot(state.mp_myid)?).map(|mine| mine.team);
             let player = world.mens.get_mut(player_index)?;
             if !state.mp_mode || !player.isplayer || owner == state.mp_myid {
                 if player.stability <= 0.0 {
@@ -961,29 +961,70 @@ fn crush(state: &mut State, world: &mut World, events: &mut Events, index: f64) 
                             if index == player.b_body || index == player.b_toe {
                                 player.hp_body = 0.0;
                                 player.hea = 0.0;
-                                events.hurt(owner);
+                                hurt(
+                                    state,
+                                    &mut world.mens,
+                                    &mut world.atoms,
+                                    events,
+                                    owner,
+                                    DEFAULT_HURT_POWER,
+                                )?;
                             }
+                            let player = world.mens.get(player_index)?;
                             if player.dying || player.dead {
+                                let player = world.mens.get_mut(player_index)?;
                                 if index == player.b_leg1 || index == player.b_leg2 {
                                     player.hp_legs = 0.0;
-                                    events.hurt(owner);
+                                    hurt(
+                                        state,
+                                        &mut world.mens,
+                                        &mut world.atoms,
+                                        events,
+                                        owner,
+                                        DEFAULT_HURT_POWER,
+                                    )?;
                                 }
+                                let player = world.mens.get_mut(player_index)?;
                                 if index == player.b_head_end {
                                     player.hp_head = 0.0;
-                                    events.hurt(owner);
+                                    hurt(
+                                        state,
+                                        &mut world.mens,
+                                        &mut world.atoms,
+                                        events,
+                                        owner,
+                                        DEFAULT_HURT_POWER,
+                                    )?;
                                 }
+                                let player = world.mens.get_mut(player_index)?;
                                 if index == player.b_arm1 || index == player.b_arm2 {
                                     player.hp_arms = 0.0;
-                                    events.hurt(owner);
+                                    hurt(
+                                        state,
+                                        &mut world.mens,
+                                        &mut world.atoms,
+                                        events,
+                                        owner,
+                                        DEFAULT_HURT_POWER,
+                                    )?;
                                 }
                             }
-                            if player.team != my_team? {
+                            let team = world.mens.get(player_index)?.team;
+                            if team != world.mens.get(slot(state.mp_myid)?)?.team {
                                 events.inc_badge(8.0);
                             }
                         } else {
                             if player.pressure == 0.0 {
-                                events.hurt(owner);
+                                hurt(
+                                    state,
+                                    &mut world.mens,
+                                    &mut world.atoms,
+                                    events,
+                                    owner,
+                                    DEFAULT_HURT_POWER,
+                                )?;
                             }
+                            let player = world.mens.get_mut(player_index)?;
                             player.pressure += js_ceil(4.0 * state.gspeed);
                         };
                     } else if !player.dead {

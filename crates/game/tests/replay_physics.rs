@@ -16,7 +16,7 @@ use pb2_game::script_value::ScriptValue;
 use pb2_game::spatial::{Door, SpatialIndex};
 use serde_json::{Map, Value, json};
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, VecDeque},
     error::Error,
     path::Path,
     process::Command,
@@ -35,6 +35,7 @@ fn samples(line: u32) -> ReplayResult<Vec<Value>> {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
+    eprint!("{}", String::from_utf8_lossy(&output.stderr));
     eprint!("{}", String::from_utf8_lossy(&output.stderr));
     let rows = String::from_utf8(output.stdout)?;
     rows.lines()
@@ -180,6 +181,11 @@ fn player(value: &Value) -> ReplayResult<Player> {
         ("position_vertical", &mut player.position_vertical),
         ("tox", &mut player.tox),
         ("toy", &mut player.toy),
+        ("side", &mut player.side),
+        ("alpha", &mut player.alpha),
+        ("last_contact", &mut player.last_contact),
+        ("voice_quiet_until", &mut player.voice_quiet_until),
+        ("regentim", &mut player.regentim),
     ] {
         set_if(value, key, target)?;
     }
@@ -188,8 +194,17 @@ fn player(value: &Value) -> ReplayResult<Player> {
         ("dead", &mut player.dead),
         ("dying", &mut player.dying),
         ("io", &mut player.io),
+        ("notspawned", &mut player.notspawned),
+        ("is_ghost", &mut player.is_ghost),
+        ("inwater", &mut player.inwater),
     ] {
         set_flag_if(value, key, target)?;
+    }
+    if let Some(voice) = value.get("voice") {
+        let lines = field(voice, "hurt")?
+            .as_array()
+            .ok_or("missing pain lines")?;
+        player.voice_hurt_lines = f64::from(u32::try_from(lines.len())?);
     }
     if let Some(shot) = value.get("lastshot") {
         let name = shot.as_str().ok_or("missing hit")?;
@@ -222,6 +237,11 @@ fn player_json(player: &Player) -> Value {
         "position_vertical": hex(player.position_vertical), "tox": hex(player.tox),
         "toy": hex(player.toy), "isplayer": player.isplayer, "dead": player.dead,
         "dying": player.dying, "io": player.io, "lastshot": lastshot,
+        "side": hex(player.side), "alpha": hex(player.alpha),
+        "last_contact": hex(player.last_contact),
+        "voice_quiet_until": hex(player.voice_quiet_until),
+        "regentim": hex(player.regentim), "notspawned": player.notspawned,
+        "is_ghost": player.is_ghost, "inwater": player.inwater,
     })
 }
 
@@ -350,6 +370,10 @@ fn numbers<'state>(
             &mut state.global_fall_damage_mult_limbs,
         ),
         ("body_hit", &mut state.body_hit),
+        ("head_hit", &mut state.head_hit),
+        ("arms_hit", &mut state.arms_hit),
+        ("legs_hit", &mut state.legs_hit),
+        ("dying_after", &mut state.dying_after),
         ("wall_hit", &mut state.wall_hit),
         ("mp_myspecials_total", &mut state.mp_myspecials_total),
         ("chtotal", &mut world.chains.chtotal),
@@ -386,6 +410,8 @@ fn flags<'state>(
         ("pres_top", &mut state.pres_top),
         ("pres_bottom", &mut state.pres_bottom),
         ("mp_spectator", &mut state.mp_spectator),
+        ("apply_remote_impulses", &mut state.apply_remote_impulses),
+        ("pro_bots", &mut state.pro_bots),
         ("phys_got_stress", &mut world.chains.phys_got_stress),
     ]
 }
@@ -1123,11 +1149,16 @@ fn replay_physics() -> ReplayResult<()> {
             return Err(format!("{label} has no physics2 snapshot").into());
         }
         let collision = field(calls, "phys_hit")?;
+        let pain = field(calls, "hurt")?;
         let mut entry = input.clone();
-        if !collision.is_null() {
-            let hit = globals(collision, "input")?;
-            for key in ["mens", "puls"] {
-                if let Some(merged) = merge_objects(input, hit, key)? {
+        for (callee, keys) in [(collision, ["mens", "puls"]), (pain, ["mens", "puls"])] {
+            if callee.is_null() {
+                continue;
+            }
+            let recorded = globals(callee, "input")?;
+            for key in keys {
+                let current = entry.clone();
+                if let Some(merged) = merge_objects(&current, recorded, key)? {
                     entry
                         .as_object_mut()
                         .ok_or("missing globals")?
@@ -1140,6 +1171,23 @@ fn replay_physics() -> ReplayResult<()> {
         if !collision.is_null() {
             load_missing(input, globals(collision, "input")?, &mut state, &mut world)?;
         }
+        if !pain.is_null() {
+            let mut known = input.clone();
+            if !collision.is_null() {
+                for (key, value) in globals(collision, "input")?
+                    .as_object()
+                    .ok_or("missing globals")?
+                {
+                    known
+                        .as_object_mut()
+                        .ok_or("missing globals")?
+                        .entry(key.clone())
+                        .or_insert_with(|| value.clone());
+                }
+            }
+            load_missing(&known, globals(pain, "input")?, &mut state, &mut world)?;
+        }
+        state.date_now = number(field(&sample, "clock")?)?;
         let corrections = field(calls, "original_position")?;
         if !corrections.is_null() {
             load_missing(
@@ -1173,7 +1221,15 @@ fn replay_physics() -> ReplayResult<()> {
         for event in &events.0 {
             let name = format!("{event:?}");
             let kind = name.split('(').next().unwrap_or_default().to_owned();
-            if matches!(event, Event::Hurt(..) | Event::IncBadge(..)) {
+            if matches!(
+                event,
+                Event::Hurt(..)
+                    | Event::IncBadge(..)
+                    | Event::Say(..)
+                    | Event::MakeDying(..)
+                    | Event::HurtNopain(..)
+                    | Event::SpawnPlayerImmediately(..)
+            ) {
                 *owed.entry(kind).or_default() += 1;
             }
         }
@@ -1227,5 +1283,107 @@ fn replay_vector_dist2_d() -> ReplayResult<()> {
         compare(label, "return", field(sample, "returned")?, &hex(returned))
     })?;
     assert!(count > 0, "no vector_dist2_d snapshots");
+    Ok(())
+}
+
+/// Drop the read-only `voice` of every character, which this crate keeps
+/// only as the number of pain lines.
+fn without_voice(globals: &Value) -> Value {
+    let mut globals = globals.clone();
+    if let Some(mens) = globals.get_mut("mens").and_then(Value::as_array_mut) {
+        for player in mens {
+            if let Some(player) = player.as_object_mut() {
+                player.remove("voice");
+            }
+        }
+    }
+    globals
+}
+
+/// Hurt draws the index of its pain line from the tick's queue at
+/// frame2.js:16875, so every call of a tick must be sampled. `say`,
+/// `make_dying`, `hurt_nopain` and `spawn_player_immediately` are owed.
+#[test]
+fn replay_hurt() -> ReplayResult<()> {
+    let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
+    let mut count = 0_usize;
+    let mut owed = BTreeMap::<String, usize>::new();
+    for sample in samples(16730)? {
+        let label = label(&sample)?;
+        assert!(
+            flag(field(&sample, "complete")?)?,
+            "{label} belongs to a partly sampled run; its draws cannot be placed"
+        );
+        let key = (
+            text(&sample, "directory")?.to_owned(),
+            field(&sample, "tick")?.as_u64().ok_or("missing tick")?,
+        );
+        let draws = field(&sample, "draws")?;
+        let recorded_draws = if draws.is_null() {
+            VecDeque::new()
+        } else {
+            list(draws, number)?.into()
+        };
+        let queue = queues.entry(key).or_insert(recorded_draws);
+        let mut state = State::default();
+        let mut world = World::default();
+        let input = globals(&sample, "input")?;
+        load(input, &mut state, &mut world)?;
+        state.date_now = number(field(&sample, "clock")?)?;
+        state.draws = std::mem::take(queue);
+        let player_index = argument(&sample, "input", 0)?;
+        let power = if arguments(&sample, "input")?.get(1).is_none_or(is_undefined) {
+            pb2_game::hurt::DEFAULT_HURT_POWER
+        } else {
+            argument(&sample, "input", 1)?
+        };
+        let mut events = Events::default();
+        let result = pb2_game::hurt::hurt(
+            &mut state,
+            &mut world.mens,
+            &mut world.atoms,
+            &mut events,
+            player_index,
+            power,
+        );
+        *queue = std::mem::take(&mut state.draws);
+        result.ok_or_else(|| format!("{label} missing character, atom or random draw"))?;
+        for event in &events.0 {
+            let name = format!("{event:?}");
+            let kind = name.split('(').next().unwrap_or_default().to_owned();
+            *owed.entry(kind).or_default() += 1;
+        }
+        assert!(is_undefined(field(&sample, "returned")?), "{label} return");
+        let output = globals(&sample, "output")?;
+        let voices = |globals: &Value| -> Vec<Value> {
+            globals
+                .get("mens")
+                .and_then(Value::as_array)
+                .map(|mens| {
+                    mens.iter()
+                        .map(|player| player.get("voice").cloned().unwrap_or(Value::Null))
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
+        assert_eq!(voices(input), voices(output), "{label} voice changed");
+        let produced = produce(&mut state, &mut world)?;
+        compare_globals(
+            &label,
+            input,
+            &without_voice(output),
+            &produced,
+            &BTreeSet::new(),
+        )?;
+        count += 1;
+    }
+    for ((directory, tick), queue) in &queues {
+        assert!(
+            queue.is_empty(),
+            "{directory} tick {tick} left draws {queue:?}"
+        );
+    }
+    assert!(count > 0, "no hurt snapshots");
+    eprintln!("replay_hurt: {count} samples, owed events {owed:?}");
     Ok(())
 }

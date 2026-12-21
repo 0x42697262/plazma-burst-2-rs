@@ -25,6 +25,15 @@ const contactNames = {
   $НHоАH: "lastshot", x: "position_horizontal", y: "position_vertical",
 };
 for (const [key, name] of Object.entries(contactNames)) names.set(key, name);
+// Hurt's hit regions and switches in frame2.js:16730–16952: the regions are
+// declared at 4797–4800 in Flash's order head, arms, legs, body; dying_after is
+// Flash's name at the same statement (MainTimeline.as Hurt); the quiet time
+// is set by make_dying at 16689; the switch is declared false at 2225.
+const hurtNames = {
+  $AН1ОН: "head_hit", $сМАМc: "arms_hit", $TМАoМ: "legs_hit", $еHApT: "dying_after",
+  $ТcОeН: "voice_quiet_until", $ocеMо: "apply_remote_impulses",
+};
+for (const [key, name] of Object.entries(hurtNames)) names.set(key, name);
 
 function decode(graph, value) {
   if (!Array.isArray(value)) return value;
@@ -102,7 +111,34 @@ function pushCalls(inputs, outputs, tick) {
 }
 
 // Physics, the constraint solver and the HTML5 atom helpers.
-const physicsLines = new Set([25063, 25835, 6900, 6912, 6924, 25011, 25773, 25779, 4649]);
+const physicsLines = new Set([25063, 25835, 6900, 6912, 6924, 25011, 25773, 25779, 4649, 16730]);
+
+// Draws inside physics: phys_hit's sites and the pain line of hurt, frame2.js:16875.
+// The game loop calls physics before player_logic (frame2.js:38462–38489), so a pain
+// line drawn after a draw of player_logic (33902) or of its callee Collision
+// (23829, 23831, 23956, 23958) in the same tick is hurt called from outside physics.
+// A pain line drawn before physics would stay in the queue and fail the replay.
+function physicsDraws(directory) {
+  const [trace] = globSync(join(directory, "*.pb2trace"));
+  if (!trace) return null;
+  const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
+  const site = origin => Number(origin.split(":")[1]);
+  const later = new Set([33902, 23829, 23831, 23956, 23958]);
+  return observation.ticks.map(tick => {
+    const origins = tick.expected.origins;
+    const end = origins.findIndex(origin => later.has(site(origin)));
+    return tick.input.draws.filter((_, index) =>
+      [24477, 24632].includes(site(origins[index])) ||
+      (site(origins[index]) === 16875 && (end < 0 || index < end)));
+  });
+}
+
+// Date.now() is a call, not a recorded global. Physics receives the loop's
+// time stamp as its argument; hurt reads the clock in the same tick.
+function tickClock(inputs, tick) {
+  const physics = inputs.get(25063)?.pairs.find(pair => pair.tick === tick);
+  return physics ? holeSample(inputs.get(25063), physics.input).args[0] : null;
+}
 
 function namedGlobals(group, graph) {
   return Object.fromEntries(group.globals.map((key, slot) =>
@@ -172,7 +208,8 @@ for (const directory of [...fixtures, ...local.complete]) {
     const grid = staticGlobals(inputs, 10348, []);
     const traced = staticGlobals(inputs, 19660, ["i3"]);
     const ticks = group.pairs.map(pair => pair.tick);
-    const draws = line === 25063 ? physHitDraws(directory) : null;
+    const draws = line === 25063 ? physicsDraws(directory)
+      : line === 16730 ? siteDraws(directory, [16875]) : null;
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
@@ -183,12 +220,13 @@ for (const directory of [...fixtures, ...local.complete]) {
           phys_hit: firstInTick(inputs, allOutputs, 24281, tick),
           physics2: firstInTick(inputs, allOutputs, 25835, tick),
           original_position: firstInTick(inputs, allOutputs, 4649, tick),
+          hurt: firstInTick(inputs, allOutputs, 16730, tick),
         }
         : line === 25773 ? pushCalls(inputs, allOutputs, tick) : null;
       console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick,
         complete: group.count === group.pairs.length && !group.incomplete,
         lite, world: traced && grid && {...traced, ...grid}, calls,
-        draws: draws?.[tick] ?? null,
+        draws: draws?.[tick] ?? null, clock: tickClock(inputs, tick),
         input: holeSample(group, pair.input), output: holeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));
     }

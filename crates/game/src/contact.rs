@@ -17,6 +17,30 @@ pub enum Hit {
     Number(f64),
 }
 
+impl Hit {
+    /// `lastshot == number`: a region name converts to a number first, so
+    /// the initial empty name equals region 0, the head.
+    ///
+    /// # Quirk
+    ///
+    /// Flash compared names (`lastshot == "head"`); the HTML5 build
+    /// compares numbers, so a character never hit before jolts as if hit
+    /// in the head. Pinned by `replay_hurt` and `replay_physics`
+    /// (`move-20-lite/pinch`).
+    ///
+    /// Returns `None` for a name other than an empty or blank one, whose
+    /// number conversion this crate does not model.
+    #[must_use]
+    #[expect(clippy::float_cmp, reason = "The original compares exactly")]
+    pub fn loosely_equals_number(&self, number: f64) -> Option<bool> {
+        match self {
+            Self::Number(value) => Some(*value == number),
+            Self::Name(name) if name.trim().is_empty() => Some(number == 0.0),
+            Self::Name(_) => None,
+        }
+    }
+}
+
 impl Default for Hit {
     fn default() -> Self {
         Self::Name(String::new())
@@ -103,7 +127,8 @@ pub enum Event {
     FlowAt(f64, f64, f64, f64, f64, f64, bool),
     /// Horizontal and vertical direction and damage.
     HurtMyPlayer(f64, f64, f64),
-    /// Player index.
+    /// Player index, for [`crate::hurt::hurt`] from Collision, which holds
+    /// one character and no atoms.
     Hurt(f64),
     /// Achievement identifier.
     IncBadge(f64),
@@ -123,6 +148,14 @@ pub enum Event {
     /// Player index and health added by regeneration, for
     /// `include_regen_in_hp_limit` (frame2.js:2325–2333, owed).
     IncludeRegenInHpLimit(f64, f64),
+    /// Character index and index into its voice's pain lines, for
+    /// `say` (frame2.js:6811, owed), which interrupts the current line.
+    Say(f64, f64),
+    /// Character index, for `make_dying` (frame2.js:16656, owed).
+    MakeDying(f64),
+    /// Character index, for `hurt_nopain` (frame2.js:16273, owed), which
+    /// breaks limbs whose health ran out.
+    HurtNopain(f64),
     /// Debug output `trace("mp_x, mp_y glitch:", u, v, "[" + i + "]")`:
     /// both corrections and the player index.
     NetworkPositionGlitch(f64, f64, f64),
@@ -208,6 +241,15 @@ impl Events {
     pub(crate) fn include_regen_in_hp_limit(&mut self, player_index: f64, health: f64) {
         self.0
             .push(Event::IncludeRegenInHpLimit(player_index, health));
+    }
+    pub(crate) fn say(&mut self, player_index: f64, line: f64) {
+        self.0.push(Event::Say(player_index, line));
+    }
+    pub(crate) fn make_dying(&mut self, player_index: f64) {
+        self.0.push(Event::MakeDying(player_index));
+    }
+    pub(crate) fn hurt_nopain(&mut self, player_index: f64) {
+        self.0.push(Event::HurtNopain(player_index));
     }
     pub(crate) fn network_position_glitch(
         &mut self,
@@ -350,6 +392,19 @@ pub struct Player {
     pub notseen: bool,
     /// Player index of this character.
     pub idd: f64,
+    /// Facing, `1` or `-1`; pain jolts the limbs along it.
+    pub side: f64,
+    /// Ticks since the last contact with another character or a hit.
+    pub last_contact: f64,
+    /// Ghost character, drawn translucent.
+    pub is_ghost: bool,
+    /// Display opacity.
+    pub alpha: f64,
+    /// `Date.now()` after which pain lines may play again; `make_dying`
+    /// sets it 64 ms after the dying line (frame2.js:16689).
+    pub voice_quiet_until: f64,
+    /// Number of pain lines of the character's voice, `voice.hurt.length`.
+    pub voice_hurt_lines: f64,
 }
 
 /// Simulation globals accessed by player contact.
@@ -561,6 +616,19 @@ pub struct State {
     pub u2: f64,
     /// Body correction toward the network position, vertical.
     pub v2: f64,
+    /// Apply pain jolts to characters other clients control; never set
+    /// in this build (declared `false` at frame2.js:2225).
+    pub apply_remote_impulses: bool,
+    /// `Date.now()` in milliseconds while the tick runs, supplied by the caller.
+    pub date_now: f64,
+    /// Health below which a hit makes a character dying.
+    pub dying_after: f64,
+    /// Head hit identifier.
+    pub head_hit: f64,
+    /// Arms hit identifier.
+    pub arms_hit: f64,
+    /// Legs hit identifier.
+    pub legs_hit: f64,
 }
 
 impl State {
