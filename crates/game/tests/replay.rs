@@ -576,3 +576,78 @@ fn replay_get_lite_phys() -> ReplayResult<()> {
     }
     Ok(())
 }
+
+use pb2_game::trace::check_cross_simple;
+
+fn compare_list(label: &str, name: &str, actual: &[f64], expected: &Value) -> ReplayResult<()> {
+    let expected = list(expected, number)?;
+    assert_eq!(actual.len(), expected.len(), "{label} {name} length");
+    for (index, (actual, expected)) in actual.iter().zip(expected).enumerate() {
+        compare_number(
+            label,
+            &format!("{name}[{index}]"),
+            *actual,
+            &json!(format!("{:016x}", expected.to_bits())),
+        )?;
+    }
+    Ok(())
+}
+
+use serde_json::json;
+
+#[test]
+fn replay_check_cross_simple() -> ReplayResult<()> {
+    for row in samples(19551)?.lines() {
+        let sample: Value = serde_json::from_str(row)?;
+        let label = field(&sample, "label")?.as_str().ok_or("missing label")?;
+        let values = field(field(&sample, "input")?, "globals")?;
+        let mut state = State {
+            vertical_contact: number(field(values, "vertical_contact")?)?,
+            retux: number(field(values, "retux")?)?,
+            retuy: number(field(values, "retuy")?)?,
+            ..State::default()
+        };
+        let arguments = list(field(field(&sample, "input")?, "args")?, number)?;
+        let [
+            first_horizontal,
+            first_vertical,
+            second_horizontal,
+            second_vertical,
+            third_horizontal,
+            third_vertical,
+            fourth_horizontal,
+            fourth_vertical,
+        ] = arguments[..]
+        else {
+            return Err(format!("{label} expected eight arguments").into());
+        };
+        let returned = check_cross_simple(
+            &mut state,
+            first_horizontal,
+            first_vertical,
+            second_horizontal,
+            second_vertical,
+            third_horizontal,
+            third_vertical,
+            fourth_horizontal,
+            fourth_vertical,
+        );
+        assert_eq!(
+            returned,
+            flag(field(&sample, "returned")?)?,
+            "{label} return"
+        );
+        let output = field(&sample, "output")?;
+        let values = field(output, "globals")?;
+        compare_number(
+            label,
+            "v",
+            state.vertical_contact,
+            field(values, "vertical_contact")?,
+        )?;
+        compare_number(label, "retux", state.retux, field(values, "retux")?)?;
+        compare_number(label, "retuy", state.retuy, field(values, "retuy")?)?;
+        compare_list(label, "args", &arguments, field(output, "args")?)?;
+    }
+    Ok(())
+}

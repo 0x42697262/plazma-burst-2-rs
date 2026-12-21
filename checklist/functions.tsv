@@ -725,7 +725,7 @@ game/scripts/frame2.js	19245	0	19447	$АОlTО1	trace_ally_line	names/map.jsonl 
 game/scripts/frame2.js	19449	0	19466	$cOToA	update_cur_gun	names/map.jsonl automatic					
 game/scripts/frame2.js	19468	0	19503	$ААHМpc							
 game/scripts/frame2.js	19505	0	19550	$TОpе0р	check_cross	names/map.jsonl automatic					
-game/scripts/frame2.js	19551	0	19569	$AOIoTO	check_cross_simple	names/map.jsonl automatic					
+game/scripts/frame2.js	19551	0	19569	$AOIoTO	check_cross_simple	names/map.jsonl automatic	crates/game/src/trace.rs::check_cross_simple		replay_check_cross_simple (202 snapshots)		
 game/scripts/frame2.js	19570	0	19602	$oе1AеН	check_cross_simple_opti	names/map.jsonl automatic					
 game/scripts/frame2.js	19603	0	19634	$рeHТрT	trace_point	names/map.jsonl automatic					
 game/scripts/frame2.js	19636	0	19647	$ТНOМНI	trace_point_only_boxes	names/map.jsonl automatic					

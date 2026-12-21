@@ -39,6 +39,11 @@ function decode(graph, value) {
     [names.get(key) ?? key, decode(graph, child)]));
 }
 
+function namedGlobals(group, graph) {
+  return Object.fromEntries(group.globals.map((key, slot) =>
+    [names.get(key) ?? key, decode(graph, graph.globals[slot])]));
+}
+
 const line = Number(process.argv[2]);
 for (const root of ["crates/game/tests/fixtures", "target/physics-values"]) {
   for (const path of globSync(join(root, "**/inputs.bin.gz")).sort()) {
@@ -67,6 +72,14 @@ for (const root of ["crates/game/tests/fixtures", "target/physics-values"]) {
           return {globals, player, args};
         }
         console.log(JSON.stringify({label, input: contact(pair.input), output: contact(result.output)}));
+        continue;
+      }
+      if (line === 19551) {
+        const sample = graph => ({globals: namedGlobals(group, graph),
+          args: graph.args.map(value => decode(graph, value))});
+        console.log(JSON.stringify({label, input: sample(pair.input),
+          output: sample(result.output),
+          returned: decode(result.returned, result.returned.args[0])}));
         continue;
       }
       if (line === 10348) {

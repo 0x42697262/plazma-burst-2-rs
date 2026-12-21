@@ -22,5 +22,9 @@
   "frame2.js:336:0": {
     "translated": "crates/game/src/physics.rs::get_lite_phys",
     "function_checked": "replay_get_lite_phys (63 snapshots)"
+  },
+  "frame2.js:19551:0": {
+    "translated": "crates/game/src/trace.rs::check_cross_simple",
+    "function_checked": "replay_check_cross_simple (202 snapshots)"
   }
 }
