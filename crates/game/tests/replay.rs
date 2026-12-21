@@ -118,6 +118,7 @@ fn replay_get_near_box_bsp_at() -> ReplayResult<()> {
                     .get("near_box_bsp_empty")
                     .ok_or("missing near_box_bsp_empty")?,
             )?,
+            ..SpatialIndex::default()
         };
         let mut horizontal = number(sample.pointer("/args/0").ok_or("missing coordinate")?)?;
         let mut vertical = number(sample.pointer("/args/1").ok_or("missing coordinate")?)?;
@@ -140,4 +141,29 @@ fn replay_get_near_box_bsp_at() -> ReplayResult<()> {
         assert_eq!(expected, actual, "{label} return");
     }
     Ok(())
+}
+
+#[test]
+fn trace_point_only_boxes_checks_inclusive_edges() {
+    let grid = SpatialIndex {
+        near_box_bsp_stepsize: 10.0,
+        near_box_bsp_width: 1.0,
+        near_box_bsp_height: 1.0,
+        near_box_bsp: vec![vec![vec![0, 1]]],
+        boxx: vec![0.0, 2.0],
+        boxy: vec![0.0, 2.0],
+        boxw: vec![1.0, 3.0],
+        boxh: vec![1.0, 3.0],
+        ..SpatialIndex::default()
+    };
+    let mut tracep = 0;
+    assert_eq!(
+        grid.trace_point_only_boxes(5.0, 5.0, &mut tracep),
+        Some(false)
+    );
+    assert_eq!(tracep, 1);
+    assert_eq!(
+        grid.trace_point_only_boxes(5.1, 5.0, &mut tracep),
+        Some(true)
+    );
 }

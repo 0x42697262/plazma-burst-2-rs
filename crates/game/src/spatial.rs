@@ -6,6 +6,15 @@ use pb2_js_number::{js_floor, to_int32};
 /// Parallel arrays and cell lists used to select nearby world boxes.
 #[derive(Debug, Default)]
 pub struct SpatialIndex {
+    /// Left edges by box index.
+    pub boxx: Vec<f64>,
+    /// Top edges by box index.
+    pub boxy: Vec<f64>,
+    /// Widths by box index.
+    pub boxw: Vec<f64>,
+    /// Heights by box index.
+    pub boxh: Vec<f64>,
+
     /// Horizontal origin of the lookup grid.
     pub near_box_bsp_left: f64,
     /// Vertical origin of the lookup grid.
@@ -50,5 +59,35 @@ impl SpatialIndex {
         let column = usize::try_from(to_int32(*horizontal)).ok()?;
         let row = usize::try_from(to_int32(*vertical)).ok()?;
         self.near_box_bsp.get(column)?.get(row).map(Vec::as_slice)
+    }
+
+    /// Test inclusive box boundaries in cell iteration order.
+    ///
+    /// Original: `$ТНOМНI`, game/scripts/frame2.js:19636–19647
+    /// Flash: `TracePointOnlyBoxes`, `flash/pb2_re34_fla/MainTimeline.as:18146`
+    #[expect(
+        clippy::collapsible_if,
+        reason = "Keep the four original boundary tests separate"
+    )]
+    pub fn trace_point_only_boxes(
+        &self,
+        horizontal: f64,
+        vertical: f64,
+        tracep: &mut usize,
+    ) -> Option<bool> {
+        let (mut column, mut row) = (horizontal, vertical);
+        for &index in self.get_near_box_bsp_at(&mut column, &mut row)? {
+            *tracep = index;
+            if horizontal >= *self.boxx.get(index)? {
+                if horizontal <= self.boxx.get(index)? + self.boxw.get(index)? {
+                    if vertical >= *self.boxy.get(index)? {
+                        if vertical <= self.boxy.get(index)? + self.boxh.get(index)? {
+                            return Some(false);
+                        }
+                    }
+                }
+            }
+        }
+        Some(true)
     }
 }

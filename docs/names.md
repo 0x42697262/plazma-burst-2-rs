@@ -148,7 +148,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$ТTTTH` | `set_player_scale` | SetPlayerScale | frame2.js:7210 | MainTimeline.as:9716 | automatic | — |
 | `$Тo1MM` | `manage_game_timer` | ManageGameTimer | frame2.js:1067 | MainTimeline.as:5693 | automatic | — |
 | `$ТА01р1` | `record_atom_interpolation` | — | frame2.js:25773 | — | manual | — |
-| `$ТНOМНI` | `trace_point_only_boxes` | TracePointOnlyBoxes | frame2.js:19636 | MainTimeline.as:18146 | automatic | — |
+| `$ТНOМНI` | `trace_point_only_boxes` | TracePointOnlyBoxes | frame2.js:19636 | MainTimeline.as:18146 | automatic | crates/game/src/spatial.rs:66 |
 | `$е10Oс` | `spawn_level_logic_error_if_needed` | SpawnLevelLogicErrorIfNeeded | frame2.js:14840 | MainTimeline.as:15470 | automatic | — |
 | `$еHТТе` | `heal_gun_applied` | HealGunApplied | frame2.js:5222 | MainTimeline.as:8363 | automatic | — |
 | `$еMpll` | `gun_model_to_gun_name` | GunModelToGunName | frame2.js:8363 | MainTimeline.as:10007 | automatic | — |
@@ -158,7 +158,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$еТ11Мl` | `player_can_give_exp` | PlayerCanGiveExp | frame2.js:44137 | MainTimeline.as:38975 | automatic | — |
 | `$ееlTO` | `zero_one` | zero_one | frame2.js:5424 | MainTimeline.as:8539 | automatic | — |
 | `$ееААT` | `load_map` | LoadMap | frame2.js:10515 | MainTimeline.as:12238 | automatic | — |
-| `$о001lO` | `get_near_box_bsp_at` | GetNearBoxBSP_at | frame2.js:10348 | MainTimeline.as:12139 | automatic | crates/game/src/spatial.rs:28 |
+| `$о001lO` | `get_near_box_bsp_at` | GetNearBoxBSP_at | frame2.js:10348 | MainTimeline.as:12139 | automatic | crates/game/src/spatial.rs:37 |
 | `$о1eНp` | `redraw_psi` | RedrawPsi | frame2.js:19680 | MainTimeline.as:18206 | automatic | — |
 | `$оAAАМТ` | `make_happy` | MakeHappy | frame2.js:16695 | MainTimeline.as:16404 | automatic | — |
 | `$оHеTоc` | `exp_handle_tasks` | ExpHandleTasks | frame2.js:44214 | MainTimeline.as:39054 | automatic | — |
