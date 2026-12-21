@@ -1,6 +1,6 @@
 use crate::constants::{
-    EXPONENT_BIAS, FRACTION_BITS, FRACTION_MASK, HALF, IMPLICIT_BIT, NEGATIVE_ROOT, UNIT_EXPONENT,
-    WRAP_EXPONENT,
+    DECIMAL_LOWER, DECIMAL_UPPER, DIGIT_RADIX, EXPONENT_BIAS, FRACTION_BITS, FRACTION_MASK, HALF,
+    IMPLICIT_BIT, NEGATIVE_ROOT, UNIT, UNIT_EXPONENT, WRAP_EXPONENT,
 };
 
 /// Round to the nearest integer, resolving ties toward positive infinity.
@@ -95,4 +95,67 @@ pub fn js_sin(angle: f64) -> f64 {
 #[must_use]
 pub fn js_cos(angle: f64) -> f64 {
     crate::angle::wave(angle, true)
+}
+
+/// Raise a base to a power with the ECMAScript special cases.
+/// Port of Math.pow at game/scripts/frame2.js:24811,24862.
+///
+/// # Quirk
+/// Unlike C `pow`, a NaN exponent always gives NaN, and a base of magnitude
+/// one with an infinite exponent gives NaN. `powers_match_node_bits` pins
+/// recorded results.
+#[must_use]
+pub fn js_pow(base: f64, exponent: f64) -> f64 {
+    if exponent.is_nan() {
+        return f64::NAN;
+    }
+    if exponent.is_infinite() && base.abs() == UNIT {
+        return f64::NAN;
+    }
+    libm::pow(base, exponent)
+}
+
+/// Captures the first character that `core::fmt` writes.
+struct LeadingDigit(Option<u32>);
+
+impl core::fmt::Write for LeadingDigit {
+    fn write_str(&mut self, text: &str) -> core::fmt::Result {
+        if self.0.is_none() {
+            self.0 = text
+                .chars()
+                .next()
+                .and_then(|first| first.to_digit(DIGIT_RADIX));
+        }
+        Ok(())
+    }
+}
+
+/// Apply `parseInt` to a number, which first converts it to its shortest
+/// decimal string. Port of parseInt at game/scripts/frame2.js:24477.
+///
+/// # Quirk
+/// Magnitudes below 1e-6 or from 1e21 print with an exponent, so only the
+/// leading significant digit is parsed: `parseInt(4e-7)` is 4. A negative
+/// value above -1 gives negative zero; negative zero itself prints as `0`.
+/// `integers_parse_like_node` pins recorded results.
+#[must_use]
+pub fn parse_int_of_number(value: f64) -> f64 {
+    if !value.is_finite() {
+        return f64::NAN;
+    }
+    if value == 0.0 {
+        return 0.0;
+    }
+    let magnitude = value.abs();
+    if (DECIMAL_LOWER..DECIMAL_UPPER).contains(&magnitude) {
+        return libm::trunc(value);
+    }
+    let mut leading = LeadingDigit(None);
+    if core::fmt::write(&mut leading, format_args!("{magnitude:e}")).is_err() {
+        return f64::NAN;
+    }
+    let Some(digit) = leading.0 else {
+        return f64::NAN;
+    };
+    f64::from(digit).copysign(value)
 }

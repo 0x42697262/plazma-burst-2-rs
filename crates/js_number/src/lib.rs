@@ -12,4 +12,6 @@ mod constants;
 mod number;
 
 #[cfg(feature = "number-semantics")]
-pub use crate::number::{js_atan2, js_cos, js_floor, js_round, js_sin, js_sqrt, to_int32};
+pub use crate::number::{
+    js_atan2, js_cos, js_floor, js_pow, js_round, js_sin, js_sqrt, parse_int_of_number, to_int32,
+};

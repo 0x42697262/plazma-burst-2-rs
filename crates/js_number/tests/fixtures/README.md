@@ -18,3 +18,11 @@ schema line. Each row contains three hexadecimal binary64 words for the
 input, `Math.floor(value)` and `Math.sqrt(value)`. These operations appear at
 game/scripts/frame2.js:6914–6915 and 11453. The observed negative-domain
 square roots have the negative quiet NaN pattern on this browser and CPU.
+
+node-pow-parse.txt was recorded with Node 26 (V8 14.6.202.34), not the
+pinned browser. After the schema line, `pow` rows give base, exponent and
+`Math.pow(base, exponent)`, and `parse` rows give an input and
+`parseInt(value)`, each as hexadecimal binary64 words. These operations appear
+at game/scripts/frame2.js:24811,24862 and 24477. The inputs cover the speed
+factors used with 0.95, ECMAScript special cases and the exponent notation
+boundaries of `Number.prototype.toString`.
