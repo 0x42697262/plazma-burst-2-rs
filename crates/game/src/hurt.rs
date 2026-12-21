@@ -1,7 +1,7 @@
 //! Pain reaction of a character: the voice line, the jolt of its limbs by
 //! the region last hit, and the hand-over to dying.
 use crate::atom::{Atoms, slot};
-use crate::contact::{Events, Player, State};
+use crate::contact::{Events, Player, State, VoiceList};
 use pb2_js_number::js_floor;
 
 /// Strength of a hit when the caller passes none.
@@ -134,7 +134,7 @@ pub fn hurt(
         if date_now > player.voice_quiet_until {
             if player.voice_hurt_lines > 0.0 {
                 let line = js_floor(state.random()? * player.voice_hurt_lines);
-                events.say(player_index, line);
+                events.say(player_index, VoiceList::Hurt, line);
             }
         }
         let player = mens.get(index)?;

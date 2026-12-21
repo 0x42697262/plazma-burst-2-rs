@@ -51,3 +51,6 @@ pub mod player_logic;
 
 #[cfg(feature = "physics")]
 pub mod region;
+
+#[cfg(feature = "physics")]
+pub mod alert;

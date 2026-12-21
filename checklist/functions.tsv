@@ -679,12 +679,12 @@ game/scripts/frame2.js	15511	15	15536	$AeA1Оe
 game/scripts/frame2.js	15538	15	15552	$oАOТТI							
 game/scripts/frame2.js	15554	15	15558	$НоH0lM							
 game/scripts/frame2.js	15581	0	15708	$1ОHоОА	hurt_my_player	names/map.jsonl automatic					
-game/scripts/frame2.js	15710	0	15817	$Hерoоe	alerted	names/map.jsonl automatic					
+game/scripts/frame2.js	15710	0	15817	$Hерoоe	alerted	names/map.jsonl automatic	crates/game/src/alert.rs::alerted				
 game/scripts/frame2.js	15818	0	15838	$НТсclT							
 game/scripts/frame2.js	15839	0	16271	$MрHMрI							
 game/scripts/frame2.js	16273	0	16655	$IHcоТ	hurt_nopain	names/map.jsonl automatic					
 game/scripts/frame2.js	16656	0	16694	$Нес1p	make_dying	names/map.jsonl automatic					
-game/scripts/frame2.js	16695	0	16721	$оAAАМТ	make_happy	names/map.jsonl automatic					
+game/scripts/frame2.js	16695	0	16721	$оAAАМТ	make_happy	names/map.jsonl automatic	crates/game/src/alert.rs::make_happy				
 game/scripts/frame2.js	16722	32	16729								
 game/scripts/frame2.js	16729	2	16729								
 game/scripts/frame2.js	16730	0	16952	$оo1pO	hurt	names/map.jsonl automatic	crates/game/src/hurt.rs::hurt		replay_hurt (3 snapshots)		
@@ -807,7 +807,7 @@ game/scripts/frame2.js	32403	7	32413
 game/scripts/frame2.js	32986	0	32993	$рНе01							
 game/scripts/frame2.js	32994	0	33001	$АAp0O							
 game/scripts/frame2.js	33002	0	33267	$роIсАА	effects_logic	names/map.jsonl automatic					
-game/scripts/frame2.js	33269	0	37846	$0Мpеol	player_logic	names/map.jsonl automatic					branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; function translation in progress (33276-33715 and 33836-33844 done)
+game/scripts/frame2.js	33269	0	37846	$0Мpеol	player_logic	names/map.jsonl automatic					branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; function translation in progress (33276-33947 except the bot control 33948-34992, and 37836-37844 done; trigger execution at 33818 not translated)
 game/scripts/frame2.js	33423	0	33436	rotate			crates/game/src/player_logic.rs::rotate				
 game/scripts/frame2.js	37847	0	37858	$OcОAp							
 game/scripts/frame2.js	37883	0	37894	$pcМТlс							

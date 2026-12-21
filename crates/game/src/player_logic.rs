@@ -4,11 +4,12 @@
 //! block of the original, each citing its line range. Locals the original
 //! declares with `var` anywhere in the function live in [`Frame`], because
 //! they keep their values from one player to the next.
+use crate::alert::{alerted, make_happy};
 use crate::atom::{World, element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::bone::{NetworkPull, turn_mp_bone2, verift_mp};
 use crate::contact::{Events, Player, Sound, State, js_min};
-use crate::physics::{get_lite_phys, math_abs, vector_dist2_d};
+use crate::physics::{dist2_d, get_lite_phys, math_abs, vector_dist2_d};
 use crate::region::{Region, Trigger, UseTarget};
 use crate::script_value::{ScriptValue, read, write};
 use crate::trace::{ThinRectangles, trace_line_f_nopushers};
@@ -19,6 +20,31 @@ use pb2_js_number::{js_atan2, js_cos, js_sin, js_sqrt};
 ///
 /// Original: `$ММ.$оорoсH`, game/scripts/libs/flash.js:42–42
 const MATCH_STATE_ONE: f64 = 1.0;
+
+/// Match state while the match runs.
+///
+/// Original: `$ММ.$ОeрoT`, game/scripts/libs/flash.js:41–41
+const MATCH_STATE_ZERO: f64 = 0.0;
+
+/// Match state in which the local player's movement keys are ignored.
+///
+/// Original: `$ММ.$ОоcОMH`, game/scripts/libs/flash.js:43–43
+const MATCH_STATE_TWO: f64 = 2.0;
+
+/// A draw above this starts the hunt scan in a tick without fire.
+///
+/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:33902–33902
+const HUNT_SCAN_CHANCE: f64 = 0.97;
+
+/// Distance from the aim point within which an enemy becomes the hunt.
+///
+/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:33908–33908
+const HUNT_RANGE: f64 = 150.0;
+
+/// Distance from the aim point beyond which the hunt is dropped.
+///
+/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:33935–33935
+const HUNT_LOST_RANGE: f64 = 250.0;
 
 /// Checkpoint number `verift_mp` receives before the network correction.
 ///
@@ -112,13 +138,13 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 /// throw on a missing object.
 ///
 /// # Incomplete
-/// Not translated yet: frame2.js:33845–34992 (the local player's
-/// controls, inside the living-character block) and 34994–37835 (the rest
-/// of the visible branch), and the trigger executor `$pАTIТ`
-/// (game/scripts/actions.js:47–6504), which a region would run at
-/// frame2.js:33818. Each visible player runs lines 33276–33839 and then
-/// nothing further; a region that would run a trigger makes this return
-/// `None`.
+/// Not translated yet: frame2.js:33948–34992 (the bot and half-bot
+/// control, the `else` of the local player's controls inside the
+/// living-character block), 34994–37835 (the rest of the visible branch),
+/// and the trigger executor `$pАTIТ` (game/scripts/actions.js:47–6504),
+/// which a region would run at frame2.js:33818. Each visible player runs
+/// lines 33276–33947 except 33948–34992 and then nothing further; a region
+/// that would run a trigger makes this return `None`.
 ///
 /// Original: `$0Мpеol`, game/scripts/frame2.js:33269–37846
 /// Flash: `PlayerLogic`, `flash/pb2_re34_fla/MainTimeline.as:29656`
@@ -297,9 +323,15 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     Some(())
 }
 
-/// Visible branch, translated up to frame2.js:33839.
+/// Visible branch, translated up to frame2.js:33947 except the bot
+/// control at 33948–34992.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    reason = "Keep the original exact comparisons and nested tests"
+)]
 fn update_visible_player(
     state: &mut State,
     world: &mut World,
@@ -315,6 +347,147 @@ fn update_visible_player(
     }
     if character(state, world)?.hea > 0.0 {
         use_regions(state, world, events, frame)?;
+        if frame.player_index == state.mp_myid && !state.mp_half_bot {
+            if !state.mp_spectator {
+                control_local_player(state, world, events)?;
+            }
+        }
+    }
+    Some(())
+}
+
+fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
+    world.mens.get_mut(state.mc?)
+}
+
+/// Movement keys, the aim point, the fire button and the hunted enemy of
+/// the local player.
+///
+/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33849–33945
+#[expect(
+    clippy::collapsible_if,
+    clippy::collapsible_else_if,
+    reason = "Keep the original exact comparisons and nested tests"
+)]
+fn control_local_player(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
+    let is_playing = state.mp_gamestate != MATCH_STATE_TWO;
+    let mover = world.mens.get_mut(state.mc?)?;
+    if is_playing {
+        if state.key_left {
+            mover.act_movex = -1.0;
+        } else if state.key_right {
+            mover.act_movex = 1.0;
+        } else {
+            mover.act_movex = 0.0;
+        }
+        if state.key_up {
+            mover.act_movey = -1.0;
+        } else {
+            if state.key_down {
+                mover.act_movey = 1.0;
+            } else {
+                mover.act_movey = 0.0;
+            }
+        }
+    } else {
+        mover.act_movex = 0.0;
+        mover.act_movey = 0.0;
+    }
+    mover.tarx = (state.mouse_x - state.game_horizontal) / state.game_scale;
+    mover.tary = (state.mouse_y - state.game_vertical) / state.game_scale;
+    if state.is_fire_held && state.mp_gamestate == MATCH_STATE_ZERO {
+        if !mover.act_fire {
+            if !state.mp_favor_the_shooter {
+                events.announce_shot(state.mp_myid, mover.tarx, mover.tary);
+            }
+        }
+        mover.act_fire = true;
+    } else {
+        mover.act_fire = false;
+    }
+    let is_scan_due = mover.act_fire || state.mp_mode || state.random()? > HUNT_SCAN_CHANCE;
+    if is_scan_due {
+        find_hunted_enemy(state, world, events)?;
+    }
+    keep_hunted_enemy(state, world, events)
+}
+
+/// Hunt the first living, active enemy within 150 units of the aim point,
+/// alerting the character when the target changes. The global `i2` is
+/// the loop variable; a find sets it to `playerstotal`, which ends the
+/// loop after its increment.
+///
+/// Original: loop in `$0Мpеol`, game/scripts/frame2.js:33903–33917
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    reason = "Keep the original exact comparisons and nested tests"
+)]
+fn find_hunted_enemy(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
+    state.i2 = 0.0;
+    while state.i2 < state.playerstotal {
+        let other = player(world, state.i2)?;
+        let mover = character(state, world)?;
+        if other.io {
+            if other.team != mover.team {
+                if !other.dead {
+                    if read(&world.atoms.aactive, state.i2).is_truthy() {
+                        let distance = dist2_d(
+                            mover.tarx,
+                            mover.tary,
+                            other.position_horizontal,
+                            other.position_vertical,
+                        );
+                        if distance < HUNT_RANGE {
+                            if mover.hunt != state.i2 {
+                                let index = state.mc?;
+                                character_mut(state, world)?.hunt = -1.0;
+                                alerted(state, world, events, index)?;
+                                character_mut(state, world)?.hunt = state.i2;
+                            }
+                            state.i2 = state.playerstotal;
+                        }
+                    }
+                }
+            }
+        }
+        state.i2 += 1.0;
+    }
+    Some(())
+}
+
+/// Drop the hunted enemy once it is dead, with a happy line, or farther
+/// than 250 units from the aim point; report a hunted index out of range.
+///
+/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33921–33945
+#[expect(clippy::float_cmp, reason = "The original compares the index exactly")]
+fn keep_hunted_enemy(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
+    let hunt = character(state, world)?.hunt;
+    if hunt != -1.0 {
+        if hunt >= 0.0 && hunt < state.playerstotal {
+            let hunted = player(world, hunt)?;
+            if hunted.io {
+                if hunted.dead {
+                    let index = state.mc?;
+                    make_happy(state, world, events, index)?;
+                    character_mut(state, world)?.hunt = -1.0;
+                } else {
+                    let mover = character(state, world)?;
+                    let hunted = player(world, mover.hunt)?;
+                    let distance = dist2_d(
+                        mover.tarx,
+                        mover.tary,
+                        hunted.position_horizontal,
+                        hunted.position_vertical,
+                    );
+                    if distance > HUNT_LOST_RANGE {
+                        character_mut(state, world)?.hunt = -1.0;
+                    }
+                }
+            }
+        } else {
+            events.hunt_out_of_range(hunt);
+        }
     }
     Some(())
 }

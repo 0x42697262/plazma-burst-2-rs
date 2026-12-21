@@ -52,6 +52,10 @@ fn world(players: u32, place: Region) -> World {
     }
 }
 
+/// The local player draws the hunt scan chance each call
+/// (frame2.js:33902); this draw starts no scan.
+const SCAN_DRAW: f64 = 0.5;
+
 fn state(players: f64) -> State {
     State {
         playerstotal: players,
@@ -64,6 +68,7 @@ fn state(players: f64) -> State {
         render_min_y: -1000.0,
         render_max_y: 1000.0,
         trigger_player_initiator: -1.0,
+        draws: [SCAN_DRAW; 4].into(),
         ..State::default()
     }
 }

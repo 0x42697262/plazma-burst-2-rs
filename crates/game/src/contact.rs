@@ -55,6 +55,17 @@ impl Default for Hit {
     }
 }
 
+/// A list of lines of a character's voice (frame2.js:4183–4363).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VoiceList {
+    /// `hurt`.
+    Hurt,
+    /// `enemy_spotted`.
+    EnemySpotted,
+    /// `enemy_down`.
+    EnemyDown,
+}
+
 /// Sound argument passed to the audio subsystem.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Sound {
@@ -155,9 +166,11 @@ pub enum Event {
     /// Player index and health added by regeneration, for
     /// `include_regen_in_hp_limit` (frame2.js:2325–2333, owed).
     IncludeRegenInHpLimit(f64, f64),
-    /// Character index and index into its voice's pain lines, for
-    /// `say` (frame2.js:6811, owed), which interrupts the current line.
-    Say(f64, f64),
+    /// Character index, the voice list and the index into it, for `say`
+    /// (frame2.js:6811), which plays the line unless the character spoke
+    /// in the last 500 ms; it writes only its own time stamp `$pсНoТ`,
+    /// which nothing else reads.
+    Say(f64, VoiceList, f64),
     /// Character index, for `make_dying` (frame2.js:16656, owed).
     MakeDying(f64),
     /// Character index, for `hurt_nopain` (frame2.js:16273, owed), which
@@ -173,6 +186,12 @@ pub enum Event {
     /// "Region <uid> starts non-existing timer" for this region index
     /// (frame2.js:33812), which only logs and shows the text.
     RegionTimerMissing(f64),
+    /// `MP_custom_events+=";ss|"+mp_myid+"#"+tarx+"#"+tary`
+    /// (frame2.js:33889): the local player started to fire at this point.
+    AnnounceShot(f64, f64, f64),
+    /// Debug output `trace(hunt+" is hunting target of player is out of
+    /// player ids limit")` (frame2.js:33943).
+    HuntOutOfRange(f64),
     /// `$OcОAp(region, frame)`: the button clip of this region index shows
     /// frame 2 (usable) or 3 (denied) (frame2.js:37847–37858); display only.
     RegionButton(f64, f64),
@@ -240,8 +259,15 @@ impl Events {
         self.0
             .push(Event::IncludeRegenInHpLimit(player_index, health));
     }
-    pub(crate) fn say(&mut self, player_index: f64, line: f64) {
-        self.0.push(Event::Say(player_index, line));
+    pub(crate) fn say(&mut self, player_index: f64, list: VoiceList, line: f64) {
+        self.0.push(Event::Say(player_index, list, line));
+    }
+    pub(crate) fn announce_shot(&mut self, player_index: f64, horizontal: f64, vertical: f64) {
+        self.0
+            .push(Event::AnnounceShot(player_index, horizontal, vertical));
+    }
+    pub(crate) fn hunt_out_of_range(&mut self, hunt: f64) {
+        self.0.push(Event::HuntOutOfRange(hunt));
     }
     pub(crate) fn make_dying(&mut self, player_index: f64) {
         self.0.push(Event::MakeDying(player_index));
@@ -426,6 +452,22 @@ pub struct Player {
     pub voice_hurt_lines: f64,
     /// Character model number, the property `char`.
     pub char: f64,
+    /// Fire held this tick. A boolean: the spawn function sets `false`
+    /// (frame2.js:7746) and every write stores a boolean, so the original's
+    /// `act_fire==false` (33886) is a boolean test.
+    pub act_fire: bool,
+    /// Aim point, horizontal, in world units; 0 from the spawn function
+    /// (frame2.js:7714).
+    pub tarx: f64,
+    /// Aim point, vertical; as [`Player::tarx`].
+    pub tary: f64,
+    /// Number of lines of the voice's `enemy_spotted` list.
+    pub voice_enemy_spotted_lines: f64,
+    /// Number of lines of the voice's `enemy_down` list.
+    pub voice_enemy_down_lines: f64,
+    /// The voice's `enemy_down_sp_chance`, `undefined` for the voices of
+    /// frame2.js:4183–4363 that leave it out.
+    pub voice_enemy_down_chance: ScriptValue,
 }
 
 /// Simulation globals accessed by player contact.
@@ -668,6 +710,32 @@ pub struct State {
     pub trigger_player_initiator: f64,
     /// Global counter `i4`.
     pub i4: f64,
+    /// The local player is driven by the bot logic.
+    pub mp_half_bot: bool,
+    /// Left key held.
+    pub key_left: bool,
+    /// Right key held.
+    pub key_right: bool,
+    /// Up key held.
+    pub key_up: bool,
+    /// Down key held.
+    pub key_down: bool,
+    /// Mouse position on the stage, horizontal.
+    pub mouse_x: f64,
+    /// Mouse position on the stage, vertical.
+    pub mouse_y: f64,
+    /// Horizontal position of the `game` clip on the stage, `game.x`.
+    pub game_horizontal: f64,
+    /// Vertical position of the `game` clip on the stage, `game.y`.
+    pub game_vertical: f64,
+    /// Zoom of the `game` clip.
+    pub game_scale: f64,
+    /// The fire button is held: the global `$IlMНM`, set `true` by the
+    /// mouse-down handler (frame2.js:27859) and `false` by the mouse-up
+    /// handler (28110) and on start (8904).
+    pub is_fire_held: bool,
+    /// Shots are announced by the shooter's own messages.
+    pub mp_favor_the_shooter: bool,
 }
 
 impl State {
