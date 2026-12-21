@@ -34,3 +34,8 @@ fn replay_unary(line: u32, function: fn(f64) -> f64) -> Result<(), Box<dyn Error
 fn replay_math_abs() -> Result<(), Box<dyn Error>> {
     replay_unary(5443, pb2_game::physics::math_abs)
 }
+
+#[test]
+fn replay_math_pow2() -> Result<(), Box<dyn Error>> {
+    replay_unary(5450, pb2_game::physics::math_pow2)
+}

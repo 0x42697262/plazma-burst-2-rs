@@ -27,6 +27,15 @@ pub fn math_abs(number: f64) -> f64 {
     number
 }
 
+/// Square a numeric argument.
+///
+/// Original: `$T0oМp`, game/scripts/frame2.js:5450–5453
+/// Flash: `Math_pow2`, `flash/pb2_re34_fla/MainTimeline.as:8580`
+#[must_use]
+pub fn math_pow2(number: f64) -> f64 {
+    number * number
+}
+
 #[cfg(test)]
 mod tests {
     use crate::physics::limit;

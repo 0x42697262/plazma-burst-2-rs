@@ -57,7 +57,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$OcАe1` | `put_in_car` | PutInCar | frame2.js:14742 | MainTimeline.as:15378 | automatic | — |
 | `$OpАеM` | `add_item_to_hero3` | AddItemToHero3 | frame2.js:2511 | MainTimeline.as:7078 | automatic | — |
 | `$OОМHН` | `add_item_to_hero2` | AddItemToHero2 | frame2.js:2504 | MainTimeline.as:7070 | automatic | — |
-| `$T0oМp` | `math_pow2` | Math_pow2 | frame2.js:5450 | MainTimeline.as:8580 | automatic | — |
+| `$T0oМp` | `math_pow2` | Math_pow2 | frame2.js:5450 | MainTimeline.as:8580 | automatic | crates/game/src/physics.rs:32 |
 | `$THIeА` | `net_code_error` | NetCodeError | frame2.js:20401 | MainTimeline.as:18782 | automatic | — |
 | `$TIМope` | `var_change_cache` | VarChangeCache | frame2.js:37996 | MainTimeline.as:33949 | automatic | — |
 | `$TMOср` | `p_alert` | PAlert | frame2.js:17934 | MainTimeline.as:17097 | automatic | — |
