@@ -6,20 +6,91 @@ import { readFileSync } from "node:fs";
  * Physics follows direct calls into physics and collision declarations.
  * Player samples PlayerLogic (frame2.js:33269), its nested rotate and the
  * listed callees only, so the existing physics captures keep their scope.
+ * It also samples the projectile helpers the gun fire and the death block
+ * call, and three blocks of PlayerLogic from a first statement to the first
+ * of the statements that can follow them: bot control (33949, ends before
+ * 34994), the death block (35007, before 35415) and the gun drop (35427,
+ * before 35510, or 35915 when its sword recovery is skipped). A block reads
+ * what is referenced from its first statement up to its first exit.
  */
 const scopes = {
   physics: {
     roots: [6912, 6924, 23599, 23609, 24281, 25006, 25011, 25063, 25773, 25779, 25835],
     follows: ["physics", "collision"],
+    blocks: [],
   },
   player: {
     roots: [
       33269, 33423, 2325, 17682, 17742, 17783, 23593, 19505, 19603, 18745, 19042,
-      19245, 2193, 7259, 31646,
+      19245, 2193, 7259, 31646, 6990, 6725, 6744, 31432, 31576, 31611, 32052, 5153,
+      19739, 19680, 7065, 7081, 7089, 15710, 16695,
     ],
     follows: [],
+    blocks: [[33949, [34994]], [35007, [35415]], [35427, [35510, 35915]]],
   },
 };
+
+/** The outermost statement of a function body that starts at a line. */
+function statementAt(body, line: number) {
+  let found;
+  ancestor(body, {
+    Statement(node) {
+      if (node.loc.start.line !== line || node.type === "BlockStatement") return;
+      if (!found || node.start < found.start || node.end > found.end) found = node;
+    },
+  }, { ...base, Function() {} });
+  if (!found) throw Error("No statement at " + line);
+  return found;
+}
+
+/**
+ * Identifiers, computed and named properties read or written between two
+ * source offsets of a function body, without nested functions. A name is
+ * local only where every use lies in a block that declares it with let or
+ * const; a var of the enclosing function lives in its frame and is kept.
+ */
+function references(node, from: number, to: number) {
+  const scopes = new Map<string, [number, number][]>();
+  const uses: [string, number][] = [];
+  const computed = new Set<string>();
+  const properties = new Set<string>();
+  const inside = (start: number) => start >= from && start < to;
+  const use = (name: string, start: number) => {
+    if (inside(start)) uses.push([name, start]);
+  };
+  ancestor(node, {
+    VariableDeclaration(inner, ancestors) {
+      if (inner.kind === "var" || !inside(inner.start)) return;
+      const scope = ancestors.slice(0, -1).findLast(item =>
+        /^(BlockStatement|For(In|Of)?Statement|SwitchStatement)$/.test(item.type));
+      for (const declarator of inner.declarations) {
+        if (declarator.id.type !== "Identifier") continue;
+        if (!scopes.has(declarator.id.name)) scopes.set(declarator.id.name, []);
+        scopes.get(declarator.id.name).push([scope.start, scope.end]);
+      }
+    },
+    Identifier(inner) { use(inner.name, inner.start); },
+    AssignmentExpression(inner) {
+      if (inner.left.type === "Identifier") use(inner.left.name, inner.left.start);
+    },
+    UpdateExpression(inner) {
+      if (inner.argument.type === "Identifier") use(inner.argument.name, inner.argument.start);
+    },
+    VariablePattern(inner) { use(inner.name, inner.start); },
+    MemberExpression(inner) {
+      if (!inside(inner.start)) return;
+      if (!inner.computed) properties.add(inner.property.name);
+      else if (inner.property.type === "Identifier") computed.add(inner.property.name);
+      else if (inner.property.type === "Literal") properties.add(String(inner.property.value));
+    },
+  }, { ...base, Function() {} });
+  const names = new Set<string>();
+  for (const [name, start] of uses) {
+    const declared = scopes.get(name) ?? [];
+    if (!declared.some(([first, last]) => start >= first && start < last)) names.add(name);
+  }
+  return { names, computed, properties };
+}
 
 export function scopeName() {
   const name = process.env.PB2_SCOPE ?? "physics";
@@ -29,7 +100,7 @@ export function scopeName() {
 
 /** Resolve direct calls to top-level declarations, excluding same-named methods. */
 export function physicsScope() {
-  const { roots: lines, follows } = scopes[scopeName()];
+  const { roots: lines, follows, blocks } = scopes[scopeName()];
   const roots = new Set(lines);
   const inventory = new Map();
   for (const line of readFileSync("inventory/functions.jsonl", "utf8").trim().split("\n")) {
@@ -98,6 +169,22 @@ export function physicsScope() {
       computed: [...computed].filter(key => !locals.has(key) && references.has(key)),
       returns, properties: [...properties],
       globals: [...references].filter(reference => !locals.has(reference) && !declarations.has(reference)),
+    });
+  }
+  for (const [first, after] of blocks) {
+    const enclosing = plans.find(plan => plan.line <= first && first <= plan.end);
+    if (!enclosing) throw Error("No sampled function around " + first);
+    const { statement } = declarations.get(enclosing.name);
+    const entry = statementAt(statement.body, first);
+    const exits = after.map(line => statementAt(statement.body, line));
+    const found = references(statement.body, entry.start, exits[0].start);
+    plans.push({
+      name: enclosing.name, offset: enclosing.offset, owner: enclosing.owner,
+      line: first, end: after.at(-1), block: true,
+      entry: entry.loc.start, exits: exits.map(exit => exit.loc.start), returns: [],
+      computed: [...found.computed].filter(key => found.names.has(key)),
+      properties: [...found.properties],
+      globals: [...found.names].filter(name => !declarations.has(name)),
     });
   }
   return plans;

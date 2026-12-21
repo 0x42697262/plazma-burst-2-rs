@@ -302,6 +302,8 @@ fn projectile(value: &Value) -> ReplayResult<Option<Projectile>> {
     set_if(value, "life", &mut projectile.life)?;
     set_if(value, "maxbulletlife", &mut projectile.maxbulletlife)?;
     set_if(value, "master", &mut projectile.master)?;
+    set_if(value, "attached", &mut projectile.attached)?;
+    set_flag_if(value, "visible", &mut projectile.visible)?;
     Ok(Some(projectile))
 }
 
@@ -310,6 +312,8 @@ fn gun(value: &Value) -> ReplayResult<Gun> {
     set_if(value, "picken_by", &mut gun.picken_by)?;
     set_flag_if(value, "io", &mut gun.io)?;
     set_flag_if(value, "forcars", &mut gun.forcars)?;
+    set_if(value, "position_horizontal", &mut gun.position_horizontal)?;
+    set_if(value, "position_vertical", &mut gun.position_vertical)?;
     Ok(gun)
 }
 
@@ -328,6 +332,12 @@ fn numbers<'state>(
         ("i2", &mut state.i2),
         ("i", &mut state.loop_index),
         ("i3", &mut state.i3),
+        ("i5", &mut state.i5),
+        ("cr_i4", &mut state.cr_i4),
+        ("crjoint_cycle", &mut state.crjoint_cycle),
+        ("pulscur", &mut state.pulscur),
+        ("pulsmax", &mut state.pulsmax),
+        ("nextpuli", &mut state.nextpuli),
         ("cx", &mut state.cx),
         ("cy", &mut state.cy),
         ("horizontal_contact", &mut state.horizontal_contact),
@@ -412,6 +422,7 @@ fn flags<'state>(
         ("mp_spectator", &mut state.mp_spectator),
         ("apply_remote_impulses", &mut state.apply_remote_impulses),
         ("pro_bots", &mut state.pro_bots),
+        ("nextpulf", &mut state.nextpulf),
         ("phys_got_stress", &mut world.chains.phys_got_stress),
     ]
 }
@@ -661,7 +672,8 @@ fn produce(state: &mut State, world: &mut World) -> ReplayResult<Map<String, Val
                     None => Value::Null,
                     Some(projectile) => json!({"current_frame": hex(projectile.current_frame),
                         "life": hex(projectile.life), "maxbulletlife": hex(projectile.maxbulletlife),
-                        "master": hex(projectile.master)}),
+                        "master": hex(projectile.master), "attached": hex(projectile.attached),
+                        "visible": projectile.visible}),
                 })
                 .collect(),
         ),
@@ -672,7 +684,11 @@ fn produce(state: &mut State, world: &mut World) -> ReplayResult<Map<String, Val
             world
                 .guns
                 .iter()
-                .map(|gun| json!({"picken_by": hex(gun.picken_by), "io": gun.io, "forcars": gun.forcars}))
+                .map(|gun| {
+                    json!({"picken_by": hex(gun.picken_by), "io": gun.io, "forcars": gun.forcars,
+                    "position_horizontal": hex(gun.position_horizontal),
+                    "position_vertical": hex(gun.position_vertical)})
+                })
                 .collect(),
         ),
     );
@@ -1305,11 +1321,17 @@ fn without_voice(globals: &Value) -> Value {
 /// Hurt draws the index of its pain line from the tick's queue at
 /// frame2.js:16875, so every call of a tick must be sampled. `say`,
 /// `make_dying`, `hurt_nopain` and `spawn_player_immediately` are owed.
+/// Hurt makes no atom itself (no `create_point` call in frame2.js:16730–
+/// 16952); a call after which the atom arrays are longer reached an owed
+/// callee that makes them on a death, `effect` (6101, called at 16939) or
+/// `hurt_nopain` (16273, called at 16947). Such a call is counted and not
+/// compared.
 #[test]
 fn replay_hurt() -> ReplayResult<()> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
     let mut count = 0_usize;
     let mut owed = BTreeMap::<String, usize>::new();
+    let mut breaks = 0_usize;
     for sample in samples(16730)? {
         let label = label(&sample)?;
         assert!(
@@ -1358,6 +1380,12 @@ fn replay_hurt() -> ReplayResult<()> {
         }
         assert!(is_undefined(field(&sample, "returned")?), "{label} return");
         let output = globals(&sample, "output")?;
+        let length = |globals: &Value| globals.get("ax").and_then(Value::as_array).map(Vec::len);
+        let broken = length(input) != length(output);
+        if broken {
+            breaks += 1;
+            continue;
+        }
         let voices = |globals: &Value| -> Vec<Value> {
             globals
                 .get("mens")
@@ -1387,6 +1415,8 @@ fn replay_hurt() -> ReplayResult<()> {
         );
     }
     assert!(count > 0, "no hurt snapshots");
-    eprintln!("replay_hurt: {count} samples, owed events {owed:?}");
+    eprintln!(
+        "replay_hurt: {count} samples, {breaks} owed to a callee that made atoms, owed events {owed:?}"
+    );
     Ok(())
 }

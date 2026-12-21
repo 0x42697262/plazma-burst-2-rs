@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { sampleSlot } from "#oracle/function-samples";
@@ -62,4 +63,34 @@ test("collision includes write-only globals in both snapshots", async () => {
   assert.ok(collision.globals.includes("ok"));
   assert.ok(collision.globals.includes("rx"));
   assert.ok(!collision.globals.includes("cx"));
+});
+
+test("blocks of PlayerLogic read only what comes before their first exit", async () => {
+  const { physicsScope } = await import("#oracle/physics-scope");
+  process.env.PB2_SCOPE = "player";
+  try {
+    const drop = physicsScope().find(plan => plan.block && plan.line === 35427);
+    assert.equal(drop.name, physicsScope().find(plan => plan.line === 33269).name);
+    assert.deepEqual(drop.exits.map(exit => exit.line), [35510, 35915]);
+    assert.ok(drop.globals.includes("$lo0Тр"));
+    assert.ok(!drop.globals.includes("$1leoI"));
+    // xx is a global the death block writes and a let of an inner block.
+    const xx = JSON.parse(readFileSync("names/map.jsonl", "utf8").split("\n")
+      .find(row => row.includes('"rust":"xx"'))).obfuscated;
+    const death = physicsScope().find(plan => plan.block && plan.line === 35007);
+    assert.ok(death.globals.includes(xx));
+  } finally {
+    delete process.env.PB2_SCOPE;
+  }
+});
+
+test("blocks read data a clip inherits, never an accessor", () => {
+  const prototype = { shown: true, get unsafe() { throw Error("getter invoked"); } };
+  const clip = Object.create(prototype);
+  assert.deepEqual(sampleValues([clip], [], ["shown", "unsafe"]).objects, [{ fields: [] }]);
+  assert.deepEqual(sampleValues([clip], [], ["shown", "unsafe"], true).objects,
+    [{ fields: [["shown", true]] }]);
+  class Clip { _visible = false; get visible() { throw Error("getter invoked"); } }
+  assert.deepEqual(sampleValues([new Clip()], [], ["visible"], true).objects,
+    [{ fields: [["visible", false]] }]);
 });

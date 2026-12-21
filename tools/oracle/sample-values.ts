@@ -1,9 +1,11 @@
 /**
  * Runs inside a paused frame. Only read data descriptors, preserving holes and
- * aliases. `clock` is `Date.now()` at the pause: virtual time stands still while
+ * aliases. With `inherited`, a property an object does not own is read from
+ * the first prototype that holds it as data, and a clip's `visible` from the
+ * field its getter returns. `clock` is `Date.now()` at the pause: virtual time stands still while
  * a task runs, so it is the value the sampled call reads.
  */
-export function sampleValues(args, globals, properties) {
+export function sampleValues(args, globals, properties, inherited = false) {
   const objects = [];
   const seen = new Map();
   const numbers = new Float64Array(1);
@@ -34,7 +36,15 @@ export function sampleValues(args, globals, properties) {
       keys = Object.keys(value);
     }
     for (const key of keys) {
-      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      let descriptor = Object.getOwnPropertyDescriptor(value, key);
+      // A clip that never set a property reads the prototype's data value.
+      for (let owner = Object.getPrototypeOf(value); inherited && !descriptor && owner &&
+        owner !== Object.prototype; owner = Object.getPrototypeOf(owner))
+        descriptor = Object.getOwnPropertyDescriptor(owner, key);
+      // MovieClip's visible getter returns the data field _visible
+      // (game/scripts/flash.js:622–625): read that field, not the getter.
+      if (inherited && key === "visible" && descriptor && !("value" in descriptor))
+        descriptor = Object.getOwnPropertyDescriptor(value, "_visible");
       if (descriptor && "value" in descriptor)
         fields.push([key, encode(descriptor.value)]);
     }

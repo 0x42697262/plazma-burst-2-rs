@@ -34,6 +34,12 @@ const hurtNames = {
   $ТcОeН: "voice_quiet_until", $ocеMо: "apply_remote_impulses",
 };
 for (const [key, name] of Object.entries(hurtNames)) names.set(key, name);
+// The pending shot of PlayerLogic, frame2.js:35427–35432; crates/game names
+// it fire_pending (gun_drop.rs), and names/map.jsonl does not list it.
+names.set("$pо1НО", "fire_pending");
+// The fire button a bot held before its control block, a let of PlayerLogic's
+// loop body (frame2.js:33958); bot_control.rs calls it was_firing.
+names.set("$АеpOМТ", "was_firing");
 
 function decode(graph, value) {
   if (!Array.isArray(value)) return value;
@@ -94,6 +100,16 @@ function firstInTick(inputs, outputs, line, tick) {
   assert.equal(pair.ordinal, result.ordinal);
   return {complete: group.count === group.pairs.length && !group.incomplete,
     input: holeSample(group, pair.input), output: holeSample(group, result.output)};
+}
+
+// The first trace_line (frame2.js:18745) sample of a tick, of the latest
+// earlier sampled tick, or the first sample when none is earlier.
+function lastTrace(inputs, outputs, tick) {
+  const group = inputs.get(18745);
+  if (!group) return null;
+  const earlier = group.pairs.map(pair => pair.tick).filter(value => value <= tick);
+  const chosen = earlier.length ? Math.max(...earlier) : group.pairs[0].tick;
+  return {...firstInTick(inputs, outputs, 18745, chosen), tick: chosen};
 }
 
 // Samples pushed by record_atom_interpolation in a tick: the first entry
@@ -167,6 +183,12 @@ function siteDraws(directory, sites) {
     origin.test(tick.expected.origins[index])));
 }
 
+// Lines of frame2.js from first to last that call Math.random.
+function randomSites(first, last) {
+  return readFileSync("game/scripts/frame2.js", "utf8").split("\n").slice(first - 1, last)
+    .flatMap((text, offset) => text.includes("Math.random") ? [first + offset] : []);
+}
+
 // phys_hit's Math.random sites, frame2.js:24477 and 24632.
 function physHitDraws(directory) {
   return siteDraws(directory, [24477, 24632]);
@@ -204,20 +226,27 @@ function staticGlobals(inputs, line, skip) {
   return JSON.parse([...states][0]);
 }
 
-// PlayerLogic and its callees are sampled with PB2_SCOPE=player into their own root.
+// PlayerLogic, its callees and three of its blocks (bot control 33949, death
+// 35007, gun drop 35427) are sampled with PB2_SCOPE=player into their own roots.
 const playerLines = new Set([33269, 33423, 2325, 17682, 17742, 17783, 23593, 19505, 19603,
-  18745, 19042, 19245, 2193, 7259, 31646]);
+  18745, 19042, 19245, 2193, 7259, 31646, 6990, 6725, 6744, 31432, 31576, 31611, 32052, 5153,
+  19739, 19680, 7065, 7081, 7089, 15710, 16695, 33949, 35007, 35427]);
 const line = Number(process.argv[2]);
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";
 const fixtureRoot = "crates/game/tests/fixtures";
-const localRoot = playerLines.has(line) && !fromPhysics ? "target/player-values" : "target/physics-values";
+// The movement scenes and the scenes with characters, guns and physical
+// elements (maps/test/README.md) are captured into separate roots.
+const localRoots = playerLines.has(line) && !fromPhysics
+  ? ["target/player-values", "target/scenes-player"]
+  : ["target/physics-values", "target/scenes-physics"];
 // Committed fixtures are always read; player fixtures hold only player lines.
 const fixtures = globSync(join(fixtureRoot, "*/inputs.bin.gz")).map(path => dirname(path))
   .filter(directory => (playerLines.has(line) && !fromPhysics) === directory.includes("/player-")).sort();
 // Local captures may still be written by a running matrix: only finished ones are read.
-const local = valueCaptures(localRoot);
+const local = localRoots.map(root => valueCaptures(root)).reduce((all, found) =>
+  ({complete: [...all.complete, ...found.complete], incomplete: [...all.incomplete, ...found.incomplete]}));
 console.error("replay-values " + line + ": " + (fixtures.length + local.complete.length) +
   " captures read, " + local.incomplete.length + " incomplete skipped" +
   local.incomplete.map(directory => "\n  skipped " + directory).join(""));
@@ -264,12 +293,20 @@ for (const directory of [...fixtures, ...local.complete]) {
   if (playerLines.has(line)) {
     // get_lite_phys is a call, not a recorded global: the setting is in the directory name.
     const lite = /\d+-lite(\/|$)/.test(directory);
+    // The death block draws at frame2.js:35128, 35142, 35196 and 35216; the
+    // bot control block at its own sites and in random_element (7261).
+    const draws = line === 35007 ? siteDraws(directory, [35128, 35142, 35196, 35216])
+      : line === 33949 ? siteDraws(directory, [7261, ...randomSites(33949, 34993)]) : null;
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
+      // The bot block's line traces read boxes, doors and atoms it does not
+      // name: the first trace_line call of the tick holds them, else that of
+      // the latest earlier tick, else the first one.
+      const trace = line === 33949 ? lastTrace(inputs, allOutputs, pair.tick) : null;
       console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
-        complete: group.count === group.pairs.length && !group.incomplete, lite,
-        clock: callClock(inputs, pair), input: holeSample(group, pair.input), output: holeSample(group, result.output),
+        complete: group.count === group.pairs.length && !group.incomplete, lite, trace,
+        draws: draws?.[pair.tick] ?? null, clock: callClock(inputs, pair), input: holeSample(group, pair.input), output: holeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));
     }
     continue;
