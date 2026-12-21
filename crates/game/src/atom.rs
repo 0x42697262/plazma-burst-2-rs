@@ -100,6 +100,72 @@ pub struct Projectile {
     pub spx: f64,
     /// Vertical speed.
     pub spy: f64,
+    /// Ticks of network lag to catch up, the property `$оAeОe1`.
+    pub lag: f64,
+    /// Kind number, the property `thisis`: a grenade stores minus its
+    /// `nadekind`.
+    pub thisis: f64,
+    /// Not yet drawn on the radar.
+    pub notbliped: bool,
+    /// Previous horizontal position, the property `nx`.
+    pub nx: f64,
+    /// Previous vertical position, the property `ny`.
+    pub ny: f64,
+    /// Damage.
+    pub power: f64,
+    /// Damage at full charge.
+    pub maxpower: f64,
+    /// Multiplier of the push on hit.
+    pub knockback_multiplier: f64,
+    /// `ainwater[atom]&&wa_friction[...]` of the atom it started at: a
+    /// boolean or the friction value.
+    pub inwater: ScriptValue,
+    /// Characters the projectile does not hit, `$Аp0ре0`, filled by
+    /// `$сOо01Т` (frame2.js:31521–31528) and emptied by `new_bullet`.
+    pub ignored: Vec<IgnoredTarget>,
+    /// Box count when it was made, the property `lastinbox`.
+    pub lastinbox: f64,
+    /// Grenade kind: 1, 2 or 3.
+    pub nadekind: f64,
+    /// A sticky grenade went off.
+    pub hasexploded: bool,
+    /// Blast radius.
+    pub radius: f64,
+    /// Health of a sticky grenade.
+    pub hea: f64,
+    /// Health a sticky grenade starts to lose from, the property `heapo`.
+    pub heapo: f64,
+    /// Health lost, the property `losthea`.
+    pub losthea: f64,
+    /// Display rotation in degrees.
+    pub rotation: f64,
+    /// Atom the projectile rides, `-1` for none.
+    pub attached: f64,
+    /// Network id, `$еTМТ0О`: `undefined` until `$ссссol` numbers it.
+    pub network_id: ScriptValue,
+    /// Kind sent in `RELIABLE_PROJECTILE_CREATE`, `$есAеАе`;
+    /// `undefined` until set (frame2.js:31584 throws on it).
+    pub network_kind: ScriptValue,
+    /// Server position to move to, `$НОеppТ`; `null` from `new_bullet`
+    /// (frame2.js:31446), read at 30593.
+    pub server_position: Option<(f64, f64)>,
+    /// Water ticks, `$cсl1О` (frame2.js:28409, 28448); 0 from `new_bullet`.
+    pub water_ticks: f64,
+    /// Horizontal position at the last ignore check, `$0ТТHеl`.
+    pub ignore_checked_horizontal: f64,
+    /// Vertical position at the last ignore check, `$сelMеH`.
+    pub ignore_checked_vertical: f64,
+}
+
+/// One entry of [`Projectile::ignored`]: `{kind, index, object, time}`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct IgnoredTarget {
+    /// The kind text, `"player"` for a character.
+    pub kind: &'static str,
+    /// Index of the target.
+    pub index: f64,
+    /// `fun_time_spend` when added.
+    pub time: f64,
 }
 
 /// Atoms and the objects that own them.

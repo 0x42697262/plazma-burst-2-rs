@@ -86,7 +86,10 @@ fn a_bot_spots_an_enemy_ahead_and_jumps_a_gap() {
     let mut state = state(2.0);
     state.draws = [0.5, 0.0, 0.0, 0.0, 0.5, 0.5].into();
     let mut events = Events::default();
-    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert_eq!(
+        player_logic(&mut state, &mut world, &mut events, 0.0),
+        Some(())
+    );
     let bot = second(&world);
     assert!(state.draws.is_empty());
     assert_eq!(bot.hunt.to_bits(), 0.0_f64.to_bits());
@@ -109,7 +112,10 @@ fn a_turret_is_not_controlled() {
     let mut state = state(2.0);
     state.draws = [0.5].into();
     let mut events = Events::default();
-    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert_eq!(
+        player_logic(&mut state, &mut world, &mut events, 0.0),
+        Some(())
+    );
     assert!(state.draws.is_empty());
     assert_eq!(second(&world).act_movex.to_bits(), 1.0_f64.to_bits());
 }
@@ -125,7 +131,7 @@ fn a_missing_draw_stops_the_bot() {
     let mut state = state(2.0);
     state.draws = [0.5].into();
     let mut events = Events::default();
-    assert_eq!(player_logic(&mut state, &mut world, &mut events), None);
+    assert_eq!(player_logic(&mut state, &mut world, &mut events, 0.0), None);
 }
 
 /// An enemy bullet whose next ten ticks cross the bot's legs makes it
@@ -149,7 +155,10 @@ fn a_bot_jumps_a_bullet_and_hunts_the_shooter() {
     state.render_max_x = 2000.0;
     state.draws = [0.5, 0.0, 0.0].into();
     let mut events = Events::default();
-    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert_eq!(
+        player_logic(&mut state, &mut world, &mut events, 0.0),
+        Some(())
+    );
     let bot = second(&world);
     assert!(state.draws.is_empty());
     assert_eq!(bot.hunt.to_bits(), 0.0_f64.to_bits());

@@ -93,7 +93,10 @@ fn a_region_starts_its_timer() {
     world.timers = vec![Some(Timer::default())];
     let mut state = state(1.0);
     let mut events = Events::default();
-    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert_eq!(
+        player_logic(&mut state, &mut world, &mut events, 0.0),
+        Some(())
+    );
     assert_eq!(world.timers, vec![Some(Timer { enabledd: true })]);
     assert_eq!(state.trigger_player_initiator.to_bits(), 0.0_f64.to_bits());
     assert_eq!(state.i2.to_bits(), 1.0_f64.to_bits());
@@ -104,7 +107,7 @@ fn missing_timer_throws_while_e_is_undefined() {
     let mut world = world(1, region(4.0, true));
     let mut state = state(1.0);
     let mut events = Events::default();
-    assert_eq!(player_logic(&mut state, &mut world, &mut events), None);
+    assert_eq!(player_logic(&mut state, &mut world, &mut events, 0.0), None);
 }
 
 #[test]
@@ -115,7 +118,10 @@ fn feet_must_be_41_units_inside() {
     world.timers = vec![Some(Timer::default())];
     let mut state = state(1.0);
     let mut events = Events::default();
-    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert_eq!(
+        player_logic(&mut state, &mut world, &mut events, 0.0),
+        Some(())
+    );
     assert_eq!(world.timers, vec![Some(Timer { enabledd: false })]);
 }
 
@@ -129,11 +135,17 @@ fn a_button_needs_the_use_key_and_sounds_and_shows_its_state() {
     })];
     let mut state = state(1.0);
     let mut events = Events::default();
-    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert_eq!(
+        player_logic(&mut state, &mut world, &mut events, 0.0),
+        Some(())
+    );
     assert_eq!(world.timers, vec![Some(Timer { enabledd: false })]);
     state.key_pick = true;
     let mut events = Events::default();
-    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert_eq!(
+        player_logic(&mut state, &mut world, &mut events, 0.0),
+        Some(())
+    );
     assert!(!state.key_pick);
     assert_eq!(world.timers, vec![Some(Timer { enabledd: true })]);
     assert_eq!(
@@ -153,7 +165,7 @@ fn an_unresolved_target_throws_at_its_trigger() {
     let mut state = state(1.0);
     state.key_pick = true;
     let mut events = Events::default();
-    assert_eq!(player_logic(&mut state, &mut world, &mut events), None);
+    assert_eq!(player_logic(&mut state, &mut world, &mut events, 0.0), None);
 }
 
 #[test]
@@ -162,7 +174,7 @@ fn a_trigger_is_not_run_yet() {
     world.triggers = vec![Some(Trigger::default())];
     let mut state = state(1.0);
     let mut events = Events::default();
-    assert_eq!(player_logic(&mut state, &mut world, &mut events), None);
+    assert_eq!(player_logic(&mut state, &mut world, &mut events, 0.0), None);
 }
 
 /// The teammate is a turret (`botaction` 4), so the bot control
@@ -176,7 +188,10 @@ fn rule_seven_counts_the_team_inside() {
     world.timers = vec![Some(Timer::default())];
     let mut state = state(2.0);
     let mut events = Events::default();
-    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert_eq!(
+        player_logic(&mut state, &mut world, &mut events, 0.0),
+        Some(())
+    );
     assert!(state.ok2);
     assert_eq!(state.i4.to_bits(), 2.0_f64.to_bits());
     assert_eq!(world.timers, vec![Some(Timer { enabledd: true })]);
@@ -184,7 +199,10 @@ fn rule_seven_counts_the_team_inside() {
         teammate.position_horizontal = 500.0;
     }
     world.timers = vec![Some(Timer::default())];
-    assert_eq!(player_logic(&mut state, &mut world, &mut events), Some(()));
+    assert_eq!(
+        player_logic(&mut state, &mut world, &mut events, 0.0),
+        Some(())
+    );
     assert!(!state.ok2);
     assert_eq!(state.i4.to_bits(), 1.0_f64.to_bits());
 }

@@ -1,0 +1,476 @@
+//! Making and removing projectiles and their atoms: `create_point`, the
+//! projectile slot functions and the held grenade of `$1МHНTM`.
+use crate::atom::{IgnoredTarget, Projectile, World, element, slot};
+use crate::atom_life::dispose_atom;
+use crate::contact::{Event, Events, Sound, State};
+use crate::script_value::{ScriptValue, read, write};
+use alloc::vec::Vec;
+use core::f64::consts::PI;
+use pb2_js_number::{js_round, parse_float_of_number, parse_int_of_number};
+
+/// Kind text of an ignored character.
+///
+/// Original: `$Hоlрр`, game/_strings.js
+pub(crate) const PLAYER_KIND: &str = "player";
+
+/// `aactive` of an atom that is always active.
+///
+/// Original: literal in `$1МHНTM`, game/scripts/frame2.js:32126–32126
+const ALWAYS_ACTIVE: f64 = 1000.0;
+
+/// Lowest `netcode` at which projectiles are numbered and synchronized.
+///
+/// Original: literal in `$ссссol`, game/scripts/frame2.js:31580–31580
+const SYNCED_NETCODE: f64 = 3.0;
+
+/// Debug text of `nextpul` when every slot is in use.
+///
+/// Original: `$рАHАe`, game/_strings.js
+const BULLETS_INCREASED: &str = "bullets inc";
+
+/// Set `list[index]`, growing the array as a script array grows; a
+/// growth beyond one element leaves NaN in the holes, which the callers
+/// never make because they write at most at `atotal`.
+fn put<Item: Clone>(list: &mut Vec<Item>, index: usize, hole: Item, value: Item) -> Option<()> {
+    if index >= list.len() {
+        list.resize(index.checked_add(1)?, hole);
+    }
+    *list.get_mut(index)? = value;
+    Some(())
+}
+
+fn put_number(list: &mut Vec<f64>, index: usize, value: f64) -> Option<()> {
+    put(list, index, f64::NAN, value)
+}
+
+/// The parameters of `create_point` after the position.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct PointShape {
+    /// Horizontal speed, `sx`.
+    pub(crate) speed_horizontal: f64,
+    /// Vertical speed, `sy`.
+    pub(crate) speed_vertical: f64,
+    /// Radius, `rad`.
+    pub(crate) radius: f64,
+    /// Rolls, `round`.
+    pub(crate) round: bool,
+    /// Material, `mat`.
+    pub(crate) material: f64,
+    /// Owner index, `of`.
+    pub(crate) owner: f64,
+}
+
+/// Make an atom in the first disposed slot, dropping the chains that
+/// still name it, or in a new slot; returns its index. `None` where the
+/// original throws on a negative owner.
+///
+/// Original: `$0ТсTо`, game/scripts/frame2.js:6990–7064
+/// Flash: `CreatePoint`, `flash/pb2_re34_fla/MainTimeline.as:9528`
+///
+/// # Quirk
+/// A point made in water stores its own index as its water shape
+/// (frame2.js:7059), not the index of the water; Flash does the same.
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    reason = "Keep the original strict comparisons and nested tests"
+)]
+pub(crate) fn create_point(
+    state: &mut State,
+    world: &mut World,
+    horizontal: f64,
+    vertical: f64,
+    shape: PointShape,
+) -> Option<f64> {
+    state.cr_i4 = state.atotal;
+    state.i5 = 0.0;
+    while state.i5 < state.atotal {
+        if read(&world.atoms.aio, state.i5).strictly_equals_number(-1.0) {
+            state.cr_i4 = state.i5;
+            let mut chain = 0.0;
+            while chain < world.chains.chtotal {
+                if element(&world.chains.ch_p, chain)? == state.i5
+                    || element(&world.chains.ch_c, chain)? == state.i5
+                {
+                    write(&mut world.chains.chio, chain, ScriptValue::Number(-1.0))?;
+                }
+                chain += 1.0;
+            }
+            break;
+        }
+        state.i5 += 1.0;
+    }
+    let point = slot(state.cr_i4)?;
+    let atoms = &mut world.atoms;
+    put_number(&mut atoms.aof, point, parse_int_of_number(shape.owner))?;
+    if element(&atoms.aof, state.cr_i4)? < 0.0 {
+        return None;
+    }
+    put_number(&mut atoms.ax, point, parse_float_of_number(horizontal))?;
+    put_number(&mut atoms.ay, point, parse_float_of_number(vertical))?;
+    put_number(&mut atoms.lax, point, parse_float_of_number(horizontal))?;
+    put_number(&mut atoms.lay, point, parse_float_of_number(vertical))?;
+    put_number(
+        &mut atoms.atox,
+        point,
+        parse_float_of_number(shape.speed_horizontal),
+    )?;
+    put_number(
+        &mut atoms.atoy,
+        point,
+        parse_float_of_number(shape.speed_vertical),
+    )?;
+    let key = world.atom_hash.atom_hash_key(
+        element(&world.atoms.ax, state.cr_i4)?,
+        element(&world.atoms.ay, state.cr_i4)?,
+    );
+    put_number(&mut world.atom_hash.atom_hash_keys, point, key)?;
+    world
+        .atom_hash
+        .atom_hash_cell(key, state.cr_i4, state.fps_last)?;
+    let atoms = &mut world.atoms;
+    write(&mut atoms.aio, state.cr_i4, ScriptValue::Boolean(true))?;
+    put_number(&mut atoms.amat, point, parse_int_of_number(shape.material))?;
+    put_number(&mut atoms.arad, point, parse_float_of_number(shape.radius))?;
+    put(&mut atoms.around, point, false, shape.round)?;
+    put(&mut world.atom_interpolation_samples, point, None, None)?;
+    put_number(&mut atoms.ablood, point, 0.0)?;
+    let owner = element(&atoms.aof, state.cr_i4)?;
+    write(&mut atoms.aactive, owner, ScriptValue::Boolean(false))?;
+    put_number(&mut atoms.atim, point, 0.0)?;
+    put(&mut atoms.ainwater, point, false, false)?;
+    put_number(&mut atoms.ainwater_shape, point, -1.0)?;
+    state.crjoint_cycle = 0.0;
+    while state.crjoint_cycle < state.watertotal && !*world.atoms.ainwater.get(point)? {
+        let water = &world.water;
+        let atoms = &world.atoms;
+        let left = element(&water.wax, state.crjoint_cycle)?;
+        let top = element(&water.way, state.crjoint_cycle)?;
+        if element(&atoms.ax, state.cr_i4)? > left {
+            if element(&atoms.ax, state.cr_i4)? < left + element(&water.waw, state.crjoint_cycle)? {
+                if element(&atoms.ay, state.cr_i4)? > top {
+                    if element(&atoms.ay, state.cr_i4)?
+                        < top + element(&water.wah, state.crjoint_cycle)?
+                    {
+                        *world.atoms.ainwater.get_mut(point)? = true;
+                        *world.atoms.ainwater_shape.get_mut(point)? = state.cr_i4;
+                    }
+                }
+            }
+        }
+        state.crjoint_cycle += 1.0;
+    }
+    if state.cr_i4 == state.atotal {
+        state.atotal += 1.0;
+    }
+    Some(state.cr_i4)
+}
+
+/// `puls[index]` as an object; `None` for `null`, `undefined` or a
+/// missing slot.
+pub(crate) fn projectile(world: &World, index: f64) -> Option<&Projectile> {
+    world.puls.get(slot(index)?)?.as_ref()
+}
+
+pub(crate) fn projectile_mut(world: &mut World, index: f64) -> Option<&mut Projectile> {
+    world.puls.get_mut(slot(index)?)?.as_mut()
+}
+
+/// The local player owns this projectile and numbers it for the server.
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+fn is_synced(state: &State, bullet: &Projectile) -> bool {
+    state.mp_mode
+        && bullet.master == state.mp_myid
+        && !state.mp_spectator
+        && state.netcode >= SYNCED_NETCODE
+}
+
+/// Tell the server a numbered projectile of the local player is gone,
+/// rounding its position first.
+///
+/// Original: `$АТ0Тe`, game/scripts/frame2.js:31611–31627
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+fn send_projectile_remove(
+    state: &State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+) -> Option<()> {
+    let bullet = projectile_mut(world, index)?;
+    if is_synced(state, bullet) {
+        if let ScriptValue::Number(network_id) = bullet.network_id {
+            bullet.position_horizontal = tracked(js_round(bullet.position_horizontal))?;
+            bullet.position_vertical = tracked(js_round(bullet.position_vertical))?;
+            events.push(Event::SendProjectileRemove(
+                network_id,
+                bullet.position_horizontal,
+                bullet.position_vertical,
+            ));
+        }
+    }
+    Some(())
+}
+
+/// Empty projectile slot `index`: report it, dispose its atom, hide it
+/// and clear the slot. A slot that holds no object is left alone.
+///
+/// Original: `$HOНОO`, game/scripts/frame2.js:6725–6741
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+pub(crate) fn dispose_projectile(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+) -> Option<()> {
+    if projectile(world, index).is_some() {
+        send_projectile_remove(state, world, events, index)?;
+        let attached = projectile(world, index)?.attached;
+        if attached != -1.0 {
+            dispose_atom(state, world, attached)?;
+            projectile_mut(world, index)?.attached = -1.0;
+        }
+        projectile_mut(world, index)?.visible = false;
+        *world.puls.get_mut(slot(index)?)? = None;
+    }
+    Some(())
+}
+
+/// Advance `pulscur` to the next empty slot, emptying the first hidden
+/// one on the way; with none, grow the slot count.
+///
+/// Original: `$HeI1с`, game/scripts/frame2.js:6744–6789
+/// Flash: `nextpul`, `flash/pb2_re34_fla/MainTimeline.as:9404`
+pub(crate) fn nextpul(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
+    state.pulscur += 1.0;
+    if state.pulscur > state.pulsmax {
+        state.pulscur = 0.0;
+    }
+    state.nextpulf = true;
+    state.nextpuli = 0.0;
+    while state.nextpuli <= state.pulsmax {
+        match projectile(world, state.pulscur) {
+            None => {
+                state.nextpulf = false;
+                break;
+            }
+            Some(bullet) => {
+                if !bullet.visible {
+                    let index = state.pulscur;
+                    dispose_projectile(state, world, events, index)?;
+                    state.nextpulf = false;
+                    break;
+                }
+            }
+        }
+        state.pulscur += 1.0;
+        if state.pulscur > state.pulsmax {
+            state.pulscur = 0.0;
+        }
+        state.nextpuli += 1.0;
+    }
+    if state.nextpulf {
+        events.debug_trace(BULLETS_INCREASED);
+        state.pulsmax += 1.0;
+        state.pulscur = state.pulsmax;
+    }
+    Some(())
+}
+
+/// Number the projectile and tell the server about it when the local
+/// player owns it in a synchronized match. `angle` is in radians.
+///
+/// Original: `$ссссol`, game/scripts/frame2.js:31576–31610
+pub(crate) fn sync_projectile_create(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+    angle: f64,
+    position: (f64, f64),
+) -> Option<()> {
+    projectile_mut(world, index)?.network_id = ScriptValue::Undefined;
+    if is_synced(state, projectile(world, index)?) {
+        let network_id = state.projectile_sync_counter;
+        state.projectile_sync_counter += 1.0;
+        let bullet = projectile_mut(world, index)?;
+        bullet.network_id = ScriptValue::Number(network_id);
+        let ScriptValue::Number(kind) = bullet.network_kind else {
+            return None;
+        };
+        events.push(Event::SendProjectileCreate(
+            kind,
+            network_id,
+            position.0,
+            position.1,
+            angle * 1000.0,
+        ));
+    }
+    Some(())
+}
+
+/// A write to a property `TrackNaNProperty` (game/scripts/libs/tools.js:
+/// 331–355) guards: `None` where its setter throws because the value is
+/// NaN or not finite.
+fn tracked(value: f64) -> Option<f64> {
+    if value.is_finite() {
+        return Some(value);
+    }
+    None
+}
+
+/// `$сOо01Т(kind, index)`: the projectile ignores character `index`.
+/// `None` where the original throws on a missing character.
+///
+/// Original: `$сOо01Т`, game/scripts/frame2.js:31521–31535
+fn ignore_character(state: &State, world: &mut World, index: f64, target: f64) -> Option<()> {
+    world.mens.get(slot(target)?)?;
+    projectile_mut(world, index)?.ignored.push(IgnoredTarget {
+        kind: PLAYER_KIND,
+        index: target,
+        time: state.fun_time_spend,
+    });
+    Some(())
+}
+
+/// The fields a new `lazer` clip and `new_bullet` give a projectile.
+/// The `TrackNaNProperty` calls (31434–31441) make a later write of a
+/// value that is NaN or not finite to `x`, `y`, `nx`, `ny` and four more
+/// properties throw; [`tracked`] checks those writes. The closure
+/// `$AМ1clр` (31458–31520) is only stored here.
+///
+/// Original: `$MeMe1А`, game/scripts/frame2.js:31432–31542
+fn new_bullet() -> Projectile {
+    Projectile {
+        current_frame: 1.0,
+        visible: true,
+        server_position: None,
+        attached: -1.0,
+        water_ticks: 0.0,
+        ignored: Vec::new(),
+        ignore_checked_horizontal: 0.0,
+        ignore_checked_vertical: 0.0,
+        network_id: ScriptValue::Undefined,
+        network_kind: ScriptValue::Undefined,
+        inwater: ScriptValue::Undefined,
+        ..Projectile::default()
+    }
+}
+
+/// Give character `holder` a grenade of kind `nadekind` in its hand: a
+/// projectile in slot `pulscur` riding a new atom at the second arm.
+/// `None` where the original throws.
+///
+/// Original: `$1МHНTM`, game/scripts/frame2.js:32052–32147
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    reason = "The original compares strictly and nests its tests"
+)]
+pub(crate) fn spawn_held_grenade(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    nadekind: f64,
+    holder: f64,
+) -> Option<()> {
+    let index = state.pulscur;
+    dispose_projectile(state, world, events, index)?;
+    put(&mut world.puls, slot(index)?, None, Some(new_bullet()))?;
+    let mover = world.mens.get(slot(holder)?)?.clone();
+    let turn = mover.ang + PI;
+    projectile_mut(world, index)?.lag = 0.0;
+    events.play_sound(
+        Sound::NadeThrow,
+        mover.position_horizontal,
+        mover.position_vertical - 50.0,
+    );
+    let atoms = &world.atoms;
+    let arm_horizontal = element(&atoms.ax, mover.b_arm2)?;
+    let arm_vertical = element(&atoms.ay, mover.b_arm2)?;
+    let body_horizontal = element(&atoms.ax, mover.b_body)?;
+    let body_vertical = element(&atoms.ay, mover.b_body)?;
+    let inwater = match slot(mover.b_arm2).and_then(|arm| atoms.ainwater.get(arm)) {
+        None => ScriptValue::Undefined,
+        Some(false) => ScriptValue::Boolean(false),
+        Some(true) => read(
+            &world.water.wa_friction,
+            element(&atoms.ainwater_shape, mover.b_arm2)?,
+        ),
+    };
+    let bullet = projectile_mut(world, index)?;
+    bullet.thisis = -nadekind;
+    bullet.cclass = 6.0;
+    bullet.notbliped = true;
+    bullet.position_horizontal = tracked(arm_horizontal)?;
+    bullet.position_vertical = tracked(arm_vertical)?;
+    bullet.nx = tracked(body_horizontal)?;
+    bullet.ny = tracked(body_vertical)?;
+    bullet.power = 3.0;
+    bullet.maxpower = 3.0;
+    bullet.knockback_multiplier = 1.0;
+    bullet.inwater = inwater;
+    ignore_character(state, world, index, mover.idd)?;
+    let boxes = state.boxestotal;
+    let bullet = projectile_mut(world, index)?;
+    bullet.lastinbox = boxes;
+    bullet.master = mover.idd;
+    bullet.nadekind = nadekind;
+    bullet.maxbulletlife = 60.0;
+    if nadekind == 1.0 {
+        bullet.current_frame = 11.0;
+    }
+    if nadekind == 2.0 {
+        bullet.current_frame = 17.0;
+    }
+    if nadekind == 3.0 {
+        bullet.current_frame = 19.0;
+        bullet.maxbulletlife = 60.0 + 30.0 * 60.0;
+        bullet.hasexploded = false;
+        bullet.radius = 0.0;
+        bullet.hea = 10.0;
+        bullet.heapo = 90.0;
+        bullet.losthea = 0.0;
+    }
+    bullet.rotation = 90.0 - turn / PI * 180.0;
+    bullet.life = 0.0;
+    bullet.spx = 0.0;
+    bullet.spy = 0.0;
+    let shape = PointShape {
+        speed_horizontal: bullet.spx,
+        speed_vertical: bullet.spy,
+        radius: 3.0,
+        round: true,
+        material: 8.0,
+        owner: state.owner_base_projectiles + index,
+    };
+    let (horizontal, vertical) = (bullet.position_horizontal, bullet.position_vertical);
+    let attached = create_point(state, world, horizontal, vertical, shape)?;
+    projectile_mut(world, index)?.attached = attached;
+    write(
+        &mut world.atoms.aactive,
+        attached,
+        ScriptValue::Number(ALWAYS_ACTIVE),
+    )?;
+    write(
+        &mut world.atoms.aactive,
+        index + state.owner_base_projectiles,
+        ScriptValue::Boolean(true),
+    )?;
+    if mover.idd == state.mp_myid && !state.mp_spectator {
+        world.mens.get_mut(slot(holder)?)?.arm_nade = ScriptValue::Number(attached);
+    }
+    if state.mp_mode {
+        if state.netcode < SYNCED_NETCODE {
+            let special = world
+                .mp_myspecials
+                .get_mut(slot(state.mp_assigning_special)?)?
+                .as_mut()?;
+            special.pul = index;
+            special.atom = attached;
+            special.stat = 3.0;
+        }
+    }
+    projectile_mut(world, index)?.network_kind = ScriptValue::Number(-nadekind);
+    sync_projectile_create(state, world, events, index, 0.0, (horizontal, vertical))?;
+    nextpul(state, world, events)
+}

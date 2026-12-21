@@ -10,6 +10,7 @@ use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::bone::{NetworkPull, turn_mp_bone2, verift_mp};
 use crate::bot_control::control_bot;
 use crate::contact::{Events, Player, Sound, State, js_min};
+use crate::death::update_death;
 use crate::physics::{dist2_d, get_lite_phys, math_abs, vector_dist2_d};
 use crate::region::{Region, Trigger, UseTarget};
 use crate::script_value::{ScriptValue, read, write};
@@ -56,6 +57,11 @@ const CHECKPOINT_BEFORE: f64 = -7.0;
 ///
 /// Original: literal in `$0Мpеol`, game/scripts/frame2.js:33707–33714
 const CHECKPOINT_AFTER: f64 = -6.0;
+
+/// Checkpoint number `verift_mp` receives after the death block.
+///
+/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35417–35424
+const CHECKPOINT_AFTER_DEATH: f64 = -4.0;
 
 /// Checkpoint number `verift_mp` receives after the controls.
 ///
@@ -148,22 +154,28 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 /// throw on a missing object.
 ///
 /// # Incomplete
-/// Not translated yet: frame2.js:35007–37835 (the rest of the visible
-/// branch: movement, jumping, crouch, ragdoll and limp, stability, swords
-/// and blade poses, aiming), and the trigger executor `$pАTIТ`
-/// (game/scripts/actions.js:47–6504), which a region would run at
-/// frame2.js:33818. Each visible player runs lines 33276–35004 and then
-/// nothing further; a region that would run a trigger makes this return
-/// `None`.
+/// Not translated yet: frame2.js:35427–37835 (the rest of the visible
+/// branch: dropping and firing guns, movement, jumping, crouch, ragdoll
+/// and limp, stability, swords and blade poses, aiming), and the trigger
+/// executor `$pАTIТ` (game/scripts/actions.js:47–6504), which a region
+/// would run at frame2.js:33818 and a death at 35405. Each visible player
+/// runs lines 33276–35425 and then nothing further; a region or a death
+/// that would run a trigger makes this return `None`. `date_now` is the
+/// value of `getTimer()`, which is `Date.now()` (flash.js:3625).
 ///
 /// Original: `$0Мpеol`, game/scripts/frame2.js:33269–37846
 /// Flash: `PlayerLogic`, `flash/pb2_re34_fla/MainTimeline.as:29656`
-pub fn player_logic(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
+pub fn player_logic(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    date_now: f64,
+) -> Option<()> {
     let mut frame = Frame::new();
     frame.player_index = 0.0;
     while frame.player_index < state.playerstotal {
         if player(world, frame.player_index)?.io {
-            update_player(state, world, events, &mut frame)?;
+            update_player(state, world, events, &mut frame, date_now)?;
         }
         frame.player_index += 1.0;
     }
@@ -178,10 +190,11 @@ fn update_player(
     world: &mut World,
     events: &mut Events,
     frame: &mut Frame,
+    date_now: f64,
 ) -> Option<()> {
     regenerate(state, world, events, frame)?;
     if is_in_view(state, world, frame)? {
-        update_visible_player(state, world, events, frame)
+        update_visible_player(state, world, events, frame, date_now)
     } else {
         hide_player(world, frame)
     }
@@ -333,7 +346,7 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     Some(())
 }
 
-/// Visible branch, translated up to frame2.js:35004.
+/// Visible branch, translated up to frame2.js:35425.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
@@ -342,6 +355,7 @@ fn update_visible_player(
     world: &mut World,
     events: &mut Events,
     frame: &mut Frame,
+    date_now: f64,
 ) -> Option<()> {
     activate(state, world, events, frame)?;
     if state.mp_gamestate != MATCH_STATE_ONE || !player(world, frame.player_index)?.dead {
@@ -368,6 +382,10 @@ fn update_visible_player(
     }
     if state.mp_mode {
         verify_atoms(state, world, CHECKPOINT_CONTROLLED)?;
+    }
+    update_death(state, world, events, frame.player_index, date_now)?;
+    if state.mp_mode {
+        verify_atoms(state, world, CHECKPOINT_AFTER_DEATH)?;
     }
     Some(())
 }

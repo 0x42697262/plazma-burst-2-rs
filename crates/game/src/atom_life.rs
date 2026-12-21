@@ -32,6 +32,10 @@ pub struct PositionCorrection {
 pub struct Special {
     /// Atom index, `-1` for none.
     pub atom: f64,
+    /// Projectile slot, the property `pul`.
+    pub pul: f64,
+    /// State of the special, the property `stat`.
+    pub stat: f64,
 }
 
 /// Whether waking an atom also restarts its sleep timer, the original

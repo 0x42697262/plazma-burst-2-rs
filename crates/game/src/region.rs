@@ -37,6 +37,16 @@ impl UseTarget {
         }
     }
 
+    /// `ondeath !== -1`: text is never strictly equal to a number.
+    #[must_use]
+    #[expect(clippy::float_cmp, reason = "The original compares strictly")]
+    pub fn is_not_strictly_minus_one(&self) -> bool {
+        match self {
+            Self::Index(index) => *index != -1.0,
+            Self::Name(_) => true,
+        }
+    }
+
     /// The array slot `list[use_target]` reads; `None` where it reads
     /// `undefined`.
     #[must_use]

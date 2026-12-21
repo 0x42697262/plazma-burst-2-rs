@@ -140,6 +140,17 @@ impl core::fmt::Write for LeadingDigit {
     }
 }
 
+/// Apply `parseFloat` to a number, which first converts it to its
+/// shortest decimal string and parses that back: every number returns
+/// itself except negative zero, which prints as `0`.
+#[must_use]
+pub fn parse_float_of_number(value: f64) -> f64 {
+    if value == 0.0 {
+        return 0.0;
+    }
+    value
+}
+
 /// Apply `parseInt` to a number, which first converts it to its shortest
 /// decimal string. Port of parseInt at game/scripts/frame2.js:24477.
 ///

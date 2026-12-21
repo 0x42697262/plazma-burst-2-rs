@@ -13,6 +13,6 @@ mod number;
 
 #[cfg(feature = "number-semantics")]
 pub use crate::number::{
-    js_atan2, js_ceil, js_cos, js_floor, js_pow, js_round, js_sin, js_sqrt, parse_int_of_number,
-    to_int32,
+    js_atan2, js_ceil, js_cos, js_floor, js_pow, js_round, js_sin, js_sqrt, parse_float_of_number,
+    parse_int_of_number, to_int32,
 };

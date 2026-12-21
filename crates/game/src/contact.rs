@@ -64,6 +64,27 @@ pub enum VoiceList {
     EnemySpotted,
     /// `enemy_down`.
     EnemyDown,
+    /// `death`.
+    Death,
+}
+
+/// A value of the global `LEVEL_END_FORCE` (`$AAсAр`, frame2.js:2391),
+/// one of the texts of game/_strings.js.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum LevelEnd {
+    /// `""` (`$Аcle`): the level goes on.
+    Continue,
+    /// `"exit"` (`$е1cA`), the declared value.
+    #[default]
+    Exit,
+    /// `"complete"` (`$c0еТ`).
+    Complete,
+    /// `"failed"` (`$соOO`).
+    Failed,
+    /// `"restart"` (`$АТОТ`).
+    Restart,
+    /// `"credits"` (`$Аo1O`).
+    Credits,
 }
 
 /// Sound argument passed to the audio subsystem.
@@ -139,6 +160,11 @@ pub enum Sound {
     TSwitch2,
     /// Sound class `t_switch_denied`, game/scripts/sounds.js:47.
     TSwitchDenied,
+    /// Sound class `nade_throw`, game/scripts/sounds.js:423.
+    NadeThrow,
+    /// The team switch sound `s_team_switch` (`$clpOA`), Flash
+    /// MainTimeline.as:31307.
+    TeamSwitch,
 }
 
 /// Calls crossing the simulation boundary, in source order.
@@ -206,6 +232,41 @@ pub enum Event {
     /// (frame2.js:19717–19736): each part's `scaleX` is `side*scale` and
     /// its `scaleY` is `scale`; display only.
     RedrawClipScales(f64),
+    /// `say` with its third argument `true` (frame2.js:6811): the line
+    /// plays even if the character spoke in the last 500 ms. Character
+    /// index, voice list and line.
+    SayAlways(f64, VoiceList, f64),
+    /// `play_sound_full` (frame2.js:3723): a sound heard everywhere.
+    PlaySoundFull(Sound),
+    /// Network message `RELIABLE_PROJECTILE_CREATE` from `$ссссol`
+    /// (frame2.js:31576–31604): the projectile's network kind, its
+    /// network id, the position and the angle times 1000.
+    SendProjectileCreate(f64, f64, f64, f64, f64),
+    /// Network message `RELIABLE_PROJECTILE_REMOVE` from `$АТ0Тe`
+    /// (frame2.js:31605–31617): the network id and the rounded position.
+    SendProjectileRemove(f64, f64, f64),
+    /// `new_active.visible=true; new_active.gotoAndPlay(1)`
+    /// (frame2.js:35181–35182): the team switch banner; display only.
+    ShowNewActive,
+    /// `clearMCInterpolationData` of `game`, `graphics_3d` and
+    /// `graphics_3d_front` (frame2.js:35221–35223); display only.
+    ClearViewInterpolation,
+    /// `LAST_ERROR` (`$Т1рcН`) set to this text; read only by the alert
+    /// screen (frame18.js:1764) and error reports (frame2.js:14449–14494).
+    LastError(&'static str),
+    /// `set_hint` (frame2.js:43641) with this text; it writes only the
+    /// hint text `$ТH0pp`.
+    SetHint(&'static str),
+    /// `MP_custom_events+=";dd|"+i+...` (frame2.js:35320–35334): the
+    /// player index and position and speed of each of its ten atoms, which
+    /// the message formats with `r2` (frame2.js:28191).
+    AnnounceDeathPose(f64, Vec<f64>),
+    /// `GCTime` (`$ОНAMр`, frame2.js:358): asks the runtime to collect
+    /// garbage.
+    GcTime,
+    /// `mc.$pHсоH()` (frame2.js:8204–8223): a timer that sends this bot's
+    /// health to the server 200 ms later; it writes only its own handle.
+    ReportBotHealth(f64),
 }
 
 /// Output log retained by the caller across contacts.
@@ -303,6 +364,9 @@ impl Events {
     }
     pub(crate) fn redraw_clip_scales(&mut self, player_index: f64) {
         self.0.push(Event::RedrawClipScales(player_index));
+    }
+    pub(crate) fn push(&mut self, event: Event) {
+        self.0.push(event);
     }
     pub(crate) fn network_position_glitch(
         &mut self,
@@ -523,6 +587,22 @@ pub struct Player {
     /// Time a walking bot has not moved; `undefined` until frame2.js:34936
     /// or 34945 sets a number.
     pub walk_bug: ScriptValue,
+    /// Number of lines of the voice's `death` list.
+    pub voice_death_lines: f64,
+    /// Player index of the last shooter, `-1` for none.
+    pub lastshotby: f64,
+    /// `getTimer()` of the last hit, 0 from the spawn function
+    /// (frame2.js:7618).
+    pub whenlastshot: f64,
+    /// Trigger run when the character dies, `-1` for none; read from the
+    /// map like a region's target (frame2.js:12278–12281, 12760).
+    pub ondeath: UseTarget,
+    /// Atom of the grenade held in the hand, the property `$ОMIНlA`.
+    /// `undefined` until a grenade is taken (frame2.js:23482, 32130): the
+    /// spawn function does not set it.
+    pub arm_nade: ScriptValue,
+    /// Aim angle in radians, 0 from the spawn function (frame2.js:7753).
+    pub ang: f64,
 }
 
 /// What the global `mc2` names: a character or a gun. The bot logic
@@ -853,6 +933,54 @@ pub struct State {
     pub tracer_ok: bool,
     /// Player loop variable of `trace_ally_line`.
     pub tracer_i5: f64,
+    /// The global `APRIL_2025` (frame2.js:4758): `false`, set `true` at
+    /// 14559 when the date list names today.
+    pub april_2025: bool,
+    /// The local player waits for its first spawn in multiplayer.
+    pub spawn: bool,
+    /// How the level ends; read by the trigger runner (actions.js:249)
+    /// and the main loop (frame2.js:27200, 42173).
+    pub level_end_force: LevelEnd,
+    /// The death screen `darkness` (`$Hl1AА`) is shown.
+    pub darkness_visible: bool,
+    /// Opacity of the death screen, which the main loop reads to end a
+    /// level (frame2.js:42199).
+    pub darkness_alpha: f64,
+    /// Hints are shown: the global `HINTS` (frame2.js:4067).
+    pub hints: bool,
+    /// Deaths counted for the death report, `-1` once one was not sent.
+    pub mp_enc_deaths: f64,
+    /// Deaths the server confirmed, `$рpТcо` (frame2.js:1106, 22747).
+    pub mp_real_deaths: f64,
+    /// Gun held at the last death, `$0IОее`, Flash `MP_gbd`.
+    pub mp_gbd: f64,
+    /// Kills since the last death.
+    pub mp_kills_in_a_row: f64,
+    /// Enemies eliminated, `$Мe00о`, Flash `FUN_ELEMINATED`; read by the
+    /// trigger runner (actions.js:333–349).
+    pub fun_eliminated: f64,
+    /// Shooter of the character whose death runs a trigger.
+    pub trigger_player_killer: f64,
+    /// Projectile slot the next projectile takes.
+    pub pulscur: f64,
+    /// No free projectile slot was found by `nextpul`.
+    pub nextpulf: bool,
+    /// Loop variable of `nextpul`.
+    pub nextpuli: f64,
+    /// `match_details.netcode` of the multiplayer session.
+    pub netcode: f64,
+    /// Slot of `mp_myspecials` a new special is assigned to.
+    pub mp_assigning_special: f64,
+    /// Next network id of a projectile, `$рМAсOp` (frame2.js:31575).
+    pub projectile_sync_counter: f64,
+    /// Seconds played, `fun_time_spend`; time stamp of ignore entries.
+    pub fun_time_spend: f64,
+    /// Free atom found by `create_point`.
+    pub cr_i4: f64,
+    /// Atom loop variable of `create_point`.
+    pub i5: f64,
+    /// Water loop variable of `create_point`.
+    pub crjoint_cycle: f64,
 }
 
 impl State {

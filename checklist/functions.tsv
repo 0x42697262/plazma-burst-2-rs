@@ -591,8 +591,8 @@ game/scripts/frame2.js	5848	0	5981	$cMcМT	think_of_flakes	names/map.jsonl autom
 game/scripts/frame2.js	6101	0	6672	$р00Ap	effect	names/map.jsonl automatic					
 game/scripts/frame2.js	6508	16	6511	onEndReached							
 game/scripts/frame2.js	6674	0	6724	$АATHc	flow_at	names/map.jsonl automatic					
-game/scripts/frame2.js	6725	0	6741	$HOНОO							
-game/scripts/frame2.js	6744	0	6789	$HeI1с	nextpul	names/map.jsonl automatic					
+game/scripts/frame2.js	6725	0	6741	$HOНОO	dispose_projectile	names/map.jsonl manual	crates/game/src/projectile.rs::dispose_projectile				
+game/scripts/frame2.js	6744	0	6789	$HeI1с	nextpul	names/map.jsonl automatic	crates/game/src/projectile.rs::nextpul				
 game/scripts/frame2.js	6793	0	6809	$оpHНI							
 game/scripts/frame2.js	6811	0	6878	$MрТ1o	say	names/map.jsonl automatic					
 game/scripts/frame2.js	6880	0	6894	$НIТОT	sim_hit_sound	names/map.jsonl automatic					
@@ -604,7 +604,7 @@ game/scripts/frame2.js	6922	9	6922				crates/game/src/atom_hash.rs::AtomHash::de
 game/scripts/frame2.js	6924	0	6986	$О1р0Т	atom_hash_cell	names/map.jsonl manual	crates/game/src/atom_hash.rs::AtomHash::atom_hash_cell		replay_atom_hash_cell (2647 snapshots)		
 game/scripts/frame2.js	6945	4	6948	add			crates/game/src/atom_hash.rs::AtomHash::add		replay_atom_hash_cell (2647 snapshots, through atom_hash_cell)		
 game/scripts/frame2.js	6950	7	6967	delete			crates/game/src/atom_hash.rs::AtomHash::delete				
-game/scripts/frame2.js	6990	0	7064	$0ТсTо							
+game/scripts/frame2.js	6990	0	7064	$0ТсTо	create_point	names/map.jsonl manual	crates/game/src/projectile.rs::create_point				
 game/scripts/frame2.js	7065	0	7080	$0Н0Тl	wake_up_atom	names/map.jsonl automatic	crates/game/src/atom_life.rs::wake_up_atom				
 game/scripts/frame2.js	7081	0	7088	$рНсоО	force_atom_sleep	names/map.jsonl automatic	crates/game/src/atom_life.rs::force_atom_sleep				
 game/scripts/frame2.js	7089	0	7126	$oОI10	dispose_atom	names/map.jsonl automatic	crates/game/src/atom_life.rs::dispose_atom				branch only: disposing_atom (frame2.js:7115, 7123) is written and never read
@@ -790,16 +790,16 @@ game/scripts/frame2.js	31028	0	31052	$сMIeАН	global_atom_id_toplayer_local_at
 game/scripts/frame2.js	31053	0	31077	$M0eIТО	player_local_atom_id_toglobal_atom_id	names/map.jsonl automatic					
 game/scripts/frame2.js	31080	0	31421	$МсTОlT							
 game/scripts/frame2.js	31122	7	31139								
-game/scripts/frame2.js	31432	0	31542	$MeMe1А	new_bullet	names/map.jsonl automatic					
+game/scripts/frame2.js	31432	0	31542	$MeMe1А	new_bullet	names/map.jsonl automatic	crates/game/src/projectile.rs::new_bullet				
 game/scripts/frame2.js	31458	15	31520	$AМ1clр							
-game/scripts/frame2.js	31521	15	31535	$сOо01Т							
+game/scripts/frame2.js	31521	15	31535	$сOо01Т			crates/game/src/projectile.rs::ignore_character				
 game/scripts/frame2.js	31543	0	31574	$АрAсT0	register_possible_bullet	names/map.jsonl automatic					
-game/scripts/frame2.js	31576	0	31610	$ссссol							
-game/scripts/frame2.js	31611	0	31627	$АТ0Тe							
+game/scripts/frame2.js	31576	0	31610	$ссссol	sync_projectile_create	names/map.jsonl manual	crates/game/src/projectile.rs::sync_projectile_create				
+game/scripts/frame2.js	31611	0	31627	$АТ0Тe	send_projectile_remove	names/map.jsonl manual	crates/game/src/projectile.rs::send_projectile_remove				
 game/scripts/frame2.js	31628	0	31645	$0lMMpH							
 game/scripts/frame2.js	31646	0	31686	$MAНрOA							
 game/scripts/frame2.js	31688	0	32050	$I0cAoс							
-game/scripts/frame2.js	32052	0	32147	$1МHНTM							
+game/scripts/frame2.js	32052	0	32147	$1МHНTM	spawn_held_grenade	names/map.jsonl manual	crates/game/src/projectile.rs::spawn_held_grenade				
 game/scripts/frame2.js	32163	0	32183	$оMeAeH							
 game/scripts/frame2.js	32184	0	32349	$рТeерО	is_bullet_here_possible	names/map.jsonl automatic					
 game/scripts/frame2.js	32350	0	32889	$eМcМlТ	apply_limb_damage_to_player	names/map.jsonl automatic					
@@ -807,7 +807,7 @@ game/scripts/frame2.js	32403	7	32413
 game/scripts/frame2.js	32986	0	32993	$рНе01							
 game/scripts/frame2.js	32994	0	33001	$АAp0O							
 game/scripts/frame2.js	33002	0	33267	$роIсАА	effects_logic	names/map.jsonl automatic					
-game/scripts/frame2.js	33269	0	37846	$0Мpеol	player_logic	names/map.jsonl automatic					branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; function translation in progress (33276-35004 and 37836-37844 done; 35007-37835 and trigger execution at 33818 not translated)
+game/scripts/frame2.js	33269	0	37846	$0Мpеol	player_logic	names/map.jsonl automatic					branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; catch blocks at 35276-35282 and 35310-35316 guard code that cannot throw; function translation in progress (33276-35425 and 37836-37844 done; 35427-37835 and trigger execution at 33818 and 35405 not translated)
 game/scripts/frame2.js	33423	0	33436	rotate			crates/game/src/player_logic.rs::rotate				
 game/scripts/frame2.js	37847	0	37858	$OcОAp							
 game/scripts/frame2.js	37883	0	37894	$pcМТlс							
