@@ -1,10 +1,12 @@
-//! Compare `Math.pow` and `parseInt` ports with values recorded from Node's V8.
+//! Compare `Math.pow` and `parseInt` ports with values recorded from Node's
+//! V8, and `Math.pow` with values recorded in the pinned browser.
 #![no_std]
 #![forbid(unsafe_code)]
 
 use pb2_js_number::{js_pow, parse_int_of_number};
 
 const SAMPLES: &str = include_str!("fixtures/node-pow-parse.txt");
+const BROWSER_POWERS: &str = include_str!("fixtures/browser-pow.txt");
 const HEADER: &str = "schema_version 1";
 const POWER: &str = "pow";
 const PARSE: &str = "parse";
@@ -22,7 +24,14 @@ fn number(text: Option<&str>) -> Option<f64> {
 fn rows(
     kind: &'static str,
 ) -> impl Iterator<Item = (usize, core::str::SplitAsciiWhitespace<'static>)> {
-    let mut lines = SAMPLES.lines();
+    rows_of(SAMPLES, kind)
+}
+
+fn rows_of(
+    source: &'static str,
+    kind: &'static str,
+) -> impl Iterator<Item = (usize, core::str::SplitAsciiWhitespace<'static>)> {
+    let mut lines = source.lines();
     assert_eq!(lines.next(), Some(HEADER));
     lines.enumerate().filter_map(move |(index, row)| {
         let mut fields = row.split_ascii_whitespace();
@@ -37,6 +46,27 @@ fn rows(
 fn powers_match_node_bits() -> Result<(), usize> {
     let mut count = 0_usize;
     for (line, mut fields) in rows(POWER) {
+        let base = number(fields.next()).ok_or(line)?;
+        let exponent = number(fields.next()).ok_or(line)?;
+        let expected = number(fields.next()).ok_or(line)?;
+        assert_eq!(
+            js_pow(base, exponent).to_bits(),
+            expected.to_bits(),
+            "line {line}"
+        );
+        count = count.saturating_add(1);
+    }
+    assert!(count > 0);
+    Ok(())
+}
+
+/// Powers recorded in Chrome for Testing 156.0.8078.4 on Linux `x86_64`:
+/// special values, exponents of two and one half, results near overflow
+/// and underflow, and powers where fdlibm's `pow` differs from the browser.
+#[test]
+fn powers_match_browser_bits() -> Result<(), usize> {
+    let mut count = 0_usize;
+    for (line, mut fields) in rows_of(BROWSER_POWERS, POWER) {
         let base = number(fields.next()).ok_or(line)?;
         let exponent = number(fields.next()).ok_or(line)?;
         let expected = number(fields.next()).ok_or(line)?;

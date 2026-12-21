@@ -15,3 +15,5 @@ pub(crate) const DECIMAL_UPPER: f64 = 1e21;
 pub(crate) const UNIT: f64 = 1.0;
 /// Radix of the digits `parseInt` reads by default.
 pub(crate) const DIGIT_RADIX: u32 = 10;
+/// The exponent for which `Math.pow` returns `base * base`.
+pub(crate) const SQUARE: f64 = 2.0;

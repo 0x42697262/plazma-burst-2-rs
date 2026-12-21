@@ -1149,7 +1149,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `picken_by` | `picken_by` | picken_by | — | — | automatic | — |
 | `ping` | `ping` | ping | — | — | automatic | — |
 | `play` | `play` | play | — | — | automatic | — |
-| `pow` | `pow` | pow | — | — | automatic | — |
+| `pow` | `pow` | pow | — | — | automatic | crates/js_number/src/pow/mod.rs:195 |
 | `pressure` | `pressure` | pressure | — | — | automatic | — |
 | `push` | `push` | push | — | — | automatic | — |
 | `radius` | `radius` | radius | — | — | automatic | — |

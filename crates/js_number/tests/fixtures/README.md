@@ -26,3 +26,11 @@ pinned browser. After the schema line, `pow` rows give base, exponent and
 at game/scripts/frame2.js:24811,24862 and 24477. The inputs cover the speed
 factors used with 0.95, ECMAScript special cases and the exponent notation
 boundaries of `Number.prototype.toString`.
+
+browser-pow.txt was recorded in Chrome for Testing 156.0.8078.4 on Linux x86_64
+from a blank page with `Math.pow(base, exponent)`, in the schema of the `pow`
+rows above. It holds a grid of special bases and exponents, random powers,
+results near overflow and underflow, and 400 powers where fdlibm's `pow`
+(the `libm` crate) differs from the browser by one bit. Node 26 gives the same
+bits for all of them and for 400,000 more inputs. The power appears at
+game/scripts/frame2.js:23595 (`morph_with_time_scale`), 24811 and 24862.

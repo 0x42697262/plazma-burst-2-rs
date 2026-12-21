@@ -1,6 +1,6 @@
 use crate::constants::{
     DECIMAL_LOWER, DECIMAL_UPPER, DIGIT_RADIX, EXPONENT_BIAS, FRACTION_BITS, FRACTION_MASK, HALF,
-    IMPLICIT_BIT, NEGATIVE_ROOT, UNIT, UNIT_EXPONENT, WRAP_EXPONENT,
+    IMPLICIT_BIT, NEGATIVE_ROOT, SQUARE, UNIT, UNIT_EXPONENT, WRAP_EXPONENT,
 };
 
 /// Round to the nearest integer, resolving ties toward positive infinity.
@@ -108,12 +108,18 @@ pub fn js_cos(angle: f64) -> f64 {
 }
 
 /// Raise a base to a power with the ECMAScript special cases.
-/// Port of Math.pow at game/scripts/frame2.js:24811,24862.
+/// Port of Math.pow at game/scripts/frame2.js:24811,24862 and in
+/// `morph_with_time_scale` at 23593–23597.
 ///
 /// # Quirk
 /// Unlike C `pow`, a NaN exponent always gives NaN, and a base of magnitude
-/// one with an infinite exponent gives NaN. `powers_match_node_bits` pins
-/// recorded results.
+/// one with an infinite exponent gives NaN. An exponent of two is the
+/// product `base * base`, and of one half the square root, with `+0` for
+/// `-0` and `+Infinity` for `-Infinity`; every other power is glibc's
+/// [`crate::pow::pow`], which is not always the nearest binary64 (Math.pow
+/// of 0.5 and 0.48046875 is `0x3fe6ef9298593ae5` there and in the browser,
+/// one bit above fdlibm's). `powers_match_node_bits` and
+/// `powers_match_browser_bits` pin recorded results.
 #[must_use]
 pub fn js_pow(base: f64, exponent: f64) -> f64 {
     if exponent.is_nan() {
@@ -122,7 +128,16 @@ pub fn js_pow(base: f64, exponent: f64) -> f64 {
     if exponent.is_infinite() && base.abs() == UNIT {
         return f64::NAN;
     }
-    libm::pow(base, exponent)
+    if exponent == SQUARE {
+        return base * base;
+    }
+    if exponent == HALF {
+        if base == f64::NEG_INFINITY {
+            return f64::INFINITY;
+        }
+        return js_sqrt(base + 0.0);
+    }
+    crate::pow::pow(base, exponent)
 }
 
 /// Captures the first character that `core::fmt` writes.
