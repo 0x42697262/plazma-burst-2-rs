@@ -136,7 +136,7 @@ fn atom_vertical(world: &World, atom: f64) -> Option<f64> {
 /// local `$АеpOМТ`.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33948–34992
-pub(crate) fn control_bot(
+pub fn control_bot(
     state: &mut State,
     world: &mut World,
     events: &mut Events,

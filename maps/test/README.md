@@ -71,14 +71,15 @@ pusher counters (`parsed.extra` in the manifest). Walls are the corridor's.
 
 | Map | Sequence | Elements | Reaches (frame2.js, by V8 coverage) |
 |---|---|---|---|
-| bot | entry, 1.5 s | Floor and walls, player at (0,-80), enemy of team 1 at (30,-80), `gun_pistol` under the enemy | The bot picks the pistol up and shoots: bot control 33948–34992, the player's death 35007–35425, two characters' atoms in contact |
+| bot | entry, 30 ticks | Floor and walls, player at (0,-80), enemy of team 1 at (30,-80), `gun_pistol` under the enemy | The bot picks the pistol up and shoots: bot control 33948–34992, the player's death 35007–35425, two characters' atoms in contact |
 | death | entry, 4 s (3 s at 60 Hz) | Floor, player at (0,-800) with 5 health | Fall damage and death on landing |
 | gun | drop, 2 s | Corridor, `gun_pistol2` at (60,-10) | Walk right over the gun (pickup), stop, hold V: the gun drop 35427–35509 |
 | pool | entry, 4.5 s (3 s at 60 Hz) | Corridor, water (-300,-150,600,150), pusher over the whole room pushing right by 0.2 | Fall into water while pushed |
 | barrel | walk, 2 s | Corridor, `bar_blue` barrels at (0,-13) and (100,-13), player at (0,-150) | Landing on a barrel, then walking over the second |
 
-The bot scene leaves the gameplay label about 1.7 s in, after the bot has
-killed the player, so its sequence stops before that. The drop sequence
+The bot kills the player on the fourth tick at 20 and 30 Hz, and the game
+leaves the gameplay label at tick 35 at 20 Hz, so the bot sequence records
+30 ticks at every rate. The drop sequence
 holds D for the first third, nothing, then V in the fourth sixth.
 Capture both snapshot scopes into new directories with
 `PB2_PLAYER_SCENES="bot death gun pool barrel" sh tools/oracle/player-capture.sh "$PWD/target/scenes-player"`

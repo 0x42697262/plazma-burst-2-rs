@@ -40,10 +40,12 @@
     "function_checked": "replay_physics2 (234 snapshots)"
   },
   "frame2.js:7065:0": {
-    "translated": "crates/game/src/atom_life.rs::wake_up_atom"
+    "translated": "crates/game/src/atom_life.rs::wake_up_atom",
+    "function_checked": "replay_wake_up_atom (1200 snapshots)"
   },
   "frame2.js:7081:0": {
-    "translated": "crates/game/src/atom_life.rs::force_atom_sleep"
+    "translated": "crates/game/src/atom_life.rs::force_atom_sleep",
+    "function_checked": "replay_force_atom_sleep (6 snapshots)"
   },
   "frame2.js:7089:0": {
     "translated": "crates/game/src/atom_life.rs::dispose_atom",
@@ -150,19 +152,24 @@
     "translated": "crates/game/src/trace.rs::trace_point"
   },
   "frame2.js:19680:0": {
-    "translated": "crates/game/src/weapon.rs::redraw_psi"
+    "translated": "crates/game/src/weapon.rs::redraw_psi",
+    "function_checked": "replay_redraw_psi (5 snapshots)"
   },
   "frame2.js:19739:0": {
-    "translated": "crates/game/src/weapon.rs::changed_gun"
+    "translated": "crates/game/src/weapon.rs::changed_gun",
+    "function_checked": "replay_changed_gun (5 snapshots)"
   },
   "frame2.js:6990:0": {
-    "translated": "crates/game/src/projectile.rs::create_point"
+    "translated": "crates/game/src/projectile.rs::create_point",
+    "function_checked": "replay_create_point (6 snapshots)"
   },
   "frame2.js:6725:0": {
-    "translated": "crates/game/src/projectile.rs::dispose_projectile"
+    "translated": "crates/game/src/projectile.rs::dispose_projectile",
+    "function_checked": "replay_dispose_projectile (4 snapshots)"
   },
   "frame2.js:6744:0": {
-    "translated": "crates/game/src/projectile.rs::nextpul"
+    "translated": "crates/game/src/projectile.rs::nextpul",
+    "function_checked": "replay_nextpul (2 snapshots)"
   },
   "frame2.js:31576:0": {
     "translated": "crates/game/src/projectile.rs::sync_projectile_create"

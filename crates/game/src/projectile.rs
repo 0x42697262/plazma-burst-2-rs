@@ -45,19 +45,19 @@ fn put_number(list: &mut Vec<f64>, index: usize, value: f64) -> Option<()> {
 
 /// The parameters of `create_point` after the position.
 #[derive(Debug, Clone, Copy)]
-pub(crate) struct PointShape {
+pub struct PointShape {
     /// Horizontal speed, `sx`.
-    pub(crate) speed_horizontal: f64,
+    pub speed_horizontal: f64,
     /// Vertical speed, `sy`.
-    pub(crate) speed_vertical: f64,
+    pub speed_vertical: f64,
     /// Radius, `rad`.
-    pub(crate) radius: f64,
+    pub radius: f64,
     /// Rolls, `round`.
-    pub(crate) round: bool,
+    pub round: bool,
     /// Material, `mat`.
-    pub(crate) material: f64,
+    pub material: f64,
     /// Owner index, `of`.
-    pub(crate) owner: f64,
+    pub owner: f64,
 }
 
 /// Make an atom in the first disposed slot, dropping the chains that
@@ -75,7 +75,7 @@ pub(crate) struct PointShape {
     clippy::collapsible_if,
     reason = "Keep the original strict comparisons and nested tests"
 )]
-pub(crate) fn create_point(
+pub fn create_point(
     state: &mut State,
     world: &mut World,
     horizontal: f64,
@@ -216,7 +216,7 @@ fn send_projectile_remove(
 ///
 /// Original: `$HOНОO`, game/scripts/frame2.js:6725–6741
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
-pub(crate) fn dispose_projectile(
+pub fn dispose_projectile(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
@@ -240,7 +240,7 @@ pub(crate) fn dispose_projectile(
 ///
 /// Original: `$HeI1с`, game/scripts/frame2.js:6744–6789
 /// Flash: `nextpul`, `flash/pb2_re34_fla/MainTimeline.as:9404`
-pub(crate) fn nextpul(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
+pub fn nextpul(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
     state.pulscur += 1.0;
     if state.pulscur > state.pulsmax {
         state.pulscur = 0.0;

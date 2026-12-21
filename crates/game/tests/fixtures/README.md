@@ -28,3 +28,17 @@ in the source and has no branch rows in the inventory.
 the floor scene at 20 Hz, full quality, captured with `PB2_SCOPE=player` by
 `sh tools/oracle/player-capture.sh "$PWD/target/player-values"`. The full
 captures of all player scenes stay in `target/player-values/`.
+
+## Scene samples
+
+`player-bot-20-full/`, `player-gun-20-full/` and `player-death-20-full/` keep a
+few groups of the bot, gun and death scenes of `maps/test/README.md` at 20 Hz,
+full quality, captured with `PB2_SCOPE=player` into `target/scenes-player/`:
+the projectile helpers (6725, 6744, 6990), `wake_up_atom` (7065),
+`force_atom_sleep` (7081), `trace_line` (18745), `redraw_psi` (19680),
+`changed_gun` (19739) and the bot control (33949), death (35007) and gun drop
+(35427) blocks of PlayerLogic. `draws.pb2trace` keeps only each tick's draws
+and their origins. They were cut with
+`node tools/oracle/fixture.ts <capture> <new fixture> <line>...`; the full
+captures of both scopes stay in `target/scenes-player/` and
+`target/scenes-physics/`.

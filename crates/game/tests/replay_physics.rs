@@ -24,6 +24,9 @@ use std::{
 
 type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
 
+/// `var atom_hash_cell_size=200`, frame2.js:6909, never assigned again.
+const ATOM_HASH_CELL_SIZE: f64 = 200.0;
+
 fn samples(line: u32) -> ReplayResult<Vec<Value>> {
     let output = Command::new("node")
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
@@ -1148,6 +1151,7 @@ fn merge_objects(caller: &Value, recorded: &Value, key: &str) -> ReplayResult<Op
 
 #[test]
 fn replay_physics() -> ReplayResult<()> {
+    let mut breaks = 0_usize;
     let mut count = 0_usize;
     let mut owed = BTreeMap::<String, usize>::new();
     for sample in samples(25063)? {
@@ -1223,6 +1227,10 @@ fn replay_physics() -> ReplayResult<()> {
         if !draws.is_null() {
             state.draws = list(draws, number)?.into();
         }
+        if limb_broke(input, globals(&sample, "output")?) {
+            breaks += 1;
+            continue;
+        }
         let mut events = Events::default();
         pb2_game::integration::physics(
             &mut state,
@@ -1287,7 +1295,10 @@ fn replay_physics() -> ReplayResult<()> {
         count += 1;
     }
     assert!(count > 0, "no physics snapshots");
-    eprintln!("replay_physics: {count} samples, owed events {owed:?}");
+    eprintln!(
+        "replay_physics: {count} samples, {breaks} limb breaks owed to hurt_nopain, \
+         owed events {owed:?}"
+    );
     Ok(())
 }
 
@@ -1302,6 +1313,135 @@ fn replay_vector_dist2_d() -> ReplayResult<()> {
     })?;
     assert!(count > 0, "no vector_dist2_d snapshots");
     Ok(())
+}
+
+/// `create_point` during play: the bodies, gibs and grenades the authored
+/// bot and death scenes make. The atom hash cells it fills are not
+/// recorded, so only their keys are compared. The cell size is read by the
+/// key function, not by `create_point`: it is the value of its only
+/// assignment, `var atom_hash_cell_size=200` at frame2.js:6909.
+#[test]
+fn replay_create_point() -> ReplayResult<()> {
+    let count = replay(6990, |sample, label, state, world| {
+        world.atom_hash.atom_hash_cell_size = ATOM_HASH_CELL_SIZE;
+        let round = arguments(sample, "input")?.get(5).ok_or("missing round")?;
+        let shape = pb2_game::projectile::PointShape {
+            speed_horizontal: argument(sample, "input", 2)?,
+            speed_vertical: argument(sample, "input", 3)?,
+            radius: argument(sample, "input", 4)?,
+            round: flag(round)?,
+            material: argument(sample, "input", 6)?,
+            owner: argument(sample, "input", 7)?,
+        };
+        let returned = pb2_game::projectile::create_point(
+            state,
+            world,
+            argument(sample, "input", 0)?,
+            argument(sample, "input", 1)?,
+            shape,
+        )
+        .ok_or_else(|| format!("{label} negative owner"))?;
+        compare(label, "return", field(sample, "returned")?, &hex(returned))
+    })?;
+    assert!(count > 0, "no create_point snapshots");
+    eprintln!("replay_create_point: {count} samples");
+    Ok(())
+}
+
+/// `nextpul` when a gun fires in the authored bot scene: the next free
+/// projectile slot.
+#[test]
+fn replay_nextpul() -> ReplayResult<()> {
+    let count = replay(6744, |_, label, state, world| {
+        let mut events = Events::default();
+        pb2_game::projectile::nextpul(state, world, &mut events)
+            .ok_or_else(|| format!("{label}: the original would throw"))?;
+        Ok(())
+    })?;
+    assert!(count > 0, "no nextpul snapshots");
+    eprintln!("replay_nextpul: {count} samples");
+    Ok(())
+}
+
+/// `dispose_projectile` of the slot a firing gun takes over.
+#[test]
+fn replay_dispose_projectile() -> ReplayResult<()> {
+    let count = replay(6725, |sample, label, state, world| {
+        let mut events = Events::default();
+        pb2_game::projectile::dispose_projectile(
+            state,
+            world,
+            &mut events,
+            argument(sample, "input", 0)?,
+        )
+        .ok_or_else(|| format!("{label}: the original would throw"))?;
+        Ok(())
+    })?;
+    assert!(count > 0, "no dispose_projectile snapshots");
+    eprintln!("replay_dispose_projectile: {count} samples");
+    Ok(())
+}
+
+/// `wake_up_atom` of the atoms a death, a pickup or a drop wakes in the
+/// authored scenes. Its second argument defaults to `true`.
+#[test]
+fn replay_wake_up_atom() -> ReplayResult<()> {
+    let count = replay(7065, |sample, label, _, world| {
+        let timer = match arguments(sample, "input")?.get(1) {
+            Some(Value::Bool(false)) => pb2_game::atom_life::SleepTimer::Keep,
+            _ => pb2_game::atom_life::SleepTimer::Reset,
+        };
+        pb2_game::atom_life::wake_up_atom(world, argument(sample, "input", 0)?, timer)
+            .ok_or_else(|| format!("{label}: missing atom"))?;
+        Ok(())
+    })?;
+    assert!(count > 0, "no wake_up_atom snapshots");
+    eprintln!("replay_wake_up_atom: {count} samples");
+    Ok(())
+}
+
+/// `force_atom_sleep` in the authored scenes.
+#[test]
+fn replay_force_atom_sleep() -> ReplayResult<()> {
+    let count = replay(7081, |sample, label, _, world| {
+        pb2_game::atom_life::force_atom_sleep(world, argument(sample, "input", 0)?)
+            .ok_or_else(|| format!("{label}: missing atom"))?;
+        Ok(())
+    })?;
+    assert!(count > 0, "no force_atom_sleep snapshots");
+    eprintln!("replay_force_atom_sleep: {count} samples");
+    Ok(())
+}
+
+/// A character's limb, head or body health went from above zero to zero
+/// or below during the call, or the atom arrays grew. `hurt_nopain`
+/// (frame2.js:16273–16655), which hurt calls at 16947 and this crate owes,
+/// then breaks it: it scales the limb's atom radius (16317–16318), changes
+/// its chains and makes atoms, which the sample records. The constraint
+/// solver's own sample, taken after that, then names atoms the physics
+/// sample does not hold.
+fn limb_broke(input: &Value, output: &Value) -> bool {
+    let length = |globals: &Value| globals.get("ax").and_then(Value::as_array).map(Vec::len);
+    if length(input) != length(output) {
+        return true;
+    }
+    let mens = |globals: &Value| globals.get("mens").and_then(Value::as_array).cloned();
+    let (Some(before), Some(after)) = (mens(input), mens(output)) else {
+        return false;
+    };
+    before.iter().zip(&after).any(|(earlier, later)| {
+        ["hp_legs", "hp_arms", "hp_head", "hp_body"]
+            .iter()
+            .any(|key| {
+                let health = |character: &Value| {
+                    character
+                        .get(*key)
+                        .and_then(|value| number(value).ok())
+                        .unwrap_or(f64::NAN)
+                };
+                health(earlier) > 0.0 && health(later) <= 0.0
+            })
+    })
 }
 
 /// Drop the read-only `voice` of every character, which this crate keeps

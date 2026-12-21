@@ -56,7 +56,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         limp) scene_run limp limp limp 72 ;;
         blade) scene_run blade blade blade 42 ;;
         wall) scene_run wall wall wall "$duration" ;;
-        bot) scene_run bot bot entry $((rate * 3 / 2)) ;;
+        bot) scene_run bot bot entry 30 ;;
         death) scene_run death death entry $((rate * 4 > 180 ? 180 : rate * 4)) ;;
         gun) scene_run gun gun drop "$duration" ;;
         pool) scene_run pool pool entry $((rate * 9 / 2 > 180 ? 180 : rate * 9 / 2)) ;;

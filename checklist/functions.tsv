@@ -591,8 +591,8 @@ game/scripts/frame2.js	5848	0	5981	$cMcМT	think_of_flakes	names/map.jsonl autom
 game/scripts/frame2.js	6101	0	6672	$р00Ap	effect	names/map.jsonl automatic					
 game/scripts/frame2.js	6508	16	6511	onEndReached							
 game/scripts/frame2.js	6674	0	6724	$АATHc	flow_at	names/map.jsonl automatic					
-game/scripts/frame2.js	6725	0	6741	$HOНОO	dispose_projectile	names/map.jsonl manual	crates/game/src/projectile.rs::dispose_projectile				
-game/scripts/frame2.js	6744	0	6789	$HeI1с	nextpul	names/map.jsonl automatic	crates/game/src/projectile.rs::nextpul				
+game/scripts/frame2.js	6725	0	6741	$HOНОO	dispose_projectile	names/map.jsonl manual	crates/game/src/projectile.rs::dispose_projectile		replay_dispose_projectile (4 snapshots)		
+game/scripts/frame2.js	6744	0	6789	$HeI1с	nextpul	names/map.jsonl automatic	crates/game/src/projectile.rs::nextpul		replay_nextpul (2 snapshots)		
 game/scripts/frame2.js	6793	0	6809	$оpHНI							
 game/scripts/frame2.js	6811	0	6878	$MрТ1o	say	names/map.jsonl automatic					
 game/scripts/frame2.js	6880	0	6894	$НIТОT	sim_hit_sound	names/map.jsonl automatic					
@@ -604,9 +604,9 @@ game/scripts/frame2.js	6922	9	6922				crates/game/src/atom_hash.rs::AtomHash::de
 game/scripts/frame2.js	6924	0	6986	$О1р0Т	atom_hash_cell	names/map.jsonl manual	crates/game/src/atom_hash.rs::AtomHash::atom_hash_cell		replay_atom_hash_cell (2647 snapshots)		
 game/scripts/frame2.js	6945	4	6948	add			crates/game/src/atom_hash.rs::AtomHash::add		replay_atom_hash_cell (2647 snapshots, through atom_hash_cell)		
 game/scripts/frame2.js	6950	7	6967	delete			crates/game/src/atom_hash.rs::AtomHash::delete				
-game/scripts/frame2.js	6990	0	7064	$0ТсTо	create_point	names/map.jsonl manual	crates/game/src/projectile.rs::create_point				
-game/scripts/frame2.js	7065	0	7080	$0Н0Тl	wake_up_atom	names/map.jsonl automatic	crates/game/src/atom_life.rs::wake_up_atom				
-game/scripts/frame2.js	7081	0	7088	$рНсоО	force_atom_sleep	names/map.jsonl automatic	crates/game/src/atom_life.rs::force_atom_sleep				
+game/scripts/frame2.js	6990	0	7064	$0ТсTо	create_point	names/map.jsonl manual	crates/game/src/projectile.rs::create_point		replay_create_point (6 snapshots)		
+game/scripts/frame2.js	7065	0	7080	$0Н0Тl	wake_up_atom	names/map.jsonl automatic	crates/game/src/atom_life.rs::wake_up_atom		replay_wake_up_atom (1200 snapshots)		
+game/scripts/frame2.js	7081	0	7088	$рНсоО	force_atom_sleep	names/map.jsonl automatic	crates/game/src/atom_life.rs::force_atom_sleep		replay_force_atom_sleep (6 snapshots)		
 game/scripts/frame2.js	7089	0	7126	$oОI10	dispose_atom	names/map.jsonl automatic	crates/game/src/atom_life.rs::dispose_atom				branch only: disposing_atom (frame2.js:7115, 7123) is written and never read
 game/scripts/frame2.js	7128	0	7190	$0pHАс	connect	names/map.jsonl automatic					
 game/scripts/frame2.js	7191	0	7209	$loсАТ	re_connect	names/map.jsonl automatic					
@@ -730,8 +730,8 @@ game/scripts/frame2.js	19570	0	19602	$oе1AеН	check_cross_simple_opti	names/ma
 game/scripts/frame2.js	19603	0	19634	$рeHТрT	trace_point	names/map.jsonl automatic	crates/game/src/trace.rs::trace_point				
 game/scripts/frame2.js	19636	0	19647	$ТНOМНI	trace_point_only_boxes	names/map.jsonl automatic					
 game/scripts/frame2.js	19660	0	19678	$0oеcН	trace_point_no_ragdolls	names/map.jsonl automatic	crates/game/src/trace.rs::trace_point_no_ragdolls		replay_trace_point_no_ragdolls (453 snapshots)		
-game/scripts/frame2.js	19680	0	19738	$о1eНp	redraw_psi	names/map.jsonl automatic	crates/game/src/weapon.rs::redraw_psi				
-game/scripts/frame2.js	19739	0	19755	$o0MIс	changed_gun	names/map.jsonl automatic	crates/game/src/weapon.rs::changed_gun				
+game/scripts/frame2.js	19680	0	19738	$о1eНp	redraw_psi	names/map.jsonl automatic	crates/game/src/weapon.rs::redraw_psi		replay_redraw_psi (5 snapshots)		
+game/scripts/frame2.js	19739	0	19755	$o0MIс	changed_gun	names/map.jsonl automatic	crates/game/src/weapon.rs::changed_gun		replay_changed_gun (5 snapshots)		
 game/scripts/frame2.js	19774	0	19842	ChatNewMsg	chat_new_msg	names/map.jsonl automatic					
 game/scripts/frame2.js	19803	11	19809								
 game/scripts/frame2.js	19956	0	20005	$TO1eH	goto_map	names/map.jsonl automatic					

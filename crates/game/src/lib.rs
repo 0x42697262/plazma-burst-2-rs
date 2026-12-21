@@ -62,13 +62,13 @@ pub mod line_trace;
 pub mod weapon;
 
 #[cfg(feature = "physics")]
-mod bot_control;
+pub mod bot_control;
 
 #[cfg(feature = "physics")]
-mod death;
+pub mod death;
 
 #[cfg(feature = "physics")]
 pub mod gun_drop;
 
 #[cfg(feature = "physics")]
-mod projectile;
+pub mod projectile;

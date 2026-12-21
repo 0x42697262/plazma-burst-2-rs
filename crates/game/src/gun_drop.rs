@@ -66,7 +66,7 @@ pub(crate) fn ignore_gun_pick_temp(state: &mut State, gun: usize, date_now: f64)
     clippy::collapsible_if,
     reason = "Keep the original strict comparisons and nested tests"
 )]
-pub(crate) fn prepare_shot(
+pub fn prepare_shot(
     state: &mut State,
     world: &mut World,
     events: &mut Events,

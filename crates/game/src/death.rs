@@ -67,7 +67,7 @@ fn player(world: &World, index: f64) -> Option<&Player> {
 /// translated: a death that runs `ondeath` (frame2.js:35405) returns
 /// `None` after writing the initiator and the killer.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
-pub(crate) fn update_death(
+pub fn update_death(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
