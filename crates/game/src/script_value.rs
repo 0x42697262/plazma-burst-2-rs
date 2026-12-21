@@ -1,13 +1,17 @@
-//! Elements of original arrays that mix booleans, numbers and holes, such
-//! as `aio` (`true`, `false`, `-1`, `2`) and `aactive` (`true`, `1000`,
-//! holes), with the loose comparisons the original applies to them.
+//! JavaScript values that are not always numbers: elements of mixed arrays
+//! such as `aio` (`true`, `false`, `-1`, `2`) and `aactive` (`true`,
+//! `1000`, holes), properties that stay `undefined` until a network update
+//! writes them, and the loose and strict comparisons the original applies
+//! to them. Strings reach the simulation only as `lastshot`; their number
+//! conversion is [`string_to_number`].
 use crate::atom::slot;
 use alloc::vec::Vec;
+use core::str::FromStr;
 
-/// One element of a mixed array.
+/// One JavaScript value that is `undefined`, `null`, a boolean or a number.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub enum ScriptValue {
-    /// A hole, a missing element or an explicit `undefined`.
+    /// A hole, a missing element or property, or an explicit `undefined`.
     #[default]
     Undefined,
     /// `null`.
@@ -18,36 +22,103 @@ pub enum ScriptValue {
     Number(f64),
 }
 
+/// Result of `typeof value` for a [`ScriptValue`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TypeOf {
+    /// `"undefined"`.
+    Undefined,
+    /// `"object"`, which `typeof null` returns.
+    Object,
+    /// `"boolean"`.
+    Boolean,
+    /// `"number"`.
+    Number,
+}
+
 impl ScriptValue {
+    /// `Number(value)`: `undefined` is NaN, `null` is 0, a boolean is 0 or 1.
+    /// Arithmetic on a value converts it this way first, so `undefined + 1`
+    /// is NaN and `null + 1` is 1.
+    #[must_use]
+    pub fn to_number(self) -> f64 {
+        match self {
+            Self::Undefined => f64::NAN,
+            Self::Null => 0.0,
+            Self::Boolean(flag) => boolean_number(flag),
+            Self::Number(value) => value,
+        }
+    }
+
+    /// `typeof value`.
+    #[must_use]
+    pub fn type_of(self) -> TypeOf {
+        match self {
+            Self::Undefined => TypeOf::Undefined,
+            Self::Null => TypeOf::Object,
+            Self::Boolean(_) => TypeOf::Boolean,
+            Self::Number(_) => TypeOf::Number,
+        }
+    }
+
+    /// `value == other`, the abstract equality of the language: `undefined`
+    /// and `null` equal each other and nothing else, a boolean compares as
+    /// the number 0 or 1, NaN equals nothing.
+    #[must_use]
+    #[expect(clippy::float_cmp, reason = "The original compares exactly")]
+    pub fn loosely_equals(self, other: Self) -> bool {
+        match (self, other) {
+            (Self::Undefined | Self::Null, Self::Undefined | Self::Null) => true,
+            (Self::Undefined | Self::Null, Self::Boolean(_) | Self::Number(_))
+            | (Self::Boolean(_) | Self::Number(_), Self::Undefined | Self::Null) => false,
+            (Self::Boolean(first), Self::Boolean(second)) => first == second,
+            (Self::Boolean(_) | Self::Number(_), Self::Boolean(_) | Self::Number(_)) => {
+                self.to_number() == other.to_number()
+            }
+        }
+    }
+
+    /// `value === other`: equal type and value; NaN equals nothing and
+    /// `0 === -0`.
+    #[must_use]
+    #[expect(clippy::float_cmp, reason = "The original compares exactly")]
+    pub fn strictly_equals(self, other: Self) -> bool {
+        match (self, other) {
+            (Self::Undefined, Self::Undefined) | (Self::Null, Self::Null) => true,
+            (Self::Boolean(first), Self::Boolean(second)) => first == second,
+            (Self::Number(first), Self::Number(second)) => first == second,
+            (Self::Undefined | Self::Null | Self::Boolean(_) | Self::Number(_), _) => false,
+        }
+    }
+
+    /// `value == undefined`, which is the same test as `value == null`.
+    #[must_use]
+    pub fn is_loosely_null(self) -> bool {
+        self.loosely_equals(Self::Undefined)
+    }
+
     /// `value == number`: a boolean compares as 0 or 1, `undefined` and
     /// `null` equal no number.
     #[must_use]
-    #[expect(clippy::float_cmp, reason = "The original compares exactly")]
     pub fn loosely_equals_number(self, number: f64) -> bool {
-        match self {
-            Self::Undefined | Self::Null => false,
-            Self::Boolean(flag) => boolean_number(flag) == number,
-            Self::Number(value) => value == number,
-        }
+        self.loosely_equals(Self::Number(number))
     }
 
     /// `value == true` or `value == false`: both sides compare as numbers.
     #[must_use]
     pub fn loosely_equals_boolean(self, flag: bool) -> bool {
-        self.loosely_equals_number(boolean_number(flag))
+        self.loosely_equals(Self::Boolean(flag))
     }
 
     /// `value === true` or `value === false`.
     #[must_use]
     pub fn strictly_equals_boolean(self, flag: bool) -> bool {
-        self == Self::Boolean(flag)
+        self.strictly_equals(Self::Boolean(flag))
     }
 
     /// `value === number`.
     #[must_use]
-    #[expect(clippy::float_cmp, reason = "The original compares exactly")]
     pub fn strictly_equals_number(self, number: f64) -> bool {
-        matches!(self, Self::Number(value) if value == number)
+        self.strictly_equals(Self::Number(number))
     }
 
     /// Truthiness, as `if (value)` and `Boolean(value)` decide it.
@@ -68,6 +139,149 @@ fn boolean_number(flag: bool) -> f64 {
     } else {
         0.0
     }
+}
+
+/// White space and line terminators that `Number(text)` trims: the
+/// `StrWhiteSpaceChar` set of ECMA-262, which differs from
+/// [`char::is_whitespace`] by U+FEFF (trimmed) and U+0085 (kept).
+fn is_number_space(character: char) -> bool {
+    matches!(
+        character,
+        '\u{9}'..='\u{d}'
+            | ' '
+            | '\u{a0}'
+            | '\u{1680}'
+            | '\u{2000}'..='\u{200a}'
+            | '\u{2028}'
+            | '\u{2029}'
+            | '\u{202f}'
+            | '\u{205f}'
+            | '\u{3000}'
+            | '\u{feff}'
+    )
+}
+
+/// `Number(text)`, the `StringToNumber` operation of ECMA-262: trimmed
+/// empty text is 0; decimal literals with an optional sign, `Infinity`
+/// and the prefixed `0b`, `0o` and `0x` integers convert, rounded to
+/// nearest; anything else is NaN.
+#[must_use]
+pub fn string_to_number(text: &str) -> f64 {
+    let trimmed = text.trim_matches(is_number_space);
+    if trimmed.is_empty() {
+        return 0.0;
+    }
+    let bytes = trimmed.as_bytes();
+    let prefixed = match bytes {
+        [b'0', b'x' | b'X', digits @ ..] => Some((digits, 16)),
+        [b'0', b'o' | b'O', digits @ ..] => Some((digits, 8)),
+        [b'0', b'b' | b'B', digits @ ..] => Some((digits, 2)),
+        _ => None,
+    };
+    if let Some((digits, radix)) = prefixed {
+        return radix_integer(digits, radix);
+    }
+    let unsigned = match bytes {
+        [b'+' | b'-', rest @ ..] => rest,
+        _ => bytes,
+    };
+    if unsigned == b"Infinity" {
+        let is_negative = bytes.first() == Some(&b'-');
+        let infinity = if is_negative {
+            f64::NEG_INFINITY
+        } else {
+            f64::INFINITY
+        };
+        return infinity;
+    }
+    if !is_decimal_literal(unsigned) {
+        return f64::NAN;
+    }
+    f64::from_str(trimmed).unwrap_or(f64::NAN)
+}
+
+/// Count of leading ASCII digits.
+fn digit_count(bytes: &[u8]) -> usize {
+    bytes
+        .iter()
+        .take_while(|byte| byte.is_ascii_digit())
+        .count()
+}
+
+/// `StrUnsignedDecimalLiteral` without `Infinity`: digits with an optional
+/// fraction, or a fraction alone, then an optional exponent.
+fn is_decimal_literal(bytes: &[u8]) -> bool {
+    let whole = digit_count(bytes);
+    let mut rest = bytes.get(whole..).unwrap_or_default();
+    let mut fraction = 0;
+    if let [b'.', after @ ..] = rest {
+        fraction = digit_count(after);
+        rest = after.get(fraction..).unwrap_or_default();
+    }
+    if whole == 0 && fraction == 0 {
+        return false;
+    }
+    if let [b'e' | b'E', after @ ..] = rest {
+        let digits = match after {
+            [b'+' | b'-', signed @ ..] => signed,
+            _ => after,
+        };
+        let exponent = digit_count(digits);
+        return exponent > 0 && exponent == digits.len();
+    }
+    rest.is_empty()
+}
+
+/// Value of one digit in `radix`, `None` for a byte that is not one.
+fn digit_value(byte: u8, radix: u32) -> Option<u32> {
+    char::from(byte).to_digit(radix)
+}
+
+/// A `0b`, `0o` or `0x` integer: the exact value of its digits rounded to
+/// the nearest double, ties to even; NaN without digits or with a digit
+/// outside the radix.
+fn radix_integer(digits: &[u8], radix: u32) -> f64 {
+    let bits_per_digit = radix.trailing_zeros();
+    let mut bits: Vec<bool> = Vec::new();
+    for byte in digits {
+        let Some(value) = digit_value(*byte, radix) else {
+            return f64::NAN;
+        };
+        for position in (0..bits_per_digit).rev() {
+            let bit = (value >> position) & 1 == 1;
+            if bit || !bits.is_empty() {
+                bits.push(bit);
+            }
+        }
+    }
+    if digits.is_empty() {
+        return f64::NAN;
+    }
+    rounded_binary(&bits)
+}
+
+/// Number of significant bits of a double.
+const SIGNIFICAND_BITS: usize = 53;
+
+/// Round a big-endian bit string without leading zeros to the nearest
+/// double, ties to even.
+fn rounded_binary(bits: &[bool]) -> f64 {
+    let (kept, dropped) = bits.split_at(bits.len().min(SIGNIFICAND_BITS));
+    let mut value = 0.0;
+    for bit in kept {
+        value = value * 2.0 + boolean_number(*bit);
+    }
+    if let Some((half, rest)) = dropped.split_first() {
+        let is_odd = kept.last() == Some(&true);
+        let rounds_up = *half && (rest.contains(&true) || is_odd);
+        if rounds_up {
+            value += 1.0;
+        }
+    }
+    for _ in dropped {
+        value *= 2.0;
+    }
+    value
 }
 
 /// `list[key]`: `undefined` where the key names no element.

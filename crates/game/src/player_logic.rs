@@ -30,34 +30,46 @@ const CHECKPOINT_BEFORE: f64 = -7.0;
 const CHECKPOINT_AFTER: f64 = -6.0;
 
 /// Locals of `PlayerLogic` that are hoisted to the whole function. A
-/// local not yet assigned is `undefined` in the original; numbers start
-/// as NaN, which every arithmetic use and comparison treats the same way.
+/// local not yet assigned is `undefined` in the original. Each field is
+/// written before every read on every path, so the starting NaN is never
+/// observed; the evidence is on each field. The globals the function
+/// writes (`u`, `v`, `xx`, `xx2`, `u2`, `v2`, declared at frame2.js:4725)
+/// live in [`State`].
 #[derive(Debug, Clone, PartialEq)]
 struct Frame {
-    /// Loop variable `i`.
+    /// Loop variable `i` (frame2.js:33271), set to 0 before the loop.
     player_index: f64,
-    /// Body minus toe of the network position, horizontal.
+    /// Body minus toe of the network position, horizontal; `var` at
+    /// frame2.js:33398, read at 33400 and 33408 in the same block.
     network_span_horizontal: f64,
-    /// Body minus toe of the network position, vertical.
+    /// Body minus toe of the network position, vertical; `var` at 33399,
+    /// read in the same block.
     network_span_vertical: f64,
-    /// Squared length of the network span, then its length.
+    /// Squared length of the network span, then its length; `var` at
+    /// 33400, read in the same block.
     network_span_length: f64,
-    /// Center of rotation, horizontal; the local `cx`.
+    /// Center of rotation, horizontal; the local `cx`, `var` at 33405 and
+    /// reassigned at 33446 before the second turn; read only by `rotate`,
+    /// called after both.
     center_horizontal: f64,
-    /// Center of rotation, vertical; the local `cy`.
+    /// Center of rotation, vertical; the local `cy`, as
+    /// [`Frame::center_horizontal`].
     center_vertical: f64,
-    /// Angle between the character and its network span.
+    /// Angle between the character and its network span; `var` at 33408,
+    /// read in the same block and by `rotate` called from it.
     turn: f64,
-    /// Toe correction is short or its path is clear.
+    /// Toe correction is short or its path is clear; `var` at 33528, read
+    /// at 33531.
     is_toe_path_clear: bool,
-    /// Body correction is short or its path is clear.
+    /// Body correction is short or its path is clear; `var` at 33529, read
+    /// at 33532.
     is_body_path_clear: bool,
-    /// Share of the network correction applied per tick.
+    /// Share of the network correction applied per tick; `var` at 33539,
+    /// read below it in the same block.
     correction_share: f64,
-    /// Correction length above which atoms are pulled, not slowed.
+    /// Correction length above which atoms are pulled, not slowed; `var`
+    /// at 33543, read below it in the same block.
     correction_distance: f64,
-    /// The local `xx` (frame2.js:34627), here the toe correction length.
-    distance: f64,
 }
 
 impl Frame {
@@ -74,7 +86,6 @@ impl Frame {
             is_body_path_clear: false,
             correction_share: f64::NAN,
             correction_distance: f64::NAN,
-            distance: f64::NAN,
         }
     }
 }
@@ -383,8 +394,8 @@ fn correct_network_position(
 )]
 fn turn_toward_network_span(state: &State, world: &mut World, frame: &mut Frame) -> Option<()> {
     let character = player(world, frame.player_index)?.clone();
-    frame.network_span_horizontal = character.mp_x2 - character.mp_x;
-    frame.network_span_vertical = character.mp_y2 - character.mp_y;
+    frame.network_span_horizontal = character.mp_x2.to_number() - character.mp_x;
+    frame.network_span_vertical = character.mp_y2.to_number() - character.mp_y;
     frame.network_span_length = frame.network_span_horizontal * frame.network_span_horizontal
         + frame.network_span_vertical * frame.network_span_vertical;
     if frame.network_span_length > 1.0 {
@@ -460,8 +471,15 @@ fn rotate(world: &mut World, frame: &Frame, atom: f64) -> Option<()> {
 /// # Quirk
 /// The extrapolation at frame2.js:33481–33497 sits under `if(false)`; it is
 /// translated in [`extrapolate_network_position`] and never runs. The
-/// original's `u==undefined` tests cannot hold for a number and are left
-/// out of the glitch test.
+/// glitch test's `u==undefined` and `v==undefined` (frame2.js:33522) are
+/// kept and never hold: `u` and `v` are differences assigned at
+/// 33458–33459, so always numbers.
+///
+/// The `mp_*2` values and `mp_time` are read with
+/// [`ScriptValue::to_number`], which is the original's conversion; they
+/// are numbers here, because this block runs only while `mp_controlled`
+/// holds, and only the network handlers that parse them set it (see
+/// [`Player::mp_controlled`]).
 fn pull_toward_network_position(
     state: &mut State,
     world: &mut World,
@@ -472,25 +490,29 @@ fn pull_toward_network_position(
     let character = player(world, index)?.clone();
     state.horizontal_contact = character.mp_x - element(&world.atoms.ax, character.b_toe)?;
     state.vertical_contact = character.mp_y - element(&world.atoms.ay, character.b_toe)?;
-    state.u2 = character.mp_x2 - element(&world.atoms.ax, character.b_body)?;
-    state.v2 = character.mp_y2 - element(&world.atoms.ay, character.b_body)?;
+    state.u2 = character.mp_x2.to_number() - element(&world.atoms.ax, character.b_body)?;
+    state.v2 = character.mp_y2.to_number() - element(&world.atoms.ay, character.b_body)?;
     let is_extrapolating = false;
     if is_extrapolating {
         extrapolate_network_position(state, &character);
     }
     let gspeed = state.gspeed;
     let character = player_mut(world, index)?;
-    character.mp_time += gspeed / 30.0 * 1000.0;
-    if character.mp_time > character.ping {
+    character.mp_time = ScriptValue::Number(character.mp_time.to_number() + gspeed / 30.0 * 1000.0);
+    if character.mp_time.to_number() > character.ping {
         character.mp_controlled = false;
     }
-    frame.distance = vector_dist2_d(state.horizontal_contact, state.vertical_contact);
+    state.xx = vector_dist2_d(state.horizontal_contact, state.vertical_contact);
     state.xx2 = vector_dist2_d(state.u2, state.v2);
-    if state.horizontal_contact.is_nan() || state.vertical_contact.is_nan() {
+    if state.horizontal_contact.is_nan()
+        || state.vertical_contact.is_nan()
+        || ScriptValue::Number(state.horizontal_contact).is_loosely_null()
+        || ScriptValue::Number(state.vertical_contact).is_loosely_null()
+    {
         events.network_position_glitch(state.horizontal_contact, state.vertical_contact, index);
     }
     let character = player(world, index)?.clone();
-    frame.is_toe_path_clear = frame.distance < 30.0
+    frame.is_toe_path_clear = state.xx < 30.0
         || trace_line_f_nopushers(
             state,
             character.mp_x,
@@ -502,15 +524,15 @@ fn pull_toward_network_position(
     frame.is_body_path_clear = state.xx2 < 30.0
         || trace_line_f_nopushers(
             state,
-            character.mp_x2,
-            character.mp_y2,
+            character.mp_x2.to_number(),
+            character.mp_y2.to_number(),
             element(&world.atoms.ax, character.b_body)?,
             element(&world.atoms.ay, character.b_body)?,
             ThinRectangles::Test,
         )?;
-    let is_whole_close = !character.brk_body && frame.distance < 400.0 && frame.is_toe_path_clear;
+    let is_whole_close = !character.brk_body && state.xx < 400.0 && frame.is_toe_path_clear;
     let is_split_close = character.brk_body
-        && frame.distance < 100.0
+        && state.xx < 100.0
         && state.xx2 < 100.0
         && frame.is_toe_path_clear
         && frame.is_body_path_clear;
@@ -530,19 +552,21 @@ fn pull_toward_network_position(
     reason = "Keep the original test order, sums and halving"
 )]
 fn extrapolate_network_position(state: &mut State, character: &Player) {
-    let elapsed = js_min(250.0, 0.0 + character.mp_time);
+    let elapsed = js_min(250.0, 0.0 + character.mp_time.to_number());
     if !character.brk_body {
         state.horizontal_contact +=
-            (character.mp_tox + character.mp_tox2) / 2.0 * elapsed / 1000.0 * 30.0;
+            (character.mp_tox + character.mp_tox2.to_number()) / 2.0 * elapsed / 1000.0 * 30.0;
         state.vertical_contact +=
-            (character.mp_toy + character.mp_toy2) / 2.0 * elapsed / 1000.0 * 30.0;
-        state.u2 += (character.mp_tox + character.mp_tox2) / 2.0 * elapsed / 1000.0 * 30.0;
-        state.v2 += (character.mp_toy + character.mp_toy2) / 2.0 * elapsed / 1000.0 * 30.0;
+            (character.mp_toy + character.mp_toy2.to_number()) / 2.0 * elapsed / 1000.0 * 30.0;
+        state.u2 +=
+            (character.mp_tox + character.mp_tox2.to_number()) / 2.0 * elapsed / 1000.0 * 30.0;
+        state.v2 +=
+            (character.mp_toy + character.mp_toy2.to_number()) / 2.0 * elapsed / 1000.0 * 30.0;
     } else {
         state.horizontal_contact += character.mp_tox * elapsed / 1000.0 * 30.0;
         state.vertical_contact += character.mp_toy * elapsed / 1000.0 * 30.0;
-        state.u2 += character.mp_tox2 * elapsed / 1000.0 * 30.0;
-        state.v2 += character.mp_toy2 * elapsed / 1000.0 * 30.0;
+        state.u2 += character.mp_tox2.to_number() * elapsed / 1000.0 * 30.0;
+        state.v2 += character.mp_toy2.to_number() * elapsed / 1000.0 * 30.0;
     }
 }
 
@@ -563,7 +587,7 @@ fn pull_atoms(
         frame.correction_distance = 20.0;
     }
     let lower = [character.b_toe, character.b_leg1, character.b_leg2];
-    if frame.distance > frame.correction_distance {
+    if state.xx > frame.correction_distance {
         for (atom, weight) in [
             (character.b_toe, 0.2),
             (character.b_leg1, 0.1),
@@ -602,8 +626,8 @@ fn pull_atoms(
             let pull = NetworkPull {
                 offset_horizontal: state.u2,
                 offset_vertical: state.v2,
-                speed_horizontal: character.mp_tox2,
-                speed_vertical: character.mp_toy2,
+                speed_horizontal: character.mp_tox2.to_number(),
+                speed_vertical: character.mp_toy2.to_number(),
                 power: state.gspeed * weight * frame.correction_share,
             };
             turn_mp_bone2(state, world, atom, &pull)?;

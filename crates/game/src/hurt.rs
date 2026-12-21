@@ -43,14 +43,14 @@ fn subtract(list: &mut [f64], atom: f64, amount: f64) -> Option<()> {
 /// frame2.js:16877–16935.
 fn jolt(state: &State, atoms: &mut Atoms, player: &Player, power: f64) -> Option<()> {
     let side = player.side;
-    if player.lastshot.loosely_equals_number(state.head_hit)? {
+    if player.lastshot.loosely_equals_number(state.head_hit) {
         subtract(&mut atoms.atox, player.b_head_end, side * 4.0 * power)?;
         subtract(&mut atoms.atox, player.b_head_start, side * 3.0 * power)?;
         subtract(&mut atoms.atoy, player.b_arm1, 3.0 * power)?;
         subtract(&mut atoms.atoy, player.b_arm2, 2.0 * power)?;
         add(&mut atoms.atox, player.b_leg1, side * 3.0 * power)?;
         subtract(&mut atoms.atoy, player.b_leg1, 2.0 * power)?;
-    } else if player.lastshot.loosely_equals_number(state.body_hit)? {
+    } else if player.lastshot.loosely_equals_number(state.body_hit) {
         add(&mut atoms.atox, player.b_head_end, side * 1.0 * power)?;
         subtract(&mut atoms.atox, player.b_head_start, side * 1.0 * power)?;
         subtract(&mut atoms.atox, player.b_toe, side * 2.0 * power)?;
@@ -60,7 +60,7 @@ fn jolt(state: &State, atoms: &mut Atoms, player: &Player, power: f64) -> Option
         add(&mut atoms.atoy, player.b_arm2, 2.0 * power)?;
         add(&mut atoms.atox, player.b_leg1, side * 2.0 * power)?;
         subtract(&mut atoms.atox, player.b_leg2, side * 1.0 * power)?;
-    } else if player.lastshot.loosely_equals_number(state.arms_hit)? {
+    } else if player.lastshot.loosely_equals_number(state.arms_hit) {
         add(&mut atoms.atox, player.b_head_end, side * 1.0 * power)?;
         subtract(&mut atoms.atox, player.b_head_start, side * 1.0 * power)?;
         subtract(&mut atoms.atox, player.b_body, side * 2.0 * power)?;
@@ -68,7 +68,7 @@ fn jolt(state: &State, atoms: &mut Atoms, player: &Player, power: f64) -> Option
         subtract(&mut atoms.atox, player.b_arm2, side * 2.0 * power)?;
         subtract(&mut atoms.atoy, player.b_arm1, 4.0 * power)?;
         subtract(&mut atoms.atoy, player.b_arm2, 3.0 * power)?;
-    } else if player.lastshot.loosely_equals_number(state.legs_hit)? {
+    } else if player.lastshot.loosely_equals_number(state.legs_hit) {
         subtract(&mut atoms.atox, player.b_head_end, side * 1.0 * power)?;
         add(&mut atoms.atox, player.b_head_start, side * 1.0 * power)?;
         subtract(&mut atoms.atox, player.b_toe, side * 1.0 * power)?;

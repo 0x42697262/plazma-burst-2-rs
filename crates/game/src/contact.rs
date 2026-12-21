@@ -1,5 +1,6 @@
 //! Player contacts with moving and static world boxes.
 use crate::physics::{math_abs, math_pow2};
+use crate::script_value::ScriptValue;
 use crate::spatial::{Door, SpatialIndex};
 use alloc::{collections::VecDeque, string::String, vec::Vec};
 
@@ -8,35 +9,38 @@ pub(crate) const FIRST_REDUCED_MODE: f64 = 1.0;
 /// Original: `$ММ.$eHTНT`, game/scripts/libs/flash.js:39–39
 pub(crate) const SECOND_REDUCED_MODE: f64 = 3.0;
 
-/// Hit regions start as strings and can become numeric region identifiers.
+/// The `lastshot` property: a string or a number.
+///
+/// The spawn function sets it to the empty string `$0OрТ`
+/// (frame2.js:7616; `$0OрТ=''` in game/_strings.js:1), and every
+/// later write stores a region number (frame2.js:5391, 23854, 23996,
+/// 24780, 32491, 35932–35974, 36329; the regions are numbers declared at
+/// 4797–4800).
 #[derive(Debug, Clone, PartialEq)]
 pub enum Hit {
-    /// Initial name.
+    /// A string value.
     Name(String),
-    /// Assigned region identifier.
+    /// A number value.
     Number(f64),
 }
 
 impl Hit {
-    /// `lastshot == number`: a region name converts to a number first, so
-    /// the initial empty name equals region 0, the head.
+    /// `lastshot == number`: a string converts with
+    /// [`crate::script_value::string_to_number`] first, so the initial empty
+    /// string equals region 0, the head.
     ///
     /// # Quirk
     ///
     /// Flash compared names (`lastshot == "head"`); the HTML5 build
     /// compares numbers, so a character never hit before jolts as if hit
     /// in the head. Pinned by `replay_hurt` and `replay_physics`
-    /// (`move-20-lite/pinch`).
-    ///
-    /// Returns `None` for a name other than an empty or blank one, whose
-    /// number conversion this crate does not model.
+    /// (`move-20-lite/pinch`) and by the `empty_string_equals_zero` test.
     #[must_use]
     #[expect(clippy::float_cmp, reason = "The original compares exactly")]
-    pub fn loosely_equals_number(&self, number: f64) -> Option<bool> {
+    pub fn loosely_equals_number(&self, number: f64) -> bool {
         match self {
-            Self::Number(value) => Some(*value == number),
-            Self::Name(name) if name.trim().is_empty() => Some(number == 0.0),
-            Self::Name(_) => None,
+            Self::Number(value) => *value == number,
+            Self::Name(name) => crate::script_value::string_to_number(name) == number,
         }
     }
 }
@@ -290,7 +294,11 @@ pub struct Player {
     pub mobility: f64,
     /// Balance remaining after impacts.
     pub stability: f64,
-    /// Player-controlled character flag.
+    /// Player-controlled character flag. `undefined` for a character the
+    /// spawn function made (frame2.js:7283–8238 does not set it) until
+    /// frame2.js:8254, 12442 or 26333 writes a boolean. The original only
+    /// tests its truthiness (no `==` or `===` on it in game/scripts), for
+    /// which `undefined` and `false` agree.
     pub isplayer: bool,
     /// Current health.
     pub hea: f64,
@@ -356,26 +364,34 @@ pub struct Player {
     pub notspawned: bool,
     /// Health as the local game last confirmed it.
     pub real_hea: f64,
-    /// A network position update is still being applied.
+    /// A network position update is still being applied. Set `false` by
+    /// the spawn function (frame2.js:7594); set `true` only by the network
+    /// handlers at frame2.js:21562 and 21888, which in the same block write
+    /// [`Player::mp_time`] and parse every `mp_*` position and speed.
     pub mp_controlled: bool,
-    /// Network toe position, horizontal; `undefined` reads as NaN.
+    /// Network toe position, horizontal. A number: the spawn function sets
+    /// 0 (frame2.js:7599) and the network handlers `parseFloat` (21565).
     pub mp_x: f64,
-    /// Network toe position, vertical.
+    /// Network toe position, vertical; a number as [`Player::mp_x`].
     pub mp_y: f64,
-    /// Network body position, horizontal; `undefined` reads as NaN.
-    pub mp_x2: f64,
-    /// Network body position, vertical.
-    pub mp_y2: f64,
-    /// Network toe speed, horizontal.
+    /// Network body position, horizontal. `undefined` until the first
+    /// network update (the spawn function does not set it; the player
+    /// snapshots have no such property in single player), then
+    /// `parseFloat` (frame2.js:21570, 21895).
+    pub mp_x2: ScriptValue,
+    /// Network body position, vertical; as [`Player::mp_x2`].
+    pub mp_y2: ScriptValue,
+    /// Network toe speed, horizontal; a number as [`Player::mp_x`].
     pub mp_tox: f64,
-    /// Network toe speed, vertical.
+    /// Network toe speed, vertical; a number as [`Player::mp_x`].
     pub mp_toy: f64,
-    /// Network body speed, horizontal.
-    pub mp_tox2: f64,
-    /// Network body speed, vertical.
-    pub mp_toy2: f64,
-    /// Milliseconds since the network update.
-    pub mp_time: f64,
+    /// Network body speed, horizontal; as [`Player::mp_x2`].
+    pub mp_tox2: ScriptValue,
+    /// Network body speed, vertical; as [`Player::mp_x2`].
+    pub mp_toy2: ScriptValue,
+    /// Milliseconds since the network update. `undefined` until the first
+    /// network update sets 0 (frame2.js:21563, 21889).
+    pub mp_time: ScriptValue,
     /// Round trip time in milliseconds.
     pub ping: f64,
     /// Upper atom of a split body; `b_body` while whole.
@@ -474,7 +490,11 @@ pub struct State {
     pub spatial: SpatialIndex,
     /// Draws supplied by the caller in original consumption order.
     pub draws: VecDeque<f64>,
-    /// Left side was pressed against.
+    /// Left side was pressed against. `pres_*` are declared without a
+    /// value (frame2.js:1221) and `undefined` before the first physics
+    /// tick; physics assigns `false` (25559, 25561) before every read
+    /// (25669–25679) and `phys_hit` only assigns `true`, so they are
+    /// booleans wherever read.
     pub pres_left: bool,
     /// Right side was pressed against.
     pub pres_right: bool,
@@ -484,7 +504,8 @@ pub struct State {
     pub pres_bottom: bool,
     /// Some side was pressed against.
     pub pres_ok: bool,
-    /// Shared scratch value, an impact speed or a trace step factor.
+    /// The global `xx` (frame2.js:4725): an impact speed, a trace step
+    /// factor, or the toe correction length of `PlayerLogic` (33520).
     pub xx: f64,
     /// Shared scratch value, the impact speed along the contact normal.
     pub yy: f64,
@@ -563,9 +584,12 @@ pub struct State {
     pub watertotal: f64,
     /// Blood setting.
     pub violence: bool,
-    /// No box under the atom.
+    /// No box under the atom. Declared without a value (frame2.js:24997);
+    /// physics assigns `true` at 25565 before its reads at 25580.
     pub f_ok: bool,
-    /// Largest downward step that keeps the atom above the boxes.
+    /// Largest downward step that keeps the atom above the boxes. Declared
+    /// without a value (frame2.js:24999); physics assigns a number at
+    /// 25566 before its reads at 25581 and 25588.
     pub f_min: f64,
     /// Box list of the current atom's grid cell; `None` while `undefined`.
     pub atom_near_boxes: Option<Vec<usize>>,
@@ -612,9 +636,13 @@ pub struct State {
     pub arcade_game_mode: bool,
     /// Second scratch distance.
     pub xx2: f64,
-    /// Body correction toward the network position, horizontal.
+    /// Body correction toward the network position, horizontal; the
+    /// global `$eОeМо` (frame2.js:4725). `undefined` until `PlayerLogic`
+    /// assigns a difference at 33461, before its reads.
     pub u2: f64,
-    /// Body correction toward the network position, vertical.
+    /// Body correction toward the network position, vertical; the global
+    /// `v2` (frame2.js:4725), `undefined` in the player snapshots until
+    /// `PlayerLogic` assigns a difference at 33462, before its reads.
     pub v2: f64,
     /// Apply pain jolts to characters other clients control; never set
     /// in this build (declared `false` at frame2.js:2225).
