@@ -14,3 +14,10 @@ pending. These samples are partial and carry no checklist pass.
 
 Regenerate the profile and scan report from the repository root with
 `node tools/oracle/physics-report.ts target/physics-scan crates/game/tests/fixtures target`.
+
+The coverage report combines the pilot sample counts with V8 discovery across
+27 authored scenes at 20, 30 and 60 Hz in full and lite modes. The scan columns
+count inventory branch sites observed during at least one tick or still unseen.
+An unseen site has no reachability verdict. A zero total means the inventory
+lists no branches for that declaration. For example, limit contains two tests
+in the source and has no branch rows in the inventory.
