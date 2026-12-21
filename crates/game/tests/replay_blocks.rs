@@ -1538,6 +1538,16 @@ fn fire_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
         ("dying_after", &mut state.dying_after),
         ("netcode", &mut state.netcode),
         ("fps_last", &mut state.fps_last),
+        ("g_maxy", &mut state.g_maxy),
+        ("g_miny", &mut state.g_miny),
+        ("g_minx", &mut state.g_minx),
+        ("g_maxx", &mut state.g_maxx),
+        ("pushstotal", &mut state.pushstotal),
+        ("i2", &mut state.i2),
+        ("cx", &mut state.cx),
+        ("cy", &mut state.cy),
+        ("vertical_contact", &mut state.vertical_contact),
+        ("game_scale", &mut state.game_scale),
     ]
 }
 
@@ -1559,6 +1569,9 @@ fn fire_flags(state: &mut State) -> Vec<(&'static str, &mut bool)> {
         ("pro_bots", &mut state.pro_bots),
         ("apply_remote_impulses", &mut state.apply_remote_impulses),
         ("disposing_atom", &mut state.disposing_atom),
+        ("open_top", &mut state.open_top),
+        ("casual_mode", &mut state.casual_mode),
+        ("violence", &mut state.violence),
     ]
 }
 
@@ -1592,6 +1605,14 @@ fn fire_arrays<'world>(
         ("way", &mut world.water.way),
         ("waw", &mut world.water.waw),
         ("wah", &mut world.water.wah),
+        ("pushx", &mut world.pushers.pushx),
+        ("pushy", &mut world.pushers.pushy),
+        ("pushw", &mut world.pushers.pushw),
+        ("pushh", &mut world.pushers.pushh),
+        ("pushtox", &mut world.pushers.pushtox),
+        ("pushtoy", &mut world.pushers.pushtoy),
+        ("pushstab", &mut world.pushers.pushstab),
+        ("pushdamage", &mut world.pushers.pushdamage),
     ]
 }
 
@@ -1760,6 +1781,21 @@ fn projectile_json(
     Ok(produced)
 }
 
+/// Counts of a replayed block of `PlayerLogic`.
+#[derive(Debug, Default)]
+struct BlockReplay {
+    /// Samples replayed.
+    count: usize,
+    /// Samples after which more projectile slots are in use.
+    shots: usize,
+    /// Events by kind.
+    owed: BTreeMap<String, usize>,
+}
+
+/// The block's function: state, world, events, player index and
+/// `getTimer()`.
+type BlockCall = fn(&mut State, &mut World, &mut Events, f64, f64) -> Option<()>;
+
 /// The fire block (frame2.js:35510–35911) with every callee, for each
 /// character of the authored scenes in each sampled tick: guns of each
 /// class fired by the local player, the defibrillator on an enemy, the
@@ -1767,11 +1803,40 @@ fn projectile_json(
 /// draws at the block's sites and in its callees, in sample order.
 #[test]
 fn replay_update_fire() -> ReplayResult<()> {
+    let replayed = replay_world_block(35510, pb2_game::fire::update_fire)?;
+    assert!(replayed.count > 0, "no fire block snapshots");
+    assert!(replayed.shots > 0, "no snapshot fires");
+    eprintln!(
+        "replay_update_fire: {} samples, {} shots, events {:?}",
+        replayed.count, replayed.shots, replayed.owed
+    );
+    Ok(())
+}
+
+/// The map's bounds and pushers (frame2.js:35915–36008), for each
+/// character of the authored scenes in each sampled tick, the pool's
+/// pusher among them. Its draws are the pushers' and the pain lines of
+/// the hurt they call.
+#[test]
+fn replay_update_surroundings() -> ReplayResult<()> {
+    let replayed = replay_world_block(35915, pb2_game::surroundings::update_surroundings)?;
+    assert!(replayed.count > 0, "no surroundings snapshots");
+    eprintln!(
+        "replay_update_surroundings: {} samples, events {:?}",
+        replayed.count, replayed.owed
+    );
+    Ok(())
+}
+
+/// Replay a block of `PlayerLogic` whose samples record its callees'
+/// globals: every recorded global is loaded by name, the block runs, and
+/// every global is compared after it.
+fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
     let mut count = 0_usize;
     let mut shots = 0_usize;
     let mut owed = BTreeMap::<String, usize>::new();
-    for sample in samples(35510)? {
+    for sample in samples(line)? {
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         let input = field(field(&sample, "input")?, "globals")?;
         let output = object(field(field(&sample, "output")?, "globals")?)?;
@@ -1847,6 +1912,11 @@ fn replay_update_fire() -> ReplayResult<()> {
             match key.as_str() {
                 "mc" => state.mc = Some(load_character(&label, value, &mut world, player_index)?),
                 "chtotal" => world.chains.chtotal = number(value)?,
+                "effcolor" => {
+                    if !is_undefined(value) {
+                        state.effcolor = Some(number(value)?);
+                    }
+                }
                 "atom_first_position_corrections" => {
                     world.atom_first_position_corrections = list(value, |entry| {
                         Ok(pb2_game::atom_life::PositionCorrection {
@@ -1861,20 +1931,16 @@ fn replay_update_fire() -> ReplayResult<()> {
                 _ => return Err(format!("{label}: unknown global {key}").into()),
             }
         }
-        state.mc2 = load_subject(&label, field(input, "mc2")?, input.get("mens"), &mut world)?;
+        if let Some(subject) = input.get("mc2") {
+            state.mc2 = load_subject(&label, subject, input.get("mens"), &mut world)?;
+        }
         let interpolation = world.atoms.ax.len();
         world.atom_interpolation_samples.resize(interpolation, None);
         let date_now = number(field(&sample, "clock")?)?;
         state.draws = std::mem::take(queue);
         let mut events = Events::default();
         let made = world.puls.iter().filter(|slot| slot.is_some()).count();
-        let result = pb2_game::fire::update_fire(
-            &mut state,
-            &mut world,
-            &mut events,
-            player_index,
-            date_now,
-        );
+        let result = call(&mut state, &mut world, &mut events, player_index, date_now);
         *queue = std::mem::take(&mut state.draws);
         result.ok_or_else(|| format!("{label}: the original would throw or run a trigger"))?;
         if world.puls.iter().filter(|slot| slot.is_some()).count() > made {
@@ -1981,6 +2047,7 @@ fn replay_update_fire() -> ReplayResult<()> {
                         None => before.clone(),
                     },
                     "chtotal" => hex(world.chains.chtotal),
+                    "effcolor" => state.effcolor.map_or(json!(["undefined"]), hex),
                     "atom_interpolation_samples" => {
                         let mut samples = before.as_array().ok_or("samples")?.clone();
                         for slot in world.atom_interpolation_samples.iter().skip(samples.len()) {
@@ -2022,10 +2089,7 @@ fn replay_update_fire() -> ReplayResult<()> {
             "{directory} tick {tick} left draws {queue:?}"
         );
     }
-    assert!(count > 0, "no fire block snapshots");
-    assert!(shots > 0, "no snapshot fires");
-    eprintln!("replay_update_fire: {count} samples, {shots} shots, events {owed:?}");
-    Ok(())
+    Ok(BlockReplay { count, shots, owed })
 }
 
 /// The recorded gun `mc2` becomes in the block: `guns[gun]` before it.

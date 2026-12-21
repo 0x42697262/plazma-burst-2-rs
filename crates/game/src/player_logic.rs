@@ -16,6 +16,7 @@ use crate::gun_drop::prepare_shot;
 use crate::physics::{dist2_d, get_lite_phys, math_abs, vector_dist2_d};
 use crate::region::{Region, Trigger, UseTarget};
 use crate::script_value::{ScriptValue, read, write};
+use crate::surroundings::update_surroundings;
 use crate::trace::{ThinRectangles, trace_line_f_nopushers};
 use core::f64::consts::PI;
 use pb2_js_number::{js_atan2, js_cos, js_sin, js_sqrt};
@@ -156,12 +157,12 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 /// throw on a missing object.
 ///
 /// # Incomplete
-/// Not translated yet: frame2.js:35915–37835 (the rest of the visible
-/// branch: the map bounds, pushers, movement, jumping, crouch, ragdoll
+/// Not translated yet: frame2.js:36010–37835 (the rest of the visible
+/// branch: movement, jumping, crouch, ragdoll
 /// and limp, stability, swords and blade poses, aiming), and the trigger
 /// executor `$pАTIТ` (game/scripts/actions.js:47–6504), which a region
 /// would run at frame2.js:33818, a death at 35405 and a gun's `onshot` at
-/// 35540. Each visible player runs lines 33276–35911 and then nothing
+/// 35540. Each visible player runs lines 33276–36008 and then nothing
 /// further; a region, a death or a shot that would run a trigger makes
 /// this return `None`. `date_now` is the value of `getTimer()`, which is
 /// `Date.now()` (flash.js:3625).
@@ -349,7 +350,7 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     Some(())
 }
 
-/// Visible branch, translated up to frame2.js:35911.
+/// Visible branch, translated up to frame2.js:36008.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
@@ -393,7 +394,7 @@ fn update_visible_player(
     if prepare_shot(state, world, events, frame.player_index, date_now)? {
         update_fire(state, world, events, frame.player_index, date_now)?;
     }
-    Some(())
+    update_surroundings(state, world, events, frame.player_index, date_now)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {

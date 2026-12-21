@@ -65,6 +65,10 @@ fn state(players: f64) -> State {
         render_max_x: 1000.0,
         render_min_y: -1000.0,
         render_max_y: 1000.0,
+        g_minx: -1000.0,
+        g_maxx: 1000.0,
+        g_miny: -1000.0,
+        g_maxy: 1000.0,
         ..State::default()
     }
 }

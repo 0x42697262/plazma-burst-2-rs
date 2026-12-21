@@ -1146,6 +1146,14 @@ pub struct State {
     /// Health floors kept for characters until the server confirms,
     /// `temp_keep_dmg_belows` (`$о0MTр`), filled by `apply_lowered_hp`.
     pub temp_keep_dmg_belows: Vec<crate::heal::KeptHealth>,
+    /// The map has no top edge, `open_top`.
+    pub open_top: bool,
+    /// Top edge of the map, `g_miny`.
+    pub g_miny: f64,
+    /// Left edge of the map, `g_minx`.
+    pub g_minx: f64,
+    /// Right edge of the map, `g_maxx`.
+    pub g_maxx: f64,
 }
 
 impl State {

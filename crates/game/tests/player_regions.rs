@@ -67,6 +67,10 @@ fn state(players: f64) -> State {
         render_max_x: 1000.0,
         render_min_y: -1000.0,
         render_max_y: 1000.0,
+        g_minx: -1000.0,
+        g_maxx: 1000.0,
+        g_miny: -1000.0,
+        g_maxy: 1000.0,
         trigger_player_initiator: -1.0,
         draws: [SCAN_DRAW; 4].into(),
         ..State::default()
@@ -99,7 +103,11 @@ fn a_region_starts_its_timer() {
     );
     assert_eq!(world.timers, vec![Some(Timer { enabledd: true })]);
     assert_eq!(state.trigger_player_initiator.to_bits(), 0.0_f64.to_bits());
-    assert_eq!(state.i2.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(
+        state.i2.to_bits(),
+        0.0_f64.to_bits(),
+        "the pushers loop (frame2.js:35948) reuses i2 after the regions"
+    );
 }
 
 #[test]

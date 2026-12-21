@@ -84,3 +84,6 @@ pub mod shot;
 
 #[cfg(feature = "physics")]
 pub mod fire;
+
+#[cfg(feature = "physics")]
+pub mod surroundings;

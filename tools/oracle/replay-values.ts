@@ -214,6 +214,22 @@ function fireDraws(directory) {
   });
 }
 
+// The pushers' draws (35981–36004) and the pain line (16875) of the hurt
+// they call, which follow the pushers' first draw of the tick.
+function surroundingsDraws(directory) {
+  const [trace] = globSync(join(directory, "*.pb2trace"));
+  if (!trace) return null;
+  const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
+  const site = origin => Number(origin.split(":")[1]);
+  const own = new Set(randomSites(35915, 36008));
+  return observation.ticks.map(tick => {
+    const origins = tick.expected.origins;
+    const start = origins.findIndex(origin => own.has(site(origin)));
+    return tick.input.draws.filter((_, index) => own.has(site(origins[index])) ||
+      (site(origins[index]) === 16875 && start >= 0 && index > start));
+  });
+}
+
 // phys_hit's Math.random sites, frame2.js:24477 and 24632.
 function physHitDraws(directory) {
   return siteDraws(directory, [24477, 24632]);
@@ -257,7 +273,7 @@ function staticGlobals(inputs, line, skip) {
 const playerLines = new Set([33269, 33423, 2325, 17682, 17742, 17783, 23593, 19505, 19603,
   18745, 19042, 19245, 2193, 7259, 31646, 6990, 6725, 6744, 31432, 31576, 31611, 32052, 5153,
   19739, 19680, 7065, 7081, 7089, 15710, 16695, 33949, 35007, 35427, 35510, 31688, 31628,
-  17934, 5222, 4641, 16656, 2228]);
+  17934, 5222, 4641, 16656, 2228, 35915]);
 const line = Number(process.argv[2]);
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
@@ -266,7 +282,7 @@ const fixtureRoot = "crates/game/tests/fixtures";
 // The movement scenes and the scenes with characters, guns and physical
 // elements (maps/test/README.md) are captured into separate roots.
 const localRoots = playerLines.has(line) && !fromPhysics
-  ? ["target/player-values", "target/scenes-player", "target/scenes-fire"]
+  ? ["target/player-values", "target/scenes-player", "target/scenes-fire", "target/scenes-world"]
   : ["target/physics-values", "target/scenes-physics"];
 // Committed fixtures are always read; player fixtures hold only player lines.
 const fixtures = globSync(join(fixtureRoot, "*/inputs.bin.gz")).map(path => dirname(path))
@@ -325,7 +341,8 @@ for (const directory of [...fixtures, ...local.complete]) {
     // The fire block at its own sites and in its callees (fireDraws).
     const draws = line === 35007 ? siteDraws(directory, [35128, 35142, 35196, 35216])
       : line === 33949 ? siteDraws(directory, [7261, ...randomSites(33949, 34993)])
-      : line === 35510 ? fireDraws(directory) : null;
+      : line === 35510 ? fireDraws(directory)
+      : line === 35915 ? surroundingsDraws(directory) : null;
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);

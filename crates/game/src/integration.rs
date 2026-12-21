@@ -108,6 +108,10 @@ pub struct Pushers {
     pub pushtox: Vec<f64>,
     /// Vertical acceleration.
     pub pushtoy: Vec<f64>,
+    /// Stability taken per tick, in hundredths, `pushstab`.
+    pub pushstab: Vec<f64>,
+    /// Damage per tick, `pushdamage`; below zero it also bleeds.
+    pub pushdamage: Vec<f64>,
 }
 
 /// Water regions by water index.

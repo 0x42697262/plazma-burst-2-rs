@@ -7,15 +7,16 @@ import { readFileSync } from "node:fs";
  * Player samples PlayerLogic (frame2.js:33269), its nested rotate and the
  * listed callees only, so the existing physics captures keep their scope.
  * It also samples the projectile helpers the gun fire and the death block
- * call, and four blocks of PlayerLogic from a first statement to the first
+ * call, and five blocks of PlayerLogic from a first statement to the first
  * of the statements that can follow them: bot control (33949, ends before
  * 34994), the death block (35007, before 35415) and the gun drop (35427,
  * before 35510, or 35915 when its sword recovery is skipped), and the
  * fire block (35510, before 35915) with shoot_bullet (31688),
  * is_fast_firing (31628), p_alert (17934), heal_gun_applied (5222) with
  * make_dying (16656) and apply_lowered_hp (2228), and
- * set_atom_original_position (4641). A block reads what is referenced from
- * its first statement up to its first exit.
+ * set_atom_original_position (4641), and the map's bounds and pushers
+ * (35915, before 36010) with verift_mp, hurt and flow_at. A block reads
+ * what is referenced from its first statement up to its first exit.
  */
 /**
  * Functions the fire block calls, directly or through them, whose globals
@@ -43,7 +44,8 @@ const scopes = {
       16656, 2228,
     ],
     follows: [],
-    blocks: [[33949, [34994]], [35007, [35415]], [35427, [35510, 35915]], [35510, [35915], fireCallees]],
+    blocks: [[33949, [34994]], [35007, [35415]], [35427, [35510, 35915]], [35510, [35915], fireCallees],
+      [35915, [36010], [17682, 16730, 6674]]],
   },
 };
 

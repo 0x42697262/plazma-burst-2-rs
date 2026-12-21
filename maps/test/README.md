@@ -92,6 +92,10 @@ tick 5 to tick 23 at (540,275), right of and above the player. The enemy
 of fire_heal kills the player before tick 35, so that sequence records 30
 ticks. Capture them with
 `PB2_PLAYER_SCENES="fire fire_shotgun fire_gl fire_rl fire_plasma fire_heal" sh tools/oracle/player-capture.sh "$PWD/target/scenes-fire"`.
+The block of the map's bounds and pushers (35915–36008) was sampled
+later, into `target/scenes-world`, with
+`PB2_PLAYER_SCENES="pool bot death fire walk limp"`; the pool's pusher
+reaches it.
 Capture both snapshot scopes into new directories with
 `PB2_PLAYER_SCENES="bot death gun pool barrel" sh tools/oracle/player-capture.sh "$PWD/target/scenes-player"`
 and the same with `PB2_SCOPE=physics` into `target/scenes-physics`.
