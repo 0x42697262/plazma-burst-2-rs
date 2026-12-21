@@ -60,6 +60,16 @@ pub fn js_floor(value: f64) -> f64 {
     libm::floor(value)
 }
 
+/// Round up for pressure counters.
+/// Port of Math.ceil at game/scripts/frame2.js:25721,25728.
+///
+/// # Quirk
+/// Values in (-1, 0) round to negative zero, as in JavaScript.
+#[must_use]
+pub fn js_ceil(value: f64) -> f64 {
+    libm::ceil(value)
+}
+
 /// Compute the root used when choosing a spatial grid size.
 /// Port of Math.sqrt at game/scripts/frame2.js:11453.
 ///

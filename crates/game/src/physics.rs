@@ -53,6 +53,15 @@ pub fn dist2_d(
     )
 }
 
+/// Length of a vector.
+///
+/// Original: `$Н1еHl`, game/scripts/frame2.js:6900–6903
+/// Flash: `VectorDist2D`, `flash/pb2_re34_fla/MainTimeline.as:9523`
+#[must_use]
+pub fn vector_dist2_d(horizontal: f64, vertical: f64) -> f64 {
+    pb2_js_number::js_sqrt(horizontal * horizontal + vertical * vertical)
+}
+
 /// Read the current reduced physics setting.
 ///
 /// Original: `$IТoHT`, game/scripts/frame2.js:336–345

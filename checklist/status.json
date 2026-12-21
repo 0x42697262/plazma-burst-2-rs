@@ -46,7 +46,8 @@
     "translated": "crates/game/src/atom_life.rs::force_atom_sleep"
   },
   "frame2.js:7089:0": {
-    "translated": "crates/game/src/atom_life.rs::dispose_atom"
+    "translated": "crates/game/src/atom_life.rs::dispose_atom",
+    "dead_candidate": "branch only: disposing_atom (frame2.js:7115, 7123) is written and never read"
   },
   "frame2.js:6912:0": {
     "translated": "crates/game/src/atom_hash.rs::AtomHash::atom_hash_key",
@@ -75,7 +76,8 @@
   },
   "frame2.js:25779:0": {
     "translated": "crates/game/src/interpolation.rs::push_atom_interpolation_sample",
-    "function_checked": "replay_push_atom_interpolation_sample (1616 snapshots)"
+    "function_checked": "replay_push_atom_interpolation_sample (1616 snapshots)",
+    "dead_candidate": "branch only: throw at frame2.js:25787–25788 needs MAX_INTERPOLATION_SAMPLES !== 2; the constant is 2 at flash.js:60"
   },
   "frame2.js:25773:0": {
     "translated": "crates/game/src/interpolation.rs::record_atom_interpolation",
@@ -84,5 +86,16 @@
   "frame2.js:4649:0": {
     "translated": "crates/game/src/atom_life.rs::get_atom_original_position",
     "function_checked": "replay_get_atom_original_position (1616 snapshots)"
+  },
+  "frame2.js:25063:0": {
+    "translated": "crates/game/src/integration.rs::physics",
+    "function_checked": "replay_physics (312 snapshots)"
+  },
+  "frame2.js:6900:0": {
+    "translated": "crates/game/src/physics.rs::vector_dist2_d",
+    "function_checked": "replay_vector_dist2_d (2172 snapshots)"
+  },
+  "frame2.js:18935:0": {
+    "translated": "crates/game/src/trace.rs::trace_line_f_nopushers"
   }
 }

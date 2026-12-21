@@ -132,6 +132,11 @@ pub fn element(list: &[f64], key: f64) -> Option<f64> {
     list.get(slot(key)?).copied()
 }
 
+/// Element of a number array at a resolved index.
+pub(crate) fn at(list: &[f64], index: usize) -> Option<f64> {
+    list.get(index).copied()
+}
+
 /// Number value of an array index, as the original loop variables hold it.
 #[must_use]
 pub fn index_value(index: usize) -> Option<f64> {

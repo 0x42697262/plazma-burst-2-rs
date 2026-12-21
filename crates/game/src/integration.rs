@@ -1,7 +1,16 @@
 //! Atom integration: gravity, pushers, water, atom-atom collisions, world
 //! contacts and sleep, followed by the constraint solver.
-use crate::script_value::ScriptValue;
+use crate::atom::{World, at, element, slot};
+use crate::atom_hash::{AtomHash, CellRef, NO_ATOM};
+use crate::atom_life::{SleepTimer, force_atom_sleep, get_atom_original_position, wake_up_atom};
+use crate::constraint::{ALWAYS_ACTIVE, physics2};
+use crate::contact::{Events, State, js_max, js_min};
+use crate::phys_hit::{Obstacle, phys_hit};
+use crate::physics::{dist2_d, get_lite_phys, vector_dist2_d};
+use crate::script_value::{ScriptValue, read, read_optional};
+use crate::trace::{ThinRectangles, trace_line_f_nopushers, trace_point_no_ragdolls};
 use alloc::vec::Vec;
+use pb2_js_number::{js_ceil, js_pow};
 
 /// Gun fields read by atom collisions.
 #[derive(Debug, Default, Clone, PartialEq)]
@@ -44,4 +53,947 @@ pub struct Water {
     pub wah: Vec<f64>,
     /// Friction flags; read at `ainwater_shape`, which can be `-1`.
     pub wa_friction: Vec<ScriptValue>,
+}
+
+/// Milliseconds an emptied hash cell is kept after its last lookup.
+///
+/// Original: literal in `$lMoе0е`, game/scripts/frame2.js:25096–25096
+const EMPTIED_CELL_LIFETIME: f64 = 300.0;
+
+/// Ticks between blood emissions.
+///
+/// Original: literal in `$lMoе0е`, game/scripts/frame2.js:25073–25073
+const BLOOD_EFFECT_INTERVAL: f64 = 2.0;
+
+/// `mp_gamestate` in which atoms do not collide with each other in
+/// multiplayer.
+///
+/// Original: `$ММ.$ОоcОMH`, game/scripts/libs/flash.js:43–43
+const NO_RAGDOLL_COLLIDE_GAMESTATE: f64 = 2.0;
+
+/// Advance every atom by one tick, then solve the constraints with
+/// [`physics2`]. `time` is the tick's time stamp. `None` where the original
+/// would read a property of `undefined` or `null`, or where geometry or
+/// random draws are missing.
+///
+/// Original: `$lMoе0е`, game/scripts/frame2.js:25063–25772
+/// Flash: `Physics`, `flash/pb2_re34_fla/MainTimeline.as:23034`
+#[expect(clippy::float_cmp, reason = "Preserve the original exact comparisons")]
+pub fn physics(state: &mut State, world: &mut World, events: &mut Events, time: f64) -> Option<()> {
+    let _: f64 = time;
+    state.blood_effect_timer -= state.gspeed;
+    let mut is_blood_due = false;
+    if state.blood_effect_timer < 0.0 {
+        state.blood_effect_timer = BLOOD_EFFECT_INTERVAL;
+        is_blood_due = true;
+    }
+    if get_lite_phys(state.lite_phys) {
+        if state.lite_phys_tim {
+            state.lite_phys_from = 0.0;
+        } else {
+            state.lite_phys_from = 1.0;
+        }
+        state.extra_low_mult = 2.0;
+    } else {
+        state.lite_phys_from = 0.0;
+        state.extra_low_mult = 1.0;
+    }
+    let oldest_touch = state.fps_last - EMPTIED_CELL_LIFETIME;
+    prune_emptied_cells(&mut world.atom_hash, oldest_touch)?;
+    if state.unlimited_screen_refresh_rate {
+        let length = slot(state.atotal)?;
+        world.atom_interpolation_samples.resize(length, None);
+    }
+    let mut index = 0.0;
+    while index < state.atotal {
+        if !read(&world.atoms.aio, index).loosely_equals_number(-1.0) {
+            let atom = slot(index)?;
+            let key = world
+                .atom_hash
+                .atom_hash_key(at(&world.atoms.ax, atom)?, at(&world.atoms.ay, atom)?);
+            let current = element(&world.atom_hash.atom_hash_keys, index);
+            if current.is_none_or(|stored| key != stored) {
+                let cell = match current {
+                    Some(stored) => {
+                        world
+                            .atom_hash
+                            .atom_hash_cell(stored, NO_ATOM, state.fps_last)?
+                    }
+                    None => CellRef::SharedEmpty,
+                };
+                world.atom_hash.delete(cell, index)?;
+                *world.atom_hash.atom_hash_keys.get_mut(atom)? = key;
+                world.atom_hash.atom_hash_cell(key, index, state.fps_last)?;
+            }
+        }
+        let is_skipped_tick = get_lite_phys(state.lite_phys) && state.lite_phys_from == 0.0;
+        if is_skipped_tick {
+            if read(&world.atoms.aio, index).loosely_equals_boolean(true) {
+                let atom = slot(index)?;
+                let atoms = &world.atoms;
+                let reaches = !state.mp_mode || {
+                    let (horizontal, vertical) = (at(&atoms.ax, atom)?, at(&atoms.ay, atom)?);
+                    let target_horizontal = at(&atoms.lax, atom)? + at(&atoms.atox, atom)?;
+                    let target_vertical = at(&atoms.lay, atom)? + at(&atoms.atoy, atom)?;
+                    trace_line_f_nopushers(
+                        state,
+                        horizontal,
+                        vertical,
+                        target_horizontal,
+                        target_vertical,
+                        ThinRectangles::Test,
+                    )?
+                };
+                if reaches {
+                    let atoms = &mut world.atoms;
+                    *atoms.ax.get_mut(atom)? =
+                        at(&atoms.lax, atom)? + at(&atoms.atox, atom)? * state.gspeed;
+                    *atoms.ay.get_mut(atom)? =
+                        at(&atoms.lay, atom)? + at(&atoms.atoy, atom)? * state.gspeed;
+                }
+            }
+        } else if !read(&world.atoms.aio, index).loosely_equals_number(-1.0) {
+            step_atom(state, world, events, index, is_blood_due)?;
+        }
+        index += 1.0;
+    }
+    physics2(state, world)
+}
+
+/// Drop emptied cells that hold atoms again, and forget cells not looked
+/// up since `oldest_touch`, frame2.js:25097–25116.
+fn prune_emptied_cells(hash: &mut AtomHash, oldest_touch: f64) -> Option<()> {
+    let mut position = 0;
+    while position < hash.emptied_atom_hash_cells.len() {
+        let cell_index = *hash.emptied_atom_hash_cells.get(position)?;
+        let cell = hash.cells.get(cell_index)?;
+        if !cell.atoms.is_empty() {
+            hash.emptied_atom_hash_cells.remove(position);
+            continue;
+        } else if cell.last_touched < oldest_touch {
+            let cell_hash = cell.hash;
+            if hash.get(cell_hash) == Some(cell_index) {
+                hash.remove(cell_hash);
+            }
+            hash.emptied_atom_hash_cells.remove(position);
+            continue;
+        }
+        position += 1;
+    }
+    Some(())
+}
+
+/// One live atom in a full tick, frame2.js:25175–25756: its step speed,
+/// then the active-atom update or, for an inactive owner, damping while
+/// unsupported and sleep once resting.
+#[expect(
+    clippy::collapsible_if,
+    clippy::float_cmp,
+    reason = "Preserve the original exact comparisons"
+)]
+fn step_atom(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+    is_blood_due: bool,
+) -> Option<()> {
+    let atom = slot(index)?;
+    if at(&world.atoms.aof, atom)? == state.mp_myid {
+        state.thispulspeed = state.gspeed2;
+    } else {
+        state.thispulspeed = state.gspeed;
+    }
+    if get_lite_phys(state.lite_phys) {
+        state.thispulspeed *= 2.0;
+        let atoms = &mut world.atoms;
+        *atoms.lax.get_mut(atom)? = at(&atoms.ax, atom)?;
+        *atoms.lay.get_mut(atom)? = at(&atoms.ay, atom)?;
+    }
+    let is_active = read(&world.atoms.aactive, index).loosely_equals_number(ALWAYS_ACTIVE)
+        || read_optional(&world.atoms.aactive, element(&world.atoms.aof, index)).is_truthy();
+    if is_active {
+        let may_collide = state.ragdoll_collide
+            && (state.mp_gamestate != NO_RAGDOLL_COLLIDE_GAMESTATE || !state.mp_mode);
+        if may_collide {
+            if at(&world.atoms.arad, atom)? > 1.0 {
+                if !read(&world.atoms.aio, index).loosely_equals_number(-1.0) {
+                    if at(&world.atoms.amat, atom)? != -1.0 {
+                        collide_with_neighbours(state, world, index)?;
+                    }
+                }
+            }
+        }
+        if read(&world.atoms.aio, index).loosely_equals_boolean(true) {
+            move_awake_atom(state, world, events, index, is_blood_due)?;
+        } else if read(&world.atoms.aio, index).loosely_equals_boolean(false) {
+            *world.atoms.atox.get_mut(atom)? = 0.0;
+            *world.atoms.atoy.get_mut(atom)? = 0.0;
+        }
+    } else {
+        let probe_vertical = at(&world.atoms.ay, atom)? + at(&world.atoms.arad, atom)? + 3.0;
+        let probe_horizontal = at(&world.atoms.ax, atom)?;
+        if trace_point_no_ragdolls(state, probe_horizontal, probe_vertical)? {
+            *world.atoms.atox.get_mut(atom)? *= 0.98;
+            *world.atoms.atoy.get_mut(atom)? *= 0.98;
+        } else {
+            force_atom_sleep(world, index)?;
+        }
+    }
+    Some(())
+}
+
+/// Whether an owner index lies in the block that starts at `base`.
+fn owned_by(owner: f64, base: f64, range: f64) -> bool {
+    owner >= base && owner < base + range
+}
+
+/// Shooter recorded on the projectile that owns an atom.
+fn projectile_master(world: &World, owner: f64, base: f64) -> Option<f64> {
+    world
+        .puls
+        .get(slot(owner - base)?)?
+        .as_ref()
+        .map(|projectile| projectile.master)
+}
+
+/// `owner >= owner_base_players + owner_range || mens[owner].incar == -1`.
+#[expect(clippy::float_cmp, reason = "The original compares exactly")]
+fn is_on_foot_or_not_player(state: &State, world: &World, owner: f64) -> Option<bool> {
+    if owner >= state.owner_base_players + state.owner_range {
+        return Some(true);
+    }
+    Some(world.mens.get(slot(owner)?)?.incar == -1.0)
+}
+
+/// Push an atom apart from overlapping atoms of other owners in the nine
+/// hash cells around it, and wake or sleep both, frame2.js:25201–25369.
+#[expect(
+    clippy::collapsible_if,
+    clippy::float_cmp,
+    clippy::needless_continue,
+    reason = "Preserve the original nested tests and exact comparisons"
+)]
+fn collide_with_neighbours(state: &mut State, world: &mut World, index: f64) -> Option<()> {
+    let atom = slot(index)?;
+    let mut column = -1.0;
+    while column <= 1.0 {
+        let mut row = -1.0;
+        while row <= 1.0 {
+            let size = world.atom_hash.atom_hash_cell_size;
+            let hash = world.atom_hash.atom_hash_key(
+                at(&world.atoms.ax, atom)? + size * column,
+                at(&world.atoms.ay, atom)? + size * row,
+            );
+            let cell = world
+                .atom_hash
+                .atom_hash_cell(hash, NO_ATOM, state.fps_last)?;
+            let mut position = 0;
+            let mut is_first_pass = true;
+            loop {
+                if !is_first_pass {
+                    position += 1;
+                }
+                is_first_pass = false;
+                if position >= world.atom_hash.atoms(cell)?.len() {
+                    break;
+                }
+                let other_index = *world.atom_hash.atoms(cell)?.get(position)?;
+                if other_index > index {
+                    if other_index < state.atotal {
+                        if element(&world.atoms.aof, index)?
+                            != element(&world.atoms.aof, other_index)?
+                        {
+                            let other = slot(other_index)?;
+                            let atoms = &world.atoms;
+                            let reach = at(&atoms.arad, atom)? + at(&atoms.arad, other)?;
+                            if at(&atoms.ax, atom)? > at(&atoms.ax, other)? - reach {
+                                if at(&atoms.ax, atom)? < at(&atoms.ax, other)? + reach {
+                                    if at(&atoms.ay, atom)? > at(&atoms.ay, other)? - reach {
+                                        if at(&atoms.ay, atom)? < at(&atoms.ay, other)? + reach {
+                                            let outcome =
+                                                push_pair(state, world, index, other_index, reach)?;
+                                            if outcome == Pair::Skipped {
+                                                continue;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            row += 1.0;
+        }
+        column += 1.0;
+    }
+    Some(())
+}
+
+/// Whether [`push_pair`] reached the end of its body or left it through
+/// the original `continue`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Pair {
+    /// The pair was handled or not touching.
+    Done,
+    /// A projectile met its shooter or its shooter's gun.
+    Skipped,
+}
+
+/// Body of the overlap test of [`collide_with_neighbours`] for one pair,
+/// frame2.js:25231–25363.
+#[expect(
+    clippy::collapsible_if,
+    clippy::float_cmp,
+    reason = "Preserve the original nested tests and exact comparisons"
+)]
+fn push_pair(
+    state: &mut State,
+    world: &mut World,
+    index: f64,
+    other_index: f64,
+    reach: f64,
+) -> Option<Pair> {
+    let atom = slot(index)?;
+    let other = slot(other_index)?;
+    {
+        let atoms = &world.atoms;
+        state.xx = dist2_d(
+            at(&atoms.ax, atom)?,
+            at(&atoms.ay, atom)?,
+            at(&atoms.ax, other)?,
+            at(&atoms.ay, other)?,
+        );
+    }
+    if state.xx > 1.0 {
+        if state.xx < reach {
+            if read(&world.atoms.aio, other_index).loosely_equals_boolean(true)
+                || read(&world.atoms.aio, index).loosely_equals_boolean(true)
+            {
+                if read_optional(&world.atoms.aactive, element(&world.atoms.aof, other_index))
+                    .is_truthy()
+                    || read(&world.atoms.aactive, other_index).loosely_equals_number(ALWAYS_ACTIVE)
+                {
+                    if !read(&world.atoms.aio, other_index).loosely_equals_number(-1.0) {
+                        if at(&world.atoms.amat, other)? != -1.0 {
+                            if at(&world.atoms.arad, other)? > 1.0 {
+                                let owner = at(&world.atoms.aof, atom)?;
+                                if is_on_foot_or_not_player(state, world, owner)? {
+                                    let other_owner = at(&world.atoms.aof, other)?;
+                                    if is_on_foot_or_not_player(state, world, other_owner)? {
+                                        return resolve_pair(state, world, index, other_index);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Some(Pair::Done)
+}
+
+/// Push and blend the speeds of two touching atoms unless a projectile
+/// meets its own shooter, frame2.js:25247–25364.
+#[expect(
+    clippy::collapsible_if,
+    clippy::float_cmp,
+    reason = "Preserve the original nested tests and exact comparisons"
+)]
+fn resolve_pair(
+    state: &mut State,
+    world: &mut World,
+    index: f64,
+    other_index: f64,
+) -> Option<Pair> {
+    let atom = slot(index)?;
+    let other = slot(other_index)?;
+    let range = state.owner_range;
+    let owner = at(&world.atoms.aof, atom)?;
+    let other_owner = at(&world.atoms.aof, other)?;
+    if owned_by(owner, state.owner_base_players, range)
+        && owned_by(other_owner, state.owner_base_projectiles, range)
+    {
+        if projectile_master(world, other_owner, state.owner_base_projectiles)? == owner {
+            return Some(Pair::Skipped);
+        }
+    } else if owned_by(other_owner, state.owner_base_players, range)
+        && owned_by(owner, state.owner_base_projectiles, range)
+    {
+        if projectile_master(world, owner, state.owner_base_projectiles)? == other_owner {
+            return Some(Pair::Skipped);
+        }
+    }
+    if owned_by(owner, state.owner_base_guns, range)
+        && owned_by(other_owner, state.owner_base_projectiles, range)
+    {
+        let holder = world
+            .guns
+            .get(slot(owner - state.owner_base_guns)?)?
+            .picken_by;
+        if projectile_master(world, other_owner, state.owner_base_projectiles)? == holder {
+            return Some(Pair::Skipped);
+        }
+    } else if owned_by(other_owner, state.owner_base_guns, range)
+        && owned_by(owner, state.owner_base_projectiles, range)
+    {
+        let holder = world
+            .guns
+            .get(slot(other_owner - state.owner_base_guns)?)?
+            .picken_by;
+        if projectile_master(world, owner, state.owner_base_projectiles)? == holder {
+            return Some(Pair::Skipped);
+        }
+    }
+    let atoms = &mut world.atoms;
+    state.cx = (at(&atoms.ax, atom)? + at(&atoms.ax, other)?) * 0.5;
+    state.cy = (at(&atoms.ay, atom)? + at(&atoms.ay, other)?) * 0.5;
+    let offset_balance =
+        at(&atoms.arad, other)? / (at(&atoms.arad, atom)? + at(&atoms.arad, other)?);
+    state.offset_balance = Some(offset_balance);
+    let speed_cap = if state.gspeed < 2.0 {
+        state.gspeed
+    } else {
+        2.0
+    };
+    let temp_coef =
+        20.0 / state.xx * speed_cap * (at(&atoms.arad, atom)? + at(&atoms.arad, other)? - state.xx)
+            / (at(&atoms.arad, atom)? + at(&atoms.arad, other)?);
+    state.temp_coef = Some(temp_coef);
+    state.yy = offset_balance * temp_coef;
+    *atoms.atox.get_mut(atom)? += (at(&atoms.ax, atom)? - state.cx) * state.yy;
+    *atoms.atoy.get_mut(atom)? += (at(&atoms.ay, atom)? - state.cy) * state.yy;
+    *atoms.ax.get_mut(atom)? += (at(&atoms.ax, atom)? - state.cx) * state.yy;
+    *atoms.ay.get_mut(atom)? += (at(&atoms.ay, atom)? - state.cy) * state.yy;
+    state.yy = (1.0 - offset_balance) * temp_coef;
+    *atoms.atox.get_mut(other)? += (at(&atoms.ax, other)? - state.cx) * state.yy;
+    *atoms.atoy.get_mut(other)? += (at(&atoms.ay, other)? - state.cy) * state.yy;
+    *atoms.ax.get_mut(other)? += (at(&atoms.ax, other)? - state.cx) * state.yy;
+    *atoms.ay.get_mut(other)? += (at(&atoms.ay, other)? - state.cy) * state.yy;
+    if owned_by(owner, state.owner_base_projectiles, range)
+        && owned_by(other_owner, state.owner_base_projectiles, range)
+    {
+    } else {
+        state.cx = (at(&atoms.atox, atom)? + at(&atoms.atox, other)?) * 0.5;
+        state.cy = (at(&atoms.atoy, atom)? + at(&atoms.atoy, other)?) * 0.5;
+        *atoms.atox.get_mut(atom)? = (at(&atoms.atox, atom)? * 3.0 + state.cx) * 0.25;
+        *atoms.atoy.get_mut(atom)? = (at(&atoms.atoy, atom)? * 3.0 + state.cy) * 0.25;
+        *atoms.atox.get_mut(other)? = (at(&atoms.atox, other)? * 3.0 + state.cx) * 0.25;
+        *atoms.atoy.get_mut(other)? = (at(&atoms.atoy, other)? * 3.0 + state.cy) * 0.25;
+    }
+    if at(&atoms.arad, other)? > 25.0 && at(&atoms.arad, atom)? > 25.0 {
+        set_collided(&mut atoms.acollided, atom, 1.0)?;
+        set_collided(&mut atoms.acollided, other, 1.0)?;
+        if at(&atoms.amat, atom)? == 6.0 {
+            *atoms.atoy.get_mut(atom)? -= 0.2;
+        }
+        if at(&atoms.amat, other)? == 6.0 {
+            *atoms.atoy.get_mut(other)? -= 0.2;
+        }
+    }
+    let fast_speed = if state.gspeed > 1.0 {
+        state.gspeed
+    } else {
+        1.0
+    };
+    let lite_factor = if get_lite_phys(state.lite_phys) {
+        2.0
+    } else {
+        1.0
+    };
+    let is_moving = at(&atoms.atim, atom)? == 0.0
+        || at(&atoms.atim, other)? == 0.0
+        || vector_dist2_d(at(&atoms.atox, atom)?, at(&atoms.atoy, atom)?)
+            + vector_dist2_d(at(&atoms.atox, other)?, at(&atoms.atoy, other)?)
+            > 2.0 * fast_speed * lite_factor;
+    if is_moving {
+        wake_up_atom(world, other_index, SleepTimer::Reset)?;
+        wake_up_atom(world, index, SleepTimer::Reset)?;
+    } else {
+        force_atom_sleep(world, other_index)?;
+        force_atom_sleep(world, index)?;
+    }
+    Some(Pair::Done)
+}
+
+/// `acollided[atom] = value`, growing the array with holes.
+fn set_collided(list: &mut Vec<Option<f64>>, atom: usize, value: f64) -> Option<()> {
+    if atom >= list.len() {
+        list.resize(atom.checked_add(1)?, None);
+    }
+    *list.get_mut(atom)? = Some(value);
+    Some(())
+}
+
+/// Integrate an awake atom: speed, pushers, the floor of the map, sleep,
+/// water, blood, contacts with boxes and doors, and crushing,
+/// frame2.js:25374–25733.
+#[expect(
+    clippy::collapsible_if,
+    clippy::collapsible_else_if,
+    clippy::float_cmp,
+    reason = "Preserve the original nested tests and exact comparisons"
+)]
+fn move_awake_atom(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+    is_blood_due: bool,
+) -> Option<()> {
+    let atom = slot(index)?;
+    {
+        let atoms = &mut world.atoms;
+        *atoms.ax.get_mut(atom)? += at(&atoms.atox, atom)? * state.thispulspeed;
+        *atoms.ay.get_mut(atom)? += at(&atoms.atoy, atom)? * state.thispulspeed;
+    }
+    state.i2 = 0.0;
+    while state.i2 < state.pushstotal {
+        let pusher = slot(state.i2)?;
+        let pushers = &world.pushers;
+        let atoms = &mut world.atoms;
+        if at(&atoms.ax, atom)? > at(&pushers.pushx, pusher)? {
+            if at(&atoms.ax, atom)? < at(&pushers.pushw, pusher)? {
+                if at(&atoms.ay, atom)? > at(&pushers.pushy, pusher)? {
+                    if at(&atoms.ay, atom)? < at(&pushers.pushh, pusher)? {
+                        *atoms.atox.get_mut(atom)? +=
+                            at(&pushers.pushtox, pusher)? * state.thispulspeed;
+                        *atoms.atoy.get_mut(atom)? +=
+                            at(&pushers.pushtoy, pusher)? * state.thispulspeed;
+                    }
+                }
+            }
+        }
+        state.i2 += 1.0;
+    }
+    {
+        let atoms = &mut world.atoms;
+        if at(&atoms.ay, atom)? > state.g_maxy {
+            *atoms.atox.get_mut(atom)? *= 0.5;
+            *atoms.atoy.get_mut(atom)? *= 0.5;
+            *atoms.atoy.get_mut(atom)? -= state.gravity * 2.0;
+        }
+        state.xx = vector_dist2_d(at(&atoms.atox, atom)?, at(&atoms.atoy, atom)?);
+        if *atoms.ainwater.get(atom)? {
+            state.xx *= 2.0;
+        }
+    }
+    if state.gspeed > 1.0 {
+        state.xx /= state.gspeed;
+    }
+    if get_lite_phys(state.lite_phys) {
+        state.xx /= 2.0;
+    }
+    if state.xx < state.gravity * 2.5 {
+        *world.atoms.atim.get_mut(atom)? += state.gspeed;
+        if at(&world.atoms.atim, atom)? > 10.0 {
+            force_atom_sleep(world, index)?;
+        }
+    } else {
+        let atoms = &world.atoms;
+        let is_on_screen = at(&atoms.ax, atom)? > state.render_min_x
+            && at(&atoms.ax, atom)? < state.render_max_x
+            && at(&atoms.ay, atom)? > state.render_min_y
+            && at(&atoms.ay, atom)? < state.render_max_y;
+        if is_on_screen {
+            *world.atoms.atim.get_mut(atom)? = 0.0;
+        } else {
+            if state.xx < state.gravity * 3.0 {
+                *world.atoms.atim.get_mut(atom)? += state.gspeed;
+                if at(&world.atoms.atim, atom)? > 20.0 {
+                    force_atom_sleep(world, index)?;
+                }
+            }
+        }
+    }
+    let was_collided = world
+        .atoms
+        .acollided
+        .get(atom)
+        .copied()
+        .flatten()
+        .is_some_and(|value| value == 1.0);
+    if was_collided {
+        set_collided(&mut world.atoms.acollided, atom, 2.0)?;
+    } else {
+        set_collided(&mut world.atoms.acollided, atom, 0.0)?;
+    }
+    float_in_water(state, world, events, index)?;
+    let owner = at(&world.atoms.aof, atom)?;
+    let is_player_on_foot = owner < state.owner_base_players + state.owner_range
+        && world.mens.get(slot(owner)?)?.incar == -1.0;
+    if is_player_on_foot {
+        bleed(state, world, events, index, is_blood_due)?;
+    }
+    state.pres_ok = false;
+    state.pres_bottom = false;
+    state.pres_top = false;
+    state.pres_right = false;
+    state.pres_left = false;
+    let (mut column, mut row) = (at(&world.atoms.ax, atom)?, at(&world.atoms.ay, atom)?);
+    let near = state
+        .spatial
+        .get_near_box_bsp_at(&mut column, &mut row)?
+        .to_vec();
+    state.atom_near_boxes = Some(near);
+    state.f_ok = true;
+    state.f_min = state.gravity * state.thispulspeed;
+    let mut position = 0;
+    while position < state.atom_near_boxes.as_ref()?.len() {
+        let wall = *state.atom_near_boxes.as_ref()?.get(position)?;
+        let spatial = &state.spatial;
+        let atoms = &world.atoms;
+        let is_on_box = at(&atoms.ax, atom)? >= at(&spatial.boxx, wall)?
+            && at(&atoms.ax, atom)? <= at(&spatial.boxx, wall)? + at(&spatial.boxw, wall)?
+            && at(&atoms.ay, atom)? + at(&atoms.arad, atom)? + state.thispulspeed
+                >= at(&spatial.boxy, wall)?
+            && at(&atoms.ay, atom)? <= at(&spatial.boxy, wall)? + at(&spatial.boxh, wall)?;
+        if is_on_box {
+            state.f_ok = false;
+            state.f_min = js_min(
+                at(&spatial.boxy, wall)? - (at(&atoms.ay, atom)? + at(&atoms.arad, atom)?),
+                state.f_min,
+            );
+            break;
+        }
+        position += 1;
+    }
+    if state.f_ok {
+        *world.atoms.atoy.get_mut(atom)? += state.f_min;
+    }
+    touch_world(state, world, events, index)?;
+    if state.pres_ok {
+        crush(state, world, events, index)?;
+    }
+    Some(())
+}
+
+/// Find the water region holding an atom, splash on entry and exit, and
+/// apply buoyancy and drag or plain gravity, frame2.js:25459–25518.
+#[expect(
+    clippy::collapsible_if,
+    clippy::collapsible_else_if,
+    clippy::float_cmp,
+    reason = "Preserve the original nested tests and exact comparisons"
+)]
+fn float_in_water(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+) -> Option<()> {
+    let atom = slot(index)?;
+    state.ok = false;
+    state.i2 = 0.0;
+    while state.i2 < state.watertotal && !state.ok {
+        let region = slot(state.i2)?;
+        let water = &world.water;
+        let atoms = &mut world.atoms;
+        if at(&atoms.ax, atom)? > at(&water.wax, region)? {
+            if at(&atoms.ax, atom)? < at(&water.wax, region)? + at(&water.waw, region)? {
+                if at(&atoms.ay, atom)? > at(&water.way, region)? {
+                    if at(&atoms.ay, atom)? < at(&water.way, region)? + at(&water.wah, region)? {
+                        state.ok = true;
+                        state.horizontal_contact = at(&water.way, region)?;
+                        *atoms.ainwater_shape.get_mut(atom)? = state.i2;
+                    }
+                }
+            }
+        }
+        state.i2 += 1.0;
+    }
+    let has_friction = |world: &World| -> Option<bool> {
+        let shape = at(&world.atoms.ainwater_shape, atom)?;
+        Some(read(&world.water.wa_friction, shape).is_truthy())
+    };
+    if state.ok {
+        if !*world.atoms.ainwater.get(atom)? {
+            if has_friction(world)? {
+                if state.xx > 4.0 {
+                    events.effect(
+                        at(&world.atoms.ax, atom)?,
+                        state.horizontal_contact,
+                        3.0,
+                        0.0,
+                        at(&world.atoms.atoy, atom)?,
+                    );
+                }
+            }
+            *world.atoms.ainwater.get_mut(atom)? = true;
+        }
+        if has_friction(world)? {
+            let owner = at(&world.atoms.aof, atom)?;
+            if owner < state.owner_base_players + state.owner_range {
+                if world.mens.get(slot(owner)?)?.hea > 0.0 {
+                    *world.atoms.atoy.get_mut(atom)? -= state.gravity * state.thispulspeed;
+                } else {
+                    *world.atoms.atoy.get_mut(atom)? -= state.gravity * 1.5 * state.thispulspeed;
+                }
+            } else {
+                *world.atoms.atoy.get_mut(atom)? -= state.gravity * 0.5 * state.thispulspeed;
+            }
+            let atoms = &mut world.atoms;
+            if at(&atoms.amat, atom)? == 4.0 || at(&atoms.amat, atom)? == 5.0 {
+                *atoms.atoy.get_mut(atom)? -= state.gravity * state.thispulspeed;
+            }
+            *atoms.atox.get_mut(atom)? *= js_pow(0.9, state.thispulspeed);
+            *atoms.atoy.get_mut(atom)? *= js_pow(0.9, state.thispulspeed);
+        } else {
+            *world.atoms.atoy.get_mut(atom)? -= state.gravity * state.thispulspeed;
+        }
+    } else {
+        if *world.atoms.ainwater.get(atom)? {
+            if has_friction(world)? {
+                if state.xx > 4.0 {
+                    events.effect(
+                        at(&world.atoms.ax, atom)?,
+                        at(&world.atoms.ay, atom)?,
+                        3.0,
+                        0.0,
+                        at(&world.atoms.atoy, atom)?,
+                    );
+                }
+            }
+            *world.atoms.ainwater.get_mut(atom)? = false;
+        }
+    }
+    Some(())
+}
+
+/// Count down an atom's blood and emit it on blood ticks,
+/// frame2.js:25522–25557.
+fn bleed(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+    is_blood_due: bool,
+) -> Option<()> {
+    let atom = slot(index)?;
+    let owner = at(&world.atoms.aof, atom)?;
+    let player = slot(owner)?;
+    if at(&world.atoms.ablood, atom)? > 0.0 {
+        if at(&world.atoms.ablood, atom)? > 10.0 {
+            *world.atoms.ablood.get_mut(atom)? = 10.0;
+        } else if world.mens.get(player)?.dead || !world.mens.get(player)?.dying {
+            *world.atoms.ablood.get_mut(atom)? -= 0.2 * state.thispulspeed;
+        }
+        if !state.violence {
+            if world.mens.get(player)?.dying && !world.mens.get(player)?.dead {
+            } else {
+                *world.atoms.ablood.get_mut(atom)? = 0.0;
+            }
+        }
+        if is_blood_due {
+            let atoms = &world.atoms;
+            if world.mens.get(player)?.armored < 2.0 {
+                state.effcolor = Some(owner);
+                events.flow_at(
+                    at(&atoms.ax, atom)?,
+                    at(&atoms.ay, atom)?,
+                    0.0,
+                    at(&atoms.atox, atom)?,
+                    at(&atoms.atoy, atom)?,
+                    1.0,
+                    false,
+                );
+            } else {
+                events.effect(at(&atoms.ax, atom)?, at(&atoms.ay, atom)?, 8.0, 0.0, -2.0);
+            }
+        }
+    }
+    Some(())
+}
+
+/// Resolve an atom against the boxes of its grid cell and every door when
+/// its material and owner allow, frame2.js:25595–25663.
+#[expect(clippy::float_cmp, reason = "Preserve the original exact comparisons")]
+fn touch_world(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+) -> Option<()> {
+    let atom = slot(index)?;
+    let correction = get_atom_original_position(world, index);
+    let owner = at(&world.atoms.aof, atom)?;
+    let is_gun_atom = owned_by(owner, state.owner_base_guns, state.owner_range);
+    let material = at(&world.atoms.amat, atom)?;
+    let is_loose_object = material != 1.0 && material != 0.0 && (material != -1.0 || !is_gun_atom);
+    if is_loose_object
+        || is_free_gun(state, world, material, is_gun_atom, owner)?
+        || is_body_on_foot(world, material, owner)?
+    {
+        let previous_horizontal;
+        let previous_vertical;
+        match &correction {
+            None => {
+                let atoms = &world.atoms;
+                previous_horizontal = at(&atoms.ax, atom)?
+                    - at(&atoms.atox, atom)? * state.thispulspeed * state.extra_low_mult;
+                previous_vertical = at(&atoms.ay, atom)?
+                    - at(&atoms.atoy, atom)? * state.thispulspeed * state.extra_low_mult;
+            }
+            Some(position) => {
+                previous_horizontal = position.position_horizontal;
+                previous_vertical = position.position_vertical;
+            }
+        }
+        let atoms = &world.atoms;
+        let uses_sweep = owner == state.mp_myid
+            || owner == -1.0
+            || read(&atoms.aactive, index).loosely_equals_number(ALWAYS_ACTIVE);
+        let radius = at(&atoms.arad, atom)?;
+        let horizontal = at(&atoms.ax, atom)?;
+        let vertical = at(&atoms.ay, atom)?;
+        let mut obstacle = Obstacle {
+            atom_index: index,
+            left: 0.0,
+            top: 0.0,
+            width: 0.0,
+            height: 0.0,
+            surface_horizontal: 0.0,
+            surface_vertical: 0.0,
+            anchor: correction
+                .as_ref()
+                .map(|position| (position.position_horizontal, position.position_vertical)),
+            previous_horizontal,
+            previous_vertical,
+            uses_sweep,
+            atom_left: horizontal - radius,
+            atom_top: vertical - radius,
+            atom_right: horizontal + radius,
+            atom_bottom: vertical + radius + 1.0,
+            sweep_left: js_min(horizontal, previous_horizontal) - radius,
+            sweep_top: js_min(vertical, previous_vertical) - radius,
+            sweep_right: js_max(horizontal, previous_horizontal) + radius,
+            sweep_bottom: js_max(vertical, previous_vertical) + radius + 1.0,
+        };
+        let mut position = 0;
+        while position < state.atom_near_boxes.as_ref()?.len() {
+            let wall = *state.atom_near_boxes.as_ref()?.get(position)?;
+            let spatial = &state.spatial;
+            obstacle.left = at(&spatial.boxx, wall)?;
+            obstacle.top = at(&spatial.boxy, wall)?;
+            obstacle.width = at(&spatial.boxw, wall)?;
+            obstacle.height = at(&spatial.boxh, wall)?;
+            obstacle.surface_horizontal = 0.0;
+            obstacle.surface_vertical = 0.0;
+            phys_hit(state, world, &obstacle, events)?;
+            position += 1;
+        }
+        let mut door_index = 0.0;
+        while door_index < state.doorstotal {
+            let door = state.doors.get(slot(door_index)?)?;
+            obstacle.left = door.position_horizontal;
+            obstacle.top = door.position_vertical;
+            obstacle.width = door.width;
+            obstacle.height = door.height;
+            obstacle.surface_horizontal = door.tox;
+            obstacle.surface_vertical = door.toy;
+            phys_hit(state, world, &obstacle, events)?;
+            door_index += 1.0;
+        }
+    }
+    Some(())
+}
+
+/// A dropped gun, a gun on the ground or the gun its holder is using,
+/// frame2.js:25602–25607.
+#[expect(clippy::float_cmp, reason = "Preserve the original strict comparisons")]
+fn is_free_gun(
+    state: &State,
+    world: &World,
+    material: f64,
+    is_gun_atom: bool,
+    owner: f64,
+) -> Option<bool> {
+    if !(material == -1.0 && is_gun_atom) {
+        return Some(false);
+    }
+    let gun = world.guns.get(slot(owner - state.owner_base_guns)?)?;
+    if !gun.io {
+        return Some(false);
+    }
+    Some(
+        gun.picken_by == -1.0
+            || gun.forcars
+            || world.mens.get(slot(gun.picken_by)?)?.curwea == owner - state.owner_base_guns,
+    )
+}
+
+/// A body atom of a character on foot, frame2.js:25608–25608.
+#[expect(clippy::float_cmp, reason = "Preserve the original strict comparisons")]
+fn is_body_on_foot(world: &World, material: f64, owner: f64) -> Option<bool> {
+    if !(material == 1.0 || material == 0.0) {
+        return Some(false);
+    }
+    Some(world.mens.get(slot(owner)?)?.incar == -1.0)
+}
+
+/// Crush a character pressed from two opposite sides: lose balance, then
+/// lose health once crushed long enough; ease off otherwise,
+/// frame2.js:25673–25730.
+#[expect(
+    clippy::collapsible_if,
+    clippy::float_cmp,
+    clippy::unnecessary_semicolon,
+    reason = "Preserve the original nested tests, exact comparisons and statement ends"
+)]
+fn crush(state: &mut State, world: &mut World, events: &mut Events, index: f64) -> Option<()> {
+    let atom = slot(index)?;
+    let owner = at(&world.atoms.aof, atom)?;
+    if owner < state.owner_base_players + state.owner_range {
+        let player_index = slot(owner)?;
+        if world.mens.get(player_index)?.io {
+            state.mc = Some(player_index);
+            let my_team = world.mens.get(slot(state.mp_myid)?).map(|mine| mine.team);
+            let player = world.mens.get_mut(player_index)?;
+            if !state.mp_mode || !player.isplayer || owner == state.mp_myid {
+                if player.stability <= 0.0 {
+                    if (state.pres_left && state.pres_right)
+                        || (state.pres_top && state.pres_bottom)
+                    {
+                        player.stability = js_min(player.stability, -0.1);
+                        if player.pressure > 10.0 {
+                            if index == player.b_body || index == player.b_toe {
+                                player.hp_body = 0.0;
+                                player.hea = 0.0;
+                                events.hurt(owner);
+                            }
+                            if player.dying || player.dead {
+                                if index == player.b_leg1 || index == player.b_leg2 {
+                                    player.hp_legs = 0.0;
+                                    events.hurt(owner);
+                                }
+                                if index == player.b_head_end {
+                                    player.hp_head = 0.0;
+                                    events.hurt(owner);
+                                }
+                                if index == player.b_arm1 || index == player.b_arm2 {
+                                    player.hp_arms = 0.0;
+                                    events.hurt(owner);
+                                }
+                            }
+                            if player.team != my_team? {
+                                events.inc_badge(8.0);
+                            }
+                        } else {
+                            if player.pressure == 0.0 {
+                                events.hurt(owner);
+                            }
+                            player.pressure += js_ceil(4.0 * state.gspeed);
+                        };
+                    } else if !player.dead {
+                        if player.pressure > 0.0 {
+                            player.pressure -= js_ceil(2.0 * state.gspeed);
+                        }
+                    };
+                }
+            }
+        }
+    }
+    Some(())
 }

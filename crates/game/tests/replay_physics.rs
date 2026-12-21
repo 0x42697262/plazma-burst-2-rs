@@ -7,7 +7,7 @@
 use pb2_game::atom::{Barrel, Projectile, Vehicle, World};
 use pb2_game::atom_hash::{AtomHashCell, CellRef, NO_ATOM};
 use pb2_game::atom_life::PositionCorrection;
-use pb2_game::contact::{Hit, Player, State};
+use pb2_game::contact::{Event, Events, Hit, Player, State};
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::{
     InterpolationSample, MAX_INTERPOLATION_MORPH, MAX_INTERPOLATION_SAMPLES, Point,
@@ -15,7 +15,12 @@ use pb2_game::interpolation::{
 use pb2_game::script_value::ScriptValue;
 use pb2_game::spatial::{Door, SpatialIndex};
 use serde_json::{Map, Value, json};
-use std::{collections::BTreeSet, error::Error, path::Path, process::Command};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    error::Error,
+    path::Path,
+    process::Command,
+};
 
 type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
 
@@ -131,8 +136,10 @@ fn usize_hex(value: usize) -> ReplayResult<Value> {
     Ok(hex(f64::from(u32::try_from(value)?)))
 }
 
+/// Load a number global; one still `undefined` keeps its default and is
+/// compared only once written.
 fn set_if(object: &Value, key: &str, target: &mut f64) -> ReplayResult<()> {
-    if let Some(value) = object.get(key) {
+    if let Some(value) = object.get(key).filter(|value| !is_undefined(value)) {
         *target = number(value)?;
     }
     Ok(())
@@ -242,11 +249,15 @@ fn interpolation(value: &Value) -> ReplayResult<Option<Vec<InterpolationSample>>
         return Ok(None);
     }
     Ok(Some(list(value, |sample| {
-        Ok(InterpolationSample {
-            position_horizontal: number(field(sample, "position_horizontal")?)?,
-            position_vertical: number(field(sample, "position_vertical")?)?,
-            time: number(field(sample, "t")?)?,
-        })
+        let mut loaded = InterpolationSample::default();
+        set_if(
+            sample,
+            "position_horizontal",
+            &mut loaded.position_horizontal,
+        )?;
+        set_if(sample, "position_vertical", &mut loaded.position_vertical)?;
+        set_if(sample, "t", &mut loaded.time)?;
+        Ok(loaded)
     })?))
 }
 
@@ -996,15 +1007,17 @@ fn replay_push_atom_interpolation_sample() -> ReplayResult<()> {
 }
 
 /// The caller records only its own globals; the samples it changes come
-/// from the first and last push of the tick.
+/// from the first and last push of the tick. Positions come from the first
+/// push; the samples are compared only when every push of the tick was
+/// recorded.
 #[test]
 fn replay_record_atom_interpolation() -> ReplayResult<()> {
     let count = replay(25773, |sample, label, state, world| {
         load_lite(sample, state)?;
         let calls = field(sample, "calls")?;
         let pushes = number_of(calls, "count")?;
+        let is_complete = flag(field(calls, "complete")?)?;
         if pushes > 0 {
-            assert!(flag(field(calls, "complete")?)?, "{label} misses pushes");
             let first = field(field(calls, "first")?, "globals")?;
             load(first, state, world)?;
         }
@@ -1020,7 +1033,7 @@ fn replay_record_atom_interpolation() -> ReplayResult<()> {
             field(sample, "returned")?,
             &json!(["undefined"]),
         )?;
-        if pushes > 0 {
+        if pushes > 0 && is_complete {
             let last = field(field(calls, "last")?, "globals")?;
             let produced = produce(state, world)?;
             compare(
@@ -1042,4 +1055,176 @@ fn number_of(object: &Value, key: &str) -> ReplayResult<u64> {
     field(object, key)?
         .as_u64()
         .ok_or_else(|| format!("{key} is not a count").into())
+}
+
+/// Copy the globals a callee records and its caller does not.
+fn load_missing(
+    caller: &Value,
+    recorded: &Value,
+    state: &mut State,
+    world: &mut World,
+) -> ReplayResult<()> {
+    let mut missing = Map::new();
+    for (key, value) in recorded.as_object().ok_or("missing callee globals")? {
+        if caller.get(key).is_none() {
+            missing.insert(key.clone(), value.clone());
+        }
+    }
+    load(&Value::Object(missing), state, world)
+}
+
+/// Fill the character and projectile fields physics does not record from
+/// the first `phys_hit` call of the tick.
+fn merge_objects(caller: &Value, recorded: &Value, key: &str) -> ReplayResult<Option<Value>> {
+    let (Some(mine), Some(theirs)) = (caller.get(key), recorded.get(key)) else {
+        return Ok(None);
+    };
+    let mine = mine.as_array().ok_or("expected array")?;
+    let theirs = theirs.as_array().ok_or("expected array")?;
+    assert_eq!(
+        mine.len(),
+        theirs.len(),
+        "{key} length differs between callers"
+    );
+    let merged = mine
+        .iter()
+        .zip(theirs)
+        .map(|(mine, theirs)| match (mine, theirs) {
+            (Value::Object(mine), Value::Object(theirs)) => {
+                let mut object = theirs.clone();
+                object.extend(mine.clone());
+                Value::Object(object)
+            }
+            _ => mine.clone(),
+        })
+        .collect();
+    Ok(Some(Value::Array(merged)))
+}
+
+#[test]
+fn replay_physics() -> ReplayResult<()> {
+    let mut count = 0_usize;
+    let mut owed = BTreeMap::<String, usize>::new();
+    for sample in samples(25063)? {
+        let label = label(&sample)?;
+        let mut state = State::default();
+        let mut world = World::default();
+        load_world(&sample, &mut state)?;
+        load_lite(&sample, &mut state)?;
+        let input = globals(&sample, "input")?;
+        let calls = field(&sample, "calls")?;
+        assert!(
+            flag(field(calls, "once")?)?,
+            "{label} calls physics twice in a tick"
+        );
+        let solver = field(calls, "physics2")?;
+        if solver.is_null() {
+            return Err(format!("{label} has no physics2 snapshot").into());
+        }
+        let collision = field(calls, "phys_hit")?;
+        let mut entry = input.clone();
+        if !collision.is_null() {
+            let hit = globals(collision, "input")?;
+            for key in ["mens", "puls"] {
+                if let Some(merged) = merge_objects(input, hit, key)? {
+                    entry
+                        .as_object_mut()
+                        .ok_or("missing globals")?
+                        .insert(key.to_owned(), merged);
+                }
+            }
+        }
+        load(&entry, &mut state, &mut world)?;
+        load_missing(input, globals(solver, "input")?, &mut state, &mut world)?;
+        if !collision.is_null() {
+            load_missing(input, globals(collision, "input")?, &mut state, &mut world)?;
+        }
+        let corrections = field(calls, "original_position")?;
+        if !corrections.is_null() {
+            load_missing(
+                input,
+                globals(corrections, "input")?,
+                &mut state,
+                &mut world,
+            )?;
+        }
+        assert!(
+            !(state.mp_mode && state.lite_phys),
+            "{label} traces lines against boxestotal, which is not recorded"
+        );
+        let draws = field(&sample, "draws")?;
+        if !draws.is_null() {
+            state.draws = list(draws, number)?.into();
+        }
+        let mut events = Events::default();
+        pb2_game::integration::physics(
+            &mut state,
+            &mut world,
+            &mut events,
+            argument(&sample, "input", 0)?,
+        )
+        .ok_or_else(|| format!("{label} missing object, geometry or random draw"))?;
+        assert!(
+            state.draws.is_empty(),
+            "{label} left draws {:?}",
+            state.draws
+        );
+        for event in &events.0 {
+            let name = format!("{event:?}");
+            let kind = name.split('(').next().unwrap_or_default().to_owned();
+            if matches!(event, Event::Hurt(..) | Event::IncBadge(..)) {
+                *owed.entry(kind).or_default() += 1;
+            }
+        }
+        assert!(is_undefined(field(&sample, "returned")?), "{label} return");
+        let mut produced = produce(&mut state, &mut world)?;
+        let mut skipped = BTreeSet::new();
+        if let Some(player) = state.mc {
+            produced.insert(
+                "mc".to_owned(),
+                player_json(world.mens.get(player).ok_or("missing mc")?),
+            );
+        } else {
+            let output = globals(&sample, "output")?;
+            if let (Some(before), Some(after)) = (input.get("mc"), output.get("mc")) {
+                compare(&label, "mc", after, before)?;
+            }
+            skipped.insert("mc");
+        }
+        let output = globals(&sample, "output")?;
+        compare_globals(&label, input, output, &produced, &skipped)?;
+        let mut solver_only = Map::new();
+        for (key, value) in globals(solver, "output")?
+            .as_object()
+            .ok_or("missing globals")?
+        {
+            if output.get(key).is_none() {
+                solver_only.insert(key.clone(), value.clone());
+            }
+        }
+        compare_globals(
+            &label,
+            globals(solver, "input")?,
+            &Value::Object(solver_only),
+            &produced,
+            &BTreeSet::new(),
+        )?;
+        count += 1;
+    }
+    assert!(count > 0, "no physics snapshots");
+    eprintln!("replay_physics: {count} samples, owed events {owed:?}");
+    Ok(())
+}
+
+#[test]
+fn replay_vector_dist2_d() -> ReplayResult<()> {
+    let count = replay(6900, |sample, label, _, _| {
+        let returned = pb2_game::physics::vector_dist2_d(
+            argument(sample, "input", 0)?,
+            argument(sample, "input", 1)?,
+        );
+        compare(label, "return", field(sample, "returned")?, &hex(returned))
+    })?;
+    assert!(count > 0, "no vector_dist2_d snapshots");
+    Ok(())
 }
