@@ -8,6 +8,10 @@ import assert from "node:assert/strict";
 import { checkStep, projection } from "#oracle/trace";
 import { identifier } from "#oracle/names";
 import { held } from "#oracle/input";
+import { valueCaptures } from "#oracle/captures";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 test("only consecutive ticks pass", () => {
   checkStep(4, 5);
@@ -144,4 +148,30 @@ test("raw comparison keeps encoding differences and names one-based ticks", () =
   assert.equal(difference(input, Buffer.from(input.toString()+"\n")), "different encoding or field order");
   assert.equal(difference(input, Buffer.from("{")), "invalid JSON");
   assert.equal(difference(input, Buffer.from('{"ticks":[{}]}')), "tick 2");
+});
+test("only finished value captures are replayed", () => {
+  const root = mkdtempSync(join(tmpdir(), "captures-"));
+  try {
+    const capture = (name: string, files: string[], complete?: boolean) => {
+      const directory = join(root, name);
+      mkdirSync(directory, { recursive: true });
+      for (const file of files) writeFileSync(join(directory, file), "");
+      if (complete !== undefined)
+        writeFileSync(join(directory, "manifest.json"), JSON.stringify({ complete }));
+      return directory;
+    };
+    const values = ["inputs.bin.gz", "expected.bin.gz", "walk.pb2trace"];
+    const finished = capture("move/walk", values, true);
+    const failed = capture("move/jump", values, false);
+    const running = capture("move/wall", ["inputs.bin.gz"]);
+    const empty = capture("move/edge", []);
+    const missing = capture("move/lip", ["inputs.bin.gz", "walk.pb2trace"], true);
+    capture("scan/walk", ["walk.pb2trace", "windows.json"], true);
+    assert.deepEqual(valueCaptures(root), {
+      complete: [finished],
+      incomplete: [empty, failed, missing, running],
+    });
+  } finally {
+    rmSync(root, { recursive: true });
+  }
 });

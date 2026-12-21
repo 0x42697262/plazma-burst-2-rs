@@ -35,6 +35,7 @@ fn samples(line: u32) -> ReplayResult<Vec<Value>> {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
+    eprint!("{}", String::from_utf8_lossy(&output.stderr));
     let rows = String::from_utf8(output.stdout)?;
     rows.lines()
         .map(|row| Ok(serde_json::from_str(row)?))

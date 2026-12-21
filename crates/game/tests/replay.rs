@@ -14,6 +14,7 @@ fn samples(line: u32) -> Result<String, Box<dyn Error>> {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
+    eprint!("{}", String::from_utf8_lossy(&output.stderr));
     let rows = String::from_utf8(output.stdout)?;
     assert!(!rows.is_empty(), "No samples for line {line}");
     Ok(rows)

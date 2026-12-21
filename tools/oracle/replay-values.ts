@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { deserialize } from "node:v8";
 import assert from "node:assert/strict";
+import { valueCaptures } from "#oracle/captures";
 
 function load(path: string) {
   return deserialize(gunzipSync(readFileSync(path)));
@@ -134,129 +135,127 @@ function staticGlobals(inputs, line, skip) {
 const playerLines = new Set([33269, 33423, 2325, 17682, 17742, 17783, 23593, 19505, 19603,
   18745, 19042, 19245, 2193, 7259, 31646]);
 const line = Number(process.argv[2]);
-const roots = playerLines.has(line) ? ["crates/game/tests/fixtures", "target/player-values"] : ["crates/game/tests/fixtures", "target/physics-values"];
-for (const root of roots) {
-  for (const path of globSync(join(root, "**/inputs.bin.gz")).sort()) {
-    // Player fixtures hold only player lines; physics fixtures only physics lines.
-    if (root.startsWith("crates/") && playerLines.has(line) !== path.includes("/player-")) continue;
-    if (/\.(failed|incomplete)-/.test(path)) continue;
-    const directory = dirname(path);
-    if (root.startsWith("target/")) {
-      const manifest = join(directory, "manifest.json");
-      if (!globSync(manifest).length) continue;
-      if (!JSON.parse(readFileSync(manifest,"utf8")).complete) continue;
-    }
-    const inputs = load(path);
-    const group = inputs.get(line);
-    if (!group) continue;
-    const draws = line === 24281 ? physHitDraws(directory) : null;
-    const traced = line === 24281 ? staticGlobals(inputs, 19660, ["i3"]) : null;
-    const grid = line === 24281 || line === 19660 ? staticGlobals(inputs, 10348, []) : null;
-    const allOutputs = load(join(directory, "expected.bin.gz"));
-    const outputs = allOutputs.get(line);
-    assert.equal(group.pairs.length, outputs.length);
-    if (physicsLines.has(line)) {
-      const lite = staticGlobals(inputs, 336, []);
-      const grid = staticGlobals(inputs, 10348, []);
-      const traced = staticGlobals(inputs, 19660, ["i3"]);
-      const ticks = group.pairs.map(pair => pair.tick);
-      const draws = line === 25063 ? physHitDraws(directory) : null;
-      for (const [index, pair] of group.pairs.entries()) {
-        const result = outputs[index];
-        assert.equal(pair.ordinal, result.ordinal);
-        const tick = pair.tick;
-        const calls = line === 25063 || line === 25835
-          ? {
-            once: ticks.filter(value => value === tick).length === 1,
-            phys_hit: firstInTick(inputs, allOutputs, 24281, tick),
-            physics2: firstInTick(inputs, allOutputs, 25835, tick),
-            original_position: firstInTick(inputs, allOutputs, 4649, tick),
-          }
-          : line === 25773 ? pushCalls(inputs, allOutputs, tick) : null;
-        console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick,
-          complete: group.count === group.pairs.length && !group.incomplete,
-          lite, world: traced && grid && {...traced, ...grid}, calls,
-          draws: draws?.[tick] ?? null,
-          input: holeSample(group, pair.input), output: holeSample(group, result.output),
-          returned: decodeHoles(result.returned, result.returned.args[0])}));
-      }
-      continue;
-    }
-    if (playerLines.has(line)) {
-      // get_lite_phys is a call, not a recorded global: the setting is in the directory name.
-      const lite = /\d+-lite(\/|$)/.test(directory);
-      for (const [index, pair] of group.pairs.entries()) {
-        const result = outputs[index];
-        assert.equal(pair.ordinal, result.ordinal);
-        console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
-          complete: group.count === group.pairs.length && !group.incomplete, lite,
-          input: holeSample(group, pair.input), output: holeSample(group, result.output),
-          returned: decodeHoles(result.returned, result.returned.args[0])}));
-      }
-      continue;
-    }
+const fixtureRoot = "crates/game/tests/fixtures";
+const localRoot = playerLines.has(line) ? "target/player-values" : "target/physics-values";
+// Committed fixtures are always read; player fixtures hold only player lines.
+const fixtures = globSync(join(fixtureRoot, "*/inputs.bin.gz")).map(path => dirname(path))
+  .filter(directory => playerLines.has(line) === directory.includes("/player-")).sort();
+// Local captures may still be written by a running matrix: only finished ones are read.
+const local = valueCaptures(localRoot);
+console.error("replay-values " + line + ": " + (fixtures.length + local.complete.length) +
+  " captures read, " + local.incomplete.length + " incomplete skipped" +
+  local.incomplete.map(directory => "\n  skipped " + directory).join(""));
+for (const directory of [...fixtures, ...local.complete]) {
+  const inputs = load(join(directory, "inputs.bin.gz"));
+  const group = inputs.get(line);
+  if (!group) continue;
+  const draws = line === 24281 ? physHitDraws(directory) : null;
+  const traced = line === 24281 ? staticGlobals(inputs, 19660, ["i3"]) : null;
+  const grid = line === 24281 || line === 19660 ? staticGlobals(inputs, 10348, []) : null;
+  const allOutputs = load(join(directory, "expected.bin.gz"));
+  const outputs = allOutputs.get(line);
+  assert.equal(group.pairs.length, outputs.length);
+  if (physicsLines.has(line)) {
+    const lite = staticGlobals(inputs, 336, []);
+    const grid = staticGlobals(inputs, 10348, []);
+    const traced = staticGlobals(inputs, 19660, ["i3"]);
+    const ticks = group.pairs.map(pair => pair.tick);
+    const draws = line === 25063 ? physHitDraws(directory) : null;
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
-      const label = directory + "#" + pair.ordinal;
-
-      if (line === 23609) {
-        assert.deepEqual(result.returned.args, [["undefined"]], label);
-        function contact(graph) {
-          const globals = Object.fromEntries(group.globals.map((key, slot) =>
-            [names.get(key) ?? key, decode(graph, graph.globals[slot])]));
-          const [player, ...args] = graph.args.map(value => decode(graph, value));
-          return {globals, player, args};
+      const tick = pair.tick;
+      const calls = line === 25063 || line === 25835
+        ? {
+          once: ticks.filter(value => value === tick).length === 1,
+          phys_hit: firstInTick(inputs, allOutputs, 24281, tick),
+          physics2: firstInTick(inputs, allOutputs, 25835, tick),
+          original_position: firstInTick(inputs, allOutputs, 4649, tick),
         }
-        console.log(JSON.stringify({label, input: contact(pair.input), output: contact(result.output)}));
-        continue;
-      }
-      if (line === 24281) {
-        function hit(graph) {
-          return {globals: namedGlobals(group, graph), args: graph.args.map(value => decode(graph, value))};
-        }
-        console.log(JSON.stringify({label, directory, tick: pair.tick,
-          complete: group.count === group.pairs.length && !group.incomplete,
-          draws: draws?.[pair.tick] ?? null,
-          world: traced && grid && {...traced, ...grid},
-          input: hit(pair.input), output: hit(result.output),
-          returned: decode(result.returned, result.returned.args[0])}));
-        continue;
-      }
-      if (line === 19551 || line === 19660) {
-        const sample = graph => ({globals: namedGlobals(group, graph),
-          args: graph.args.map(value => decode(graph, value))});
-        console.log(JSON.stringify({label, grid, input: sample(pair.input),
-          output: sample(result.output),
-          returned: decode(result.returned, result.returned.args[0])}));
-        continue;
-      }
-      if (line === 10348) {
-        assert.deepEqual(pair.input.globals, result.output.globals, label);
-        assert.deepEqual(pair.input.objects, result.output.objects, label);
-        const globals = Object.fromEntries(group.globals.map((key, slot) =>
-          [names.get(key) ?? key, decode(pair.input, pair.input.globals[slot])]));
-        console.log(JSON.stringify({label, globals,
-          args: pair.input.args.map(value => decode(pair.input, value)),
-          exit: result.output.args.map(value => decode(result.output, value)),
-          returned: decode(result.returned, result.returned.args[0])}));
-        continue;
-      }
-      assert.deepEqual(pair.input, result.output, label);
-      if (line === 336) {
-        assert.equal(pair.input.args.length, 0);
-        assert.equal(group.globals.length, 1);
-        console.log(label, pair.input.globals[0], result.returned.args[0]);
-        continue;
-      }
-      if (line === 6896) {
-        assert.equal(pair.input.args.length, 4);
-        console.log(label, ...pair.input.args.map(bits), bits(result.returned.args[0]));
-        continue;
-      }
-      assert.equal(pair.input.args.length, 1);
-      assert.equal(group.globals.length, 0);
-      console.log(label, bits(pair.input.args[0]), bits(result.returned.args[0]));
+        : line === 25773 ? pushCalls(inputs, allOutputs, tick) : null;
+      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick,
+        complete: group.count === group.pairs.length && !group.incomplete,
+        lite, world: traced && grid && {...traced, ...grid}, calls,
+        draws: draws?.[tick] ?? null,
+        input: holeSample(group, pair.input), output: holeSample(group, result.output),
+        returned: decodeHoles(result.returned, result.returned.args[0])}));
     }
+    continue;
+  }
+  if (playerLines.has(line)) {
+    // get_lite_phys is a call, not a recorded global: the setting is in the directory name.
+    const lite = /\d+-lite(\/|$)/.test(directory);
+    for (const [index, pair] of group.pairs.entries()) {
+      const result = outputs[index];
+      assert.equal(pair.ordinal, result.ordinal);
+      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+        complete: group.count === group.pairs.length && !group.incomplete, lite,
+        input: holeSample(group, pair.input), output: holeSample(group, result.output),
+        returned: decodeHoles(result.returned, result.returned.args[0])}));
+    }
+    continue;
+  }
+  for (const [index, pair] of group.pairs.entries()) {
+    const result = outputs[index];
+    assert.equal(pair.ordinal, result.ordinal);
+    const label = directory + "#" + pair.ordinal;
+
+    if (line === 23609) {
+      assert.deepEqual(result.returned.args, [["undefined"]], label);
+      function contact(graph) {
+        const globals = Object.fromEntries(group.globals.map((key, slot) =>
+          [names.get(key) ?? key, decode(graph, graph.globals[slot])]));
+        const [player, ...args] = graph.args.map(value => decode(graph, value));
+        return {globals, player, args};
+      }
+      console.log(JSON.stringify({label, input: contact(pair.input), output: contact(result.output)}));
+      continue;
+    }
+    if (line === 24281) {
+      function hit(graph) {
+        return {globals: namedGlobals(group, graph), args: graph.args.map(value => decode(graph, value))};
+      }
+      console.log(JSON.stringify({label, directory, tick: pair.tick,
+        complete: group.count === group.pairs.length && !group.incomplete,
+        draws: draws?.[pair.tick] ?? null,
+        world: traced && grid && {...traced, ...grid},
+        input: hit(pair.input), output: hit(result.output),
+        returned: decode(result.returned, result.returned.args[0])}));
+      continue;
+    }
+    if (line === 19551 || line === 19660) {
+      const sample = graph => ({globals: namedGlobals(group, graph),
+        args: graph.args.map(value => decode(graph, value))});
+      console.log(JSON.stringify({label, grid, input: sample(pair.input),
+        output: sample(result.output),
+        returned: decode(result.returned, result.returned.args[0])}));
+      continue;
+    }
+    if (line === 10348) {
+      assert.deepEqual(pair.input.globals, result.output.globals, label);
+      assert.deepEqual(pair.input.objects, result.output.objects, label);
+      const globals = Object.fromEntries(group.globals.map((key, slot) =>
+        [names.get(key) ?? key, decode(pair.input, pair.input.globals[slot])]));
+      console.log(JSON.stringify({label, globals,
+        args: pair.input.args.map(value => decode(pair.input, value)),
+        exit: result.output.args.map(value => decode(result.output, value)),
+        returned: decode(result.returned, result.returned.args[0])}));
+      continue;
+    }
+    assert.deepEqual(pair.input, result.output, label);
+    if (line === 336) {
+      assert.equal(pair.input.args.length, 0);
+      assert.equal(group.globals.length, 1);
+      console.log(label, pair.input.globals[0], result.returned.args[0]);
+      continue;
+    }
+    if (line === 6896) {
+      assert.equal(pair.input.args.length, 4);
+      console.log(label, ...pair.input.args.map(bits), bits(result.returned.args[0]));
+      continue;
+    }
+    assert.equal(pair.input.args.length, 1);
+    assert.equal(group.globals.length, 0);
+    console.log(label, bits(pair.input.args[0]), bits(result.returned.args[0]));
   }
 }
