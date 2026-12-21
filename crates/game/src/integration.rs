@@ -127,6 +127,9 @@ pub struct Water {
     pub wah: Vec<f64>,
     /// Friction flags; read at `ainwater_shape`, which can be `-1`.
     pub wa_friction: Vec<ScriptValue>,
+    /// Damage per tick to a character whose toe is in the water,
+    /// `wadamage`.
+    pub wadamage: Vec<f64>,
 }
 
 /// Milliseconds an emptied hash cell is kept after its last lookup.

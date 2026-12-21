@@ -90,3 +90,6 @@ pub mod surroundings;
 
 #[cfg(feature = "physics")]
 pub mod motion;
+
+#[cfg(feature = "physics")]
+pub mod water;

@@ -41,6 +41,10 @@ names.set("$pо1НО", "fire_pending");
 // The fire button a bot held before its control block, a let of PlayerLogic's
 // loop body (frame2.js:33958); bot_control.rs calls it was_firing.
 names.set("$АеpOМТ", "was_firing");
+// The water's friction, a var of PlayerLogic (frame2.js:36301) that later
+// blocks read; Flash names it water_friction (MainTimeline.as:32474) and
+// player_logic.rs keeps it in Frame under that name.
+names.set("$0с0Мlс", "water_friction");
 
 function decode(graph, value) {
   if (!Array.isArray(value)) return value;

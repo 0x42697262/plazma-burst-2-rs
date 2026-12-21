@@ -1714,6 +1714,7 @@ fn fire_arrays<'world>(
         ("pushtoy", &mut world.pushers.pushtoy),
         ("pushstab", &mut world.pushers.pushstab),
         ("pushdamage", &mut world.pushers.pushdamage),
+        ("wadamage", &mut world.water.wadamage),
     ]
 }
 
@@ -2145,6 +2146,21 @@ fn replay_update_motion() -> ReplayResult<()> {
     assert!(replayed.count > 0, "no motion snapshots");
     eprintln!(
         "replay_update_motion: {} samples from {:?}, events {:?}",
+        replayed.count, replayed.scenes, replayed.owed
+    );
+    Ok(())
+}
+
+/// Water, facing and aim (frame2.js:36300–36385), for each living
+/// character of the finished scenes in each sampled tick, with the local
+/// `water_friction` it sets. Its draws are the water damage's and those
+/// of the hurt it calls.
+#[test]
+fn replay_update_water_and_aim() -> ReplayResult<()> {
+    let replayed = replay_world_block(36300, pb2_game::water::update_water_and_aim)?;
+    assert!(replayed.count > 0, "no water snapshots");
+    eprintln!(
+        "replay_update_water_and_aim: {} samples from {:?}, events {:?}",
         replayed.count, replayed.scenes, replayed.owed
     );
     Ok(())

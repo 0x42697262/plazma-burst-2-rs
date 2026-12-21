@@ -19,6 +19,7 @@ use crate::region::{Region, Trigger, UseTarget};
 use crate::script_value::{ScriptValue, read, write};
 use crate::surroundings::update_surroundings;
 use crate::trace::{ThinRectangles, trace_line_f_nopushers};
+use crate::water::update_water_and_aim;
 use core::f64::consts::PI;
 use pb2_js_number::{js_atan2, js_cos, js_sin, js_sqrt};
 
@@ -120,6 +121,11 @@ struct Frame {
     /// The local `$АеpOМТ`, the bot's fire button before its control
     /// cleared it; `var` at 33958 and read at 34986 in the same block.
     was_firing: bool,
+    /// The local `$0с0Мlс`, Flash `water_friction`: `true` (`var` at
+    /// frame2.js:36301), or the friction of the water the toe is in
+    /// (36311), read at 36937 and 37312 by the same player. Set before
+    /// those reads on every path that reaches them.
+    water_friction: ScriptValue,
 }
 
 impl Frame {
@@ -138,6 +144,7 @@ impl Frame {
             correction_distance: f64::NAN,
             effect_index: ScriptValue::Undefined,
             was_firing: false,
+            water_friction: ScriptValue::Undefined,
         }
     }
 }
@@ -158,12 +165,12 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 /// throw on a missing object.
 ///
 /// # Incomplete
-/// Not translated yet: frame2.js:36300–37835 (the rest of the visible
-/// branch: water, aiming, standing, jumping, crouch, ragdoll
+/// Not translated yet: frame2.js:36386–37835 (the rest of the visible
+/// branch: standing, jumping, crouch, ragdoll
 /// and limp, stability, swords and blade poses, aiming), and the trigger
 /// executor `$pАTIТ` (game/scripts/actions.js:47–6504), which a region
 /// would run at frame2.js:33818, a death at 35405 and a gun's `onshot` at
-/// 35540. Each visible player runs lines 33276–36298 and then nothing
+/// 35540. Each visible player runs lines 33276–36385 and then nothing
 /// further; a region, a death or a shot that would run a trigger makes
 /// this return `None`. `date_now` is the value of `getTimer()`, which is
 /// `Date.now()` (flash.js:3625).
@@ -351,12 +358,12 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     Some(())
 }
 
-/// Visible branch, translated up to frame2.js:36298.
+/// Visible branch, translated up to frame2.js:36385.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
 ///
 /// # Incomplete
-/// Lines 36300–37484 of the living branch ([`update_living_player`])
+/// Lines 36386–37484 of the living branch ([`update_living_player`])
 /// and 37485–37835 after it are not translated.
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
 fn update_visible_player(
@@ -401,7 +408,7 @@ fn update_visible_player(
     }
     update_surroundings(state, world, events, frame.player_index, date_now)?;
     if character(state, world)?.hea > 0.0 {
-        update_living_player(state, world, events, date_now)?;
+        update_living_player(state, world, events, frame, date_now)?;
     }
     Some(())
 }
@@ -412,15 +419,24 @@ fn update_visible_player(
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:36010–37484
 ///
 /// # Incomplete
-/// Lines 36300–37484 are not translated: the character runs the step and
-/// contacts (36015–36298) only.
+/// Lines 36386–37484 are not translated: the character runs the step and
+/// contacts (36015–36298) and the water and aim (36300–36385) only.
 fn update_living_player(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
+    frame: &mut Frame,
     date_now: f64,
 ) -> Option<()> {
-    update_motion(state, world, events, date_now)
+    update_motion(state, world, events, date_now)?;
+    update_water_and_aim(
+        state,
+        world,
+        events,
+        frame.player_index,
+        date_now,
+        &mut frame.water_friction,
+    )
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
