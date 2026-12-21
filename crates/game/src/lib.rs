@@ -93,3 +93,21 @@ pub mod motion;
 
 #[cfg(feature = "physics")]
 pub mod water;
+
+#[cfg(feature = "physics")]
+pub mod standing;
+
+#[cfg(feature = "physics")]
+pub mod player_push;
+
+#[cfg(feature = "physics")]
+pub mod torso;
+
+#[cfg(feature = "physics")]
+pub mod stride;
+
+#[cfg(feature = "physics")]
+pub mod walk;
+
+#[cfg(feature = "physics")]
+pub mod airborne_legs;

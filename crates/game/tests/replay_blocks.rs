@@ -11,7 +11,7 @@
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
 use pb2_game::atom::World;
-use pb2_game::contact::{Events, Hit, Player, State, Subject};
+use pb2_game::contact::{Event, Events, Hit, Player, State, Subject};
 use pb2_game::gun_script::CanShootScript;
 use pb2_game::integration::Gun;
 use pb2_game::region::UseTarget;
@@ -276,6 +276,13 @@ fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
         ("respawns", Slot::Number(&mut player.respawns)),
         ("defih", Slot::Number(&mut player.defih)),
         ("lastshot", Slot::Hit(&mut player.lastshot)),
+        ("waiting", Slot::Number(&mut player.waiting)),
+        ("idle_phase", Slot::Number(&mut player.idle_phase)),
+        ("moving_speed", Slot::Number(&mut player.moving_speed)),
+        (
+            "step_sound_phase",
+            Slot::Number(&mut player.step_sound_phase),
+        ),
     ]
 }
 
@@ -1598,6 +1605,9 @@ fn fire_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
         ("game_scale", &mut state.game_scale),
         ("gravity", &mut state.gravity),
         ("sitmax", &mut state.sitmax),
+        ("normal_spine_length", &mut state.normal_spine_length),
+        ("u2", &mut state.u2),
+        ("normal_shoulder_length", &mut state.normal_shoulder_length),
         ("player_width", &mut state.player_width),
         ("fall_impact_height", &mut state.fall_impact_height),
         (
@@ -1648,6 +1658,7 @@ fn fire_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
 fn fire_flags(state: &mut State) -> Vec<(&'static str, &mut bool)> {
     vec![
         ("mp_mode", &mut state.mp_mode),
+        ("global_collision", &mut state.global_collision),
         ("mp_spectator", &mut state.mp_spectator),
         ("mp_favor_the_shooter", &mut state.mp_favor_the_shooter),
         ("nextpulf", &mut state.nextpulf),
@@ -2166,6 +2177,25 @@ fn replay_update_water_and_aim() -> ReplayResult<()> {
     Ok(())
 }
 
+/// Standing (frame2.js:36386–36900), for each living character of the
+/// finished scenes in each sampled tick: the crouch, the sway, the body
+/// and head poses, the legs on foot, in the air, jumping and walking with
+/// the step sounds' draws. Every sample is stable and alone in its map,
+/// so the push, the fall from the toe, the loss at speed and the fallen
+/// branch are pinned by hand in `player_standing.rs`.
+#[test]
+fn replay_update_standing() -> ReplayResult<()> {
+    let replayed = replay_world_block(36386, |state, world, events, index, _, _| {
+        pb2_game::standing::update_standing(state, world, events, index)
+    })?;
+    assert!(replayed.count > 0, "no standing snapshots");
+    eprintln!(
+        "replay_update_standing: {} samples from {:?}, events {:?}",
+        replayed.count, replayed.scenes, replayed.owed
+    );
+    Ok(())
+}
+
 /// Replay a block of `PlayerLogic` whose samples record its callees'
 /// globals: every recorded global is loaded by name, the block runs, and
 /// every global is compared after it.
@@ -2334,6 +2364,7 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
             let kind = name.split('(').next().unwrap_or_default().to_owned();
             *owed.entry(kind).or_default() += 1;
         }
+        let sound = sound_after(input, &events)?;
         let character_slot = state.mc.ok_or("mc")?;
         for (key, expected) in output {
             let before = field(input, key)?;
@@ -2446,6 +2477,17 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
                         contact_vehicle_slots,
                     )?,
                     "doors" => Value::Array(state.doors.iter().map(door_json).collect()),
+                    "last_channel" => {
+                        sound.map_or_else(|| before.clone(), |sound| hex(sound.channel))
+                    }
+                    "smod" => sound.map_or_else(
+                        || before.clone(),
+                        |sound| hex_or_undefined(sound.right_volume),
+                    ),
+                    "smod2" => sound.map_or_else(
+                        || before.clone(),
+                        |sound| hex_or_undefined(sound.left_volume),
+                    ),
                     "tracep" => hex(f64::from(u32::try_from(state.tracep)?)),
                     "water_friction" => script_json(water_friction),
                     EFFECT_KINDS => common_keys(&label, before, expected)?,
@@ -2497,6 +2539,70 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
         owed,
         scenes,
     })
+}
+
+/// The sound globals `play_sound` (frame2.js:3652–3722) writes: the
+/// channel `last_channel` and the stereo volumes `smod` and `smod2`.
+#[derive(Debug, Clone, Copy)]
+struct SoundGlobals {
+    channel: f64,
+    right_volume: f64,
+    left_volume: f64,
+}
+
+/// The sound globals after the block's [`Event::PlaySound`] events: with
+/// sound on (`nonmute`) and the game visible, each call sets the two
+/// volumes from the sound's screen position and takes the next of
+/// `max_channels` channels. Only the sound functions read them, so the
+/// crate leaves them to the player of the event; `None` where the sample
+/// records no channel.
+fn sound_after(input: &Value, events: &Events) -> ReplayResult<Option<SoundGlobals>> {
+    let Some(recorded) = input.get("last_channel") else {
+        return Ok(None);
+    };
+    let mut sound = SoundGlobals {
+        channel: number(recorded)?,
+        right_volume: number_or_undefined(field(input, "smod")?)?,
+        left_volume: number_or_undefined(field(input, "smod2")?)?,
+    };
+    let is_playing = input.get("nonmute").and_then(Value::as_bool) == Some(true)
+        && input
+            .get("game")
+            .and_then(|game| game.get("visible"))
+            .and_then(Value::as_bool)
+            == Some(true);
+    if !is_playing {
+        return Ok(Some(sound));
+    }
+    let limit = number(field(input, "max_channels")?)?;
+    let face = number(field(input, "dist_to_face")?)?;
+    let scale = number(field(input, "game_scale")?)?;
+    let game = field(input, "game")?;
+    let game_horizontal = number(field(game, "position_horizontal")?)?;
+    let game_vertical = number(field(game, "position_vertical")?)?;
+    let distance = |horizontal: f64, vertical: f64| {
+        pb2_js_number::js_sqrt(horizontal * horizontal + vertical * vertical + face * face)
+    };
+    for event in &events.0 {
+        if let Event::PlaySound(_, horizontal, vertical) = *event {
+            let screen_vertical = vertical * scale + game_vertical - 200.0;
+            sound.right_volume = face
+                / distance(
+                    horizontal * scale + game_horizontal - 400.0 - 300.0,
+                    screen_vertical,
+                );
+            sound.left_volume = face
+                / distance(
+                    horizontal * scale + game_horizontal - 400.0 + 300.0,
+                    screen_vertical,
+                );
+            sound.channel += 1.0;
+            if sound.channel >= limit {
+                sound.channel = 0.0;
+            }
+        }
+    }
+    Ok(Some(sound))
 }
 
 /// The recorded gun `mc2` becomes in the block: `guns[gun]` before it.

@@ -34,12 +34,15 @@ fn character(index: f64) -> Player {
     }
 }
 
+/// The atoms sit at the characters' position (50, 100): a character of
+/// stability 0 takes its toe's position and its legs' height
+/// (frame2.js:36882–36883), which leaves it in place.
 fn world(players: u32, place: Region) -> World {
     let zeros = vec![0.0; ATOMS];
     World {
         atoms: Atoms {
-            ax: zeros.clone(),
-            ay: zeros.clone(),
+            ax: vec![50.0; ATOMS],
+            ay: vec![100.0; ATOMS],
             atox: zeros.clone(),
             atoy: zeros,
             ..Atoms::default()

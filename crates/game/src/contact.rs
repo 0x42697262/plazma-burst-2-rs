@@ -697,6 +697,22 @@ pub struct Player {
     pub voice_dying_lines: f64,
     /// Respawns in this match, the property `respawns`, sent with a heal.
     pub respawns: f64,
+    /// Phase of the body's sway, `waiting`: 0 at creation
+    /// (frame2.js:7760), advanced by 0.1 per tick and wrapped at 2π while
+    /// the character stands (36616–36618).
+    pub waiting: f64,
+    /// Phase of the legs' cycle, the property `$AА11с` (Flash
+    /// `idle_phase`): 0 at creation (7696), moved by the walk (36746,
+    /// 36800).
+    pub idle_phase: f64,
+    /// Walking speed of the keys, the property `$еМIMО` (Flash
+    /// `moving_speed`): 0 at creation (7697), set every tick the
+    /// character is stable (36712–36734).
+    pub moving_speed: f64,
+    /// Phase of the step sounds, the property `$сlОI0` (Flash
+    /// `step_sound_phase`): 0 at creation (7688), moved by the walk and
+    /// wrapped at ±π with a step sound (36804–36846).
+    pub step_sound_phase: f64,
 }
 
 /// The shot position and angle the server sent for a remote player,
@@ -1177,6 +1193,18 @@ pub struct State {
     pub g_minx: f64,
     /// Right edge of the map, `g_maxx`.
     pub g_maxx: f64,
+    /// Characters push each other apart, `$рOНpе` (Flash
+    /// `global_collision`): `true` from the map loader (frame2.js:10529)
+    /// until a trigger of kind 453 sets it (actions.js:5011).
+    pub global_collision: bool,
+    /// Length from toe to body of a character of scale 1, `$1ерТc` (Flash
+    /// `normal_spine_length`), 23 where it is declared (frame2.js:363)
+    /// and never assigned again.
+    pub normal_spine_length: f64,
+    /// Length from body to head of a character of scale 1, `$TОOАН`
+    /// (Flash `normal_shoulder_length`), 4 where it is declared
+    /// (frame2.js:364) and never assigned again.
+    pub normal_shoulder_length: f64,
 }
 
 impl State {

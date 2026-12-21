@@ -6,7 +6,7 @@ Each obfuscated identifier of `game/scripts/frame2.js` and the Rust name it gets
 name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks HTML5-only code.
 "In Rust" lists doc comments that cite the identifier as `Original:`.
 
-1198 identifiers.
+1200 identifiers.
 
 ## Functions (201)
 
@@ -18,7 +18,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$0pHАс` | `connect` | Connect | frame2.js:7128 | MainTimeline.as:9650 | automatic | — |
 | `$0АO0o` | `trace_line_f_nopushers` | TraceLineF_nopushers | frame2.js:18935 | MainTimeline.as:17399 | automatic | crates/game/src/trace.rs:291 |
 | `$0АeT0М` | `explosion_sound_barrel` | ExplosionSoundBarrel | frame2.js:17464 | MainTimeline.as:16757 | automatic | — |
-| `$0Мpеol` | `player_logic` | PlayerLogic | frame2.js:33269 | MainTimeline.as:29656 | automatic | crates/game/src/player_logic.rs:178 |
+| `$0Мpеol` | `player_logic` | PlayerLogic | frame2.js:33269 | MainTimeline.as:29656 | automatic | crates/game/src/player_logic.rs:179 |
 | `$0Н0Тl` | `wake_up_atom` | WakeUpAtom | frame2.js:7065 | MainTimeline.as:9593 | automatic | crates/game/src/atom_life.rs:53 |
 | `$0Оо1р` | `on_enter_frame_alt` | onEnterFrame_alt | frame2.js:1054 | MainTimeline.as:5681 | automatic | — |
 | `$0ТсTо` | `create_point` | CreatePoint | frame2.js:6990 | MainTimeline.as:9528 | manual | crates/game/src/projectile.rs:72 |
@@ -207,14 +207,14 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$ср1О0` | `r2` | r2 | frame2.js:28191 | MainTimeline.as:25778 | automatic | — |
 | `$ссссol` | `sync_projectile_create` | — | frame2.js:31576 | — | manual | crates/game/src/projectile.rs:310 |
 | `ChatNewMsg` | `chat_new_msg` | ChatNewMsg | frame2.js:19774 | MainTimeline.as:18273 | automatic | — |
-| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1238 |
+| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1266 |
 | `decode` | `decode` | decode | frame2.js:1158 | MainTimeline.as:5707 | automatic | — |
 | `lib` | `lib` | lib | frame2.js:4370 | MainTimeline.as:7946 | automatic | — |
 | `limit` | `limit` | limit | frame2.js:23599 | MainTimeline.as:21906 | automatic | crates/game/src/physics.rs:5 |
 | `mouseMoveHandler` | `mouse_move_handler` | mouseMoveHandler | frame2.js:3808 | MainTimeline.as:7941 | automatic | — |
 | `replace` | `replace` | replace | frame2.js:3633 | MainTimeline.as:7812 | automatic | — |
 
-## Globals (525)
+## Globals (527)
 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
@@ -269,6 +269,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$1МIОc` | `surf_lnk` | surf_lnk | frame2.js:4826 | MainTimeline.as:2501 | automatic | — |
 | `$1НeOO` | `timeshift` | timeshift | frame2.js:4753 | MainTimeline.as:2465 | automatic | — |
 | `$1еНсН` | `near_box_bsp_width` | NearBoxBSP_width | frame2.js:10291 | MainTimeline.as:2657 | automatic | — |
+| `$1ерТc` | `normal_spine_length` | normal_spine_length | frame2.js:363 | MainTimeline.as:825 | manual | — |
 | `$1р0oe` | `global_fall_sensitivity_mult` | GLOBAL_FALL_SENSITIVITY_MULT | frame2.js:385 | MainTimeline.as:853 | automatic | — |
 | `$1сlHср` | `exp_titles` | exp_titles | frame2.js:43813 | MainTimeline.as:2963 | automatic | — |
 | `$1сpAe` | `flakes_letitsnow` | flakes_letitsnow | frame2.js:5726 | MainTimeline.as:2615 | automatic | — |
@@ -664,6 +665,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$рHoеH` | `flare_power` | flare_power | frame2.js:4525 | MainTimeline.as:2259 | automatic | — |
 | `$рHоеН` | `skin_model` | skin_model | frame2.js:2475 | MainTimeline.as:1291 | automatic | — |
 | `$рHсpT` | `pres_right` | pres_right | frame2.js:1221 | MainTimeline.as:987 | automatic | — |
+| `$рOНpе` | `global_collision` | global_collision | frame2.js:10505 | MainTimeline.as:795 | manual | — |
 | `$рOрlоI` | `hurt_i4` | hurt_i4 | frame2.js:15580 | MainTimeline.as:2729 | automatic | — |
 | `$рcAeH` | `bgh` | bgh | frame2.js:4508 | MainTimeline.as:2237 | automatic | — |
 | `$рcpоНА` | `phys_stress` | phys_stress | frame2.js:25001 | MainTimeline.as:2831 | automatic | — |
