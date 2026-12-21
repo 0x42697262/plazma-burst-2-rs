@@ -753,7 +753,7 @@ game/scripts/frame2.js	20780	0	23591	$МOpТI1	mp_get_done	names/map.jsonl autom
 game/scripts/frame2.js	23571	11	23579								
 game/scripts/frame2.js	23593	0	23597	$TTМсcН	morph_with_time_scale	names/map.jsonl automatic	crates/game/src/bone.rs::morph_with_time_scale				
 game/scripts/frame2.js	23599	0	23606	limit	limit	names/map.jsonl automatic					
-game/scripts/frame2.js	23609	0	24107	Collision	collision	names/map.jsonl automatic	crates/game/src/contact.rs::collision		replay_collision (2288 snapshots)		
+game/scripts/frame2.js	23609	0	24107	Collision	collision	names/map.jsonl automatic	crates/game/src/contact.rs::collision		replay_collision (2288 snapshots, 4 through hurt or turn_bone)		
 game/scripts/frame2.js	24108	0	24125	$ОTсcО	update_team_color	names/map.jsonl automatic					
 game/scripts/frame2.js	24126	0	24272	$AOеоО	spawn_player_immediately	names/map.jsonl automatic					
 game/scripts/frame2.js	24281	0	24928	$pllсTc	phys_hit	names/map.jsonl automatic	crates/game/src/phys_hit.rs::phys_hit		replay_phys_hit (808 snapshots)		

@@ -133,11 +133,23 @@ function physicsDraws(directory) {
   });
 }
 
-// Date.now() is a call, not a recorded global. Physics receives the loop's
-// time stamp as its argument; hurt reads the clock in the same tick.
+// Date.now() is a call, not a recorded global. Captures since the sampler
+// records it (sample-values.ts) carry the value read at the call's entry;
+// older ones fall back to the loop's time stamp, which physics receives as
+// its argument: virtual time stands still while one tick runs.
 function tickClock(inputs, tick) {
   const physics = inputs.get(25063)?.pairs.find(pair => pair.tick === tick);
   return physics ? holeSample(inputs.get(25063), physics.input).args[0] : null;
+}
+
+function hexOf(value: number) {
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, value);
+  return view.getBigUint64(0).toString(16).padStart(16, "0");
+}
+
+function callClock(inputs, pair) {
+  return typeof pair.input.clock === "number" ? hexOf(pair.input.clock) : tickClock(inputs, pair.tick);
 }
 
 function namedGlobals(group, graph) {
@@ -160,9 +172,23 @@ function physHitDraws(directory) {
   return siteDraws(directory, [24477, 24632]);
 }
 
-// Collision's flow_at arguments, frame2.js:23829, 23831, 23956 and 23958.
+// Collision's flow_at arguments, frame2.js:23829, 23831, 23956 and 23958,
+// and the pain lines of the hurt it calls (16875). Physics runs before
+// player_logic, so a pain line drawn before the first draw of player_logic
+// (33902) or of Collision belongs to physics, as in physicsDraws.
 function collisionDraws(directory) {
-  return siteDraws(directory, [23829, 23831, 23956, 23958]);
+  const [trace] = globSync(join(directory, "*.pb2trace"));
+  if (!trace) return null;
+  const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
+  const site = origin => Number(origin.split(":")[1]);
+  const own = new Set([23829, 23831, 23956, 23958]);
+  const later = new Set([33902, ...own]);
+  return observation.ticks.map(tick => {
+    const origins = tick.expected.origins;
+    const start = origins.findIndex(origin => later.has(site(origin)));
+    return tick.input.draws.filter((_, index) => own.has(site(origins[index])) ||
+      (site(origins[index]) === 16875 && start >= 0 && index > start));
+  });
 }
 
 // World boxes, doors and grid; every sample of the readers in a directory must agree.
@@ -182,11 +208,14 @@ function staticGlobals(inputs, line, skip) {
 const playerLines = new Set([33269, 33423, 2325, 17682, 17742, 17783, 23593, 19505, 19603,
   18745, 19042, 19245, 2193, 7259, 31646]);
 const line = Number(process.argv[2]);
+// "physics" reads a player line from the physics captures, which sample the
+// callees of Collision too.
+const fromPhysics = process.argv[3] === "physics";
 const fixtureRoot = "crates/game/tests/fixtures";
-const localRoot = playerLines.has(line) ? "target/player-values" : "target/physics-values";
+const localRoot = playerLines.has(line) && !fromPhysics ? "target/player-values" : "target/physics-values";
 // Committed fixtures are always read; player fixtures hold only player lines.
 const fixtures = globSync(join(fixtureRoot, "*/inputs.bin.gz")).map(path => dirname(path))
-  .filter(directory => playerLines.has(line) === directory.includes("/player-")).sort();
+  .filter(directory => (playerLines.has(line) && !fromPhysics) === directory.includes("/player-")).sort();
 // Local captures may still be written by a running matrix: only finished ones are read.
 const local = valueCaptures(localRoot);
 console.error("replay-values " + line + ": " + (fixtures.length + local.complete.length) +
@@ -226,7 +255,7 @@ for (const directory of [...fixtures, ...local.complete]) {
       console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick,
         complete: group.count === group.pairs.length && !group.incomplete,
         lite, world: traced && grid && {...traced, ...grid}, calls,
-        draws: draws?.[tick] ?? null, clock: tickClock(inputs, tick),
+        draws: draws?.[tick] ?? null, clock: callClock(inputs, pair),
         input: holeSample(group, pair.input), output: holeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));
     }
@@ -240,7 +269,7 @@ for (const directory of [...fixtures, ...local.complete]) {
       assert.equal(pair.ordinal, result.ordinal);
       console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete, lite,
-        input: holeSample(group, pair.input), output: holeSample(group, result.output),
+        clock: callClock(inputs, pair), input: holeSample(group, pair.input), output: holeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));
     }
     continue;
@@ -260,7 +289,7 @@ for (const directory of [...fixtures, ...local.complete]) {
       }
       console.log(JSON.stringify({label, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete,
-        draws: draws?.[pair.tick] ?? null,
+        draws: draws?.[pair.tick] ?? null, clock: callClock(inputs, pair),
         world: traced && grid && {...traced, ...grid},
         input: contact(pair.input), output: contact(result.output)}));
       continue;
@@ -271,7 +300,7 @@ for (const directory of [...fixtures, ...local.complete]) {
       }
       console.log(JSON.stringify({label, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete,
-        draws: draws?.[pair.tick] ?? null,
+        draws: draws?.[pair.tick] ?? null, clock: callClock(inputs, pair),
         world: traced && grid && {...traced, ...grid},
         input: hit(pair.input), output: hit(result.output),
         returned: decode(result.returned, result.returned.args[0])}));

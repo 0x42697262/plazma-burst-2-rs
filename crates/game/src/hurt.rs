@@ -83,7 +83,8 @@ fn jolt(state: &State, atoms: &mut Atoms, player: &Player, power: f64) -> Option
 }
 
 /// React to a hit on the character `player_index` with strength `power`
-/// (1 by default in the original). Returns `None` where the original would
+/// (1 by default in the original). `date_now` is the value `Date.now()`
+/// returns during the call, supplied by the caller. Returns `None` where the original would
 /// throw on a missing character or write outside the atom arrays, or where
 /// a random draw is missing.
 ///
@@ -105,6 +106,7 @@ pub fn hurt(
     events: &mut Events,
     player_index: f64,
     power: f64,
+    date_now: f64,
 ) -> Option<()> {
     let mut power = power;
     let index = slot(player_index)?;
@@ -129,7 +131,7 @@ pub fn hurt(
                 player.alpha = GHOST_HURT_ALPHA;
             }
         }
-        if state.date_now > player.voice_quiet_until {
+        if date_now > player.voice_quiet_until {
             if player.voice_hurt_lines > 0.0 {
                 let line = js_floor(state.random()? * player.voice_hurt_lines);
                 events.say(player_index, line);

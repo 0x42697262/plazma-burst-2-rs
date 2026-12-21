@@ -21,6 +21,13 @@ test("numeric payloads and missing elements survive graph capture", () => {
   }]);
 });
 
+test("every sample records the clock the call reads", () => {
+  const before = Date.now();
+  const result = sampleValues([], [], []);
+  assert.equal(typeof result.clock, "number");
+  assert.ok(result.clock >= before && result.clock <= Date.now());
+});
+
 test("cycles are references and getters are never invoked", () => {
   const object = { get unsafe() { throw Error("getter invoked"); } };
   object.link = object;

@@ -1187,7 +1187,7 @@ fn replay_physics() -> ReplayResult<()> {
             }
             load_missing(&known, globals(pain, "input")?, &mut state, &mut world)?;
         }
-        state.date_now = number(field(&sample, "clock")?)?;
+        let date_now = number(field(&sample, "clock")?)?;
         let corrections = field(calls, "original_position")?;
         if !corrections.is_null() {
             load_missing(
@@ -1211,6 +1211,7 @@ fn replay_physics() -> ReplayResult<()> {
             &mut world,
             &mut events,
             argument(&sample, "input", 0)?,
+            date_now,
         )
         .ok_or_else(|| format!("{label} missing object, geometry or random draw"))?;
         assert!(
@@ -1223,8 +1224,7 @@ fn replay_physics() -> ReplayResult<()> {
             let kind = name.split('(').next().unwrap_or_default().to_owned();
             if matches!(
                 event,
-                Event::Hurt(..)
-                    | Event::IncBadge(..)
+                Event::IncBadge(..)
                     | Event::Say(..)
                     | Event::MakeDying(..)
                     | Event::HurtNopain(..)
@@ -1329,7 +1329,7 @@ fn replay_hurt() -> ReplayResult<()> {
         let mut world = World::default();
         let input = globals(&sample, "input")?;
         load(input, &mut state, &mut world)?;
-        state.date_now = number(field(&sample, "clock")?)?;
+        let date_now = number(field(&sample, "clock")?)?;
         state.draws = std::mem::take(queue);
         let player_index = argument(&sample, "input", 0)?;
         let power = if arguments(&sample, "input")?.get(1).is_none_or(is_undefined) {
@@ -1345,6 +1345,7 @@ fn replay_hurt() -> ReplayResult<()> {
             &mut events,
             player_index,
             power,
+            date_now,
         );
         *queue = std::mem::take(&mut state.draws);
         result.ok_or_else(|| format!("{label} missing character, atom or random draw"))?;

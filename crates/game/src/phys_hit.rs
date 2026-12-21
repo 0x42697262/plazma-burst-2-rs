@@ -60,7 +60,8 @@ fn is_zero(flag: Option<&Option<f64>>) -> bool {
     matches!(flag, Some(Some(number)) if *number == 0.0)
 }
 
-/// Resolve one atom against one box. Returns `None` where the original
+/// Resolve one atom against one box. `date_now` is passed to [`hurt`].
+/// Returns `None` where the original
 /// would throw on a missing object, or where geometry or random draws are
 /// missing.
 ///
@@ -78,6 +79,7 @@ pub fn phys_hit(
     world: &mut World,
     obstacle: &Obstacle,
     events: &mut Events,
+    date_now: f64,
 ) -> Option<()> {
     let is_near = obstacle.sweep_right >= obstacle.left
         && obstacle.sweep_left <= obstacle.left + obstacle.width
@@ -575,6 +577,7 @@ pub fn phys_hit(
                             events,
                             owner,
                             DEFAULT_HURT_POWER,
+                            date_now,
                         )?;
                         if owner == state.mp_myid {
                             events.hurt_my_player(

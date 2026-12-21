@@ -21,7 +21,7 @@ pub struct Door {
 }
 
 /// Parallel arrays and cell lists used to select nearby world boxes.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct SpatialIndex {
     /// Left edges by box index.
     pub boxx: Vec<f64>,

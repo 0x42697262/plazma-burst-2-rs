@@ -4,10 +4,17 @@
 use std::{error::Error, path::Path, process::Command};
 
 fn samples(line: u32) -> Result<String, Box<dyn Error>> {
+    samples_from(line, &[])
+}
+
+/// Samples of `line`; `options` are passed on to replay-values.ts, such as
+/// `physics` to read a player line from the physics captures.
+fn samples_from(line: u32, options: &[&str]) -> Result<String, Box<dyn Error>> {
     let output = Command::new("node")
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
         .arg("tools/oracle/replay-values.ts")
         .arg(line.to_string())
+        .args(options)
         .output()?;
     assert!(
         output.status.success(),
@@ -196,6 +203,16 @@ fn optional_number(value: &Value) -> ReplayResult<Option<f64>> {
     Ok(Some(number(value)?))
 }
 
+fn key_of(sample: &Value) -> ReplayResult<(String, u64)> {
+    Ok((
+        field(sample, "directory")?
+            .as_str()
+            .ok_or("missing directory")?
+            .to_owned(),
+        field(sample, "tick")?.as_u64().ok_or("missing tick")?,
+    ))
+}
+
 fn compare_number(
     label: &str,
     field_name: &str,
@@ -211,16 +228,214 @@ fn compare_number(
     Ok(())
 }
 
+/// Samples of `line` keyed by directory and tick, in call order.
+fn by_tick(rows: &str) -> ReplayResult<BTreeMap<(String, u64), Vec<Value>>> {
+    let mut groups: BTreeMap<(String, u64), Vec<Value>> = BTreeMap::new();
+    for row in rows.lines() {
+        let sample: Value = serde_json::from_str(row)?;
+        let key = (
+            field(&sample, "directory")?
+                .as_str()
+                .ok_or("missing directory")?
+                .to_owned(),
+            field(&sample, "tick")?.as_u64().ok_or("missing tick")?,
+        );
+        groups.entry(key).or_default().push(sample);
+    }
+    Ok(groups)
+}
+
+fn same_number(value: &Value, expected: f64) -> bool {
+    number(value).is_ok_and(|actual| actual.to_bits() == expected.to_bits())
+}
+
+/// The state Collision's own snapshot leaves out, for the calls that reach
+/// `hurt` or `turn_bone`: the `hurt` sample of the same tick and player
+/// and the two `turn_bone` calls on the legs with strength 1 at
+/// frame2.js:23999–24000, recorded by the physics captures.
+struct Callees<'data> {
+    hurt: Option<&'data Value>,
+    legs: Option<(&'data Value, &'data Value)>,
+}
+
+impl<'data> Callees<'data> {
+    fn find(
+        hurts: &'data BTreeMap<(String, u64), Vec<Value>>,
+        bones: &'data BTreeMap<(String, u64), Vec<Value>>,
+        key: &(String, u64),
+        player: &Player,
+        player_index: f64,
+    ) -> Self {
+        let hurt = hurts.get(key).and_then(|calls| {
+            calls.iter().find(|call| {
+                call.pointer("/input/args/0")
+                    .is_some_and(|index| same_number(index, player_index))
+            })
+        });
+        let is_leg = |call: &Value, atom: f64| {
+            call.pointer("/input/args/0")
+                .is_some_and(|value| same_number(value, atom))
+                && call
+                    .pointer("/input/args/4")
+                    .is_some_and(|value| same_number(value, 1.0))
+        };
+        let legs = bones.get(key).and_then(|calls| {
+            calls.windows(2).find_map(|pair| match pair {
+                [first, second]
+                    if is_leg(first, player.b_leg1) && is_leg(second, player.b_leg2) =>
+                {
+                    Some((first, second))
+                }
+                _ => None,
+            })
+        });
+        Self { hurt, legs }
+    }
+}
+
+fn numbers_of(globals: &Value, key: &str) -> ReplayResult<Vec<f64>> {
+    list(field(globals, key)?, number)
+}
+
+/// Fill the world and the globals `hurt` and `turn_bone` read.
+fn load_callees(
+    callees: &Callees,
+    state: &mut State,
+    world: &mut World,
+    character: usize,
+) -> ReplayResult<()> {
+    if let Some((first, _)) = callees.legs {
+        let globals = field(field(first, "input")?, "globals")?;
+        let atoms = &mut world.atoms;
+        for (key, target) in [
+            ("ax", &mut atoms.ax),
+            ("ay", &mut atoms.ay),
+            ("atox", &mut atoms.atox),
+            ("atoy", &mut atoms.atoy),
+            ("lax", &mut atoms.lax),
+            ("lay", &mut atoms.lay),
+        ] {
+            *target = numbers_of(globals, key)?;
+        }
+    }
+    let Some(hurt) = callees.hurt else {
+        return Ok(());
+    };
+    let globals = field(field(hurt, "input")?, "globals")?;
+    let atoms = &mut world.atoms;
+    for (key, target) in [
+        ("ax", &mut atoms.ax),
+        ("ay", &mut atoms.ay),
+        ("atox", &mut atoms.atox),
+        ("atoy", &mut atoms.atoy),
+    ] {
+        *target = numbers_of(globals, key)?;
+    }
+    state.apply_remote_impulses = flag(field(globals, "apply_remote_impulses")?)?;
+    state.pro_bots = flag(field(globals, "pro_bots")?)?;
+    state.dying_after = number(field(globals, "dying_after")?)?;
+    state.head_hit = number(field(globals, "head_hit")?)?;
+    state.arms_hit = number(field(globals, "arms_hit")?)?;
+    state.legs_hit = number(field(globals, "legs_hit")?)?;
+    let values = field(globals, "mens")?
+        .get(character)
+        .ok_or("missing hurt character")?;
+    let player = world.mens.get_mut(character).ok_or("missing character")?;
+    for (key, target) in [
+        ("regentim", &mut player.regentim),
+        ("last_contact", &mut player.last_contact),
+        ("alpha", &mut player.alpha),
+        ("voice_quiet_until", &mut player.voice_quiet_until),
+        ("side", &mut player.side),
+        ("b_head_end", &mut player.b_head_end),
+        ("b_head_start", &mut player.b_head_start),
+        ("b_arm1", &mut player.b_arm1),
+        ("b_arm2", &mut player.b_arm2),
+        ("b_toe", &mut player.b_toe),
+        ("b_body", &mut player.b_body),
+    ] {
+        *target = number(field(values, key)?)?;
+    }
+    for (key, target) in [
+        ("notspawned", &mut player.notspawned),
+        ("is_ghost", &mut player.is_ghost),
+        ("dying", &mut player.dying),
+    ] {
+        *target = flag(field(values, key)?)?;
+    }
+    let lines = field(field(values, "voice")?, "hurt")?
+        .as_array()
+        .ok_or("missing pain lines")?;
+    player.voice_hurt_lines = f64::from(u32::try_from(lines.len())?);
+    Ok(())
+}
+
+/// Compare what `hurt` and `turn_bone` wrote with their own exit snapshots.
+fn compare_callees(
+    label: &str,
+    callees: &Callees,
+    world: &World,
+    character: usize,
+) -> ReplayResult<()> {
+    if let Some(hurt) = callees.hurt {
+        let globals = field(field(hurt, "output")?, "globals")?;
+        let values = field(globals, "mens")?
+            .get(character)
+            .ok_or("missing hurt character")?;
+        let player = world.mens.get(character).ok_or("missing character")?;
+        compare_number(
+            label,
+            "regentim",
+            player.regentim,
+            field(values, "regentim")?,
+        )?;
+        compare_number(
+            label,
+            "last_contact",
+            player.last_contact,
+            field(values, "last_contact")?,
+        )?;
+        if callees.legs.is_none() {
+            compare_list(label, "atox", &world.atoms.atox, field(globals, "atox")?)?;
+            compare_list(label, "atoy", &world.atoms.atoy, field(globals, "atoy")?)?;
+        }
+    }
+    if let Some((_, second)) = callees.legs {
+        let globals = field(field(second, "output")?, "globals")?;
+        let atoms = &world.atoms;
+        for (key, actual) in [
+            ("ax", &atoms.ax),
+            ("ay", &atoms.ay),
+            ("atox", &atoms.atox),
+            ("atoy", &atoms.atoy),
+            ("lax", &atoms.lax),
+            ("lay", &atoms.lay),
+        ] {
+            compare_list(label, key, actual, field(globals, key)?)?;
+        }
+    }
+    Ok(())
+}
+
 /// Collision draws for its `flow_at` arguments from the tick's queue at
-/// frame2.js:23829, 23831, 23956 and 23958, in call order, so every call of
-/// a tick must be sampled. Its callees `hurt`, `hurt_my_player`,
-/// `inc_badge` and `turn_bone` write state outside Collision's snapshot;
-/// they are counted as owed.
+/// frame2.js:23829, 23831, 23956 and 23958, and for the pain line of the
+/// `hurt` it calls (16875), in call order, so every call of a tick must be
+/// sampled. A call that reaches `hurt` or `turn_bone` needs the atoms and
+/// the character fields Collision's snapshot leaves out: it is replayed
+/// again with them from the callees' own snapshots of the same tick (see
+/// [`Callees`]), and their exit snapshots are compared too.
+/// `hurt_my_player`, `inc_badge` and `say` only touch the screen, the
+/// achievements and the sound; they are counted, as are the owed callees
+/// of `hurt`.
 #[test]
 fn replay_collision() -> ReplayResult<()> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
     let mut count = 0_usize;
+    let mut with_callees = 0_usize;
+    let mut external = BTreeMap::<String, usize>::new();
     let mut owed = BTreeMap::<String, usize>::new();
+    let hurts = by_tick(&samples(16730)?)?;
+    let bones = by_tick(&samples_from(17783, &["physics"])?)?;
     for row in samples(23609)?.lines() {
         let sample: Value = serde_json::from_str(row)?;
         let label = field(&sample, "label")?
@@ -320,26 +535,69 @@ fn replay_collision() -> ReplayResult<()> {
             surface_horizontal: number(values.get(8).ok_or("missing argument 8")?)?,
             surface_vertical: number(values.get(9).ok_or("missing argument 9")?)?,
         };
+        let date_now = number(field(&sample, "clock")?)?;
+        let player_index = contact.player_index;
+        let character = usize::try_from(player_index.to_string().parse::<u32>()?)?;
+        player.idd = player_index;
+        let entry = (state.clone(), player.clone(), contact);
+        let mut world = World::default();
+        world.mens.resize(character, Player::default());
+        world.mens.push(player);
         let mut events = Events::default();
-        let result = collision(&mut state, &mut player, &mut contact, &mut events);
+        let mut result = collision(
+            &mut state,
+            &mut world,
+            character,
+            &mut contact,
+            &mut events,
+            date_now,
+        );
+        let callees = Callees::find(&hurts, &bones, &key_of(&sample)?, &entry.1, player_index);
+        if result.is_none() && (callees.hurt.is_some() || callees.legs.is_some()) {
+            (state, player, contact) = entry;
+            world = World::default();
+            world.mens.resize(character, Player::default());
+            world.mens.push(player);
+            state.lite_phys = label.contains("-lite/");
+            load_callees(&callees, &mut state, &mut world, character)?;
+            events = Events::default();
+            result = collision(
+                &mut state,
+                &mut world,
+                character,
+                &mut contact,
+                &mut events,
+                date_now,
+            );
+            result.ok_or_else(|| format!("{label} missing atoms, geometry or draws"))?;
+            compare_callees(label, &callees, &world, character)?;
+            with_callees += 1;
+        }
         *queue = std::mem::take(&mut state.draws);
         result.ok_or_else(|| format!("{label} missing world geometry or random draws"))?;
+        let player = world.mens.get(character).ok_or("missing character")?;
         for event in &events.0 {
             if is_replayed_boundary(event) {
+                continue;
+            }
+            let name = format!("{event:?}");
+            let kind = name.split('(').next().unwrap_or_default().to_owned();
+            if matches!(
+                event,
+                Event::HurtMyPlayer(..) | Event::IncBadge(..) | Event::Say(..)
+            ) {
+                *external.entry(kind).or_default() += 1;
                 continue;
             }
             assert!(
                 matches!(
                     event,
-                    Event::Hurt(..)
-                        | Event::HurtMyPlayer(..)
-                        | Event::IncBadge(..)
-                        | Event::TurnBone(..)
+                    Event::HurtNopain(..)
+                        | Event::MakeDying(..)
+                        | Event::SpawnPlayerImmediately(..)
                 ),
                 "{label} lacks boundary evidence for {event:?}"
             );
-            let name = format!("{event:?}");
-            let kind = name.split('(').next().unwrap_or_default().to_owned();
             *owed.entry(kind).or_default() += 1;
         }
         let values = field(output, "globals")?;
@@ -589,7 +847,10 @@ fn replay_collision() -> ReplayResult<()> {
         );
     }
     assert!(count > 0);
-    eprintln!("replay_collision: {count} samples replayed, owed events {owed:?}");
+    eprintln!(
+        "replay_collision: {count} samples replayed, {with_callees} with hurt or turn_bone, \
+         external events {external:?}, owed events of hurt {owed:?}"
+    );
     Ok(())
 }
 
@@ -1100,7 +1361,8 @@ fn replay_phys_hit() -> ReplayResult<()> {
         let mut world = world(values)?;
         let arguments = obstacle(label, field(input, "args")?)?;
         let mut events = Events::default();
-        let result = phys_hit(&mut state, &mut world, &arguments, &mut events);
+        let date_now = number(field(&sample, "clock")?)?;
+        let result = phys_hit(&mut state, &mut world, &arguments, &mut events, date_now);
         *queue = std::mem::take(&mut state.draws);
         result.ok_or_else(|| format!("{label} missing object, geometry or random draw"))?;
         assert!(

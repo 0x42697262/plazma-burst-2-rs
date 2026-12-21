@@ -1,4 +1,8 @@
-/** Runs inside a paused frame. Only read data descriptors, preserving holes and aliases. */
+/**
+ * Runs inside a paused frame. Only read data descriptors, preserving holes and
+ * aliases. `clock` is `Date.now()` at the pause: virtual time stands still while
+ * a task runs, so it is the value the sampled call reads.
+ */
 export function sampleValues(args, globals, properties) {
   const objects = [];
   const seen = new Map();
@@ -36,5 +40,5 @@ export function sampleValues(args, globals, properties) {
     }
     return ["ref", index];
   }
-  return { args: args.map(encode), globals: globals.map(encode), objects };
+  return { args: args.map(encode), globals: globals.map(encode), objects, clock: Date.now() };
 }

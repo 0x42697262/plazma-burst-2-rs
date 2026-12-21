@@ -1,4 +1,7 @@
 //! Player contacts with moving and static world boxes.
+use crate::atom::World;
+use crate::bone::turn_bone;
+use crate::hurt::{DEFAULT_HURT_POWER, hurt};
 use crate::physics::{math_abs, math_pow2};
 use crate::script_value::ScriptValue;
 use crate::spatial::{Door, SpatialIndex};
@@ -131,13 +134,8 @@ pub enum Event {
     FlowAt(f64, f64, f64, f64, f64, f64, bool),
     /// Horizontal and vertical direction and damage.
     HurtMyPlayer(f64, f64, f64),
-    /// Player index, for [`crate::hurt::hurt`] from Collision, which holds
-    /// one character and no atoms.
-    Hurt(f64),
     /// Achievement identifier.
     IncBadge(f64),
-    /// Bone, target point, owning player index and strength.
-    TurnBone(f64, f64, f64, f64, f64),
     /// Effect origin, effect kind and two effect parameters.
     Effect(f64, f64, f64, f64, f64),
     /// Point that alerts nearby bots.
@@ -197,27 +195,8 @@ impl Events {
         self.0
             .push(Event::HurtMyPlayer(horizontal, vertical, damage));
     }
-    pub(crate) fn hurt(&mut self, player_index: f64) {
-        self.0.push(Event::Hurt(player_index));
-    }
     pub(crate) fn inc_badge(&mut self, badge: f64) {
         self.0.push(Event::IncBadge(badge));
-    }
-    fn turn_bone(
-        &mut self,
-        bone: f64,
-        horizontal: f64,
-        vertical: f64,
-        player_index: f64,
-        strength: f64,
-    ) {
-        self.0.push(Event::TurnBone(
-            bone,
-            horizontal,
-            vertical,
-            player_index,
-            strength,
-        ));
     }
     pub(crate) fn effect(
         &mut self,
@@ -424,7 +403,7 @@ pub struct Player {
 }
 
 /// Simulation globals accessed by player contact.
-#[derive(Default, Debug)]
+#[derive(Default, Debug, Clone)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "Independent global flags from the physics state"
@@ -647,8 +626,6 @@ pub struct State {
     /// Apply pain jolts to characters other clients control; never set
     /// in this build (declared `false` at frame2.js:2225).
     pub apply_remote_impulses: bool,
-    /// `Date.now()` in milliseconds while the tick runs, supplied by the caller.
-    pub date_now: f64,
     /// Health below which a hit makes a character dying.
     pub dying_after: f64,
     /// Head hit identifier.
@@ -685,7 +662,7 @@ pub(crate) fn js_max(first: f64, second: f64) -> f64 {
 }
 
 /// Contact parameters including the source's writable argument slots.
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Contact {
     /// Index of the character.
     pub player_index: f64,
@@ -709,7 +686,11 @@ pub struct Contact {
     pub surface_vertical: f64,
 }
 
-/// Resolve one player contact. Missing geometry or random draws return `None`.
+/// Resolve the contact of the character in slot `character` of `mens`,
+/// the original's `mc`, with one box; `contact.player_index` is the
+/// original's `i`, which every caller passes as `mc.idd`
+/// (frame2.js:36071–36286). `date_now` is passed to [`hurt`]. Missing
+/// characters, atoms, geometry or random draws return `None`.
 ///
 /// Original: Collision, game/scripts/frame2.js:23609–24107
 /// Flash: Collision, `flash/pb2_re34_fla/MainTimeline.as:21919`
@@ -724,10 +705,13 @@ pub struct Contact {
 )]
 pub fn collision(
     state: &mut State,
-    player: &mut Player,
+    world: &mut World,
+    character: usize,
     contact: &mut Contact,
     events: &mut Events,
+    date_now: f64,
 ) -> Option<()> {
+    let mut player = world.mens.get_mut(character)?;
     contact.width = contact.right - contact.left;
     contact.height = contact.bottom - contact.top;
     if !player.inwater {
@@ -958,7 +942,16 @@ pub fn collision(
                                         math_pow2(player.tox - contact.surface_horizontal) * 0.1,
                                     );
                                 }
-                                events.hurt(contact.player_index);
+                                hurt(
+                                    state,
+                                    &mut world.mens,
+                                    &mut world.atoms,
+                                    events,
+                                    contact.player_index,
+                                    DEFAULT_HURT_POWER,
+                                    date_now,
+                                )?;
+                                player = world.mens.get_mut(character)?;
                             }
                         }
                         if player.hea > 0.0 {
@@ -992,23 +985,22 @@ pub fn collision(
                                 if contact.player_index == state.mp_myid {
                                     events.inc_badge(20.0);
                                 }
-                                events.turn_bone(
-                                    player.b_leg1,
+                                let leg = player.b_leg1;
+                                let target = (
                                     player.position_horizontal
                                         - player.tox * 2.0
                                         - 5.0 * player.scale,
                                     player.position_vertical,
-                                    contact.player_index,
-                                    1.0,
                                 );
-                                events.turn_bone(
-                                    player.b_leg2,
+                                turn_bone(state, world, leg, target, character, 1.0)?;
+                                player = world.mens.get_mut(character)?;
+                                let leg = player.b_leg2;
+                                let target = (
                                     player.position_horizontal - player.tox * 2.0
                                         + 5.0 * player.scale,
                                     player.position_vertical,
-                                    contact.player_index,
-                                    1.0,
                                 );
+                                turn_bone(state, world, leg, target, character, 1.0)?;
                             } else {
                                 if math_abs(player.tox - contact.surface_horizontal) < 4.0 {
                                     player.tox = contact.surface_horizontal;
@@ -1162,7 +1154,16 @@ pub fn collision(
                                     );
                                 }
                             }
-                            events.hurt(contact.player_index);
+                            hurt(
+                                state,
+                                &mut world.mens,
+                                &mut world.atoms,
+                                events,
+                                contact.player_index,
+                                DEFAULT_HURT_POWER,
+                                date_now,
+                            )?;
+                            player = world.mens.get_mut(character)?;
                         }
                         if player.hea > 0.0 {
                             if !player.stand {
