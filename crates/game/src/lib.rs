@@ -68,4 +68,7 @@ mod bot_control;
 mod death;
 
 #[cfg(feature = "physics")]
+pub mod gun_drop;
+
+#[cfg(feature = "physics")]
 mod projectile;

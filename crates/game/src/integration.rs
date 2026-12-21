@@ -46,6 +46,12 @@ pub struct Gun {
     pub stat_averange: f64,
     /// Added spread.
     pub av: f64,
+    /// Front atom of the gun, the property `b_p1`.
+    pub b_p1: f64,
+    /// Rear atom of the gun, where shots start, the property `b_p2`.
+    pub b_p2: f64,
+    /// Gun index sent to the server, the property `idd`.
+    pub idd: f64,
 }
 
 /// Pusher regions by pusher index.

@@ -6,9 +6,9 @@ Each obfuscated identifier of `game/scripts/frame2.js` and the Rust name it gets
 name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks HTML5-only code.
 "In Rust" lists doc comments that cite the identifier as `Original:`.
 
-1175 identifiers.
+1176 identifiers.
 
-## Functions (194)
+## Functions (195)
 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
@@ -17,7 +17,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$0pHАс` | `connect` | Connect | frame2.js:7128 | MainTimeline.as:9650 | automatic | — |
 | `$0АO0o` | `trace_line_f_nopushers` | TraceLineF_nopushers | frame2.js:18935 | MainTimeline.as:17399 | automatic | crates/game/src/trace.rs:291 |
 | `$0АeT0М` | `explosion_sound_barrel` | ExplosionSoundBarrel | frame2.js:17464 | MainTimeline.as:16757 | automatic | — |
-| `$0Мpеol` | `player_logic` | PlayerLogic | frame2.js:33269 | MainTimeline.as:29656 | automatic | crates/game/src/player_logic.rs:166 |
+| `$0Мpеol` | `player_logic` | PlayerLogic | frame2.js:33269 | MainTimeline.as:29656 | automatic | crates/game/src/player_logic.rs:167 |
 | `$0Н0Тl` | `wake_up_atom` | WakeUpAtom | frame2.js:7065 | MainTimeline.as:9593 | automatic | crates/game/src/atom_life.rs:53 |
 | `$0Оо1р` | `on_enter_frame_alt` | onEnterFrame_alt | frame2.js:1054 | MainTimeline.as:5681 | automatic | — |
 | `$0ТсTо` | `create_point` | CreatePoint | frame2.js:6990 | MainTimeline.as:9528 | manual | crates/game/src/projectile.rs:67 |
@@ -58,6 +58,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$O11cоc` | `door_logic` | DoorLogic | frame2.js:28196 | MainTimeline.as:25783 | automatic | — |
 | `$OIТеМ` | `allow_extra_bullet_class_sync` | AllowExtraBulletClassSync | frame2.js:2335 | MainTimeline.as:7043 | automatic | — |
 | `$OM1МеА` | `trace_line_no_doors` | TraceLine_no_doors | frame2.js:19154 | MainTimeline.as:17606 | automatic | — |
+| `$OOcoA` | `ignore_gun_pick_temp` | IgnoreGunPickTemp | frame2.js:2193 | MainTimeline.as:6908 | manual | crates/game/src/gun_drop.rs:40 |
 | `$OcАe1` | `put_in_car` | PutInCar | frame2.js:14742 | MainTimeline.as:15378 | automatic | — |
 | `$OpАеM` | `add_item_to_hero3` | AddItemToHero3 | frame2.js:2511 | MainTimeline.as:7078 | automatic | — |
 | `$OОМHН` | `add_item_to_hero2` | AddItemToHero2 | frame2.js:2504 | MainTimeline.as:7070 | automatic | — |
@@ -85,7 +86,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$eoТеMр` | `shot_light` | ShotLight | frame2.js:10265 | MainTimeline.as:12092 | automatic | — |
 | `$eМcМlТ` | `apply_limb_damage_to_player` | ApplyLimbDamageToPlayer | frame2.js:32350 | MainTimeline.as:28717 | automatic | — |
 | `$eНеlе` | `reset_vol` | ResetVol | frame2.js:43769 | MainTimeline.as:38705 | automatic | — |
-| `$lMoе0е` | `physics` | Physics | frame2.js:25063 | MainTimeline.as:23034 | automatic | crates/game/src/integration.rs:105 |
+| `$lMoе0е` | `physics` | Physics | frame2.js:25063 | MainTimeline.as:23034 | automatic | crates/game/src/integration.rs:111 |
 | `$loсАТ` | `re_connect` | ReConnect | frame2.js:7191 | MainTimeline.as:9692 | automatic | — |
 | `$o0MIс` | `changed_gun` | ChangedGun | frame2.js:19739 | MainTimeline.as:18257 | automatic | crates/game/src/weapon.rs:83 |
 | `$oIH1H` | `add_item_to_hero4` | AddItemToHero4 | frame2.js:2518 | MainTimeline.as:7086 | automatic | — |
@@ -200,7 +201,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$ср1О0` | `r2` | r2 | frame2.js:28191 | MainTimeline.as:25778 | automatic | — |
 | `$ссссol` | `sync_projectile_create` | — | frame2.js:31576 | — | manual | crates/game/src/projectile.rs:282 |
 | `ChatNewMsg` | `chat_new_msg` | ChatNewMsg | frame2.js:19774 | MainTimeline.as:18273 | automatic | — |
-| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1042 |
+| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1065 |
 | `decode` | `decode` | decode | frame2.js:1158 | MainTimeline.as:5707 | automatic | — |
 | `lib` | `lib` | lib | frame2.js:4370 | MainTimeline.as:7946 | automatic | — |
 | `limit` | `limit` | limit | frame2.js:23599 | MainTimeline.as:21906 | automatic | crates/game/src/physics.rs:5 |
@@ -254,7 +255,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$1oOоI` | `key_kinetic` | key_kinetic | frame2.js:4744 | MainTimeline.as:2453 | automatic | — |
 | `$1oТeАО` | `game_focus_ever_lost` | game_focus_ever_lost | frame2.js:28119 | MainTimeline.as:2841 | automatic | — |
 | `$1oсАM` | `last_channel` | last_channel | frame2.js:3604 | MainTimeline.as:1335 | automatic | — |
-| `$1pTМc` | `temp_ignore_gun_pick` | temp_ignore_gun_pick | frame2.js:2192 | MainTimeline.as:1119 | automatic | — |
+| `$1pTМc` | `temp_ignore_gun_pick` | temp_ignore_gun_pick | frame2.js:2192 | MainTimeline.as:6911 | manual | — |
 | `$1АeTе` | `mp_pl` | MP_pl | frame2.js:2453 | MainTimeline.as:1259 | automatic | — |
 | `$1АНcp` | `owner_base_projectiles` | — | frame2.js:4566 | — | manual | — |
 | `$1М0оo` | `thispulspeed` | thispulspeed | frame2.js:4879 | MainTimeline.as:2581 | automatic | — |

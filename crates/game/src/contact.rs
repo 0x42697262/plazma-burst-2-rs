@@ -264,6 +264,9 @@ pub enum Event {
     /// `GCTime` (`$ОНAMр`, frame2.js:358): asks the runtime to collect
     /// garbage.
     GcTime,
+    /// Network message `RELIABLE_THROW_GUN` (frame2.js:35461–35474): the
+    /// gun's `idd`, then position and speed times 5 of its two atoms.
+    SendThrowGun(f64, [f64; 8]),
     /// `mc.$pHсоH()` (frame2.js:8204–8223): a timer that sends this bot's
     /// health to the server 200 ms later; it writes only its own handle.
     ReportBotHealth(f64),
@@ -603,6 +606,21 @@ pub struct Player {
     pub arm_nade: ScriptValue,
     /// Aim angle in radians, 0 from the spawn function (frame2.js:7753).
     pub ang: f64,
+    /// A shot waits for the hand to be empty, the property `$pо1НО`;
+    /// only ever set `false` (frame2.js:7312, 8903, 35431).
+    pub fire_pending: bool,
+    /// The character may still shoot after its health ran out; `false`
+    /// from the spawn function (frame2.js:7534), `true` at 21473.
+    pub last_shoot_chance: bool,
+    /// The character may drop its gun; `true` from the spawn function
+    /// (frame2.js:7549).
+    pub can_drop_guns: bool,
+    /// Strength of the next sword swing, 1 from the spawn function
+    /// (frame2.js:7557).
+    pub sword_spam_strength: f64,
+    /// `getTimer()` of a shot the server announced, `undefined` from the
+    /// spawn function (frame2.js:7611) and after the shot.
+    pub mp_must_shoot_once: ScriptValue,
 }
 
 /// What the global `mc2` names: a character or a gun. The bot logic
@@ -981,6 +999,11 @@ pub struct State {
     pub i5: f64,
     /// Water loop variable of `create_point`.
     pub crjoint_cycle: f64,
+    /// The drop key is held: the global `$lo0Тр`, Flash `key_grab`.
+    pub key_grab: bool,
+    /// Guns the local player dropped, `$1pTМc`, Flash
+    /// `temp_ignore_gun_pick`.
+    pub temp_ignore_gun_pick: Vec<crate::gun_drop::IgnoredGunPick>,
 }
 
 impl State {

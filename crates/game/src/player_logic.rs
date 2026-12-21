@@ -11,6 +11,7 @@ use crate::bone::{NetworkPull, turn_mp_bone2, verift_mp};
 use crate::bot_control::control_bot;
 use crate::contact::{Events, Player, Sound, State, js_min};
 use crate::death::update_death;
+use crate::gun_drop::prepare_shot;
 use crate::physics::{dist2_d, get_lite_phys, math_abs, vector_dist2_d};
 use crate::region::{Region, Trigger, UseTarget};
 use crate::script_value::{ScriptValue, read, write};
@@ -154,12 +155,12 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 /// throw on a missing object.
 ///
 /// # Incomplete
-/// Not translated yet: frame2.js:35427–37835 (the rest of the visible
-/// branch: dropping and firing guns, movement, jumping, crouch, ragdoll
+/// Not translated yet: frame2.js:35510–37835 (the rest of the visible
+/// branch: firing guns and swords, movement, jumping, crouch, ragdoll
 /// and limp, stability, swords and blade poses, aiming), and the trigger
 /// executor `$pАTIТ` (game/scripts/actions.js:47–6504), which a region
 /// would run at frame2.js:33818 and a death at 35405. Each visible player
-/// runs lines 33276–35425 and then nothing further; a region or a death
+/// runs lines 33276–35509 and then nothing further; a region or a death
 /// that would run a trigger makes this return `None`. `date_now` is the
 /// value of `getTimer()`, which is `Date.now()` (flash.js:3625).
 ///
@@ -346,7 +347,7 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     Some(())
 }
 
-/// Visible branch, translated up to frame2.js:35425.
+/// Visible branch, translated up to frame2.js:35509.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
@@ -387,7 +388,7 @@ fn update_visible_player(
     if state.mp_mode {
         verify_atoms(state, world, CHECKPOINT_AFTER_DEATH)?;
     }
-    Some(())
+    prepare_shot(state, world, events, frame.player_index, date_now)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
