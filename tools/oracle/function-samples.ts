@@ -61,6 +61,13 @@ export async function watchFunctions(session: CDPSession, output: string) {
       active.set(stop.breakpointId, { plan, entry: false });
     }
   }
+  function discardPending(depth: number) {
+    const unfinished = pending.get(depth);
+    if (!unfinished) return;
+    samples.get(unfinished.plan.line).incomplete++;
+    pending.delete(depth);
+  }
+
   async function paused(event) {
     try {
       const frame = event.callFrames[0];
@@ -71,10 +78,12 @@ export async function watchFunctions(session: CDPSession, output: string) {
       const depth = event.callFrames.length;
       if (entry) {
         if (!samples.has(plan.line))
-          samples.set(plan.line, { count: 0, globals: plan.globals, pairs: [] });
+          samples.set(plan.line, { count: 0, incomplete: 0, globals: plan.globals, pairs: [] });
         const group = samples.get(plan.line);
         const ordinal = ++group.count;
-        if (pending.has(depth)) throw Error("Unpaired entry at " + plan.line);
+        // A new entry at this depth proves that the former frame has unwound.
+        for (const previous of pending.keys())
+          if (previous >= depth) discardPending(previous);
         pending.set(depth, { plan, ordinal, slot: sampleSlot(ordinal) });
       }
       const current = pending.get(depth);
@@ -109,16 +118,18 @@ export async function watchFunctions(session: CDPSession, output: string) {
   session.on("Debugger.paused", paused);
   async function finish() {
     if (failure) throw failure;
-    if (pending.size) throw Error("Incomplete function samples");
+    for (const depth of pending.keys()) discardPending(depth);
     session.off("Debugger.paused", paused);
     for (const breakpointId of active.keys())
       await session.send("Debugger.removeBreakpoint", { breakpointId });
     const inputs = new Map();
     const expected = new Map();
     for (const [line, group] of samples) {
-      const { count, globals, pairs } = group;
+      const { count, incomplete, globals } = group;
+      const pairs = group.pairs.filter(Boolean);
+      if (!pairs.length) throw Error("No complete samples at " + line);
       pairs.sort((left, right) => left.ordinal - right.ordinal);
-      inputs.set(line, { count, globals, pairs: pairs.map(({ordinal, tick, input}) => ({ordinal, tick, input})) });
+      inputs.set(line, { count, incomplete, globals, pairs: pairs.map(({ordinal, tick, input}) => ({ordinal, tick, input})) });
       expected.set(line, pairs.map(({ordinal, output, returned, returnLine}) =>
         ({ordinal, output, returned, returnLine})));
     }
