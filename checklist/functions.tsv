@@ -448,7 +448,7 @@ game/scripts/frame2.js	228	19	297
 game/scripts/frame2.js	291	19	291								
 game/scripts/frame2.js	299	19	299								
 game/scripts/frame2.js	309	0	334	$pTсHO	cet	names/map.jsonl automatic					
-game/scripts/frame2.js	336	0	345	$IТoHT	get_lite_phys	names/map.jsonl automatic					
+game/scripts/frame2.js	336	0	345	$IТoHT	get_lite_phys	names/map.jsonl automatic	crates/game/src/physics.rs::get_lite_phys		replay_get_lite_phys (63 snapshots)		
 game/scripts/frame2.js	347	0	353	$еcoсТ	set_mc_frame	names/map.jsonl automatic					
 game/scripts/frame2.js	358	0	361	$ОНAMр	gc_time	names/map.jsonl automatic					
 game/scripts/frame2.js	403	0	691	$НcpОc							

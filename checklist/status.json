@@ -18,5 +18,9 @@
   "frame2.js:6896:0": {
     "translated": "crates/game/src/physics.rs::dist2_d",
     "function_checked": "replay_dist2_d (53 snapshots)"
+  },
+  "frame2.js:336:0": {
+    "translated": "crates/game/src/physics.rs::get_lite_phys",
+    "function_checked": "replay_get_lite_phys (63 snapshots)"
   }
 }

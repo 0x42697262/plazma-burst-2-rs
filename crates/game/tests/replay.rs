@@ -560,3 +560,19 @@ fn replay_dist2_d() -> ReplayResult<()> {
     }
     Ok(())
 }
+
+#[test]
+fn replay_get_lite_phys() -> ReplayResult<()> {
+    for row in samples(336)?.lines() {
+        let mut fields = row.split_whitespace();
+        let label = fields.next().ok_or("missing sample")?;
+        let setting = fields.next().ok_or("missing setting")?.parse()?;
+        let expected: bool = fields.next().ok_or("missing result")?.parse()?;
+        assert_eq!(
+            pb2_game::physics::get_lite_phys(setting),
+            expected,
+            "{label} return"
+        );
+    }
+    Ok(())
+}

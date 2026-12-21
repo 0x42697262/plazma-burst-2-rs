@@ -53,6 +53,15 @@ pub fn dist2_d(
     )
 }
 
+/// Read the current reduced physics setting.
+///
+/// Original: `$IТoHT`, game/scripts/frame2.js:336–345
+/// Flash: `GET_LITE_PHYS`, `flash/pb2_re34_fla/MainTimeline.as:5255`
+#[must_use]
+pub fn get_lite_phys(lite_phys: bool) -> bool {
+    lite_phys
+}
+
 #[cfg(test)]
 mod tests {
     use crate::physics::limit;

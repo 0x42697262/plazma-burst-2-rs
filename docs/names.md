@@ -45,7 +45,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$IHcоТ` | `hurt_nopain` | Hurt_nopain | frame2.js:16273 | MainTimeline.as:16083 | automatic | — |
 | `$IpорHр` | `update_lightmap` | UpdateLightmap | frame2.js:10155 | MainTimeline.as:11998 | automatic | — |
 | `$IАМе0` | `custom_song_play` | CustomSongPlay | frame2.js:874 | MainTimeline.as:5535 | automatic | — |
-| `$IТoHT` | `get_lite_phys` | GET_LITE_PHYS | frame2.js:336 | MainTimeline.as:5255 | automatic | — |
+| `$IТoHT` | `get_lite_phys` | GET_LITE_PHYS | frame2.js:336 | MainTimeline.as:5255 | automatic | crates/game/src/physics.rs:58 |
 | `$IеOАT` | `save_game` | SaveGame | frame2.js:3434 | MainTimeline.as:7701 | automatic | — |
 | `$M0cО0` | `min_max` | min_max | frame2.js:5415 | MainTimeline.as:8526 | automatic | — |
 | `$M0eIТО` | `player_local_atom_id_toglobal_atom_id` | PlayerLocalAtomIDToGlobalAtomID | frame2.js:31053 | MainTimeline.as:28319 | automatic | — |
