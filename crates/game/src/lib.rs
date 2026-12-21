@@ -39,3 +39,9 @@ pub mod constraint;
 
 #[cfg(feature = "physics")]
 pub mod integration;
+
+#[cfg(feature = "physics")]
+pub mod bone;
+
+#[cfg(feature = "physics")]
+pub mod player_logic;

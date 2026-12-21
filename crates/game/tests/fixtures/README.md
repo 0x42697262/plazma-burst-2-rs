@@ -21,3 +21,10 @@ count inventory branch sites observed during at least one tick or still unseen.
 An unseen site has no reachability verdict. A zero total means the inventory
 lists no branches for that declaration. For example, limit contains two tests
 in the source and has no branch rows in the inventory.
+
+## Player samples
+
+`player-floor-20-full/` keeps only the `turn_bone` group (frame2.js:17783) of
+the floor scene at 20 Hz, full quality, captured with `PB2_SCOPE=player` by
+`sh tools/oracle/player-capture.sh "$PWD/target/player-values"`. The full
+captures of all player scenes stay in `target/player-values/`.

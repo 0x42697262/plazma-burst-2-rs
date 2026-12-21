@@ -117,6 +117,15 @@ pub enum Event {
     HurtBarrel(f64, bool, bool),
     /// Atom index and missing projectile owner from the reported message.
     ThrowOnce(f64, f64),
+    /// Player index whose character `spawn_player_immediately`
+    /// (frame2.js:24126–24272, owed) places now.
+    SpawnPlayerImmediately(f64),
+    /// Player index and health added by regeneration, for
+    /// `include_regen_in_hp_limit` (frame2.js:2325–2333, owed).
+    IncludeRegenInHpLimit(f64, f64),
+    /// Debug output `trace("mp_x, mp_y glitch:", u, v, "[" + i + "]")`:
+    /// both corrections and the player index.
+    NetworkPositionGlitch(f64, f64, f64),
 }
 
 /// Output log retained by the caller across contacts.
@@ -192,6 +201,25 @@ impl Events {
     }
     pub(crate) fn throw_once(&mut self, atom: f64, owner: f64) {
         self.0.push(Event::ThrowOnce(atom, owner));
+    }
+    pub(crate) fn spawn_player_immediately(&mut self, player_index: f64) {
+        self.0.push(Event::SpawnPlayerImmediately(player_index));
+    }
+    pub(crate) fn include_regen_in_hp_limit(&mut self, player_index: f64, health: f64) {
+        self.0
+            .push(Event::IncludeRegenInHpLimit(player_index, health));
+    }
+    pub(crate) fn network_position_glitch(
+        &mut self,
+        horizontal: f64,
+        vertical: f64,
+        player_index: f64,
+    ) {
+        self.0.push(Event::NetworkPositionGlitch(
+            horizontal,
+            vertical,
+            player_index,
+        ));
     }
 }
 
@@ -276,6 +304,52 @@ pub struct Player {
     pub curwea: f64,
     /// Team number.
     pub team: f64,
+    /// Ticks since the last hit, counted up to the regeneration limit.
+    pub regentim: f64,
+    /// Health limit of regeneration.
+    pub hmax: f64,
+    /// Body split in two at the waist.
+    pub brk_body: bool,
+    /// Waiting for `spawn_player_immediately`.
+    pub notspawned: bool,
+    /// Health as the local game last confirmed it.
+    pub real_hea: f64,
+    /// A network position update is still being applied.
+    pub mp_controlled: bool,
+    /// Network toe position, horizontal; `undefined` reads as NaN.
+    pub mp_x: f64,
+    /// Network toe position, vertical.
+    pub mp_y: f64,
+    /// Network body position, horizontal; `undefined` reads as NaN.
+    pub mp_x2: f64,
+    /// Network body position, vertical.
+    pub mp_y2: f64,
+    /// Network toe speed, horizontal.
+    pub mp_tox: f64,
+    /// Network toe speed, vertical.
+    pub mp_toy: f64,
+    /// Network body speed, horizontal.
+    pub mp_tox2: f64,
+    /// Network body speed, vertical.
+    pub mp_toy2: f64,
+    /// Milliseconds since the network update.
+    pub mp_time: f64,
+    /// Round trip time in milliseconds.
+    pub ping: f64,
+    /// Upper atom of a split body; `b_body` while whole.
+    pub b_brk1: f64,
+    /// Lower atom of a split body; `b_toe` while whole.
+    pub b_brk2: f64,
+    /// Hunted player index, `-1` for none.
+    pub hunt: f64,
+    /// Bot behavior identifier.
+    pub botaction: f64,
+    /// Display flag.
+    pub visible: bool,
+    /// Hidden by the view test this tick.
+    pub notseen: bool,
+    /// Player index of this character.
+    pub idd: f64,
 }
 
 /// Simulation globals accessed by player contact.
@@ -471,6 +545,22 @@ pub struct State {
     pub intercept: f64,
     /// Swap scratch value.
     pub tmp2: f64,
+    /// Player slot count.
+    pub playerstotal: f64,
+    /// Bots of every team regenerate.
+    pub pro_bots: bool,
+    /// Regeneration delay multiplier.
+    pub global_regen_delay: f64,
+    /// Regeneration speed multiplier.
+    pub global_regen_speed: f64,
+    /// Arcade rules: regenerate early, then stop.
+    pub arcade_game_mode: bool,
+    /// Second scratch distance.
+    pub xx2: f64,
+    /// Body correction toward the network position, horizontal.
+    pub u2: f64,
+    /// Body correction toward the network position, vertical.
+    pub v2: f64,
 }
 
 impl State {

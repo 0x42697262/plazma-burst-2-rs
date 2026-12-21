@@ -695,10 +695,10 @@ game/scripts/frame2.js	17439	0	17463	$AеpАp	explosion_sound	names/map.jsonl au
 game/scripts/frame2.js	17464	0	17488	$0АeT0М	explosion_sound_barrel	names/map.jsonl automatic					
 game/scripts/frame2.js	17490	0	17543	$рM1lМ	physics_explosion	names/map.jsonl automatic					
 game/scripts/frame2.js	17546	0	17681	$AАoIр	hurt_barrel	names/map.jsonl automatic					
-game/scripts/frame2.js	17682	0	17711	$ОHe1AO	verift_mp	names/map.jsonl automatic					
+game/scripts/frame2.js	17682	0	17711	$ОHe1AO	verift_mp	names/map.jsonl automatic	crates/game/src/bone.rs::verift_mp				
 game/scripts/frame2.js	17712	0	17741	$рТMcМM	turn_mp_bone	names/map.jsonl automatic					
-game/scripts/frame2.js	17742	0	17781	$сMccТс	turn_mp_bone2	names/map.jsonl automatic					
-game/scripts/frame2.js	17783	0	17849	$ОOАTрА	turn_bone	names/map.jsonl automatic					
+game/scripts/frame2.js	17742	0	17781	$сMccТс	turn_mp_bone2	names/map.jsonl automatic	crates/game/src/bone.rs::turn_mp_bone2				
+game/scripts/frame2.js	17783	0	17849	$ОOАTрА	turn_bone	names/map.jsonl automatic	crates/game/src/bone.rs::turn_bone		replay_turn_bone (902 snapshots)		
 game/scripts/frame2.js	17850	0	17867	$АННМlН	turn_bone4	names/map.jsonl automatic					
 game/scripts/frame2.js	17868	0	17881	$ММеOlI							
 game/scripts/frame2.js	17882	0	17917	$A1IТMe	turn_bone2	names/map.jsonl automatic					
@@ -751,7 +751,7 @@ game/scripts/frame2.js	20680	0	20765	$МTМTсe	update_hero_list	names/map.jsonl
 game/scripts/frame2.js	20767	0	20778	$AОТеТ							
 game/scripts/frame2.js	20780	0	23591	$МOpТI1	mp_get_done	names/map.jsonl automatic					
 game/scripts/frame2.js	23571	11	23579								
-game/scripts/frame2.js	23593	0	23597	$TTМсcН	morph_with_time_scale	names/map.jsonl automatic					
+game/scripts/frame2.js	23593	0	23597	$TTМсcН	morph_with_time_scale	names/map.jsonl automatic	crates/game/src/bone.rs::morph_with_time_scale				
 game/scripts/frame2.js	23599	0	23606	limit	limit	names/map.jsonl automatic					
 game/scripts/frame2.js	23609	0	24107	Collision	collision	names/map.jsonl automatic	crates/game/src/contact.rs::collision		replay_collision (1 snapshot)		
 game/scripts/frame2.js	24108	0	24125	$ОTсcО	update_team_color	names/map.jsonl automatic					
@@ -807,8 +807,8 @@ game/scripts/frame2.js	32403	7	32413
 game/scripts/frame2.js	32986	0	32993	$рНе01							
 game/scripts/frame2.js	32994	0	33001	$АAp0O							
 game/scripts/frame2.js	33002	0	33267	$роIсАА	effects_logic	names/map.jsonl automatic					
-game/scripts/frame2.js	33269	0	37846	$0Мpеol	player_logic	names/map.jsonl automatic					
-game/scripts/frame2.js	33423	0	33436	rotate							
+game/scripts/frame2.js	33269	0	37846	$0Мpеol	player_logic	names/map.jsonl automatic					branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; function translation in progress (33276-33715 and 33836-33844 done)
+game/scripts/frame2.js	33423	0	33436	rotate			crates/game/src/player_logic.rs::rotate				
 game/scripts/frame2.js	37847	0	37858	$OcОAp							
 game/scripts/frame2.js	37883	0	37894	$pcМТlс							
 game/scripts/frame2.js	37895	0	37911	$1МOpАс	var_un_hash	names/map.jsonl automatic					
