@@ -6,5 +6,9 @@
   "frame2.js:5450:0": {
     "translated": "crates/game/src/physics.rs::math_pow2",
     "function_checked": "replay_math_pow2 (106 snapshots)"
+  },
+  "frame2.js:10348:0": {
+    "translated": "crates/game/src/spatial.rs::get_near_box_bsp_at",
+    "function_checked": "replay_get_near_box_bsp_at (11 snapshots)"
   }
 }

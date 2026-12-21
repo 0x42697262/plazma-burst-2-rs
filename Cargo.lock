@@ -1706,6 +1706,7 @@ name = "pb2_game"
 version = "0.1.0"
 dependencies = [
  "pb2_js_number",
+ "serde_json",
 ]
 
 [[package]]

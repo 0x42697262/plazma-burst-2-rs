@@ -158,7 +158,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$еТ11Мl` | `player_can_give_exp` | PlayerCanGiveExp | frame2.js:44137 | MainTimeline.as:38975 | automatic | — |
 | `$ееlTO` | `zero_one` | zero_one | frame2.js:5424 | MainTimeline.as:8539 | automatic | — |
 | `$ееААT` | `load_map` | LoadMap | frame2.js:10515 | MainTimeline.as:12238 | automatic | — |
-| `$о001lO` | `get_near_box_bsp_at` | GetNearBoxBSP_at | frame2.js:10348 | MainTimeline.as:12139 | automatic | — |
+| `$о001lO` | `get_near_box_bsp_at` | GetNearBoxBSP_at | frame2.js:10348 | MainTimeline.as:12139 | automatic | crates/game/src/spatial.rs:28 |
 | `$о1eНp` | `redraw_psi` | RedrawPsi | frame2.js:19680 | MainTimeline.as:18206 | automatic | — |
 | `$оAAАМТ` | `make_happy` | MakeHappy | frame2.js:16695 | MainTimeline.as:16404 | automatic | — |
 | `$оHеTоc` | `exp_handle_tasks` | ExpHandleTasks | frame2.js:44214 | MainTimeline.as:39054 | automatic | — |

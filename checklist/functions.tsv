@@ -649,7 +649,7 @@ game/scripts/frame2.js	10232	0	10248	$О1ОOA
 game/scripts/frame2.js	10249	0	10264	$TTОpс							
 game/scripts/frame2.js	10265	0	10282	$eoТеMр	shot_light	names/map.jsonl automatic					
 game/scripts/frame2.js	10299	0	10344	$0cоAHo							
-game/scripts/frame2.js	10348	0	10408	$о001lO	get_near_box_bsp_at	names/map.jsonl automatic					
+game/scripts/frame2.js	10348	0	10408	$о001lO	get_near_box_bsp_at	names/map.jsonl automatic	crates/game/src/spatial.rs::get_near_box_bsp_at		replay_get_near_box_bsp_at (11 snapshots)		
 game/scripts/frame2.js	10413	0	10420	$рlТеlO	push_synonym	names/map.jsonl automatic					
 game/scripts/frame2.js	10421	0	10442	$cIсA1	decode_uid	names/map.jsonl automatic					
 game/scripts/frame2.js	10444	0	10457	$1НО1c							

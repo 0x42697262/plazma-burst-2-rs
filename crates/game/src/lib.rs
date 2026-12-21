@@ -6,3 +6,6 @@ extern crate alloc;
 
 #[cfg(feature = "physics")]
 pub mod physics;
+
+#[cfg(feature = "physics")]
+pub mod spatial;
