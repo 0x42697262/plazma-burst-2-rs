@@ -18,3 +18,6 @@ pub mod atom;
 
 #[cfg(feature = "physics")]
 pub mod trace;
+
+#[cfg(feature = "physics")]
+pub mod phys_hit;

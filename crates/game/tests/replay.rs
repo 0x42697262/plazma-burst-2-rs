@@ -275,6 +275,7 @@ fn replay_collision() -> ReplayResult<()> {
             b_leg2: number(field(values, "b_leg2")?)?,
             hp_head: number(field(values, "hp_head")?)?,
             stand: flag(field(values, "stand")?)?,
+            ..Player::default()
         };
         let values = field(input, "args")?;
         let mut contact = Contact {
@@ -577,8 +578,18 @@ fn replay_get_lite_phys() -> ReplayResult<()> {
     Ok(())
 }
 
+use pb2_game::atom::{Atoms, Barrel, Projectile, Vehicle, World};
+use pb2_game::contact::Event;
+use pb2_game::phys_hit::{Obstacle, phys_hit};
 use pb2_game::spatial::Door;
 use pb2_game::trace::{check_cross_simple, trace_point_no_ragdolls};
+use std::collections::{BTreeMap, VecDeque};
+
+fn argument(values: &Value, index: usize) -> ReplayResult<&Value> {
+    values
+        .get(index)
+        .ok_or_else(|| format!("missing argument {index}").into())
+}
 
 fn compare_list(label: &str, name: &str, actual: &[f64], expected: &Value) -> ReplayResult<()> {
     let expected = list(expected, number)?;
@@ -595,6 +606,35 @@ fn compare_list(label: &str, name: &str, actual: &[f64], expected: &Value) -> Re
 }
 
 use serde_json::json;
+
+fn spatial_index(world: &Value) -> ReplayResult<SpatialIndex> {
+    Ok(SpatialIndex {
+        boxx: list(field(world, "boxx")?, number)?,
+        boxy: list(field(world, "boxy")?, number)?,
+        boxw: list(field(world, "boxw")?, number)?,
+        boxh: list(field(world, "boxh")?, number)?,
+        near_box_bsp_left: number(field(world, "near_box_bsp_left")?)?,
+        near_box_bsp_top: number(field(world, "near_box_bsp_top")?)?,
+        near_box_bsp_stepsize: number(field(world, "near_box_bsp_stepsize")?)?,
+        near_box_bsp_width: number(field(world, "near_box_bsp_width")?)?,
+        near_box_bsp_height: number(field(world, "near_box_bsp_height")?)?,
+        near_box_bsp: list(field(world, "near_box_bsp")?, |column| {
+            list(column, indices)
+        })?,
+        near_box_bsp_empty: indices(field(world, "near_box_bsp_empty")?)?,
+    })
+}
+
+fn doors(world: &Value) -> ReplayResult<Vec<Door>> {
+    list(field(world, "doors")?, |door| {
+        Ok(Door {
+            position_horizontal: number(field(door, "position_horizontal")?)?,
+            position_vertical: number(field(door, "position_vertical")?)?,
+            width: number(field(door, "w")?)?,
+            height: number(field(door, "h")?)?,
+        })
+    })
+}
 
 #[test]
 fn replay_check_cross_simple() -> ReplayResult<()> {
@@ -653,35 +693,6 @@ fn replay_check_cross_simple() -> ReplayResult<()> {
     Ok(())
 }
 
-fn spatial_index(world: &Value) -> ReplayResult<SpatialIndex> {
-    Ok(SpatialIndex {
-        boxx: list(field(world, "boxx")?, number)?,
-        boxy: list(field(world, "boxy")?, number)?,
-        boxw: list(field(world, "boxw")?, number)?,
-        boxh: list(field(world, "boxh")?, number)?,
-        near_box_bsp_left: number(field(world, "near_box_bsp_left")?)?,
-        near_box_bsp_top: number(field(world, "near_box_bsp_top")?)?,
-        near_box_bsp_stepsize: number(field(world, "near_box_bsp_stepsize")?)?,
-        near_box_bsp_width: number(field(world, "near_box_bsp_width")?)?,
-        near_box_bsp_height: number(field(world, "near_box_bsp_height")?)?,
-        near_box_bsp: list(field(world, "near_box_bsp")?, |column| {
-            list(column, indices)
-        })?,
-        near_box_bsp_empty: indices(field(world, "near_box_bsp_empty")?)?,
-    })
-}
-
-fn doors(world: &Value) -> ReplayResult<Vec<Door>> {
-    list(field(world, "doors")?, |door| {
-        Ok(Door {
-            position_horizontal: number(field(door, "position_horizontal")?)?,
-            position_vertical: number(field(door, "position_vertical")?)?,
-            width: number(field(door, "w")?)?,
-            height: number(field(door, "h")?)?,
-        })
-    })
-}
-
 #[test]
 fn replay_trace_point_no_ragdolls() -> ReplayResult<()> {
     for row in samples(19660)?.lines() {
@@ -727,5 +738,440 @@ fn replay_trace_point_no_ragdolls() -> ReplayResult<()> {
         compare_list(label, "boxh", &state.spatial.boxh, field(values, "boxh")?)?;
         compare_list(label, "args", &arguments, field(output, "args")?)?;
     }
+    Ok(())
+}
+
+fn optional_list(value: &Value) -> ReplayResult<Vec<Option<f64>>> {
+    list(value, |element| {
+        if element.is_null() {
+            return Ok(None);
+        }
+        Ok(Some(number(element)?))
+    })
+}
+
+fn flags(value: &Value) -> ReplayResult<Vec<bool>> {
+    list(value, flag)
+}
+
+fn character(value: &Value) -> ReplayResult<Player> {
+    Ok(Player {
+        stability: number(field(value, "stability")?)?,
+        isplayer: flag(field(value, "isplayer")?)?,
+        b_leg1: number(field(value, "b_leg1")?)?,
+        b_leg2: number(field(value, "b_leg2")?)?,
+        hp_legs: number(field(value, "hp_legs")?)?,
+        b_body: number(field(value, "b_body")?)?,
+        b_toe: number(field(value, "b_toe")?)?,
+        hp_body: number(field(value, "hp_body")?)?,
+        b_head_end: number(field(value, "b_head_end")?)?,
+        b_head_start: number(field(value, "b_head_start")?)?,
+        hp_head: number(field(value, "hp_head")?)?,
+        b_arm1: number(field(value, "b_arm1")?)?,
+        b_arm2: number(field(value, "b_arm2")?)?,
+        hp_arms: number(field(value, "hp_arms")?)?,
+        lastshot: hit(field(value, "lastshot")?)?,
+        lastshotbygun: number(field(value, "lastshotbygun")?)?,
+        armored: number(field(value, "armored")?)?,
+        hea: number(field(value, "hea")?)?,
+        ..Player::default()
+    })
+}
+
+fn projectile(value: &Value) -> ReplayResult<Option<Projectile>> {
+    if value.is_null() {
+        return Ok(None);
+    }
+    Ok(Some(Projectile {
+        current_frame: number(field(value, "current_frame")?)?,
+        life: number(field(value, "life")?)?,
+        maxbulletlife: number(field(value, "maxbulletlife")?)?,
+    }))
+}
+
+fn world(values: &Value) -> ReplayResult<World> {
+    Ok(World {
+        atoms: Atoms {
+            ax: list(field(values, "ax")?, number)?,
+            ay: list(field(values, "ay")?, number)?,
+            atox: list(field(values, "atox")?, number)?,
+            atoy: list(field(values, "atoy")?, number)?,
+            arad: list(field(values, "arad")?, number)?,
+            around: flags(field(values, "around")?)?,
+            amat: list(field(values, "amat")?, number)?,
+            acollided: optional_list(field(values, "acollided")?)?,
+            aof: list(field(values, "aof")?, number)?,
+            lax: list(field(values, "lax")?, number)?,
+            lay: list(field(values, "lay")?, number)?,
+        },
+        mens: list(field(values, "mens")?, character)?,
+        barrels: list(field(values, "barrels")?, |barrel| {
+            Ok(Barrel {
+                hea: number(field(barrel, "hea")?)?,
+            })
+        })?,
+        vehicles: list(field(values, "vehicles")?, |vehicle| {
+            Ok(Vehicle {
+                hea: number(field(vehicle, "hea")?)?,
+            })
+        })?,
+        puls: list(field(values, "puls")?, projectile)?,
+    })
+}
+
+fn obstacle(label: &str, values: &Value) -> ReplayResult<Obstacle> {
+    if !argument(values, 7)?.is_null() {
+        return Err(format!("{label} has a held atom; its point is not recorded").into());
+    }
+    Ok(Obstacle {
+        atom_index: number(argument(values, 0)?)?,
+        left: number(argument(values, 1)?)?,
+        top: number(argument(values, 2)?)?,
+        width: number(argument(values, 3)?)?,
+        height: number(argument(values, 4)?)?,
+        surface_horizontal: number(argument(values, 5)?)?,
+        surface_vertical: number(argument(values, 6)?)?,
+        anchor: None,
+        previous_horizontal: number(argument(values, 8)?)?,
+        previous_vertical: number(argument(values, 9)?)?,
+        uses_sweep: flag(argument(values, 10)?)?,
+        atom_left: number(argument(values, 11)?)?,
+        atom_top: number(argument(values, 12)?)?,
+        atom_right: number(argument(values, 13)?)?,
+        atom_bottom: number(argument(values, 14)?)?,
+        sweep_left: number(argument(values, 15)?)?,
+        sweep_top: number(argument(values, 16)?)?,
+        sweep_right: number(argument(values, 17)?)?,
+        sweep_bottom: number(argument(values, 18)?)?,
+    })
+}
+
+fn compare_flag(label: &str, name: &str, actual: bool, expected: &Value) -> ReplayResult<()> {
+    assert_eq!(actual, flag(expected)?, "{label} {name}");
+    Ok(())
+}
+
+fn compare_world(label: &str, actual: &World, values: &Value) -> ReplayResult<()> {
+    let atoms = &actual.atoms;
+    compare_list(label, "ax", &atoms.ax, field(values, "ax")?)?;
+    compare_list(label, "ay", &atoms.ay, field(values, "ay")?)?;
+    compare_list(label, "atox", &atoms.atox, field(values, "atox")?)?;
+    compare_list(label, "atoy", &atoms.atoy, field(values, "atoy")?)?;
+    compare_list(label, "arad", &atoms.arad, field(values, "arad")?)?;
+    assert_eq!(
+        atoms.around,
+        flags(field(values, "around")?)?,
+        "{label} around"
+    );
+    compare_list(label, "amat", &atoms.amat, field(values, "amat")?)?;
+    let expected = optional_list(field(values, "acollided")?)?;
+    assert_eq!(
+        atoms
+            .acollided
+            .iter()
+            .map(|slot| slot.map(f64::to_bits))
+            .collect::<Vec<_>>(),
+        expected
+            .iter()
+            .map(|slot| slot.map(f64::to_bits))
+            .collect::<Vec<_>>(),
+        "{label} acollided"
+    );
+    compare_list(label, "aof", &atoms.aof, field(values, "aof")?)?;
+    compare_list(label, "lax", &atoms.lax, field(values, "lax")?)?;
+    compare_list(label, "lay", &atoms.lay, field(values, "lay")?)?;
+    let mens = field(values, "mens")?.as_array().ok_or("missing mens")?;
+    assert_eq!(actual.mens.len(), mens.len(), "{label} mens length");
+    for (index, (player, expected)) in actual.mens.iter().zip(mens).enumerate() {
+        let name = |key: &str| format!("mens[{index}].{key}");
+        let expected_player = character(expected)?;
+        for (key, actual, wanted) in [
+            ("stability", player.stability, expected_player.stability),
+            ("b_leg1", player.b_leg1, expected_player.b_leg1),
+            ("b_leg2", player.b_leg2, expected_player.b_leg2),
+            ("hp_legs", player.hp_legs, expected_player.hp_legs),
+            ("b_body", player.b_body, expected_player.b_body),
+            ("b_toe", player.b_toe, expected_player.b_toe),
+            ("hp_body", player.hp_body, expected_player.hp_body),
+            ("b_head_end", player.b_head_end, expected_player.b_head_end),
+            (
+                "b_head_start",
+                player.b_head_start,
+                expected_player.b_head_start,
+            ),
+            ("hp_head", player.hp_head, expected_player.hp_head),
+            ("b_arm1", player.b_arm1, expected_player.b_arm1),
+            ("b_arm2", player.b_arm2, expected_player.b_arm2),
+            ("hp_arms", player.hp_arms, expected_player.hp_arms),
+            (
+                "lastshotbygun",
+                player.lastshotbygun,
+                expected_player.lastshotbygun,
+            ),
+            ("armored", player.armored, expected_player.armored),
+            ("hea", player.hea, expected_player.hea),
+        ] {
+            let actual = actual.to_bits();
+            let wanted = wanted.to_bits();
+            assert_eq!(
+                actual,
+                wanted,
+                "{label} {} expected {wanted:016x}, actual {actual:016x}",
+                name(key)
+            );
+        }
+        assert_eq!(
+            player.isplayer,
+            expected_player.isplayer,
+            "{label} {}",
+            name("isplayer")
+        );
+        assert_eq!(
+            player.lastshot,
+            expected_player.lastshot,
+            "{label} {}",
+            name("lastshot")
+        );
+    }
+    let barrels = list(field(values, "barrels")?, |barrel| {
+        number(field(barrel, "hea")?)
+    })?;
+    let actual_barrels: Vec<f64> = actual.barrels.iter().map(|barrel| barrel.hea).collect();
+    assert_eq!(
+        actual_barrels
+            .iter()
+            .map(|hea| hea.to_bits())
+            .collect::<Vec<_>>(),
+        barrels.iter().map(|hea| hea.to_bits()).collect::<Vec<_>>(),
+        "{label} barrels"
+    );
+    let vehicles = list(field(values, "vehicles")?, |vehicle| {
+        number(field(vehicle, "hea")?)
+    })?;
+    let actual_vehicles: Vec<f64> = actual.vehicles.iter().map(|vehicle| vehicle.hea).collect();
+    assert_eq!(
+        actual_vehicles
+            .iter()
+            .map(|hea| hea.to_bits())
+            .collect::<Vec<_>>(),
+        vehicles.iter().map(|hea| hea.to_bits()).collect::<Vec<_>>(),
+        "{label} vehicles"
+    );
+    assert_eq!(
+        actual.puls,
+        list(field(values, "puls")?, projectile)?,
+        "{label} puls"
+    );
+    Ok(())
+}
+
+/// Events with recorded outcomes elsewhere, or none at all: sounds, visual
+/// effects and `p_alert`, whose only write in these captures is `alert_i5`
+/// (line 17934 samples, one player).
+fn is_replayed_boundary(event: &Event) -> bool {
+    matches!(
+        event,
+        Event::PlaySound(..) | Event::Effect(..) | Event::FlowAt(..) | Event::PAlert(..)
+    )
+}
+
+#[test]
+fn replay_phys_hit() -> ReplayResult<()> {
+    let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
+    let mut count = 0_usize;
+    for row in samples(24281)?.lines() {
+        let sample: Value = serde_json::from_str(row)?;
+        let label = field(&sample, "label")?.as_str().ok_or("missing label")?;
+        assert!(
+            flag(field(&sample, "complete")?)?,
+            "{label} misses calls of its tick"
+        );
+        let key = (
+            field(&sample, "directory")?
+                .as_str()
+                .ok_or("missing directory")?
+                .to_owned(),
+            field(&sample, "tick")?.as_u64().ok_or("missing tick")?,
+        );
+        let draws = field(&sample, "draws")?;
+        let recorded_draws = if draws.is_null() {
+            VecDeque::new()
+        } else {
+            list(draws, number)?.into()
+        };
+        let queue = queues.entry(key).or_insert(recorded_draws);
+        let geometry = field(&sample, "world")?;
+        let input = field(&sample, "input")?;
+        let values = field(input, "globals")?;
+        let mut state = State {
+            retux: number(field(values, "retux")?)?,
+            retuy: number(field(values, "retuy")?)?,
+            pres_left: flag(field(values, "pres_left")?)?,
+            pres_right: flag(field(values, "pres_right")?)?,
+            pres_top: flag(field(values, "pres_top")?)?,
+            pres_bottom: flag(field(values, "pres_bottom")?)?,
+            pres_ok: flag(field(values, "pres_ok")?)?,
+            xx: number(field(values, "xx")?)?,
+            yy: number(field(values, "yy")?)?,
+            thispulspeed: number(field(values, "thispulspeed")?)?,
+            i3: number(field(values, "i3")?)?,
+            owner_base_barrels: number(field(values, "owner_base_barrels")?)?,
+            owner_base_vehicles: number(field(values, "owner_base_vehicles")?)?,
+            owner_base_projectiles: number(field(values, "owner_base_projectiles")?)?,
+            global_fall_sensitivity_mult: number(field(values, "global_fall_sensitivity_mult")?)?,
+            mp_mode: flag(field(values, "mp_mode")?)?,
+            mp_myid: number(field(values, "mp_myid")?)?,
+            mp_spectator: flag(field(values, "mp_spectator")?)?,
+            game_mode: number(field(values, "game_mode")?)?,
+            global_fall_damage_mult: number(field(values, "global_fall_damage_mult")?)?,
+            global_fall_damage_mult_limbs: number(field(values, "global_fall_damage_mult_limbs")?)?,
+            body_hit: number(field(values, "body_hit")?)?,
+            wall_hit: number(field(values, "wall_hit")?)?,
+            effcolor: optional_number(field(values, "effcolor")?)?,
+            gravity: number(field(values, "gravity")?)?,
+            spatial: spatial_index(geometry)?,
+            doors: doors(geometry)?,
+            doorstotal: number(field(geometry, "doorstotal")?)?,
+            draws: std::mem::take(queue),
+            ..State::default()
+        };
+        let mut world = world(values)?;
+        let arguments = obstacle(label, field(input, "args")?)?;
+        let mut events = Events::default();
+        let result = phys_hit(&mut state, &mut world, &arguments, &mut events);
+        *queue = std::mem::take(&mut state.draws);
+        result.ok_or_else(|| format!("{label} missing object, geometry or random draw"))?;
+        assert!(
+            events.0.iter().all(is_replayed_boundary),
+            "{label} lacks boundary evidence for {:?}",
+            events.0
+        );
+        assert_eq!(
+            field(&sample, "returned")?,
+            &json!(["undefined"]),
+            "{label} return"
+        );
+        let output = field(&sample, "output")?;
+        let values = field(output, "globals")?;
+        compare_world(label, &world, values)?;
+        compare_number(label, "retux", state.retux, field(values, "retux")?)?;
+        compare_number(label, "retuy", state.retuy, field(values, "retuy")?)?;
+        compare_flag(
+            label,
+            "pres_left",
+            state.pres_left,
+            field(values, "pres_left")?,
+        )?;
+        compare_flag(
+            label,
+            "pres_right",
+            state.pres_right,
+            field(values, "pres_right")?,
+        )?;
+        compare_flag(
+            label,
+            "pres_top",
+            state.pres_top,
+            field(values, "pres_top")?,
+        )?;
+        compare_flag(
+            label,
+            "pres_bottom",
+            state.pres_bottom,
+            field(values, "pres_bottom")?,
+        )?;
+        compare_flag(label, "pres_ok", state.pres_ok, field(values, "pres_ok")?)?;
+        compare_number(label, "xx", state.xx, field(values, "xx")?)?;
+        compare_number(label, "yy", state.yy, field(values, "yy")?)?;
+        compare_number(
+            label,
+            "thispulspeed",
+            state.thispulspeed,
+            field(values, "thispulspeed")?,
+        )?;
+        compare_number(label, "i3", state.i3, field(values, "i3")?)?;
+        compare_number(
+            label,
+            "owner_base_barrels",
+            state.owner_base_barrels,
+            field(values, "owner_base_barrels")?,
+        )?;
+        compare_number(
+            label,
+            "owner_base_vehicles",
+            state.owner_base_vehicles,
+            field(values, "owner_base_vehicles")?,
+        )?;
+        compare_number(
+            label,
+            "owner_base_projectiles",
+            state.owner_base_projectiles,
+            field(values, "owner_base_projectiles")?,
+        )?;
+        compare_number(
+            label,
+            "global_fall_sensitivity_mult",
+            state.global_fall_sensitivity_mult,
+            field(values, "global_fall_sensitivity_mult")?,
+        )?;
+        compare_flag(label, "mp_mode", state.mp_mode, field(values, "mp_mode")?)?;
+        compare_number(label, "mp_myid", state.mp_myid, field(values, "mp_myid")?)?;
+        compare_flag(
+            label,
+            "mp_spectator",
+            state.mp_spectator,
+            field(values, "mp_spectator")?,
+        )?;
+        compare_number(
+            label,
+            "game_mode",
+            state.game_mode,
+            field(values, "game_mode")?,
+        )?;
+        compare_number(
+            label,
+            "global_fall_damage_mult",
+            state.global_fall_damage_mult,
+            field(values, "global_fall_damage_mult")?,
+        )?;
+        compare_number(
+            label,
+            "global_fall_damage_mult_limbs",
+            state.global_fall_damage_mult_limbs,
+            field(values, "global_fall_damage_mult_limbs")?,
+        )?;
+        compare_number(
+            label,
+            "body_hit",
+            state.body_hit,
+            field(values, "body_hit")?,
+        )?;
+        compare_number(
+            label,
+            "wall_hit",
+            state.wall_hit,
+            field(values, "wall_hit")?,
+        )?;
+        assert_eq!(
+            state.effcolor.map(f64::to_bits),
+            optional_number(field(values, "effcolor")?)?.map(f64::to_bits),
+            "{label} effcolor"
+        );
+        compare_number(label, "gravity", state.gravity, field(values, "gravity")?)?;
+        let recorded = obstacle(label, field(output, "args")?)?;
+        assert_eq!(
+            format!("{arguments:?}"),
+            format!("{recorded:?}"),
+            "{label} arguments"
+        );
+        count += 1;
+    }
+    for ((directory, tick), queue) in &queues {
+        assert!(
+            queue.is_empty(),
+            "{directory} tick {tick} left draws {queue:?}"
+        );
+    }
+    assert!(count > 0);
     Ok(())
 }

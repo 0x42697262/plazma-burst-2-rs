@@ -30,5 +30,9 @@
   "frame2.js:19660:0": {
     "translated": "crates/game/src/trace.rs::trace_point_no_ragdolls",
     "function_checked": "replay_trace_point_no_ragdolls (453 snapshots)"
+  },
+  "frame2.js:24281:0": {
+    "translated": "crates/game/src/phys_hit.rs::phys_hit",
+    "function_checked": "replay_phys_hit (808 snapshots)"
   }
 }

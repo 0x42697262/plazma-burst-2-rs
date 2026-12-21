@@ -756,7 +756,7 @@ game/scripts/frame2.js	23599	0	23606	limit	limit	names/map.jsonl automatic
 game/scripts/frame2.js	23609	0	24107	Collision	collision	names/map.jsonl automatic	crates/game/src/contact.rs::collision		replay_collision (1 snapshot)		
 game/scripts/frame2.js	24108	0	24125	$ОTсcО	update_team_color	names/map.jsonl automatic					
 game/scripts/frame2.js	24126	0	24272	$AOеоО	spawn_player_immediately	names/map.jsonl automatic					
-game/scripts/frame2.js	24281	0	24928	$pllсTc	phys_hit	names/map.jsonl automatic					
+game/scripts/frame2.js	24281	0	24928	$pllсTc	phys_hit	names/map.jsonl automatic	crates/game/src/phys_hit.rs::phys_hit		replay_phys_hit (808 snapshots)		
 game/scripts/frame2.js	25006	0	25009	$pМ1Аe	clear_atom_interpolation	names/map.jsonl manual					
 game/scripts/frame2.js	25011	0	25052	$plA0оo	interpolated_atom_position	names/map.jsonl manual					
 game/scripts/frame2.js	25054	0	25061	$АТоМММ							

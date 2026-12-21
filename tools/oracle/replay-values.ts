@@ -44,6 +44,15 @@ function namedGlobals(group, graph) {
     [names.get(key) ?? key, decode(graph, graph.globals[slot])]));
 }
 
+// Draws taken at phys_hit's Math.random sites, frame2.js:24477 and 24632, per tick.
+function physHitDraws(directory) {
+  const [trace] = globSync(join(directory, "*.pb2trace"));
+  if (!trace) return null;
+  const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
+  return observation.ticks.map(tick => tick.input.draws.filter((_, index) =>
+    /^scripts\/frame2\.js:(24477|24632):/.test(tick.expected.origins[index])));
+}
+
 // World boxes, doors and grid; every sample of the readers in a directory must agree.
 function staticGlobals(inputs, line, skip) {
   const group = inputs.get(line);
@@ -70,7 +79,9 @@ for (const root of ["crates/game/tests/fixtures", "target/physics-values"]) {
     const inputs = load(path);
     const group = inputs.get(line);
     if (!group) continue;
-    const grid = line === 19660 ? staticGlobals(inputs, 10348, []) : null;
+    const draws = line === 24281 ? physHitDraws(directory) : null;
+    const traced = line === 24281 ? staticGlobals(inputs, 19660, ["i3"]) : null;
+    const grid = line === 24281 || line === 19660 ? staticGlobals(inputs, 10348, []) : null;
     const outputs = load(join(directory, "expected.bin.gz")).get(line);
     assert.equal(group.pairs.length, outputs.length);
     for (const [index, pair] of group.pairs.entries()) {
@@ -87,6 +98,18 @@ for (const root of ["crates/game/tests/fixtures", "target/physics-values"]) {
           return {globals, player, args};
         }
         console.log(JSON.stringify({label, input: contact(pair.input), output: contact(result.output)}));
+        continue;
+      }
+      if (line === 24281) {
+        function hit(graph) {
+          return {globals: namedGlobals(group, graph), args: graph.args.map(value => decode(graph, value))};
+        }
+        console.log(JSON.stringify({label, directory, tick: pair.tick,
+          complete: group.count === group.pairs.length && !group.incomplete,
+          draws: draws?.[pair.tick] ?? null,
+          world: traced && grid && {...traced, ...grid},
+          input: hit(pair.input), output: hit(result.output),
+          returned: decode(result.returned, result.returned.args[0])}));
         continue;
       }
       if (line === 19551 || line === 19660) {

@@ -4,9 +4,9 @@ use crate::spatial::{Door, SpatialIndex};
 use alloc::{collections::VecDeque, string::String, vec::Vec};
 
 /// Original: `$ММ.$IсОeо`, game/scripts/libs/flash.js:37–37
-const FIRST_REDUCED_MODE: f64 = 1.0;
+pub(crate) const FIRST_REDUCED_MODE: f64 = 1.0;
 /// Original: `$ММ.$eHTНT`, game/scripts/libs/flash.js:39–39
-const SECOND_REDUCED_MODE: f64 = 3.0;
+pub(crate) const SECOND_REDUCED_MODE: f64 = 3.0;
 
 /// Hit regions start as strings and can become numeric region identifiers.
 #[derive(Debug, Clone, PartialEq)]
@@ -17,11 +17,81 @@ pub enum Hit {
     Number(f64),
 }
 
+impl Default for Hit {
+    fn default() -> Self {
+        Self::Name(String::new())
+    }
+}
+
 /// Sound argument passed to the audio subsystem.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Sound {
     /// Impact against a wall or floor.
     BodyFall,
+    /// Sound class `robo_step1`, game/scripts/sounds.js.
+    RoboStep1,
+    /// Sound class `robo_step2`, game/scripts/sounds.js.
+    RoboStep2,
+    /// Sound class `robo_step3`, game/scripts/sounds.js.
+    RoboStep3,
+    /// Sound class `robo_step4`, game/scripts/sounds.js.
+    RoboStep4,
+    /// Sound class `step1`, game/scripts/sounds.js.
+    Step1,
+    /// Sound class `step2`, game/scripts/sounds.js.
+    Step2,
+    /// Sound class `step3`, game/scripts/sounds.js.
+    Step3,
+    /// Sound class `step4`, game/scripts/sounds.js.
+    Step4,
+    /// Sound class `metal_hor`, game/scripts/sounds.js.
+    MetalHor,
+    /// Sound class `metal_ver1`, game/scripts/sounds.js.
+    MetalVer1,
+    /// Sound class `metal_ver2`, game/scripts/sounds.js.
+    MetalVer2,
+    /// Sound class `metal_ver3`, game/scripts/sounds.js.
+    MetalVer3,
+    /// Sound class `body0`, game/scripts/sounds.js.
+    Body0,
+    /// Sound class `body1`, game/scripts/sounds.js.
+    Body1,
+    /// Sound class `body2`, game/scripts/sounds.js.
+    Body2,
+    /// Sound class `body3`, game/scripts/sounds.js.
+    Body3,
+    /// Sound class `wea1`, game/scripts/sounds.js.
+    Wea1,
+    /// Sound class `wea2`, game/scripts/sounds.js.
+    Wea2,
+    /// Sound class `steel_hor`, game/scripts/sounds.js.
+    SteelHor,
+    /// Sound class `steel_low`, game/scripts/sounds.js.
+    SteelLow,
+    /// Sound class `steel_med`, game/scripts/sounds.js.
+    SteelMed,
+    /// Sound class `steel_hard`, game/scripts/sounds.js.
+    SteelHard,
+    /// Sound class `walker_step`, game/scripts/sounds.js.
+    WalkerStep,
+    /// Sound class `capsule_hit1`, game/scripts/sounds.js.
+    CapsuleHit1,
+    /// Sound class `capsule_hit2`, game/scripts/sounds.js.
+    CapsuleHit2,
+    /// Sound class `grenade_wet`, game/scripts/sounds.js.
+    GrenadeWet,
+    /// Sound class `grenade`, game/scripts/sounds.js.
+    Grenade,
+    /// Sound class `box_hor`, game/scripts/sounds.js.
+    BoxHor,
+    /// Sound class `box_ver1`, game/scripts/sounds.js.
+    BoxVer1,
+    /// Sound class `box_ver2`, game/scripts/sounds.js.
+    BoxVer2,
+    /// Sound class `box_ver3`, game/scripts/sounds.js.
+    BoxVer3,
+    /// Sound class `robo_bug_hit`, game/scripts/sounds.js.
+    RoboBugHit,
 }
 
 /// Calls crossing the simulation boundary, in source order.
@@ -39,6 +109,14 @@ pub enum Event {
     IncBadge(f64),
     /// Bone, target point, owning player index and strength.
     TurnBone(f64, f64, f64, f64, f64),
+    /// Effect origin, effect kind and two effect parameters.
+    Effect(f64, f64, f64, f64, f64),
+    /// Point that alerts nearby bots.
+    PAlert(f64, f64),
+    /// Barrel index, network sync flag and third flag.
+    HurtBarrel(f64, bool, bool),
+    /// Atom index and missing projectile owner from the reported message.
+    ThrowOnce(f64, f64),
 }
 
 /// Output log retained by the caller across contacts.
@@ -46,10 +124,10 @@ pub enum Event {
 pub struct Events(pub Vec<Event>);
 
 impl Events {
-    fn play_sound(&mut self, sound: Sound, horizontal: f64, vertical: f64) {
+    pub(crate) fn play_sound(&mut self, sound: Sound, horizontal: f64, vertical: f64) {
         self.0.push(Event::PlaySound(sound, horizontal, vertical));
     }
-    fn flow_at(
+    pub(crate) fn flow_at(
         &mut self,
         horizontal: f64,
         vertical: f64,
@@ -69,11 +147,11 @@ impl Events {
             local,
         ));
     }
-    fn hurt_my_player(&mut self, horizontal: f64, vertical: f64, damage: f64) {
+    pub(crate) fn hurt_my_player(&mut self, horizontal: f64, vertical: f64, damage: f64) {
         self.0
             .push(Event::HurtMyPlayer(horizontal, vertical, damage));
     }
-    fn hurt(&mut self, player_index: f64) {
+    pub(crate) fn hurt(&mut self, player_index: f64) {
         self.0.push(Event::Hurt(player_index));
     }
     fn inc_badge(&mut self, badge: f64) {
@@ -95,10 +173,30 @@ impl Events {
             strength,
         ));
     }
+    pub(crate) fn effect(
+        &mut self,
+        horizontal: f64,
+        vertical: f64,
+        kind: f64,
+        first: f64,
+        second: f64,
+    ) {
+        self.0
+            .push(Event::Effect(horizontal, vertical, kind, first, second));
+    }
+    pub(crate) fn p_alert(&mut self, horizontal: f64, vertical: f64) {
+        self.0.push(Event::PAlert(horizontal, vertical));
+    }
+    pub(crate) fn hurt_barrel(&mut self, barrel: f64, sync: bool, third: bool) {
+        self.0.push(Event::HurtBarrel(barrel, sync, third));
+    }
+    pub(crate) fn throw_once(&mut self, atom: f64, owner: f64) {
+        self.0.push(Event::ThrowOnce(atom, owner));
+    }
 }
 
-/// Player fields accessed during world contact.
-#[derive(Debug, Clone, PartialEq)]
+/// Player fields accessed during world and atom contact.
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Player {
     /// Whether the player is submerged.
     pub inwater: bool,
@@ -144,6 +242,22 @@ pub struct Player {
     pub hp_head: f64,
     /// Ground contact.
     pub stand: bool,
+    /// Armor kind; 2 selects robotic sounds.
+    pub armored: f64,
+    /// Torso atom.
+    pub b_body: f64,
+    /// Toe atom.
+    pub b_toe: f64,
+    /// Head end atom.
+    pub b_head_end: f64,
+    /// Head start atom.
+    pub b_head_start: f64,
+    /// First arm atom.
+    pub b_arm1: f64,
+    /// Second arm atom.
+    pub b_arm2: f64,
+    /// Arm health.
+    pub hp_arms: f64,
 }
 
 /// Simulation globals accessed by player contact.
@@ -213,8 +327,28 @@ pub struct State {
     pub spatial: SpatialIndex,
     /// Draws supplied by the caller in original consumption order.
     pub draws: VecDeque<f64>,
+    /// Left side was pressed against.
+    pub pres_left: bool,
+    /// Right side was pressed against.
+    pub pres_right: bool,
+    /// Top side was pressed against.
+    pub pres_top: bool,
+    /// Bottom side was pressed against.
+    pub pres_bottom: bool,
+    /// Some side was pressed against.
+    pub pres_ok: bool,
+    /// Shared scratch value, an impact speed or a trace step factor.
+    pub xx: f64,
+    /// Shared scratch value, the impact speed along the contact normal.
+    pub yy: f64,
     /// Shared loop and random sound variable.
     pub i3: f64,
+    /// First owner index of barrels.
+    pub owner_base_barrels: f64,
+    /// First owner index of vehicles.
+    pub owner_base_vehicles: f64,
+    /// First owner index of projectiles.
+    pub owner_base_projectiles: f64,
     /// Doors in slot order.
     pub doors: Vec<Door>,
     /// Door count used by traces.
@@ -222,12 +356,12 @@ pub struct State {
 }
 
 impl State {
-    fn random(&mut self) -> Option<f64> {
+    pub(crate) fn random(&mut self) -> Option<f64> {
         self.draws.pop_front()
     }
 }
 
-fn js_min(first: f64, second: f64) -> f64 {
+pub(crate) fn js_min(first: f64, second: f64) -> f64 {
     if first.is_nan() || second.is_nan() {
         return f64::NAN;
     }
@@ -236,7 +370,7 @@ fn js_min(first: f64, second: f64) -> f64 {
     }
     first.min(second)
 }
-fn js_max(first: f64, second: f64) -> f64 {
+pub(crate) fn js_max(first: f64, second: f64) -> f64 {
     if first.is_nan() || second.is_nan() {
         return f64::NAN;
     }
