@@ -14,6 +14,10 @@ pub struct Door {
     pub width: f64,
     /// Height, the original `h` property.
     pub height: f64,
+    /// Horizontal speed.
+    pub tox: f64,
+    /// Vertical speed.
+    pub toy: f64,
 }
 
 /// Parallel arrays and cell lists used to select nearby world boxes.

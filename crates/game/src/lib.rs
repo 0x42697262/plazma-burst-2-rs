@@ -21,3 +21,21 @@ pub mod trace;
 
 #[cfg(feature = "physics")]
 pub mod phys_hit;
+
+#[cfg(feature = "physics")]
+pub mod script_value;
+
+#[cfg(feature = "physics")]
+pub mod atom_hash;
+
+#[cfg(feature = "physics")]
+pub mod atom_life;
+
+#[cfg(feature = "physics")]
+pub mod interpolation;
+
+#[cfg(feature = "physics")]
+pub mod constraint;
+
+#[cfg(feature = "physics")]
+pub mod integration;

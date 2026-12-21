@@ -1,5 +1,11 @@
 //! Atom arrays and the objects that own atoms.
+use crate::atom_hash::AtomHash;
+use crate::atom_life::{PositionCorrection, Special};
+use crate::constraint::Chains;
 use crate::contact::Player;
+use crate::integration::{Gun, Pushers, Water};
+use crate::interpolation::InterpolationSample;
+use crate::script_value::ScriptValue;
 use alloc::vec::Vec;
 use pb2_js_number::to_int32;
 
@@ -29,6 +35,18 @@ pub struct Atoms {
     pub lax: Vec<f64>,
     /// Previous vertical positions.
     pub lay: Vec<f64>,
+    /// State: `true` awake, `false` asleep, `-1` disposed, `2` held.
+    pub aio: Vec<ScriptValue>,
+    /// Activity by atom or by owner index: `true`, `1000` or a hole.
+    pub aactive: Vec<ScriptValue>,
+    /// Ticks spent slow, counted toward sleep.
+    pub atim: Vec<f64>,
+    /// Submerged flags.
+    pub ainwater: Vec<bool>,
+    /// Water shape index of the last submersion, `-1` before any.
+    pub ainwater_shape: Vec<f64>,
+    /// Blood left to emit.
+    pub ablood: Vec<f64>,
 }
 
 /// Barrel fields accessed by atom contact.
@@ -54,6 +72,8 @@ pub struct Projectile {
     pub life: f64,
     /// Lifetime limit.
     pub maxbulletlife: f64,
+    /// Owner index of the shooter.
+    pub master: f64,
 }
 
 /// Atoms and the objects that own them.
@@ -69,6 +89,25 @@ pub struct World {
     pub vehicles: Vec<Vehicle>,
     /// Projectile slots; empty slots hold `null` in the original.
     pub puls: Vec<Option<Projectile>>,
+    /// Guns by gun index.
+    pub guns: Vec<Gun>,
+    /// Distance constraints between atoms.
+    pub chains: Chains,
+    /// Spatial hash of atom positions.
+    pub atom_hash: AtomHash,
+    /// `atom_interpolation_samples`: the last two positions of each atom;
+    /// `None` for `undefined`.
+    pub atom_interpolation_samples: Vec<Option<Vec<InterpolationSample>>>,
+    /// `atom_first_position_corrections`, in insertion order.
+    pub atom_first_position_corrections: Vec<PositionCorrection>,
+    /// `mp_myspecials`; `None` for `undefined` or `null`.
+    pub mp_myspecials: Vec<Option<Special>>,
+    /// `mp_specials`; `None` for `undefined` or `null`.
+    pub mp_specials: Vec<Option<Special>>,
+    /// Pusher regions.
+    pub pushers: Pushers,
+    /// Water regions.
+    pub water: Water,
 }
 
 /// Array slot named by a number, or `None` where the original property
@@ -84,6 +123,13 @@ pub fn slot(value: f64) -> Option<usize> {
         return usize::try_from(whole).ok();
     }
     None
+}
+
+/// Element of a number array; `None` where the original would read
+/// `undefined`.
+#[must_use]
+pub fn element(list: &[f64], key: f64) -> Option<f64> {
+    list.get(slot(key)?).copied()
 }
 
 /// Number value of an array index, as the original loop variables hold it.

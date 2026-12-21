@@ -34,5 +34,18 @@
   "frame2.js:24281:0": {
     "translated": "crates/game/src/phys_hit.rs::phys_hit",
     "function_checked": "replay_phys_hit (808 snapshots)"
+  },
+  "frame2.js:25835:0": {
+    "translated": "crates/game/src/constraint.rs::physics2",
+    "function_checked": "replay_physics2 (234 snapshots)"
+  },
+  "frame2.js:7065:0": {
+    "translated": "crates/game/src/atom_life.rs::wake_up_atom"
+  },
+  "frame2.js:7081:0": {
+    "translated": "crates/game/src/atom_life.rs::force_atom_sleep"
+  },
+  "frame2.js:7089:0": {
+    "translated": "crates/game/src/atom_life.rs::dispose_atom"
   }
 }

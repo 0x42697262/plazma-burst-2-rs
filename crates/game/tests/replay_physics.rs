@@ -1,0 +1,848 @@
+//! Replay the constraint solver, the integration step and the HTML5 atom
+//! helpers against the paired Chrome snapshots. Every global a snapshot
+//! records is loaded by name and compared by name after the call; a
+//! recorded global this file cannot load or produce fails the replay.
+#![cfg(all(feature = "physics", not(target_family = "wasm")))]
+
+use pb2_game::atom::{Barrel, Projectile, Vehicle, World};
+use pb2_game::atom_hash::AtomHashCell;
+use pb2_game::atom_life::PositionCorrection;
+use pb2_game::contact::{Hit, Player, State};
+use pb2_game::integration::Gun;
+use pb2_game::interpolation::{
+    InterpolationSample, MAX_INTERPOLATION_MORPH, MAX_INTERPOLATION_SAMPLES,
+};
+use pb2_game::script_value::ScriptValue;
+use pb2_game::spatial::{Door, SpatialIndex};
+use serde_json::{Map, Value, json};
+use std::{collections::BTreeSet, error::Error, path::Path, process::Command};
+
+type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
+
+fn samples(line: u32) -> ReplayResult<Vec<Value>> {
+    let output = Command::new("node")
+        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+        .arg("tools/oracle/replay-values.ts")
+        .arg(line.to_string())
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let rows = String::from_utf8(output.stdout)?;
+    rows.lines()
+        .map(|row| Ok(serde_json::from_str(row)?))
+        .collect()
+}
+
+fn field<'data>(object: &'data Value, key: &str) -> ReplayResult<&'data Value> {
+    object
+        .get(key)
+        .ok_or_else(|| format!("missing {key}").into())
+}
+
+fn text<'data>(object: &'data Value, key: &str) -> ReplayResult<&'data str> {
+    field(object, key)?
+        .as_str()
+        .ok_or_else(|| format!("{key} is not text").into())
+}
+
+fn is_undefined(value: &Value) -> bool {
+    value == &json!(["undefined"])
+}
+
+fn number(value: &Value) -> ReplayResult<f64> {
+    Ok(f64::from_bits(u64::from_str_radix(
+        value
+            .as_str()
+            .ok_or_else(|| format!("expected binary64, got {value}"))?,
+        16,
+    )?))
+}
+
+fn flag(value: &Value) -> ReplayResult<bool> {
+    if is_undefined(value) {
+        return Ok(false);
+    }
+    value
+        .as_bool()
+        .ok_or_else(|| format!("expected boolean, got {value}").into())
+}
+
+fn script_value(value: &Value) -> ReplayResult<ScriptValue> {
+    Ok(match value {
+        Value::Null => ScriptValue::Null,
+        Value::Bool(flag) => ScriptValue::Boolean(*flag),
+        Value::String(_) => ScriptValue::Number(number(value)?),
+        _ if is_undefined(value) => ScriptValue::Undefined,
+        _ => return Err(format!("unexpected element {value}").into()),
+    })
+}
+
+fn optional_number(value: &Value) -> ReplayResult<Option<f64>> {
+    if is_undefined(value) {
+        return Ok(None);
+    }
+    Ok(Some(number(value)?))
+}
+
+fn list<Item>(
+    value: &Value,
+    read: impl Fn(&Value) -> ReplayResult<Item>,
+) -> ReplayResult<Vec<Item>> {
+    value
+        .as_array()
+        .ok_or_else(|| format!("expected array, got {value}"))?
+        .iter()
+        .map(read)
+        .collect()
+}
+
+fn index(value: &Value) -> ReplayResult<usize> {
+    let original = number(value)?;
+    let whole = original.to_string().parse::<u32>()?;
+    assert_eq!(original.to_bits(), f64::from(whole).to_bits());
+    Ok(usize::try_from(whole)?)
+}
+
+fn hex(value: f64) -> Value {
+    json!(format!("{:016x}", value.to_bits()))
+}
+
+fn hexes(values: &[f64]) -> Value {
+    Value::Array(values.iter().copied().map(hex).collect())
+}
+
+fn script_json(value: ScriptValue) -> Value {
+    match value {
+        ScriptValue::Undefined => json!(["undefined"]),
+        ScriptValue::Null => Value::Null,
+        ScriptValue::Boolean(flag) => json!(flag),
+        ScriptValue::Number(number) => hex(number),
+    }
+}
+
+fn optional_json(value: Option<f64>) -> Value {
+    value.map_or_else(|| json!(["undefined"]), hex)
+}
+
+fn usize_hex(value: usize) -> ReplayResult<Value> {
+    Ok(hex(f64::from(u32::try_from(value)?)))
+}
+
+fn set_if(object: &Value, key: &str, target: &mut f64) -> ReplayResult<()> {
+    if let Some(value) = object.get(key) {
+        *target = number(value)?;
+    }
+    Ok(())
+}
+
+fn set_flag_if(object: &Value, key: &str, target: &mut bool) -> ReplayResult<()> {
+    if let Some(value) = object.get(key) {
+        *target = flag(value)?;
+    }
+    Ok(())
+}
+
+fn player(value: &Value) -> ReplayResult<Player> {
+    let mut player = Player::default();
+    for (key, target) in [
+        ("stability", &mut player.stability),
+        ("b_leg1", &mut player.b_leg1),
+        ("b_leg2", &mut player.b_leg2),
+        ("hp_legs", &mut player.hp_legs),
+        ("b_body", &mut player.b_body),
+        ("b_toe", &mut player.b_toe),
+        ("hp_body", &mut player.hp_body),
+        ("b_head_end", &mut player.b_head_end),
+        ("b_head_start", &mut player.b_head_start),
+        ("hp_head", &mut player.hp_head),
+        ("b_arm1", &mut player.b_arm1),
+        ("b_arm2", &mut player.b_arm2),
+        ("hp_arms", &mut player.hp_arms),
+        ("lastshotbygun", &mut player.lastshotbygun),
+        ("armored", &mut player.armored),
+        ("hea", &mut player.hea),
+        ("incar", &mut player.incar),
+        ("pressure", &mut player.pressure),
+        ("curwea", &mut player.curwea),
+        ("team", &mut player.team),
+        ("position_horizontal", &mut player.position_horizontal),
+        ("position_vertical", &mut player.position_vertical),
+        ("tox", &mut player.tox),
+        ("toy", &mut player.toy),
+    ] {
+        set_if(value, key, target)?;
+    }
+    for (key, target) in [
+        ("isplayer", &mut player.isplayer),
+        ("dead", &mut player.dead),
+        ("dying", &mut player.dying),
+        ("io", &mut player.io),
+    ] {
+        set_flag_if(value, key, target)?;
+    }
+    if let Some(shot) = value.get("lastshot") {
+        let name = shot.as_str().ok_or("missing hit")?;
+        let lastshot = if name.len() == 16 && name.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            Hit::Number(number(shot)?)
+        } else {
+            Hit::Name(name.to_owned())
+        };
+        player.lastshot = lastshot;
+    }
+    Ok(player)
+}
+
+fn player_json(player: &Player) -> Value {
+    let lastshot = match &player.lastshot {
+        Hit::Number(number) => hex(*number),
+        Hit::Name(name) => json!(name),
+    };
+    json!({
+        "stability": hex(player.stability), "b_leg1": hex(player.b_leg1),
+        "b_leg2": hex(player.b_leg2), "hp_legs": hex(player.hp_legs),
+        "b_body": hex(player.b_body), "b_toe": hex(player.b_toe),
+        "hp_body": hex(player.hp_body), "b_head_end": hex(player.b_head_end),
+        "b_head_start": hex(player.b_head_start), "hp_head": hex(player.hp_head),
+        "b_arm1": hex(player.b_arm1), "b_arm2": hex(player.b_arm2),
+        "hp_arms": hex(player.hp_arms), "lastshotbygun": hex(player.lastshotbygun),
+        "armored": hex(player.armored), "hea": hex(player.hea), "incar": hex(player.incar),
+        "pressure": hex(player.pressure), "curwea": hex(player.curwea),
+        "team": hex(player.team), "position_horizontal": hex(player.position_horizontal),
+        "position_vertical": hex(player.position_vertical), "tox": hex(player.tox),
+        "toy": hex(player.toy), "isplayer": player.isplayer, "dead": player.dead,
+        "dying": player.dying, "io": player.io, "lastshot": lastshot,
+    })
+}
+
+fn cell(value: &Value) -> ReplayResult<AtomHashCell> {
+    let mut cell = AtomHashCell::default();
+    if let Some(atoms) = value.get("atoms") {
+        cell.atoms = list(atoms, number)?;
+    }
+    set_if(value, "hash", &mut cell.hash)?;
+    set_if(value, "last_touched", &mut cell.last_touched)?;
+    Ok(cell)
+}
+
+fn cell_json(cell: &AtomHashCell) -> Value {
+    json!({"atoms": hexes(&cell.atoms), "hash": hex(cell.hash),
+        "last_touched": hex(cell.last_touched), "add": ["function"], "delete": ["function"]})
+}
+
+fn sample_json(sample: &InterpolationSample) -> Value {
+    json!({"position_horizontal": hex(sample.position_horizontal),
+        "position_vertical": hex(sample.position_vertical), "t": hex(sample.time)})
+}
+
+fn interpolation(value: &Value) -> ReplayResult<Option<Vec<InterpolationSample>>> {
+    if is_undefined(value) {
+        return Ok(None);
+    }
+    Ok(Some(list(value, |sample| {
+        Ok(InterpolationSample {
+            position_horizontal: number(field(sample, "position_horizontal")?)?,
+            position_vertical: number(field(sample, "position_vertical")?)?,
+            time: number(field(sample, "t")?)?,
+        })
+    })?))
+}
+
+fn door(value: &Value) -> ReplayResult<Door> {
+    let mut door = Door::default();
+    set_if(value, "position_horizontal", &mut door.position_horizontal)?;
+    set_if(value, "position_vertical", &mut door.position_vertical)?;
+    set_if(value, "w", &mut door.width)?;
+    set_if(value, "h", &mut door.height)?;
+    set_if(value, "tox", &mut door.tox)?;
+    set_if(value, "toy", &mut door.toy)?;
+    Ok(door)
+}
+
+fn projectile(value: &Value) -> ReplayResult<Option<Projectile>> {
+    if value.is_null() {
+        return Ok(None);
+    }
+    let mut projectile = Projectile::default();
+    set_if(value, "current_frame", &mut projectile.current_frame)?;
+    set_if(value, "life", &mut projectile.life)?;
+    set_if(value, "maxbulletlife", &mut projectile.maxbulletlife)?;
+    set_if(value, "master", &mut projectile.master)?;
+    Ok(Some(projectile))
+}
+
+fn gun(value: &Value) -> ReplayResult<Gun> {
+    let mut gun = Gun::default();
+    set_if(value, "picken_by", &mut gun.picken_by)?;
+    set_flag_if(value, "io", &mut gun.io)?;
+    set_flag_if(value, "forcars", &mut gun.forcars)?;
+    Ok(gun)
+}
+
+/// Mutable number globals by snapshot name.
+fn numbers<'state>(
+    state: &'state mut State,
+    world: &'state mut World,
+) -> Vec<(&'static str, &'state mut f64)> {
+    vec![
+        ("gspeed", &mut state.gspeed),
+        ("gspeed2", &mut state.gspeed2),
+        ("thispulspeed", &mut state.thispulspeed),
+        ("mp_myid", &mut state.mp_myid),
+        ("xx", &mut state.xx),
+        ("yy", &mut state.yy),
+        ("i2", &mut state.i2),
+        ("i", &mut state.loop_index),
+        ("i3", &mut state.i3),
+        ("cx", &mut state.cx),
+        ("cy", &mut state.cy),
+        ("horizontal_contact", &mut state.horizontal_contact),
+        ("vertical_contact", &mut state.vertical_contact),
+        ("atotal", &mut state.atotal),
+        ("blood_effect_timer", &mut state.blood_effect_timer),
+        ("lite_phys_from", &mut state.lite_phys_from),
+        ("extra_low_mult", &mut state.extra_low_mult),
+        ("fps_last", &mut state.fps_last),
+        ("mp_gamestate", &mut state.mp_gamestate),
+        ("owner_base_players", &mut state.owner_base_players),
+        ("owner_range", &mut state.owner_range),
+        ("owner_base_projectiles", &mut state.owner_base_projectiles),
+        ("owner_base_guns", &mut state.owner_base_guns),
+        ("owner_base_barrels", &mut state.owner_base_barrels),
+        ("owner_base_vehicles", &mut state.owner_base_vehicles),
+        ("pushstotal", &mut state.pushstotal),
+        ("g_maxy", &mut state.g_maxy),
+        ("gravity", &mut state.gravity),
+        ("render_min_x", &mut state.render_min_x),
+        ("render_max_x", &mut state.render_max_x),
+        ("render_min_y", &mut state.render_min_y),
+        ("render_max_y", &mut state.render_max_y),
+        ("watertotal", &mut state.watertotal),
+        ("f_min", &mut state.f_min),
+        ("doorstotal", &mut state.doorstotal),
+        ("retux", &mut state.retux),
+        ("retuy", &mut state.retuy),
+        (
+            "global_fall_sensitivity_mult",
+            &mut state.global_fall_sensitivity_mult,
+        ),
+        ("game_mode", &mut state.game_mode),
+        (
+            "global_fall_damage_mult",
+            &mut state.global_fall_damage_mult,
+        ),
+        (
+            "global_fall_damage_mult_limbs",
+            &mut state.global_fall_damage_mult_limbs,
+        ),
+        ("body_hit", &mut state.body_hit),
+        ("wall_hit", &mut state.wall_hit),
+        ("mp_myspecials_total", &mut state.mp_myspecials_total),
+        ("chtotal", &mut world.chains.chtotal),
+        ("phys_stress", &mut world.chains.phys_stress),
+        (
+            "atom_hash_cell_size",
+            &mut world.atom_hash.atom_hash_cell_size,
+        ),
+    ]
+}
+
+/// Mutable boolean globals by snapshot name.
+fn flags<'state>(
+    state: &'state mut State,
+    world: &'state mut World,
+) -> Vec<(&'static str, &'state mut bool)> {
+    vec![
+        ("mp_mode", &mut state.mp_mode),
+        ("ok", &mut state.ok),
+        ("debug_mode", &mut state.debug_mode),
+        ("lite_phys_tim", &mut state.lite_phys_tim),
+        ("lite_phys", &mut state.lite_phys),
+        (
+            "UNLIMITED_SCREEN_REFRESH_RATE",
+            &mut state.unlimited_screen_refresh_rate,
+        ),
+        ("system_non_stop", &mut state.system_non_stop),
+        ("ragdoll_collide", &mut state.ragdoll_collide),
+        ("violence", &mut state.violence),
+        ("f_ok", &mut state.f_ok),
+        ("pres_ok", &mut state.pres_ok),
+        ("pres_left", &mut state.pres_left),
+        ("pres_right", &mut state.pres_right),
+        ("pres_top", &mut state.pres_top),
+        ("pres_bottom", &mut state.pres_bottom),
+        ("mp_spectator", &mut state.mp_spectator),
+        ("phys_got_stress", &mut world.chains.phys_got_stress),
+    ]
+}
+
+/// Mutable number arrays by snapshot name.
+fn arrays<'state>(
+    state: &'state mut State,
+    world: &'state mut World,
+) -> Vec<(&'static str, &'state mut Vec<f64>)> {
+    let atoms = &mut world.atoms;
+    vec![
+        ("ch_p", &mut world.chains.ch_p),
+        ("ch_c", &mut world.chains.ch_c),
+        ("chdef", &mut world.chains.chdef),
+        ("chdamp", &mut world.chains.chdamp),
+        ("chtypa", &mut world.chains.chtypa),
+        ("ax", &mut atoms.ax),
+        ("ay", &mut atoms.ay),
+        ("lax", &mut atoms.lax),
+        ("lay", &mut atoms.lay),
+        ("atox", &mut atoms.atox),
+        ("atoy", &mut atoms.atoy),
+        ("aof", &mut atoms.aof),
+        ("arad", &mut atoms.arad),
+        ("amat", &mut atoms.amat),
+        ("atim", &mut atoms.atim),
+        ("ainwater_shape", &mut atoms.ainwater_shape),
+        ("ablood", &mut atoms.ablood),
+        ("atom_hash_keys", &mut world.atom_hash.atom_hash_keys),
+        ("pushx", &mut world.pushers.pushx),
+        ("pushy", &mut world.pushers.pushy),
+        ("pushw", &mut world.pushers.pushw),
+        ("pushh", &mut world.pushers.pushh),
+        ("pushtox", &mut world.pushers.pushtox),
+        ("pushtoy", &mut world.pushers.pushtoy),
+        ("wax", &mut world.water.wax),
+        ("way", &mut world.water.way),
+        ("waw", &mut world.water.waw),
+        ("wah", &mut world.water.wah),
+        ("boxx", &mut state.spatial.boxx),
+        ("boxy", &mut state.spatial.boxy),
+        ("boxw", &mut state.spatial.boxw),
+        ("boxh", &mut state.spatial.boxh),
+    ]
+}
+
+/// Mutable mixed arrays by snapshot name.
+fn mixed(world: &mut World) -> Vec<(&'static str, &mut Vec<ScriptValue>)> {
+    vec![
+        ("chio", &mut world.chains.chio),
+        ("aio", &mut world.atoms.aio),
+        ("aactive", &mut world.atoms.aactive),
+        ("wa_friction", &mut world.water.wa_friction),
+    ]
+}
+
+/// Load every global of `globals` this file knows into the state.
+fn load(globals: &Value, state: &mut State, world: &mut World) -> ReplayResult<()> {
+    for (key, target) in numbers(state, world) {
+        set_if(globals, key, target)?;
+    }
+    for (key, target) in flags(state, world) {
+        set_flag_if(globals, key, target)?;
+    }
+    for (key, target) in arrays(state, world) {
+        if let Some(value) = globals.get(key) {
+            *target = list(value, number)?;
+        }
+    }
+    for (key, target) in mixed(world) {
+        if let Some(value) = globals.get(key) {
+            *target = list(value, script_value)?;
+        }
+    }
+    let atoms = &mut world.atoms;
+    if let Some(value) = globals.get("around") {
+        atoms.around = list(value, flag)?;
+    }
+    if let Some(value) = globals.get("ainwater") {
+        atoms.ainwater = list(value, flag)?;
+    }
+    if let Some(value) = globals.get("acollided") {
+        atoms.acollided = list(value, optional_number)?;
+    }
+    if let Some(value) = globals.get("effcolor") {
+        state.effcolor = optional_number(value)?;
+    }
+    if let Some(value) = globals.get("offset_balance") {
+        state.offset_balance = optional_number(value)?;
+    }
+    if let Some(value) = globals.get("temp_coef") {
+        state.temp_coef = optional_number(value)?;
+    }
+    if let Some(value) = globals.get("atom_near_boxes") {
+        let boxes = if is_undefined(value) {
+            None
+        } else {
+            Some(list(value, index)?)
+        };
+        state.atom_near_boxes = boxes;
+    }
+    if let Some(value) = globals.get("doors") {
+        state.doors = list(value, door)?;
+    }
+    if let Some(value) = globals.get("mens") {
+        world.mens = list(value, player)?;
+    }
+    if let Some(value) = globals.get("puls") {
+        world.puls = list(value, projectile)?;
+    }
+    if let Some(value) = globals.get("guns") {
+        world.guns = list(value, gun)?;
+    }
+    if let Some(value) = globals.get("barrels") {
+        world.barrels = list(value, |barrel| {
+            Ok(Barrel {
+                hea: number(field(barrel, "hea")?)?,
+            })
+        })?;
+    }
+    if let Some(value) = globals.get("vehicles") {
+        world.vehicles = list(value, |vehicle| {
+            Ok(Vehicle {
+                hea: number(field(vehicle, "hea")?)?,
+            })
+        })?;
+    }
+    if let Some(value) = globals.get("atom_interpolation_samples") {
+        world.atom_interpolation_samples = list(value, interpolation)?;
+    }
+    if let Some(value) = globals.get("atom_first_position_corrections") {
+        world.atom_first_position_corrections = list(value, |correction| {
+            Ok(PositionCorrection {
+                atom: number(field(correction, "a")?)?,
+                position_horizontal: number(field(correction, "position_horizontal")?)?,
+                position_vertical: number(field(correction, "position_vertical")?)?,
+            })
+        })?;
+    }
+    if let Some(value) = globals.get("atom_hash_cells") {
+        let hash = &mut world.atom_hash;
+        hash.cells.clear();
+        hash.atom_hash_cells.clear();
+        for entry in field(value, "entries")?
+            .as_array()
+            .ok_or("missing entries")?
+        {
+            let key = number(entry.get(0).ok_or("missing key")?)?;
+            hash.atom_hash_cells.push((key, hash.cells.len()));
+            hash.cells.push(cell(entry.get(1).ok_or("missing cell")?)?);
+        }
+    }
+    if let Some(value) = globals.get("emptied_atom_hash_cells") {
+        let hash = &mut world.atom_hash;
+        hash.emptied_atom_hash_cells.clear();
+        for emptied in value.as_array().ok_or("missing emptied cells")? {
+            let wanted = cell(emptied)?;
+            let found = hash
+                .atom_hash_cells
+                .iter()
+                .map(|(_, cell)| *cell)
+                .find(|cell| {
+                    hash.cells
+                        .get(*cell)
+                        .is_some_and(|candidate| candidate == &wanted)
+                });
+            let cell = if let Some(cell) = found {
+                cell
+            } else {
+                hash.cells.push(wanted);
+                hash.cells.len() - 1
+            };
+            hash.emptied_atom_hash_cells.push(cell);
+        }
+    }
+    Ok(())
+}
+
+/// Every global this file knows, under its snapshot name.
+fn produce(state: &mut State, world: &mut World) -> ReplayResult<Map<String, Value>> {
+    let mut globals = Map::new();
+    for (key, value) in numbers(state, world) {
+        globals.insert(key.to_owned(), hex(*value));
+    }
+    for (key, value) in flags(state, world) {
+        globals.insert(key.to_owned(), json!(*value));
+    }
+    for (key, value) in arrays(state, world) {
+        globals.insert(key.to_owned(), hexes(value));
+    }
+    for (key, value) in mixed(world) {
+        globals.insert(
+            key.to_owned(),
+            Value::Array(value.iter().copied().map(script_json).collect()),
+        );
+    }
+    let atoms = &world.atoms;
+    globals.insert("around".to_owned(), json!(atoms.around));
+    globals.insert("ainwater".to_owned(), json!(atoms.ainwater));
+    globals.insert(
+        "acollided".to_owned(),
+        Value::Array(atoms.acollided.iter().copied().map(optional_json).collect()),
+    );
+    globals.insert("effcolor".to_owned(), optional_json(state.effcolor));
+    globals.insert(
+        "offset_balance".to_owned(),
+        optional_json(state.offset_balance),
+    );
+    globals.insert("temp_coef".to_owned(), optional_json(state.temp_coef));
+    let near = match &state.atom_near_boxes {
+        None => json!(["undefined"]),
+        Some(boxes) => Value::Array(
+            boxes
+                .iter()
+                .map(|entry| usize_hex(*entry))
+                .collect::<ReplayResult<_>>()?,
+        ),
+    };
+    globals.insert("atom_near_boxes".to_owned(), near);
+    globals.insert(
+        "doors".to_owned(),
+        Value::Array(
+            state
+                .doors
+                .iter()
+                .map(|door| {
+                    json!({"position_horizontal": hex(door.position_horizontal),
+                    "position_vertical": hex(door.position_vertical), "w": hex(door.width),
+                    "h": hex(door.height), "tox": hex(door.tox), "toy": hex(door.toy)})
+                })
+                .collect(),
+        ),
+    );
+    globals.insert(
+        "mens".to_owned(),
+        Value::Array(world.mens.iter().map(player_json).collect()),
+    );
+    globals.insert(
+        "puls".to_owned(),
+        Value::Array(
+            world
+                .puls
+                .iter()
+                .map(|slot| match slot {
+                    None => Value::Null,
+                    Some(projectile) => json!({"current_frame": hex(projectile.current_frame),
+                        "life": hex(projectile.life), "maxbulletlife": hex(projectile.maxbulletlife),
+                        "master": hex(projectile.master)}),
+                })
+                .collect(),
+        ),
+    );
+    globals.insert(
+        "guns".to_owned(),
+        Value::Array(
+            world
+                .guns
+                .iter()
+                .map(|gun| json!({"picken_by": hex(gun.picken_by), "io": gun.io, "forcars": gun.forcars}))
+                .collect(),
+        ),
+    );
+    globals.insert(
+        "barrels".to_owned(),
+        Value::Array(
+            world
+                .barrels
+                .iter()
+                .map(|barrel| json!({"hea": hex(barrel.hea)}))
+                .collect(),
+        ),
+    );
+    globals.insert(
+        "vehicles".to_owned(),
+        Value::Array(
+            world
+                .vehicles
+                .iter()
+                .map(|vehicle| json!({"hea": hex(vehicle.hea)}))
+                .collect(),
+        ),
+    );
+    globals.insert(
+        "atom_interpolation_samples".to_owned(),
+        Value::Array(
+            world
+                .atom_interpolation_samples
+                .iter()
+                .map(|slot| match slot {
+                    None => json!(["undefined"]),
+                    Some(samples) => Value::Array(samples.iter().map(sample_json).collect()),
+                })
+                .collect(),
+        ),
+    );
+    globals.insert(
+        "atom_first_position_corrections".to_owned(),
+        Value::Array(
+            world
+                .atom_first_position_corrections
+                .iter()
+                .map(|correction| {
+                    json!({"a": hex(correction.atom),
+                    "position_horizontal": hex(correction.position_horizontal),
+                    "position_vertical": hex(correction.position_vertical)})
+                })
+                .collect(),
+        ),
+    );
+    let hash = &world.atom_hash;
+    let cell_at = |index: usize| -> ReplayResult<Value> {
+        Ok(cell_json(hash.cells.get(index).ok_or("missing cell")?))
+    };
+    globals.insert(
+        "atom_hash_cells".to_owned(),
+        json!({"entries": hash
+            .atom_hash_cells
+            .iter()
+            .map(|(key, index)| Ok(json!([hex(*key), cell_at(*index)?])))
+            .collect::<ReplayResult<Vec<_>>>()?}),
+    );
+    globals.insert(
+        "emptied_atom_hash_cells".to_owned(),
+        Value::Array(
+            hash.emptied_atom_hash_cells
+                .iter()
+                .map(|index| cell_at(*index))
+                .collect::<ReplayResult<_>>()?,
+        ),
+    );
+    globals.insert(
+        "shared_empty_atom_hash_cell".to_owned(),
+        json!({"atoms": hexes(&hash.shared_empty_atom_hash_cell), "delete": ["function"]}),
+    );
+    globals.insert(
+        "MAX_INTERPOLATION_SAMPLES".to_owned(),
+        usize_hex(MAX_INTERPOLATION_SAMPLES)?,
+    );
+    globals.insert(
+        "MAX_INTERPOLATION_MORPH".to_owned(),
+        hex(MAX_INTERPOLATION_MORPH),
+    );
+    Ok(globals)
+}
+
+/// Compare a recorded value with a produced one, reporting the path, the
+/// expected and the actual value; numbers print as binary64 bits.
+fn compare(label: &str, path: &str, expected: &Value, actual: &Value) -> ReplayResult<()> {
+    match (expected, actual) {
+        (Value::Array(wanted), Value::Array(produced)) => {
+            assert_eq!(
+                wanted.len(),
+                produced.len(),
+                "{label} {path} length expected {}, actual {}",
+                wanted.len(),
+                produced.len()
+            );
+            for (position, (wanted, produced)) in wanted.iter().zip(produced).enumerate() {
+                compare(label, &format!("{path}[{position}]"), wanted, produced)?;
+            }
+        }
+        (Value::Object(wanted), Value::Object(produced)) => {
+            for (key, wanted) in wanted {
+                let produced = produced
+                    .get(key)
+                    .ok_or_else(|| format!("{label} {path}.{key} is not modelled"))?;
+                compare(label, &format!("{path}.{key}"), wanted, produced)?;
+            }
+        }
+        _ => assert_eq!(
+            expected, actual,
+            "{label} {path} expected {expected}, actual {actual}"
+        ),
+    }
+    Ok(())
+}
+
+/// Compare every recorded global. Globals recorded as `undefined` before
+/// the call that the call never wrote stay `undefined`.
+fn compare_globals(
+    label: &str,
+    input: &Value,
+    expected: &Value,
+    produced: &Map<String, Value>,
+    skipped: &BTreeSet<&str>,
+) -> ReplayResult<()> {
+    for (key, wanted) in expected.as_object().ok_or("missing globals")? {
+        if skipped.contains(key.as_str()) {
+            continue;
+        }
+        let actual = produced
+            .get(key)
+            .ok_or_else(|| format!("{label} global {key} is not modelled"))?;
+        let was_undefined = input.get(key).is_some_and(is_undefined);
+        if was_undefined && is_undefined(wanted) {
+            continue;
+        }
+        compare(label, key, wanted, actual)?;
+    }
+    Ok(())
+}
+
+fn label(sample: &Value) -> ReplayResult<String> {
+    Ok(text(sample, "label")?.to_owned())
+}
+
+/// Grid, boxes and doors shared by every reader in a capture directory.
+fn load_world(sample: &Value, state: &mut State) -> ReplayResult<()> {
+    let world = field(sample, "world")?;
+    if world.is_null() {
+        return Ok(());
+    }
+    state.spatial = SpatialIndex {
+        boxx: list(field(world, "boxx")?, number)?,
+        boxy: list(field(world, "boxy")?, number)?,
+        boxw: list(field(world, "boxw")?, number)?,
+        boxh: list(field(world, "boxh")?, number)?,
+        near_box_bsp_left: number(field(world, "near_box_bsp_left")?)?,
+        near_box_bsp_top: number(field(world, "near_box_bsp_top")?)?,
+        near_box_bsp_stepsize: number(field(world, "near_box_bsp_stepsize")?)?,
+        near_box_bsp_width: number(field(world, "near_box_bsp_width")?)?,
+        near_box_bsp_height: number(field(world, "near_box_bsp_height")?)?,
+        near_box_bsp: list(field(world, "near_box_bsp")?, |column| {
+            list(column, |row| list(row, index))
+        })?,
+        near_box_bsp_empty: list(field(world, "near_box_bsp_empty")?, index)?,
+    };
+    state.doors = list(field(world, "doors")?, door)?;
+    state.doorstotal = number(field(world, "doorstotal")?)?;
+    Ok(())
+}
+
+fn load_lite(sample: &Value, state: &mut State) -> ReplayResult<()> {
+    let lite = field(sample, "lite")?;
+    if lite.is_null() {
+        return Err(format!("{} has no recorded lite_phys", label(sample)?).into());
+    }
+    state.lite_phys = flag(field(lite, "lite_phys")?)?;
+    Ok(())
+}
+
+fn globals<'data>(sample: &'data Value, side: &str) -> ReplayResult<&'data Value> {
+    field(field(sample, side)?, "globals")
+}
+
+#[test]
+fn replay_physics2() -> ReplayResult<()> {
+    let mut count = 0_usize;
+    for sample in samples(25835)? {
+        let label = label(&sample)?;
+        let mut state = State::default();
+        let mut world = World::default();
+        load_world(&sample, &mut state)?;
+        load_lite(&sample, &mut state)?;
+        let input = globals(&sample, "input")?;
+        load(input, &mut state, &mut world)?;
+        pb2_game::constraint::physics2(&mut state, &mut world)
+            .ok_or_else(|| format!("{label} missing atom or constraint"))?;
+        assert!(is_undefined(field(&sample, "returned")?), "{label} return");
+        let produced = produce(&mut state, &mut world)?;
+        compare_globals(
+            &label,
+            input,
+            globals(&sample, "output")?,
+            &produced,
+            &BTreeSet::new(),
+        )?;
+        count += 1;
+    }
+    assert!(count > 0, "no physics2 snapshots");
+    Ok(())
+}

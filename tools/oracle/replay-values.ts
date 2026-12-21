@@ -39,6 +39,69 @@ function decode(graph, value) {
     [names.get(key) ?? key, decode(graph, child)]));
 }
 
+// Holes of sparse arrays read as undefined, as aactive's do.
+function decodeHoles(graph, value) {
+  if (!Array.isArray(value)) return value;
+  if (value[0] === "bits") return bits(value);
+  if (value[0] !== "ref") return value;
+  const record = graph.objects[value[1]];
+  if (record.entries !== undefined) {
+    return {entries: record.entries.map(([key, child]) =>
+      [decodeHoles(graph, key), decodeHoles(graph, child)])};
+  }
+  if (record.length !== undefined) {
+    const array = new Array(record.length).fill(["undefined"]);
+    for (const [key, child] of record.fields) array[key] = decodeHoles(graph, child);
+    return array;
+  }
+  return Object.fromEntries(record.fields.map(([key, child]) =>
+    [names.get(key) ?? key, decodeHoles(graph, child)]));
+}
+
+// Builtins, functions and property-name strings carry no simulation state.
+const builtins = new Set(["Infinity", "undefined", "Math", "Error"]);
+function isState(key, value) {
+  if (builtins.has(key)) return false;
+  if (typeof value === "string" && !/^[0-9a-f]{16}$/.test(value)) return false;
+  return !(Array.isArray(value) && value[0] === "function");
+}
+
+function holeSample(group, graph) {
+  return {globals: Object.fromEntries(group.globals.map((key, slot) =>
+    [names.get(key) ?? key, decodeHoles(graph, graph.globals[slot])])
+    .filter(([key, value]) => isState(key, value))),
+    args: graph.args.map(value => decodeHoles(graph, value))};
+}
+
+// Entry and exit of the earliest call of a function in a tick.
+function firstInTick(inputs, outputs, line, tick) {
+  const group = inputs.get(line);
+  if (!group) return null;
+  const index = group.pairs.findIndex(pair => pair.tick === tick);
+  if (index < 0) return null;
+  const pair = group.pairs[index];
+  const result = outputs.get(line)[index];
+  assert.equal(pair.ordinal, result.ordinal);
+  return {input: holeSample(group, pair.input), output: holeSample(group, result.output)};
+}
+
+// Samples pushed by record_atom_interpolation in a tick: the first entry
+// and the last exit, whose globals that caller does not record.
+function pushCalls(inputs, outputs, tick) {
+  const group = inputs.get(25779);
+  if (!group) return null;
+  const indices = group.pairs.flatMap((pair, index) => pair.tick === tick ? [index] : []);
+  if (indices.length === 0) return {count: 0, complete: !group.incomplete};
+  const first = indices[0];
+  const last = indices[indices.length - 1];
+  return {count: indices.length, complete: group.count === group.pairs.length && !group.incomplete,
+    first: holeSample(group, group.pairs[first].input),
+    last: holeSample(group, outputs.get(25779)[last].output)};
+}
+
+// Physics, the constraint solver and the HTML5 atom helpers.
+const physicsLines = new Set([25063, 25835, 6912, 6924, 25011, 25773, 25779, 4649]);
+
 function namedGlobals(group, graph) {
   return Object.fromEntries(group.globals.map((key, slot) =>
     [names.get(key) ?? key, decode(graph, graph.globals[slot])]));
@@ -82,8 +145,36 @@ for (const root of ["crates/game/tests/fixtures", "target/physics-values"]) {
     const draws = line === 24281 ? physHitDraws(directory) : null;
     const traced = line === 24281 ? staticGlobals(inputs, 19660, ["i3"]) : null;
     const grid = line === 24281 || line === 19660 ? staticGlobals(inputs, 10348, []) : null;
-    const outputs = load(join(directory, "expected.bin.gz")).get(line);
+    const allOutputs = load(join(directory, "expected.bin.gz"));
+    const outputs = allOutputs.get(line);
     assert.equal(group.pairs.length, outputs.length);
+    if (physicsLines.has(line)) {
+      const lite = staticGlobals(inputs, 336, []);
+      const grid = staticGlobals(inputs, 10348, []);
+      const traced = staticGlobals(inputs, 19660, ["i3"]);
+      const ticks = group.pairs.map(pair => pair.tick);
+      const draws = line === 25063 ? physHitDraws(directory) : null;
+      for (const [index, pair] of group.pairs.entries()) {
+        const result = outputs[index];
+        assert.equal(pair.ordinal, result.ordinal);
+        const tick = pair.tick;
+        const calls = line === 25063 || line === 25835
+          ? {
+            once: ticks.filter(value => value === tick).length === 1,
+            phys_hit: firstInTick(inputs, allOutputs, 24281, tick),
+            physics2: firstInTick(inputs, allOutputs, 25835, tick),
+            original_position: firstInTick(inputs, allOutputs, 4649, tick),
+          }
+          : line === 25773 ? pushCalls(inputs, allOutputs, tick) : null;
+        console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick,
+          complete: group.count === group.pairs.length && !group.incomplete,
+          lite, world: traced && grid && {...traced, ...grid}, calls,
+          draws: draws?.[tick] ?? null,
+          input: holeSample(group, pair.input), output: holeSample(group, result.output),
+          returned: decodeHoles(result.returned, result.returned.args[0])}));
+      }
+      continue;
+    }
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);

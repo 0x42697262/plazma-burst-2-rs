@@ -154,7 +154,7 @@ impl Events {
     pub(crate) fn hurt(&mut self, player_index: f64) {
         self.0.push(Event::Hurt(player_index));
     }
-    fn inc_badge(&mut self, badge: f64) {
+    pub(crate) fn inc_badge(&mut self, badge: f64) {
         self.0.push(Event::IncBadge(badge));
     }
     fn turn_bone(
@@ -197,6 +197,10 @@ impl Events {
 
 /// Player fields accessed during world and atom contact.
 #[derive(Debug, Clone, PartialEq, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Independent character flags from the original object"
+)]
 pub struct Player {
     /// Whether the player is submerged.
     pub inwater: bool,
@@ -258,6 +262,20 @@ pub struct Player {
     pub b_arm2: f64,
     /// Arm health.
     pub hp_arms: f64,
+    /// Vehicle index, `-1` on foot.
+    pub incar: f64,
+    /// Dead flag.
+    pub dead: bool,
+    /// Dying flag.
+    pub dying: bool,
+    /// Slot in use.
+    pub io: bool,
+    /// Ticks of being crushed.
+    pub pressure: f64,
+    /// Gun index held, `-1` for none.
+    pub curwea: f64,
+    /// Team number.
+    pub team: f64,
 }
 
 /// Simulation globals accessed by player contact.
@@ -353,6 +371,106 @@ pub struct State {
     pub doors: Vec<Door>,
     /// Door count used by traces.
     pub doorstotal: f64,
+    /// Global loop variable `i` of the original.
+    pub loop_index: f64,
+    /// Global loop variable `i2`.
+    pub i2: f64,
+    /// Horizontal midpoint scratch value.
+    pub cx: f64,
+    /// Vertical midpoint scratch value.
+    pub cy: f64,
+    /// Debug drawing flag.
+    pub debug_mode: bool,
+    /// Reduced physics setting read by `get_lite_phys`.
+    pub lite_phys: bool,
+    /// Atom count.
+    pub atotal: f64,
+    /// Number of entries scanned in `mp_myspecials`.
+    pub mp_myspecials_total: f64,
+    /// Set while an atom is being disposed.
+    pub disposing_atom: bool,
+    /// Time stamp of the last frame, in milliseconds.
+    pub fps_last: f64,
+    /// Ticks until the next blood emission.
+    pub blood_effect_timer: f64,
+    /// Alternation flag of reduced physics.
+    pub lite_phys_tim: bool,
+    /// Owner parity integrated this tick in reduced physics.
+    pub lite_phys_from: f64,
+    /// Sweep length multiplier, 2 in reduced physics.
+    pub extra_low_mult: f64,
+    /// Time stamps of interpolation samples advance only while this holds.
+    pub system_non_stop: bool,
+    /// Keep interpolation samples for display refresh above the tick rate.
+    pub unlimited_screen_refresh_rate: bool,
+    /// Atom-atom collision setting.
+    pub ragdoll_collide: bool,
+    /// Multiplayer match state.
+    pub mp_gamestate: f64,
+    /// First owner index of players.
+    pub owner_base_players: f64,
+    /// Size of each owner index block.
+    pub owner_range: f64,
+    /// First owner index of guns.
+    pub owner_base_guns: f64,
+    /// Share of a collision push applied to the first atom; `None` while
+    /// `undefined`.
+    pub offset_balance: Option<f64>,
+    /// Collision push strength; `None` while `undefined`.
+    pub temp_coef: Option<f64>,
+    /// Pusher count.
+    pub pushstotal: f64,
+    /// Lowest vertical coordinate before atoms are slowed and lifted.
+    pub g_maxy: f64,
+    /// Left edge of the rendered area.
+    pub render_min_x: f64,
+    /// Right edge of the rendered area.
+    pub render_max_x: f64,
+    /// Top edge of the rendered area.
+    pub render_min_y: f64,
+    /// Bottom edge of the rendered area.
+    pub render_max_y: f64,
+    /// Water region count.
+    pub watertotal: f64,
+    /// Blood setting.
+    pub violence: bool,
+    /// No box under the atom.
+    pub f_ok: bool,
+    /// Largest downward step that keeps the atom above the boxes.
+    pub f_min: f64,
+    /// Box list of the current atom's grid cell; `None` while `undefined`.
+    pub atom_near_boxes: Option<Vec<usize>>,
+    /// Character the global `mc` names once the pressure check assigned
+    /// it; `None` while it holds an object this crate does not model.
+    pub mc: Option<usize>,
+    /// Box count.
+    pub boxestotal: f64,
+    /// Rectangle loop variable of line traces.
+    pub tracer_i4: f64,
+    /// Left edge of the traced rectangle.
+    pub a_rectangle_min_x: f64,
+    /// Top edge of the traced rectangle.
+    pub a_rectangle_min_y: f64,
+    /// Right edge of the traced rectangle.
+    pub a_rectangle_max_x: f64,
+    /// Bottom edge of the traced rectangle.
+    pub a_rectangle_max_y: f64,
+    /// Left end of the clipped segment.
+    pub min_x: f64,
+    /// Right end of the clipped segment.
+    pub max_x: f64,
+    /// Upper end of the clipped segment.
+    pub min_y: f64,
+    /// Lower end of the clipped segment.
+    pub max_y: f64,
+    /// Horizontal extent of the traced segment.
+    pub dx: f64,
+    /// Slope of the traced line, the global `a`.
+    pub slope: f64,
+    /// Intercept of the traced line, the global `b`.
+    pub intercept: f64,
+    /// Swap scratch value.
+    pub tmp2: f64,
 }
 
 impl State {
