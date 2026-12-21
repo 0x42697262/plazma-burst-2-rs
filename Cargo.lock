@@ -1702,6 +1702,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "pb2_game"
+version = "0.1.0"
+dependencies = [
+ "pb2_js_number",
+]
+
+[[package]]
 name = "pb2_js_number"
 version = "0.1.0"
 dependencies = [

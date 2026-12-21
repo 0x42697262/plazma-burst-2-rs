@@ -1,0 +1,34 @@
+//! Numeric bounds and collision processing.
+
+/// Test the lower bound first, even when the bounds are reversed.
+///
+/// Original: limit, game/scripts/frame2.js:23599–23606
+/// Flash: limit, `flash/pb2_re34_fla/MainTimeline.as:21906`
+#[must_use]
+pub fn limit(lower: f64, value: f64, upper: f64) -> f64 {
+    if value < lower {
+        return lower;
+    }
+    if value > upper {
+        return upper;
+    }
+    value
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::physics::limit;
+
+    #[test]
+    fn limit_preserves_comparison_order_and_bits() {
+        let payload = f64::from_bits(0x7ff8_0000_1234_5678);
+        for (lower, value, upper, expected) in [
+            (3.0, 2.0, 1.0, 3.0),
+            (1.0, 4.0, 3.0, 3.0),
+            (0.0, -0.0, 1.0, -0.0),
+            (0.0, payload, 1.0, payload),
+        ] {
+            assert_eq!(limit(lower, value, upper).to_bits(), expected.to_bits());
+        }
+    }
+}

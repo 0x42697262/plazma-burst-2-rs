@@ -145,6 +145,8 @@ let speed = if crouching { CROUCH } else if running { RUN } else { WALK };
 
 ## 11. Dependencies
 
+- The translated game permits only `pb2_js_number` → `pb2_game`.
+
 - Document consequential dependencies in the owning crate or tool.
 - `cargo deny` checks licenses, advisories and duplicates.
 - Versions live once, in the workspace `Cargo.toml` (`[workspace.dependencies]`).

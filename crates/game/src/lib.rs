@@ -1,0 +1,8 @@
+//! Source-ordered physics functions for the archived HTML5 build.
+//! The only runtime dependency is `pb2_js_number` for JavaScript numeric operations.
+#![no_std]
+
+extern crate alloc;
+
+#[cfg(feature = "physics")]
+pub mod physics;

@@ -1,0 +1,15 @@
+[package]
+name = "pb2_game"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+default = ["physics"]
+physics = ["dep:pb2_js_number", "pb2_js_number/number-semantics"]
+
+[dependencies]
+pb2_js_number = { workspace = true, optional = true }
+
+[lints]
+workspace = true

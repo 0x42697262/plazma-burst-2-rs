@@ -6,7 +6,7 @@ use std::{collections::HashSet, error::Error, fs, path::Path, process::Command};
 fn allowed(source: &str, target: &str, internal: bool) -> bool {
     match source {
         "pb2_js_number" => target == "libm",
-        "pb2_sim" => target == "pb2_js_number",
+        "pb2_sim" | "pb2_game" => target == "pb2_js_number",
         "pb2_map_format" => !internal || matches!(target, "pb2_sim" | "pb2_js_number"),
         "pb2_preview" => !internal || matches!(target, "pb2_sim" | "pb2_asset_import"),
         "pb2_asset_import" => matches!(target, "png" | "serde_json"),
