@@ -76,11 +76,22 @@ pusher counters (`parsed.extra` in the manifest). Walls are the corridor's.
 | gun | drop, 2 s | Corridor, `gun_pistol2` at (60,-10) | Walk right over the gun (pickup), stop, hold V: the gun drop 35427–35509 |
 | pool | entry, 4.5 s (3 s at 60 Hz) | Corridor, water (-300,-150,600,150), pusher over the whole room pushing right by 0.2 | Fall into water while pushed |
 | barrel | walk, 2 s | Corridor, `bar_blue` barrels at (0,-13) and (100,-13), player at (0,-150) | Landing on a barrel, then walking over the second |
+| fire | blade, 42 ticks | Corridor, player at (0,-80), `gun_pistol` (upgrade 3) at its feet | The swing, the pickup, then the pistol fires while the button is held: the fire block 35510–35911, shoot_bullet 31688–32050, apply_recoil 31646–31686, p_alert 17934–17954 |
+| fire_shotgun | blade, 42 ticks | As fire, `gun_shotgun` | Several bullets per shot (class 2) |
+| fire_gl | blade, 42 ticks | As fire, `gun_gl` | Grenades on new atoms (class 4): create_point, set_atom_original_position |
+| fire_rl | blade, 42 ticks | As fire, `gun_rl` | Rockets (class 1) |
+| fire_plasma | blade, 42 ticks | As fire, `gun_plasmagun` | Plasma (class 5) |
+| fire_heal | blade, 30 ticks | As fire, `gun_defibrillator`, enemy of team 1 at (30,-80) | The defibrillator shocks the enemy: heal_gun_applied 5222–5411 |
 
 The bot kills the player on the fourth tick at 20 and 30 Hz, and the game
 leaves the gameplay label at tick 35 at 20 Hz, so the bot sequence records
 30 ticks at every rate. The drop sequence
 holds D for the first third, nothing, then V in the fourth sixth.
+The fire scenes reuse the blade sequence: the left button is held from
+tick 5 to tick 23 at (540,275), right of and above the player. The enemy
+of fire_heal kills the player before tick 35, so that sequence records 30
+ticks. Capture them with
+`PB2_PLAYER_SCENES="fire fire_shotgun fire_gl fire_rl fire_plasma fire_heal" sh tools/oracle/player-capture.sh "$PWD/target/scenes-fire"`.
 Capture both snapshot scopes into new directories with
 `PB2_PLAYER_SCENES="bot death gun pool barrel" sh tools/oracle/player-capture.sh "$PWD/target/scenes-player"`
 and the same with `PB2_SCOPE=physics` into `target/scenes-physics`.

@@ -72,3 +72,15 @@ pub mod gun_drop;
 
 #[cfg(feature = "physics")]
 pub mod projectile;
+
+#[cfg(feature = "physics")]
+pub mod gun_script;
+
+#[cfg(feature = "physics")]
+pub mod heal;
+
+#[cfg(feature = "physics")]
+pub mod shot;
+
+#[cfg(feature = "physics")]
+pub mod fire;

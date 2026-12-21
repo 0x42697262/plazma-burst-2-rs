@@ -55,23 +55,28 @@ function decode(graph, value) {
     [names.get(key) ?? key, decode(graph, child)]));
 }
 
-// Holes of sparse arrays read as undefined, as aactive's do.
-function decodeHoles(graph, value) {
+// Holes of sparse arrays read as undefined, as aactive's do. An object
+// met again inside itself is ["cycle"], which no replay reads.
+function decodeHoles(graph, value, open = new Set()) {
   if (!Array.isArray(value)) return value;
   if (value[0] === "bits") return bits(value);
   if (value[0] !== "ref") return value;
+  if (open.has(value[1])) return ["cycle"];
+  open.add(value[1]);
   const record = graph.objects[value[1]];
+  let decoded;
   if (record.entries !== undefined) {
-    return {entries: record.entries.map(([key, child]) =>
-      [decodeHoles(graph, key), decodeHoles(graph, child)])};
+    decoded = {entries: record.entries.map(([key, child]) =>
+      [decodeHoles(graph, key, open), decodeHoles(graph, child, open)])};
+  } else if (record.length !== undefined) {
+    decoded = new Array(record.length).fill(["undefined"]);
+    for (const [key, child] of record.fields) decoded[key] = decodeHoles(graph, child, open);
+  } else {
+    decoded = Object.fromEntries(record.fields.map(([key, child]) =>
+      [names.get(key) ?? key, decodeHoles(graph, child, open)]));
   }
-  if (record.length !== undefined) {
-    const array = new Array(record.length).fill(["undefined"]);
-    for (const [key, child] of record.fields) array[key] = decodeHoles(graph, child);
-    return array;
-  }
-  return Object.fromEntries(record.fields.map(([key, child]) =>
-    [names.get(key) ?? key, decodeHoles(graph, child)]));
+  open.delete(value[1]);
+  return decoded;
 }
 
 // Builtins, functions and property-name strings carry no simulation state.
@@ -189,6 +194,26 @@ function randomSites(first, last) {
     .flatMap((text, offset) => text.includes("Math.random") ? [first + offset] : []);
 }
 
+// The fire block's draws: its own sites and those of shoot_bullet and
+// heal_gun_applied, and the dying (16688) and pain (16875) lines of the
+// make_dying and hurt a heal calls. Physics, which runs first, draws those
+// two lines too: a heal follows the spread draw at 35557 of the same shot,
+// so only the lines drawn after a spread draw belong to the block.
+function fireDraws(directory) {
+  const [trace] = globSync(join(directory, "*.pb2trace"));
+  if (!trace) return null;
+  const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
+  const site = origin => Number(origin.split(":")[1]);
+  const own = new Set([...randomSites(35510, 35911), ...randomSites(31688, 32050),
+    ...randomSites(5222, 5411)]);
+  return observation.ticks.map(tick => {
+    const origins = tick.expected.origins;
+    const start = origins.findIndex(origin => site(origin) === 35557);
+    return tick.input.draws.filter((_, index) => own.has(site(origins[index])) ||
+      ([16688, 16875].includes(site(origins[index])) && start >= 0 && index > start));
+  });
+}
+
 // phys_hit's Math.random sites, frame2.js:24477 and 24632.
 function physHitDraws(directory) {
   return siteDraws(directory, [24477, 24632]);
@@ -226,11 +251,13 @@ function staticGlobals(inputs, line, skip) {
   return JSON.parse([...states][0]);
 }
 
-// PlayerLogic, its callees and three of its blocks (bot control 33949, death
-// 35007, gun drop 35427) are sampled with PB2_SCOPE=player into their own roots.
+// PlayerLogic, its callees and four of its blocks (bot control 33949, death
+// 35007, gun drop 35427, fire 35510) are sampled with PB2_SCOPE=player into
+// their own roots.
 const playerLines = new Set([33269, 33423, 2325, 17682, 17742, 17783, 23593, 19505, 19603,
   18745, 19042, 19245, 2193, 7259, 31646, 6990, 6725, 6744, 31432, 31576, 31611, 32052, 5153,
-  19739, 19680, 7065, 7081, 7089, 15710, 16695, 33949, 35007, 35427]);
+  19739, 19680, 7065, 7081, 7089, 15710, 16695, 33949, 35007, 35427, 35510, 31688, 31628,
+  17934, 5222, 4641, 16656, 2228]);
 const line = Number(process.argv[2]);
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
@@ -239,7 +266,7 @@ const fixtureRoot = "crates/game/tests/fixtures";
 // The movement scenes and the scenes with characters, guns and physical
 // elements (maps/test/README.md) are captured into separate roots.
 const localRoots = playerLines.has(line) && !fromPhysics
-  ? ["target/player-values", "target/scenes-player"]
+  ? ["target/player-values", "target/scenes-player", "target/scenes-fire"]
   : ["target/physics-values", "target/scenes-physics"];
 // Committed fixtures are always read; player fixtures hold only player lines.
 const fixtures = globSync(join(fixtureRoot, "*/inputs.bin.gz")).map(path => dirname(path))
@@ -295,15 +322,18 @@ for (const directory of [...fixtures, ...local.complete]) {
     const lite = /\d+-lite(\/|$)/.test(directory);
     // The death block draws at frame2.js:35128, 35142, 35196 and 35216; the
     // bot control block at its own sites and in random_element (7261).
+    // The fire block at its own sites and in its callees (fireDraws).
     const draws = line === 35007 ? siteDraws(directory, [35128, 35142, 35196, 35216])
-      : line === 33949 ? siteDraws(directory, [7261, ...randomSites(33949, 34993)]) : null;
+      : line === 33949 ? siteDraws(directory, [7261, ...randomSites(33949, 34993)])
+      : line === 35510 ? fireDraws(directory) : null;
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
       // The bot block's line traces read boxes, doors and atoms it does not
       // name: the first trace_line call of the tick holds them, else that of
       // the latest earlier tick, else the first one.
-      const trace = line === 33949 ? lastTrace(inputs, allOutputs, pair.tick) : null;
+      const trace = line === 33949 || line === 35510 || line === 31688
+        ? lastTrace(inputs, allOutputs, pair.tick) : null;
       console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete, lite, trace,
         draws: draws?.[pair.tick] ?? null, clock: callClock(inputs, pair), input: holeSample(group, pair.input), output: holeSample(group, result.output),

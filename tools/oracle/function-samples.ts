@@ -42,6 +42,22 @@ export async function watchFunctions(session: CDPSession, output: string) {
   // The player scope also reads data a clip inherits and a clip's visible
   // field (sample-values.ts); the physics scope keeps its own properties.
   const inherited = scopeName() === "player";
+  // A block may start where another ends: one breakpoint serves both.
+  const located = new Map<string, string>();
+  async function stopAt(line: number, column: number, plan, entry: boolean) {
+    const where = line + ":" + column;
+    let breakpointId = located.get(where);
+    if (!breakpointId) {
+      const point = await session.send("Debugger.setBreakpointByUrl", {
+        urlRegex: "/scripts/frame2[.]js", lineNumber: line - 1, columnNumber: column,
+      });
+      if (point.locations.length !== 1) throw Error("Missing breakpoint at " + where);
+      breakpointId = point.breakpointId;
+      located.set(where, breakpointId);
+      active.set(breakpointId, []);
+    }
+    active.get(breakpointId).push({ plan, entry });
+  }
   for (const plan of physicsScope()) {
     // play_sound_full reads the display timeline through a getter. At this
     // sound boundary record arguments and the return without invoking it.
@@ -50,26 +66,19 @@ export async function watchFunctions(session: CDPSession, output: string) {
       plan.computed = [];
       plan.properties = [];
     }
+    // A block of a function ends at the first statement that can follow it.
+    if (plan.block) {
+      await stopAt(plan.entry.line, plan.entry.column, plan, true);
+      for (const exit of plan.exits) await stopAt(exit.line, exit.column, plan, false);
+      continue;
+    }
     const point = await session.send("Debugger.setBreakpointByUrl", {
       urlRegex: "/scripts/frame2[.]js",
       lineNumber: plan.entry.line - 1,
       columnNumber: plan.entry.column,
     });
     if (point.locations.length !== 1) throw Error("Missing entry " + plan.line);
-    active.set(point.breakpointId, { plan, entry: true });
-    // A block of a function ends at the first statement that can follow it.
-    if (plan.block) {
-      for (const exit of plan.exits) {
-        const stop = await session.send("Debugger.setBreakpointByUrl", {
-          urlRegex: "/scripts/frame2[.]js",
-          lineNumber: exit.line - 1,
-          columnNumber: exit.column,
-        });
-        if (stop.locations.length !== 1) throw Error("Missing block exit " + exit.line);
-        active.set(stop.breakpointId, { plan, entry: false });
-      }
-      continue;
-    }
+    active.set(point.breakpointId, [{ plan, entry: true }]);
     const start = point.locations[0];
     const { locations } = await session.send("Debugger.getPossibleBreakpoints", {
       start, end: { scriptId: start.scriptId, lineNumber: plan.end },
@@ -82,7 +91,7 @@ export async function watchFunctions(session: CDPSession, output: string) {
       if (location.lineNumber === start.lineNumber &&
           location.columnNumber === start.columnNumber) continue;
       const stop = await session.send("Debugger.setBreakpoint", { location });
-      active.set(stop.breakpointId, { plan, entry: false });
+      active.set(stop.breakpointId, [{ plan, entry: false }]);
       exits++;
     }
     // Long functions can list no return location; the closing brace holds it.
@@ -91,7 +100,7 @@ export async function watchFunctions(session: CDPSession, output: string) {
         location: { scriptId: start.scriptId, lineNumber: plan.end - 1, columnNumber: 0 },
       });
       if (stop.actualLocation.lineNumber !== plan.end - 1) throw Error("Missing exit " + plan.line);
-      active.set(stop.breakpointId, { plan, entry: false });
+      active.set(stop.breakpointId, [{ plan, entry: false }]);
     }
   }
   function discardPending(depth: number | string) {
@@ -106,48 +115,10 @@ export async function watchFunctions(session: CDPSession, output: string) {
       const frame = event.callFrames[0];
       const key = event.hitBreakpoints?.find(id => active.has(id));
       if (!key) throw Error("Unexpected pause");
-      const { plan, entry } = active.get(key);
-      if (frame.functionName !== plan.name) throw Error("Wrong frame at " + plan.line);
-      // A block shares its frame with the function: pair it under its own key.
-      const depth = plan.block ? "block " + plan.line : event.callFrames.length;
-      // An exit reached without its block's entry belongs to another path.
-      if (plan.block && !entry && pending.get(depth)?.plan !== plan) return;
-      const finished = plan.block ? !entry : Boolean(frame.returnValue);
-      if (entry) {
-        if (!samples.has(plan.line))
-          samples.set(plan.line, { count: 0, incomplete: 0, globals: plan.globals, pairs: [] });
-        const group = samples.get(plan.line);
-        const ordinal = ++group.count;
-        // A new entry at this depth proves that the former frame has unwound.
-        if (plan.block) discardPending(depth);
-        else
-          for (const previous of pending.keys())
-            if (typeof previous === "number" && previous >= depth) discardPending(previous);
-        pending.set(depth, { plan, ordinal, slot: sampleSlot(ordinal) });
-      }
-      const current = pending.get(depth);
-      if (current?.plan !== plan) throw Error("Missing entry at " + plan.line);
-      if (finished) pending.delete(depth);
-      if (current.slot === undefined || (!entry && !finished)) return;
-      const keys = [...plan.properties.map(key => JSON.stringify(key)), ...plan.computed];
-      const globals = plan.globals.map(name =>
-        `(() => { if (typeof ${name} === "undefined") return undefined; return ${name}; })()`);
-      const result = await session.send("Debugger.evaluateOnCallFrame", {
-        callFrameId: frame.callFrameId, throwOnSideEffect: true,
-        expression: `(${sampleValues.toString()})([...arguments],[${globals.join(",")}],[${keys.join(",")}].filter(key => typeof key === "string" || typeof key === "number"),${inherited})`,
-        returnByValue: true, timeout: 3000,
-      });
-      if (result.exceptionDetails) throw Error("Unreadable values at " + plan.line);
-      if (entry) current.input = result.result.value;
-      if (finished) {
-        let returned = sampleValues([undefined], [], []);
-        if (!plan.block) returned = await readReturn(session, frame.returnValue, plan);
-        const { ordinal, input, slot } = current;
-        samples.get(plan.line).pairs[slot] = {
-          ordinal, tick, input, output: result.result.value, returned,
-          returnLine: frame.location.lineNumber + 1,
-        };
-      }
+      // Exits before entries: a block that starts where another ends
+      // records the other's exit first at the same pause.
+      const stops = [...active.get(key)].sort((left, right) => Number(left.entry) - Number(right.entry));
+      for (const { plan, entry } of stops) await record(event, frame, plan, entry);
     } catch (error) {
       failure ??= error;
       await session.send("Debugger.setSkipAllPauses", { skip: true });
@@ -155,6 +126,51 @@ export async function watchFunctions(session: CDPSession, output: string) {
       await session.send("Debugger.resume");
     }
   }
+
+  async function record(event, frame, plan, entry: boolean) {
+    if (frame.functionName !== plan.name) throw Error("Wrong frame at " + plan.line);
+    // A block shares its frame with the function: pair it under its own key.
+    const depth = plan.block ? "block " + plan.line : event.callFrames.length;
+    // An exit reached without its block's entry belongs to another path.
+    if (plan.block && !entry && pending.get(depth)?.plan !== plan) return;
+    const finished = plan.block ? !entry : Boolean(frame.returnValue);
+    if (entry) {
+      if (!samples.has(plan.line))
+        samples.set(plan.line, { count: 0, incomplete: 0, globals: plan.globals, pairs: [] });
+      const group = samples.get(plan.line);
+      const ordinal = ++group.count;
+      // A new entry at this depth proves that the former frame has unwound.
+      if (plan.block) discardPending(depth);
+      else
+        for (const previous of pending.keys())
+          if (typeof previous === "number" && previous >= depth) discardPending(previous);
+      pending.set(depth, { plan, ordinal, slot: sampleSlot(ordinal) });
+    }
+    const current = pending.get(depth);
+    if (current?.plan !== plan) throw Error("Missing entry at " + plan.line);
+    if (finished) pending.delete(depth);
+    if (current.slot === undefined || (!entry && !finished)) return;
+    const keys = [...plan.properties.map(key => JSON.stringify(key)), ...plan.computed];
+    const globals = plan.globals.map(name =>
+      `(() => { if (typeof ${name} === "undefined") return undefined; return ${name}; })()`);
+    const result = await session.send("Debugger.evaluateOnCallFrame", {
+      callFrameId: frame.callFrameId, throwOnSideEffect: true,
+      expression: `(${sampleValues.toString()})([...arguments],[${globals.join(",")}],[${keys.join(",")}].filter(key => typeof key === "string" || typeof key === "number"),${inherited})`,
+      returnByValue: true, timeout: 3000,
+    });
+    if (result.exceptionDetails) throw Error("Unreadable values at " + plan.line);
+    if (entry) current.input = result.result.value;
+    if (finished) {
+      let returned = sampleValues([undefined], [], []);
+      if (!plan.block) returned = await readReturn(session, frame.returnValue, plan);
+      const { ordinal, input, slot } = current;
+      samples.get(plan.line).pairs[slot] = {
+        ordinal, tick, input, output: result.result.value, returned,
+        returnLine: frame.location.lineNumber + 1,
+      };
+    }
+  }
+
   session.on("Debugger.paused", paused);
   async function finish() {
     if (failure) throw failure;

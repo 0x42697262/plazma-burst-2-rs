@@ -7,12 +7,28 @@ import { readFileSync } from "node:fs";
  * Player samples PlayerLogic (frame2.js:33269), its nested rotate and the
  * listed callees only, so the existing physics captures keep their scope.
  * It also samples the projectile helpers the gun fire and the death block
- * call, and three blocks of PlayerLogic from a first statement to the first
+ * call, and four blocks of PlayerLogic from a first statement to the first
  * of the statements that can follow them: bot control (33949, ends before
  * 34994), the death block (35007, before 35415) and the gun drop (35427,
- * before 35510, or 35915 when its sword recovery is skipped). A block reads
- * what is referenced from its first statement up to its first exit.
+ * before 35510, or 35915 when its sword recovery is skipped), and the
+ * fire block (35510, before 35915) with shoot_bullet (31688),
+ * is_fast_firing (31628), p_alert (17934), heal_gun_applied (5222) with
+ * make_dying (16656) and apply_lowered_hp (2228), and
+ * set_atom_original_position (4641). A block reads what is referenced from
+ * its first statement up to its first exit.
  */
+/**
+ * Functions the fire block calls, directly or through them, whose globals
+ * and properties its samples also record, so that a replay of the block
+ * can run them: shoot_bullet, apply_recoil, is_fast_firing, p_alert,
+ * heal_gun_applied, make_dying, apply_lowered_hp,
+ * set_atom_original_position, the projectile slot helpers, new_bullet,
+ * the projectile sync, create_point, the line traces, the gun change,
+ * hurt, wake_up_atom and dispose_atom.
+ */
+const fireCallees = [31688, 31646, 31628, 17934, 5222, 16656, 2228, 4641, 6725, 6744, 31432,
+  31576, 31611, 6990, 18935, 18745, 19739, 19680, 16730, 7065, 7089, 4649];
+
 const scopes = {
   physics: {
     roots: [6912, 6924, 23599, 23609, 24281, 25006, 25011, 25063, 25773, 25779, 25835],
@@ -23,10 +39,11 @@ const scopes = {
     roots: [
       33269, 33423, 2325, 17682, 17742, 17783, 23593, 19505, 19603, 18745, 19042,
       19245, 2193, 7259, 31646, 6990, 6725, 6744, 31432, 31576, 31611, 32052, 5153,
-      19739, 19680, 7065, 7081, 7089, 15710, 16695,
+      19739, 19680, 7065, 7081, 7089, 15710, 16695, 31688, 31628, 17934, 5222, 4641,
+      16656, 2228,
     ],
     follows: [],
-    blocks: [[33949, [34994]], [35007, [35415]], [35427, [35510, 35915]]],
+    blocks: [[33949, [34994]], [35007, [35415]], [35427, [35510, 35915]], [35510, [35915], fireCallees]],
   },
 };
 
@@ -128,8 +145,8 @@ export function physicsScope() {
   }
   if (selected.size !== roots.size) throw Error("Missing physics declarations");
   const plans = [];
-  for (const name of selected) {
-    const { statement, row } = declarations.get(name);
+  // Globals, properties and computed keys a function reads or writes.
+  function functionReferences(statement) {
     const locals = new Set<string>(statement.params.map(parameter => parameter.left?.name ?? parameter.name));
     const references = new Set<string>();
     const computed = new Set<string>();
@@ -162,29 +179,47 @@ export function physicsScope() {
     }, {
       ...base, Function() {},
     });
+    return {
+      returns, properties: [...properties],
+      computed: [...computed].filter(key => !locals.has(key) && references.has(key)),
+      globals: [...references].filter(reference => !locals.has(reference) && !declarations.has(reference)),
+    };
+  }
+  for (const name of selected) {
+    const { statement, row } = declarations.get(name);
+    const found = functionReferences(statement);
     const statements = statement.body.body;
     plans.push({
       name, offset: statement.start, owner: row.owner, line: row.line, end: row.end,
       entry: statements[0]?.loc.start, last: statements.at(-1)?.loc.start,
-      computed: [...computed].filter(key => !locals.has(key) && references.has(key)),
-      returns, properties: [...properties],
-      globals: [...references].filter(reference => !locals.has(reference) && !declarations.has(reference)),
+      computed: found.computed, returns: found.returns, properties: found.properties,
+      globals: found.globals,
     });
   }
-  for (const [first, after] of blocks) {
+  const byLine = new Map([...declarations.values()].map(found => [found.statement.loc.start.line, found]));
+  for (const [first, after, callees = []] of blocks) {
     const enclosing = plans.find(plan => plan.line <= first && first <= plan.end);
     if (!enclosing) throw Error("No sampled function around " + first);
     const { statement } = declarations.get(enclosing.name);
     const entry = statementAt(statement.body, first);
     const exits = after.map(line => statementAt(statement.body, line));
     const found = references(statement.body, entry.start, exits[0].start);
+    const globals = new Set([...found.names].filter(name => !declarations.has(name)));
+    const properties = new Set(found.properties);
+    const computed = new Set([...found.computed].filter(key => found.names.has(key)));
+    for (const line of callees) {
+      const callee = byLine.get(line);
+      if (!callee) throw Error("No declaration at " + line);
+      const more = functionReferences(callee.statement);
+      for (const name of more.globals) globals.add(name);
+      for (const name of more.properties) properties.add(name);
+      for (const name of more.computed) computed.add(name);
+    }
     plans.push({
       name: enclosing.name, offset: enclosing.offset, owner: enclosing.owner,
       line: first, end: after.at(-1), block: true,
       entry: entry.loc.start, exits: exits.map(exit => exit.loc.start), returns: [],
-      computed: [...found.computed].filter(key => found.names.has(key)),
-      properties: [...found.properties],
-      globals: [...found.names].filter(name => !declarations.has(name)),
+      computed: [...computed], properties: [...properties], globals: [...globals],
     });
   }
   return plans;

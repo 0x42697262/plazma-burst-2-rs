@@ -778,8 +778,13 @@ fn produce(state: &mut State, world: &mut World) -> ReplayResult<Map<String, Val
     Ok(globals)
 }
 
+/// A clip's display parent, which `dispose_projectile` removes the clip
+/// from (frame2.js:6738): display only.
+const DISPLAY_PARENT: &str = "parent";
+
 /// Compare a recorded value with a produced one, reporting the path, the
-/// expected and the actual value; numbers print as binary64 bits.
+/// expected and the actual value; numbers print as binary64 bits. A
+/// clip's display parent and its methods are left out.
 fn compare(label: &str, path: &str, expected: &Value, actual: &Value) -> ReplayResult<()> {
     match (expected, actual) {
         (Value::Array(wanted), Value::Array(produced)) => {
@@ -796,6 +801,9 @@ fn compare(label: &str, path: &str, expected: &Value, actual: &Value) -> ReplayR
         }
         (Value::Object(wanted), Value::Object(produced)) => {
             for (key, wanted) in wanted {
+                if key == DISPLAY_PARENT || wanted == &json!(["function"]) {
+                    continue;
+                }
                 let produced = produced
                     .get(key)
                     .ok_or_else(|| format!("{label} {path}.{key} is not modelled"))?;

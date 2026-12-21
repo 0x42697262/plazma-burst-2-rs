@@ -14,7 +14,7 @@ use pb2_js_number::{js_cos, js_floor, js_sin};
 /// `"swords"`.
 ///
 /// Original: `$TрTМM`, game/scripts/frame2.js:4788–4788
-const SWORDS: f64 = -11.0;
+pub(crate) const SWORDS: f64 = -11.0;
 
 /// Milliseconds after a hit within which its shooter gets the kill.
 ///

@@ -1,0 +1,370 @@
+//! The defibrillator: reviving or hurting a character it touches, the
+//! dying state a revived character starts in, and the health floor kept
+//! for a character until the server confirms it.
+use crate::atom::{World, slot};
+use crate::atom_life::{SleepTimer, wake_up_atom};
+use crate::contact::{Event, Events, Hit, State, VoiceList, js_max, js_min};
+use crate::hurt::{DEFAULT_HURT_POWER, hurt};
+use crate::weapon::changed_gun;
+use pb2_js_number::js_floor;
+
+/// Milliseconds after a dying line during which pain lines are quiet.
+///
+/// Original: literal in `$Нес1p`, game/scripts/frame2.js:16689–16689
+const DYING_LINE_QUIET: f64 = 64.0;
+
+/// Revivals after which a revival in the multiplayer app may fail.
+///
+/// Original: literal in `$еHТТе`, game/scripts/frame2.js:5247–5247
+const FREE_REVIVALS: f64 = 7.0;
+
+/// Health below which a revival sets a fixed health.
+///
+/// Original: literal in `$еHТТе`, game/scripts/frame2.js:5273–5273
+const LOW_HEALTH: f64 = 5.0;
+
+/// Health of a revival from low health, times the power when above one.
+///
+/// Original: literal in `$еHТТе`, game/scripts/frame2.js:5274–5274
+const REVIVED_HEALTH: f64 = 10.0;
+
+/// Health a revival adds per unit of power.
+///
+/// Original: literal in `$еHТТе`, game/scripts/frame2.js:5276–5276
+const HEALTH_PER_POWER: f64 = 15.0;
+
+/// Damage the defibrillator deals an enemy per unit of power.
+///
+/// Original: literal in `$еHТТе`, game/scripts/frame2.js:5385–5385
+const DAMAGE_PER_POWER: f64 = 30.0;
+
+/// Health below which a shocked enemy starts dying.
+///
+/// Original: literal in `$еHТТе`, game/scripts/frame2.js:5387–5387
+const SHOCK_DYING_HEALTH: f64 = 200.0;
+
+/// One entry of [`State::temp_keep_dmg_belows`]: `{mc, timer, hea,
+/// min_hp, dying}`, with the character's index for `mc`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct KeptHealth {
+    /// Index of the character in `mens`.
+    pub character: f64,
+    /// `getTimer()` of the last update.
+    pub timer: f64,
+    /// Health ceiling, `hea`.
+    pub hea: f64,
+    /// Health floor, `min_hp`.
+    pub min_hp: f64,
+    /// The character was dying, `dying`.
+    pub dying: bool,
+}
+
+/// Lower the kept health of character `character` to `hea`, raise its
+/// floor to `min_hp` but not above `hea`, and keep a dying flag; add an
+/// entry when it has none. `date_now` is `getTimer()`.
+///
+/// Original: `$TlTе1`, game/scripts/frame2.js:2228–2255
+/// Flash: `ApplyLoweredHP`, `flash/pb2_re34_fla/MainTimeline.as:6945`
+#[expect(clippy::float_cmp, reason = "The original compares objects strictly")]
+pub fn apply_lowered_hp(state: &mut State, character: f64, kept: (f64, bool, f64), date_now: f64) {
+    let (hea, dying, min_hp) = kept;
+    for entry in &mut state.temp_keep_dmg_belows {
+        if entry.character == character {
+            entry.timer = date_now;
+            entry.hea = js_min(hea, entry.hea);
+            entry.min_hp = js_max(min_hp, entry.min_hp);
+            if entry.min_hp > hea {
+                entry.min_hp = hea;
+            }
+            if dying {
+                entry.dying = dying;
+            }
+            return;
+        }
+    }
+    state.temp_keep_dmg_belows.push(KeptHealth {
+        character,
+        timer: date_now,
+        hea,
+        min_hp,
+        dying,
+    });
+}
+
+/// A living character that is not dying yet starts dying, with a dying
+/// line when its voice has one. `date_now` is `Date.now()`. `None` where
+/// the original reads a missing character or a draw is missing.
+///
+/// Original: `$Нес1p`, game/scripts/frame2.js:16656–16694
+/// Flash: `MakeDying`, `flash/pb2_re34_fla/MainTimeline.as:16389`
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub fn make_dying(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+    date_now: f64,
+) -> Option<()> {
+    let character = world.mens.get(slot(index)?)?;
+    if character.hea > 0.0 {
+        if !character.dying {
+            if character.voice_dying_lines > 0.0 {
+                let line = js_floor(state.random()? * character.voice_dying_lines);
+                events.push(Event::SayAlways(index, VoiceList::Dying, line));
+                world.mens.get_mut(slot(index)?)?.voice_quiet_until = date_now + DYING_LINE_QUIET;
+            }
+            world.mens.get_mut(slot(index)?)?.dying = true;
+        }
+    }
+    Some(())
+}
+
+/// The health a revival gives: a fixed health from low health, else the
+/// added health up to the ceiling.
+fn revived_health(hea: f64, power: f64, ceiling: f64) -> f64 {
+    if hea < LOW_HEALTH {
+        REVIVED_HEALTH * js_max(1.0, power)
+    } else {
+        js_min(hea + HEALTH_PER_POWER * power, ceiling)
+    }
+}
+
+/// The ceiling of a revival: all of `hmax` when forced, else half.
+fn revival_ceiling(hmax: f64, is_forced: bool) -> f64 {
+    let divisor = if is_forced {
+        1.0
+    } else {
+        2.0
+    };
+    hmax / divisor
+}
+
+/// The touch of a defibrillator held by character `healer` (a slot of
+/// `mens`) on character `target`: a downed or dying teammate is revived
+/// as its broken limbs allow and pushed up, an enemy is shocked, and in
+/// favor-the-shooter matches the health is kept for the server. `power`
+/// is the gun's `stat_power`, `is_forced` revives a living teammate too,
+/// `gun` is the shooter's gun for `lastshotbygun` and `date_now` is
+/// `getTimer()`. `None` where the original reads a missing object.
+///
+/// Original: `$еHТТе`, game/scripts/frame2.js:5222–5411
+/// Flash: `HealGunApplied`, `flash/pb2_re34_fla/MainTimeline.as:8363`
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    clippy::collapsible_else_if,
+    reason = "Keep the original exact comparisons, nested tests and statement order"
+)]
+pub fn heal_gun_applied(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    target: f64,
+    healer: usize,
+    shot: (f64, bool, f64),
+    date_now: f64,
+) -> Option<()> {
+    let (mut power, is_forced, gun) = shot;
+    if power < 0.0 {
+        power = 0.0;
+    }
+    if power.is_nan() {
+        power = 1.0;
+    }
+    let healer_idd = world.mens.get(healer)?.idd;
+    let healer_team = world.mens.get(healer)?.team;
+    let index = slot(target)?;
+    if state.mp_mode {
+        if healer_idd == state.mp_myid {
+            if target != state.mp_myid {
+                let patient = world.mens.get(index)?;
+                if patient.isplayer {
+                    if patient.hea <= 0.0 {
+                        if patient.team == healer_team {
+                            events.push(Event::ExpTrackMyHealing(target));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let patient = world.mens.get(index)?;
+    if !state.mp_mode || target == state.mp_myid || !patient.isplayer || state.mp_favor_the_shooter
+    {
+        if patient.team == healer_team {
+            if patient.hea <= 0.0 || (patient.dying && patient.hea > 0.0) || is_forced {
+                let may_revive = !patient.dead
+                    || !state.mp_app
+                    || target != state.mp_myid
+                    || patient.defih < FREE_REVIVALS
+                    || state.random()? * (patient.defih - FREE_REVIVALS) < 0.1;
+                if may_revive {
+                    revive(state, world, events, target, (power, is_forced, date_now))?;
+                }
+                let body = world.mens.get(index)?.b_body;
+                let atoy = world.atoms.atoy.get_mut(slot(body)?)?;
+                *atoy -= 8.0;
+                *atoy -= 4.0;
+                wake_up_atom(world, body, SleepTimer::Reset)?;
+            }
+        } else {
+            if !patient.dead {
+                world.mens.get_mut(index)?.hea -= DAMAGE_PER_POWER * power;
+                hurt(
+                    state,
+                    &mut world.mens,
+                    &mut world.atoms,
+                    events,
+                    target,
+                    DEFAULT_HURT_POWER,
+                    date_now,
+                )?;
+                if world.mens.get(index)?.hea < SHOCK_DYING_HEALTH {
+                    make_dying(state, world, events, target, date_now)?;
+                }
+                let body_hit = state.body_hit;
+                let patient = world.mens.get_mut(index)?;
+                patient.lastshot = Hit::Number(body_hit);
+                patient.lastshotby = healer_idd;
+                patient.whenlastshot = date_now;
+                patient.lastshotbygun = gun;
+            }
+        }
+    }
+    if state.mp_favor_the_shooter {
+        if !state.mp_allow_client_side_kills {
+            let patient = world.mens.get_mut(index)?;
+            if !patient.dead {
+                patient.hea = js_max(10.0, patient.hea);
+            }
+        }
+        let patient = world.mens.get(index)?;
+        let kept = (patient.hea, patient.dying, patient.hea);
+        apply_lowered_hp(state, target, kept, date_now);
+    }
+    Some(())
+}
+
+/// The revival itself: count it and clear the effects of a dead
+/// character, give health as the broken limbs allow, and show the
+/// character's name again.
+///
+/// Original: block in `$еHТТе`, game/scripts/frame2.js:5248–5367
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    clippy::if_same_then_else,
+    reason = "Keep the original exact comparisons and its empty branches"
+)]
+fn revive(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    target: f64,
+    shot: (f64, bool, f64),
+) -> Option<()> {
+    let (power, is_forced, date_now) = shot;
+    let index = slot(target)?;
+    let patient = world.mens.get_mut(index)?;
+    if patient.dead {
+        if state.mp_mode {
+            patient.defih += 1.0;
+        }
+        patient.effects.clear();
+    }
+    let patient = world.mens.get(index)?;
+    if patient.brk_head {
+    } else if patient.brk_body {
+    } else if patient.brk_legs {
+        revive_broken(state, world, events, target, (power, is_forced, date_now))?;
+    } else if patient.brk_arms {
+        revive_broken(state, world, events, target, (power, is_forced, date_now))?;
+    } else {
+        revive_whole(state, world, events, target, (power, is_forced))?;
+    }
+    let patient = world.mens.get(index)?;
+    let my_team = world.mens.get(slot(state.mp_myid)?)?.team;
+    if patient.isplayer || patient.team == my_team {
+        if patient.hea > 0.0 {
+            if state.anonymous_mode {
+                if target == state.mp_myid {
+                    events.push(Event::ShowGui(target));
+                }
+            } else {
+                events.push(Event::ShowGui(target));
+            }
+            world.mens.get_mut(index)?.hunt = -1.0;
+        }
+    }
+    Some(())
+}
+
+/// Broken legs (frame2.js:5269–5286) or broken arms (5288–5304), the same
+/// statements: health, then a living character is no longer dead, starts
+/// dying and redraws its gun.
+fn revive_broken(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    target: f64,
+    shot: (f64, bool, f64),
+) -> Option<()> {
+    let (power, is_forced, date_now) = shot;
+    let index = slot(target)?;
+    let patient = world.mens.get_mut(index)?;
+    patient.hea = revived_health(patient.hea, power, revival_ceiling(patient.hmax, is_forced));
+    if patient.hea > 0.0 {
+        patient.dead = false;
+        make_dying(state, world, events, target, date_now)?;
+        changed_gun(state, world, events, target)?;
+    }
+    Some(())
+}
+
+/// An unbroken character: a dead one is set on its feet at its toe, then
+/// health never lower than before, and a living one is neither dead nor
+/// dying and redraws its gun.
+///
+/// Original: block in `$еHТТе`, game/scripts/frame2.js:5306–5347
+fn revive_whole(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    target: f64,
+    shot: (f64, bool),
+) -> Option<()> {
+    let (power, is_forced) = shot;
+    let index = slot(target)?;
+    let toe = world.mens.get(index)?.b_toe;
+    let atoms = &world.atoms;
+    let toe_speed = (*atoms.atox.get(slot(toe)?)?, *atoms.atoy.get(slot(toe)?)?);
+    let toe_position = (*atoms.ax.get(slot(toe)?)?, *atoms.ay.get(slot(toe)?)?);
+    let patient = world.mens.get_mut(index)?;
+    if patient.dead {
+        patient.stability = 0.01;
+        patient.sit = 1.0;
+        patient.tox = toe_speed.0;
+        patient.toy = toe_speed.1;
+        patient.position_horizontal = toe_position.0;
+        patient.position_vertical = toe_position.1;
+        events.push(Event::RedrawCharacter(target));
+    }
+    let patient = world.mens.get_mut(index)?;
+    if patient.hea < LOW_HEALTH {
+        patient.hea = REVIVED_HEALTH * js_max(1.0, power);
+    } else {
+        patient.hea = js_max(
+            js_min(
+                patient.hea + HEALTH_PER_POWER * power,
+                revival_ceiling(patient.hmax, is_forced),
+            ),
+            patient.hea,
+        );
+    }
+    if patient.hea > 0.0 {
+        patient.dead = false;
+        patient.dying = false;
+        changed_gun(state, world, events, target)?;
+    }
+    Some(())
+}

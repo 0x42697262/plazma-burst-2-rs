@@ -109,7 +109,11 @@ fn the_drop_key_throws_the_gun_along_the_aim() {
     assert_eq!(atoms.atim[9], 0.0);
     assert_eq!(world.guns[0].picken_by, -1.0);
     assert_eq!(world.mens[0].curwea, -1.0);
-    assert_eq!(world.mens[0].wep_pause, 1.0);
+    assert_eq!(
+        world.mens[0].wep_pause,
+        1.0 - 0.4,
+        "changed_gun sets 1, the fire block (35909-35910) runs it down"
+    );
     assert_eq!(
         state.temp_ignore_gun_pick,
         vec![IgnoredGunPick {

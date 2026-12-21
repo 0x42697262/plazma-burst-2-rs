@@ -15,6 +15,10 @@ use pb2_js_number::{js_ceil, js_pow};
 
 /// Gun fields read by atom collisions.
 #[derive(Debug, Default, Clone, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Independent gun flags from the original object"
+)]
 pub struct Gun {
     /// Player index holding the gun, `-1` for none.
     pub picken_by: f64,
@@ -52,6 +56,41 @@ pub struct Gun {
     pub b_p2: f64,
     /// Gun index sent to the server, the property `idd`.
     pub idd: f64,
+    /// Trigger run when the gun fires, `onshot`; `-1` for none.
+    pub onshot: crate::region::UseTarget,
+    /// Spread added to `av` by each shot, `stat_averange_add`.
+    pub stat_averange_add: f64,
+    /// Display rotation in degrees; the shot follows it while the holder
+    /// is unstable (frame2.js:35561).
+    pub rotation: f64,
+    /// Projectile frame, `stat_bullets`: `9` is a fast rocket, `14` a
+    /// bouncing grenade, `19` a sticky grenade.
+    pub stat_bullets: f64,
+    /// Multiplier of the recoil, `recoil_multiplier`.
+    pub recoil_multiplier: f64,
+    /// Scale of the projectile clip and of a grenade's atom radius,
+    /// `projectile_scale`.
+    pub projectile_scale: f64,
+    /// Multiplier of the projectile lifetime, `custom_life`; `-1` for none.
+    pub custom_life: f64,
+    /// Multiplier of the projectile speed, `custom_speed`; `-1` for none.
+    pub custom_speed: f64,
+    /// Push multiplier given to its projectiles, `knockback_multiplier`.
+    pub knockback_multiplier: f64,
+    /// Model name, the property `model` (such as `gun_pistol`).
+    pub model: alloc::string::String,
+    /// Reload speed multiplier, `speed_multiplier`.
+    pub speed_multiplier: f64,
+    /// Frame the gun's clip is driven to, `floatframe`.
+    pub floatframe: f64,
+    /// The gun has a firing sound: its `sou` is not `null` or `undefined`.
+    pub has_sound: bool,
+    /// The `CanShoot` script of the gun's class (`$lOMO1I`), `None` where
+    /// the class defines none.
+    pub can_shoot: Option<crate::gun_script::CanShootScript>,
+    /// Shots before the gun cools down, `$ААMlМI`, which only the classes
+    /// with a `CanShoot` script set and read.
+    pub shots_left: f64,
 }
 
 /// Pusher regions by pusher index.

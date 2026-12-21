@@ -53,7 +53,9 @@ pub(crate) fn ignore_gun_pick_temp(state: &mut State, gun: usize, date_now: f64)
 }
 
 /// From the pending shot to the sword's recovery, for `mc`, player
-/// `index`. `date_now` is `getTimer()`. `None` where the original throws.
+/// `index`. `date_now` is `getTimer()`. Returns whether the original goes
+/// on to the fire block at frame2.js:35510, which sits in the same
+/// `if(!brk_arms)` block as the recovery. `None` where the original throws.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:35427–35509
 ///
@@ -72,7 +74,8 @@ pub fn prepare_shot(
     events: &mut Events,
     index: f64,
     date_now: f64,
-) -> Option<()> {
+) -> Option<bool> {
+    let mut reaches_fire = false;
     let mover = character_mut(state, world)?;
     if mover.fire_pending {
         if mover.curwea == -1.0 {
@@ -97,9 +100,10 @@ pub fn prepare_shot(
         }
         if !mover.brk_arms {
             recover_sword(state, world, date_now)?;
+            reaches_fire = true;
         }
     }
-    Some(())
+    Some(reaches_fire)
 }
 
 /// `!mc2.isplayer||(guns[mc.curwea].picken_by===mp_myid&&!mp_spectator)

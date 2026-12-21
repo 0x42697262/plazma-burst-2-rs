@@ -78,6 +78,10 @@ pub struct Vehicle {
 
 /// Projectile fields accessed by atom contact.
 #[derive(Debug, Default, Clone, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Independent projectile flags from the original object"
+)]
 pub struct Projectile {
     /// Display frame that identifies the projectile kind.
     pub current_frame: f64,
@@ -155,6 +159,12 @@ pub struct Projectile {
     pub ignore_checked_horizontal: f64,
     /// Vertical position at the last ignore check, `$сelMеH`.
     pub ignore_checked_vertical: f64,
+    /// Clip scale, `scaleX` and `scaleY`, which a shot sets to its gun's
+    /// `projectile_scale` (frame2.js:31883).
+    pub scale: f64,
+    /// A bouncing grenade went off, `dead`; `false` when thrown
+    /// (frame2.js:31962).
+    pub dead: bool,
 }
 
 /// One entry of [`Projectile::ignored`]: `{kind, index, object, time}`.

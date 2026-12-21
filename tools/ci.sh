@@ -3,7 +3,7 @@ set -eu
 cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 cargo xtask lint
-node --test tools/oracle/function-samples.test.ts tools/oracle/test.ts tools/inventory/test.ts tools/naming/test.ts
+node --test tools/oracle/function-samples.test.ts tools/oracle/gun-scripts.test.ts tools/oracle/test.ts tools/inventory/test.ts tools/naming/test.ts
 if test -f game/scripts/frame2.js && test -f flash/pb2_re34_fla/MainTimeline.as; then
     node tools/naming/propose.ts
 fi

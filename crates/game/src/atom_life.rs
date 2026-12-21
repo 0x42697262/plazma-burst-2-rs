@@ -87,6 +87,21 @@ pub fn force_atom_sleep(world: &mut World, atom: f64) -> Option<()> {
     write(&mut world.atoms.aio, atom, ScriptValue::Boolean(false))
 }
 
+/// Record the position an atom starts from, for the first physics step
+/// that reads it back.
+///
+/// Original: `$Нер1с`, game/scripts/frame2.js:4641–4648
+/// Flash: `SetAtomOriginalPosition`, `flash/pb2_re34_fla/MainTimeline.as:8034`
+pub fn set_atom_original_position(world: &mut World, atom: f64, horizontal: f64, vertical: f64) {
+    world
+        .atom_first_position_corrections
+        .push(PositionCorrection {
+            atom,
+            position_horizontal: horizontal,
+            position_vertical: vertical,
+        });
+}
+
 /// Take the first correction recorded for an atom out of the list.
 ///
 /// Original: `$МlНMo`, game/scripts/frame2.js:4649–4659

@@ -61,6 +61,8 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         gun) scene_run gun gun drop "$duration" ;;
         pool) scene_run pool pool entry $((rate * 9 / 2 > 180 ? 180 : rate * 9 / 2)) ;;
         barrel) scene_run barrel barrel walk "$duration" ;;
+        fire | fire_shotgun | fire_gl | fire_rl | fire_plasma) scene_run "$scene" "$scene" blade 42 ;;
+        fire_heal) scene_run fire_heal fire_heal blade 30 ;;
         *) exit 2 ;;
     esac
 done

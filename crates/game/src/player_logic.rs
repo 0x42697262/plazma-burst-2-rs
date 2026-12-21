@@ -11,6 +11,7 @@ use crate::bone::{NetworkPull, turn_mp_bone2, verift_mp};
 use crate::bot_control::control_bot;
 use crate::contact::{Events, Player, Sound, State, js_min};
 use crate::death::update_death;
+use crate::fire::update_fire;
 use crate::gun_drop::prepare_shot;
 use crate::physics::{dist2_d, get_lite_phys, math_abs, vector_dist2_d};
 use crate::region::{Region, Trigger, UseTarget};
@@ -155,14 +156,15 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 /// throw on a missing object.
 ///
 /// # Incomplete
-/// Not translated yet: frame2.js:35510–37835 (the rest of the visible
-/// branch: firing guns and swords, movement, jumping, crouch, ragdoll
+/// Not translated yet: frame2.js:35915–37835 (the rest of the visible
+/// branch: the map bounds, pushers, movement, jumping, crouch, ragdoll
 /// and limp, stability, swords and blade poses, aiming), and the trigger
 /// executor `$pАTIТ` (game/scripts/actions.js:47–6504), which a region
-/// would run at frame2.js:33818 and a death at 35405. Each visible player
-/// runs lines 33276–35509 and then nothing further; a region or a death
-/// that would run a trigger makes this return `None`. `date_now` is the
-/// value of `getTimer()`, which is `Date.now()` (flash.js:3625).
+/// would run at frame2.js:33818, a death at 35405 and a gun's `onshot` at
+/// 35540. Each visible player runs lines 33276–35911 and then nothing
+/// further; a region, a death or a shot that would run a trigger makes
+/// this return `None`. `date_now` is the value of `getTimer()`, which is
+/// `Date.now()` (flash.js:3625).
 ///
 /// Original: `$0Мpеol`, game/scripts/frame2.js:33269–37846
 /// Flash: `PlayerLogic`, `flash/pb2_re34_fla/MainTimeline.as:29656`
@@ -347,7 +349,7 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     Some(())
 }
 
-/// Visible branch, translated up to frame2.js:35509.
+/// Visible branch, translated up to frame2.js:35911.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
@@ -388,7 +390,10 @@ fn update_visible_player(
     if state.mp_mode {
         verify_atoms(state, world, CHECKPOINT_AFTER_DEATH)?;
     }
-    prepare_shot(state, world, events, frame.player_index, date_now)
+    if prepare_shot(state, world, events, frame.player_index, date_now)? {
+        update_fire(state, world, events, frame.player_index, date_now)?;
+    }
+    Some(())
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {

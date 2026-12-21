@@ -31,7 +31,12 @@ const BULLETS_INCREASED: &str = "bullets inc";
 /// Set `list[index]`, growing the array as a script array grows; a
 /// growth beyond one element leaves NaN in the holes, which the callers
 /// never make because they write at most at `atotal`.
-fn put<Item: Clone>(list: &mut Vec<Item>, index: usize, hole: Item, value: Item) -> Option<()> {
+pub(crate) fn put<Item: Clone>(
+    list: &mut Vec<Item>,
+    index: usize,
+    hole: Item,
+    value: Item,
+) -> Option<()> {
     if index >= list.len() {
         list.resize(index.checked_add(1)?, hole);
     }
@@ -276,42 +281,98 @@ pub fn nextpul(state: &mut State, world: &mut World, events: &mut Events) -> Opt
     Some(())
 }
 
+/// The message of one shot's bullets, `$рH0cНр` (frame2.js:35569–35575):
+/// `[RELIABLE_PROJECTILE_CREATE, curwea]` and then the network id,
+/// position and angle of each numbered bullet. `values` holds what
+/// follows the message name, which is there when `is_named` holds.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ProjectileBatch {
+    /// The message name is the array's first element.
+    pub is_named: bool,
+    /// The elements after the message name.
+    pub values: Vec<f64>,
+}
+
+impl ProjectileBatch {
+    /// The script array's `length`.
+    fn length(&self) -> usize {
+        let name = usize::from(self.is_named);
+        self.values.len().saturating_add(name)
+    }
+}
+
 /// Number the projectile and tell the server about it when the local
-/// player owns it in a synchronized match. `angle` is in radians.
+/// player owns it in a synchronized match and `is_synced` holds: in
+/// `batch` when there is one, else in its own message. `angle` is in
+/// radians. `None` where the original throws on a projectile without a
+/// network kind.
 ///
 /// Original: `$ссссol`, game/scripts/frame2.js:31576–31610
+#[expect(
+    clippy::collapsible_if,
+    clippy::unnecessary_semicolon,
+    reason = "Keep the original nested tests; the semicolon marks a statement"
+)]
 pub(crate) fn sync_projectile_create(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
     index: f64,
-    angle: f64,
-    position: (f64, f64),
+    shot: (f64, f64, f64),
+    sending: (Option<&mut ProjectileBatch>, bool),
 ) -> Option<()> {
+    let (angle, horizontal, vertical) = shot;
+    let (batch, is_synced_shot) = sending;
     projectile_mut(world, index)?.network_id = ScriptValue::Undefined;
     if is_synced(state, projectile(world, index)?) {
-        let network_id = state.projectile_sync_counter;
-        state.projectile_sync_counter += 1.0;
-        let bullet = projectile_mut(world, index)?;
-        bullet.network_id = ScriptValue::Number(network_id);
-        let ScriptValue::Number(kind) = bullet.network_kind else {
-            return None;
-        };
-        events.push(Event::SendProjectileCreate(
-            kind,
-            network_id,
-            position.0,
-            position.1,
-            angle * 1000.0,
-        ));
+        if is_synced_shot {
+            let network_id = state.projectile_sync_counter;
+            state.projectile_sync_counter += 1.0;
+            let bullet = projectile_mut(world, index)?;
+            bullet.network_id = ScriptValue::Number(network_id);
+            let ScriptValue::Number(kind) = bullet.network_kind else {
+                return None;
+            };
+            let values = [kind, network_id, horizontal, vertical, angle * 1000.0];
+            if let Some(batch) = batch {
+                if batch.length() == 0 {
+                    batch.is_named = true;
+                    batch.values.extend_from_slice(&values);
+                } else {
+                    batch.values.extend_from_slice(values.get(1..)?);
+                };
+            } else {
+                events.push(Event::SendProjectileCreate(
+                    kind,
+                    network_id,
+                    horizontal,
+                    vertical,
+                    angle * 1000.0,
+                ));
+            }
+        }
     }
     Some(())
+}
+
+/// `ainwater[atom]&&wa_friction[ainwater_shape[atom]]`: `undefined` for
+/// an atom out of range, `false` out of water, else the friction value.
+pub(crate) fn inwater_at(world: &World, atom: f64) -> Option<ScriptValue> {
+    let atoms = &world.atoms;
+    match slot(atom).and_then(|index| atoms.ainwater.get(index)) {
+        None => Some(ScriptValue::Undefined),
+        Some(false) => Some(ScriptValue::Boolean(false)),
+        Some(true) => Some(read(
+            &world.water.wa_friction,
+            element(&atoms.ainwater_shape, atom)?,
+        )),
+    }
 }
 
 /// A write to a property `TrackNaNProperty` (game/scripts/libs/tools.js:
 /// 331–355) guards: `None` where its setter throws because the value is
 /// NaN or not finite.
-fn tracked(value: f64) -> Option<f64> {
+pub(crate) fn tracked(value: f64) -> Option<f64> {
     if value.is_finite() {
         return Some(value);
     }
@@ -322,7 +383,12 @@ fn tracked(value: f64) -> Option<f64> {
 /// `None` where the original throws on a missing character.
 ///
 /// Original: `$сOо01Т`, game/scripts/frame2.js:31521–31535
-fn ignore_character(state: &State, world: &mut World, index: f64, target: f64) -> Option<()> {
+pub(crate) fn ignore_character(
+    state: &State,
+    world: &mut World,
+    index: f64,
+    target: f64,
+) -> Option<()> {
     world.mens.get(slot(target)?)?;
     projectile_mut(world, index)?.ignored.push(IgnoredTarget {
         kind: PLAYER_KIND,
@@ -339,7 +405,7 @@ fn ignore_character(state: &State, world: &mut World, index: f64, target: f64) -
 /// `$AМ1clр` (31458–31520) is only stored here.
 ///
 /// Original: `$MeMe1А`, game/scripts/frame2.js:31432–31542
-fn new_bullet() -> Projectile {
+pub(crate) fn new_bullet() -> Projectile {
     Projectile {
         current_frame: 1.0,
         visible: true,
@@ -352,6 +418,7 @@ fn new_bullet() -> Projectile {
         network_id: ScriptValue::Undefined,
         network_kind: ScriptValue::Undefined,
         inwater: ScriptValue::Undefined,
+        scale: 1.0,
         ..Projectile::default()
     }
 }
@@ -471,6 +538,13 @@ pub(crate) fn spawn_held_grenade(
         }
     }
     projectile_mut(world, index)?.network_kind = ScriptValue::Number(-nadekind);
-    sync_projectile_create(state, world, events, index, 0.0, (horizontal, vertical))?;
+    sync_projectile_create(
+        state,
+        world,
+        events,
+        index,
+        (0.0, horizontal, vertical),
+        (None, true),
+    )?;
     nextpul(state, world, events)
 }

@@ -502,7 +502,7 @@ game/scripts/frame2.js	2020	0	2049	$IIHc1
 game/scripts/frame2.js	2078	0	2129	$lМcеp							
 game/scripts/frame2.js	2193	0	2206	$OOcoA	ignore_gun_pick_temp	names/map.jsonl manual	crates/game/src/gun_drop.rs::ignore_gun_pick_temp				
 game/scripts/frame2.js	2207	0	2220	$pНОoM	ignore_gun_pick_temp_can_i	names/map.jsonl automatic					
-game/scripts/frame2.js	2228	0	2255	$TlTе1	apply_lowered_hp	names/map.jsonl automatic					
+game/scripts/frame2.js	2228	0	2255	$TlTе1	apply_lowered_hp	names/map.jsonl automatic	crates/game/src/heal.rs::apply_lowered_hp				
 game/scripts/frame2.js	2256	0	2273	$ррТcе	get_player_temp_affection_obj	names/map.jsonl automatic					
 game/scripts/frame2.js	2274	0	2283	$Нo1MО							
 game/scripts/frame2.js	2285	0	2305	$TlpНI	adjust_to_player_allowed_hp	names/map.jsonl automatic					
@@ -560,7 +560,7 @@ game/scripts/frame2.js	4394	0	4448	$сpНеH	frag_report	names/map.jsonl automat
 game/scripts/frame2.js	4407	7	4429								
 game/scripts/frame2.js	4453	0	4491	$ОМсIp	damage_sound_logic	names/map.jsonl automatic					
 game/scripts/frame2.js	4468	11	4471								
-game/scripts/frame2.js	4641	0	4648	$Нер1с							
+game/scripts/frame2.js	4641	0	4648	$Нер1с	set_atom_original_position	names/map.jsonl manual	crates/game/src/atom_life.rs::set_atom_original_position		replay_update_fire (grenade launcher shots)		
 game/scripts/frame2.js	4649	0	4659	$МlНMo	get_atom_original_position	names/map.jsonl automatic	crates/game/src/atom_life.rs::get_atom_original_position		replay_get_atom_original_position (1616 snapshots)		
 game/scripts/frame2.js	4805	0	4810	$TсТMp							
 game/scripts/frame2.js	4900	0	4906	$eМорН							
@@ -569,7 +569,7 @@ game/scripts/frame2.js	4953	0	5125	$pрMТl	update_weps	names/map.jsonl automati
 game/scripts/frame2.js	5127	0	5143	$ТеTAo							
 game/scripts/frame2.js	5144	0	5151	$HсТoТ	explode_shield	names/map.jsonl automatic					
 game/scripts/frame2.js	5153	0	5218	$еTорl	calc_wep_priority	names/map.jsonl automatic	crates/game/src/weapon.rs::calc_wep_priority				
-game/scripts/frame2.js	5222	0	5411	$еHТТе	heal_gun_applied	names/map.jsonl automatic					
+game/scripts/frame2.js	5222	0	5411	$еHТТе	heal_gun_applied	names/map.jsonl automatic	crates/game/src/heal.rs::heal_gun_applied				
 game/scripts/frame2.js	5415	0	5422	$M0cО0	min_max	names/map.jsonl automatic					
 game/scripts/frame2.js	5424	0	5431	$ееlTO	zero_one	names/map.jsonl automatic					
 game/scripts/frame2.js	5432	0	5441	$ОМHрА	difr	names/map.jsonl automatic					
@@ -683,7 +683,7 @@ game/scripts/frame2.js	15710	0	15817	$Hерoоe	alerted	names/map.jsonl automati
 game/scripts/frame2.js	15818	0	15838	$НТсclT							
 game/scripts/frame2.js	15839	0	16271	$MрHMрI							
 game/scripts/frame2.js	16273	0	16655	$IHcоТ	hurt_nopain	names/map.jsonl automatic					
-game/scripts/frame2.js	16656	0	16694	$Нес1p	make_dying	names/map.jsonl automatic					
+game/scripts/frame2.js	16656	0	16694	$Нес1p	make_dying	names/map.jsonl automatic	crates/game/src/heal.rs::make_dying				
 game/scripts/frame2.js	16695	0	16721	$оAAАМТ	make_happy	names/map.jsonl automatic	crates/game/src/alert.rs::make_happy				
 game/scripts/frame2.js	16722	32	16729								
 game/scripts/frame2.js	16729	2	16729								
@@ -703,7 +703,7 @@ game/scripts/frame2.js	17850	0	17867	$АННМlН	turn_bone4	names/map.jsonl aut
 game/scripts/frame2.js	17868	0	17881	$ММеOlI							
 game/scripts/frame2.js	17882	0	17917	$A1IТMe	turn_bone2	names/map.jsonl automatic					
 game/scripts/frame2.js	17918	0	17931	$1еTАIM	turn_bone3	names/map.jsonl automatic					
-game/scripts/frame2.js	17934	0	17954	$TMOср	p_alert	names/map.jsonl automatic					
+game/scripts/frame2.js	17934	0	17954	$TMOср	p_alert	names/map.jsonl automatic	crates/game/src/alert.rs::p_alert		replay_update_fire (22 shots)		
 game/scripts/frame2.js	17963	16	17968	$Tо00pр							
 game/scripts/frame2.js	17970	16	18007	$АMMeео							
 game/scripts/frame2.js	18009	16	18017	$TApеoН							
@@ -796,9 +796,9 @@ game/scripts/frame2.js	31521	15	31535	$сOо01Т			crates/game/src/projectile.rs
 game/scripts/frame2.js	31543	0	31574	$АрAсT0	register_possible_bullet	names/map.jsonl automatic					
 game/scripts/frame2.js	31576	0	31610	$ссссol	sync_projectile_create	names/map.jsonl manual	crates/game/src/projectile.rs::sync_projectile_create				
 game/scripts/frame2.js	31611	0	31627	$АТ0Тe	send_projectile_remove	names/map.jsonl manual	crates/game/src/projectile.rs::send_projectile_remove				
-game/scripts/frame2.js	31628	0	31645	$0lMMpH							
-game/scripts/frame2.js	31646	0	31686	$MAНрOA							
-game/scripts/frame2.js	31688	0	32050	$I0cAoс							
+game/scripts/frame2.js	31628	0	31645	$0lMMpH	is_fast_firing	names/map.jsonl manual	crates/game/src/shot.rs::is_fast_firing		replay_update_fire (22 shots)		
+game/scripts/frame2.js	31646	0	31686	$MAНрOA	apply_recoil	names/map.jsonl manual	crates/game/src/shot.rs::apply_recoil		replay_update_fire (22 shots)		
+game/scripts/frame2.js	31688	0	32050	$I0cAoс	shoot_bullet	names/map.jsonl manual	crates/game/src/shot.rs::shoot_bullet		replay_update_fire (22 shots; pistol, shotgun, grenade launcher, rocket launcher, plasma gun)		
 game/scripts/frame2.js	32052	0	32147	$1МHНTM	spawn_held_grenade	names/map.jsonl manual	crates/game/src/projectile.rs::spawn_held_grenade				
 game/scripts/frame2.js	32163	0	32183	$оMeAeH							
 game/scripts/frame2.js	32184	0	32349	$рТeерО	is_bullet_here_possible	names/map.jsonl automatic					
@@ -875,7 +875,7 @@ game/scripts/frame2.js	44374	11	44378
 game/scripts/frame2.js	44381	0	44447	$pcрМHe							
 game/scripts/frame2.js	44442	11	44446								
 game/scripts/frame2.js	44451	0	44458	$сАсlО	exp_level_done	names/map.jsonl automatic					
-game/scripts/frame2.js	44460	0	44475	$НoIеТ							
+game/scripts/frame2.js	44460	0	44475	$НoIеТ	exp_track_my_healing	names/map.jsonl manual					
 game/scripts/frame2.js	44466	11	44473								
 game/scripts/frame2.js	44480	1	44517								
 game/scripts/frame2.js	44484	12	44515								

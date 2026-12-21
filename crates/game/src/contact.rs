@@ -66,6 +66,8 @@ pub enum VoiceList {
     EnemyDown,
     /// `death`.
     Death,
+    /// `dying`.
+    Dying,
 }
 
 /// A value of the global `LEVEL_END_FORCE` (`$AAсAр`, frame2.js:2391),
@@ -165,6 +167,15 @@ pub enum Sound {
     /// The team switch sound `s_team_switch` (`$clpOA`), Flash
     /// MainTimeline.as:31307.
     TeamSwitch,
+    /// The first psi blade swing `s_psi1` (`$leTOIМ`), Flash
+    /// `sou_blade_swing1` (MainTimeline.as:43199).
+    Psi1,
+    /// The second psi blade swing `s_psi2` (`$lTсОIp`), Flash
+    /// `sou_blade_swing2` (MainTimeline.as:43200).
+    Psi2,
+    /// The third psi blade swing `s_psi3` (`$MсТНсI`), Flash
+    /// `sou_blade_swing3` (MainTimeline.as:43201).
+    Psi3,
 }
 
 /// Calls crossing the simulation boundary, in source order.
@@ -270,6 +281,42 @@ pub enum Event {
     /// `mc.$pHсоH()` (frame2.js:8204–8223): a timer that sends this bot's
     /// health to the server 200 ms later; it writes only its own handle.
     ReportBotHealth(f64),
+    /// `play_sound(mc2.sou, mc2.x, mc2.y)` (frame2.js:35730): the firing
+    /// sound of this gun index at the gun's position.
+    PlayGunSound(f64, f64, f64),
+    /// Network message `RELIABLE_PROJECTILE_CREATE` sent once for all the
+    /// bullets of a shot (frame2.js:35675): the values after the message
+    /// name, the gun slot and then four per numbered bullet.
+    SendProjectileBatch(Vec<f64>),
+    /// `MP_custom_events+=";acs|"+[mp_myid,x,y,angle].join("#")`
+    /// (frame2.js:31856–31861): the shooter's first bullet position and
+    /// angle.
+    AnnounceClearShot(f64, f64, f64, f64),
+    /// `MP_custom_events+=";heal|"+[mp_myid,target,power,0,model]`
+    /// (frame2.js:35699–35705): the target index and the power of a gun
+    /// index.
+    AnnounceHeal(f64, f64, f64),
+    /// Network message `RELIABLE_HEAL_PLAYER` (frame2.js:35708–35719):
+    /// power times `$ММ.$Мссe1o`, the gun's `idd`, the target index and its
+    /// `respawns`.
+    SendHealPlayer(f64, f64, f64, f64),
+    /// Network message `RELIABLE_SWORD_ATTACK` (frame2.js:35853).
+    SendSwordAttack,
+    /// `$A0eAcM` (game/scripts/main.js:347–365): a debug line from the
+    /// first point to the second shown for the given milliseconds while
+    /// debug drawing is on; display only.
+    DebugLine(f64, f64, f64, f64, f64),
+    /// `exp_track_my_healing` (frame2.js:44460–44473) of this character
+    /// index: once per character, a timer that tells the server 7 s later
+    /// that it was healed, if it is alive; it writes only its own list
+    /// `exp_heal_tracked_players`.
+    ExpTrackMyHealing(f64),
+    /// `gui.alpha=1; gui.visible=true` of this character index
+    /// (frame2.js:5356–5363); display only.
+    ShowGui(f64),
+    /// `mc2.$OМoMА()` (frame2.js:5326, defined at 7891): the character
+    /// clip of this index is placed at its atoms; display only.
+    RedrawCharacter(f64),
 }
 
 /// Output log retained by the caller across contacts.
@@ -621,6 +668,58 @@ pub struct Player {
     /// `getTimer()` of a shot the server announced, `undefined` from the
     /// spawn function (frame2.js:7611) and after the shot.
     pub mp_must_shoot_once: ScriptValue,
+    /// Shot correction the server sent for this remote player,
+    /// `mp_shot_correct`; `undefined` from the spawn function
+    /// (frame2.js:7605) and set at 23185.
+    pub mp_shot_correct: Option<ShotCorrection>,
+    /// Horizontal network offset of the character's drawing,
+    /// `mp_offset_x`; 0 from the spawn function (frame2.js:7608).
+    pub mp_offset_x: f64,
+    /// Vertical network offset, `mp_offset_y`.
+    pub mp_offset_y: f64,
+    /// Charge of the psi blade's boost, `boost`; 0 from the spawn
+    /// function (frame2.js:7539).
+    pub boost: f64,
+    /// Phase of the melee animation in radians, `melee_ani`.
+    pub melee_ani: f64,
+    /// Time since the last sword swing in radians, `melee_tim`.
+    pub melee_tim: f64,
+    /// Lifetime of the character's sword swings, `sword_life`; `-1` for
+    /// the default (frame2.js:7310).
+    pub sword_life: f64,
+    /// Effects on the character, `effects` (frame2.js:8231).
+    pub effects: Vec<StatusEffect>,
+    /// Revivals by defibrillator in this match, `defih`.
+    pub defih: f64,
+    /// Other characters' defibrillators reach this one, `can_be_hit`.
+    pub can_be_hit: bool,
+    /// Number of dying lines of the character's voice, `voice.dying.length`.
+    pub voice_dying_lines: f64,
+    /// Respawns in this match, the property `respawns`, sent with a heal.
+    pub respawns: f64,
+}
+
+/// The shot position and angle the server sent for a remote player,
+/// with the `getTimer()` it arrived at (frame2.js:23185–23190).
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct ShotCorrection {
+    /// Horizontal position, `x`.
+    pub position_horizontal: f64,
+    /// Vertical position, `y`.
+    pub position_vertical: f64,
+    /// Angle in radians, `xx`.
+    pub angle: f64,
+    /// `getTimer()` at arrival, `time`.
+    pub time: f64,
+}
+
+/// One effect of [`Player::effects`]: `{type, power, duration}`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct StatusEffect {
+    /// Effect power, `power`.
+    pub power: f64,
+    /// Ticks left, `duration`.
+    pub duration: f64,
 }
 
 /// What the global `mc2` names: a character or a gun. The bot logic
@@ -1004,6 +1103,49 @@ pub struct State {
     /// Guns the local player dropped, `$1pTМc`, Flash
     /// `temp_ignore_gun_pick`.
     pub temp_ignore_gun_pick: Vec<crate::gun_drop::IgnoredGunPick>,
+    /// Ping to the server in milliseconds, `$сеpМ0`, Flash `MP_ping2`.
+    pub mp_ping2: f64,
+    /// Milliseconds per simulation tick, `$АТO1o`, Flash `c_sim_rt2`.
+    pub c_sim_rt2: f64,
+    /// Bullets the local player fired, `FUN_SPENT_BULLETS`.
+    pub fun_spent_bullets: f64,
+    /// `getTimer()` of the last announced first bullet,
+    /// `MP_last_clear_shot_time`.
+    pub mp_last_clear_shot_time: f64,
+    /// Plasma speed multiplier, `plasma_speed_mult`.
+    pub plasma_speed_mult: f64,
+    /// Rocket speed multiplier, `rocket_speed_mult`.
+    pub rocket_speed_mult: f64,
+    /// Grenade speed multiplier, `grenade_speed_mult`.
+    pub grenade_speed_mult: f64,
+    /// Lifetime of a new bullet in ticks, the global `maxbulletlife`.
+    pub maxbulletlife: f64,
+    /// Push of the psi blade's boost, `boost_mult`.
+    pub boost_mult: f64,
+    /// Boost on the atoms with reduced physics, `boost_low_physics`.
+    pub boost_low_physics: f64,
+    /// Boost on the atoms with full physics, `boost_high_physics`.
+    pub boost_high_physics: f64,
+    /// Psi blade swing sound played last, 1 to 3, `last_psi`.
+    pub last_psi: f64,
+    /// Loop variable of `p_alert`, `alert_i5`.
+    pub alert_i5: f64,
+    /// Distance `p_alert` measured last, `alert_tes`.
+    pub alert_tes: f64,
+    /// Playing in the multiplayer app, `$IHТcc`, Flash `MP_app`; `false`
+    /// at frame2.js:2459.
+    pub mp_app: bool,
+    /// Names are hidden, `anonymous_mode`.
+    pub anonymous_mode: bool,
+    /// The server lets clients kill, `mp_allow_client_side_kills`.
+    pub mp_allow_client_side_kills: bool,
+    /// `$ММ.$eA0рc.$сеOcН`: `None` while `$ММ.$eA0рc` is `null`
+    /// (game/scripts/libs/flash.js:155). The connection sets it `false`
+    /// (game/scripts/connection.js:246) and nothing sets it `true`.
+    pub connection_flag: Option<bool>,
+    /// Health floors kept for characters until the server confirms,
+    /// `temp_keep_dmg_belows` (`$о0MTр`), filled by `apply_lowered_hp`.
+    pub temp_keep_dmg_belows: Vec<crate::heal::KeptHealth>,
 }
 
 impl State {

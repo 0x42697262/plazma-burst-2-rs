@@ -188,5 +188,34 @@
   },
   "frame2.js:2193:0": {
     "translated": "crates/game/src/gun_drop.rs::ignore_gun_pick_temp"
+  },
+  "frame2.js:17934:0": {
+    "translated": "crates/game/src/alert.rs::p_alert",
+    "function_checked": "replay_update_fire (22 shots)"
+  },
+  "frame2.js:31688:0": {
+    "translated": "crates/game/src/shot.rs::shoot_bullet",
+    "function_checked": "replay_update_fire (22 shots; pistol, shotgun, grenade launcher, rocket launcher, plasma gun)"
+  },
+  "frame2.js:31646:0": {
+    "translated": "crates/game/src/shot.rs::apply_recoil",
+    "function_checked": "replay_update_fire (22 shots)"
+  },
+  "frame2.js:31628:0": {
+    "translated": "crates/game/src/shot.rs::is_fast_firing",
+    "function_checked": "replay_update_fire (22 shots)"
+  },
+  "frame2.js:4641:0": {
+    "translated": "crates/game/src/atom_life.rs::set_atom_original_position",
+    "function_checked": "replay_update_fire (grenade launcher shots)"
+  },
+  "frame2.js:5222:0": {
+    "translated": "crates/game/src/heal.rs::heal_gun_applied"
+  },
+  "frame2.js:16656:0": {
+    "translated": "crates/game/src/heal.rs::make_dying"
+  },
+  "frame2.js:2228:0": {
+    "translated": "crates/game/src/heal.rs::apply_lowered_hp"
   }
 }

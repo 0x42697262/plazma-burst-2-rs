@@ -11,7 +11,8 @@
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
 use pb2_game::atom::World;
-use pb2_game::contact::{Events, Player, State, Subject};
+use pb2_game::contact::{Events, Hit, Player, State, Subject};
+use pb2_game::gun_script::CanShootScript;
 use pb2_game::integration::Gun;
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
@@ -144,6 +145,9 @@ enum Slot<'object> {
     Number(&'object mut f64),
     Flag(&'object mut bool),
     Script(&'object mut ScriptValue),
+    Text(&'object mut String),
+    Target(&'object mut UseTarget),
+    Hit(&'object mut Hit),
 }
 
 fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
@@ -262,6 +266,16 @@ fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
             "mp_must_shoot_once",
             Slot::Script(&mut player.mp_must_shoot_once),
         ),
+        ("boost", Slot::Number(&mut player.boost)),
+        ("melee_ani", Slot::Number(&mut player.melee_ani)),
+        ("melee_tim", Slot::Number(&mut player.melee_tim)),
+        ("sword_life", Slot::Number(&mut player.sword_life)),
+        ("mp_offset_x", Slot::Number(&mut player.mp_offset_x)),
+        ("mp_offset_y", Slot::Number(&mut player.mp_offset_y)),
+        ("can_be_hit", Slot::Flag(&mut player.can_be_hit)),
+        ("respawns", Slot::Number(&mut player.respawns)),
+        ("defih", Slot::Number(&mut player.defih)),
+        ("lastshot", Slot::Hit(&mut player.lastshot)),
     ]
 }
 
@@ -291,6 +305,28 @@ fn gun_slots(gun: &mut Gun) -> Vec<(&'static str, Slot<'_>)> {
         ("b_p1", Slot::Number(&mut gun.b_p1)),
         ("b_p2", Slot::Number(&mut gun.b_p2)),
         ("idd", Slot::Number(&mut gun.idd)),
+        ("onshot", Slot::Target(&mut gun.onshot)),
+        (
+            "stat_averange_add",
+            Slot::Number(&mut gun.stat_averange_add),
+        ),
+        ("rotation", Slot::Number(&mut gun.rotation)),
+        ("stat_bullets", Slot::Number(&mut gun.stat_bullets)),
+        (
+            "recoil_multiplier",
+            Slot::Number(&mut gun.recoil_multiplier),
+        ),
+        ("projectile_scale", Slot::Number(&mut gun.projectile_scale)),
+        ("custom_life", Slot::Number(&mut gun.custom_life)),
+        ("custom_speed", Slot::Number(&mut gun.custom_speed)),
+        (
+            "knockback_multiplier",
+            Slot::Number(&mut gun.knockback_multiplier),
+        ),
+        ("model", Slot::Text(&mut gun.model)),
+        ("speed_multiplier", Slot::Number(&mut gun.speed_multiplier)),
+        ("floatframe", Slot::Number(&mut gun.floatframe)),
+        ("shots_left", Slot::Number(&mut gun.shots_left)),
     ]
 }
 
@@ -310,6 +346,20 @@ fn load_slots(
             Slot::Number(target) => number(value).map(|read| **target = read),
             Slot::Flag(target) => flag(value).map(|read| **target = read),
             Slot::Script(target) => script_value(value).map(|read| **target = read),
+            Slot::Text(target) => value
+                .as_str()
+                .map(|read| read.clone_into(*target))
+                .ok_or_else(|| format!("expected text, got {value}").into()),
+            Slot::Target(target) => number(value).map(|read| **target = UseTarget::Index(read)),
+            Slot::Hit(target) => match value {
+                Value::String(text)
+                    if !text.chars().all(|digit| digit.is_ascii_hexdigit()) || text.len() != 16 =>
+                {
+                    **target = Hit::Name(text.clone());
+                    Ok(())
+                }
+                _ => number(value).map(|read| **target = Hit::Number(read)),
+            },
         };
         loaded.map_err(|error| format!("{label}: property {key}: {error}"))?;
     }
@@ -325,6 +375,15 @@ fn produce_slots(recorded: &Value, slots: Vec<(&'static str, Slot<'_>)>) -> Repl
                 Slot::Number(target) => hex(*target),
                 Slot::Flag(target) => json!(*target),
                 Slot::Script(target) => script_json(*target),
+                Slot::Text(target) => json!(target),
+                Slot::Target(target) => match target {
+                    UseTarget::Index(index) => hex(*index),
+                    UseTarget::Name(name) => json!(name),
+                },
+                Slot::Hit(target) => match target {
+                    Hit::Number(index) => hex(*index),
+                    Hit::Name(name) => json!(name),
+                },
             };
             produced.insert(key.to_owned(), value);
         }
@@ -333,8 +392,9 @@ fn produce_slots(recorded: &Value, slots: Vec<(&'static str, Slot<'_>)>) -> Repl
 }
 
 /// Clip scales, which this crate sets through a display event
-/// (`redraw_clip_scales`), not in its state.
-const DISPLAY_EVENT_KEYS: [&str; 2] = ["scale_x", "scale_y"];
+/// (`redraw_clip_scales`), not in its state, and a clip's display parent,
+/// whose children change as bullet clips are added.
+const DISPLAY_EVENT_KEYS: [&str; 3] = ["scale_x", "scale_y", "parent"];
 
 /// Compare by bits; clip scales are left to the display event.
 fn compare(label: &str, path: &str, expected: &Value, actual: &Value) {
@@ -365,8 +425,16 @@ fn compare(label: &str, path: &str, expected: &Value, actual: &Value) {
 /// part clips (the arms' psi blades are read apart), its voice lists, its
 /// death trigger, its clip frame and its methods.
 fn is_kept_aside(key: &str, value: &Value) -> bool {
-    matches!(key, "voice" | "ondeath" | "current_frame")
-        || DISPLAY_EVENT_KEYS.contains(&key)
+    matches!(
+        key,
+        "voice"
+            | "ondeath"
+            | "current_frame"
+            | "effects"
+            | "num_children"
+            | "total_frames"
+            | "rotation"
+    ) || DISPLAY_EVENT_KEYS.contains(&key)
         || value.is_object()
         || value == &json!(["function"])
 }
@@ -488,9 +556,23 @@ fn character_json(
     Ok(produced)
 }
 
+/// A recorded gun: its plain fields, whether its `sou` is set and the
+/// `CanShoot` script of its model when it has one.
 fn load_gun(label: &str, recorded: &Value) -> ReplayResult<Gun> {
     let mut gun = Gun::default();
     load_slots(label, &without(recorded, &GUN_ASIDE)?, gun_slots(&mut gun))?;
+    if let Some(sound) = recorded.get("sou") {
+        gun.has_sound = !sound.is_null() && !is_undefined(sound);
+    }
+    if recorded.get("can_shoot") == Some(&json!(["function"])) {
+        gun.can_shoot = Some(match gun.model.as_str() {
+            "lazyrain_alien_laser_rifle" => CanShootScript::LazyrainAlienLaserRifle,
+            "lazyrain_alien_laser_rifle2" => CanShootScript::LazyrainAlienLaserRifle2,
+            "darkstar_1_owo_rl" => CanShootScript::Darkstar1OwoRl,
+            "ditzy_focus_beam" => CanShootScript::DitzyFocusBeam,
+            other => return Err(format!("{label}: CanShoot of {other}").into()),
+        });
+    }
     Ok(gun)
 }
 
@@ -791,12 +873,7 @@ fn replay_update_death() -> ReplayResult<()> {
                         number(field(input, "i")?)?,
                     )?);
                 }
-                "puls" => {
-                    for slot in value.as_array().ok_or("puls")? {
-                        assert!(slot.is_null(), "{label}: a projectile slot is in use");
-                        world.puls.push(None);
-                    }
-                }
+                "puls" => world.puls = list(value, |recorded| load_projectile(&label, recorded))?,
                 "game" => {
                     state.game_horizontal = number(field(value, "position_horizontal")?)?;
                     state.game_vertical = number(field(value, "position_vertical")?)?;
@@ -892,6 +969,17 @@ fn replay_update_death() -> ReplayResult<()> {
                         }
                         darkness
                     }
+                    "puls" => {
+                        let wanted = expected.as_array().ok_or("puls")?;
+                        world.puls.resize(wanted.len(), None);
+                        Value::Array(
+                            wanted
+                                .iter()
+                                .zip(world.puls.iter_mut())
+                                .map(|(after, bullet)| projectile_json(&label, after, bullet))
+                                .collect::<ReplayResult<_>>()?,
+                        )
+                    }
                     "i" => hex(player_index),
                     _ => before.clone(),
                 },
@@ -967,8 +1055,21 @@ fn bot_flags(state: &mut State) -> Vec<(&'static str, &mut bool)> {
     ]
 }
 
-/// Gun properties this crate does not keep: the clip's fade and visibility.
-const GUN_ASIDE: [&str; 3] = ["deadtim", "alpha", "visible"];
+/// Gun properties this crate does not keep: the clip's fade, visibility,
+/// children and methods, the sound object and the `CanShoot`
+/// script, which [`load_gun`] reads apart.
+const GUN_ASIDE: [&str; 10] = [
+    "deadtim",
+    "alpha",
+    "visible",
+    "sou",
+    "num_children",
+    "goto_and_stop",
+    "add_child_at",
+    "remove_child",
+    "runOwnEvents",
+    "can_shoot",
+];
 
 /// Vehicle properties this crate does not keep: its clip and driver.
 const VEHICLE_ASIDE: [&str; 8] = [
@@ -984,7 +1085,9 @@ const VEHICLE_ASIDE: [&str; 8] = [
 
 fn without(recorded: &Value, aside: &[&str]) -> ReplayResult<Value> {
     let mut plain = object(recorded)?.clone();
-    plain.retain(|key, _| !aside.contains(&key.as_str()));
+    plain.retain(|key, _| {
+        !aside.contains(&key.as_str()) && !DISPLAY_EVENT_KEYS.contains(&key.as_str())
+    });
     Ok(Value::Object(plain))
 }
 
@@ -1129,12 +1232,7 @@ fn replay_control_bot() -> ReplayResult<()> {
             match key.as_str() {
                 "mc" => state.mc = Some(load_character(&label, value, &mut world, player_index)?),
                 "arad" => world.atoms.arad = list(value, number)?,
-                "puls" => {
-                    for slot in value.as_array().ok_or("puls")? {
-                        assert!(slot.is_null(), "{label}: a projectile slot is in use");
-                        world.puls.push(None);
-                    }
-                }
+                "puls" => world.puls = list(value, |recorded| load_projectile(&label, recorded))?,
                 "game" => {
                     state.game_horizontal = number(field(value, "position_horizontal")?)?;
                     state.game_vertical = number(field(value, "position_vertical")?)?;
@@ -1259,6 +1357,17 @@ fn replay_control_bot() -> ReplayResult<()> {
                         game_vertical,
                     )?,
                     "was_firing" => json!(was_firing),
+                    "puls" => {
+                        let wanted = expected.as_array().ok_or("puls")?;
+                        world.puls.resize(wanted.len(), None);
+                        Value::Array(
+                            wanted
+                                .iter()
+                                .zip(world.puls.iter_mut())
+                                .map(|(after, bullet)| projectile_json(&label, after, bullet))
+                                .collect::<ReplayResult<_>>()?,
+                        )
+                    }
                     "i" => hex(player_index),
                     _ => before.clone(),
                 },
@@ -1349,4 +1458,580 @@ fn replay_changed_gun() -> ReplayResult<()> {
     assert!(count > 0, "no changed_gun snapshots");
     eprintln!("replay_changed_gun: {count} samples");
     Ok(())
+}
+
+/// `var atom_hash_cell_size=200`, frame2.js:6909, never assigned again;
+/// `create_point` reads it through `atom_hash_key`, which the samples do
+/// not name.
+const ATOM_HASH_CELL_SIZE: f64 = 200.0;
+
+/// Number globals of the fire block and its callees by snapshot name.
+fn fire_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
+    vec![
+        ("mp_myid", &mut state.mp_myid),
+        (
+            "trigger_player_initiator",
+            &mut state.trigger_player_initiator,
+        ),
+        ("horizontal_contact", &mut state.horizontal_contact),
+        ("xx", &mut state.xx),
+        ("yy", &mut state.yy),
+        ("xx2", &mut state.xx2),
+        ("i3", &mut state.i3),
+        ("i5", &mut state.i5),
+        ("playerstotal", &mut state.playerstotal),
+        ("thispulspeed", &mut state.thispulspeed),
+        ("boost_mult", &mut state.boost_mult),
+        ("boost_low_physics", &mut state.boost_low_physics),
+        ("boost_high_physics", &mut state.boost_high_physics),
+        ("last_psi", &mut state.last_psi),
+        ("pulscur", &mut state.pulscur),
+        ("pulsmax", &mut state.pulsmax),
+        ("nextpuli", &mut state.nextpuli),
+        ("c_sim_rt2", &mut state.c_sim_rt2),
+        ("mp_ping2", &mut state.mp_ping2),
+        ("boxestotal", &mut state.boxestotal),
+        ("doorstotal", &mut state.doorstotal),
+        ("fun_spent_bullets", &mut state.fun_spent_bullets),
+        (
+            "mp_last_clear_shot_time",
+            &mut state.mp_last_clear_shot_time,
+        ),
+        ("maxbulletlife", &mut state.maxbulletlife),
+        ("pspeed", &mut state.pspeed),
+        ("plasma_speed_mult", &mut state.plasma_speed_mult),
+        ("rocket_speed_mult", &mut state.rocket_speed_mult),
+        ("grenade_speed_mult", &mut state.grenade_speed_mult),
+        ("owner_base_projectiles", &mut state.owner_base_projectiles),
+        ("owner_base_vehicles", &mut state.owner_base_vehicles),
+        ("owner_range", &mut state.owner_range),
+        ("alert_i5", &mut state.alert_i5),
+        ("alert_tes", &mut state.alert_tes),
+        ("screen_x", &mut state.screen_x),
+        ("atotal", &mut state.atotal),
+        ("cr_i4", &mut state.cr_i4),
+        ("crjoint_cycle", &mut state.crjoint_cycle),
+        ("watertotal", &mut state.watertotal),
+        (
+            "projectile_sync_counter",
+            &mut state.projectile_sync_counter,
+        ),
+        ("fun_time_spend", &mut state.fun_time_spend),
+        ("tracer_i4", &mut state.tracer_i4),
+        ("a_rectangle_min_x", &mut state.a_rectangle_min_x),
+        ("a_rectangle_min_y", &mut state.a_rectangle_min_y),
+        ("a_rectangle_max_x", &mut state.a_rectangle_max_x),
+        ("a_rectangle_max_y", &mut state.a_rectangle_max_y),
+        ("min_x", &mut state.min_x),
+        ("max_x", &mut state.max_x),
+        ("min_y", &mut state.min_y),
+        ("max_y", &mut state.max_y),
+        ("dx", &mut state.dx),
+        ("a", &mut state.slope),
+        ("b", &mut state.intercept),
+        ("tmp2", &mut state.tmp2),
+        ("mp_myspecials_total", &mut state.mp_myspecials_total),
+        ("body_hit", &mut state.body_hit),
+        ("head_hit", &mut state.head_hit),
+        ("arms_hit", &mut state.arms_hit),
+        ("legs_hit", &mut state.legs_hit),
+        ("dying_after", &mut state.dying_after),
+        ("netcode", &mut state.netcode),
+        ("fps_last", &mut state.fps_last),
+    ]
+}
+
+/// Boolean globals of the fire block and its callees by snapshot name.
+fn fire_flags(state: &mut State) -> Vec<(&'static str, &mut bool)> {
+    vec![
+        ("mp_mode", &mut state.mp_mode),
+        ("mp_spectator", &mut state.mp_spectator),
+        ("mp_favor_the_shooter", &mut state.mp_favor_the_shooter),
+        ("nextpulf", &mut state.nextpulf),
+        ("mp_app", &mut state.mp_app),
+        ("anonymous_mode", &mut state.anonymous_mode),
+        (
+            "mp_allow_client_side_kills",
+            &mut state.mp_allow_client_side_kills,
+        ),
+        ("easy_mode", &mut state.easy_mode),
+        ("no_psi", &mut state.no_psi),
+        ("pro_bots", &mut state.pro_bots),
+        ("apply_remote_impulses", &mut state.apply_remote_impulses),
+        ("disposing_atom", &mut state.disposing_atom),
+    ]
+}
+
+/// Number arrays of the atoms, boxes and water by snapshot name.
+fn fire_arrays<'world>(
+    state: &'world mut State,
+    world: &'world mut World,
+) -> Vec<(&'static str, &'world mut Vec<f64>)> {
+    let atoms = &mut world.atoms;
+    vec![
+        ("ax", &mut atoms.ax),
+        ("ay", &mut atoms.ay),
+        ("atox", &mut atoms.atox),
+        ("atoy", &mut atoms.atoy),
+        ("lax", &mut atoms.lax),
+        ("lay", &mut atoms.lay),
+        ("arad", &mut atoms.arad),
+        ("amat", &mut atoms.amat),
+        ("aof", &mut atoms.aof),
+        ("atim", &mut atoms.atim),
+        ("ablood", &mut atoms.ablood),
+        ("ainwater_shape", &mut atoms.ainwater_shape),
+        ("atom_hash_keys", &mut world.atom_hash.atom_hash_keys),
+        ("ch_p", &mut world.chains.ch_p),
+        ("ch_c", &mut world.chains.ch_c),
+        ("boxx", &mut state.spatial.boxx),
+        ("boxy", &mut state.spatial.boxy),
+        ("boxw", &mut state.spatial.boxw),
+        ("boxh", &mut state.spatial.boxh),
+        ("wax", &mut world.water.wax),
+        ("way", &mut world.water.way),
+        ("waw", &mut world.water.waw),
+        ("wah", &mut world.water.wah),
+    ]
+}
+
+/// Script value arrays of the atoms and chains by snapshot name.
+fn fire_values(world: &mut World) -> Vec<(&'static str, &mut Vec<ScriptValue>)> {
+    vec![
+        ("aio", &mut world.atoms.aio),
+        ("aactive", &mut world.atoms.aactive),
+        ("chio", &mut world.chains.chio),
+        ("wa_friction", &mut world.water.wa_friction),
+    ]
+}
+
+/// Boolean arrays of the atoms by snapshot name.
+fn fire_bools(world: &mut World) -> Vec<(&'static str, &mut Vec<bool>)> {
+    vec![
+        ("ainwater", &mut world.atoms.ainwater),
+        ("around", &mut world.atoms.around),
+    ]
+}
+
+/// Globals of the fire block a replay leaves as they were: display
+/// objects (but for the number of children of the layers a bullet clip
+/// is added to), sounds, the method table `Event`, the trace's fixed limit,
+/// lists no callee of a gun or sword shot changes, the vehicles and the
+/// interpolation samples, and the `var` locals of the shot correction,
+/// which are written before they are read.
+const FIRE_UNCHANGED: [&str; 19] = [
+    "game",
+    "graphics_3d_front",
+    "s_psi1",
+    "s_psi2",
+    "s_psi3",
+    "Event",
+    "thin_rectangle_limit",
+    "vehicles",
+    "doors",
+    "mp_myspecials",
+    "mp_specials",
+    "temp_keep_dmg_belows",
+    "step",
+    "side",
+    "MP_custom_events",
+    "i",
+    "mens",
+    "voice",
+    "error",
+];
+
+/// A projectile field by its snapshot name.
+fn projectile_slots(bullet: &mut pb2_game::atom::Projectile) -> Vec<(&'static str, Slot<'_>)> {
+    vec![
+        ("lag", Slot::Number(&mut bullet.lag)),
+        ("life", Slot::Number(&mut bullet.life)),
+        ("maxbulletlife", Slot::Number(&mut bullet.maxbulletlife)),
+        ("power", Slot::Number(&mut bullet.power)),
+        ("maxpower", Slot::Number(&mut bullet.maxpower)),
+        (
+            "knockback_multiplier",
+            Slot::Number(&mut bullet.knockback_multiplier),
+        ),
+        ("inwater", Slot::Script(&mut bullet.inwater)),
+        ("master", Slot::Number(&mut bullet.master)),
+        ("lastinbox", Slot::Number(&mut bullet.lastinbox)),
+        ("attached", Slot::Number(&mut bullet.attached)),
+        ("source", Slot::Number(&mut bullet.thisis)),
+        ("cclass", Slot::Number(&mut bullet.cclass)),
+        ("spx", Slot::Number(&mut bullet.spx)),
+        ("spy", Slot::Number(&mut bullet.spy)),
+        ("rotation", Slot::Number(&mut bullet.rotation)),
+        (
+            "position_horizontal",
+            Slot::Number(&mut bullet.position_horizontal),
+        ),
+        (
+            "position_vertical",
+            Slot::Number(&mut bullet.position_vertical),
+        ),
+        ("nx", Slot::Number(&mut bullet.nx)),
+        ("ny", Slot::Number(&mut bullet.ny)),
+        ("visible", Slot::Flag(&mut bullet.visible)),
+        ("nadekind", Slot::Number(&mut bullet.nadekind)),
+        ("hasexploded", Slot::Flag(&mut bullet.hasexploded)),
+        ("radius", Slot::Number(&mut bullet.radius)),
+        ("hea", Slot::Number(&mut bullet.hea)),
+        ("heapo", Slot::Number(&mut bullet.heapo)),
+        ("losthea", Slot::Number(&mut bullet.losthea)),
+        ("dead", Slot::Flag(&mut bullet.dead)),
+        ("$есAеАе", Slot::Script(&mut bullet.network_kind)),
+        ("$еTМТ0О", Slot::Script(&mut bullet.network_id)),
+        ("$cсl1О", Slot::Number(&mut bullet.water_ticks)),
+    ]
+}
+
+/// Projectile properties this crate keeps as display state or apart: the
+/// clip's fade, frames, children, methods, glow and scale, the server
+/// position and the ignore list, whose length is compared apart.
+fn is_projectile_aside(key: &str, value: &Value) -> bool {
+    matches!(
+        key,
+        "alpha" | "total_frames" | "num_children" | "$НОеppТ" | "$Аp0ре0" | "scale_x" | "scale_y"
+    ) || value.is_object()
+        || value == &json!(["function"])
+}
+
+/// A recorded projectile slot: `null` or a projectile with its plain
+/// fields and as many ignore entries as recorded; the samples name no
+/// field of an entry the block reads.
+fn load_projectile(
+    label: &str,
+    recorded: &Value,
+) -> ReplayResult<Option<pb2_game::atom::Projectile>> {
+    if recorded.is_null() {
+        return Ok(None);
+    }
+    let mut bullet = pb2_game::atom::Projectile::default();
+    let mut plain = object(recorded)?.clone();
+    plain.retain(|key, value| !is_projectile_aside(key, value));
+    load_slots(label, &Value::Object(plain), projectile_slots(&mut bullet))?;
+    if let Some(ignored) = recorded.get("$Аp0ре0") {
+        for _ in ignored.as_array().ok_or("ignore list")? {
+            bullet.ignored.push(pb2_game::atom::IgnoredTarget {
+                kind: "player",
+                index: f64::NAN,
+                time: f64::NAN,
+            });
+        }
+    }
+    if let Some(server) = recorded.get("$НОеppТ")
+        && !server.is_null()
+    {
+        return Err(format!("{label}: a server position is set").into());
+    }
+    Ok(Some(bullet))
+}
+
+/// A projectile slot after the block: the recorded plain fields read
+/// back, the ignore list by its length and the kept-aside properties as
+/// recorded, which only a projectile made in the block may change.
+fn projectile_json(
+    label: &str,
+    expected: &Value,
+    bullet: &mut Option<pb2_game::atom::Projectile>,
+) -> ReplayResult<Value> {
+    let Some(bullet) = bullet else {
+        return Ok(Value::Null);
+    };
+    if expected.is_null() {
+        return Err(format!("{label}: a projectile the original does not have").into());
+    }
+    let ignored = bullet.ignored.len();
+    let mut produced = produce_slots(expected, projectile_slots(bullet))?;
+    let fields = produced.as_object_mut().ok_or("projectile")?;
+    for (key, value) in object(expected)? {
+        if key == "$Аp0ре0" {
+            assert_eq!(
+                value.as_array().map(Vec::len),
+                Some(ignored),
+                "{label} ignore list"
+            );
+        }
+        if is_projectile_aside(key, value) {
+            fields.insert(key.clone(), value.clone());
+        }
+    }
+    Ok(produced)
+}
+
+/// The fire block (frame2.js:35510–35911) with every callee, for each
+/// character of the authored scenes in each sampled tick: guns of each
+/// class fired by the local player, the defibrillator on an enemy, the
+/// psi blade's swings and the idle trigger. Its draws are the tick's
+/// draws at the block's sites and in its callees, in sample order.
+#[test]
+fn replay_update_fire() -> ReplayResult<()> {
+    let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
+    let mut count = 0_usize;
+    let mut shots = 0_usize;
+    let mut owed = BTreeMap::<String, usize>::new();
+    for sample in samples(35510)? {
+        let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
+        let input = field(field(&sample, "input")?, "globals")?;
+        let output = object(field(field(&sample, "output")?, "globals")?)?;
+        let key = (
+            field(&sample, "directory")?
+                .as_str()
+                .ok_or("directory")?
+                .to_owned(),
+            field(&sample, "tick")?.as_u64().ok_or("tick")?,
+        );
+        let draws = field(&sample, "draws")?;
+        let recorded_draws: VecDeque<f64> = if draws.is_null() {
+            VecDeque::new()
+        } else {
+            list(draws, number)?.into()
+        };
+        let queue = queues.entry(key).or_insert(recorded_draws);
+        let mut state = State::default();
+        let mut world = World::default();
+        world.atom_hash.atom_hash_cell_size = ATOM_HASH_CELL_SIZE;
+        state.lite_phys = flag(field(&sample, "lite")?)?;
+        if let Some(mens) = input.get("mens") {
+            world.mens = list(mens, |recorded| character(&label, recorded))?;
+        }
+        if let Some(guns) = input.get("guns") {
+            world.guns = list(guns, |recorded| load_gun(&label, recorded))?;
+        }
+        if let Some(puls) = input.get("puls") {
+            world.puls = list(puls, |recorded| load_projectile(&label, recorded))?;
+        }
+        let player_index = number(field(input, "i")?)?;
+        let mut unset_flags = Vec::new();
+        for (key, value) in object(input)? {
+            if let Some((_, target)) = fire_numbers(&mut state)
+                .into_iter()
+                .find(|(name, _)| name == key)
+            {
+                *target = number_or_undefined(value)?;
+                continue;
+            }
+            if let Some((_, target)) = fire_flags(&mut state)
+                .into_iter()
+                .find(|(name, _)| name == key)
+            {
+                if is_undefined(value) {
+                    unset_flags.push(key.clone());
+                } else {
+                    *target = flag(value)?;
+                }
+                continue;
+            }
+            if let Some((_, target)) = fire_arrays(&mut state, &mut world)
+                .into_iter()
+                .find(|(name, _)| name == key)
+            {
+                *target = list(value, number)?;
+                continue;
+            }
+            if let Some((_, target)) = fire_values(&mut world)
+                .into_iter()
+                .find(|(name, _)| name == key)
+            {
+                *target = list(value, script_value)?;
+                continue;
+            }
+            if let Some((_, target)) = fire_bools(&mut world)
+                .into_iter()
+                .find(|(name, _)| name == key)
+            {
+                *target = list(value, flag)?;
+                continue;
+            }
+            match key.as_str() {
+                "mc" => state.mc = Some(load_character(&label, value, &mut world, player_index)?),
+                "chtotal" => world.chains.chtotal = number(value)?,
+                "atom_first_position_corrections" => {
+                    world.atom_first_position_corrections = list(value, |entry| {
+                        Ok(pb2_game::atom_life::PositionCorrection {
+                            atom: number(field(entry, "a")?)?,
+                            position_horizontal: number(field(entry, "position_horizontal")?)?,
+                            position_vertical: number(field(entry, "position_vertical")?)?,
+                        })
+                    })?;
+                }
+                "guns" | "puls" | "mc2" | "atom_interpolation_samples" => {}
+                _ if FIRE_UNCHANGED.contains(&key.as_str()) || key.starts_with('$') => {}
+                _ => return Err(format!("{label}: unknown global {key}").into()),
+            }
+        }
+        state.mc2 = load_subject(&label, field(input, "mc2")?, input.get("mens"), &mut world)?;
+        let interpolation = world.atoms.ax.len();
+        world.atom_interpolation_samples.resize(interpolation, None);
+        let date_now = number(field(&sample, "clock")?)?;
+        state.draws = std::mem::take(queue);
+        let mut events = Events::default();
+        let made = world.puls.iter().filter(|slot| slot.is_some()).count();
+        let result = pb2_game::fire::update_fire(
+            &mut state,
+            &mut world,
+            &mut events,
+            player_index,
+            date_now,
+        );
+        *queue = std::mem::take(&mut state.draws);
+        result.ok_or_else(|| format!("{label}: the original would throw or run a trigger"))?;
+        if world.puls.iter().filter(|slot| slot.is_some()).count() > made {
+            shots += 1;
+        }
+        for event in &events.0 {
+            let name = format!("{event:?}");
+            let kind = name.split('(').next().unwrap_or_default().to_owned();
+            *owed.entry(kind).or_default() += 1;
+        }
+        let character_slot = state.mc.ok_or("mc")?;
+        for (key, expected) in output {
+            let before = field(input, key)?;
+            let found_number = fire_numbers(&mut state)
+                .into_iter()
+                .find(|(name, _)| name == key)
+                .map(|(_, value)| *value);
+            let found_flag = fire_flags(&mut state)
+                .into_iter()
+                .find(|(name, _)| name == key)
+                .map(|(_, value)| *value);
+            let found_array = fire_arrays(&mut state, &mut world)
+                .into_iter()
+                .find(|(name, _)| name == key)
+                .map(|(_, values)| hexes(values));
+            let found_values = fire_values(&mut world)
+                .into_iter()
+                .find(|(name, _)| name == key)
+                .map(|(_, values)| Value::Array(values.iter().copied().map(script_json).collect()));
+            let found_bools = fire_bools(&mut world)
+                .into_iter()
+                .find(|(name, _)| name == key)
+                .map(|(_, values)| json!(values));
+            let is_still_unset = unset_flags.contains(key) && is_undefined(expected);
+            let actual = match (
+                found_number,
+                found_flag,
+                found_array,
+                found_values,
+                found_bools,
+            ) {
+                (Some(value), _, _, _, _) => hex_or_undefined(value),
+                (None, Some(_), _, _, _) if is_still_unset => expected.clone(),
+                (None, Some(value), _, _, _) => json!(value),
+                (None, None, Some(values), _, _)
+                | (None, None, None, Some(values), _)
+                | (None, None, None, None, Some(values)) => values,
+                (None, None, None, None, None) => match key.as_str() {
+                    "mc" => character_json(
+                        &label,
+                        before,
+                        expected,
+                        world.mens.get_mut(character_slot).ok_or("mc")?,
+                    )?,
+                    "mens" => Value::Array(
+                        expected
+                            .as_array()
+                            .ok_or("mens")?
+                            .iter()
+                            .zip(before.as_array().ok_or("mens")?)
+                            .zip(world.mens.iter_mut())
+                            .map(|((after, recorded), player)| {
+                                character_json(&label, recorded, after, player)
+                            })
+                            .collect::<ReplayResult<_>>()?,
+                    ),
+                    "guns" => Value::Array(
+                        expected
+                            .as_array()
+                            .ok_or("guns")?
+                            .iter()
+                            .zip(before.as_array().ok_or("guns")?)
+                            .zip(world.guns.iter_mut())
+                            .map(|((after, recorded), gun)| {
+                                produce_aside(&label, recorded, after, &GUN_ASIDE, gun_slots(gun))
+                            })
+                            .collect::<ReplayResult<_>>()?,
+                    ),
+                    "puls" => {
+                        let wanted = expected.as_array().ok_or("puls")?;
+                        world.puls.resize(wanted.len(), None);
+                        Value::Array(
+                            wanted
+                                .iter()
+                                .zip(world.puls.iter_mut())
+                                .map(|(after, bullet)| projectile_json(&label, after, bullet))
+                                .collect::<ReplayResult<_>>()?,
+                        )
+                    }
+                    "mc2" => match state.mc2 {
+                        Some(Subject::Gun(gun)) => produce_aside(
+                            &label,
+                            world_gun_before(input, gun)?,
+                            expected,
+                            &GUN_ASIDE,
+                            gun_slots(world.guns.get_mut(gun).ok_or("gun")?),
+                        )?,
+                        Some(Subject::Character(other)) => character_json(
+                            &label,
+                            expected,
+                            expected,
+                            world.mens.get_mut(other).ok_or("character")?,
+                        )?,
+                        None => before.clone(),
+                    },
+                    "chtotal" => hex(world.chains.chtotal),
+                    "atom_interpolation_samples" => {
+                        let mut samples = before.as_array().ok_or("samples")?.clone();
+                        for slot in world.atom_interpolation_samples.iter().skip(samples.len()) {
+                            if slot.is_some() {
+                                return Err(format!("{label}: a new atom has samples").into());
+                            }
+                            samples.push(json!(["undefined"]));
+                        }
+                        Value::Array(samples)
+                    }
+                    "atom_first_position_corrections" => Value::Array(
+                        world
+                            .atom_first_position_corrections
+                            .iter()
+                            .map(|entry| {
+                                json!({
+                                    "a": hex(entry.atom),
+                                    "position_horizontal": hex(entry.position_horizontal),
+                                    "position_vertical": hex(entry.position_vertical),
+                                })
+                            })
+                            .collect(),
+                    ),
+                    "game" | "graphics_3d_front" => with_number(
+                        before,
+                        "num_children",
+                        number(field(expected, "num_children")?)?,
+                    )?,
+                    _ => before.clone(),
+                },
+            };
+            compare(&label, key, expected, &actual);
+        }
+        count += 1;
+    }
+    for ((directory, tick), queue) in &queues {
+        assert!(
+            queue.is_empty(),
+            "{directory} tick {tick} left draws {queue:?}"
+        );
+    }
+    assert!(count > 0, "no fire block snapshots");
+    assert!(shots > 0, "no snapshot fires");
+    eprintln!("replay_update_fire: {count} samples, {shots} shots, events {owed:?}");
+    Ok(())
+}
+
+/// The recorded gun `mc2` becomes in the block: `guns[gun]` before it.
+fn world_gun_before(input: &Value, gun: usize) -> ReplayResult<&Value> {
+    field(input, "guns")?
+        .as_array()
+        .and_then(|guns| guns.get(gun))
+        .ok_or_else(|| "mc2 names no recorded gun".into())
 }
