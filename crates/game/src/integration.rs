@@ -91,6 +91,15 @@ pub struct Gun {
     /// Shots before the gun cools down, `$ААMlМI`, which only the classes
     /// with a `CanShoot` script set and read.
     pub shots_left: f64,
+    /// Reach of the front hand along the aim, as a share of 30 units of
+    /// the scale, `$loHcM` (Flash `xpos1`): set by the gun's class
+    /// (game/scripts/guns.js) and a trigger (actions.js:3956); read by the
+    /// arm pose of `PlayerLogic` (frame2.js:37246, 37253).
+    pub xpos1: f64,
+    /// Reach of the back hand along the aim, as [`Gun::xpos1`], `$HОеHр`
+    /// (Flash `xpos2`): set by the gun's class and a trigger
+    /// (actions.js:3961); read at frame2.js:37248.
+    pub xpos2: f64,
 }
 
 /// Pusher regions by pusher index.

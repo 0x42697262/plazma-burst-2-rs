@@ -334,6 +334,8 @@ fn gun_slots(gun: &mut Gun) -> Vec<(&'static str, Slot<'_>)> {
         ("speed_multiplier", Slot::Number(&mut gun.speed_multiplier)),
         ("floatframe", Slot::Number(&mut gun.floatframe)),
         ("shots_left", Slot::Number(&mut gun.shots_left)),
+        ("xpos1", Slot::Number(&mut gun.xpos1)),
+        ("xpos2", Slot::Number(&mut gun.xpos2)),
     ]
 }
 
@@ -1113,9 +1115,9 @@ fn bot_flags(state: &mut State) -> Vec<(&'static str, &mut bool)> {
 }
 
 /// Gun properties this crate does not keep: the clip's fade, visibility,
-/// children and methods, the sound object and the `CanShoot`
+/// blending, transform, graphics, children and methods, the sound object and the `CanShoot`
 /// script, which [`load_gun`] reads apart.
-const GUN_ASIDE: [&str; 10] = [
+const GUN_ASIDE: [&str; 16] = [
     "deadtim",
     "alpha",
     "visible",
@@ -1126,6 +1128,12 @@ const GUN_ASIDE: [&str; 10] = [
     "remove_child",
     "runOwnEvents",
     "can_shoot",
+    "addEventListener",
+    "add_child",
+    "blending",
+    "goto_and_play",
+    "graphics",
+    "transform",
 ];
 
 /// Vehicle properties this crate does not keep: its clip and driver.
@@ -1535,7 +1543,10 @@ fn fire_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
         ),
         ("horizontal_contact", &mut state.horizontal_contact),
         ("xx", &mut state.xx),
+        ("cinetic_target", &mut state.cinetic_target),
         ("mp_gamestate", &mut state.mp_gamestate),
+        ("owner_base_guns", &mut state.owner_base_guns),
+        ("kinetic_range", &mut state.kinetic_range),
         ("yy", &mut state.yy),
         ("xx2", &mut state.xx2),
         ("i3", &mut state.i3),
@@ -1690,6 +1701,8 @@ fn fire_flags(state: &mut State) -> Vec<(&'static str, &mut bool)> {
         ("lite_phys", &mut state.lite_phys),
         ("force_custom_map", &mut state.force_custom_map),
         ("hints", &mut state.hints),
+        ("key_kinetic", &mut state.key_kinetic),
+        ("kinetic_through_walls", &mut state.kinetic_through_walls),
     ]
 }
 
@@ -2242,6 +2255,24 @@ fn replay_update_health_effects() -> ReplayResult<()> {
     assert!(replayed.count > 0, "no health effects snapshots");
     eprintln!(
         "replay_update_health_effects: {} samples from {:?}, events {:?}",
+        replayed.count, replayed.scenes, replayed.owed
+    );
+    Ok(())
+}
+
+/// Limb poses (frame2.js:37071–37373), for each living character of the
+/// finished scenes in each sampled tick: the arms' strength `xx`, the
+/// psi blade's swing (`u`, `v`), idle arms and the head of an unstable
+/// character. No sample pulls with the kinetic key, holds a gun, is dying
+/// or swims, so `player_limb_poses.rs` pins those by hand.
+#[test]
+fn replay_update_limb_poses() -> ReplayResult<()> {
+    let replayed = replay_world_block(37071, |state, world, events, index, _, locals| {
+        pb2_game::limb_pose::update_limb_poses(state, world, events, index, locals.water_friction)
+    })?;
+    assert!(replayed.count > 0, "no limb pose snapshots");
+    eprintln!(
+        "replay_update_limb_poses: {} samples from {:?}, events {:?}",
         replayed.count, replayed.scenes, replayed.owed
     );
     Ok(())

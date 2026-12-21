@@ -121,7 +121,7 @@
     "translated": "crates/game/src/player_logic.rs::rotate"
   },
   "frame2.js:33269:0": {
-    "dead_candidate": "branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; catch blocks at 35276-35282 and 35310-35316 guard code that cannot throw; fire_pending ($pо1НО) at 35427-35432 is only ever set false; the mp offset reset at 36376-36377 never runs, because its wall test traces from mc.b_p2, which no character has (undefined, NaN bounds); function translation in progress (33276-37070 and 37836-37844 done; 37071-37835 and trigger execution at 33818, 35405 and 35540 not translated)"
+    "dead_candidate": "branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; catch blocks at 35276-35282 and 35310-35316 guard code that cannot throw; fire_pending ($pо1НО) at 35427-35432 is only ever set false; the mp offset reset at 36376-36377 never runs, because its wall test traces from mc.b_p2, which no character has (undefined, NaN bounds); the empty test if(u<70){} at 37097-37100 and if(!key_kinetic) cinetic_target=-1 at 37234-37235, which runs only inside if(key_kinetic&&...) at 37088 with nothing between clearing key_kinetic; function translation in progress (33276-37373 and 37836-37844 done; 37374-37835 and trigger execution at 33818, 35405 and 35540 not translated)"
   },
   "frame2.js:15710:0": {
     "translated": "crates/game/src/alert.rs::alerted"

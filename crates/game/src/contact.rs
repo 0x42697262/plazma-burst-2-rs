@@ -1225,6 +1225,24 @@ pub struct State {
     /// (Flash `normal_shoulder_length`), 4 where it is declared
     /// (frame2.js:364) and never assigned again.
     pub normal_shoulder_length: f64,
+    /// The kinetic key is held: the global `$1oOоI`, Flash `key_kinetic`;
+    /// `false` where it is declared (frame2.js:4744), set `true` while the
+    /// local player grabs an atom (27497) and `false` on release (27826,
+    /// 28183, frame18.js:320, quicksave.js:485).
+    pub key_kinetic: bool,
+    /// Atom the local player holds with the kinetic key, `-1` for none:
+    /// the global `$TpОcA`, Flash `cinetic_target`; `-1` where it is
+    /// declared (frame2.js:4747), set to the grabbed atom at 27545 and back
+    /// to `-1` at 27499, 37230 and 37235.
+    pub cinetic_target: f64,
+    /// Farthest reach of the kinetic pull: the global `$c0TMO`, Flash
+    /// `kinetic_range`; 0 where it is declared (frame2.js:10503), 750 from
+    /// the map loader (10527).
+    pub kinetic_range: f64,
+    /// The kinetic pull needs no clear line: the global `$ocTAТ`, Flash
+    /// `kinetic_through_walls`; `false` from the map loader
+    /// (frame2.js:10526), set by a trigger of kind 441 (actions.js:4971).
+    pub kinetic_through_walls: bool,
 }
 
 impl State {

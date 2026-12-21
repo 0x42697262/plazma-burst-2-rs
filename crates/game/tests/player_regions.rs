@@ -18,6 +18,7 @@ fn character(index: f64) -> Player {
         hmax: 100.0,
         incar: -1.0,
         hunt: -1.0,
+        curwea: -1.0,
         char: 1.0,
         team: 1.0,
         position_horizontal: 50.0,

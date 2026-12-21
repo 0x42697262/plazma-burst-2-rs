@@ -117,3 +117,15 @@ pub mod health_effects;
 
 #[cfg(feature = "physics")]
 pub mod dying_pose;
+
+#[cfg(feature = "physics")]
+pub mod limb_pose;
+
+#[cfg(feature = "physics")]
+pub mod kinetic;
+
+#[cfg(feature = "physics")]
+pub mod arm_pose;
+
+#[cfg(feature = "physics")]
+pub mod swim;

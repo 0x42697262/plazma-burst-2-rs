@@ -14,6 +14,7 @@ use crate::death::update_death;
 use crate::fire::update_fire;
 use crate::gun_drop::prepare_shot;
 use crate::health_effects::update_health_effects;
+use crate::limb_pose::update_limb_poses;
 use crate::motion::update_motion;
 use crate::physics::{dist2_d, get_lite_phys, math_abs, vector_dist2_d};
 use crate::region::{Region, Trigger, UseTarget};
@@ -167,12 +168,12 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 /// throw on a missing object.
 ///
 /// # Incomplete
-/// Not translated yet: frame2.js:37071–37835 (the rest of the visible
-/// branch: limb poses, kinetic pull, swimming, falling down with the fall
-/// key, stability recovery, and the display tail), and the trigger
+/// Not translated yet: frame2.js:37374–37835 (the rest of the visible
+/// branch: falling down with the fall key, stability recovery, and the
+/// display tail), and the trigger
 /// executor `$pАTIТ` (game/scripts/actions.js:47–6504), which a region
 /// would run at frame2.js:33818, a death at 35405 and a gun's `onshot` at
-/// 35540. Each visible player runs lines 33276–37070 and then nothing
+/// 35540. Each visible player runs lines 33276–37373 and then nothing
 /// further; a region, a death or a shot that would run a trigger makes
 /// this return `None`. `date_now` is the value of `getTimer()`, which is
 /// `Date.now()` (flash.js:3625).
@@ -360,12 +361,12 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     Some(())
 }
 
-/// Visible branch, translated up to frame2.js:37070.
+/// Visible branch, translated up to frame2.js:37373.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
 ///
 /// # Incomplete
-/// Lines 37071–37484 of the living branch ([`update_living_player`])
+/// Lines 37374–37484 of the living branch ([`update_living_player`])
 /// and 37485–37835 after it are not translated.
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
 fn update_visible_player(
@@ -421,9 +422,10 @@ fn update_visible_player(
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:36010–37484
 ///
 /// # Incomplete
-/// Lines 37071–37484 are not translated: the character runs the step and
+/// Lines 37374–37484 are not translated: the character runs the step and
 /// contacts (36015–36298), the water and aim (36300–36385), the standing
-/// (36386–36900) and the health effects (36901–37070) only.
+/// (36386–36900), the health effects (36901–37070) and the limb poses
+/// (37071–37373) only.
 fn update_living_player(
     state: &mut State,
     world: &mut World,
@@ -449,6 +451,13 @@ fn update_living_player(
         date_now,
         frame.water_friction,
         &mut frame.effect_index,
+    )?;
+    update_limb_poses(
+        state,
+        world,
+        events,
+        frame.player_index,
+        frame.water_friction,
     )
 }
 

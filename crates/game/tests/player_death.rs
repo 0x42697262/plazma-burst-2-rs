@@ -32,6 +32,7 @@ fn character(slot: usize, team: f64, isplayer: bool) -> Player {
         hmax: 100.0,
         incar: -1.0,
         hunt: -1.0,
+        curwea: -1.0,
         team,
         lastshotby: -1.0,
         lastshotbygun: -1.0,
