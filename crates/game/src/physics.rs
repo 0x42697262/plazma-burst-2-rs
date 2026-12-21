@@ -15,6 +15,18 @@ pub fn limit(lower: f64, value: f64, upper: f64) -> f64 {
     value
 }
 
+/// Preserve the sign of zero when testing the magnitude.
+///
+/// Original: `$сTpНО`, game/scripts/frame2.js:5443–5448
+/// Flash: `Math_abs`, `flash/pb2_re34_fla/MainTimeline.as:8571`
+#[must_use]
+pub fn math_abs(number: f64) -> f64 {
+    if number < 0.0 {
+        return -number;
+    }
+    number
+}
+
 #[cfg(test)]
 mod tests {
     use crate::physics::limit;

@@ -1,1 +1,6 @@
-{}
+{
+  "frame2.js:5443:0": {
+    "translated": "crates/game/src/physics.rs::math_abs",
+    "function_checked": "replay_math_abs (22 snapshots)"
+  }
+}

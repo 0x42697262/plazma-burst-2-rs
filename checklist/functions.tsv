@@ -573,7 +573,7 @@ game/scripts/frame2.js	5222	0	5411	$еHТТе	heal_gun_applied	names/map.jsonl a
 game/scripts/frame2.js	5415	0	5422	$M0cО0	min_max	names/map.jsonl automatic					
 game/scripts/frame2.js	5424	0	5431	$ееlTO	zero_one	names/map.jsonl automatic					
 game/scripts/frame2.js	5432	0	5441	$ОМHрА	difr	names/map.jsonl automatic					
-game/scripts/frame2.js	5443	0	5448	$сTpНО	math_abs	names/map.jsonl automatic					
+game/scripts/frame2.js	5443	0	5448	$сTpНО	math_abs	names/map.jsonl automatic	crates/game/src/physics.rs::math_abs		replay_math_abs (22 snapshots)		
 game/scripts/frame2.js	5450	0	5453	$T0oМp	math_pow2	names/map.jsonl automatic					
 game/scripts/frame2.js	5455	0	5496	$0oрIp							
 game/scripts/frame2.js	5457	0	5467	$pТlco							
