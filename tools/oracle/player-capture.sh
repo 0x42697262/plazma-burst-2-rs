@@ -1,0 +1,60 @@
+#!/bin/sh
+# Scan, then sample PlayerLogic and its listed callees for a few scenes at one setting.
+# Usage: sh tools/oracle/player-capture.sh <absolute new directory> [rate] [mode]
+set -eu
+root=${1:?supply an absolute output directory}
+rate=${2:-20}
+mode=${3:-full}
+case "$root" in /*) ;; *) exit 2 ;; esac
+mkdir -p "$root"
+export PB2_MAPS="$PWD/maps/test"
+export FLASH_SCRIPTS="$PWD/flash"
+export PB2_SCOPE=player
+boot_retry_status=75
+attempt_run() {
+    output=$1
+    shift
+    boots=0
+    while :; do
+        status=0
+        timeout 3600 node tools/oracle/whole.ts "$output" "$@" || status=$?
+        if test "$status" -eq 0; then return 0; fi
+        if test -d "$output"; then mv "$output" "$output.failed-$$-$boots"; fi
+        if test "$status" -ne "$boot_retry_status"; then return 1; fi
+        boots=$((boots + 1))
+        if test "$boots" -ge 10; then return 1; fi
+    done
+}
+scene_run() {
+    scene=$1
+    map=$2
+    sequence=$3
+    length=$4
+    destination="$root/$rate-$mode/$scene"
+    if test -f "$destination/manifest.json" && grep -q '"complete": true' "$destination/manifest.json"; then
+        return 0
+    fi
+    mkdir -p "$root/scan-$rate-$mode" "$root/$rate-$mode"
+    plan="$root/scan-$rate-$mode/$scene"
+    if ! test -s "$plan/windows.json"; then
+        rm -rf "$plan"
+        PB2_SNAPSHOTS=scan attempt_run "$plan" "$rate" "$mode" "$length" "$sequence" "$map"
+    fi
+    PB2_SNAPSHOTS=1 PB2_WINDOW_PLAN="$plan/windows.json" \
+        attempt_run "$destination" "$rate" "$mode" "$length" "$sequence" "$map"
+    node tools/oracle/check-recording.ts "$destination/$sequence.pb2trace" "$rate" "$mode" "$length" "$sequence" "$map"
+}
+duration=$((rate * 2))
+jumps=$((rate * 3))
+if test "$rate" = 60; then jumps=$duration; fi
+for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
+    case "$scene" in
+        floor) scene_run floor floor entry 90 ;;
+        walk) scene_run walk corridor walk "$duration" ;;
+        jump) scene_run jump corridor jump "$jumps" ;;
+        limp) scene_run limp limp limp 72 ;;
+        blade) scene_run blade blade blade 42 ;;
+        wall) scene_run wall wall wall "$duration" ;;
+        *) exit 2 ;;
+    esac
+done

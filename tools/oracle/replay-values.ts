@@ -130,9 +130,15 @@ function staticGlobals(inputs, line, skip) {
   return JSON.parse([...states][0]);
 }
 
+// PlayerLogic and its callees are sampled with PB2_SCOPE=player into their own root.
+const playerLines = new Set([33269, 33423, 2325, 17682, 17742, 17783, 23593, 19505, 19603,
+  18745, 19042, 19245, 2193, 7259, 31646]);
 const line = Number(process.argv[2]);
-for (const root of ["crates/game/tests/fixtures", "target/physics-values"]) {
+const roots = playerLines.has(line) ? ["crates/game/tests/fixtures", "target/player-values"] : ["crates/game/tests/fixtures", "target/physics-values"];
+for (const root of roots) {
   for (const path of globSync(join(root, "**/inputs.bin.gz")).sort()) {
+    // Player fixtures hold only player lines; physics fixtures only physics lines.
+    if (root.startsWith("crates/") && playerLines.has(line) !== path.includes("/player-")) continue;
     if (/\.(failed|incomplete)-/.test(path)) continue;
     const directory = dirname(path);
     if (root.startsWith("target/")) {
@@ -171,6 +177,19 @@ for (const root of ["crates/game/tests/fixtures", "target/physics-values"]) {
           complete: group.count === group.pairs.length && !group.incomplete,
           lite, world: traced && grid && {...traced, ...grid}, calls,
           draws: draws?.[tick] ?? null,
+          input: holeSample(group, pair.input), output: holeSample(group, result.output),
+          returned: decodeHoles(result.returned, result.returned.args[0])}));
+      }
+      continue;
+    }
+    if (playerLines.has(line)) {
+      // get_lite_phys is a call, not a recorded global: the setting is in the directory name.
+      const lite = /\d+-lite(\/|$)/.test(directory);
+      for (const [index, pair] of group.pairs.entries()) {
+        const result = outputs[index];
+        assert.equal(pair.ordinal, result.ordinal);
+        console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+          complete: group.count === group.pairs.length && !group.incomplete, lite,
           input: holeSample(group, pair.input), output: holeSample(group, result.output),
           returned: decodeHoles(result.returned, result.returned.args[0])}));
       }

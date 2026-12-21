@@ -60,11 +60,21 @@ export async function watchFunctions(session: CDPSession, output: string) {
       restrictToFunction: true,
     });
     const lines = new Set([plan.last, ...plan.returns].map(site => site.line - 1));
+    let exits = 0;
     for (const location of locations) {
       if (location.type !== "return" && !lines.delete(location.lineNumber)) continue;
       if (location.lineNumber === start.lineNumber &&
           location.columnNumber === start.columnNumber) continue;
       const stop = await session.send("Debugger.setBreakpoint", { location });
+      active.set(stop.breakpointId, { plan, entry: false });
+      exits++;
+    }
+    // Long functions can list no return location; the closing brace holds it.
+    if (exits === 0) {
+      const stop = await session.send("Debugger.setBreakpoint", {
+        location: { scriptId: start.scriptId, lineNumber: plan.end - 1, columnNumber: 0 },
+      });
+      if (stop.actualLocation.lineNumber !== plan.end - 1) throw Error("Missing exit " + plan.line);
       active.set(stop.breakpointId, { plan, entry: false });
     }
   }

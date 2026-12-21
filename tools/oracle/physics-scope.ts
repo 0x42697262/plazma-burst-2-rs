@@ -2,12 +2,35 @@ import { parse } from "acorn";
 import { ancestor, base } from "acorn-walk";
 import { readFileSync } from "node:fs";
 
-const roots = new Set([
-  6912, 6924, 23599, 23609, 24281, 25006, 25011, 25063, 25773, 25779, 25835,
-]);
+/**
+ * Physics follows direct calls into physics and collision declarations.
+ * Player samples PlayerLogic (frame2.js:33269), its nested rotate and the
+ * listed callees only, so the existing physics captures keep their scope.
+ */
+const scopes = {
+  physics: {
+    roots: [6912, 6924, 23599, 23609, 24281, 25006, 25011, 25063, 25773, 25779, 25835],
+    follows: ["physics", "collision"],
+  },
+  player: {
+    roots: [
+      33269, 33423, 2325, 17682, 17742, 17783, 23593, 19505, 19603, 18745, 19042,
+      19245, 2193, 7259, 31646,
+    ],
+    follows: [],
+  },
+};
+
+export function scopeName() {
+  const name = process.env.PB2_SCOPE ?? "physics";
+  if (!Object.hasOwn(scopes, name)) throw Error("Unknown scope " + name);
+  return name;
+}
 
 /** Resolve direct calls to top-level declarations, excluding same-named methods. */
 export function physicsScope() {
+  const { roots: lines, follows } = scopes[scopeName()];
+  const roots = new Set(lines);
   const inventory = new Map();
   for (const line of readFileSync("inventory/functions.jsonl", "utf8").trim().split("\n")) {
     const row = JSON.parse(line);
@@ -62,7 +85,7 @@ export function physicsScope() {
       CallExpression(node) {
         if (node.callee.type !== "Identifier") return;
         const called = declarations.get(node.callee.name);
-        if (called && ["physics", "collision"].includes(called.row.area))
+        if (called && follows.includes(called.row.area))
           selected.add(node.callee.name);
       },
     }, {
