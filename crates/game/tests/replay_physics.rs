@@ -226,6 +226,16 @@ fn player(value: &Value) -> ReplayResult<Player> {
     ] {
         set_flag_if(value, key, target)?;
     }
+    for (key, target) in [
+        ("mobility", &mut player.mobility),
+        ("idd", &mut player.idd),
+        ("whenlastshot", &mut player.whenlastshot),
+        ("hmax", &mut player.hmax),
+        ("hunt", &mut player.hunt),
+    ] {
+        set_if(value, key, target)?;
+    }
+    set_flag_if(value, "can_be_hit", &mut player.can_be_hit)?;
     if let Some(voice) = value.get("voice") {
         let lines = field(voice, "hurt")?
             .as_array()
@@ -280,6 +290,9 @@ fn player_json(player: &Player) -> Value {
         "blood_red": hex(player.blood_red), "blood_green": hex(player.blood_green),
         "blood_blue": hex(player.blood_blue), "brk_legs": player.brk_legs,
         "brk_arms": player.brk_arms, "brk_body": player.brk_body, "brk_head": player.brk_head,
+        "mobility": hex(player.mobility), "idd": hex(player.idd),
+        "whenlastshot": hex(player.whenlastshot), "hmax": hex(player.hmax),
+        "hunt": hex(player.hunt), "can_be_hit": player.can_be_hit,
     });
     if let (Some(fields), Value::Object(more)) = (body.as_object_mut(), limbs) {
         fields.extend(more);
@@ -2076,5 +2089,353 @@ fn replay_effect() -> ReplayResult<()> {
     }
     assert!(count > 0, "no effect snapshots");
     eprintln!("replay_effect: {count} samples, {shown} shown, by kind {kinds:?}");
+    Ok(())
+}
+
+/// Globals the `hurt_barrel` samples record that only the audio and the
+/// display write and read: `play_sound`'s channel and pitch, the low
+/// health beep, and `hurt_i4`, the loop variable of the screen edges'
+/// fade in `hurt_my_player` (frame2.js:15580–15645), which nothing else
+/// reads. Kept out of the comparison.
+const BARREL_AUDIO: [&str; 5] = ["last_channel", "smod", "smod2", "hpbeepch", "hurt_i4"];
+
+/// Display properties of an effect clip made during the call that the
+/// `hurt_barrel` samples record and `effect` does not set: the frame, the
+/// color transform, the frame count, the drawing and the display parent.
+const NEW_CLIP_DISPLAY: [&str; 5] = [
+    "current_frame",
+    "transform",
+    "total_frames",
+    "graphics",
+    "parent",
+];
+
+/// Lists of objects whose fields [`produce`] models only in part: their
+/// modeled fields are compared, the others kept as recorded.
+const MERGED_LISTS: [&str; 5] = ["mens", "guns", "vehicles", "puls", "doors"];
+
+/// The recorded objects of a list with the fields `modeled` holds put
+/// over them; a source text the crate stores as NaN in `lastshotbygun`
+/// keeps its recorded text.
+fn merge_list(recorded: &Value, modeled: &Value) -> ReplayResult<Value> {
+    let empty = Vec::new();
+    let made = modeled.as_array().unwrap_or(&empty);
+    let mut merged = Vec::new();
+    for (position, expected) in recorded.as_array().ok_or("list")?.iter().enumerate() {
+        let (Some(fields), Some(found)) = (
+            expected.as_object(),
+            made.get(position).and_then(Value::as_object),
+        ) else {
+            merged.push(expected.clone());
+            continue;
+        };
+        let mut fields = fields.clone();
+        for (key, number) in found {
+            let is_text_source = key == "lastshotbygun"
+                && fields.get(key).is_some_and(Value::is_string)
+                && number == &hex(f64::NAN);
+            if fields.contains_key(key) && !is_text_source {
+                fields.insert(key.clone(), number.clone());
+            }
+        }
+        merged.push(Value::Object(fields));
+    }
+    Ok(Value::Array(merged))
+}
+
+/// Globals compared after `hurt_barrel` besides those [`produce`] makes.
+const BARREL_CHECKED: [&str; 16] = [
+    "barrels",
+    "n2",
+    "i6",
+    "expl_hurt_full",
+    "shakeammout",
+    "ok2",
+    "nextef",
+    "ef",
+    "eftemp",
+    "ef_xx",
+    "ef_yy",
+    "tracer_i4",
+    "hurt_x4",
+    "hurt_y4",
+    "hurt_xx2",
+    "hurt_yy2",
+];
+
+/// A recorded barrel with the fields this crate models.
+fn full_barrel(value: &Value) -> ReplayResult<Barrel> {
+    let mut found = Barrel {
+        b_left1: f64::NAN,
+        b_left2: f64::NAN,
+        b_right1: f64::NAN,
+        b_right2: f64::NAN,
+        broken_chains: [f64::NAN; 6],
+        ..Barrel::default()
+    };
+    for (key, target) in barrel_fields(&mut found) {
+        if let Some(recorded) = value.get(key) {
+            *target = number(recorded)?;
+        }
+    }
+    if let Some(model) = value.get("mdl").and_then(Value::as_str) {
+        model.clone_into(&mut found.mdl);
+    }
+    load_debris(value, &mut found)?;
+    Ok(found)
+}
+
+/// The debris clips `g0` to `g9` and atoms `b_g0` to `b_g9` where the
+/// sample records them (since target/scenes-frame-barrel2).
+fn load_debris(value: &Value, found: &mut Barrel) -> ReplayResult<()> {
+    for (piece, (clip, atom)) in found
+        .debris
+        .iter_mut()
+        .zip(found.debris_atoms.iter_mut())
+        .enumerate()
+    {
+        if let Some(recorded) = value.get(format!("g{piece}")) {
+            set_if(
+                recorded,
+                "position_horizontal",
+                &mut clip.position_horizontal,
+            )?;
+            set_if(recorded, "position_vertical", &mut clip.position_vertical)?;
+            set_if(recorded, "rotation", &mut clip.rotation)?;
+            set_if(recorded, "alpha", &mut clip.alpha)?;
+            set_flag_if(recorded, "visible", &mut clip.visible)?;
+        }
+        if let Some(recorded) = value.get(format!("b_g{piece}")) {
+            *atom = optional_number(recorded)?;
+        }
+    }
+    Ok(())
+}
+
+/// The debris of a barrel after the call over its recording.
+fn debris_json(found: &Barrel, fields: &mut Map<String, Value>) -> ReplayResult<()> {
+    for (piece, (clip, atom)) in found.debris.iter().zip(&found.debris_atoms).enumerate() {
+        let name = format!("g{piece}");
+        if let Some(recorded) = fields.get(&name) {
+            let mut part = recorded.as_object().ok_or("debris clip")?.clone();
+            for (key, number) in [
+                ("position_horizontal", clip.position_horizontal),
+                ("position_vertical", clip.position_vertical),
+                ("rotation", clip.rotation),
+                ("alpha", clip.alpha),
+            ] {
+                if part.contains_key(key) {
+                    part.insert(key.to_owned(), hex(number));
+                }
+            }
+            if part.contains_key("visible") {
+                part.insert("visible".to_owned(), json!(clip.visible));
+            }
+            fields.insert(name, Value::Object(part));
+        }
+        let name = format!("b_g{piece}");
+        if fields.contains_key(&name) {
+            fields.insert(name, optional_json(*atom));
+        }
+    }
+    Ok(())
+}
+
+/// The number fields of a barrel by recorded name.
+fn barrel_fields(found: &mut Barrel) -> Vec<(&'static str, &mut f64)> {
+    let [left2, right2, cross3, cross4, mid1, mid2] = &mut found.broken_chains;
+    vec![
+        ("b_left_top", &mut found.b_left_top),
+        ("b_left_bottom", &mut found.b_left_bottom),
+        ("b_right_bottom", &mut found.b_right_bottom),
+        ("b_right_top", &mut found.b_right_top),
+        ("b_left1", &mut found.b_left1),
+        ("b_left2", &mut found.b_left2),
+        ("b_right1", &mut found.b_right1),
+        ("b_right2", &mut found.b_right2),
+        ("rotation", &mut found.rotation),
+        ("master", &mut found.master),
+        ("ch_left", &mut found.ch_left),
+        ("ch_right", &mut found.ch_right),
+        ("ch_cross1", &mut found.ch_cross1),
+        ("ch_cross2", &mut found.ch_cross2),
+        ("dist", &mut found.dist),
+        ("position_horizontal", &mut found.position_horizontal),
+        ("position_vertical", &mut found.position_vertical),
+        ("hea", &mut found.hea),
+        ("$еIОТсo", left2),
+        ("$АО1OоА", right2),
+        ("$p00АMО", cross3),
+        ("$1еОeАН", cross4),
+        ("$MAeoA0", mid1),
+        ("$0cI0НI", mid2),
+    ]
+}
+
+/// A barrel after the call: its modeled numbers over the recording.
+fn full_barrel_json(found: &Barrel, recorded: &Value) -> ReplayResult<Value> {
+    let mut copy = found.clone();
+    let mut fields = recorded.as_object().ok_or("barrel")?.clone();
+    for (key, value) in barrel_fields(&mut copy) {
+        if fields.contains_key(key) || !value.is_nan() {
+            fields.insert(key.to_owned(), hex(*value));
+        }
+    }
+    debris_json(found, &mut fields)?;
+    Ok(Value::Object(fields))
+}
+
+/// `hurt_barrel` in the authored `barrel_break` scene: a rocket breaks a
+/// barrel and its explosion breaks the eleven above it, pushes and hurts
+/// the player. Only the first call of a tick is replayed: the others are
+/// nested in its explosion. Its draws are the tick's from its first draw
+/// on (`drawsFromSite`, tools/oracle/replay-values.ts). The barrels,
+/// atoms, constraints, characters' modeled fields, effect slots and the
+/// globals of [`BARREL_CHECKED`] are compared; every other recorded
+/// global must keep its value, except the audio of [`BARREL_AUDIO`].
+#[test]
+fn replay_hurt_barrel() -> ReplayResult<()> {
+    let mut seen = BTreeSet::new();
+    let mut count = 0_usize;
+    let mut nested = 0_usize;
+    for sample in samples(17546)? {
+        let label = label(&sample)?;
+        let key = (
+            text(&sample, "directory")?.to_owned(),
+            field(&sample, "tick")?.as_u64().ok_or("missing tick")?,
+        );
+        if !seen.insert(key) {
+            nested += 1;
+            continue;
+        }
+        let input = globals(&sample, "input")?;
+        let mut state = State::default();
+        let mut world = World::default();
+        load(input, &mut state, &mut world)?;
+        load_view(input, &mut state)?;
+        world.barrels = list(field(input, "barrels")?, full_barrel)?;
+        for (name, target) in hurt_points(&mut state) {
+            load_optional(input, name, target)?;
+        }
+        state.ok2 = flag(field(input, "ok2")?)?;
+        state.nextef = number(field(input, "nextef")?)?;
+        state.plazma_game = flag(field(input, "plazma_game")?)?;
+        load_optional(input, "eftemp", &mut state.eftemp)?;
+        load_optional(input, "ef_xx", &mut state.ef_xx)?;
+        load_optional(input, "ef_yy", &mut state.ef_yy)?;
+        load_optional(input, "n2", &mut state.n2)?;
+        load_optional(input, "i6", &mut state.i6)?;
+        load_optional(input, "tracer_i4", &mut state.tracer_i4)?;
+        state.ef = list(field(input, "ef")?, load_clip)?;
+        state.hq = flag(field(input, "hq")?)?;
+        state.super_computer = flag(field(input, "super_computer")?)?;
+        state.expl_hurt_full = flag(field(input, "expl_hurt_full")?)?;
+        state.dist_to_face = number(field(input, "dist_to_face")?)?;
+        state.shakeammout = number(field(input, "shakeammout")?)?;
+        state.flakes_total = number(field(input, "flakes_total")?)?;
+        state.shnades_total = number(field(input, "shnades_total")?)?;
+        state.lampstotal = number(field(input, "lampstotal")?)?;
+        state.playerstotal = number(field(input, "playerstotal")?)?;
+        state.mp_favor_the_shooter = flag(field(input, "mp_favor_the_shooter")?)?;
+        state.screen_effects = flag(field(input, "screen_effects")?)?;
+        state.boxestotal = number(field(input, "boxestotal")?)?;
+        if let Some(draws) = sample.get("draws").and_then(Value::as_array) {
+            state.draws = draws.iter().map(number).collect::<ReplayResult<_>>()?;
+        }
+        let args = arguments(&sample, "input")?;
+        let barrel = argument(&sample, "input", 0)?;
+        let sync = match args.get(1).and_then(Value::as_bool) {
+            Some(true) => pb2_game::barrel::BarrelSync::Send,
+            _ => pb2_game::barrel::BarrelSync::Quiet,
+        };
+        let blow = match args.get(2).and_then(Value::as_bool) {
+            Some(true) => pb2_game::barrel::BarrelBlow::Explosion,
+            _ => pb2_game::barrel::BarrelBlow::Other,
+        };
+        let date_now = number(field(&sample, "clock")?)?;
+        let mut events = Events::default();
+        pb2_game::barrel::hurt_barrel(
+            &mut state,
+            &mut world,
+            &mut events,
+            barrel,
+            sync,
+            blow,
+            date_now,
+        )
+        .ok_or_else(|| format!("{label}: hurt_barrel returned None"))?;
+        let output = globals(&sample, "output")?;
+        let mut produced = produce(&mut state, &mut world)?;
+        produced.insert(
+            "barrels".to_owned(),
+            Value::Array(
+                world
+                    .barrels
+                    .iter()
+                    .zip(field(output, "barrels")?.as_array().ok_or("barrels")?)
+                    .map(|(found, recorded)| full_barrel_json(found, recorded))
+                    .collect::<ReplayResult<_>>()?,
+            ),
+        );
+        for (name, value) in [
+            ("n2", state.n2),
+            ("i6", state.i6),
+            ("shakeammout", state.shakeammout),
+            ("nextef", state.nextef),
+            ("eftemp", state.eftemp),
+            ("ef_xx", state.ef_xx),
+            ("ef_yy", state.ef_yy),
+            ("tracer_i4", state.tracer_i4),
+        ] {
+            produced.insert(name.to_owned(), hex(value));
+        }
+        for (name, target) in hurt_points(&mut state) {
+            produced.insert(name.to_owned(), hex(*target));
+        }
+        produced.insert("ok2".to_owned(), json!(state.ok2));
+        produced.insert("expl_hurt_full".to_owned(), json!(state.expl_hurt_full));
+        let wanted = field(output, "ef")?.as_array().ok_or("ef")?;
+        produced.insert(
+            "ef".to_owned(),
+            Value::Array(
+                wanted
+                    .iter()
+                    .zip(&state.ef)
+                    .map(|(expected, clip)| {
+                        let mut made = clip_json(expected, clip.as_ref())?;
+                        if let (Some(fields), Some(recorded)) =
+                            (made.as_object_mut(), expected.as_object())
+                        {
+                            for key in NEW_CLIP_DISPLAY {
+                                if let Some(value) = recorded.get(key) {
+                                    fields.insert(key.to_owned(), value.clone());
+                                }
+                            }
+                        }
+                        Ok(made)
+                    })
+                    .collect::<ReplayResult<_>>()?,
+            ),
+        );
+        for (name, value) in output.as_object().ok_or("globals")? {
+            let is_checked = BARREL_CHECKED.contains(&name.as_str()) || produced.contains_key(name);
+            if BARREL_AUDIO.contains(&name.as_str()) || name == KEPT_KINDS_TABLE || name == "mc2" {
+                produced.insert(name.clone(), value.clone());
+            } else if MERGED_LISTS.contains(&name.as_str()) {
+                let modeled = match name.as_str() {
+                    "mens" => Value::Array(world.mens.iter().map(player_json).collect()),
+                    _ => produced.get(name).cloned().unwrap_or(Value::Null),
+                };
+                produced.insert(name.clone(), merge_list(value, &modeled)?);
+            } else if !is_checked {
+                assert_eq!(input.get(name), Some(value), "{label} {name} changed");
+                produced.insert(name.clone(), value.clone());
+            }
+        }
+        compare_globals(&label, input, output, &produced, &BTreeSet::new())?;
+        count += 1;
+    }
+    assert!(count > 0, "no hurt_barrel snapshots");
+    eprintln!("replay_hurt_barrel: {count} samples, {nested} nested calls replayed inside them");
     Ok(())
 }

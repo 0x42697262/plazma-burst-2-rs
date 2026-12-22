@@ -495,7 +495,7 @@ impl EffectClip {
             scale_x: 1.0,
             scale_y: 1.0,
             alpha: 1.0,
-            blending: 1.0,
+            blending: initial_blending(class),
             tint: None,
             start: None,
             framespeed: None,
@@ -512,6 +512,45 @@ impl EffectClip {
             text: None,
             text_alpha: 1.0,
         }
+    }
+}
+
+/// `Blending.NORMAL` and `Blending.ADDITIVE`.
+///
+/// Original: `Blending`, game/scripts/flash.js:545–546
+const BLENDINGS: (f64, f64) = (1.0, 2.0);
+
+/// The blending a new clip of `class` starts with: `AssembleEffectMovieClip`
+/// makes every class whose name starts with `explosion_` additive, except
+/// `explosion_underwater`, which an earlier branch takes.
+///
+/// Original: block in `AssembleEffectMovieClip`, game/scripts/spritesheets.js:457–505
+fn initial_blending(class: EffectClass) -> f64 {
+    let (normal, additive) = BLENDINGS;
+    match class {
+        EffectClass::FireExplosion
+        | EffectClass::BfgExplosion
+        | EffectClass::PlasmaExplosion
+        | EffectClass::PlasmaBarExplosion => additive,
+        EffectClass::Blood
+        | EffectClass::Spark
+        | EffectClass::Bubble
+        | EffectClass::Splash
+        | EffectClass::Rail
+        | EffectClass::RailTarget
+        | EffectClass::FireSpark
+        | EffectClass::Metal
+        | EffectClass::BloodSprite
+        | EffectClass::Cinetic
+        | EffectClass::Teleport
+        | EffectClass::UnderwaterExplosion
+        | EffectClass::Rail2
+        | EffectClass::AltBlood
+        | EffectClass::SpawnText
+        | EffectClass::Rail3
+        | EffectClass::Rail4
+        | EffectClass::Rail5
+        | EffectClass::Rail6 => normal,
     }
 }
 

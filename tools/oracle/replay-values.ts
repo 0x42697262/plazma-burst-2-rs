@@ -212,6 +212,21 @@ function siteDraws(directory, sites) {
     origin.test(tick.expected.origins[index])));
 }
 
+// hurt_barrel's draws and those of its callees (effect, flow_at, hurt, the
+// sounds and the explosion's nested hurt_barrel): the tick's draws from the
+// first at hurt_barrel's own sites on, at any site. Only the first call of a
+// tick starts there; it holds the calls nested in its explosion.
+function drawsFromSite(directory, sites) {
+  const [trace] = globSync(join(directory, "*.pb2trace"));
+  if (!trace) return null;
+  const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
+  const origin = new RegExp("^scripts/frame2\\.js:(" + sites.join("|") + "):");
+  return observation.ticks.map(tick => {
+    const first = tick.expected.origins.findIndex(found => origin.test(found));
+    return first === -1 ? [] : tick.input.draws.slice(first);
+  });
+}
+
 // Lines of frame2.js from first to last that call Math.random.
 function randomSites(first, last) {
   return readFileSync("game/scripts/frame2.js", "utf8").split("\n").slice(first - 1, last)
@@ -512,7 +527,7 @@ const playerRoots = ["target/player-values", "target/scenes-player", "target/sce
 // also records the atom interpolation its clips are placed with.
 const getterLines = new Set([40525]);
 const localRoots = getterLines.has(line) ? ["target/scenes-frame-guns"]
-  : frameLines.has(line) ? ["target/scenes-frame", "target/scenes-frame-barrel"]
+  : frameLines.has(line) ? ["target/scenes-frame", "target/scenes-frame-barrel2"]
   : laterBlocks.has(line) && !fromPhysics ? ["target/scenes-blocks"]
   : line === 33269 && !fromPhysics ? [...playerRoots, "target/scenes-blocks"]
   : playerLines.has(line) && !fromPhysics ? playerRoots
@@ -571,7 +586,8 @@ for (const directory of [...fixtures, ...local.complete]) {
   }
   if (frameLines.has(line)) {
     const lite = /\d+-lite(\/|$)/.test(directory);
-    const draws = siteDraws(directory, randomSites(line, frameLines.get(line)));
+    const draws = line === 17546 ? drawsFromSite(directory, randomSites(17546, 17681))
+      : siteDraws(directory, randomSites(line, frameLines.get(line)));
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);

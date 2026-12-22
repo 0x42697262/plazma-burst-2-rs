@@ -358,7 +358,7 @@ fn limb_sound(world: &World, events: &mut Events, index: f64, atom: f64) -> Opti
 /// low+random*spread, drops)`, the blood of a broken leg or body.
 fn bleed_below(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     events: &mut Events,
     atom: f64,
     spurt: (f64, f64, f64, f64),
@@ -368,15 +368,16 @@ fn bleed_below(
     let vertical = at(&world.atoms.ay, atom)? - state.random()? * height;
     let speed_horizontal = low + state.random()? * spread;
     let speed_vertical = low + state.random()? * spread;
-    events.flow_at(
-        horizontal,
-        vertical,
+    crate::flow::flow_at(
+        state,
+        world,
+        events,
+        (horizontal, vertical),
         BLOOD_FLOW,
-        speed_horizontal,
-        speed_vertical,
+        (speed_horizontal, speed_vertical),
         drops,
-        false,
-    );
+        crate::flow::FlowSync::Quiet,
+    )?;
     Some(())
 }
 
@@ -542,20 +543,21 @@ fn break_arms(
 
 /// `flow_at(ax[atom], ay[atom], 0, -2+random*4, -2+random*4, 6)`, the
 /// blood of a broken arm, frame2.js:16420–16421.
-fn bleed_at(state: &mut State, world: &World, events: &mut Events, atom: f64) -> Option<()> {
+fn bleed_at(state: &mut State, world: &mut World, events: &mut Events, atom: f64) -> Option<()> {
     let horizontal = at(&world.atoms.ax, atom)?;
     let vertical = at(&world.atoms.ay, atom)?;
     let speed_horizontal = LIMB_BLOOD_SPEED + state.random()? * LIMB_BLOOD_SPREAD;
     let speed_vertical = LIMB_BLOOD_SPEED + state.random()? * LIMB_BLOOD_SPREAD;
-    events.flow_at(
-        horizontal,
-        vertical,
+    crate::flow::flow_at(
+        state,
+        world,
+        events,
+        (horizontal, vertical),
         BLOOD_FLOW,
-        speed_horizontal,
-        speed_vertical,
+        (speed_horizontal, speed_vertical),
         LIMB_BLOOD_DROPS,
-        false,
-    );
+        crate::flow::FlowSync::Quiet,
+    )?;
     Some(())
 }
 
@@ -826,7 +828,7 @@ fn break_head(state: &mut State, world: &mut World, events: &mut Events, index: 
 /// frame2.js:16606–16608.
 fn spurt(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     events: &mut Events,
     head: f64,
     shape: (f64, f64, f64, f64),
@@ -836,14 +838,15 @@ fn spurt(
     let vertical = at(&world.atoms.ay, head)? - state.random()? * HEAD_BLOOD_HEIGHT;
     let speed_horizontal = low + state.random()? * spread;
     let speed_vertical = low + state.random()? * spread - lift;
-    events.flow_at(
-        horizontal,
-        vertical,
+    crate::flow::flow_at(
+        state,
+        world,
+        events,
+        (horizontal, vertical),
         BLOOD_FLOW,
-        speed_horizontal,
-        speed_vertical,
+        (speed_horizontal, speed_vertical),
         drops,
-        false,
-    );
+        crate::flow::FlowSync::Quiet,
+    )?;
     Some(())
 }

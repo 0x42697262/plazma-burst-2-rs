@@ -796,7 +796,9 @@ fn barrel_numbers(found: &mut Barrel) -> Vec<(&'static str, &mut f64)> {
     ]
 }
 
-/// A recorded barrel clip `b1` or `b2`.
+/// A recorded barrel clip `b1`, `b2` or a debris piece. `visible` is an
+/// accessor the sampler does not read: a clip starts shown, as every
+/// display object does (game/scripts/flash.js:666).
 fn barrel_clip(value: &Value) -> ReplayResult<BarrelClip> {
     Ok(BarrelClip {
         position_horizontal: number(field(value, "position_horizontal")?)?,
@@ -827,6 +829,25 @@ fn barrel(value: &Value) -> ReplayResult<Barrel> {
     }
     found.b1 = barrel_clip(field(value, "b1")?)?;
     found.b2 = barrel_clip(field(value, "b2")?)?;
+    for (piece, (clip, atom)) in found
+        .debris
+        .iter_mut()
+        .zip(found.debris_atoms.iter_mut())
+        .enumerate()
+    {
+        if let Some(recorded) = value.get(format!("g{piece}")) {
+            *clip = barrel_clip(recorded)?;
+            if let Some(shown) = recorded.get("visible") {
+                clip.visible = flag(shown)?;
+            }
+        }
+        if let Some(recorded) = value.get(format!("b_g{piece}")) {
+            *atom = optional(recorded)?;
+        }
+    }
+    if let Some(recorded) = value.get("visible") {
+        found.visible = flag(recorded)?;
+    }
     Ok(found)
 }
 
@@ -849,6 +870,30 @@ fn barrel_json(found: &Barrel, recorded: &Value) -> ReplayResult<Value> {
         part.insert("rotation".to_owned(), hex(clip.rotation));
         part.insert("alpha".to_owned(), hex(clip.alpha));
         fields.insert(key.to_owned(), Value::Object(part));
+    }
+    for (piece, (clip, atom)) in found.debris.iter().zip(&found.debris_atoms).enumerate() {
+        let name = format!("g{piece}");
+        if let Some(recorded) = fields.get(&name) {
+            let mut part = object(recorded)?.clone();
+            part.insert(
+                "position_horizontal".to_owned(),
+                hex(clip.position_horizontal),
+            );
+            part.insert("position_vertical".to_owned(), hex(clip.position_vertical));
+            part.insert("rotation".to_owned(), hex(clip.rotation));
+            part.insert("alpha".to_owned(), hex(clip.alpha));
+            if part.contains_key("visible") {
+                part.insert("visible".to_owned(), json!(clip.visible));
+            }
+            fields.insert(name, Value::Object(part));
+        }
+        let name = format!("b_g{piece}");
+        if fields.contains_key(&name) {
+            fields.insert(name, optional_json(*atom));
+        }
+    }
+    if fields.contains_key("visible") {
+        fields.insert("visible".to_owned(), json!(found.visible));
     }
     Ok(Value::Object(fields))
 }
@@ -985,7 +1030,7 @@ fn replay(
             let after = expected
                 .get(key)
                 .ok_or_else(|| format!("{label}: no output {key}"))?;
-            if checked_display(key) {
+            if checked_display(key) && !kept.contains(&key.as_str()) {
                 check_layers(&replayed, key, after)?;
                 actual.insert(key.clone(), after.clone());
                 continue;
@@ -1391,8 +1436,9 @@ fn replay_timers() -> ReplayResult<()> {
 }
 
 /// Globals of the barrel loop's callees (`tools/oracle/physics-scope.ts`,
-/// `barrelCallees`) that a barrel which does not break leaves alone.
-const BARREL_CALLEE_GLOBALS: [&str; 14] = [
+/// `barrelCallees`, recorded since target/scenes-frame-barrel) that the
+/// loop leaves alone: no barrel breaks inside the loop in the samples.
+const BARREL_CALLEE_GLOBALS: [&str; 188] = [
     "atom_interpolation_samples",
     "watertotal",
     "wax",
@@ -1407,6 +1453,180 @@ const BARREL_CALLEE_GLOBALS: [&str; 14] = [
     "mp_specials",
     "disposing_atom",
     "atom_hash_keys",
+    "alert_i5",
+    "playerstotal",
+    "alert_tes",
+    "atotal",
+    "cr_i4",
+    "i5",
+    "chtotal",
+    "ch_p",
+    "ch_c",
+    "chio",
+    "lax",
+    "lay",
+    "amat",
+    "arad",
+    "around",
+    "ablood",
+    "atim",
+    "ainwater",
+    "ainwater_shape",
+    "crjoint_cycle",
+    "chdef",
+    "chdamp",
+    "chtypa",
+    "dist_to_face",
+    "shakeammout",
+    "flakes_total",
+    "flakes",
+    "mp_favor_the_shooter",
+    "allow",
+    "is2",
+    "shnades_total",
+    "shnades",
+    "mp_spectator",
+    "$АсM10",
+    "vehicles",
+    "owner_base_vehicles",
+    "lampstotal",
+    "lamps_power2",
+    "lamps_x",
+    "lamps_y",
+    "i6",
+    "maximum_hit_delay_time",
+    "$еоpАMр",
+    "apply_remote_impulses",
+    "effcolor",
+    "screen_effects",
+    "$eMpсp",
+    "mp_allow_client_side_kills",
+    "naive_hit_confirmation",
+    "$TрTМM",
+    "$p1ceМ",
+    "gunstotal",
+    "guns",
+    "mp_ping2",
+    "mc2",
+    "possible_bullet_data",
+    "allow_light_break",
+    "tracer_i4",
+    "boxestotal",
+    "doorstotal",
+    "boxx",
+    "a_rectangle_min_x",
+    "boxy",
+    "a_rectangle_min_y",
+    "boxw",
+    "a_rectangle_max_x",
+    "boxh",
+    "a_rectangle_max_y",
+    "doors",
+    "min_x",
+    "max_x",
+    "min_y",
+    "max_y",
+    "dx",
+    "a",
+    "b",
+    "tmp2",
+    "owner_range",
+    "$eoТАHO",
+    "$oIpО1A",
+    "$е1cMOс",
+    "nonmute",
+    "s_channel",
+    "last_channel",
+    "smod",
+    "smod2",
+    "vol3d",
+    "vol",
+    "Event",
+    "max_channels",
+    "HIT_SOUNDS",
+    "hit_frame_damage",
+    "mp_app",
+    "game_mode",
+    "$c1НMT",
+    "hit_frags",
+    "psychoblood_mode",
+    "stage",
+    "hurt_i4",
+    "hpwarning",
+    "hpbeepch",
+    "BEEP_ON_DEATH",
+    "$ОАcрcМ",
+    "BEEP_ON_LOW_HEALTH",
+    "hp_warn_max",
+    "global_regen_speed",
+    "global_regen_delay",
+    "$MOHTT",
+    "temp_keep_dmg_belows",
+    "head_hit",
+    "body_hit",
+    "arms_hit",
+    "legs_hit",
+    "dying_after",
+    "pro_bots",
+    "limb_breaking_allowed",
+    "violence",
+    "casual_mode",
+    "$HMcоМA",
+    "$еАlIHO",
+    "$lТeо0H",
+    "$lAHНIH",
+    "$ерIlTc",
+    "$eec1Ое",
+    "hurt_x4",
+    "hurt_y4",
+    "hurt_xx2",
+    "hurt_yy2",
+    "owner_base_players",
+    "$1oIМTе",
+    "$ННТ0р0",
+    "strict_mode",
+    "darkness",
+    "hints",
+    "fx_volume",
+    "show_exp_bar",
+    "anonymous_mode",
+    "plazma_game",
+    "i3",
+    "easy_mode",
+    "no_psi",
+    "atom_hash_cell_size",
+    "atom_hash_cells",
+    "fps_last",
+    "shared_empty_atom_hash_cell",
+    "badges_enabled",
+    "badge_reached",
+    "$Mp0НM",
+    "force_custom_map",
+    "$О0oН1",
+    "badge_stat",
+    "badge_stat_max",
+    "$cМосТ",
+    "$0lесp",
+    "last_badge",
+    "ok2",
+    "$p1TоА",
+    "ef",
+    "nextef",
+    "$peM1Т",
+    "$MOcеМ",
+    "graphics_3d_front",
+    "$АAAНc",
+    "$opеTc",
+    "$ерMM0",
+    "$TlсеН",
+    "Blending",
+    "$Ap0AА",
+    "$oepМ1",
+    "str",
+    "spawn_text_for",
+    "eftemp",
+    "ef_xx",
+    "ef_yy",
 ];
 
 /// The barrel loop (frame2.js:41110–41200) with the recorded clock as

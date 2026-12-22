@@ -310,5 +310,33 @@
   "frame2.js:8868:0": {
     "translated": "crates/game/src/gun_pickup.rs::set_picken_by",
     "function_checked": "gun_callees::picken_by_moves_the_ownership (hand-built; the setter's closure is not recorded)"
+  },
+  "frame2.js:17546:0": {
+    "translated": "crates/game/src/barrel.rs::hurt_barrel",
+    "function_checked": "replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks)"
+  },
+  "frame2.js:7191:0": {
+    "translated": "crates/game/src/reconnect.rs::re_connect",
+    "function_checked": "replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), 48 constraints joined anew"
+  },
+  "frame2.js:17464:0": {
+    "translated": "crates/game/src/barrel.rs::explosion_sound_barrel",
+    "function_checked": "replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks)"
+  },
+  "frame2.js:6674:0": {
+    "translated": "crates/game/src/flow.rs::flow_at",
+    "function_checked": "replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), the player's blood and broken limbs"
+  },
+  "frame2.js:3642:0": {
+    "translated": "crates/game/src/explosion.rs::dist3_dm",
+    "function_checked": "replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), the screen shake"
+  },
+  "frame2.js:31028:0": {
+    "translated": "crates/game/src/wave_damage.rs::global_atom_id_toplayer_local_atom_id",
+    "function_checked": "replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks)"
+  },
+  "frame2.js:31053:0": {
+    "translated": "crates/game/src/wave_damage.rs::player_local_atom_id_toglobal_atom_id",
+    "function_checked": "replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks)"
   }
 }

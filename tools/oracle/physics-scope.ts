@@ -80,6 +80,13 @@ const barrelCallees = [17546, 17934, 6990, 7191, 7128, 17097, 31080, 31028, 3105
   15710, 10265, 18745, 6896, 3642, 17464, 3652, 5443, 4387, 4394, 15581, 2228, ...hurtCallees,
   ...effectCallees];
 
+/**
+ * Properties of a barrel that its code names by a computed key, "g" or
+ * "b_g" plus the debris number (frame2.js:17627, 41162–41179), and the
+ * clips' visible, recorded for the barrel roots and the barrel loop.
+ */
+const debrisProperties = ["visible", ...[...Array(10).keys()].flatMap(piece => ["g" + piece, "b_g" + piece])];
+
 const scopes = {
   /**
    * The game loop onEnterFrame (frame2.js:38276) with its small callees
@@ -98,6 +105,7 @@ const scopes = {
     roots: [38276, 17918, 17850, 17868, 5415, 19570, 18019, 14786, 14742, 17490, 17439, 17546,
       17097],
     rootCallees: { 17546: barrelCallees, 17097: barrelCallees },
+    extraProperties: { 17546: debrisProperties, 17097: debrisProperties, 41110: debrisProperties },
     follows: [],
     blocks: [[38282, [38300]], [38300, [38393]], [38395, [38460]],
       [38504, [38655], [5415, 23593]], [38655, [38754], [6896]],
@@ -233,7 +241,7 @@ export function scopeName() {
 
 /** Resolve direct calls to top-level declarations, excluding same-named methods. */
 export function physicsScope() {
-  const { roots: lines, follows, blocks, rootCallees = {} } = scopes[scopeName()];
+  const { roots: lines, follows, blocks, rootCallees = {}, extraProperties = {} } = scopes[scopeName()];
   const roots = new Set(lines);
   const inventory = new Map();
   for (const line of readFileSync("inventory/functions.jsonl", "utf8").trim().split("\n")) {
@@ -312,6 +320,7 @@ export function physicsScope() {
       found.properties = [...new Set([...found.properties, ...more.properties])];
       found.computed = [...new Set([...found.computed, ...more.computed])];
     }
+    found.properties = [...new Set([...found.properties, ...(extraProperties[row.line] ?? [])])];
     const statements = statement.body.body;
     plans.push({
       name, offset: statement.start, owner: row.owner, line: row.line, end: row.end,
@@ -330,7 +339,7 @@ export function physicsScope() {
     const last = typeof after[0] === "number" ? exits[0].start : enclosingEnd(statement.body, entry);
     const found = references(statement.body, entry.start, last);
     const globals = new Set([...found.names].filter(name => !declarations.has(name)));
-    const properties = new Set(found.properties);
+    const properties = new Set([...found.properties, ...(extraProperties[first] ?? [])]);
     const computed = new Set([...found.computed].filter(key => found.names.has(key)));
     for (const line of callees) {
       const callee = byLine.get(line);
