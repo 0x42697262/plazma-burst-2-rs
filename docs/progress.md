@@ -50,7 +50,7 @@ Translated: 15344 of 15606 original lines (98.3%).
 
 - ✅ The desktop app runs a map on crates/game, with the original's input handlers
 
-- ❌ crates/sim is removed
+- ✅ crates/sim is removed
 
 ### ❌ Campaign maps
 

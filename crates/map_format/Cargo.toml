@@ -6,11 +6,9 @@ publish = false
 
 [features]
 default = []
-campaign = ["dep:serde_json", "dep:pb2_sim", "pb2_sim/player-motion"]
-play = ["campaign"]
+campaign = ["dep:serde_json"]
 
 [dependencies]
-pb2_sim = {workspace=true, optional=true}
 serde_json = {workspace = true, optional = true}
 
 [[bin]]

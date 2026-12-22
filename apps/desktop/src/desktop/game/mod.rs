@@ -7,8 +7,7 @@
 //! ([`schedule::Schedule`]) with the clock and the random draws supplied
 //! here, and keys and the mouse go through the original's handlers
 //! ([`pb2_game::key_handlers`], with the key codes of [`input`]). Where a tick returns `None`, the game stops and the window
-//! shows the original line it reached ([`tick`]); nothing here calls the
-//! fitted simulation `pb2_sim`.
+//! shows the original line it reached ([`tick`]).
 mod draw;
 mod draws;
 mod input;
@@ -284,7 +283,7 @@ pub(crate) fn run(settings: &crate::desktop::settings::Settings) -> Result<(), S
         session,
         screen: None,
         error: None,
-        window_size: settings.profile.window,
+        window_size: settings.window,
         stop_reported: false,
     };
     let events = EventLoop::new().map_err(|error| error.to_string())?;

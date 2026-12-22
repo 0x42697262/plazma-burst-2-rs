@@ -44,9 +44,7 @@ geometry and material in order. The manifest stores the results under
 Shelves registers eight boxes including overlapping surfaces, with the
 landing floor second in file order. Stagger has nine boxes, a sixth-slot
 landing surface and uneven platforms. Each has 48 neutral inputs. Capture
-only these cases by supplying `geometry` after the output directory to
-matrix.sh, then supply `shelves stagger` after the output directory to
-freeze.ts.
+one with `node tools/oracle/whole.ts <new directory> 60 full 48 entry shelves`.
 
 ## Stability and raw input
 
@@ -58,8 +56,8 @@ box from 320 units up, crossing the damage threshold. Pointer sends a
 raw origin event after two inputs. The recording retains the raw pair
 as input and the game's filtered coordinates as output.
 
-Use the `stability` subset with matrix.sh and the names `pointer pinch
-squeeze strike headhit overlap` with freeze.ts for a focused refresh.
+The recordings of `pointer pinch squeeze strike headhit overlap` are in
+`inventory/recordings/`.
 
 ## Characters, guns and physical elements
 

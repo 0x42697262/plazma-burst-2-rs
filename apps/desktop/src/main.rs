@@ -1,4 +1,4 @@
-//! Native movement test scene.
+//! The desktop window on the translated game `pb2_game`.
 #[cfg(not(target_arch = "wasm32"))]
 mod desktop;
 

@@ -3,7 +3,7 @@ import { gunzipSync } from "node:zlib";
 import { digest, build, files } from "#oracle/source";
 import { inventory } from "#inventory/catalog";
 
-export const folder = "crates/sim/tests/fixtures/whole/";
+export const folder = "inventory/recordings/";
 const sources = "inventory/sources.json";
 export function proofs(rows, root = folder) {
   const ids = new Set(rows.map((row) => row.id));

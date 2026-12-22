@@ -44,7 +44,7 @@
         },
         {
           "what": "crates/sim is removed",
-          "done": false
+          "done": true
         }
       ]
     },

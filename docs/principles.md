@@ -26,7 +26,7 @@ the file system and the browser. The rules know nothing of those. Data flows one
 |---|---|---|---|
 | Entry (input bindings, console commands, network message handlers, app shells) | Parse and validate input, call one service, shape the output | Services, text catalog | Contain game rules, touch the GPU or the network directly |
 | Services | Run one use case: load a map, step the world, save settings | Simulation, adapters through traits | Know about winit, wgpu, the DOM or sockets |
-| Simulation (`pb2_sim`) | The game rules: movement, collision, guns, damage, triggers, bots | `pb2_js_number`, its own types | Do I/O, read the clock, allocate inside a tick, use `std` |
+| Simulation (`pb2_game`) | The game rules: movement, collision, guns, damage, triggers, bots | `pb2_js_number`, its own types | Do I/O, read the clock, allocate inside a tick, use `std` |
 | Adapters | Renderer, audio, storage, transports. Translate to and from plain types | Vendor crates (wgpu, kira, web-sys) | Make game decisions |
 | Protocol helpers | Pure encode and decode of one wire format or file format | Keys and constants | Do I/O |
 | Config | Typed, validated settings loaded once at boot | The environment, read only in the app shell | Be read ad hoc deep in the code |

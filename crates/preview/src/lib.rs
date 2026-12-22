@@ -1,8 +1,6 @@
-//! Shared local sheet loading and character painting.
+//! Shared local sheet loading: the bounded reads of a sprite sheet's
+//! metadata and image.
 #![cfg(feature = "sprite-sheets")]
-#[cfg(feature = "spawn-preview")]
-/// Character sprite composition.
-pub mod preview;
 pub(crate) mod text;
 use std::{fs::File, io::Read, path::Path};
 

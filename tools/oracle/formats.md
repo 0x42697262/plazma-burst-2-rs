@@ -115,21 +115,13 @@ The last two blocks use compact UTF-8 JSON with one binary extension.
 Each quoted 16-digit lowercase hexadecimal word, including its quotes,
 becomes byte FF followed by eight big-endian bytes. FF cannot occur
 in UTF-8. Read all eight bytes before interpreting another marker.
-No float conversion or arithmetic occurs during packing. The reader
-in crates/sim/src/level/frozen.rs bounds each inflated record to 8 MiB,
-restores the words and joins inputs to observations by ordinal.
+No float conversion or arithmetic occurs during packing. A reader
+bounds each inflated record to 8 MiB, restores the words and joins
+inputs to observations by ordinal.
 Schema 1 remains a JSON-only campaign format. The binary reader refuses
 other archive versions. See tools/oracle/freeze.ts for the writer.
 
 ## Replay field coverage
-
-The [37 named exceptions](../../crates/sim/tests/fixtures/frozen-field-exclusions.list) are out of scope
-for simulation equality. Eighteen display properties occur on both player
-and ledge objects. The remaining field is player.auth_id, an online
-identifier. Preserve them in schema 2 so rendering and account data stay
-distinguishable from simulation fields. The comparator checks the exact
-set at each boundary and fails on unexpected names. Print it with
-`cargo test -p pb2_sim --lib --all-features lists_out_of_scope_fields -- --nocapture`.
 
 The pointer scene supplies raw mouse coordinates after its first two
 input ticks. Its expected pointer remains the filtered sample. Hard falls

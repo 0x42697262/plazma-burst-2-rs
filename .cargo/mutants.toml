@@ -1,7 +1,3 @@
 exclude_globs = [
-    "crates/sim/src/time/audit.rs",
-    "crates/sim/src/level/fall.rs",
-    "crates/sim/src/level/fields.rs",
-    "crates/sim/src/level/frozen.rs",
     "**/tests.rs",
 ]

@@ -62,7 +62,7 @@ fn run() -> Result<(), String> {
         {
             return Err(text::USAGE.into());
         }
-        let encoded = convert(&atlas, sheet, symbol, number)?;
+        let encoded = convert(&atlas, symbol, number)?;
         File::create_new(output)
             .and_then(|mut file| file.write_all(&encoded))
             .map_err(|error| error.to_string())?;
@@ -76,24 +76,7 @@ fn run() -> Result<(), String> {
     Ok(())
 }
 
-fn convert(atlas: &Atlas, sheet: &str, symbol: &str, number: usize) -> Result<Vec<u8>, String> {
-    #[cfg(not(feature = "spawn-preview"))]
-    let _ = sheet;
-    #[cfg(feature = "spawn-preview")]
-    if sheet == pb2_preview::SKINS && matches!(symbol, paths::SPAWN | paths::PSI | paths::POSE) {
-        let equipment = if symbol == paths::PSI {
-            pb2_sim::Equipment::EmptyHands
-        } else {
-            pb2_sim::Equipment::Armed
-        };
-        let skin = u16::try_from(number).map_err(|_| text::USAGE)?;
-        let pose = if symbol == paths::POSE {
-            pb2_preview::preview::read_pose(skin, std::io::stdin().lock())?
-        } else {
-            pb2_sim::SpawnPose::new(skin).ok_or(text::MISSING)?
-        };
-        return pb2_preview::preview::render(atlas, &pose, equipment);
-    }
+fn convert(atlas: &Atlas, symbol: &str, number: usize) -> Result<Vec<u8>, String> {
     let frame = atlas.frame(symbol, number).ok_or(text::MISSING)?;
     println!("{frame:?}");
     atlas

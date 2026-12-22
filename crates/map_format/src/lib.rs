@@ -204,6 +204,3 @@ fn campaign_starts_with_the_authored_spawn() -> Result<(), Error> {
     );
     Ok(())
 }
-
-mod geometry;
-pub use crate::geometry::{Geometry, Mode, inspect};

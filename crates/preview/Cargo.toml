@@ -5,14 +5,10 @@ edition = "2024"
 publish = false
 
 [features]
-spawn-preview = ["sprite-sheets","dep:pb2_sim","pb2_sim/spawn-pose","pb2_sim/player-motion","dep:tiny-skia","dep:num-traits"]
 default = []
 sprite-sheets = ["dep:pb2_asset_import", "pb2_asset_import/sprite-sheets"]
 
 [dependencies]
-pb2_sim = { workspace = true, optional = true }
-tiny-skia = { workspace = true, optional = true }
-num-traits = { workspace = true, optional = true }
 pb2_asset_import = {workspace = true, optional = true}
 
 [lints]

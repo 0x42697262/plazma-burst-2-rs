@@ -86,9 +86,9 @@ let speed = if crouching { CROUCH } else if running { RUN } else { WALK };
 - **No `as` casts (hard rule).** Conversions go through `From`/`TryFrom` or a named function in
   `pb2_js_number` (`to_int32`, `to_uint32`, `to_index`). Rust's `f64 as i32` saturates; JavaScript
   wraps, so `as` is wrong for the port.
-- In `pb2_sim`, floats follow JavaScript: every operation beyond `+ - * / %` comes from
+- In `pb2_game`, floats follow JavaScript: every operation beyond `+ - * / %` comes from
   `pb2_js_number` (`js_round`, `js_floor`, `js_sqrt`, `js_sin`, `js_atan2`, `js_pow`).
-- Exact float comparison is allowed in `pb2_sim`, because the original compares exactly.
+- Exact float comparison is allowed in `pb2_game`, because the original compares exactly.
   Elsewhere `clippy::float_cmp` applies.
 - Integer arithmetic that can overflow uses an explicit `wrapping_`, `checked_` or `saturating_`
   method **(review)**.

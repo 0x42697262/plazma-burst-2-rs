@@ -6,17 +6,11 @@ use std::{collections::HashSet, error::Error, fs, path::Path, process::Command};
 fn allowed(source: &str, target: &str, internal: bool) -> bool {
     match source {
         "pb2_js_number" => target == "libm",
-        "pb2_sim" | "pb2_game" => target == "pb2_js_number",
-        "pb2_map_format" => !internal || matches!(target, "pb2_sim" | "pb2_js_number"),
-        "pb2_preview" => !internal || matches!(target, "pb2_sim" | "pb2_asset_import"),
+        "pb2_game" => target == "pb2_js_number",
+        "pb2_map_format" => !internal,
+        "pb2_preview" => !internal || target == "pb2_asset_import",
         "pb2_asset_import" => matches!(target, "png" | "serde_json"),
-        "pb2_desktop" => {
-            !internal
-                || matches!(
-                    target,
-                    "pb2_sim" | "pb2_game" | "pb2_preview" | "pb2_map_format" | "pb2_asset_import"
-                )
-        }
+        "pb2_desktop" => !internal || target == "pb2_game",
         "pb2_asset_import_cli" | "xtask" => true,
         _ => false,
     }
