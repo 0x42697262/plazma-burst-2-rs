@@ -82,10 +82,12 @@ fn write(state: &mut State, level: &mut Level, at: usize, field: DoorField, valu
 /// Not translated, so this returns `None` where the original runs them:
 /// - `exec_trigger` (`$pАTIТ`), called at frame2.js:28238 for a region of
 ///   use rule 5 under a stopped door;
-/// - the attachment routine `$оМoOНI` (28307–28385), called at 28269,
-///   when the level has attachments: their parents are resolved and
-///   their offsets set after loading (12957–12991), which is not
-///   translated either. With none its loop does not run.
+/// - the resolution of the attachments after loading (12957–12991),
+///   which gives the attachment routine
+///   ([`crate::bullet_logic::attachments::move_attachments`], called at
+///   28269) its parents and offsets: when the level has attachments this
+///   returns `None` before the call; with none the routine runs over an
+///   empty list.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -98,7 +100,6 @@ pub fn door_logic(
     events: &mut Events,
     time: f64,
 ) -> Option<()> {
-    let _ = time;
     let mut index = 0.0;
     while index < state.doorstotal {
         let at = slot(index)?;
@@ -167,6 +168,16 @@ pub fn door_logic(
             if !level.attachments.is_empty() {
                 return None;
             }
+            crate::bullet_logic::attachments::move_attachments(
+                state,
+                world,
+                level,
+                events,
+                &[],
+                index,
+                state.yy2,
+                time,
+            )?;
         }
         index += 1.0;
     }

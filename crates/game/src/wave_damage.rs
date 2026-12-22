@@ -1,7 +1,7 @@
 //! An explosion's wave on one atom of a character:
 //! `apply_wave_damage_to_player_atom` (`$МсTОlT`, frame2.js:31080–31431)
 //! with the atom lookups it uses (31028–31079) and the multiplayer check
-//! `is_bullet_here_possible` (32184).
+//! `is_bullet_here_possible` (32184–32349).
 use crate::atom::{World, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::barrel::number_at;
@@ -9,6 +9,7 @@ use crate::contact::{Event, Events, Player, State, js_max};
 use crate::explosion::HURT_SHARE;
 use crate::flow::{FlowSync, flow_at};
 use crate::hurt::hurt;
+use crate::last_shot_by_gun::LastShotByGun;
 use crate::physics::math_abs;
 use pb2_js_number::js_sqrt;
 
@@ -84,7 +85,7 @@ pub struct ExplosionHit {
     /// Center of the explosion.
     pub origin: (f64, f64),
     /// What made the explosion, kept as `lastshotbygun`.
-    pub source: &'static str,
+    pub source: crate::last_shot_by_gun::LastShotByGun,
 }
 
 /// The number of an atom on character `character`: 0 toe, 1 and 2 legs,
@@ -144,19 +145,213 @@ fn atoms_of(character: &Player) -> [f64; 10] {
     ]
 }
 
-/// Whether the server would accept a hit here: always in single player.
+/// The `netcode` from which the server checks hits itself.
 ///
-/// Original: `$рТeерО`, game/scripts/frame2.js:32184–32187
+/// Original: literal in `$рТeерО`, game/scripts/frame2.js:32189–32189
+const SERVER_CHECKED_NETCODE: f64 = 3.0;
+
+/// `$p1ceМ`, a cause of `lastshotbygun` that no gun fires.
 ///
-/// # Incomplete
-/// The multiplayer checks, frame2.js:32189–32349, are not translated:
-/// in multiplayer this returns `None`.
-#[must_use]
-pub fn is_bullet_here_possible(state: &State) -> Option<bool> {
+/// Original: `$p1ceМ`, game/scripts/frame2.js:4795–4795
+const NO_GUN_CAUSE: f64 = -1.0;
+
+/// A hit this far from the shooter's view needs a free line, and no more
+/// than the reach the pings allow.
+///
+/// Original: literals in `$рТeерО`, game/scripts/frame2.js:32243–32245
+const FAR_HIT: f64 = 200.0;
+
+/// The pings' reach: their sum times the first, at most the second.
+///
+/// Original: literals in `$рТeерО`, game/scripts/frame2.js:32245–32245
+const PING_REACH: (f64, f64) = (1.75, 700.0);
+
+/// A projectile of the shooter registered this near counts, and this
+/// near needs no free line.
+///
+/// Original: literals in `$рТeерО`, game/scripts/frame2.js:32287, 32290
+const NEAR_BULLET: (f64, f64) = (300.0, 50.0);
+
+/// A hit this near the shooter's body counts if its gun is ready.
+///
+/// Original: literal in `$рТeерО`, game/scripts/frame2.js:32324–32324
+const NEAR_SHOOTER: f64 = 200.0;
+
+/// The arguments of `is_bullet_here_possible`, in order.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BulletCheck {
+    /// `$рlО0Т0`, `$орТTрe`: where the hit is.
+    pub position: (f64, f64),
+    /// `$e1рp0о`: the shooter's slot in `mens`, -1 for none.
+    pub owner: f64,
+    /// `$l0ТIp0`: the victim's slot; the original does not read it.
+    pub victim: f64,
+    /// `$pНAp1c`, `$ТTAHMo`: the position of the atom hit.
+    pub target: (f64, f64),
+    /// `currentFrame=-1`: the projectile's frame, -1 for any.
+    pub current_frame: f64,
+    /// `$МecHM=-1`: the power; the original does not read it.
+    pub power: f64,
+    /// `$pOHAcM=true`: look for the shooter's recent projectiles.
+    pub is_recent_checked: bool,
+    /// `$с0IеlH`: what hit, a gun's `thisis` or an explosion's `source`.
+    pub source: LastShotByGun,
+}
+
+/// Whether the server would accept a hit here: always in single player,
+/// from netcode 3, without favoring the shooter, with naive hit
+/// confirmation, and for the local player's or nobody's hits. Else the
+/// hit must come from a gun in play, be near enough the atom by the
+/// pings with a free line, and be near a recent projectile of the
+/// shooter or near the shooter with its gun ready. `None` where the
+/// original reads a property of a missing object.
+///
+/// Original: `$рТeерО`, game/scripts/frame2.js:32184–32349
+/// Flash: `IsBulletHerePossible`
+///
+/// # Quirk
+/// A projectile's `thisis` is a number and a gun's `model` a text, so
+/// `model===thisis` (32225) never holds: a hit by a gun is refused at
+/// 32234 unless it is a sword's or the cause -1.
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    clippy::if_same_then_else,
+    reason = "Keep the original exact comparisons, nested tests and empty branches"
+)]
+pub fn is_bullet_here_possible(
+    state: &mut State,
+    world: &World,
+    check: BulletCheck,
+) -> Option<bool> {
     if !state.mp_mode {
         return Some(true);
     }
-    None
+    if state.netcode >= SERVER_CHECKED_NETCODE {
+        return Some(true);
+    }
+    if !state.mp_favor_the_shooter {
+        return Some(true);
+    }
+    if state.naive_hit_confirmation {
+        return Some(true);
+    }
+    if check.owner == -1.0 {
+        return Some(true);
+    }
+    if check.owner == state.mp_myid {
+        return Some(true);
+    }
+    let is_swords = check.source == LastShotByGun::Number(crate::death::SWORDS);
+    let is_no_gun = check.source == LastShotByGun::Number(NO_GUN_CAUSE);
+    if is_swords {
+    } else if is_no_gun {
+    } else {
+        let mut found = false;
+        let mut gun = 0.0;
+        while gun < state.gunstotal {
+            let candidate = world.guns.get(slot(gun)?)?;
+            if candidate.io {
+                let is_model = match check.source {
+                    LastShotByGun::Number(_) => false,
+                    LastShotByGun::Text(text) => candidate.model == text,
+                };
+                if is_model {
+                    found = true;
+                    break;
+                }
+            }
+            gun += 1.0;
+        }
+        if !found {
+            return Some(false);
+        }
+    }
+    let (horizontal, vertical) = check.position;
+    let (target_horizontal, target_vertical) = check.target;
+    let distance =
+        crate::physics::dist2_d(horizontal, vertical, target_horizontal, target_vertical);
+    if distance > FAR_HIT {
+        let (ping_factor, most_reach) = PING_REACH;
+        let ping = subject_ping(state, world)?;
+        let reach = js_max(
+            FAR_HIT,
+            crate::contact::js_min((state.mp_ping2 + ping) * ping_factor, most_reach),
+        );
+        if distance > reach {
+            return Some(false);
+        }
+        let is_free = crate::trace::trace_line_f_nopushers(
+            state,
+            horizontal,
+            vertical,
+            target_horizontal,
+            target_vertical,
+            crate::trace::ThinRectangles::Test,
+        )?;
+        if !is_free {
+            return Some(false);
+        }
+    }
+    if check.is_recent_checked {
+        let (near, very_near) = NEAR_BULLET;
+        let mut index = 0;
+        while index < state.possible_bullet_data.len() {
+            let bullet = *state.possible_bullet_data.get(index)?;
+            if check.current_frame == -1.0 || bullet.current_frame == check.current_frame {
+                if bullet.master == check.owner {
+                    let distance = crate::physics::dist2_d(
+                        horizontal,
+                        vertical,
+                        bullet.position_horizontal,
+                        bullet.position_vertical,
+                    );
+                    if distance < near {
+                        if distance < very_near
+                            || crate::trace::trace_line_f_nopushers(
+                                state,
+                                horizontal,
+                                vertical,
+                                bullet.position_horizontal,
+                                bullet.position_vertical,
+                                crate::trace::ThinRectangles::Test,
+                            )?
+                        {
+                            return Some(true);
+                        }
+                    }
+                }
+            }
+            index += 1;
+        }
+        let shooter = world.mens.get(slot(check.owner)?)?;
+        let body = shooter.b_body;
+        let near_shooter = crate::physics::dist2_d(
+            horizontal,
+            vertical,
+            number_at(&world.atoms.ax, body),
+            number_at(&world.atoms.ay, body),
+        ) < NEAR_SHOOTER;
+        if near_shooter {
+            if shooter.curwea == -1.0 || world.guns.get(slot(shooter.curwea)?)?.ready {
+                return Some(true);
+            }
+        }
+    } else {
+        return Some(true);
+    }
+    Some(false)
+}
+
+/// `mc2.ping`: a character's ping, NaN for a gun, barrel or vehicle,
+/// which have none; `None` where `mc2` holds no object.
+fn subject_ping(state: &State, world: &World) -> Option<f64> {
+    Some(match state.mc2? {
+        crate::contact::Subject::Character(index) => world.mens.get(index)?.ping,
+        crate::contact::Subject::Gun(_)
+        | crate::contact::Subject::Barrel(_)
+        | crate::contact::Subject::Vehicle(_) => f64::NAN,
+    })
 }
 
 /// The wave pushes the character and its atom, and close enough hurts
@@ -171,7 +366,7 @@ pub fn is_bullet_here_possible(state: &State) -> Option<bool> {
 /// # Incomplete
 /// The hit list `$АсM10` of multiplayer, which the only caller passes as
 /// `null` (frame2.js:31169–31209, 31211–31215, 31317–31324, 31381–31394),
-/// the retry of a hit the server would refuse (31119–31144) and the
+/// the retry of a hit the server would refuse (31120–31144) and the
 /// multiplayer branches that read the server's state (31275) or apply a
 /// favored shooter's hit (31399–31414) are not translated: there this
 /// returns `None`.
@@ -200,7 +395,20 @@ pub fn apply_wave_damage_to_player_atom(
             return Some(());
         }
     }
-    if !is_bullet_here_possible(state)? {
+    let check = BulletCheck {
+        position: hit.origin,
+        owner: hit.by,
+        victim: number_at(&world.atoms.aof, state.i6),
+        target: (
+            number_at(&world.atoms.ax, state.i6),
+            number_at(&world.atoms.ay, state.i6),
+        ),
+        current_frame: -1.0,
+        power: -1.0,
+        is_recent_checked: true,
+        source: hit.source,
+    };
+    if !is_bullet_here_possible(state, world, check)? {
         return None;
     }
     let atom = state.i6;
@@ -401,7 +609,7 @@ fn take_damage(
     } else {
         found.lastshotby = by;
     }
-    found.lastshotbygun = crate::last_shot_by_gun::LastShotByGun::Text(hit.source);
+    found.lastshotbygun = hit.source;
     found.whenlastshot = date_now;
     let (multiplayer_share, single_share) = OWN_SHARE;
     if !hit.hurt_full {

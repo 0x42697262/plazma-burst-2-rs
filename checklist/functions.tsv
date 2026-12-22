@@ -710,7 +710,7 @@ game/scripts/frame2.js	18009	16	18017	$TApеoН
 game/scripts/frame2.js	18019	0	18052	$IАрlсl	update_atom_path_cache	names/map.jsonl manual	crates/game/src/frame.rs::update_atom_path_cache		replay_update_atom_path_cache (81 snapshots)		
 game/scripts/frame2.js	18058	0	18103	$0cc1АA							
 game/scripts/frame2.js	18104	0	18152	$ТОрoMO							
-game/scripts/frame2.js	18153	0	18218	$0ОНHMе							
+game/scripts/frame2.js	18153	0	18218	$0ОНHMе							branch only: the retry under globalThis.$НHНlcH at 18192-18206, a global no script writes
 game/scripts/frame2.js	18222	11	18226	constructor							
 game/scripts/frame2.js	18227	3	18231	Set							
 game/scripts/frame2.js	18232	7	18236	$MIОеТM							
@@ -783,8 +783,8 @@ game/scripts/frame2.js	28146	0	28189	$eTОрH	mouse_move_listener	names/map.json
 game/scripts/frame2.js	28191	0	28194	$ср1О0	r2	names/map.jsonl automatic					
 game/scripts/frame2.js	28196	0	28272	$O11cоc	door_logic	names/map.jsonl automatic					
 game/scripts/frame2.js	28274	0	28305	$оll0рА	animate_region_buttons	names/map.jsonl manual	crates/game/src/frame.rs::animate_region_buttons				
-game/scripts/frame2.js	28307	0	28385	$оМoОНI							
-game/scripts/frame2.js	28390	0	31026	$еНcОсI	bullet_logic	names/map.jsonl automatic					
+game/scripts/frame2.js	28307	0	28385	$оМoОНI							branch only: the door branch (28321-28331) tests the attachment's own x, y, w, h, tox and toy, which no script writes, so it wakes no atom; door_logic calls it over an empty list, since the attachments' resolution (12957-12991) is not translated
+game/scripts/frame2.js	28390	0	31026	$еНcОсI	bullet_logic	names/map.jsonl automatic					branch only: the class 3 (REFLECTOR, $O1есo) branches at 28628-28686 and 29370-29376, since no gun or script sets cclass 3; at 28495 rx is set undefined before 28525, so the dist2_d test at 28526-28527 never runs, and $сI0рp!=-2 at 28524 is always true; if(homing_speed<1) at 30243-30244 after Math.max(25,...); the empty else at 30128-30132; the door side test if(i3==3) at 29269, as i3 runs 0-3; the vehicle loops compare i4 with mp_myid instead of 0 (29628, 29671); every line translated (28390-31026) but exec_trigger $pАTIТ (actions.js:47) at 29312, where bullet_logic returns None
 game/scripts/frame2.js	29365	8	29585	$AeеolО							
 game/scripts/frame2.js	31028	0	31052	$сMIeАН	global_atom_id_toplayer_local_atom_id	names/map.jsonl automatic	crates/game/src/wave_damage.rs::global_atom_id_toplayer_local_atom_id		replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks)		
 game/scripts/frame2.js	31053	0	31077	$M0eIТО	player_local_atom_id_toglobal_atom_id	names/map.jsonl automatic	crates/game/src/wave_damage.rs::player_local_atom_id_toglobal_atom_id		replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks)		
@@ -802,7 +802,7 @@ game/scripts/frame2.js	31688	0	32050	$I0cAoс	shoot_bullet	names/map.jsonl manua
 game/scripts/frame2.js	32052	0	32147	$1МHНTM	spawn_held_grenade	names/map.jsonl manual	crates/game/src/projectile.rs::spawn_held_grenade				
 game/scripts/frame2.js	32163	0	32183	$оMeAeH							
 game/scripts/frame2.js	32184	0	32349	$рТeерО	is_bullet_here_possible	names/map.jsonl automatic					
-game/scripts/frame2.js	32350	0	32889	$eМcМlТ	apply_limb_damage_to_player	names/map.jsonl automatic					
+game/scripts/frame2.js	32350	0	32889	$eМcМlТ	apply_limb_damage_to_player	names/map.jsonl automatic					branch only: if(v<0) throw at 32526-32527, v is at least 0.01 there; the retry through $ТMО1e at 32403-32413, since is_bullet_here_possible returns true outside multiplayer; it returns None there, as crate::respawn has no timeout for it
 game/scripts/frame2.js	32403	7	32413								
 game/scripts/frame2.js	32986	0	32993	$рНе01	release_effect	names/map.jsonl manual	crates/game/src/effect.rs::release_effect				
 game/scripts/frame2.js	32994	0	33001	$АAp0O							

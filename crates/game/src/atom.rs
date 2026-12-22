@@ -356,6 +356,8 @@ pub struct Projectile {
     /// A bouncing grenade went off, `dead`; `false` when thrown
     /// (frame2.js:31962).
     pub dead: bool,
+    /// The properties `bullet_logic` adds to a projectile as it flies.
+    pub flight: crate::bullet_logic::flight::Flight,
 }
 
 /// One entry of [`Projectile::ignored`]: `{kind, index, object, time}`.

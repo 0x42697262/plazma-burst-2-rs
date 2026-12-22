@@ -1,6 +1,6 @@
 //! `physics_explosion_no_sprite` (`$рeOАНс`, frame2.js:17097–17438): an
 //! explosion's push and damage without its sprite. It shakes the screen,
-//! pushes and hurts every character atom and every other atom in its
+//! pushes the shown flakes, pushes and hurts every character atom and every other atom in its
 //! reach that no wall or shield grenade covers, breaks barrels, damages
 //! vehicles, wakes the bots near it and breaks lamps.
 use crate::alert::alerted;
@@ -8,6 +8,7 @@ use crate::atom::{World, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::barrel::{BarrelBlow, BarrelSync, hurt_barrel, number_at};
 use crate::contact::{Event, Events, State, js_max};
+use crate::last_shot_by_gun::LastShotByGun;
 use crate::line_trace::trace_line;
 use crate::physics::dist2_d;
 use crate::script_value::read;
@@ -26,6 +27,16 @@ const SHAKE_CENTER: (f64, f64) = (400.0, 200.0);
 ///
 /// Original: literals in `$рeOАНс`, game/scripts/frame2.js:17117–17117
 const SHAKE_FACTORS: (f64, f64, f64) = (50.0, 3.0, 0.2);
+
+/// Share of the size within which a flake is hit.
+///
+/// Original: literal in `$рeOАНс`, game/scripts/frame2.js:17125–17125
+const FLAKE_HIT_SHARE: f64 = 0.75;
+
+/// Push of a flake per unit of distance and of push.
+///
+/// Original: literals in `$рeOАНс`, game/scripts/frame2.js:17133–17134
+const FLAKE_PUSH: f64 = 3.0;
 
 /// Least distance an atom counts at.
 ///
@@ -102,8 +113,9 @@ pub fn dist3_dm(first: f64, second: f64, third: f64) -> f64 {
 
 /// The explosion at `center` with `strength` (size, power, damage), by
 /// player `by` (-1 for none), from `source`. `date_now` is what
-/// `getTimer()` returns during the call. `None` where the original
-/// throws, a draw is missing, or it reaches code not translated.
+/// `getTimer()` returns during the call, also to the light map redraw
+/// of a lamp it breaks. `None` where the original throws, a draw is
+/// missing, or it reaches code not translated.
 ///
 /// Original: `$рeOАНс`, game/scripts/frame2.js:17097–17438
 /// Flash: `PhysicsExplosionNoSprite`, `flash/pb2_re34_fla/MainTimeline.as:16501`
@@ -114,10 +126,8 @@ pub fn dist3_dm(first: f64, second: f64, third: f64) -> f64 {
 ///
 /// # Incomplete
 /// Not translated, so this returns `None` where the original runs them:
-/// the push of the flakes (frame2.js:17120–17137), which this crate does
-/// not model yet; the hit list of multiplayer with
-/// `mp_favor_the_shooter` (17150–17156, 17237–17267, 17359–17413); and
-/// `shot_light` (`$eoТеMр`, 10265–10282) for a lamp in reach.
+/// the hit list of multiplayer with
+/// `mp_favor_the_shooter` (17150–17156, 17237–17267, 17359–17413).
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -132,9 +142,10 @@ pub fn physics_explosion_no_sprite(
     strength: (f64, f64, f64),
     by: f64,
     shake: ExplosionShake,
-    source: &'static str,
+    source: impl Into<LastShotByGun>,
     date_now: f64,
 ) -> Option<()> {
+    let source = source.into();
     let (horizontal, vertical) = center;
     let (size, power, damage) = strength;
     if horizontal.is_nan() || horizontal.is_nan() {
@@ -154,9 +165,7 @@ pub fn physics_explosion_no_sprite(
                 * shake_share;
         }
     }
-    if state.flakes_total > 0.0 {
-        return None;
-    }
+    push_flakes(state, (horizontal, vertical, size, power))?;
     if state.mp_mode && state.mp_favor_the_shooter {
         return None;
     }
@@ -185,11 +194,52 @@ pub fn physics_explosion_no_sprite(
             );
             if dist2_d(horizontal, vertical, lamp.0, lamp.1) < size {
                 if trace_line(state, world, horizontal, vertical, lamp.0, lamp.1)? {
-                    return None;
+                    let lamp = state.i6;
+                    crate::bullet_logic::lamps::light::shot_light(
+                        state,
+                        world,
+                        events,
+                        lamp,
+                        &mut || date_now,
+                    )?;
                 }
             }
         }
         state.i6 += 1.0;
+    }
+    Some(())
+}
+
+/// Each shown flake within the size marks itself hit within 0.75 of it
+/// and is pushed away; the global `xx` keeps the last distance and push.
+/// The loop variable is a `let` of the loop. `None` where a flake below
+/// `flakes_total` is missing, on which the original throws.
+///
+/// Original: block in `$рeOАНс`, game/scripts/frame2.js:17120–17137
+fn push_flakes(state: &mut State, explosion: (f64, f64, f64, f64)) -> Option<()> {
+    let (horizontal, vertical, size, power) = explosion;
+    let mut flake = 0.0;
+    while flake < state.flakes_total {
+        let found = state.flakes.flakes.get(slot(flake)?)?;
+        if found.alpha > 0.0 {
+            state.xx = dist2_d(
+                horizontal,
+                vertical,
+                found.position_horizontal,
+                found.position_vertical,
+            );
+            if state.xx < size * FLAKE_HIT_SHARE {
+                state.flakes.flakes.get_mut(slot(flake)?)?.hit = true;
+            }
+            if state.xx < size {
+                state.xx = power * js_sqrt((size - state.xx) / size) / state.xx;
+                let push = state.xx;
+                let pushed = state.flakes.flakes.get_mut(slot(flake)?)?;
+                pushed.tox += (pushed.position_horizontal - horizontal) * push * FLAKE_PUSH;
+                pushed.toy += (pushed.position_vertical - vertical) * push * FLAKE_PUSH;
+            }
+        }
+        flake += 1.0;
     }
     Some(())
 }
@@ -206,7 +256,7 @@ fn push_atom(
     events: &mut Events,
     atom: f64,
     explosion: (f64, f64, f64, f64, f64, f64),
-    source: &'static str,
+    source: LastShotByGun,
     date_now: f64,
 ) -> Option<()> {
     let (horizontal, vertical, size, power, _, _) = explosion;
@@ -313,7 +363,7 @@ fn push_character_atom(
     events: &mut Events,
     atom: f64,
     explosion: (f64, f64, f64, f64, f64, f64),
-    source: &'static str,
+    source: LastShotByGun,
     date_now: f64,
 ) -> Option<()> {
     let (horizontal, vertical, size, power, damage, by) = explosion;
