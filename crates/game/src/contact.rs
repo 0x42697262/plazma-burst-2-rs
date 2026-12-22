@@ -1382,6 +1382,15 @@ pub struct State {
     pub grenades_port_total: f64,
     /// Shield grenades the local player carries, `grenades_sh_total`.
     pub grenades_sh_total: f64,
+    /// Loop variable of the weapon bar, the global `upd_weps_i`
+    /// (`$НIеMe`, declared without a value at frame2.js:4114):
+    /// [`crate::weapon_bar::update_weps`] and the bar's setup
+    /// (frame18.js:364) assign it before they read it. `NaN` stands for
+    /// `undefined` before its first assignment.
+    pub upd_weps_i: f64,
+    /// Inner loop variable of the weapon bar, the global `upd_weps_i2`
+    /// (`$Hp11I`, frame2.js:4114), as [`State::upd_weps_i`].
+    pub upd_weps_i2: f64,
     /// `fps_now`, the time stamp the rifle status lamp blinks by.
     pub fps_now: f64,
     /// A dying bot may drop its gun: the map flag `no_dying_weapon_drop`
