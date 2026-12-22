@@ -5,6 +5,7 @@ import { writeFile } from "node:fs/promises";
 import { serialize } from "node:v8";
 import { gzipSync } from "node:zlib";
 import type { CDPSession } from "playwright-core";
+import { onmadeReferences } from "#oracle/gun-scripts";
 import { sampleValues } from "#oracle/sample-values";
 
 /**
@@ -110,6 +111,14 @@ export function loadMapPlan() {
     for (const name of found.properties) properties.add(name);
     for (const name of found.computed) if (!found.locals.has(name)) computed.add(name);
   }
+  // The onmade script of each gun class (guns.js), which make_gun_by_class
+  // calls at 9039, writes its clip's stats.
+  const onmade = onmadeReferences();
+  for (const name of onmade.properties) properties.add(name);
+  for (const name of onmade.computed) {
+    computed.add(name);
+    globals.add(name);
+  }
   const statements = loader.body.body.find(node => node.type === "TryStatement").block.body;
   const lines = new Set(statements.map(node => node.loc.start.line));
   for (const line of CHECKPOINTS) if (!lines.has(line)) throw Error("No top-level statement at " + line);
@@ -146,7 +155,10 @@ export async function watchLoadMap(session: CDPSession, output: string) {
   if (entry.locations.length !== 1 || entry.locations[0].lineNumber !== plan.entry.line - 1)
     throw Error("Missing LoadMap entry");
   stops.set(entry.breakpointId, { line: plan.entry.line, exit: false });
-  for (const line of CHECKPOINTS) {
+  // PB2_LOAD_MAP_CHECKPOINTS (comma-separated lines) samples only those
+  // checkpoints, for maps whose samples take long.
+  const only = process.env.PB2_LOAD_MAP_CHECKPOINTS?.split(",").map(Number);
+  for (const line of CHECKPOINTS.filter(line => !only || only.includes(line))) {
     const point = await session.send("Debugger.setBreakpointByUrl", {
       urlRegex: "/scripts/frame2[.]js", lineNumber: line - 1,
     });

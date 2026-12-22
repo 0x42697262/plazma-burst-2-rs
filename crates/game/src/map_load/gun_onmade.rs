@@ -10,6 +10,11 @@
 //! 93 classes live in the `gun_onmade_*` modules, grouped by kind and
 //! fan-art author.
 //!
+//! `tests/replay_load_map.rs` compares every property these scripts write
+//! on the clip, bit for bit, for one gun of each of the 100 classes at
+//! each upgrade 0 to 3 (`maps/test/guns_upg0.xml` to `guns_upg3.xml`,
+//! single player), with the original after the second pass.
+//!
 //! # Incomplete
 //! Every class `make_gun_by_class` makes a clip of (the classes of
 //! `crate::map_load::gun_class::CLASS_TESTS`, every class of

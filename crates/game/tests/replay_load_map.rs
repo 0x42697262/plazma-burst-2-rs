@@ -17,7 +17,10 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-/// The committed captures (floor, pool and c24a, written by
+/// The committed captures (floor, pool, c24a and the maps with one gun
+/// of every class at each upgrade, `maps/test/guns_upg0.xml` to
+/// `guns_upg3.xml`, sampled at 12664 only with
+/// `PB2_LOAD_MAP_CHECKPOINTS=12664`; written by
 /// `tools/oracle/load-map-fixture.ts`), then the local ones, and the
 /// campaign levels with vehicles (c0a, c6a, c17a, c40a).
 const ROOTS: [&str; 3] = [
@@ -1344,13 +1347,15 @@ fn song_object(song: &CustomSong) -> Value {
 /// frame2.js's loader and its callees.
 fn guns(world: &World, level: &Level) -> Value {
     let function = json!(["function"]);
+    let mut sounds: BTreeMap<&str, usize> = BTreeMap::new();
     Value::Array(
         world
             .guns
             .iter()
             .zip(&level.guns)
-            .map(|(gun, record)| {
-                build_object(vec![
+            .enumerate()
+            .map(|(index, (gun, record))| {
+                let mut object = build_object(vec![
                     ("finish_reload", function.clone()),
                     ("place_from_atoms", function.clone()),
                     ("onmade", function.clone()),
@@ -1395,10 +1400,172 @@ fn guns(world: &World, level: &Level) -> Value {
                     ("alpha", hex(gun.clip.alpha)),
                     ("scale_y", hex(gun.clip.scale_y)),
                     ("rotation", hex(gun.rotation)),
-                ])
+                ]);
+                if let Value::Object(fields) = &mut object {
+                    fields.extend(onmade_fields(index, gun, record));
+                    let first = *sounds.entry(record.sou).or_insert(index);
+                    if gun.has_sound && first != index {
+                        fields.insert(
+                            String::from("sou"),
+                            json!(["same", format!("guns.{first}.sou")]),
+                        );
+                    }
+                }
+                object
             })
             .collect(),
     )
+}
+
+/// The keys of a gun clip that the `onmade` script of every class writes
+/// (game/scripts/guns.js, read by `tools/oracle/gun-scripts.ts`); a
+/// capture made before the sampler read them holds none of them.
+const ONMADE_KEYS: [&str; 12] = [
+    "stat_count",
+    "stat_averange",
+    "stat_averange_max",
+    "stat_averange_add",
+    "stat_averange_substract",
+    "stat_bullets",
+    "xpos1",
+    "xpos2",
+    "ready",
+    "zpos",
+    "attachment",
+    "stat_cursor",
+];
+
+/// The keys only some classes' `onmade` scripts write: `cost` and
+/// `costupg` (left out by vehicle guns and miniguns), `shots_left` and
+/// `fire_tim` (rocket launchers), `nadekind` (grenades), and `curbullets`
+/// (`$ocНоHA`) and `maxbullets` (`$рсоM1М`) of `gun_glock` and
+/// `gun_m4a1`. The model holds a number for each; where the original
+/// never wrote one, the model's must be the default.
+const SOME_CLASSES_KEYS: [&str; 7] = [
+    "cost",
+    "costupg",
+    "shots_left",
+    "fire_tim",
+    "nadekind",
+    "$ocНоHA",
+    "$рсоM1М",
+];
+
+/// What the `onmade` script of the gun's class wrote, with `sou` (a sound
+/// object with a `play` method; [`guns`] makes a later gun with the same
+/// sound name refer to the first) where the class has a firing sound, and
+/// the `riflestatus` and `ray` child clips, which are the clip's first
+/// children in that order (`addChild`), at their positions.
+fn onmade_fields(
+    index: usize,
+    gun: &pb2_game::integration::Gun,
+    record: &pb2_game::map_load::gun::GunRecord,
+) -> Map<String, Value> {
+    let mut fields = Map::new();
+    let mut put = |key: &str, value: Value| {
+        fields.insert(String::from(key), value);
+    };
+    put("stat_count", hex(gun.stat_count));
+    put("stat_averange", hex(gun.stat_averange));
+    put("stat_averange_max", hex(gun.clip.stat_averange_max));
+    put("stat_averange_add", hex(gun.stat_averange_add));
+    put(
+        "stat_averange_substract",
+        hex(gun.clip.stat_averange_substract),
+    );
+    put("stat_bullets", hex(gun.stat_bullets));
+    put("xpos1", hex(gun.xpos1));
+    put("xpos2", hex(gun.xpos2));
+    put("ready", json!(gun.ready));
+    put("zpos", hex(gun.clip.zpos));
+    put("attachment", hex(gun.clip.attachment));
+    put("stat_cursor", hex(gun.clip.stat_cursor));
+    put("cost", hex(record.cost));
+    put("costupg", hex(record.costupg));
+    put("shots_left", hex(gun.shots_left));
+    put("fire_tim", hex(gun.clip.fire_tim));
+    put("nadekind", hex(gun.clip.nadekind));
+    put("$ocНоHA", hex(gun.clip.curbullets));
+    put("$рсоM1М", hex(gun.clip.maxbullets));
+    if gun.has_sound {
+        put("sou", json!({"play": ["function"]}));
+    } else if record.is_sound_null {
+        put("sou", Value::Null);
+    }
+    let mut children = Vec::new();
+    if gun.clip.has_rifle_status {
+        let path = format!("guns.{index}.children.{}", children.len());
+        put("riflestatus", json!(["same", path]));
+        let mut child = vec![
+            ("x", hex(record.rifle_status_horizontal)),
+            ("y", hex(record.rifle_status_vertical)),
+        ];
+        if let Some(frame) = record.rifle_status_frame {
+            child.push(("current_frame", hex(frame)));
+        }
+        children.push(build_object(child));
+    }
+    if gun.clip.has_ray {
+        let path = format!("guns.{index}.children.{}", children.len());
+        put("ray", json!(["same", path]));
+        children.push(build_object(vec![
+            ("x", hex(record.ray_horizontal)),
+            ("y", hex(record.ray_vertical)),
+        ]));
+    }
+    put("children", Value::Array(children));
+    fields
+}
+
+/// Keys of the `onmade` scripts the capture did not record: all of them
+/// in a capture made before the sampler read them; else the keys of
+/// [`SOME_CLASSES_KEYS`] a gun's class never wrote, whose model value
+/// must then be the default.
+fn drop_unwritten_gun_keys(
+    written: &Map<String, Value>,
+    entry: &Value,
+    model: &mut BTreeMap<&'static str, Value>,
+) {
+    let recorded = written
+        .get("guns")
+        .or_else(|| entry.get("guns"))
+        .and_then(Value::as_array);
+    let is_read = recorded
+        .and_then(|guns| guns.first())
+        .is_none_or(|gun| gun.get("stat_averange").is_some());
+    let default = onmade_fields(
+        0,
+        &pb2_game::integration::Gun::default(),
+        &pb2_game::map_load::gun::GunRecord::default(),
+    );
+    let Some(Value::Array(guns)) = model.get_mut("guns") else {
+        return;
+    };
+    for (index, gun) in guns.iter_mut().enumerate() {
+        let Value::Object(fields) = gun else {
+            continue;
+        };
+        let recorded_gun = recorded.and_then(|list| list.get(index));
+        if !is_read {
+            for key in ONMADE_KEYS.iter().chain(&SOME_CLASSES_KEYS) {
+                fields.remove(*key);
+            }
+            for key in ["sou", "riflestatus", "ray"] {
+                fields.remove(key);
+            }
+            continue;
+        }
+        for key in SOME_CLASSES_KEYS {
+            if recorded_gun.is_some_and(|value| value.get(key).is_none()) {
+                assert_eq!(
+                    fields.get(key),
+                    default.get(key),
+                    "guns.{index}.{key}: written by the model only"
+                );
+                fields.remove(key);
+            }
+        }
+    }
 }
 
 /// The entry sample's globals the loader reads, and the clock.
@@ -1674,6 +1841,7 @@ fn replay_capture(
     let written = object(field(sample, "globals")?)?;
     let mut model = modeled(&state, &world, &level);
     drop_unread_accessors(written, entry, &mut model);
+    drop_unwritten_gun_keys(written, entry, &mut model);
     for key in written.keys() {
         assert!(
             model.contains_key(key.as_str()) || DISPLAY_GLOBALS.contains(&key.as_str()),

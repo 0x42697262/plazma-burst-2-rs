@@ -56,6 +56,10 @@ pub struct GunRecord {
     pub costupg: f64,
     /// `sou` (`$оТlс0`): the class of the firing sound (game/scripts/sounds.js).
     pub sou: &'static str,
+    /// The script wrote `sou = null` (`gun_sharkgun`, guns.js:1991) rather
+    /// than leaving it `undefined`; both read as no sound
+    /// ([`crate::integration::Gun::has_sound`]).
+    pub is_sound_null: bool,
     /// Horizontal position, `x`, of the `riflestatus` child clip that an
     /// `onmade` script adds (`this.riflestatus=this.addChild(new
     /// MovieClip())`, for example guns.js:2182–2183); see
@@ -622,6 +626,7 @@ fn make_clip(
     gun.clip.scale_x = 1.0;
     gun.clip.scale_y = 1.0;
     gun.clip.visible = true;
+    run_first_frame(class, &mut gun);
     let record = GunRecord {
         class,
         mouse_enabled: true,
@@ -629,6 +634,23 @@ fn make_clip(
     };
     events.push(MapEvent::ClipMade(ClipRef::Gun(at)));
     Ok((gun, record))
+}
+
+/// Shots a `gun_vehgun` clip starts with.
+///
+/// Original: frame 1 of `gun_vehgun`, game/scripts/guns.js:2409–2409
+const VEHGUN_FIRST_SHOTS: f64 = 3.0;
+
+/// The statements of a class's first frame script besides its function
+/// declarations, which installing the clip's frame logic runs once
+/// (`onFrameChanged`, game/scripts/flash.js:930–944): only `gun_vehgun`
+/// has one (`tools/oracle/gun-scripts.test.ts` lists the frame scripts).
+///
+/// Original: frame 1 of `gun_vehgun`, game/scripts/guns.js:2409–2409
+fn run_first_frame(class: &str, gun: &mut Gun) {
+    if class == "gun_vehgun" {
+        gun.shots_left = VEHGUN_FIRST_SHOTS;
+    }
 }
 
 /// `idd`, the two atoms at the gun's offsets with the class's sizes, and

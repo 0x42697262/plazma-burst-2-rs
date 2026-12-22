@@ -319,6 +319,7 @@ pub(crate) fn onmade_gun_sharkgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 0.0;
     gun.has_sound = false;
     record.sou = "";
+    record.is_sound_null = true;
     gun.clip.stat_cursor = 0.0;
     record.cost = 500.0;
     record.costupg = 0.0;

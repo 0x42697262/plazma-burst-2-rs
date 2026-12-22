@@ -84,6 +84,7 @@ pusher counters (`parsed.extra` in the manifest). Walls are the corridor's.
 | fire_plasma | blade, 42 ticks | As fire, `gun_plasmagun` | Plasma (class 5) |
 | fire_heal | blade, 30 ticks | As fire, `gun_defibrillator`, enemy of team 1 at (30,-80) | The defibrillator shocks the enemy: heal_gun_applied 5222–5411 |
 | flare | walk, 2 s | Corridor, player at (0,-80), lamps with a flare at (200,-150), on screen, and (3000,-300), off it | The flare loop of the game loop 41202–41264, captured with `PB2_SCOPE=frame PB2_PLAYER_SCENES=flare` into `target/scenes-frame-flare` |
+| guns_upg0 to guns_upg3 | LoadMap only | Corridor, player at (0,-80), one `gun` of each of the 100 classes of `make_gun_by_class` (frame2.js:8578–8849) in its table order, 15 units apart from x -740, at upgrade 0 to 3 | Every class's `onmade` script (guns.js) and both branches of each upgrade test; sampled with `PB2_LOAD_MAP_CHECKPOINTS=12664 sh tools/oracle/load-map-capture.sh "$PWD/target/load-map-guns" guns_upg0 guns_upg1 guns_upg2 guns_upg3`, committed as fixtures for `replay_load_map` |
 
 The bot kills the player on the fourth tick at 20 and 30 Hz, and the game
 leaves the gameplay label at tick 35 at 20 Hz, so the bot sequence records
