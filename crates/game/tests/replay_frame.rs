@@ -384,6 +384,7 @@ fn state_slot<'target>(state: &'target mut State, key: &str) -> Option<Slot<'tar
         "key_pick" => Slot::Flag(&mut state.key_pick),
         "$НT1оl" => Slot::Flag(&mut state.key_shift),
         "allow_unlag_fps" => Slot::Flag(&mut state.allow_unlag_fps),
+        "inlag" => Slot::Flag(&mut state.frame_rate.inlag),
         "mp_get_done_hap" => Slot::Flag(&mut state.mp_get_done_hap),
         "mp_mode" => Slot::Flag(&mut state.mp_mode),
         "mp_spectator" => Slot::Flag(&mut state.mp_spectator),
@@ -1038,13 +1039,12 @@ fn recorded_rider(replayed: &Replayed, rider: usize) -> ReplayResult<Value> {
 /// Globals a block names that this crate keeps as display, network or
 /// builtins; each must keep its recorded value, except the display clips
 /// whose changes the block's events reproduce ([`checked_display`]).
-const KEPT: [&str; 22] = [
+const KEPT: [&str; 21] = [
     "globalThis",
     "$1Mpео",
     "mp_ping_last",
     "mp_ping_rl",
     "mp_app",
-    "$HАHcр",
     "timeshiftch",
     "$МHТрMо",
     "vol",

@@ -6,7 +6,7 @@ Each obfuscated identifier of `game/scripts/frame2.js` and the Rust name it gets
 name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks HTML5-only code.
 "In Rust" lists doc comments that cite the identifier as `Original:`.
 
-1237 identifiers.
+1238 identifiers.
 
 ## Functions (209)
 
@@ -222,7 +222,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `mouseMoveHandler` | `mouse_move_handler` | mouseMoveHandler | frame2.js:3808 | MainTimeline.as:7941 | automatic | — |
 | `replace` | `replace` | replace | frame2.js:3633 | MainTimeline.as:7812 | automatic | — |
 
-## Globals (542)
+## Globals (543)
 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
@@ -323,6 +323,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$Hoс1M` | `near_box_bsp_left` | NearBoxBSP_left | frame2.js:10294 | MainTimeline.as:2661 | automatic | — |
 | `$Hoсpе` | `mp_ping_last` | MP_ping_last | frame2.js:2380 | MainTimeline.as:1161 | automatic | — |
 | `$Hp11I` | `upd_weps_i2` | upd_weps_i2 | frame2.js:4114 | MainTimeline.as:1481 | automatic | — |
+| `$HАHcр` | `inlag` | INLAG | frame2.js:2381 | MainTimeline.as:1163 | manual | — |
 | `$HАМММ` | `display_chat` | DISPLAY_CHAT | frame2.js:2416 | MainTimeline.as:1213 | automatic | — |
 | `$HМАрр` | `mp_startbarrels` | MP_startbarrels | frame2.js:1135 | MainTimeline.as:959 | automatic | — |
 | `$HОpcl` | `xx` | xx | frame2.js:4725 | MainTimeline.as:2405 | automatic | — |
