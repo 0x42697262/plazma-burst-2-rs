@@ -1138,9 +1138,9 @@ fn bot_flags(state: &mut State) -> Vec<(&'static str, &mut bool)> {
 }
 
 /// Gun properties this crate does not keep: the clip's fade, visibility,
-/// blending, transform, graphics, children and methods, the sound object and the `CanShoot`
-/// script, which [`load_gun`] reads apart.
-const GUN_ASIDE: [&str; 16] = [
+/// blending, transform, graphics, display data, children and methods, the
+/// sound object and the `CanShoot` script, which [`load_gun`] reads apart.
+const GUN_ASIDE: [&str; 18] = [
     "deadtim",
     "alpha",
     "visible",
@@ -1157,6 +1157,8 @@ const GUN_ASIDE: [&str; 16] = [
     "goto_and_play",
     "graphics",
     "transform",
+    "clearMCInterpolationData",
+    "userData",
 ];
 
 /// Vehicle properties this crate does not keep: its clip and driver.
@@ -1998,6 +2000,7 @@ fn common_keys(label: &str, before: &Value, after: &Value) -> ReplayResult<Value
 /// A projectile field by its snapshot name.
 fn projectile_slots(bullet: &mut pb2_game::atom::Projectile) -> Vec<(&'static str, Slot<'_>)> {
     vec![
+        ("current_frame", Slot::Number(&mut bullet.current_frame)),
         ("lag", Slot::Number(&mut bullet.lag)),
         ("life", Slot::Number(&mut bullet.life)),
         ("maxbulletlife", Slot::Number(&mut bullet.maxbulletlife)),
@@ -2135,6 +2138,11 @@ struct BlockReplay {
     owed: BTreeMap<String, usize>,
     /// Samples by capture directory.
     scenes: BTreeMap<String, usize>,
+    /// Samples not replayed, by reason.
+    skipped: BTreeMap<String, usize>,
+    /// Samples of `PlayerLogic` whose replay failed, with the first
+    /// mismatch or error.
+    failures: Vec<String>,
 }
 
 /// Locals of `PlayerLogic` that live across its blocks, which the
@@ -2474,19 +2482,419 @@ fn replay_update_appearance() -> ReplayResult<()> {
     Ok(())
 }
 
+/// The whole of `PlayerLogic` (frame2.js:33269–37846) for each sampled
+/// tick of every player capture, `target/scenes-blocks` included: every
+/// recorded global and property, the argument (the frame's time stamp)
+/// and the clock are loaded, with the tick's draws between the code
+/// before and after it in the game loop (`player-draws.ts`) and the
+/// world its callees read and its samples do not record
+/// (`replay-values.ts`): the globals and object properties the tick's
+/// first block samples record at entry, else the value a finished
+/// `target/scenes-blocks` capture of the same map holds throughout (the
+/// box grid, settings). Every recorded global and property is compared by
+/// bits. Samples without a clock, with draws the trace does not
+/// attribute, without a world, or running a trigger are counted, never
+/// replayed; a failing sample is listed and fails the test.
+#[test]
+fn replay_player_logic() -> ReplayResult<()> {
+    let replayed = replay_world(33269, WorldCall::PlayerLogic)?;
+    for failure in &replayed.failures {
+        eprintln!("replay_player_logic failed {failure}");
+    }
+    eprintln!(
+        "replay_player_logic: {} passed from {:?}, {} failed, skipped {:?}, events {:?}",
+        replayed.count,
+        replayed.scenes,
+        replayed.failures.len(),
+        replayed.skipped,
+        replayed.owed
+    );
+    assert!(replayed.failures.is_empty(), "PlayerLogic samples failed");
+    assert!(replayed.count > 0, "no PlayerLogic snapshots");
+    Ok(())
+}
+
+/// What [`replay_world`] runs on each sample.
+#[derive(Debug, Clone, Copy)]
+enum WorldCall {
+    /// A block of `PlayerLogic` for the character its sample names.
+    Block(BlockCall),
+    /// The whole of `PlayerLogic` (frame2.js:33269–37846) with its
+    /// argument, the frame's time stamp, for every character in slot
+    /// order.
+    PlayerLogic,
+}
+
 /// Replay a block of `PlayerLogic` whose samples record its callees'
 /// globals: every recorded global is loaded by name, the block runs, and
 /// every global is compared after it.
 fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
+    replay_world(line, WorldCall::Block(call))
+}
+
+/// Number globals `PlayerLogic` names that no replayed block names, by
+/// snapshot name.
+fn player_logic_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
+    vec![
+        ("render_min_x", &mut state.render_min_x),
+        ("render_max_x", &mut state.render_max_x),
+        ("render_min_y", &mut state.render_min_y),
+        ("render_max_y", &mut state.render_max_y),
+        ("regionstotal", &mut state.regionstotal),
+        ("v2", &mut state.v2),
+    ]
+}
+
+/// The fire button's global `$IlMНM` ([`State::is_fire_held`]), which
+/// the names map leaves unnamed.
+const FIRE_HELD: &str = "$IlMНM";
+
+/// Boolean globals `PlayerLogic` names that no replayed block names, by
+/// snapshot name.
+fn player_logic_flags(state: &mut State) -> Vec<(&'static str, &mut bool)> {
+    vec![
+        ("arcade_game_mode", &mut state.arcade_game_mode),
+        ("key_pick", &mut state.key_pick),
+        ("key_grab", &mut state.key_grab),
+        (FIRE_HELD, &mut state.is_fire_held),
+    ]
+}
+
+/// Number lists by snapshot name, searched in this order.
+type NumberList = for<'state> fn(&'state mut State) -> Vec<(&'static str, &'state mut f64)>;
+
+/// Boolean lists by snapshot name, searched in this order.
+type FlagList = for<'state> fn(&'state mut State) -> Vec<(&'static str, &'state mut bool)>;
+
+/// The number global `key` of the blocks or of `PlayerLogic`.
+fn number_slot<'state>(state: &'state mut State, key: &str) -> Option<&'state mut f64> {
+    let lists: [NumberList; 4] = [
+        fire_numbers,
+        death_numbers,
+        bot_numbers,
+        player_logic_numbers,
+    ];
+    let found = lists
+        .into_iter()
+        .find(|list| list(state).iter().any(|(name, _)| *name == key))?;
+    found(state)
+        .into_iter()
+        .find(|(name, _)| *name == key)
+        .map(|(_, slot)| slot)
+}
+
+/// The boolean global `key` of the blocks or of `PlayerLogic`.
+fn flag_slot<'state>(state: &'state mut State, key: &str) -> Option<&'state mut bool> {
+    let lists: [FlagList; 4] = [fire_flags, death_flags, bot_flags, player_logic_flags];
+    let found = lists
+        .into_iter()
+        .find(|list| list(state).iter().any(|(name, _)| *name == key))?;
+    found(state)
+        .into_iter()
+        .find(|(name, _)| *name == key)
+        .map(|(_, slot)| slot)
+}
+
+/// Kill causes and hit classes `PlayerLogic` names, `var` at
+/// frame2.js:4779–4794 and assigned nowhere else: each recorded value
+/// must be the declared one, which this crate keeps as a constant.
+const PLAYER_LOGIC_CONSTANTS: [(&str, f64); 8] = [
+    ("$0НА0o", 0.0),
+    ("$МA1ре", 1.0),
+    ("$OeесA", 2.0),
+    ("$АМeеM", 4.0),
+    ("$НТIТo", 6.0),
+    ("$TрTМM", -11.0),
+    ("$oеAIН", -16.0),
+    ("$оoАсН", -17.0),
+];
+
+/// Whether `key` is a sound source of game/scripts/sounds.js, which
+/// declares one per line as `var name:resource=new resource();` (or
+/// `var name=new resource();`) and makes it with `DefineSoundSource`.
+/// `PlayerLogic` and its callees only pass them to `play_sound` and
+/// `$оp0Нc`; this crate plays them through [`Event::PlaySound`]. Display
+/// only: a replay requires them unchanged.
+fn is_sound_source(key: &str) -> bool {
+    static SOURCES: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+    SOURCES
+        .get_or_init(|| {
+            let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../game/scripts/sounds.js");
+            std::fs::read_to_string(path)
+                .unwrap_or_default()
+                .lines()
+                .filter_map(|line| line.strip_prefix("var "))
+                .filter_map(|declared| declared.split([':', '=']).next())
+                .map(str::to_owned)
+                .collect()
+        })
+        .iter()
+        .any(|source| source == key)
+}
+
+/// The names of a character's sight atoms (`$HeMpс`, frame2.js:7274–7281),
+/// assigned only where declared; this crate reads those atoms by field,
+/// so a replay requires the list unchanged.
+const SIGHT_ATOMS: &str = "sight_atoms";
+
+/// Globals of callees that the world of a `PlayerLogic` sample holds and
+/// no translated function reads, so they are not loaded: the projectile
+/// network id counter `$рМАcOp` (frame2.js:31575, 31583, read only by
+/// network messages), `hurt_nopain`'s switch `$oАlоO` (16275), its
+/// constants `$lТeо0H` and `$lAHНIH` (43805–43806) and its scratch
+/// midpoints (4852, 16489–16492), the badge tables of `inc_badge`
+/// (1257–1298), the debug switch `$p1TоА` (line 8), and `effect`'s slot
+/// limit `$MOcеМ` (4833) and kind table `$oepМ1` (6497) — `hurt_nopain`,
+/// `inc_badge` and `effect` are emitted as events — and the interpolation
+/// samples (25779), which only the redraw reads, to stamp the newest
+/// sample with the draw time and to set `xx` (frame2.js:8000–8003),
+/// neither of which `PlayerLogic`'s samples record.
+const WORLD_UNREAD: [&str; 15] = [
+    "$рМАcOp",
+    "$oАlоO",
+    "$lТeо0H",
+    "$lAHНIH",
+    "$МlHММ",
+    "$1еAIH",
+    "$lMIеТ",
+    "$MO1pе",
+    "$Mp0НM",
+    "$О0oН1",
+    "$0lесp",
+    "$p1TоА",
+    "$MOcеМ",
+    "$oepМ1",
+    "atom_interpolation_samples",
+];
+
+/// Why a sample of `PlayerLogic` is not replayed, or `None`: no clock
+/// (`Date.now()` is read by the death, fire and surroundings blocks and
+/// the samples of `target/player-values` predate the sampler's clock),
+/// draws whose caller the trace does not decide (`player-draws.ts`), or
+/// no capture of its map records the callees' world.
+fn player_logic_skip(sample: &Value) -> ReplayResult<Option<&'static str>> {
+    if !flag(field(sample, "complete")?)? {
+        return Ok(Some("incomplete"));
+    }
+    if field(sample, "clock")?.is_null() {
+        return Ok(Some("no clock"));
+    }
+    if flag(field(sample, "ambiguous")?)? {
+        return Ok(Some("ambiguous draws"));
+    }
+    if field(sample, "world")?.is_null() {
+        return Ok(Some("no world"));
+    }
+    Ok(None)
+}
+
+/// Load one global of a sample by name; `false` when this file loads no
+/// global of that name.
+fn load_global(
+    key: &str,
+    value: &Value,
+    state: &mut State,
+    world: &mut World,
+    locals: &mut BlockLocals,
+    unset_flags: &mut Vec<String>,
+) -> ReplayResult<bool> {
+    match key {
+        "dx" => locals.separation.horizontal = script_value(value)?,
+        "dy" => locals.separation.vertical = script_value(value)?,
+        SEPARATION_DISTANCE => locals.separation.distance = script_value(value)?,
+        "chtotal" => world.chains.chtotal = number(value)?,
+        "effcolor" => {
+            if !is_undefined(value) {
+                state.effcolor = Some(number(value)?);
+            }
+        }
+        "atom_first_position_corrections" => {
+            world.atom_first_position_corrections = list(value, |entry| {
+                Ok(pb2_game::atom_life::PositionCorrection {
+                    atom: number(field(entry, "a")?)?,
+                    position_horizontal: number(field(entry, "position_horizontal")?)?,
+                    position_vertical: number(field(entry, "position_vertical")?)?,
+                })
+            })?;
+        }
+        "near_box_bsp" => {
+            state.spatial.near_box_bsp =
+                list(value, |column| list(column, |row| list(row, box_index)))?;
+        }
+        "near_box_bsp_empty" => state.spatial.near_box_bsp_empty = list(value, box_index)?,
+        "tracep" => state.tracep = box_index(value)?,
+        "doors" => state.doors = list(value, load_door)?,
+        "water_friction" => locals.water_friction = script_value(value)?,
+        "e" => locals.effect_index = script_value(value)?,
+        _ => return load_listed_global(key, value, state, world, unset_flags),
+    }
+    Ok(true)
+}
+
+/// Load a global of the number, boolean and array lists by name; `false`
+/// when none of them holds it. An `undefined` boolean is left as it is
+/// and listed in `unset_flags`.
+fn load_listed_global(
+    key: &str,
+    value: &Value,
+    state: &mut State,
+    world: &mut World,
+    unset_flags: &mut Vec<String>,
+) -> ReplayResult<bool> {
+    if let Some(target) = number_slot(state, key) {
+        *target = number_or_undefined(value)?;
+        return Ok(true);
+    }
+    if let Some(target) = flag_slot(state, key) {
+        if is_undefined(value) {
+            unset_flags.push(key.to_owned());
+        } else {
+            *target = flag(value)?;
+        }
+        return Ok(true);
+    }
+    if let Some((_, target)) = fire_arrays(state, world)
+        .into_iter()
+        .find(|(name, _)| *name == key)
+    {
+        *target = list(value, number)?;
+        return Ok(true);
+    }
+    if let Some((_, target)) = fire_values(world)
+        .into_iter()
+        .find(|(name, _)| *name == key)
+    {
+        *target = list(value, script_value)?;
+        return Ok(true);
+    }
+    if let Some((_, target)) = fire_bools(world).into_iter().find(|(name, _)| *name == key) {
+        *target = list(value, flag)?;
+        return Ok(true);
+    }
+    Ok(false)
+}
+
+/// Load a global only `PlayerLogic`'s samples record; `false` when it is
+/// none of those.
+fn load_player_logic_global(
+    label: &str,
+    key: &str,
+    value: &Value,
+    state: &mut State,
+) -> ReplayResult<bool> {
+    if let Some((_, declared)) = PLAYER_LOGIC_CONSTANTS.iter().find(|(name, _)| *name == key) {
+        assert_eq!(
+            number(value)?.to_bits(),
+            declared.to_bits(),
+            "{label} constant {key}"
+        );
+        return Ok(true);
+    }
+    match key {
+        "regions" | "triggers" | "timers" => {
+            if !value.as_array().is_some_and(Vec::is_empty) {
+                return Err(format!("{label}: {key} are not loaded").into());
+            }
+        }
+        "game" => {
+            state.game_horizontal = number(field(value, "position_horizontal")?)?;
+            state.game_vertical = number(field(value, "position_vertical")?)?;
+        }
+        "darkness" => {
+            state.darkness_alpha = number(field(value, "alpha")?)?;
+            if let Some(shown) = value.get("visible") {
+                state.darkness_visible = flag(shown)?;
+            }
+        }
+        _ if is_sound_source(key) || DISPLAY_GLOBALS.contains(&key) || key == SIGHT_ATOMS => {}
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
+/// The slot in `mens` of the recorded `mc` before `PlayerLogic`: the
+/// element it equals, or `None` for another object (the game loop leaves
+/// a gun of its gun loop in `mc`, frame2.js:40750). `PlayerLogic` reads
+/// `mc` only after it assigns `mc=mens[i]` (33356) to a visible player.
+fn recorded_character_slot(recorded: &Value, mens: Option<&Value>) -> Option<usize> {
+    mens.and_then(Value::as_array)
+        .and_then(|mens| mens.iter().position(|other| other == recorded))
+}
+
+/// The recorded globals with the properties of their guns, characters,
+/// projectiles, barrels and vehicles that only `PlayerLogic`'s callees
+/// name, from the tick's world (`replay-values.ts`), added to each
+/// element; a property the sample records keeps its recorded value.
+fn with_world_objects(input: &Value, objects: &Value) -> ReplayResult<Value> {
+    let mut merged = object(input)?.clone();
+    for (key, extras) in object(objects)? {
+        let Some(elements) = merged.get_mut(key).and_then(Value::as_array_mut) else {
+            continue;
+        };
+        for (element, extra) in elements
+            .iter_mut()
+            .zip(extras.as_array().ok_or("world objects")?)
+        {
+            let Some(fields) = element.as_object_mut() else {
+                continue;
+            };
+            for (property, value) in object(extra)? {
+                fields
+                    .entry(property.clone())
+                    .or_insert_with(|| value.clone());
+            }
+        }
+    }
+    Ok(Value::Object(merged))
+}
+
+/// A character before `PlayerLogic` with its arm clips as after it: the
+/// redraw (frame2.js:7951–8007) and `changed_gun` (19723–19724) place,
+/// turn and scale them, and no simulation code reads them but the psi
+/// blade's `visible` (21845, 34276, 34286, 34871, 35738), which
+/// [`character_json`] still compares from [`Player`].
+fn with_arm_clips_after(before: &Value, after: &Value) -> ReplayResult<Value> {
+    let mut shown = object(before)?.clone();
+    for key in ["arm1", "arm2"] {
+        if let Some(arm) = after.get(key) {
+            shown.insert(key.to_owned(), arm.clone());
+        }
+    }
+    Ok(Value::Object(shown))
+}
+
+/// Replay the samples of `line`: every recorded global is loaded by name,
+/// with the world of a `PlayerLogic` sample, the call runs, and every
+/// recorded global is compared after it. A `PlayerLogic` sample that
+/// [`player_logic_skip`] names, or that runs a trigger, is counted in
+/// [`BlockReplay::skipped`].
+fn replay_world(line: u32, call: WorldCall) -> ReplayResult<BlockReplay> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
-    let mut count = 0_usize;
-    let mut shots = 0_usize;
-    let mut owed = BTreeMap::<String, usize>::new();
-    let mut scenes = BTreeMap::<String, usize>::new();
+    let mut replay = BlockReplay::default();
     for sample in samples(line)? {
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
-        let input = field(field(&sample, "input")?, "globals")?;
-        let output = object(field(field(&sample, "output")?, "globals")?)?;
+        let is_whole = matches!(call, WorldCall::PlayerLogic);
+        if is_whole && let Some(reason) = player_logic_skip(&sample)? {
+            *replay.skipped.entry(reason.to_owned()).or_default() += 1;
+            continue;
+        }
+        let attempt = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            replay_world_sample(&sample, &label, call, &mut queues, &mut replay)
+        }));
+        let failure = match attempt {
+            Ok(Ok(SampleOutcome::Replayed)) => {
+                replay.count += 1;
+                continue;
+            }
+            Ok(Ok(SampleOutcome::Trigger)) => {
+                *replay.skipped.entry("trigger".to_owned()).or_default() += 1;
+                continue;
+            }
+            Ok(Err(error)) if is_whole => error.to_string(),
+            Ok(Err(error)) => return Err(error),
+            Err(payload) if is_whole => panic_text(payload.as_ref()),
+            Err(payload) => std::panic::resume_unwind(payload),
+        };
         let key = (
             field(&sample, "directory")?
                 .as_str()
@@ -2494,355 +2902,8 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
                 .to_owned(),
             field(&sample, "tick")?.as_u64().ok_or("tick")?,
         );
-        let draws = field(&sample, "draws")?;
-        let recorded_draws: VecDeque<f64> = if draws.is_null() {
-            VecDeque::new()
-        } else {
-            list(draws, number)?.into()
-        };
-        *scenes.entry(key.0.clone()).or_default() += 1;
-        let queue = queues.entry(key).or_insert(recorded_draws);
-        let mut state = State::default();
-        let mut world = World::default();
-        world.atom_hash.atom_hash_cell_size = ATOM_HASH_CELL_SIZE;
-        state.lite_phys = flag(field(&sample, "lite")?)?;
-        if let Some(mens) = input.get("mens") {
-            world.mens = list(mens, |recorded| character(&label, recorded))?;
-        }
-        if let Some(guns) = input.get("guns") {
-            world.guns = list(guns, |recorded| load_gun(&label, recorded))?;
-        }
-        if let Some(puls) = input.get("puls") {
-            world.puls = list(puls, |recorded| load_projectile(&label, recorded))?;
-        }
-        if let Some(barrels) = input.get("barrels") {
-            world.barrels = list(barrels, |recorded| {
-                let mut barrel = pb2_game::atom::Barrel::default();
-                load_known(&label, recorded, barrel_slots(&mut barrel))?;
-                Ok(barrel)
-            })?;
-        }
-        if let Some(vehicles) = input.get("vehicles") {
-            world.vehicles = list(vehicles, |recorded| {
-                let mut vehicle = pb2_game::atom::Vehicle::default();
-                load_known(&label, recorded, contact_vehicle_slots(&mut vehicle))?;
-                Ok(vehicle)
-            })?;
-        }
-        let player_index = match input.get("i") {
-            Some(index) => number(index)?,
-            None => number(field(field(input, "mc")?, "idd")?)?,
-        };
-        let mut locals = BlockLocals {
-            water_friction: ScriptValue::Undefined,
-            effect_index: ScriptValue::Undefined,
-            separation: Separation::default(),
-        };
-        let mut unset_flags = Vec::new();
-        for (key, value) in object(input)? {
-            match key.as_str() {
-                "dx" => {
-                    locals.separation.horizontal = script_value(value)?;
-                    continue;
-                }
-                "dy" => {
-                    locals.separation.vertical = script_value(value)?;
-                    continue;
-                }
-                SEPARATION_DISTANCE => {
-                    locals.separation.distance = script_value(value)?;
-                    continue;
-                }
-                _ => {}
-            }
-            if let Some((_, target)) = fire_numbers(&mut state)
-                .into_iter()
-                .find(|(name, _)| name == key)
-            {
-                *target = number_or_undefined(value)?;
-                continue;
-            }
-            if let Some((_, target)) = fire_flags(&mut state)
-                .into_iter()
-                .find(|(name, _)| name == key)
-            {
-                if is_undefined(value) {
-                    unset_flags.push(key.clone());
-                } else {
-                    *target = flag(value)?;
-                }
-                continue;
-            }
-            if let Some((_, target)) = fire_arrays(&mut state, &mut world)
-                .into_iter()
-                .find(|(name, _)| name == key)
-            {
-                *target = list(value, number)?;
-                continue;
-            }
-            if let Some((_, target)) = fire_values(&mut world)
-                .into_iter()
-                .find(|(name, _)| name == key)
-            {
-                *target = list(value, script_value)?;
-                continue;
-            }
-            if let Some((_, target)) = fire_bools(&mut world)
-                .into_iter()
-                .find(|(name, _)| name == key)
-            {
-                *target = list(value, flag)?;
-                continue;
-            }
-            match key.as_str() {
-                "mc" => state.mc = Some(load_character(&label, value, &mut world, player_index)?),
-                "chtotal" => world.chains.chtotal = number(value)?,
-                "effcolor" => {
-                    if !is_undefined(value) {
-                        state.effcolor = Some(number(value)?);
-                    }
-                }
-                "atom_first_position_corrections" => {
-                    world.atom_first_position_corrections = list(value, |entry| {
-                        Ok(pb2_game::atom_life::PositionCorrection {
-                            atom: number(field(entry, "a")?)?,
-                            position_horizontal: number(field(entry, "position_horizontal")?)?,
-                            position_vertical: number(field(entry, "position_vertical")?)?,
-                        })
-                    })?;
-                }
-                "near_box_bsp" => {
-                    state.spatial.near_box_bsp =
-                        list(value, |column| list(column, |row| list(row, box_index)))?;
-                }
-                "near_box_bsp_empty" => state.spatial.near_box_bsp_empty = list(value, box_index)?,
-                "tracep" => state.tracep = box_index(value)?,
-                "doors" => state.doors = list(value, load_door)?,
-                "water_friction" => locals.water_friction = script_value(value)?,
-                "e" => locals.effect_index = script_value(value)?,
-                "game" => {
-                    state.game_horizontal = number(field(value, "position_horizontal")?)?;
-                    state.game_vertical = number(field(value, "position_vertical")?)?;
-                }
-                "guns"
-                | "puls"
-                | "mc2"
-                | "atom_interpolation_samples"
-                | "barrels"
-                | "vehicles"
-                | "target_frame"
-                | "dot_effects" => {}
-                _ if FIRE_UNCHANGED.contains(&key.as_str())
-                    || CALLEE_UNCHANGED.contains(&key.as_str())
-                    || key.starts_with('$') => {}
-                _ => return Err(format!("{label}: unknown global {key}").into()),
-            }
-        }
-        if let Some(subject) = input.get("mc2") {
-            let barrel = input
-                .get("barrels")
-                .and_then(Value::as_array)
-                .and_then(|barrels| barrels.iter().position(|barrel| barrel == subject));
-            state.mc2 = match barrel {
-                Some(position) => Some(Subject::Barrel(position)),
-                None => load_subject(&label, subject, input.get("mens"), &mut world)?,
-            };
-        }
-        let interpolation = world.atoms.ax.len();
-        world.atom_interpolation_samples.resize(interpolation, None);
-        let date_now = number(field(&sample, "clock")?)?;
-        state.draws = std::mem::take(queue);
-        let mut events = Events::default();
-        let made = world.puls.iter().filter(|slot| slot.is_some()).count();
-        let result = call(
-            &mut state,
-            &mut world,
-            &mut events,
-            player_index,
-            date_now,
-            &mut locals,
-        );
-        *queue = std::mem::take(&mut state.draws);
-        result.ok_or_else(|| format!("{label}: the original would throw or run a trigger"))?;
-        if world.puls.iter().filter(|slot| slot.is_some()).count() > made {
-            shots += 1;
-        }
-        for event in &events.0 {
-            let name = format!("{event:?}");
-            let kind = name.split('(').next().unwrap_or_default().to_owned();
-            *owed.entry(kind).or_default() += 1;
-        }
-        let sound = sound_after(input, &events)?;
-        let character_slot = state.mc.ok_or("mc")?;
-        for (key, expected) in output {
-            let before = field(input, key)?;
-            let found_number = fire_numbers(&mut state)
-                .into_iter()
-                .find(|(name, _)| name == key)
-                .map(|(_, value)| *value);
-            let found_flag = fire_flags(&mut state)
-                .into_iter()
-                .find(|(name, _)| name == key)
-                .map(|(_, value)| *value);
-            let found_array = fire_arrays(&mut state, &mut world)
-                .into_iter()
-                .find(|(name, _)| name == key)
-                .map(|(_, values)| hexes(values));
-            let found_values = fire_values(&mut world)
-                .into_iter()
-                .find(|(name, _)| name == key)
-                .map(|(_, values)| Value::Array(values.iter().copied().map(script_json).collect()));
-            let found_bools = fire_bools(&mut world)
-                .into_iter()
-                .find(|(name, _)| name == key)
-                .map(|(_, values)| json!(values));
-            let is_still_unset = unset_flags.contains(key) && is_undefined(expected);
-            let actual = match (
-                found_number,
-                found_flag,
-                found_array,
-                found_values,
-                found_bools,
-            ) {
-                (Some(value), _, _, _, _) => hex_or_undefined(value),
-                (None, Some(_), _, _, _) if is_still_unset => expected.clone(),
-                (None, Some(value), _, _, _) => json!(value),
-                (None, None, Some(values), _, _)
-                | (None, None, None, Some(values), _)
-                | (None, None, None, None, Some(values)) => values,
-                (None, None, None, None, None) => match key.as_str() {
-                    "mc" => character_json(
-                        &label,
-                        before,
-                        expected,
-                        world.mens.get_mut(character_slot).ok_or("mc")?,
-                    )?,
-                    "mens" => Value::Array(
-                        expected
-                            .as_array()
-                            .ok_or("mens")?
-                            .iter()
-                            .zip(before.as_array().ok_or("mens")?)
-                            .zip(world.mens.iter_mut())
-                            .map(|((after, recorded), player)| {
-                                character_json(&label, recorded, after, player)
-                            })
-                            .collect::<ReplayResult<_>>()?,
-                    ),
-                    "guns" => Value::Array(
-                        expected
-                            .as_array()
-                            .ok_or("guns")?
-                            .iter()
-                            .zip(before.as_array().ok_or("guns")?)
-                            .zip(world.guns.iter_mut())
-                            .map(|((after, recorded), gun)| {
-                                produce_aside(&label, recorded, after, &GUN_ASIDE, gun_slots(gun))
-                            })
-                            .collect::<ReplayResult<_>>()?,
-                    ),
-                    "puls" => {
-                        let wanted = expected.as_array().ok_or("puls")?;
-                        world.puls.resize(wanted.len(), None);
-                        Value::Array(
-                            wanted
-                                .iter()
-                                .zip(world.puls.iter_mut())
-                                .map(|(after, bullet)| projectile_json(&label, after, bullet))
-                                .collect::<ReplayResult<_>>()?,
-                        )
-                    }
-                    "mc2" => match state.mc2 {
-                        Some(Subject::Gun(gun)) => produce_aside(
-                            &label,
-                            world_gun_before(input, gun)?,
-                            expected,
-                            &GUN_ASIDE,
-                            gun_slots(world.guns.get_mut(gun).ok_or("gun")?),
-                        )?,
-                        Some(Subject::Character(other)) => character_json(
-                            &label,
-                            expected,
-                            expected,
-                            world.mens.get_mut(other).ok_or("character")?,
-                        )?,
-                        Some(Subject::Barrel(barrel)) => produce_known(
-                            &label,
-                            before,
-                            expected,
-                            barrel_slots(world.barrels.get_mut(barrel).ok_or("barrel")?),
-                        )?,
-                        None => before.clone(),
-                    },
-                    "barrels" => {
-                        produce_list(&label, before, expected, &mut world.barrels, barrel_slots)?
-                    }
-                    "vehicles" => produce_list(
-                        &label,
-                        before,
-                        expected,
-                        &mut world.vehicles,
-                        contact_vehicle_slots,
-                    )?,
-                    "doors" => Value::Array(state.doors.iter().map(door_json).collect()),
-                    "last_channel" => {
-                        sound.map_or_else(|| before.clone(), |sound| hex(sound.channel))
-                    }
-                    "smod" => sound.map_or_else(
-                        || before.clone(),
-                        |sound| hex_or_undefined(sound.right_volume),
-                    ),
-                    "smod2" => sound.map_or_else(
-                        || before.clone(),
-                        |sound| hex_or_undefined(sound.left_volume),
-                    ),
-                    "tracep" => hex(f64::from(u32::try_from(state.tracep)?)),
-                    "water_friction" => script_json(locals.water_friction),
-                    "e" => script_json(locals.effect_index),
-                    "dx" => script_json(locals.separation.horizontal),
-                    "dy" => script_json(locals.separation.vertical),
-                    SEPARATION_DISTANCE => script_json(locals.separation.distance),
-                    "target_frame" => gui_frame(&events).map_or_else(|| before.clone(), hex),
-                    "dot_effects" => gui_frame(&events).map_or_else(
-                        || before.clone(),
-                        |frame| json!(frame.to_bits() == DOT_FRAME.to_bits()),
-                    ),
-                    EFFECT_KINDS => common_keys(&label, before, expected)?,
-                    "chtotal" => hex(world.chains.chtotal),
-                    "effcolor" => state.effcolor.map_or(json!(["undefined"]), hex),
-                    "atom_interpolation_samples" => {
-                        let mut samples = before.as_array().ok_or("samples")?.clone();
-                        for slot in world.atom_interpolation_samples.iter().skip(samples.len()) {
-                            if slot.is_some() {
-                                return Err(format!("{label}: a new atom has samples").into());
-                            }
-                            samples.push(json!(["undefined"]));
-                        }
-                        Value::Array(samples)
-                    }
-                    "atom_first_position_corrections" => Value::Array(
-                        world
-                            .atom_first_position_corrections
-                            .iter()
-                            .map(|entry| {
-                                json!({
-                                    "a": hex(entry.atom),
-                                    "position_horizontal": hex(entry.position_horizontal),
-                                    "position_vertical": hex(entry.position_vertical),
-                                })
-                            })
-                            .collect(),
-                    ),
-                    "game" | "graphics_3d_front" => match expected.get("num_children") {
-                        Some(children) => with_number(before, "num_children", number(children)?)?,
-                        None => before.clone(),
-                    },
-                    _ => before.clone(),
-                },
-            };
-            compare(&label, key, expected, &actual);
-        }
-        count += 1;
+        queues.remove(&key);
+        replay.failures.push(format!("{label}: {failure}"));
     }
     for ((directory, tick), queue) in &queues {
         assert!(
@@ -2850,12 +2911,423 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
             "{directory} tick {tick} left draws {queue:?}"
         );
     }
-    Ok(BlockReplay {
-        count,
-        shots,
-        owed,
-        scenes,
-    })
+    Ok(replay)
+}
+
+/// What became of a replayed sample.
+#[derive(Debug, Clone, Copy)]
+enum SampleOutcome {
+    /// Replayed and compared.
+    Replayed,
+    /// `PlayerLogic` would run the trigger runner `$pАTIТ`, which is not
+    /// translated.
+    Trigger,
+}
+
+/// The message of a caught panic.
+fn panic_text(payload: &(dyn std::any::Any + Send)) -> String {
+    payload
+        .downcast_ref::<String>()
+        .cloned()
+        .or_else(|| {
+            payload
+                .downcast_ref::<&str>()
+                .map(|text| (*text).to_owned())
+        })
+        .unwrap_or_default()
+}
+
+/// Replay one sample of [`replay_world`].
+fn replay_world_sample(
+    sample: &Value,
+    label: &str,
+    call: WorldCall,
+    queues: &mut BTreeMap<(String, u64), VecDeque<f64>>,
+    replay: &mut BlockReplay,
+) -> ReplayResult<SampleOutcome> {
+    let is_whole = matches!(call, WorldCall::PlayerLogic);
+    let input = field(field(sample, "input")?, "globals")?;
+    let output = object(field(field(sample, "output")?, "globals")?)?;
+    let key = (
+        field(sample, "directory")?
+            .as_str()
+            .ok_or("directory")?
+            .to_owned(),
+        field(sample, "tick")?.as_u64().ok_or("tick")?,
+    );
+    let draws = field(sample, "draws")?;
+    let recorded_draws: VecDeque<f64> = if draws.is_null() {
+        VecDeque::new()
+    } else {
+        list(draws, number)?.into()
+    };
+    let queue = queues.entry(key.clone()).or_insert(recorded_draws);
+    let mut state = State::default();
+    let mut world = World::default();
+    world.atom_hash.atom_hash_cell_size = ATOM_HASH_CELL_SIZE;
+    let mut locals = BlockLocals {
+        water_friction: ScriptValue::Undefined,
+        effect_index: ScriptValue::Undefined,
+        separation: Separation::default(),
+    };
+    let mut unset_flags = Vec::new();
+    if is_whole {
+        for (key, value) in object(field(sample, "world")?)? {
+            let is_loaded = load_global(
+                key,
+                value,
+                &mut state,
+                &mut world,
+                &mut locals,
+                &mut unset_flags,
+            )?;
+            let is_unread = WORLD_UNREAD.contains(&key.as_str())
+                || key == EFFECT_KINDS
+                || is_sound_source(key)
+                || FIRE_UNCHANGED.contains(&key.as_str())
+                || CALLEE_UNCHANGED.contains(&key.as_str());
+            if !is_loaded && !is_unread {
+                return Err(format!("{label}: unknown world global {key}").into());
+            }
+        }
+        unset_flags.clear();
+    }
+    state.lite_phys = flag(field(sample, "lite")?)?;
+    let objects = if is_whole {
+        with_world_objects(input, field(sample, "world_objects")?)?
+    } else {
+        input.clone()
+    };
+    if let Some(mens) = objects.get("mens") {
+        world.mens = list(mens, |recorded| character(label, recorded))?;
+    }
+    if let Some(guns) = objects.get("guns") {
+        world.guns = list(guns, |recorded| load_gun(label, recorded))?;
+    }
+    if let Some(puls) = objects.get("puls") {
+        world.puls = list(puls, |recorded| load_projectile(label, recorded))?;
+    }
+    if let Some(barrels) = objects.get("barrels") {
+        world.barrels = list(barrels, |recorded| {
+            let mut barrel = pb2_game::atom::Barrel::default();
+            load_known(label, recorded, barrel_slots(&mut barrel))?;
+            Ok(barrel)
+        })?;
+    }
+    if let Some(vehicles) = objects.get("vehicles") {
+        world.vehicles = list(vehicles, |recorded| {
+            let mut vehicle = pb2_game::atom::Vehicle::default();
+            load_known(label, recorded, contact_vehicle_slots(&mut vehicle))?;
+            Ok(vehicle)
+        })?;
+    }
+    let player_index = match (call, input.get("i")) {
+        (WorldCall::PlayerLogic, _) => None,
+        (WorldCall::Block(_), Some(index)) => Some(number(index)?),
+        (WorldCall::Block(_), None) => Some(number(field(field(input, "mc")?, "idd")?)?),
+    };
+    for (key, value) in object(input)? {
+        if load_global(
+            key,
+            value,
+            &mut state,
+            &mut world,
+            &mut locals,
+            &mut unset_flags,
+        )? {
+            continue;
+        }
+        if is_whole && load_player_logic_global(label, key, value, &mut state)? {
+            continue;
+        }
+        match (key.as_str(), player_index) {
+            ("mc", Some(index)) => {
+                state.mc = Some(load_character(label, value, &mut world, index)?);
+            }
+            ("mc", None) => state.mc = recorded_character_slot(value, input.get("mens")),
+            ("game", _) => {
+                state.game_horizontal = number(field(value, "position_horizontal")?)?;
+                state.game_vertical = number(field(value, "position_vertical")?)?;
+            }
+            (
+                "guns"
+                | "puls"
+                | "mc2"
+                | "atom_interpolation_samples"
+                | "barrels"
+                | "vehicles"
+                | "target_frame"
+                | "dot_effects",
+                _,
+            ) => {}
+            _ if FIRE_UNCHANGED.contains(&key.as_str())
+                || CALLEE_UNCHANGED.contains(&key.as_str())
+                || (!is_whole && key.starts_with('$')) => {}
+            _ => return Err(format!("{label}: unknown global {key}").into()),
+        }
+    }
+    if let Some(subject) = input.get("mc2") {
+        let barrel = input
+            .get("barrels")
+            .and_then(Value::as_array)
+            .and_then(|barrels| barrels.iter().position(|barrel| barrel == subject));
+        state.mc2 = match barrel {
+            Some(position) => Some(Subject::Barrel(position)),
+            None => load_subject(label, subject, input.get("mens"), &mut world)?,
+        };
+    }
+    let interpolation = world.atoms.ax.len();
+    world.atom_interpolation_samples.resize(interpolation, None);
+    let date_now = number(field(sample, "clock")?)?;
+    let initiator = state.trigger_player_initiator;
+    state.draws = std::mem::take(queue);
+    let mut events = Events::default();
+    let made = world.puls.iter().filter(|slot| slot.is_some()).count();
+    let result = match (call, player_index) {
+        (WorldCall::Block(block), Some(index)) => block(
+            &mut state,
+            &mut world,
+            &mut events,
+            index,
+            date_now,
+            &mut locals,
+        ),
+        (WorldCall::Block(_), None) => return Err(format!("{label}: no character").into()),
+        (WorldCall::PlayerLogic, _) => {
+            let tick_time = number(
+                field(field(sample, "input")?, "args")?
+                    .get(0)
+                    .ok_or("missing tick time")?,
+            )?;
+            pb2_game::player_logic::player_logic(
+                &mut state,
+                &mut world,
+                &mut events,
+                date_now,
+                tick_time,
+            )
+        }
+    };
+    *queue = std::mem::take(&mut state.draws);
+    let is_trigger = is_whole
+        && result.is_none()
+        && state.trigger_player_initiator.to_bits() != initiator.to_bits();
+    if is_trigger {
+        queue.clear();
+        return Ok(SampleOutcome::Trigger);
+    }
+    result.ok_or_else(|| format!("{label}: the original would throw or run a trigger"))?;
+    *replay.scenes.entry(key.0.clone()).or_default() += 1;
+    if world.puls.iter().filter(|slot| slot.is_some()).count() > made {
+        replay.shots += 1;
+    }
+    for event in &events.0 {
+        let name = format!("{event:?}");
+        let kind = name.split('(').next().unwrap_or_default().to_owned();
+        *replay.owed.entry(kind).or_default() += 1;
+    }
+    let sound = sound_after(input, &events)?;
+    let character_slot = state.mc;
+    let game_position = (state.game_horizontal, state.game_vertical);
+    for (key, expected) in output {
+        let before = field(input, key)?;
+        let found_number = number_slot(&mut state, key).map(|value| *value);
+        let found_flag = flag_slot(&mut state, key).map(|value| *value);
+        let found_array = fire_arrays(&mut state, &mut world)
+            .into_iter()
+            .find(|(name, _)| name == key)
+            .map(|(_, values)| hexes(values));
+        let found_values = fire_values(&mut world)
+            .into_iter()
+            .find(|(name, _)| name == key)
+            .map(|(_, values)| Value::Array(values.iter().copied().map(script_json).collect()));
+        let found_bools = fire_bools(&mut world)
+            .into_iter()
+            .find(|(name, _)| name == key)
+            .map(|(_, values)| json!(values));
+        let is_still_unset = unset_flags.contains(key) && is_undefined(expected);
+        let actual = match (
+            found_number,
+            found_flag,
+            found_array,
+            found_values,
+            found_bools,
+        ) {
+            (Some(value), _, _, _, _) => hex_or_undefined(value),
+            (None, Some(_), _, _, _) if is_still_unset => expected.clone(),
+            (None, Some(value), _, _, _) => json!(value),
+            (None, None, Some(values), _, _)
+            | (None, None, None, Some(values), _)
+            | (None, None, None, None, Some(values)) => values,
+            (None, None, None, None, None) => match key.as_str() {
+                "mc" => match (character_slot, is_whole) {
+                    (Some(slot), true) => character_json(
+                        label,
+                        &with_arm_clips_after(
+                            field(input, "mens")?.get(slot).ok_or("mc before")?,
+                            expected,
+                        )?,
+                        expected,
+                        world.mens.get_mut(slot).ok_or("mc")?,
+                    )?,
+                    (Some(slot), false) => character_json(
+                        label,
+                        before,
+                        expected,
+                        world.mens.get_mut(slot).ok_or("mc")?,
+                    )?,
+                    (None, true) => before.clone(),
+                    (None, false) => return Err(format!("{label}: no mc").into()),
+                },
+                "mens" => Value::Array(
+                    expected
+                        .as_array()
+                        .ok_or("mens")?
+                        .iter()
+                        .zip(before.as_array().ok_or("mens")?)
+                        .zip(world.mens.iter_mut())
+                        .map(|((after, recorded), player)| {
+                            let shown = if is_whole {
+                                with_arm_clips_after(recorded, after)?
+                            } else {
+                                recorded.clone()
+                            };
+                            character_json(label, &shown, after, player)
+                        })
+                        .collect::<ReplayResult<_>>()?,
+                ),
+                "guns" => Value::Array(
+                    expected
+                        .as_array()
+                        .ok_or("guns")?
+                        .iter()
+                        .zip(before.as_array().ok_or("guns")?)
+                        .zip(world.guns.iter_mut())
+                        .map(|((after, recorded), gun)| {
+                            produce_aside(label, recorded, after, &GUN_ASIDE, gun_slots(gun))
+                        })
+                        .collect::<ReplayResult<_>>()?,
+                ),
+                "puls" => {
+                    let wanted = expected.as_array().ok_or("puls")?;
+                    world.puls.resize(wanted.len(), None);
+                    Value::Array(
+                        wanted
+                            .iter()
+                            .zip(world.puls.iter_mut())
+                            .map(|(after, bullet)| projectile_json(label, after, bullet))
+                            .collect::<ReplayResult<_>>()?,
+                    )
+                }
+                "mc2" => match state.mc2 {
+                    Some(Subject::Gun(gun)) => produce_aside(
+                        label,
+                        world_gun_before(input, gun)?,
+                        expected,
+                        &GUN_ASIDE,
+                        gun_slots(world.guns.get_mut(gun).ok_or("gun")?),
+                    )?,
+                    Some(Subject::Character(other)) => character_json(
+                        label,
+                        expected,
+                        expected,
+                        world.mens.get_mut(other).ok_or("character")?,
+                    )?,
+                    Some(Subject::Barrel(barrel)) => produce_known(
+                        label,
+                        before,
+                        expected,
+                        barrel_slots(world.barrels.get_mut(barrel).ok_or("barrel")?),
+                    )?,
+                    None => before.clone(),
+                },
+                "barrels" => {
+                    produce_list(label, before, expected, &mut world.barrels, barrel_slots)?
+                }
+                "vehicles" => produce_list(
+                    label,
+                    before,
+                    expected,
+                    &mut world.vehicles,
+                    contact_vehicle_slots,
+                )?,
+                "doors" => Value::Array(state.doors.iter().map(door_json).collect()),
+                "last_channel" => sound.map_or_else(|| before.clone(), |sound| hex(sound.channel)),
+                "smod" => sound.map_or_else(
+                    || before.clone(),
+                    |sound| hex_or_undefined(sound.right_volume),
+                ),
+                "smod2" => sound.map_or_else(
+                    || before.clone(),
+                    |sound| hex_or_undefined(sound.left_volume),
+                ),
+                "tracep" => hex(f64::from(u32::try_from(state.tracep)?)),
+                "water_friction" => script_json(locals.water_friction),
+                "e" => script_json(locals.effect_index),
+                "dx" => script_json(locals.separation.horizontal),
+                "dy" => script_json(locals.separation.vertical),
+                SEPARATION_DISTANCE => script_json(locals.separation.distance),
+                "target_frame" => gui_frame(&events).map_or_else(|| before.clone(), hex),
+                "dot_effects" => gui_frame(&events).map_or_else(
+                    || before.clone(),
+                    |frame| json!(frame.to_bits() == DOT_FRAME.to_bits()),
+                ),
+                EFFECT_KINDS => common_keys(label, before, expected)?,
+                "chtotal" => hex(world.chains.chtotal),
+                "effcolor" => state.effcolor.map_or(json!(["undefined"]), hex),
+                "atom_interpolation_samples" => {
+                    let mut samples = before.as_array().ok_or("samples")?.clone();
+                    for slot in world.atom_interpolation_samples.iter().skip(samples.len()) {
+                        if slot.is_some() {
+                            return Err(format!("{label}: a new atom has samples").into());
+                        }
+                        samples.push(json!(["undefined"]));
+                    }
+                    Value::Array(samples)
+                }
+                "atom_first_position_corrections" => Value::Array(
+                    world
+                        .atom_first_position_corrections
+                        .iter()
+                        .map(|entry| {
+                            json!({
+                                "a": hex(entry.atom),
+                                "position_horizontal": hex(entry.position_horizontal),
+                                "position_vertical": hex(entry.position_vertical),
+                            })
+                        })
+                        .collect(),
+                ),
+                "game" if is_whole => {
+                    let moved = with_number(
+                        &with_number(before, "position_horizontal", game_position.0)?,
+                        "position_vertical",
+                        game_position.1,
+                    )?;
+                    match expected.get("num_children") {
+                        Some(children) => with_number(&moved, "num_children", number(children)?)?,
+                        None => moved,
+                    }
+                }
+                "darkness" if is_whole => {
+                    let mut darkness = with_number(before, "alpha", state.darkness_alpha)?;
+                    if let Some(fields) = darkness.as_object_mut()
+                        && fields.contains_key("visible")
+                    {
+                        fields.insert("visible".to_owned(), json!(state.darkness_visible));
+                    }
+                    darkness
+                }
+                "game" | "graphics_3d_front" => match expected.get("num_children") {
+                    Some(children) => with_number(before, "num_children", number(children)?)?,
+                    None => before.clone(),
+                },
+                _ => before.clone(),
+            },
+        };
+        compare(label, key, expected, &actual);
+    }
+    Ok(SampleOutcome::Replayed)
 }
 
 /// The sound globals `play_sound` (frame2.js:3652–3722) writes: the

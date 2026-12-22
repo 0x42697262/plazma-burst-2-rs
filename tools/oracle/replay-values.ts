@@ -1,10 +1,13 @@
 import { globSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { gunzipSync } from "node:zlib";
+import { parse } from "acorn";
+import { ancestor, full } from "acorn-walk";
 import { deserialize } from "node:v8";
 import assert from "node:assert/strict";
 import { valueCaptures } from "#oracle/captures";
 import { blockCallees } from "#oracle/physics-scope";
+import { playerLogicDraws } from "#oracle/player-draws";
 
 function load(path: string) {
   return deserialize(gunzipSync(readFileSync(path)));
@@ -293,6 +296,155 @@ function blockDraws(directory, line) {
   });
 }
 
+// The first observation of a directory's trace, read by select.
+function observed(directory, select) {
+  const [trace] = globSync(join(directory, "*.pb2trace"));
+  if (!trace) return null;
+  return select(JSON.parse(readFileSync(trace, "utf8").split("\n")[0]));
+}
+
+function mapHash(directory) {
+  return observed(directory, observation => observation.mapHash);
+}
+
+// Lines whose samples in target/scenes-blocks record the globals that
+// PlayerLogic's callees read and PlayerLogic does not name: the blocks
+// from 33949 on and trace_line (18745).
+const worldLines = [33949, 35007, 35427, 35510, 35915, ...laterBlocks.keys(), 18745];
+
+// PlayerLogic's argument and var locals (frame2.js:33269–37846), which
+// the block samples read from its frame: no global of the world.
+let playerLocals;
+function playerLogicLocals() {
+  if (playerLocals) return playerLocals;
+  const program = parse(readFileSync("game/scripts/frame2.js", "utf8"), {
+    ecmaVersion: "latest", locations: true, allowReturnOutsideFunction: true,
+  });
+  let declaration;
+  ancestor(program, { FunctionDeclaration(node) { if (node.loc.start.line === 33269) declaration = node; } });
+  playerLocals = new Set(declaration.params.map(parameter => parameter.name));
+  full(declaration.body, node => {
+    if (node.type === "VariableDeclaration" && node.kind === "var")
+      for (const declarator of node.declarations)
+        if (declarator.id.type === "Identifier") playerLocals.add(declarator.id.name);
+  });
+  return playerLocals;
+}
+
+// The globals PlayerLogic's callees read that its own samples do not
+// record (the box grid, trace scratch, settings, sound and effect state):
+// those that every sample of the world lines, at entry and exit, records
+// with one value in the finished target/scenes-blocks capture of the same
+// map (same mapHash, the directory itself when it is one); a global that
+// changes within that capture is left out. The grid is built only when a
+// map loads (frame2.js:11470–11506), so it is the same in every capture
+// of a map; for the other globals a capture of another directory holds
+// the value of the same scene's script, which tickWorlds overrides with
+// the directory's own samples where it has them.
+const mapWorlds = new Map();
+function mapWorld(directory, playerGlobals) {
+  const hash = mapHash(directory);
+  if (!hash) return null;
+  if (!mapWorlds.has(hash)) {
+    const sources = valueCaptures("target/scenes-blocks").complete.filter(found => mapHash(found) === hash).sort();
+    const source = sources.includes(directory) ? directory : sources[0];
+    mapWorlds.set(hash, source ? {source, values: worldValues(source)} : null);
+  }
+  const found = mapWorlds.get(hash);
+  if (!found) return null;
+  const skipped = new Set([...playerGlobals, ...playerLogicLocals()]);
+  // The reduced physics setting is the sample's own (`lite`), not the source's.
+  const globals = Object.fromEntries([...found.values].filter(([key]) =>
+    !skipped.has(key)).map(([key, value]) => [names.get(key) ?? key, value])
+    .filter(([key]) => key !== "lite_phys"));
+  return {source: found.source, globals};
+}
+
+// The callees' globals at PlayerLogic's entry in each tick of a directory,
+// by tick: for each global PlayerLogic does not name, the entry value of
+// the first world block that records it for the first character the
+// tick's samples reach (blocks of a character run in line order, and the
+// characters in slot order; the first sample of a line in a tick is that
+// of its lowest slot). Code of PlayerLogic before that block may change
+// it, which a replay shows as a mismatch. trace_line (18745) is left out:
+// code before PlayerLogic calls it too. In the same way, `objects` holds,
+// per list PlayerLogic names (guns, mens, puls, barrels, vehicles) and per
+// element, the properties only its callees name (a gun's recoil and
+// projectile settings, a character's defibrillator time …).
+const objectLists = ["guns", "mens", "puls", "barrels", "vehicles"];
+function tickWorlds(inputs, playerGroup) {
+  const skipped = new Set([...playerGroup.globals, ...playerLogicLocals()]);
+  const firsts = new Map();
+  for (const worldLine of worldLines.filter(found => found !== 18745)) {
+    const group = inputs.get(worldLine);
+    if (!group || group.count !== group.pairs.length || group.incomplete) continue;
+    const slotOf = graph => {
+      const index = group.globals.indexOf("i");
+      const value = index >= 0 ? decodeHoles(graph, graph.globals[index])
+        : decodeHoles(graph, graph.globals[group.globals.indexOf("mc")])?.idd;
+      return typeof value === "string" ? Buffer.from(value, "hex").readDoubleBE() : Infinity;
+    };
+    for (const pair of group.pairs) {
+      const order = [slotOf(pair.input), worldLine];
+      if (!firsts.has(pair.tick)) firsts.set(pair.tick, []);
+      firsts.get(pair.tick).push({order, group, graph: pair.input, ordinal: pair.ordinal});
+    }
+  }
+  const worlds = new Map();
+  for (const [tick, found] of firsts) {
+    found.sort((left, right) => left.order[0] - right.order[0] || left.order[1] - right.order[1] ||
+      left.ordinal - right.ordinal);
+    const own = playerGroup.pairs.find(pair => pair.tick === tick);
+    const recorded = own ? holeSample(playerGroup, own.input).globals : {};
+    const globals = {};
+    const objects = {};
+    for (const {group, graph} of found) {
+      for (const [slot, key] of group.globals.entries()) {
+        const name = names.get(key) ?? key;
+        const value = decodeHoles(graph, graph.globals[slot]);
+        if (objectLists.includes(name) && Array.isArray(recorded[name]) && Array.isArray(value) &&
+          value.length === recorded[name].length) {
+          objects[name] ??= recorded[name].map(() => ({}));
+          for (const [index, element] of value.entries()) {
+            const mine = recorded[name][index];
+            if (!element || typeof element !== "object" || !mine || typeof mine !== "object") continue;
+            for (const [property, child] of Object.entries(element))
+              if (!Object.hasOwn(mine, property) && !Object.hasOwn(objects[name][index], property))
+                objects[name][index][property] = child;
+          }
+        }
+        if (skipped.has(key) || Object.hasOwn(globals, name) || name === "lite_phys") continue;
+        if (isState(key, value)) globals[name] = value;
+      }
+    }
+    worlds.set(tick, {globals, objects});
+  }
+  return worlds;
+}
+
+// Obfuscated name to its one value over every sample of the world lines.
+function worldValues(source) {
+  const inputs = load(join(source, "inputs.bin.gz"));
+  const outputs = load(join(source, "expected.bin.gz"));
+  const values = new Map();
+  const varying = new Set();
+  for (const worldLine of worldLines) {
+    const group = inputs.get(worldLine);
+    if (!group) continue;
+    const graphs = [...group.pairs.map(pair => pair.input), ...outputs.get(worldLine).map(result => result.output)];
+    for (const graph of graphs) {
+      for (const [slot, key] of group.globals.entries()) {
+        const value = decodeHoles(graph, graph.globals[slot]);
+        if (!isState(key, value)) continue;
+        const text = JSON.stringify(value);
+        if (values.has(key) && values.get(key) !== text) varying.add(key);
+        values.set(key, text);
+      }
+    }
+  }
+  return new Map([...values].filter(([key]) => !varying.has(key)).map(([key, text]) => [key, JSON.parse(text)]));
+}
+
 // phys_hit's Math.random sites, frame2.js:24477 and 24632.
 function physHitDraws(directory) {
   return siteDraws(directory, [24477, 24632]);
@@ -345,9 +497,11 @@ const fixtureRoot = "crates/game/tests/fixtures";
 // The movement scenes and the scenes with characters, guns and physical
 // elements (maps/test/README.md) are captured into separate roots; the
 // later blocks only into target/scenes-blocks, which may not exist yet.
+// PlayerLogic itself is sampled in every player root, target/scenes-blocks too.
+const playerRoots = ["target/player-values", "target/scenes-player", "target/scenes-fire", "target/scenes-world"];
 const localRoots = laterBlocks.has(line) && !fromPhysics ? ["target/scenes-blocks"]
-  : playerLines.has(line) && !fromPhysics
-    ? ["target/player-values", "target/scenes-player", "target/scenes-fire", "target/scenes-world"]
+  : line === 33269 && !fromPhysics ? [...playerRoots, "target/scenes-blocks"]
+  : playerLines.has(line) && !fromPhysics ? playerRoots
     : ["target/physics-values", "target/scenes-physics"];
 // Committed fixtures are always read; player fixtures hold only player lines.
 const fixtures = globSync(join(fixtureRoot, "*/inputs.bin.gz")).map(path => dirname(path))
@@ -411,7 +565,26 @@ for (const directory of [...fixtures, ...local.complete]) {
       : line === 33949 ? siteDraws(directory, [7261, ...randomSites(33949, 34993)])
       : line === 35510 ? fireDraws(directory)
       : line === 35915 ? surroundingsDraws(directory)
+      : line === 33269 ? observed(directory, playerLogicDraws)
         : laterBlocks.has(line) ? blockDraws(directory, line) : null;
+    if (line === 33269) {
+      const world = mapWorld(directory, group.globals);
+      const ticks = tickWorlds(inputs, group);
+      for (const [index, pair] of group.pairs.entries()) {
+        const result = outputs[index];
+        assert.equal(pair.ordinal, result.ordinal);
+        const tickDraws = draws?.[pair.tick];
+        console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+          complete: group.count === group.pairs.length && !group.incomplete, lite,
+          draws: tickDraws ?? null, ambiguous: tickDraws === null,
+          clock: typeof pair.input.clock === "number" ? hexOf(pair.input.clock) : null,
+          world: world && {...world.globals, ...ticks.get(pair.tick)?.globals},
+          world_objects: ticks.get(pair.tick)?.objects ?? {}, world_source: world?.source ?? null,
+          input: holeSample(group, pair.input), output: holeSample(group, result.output),
+          returned: decodeHoles(result.returned, result.returned.args[0])}));
+      }
+      continue;
+    }
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
