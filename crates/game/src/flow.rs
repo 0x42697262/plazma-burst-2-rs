@@ -43,6 +43,17 @@ pub enum FlowSync {
     Send,
 }
 
+impl FlowSync {
+    /// The script boolean passed as `sync`.
+    pub(crate) fn from_flag(sync: bool) -> Self {
+        if sync {
+            Self::Send
+        } else {
+            Self::Quiet
+        }
+    }
+}
+
 /// `count` drops of effect `kind` at `origin` with `speed`: an armored
 /// bleeding character (`effcolor`) gives sparks. `None` where `effcolor`
 /// names no character, a draw is missing, or `effect` returns `None`.

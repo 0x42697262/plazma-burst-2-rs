@@ -590,7 +590,7 @@ game/scripts/frame2.js	5764	0	5847	$сАТ1О	gen_flakes	names/map.jsonl automat
 game/scripts/frame2.js	5848	0	5981	$cMcМT	think_of_flakes	names/map.jsonl automatic					
 game/scripts/frame2.js	6101	0	6672	$р00Ap	effect	names/map.jsonl automatic	crates/game/src/effect.rs::effect		replay_effect (501 snapshots)		branch only: the NaN test under $p1TоА (frame2.js:6107-6111), declared false at frame2.js:8 and never assigned
 game/scripts/frame2.js	6508	16	6511	onEndReached							
-game/scripts/frame2.js	6674	0	6724	$АATHc	flow_at	names/map.jsonl automatic	crates/game/src/flow.rs::flow_at		replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), the player's blood and broken limbs		
+game/scripts/frame2.js	6674	0	6724	$АATHc	flow_at	names/map.jsonl automatic	crates/game/src/flow.rs::flow_at		replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), the player's blood and broken limbs; replay_physics (the blood of 8 samples), replay_collision (hard landings)		
 game/scripts/frame2.js	6725	0	6741	$HOНОO	dispose_projectile	names/map.jsonl manual	crates/game/src/projectile.rs::dispose_projectile		replay_dispose_projectile (14 snapshots)		
 game/scripts/frame2.js	6744	0	6789	$HeI1с	nextpul	names/map.jsonl automatic	crates/game/src/projectile.rs::nextpul		replay_nextpul (7 snapshots)		
 game/scripts/frame2.js	6793	0	6809	$оpHНI							

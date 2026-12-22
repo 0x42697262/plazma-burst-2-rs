@@ -297,6 +297,38 @@ fn numbers_of(globals: &Value, key: &str) -> ReplayResult<Vec<f64>> {
     list(field(globals, key)?, number)
 }
 
+/// `maxef`, the number of effect slots, by its snapshot name.
+const EFFECT_SLOTS: &str = "$MOcеМ";
+
+/// Fill the globals `flow_at` and `effect` read, which Collision's own
+/// snapshot leaves out, from the first calls of the tick: its hard
+/// landings call `flow_at` (frame2.js:23829–23831, 23956–23958). They
+/// change nothing a call without a flow reads.
+fn load_flow(
+    flows: &BTreeMap<(String, u64), Vec<Value>>,
+    shown: &BTreeMap<(String, u64), Vec<Value>>,
+    key: &(String, u64),
+    state: &mut State,
+) -> ReplayResult<()> {
+    if let Some(flow) = flows.get(key).and_then(|calls| calls.first()) {
+        let globals = field(field(flow, "input")?, "globals")?;
+        state.violence = flag(field(globals, "violence")?)?;
+        state.game_scale = number(field(globals, "game_scale")?)?;
+    }
+    if let Some(effect) = shown.get(key).and_then(|calls| calls.first()) {
+        let globals = field(field(effect, "input")?, "globals")?;
+        let view = field(globals, "game")?;
+        state.game_horizontal = number(field(view, "position_horizontal")?)?;
+        state.game_vertical = number(field(view, "position_vertical")?)?;
+        state.game_scale = number(field(globals, "game_scale")?)?;
+        state.screen_x = number(field(globals, "screen_x")?)?;
+        state.screen_y = number(field(globals, "screen_y")?)?;
+        state.maxef = number(field(globals, EFFECT_SLOTS)?)?;
+        state.plazma_game = flag(field(globals, "plazma_game")?)?;
+    }
+    Ok(())
+}
+
 /// Fill the world and the globals `hurt` and `turn_bone` read.
 fn load_callees(
     callees: &Callees,
@@ -436,6 +468,8 @@ fn replay_collision() -> ReplayResult<()> {
     let mut owed = BTreeMap::<String, usize>::new();
     let hurts = by_tick(&samples(16730)?)?;
     let bones = by_tick(&samples_from(17783, &["physics"])?)?;
+    let flows = by_tick(&samples(6674)?)?;
+    let shown = by_tick(&samples(6101)?)?;
     for row in samples(23609)?.lines() {
         let sample: Value = serde_json::from_str(row)?;
         let label = field(&sample, "label")?
@@ -539,6 +573,7 @@ fn replay_collision() -> ReplayResult<()> {
         let player_index = contact.player_index;
         let character = usize::try_from(player_index.to_string().parse::<u32>()?)?;
         player.idd = player_index;
+        load_flow(&flows, &shown, &key_of(&sample)?, &mut state)?;
         let entry = (state.clone(), player.clone(), contact);
         let mut world = World::default();
         world.mens.resize(character, Player::default());
@@ -1281,7 +1316,7 @@ fn compare_world(label: &str, actual: &World, values: &Value) -> ReplayResult<()
 fn is_replayed_boundary(event: &Event) -> bool {
     matches!(
         event,
-        Event::PlaySound(..) | Event::Effect(..) | Event::RemoveEffect(..) | Event::FlowAt(..)
+        Event::PlaySound(..) | Event::Effect(..) | Event::RemoveEffect(..)
     )
 }
 

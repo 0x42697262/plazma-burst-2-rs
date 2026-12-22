@@ -249,14 +249,14 @@ fn bleed(
     state.effcolor = Some(player_index);
     let first = -3.0 + state.random()? * 6.0;
     let second = -3.0 + state.random()? * 6.0;
-    events.flow_at(
-        state.horizontal_contact,
-        state.vertical_contact,
+    crate::flow::flow_at(
+        state,
+        world,
+        events,
+        (state.horizontal_contact, state.vertical_contact),
         0.0,
-        first,
-        second,
+        (first, second),
         5.0,
-        false,
-    );
-    Some(())
+        crate::flow::FlowSync::Quiet,
+    )
 }

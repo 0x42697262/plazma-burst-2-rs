@@ -287,11 +287,6 @@ pub enum LimbChange {
 pub enum Event {
     /// Sound, horizontal position and vertical position.
     PlaySound(Sound, f64, f64),
-    /// Origin, effect kind, speed, count and network flag of `flow_at`
-    /// (frame2.js:6674–6724, owed): it sends the flow when the flag is set
-    /// and calls [`crate::effect::effect`] per drop, whose `ok2`, slots and
-    /// draws this event does not reproduce.
-    FlowAt(f64, f64, f64, f64, f64, f64, bool),
     /// Horizontal and vertical direction and damage.
     HurtMyPlayer(f64, f64, f64),
     /// Achievement identifier.
@@ -588,26 +583,6 @@ pub struct Events(pub Vec<Event>);
 impl Events {
     pub(crate) fn play_sound(&mut self, sound: Sound, horizontal: f64, vertical: f64) {
         self.0.push(Event::PlaySound(sound, horizontal, vertical));
-    }
-    pub(crate) fn flow_at(
-        &mut self,
-        horizontal: f64,
-        vertical: f64,
-        kind: f64,
-        velocity_horizontal: f64,
-        velocity_vertical: f64,
-        count: f64,
-        local: bool,
-    ) {
-        self.0.push(Event::FlowAt(
-            horizontal,
-            vertical,
-            kind,
-            velocity_horizontal,
-            velocity_vertical,
-            count,
-            local,
-        ));
     }
     pub(crate) fn hurt_my_player(&mut self, horizontal: f64, vertical: f64, damage: f64) {
         self.0
@@ -2040,25 +2015,45 @@ pub fn collision(
                             {
                                 state.effcolor = Some(contact.player_index);
                                 if state.horizontal_contact > 0.0 {
-                                    events.flow_at(
-                                        player.position_horizontal + 20.0,
-                                        player.position_vertical - state.random()? * 80.0,
-                                        0.0,
-                                        -3.0 + state.random()? * 6.0,
-                                        -3.0 + state.random()? * 6.0,
-                                        5.0,
+                                    let origin_horizontal = player.position_horizontal + 20.0;
+                                    let origin_vertical =
+                                        player.position_vertical - state.random()? * 80.0;
+                                    let speed_horizontal = -3.0 + state.random()? * 6.0;
+                                    let speed_vertical = -3.0 + state.random()? * 6.0;
+                                    let sync = crate::flow::FlowSync::from_flag(
                                         state.mp_myid == contact.player_index,
                                     );
+                                    crate::flow::flow_at(
+                                        state,
+                                        world,
+                                        events,
+                                        (origin_horizontal, origin_vertical),
+                                        0.0,
+                                        (speed_horizontal, speed_vertical),
+                                        5.0,
+                                        sync,
+                                    )?;
+                                    player = world.mens.get_mut(character)?;
                                 } else {
-                                    events.flow_at(
-                                        player.position_horizontal - 20.0,
-                                        player.position_vertical - state.random()? * 80.0,
-                                        0.0,
-                                        -3.0 + state.random()? * 6.0,
-                                        -3.0 + state.random()? * 6.0,
-                                        5.0,
+                                    let origin_horizontal = player.position_horizontal - 20.0;
+                                    let origin_vertical =
+                                        player.position_vertical - state.random()? * 80.0;
+                                    let speed_horizontal = -3.0 + state.random()? * 6.0;
+                                    let speed_vertical = -3.0 + state.random()? * 6.0;
+                                    let sync = crate::flow::FlowSync::from_flag(
                                         state.mp_myid == contact.player_index,
                                     );
+                                    crate::flow::flow_at(
+                                        state,
+                                        world,
+                                        events,
+                                        (origin_horizontal, origin_vertical),
+                                        0.0,
+                                        (speed_horizontal, speed_vertical),
+                                        5.0,
+                                        sync,
+                                    )?;
+                                    player = world.mens.get_mut(character)?;
                                 }
                                 if state.mp_mode
                                     && (state.game_mode == FIRST_REDUCED_MODE
@@ -2233,25 +2228,45 @@ pub fn collision(
                             {
                                 state.effcolor = Some(contact.player_index);
                                 if state.vertical_contact < 0.0 {
-                                    events.flow_at(
-                                        player.position_horizontal - 20.0 + state.random()? * 40.0,
-                                        player.position_vertical - 80.0,
-                                        0.0,
-                                        -3.0 + state.random()? * 6.0,
-                                        -3.0 + state.random()? * 6.0,
-                                        5.0,
+                                    let origin_horizontal =
+                                        player.position_horizontal - 20.0 + state.random()? * 40.0;
+                                    let origin_vertical = player.position_vertical - 80.0;
+                                    let speed_horizontal = -3.0 + state.random()? * 6.0;
+                                    let speed_vertical = -3.0 + state.random()? * 6.0;
+                                    let sync = crate::flow::FlowSync::from_flag(
                                         state.mp_myid == contact.player_index,
                                     );
+                                    crate::flow::flow_at(
+                                        state,
+                                        world,
+                                        events,
+                                        (origin_horizontal, origin_vertical),
+                                        0.0,
+                                        (speed_horizontal, speed_vertical),
+                                        5.0,
+                                        sync,
+                                    )?;
+                                    player = world.mens.get_mut(character)?;
                                 } else {
-                                    events.flow_at(
-                                        player.position_horizontal - 20.0 + state.random()? * 40.0,
-                                        player.position_vertical - 10.0,
-                                        0.0,
-                                        -3.0 + state.random()? * 6.0,
-                                        -3.0 + state.random()? * 6.0,
-                                        5.0,
+                                    let origin_horizontal =
+                                        player.position_horizontal - 20.0 + state.random()? * 40.0;
+                                    let origin_vertical = player.position_vertical - 10.0;
+                                    let speed_horizontal = -3.0 + state.random()? * 6.0;
+                                    let speed_vertical = -3.0 + state.random()? * 6.0;
+                                    let sync = crate::flow::FlowSync::from_flag(
                                         state.mp_myid == contact.player_index,
                                     );
+                                    crate::flow::flow_at(
+                                        state,
+                                        world,
+                                        events,
+                                        (origin_horizontal, origin_vertical),
+                                        0.0,
+                                        (speed_horizontal, speed_vertical),
+                                        5.0,
+                                        sync,
+                                    )?;
+                                    player = world.mens.get_mut(character)?;
                                 }
                                 if state.vertical_contact > 0.0 {
                                     if state.mp_mode

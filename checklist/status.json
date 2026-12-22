@@ -325,7 +325,7 @@
   },
   "frame2.js:6674:0": {
     "translated": "crates/game/src/flow.rs::flow_at",
-    "function_checked": "replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), the player's blood and broken limbs"
+    "function_checked": "replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), the player's blood and broken limbs; replay_physics (the blood of 8 samples), replay_collision (hard landings)"
   },
   "frame2.js:3642:0": {
     "translated": "crates/game/src/explosion.rs::dist3_dm",

@@ -964,15 +964,18 @@ fn bleed(
             let atoms = &world.atoms;
             if world.mens.get(player)?.armored < 2.0 {
                 state.effcolor = Some(owner);
-                events.flow_at(
-                    at(&atoms.ax, atom)?,
-                    at(&atoms.ay, atom)?,
+                let origin = (at(&atoms.ax, atom)?, at(&atoms.ay, atom)?);
+                let speed = (at(&atoms.atox, atom)?, at(&atoms.atoy, atom)?);
+                crate::flow::flow_at(
+                    state,
+                    world,
+                    events,
+                    origin,
                     0.0,
-                    at(&atoms.atox, atom)?,
-                    at(&atoms.atoy, atom)?,
+                    speed,
                     1.0,
-                    false,
-                );
+                    crate::flow::FlowSync::Quiet,
+                )?;
             } else {
                 let (horizontal, vertical) = (at(&atoms.ax, atom)?, at(&atoms.ay, atom)?);
                 effect(

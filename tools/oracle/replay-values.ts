@@ -145,24 +145,35 @@ function pushCalls(inputs, outputs, tick) {
 }
 
 // Physics, the constraint solver, the HTML5 atom helpers, hurt and the
-// callees of hurt that the physics captures sample: hurt_nopain, connect
-// and effect.
+// callees of hurt that the physics captures sample: hurt_nopain, connect,
+// effect and flow_at.
 const physicsLines = new Set([25063, 25835, 6900, 6912, 6924, 25011, 25773, 25779, 4649, 16730,
-  16273, 7128, 6101]);
+  16273, 7128, 6101, 6674]);
 
 // effect's draws for the kinds physics calls it with (frame2.js:25478, 25514,
-// 25554): a splash (kind 3, 6225–6236) and metal sparks (kind 8, 6307 and the
-// speed of their typ 4 at 6641–6642). flow_at, which physics sends as an event,
-// calls effect with kinds 0 and 10, and with kind 8 for armored characters, whose
-// draws these sites cannot tell apart; no capture draws at 6307.
-const physicsEffectSites = [6225, 6227, 6230, 6233, 6236, 6307, 6641, 6642];
+// 25554): a splash (kind 3), metal sparks (kind 8), and the blood of flow_at
+// (25550), which calls effect with kinds 0 and 10 and draws for an armored
+// character's sparks at 6707: every site of effect and that of flow_at.
+const physicsEffectSites = [...randomSites(6101, 6672), 6707];
 
 // Draws inside physics: phys_hit's sites, the pain line of hurt, frame2.js:16875,
 // and effect's (physicsEffectSites). The game loop calls physics before
 // player_logic (frame2.js:38462–38489), so a pain or effect line drawn after a draw of player_logic (33902) or of its callee Collision
 // (23829, 23831, 23956, 23958) in the same tick is called from outside physics.
 // A line drawn before physics would stay in the queue and fail the replay.
+// The bullets (28390), which run between physics and player_logic, call
+// effect and flow_at too: their draws stay in the queue after physics, and
+// physicsDrawSites gives the replay the site of each draw to check that
+// only such draws are left.
 function physicsDraws(directory) {
+  return physicsDrawsAndSites(directory)?.map(tick => tick.map(([draw]) => draw)) ?? null;
+}
+
+function physicsDrawSites(directory) {
+  return physicsDrawsAndSites(directory)?.map(tick => tick.map(([, line]) => line)) ?? null;
+}
+
+function physicsDrawsAndSites(directory) {
   const [trace] = globSync(join(directory, "*.pb2trace"));
   if (!trace) return null;
   const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
@@ -171,7 +182,7 @@ function physicsDraws(directory) {
   return observation.ticks.map(tick => {
     const origins = tick.expected.origins;
     const end = origins.findIndex(origin => later.has(site(origin)));
-    return tick.input.draws.filter((_, index) =>
+    return tick.input.draws.map((draw, index) => [draw, site(origins[index])]).filter((_, index) =>
       [24477, 24632].includes(site(origins[index])) ||
       ((site(origins[index]) === 16875 || physicsEffectSites.includes(site(origins[index]))) &&
         (end < 0 || index < end)));
@@ -466,9 +477,11 @@ function physHitDraws(directory) {
 }
 
 // Collision's flow_at arguments, frame2.js:23829, 23831, 23956 and 23958,
-// and the pain lines of the hurt it calls (16875). Physics runs before
-// player_logic, so a pain line drawn before the first draw of player_logic
-// (33902) or of Collision belongs to physics, as in physicsDraws.
+// the draws of that flow_at and its effects (physicsEffectSites), and the
+// pain lines of the hurt it calls (16875). Physics runs before
+// player_logic, so a pain line or effect drawn before the first draw of
+// player_logic (33902) or of Collision belongs to physics, as in
+// physicsDraws.
 function collisionDraws(directory) {
   const [trace] = globSync(join(directory, "*.pb2trace"));
   if (!trace) return null;
@@ -480,7 +493,8 @@ function collisionDraws(directory) {
     const origins = tick.expected.origins;
     const start = origins.findIndex(origin => later.has(site(origin)));
     return tick.input.draws.filter((_, index) => own.has(site(origins[index])) ||
-      (site(origins[index]) === 16875 && start >= 0 && index > start));
+      ((site(origins[index]) === 16875 || physicsEffectSites.includes(site(origins[index]))) &&
+        start >= 0 && index > start));
   });
 }
 
@@ -557,6 +571,7 @@ for (const directory of [...fixtures, ...local.complete]) {
     const grid = staticGlobals(inputs, 10348, []);
     const traced = staticGlobals(inputs, 19660, ["i3"]);
     const ticks = group.pairs.map(pair => pair.tick);
+    const sites = line === 25063 ? physicsDrawSites(directory) : null;
     const draws = line === 25063 ? physicsDraws(directory)
       : line === 16730 ? siteDraws(directory, [16875])
         : line === 16273 ? siteDraws(directory, [...randomSites(16273, 16655), 16688])
@@ -578,7 +593,7 @@ for (const directory of [...fixtures, ...local.complete]) {
       console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick,
         complete: group.count === group.pairs.length && !group.incomplete,
         lite, world: traced && grid && {...traced, ...grid}, calls,
-        draws: draws?.[tick] ?? null, clock: callClock(inputs, pair),
+        draws: draws?.[tick] ?? null, draw_sites: sites?.[tick], clock: callClock(inputs, pair),
         input: holeSample(group, pair.input), output: holeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));
     }

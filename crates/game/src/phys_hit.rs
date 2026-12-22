@@ -643,15 +643,13 @@ pub fn phys_hit(
                         player.lastshot = Hit::Number(state.body_hit);
                         player.lastshotbygun = state.wall_hit;
                         state.effcolor = Some(owner);
-                        events.flow_at(
-                            value(&world.atoms.ax, atom)?,
-                            value(&world.atoms.ay, atom)?,
-                            0.0,
+                        let origin = (value(&world.atoms.ax, atom)?, value(&world.atoms.ay, atom)?);
+                        let speed = (
                             -value(&world.atoms.atox, atom)?,
                             -value(&world.atoms.atoy, atom)?,
-                            3.0,
-                            state.mp_myid == owner,
                         );
+                        let sync = crate::flow::FlowSync::from_flag(state.mp_myid == owner);
+                        crate::flow::flow_at(state, world, events, origin, 0.0, speed, 3.0, sync)?;
                         hurt(state, world, events, owner, DEFAULT_HURT_POWER, date_now)?;
                         if owner == state.mp_myid {
                             events.hurt_my_player(

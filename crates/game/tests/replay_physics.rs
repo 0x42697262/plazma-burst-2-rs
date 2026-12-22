@@ -1214,8 +1214,23 @@ fn merge_objects(caller: &Value, recorded: &Value, key: &str) -> ReplayResult<Op
     Ok(Some(Value::Array(merged)))
 }
 
+/// Lines of `effect` (frame2.js:6101–6672) and `flow_at` (6707) that call
+/// `Math.random`: the bullets, which run after physics in the same tick,
+/// draw there too, so physics may leave such draws in the queue.
+const LATER_EFFECT_SITES: [u64; 33] = [
+    6154, 6155, 6184, 6211, 6212, 6225, 6227, 6230, 6233, 6236, 6253, 6307, 6325, 6358, 6395, 6439,
+    6474, 6620, 6622, 6623, 6628, 6630, 6631, 6636, 6641, 6642, 6649, 6650, 6652, 6656, 6658, 6659,
+    6707,
+];
+
+/// Physics draws first in a tick (frame2.js:38462): its queue holds the
+/// draws at `phys_hit`'s sites and the pain line, and those at the sites of
+/// `effect` and `flow_at` before `player_logic`'s first. The bullets
+/// (28390) run between them and call `effect` too: a sample may leave
+/// those of its draws, at [`LATER_EFFECT_SITES`] only.
 #[test]
 fn replay_physics() -> ReplayResult<()> {
+    let mut later_flows = 0_usize;
     let mut breaks = 0_usize;
     let mut count = 0_usize;
     let mut owed = BTreeMap::<String, usize>::new();
@@ -1309,11 +1324,24 @@ fn replay_physics() -> ReplayResult<()> {
             date_now,
         )
         .ok_or_else(|| format!("{label} missing object, geometry or random draw"))?;
+        let sites = match sample.get("draw_sites") {
+            Some(recorded) => list(recorded, |site| {
+                site.as_u64()
+                    .ok_or_else(|| "draw site is not a line".into())
+            })?,
+            None => Vec::new(),
+        };
+        let left = sites
+            .get(sites.len().saturating_sub(state.draws.len())..)
+            .ok_or("fewer sites than draws")?;
         assert!(
-            state.draws.is_empty(),
-            "{label} left draws {:?}",
+            left.iter().all(|site| LATER_EFFECT_SITES.contains(site)),
+            "{label} left draws {:?} at {left:?}",
             state.draws
         );
+        if !state.draws.is_empty() {
+            later_flows += 1;
+        }
         for event in &events.0 {
             let name = format!("{event:?}");
             let kind = name.split('(').next().unwrap_or_default().to_owned();
@@ -1359,7 +1387,7 @@ fn replay_physics() -> ReplayResult<()> {
     assert!(count > 0, "no physics snapshots");
     eprintln!(
         "replay_physics: {count} samples, {breaks} limb breaks skipped, \
-         owed events {owed:?}"
+         {later_flows} with effect draws of the bullets left, owed events {owed:?}"
     );
     Ok(())
 }
@@ -1669,7 +1697,7 @@ fn hurt_points(state: &mut State) -> [(&'static str, &mut f64); 4] {
 /// `chtotal` or `atotal`, which `connect` and `create_point` read:
 /// `connect` adds every constraint at the end (frame2.js:7131), so
 /// `chtotal` is the length of `chdef` (the `connect` samples agree), and
-/// `atotal` is the length of `ax`. `flow_at` stays an event.
+/// `atotal` is the length of `ax`.
 #[test]
 fn replay_hurt_nopain() -> ReplayResult<()> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();

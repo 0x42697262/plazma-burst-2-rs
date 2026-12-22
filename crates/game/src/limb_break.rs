@@ -279,9 +279,7 @@ fn character_mut(world: &mut World, index: f64) -> Option<&mut Player> {
 /// for `make_dying`. `None` where the original reads a missing character,
 /// atom or constraint, writes outside an array, or a draw is missing.
 ///
-/// `flow_at` (frame2.js:6674) is not translated; it is emitted as an
-/// event in call order. The part clips go to the display as
-/// [`Event::LimbDisplay`].
+/// The part clips go to the display as [`Event::LimbDisplay`].
 ///
 /// Original: `$IHcоТ`, game/scripts/frame2.js:16273–16655
 /// Flash: `Hurt_nopain`, `flash/pb2_re34_fla/MainTimeline.as:16083`

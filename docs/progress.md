@@ -88,7 +88,7 @@ Scripts with the most translated lines first; the rest are not started.
 | `math_abs` | `$сTpНО` frame2.js:5443–5448 | replay_math_abs (22 snapshots) |
 | `math_pow2` | `$T0oМp` frame2.js:5450–5453 | replay_math_pow2 (106 snapshots) |
 | `effect` | `$р00Ap` frame2.js:6101–6672 | replay_effect (501 snapshots) |
-| `flow_at` | `$АATHc` frame2.js:6674–6724 | replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), the player's blood and broken limbs |
+| `flow_at` | `$АATHc` frame2.js:6674–6724 | replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), the player's blood and broken limbs; replay_physics (the blood of 8 samples), replay_collision (hard landings) |
 | `dispose_projectile` | `$HOНОO` frame2.js:6725–6741 | replay_dispose_projectile (14 snapshots) |
 | `nextpul` | `$HeI1с` frame2.js:6744–6789 | replay_nextpul (7 snapshots) |
 | `dist2_d` | `$НOНОН` frame2.js:6896–6899 | replay_dist2_d (53 snapshots) |
