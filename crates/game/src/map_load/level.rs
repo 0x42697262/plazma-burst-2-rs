@@ -40,6 +40,8 @@ pub enum ClipRef {
     /// `undefined`, the value of `mc` before anything is assigned.
     #[default]
     Undefined,
+    /// `mens[index]`, a character clip.
+    Character(usize),
     /// `doors[index]`.
     Door(usize),
     /// The switch clip of `regions[index]`.
@@ -390,6 +392,8 @@ pub struct Level {
     pub mc: ClipRef,
     /// Vehicle records by vehicle index.
     pub vehicles: Vec<VehicleRecord>,
+    /// Character records by player index, beside [`crate::atom::World::mens`].
+    pub characters: Vec<crate::map_load::character::CharacterRecord>,
     /// `$MММA0l`: the door indices in order (frame2.js:11585–11588).
     pub door_order: Vec<f64>,
     /// `near_box_bsp`'s grid was made: `near_box_bsp_stepsize` and the

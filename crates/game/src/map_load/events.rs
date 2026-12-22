@@ -6,7 +6,7 @@ use crate::map_load::level::ClipRef;
 use alloc::vec::Vec;
 
 /// One loader event, in the order the original performs it.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, PartialEq)]
 pub enum MapEvent {
     /// `Mouse.hide()` or `Mouse.show()` (frame2.js:10592–10595).
     MouseVisible(bool),
@@ -57,5 +57,34 @@ pub enum MapEvent {
         index: f64,
         /// Its `x`, `y`, `w` and `h`.
         values: [f64; 4],
+    },
+    /// An event of a simulation function the loader calls, such as
+    /// `redraw_psi` or `spawn_player_immediately`.
+    Simulation(crate::contact::Event),
+    /// A character clip shows frame 2 and hides the blood on its toe
+    /// (frame2.js:7837–7839).
+    CharacterFrame(f64),
+    /// A character clip hides the second line of its label
+    /// (frame2.js:8233).
+    CharacterLabelHidden(f64),
+    /// The debugging NaN watch on a character's `x`, `y` and two other
+    /// properties (frame2.js:7704–7710); `$p1TоА` is never set, so this is
+    /// a dead candidate.
+    CharacterNanTracking(f64),
+    /// `mc.$Hpc1е(blending)` (frame2.js:7577–7590): the blending of the
+    /// clips on both lower arms of a character.
+    ArmBlending {
+        /// The character's index.
+        character: usize,
+        /// The blending mode.
+        blending: crate::map_load::char_props::Blending,
+    },
+    /// `update_player_color_sp(mc, i3)` (`$0cТeо`, frame2.js:2654–2683)
+    /// in single player: the part clips' color filters of skin `skin`.
+    SkinColors {
+        /// The character's index.
+        character: usize,
+        /// The skin, the global `i3`.
+        skin: f64,
     },
 }

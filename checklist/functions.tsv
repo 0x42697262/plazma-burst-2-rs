@@ -461,7 +461,7 @@ game/scripts/frame2.js	584	0	616
 game/scripts/frame2.js	619	0	631								
 game/scripts/frame2.js	660	0	676	$HАсТA							
 game/scripts/frame2.js	692	0	702	$сМсlc	find_custom_image_object	names/map.jsonl automatic					
-game/scripts/frame2.js	703	0	719	$Нecрl	int	names/map.jsonl automatic					
+game/scripts/frame2.js	703	0	719	$Нecрl	int	names/map.jsonl automatic	crates/game/src/map_load/second_pass.rs::int		replay_load_map (28 maps at frame2.js:12664, the char attribute of each character)		
 game/scripts/frame2.js	721	0	872	$TepоA							
 game/scripts/frame2.js	754	0	780	$HАсТA							
 game/scripts/frame2.js	806	0	856	$HАсТA							
@@ -612,7 +612,7 @@ game/scripts/frame2.js	7128	0	7190	$0pHАс	connect	names/map.jsonl automatic	cr
 game/scripts/frame2.js	7191	0	7209	$loсАТ	re_connect	names/map.jsonl automatic	crates/game/src/reconnect.rs::re_connect		replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), 48 constraints joined anew		
 game/scripts/frame2.js	7210	0	7257	$ТTTTH	set_player_scale	names/map.jsonl automatic					
 game/scripts/frame2.js	7259	0	7262	$MОTHА	random_element	names/map.jsonl manual	crates/game/src/physics.rs::random_element				
-game/scripts/frame2.js	7283	0	8238	$cНе0I							
+game/scripts/frame2.js	7283	0	8238	$cНе0I	create_player	names/map.jsonl manual	crates/game/src/map_load/create_player.rs::create_player		replay_load_map (28 maps at frame2.js:12664: every character property, atom and constraint, through load_map)		branch only: the health accessor in the else of if(1) (frame2.js:7324-7351), the io accessor under if(false) (7630-7650) and TrackNaNProperty under $p1TоА (7704-7710), a let never set true
 game/scripts/frame2.js	7328	0	7331								
 game/scripts/frame2.js	7332	0	7349								
 game/scripts/frame2.js	7389	11	7405	$еНеOo							

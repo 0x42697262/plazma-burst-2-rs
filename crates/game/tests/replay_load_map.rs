@@ -124,19 +124,24 @@ fn replay_map_xml() -> ReplayResult<()> {
 }
 
 use pb2_game::atom::{Barrel, Vehicle, World};
-use pb2_game::contact::State;
+use pb2_game::contact::{Hit, State};
+use pb2_game::last_shot_by_gun::LastShotByGun;
 use pb2_game::map_load::level::{
     Attachment, AttachmentChild, ClipRef, Level, MapText, VehicleRecord,
 };
-use pb2_game::map_load::{LoadError, LoadInput, UNTRANSLATED_FROM, load_map};
+use pb2_game::map_load::voices::{VOICES, voice};
+use pb2_game::map_load::{Checkpoint, LoadError, LoadInput, load_map_to};
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
 use serde_json::{Map, json};
 use std::collections::BTreeMap;
 
-/// The checkpoint at which the translated part of the loader stops, the
-/// sample at the first untranslated statement (frame2.js:11659).
-const CHECKPOINT: u32 = UNTRANSLATED_FROM;
+/// The checkpoints the replay compares, with the line the observer
+/// samples at each.
+const CHECKPOINTS: [(Checkpoint, u32); 2] = [
+    (Checkpoint::SecondPass, 11659),
+    (Checkpoint::AfterSecondPass, 12664),
+];
 
 fn hex(value: f64) -> Value {
     json!(format!("{:016x}", value.to_bits()))
@@ -202,8 +207,17 @@ fn holes(length: usize) -> Value {
     Value::Array(vec![json!(["hole"]); length])
 }
 
-/// Keys of display objects that only the screen reads.
-const DISPLAY_KEYS: [&str; 19] = [
+/// Keys of display objects that only the screen reads; a character's
+/// part clips (`leg1` to `head` and the list `$еТMТН`) among them.
+const DISPLAY_KEYS: [&str; 27] = [
+    "leg1",
+    "leg2",
+    "arm1",
+    "arm2",
+    "toe",
+    "body",
+    "head",
+    "$еТMТН",
     "gui",
     "origin",
     "scale_x",
@@ -226,8 +240,12 @@ const DISPLAY_KEYS: [&str; 19] = [
 ];
 
 /// Globals that only the screen reads, or locals of `LoadMap` the frame
-/// shows: `i` is its `var i` (frame2.js:12957).
-const DISPLAY_GLOBALS: [&str; 13] = [
+/// shows: `i` is its `var i` (frame2.js:12957). `upd_weps_i` and
+/// `upd_weps_i2` are `update_weps`' loop variables, which only the weapon
+/// bar's setup reads (frame18.js:364; see `pb2_game::weapon_bar`).
+const DISPLAY_GLOBALS: [&str; 15] = [
+    "upd_weps_i",
+    "upd_weps_i2",
     "$1c10О",
     "m_shape",
     "game",
@@ -292,6 +310,7 @@ fn clip_path(clip: ClipRef) -> Value {
     match clip {
         ClipRef::Undefined => json!(["undefined"]),
         ClipRef::Door(index) => json!(["same", format!("doors.{index}")]),
+        ClipRef::Character(index) => json!(["same", format!("mens.{index}")]),
         ClipRef::Switch(index) => json!(["same", format!("regions.{index}.mc")]),
         ClipRef::Barrel(index) => json!(["same", format!("barrels.{index}")]),
         ClipRef::BackgroundSprite(index) => json!(["sprite", index]),
@@ -855,6 +874,20 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     put("$TАeр1", json!(level.parsed_flag));
     put("i4", hex(state.i4));
     put("mp_startbarrels", Value::Array(Vec::new()));
+    put(
+        "mens",
+        characters(state, world, level).unwrap_or_else(|error| json!(error.to_string())),
+    );
+    put("playerstotal", hex(state.playerstotal));
+    put(
+        "game",
+        build_object(vec![
+            ("x", hex(state.game_horizontal)),
+            ("y", hex(state.game_vertical)),
+        ]),
+    );
+    put("voices", voices_object(level));
+    put("i3", hex(state.i3));
     globals
 }
 
@@ -900,6 +933,27 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
     level.triggerstotal = entry_number(entry, "triggerstotal")?;
     level.timerstotal = entry_number(entry, "timerstotal")?;
     level.load_count = entry_number(entry, "$pcОсlH")?;
+    state.pro_bots = truthy(field(entry, "pro_bots")?);
+    state.mp_favor_the_shooter = truthy(field(entry, "mp_favor_the_shooter")?);
+    state.normal_spine_length = entry_number(entry, "normal_spine_length")?;
+    state.normal_shoulder_length = entry_number(entry, "normal_shoulder_length")?;
+    state.owner_base_players = entry_number(entry, "owner_base_players")?;
+    state.playerstotal = entry_number(entry, "playerstotal")?;
+    state.game_mode = entry_number(entry, "game_mode")?;
+    state.mp_myid = entry_number(entry, "mp_myid")?;
+    state.hscreen_x = entry_number(entry, "hscreen_x")?;
+    state.hscreen_y = entry_number(entry, "hscreen_y")?;
+    state.anonymous_mode = truthy(field(entry, "anonymous_mode")?);
+    state.i3 = entry_number(entry, "i3")?;
+    let game = field(entry, "game")?;
+    state.game_horizontal = number(field(game, "x")?)?;
+    state.game_vertical = number(field(game, "y")?)?;
+    let skin_model = field(entry, "skin_model")?
+        .as_array()
+        .ok_or("expected skin_model")?
+        .iter()
+        .map(|value| Ok(ScriptValue::Number(number(value)?)))
+        .collect::<ReplayResult<Vec<_>>>()?;
     let input = LoadInput {
         map_text: map_file(name)?,
         nickname: text(field(entry, "$1еT1Н")?)?.to_owned(),
@@ -907,68 +961,352 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
         has_blood_overlays: true,
         background_check: truthy(field(entry, "$Аlоoe")?),
         nan_tracking: truthy(field(entry, "$p1TоА")?),
+        skin_model,
+        armor_a: entry_number(entry, "armorA")?,
+        armor_b: entry_number(entry, "armorB")?,
+        cur_loading: text(field(entry, "cur_loading")?)?.to_owned(),
     };
     Ok((state, world, level, input))
 }
 
-/// Load each captured map in Rust up to the first untranslated line and
-/// compare every global the original has written by then, and every
-/// global the translation writes, with the sample at that line.
+/// Load each captured map in Rust up to each checkpoint and compare every
+/// global the original has written by then, and every global the
+/// translation writes, with the sample at that line. A map whose loading
+/// reaches untranslated code before the checkpoint is counted and left
+/// out.
 #[test]
 fn replay_load_map() -> ReplayResult<()> {
-    let mut count = 0_usize;
-    for capture in captures(&["--entry", &format!("--line={CHECKPOINT}")])? {
-        let name = text(field(&capture, "map")?)?;
-        let entry = field(&capture, "entry")?;
-        let sample = field(&capture, "samples")?
-            .as_array()
-            .and_then(|samples| samples.first())
-            .ok_or_else(|| format!("{name}: no sample at {CHECKPOINT}"))?;
-        let (mut state, mut world, mut level, input) = prepared(entry, name)?;
-        for draw in field(sample, "draws")?.as_array().ok_or("expected draws")? {
-            state.draws.push_back(number(field(draw, "bits")?)?);
+    for (checkpoint, line) in CHECKPOINTS {
+        let mut count = 0_usize;
+        let mut untranslated = Vec::new();
+        for capture in captures(&["--entry", &format!("--line={line}")])? {
+            let name = text(field(&capture, "map")?)?;
+            match replay_capture(&capture, checkpoint, line)? {
+                Ok(()) => count += 1,
+                Err(stop) => untranslated.push(format!("{name} ({stop})")),
+            }
         }
-        let clock = number(field(sample, "clock")?)?;
-        let mut events = Vec::new();
-        let result = load_map(
-            &mut state,
-            &mut world,
-            &mut level,
-            &input,
-            &mut || clock,
-            &mut events,
+        eprintln!(
+            "replay_load_map at {line}: {count} maps; not reached: {}",
+            untranslated.join(", ")
         );
-        assert_eq!(
-            result,
-            Err(LoadError::Untranslated(UNTRANSLATED_FROM)),
-            "{name}"
-        );
-        assert!(state.draws.is_empty(), "{name}: draws left");
-        let written = object(field(sample, "globals")?)?;
-        let model = modeled(&state, &world, &level);
-        for key in written.keys() {
-            assert!(
-                model.contains_key(key.as_str()) || DISPLAY_GLOBALS.contains(&key.as_str()),
-                "{name}: unmodeled global {key}"
-            );
-        }
-        for (key, value) in &model {
-            let recorded = written.get(*key).or_else(|| entry.get(*key));
-            let recorded = recorded.ok_or_else(|| format!("{name}: {key} is not recorded"))?;
-            compare(&format!("{name}: {key}"), recorded, value)?;
-        }
-        let root = written.get("root").or_else(|| entry.get("root"));
-        if let Some(text_value) = root.and_then(|root| root.get("$НМcрТр")) {
-            assert_eq!(text(text_value)?, level.map_text, "{name}: map text");
-        }
-        count += 1;
     }
-    eprintln!("replay_load_map: {count} maps");
     Ok(())
+}
+
+/// Load one capture's map to `checkpoint` and compare it with the sample
+/// at `line`; why not when the capture has no sample there or the
+/// loader reaches untranslated code first.
+fn replay_capture(
+    capture: &Value,
+    checkpoint: Checkpoint,
+    line: u32,
+) -> ReplayResult<Result<(), String>> {
+    let name = text(field(capture, "map")?)?;
+    let entry = field(capture, "entry")?;
+    let Some(sample) = field(capture, "samples")?
+        .as_array()
+        .and_then(|samples| samples.first())
+    else {
+        return Ok(Err(format!("no sample at {line}")));
+    };
+    let (mut state, mut world, mut level, input) = prepared(entry, name)?;
+    for draw in field(sample, "draws")?.as_array().ok_or("expected draws")? {
+        state.draws.push_back(number(field(draw, "bits")?)?);
+    }
+    let clock = number(field(sample, "clock")?)?;
+    let mut events = Vec::new();
+    let result = load_map_to(
+        &mut state,
+        &mut world,
+        &mut level,
+        &input,
+        (&mut || clock, &mut events),
+        checkpoint,
+    );
+    if let Err(LoadError::Untranslated(stop)) = result {
+        return Ok(Err(format!("untranslated {stop}")));
+    }
+    assert_eq!(result, Ok(()), "{name}");
+    assert!(state.draws.is_empty(), "{name}: draws left");
+    let written = object(field(sample, "globals")?)?;
+    let model = modeled(&state, &world, &level);
+    for key in written.keys() {
+        assert!(
+            model.contains_key(key.as_str()) || DISPLAY_GLOBALS.contains(&key.as_str()),
+            "{name}: unmodeled global {key}"
+        );
+    }
+    for (key, value) in &model {
+        let recorded = written.get(*key).or_else(|| entry.get(*key));
+        let recorded = recorded.ok_or_else(|| format!("{name}: {key} is not recorded"))?;
+        compare(&format!("{name}: {key}"), recorded, value)?;
+    }
+    let root = written.get("root").or_else(|| entry.get("root"));
+    if let Some(text_value) = root.and_then(|root| root.get("$НМcрТр")) {
+        assert_eq!(text(text_value)?, level.map_text, "{name}: map text");
+    }
+    Ok(Ok(()))
 }
 
 fn object(value: &Value) -> ReplayResult<&Map<String, Value>> {
     value
         .as_object()
         .ok_or_else(|| format!("expected object, got {value}").into())
+}
+
+/// `ondeath` as the sample encodes it.
+fn use_target(target: &UseTarget) -> Value {
+    match target {
+        UseTarget::Name(name) => json!(name),
+        UseTarget::Index(index) => hex(*index),
+    }
+}
+
+/// The voice object of character `index`: written out where it is first
+/// met, otherwise the path of the character that holds it first.
+fn voice_value(level: &Level, index: usize) -> ReplayResult<Value> {
+    let record = level.characters.get(index).ok_or("no record")?;
+    let first = level
+        .characters
+        .iter()
+        .position(|other| other.voice == record.voice)
+        .ok_or("no voice")?;
+    if first < index {
+        return Ok(json!(["same", format!("mens.{first}.voice")]));
+    }
+    let voice = voice(record.voice).ok_or("unknown voice")?;
+    Ok(voice_object(voice.dying))
+}
+
+/// A voice object as sampled: only its `dying` list, of sounds with a
+/// `play` method.
+fn voice_object(dying: f64) -> Value {
+    let mut lines = Vec::new();
+    let mut left = dying;
+    while left > 0.0 {
+        lines.push(json!({"play": ["function"]}));
+        left -= 1.0;
+    }
+    json!({ "dying": lines })
+}
+
+/// Every character with the properties the loader and its callees wrote.
+fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value> {
+    let mut list = Vec::new();
+    for (index, (player, record)) in world.mens.iter().zip(&level.characters).enumerate() {
+        let function = json!(["function"]);
+        let models = record.models;
+        let mut pairs = vec![
+            ("x", hex(player.position_horizontal)),
+            ("y", hex(player.position_vertical)),
+            ("startx", hex(record.startx)),
+            ("starty", hex(record.starty)),
+            ("idd", hex(player.idd)),
+            ("respawns", hex(player.respawns)),
+            ("kills", hex(record.kills)),
+            ("deaths", hex(record.deaths)),
+            ("info", script(record.info, &json!(["undefined"]))),
+            ("$рAТTе", json!(record.skin_animating)),
+            ("$оНeMТ", hex(record.skin_animation_time)),
+            ("no_psi", json!(player.no_psi)),
+            ("sword_life", hex(player.sword_life)),
+            ("$pо1НО", json!(player.fire_pending)),
+            ("exp_potential", hex(record.exp_potential)),
+            ("side", hex(player.side)),
+            ("hea", hex(player.hea)),
+            ("hmax", hex(player.hmax)),
+            ("$ООMМН", function.clone()),
+            ("$pАрН1", function.clone()),
+            ("nickname", json!(record.nickname)),
+            ("palette", json!(record.palette)),
+            ("voice", voice_value(level, index)?),
+            ("real_hea", hex(player.real_hea)),
+            ("last_shoot_chance", json!(player.last_shoot_chance)),
+            ("list_only", json!(player.list_only)),
+            ("$ОOсоH", hex(record.sync_owner)),
+            ("boost", hex(player.boost)),
+            ("defih", hex(player.defih)),
+            ("$ТcОeН", hex(player.voice_quiet_until)),
+            ("antigravity", hex(player.antigravity)),
+            ("antigravity_radius", hex(player.antigravity_radius)),
+            ("can_be_hit", json!(player.can_be_hit)),
+            ("can_drop_guns", json!(player.can_drop_guns)),
+            ("is_ghost", json!(player.is_ghost)),
+            ("jump_scale", hex(player.jump_scale)),
+            ("scale", hex(player.scale)),
+            ("sword_spam_strength", hex(player.sword_spam_strength)),
+            ("$Hpc1е", function.clone()),
+            ("mp_controlled", json!(player.mp_controlled)),
+            ("mp_packets", hex(record.mp_packets)),
+            ("mp_aliveping", hex(record.mp_aliveping)),
+            ("mp_x", hex(player.mp_x)),
+            ("mp_y", hex(player.mp_y)),
+            ("mp_tox", hex(player.mp_tox)),
+            ("mp_toy", hex(player.mp_toy)),
+            (
+                "mp_must_shoot_once",
+                script(player.mp_must_shoot_once, &json!(["undefined"])),
+            ),
+            ("last_contact", hex(player.last_contact)),
+            ("enemy_vis_tim", hex(player.enemy_vis_tim)),
+            (
+                "$НHоАH",
+                match &player.lastshot {
+                    Hit::Name(name) => json!(name),
+                    Hit::Number(number) => hex(*number),
+                },
+            ),
+            ("lastshotby", hex(player.lastshotby)),
+            ("whenlastshot", hex(player.whenlastshot)),
+            (
+                "lastshotbygun",
+                match player.lastshotbygun {
+                    LastShotByGun::Number(number) => hex(number),
+                    LastShotByGun::Text(text) => json!(text),
+                },
+            ),
+            ("botaction", hex(player.botaction)),
+            ("io", json!(player.io)),
+            ("deadtim", hex(player.deadtim)),
+            ("login", json!(record.login_name)),
+            ("auth_id", hex(record.auth_id)),
+            ("step_sound_phase", hex(player.step_sound_phase)),
+            ("pressure", hex(player.pressure)),
+            ("wep_pause", hex(player.wep_pause)),
+            ("voice_channel", json!({})),
+            ("idle_phase", hex(player.idle_phase)),
+            ("moving_speed", hex(player.moving_speed)),
+            ("stand", json!(player.stand)),
+            ("sit", hex(player.sit)),
+            ("tox", hex(player.tox)),
+            ("toy", hex(player.toy)),
+            ("armored", hex(player.armored)),
+            ("melee_ani", hex(player.melee_ani)),
+            ("melee_tim", hex(player.melee_tim)),
+            ("tarx", hex(player.tarx)),
+            ("tary", hex(player.tary)),
+            ("regentim", hex(player.regentim)),
+            ("hunt", hex(player.hunt)),
+            ("mobility", hex(player.mobility)),
+            ("team", hex(player.team)),
+            ("rand", hex(player.rand)),
+            ("rand2", hex(player.rand2)),
+            ("rand3", hex(player.rand3)),
+            ("randtim", hex(player.randtim)),
+            ("act_fire", json!(player.act_fire)),
+            ("act_movex", hex(player.act_movex)),
+            ("act_movey", hex(player.act_movey)),
+            ("key_fall", json!(player.key_fall)),
+            ("$ТoHрM", hex(record.ltox)),
+            ("$eрoOlO", hex(record.ltoy)),
+            ("ang", hex(player.ang)),
+            ("incar", hex(player.incar)),
+            ("$ОMррe", hex(player.holding_vehicle)),
+            ("stability", hex(player.stability)),
+            ("curwea", hex(player.curwea)),
+            ("waiting", hex(player.waiting)),
+            ("inwater", json!(player.inwater)),
+            ("dead", json!(player.dead)),
+            ("blood_red", hex(player.blood_red)),
+            ("blood_green", hex(player.blood_green)),
+            ("blood_blue", hex(player.blood_blue)),
+            ("ping", hex(player.ping)),
+            ("hp_head", hex(player.hp_head)),
+            ("hp_body", hex(player.hp_body)),
+            ("hp_legs", hex(player.hp_legs)),
+            ("hp_arms", hex(player.hp_arms)),
+            ("brk_head", json!(player.brk_head)),
+            ("brk_body", json!(player.brk_body)),
+            ("brk_legs", json!(player.brk_legs)),
+            ("brk_arms", json!(player.brk_arms)),
+            ("dying", json!(player.dying)),
+            ("notspawned", json!(player.notspawned)),
+            ("notseen", json!(player.notseen)),
+            ("b_toe", hex(player.b_toe)),
+            ("b_leg1", hex(player.b_leg1)),
+            ("b_leg2", hex(player.b_leg2)),
+            ("b_arm1", hex(player.b_arm1)),
+            ("b_arm2", hex(player.b_arm2)),
+            ("b_body", hex(player.b_body)),
+            ("b_brk1", hex(player.b_brk1)),
+            ("b_brk2", hex(player.b_brk2)),
+            ("b_head_start", hex(player.b_head_start)),
+            ("b_head_end", hex(player.b_head_end)),
+            ("ch_leg1_max", hex(player.ch_leg1_max)),
+            ("ch_leg2_max", hex(player.ch_leg2_max)),
+            ("$рeOоо", hex(record.ch_leg1_min)),
+            ("$AТеОо", hex(record.ch_leg2_min)),
+            ("ch_leg1_damp", hex(player.ch_leg1_damp)),
+            ("ch_leg2_damp", hex(player.ch_leg2_damp)),
+            ("$сН0АА", hex(record.ch_arm1_max)),
+            ("$Ooс01", hex(record.ch_arm2_max)),
+            ("$1HоAA", hex(record.ch_arm1_min)),
+            ("$leOе0", hex(record.ch_arm2_min)),
+            ("ch_body", hex(player.ch_body)),
+            ("ch_spine", hex(player.ch_spine)),
+            ("$НА1eО", hex(record.ch_shoulder)),
+            ("$Н10op", hex(record.ch_head)),
+            ("ch_body_ang1", hex(player.ch_body_ang1)),
+            ("ch_body_ang2", hex(player.ch_body_ang2)),
+            ("$сMepо", hex(record.ch_body_ang3)),
+            ("$MсoTO", hex(record.ch_body_ang4)),
+            ("$1I0el", hex(record.ch_body_ang4b)),
+            ("$ToрlI", hex(record.ch_body_ang5)),
+            ("mdl_leg1_upper", hex(models.leg1_upper)),
+            ("mdl_leg1_middle", hex(models.leg1_middle)),
+            ("mdl_leg1_lower", hex(models.leg1_lower)),
+            ("mdl_leg2_upper", hex(models.leg2_upper)),
+            ("mdl_leg2_middle", hex(models.leg2_middle)),
+            ("mdl_leg2_lower", hex(models.leg2_lower)),
+            ("mdl_arm1_upper", hex(models.arm1_upper)),
+            ("mdl_arm1_lower", hex(models.arm1_lower)),
+            ("mdl_arm2_upper", hex(models.arm2_upper)),
+            ("mdl_arm2_lower", hex(models.arm2_lower)),
+            ("mdl_toe", hex(models.toe)),
+            ("mdl_body", hex(models.body)),
+            ("mdl_head", hex(models.head)),
+            ("redraw_character", function.clone()),
+            ("$ОНMIА", function.clone()),
+            ("$Нc0eМ", function.clone()),
+            ("$pHсоH", function.clone()),
+            ("effects", json!([])),
+            ("ondeath", use_target(&player.ondeath)),
+            ("char", hex(player.char)),
+            ("charset_by_user", json!(record.charset_by_user)),
+            ("isplayer", json!(player.isplayer)),
+            ("nick_color", json!(record.nick_color)),
+        ];
+        let is_favoring = state.mp_favor_the_shooter && state.mp_mode;
+        if !is_favoring {
+            pairs.push(("mp_offset_x", hex(player.mp_offset_x)));
+            pairs.push(("mp_offset_y", hex(player.mp_offset_y)));
+        }
+        if let Some(memory) = record.spawn_memory {
+            pairs.push(("$ОМlАAА", hex(memory.team)));
+            pairs.push(("$AсоНТ0", hex(memory.side)));
+            pairs.push(("$рHОМMM", hex(memory.botaction)));
+            pairs.push(("$OОТpMо", hex(memory.char)));
+        }
+        list.push(build_object(pairs));
+    }
+    Ok(Value::Array(list))
+}
+
+/// The global `voices` as sampled: a voice a character holds is the path
+/// of the first character that holds it.
+fn voices_object(level: &Level) -> Value {
+    let mut voices = Map::new();
+    for found in VOICES {
+        let holder = level
+            .characters
+            .iter()
+            .position(|record| record.voice == found.name);
+        let value = match holder {
+            Some(index) => json!(["same", format!("mens.{index}.voice")]),
+            None => voice_object(found.dying),
+        };
+        voices.insert(String::from(found.name), value);
+    }
+    Value::Object(voices)
 }

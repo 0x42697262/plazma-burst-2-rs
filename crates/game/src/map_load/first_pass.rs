@@ -118,7 +118,7 @@ fn store(list: &mut Vec<f64>, index: f64, value: f64, line: u32) -> Result<(), L
 /// `push_synonym(uid, id)`: a `#` name is kept with its index.
 ///
 /// Original: `$рlТеlO`, game/scripts/frame2.js:10413–10420
-fn push_synonym(level: &mut Level, uid: &MapText, id: f64) -> Result<(), LoadError> {
+pub(crate) fn push_synonym(level: &mut Level, uid: &MapText, id: f64) -> Result<(), LoadError> {
     if *uid != MapText::Undefined && uid.starts_with('#', 10415)? {
         if let MapText::Text(text) = uid {
             level.synonym_uid.push(text.clone());
