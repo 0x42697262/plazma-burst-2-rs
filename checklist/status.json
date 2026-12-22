@@ -350,5 +350,47 @@
   "frame2.js:5535:0": {
     "translated": "crates/game/src/fps.rs::get_fps",
     "function_checked": "replay_get_fps (24 snapshots, 12 of them with mp_fps 5 after the local player died)"
+  },
+  "frame2.js:15127:0": {
+    "translated": "crates/game/src/map_load/barrel.rs::create_barrel",
+    "function_checked": "replay_load_map (barrel and c24a: 10 barrels, through load_map)"
+  },
+  "frame2.js:14734:0": {
+    "translated": "crates/game/src/map_load/first_pass.rs::add_trigger_action",
+    "function_checked": "replay_load_map (c24a: 2 trigger actions, through load_map)"
+  },
+  "frame2.js:10413:0": {
+    "translated": "crates/game/src/map_load/first_pass.rs::push_synonym"
+  },
+  "frame2.js:20532:0": {
+    "translated": "crates/game/src/map_load/prologue.rs::reset_blood_overlays"
+  },
+  "libs/tools.js:117:18": {
+    "translated": "crates/game/src/map_load/prologue.rs::open_protected_arrays"
+  },
+  "libs/xml.js:10:11": {
+    "translated": "crates/game/src/map_xml/mod.rs::read_xml",
+    "function_checked": "replay_map_xml (every element of the 36 test maps and c24a, key by key)"
+  },
+  "libs/xml.js:171:0": {
+    "translated": "crates/game/src/map_xml/unpack.rs::unpack",
+    "function_checked": "replay_map_xml (c24a, packed)"
+  },
+  "frame2.js:19154:0": {
+    "translated": "crates/game/src/trace_no_doors.rs::trace_line_no_doors",
+    "function_checked": "replay_load_map (four corner traces per box of the 36 test maps and c24a, through load_map)"
+  },
+  "frame2.js:10299:0": {
+    "translated": "crates/game/src/map_load/ledges.rs::add_near_box_bsp",
+    "function_checked": "replay_load_map (every box of the 36 test maps and c24a, through load_map)"
+  },
+  "frame2.js:7283:0": {
+    "translated": "crates/game/src/map_load/create_player.rs::create_player",
+    "function_checked": "replay_load_map (28 maps at frame2.js:12664: every character property, atom and constraint, through load_map)",
+    "dead_candidate": "branch only: the health accessor in the else of if(1) (frame2.js:7324-7351), the io accessor under if(false) (7630-7650) and TrackNaNProperty under $p1TоА (7704-7710), a let never set true"
+  },
+  "frame2.js:703:0": {
+    "translated": "crates/game/src/map_load/second_pass.rs::int",
+    "function_checked": "replay_load_map (28 maps at frame2.js:12664, the char attribute of each character)"
   }
 }

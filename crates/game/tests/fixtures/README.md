@@ -42,3 +42,13 @@ and their origins. They were cut with
 `node tools/oracle/fixture.ts <capture> <new fixture> <line>...`; the full
 captures of both scopes stay in `target/scenes-player/` and
 `target/scenes-physics/`.
+
+## LoadMap samples
+
+`load-map/` holds three LoadMap captures (floor, pool and campaign level 25,
+`c24a`), cut down by `node tools/oracle/load-map-fixture.ts` from
+`sh tools/oracle/load-map-capture.sh` output to the entry sample, the sample at
+frame2.js:11659 and the map text and elements of the return. Each is one gzip
+of a V8 serialization of `{globals, unreadable, properties, computed, samples}`
+(see `tools/oracle/load-map.ts`). `replay_map_xml` and `replay_load_map` read
+them with any local captures in `target/load-map/`.

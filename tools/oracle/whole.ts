@@ -1,6 +1,7 @@
 import { captureWindows, scanWindows } from "#oracle/windows";
 import { beginCoverage,finishCoverage,resetCoverage } from "#oracle/coverage";
 import { watchLoad } from "#oracle/boundary";
+import { watchLoadMap } from "#oracle/load-map";
 import { authored, verifyParsed } from "#oracle/authored";
 import { scenarios } from "#oracle/input";
 import { projection, record } from "#oracle/trace";
@@ -96,7 +97,7 @@ try {
   let policy: "pauseIfNetworkFetchesPending" | "advance" =
     "pauseIfNetworkFetchesPending";
   const delay = async (budget: number) => {
-    if (map) return advance(session, budget, policy, true);
+    if (map) return advance(session, budget, policy, true, process.env.PB2_LOAD_MAP === "1");
     await setTimeout(budget);
   };
   if (map) {
@@ -119,7 +120,9 @@ try {
     await delay(5000);
   }
   let readLoad;
-  if (map) readLoad = await watchLoad(session, campaign);
+  // PB2_LOAD_MAP samples LoadMap itself (load-map.ts) and records no trace.
+  const loadMap = map && process.env.PB2_LOAD_MAP === "1" ? await watchLoadMap(session, output) : null;
+  if (map && !loadMap) readLoad = await watchLoad(session, campaign);
   await resetCoverage(session);
   for (const item of actions) {
     const [horizontal, vertical] = item.split(",").map(Number);
@@ -226,6 +229,8 @@ try {
       throw Error("Screenshot advanced logic");
     await writeFile(output + "/elapsed.txt", elapsed.join("\n"), { flag: "wx" });
     await writeFile(output + "/original.png", Buffer.from(frame.screenshotData, "base64"), { flag: "wx" });
+  } else if (loadMap) {
+    await loadMap.finish();
   } else if (campaign && map && readLoad) {
     await writeFile(output + "/static.json", JSON.stringify({
       name: map.name, hash: map.hash, ...readLoad(),
