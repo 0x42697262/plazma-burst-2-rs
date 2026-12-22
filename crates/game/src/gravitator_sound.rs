@@ -204,8 +204,6 @@ pub struct SoundMix {
     pub fx_volume: f64,
     /// The setting `music_volume` (`$cI0ее`), 0.5 (2418).
     pub music_volume: f64,
-    /// `custom_songs.length` (`$peс1e`, 393).
-    pub custom_songs: f64,
     /// `$popТо`: the map has no wind, `false` (2358), set by the map
     /// (11993).
     pub no_wind: bool,
@@ -247,7 +245,6 @@ impl Default for SoundMix {
             master_volume: fx_volume,
             fx_volume,
             music_volume,
-            custom_songs: 0.0,
             no_wind: false,
             wind_base: 0.0,
             main_song_started: None,
@@ -513,7 +510,7 @@ fn pace_music(state: &State, level: &mut Level) {
     if level.cur_music_volume < 0.0 {
         level.cur_music_volume = 0.0;
     }
-    if state.sound_mix.custom_songs > 0.0 {
+    if !level.custom_songs.is_empty() {
         level.cur_music_volume = 0.0;
     }
 }

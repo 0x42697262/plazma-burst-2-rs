@@ -18,7 +18,7 @@ const DECIMAL: u32 = 10;
 
 /// White space and line terminators that `parseFloat` and `parseInt` trim
 /// from the start: `StrWhiteSpaceChar` of ECMA-262.
-fn is_string_space(character: char) -> bool {
+pub(crate) fn is_string_space(character: char) -> bool {
     matches!(
         character,
         '\u{9}'..='\u{d}'

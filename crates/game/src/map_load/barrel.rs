@@ -25,7 +25,7 @@ const GLASS_PIECES: u32 = 10;
 /// # Errors
 /// [`LoadError::Unrepresentable`] when the random draws run out.
 ///
-/// Original: `AssembleBarrelMovieClip`, game/scripts/spritesheets.js:1820–1829
+/// Original: block in `AssembleBarrelMovieClip`, game/scripts/spritesheets.js:1820–1829
 pub(crate) fn make_barrel_clip(
     state: &mut State,
     index: f64,

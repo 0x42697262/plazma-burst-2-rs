@@ -868,6 +868,15 @@ pub struct Player {
     pub hp_arms: f64,
     /// Vehicle index, `-1` on foot.
     pub incar: f64,
+    /// `char` when it is not a number: a custom character's text or
+    /// `undefined` (see [`crate::map_load::character::CharacterValue`]).
+    /// While it is set, [`Player::char`] is not read.
+    pub char_value: Option<crate::map_load::character::CharacterValue>,
+    /// `incar` when it holds text: the `#` name of a vehicle as the map
+    /// gives it (frame2.js:12301–12303), which a multiplayer player
+    /// keeps when `put_in_car` returns early (14745). While it is set,
+    /// `incar` is that text and [`Player::incar`] is not read.
+    pub incar_text: Option<alloc::string::String>,
     /// Dead flag.
     pub dead: bool,
     /// Dying flag.

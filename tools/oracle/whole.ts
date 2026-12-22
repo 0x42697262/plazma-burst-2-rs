@@ -166,7 +166,8 @@ try {
         await Promise.all([
           page.waitForEvent("requestfinished", {
             predicate: isMapRequest,
-            timeout: 15000,
+            // Sampling LoadMap pauses the page for minutes on large maps.
+            timeout: process.env.PB2_LOAD_MAP === "1" ? 0 : 15000,
           }),
           click(),
         ]);

@@ -31,7 +31,9 @@ pub enum SeatCheck {
 
 /// `put_in_car(a, b, force)`: player `driver` drives vehicle `index`. The
 /// local player 0 zooms out and shows the vehicle's health bar; the
-/// vehicle's name takes the driver's color.
+/// vehicle's name takes the driver's color. `incar` becomes the number
+/// `index`, so a `#` name the map gave it ([`crate::contact::Player::incar_text`])
+/// is dropped.
 ///
 /// Original: `$OcАe1`, game/scripts/frame2.js:14742–14783
 /// Flash: `PutInCar`, `flash/pb2_re34_fla/MainTimeline.as:15378`
@@ -64,6 +66,7 @@ pub fn put_in_car(
     crate::weapon::changed_gun(state, world, events, driver)?;
     vehicle_mut(world, index)?.master = driver;
     character_mut(world, driver)?.incar = index;
+    character_mut(world, driver)?.incar_text = None;
     character_mut(world, driver)?.alpha = 0.0;
     let curwea = character(world, driver)?.curwea;
     vehicle_mut(world, index)?.lastgun = curwea;

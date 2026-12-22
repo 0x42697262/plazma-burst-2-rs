@@ -13,7 +13,9 @@
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, State};
 use pb2_game::door_logic::door_logic;
-use pb2_game::map_load::level::{Attachment, AttachmentChild, ClipRef, DoorClip, Level, MapText};
+use pb2_game::map_load::level::{
+    Attachment, AttachmentChild, AttachmentResolved, ClipRef, DoorClip, Level, MapText,
+};
 use pb2_game::region::{Region, UseTarget};
 use pb2_game::script_value::ScriptValue;
 use pb2_game::spatial::Door;
@@ -179,6 +181,7 @@ fn attachments_of_a_moving_door_are_not_translated() {
         kind: 0.0,
         id: None,
         foreground: None,
+        resolved: AttachmentResolved::default(),
     }];
     let mut events = Events::default();
     assert_eq!(

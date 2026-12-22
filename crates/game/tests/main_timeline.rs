@@ -25,6 +25,8 @@ use pb2_game::main_timeline::{
     on_frame_changed,
 };
 use pb2_game::map_load::level::Level;
+use pb2_game::map_load::song::CustomSong;
+use pb2_game::region::UseTarget;
 
 /// Every listener of a level, as `StartGame` and `StartGameTimer` leave
 /// them (frame18.js:1740–1748, frame2.js:1030, 1040).
@@ -40,7 +42,7 @@ const ALL_LISTENERS: StageListeners = StageListeners {
 };
 
 /// A level playing at `gaming` (frame 18) after a frame change to it,
-/// with its listeners, two custom songs, the sticker panel, the white
+/// with its listeners, the sticker panel, the white
 /// flash, the fade clip and the death screen shown, and sound off, so
 /// `ResetVol` and `UpdateGravitatorVol` return at once
 /// (frame2.js:43771, 43215).
@@ -53,7 +55,6 @@ fn playing() -> State {
     state.main_timeline.mp_level_started = true;
     state.main_timeline.sticker_panel = Some(true);
     state.main_timeline.mp_logs_shown = Some(false);
-    state.sound_mix.custom_songs = 2.0;
     state.sound_mix.nonmute = false;
     state.whitness_alpha = 0.7;
     state.respawn.fade_alpha = 0.4;
@@ -62,13 +63,31 @@ fn playing() -> State {
     state
 }
 
-/// Go to `label` with a clock at 0.
-fn go(state: &mut State, label: FrameLabel) -> (Option<()>, Events) {
+/// A custom song that has started playing, so it has a channel
+/// (frame2.js:940).
+fn playing_song() -> CustomSong {
+    CustomSong {
+        url: String::from("https://example.invalid/song.mp3"),
+        volume: 1.0,
+        target_volume: 1.0,
+        callback: UseTarget::default(),
+        registered: 0.0,
+        looping: false,
+        has_channel: true,
+    }
+}
+
+/// Go to `label` in `level` with a clock at 0.
+fn go_in(state: &mut State, level: &mut Level, label: FrameLabel) -> (Option<()>, Events) {
     let mut events = Events::default();
     let world = World::default();
-    let mut level = Level::default();
-    let result = go_to_and_stop(state, &world, &mut level, &mut events, label, &mut || 0.0);
+    let result = go_to_and_stop(state, &world, level, &mut events, label, &mut || 0.0);
     (result, events)
+}
+
+/// Go to `label` in a level with no custom song, with a clock at 0.
+fn go(state: &mut State, label: FrameLabel) -> (Option<()>, Events) {
+    go_in(state, &mut Level::default(), label)
 }
 
 /// The events of `StopGame` with no custom song left: `HUD.$сОplp`
@@ -88,7 +107,6 @@ fn stop_game_events() -> [Event; 5] {
 /// (frame2.js:1018–1026, frame18.js:1779–1789), no sticker panel and a
 /// transparent flash and fade clip (GameScene.js:870, 916–917).
 fn assert_stopped(state: &State) {
-    assert_eq!(state.sound_mix.custom_songs, 0.0);
     assert_eq!(state.main_timeline.listeners, StageListeners::default());
     assert!(!state.main_timeline.mp_level_started);
     assert_eq!(state.main_timeline.sticker_panel, None);
@@ -112,7 +130,8 @@ fn the_label_of_a_frame() {
     assert_eq!(FrameLabel::Main.frame(), 5.0);
 }
 
-/// A failure leaves `gaming` for `main`: the game stops, then the mission
+/// A failure leaves `gaming` for `main`: the game stops (only the custom
+/// songs that have a channel are stopped, frame2.js:1013–1016), then the mission
 /// failed screen hides the death screen, clears `LAST_ERROR` and picks the
 /// tip `i=Math.floor(0.37*20)=7` (MissionFailed.js:160).
 #[test]
@@ -120,12 +139,19 @@ fn a_failure_stops_the_game_and_shows_the_mission_failed_screen() {
     let mut state = playing();
     state.force_custom_map = true;
     state.draws.push_back(0.37);
-    let (result, events) = go(&mut state, FrameLabel::Main);
+    let mut level = Level::default();
+    let unplayed = CustomSong {
+        has_channel: false,
+        ..playing_song()
+    };
+    level.custom_songs = vec![playing_song(), unplayed, playing_song()];
+    let (result, events) = go_in(&mut state, &mut level, FrameLabel::Main);
+    assert!(level.custom_songs.is_empty());
     assert_eq!(result, Some(()));
     let mut expected = vec![
         Event::Screen(ScreenEvent::LayersVisible(false)),
         Event::Screen(ScreenEvent::StopCustomSong(0.0)),
-        Event::Screen(ScreenEvent::StopCustomSong(1.0)),
+        Event::Screen(ScreenEvent::StopCustomSong(2.0)),
     ];
     expected.extend(stop_game_events());
     expected.extend([
@@ -170,7 +196,6 @@ fn the_mission_failed_screen_needs_a_draw() {
 #[test]
 fn a_multiplayer_completion_only_stops_the_game() {
     let mut state = playing();
-    state.sound_mix.custom_songs = 0.0;
     let (result, events) = go(&mut state, FrameLabel::Channel);
     assert_eq!(result, Some(()));
     let mut expected = vec![Event::Screen(ScreenEvent::LayersVisible(false))];
@@ -190,7 +215,6 @@ fn a_multiplayer_completion_only_stops_the_game() {
 #[test]
 fn a_restart_builds_the_loading_screen_and_schedules_the_level() {
     let mut state = playing();
-    state.sound_mix.custom_songs = 0.0;
     state.crosshair.sprite.alpha = 0.3;
     state.crosshair.sprite.scale_x = 2.0;
     state.crosshair.sprite.scale_y = 2.0;
@@ -257,7 +281,6 @@ fn the_loading_timeout_reaches_start_game() {
 #[test]
 fn the_credits_stop_the_game_and_build_their_screen() {
     let mut state = playing();
-    state.sound_mix.custom_songs = 0.0;
     let (result, events) = go(&mut state, FrameLabel::Credits);
     assert_eq!(result, Some(()));
     let mut expected = vec![Event::Screen(ScreenEvent::LayersVisible(false))];

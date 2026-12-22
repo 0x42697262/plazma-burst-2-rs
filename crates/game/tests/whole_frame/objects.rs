@@ -675,12 +675,6 @@ fn with_records(dumped: Value, records: &[CharacterRecord]) -> ReplayResult<Valu
     Ok(Value::Array(characters))
 }
 
-/// The length of a recorded array, as a number.
-fn length(value: &Value) -> ReplayResult<f64> {
-    let count = value.as_array().ok_or("expected a list")?.len();
-    Ok(f64::from(u32::try_from(count)?))
-}
-
 /// Load a global that is a list of objects or a clip this crate keeps;
 /// `false` for any other.
 pub(crate) fn load_object_global(
@@ -701,7 +695,10 @@ pub(crate) fn load_object_global(
         "barrels" => world.barrels = load_elements(value, barrel_slot)?,
         "doors" => game.state.doors = load_elements(value, door_slot)?,
         "custom_songs" => {
-            game.state.sound_mix.custom_songs = length(value)?;
+            if !value.as_array().ok_or("custom_songs")?.is_empty() {
+                return Err("recorded custom songs are not loaded yet".into());
+            }
+            game.level.custom_songs.clear();
         }
         "vc_cache" => game.state.vc_cache = list(value, cached_value)?,
         "game.parent" => {
@@ -887,7 +884,7 @@ pub(crate) fn dump_object_global(
         }
         "custom_songs" => {
             let recorded = before.as_array().ok_or("custom_songs")?;
-            if length(before)?.to_bits() != game.state.sound_mix.custom_songs.to_bits() {
+            if recorded.len() != game.level.custom_songs.len() {
                 return Err("custom_songs changed length".into());
             }
             Value::Array(recorded.clone())

@@ -48,7 +48,20 @@ const FADE: (f64, f64) = (0.01, 0.05);
 /// One clip `flake` of `flakes`, made by `gen_flakes` (`$сАТ1О`,
 /// frame2.js:5764–5846).
 #[derive(Debug, Clone, Default, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Independent properties of the original object"
+)]
 pub struct Flake {
+    /// Added to `graphics_3d_front`, in front of the characters, rather
+    /// than behind them in `graphics_3d` (frame2.js:5776–5779).
+    pub front: bool,
+    /// `origin.x` of its clip (5796).
+    pub origin_horizontal: f64,
+    /// `origin.y` (5797).
+    pub origin_vertical: f64,
+    /// `origin.rotation` (5799).
+    pub origin_rotation: f64,
     /// World horizontal position, `_x` (`$oIToр`).
     pub flake_horizontal: f64,
     /// World vertical position, `_y` (`$НМIAТ`).

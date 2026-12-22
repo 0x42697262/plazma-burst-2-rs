@@ -357,7 +357,7 @@ pub fn on_frame_changed(
             return None;
         }
         if previous == PreviousLabel::Label(FrameLabel::Gaming) {
-            crate::main_timeline::stop_game::stop_game(state, events)?;
+            crate::main_timeline::stop_game::stop_game(state, level, events)?;
         }
         if current == Some(FrameLabel::Loading) {
             events.push(Event::Screen(ScreenEvent::CreateLoadingScreen));

@@ -6,11 +6,25 @@
 //! `Guns.gun_class_scripts` (game/scripts/guns.js), which `$АpННAA`
 //! (guns.js:6814–6880) turns into a function stored on the clip.
 //!
+//! The scripts of the seven first classes live here; those of the other
+//! 93 classes live in the `gun_onmade_*` modules, grouped by kind and
+//! fan-art author.
+//!
+//! `tests/replay_load_map.rs` compares every property these scripts write
+//! on the clip, bit for bit, for one gun of each of the 100 classes at
+//! each upgrade 0 to 3 (`maps/test/guns_upg0.xml` to `guns_upg3.xml`,
+//! single player), with the original after the second pass.
+//!
 //! # Incomplete
-//! Only the scripts of the seven classes of
-//! `crate::map_load::gun_class::CLASS_FRAMES` are translated; a gun of
-//! any other class stops at frame2.js:9039 with
-//! [`LoadError::Untranslated`].
+//! Every class `make_gun_by_class` makes a clip of (the classes of
+//! `crate::map_load::gun_class::CLASS_TESTS`, every class of
+//! `Guns.gun_class_scripts`) has its `onmade` script translated. The
+//! `riflestatus` and `ray` child clips some scripts add and
+//! `gun_invisgun`'s `graphics.clear()` are recorded on
+//! [`GunRecord`] and not drawn. A class with no arm stops at
+//! frame2.js:9039 with [`LoadError::Untranslated`]; so does a class whose
+//! frame 2 script is untranslated
+//! ([`crate::gun_frame::UNTRANSLATED_FRAME_SCRIPTS`]).
 #![expect(clippy::float_cmp, reason = "The original scripts compare exactly")]
 use crate::atom::World;
 use crate::contact::{Events, State};
@@ -51,13 +65,296 @@ pub(crate) fn onmade(
         .get_mut(at)
         .ok_or(LoadError::Unrepresentable(ONMADE_LINE))?;
     match record.class {
+        "boom5_revolver" => {
+            crate::map_load::gun_onmade_fanart::onmade_boom5_revolver(gun, record);
+        }
+        "darkstar_1_alien_rail_sg" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_alien_rail_sg(gun, record);
+        }
+        "darkstar_1_assault_rifle" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_assault_rifle(
+                state, gun, record,
+            );
+        }
+        "darkstar_1_auto_sg" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_auto_sg(gun, record);
+        }
+        "darkstar_1_bison" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_bison(gun, record);
+        }
+        "darkstar_1_cs_ragequit" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_cs_ragequit(gun, record);
+        }
+        "darkstar_1_gauss_rifle" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_gauss_rifle(state, gun, record);
+        }
+        "darkstar_1_minigun" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_minigun(gun, record);
+        }
+        "darkstar_1_nade_c9" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_nade_c9(gun, record);
+        }
+        "darkstar_1_nade_c9b" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_nade_c9b(gun, record);
+        }
+        "darkstar_1_owo_rl" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_owo_rl(gun, record);
+        }
+        "darkstar_1_phanx_rifle" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_phanx_rifle(state, gun, record);
+        }
+        "darkstar_1_railgun" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_railgun(gun, record);
+        }
+        "darkstar_1_railgun2" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_railgun2(gun, record);
+        }
+        "darkstar_1_rl" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_rl(state, gun, record);
+        }
+        "darkstar_1_usniper" => {
+            crate::map_load::gun_onmade_darkstar::onmade_darkstar_1_usniper(gun, record);
+        }
+        "ditzy_cs_ik" => {
+            crate::map_load::gun_onmade_phsc_ditzy::onmade_ditzy_cs_ik(state, gun, record);
+        }
+        "ditzy_cs_ik2" => {
+            crate::map_load::gun_onmade_phsc_ditzy::onmade_ditzy_cs_ik2(state, gun, record);
+        }
+        "ditzy_energy_rifle" => {
+            crate::map_load::gun_onmade_phsc_ditzy::onmade_ditzy_energy_rifle(state, gun, record);
+        }
+        "ditzy_focus_beam" => {
+            crate::map_load::gun_onmade_phsc_ditzy::onmade_ditzy_focus_beam(gun, record);
+        }
+        "gun_apistol" => {
+            crate::map_load::gun_onmade_alien::onmade_gun_apistol(state, gun, record);
+        }
+        "gun_arifle" => {
+            crate::map_load::gun_onmade_alien::onmade_gun_arifle(state, gun, record);
+        }
+        "gun_arifle2" => {
+            crate::map_load::gun_onmade_alien::onmade_gun_arifle2(state, gun, record);
+        }
+        "gun_bfg" => {
+            crate::map_load::gun_onmade_alien::onmade_gun_bfg(state, gun, record);
+        }
         "gun_defibrillator" => onmade_gun_defibrillator(gun, record),
+        "gun_fttp_vehgun" => {
+            crate::map_load::gun_onmade_vehicle::onmade_gun_fttp_vehgun(gun, record);
+        }
         "gun_gl" => onmade_gun_gl(state, gun, record),
+        "gun_glock" => {
+            crate::map_load::gun_onmade_rifle::onmade_gun_glock(gun, record);
+        }
+        "gun_invisgun" => {
+            crate::map_load::gun_onmade_rifle::onmade_gun_invisgun(gun, record);
+        }
+        "gun_m4a1" => {
+            crate::map_load::gun_onmade_rifle::onmade_gun_m4a1(gun, record);
+        }
+        "gun_minigun" => {
+            crate::map_load::gun_onmade_rifle::onmade_gun_minigun(gun, record);
+        }
+        "gun_oicw" => {
+            crate::map_load::gun_onmade_rifle::onmade_gun_oicw(gun, record);
+        }
         "gun_pistol" => onmade_gun_pistol(state, gun, record),
         "gun_pistol2" => onmade_gun_pistol2(state, gun, record),
+        "gun_pistol_b" => {
+            crate::map_load::gun_onmade_rifle::onmade_gun_pistol_b(state, gun, record);
+        }
+        "gun_pixel_rifle" => {
+            crate::map_load::gun_onmade_rifle::onmade_gun_pixel_rifle(state, gun, record);
+        }
+        "gun_pixel_rl" => {
+            crate::map_load::gun_onmade_heavy::onmade_gun_pixel_rl(state, gun, record);
+        }
+        "gun_plasmacannon" => {
+            crate::map_load::gun_onmade_alien::onmade_gun_plasmacannon(state, gun, record);
+        }
         "gun_plasmagun" => onmade_gun_plasmagun(state, gun, record),
+        "gun_railgun" => {
+            crate::map_load::gun_onmade_heavy::onmade_gun_railgun(state, gun, record);
+        }
+        "gun_railgun2" => {
+            crate::map_load::gun_onmade_heavy::onmade_gun_railgun2(state, gun, record);
+        }
+        "gun_rayrifle" => {
+            crate::map_load::gun_onmade_rifle::onmade_gun_rayrifle(gun, record);
+        }
+        "gun_real_rifle" => {
+            crate::map_load::gun_onmade_rifle::onmade_gun_real_rifle(state, gun, record);
+        }
+        "gun_real_shotgun" => {
+            crate::map_load::gun_onmade_heavy::onmade_gun_real_shotgun(state, gun, record);
+        }
+        "gun_rifle" => {
+            crate::map_load::gun_onmade_rifle::onmade_gun_rifle(state, gun, record);
+        }
+        "gun_rifle_b" => {
+            crate::map_load::gun_onmade_rifle::onmade_gun_rifle_b(state, gun, record);
+        }
         "gun_rl" => onmade_gun_rl(state, gun, record),
+        "gun_rl0" => {
+            crate::map_load::gun_onmade_heavy::onmade_gun_rl0(gun, record);
+        }
+        "gun_sharkgun" => {
+            crate::map_load::gun_onmade_alien::onmade_gun_sharkgun(gun, record);
+        }
         "gun_shotgun" => onmade_gun_shotgun(state, gun, record),
+        "gun_shotgun_b" => {
+            crate::map_load::gun_onmade_heavy::onmade_gun_shotgun_b(state, gun, record);
+        }
+        "gun_sniper" => {
+            crate::map_load::gun_onmade_heavy::onmade_gun_sniper(gun, record);
+        }
+        "gun_sp_sh" => {
+            crate::map_load::gun_onmade_heavy::onmade_gun_sp_sh(gun, record);
+        }
+        "gun_vehcannon" => {
+            crate::map_load::gun_onmade_vehicle::onmade_gun_vehcannon(gun, record);
+        }
+        "gun_vehgun" => {
+            crate::map_load::gun_onmade_vehicle::onmade_gun_vehgun(gun, record);
+        }
+        "gun_vehminigl" => {
+            crate::map_load::gun_onmade_vehicle::onmade_gun_vehminigl(gun, record);
+        }
+        "gun_vehminigun" => {
+            crate::map_load::gun_onmade_vehicle::onmade_gun_vehminigun(gun, record);
+        }
+        "gun_vgun" => {
+            crate::map_load::gun_onmade_alien::onmade_gun_vgun(state, gun, record);
+        }
+        "incompetence_archetype_27xx" => {
+            crate::map_load::gun_onmade_fanart::onmade_incompetence_archetype_27xx(gun, record);
+        }
+        "incompetence_cr30" => {
+            crate::map_load::gun_onmade_fanart::onmade_incompetence_cr30(gun, record);
+        }
+        "incompetence_glhf" => {
+            crate::map_load::gun_onmade_fanart::onmade_incompetence_glhf(gun, record);
+        }
+        "incompetence_glhf2" => {
+            crate::map_load::gun_onmade_fanart::onmade_incompetence_glhf2(state, gun, record);
+        }
+        "item_grenade" => {
+            crate::map_load::gun_onmade_vehicle::onmade_item_grenade(gun, record);
+        }
+        "item_grenade_port" => {
+            crate::map_load::gun_onmade_vehicle::onmade_item_grenade_port(gun, record);
+        }
+        "item_grenade_shield" => {
+            crate::map_load::gun_onmade_vehicle::onmade_item_grenade_shield(gun, record);
+        }
+        "lazyrain_acid_gl" => {
+            crate::map_load::gun_onmade_lazyrain::onmade_lazyrain_acid_gl(state, gun, record);
+        }
+        "lazyrain_alien_laser_rifle" => {
+            crate::map_load::gun_onmade_lazyrain::onmade_lazyrain_alien_laser_rifle(gun, record);
+        }
+        "lazyrain_alien_laser_rifle2" => {
+            crate::map_load::gun_onmade_lazyrain::onmade_lazyrain_alien_laser_rifle2(gun, record);
+        }
+        "lazyrain_cannon" => {
+            crate::map_load::gun_onmade_lazyrain::onmade_lazyrain_cannon(gun, record);
+        }
+        "lazyrain_cannon2" => {
+            crate::map_load::gun_onmade_lazyrain::onmade_lazyrain_cannon2(gun, record);
+        }
+        "lazyrain_gravy_rl" => {
+            crate::map_load::gun_onmade_lazyrain::onmade_lazyrain_gravy_rl(gun, record);
+        }
+        "lazyrain_gravy_rl2" => {
+            crate::map_load::gun_onmade_lazyrain::onmade_lazyrain_gravy_rl2(gun, record);
+        }
+        "lazyrain_heal_pistol" => {
+            crate::map_load::gun_onmade_lazyrain::onmade_lazyrain_heal_pistol(gun, record);
+        }
+        "lazyrain_plasma_smg" => {
+            crate::map_load::gun_onmade_lazyrain::onmade_lazyrain_plasma_smg(gun, record);
+        }
+        "lazyrain_plasma_smg2" => {
+            crate::map_load::gun_onmade_lazyrain::onmade_lazyrain_plasma_smg2(gun, record);
+        }
+        "lazyrain_psi_cutter" => {
+            crate::map_load::gun_onmade_lazyrain::onmade_lazyrain_psi_cutter(gun, record);
+        }
+        "lostmydollar_av135" => {
+            crate::map_load::gun_onmade_fanart::onmade_lostmydollar_av135(state, gun, record);
+        }
+        "lostmydollar_needle" => {
+            crate::map_load::gun_onmade_fanart::onmade_lostmydollar_needle(gun, record);
+        }
+        "lostmydollar_qccv50" => {
+            crate::map_load::gun_onmade_fanart::onmade_lostmydollar_qccv50(state, gun, record);
+        }
+        "lostmydollar_rmk36" => {
+            crate::map_load::gun_onmade_fanart::onmade_lostmydollar_rmk36(state, gun, record);
+        }
+        "lostmydollar_rpg" => {
+            crate::map_load::gun_onmade_fanart::onmade_lostmydollar_rpg(state, gun, record);
+        }
+        "moonhawk_crossfire" => {
+            crate::map_load::gun_onmade_moonhawk_roxxar::onmade_moonhawk_crossfire(gun, record);
+        }
+        "moonhawk_phantom" => {
+            crate::map_load::gun_onmade_moonhawk_roxxar::onmade_moonhawk_phantom(gun, record);
+        }
+        "moonhawk_phantom2" => {
+            crate::map_load::gun_onmade_moonhawk_roxxar::onmade_moonhawk_phantom2(gun, record);
+        }
+        "moonhawk_railgun" => {
+            crate::map_load::gun_onmade_moonhawk_roxxar::onmade_moonhawk_railgun(gun, record);
+        }
+        "moonhawk_railgun2" => {
+            crate::map_load::gun_onmade_moonhawk_roxxar::onmade_moonhawk_railgun2(gun, record);
+        }
+        "moonhawk_smg" => {
+            crate::map_load::gun_onmade_moonhawk_roxxar::onmade_moonhawk_smg(state, gun, record);
+        }
+        "mrjaksnes_android_sniper" => {
+            crate::map_load::gun_onmade_fanart::onmade_mrjaksnes_android_sniper(gun, record);
+        }
+        "phsc_android_shotgun" => {
+            crate::map_load::gun_onmade_phsc_ditzy::onmade_phsc_android_shotgun(gun, record);
+        }
+        "phsc_aug" => {
+            crate::map_load::gun_onmade_phsc_ditzy::onmade_phsc_aug(gun, record);
+        }
+        "phsc_ph01" => {
+            crate::map_load::gun_onmade_phsc_ditzy::onmade_phsc_ph01(gun, record);
+        }
+        "phsc_ph01b" => {
+            crate::map_load::gun_onmade_phsc_ditzy::onmade_phsc_ph01b(gun, record);
+        }
+        "phsc_plasma_shotgun" => {
+            crate::map_load::gun_onmade_phsc_ditzy::onmade_phsc_plasma_shotgun(gun, record);
+        }
+        "roxxar_android_railgun" => {
+            crate::map_load::gun_onmade_moonhawk_roxxar::onmade_roxxar_android_railgun(
+                state, gun, record,
+            );
+        }
+        "roxxar_marksman_rifle" => {
+            crate::map_load::gun_onmade_moonhawk_roxxar::onmade_roxxar_marksman_rifle(gun, record);
+        }
+        "roxxar_pistol" => {
+            crate::map_load::gun_onmade_moonhawk_roxxar::onmade_roxxar_pistol(gun, record);
+        }
+        "roxxar_rifle" => {
+            crate::map_load::gun_onmade_moonhawk_roxxar::onmade_roxxar_rifle(gun, record);
+        }
+        "roxxar_shotgun" => {
+            crate::map_load::gun_onmade_moonhawk_roxxar::onmade_roxxar_shotgun(state, gun, record);
+        }
+        "thetoppestkek_scavenger_sg" => {
+            crate::map_load::gun_onmade_fanart::onmade_thetoppestkek_scavenger_sg(gun, record);
+        }
+        "thetoppestkek_shotgun_nxs25" => {
+            crate::map_load::gun_onmade_fanart::onmade_thetoppestkek_shotgun_nxs25(gun, record);
+        }
         _ => return Err(LoadError::Untranslated(ONMADE_LINE)),
     }
     create_gun();
@@ -92,7 +389,7 @@ fn onmade_gun_defibrillator(gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 7.0;
     gun.has_sound = true;
     record.sou = "wea_defibrillator";
-    record.stat_cursor = 2.0;
+    gun.clip.stat_cursor = 2.0;
     record.cost = 500.0;
     record.costupg = 0.0;
     record.len1 = 0.0;
@@ -128,7 +425,7 @@ fn onmade_gun_gl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 4.0;
     gun.has_sound = true;
     record.sou = "wea_gl";
-    record.stat_cursor = 1.0;
+    gun.clip.stat_cursor = 1.0;
     record.len1 = 0.0;
     record.len2 = 15.0;
     record.size1 = 9.0;
@@ -174,7 +471,7 @@ fn onmade_gun_pistol(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_pistol";
-    record.stat_cursor = 0.0;
+    gun.clip.stat_cursor = 0.0;
     record.cost = 800.0;
     record.costupg = 200.0;
     if !state.mp_mode {
@@ -223,7 +520,7 @@ fn onmade_gun_pistol2(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_pistol2";
-    record.stat_cursor = 0.0;
+    gun.clip.stat_cursor = 0.0;
     record.cost = 750.0;
     record.costupg = 125.0;
     if !state.mp_mode {
@@ -272,7 +569,7 @@ fn onmade_gun_plasmagun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 5.0;
     gun.has_sound = true;
     record.sou = "wea_plasmagun";
-    record.stat_cursor = 1.0;
+    gun.clip.stat_cursor = 1.0;
     record.len1 = 0.0;
     record.len2 = 25.0;
     record.size1 = 9.0;
@@ -321,7 +618,7 @@ fn onmade_gun_rl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 1.0;
     gun.has_sound = true;
     record.sou = "wea_rocket_launch";
-    record.stat_cursor = 2.0;
+    gun.clip.stat_cursor = 2.0;
     record.len1 = 0.0;
     record.len2 = 25.0;
     record.size1 = 9.0;
@@ -370,7 +667,7 @@ fn onmade_gun_shotgun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_shotgun";
-    record.stat_cursor = 1.0;
+    gun.clip.stat_cursor = 1.0;
     record.len1 = 0.0;
     record.len2 = 15.0;
     record.size1 = 7.0;

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { frameFunctions, frameScripts } from "#oracle/gun-scripts";
+import { frameFunctions, frameScripts, onmadeReferences } from "#oracle/gun-scripts";
 
 const hasSource = existsSync("game/scripts/guns.js") && existsSync("game/_strings.js");
 
@@ -31,4 +31,19 @@ test("gun_frame.rs lists every frame script of guns.js", { skip: !hasSource }, (
   const scripts = frameScripts();
   assert.deepEqual(listed, scripts.filter(entry => entry.frame !== "looped").map(entry => entry.gun + " " + entry.frame));
   assert.deepEqual(looped, scripts.filter(entry => entry.frame === "looped").map(entry => entry.gun + " looped " + entry.line));
+});
+
+test("map_load/gun.rs runs every first frame script with statements", { skip: !hasSource }, () => {
+  const rust = readFileSync("crates/game/src/map_load/gun.rs", "utf8");
+  const cited = [...rust.matchAll(/Original: frame 1 of `([^`]+)`, game\/scripts\/guns\.js:(\d+)–/g)]
+    .map(match => match[1]);
+  const first = frameScripts().filter(entry => entry.frame === "1").map(entry => entry.gun);
+  assert.deepEqual([...new Set(cited)], first);
+});
+
+test("the onmade scripts write only properties of their own clip", { skip: !hasSource }, () => {
+  const { properties, computed } = onmadeReferences();
+  assert.ok(properties.includes("riflestatus") && properties.includes("ray"));
+  assert.ok(!properties.includes("addChild") && !properties.includes("gotoAndStop"));
+  assert.equal(computed.length, 1);
 });

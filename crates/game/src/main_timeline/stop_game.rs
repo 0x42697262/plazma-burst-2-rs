@@ -5,6 +5,7 @@
 use crate::contact::{Event, Events, State};
 use crate::main_timeline::FrameLabel;
 use crate::main_timeline::events::ScreenEvent;
+use crate::map_load::level::Level;
 
 /// `LOCK_CURSOR` of no pointer lock.
 ///
@@ -21,8 +22,8 @@ const UNADJUSTED_LOCK: f64 = 2.0;
 /// while it does not exist.
 ///
 /// Original: `StopGame`, game/scripts/frame18.js:1775–1794
-pub fn stop_game(state: &mut State, events: &mut Events) -> Option<()> {
-    drop_game_timer(state, events);
+pub fn stop_game(state: &mut State, level: &mut Level, events: &mut Events) -> Option<()> {
+    drop_game_timer(state, level, events);
     state.main_timeline.mp_level_started = false;
     state.main_timeline.listeners.mouse_down = false;
     state.main_timeline.listeners.mouse_up = false;
@@ -34,18 +35,22 @@ pub fn stop_game(state: &mut State, events: &mut Events) -> Option<()> {
     update_pointer_lock(state, events)
 }
 
-/// The custom songs stop and are forgotten; the frame handler and the
-/// right button's listener are removed.
+/// The custom songs that have a channel stop, and the list is emptied; the
+/// frame handler and the right button's listener are removed. Every entry
+/// of `custom_songs` is an object (`$TepоA` pushes only objects), so the
+/// `if($peс1e[i])` test always holds.
 ///
 /// Original: `$coОlp`, game/scripts/frame2.js:1007–1027
 /// Flash: `DropGameTimer`
-pub fn drop_game_timer(state: &mut State, events: &mut Events) {
+pub fn drop_game_timer(state: &mut State, level: &mut Level, events: &mut Events) {
     let mut index = 0.0;
-    while index < state.sound_mix.custom_songs {
-        events.push(Event::Screen(ScreenEvent::StopCustomSong(index)));
+    for song in &level.custom_songs {
+        if song.has_channel {
+            events.push(Event::Screen(ScreenEvent::StopCustomSong(index)));
+        }
         index += 1.0;
     }
-    state.sound_mix.custom_songs = 0.0;
+    level.custom_songs.clear();
     state.main_timeline.listeners.enter_frame = false;
     state.main_timeline.listeners.right_mouse_down = false;
 }

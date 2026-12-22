@@ -488,9 +488,9 @@ fn load_mix(found: &mut Mixed, key: &str, value: &Value) -> ReplayResult<bool> {
         "music_volume" => mix.music_volume = number(value)?,
         "fx_volume" => mix.fx_volume = number(value)?,
         "custom_songs" => {
-            mix.custom_songs = f64::from(u32::try_from(
-                value.as_array().ok_or("custom_songs")?.len(),
-            )?);
+            if !value.as_array().ok_or("custom_songs")?.is_empty() {
+                return Err("recorded custom songs are not loaded yet".into());
+            }
         }
         "smod" => mix.smod = optional(value)?,
         "smod2" => mix.smod2 = optional(value)?,

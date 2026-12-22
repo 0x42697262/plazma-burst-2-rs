@@ -13,7 +13,8 @@ import { deserialize } from "node:v8";
  * `["parent"]`. A
  * global's value is printed only when it differs from the first sample's,
  * so each sample lists exactly what LoadMap has written so far; `--all`
- * prints every global.
+ * prints every global. A sample a fixture keeps without values prints
+ * only its stop address, draws and clock, with `globals` null.
  *
  * Usage: `node tools/oracle/load-map-values.ts [--all] [--entry]
  * [--line=<line>] [--xml] [capture root…]`; the default root is
@@ -93,16 +94,22 @@ for (const directory of directories) {
   const first = globalsOf(capture, capture.samples[0]);
   const firstText = JSON.stringify(Object.entries(first).map(([key, value]) => [key, JSON.stringify(value)]));
   const known = new Map(JSON.parse(firstText));
-  const samples = capture.samples.filter(sample => onlyLine === null || sample.line === onlyLine).map(sample => {
+  const stopOnly = capture.samples.filter(sample => (onlyLine === null || sample.line === onlyLine) && !sample.values &&
+    sample.stopAddress !== undefined && sample.clock !== undefined).map(sample => ({ line: sample.line, exit: sample.exit,
+    clock: bits(["bits", ...words(sample.clock)]), stopAddress: String(sample.stopAddress),
+    draws: sample.draws.map(draw => ({ bits: draw.value === undefined ? null : bits(["bits", ...words(draw.value)]), site: draw.site })),
+    globals: null }));
+  const samples = capture.samples.filter(sample => (onlyLine === null || sample.line === onlyLine) && sample.values).map(sample => {
     const globals = globalsOf(capture, sample);
     const changed = Object.fromEntries(Object.entries(globals)
       .filter(([key, value]) => all || known.get(key) !== JSON.stringify(value)));
     return { line: sample.line, exit: sample.exit, clock: bits(["bits", ...words(sample.values.clock)]),
+      stopAddress: sample.stopAddress === undefined ? undefined : String(sample.stopAddress),
       draws: sample.draws.map(draw => ({ bits: draw.value === undefined ? null : bits(["bits", ...words(draw.value)]), site: draw.site })),
       globals: changed };
   });
   console.log(JSON.stringify({ map: basename(directory), unreadable: capture.unreadable,
-    entry: withEntry ? first : undefined, samples }));
+    entry: withEntry ? first : undefined, samples: [...samples, ...stopOnly].sort((left, right) => left.line - right.line) }));
 }
 
 function words(value: number) {

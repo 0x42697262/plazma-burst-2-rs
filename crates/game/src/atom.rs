@@ -220,6 +220,9 @@ pub struct Vehicle {
     pub jump_state: f64,
     /// Phase of a walker's second step sound, `jump_state2` (`$IсНIeе`).
     pub jump_state2: f64,
+    /// `ch_cross` (`$lМMТАТ`): the last constraint kinds 0, 1, 2, 3 and 7
+    /// made in their loops (frame2.js:15205–15496).
+    pub ch_cross: f64,
     /// Constraint of a walker that lengthens to 70 when it dies,
     /// `ch_cross2` (`$роеpрН`).
     pub ch_cross2: f64,

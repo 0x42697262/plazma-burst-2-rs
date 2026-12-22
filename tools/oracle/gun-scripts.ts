@@ -79,6 +79,30 @@ function readFrames() {
   return { functions: found, scripted };
 }
 
+/**
+ * The properties the `onmade` scripts (`$ATрIeО`) write on their clip:
+ * the names of `this.<name>` members, and the globals that hold the key of
+ * a `this[<global>]` member, for the LoadMap sampler (load-map.ts). A
+ * called member (`this.addChild(...)`) is a method, not state.
+ */
+export function onmadeReferences() {
+  const properties = new Set<string>();
+  const computed = new Set<string>();
+  for (const entry of frameFunctions().filter(item => item.name === "$ATрIeО")) {
+    const program = parse("function onmade()" + entry.body, { ecmaVersion: "latest" });
+    ancestor(program, {
+      MemberExpression(node, state, ancestors) {
+        if (node.object.type !== "ThisExpression") return;
+        const parent = ancestors[ancestors.length - 2];
+        if (parent.type === "CallExpression" && parent.callee === node) return;
+        if (!node.computed) properties.add(node.property.name);
+        else if (node.property.type === "Identifier") computed.add(node.property.name);
+      },
+    }, { ...base });
+  }
+  return { properties: [...properties].sort(), computed: [...computed].sort() };
+}
+
 if (import.meta.main) {
   for (const entry of frameFunctions())
     console.log(entry.gun, entry.frame, entry.name, entry.line + "–" + entry.end, entry.body.replace(/\s+/g, " "));

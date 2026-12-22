@@ -1,15 +1,24 @@
-//! The first pass over the map's elements: boxes, backgrounds, pushers,
-//! water, doors, regions, triggers, timers, barrels and vehicles.
+//! The first pass over the map's elements: boxes, custom images,
+//! backgrounds, pushers, water, doors, regions, triggers, timers, barrels
+//! and vehicles. Custom images are in [`custom_image`]; vehicles in
+//! [`crate::map_load::vehicle::element`].
+pub mod custom_image;
+pub mod skin_properties;
+#[cfg(test)]
+mod tests;
+
 use crate::atom::{World, slot};
 use crate::contact::{State, js_max, js_min};
 use crate::map_load::attributes::Attributes;
 use crate::map_load::barrel::{create_barrel, make_barrel_clip};
 use crate::map_load::events::MapEvent;
+use crate::map_load::first_pass::custom_image::{add_image, background_custom_image};
 use crate::map_load::level::{
-    Attachment, AttachmentChild, Background, ClipRef, DoorClip, Level, MapText, RegionRecord,
-    StartBarrel, SwitchClip, TimerRecord, TriggerRecord,
+    ActionTarget, Attachment, AttachmentChild, AttachmentResolved, Background, ClipRef, DoorClip,
+    Level, MapText, RegionRecord, StartBarrel, SwitchClip, TimerRecord, TriggerRecord,
 };
 use crate::map_load::prologue::check_deadline;
+use crate::map_load::vehicle::element::add_vehicle;
 use crate::map_load::{LoadError, LoadInput};
 use crate::map_xml::XmlElement;
 use crate::projectile::put;
@@ -48,8 +57,13 @@ const AUTHOR_NAME: &str = ".:Eric Gurt:.";
 
 /// The loop over the elements: the deadline, the element's name and
 /// attributes, then one block per element kind, each of which cites its
-/// own lines. An `image` (10781–10785) or a `vehicle` (11357–11435) is not
-/// translated: the pass stops there with [`LoadError::Untranslated`].
+/// own lines.
+///
+/// # Errors
+/// What the blocks return: [`LoadError::Thrown`] where the original
+/// throws, [`LoadError::Untranslated`] where a barrel or vehicle with an
+/// unknown model reuses an earlier clip, [`LoadError::Unrepresentable`]
+/// where a value cannot be stored.
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:10718–10736
 #[expect(
@@ -76,7 +90,7 @@ pub(crate) fn first_pass(
             add_box(state, level, &attributes, events)?;
         }
         if name == "image" {
-            return Err(LoadError::Untranslated(10784));
+            add_image(level, &attributes, events)?;
         }
         if name == "bg" {
             add_background(state, level, input, &mut attributes, events)?;
@@ -103,7 +117,7 @@ pub(crate) fn first_pass(
             add_barrel(state, world, level, &attributes, events)?;
         }
         if name == "vehicle" {
-            return Err(LoadError::Untranslated(11357));
+            add_vehicle(state, world, level, &attributes, events)?;
         }
     }
     Ok(())
@@ -184,11 +198,18 @@ fn add_box(
 /// A background: its sprite, its tile and its drawing, then its place in
 /// `bgx`, `bgy`, `bgw`, `bgh` and `bg_cast`. A background with a value
 /// that is not a number is skipped. A material naming a custom image
-/// (10947–10987) is not translated: the pass stops there. The material
-/// text is never a method, because only the keys `name` and `attributes`
-/// of an element hold one; that branch stops at 10943.
+/// draws the missing image's bitmap until the image loads
+/// ([`background_custom_image`]); `BitmapData` holds it, so the tint of
+/// 10997–11017 is skipped. The material text is never a method, because
+/// only the keys `name` and `attributes` of an element hold one; that
+/// branch stops at 10943.
+///
+/// # Errors
+/// [`LoadError::Thrown`] where a custom image is not found;
+/// [`LoadError::Untranslated`] for a method as material.
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:10787–10946
+/// Original: `$ееААT`, game/scripts/frame2.js:10947–10987
 /// Original: `$ееААT`, game/scripts/frame2.js:10988–11073
 fn add_background(
     state: &mut State,
@@ -229,6 +250,7 @@ fn add_background(
         events.push(MapEvent::ClipMade(made));
         level.attachments.push(Attachment {
             parent: attributes.get("a"),
+            resolved: AttachmentResolved::default(),
             child: AttachmentChild::Clip(made),
             kind: 1.0,
             id: None,
@@ -251,10 +273,17 @@ fn add_background(
             MapText::Method => return Err(LoadError::Untranslated(10943)),
         };
         attributes.set("m", MapText::Text(text.clone()));
-        if utf16_length(&text) > 1 && attributes.get("m").starts_with('c', 10946)? {
-            return Err(LoadError::Untranslated(10947));
-        }
         is_drawn = false;
+        if utf16_length(&text) > 1 && attributes.get("m").starts_with('c', 10946)? {
+            background_custom_image(
+                level,
+                &text,
+                &attributes.get("c"),
+                level.backgrounds_total,
+                events,
+            )?;
+            is_drawn = true;
+        }
     }
     if is_drawn {
         events.push(MapEvent::Background {
@@ -342,6 +371,7 @@ fn add_pusher(
     if attributes.names_parent("attach") {
         level.attachments.push(Attachment {
             parent: attributes.get("attach"),
+            resolved: AttachmentResolved::default(),
             child: AttachmentChild::Pusher(index),
             kind: 3.0,
             id: None,
@@ -368,6 +398,7 @@ fn add_water(
     if attributes.names_parent("attach") {
         level.attachments.push(Attachment {
             parent: attributes.get("attach"),
+            resolved: AttachmentResolved::default(),
             child: AttachmentChild::Clip(ClipRef::WaterClip(clip)),
             kind: 5.0,
             id: Some(index),
@@ -472,6 +503,7 @@ fn add_door(
     if attributes.names_parent("attach") {
         level.attachments.push(Attachment {
             parent: attributes.get("attach"),
+            resolved: AttachmentResolved::default(),
             child: AttachmentChild::Clip(made),
             kind: 0.0,
             id: None,
@@ -561,6 +593,7 @@ fn add_region(
     if attributes.names_parent("attach") {
         level.attachments.push(Attachment {
             parent: attributes.get("attach"),
+            resolved: AttachmentResolved::default(),
             child: AttachmentChild::Clip(ClipRef::Region(at)),
             kind: 4.0,
             id: None,
@@ -569,6 +602,7 @@ fn add_region(
         if has_switch {
             level.attachments.push(Attachment {
                 parent: attributes.get("attach"),
+                resolved: AttachmentResolved::default(),
                 child: AttachmentChild::Clip(ClipRef::Switch(at)),
                 kind: 2.0,
                 id: None,
@@ -589,8 +623,8 @@ fn add_trigger_action(
     target_b: MapText,
     kind: &MapText,
 ) {
-    record.actions_target_a.push(target_a);
-    record.actions_target_b.push(target_b);
+    record.actions_target_a.push(ActionTarget::Text(target_a));
+    record.actions_target_b.push(ActionTarget::Text(target_b));
     record.actions_type.push(kind.parse_int());
     record.actions_total += 1.0;
 }
@@ -685,6 +719,20 @@ fn add_timer(
 /// A barrel: in single player its clip, position, speed and name, then
 /// `create_barrel`; in multiplayer it is kept for the server's start.
 ///
+/// # Errors
+/// [`LoadError::Thrown`] where the model is none of the three barrels
+/// and `mc` is still `undefined` or `null` (`no_mouse`, frame2.js:3787);
+/// [`LoadError::Unrepresentable`] where a slot, an atom or a constraint
+/// cannot be made.
+///
+/// # Incomplete
+/// A model that is none of the three barrels keeps the previous `mc`, a
+/// door, switch, barrel or vehicle clip, which then gets the barrel's
+/// properties and becomes `barrels[barrelstotal]` too (11339–11349): one
+/// object in two arrays, which the per-kind vectors of [`World`] and
+/// [`Level`] cannot hold. That case stops with
+/// [`LoadError::Untranslated`] at 11339.
+///
 /// Original: `$ееААT`, game/scripts/frame2.js:11325–11355
 fn add_barrel(
     state: &mut State,
@@ -708,7 +756,7 @@ fn add_barrel(
             text
         }
         MapText::Text(_) | MapText::Undefined | MapText::Method => {
-            if level.mc == ClipRef::Undefined {
+            if level.mc == ClipRef::Undefined || level.mc == ClipRef::Null {
                 return Err(LoadError::Thrown(3787));
             }
             return Err(LoadError::Untranslated(11339));
