@@ -4,7 +4,7 @@
 //! fades and widens them. The game loop leaves the global `mc2` at that
 //! gun and `xx` at the spread, which later code reads.
 use crate::atom::{World, slot};
-use crate::contact::{State, Subject};
+use crate::contact::{State, Subject, js_max, js_min};
 
 /// The cursor's aiming frame, which `$АHAАp` stops at while the local
 /// player lives in a level (frame2.js:3891–3893).
@@ -38,7 +38,65 @@ const OPACITY: (f64, f64) = (0.5, 1.0);
 /// Original: literals in `$cHIIH`, game/scripts/frame2.js:41693–41696
 const SIZE: (f64, f64) = (1.0, 0.5);
 
-/// One line of the crosshair.
+/// The crosshair frames of the cursor's clip that the setters of `ch1`,
+/// `ch3` and `ch4` show (game/scripts/ui.js:538–541).
+///
+/// Original: literals in `myCursor`, game/scripts/ui.js:538–541
+const LINE_FRAMES: (f64, f64, f64) = (9.0, 8.0, 7.0);
+
+/// Lowest frame of a clip.
+///
+/// Original: literal in `MovieClip.gotoAndStop`, game/scripts/flash.js:1011–1011
+const FIRST_FRAME: f64 = 1.0;
+
+/// Frames the cursor's clip is taken to hold: frames 7 to 9 are the
+/// crosshairs its setters show (ui.js:538–541), and no frame past 9 is
+/// named anywhere.
+const CURSOR_FRAMES: f64 = 9.0;
+
+/// The cursor's clip `myCursor._sprite`, as far as the crosshair's
+/// setters change it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CursorSprite {
+    /// `currentFrame`.
+    pub current_frame: f64,
+    /// `totalFrames`, which `gotoAndStop` keeps the frame within.
+    pub total_frames: f64,
+    /// `alpha`.
+    pub alpha: f64,
+    /// `scaleX`.
+    pub scale_x: f64,
+    /// `scaleY`.
+    pub scale_y: f64,
+}
+
+impl Default for CursorSprite {
+    /// A clip starts at its first frame, opaque, at its own size.
+    fn default() -> Self {
+        Self {
+            current_frame: FIRST_FRAME,
+            total_frames: CURSOR_FRAMES,
+            alpha: 1.0,
+            scale_x: 1.0,
+            scale_y: 1.0,
+        }
+    }
+}
+
+impl CursorSprite {
+    /// `gotoAndStop` with a frame number; the frame change's display
+    /// callback is not part of the simulation.
+    ///
+    /// Original: `MovieClip.gotoAndStop`, game/scripts/flash.js:1011–1015
+    fn go_to_and_stop(&mut self, frame: f64) {
+        self.current_frame = js_max(FIRST_FRAME, js_min(self.total_frames, frame));
+    }
+}
+
+/// The data fields of one line object `ch1` to `ch4`. Only `ch2` is a
+/// plain object (ui.js:539) whose `visible`, `alpha` and `scaleX` are
+/// data; the others answer those through setters on the cursor's clip,
+/// and every line holds `scaleY` as data.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CrosshairLine {
     /// The line is shown, `visible`.
@@ -72,6 +130,11 @@ pub struct Crosshair {
     pub current_frame: f64,
     /// `ch1` to `ch4`.
     pub lines: [CrosshairLine; 4],
+    /// The cursor's clip `_sprite`.
+    pub sprite: CursorSprite,
+    /// `myCursor.$cAIpIH`, the opacity `myCursor.alpha` sets: 1 where it
+    /// is declared (ui.js:478).
+    pub alpha: f64,
 }
 
 impl Default for Crosshair {
@@ -80,6 +143,8 @@ impl Default for Crosshair {
         Self {
             current_frame: 1.0,
             lines: [CrosshairLine::default(); 4],
+            sprite: CursorSprite::default(),
+            alpha: 1.0,
         }
     }
 }
@@ -110,7 +175,7 @@ pub fn update_crosshair(state: &mut State, world: &World) -> Option<bool> {
         }
         show_lines(state, gun.clip.stat_cursor);
     } else {
-        set_shown(state, [false, false, false, true]);
+        show_fourth_line(state);
     }
     let (fade, opaque) = OPACITY;
     let alpha = if state.xx > 0.0 {
@@ -118,45 +183,85 @@ pub fn update_crosshair(state: &mut State, world: &World) -> Option<bool> {
     } else {
         opaque
     };
-    for line in &mut state.crosshair.lines {
-        line.alpha = alpha;
-    }
+    let crosshair = &mut state.crosshair;
+    set_sprite_alpha(crosshair, alpha);
+    set_sprite_alpha(crosshair, alpha);
+    crosshair.lines[1].alpha = alpha;
+    set_sprite_alpha(crosshair, alpha);
     let (largest, least) = SIZE;
     if state.xx > largest {
         state.xx = largest;
     }
     let size = state.xx * state.xx + least;
-    let [first, second, third, fourth] = &mut state.crosshair.lines;
-    third.scale_y = size;
-    fourth.scale_y = size;
-    fourth.scale_x = size;
-    third.scale_x = size;
-    second.scale_x = size;
-    first.scale_x = size;
+    let crosshair = &mut state.crosshair;
+    crosshair.lines[3].scale_y = size;
+    crosshair.lines[2].scale_y = size;
+    set_sprite_scale(crosshair, size);
+    set_sprite_scale(crosshair, size);
+    crosshair.lines[1].scale_x = size;
+    set_sprite_scale(crosshair, size);
     Some(true)
 }
 
 /// The lines a gun's `stat_cursor` shows; another value leaves them.
+/// A chained assignment `a.visible=b.visible=v` sets `b` first.
 ///
 /// Original: blocks in `$cHIIH`, game/scripts/frame2.js:41666–41680
 #[expect(clippy::float_cmp, reason = "The original compares with `==`")]
 fn show_lines(state: &mut State, kind: f64) {
     let (two_lines, third_line, fourth_line) = CURSOR_KINDS;
+    let crosshair = &mut state.crosshair;
     if kind == two_lines {
-        set_shown(state, [true, true, false, false]);
+        crosshair.lines[1].visible = true;
+        show_line(crosshair, LINE_FRAMES.0, true);
+        show_line(crosshair, LINE_FRAMES.2, false);
+        show_line(crosshair, LINE_FRAMES.1, false);
     }
     if kind == third_line {
-        set_shown(state, [false, false, true, false]);
+        show_line(crosshair, LINE_FRAMES.2, false);
+        crosshair.lines[1].visible = false;
+        show_line(crosshair, LINE_FRAMES.0, false);
+        show_line(crosshair, LINE_FRAMES.1, true);
     }
     if kind == fourth_line {
-        set_shown(state, [false, false, false, true]);
+        show_fourth_line(state);
     }
 }
 
-/// `visible` of `ch1` to `ch4`. The original's chained assignments set
-/// each to the same value, so the order among them changes nothing.
-fn set_shown(state: &mut State, shown: [bool; 4]) {
-    for (line, visible) in state.crosshair.lines.iter_mut().zip(shown) {
-        line.visible = visible;
+/// `ch1.visible=ch2.visible=ch3.visible=false; ch4.visible=true`.
+///
+/// Original: blocks in `$cHIIH`, game/scripts/frame2.js:41673–41676, 41683–41684
+fn show_fourth_line(state: &mut State) {
+    let crosshair = &mut state.crosshair;
+    show_line(crosshair, LINE_FRAMES.1, false);
+    crosshair.lines[1].visible = false;
+    show_line(crosshair, LINE_FRAMES.0, false);
+    show_line(crosshair, LINE_FRAMES.2, true);
+}
+
+/// The `visible` setter of `ch1`, `ch3` or `ch4`: showing the line moves
+/// the cursor's clip to its frame; hiding it does nothing.
+///
+/// Original: setters of `myCursor.ch1`, `ch3`, `ch4`, game/scripts/ui.js:538–541
+fn show_line(crosshair: &mut Crosshair, frame: f64, shown: bool) {
+    if shown {
+        crosshair.sprite.go_to_and_stop(frame);
     }
+}
+
+/// The `alpha` setter of `ch1`, `ch3` or `ch4`: the clip's opacity is the
+/// line's times the cursor's.
+///
+/// Original: setters of `myCursor.ch1`, `ch3`, `ch4`, game/scripts/ui.js:538–541
+fn set_sprite_alpha(crosshair: &mut Crosshair, alpha: f64) {
+    crosshair.sprite.alpha = alpha * crosshair.alpha;
+}
+
+/// The `scaleX` setter of `ch1`, `ch3` or `ch4`: the clip takes the size
+/// on both axes.
+///
+/// Original: setters of `myCursor.ch1`, `ch3`, `ch4`, game/scripts/ui.js:538–541
+fn set_sprite_scale(crosshair: &mut Crosshair, size: f64) {
+    crosshair.sprite.scale_y = size;
+    crosshair.sprite.scale_x = size;
 }

@@ -18,6 +18,8 @@ use pb2_game::flare::Flare;
 use pb2_game::frame::{FrameInput, FrameLocals};
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::InterpolationSample;
+use pb2_game::map_load::character::CharacterRecord;
+use pb2_game::map_load::level::{Level, VehicleRecord};
 use pb2_game::region::{Timer, UseTarget};
 use pb2_game::script_value::ScriptValue;
 use pb2_game::spatial::Door;
@@ -201,6 +203,7 @@ fn player_slot<'target>(player: &'target mut Player, key: &str) -> Option<Slot<'
         "char" => Slot::Number(&mut player.char),
         "can_drop_guns" => Slot::Flag(&mut player.can_drop_guns),
         "wep_pause" => Slot::Number(&mut player.wep_pause),
+        "hmax" => Slot::Number(&mut player.hmax),
         _ => return None,
     })
 }
@@ -259,6 +262,7 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
         "upg" => Slot::Number(&mut gun.clip.upg),
         "deadtim" => Slot::Number(&mut gun.clip.deadtim),
         "nadekind" => Slot::Number(&mut gun.clip.nadekind),
+        "_visible" => Slot::Flag(&mut gun.clip.visible),
         _ => return None,
     })
 }
@@ -488,6 +492,15 @@ fn state_slot<'target>(state: &'target mut State, key: &str) -> Option<Slot<'tar
         "barrelstotal" => Slot::Number(&mut state.barrelstotal),
         "owner_base_barrels" => Slot::Number(&mut state.owner_base_barrels),
         "expl_hurt_full" => Slot::Flag(&mut state.expl_hurt_full),
+        "TOOLTIPS" => Slot::Flag(&mut state.tooltips),
+        "anonymous_mode" => Slot::Flag(&mut state.anonymous_mode),
+        "lastcurx" => Slot::Number(&mut state.tooltip.lastcurx),
+        "lastcury" => Slot::Number(&mut state.tooltip.lastcury),
+        "$HАTeр" => Slot::Number(&mut state.tooltip.rest_time),
+        "tooltip_updated" => Slot::Flag(&mut state.tooltip.tooltip_updated),
+        "watertotal" => Slot::Number(&mut state.watertotal),
+        "chat_i" => Slot::Number(&mut state.chat.chat_i),
+        "display_chat" => Slot::Number(&mut state.chat.display_chat),
         _ => return None,
     })
 }
@@ -511,6 +524,7 @@ fn local_slot<'target>(
         "dx" => &mut locals.ledge_move_horizontal,
         "dy" => &mut locals.ledge_move_vertical,
         "$cТеМM" => &mut locals.ledge_speed,
+        "$НАpОА1" => &mut locals.chat_target_alpha,
         _ => return None,
     })
 }
@@ -521,6 +535,7 @@ struct Replayed {
     draws: Vec<f64>,
     state: State,
     world: World,
+    level: Level,
     locals: FrameLocals,
     events: Events,
 }
@@ -616,7 +631,39 @@ fn load(
                 .map(script_value)
                 .collect::<ReplayResult<_>>()?;
         }
-        "mens" => replayed.world.mens = load_objects(value, player_slot)?,
+        "mens" => {
+            replayed.world.mens = load_objects(value, player_slot)?;
+            replayed.level.characters = recorded_nicknames(value)?
+                .into_iter()
+                .map(|nickname| CharacterRecord {
+                    nickname,
+                    ..CharacterRecord::default()
+                })
+                .collect();
+        }
+        "myCursor" if value.get("$1opOMН").is_some() => load_cursor(&mut replayed.state, value)?,
+        "mc2" => replayed.state.mc2 = recorded_subject(value, globals),
+        "$pОеlО" => load_chat(&mut replayed.state, value)?,
+        "str" => {
+            replayed.state.str_text = match value {
+                found if is_undefined(found) => None,
+                found if found.is_string() => Some(format!("{UNWRITTEN_TEXT}{found}")),
+                found => return Err(format!("str {found}").into()),
+            };
+        }
+        "wa_friction" => {
+            replayed.world.water.wa_friction = value
+                .as_array()
+                .ok_or("wa_friction")?
+                .iter()
+                .map(script_value)
+                .collect::<ReplayResult<_>>()?;
+        }
+        "wax" => replayed.world.water.wax = numbers(value)?,
+        "way" => replayed.world.water.way = numbers(value)?,
+        "waw" => replayed.world.water.waw = numbers(value)?,
+        "wah" => replayed.world.water.wah = numbers(value)?,
+        "wadamage" => replayed.world.water.wadamage = numbers(value)?,
         "barrels" => {
             replayed.world.barrels = value
                 .as_array()
@@ -640,6 +687,13 @@ fn load(
         "doors" => replayed.state.doors = load_objects(value, door_slot)?,
         "vehicles" => {
             replayed.world.vehicles = load_objects(value, vehicle_slot)?;
+            replayed.level.vehicles = recorded_nicknames(value)?
+                .into_iter()
+                .map(|nickname| VehicleRecord {
+                    nickname,
+                    ..VehicleRecord::default()
+                })
+                .collect();
             let mens = globals.get("mens").unwrap_or(&Value::Null);
             for (vehicle, recorded) in replayed
                 .world
@@ -778,6 +832,28 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
                 .collect(),
         ),
         "mens" => dump_objects(recorded, &mut replayed.world.mens, player_slot)?,
+        "myCursor" if recorded.get("$1opOMН").is_some() => cursor_json(&replayed.state, recorded)?,
+        "$pОеlО" => chat_json(&replayed.state, recorded)?,
+        "str" => match &replayed.state.str_text {
+            None => json!(["undefined"]),
+            Some(text) if text.starts_with(UNWRITTEN_TEXT) => recorded.clone(),
+            Some(_) => return Ok(Some(Value::Null)),
+        },
+        "wa_friction" => Value::Array(
+            replayed
+                .world
+                .water
+                .wa_friction
+                .iter()
+                .copied()
+                .map(script_json)
+                .collect(),
+        ),
+        "wax" => hexes(&replayed.world.water.wax),
+        "way" => hexes(&replayed.world.water.way),
+        "waw" => hexes(&replayed.world.water.waw),
+        "wah" => hexes(&replayed.world.water.wah),
+        "wadamage" => hexes(&replayed.world.water.wadamage),
         "barrels" => Value::Array(
             replayed
                 .world
@@ -1129,6 +1205,17 @@ fn replay(
             .ok_or_else(|| format!("{label}: the block returned None"))?;
         let mut actual = Map::new();
         for (key, value) in input {
+            if key == "str" && !expected.contains_key(key) {
+                let is_written = replayed
+                    .state
+                    .str_text
+                    .as_ref()
+                    .is_some_and(|text| !text.starts_with(UNWRITTEN_TEXT));
+                if !is_written {
+                    return Err(format!("{label}: str is a string after the block").into());
+                }
+                continue;
+            }
             let after = expected
                 .get(key)
                 .ok_or_else(|| format!("{label}: no output {key}"))?;
@@ -1880,4 +1967,185 @@ fn replay_measure_simulation() -> ReplayResult<()> {
     assert!(count > 0, "no samples");
     eprintln!("replay_measure_simulation: {count} samples");
     Ok(())
+}
+
+/// The `nick` (`nickname`) of each recorded character or vehicle; one
+/// the recording lacks reads as empty.
+fn recorded_nicknames(value: &Value) -> ReplayResult<Vec<String>> {
+    value
+        .as_array()
+        .ok_or("expected a list")?
+        .iter()
+        .map(|element| {
+            Ok(element
+                .get("nickname")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned())
+        })
+        .collect()
+}
+
+/// A number this crate's `str` cannot hold (a string or `undefined`)
+/// loads as this marker before its recorded bits: a block that leaves
+/// `str` alone keeps it, and it dumps as recorded.
+const UNWRITTEN_TEXT: &str = "\u{0}unwritten number ";
+
+/// The cursor `myCursor`: its frame `$1opOMН`, its clip `_sprite`, the
+/// data of the lines `ch2` to `ch4` and its text's `_htmlText`.
+fn load_cursor(state: &mut State, value: &Value) -> ReplayResult<()> {
+    let crosshair = &mut state.crosshair;
+    crosshair.current_frame = number(field(value, "$1opOMН")?)?;
+    let sprite = field(value, "_sprite")?;
+    state.cursor_position = (
+        number(field(sprite, "position_horizontal")?)?,
+        number(field(sprite, "position_vertical")?)?,
+    );
+    crosshair.sprite.current_frame = number(field(sprite, "current_frame")?)?;
+    crosshair.sprite.alpha = number(field(sprite, "alpha")?)?;
+    crosshair.sprite.scale_x = number(field(sprite, "scale_x")?)?;
+    crosshair.sprite.scale_y = number(field(sprite, "scale_y")?)?;
+    let second = field(value, "ch2")?;
+    if let Some(found) = second.get("visible") {
+        crosshair.lines[1].visible = flag(found)?;
+    }
+    if let Some(found) = second.get("alpha") {
+        crosshair.lines[1].alpha = number(found)?;
+    }
+    if let Some(found) = second.get("scale_x") {
+        crosshair.lines[1].scale_x = number(found)?;
+    }
+    let [_, _, third, fourth] = &mut crosshair.lines;
+    for (line, name) in [(third, "ch3"), (fourth, "ch4")] {
+        if let Some(found) = field(value, name)?.get("scale_y") {
+            line.scale_y = number(found)?;
+        }
+    }
+    let text = field(field(value, "txt")?, "_htmlText")?;
+    state.tooltip.text = text.as_str().map(str::to_owned);
+    Ok(())
+}
+
+/// The cursor as recorded, with the fields [`load_cursor`] reads after
+/// the block.
+fn cursor_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
+    let crosshair = &state.crosshair;
+    let mut fields = object(recorded)?.clone();
+    fields.insert("$1opOMН".to_owned(), hex(crosshair.current_frame));
+    let mut sprite = object(field(recorded, "_sprite")?)?.clone();
+    sprite.insert(
+        "position_horizontal".to_owned(),
+        hex(state.cursor_position.0),
+    );
+    sprite.insert("position_vertical".to_owned(), hex(state.cursor_position.1));
+    sprite.insert(
+        "current_frame".to_owned(),
+        hex(crosshair.sprite.current_frame),
+    );
+    sprite.insert("alpha".to_owned(), hex(crosshair.sprite.alpha));
+    sprite.insert("scale_x".to_owned(), hex(crosshair.sprite.scale_x));
+    sprite.insert("scale_y".to_owned(), hex(crosshair.sprite.scale_y));
+    fields.insert("_sprite".to_owned(), Value::Object(sprite));
+    let mut second = object(field(recorded, "ch2")?)?.clone();
+    second.insert("visible".to_owned(), json!(crosshair.lines[1].visible));
+    second.insert("alpha".to_owned(), hex(crosshair.lines[1].alpha));
+    second.insert("scale_x".to_owned(), hex(crosshair.lines[1].scale_x));
+    fields.insert("ch2".to_owned(), Value::Object(second));
+    let [_, _, third, fourth] = &crosshair.lines;
+    for (line, name) in [(third, "ch3"), (fourth, "ch4")] {
+        let mut part = object(field(recorded, name)?)?.clone();
+        part.insert("scale_y".to_owned(), hex(line.scale_y));
+        fields.insert(name.to_owned(), Value::Object(part));
+    }
+    let mut text = object(field(recorded, "txt")?)?.clone();
+    text.insert(
+        "_htmlText".to_owned(),
+        state
+            .tooltip
+            .text
+            .as_ref()
+            .map_or(Value::Null, |found| json!(found)),
+    );
+    fields.insert("txt".to_owned(), Value::Object(text));
+    Ok(Value::Object(fields))
+}
+
+/// The chat clip's lines `item0` to `item10`.
+fn load_chat(state: &mut State, value: &Value) -> ReplayResult<()> {
+    for (index, line) in state.chat.lines.iter_mut().enumerate() {
+        let recorded = field(value, &format!("item{index}"))?;
+        line.visible = flag(field(recorded, "_visible")?)?;
+        line.position_vertical = number(field(recorded, "position_vertical")?)?;
+        line.timer = number(field(recorded, "timer")?)?;
+        line.alpha = number(field(recorded, "alpha")?)?;
+    }
+    Ok(())
+}
+
+/// The chat clip as recorded, with its lines after the block.
+fn chat_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
+    let mut fields = object(recorded)?.clone();
+    for (index, line) in state.chat.lines.iter().enumerate() {
+        let name = format!("item{index}");
+        let mut part = object(field(recorded, &name)?)?.clone();
+        part.insert("_visible".to_owned(), json!(line.visible));
+        part.insert("position_vertical".to_owned(), hex(line.position_vertical));
+        part.insert("timer".to_owned(), hex(line.timer));
+        part.insert("alpha".to_owned(), hex(line.alpha));
+        fields.insert(name, Value::Object(part));
+    }
+    Ok(Value::Object(fields))
+}
+
+/// The crosshair and the tooltips (frame2.js:41654–41884), with the
+/// cursor's frame, clip and text the sampler reads since
+/// target/scenes-frame-tail. `str` holds a string after a built tooltip,
+/// which the recording drops: there it is checked to be a string.
+#[test]
+fn replay_cursor_and_tooltips() -> ReplayResult<()> {
+    let count = replay(41654, &[], |replayed, _, _| {
+        let shown = pb2_game::crosshair::update_crosshair(&mut replayed.state, &replayed.world)?;
+        if shown {
+            pb2_game::tooltip::update_tooltip(
+                &mut replayed.state,
+                &replayed.world,
+                &replayed.level,
+                &mut replayed.locals,
+            )?;
+        }
+        Some(())
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_cursor_and_tooltips: {count} samples");
+    Ok(())
+}
+
+/// The chat lines (frame2.js:41890–41981), with the lines `item0` to
+/// `item10` the sampler reads since target/scenes-frame-tail.
+#[test]
+fn replay_chat() -> ReplayResult<()> {
+    let count = replay(41890, &[], |replayed, _, _| {
+        pb2_game::chat::update_chat(&mut replayed.state, &mut replayed.locals)
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_chat: {count} samples");
+    Ok(())
+}
+
+/// The object `mc2` names, found among the recorded guns, characters and
+/// vehicles by its recorded fields.
+fn recorded_subject(value: &Value, globals: &Map<String, Value>) -> Option<Subject> {
+    let position = |list: &str| {
+        globals
+            .get(list)
+            .and_then(Value::as_array)
+            .and_then(|found| found.iter().position(|other| other == value))
+    };
+    if let Some(found) = position("guns") {
+        return Some(Subject::Gun(found));
+    }
+    if let Some(found) = position("mens") {
+        return Some(Subject::Character(found));
+    }
+    position("vehicles").map(Subject::Vehicle)
 }

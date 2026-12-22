@@ -1,7 +1,7 @@
 //! Hand-built checks of the crosshair (frame2.js:41654–41697) and the
-//! simulation timer (41628–41650). The sampler cannot read the cursor's
-//! `currentFrame`, so no capture replays the crosshair. Each expected
-//! value is the original's arithmetic written out.
+//! simulation timer (41628–41650); `replay_cursor_and_tooltips` in
+//! `tests/replay_frame.rs` replays the crosshair against captures. Each
+//! expected value is the original's arithmetic written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,
@@ -35,7 +35,8 @@ fn aiming(curwea: f64) -> (State, World) {
     (state, world)
 }
 
-/// A gun with `stat_cursor` 1 shows the third line; its spread above the
+/// A gun with `stat_cursor` 1 shows the third line, frame 8 of the
+/// cursor's clip, through `ch3`'s setter (ui.js:540); its spread above the
 /// least, times 4, is `xx`, which fades the lines to `0.5/(xx+1)` and is
 /// kept at most 1 for the size `xx*xx+0.5`.
 #[test]
@@ -44,14 +45,10 @@ fn the_gun_sets_the_lines() {
     assert_eq!(update_crosshair(&mut state, &world), Some(true));
     let spread = (0.3 - 0.1) * 4.0;
     assert_eq!(state.mc2, Some(Subject::Gun(0)));
-    let shown: Vec<bool> = state
-        .crosshair
-        .lines
-        .iter()
-        .map(|line| line.visible)
-        .collect();
-    assert_eq!(shown, [false, false, true, false]);
-    assert_eq!(state.crosshair.lines[0].alpha, 0.5 / (spread + 1.0));
+    assert_eq!(state.crosshair.sprite.current_frame, 8.0);
+    assert!(!state.crosshair.lines[1].visible);
+    assert_eq!(state.crosshair.lines[1].alpha, 0.5 / (spread + 1.0));
+    assert_eq!(state.crosshair.sprite.alpha, 0.5 / (spread + 1.0));
     let kept = if spread > 1.0 {
         1.0
     } else {
@@ -60,6 +57,8 @@ fn the_gun_sets_the_lines() {
     assert_eq!(state.xx, kept);
     assert_eq!(state.crosshair.lines[3].scale_y, kept * kept + 0.5);
     assert_eq!(state.crosshair.lines[0].scale_y, 1.0);
+    assert_eq!(state.crosshair.sprite.scale_x, kept * kept + 0.5);
+    assert_eq!(state.crosshair.sprite.scale_y, kept * kept + 0.5);
 }
 
 /// Without a gun the fourth line shows, opaque at size 0.5; with the
@@ -68,14 +67,9 @@ fn the_gun_sets_the_lines() {
 fn no_gun_and_no_aim() {
     let (mut state, world) = aiming(-1.0);
     assert_eq!(update_crosshair(&mut state, &world), Some(true));
-    let shown: Vec<bool> = state
-        .crosshair
-        .lines
-        .iter()
-        .map(|line| line.visible)
-        .collect();
-    assert_eq!(shown, [false, false, false, true]);
-    assert_eq!(state.crosshair.lines[2].alpha, 1.0);
+    assert_eq!(state.crosshair.sprite.current_frame, 7.0);
+    assert!(!state.crosshair.lines[1].visible);
+    assert_eq!(state.crosshair.sprite.alpha, 1.0);
     assert_eq!(state.crosshair.lines[1].scale_x, 0.5);
     let (mut idle, world) = aiming(0.0);
     idle.crosshair.current_frame = 1.0;
