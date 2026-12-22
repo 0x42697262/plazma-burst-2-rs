@@ -120,6 +120,18 @@ pub enum LevelEnd {
 pub enum Sound {
     /// Impact against a wall or floor.
     BodyFall,
+    /// Sound class `hint_appear` (`$ТТе0HТ`), game/scripts/sounds.js:19.
+    HintAppear,
+    /// Sound class `hint_disappear` (`$HoНAрI`), sounds.js:20.
+    HintDisappear,
+    /// Sound class `hit_dmg` (`$pсМНl`), sounds.js:148.
+    HitDamage,
+    /// Sound class `hit_dmg2` (`$pHеpe`), sounds.js:149.
+    HitDamage2,
+    /// Sound class `hit_dmg3` (`$ОoАоA`), sounds.js:150.
+    HitDamage3,
+    /// Sound class `hit_frag` (`$НоIрА`), sounds.js:151.
+    HitFrag,
     /// Sound class `robo_step1`, game/scripts/sounds.js.
     RoboStep1,
     /// Sound class `robo_step2`, game/scripts/sounds.js.
@@ -497,6 +509,21 @@ pub enum Event {
     FrameError,
     /// `mp_get()`: ask the server for its state (frame2.js:38322).
     MpGet,
+    /// `setTimeout` of `play_sound_full` (frame2.js:4468–4471): the sound
+    /// plays after this many milliseconds.
+    PlaySoundFullLater(Sound, f64),
+    /// A looping sound's channel of `update_gravitator_vol`
+    /// (frame2.js:43213–43522) stops, plays or takes a mix.
+    LoopSound(
+        crate::gravitator_sound::LoopSound,
+        crate::gravitator_sound::LoopSoundAction,
+    ),
+    /// The debug screen `debug_screen` takes the position of `game`
+    /// (frame2.js:42034–42045); display only.
+    PlaceDebugScreen(f64, f64),
+    /// The team buttons of a multiplayer HUD show or hide
+    /// (game/scripts/screens/GameScene.js:1053–1054); display only.
+    ShowTeamButtons(bool),
     /// `timeshiftch=s_slow_up.play(0,0,vol)` (frame2.js:38424): the time
     /// shift's end sound; only sound code reads the channel.
     TimeshiftEnd,
@@ -1784,6 +1811,18 @@ pub struct State {
     /// (frame2.js:4066), set from the settings menu (frame18.js:678–679);
     /// a [`State::default`] has it `false`.
     pub tooltips: bool,
+    /// The cursor's tooltip and its globals.
+    pub tooltip: crate::tooltip::Tooltip,
+    /// The chat lines and their loop's globals.
+    pub chat: crate::chat::Chat,
+    /// The hint bar and its globals.
+    pub hint: crate::hint::Hint,
+    /// The looping sounds of `update_gravitator_vol`.
+    pub sound_mix: crate::gravitator_sound::SoundMix,
+    /// The hit sounds of `damage_sound_logic`.
+    pub hit_sound: crate::hit_sound::HitSounds,
+    /// The globals of the frame's last statements.
+    pub frame_close: crate::frame_close::FrameClose,
 }
 
 /// A shield grenade's fields that an explosion reads.

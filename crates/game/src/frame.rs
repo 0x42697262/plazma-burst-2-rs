@@ -8,6 +8,7 @@
 use crate::atom::{AtomPosition, World, element, slot};
 use crate::contact::{Event, Events, State};
 use crate::integration::physics;
+use crate::map_load::level::Level;
 use crate::physics::{dist2_d, get_lite_phys};
 use crate::player_logic::player_logic;
 use crate::script_value::ScriptValue;
@@ -60,10 +61,6 @@ const PATH_CACHE_LIMITS: (f64, f64) = (200.0, 250.0);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum FrameEnd {
     /// It ran to its end.
-    #[expect(
-        dead_code,
-        reason = "The frame runs to its end once its later blocks are translated"
-    )]
     Finished,
     /// It threw: `throw new Error()` while a server answer waits
     /// (frame2.js:38308).
@@ -106,6 +103,8 @@ pub struct FrameLocals {
     /// Loop variable `e` over the local player's effects (`var` at
     /// 41277).
     pub effect_index: Option<f64>,
+    /// The opacity a chat line fades toward, `$НАpОА1` (`var` at 41910).
+    pub chat_target_alpha: Option<f64>,
 }
 
 /// What the frame reads from the page besides the game state.
@@ -146,8 +145,8 @@ pub struct FrameInput {
 ///   [`crate::explosion::physics_explosion_no_sprite`]);
 /// - in the thrown grenade ([`crate::held_grenade::update_held_grenade`]),
 ///   an `arm_nade` that is not a number;
-/// - the tooltips while the cursor aims, 41699–41884, and the rest of
-///   the frame after them, 41890–42074;
+/// - the co-op timer of a multiplayer HUD (in
+///   [`crate::frame_close::close_frame`]);
 /// - `handle_respawn_and_level_end` (`$АрH0рс`, 42163–43096), called at
 ///   42083.
 ///
@@ -161,6 +160,7 @@ pub struct FrameInput {
 pub fn on_enter_frame(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     input: FrameInput,
     clock: &mut impl FnMut() -> f64,
@@ -168,7 +168,7 @@ pub fn on_enter_frame(
     var_change_prevent_start(state, world)?;
     take_pressed_buttons(state);
     let mut locals = FrameLocals::default();
-    let end = run_frame(state, world, events, &mut locals, input, clock)?;
+    let end = run_frame(state, world, level, events, &mut locals, input, clock)?;
     if end == FrameEnd::Thrown {
         events.push(Event::FrameError);
     }
@@ -246,14 +246,10 @@ pub fn take_pressed_buttons(state: &mut State) {
 ///
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38298–38299
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38393–38394
-///
-/// # Incomplete
-/// The tooltips while the cursor aims, frame2.js:41699–41884, and the
-/// lines after them, 41890–42074, are not translated: this returns `None`
-/// there.
 fn run_frame(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     locals: &mut FrameLocals,
     input: FrameInput,
@@ -278,8 +274,13 @@ fn run_frame(
     }
     crate::frame_tail::show_my_player(state, world)?;
     crate::frame_tail::measure_simulation(state, clock);
-    crate::crosshair::update_crosshair(state, world)?;
-    None
+    if crate::crosshair::update_crosshair(state, world)? {
+        crate::tooltip::update_tooltip(state, world, level, locals)?;
+    }
+    crate::chat::update_chat(state, locals)?;
+    crate::hint::update_hint(state, events);
+    crate::frame_close::close_frame(state, world, level, events, clock)?;
+    Some(FrameEnd::Finished)
 }
 
 /// The frame start: the frame's time stamp, a server answer that throws,
