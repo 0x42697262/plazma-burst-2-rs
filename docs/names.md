@@ -100,7 +100,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$oIo1Н` | `mp_s_connect_handler` | MP_s_connectHandler | frame2.js:1370 | MainTimeline.as:5891 | automatic | — |
 | `$ooloе` | `unlag_fps` | UnlagFPS | frame2.js:1043 | MainTimeline.as:5670 | automatic | — |
 | `$oМMТр` | `water_trace` | WaterTrace | frame2.js:5751 | MainTimeline.as:8743 | automatic | — |
-| `$oМТHТ` | `create_barrel` | create_barrel | frame2.js:15127 | MainTimeline.as:15658 | automatic | — |
+| `$oМТHТ` | `create_barrel` | create_barrel | frame2.js:15127 | MainTimeline.as:15658 | automatic | crates/game/src/map_load/barrel.rs:55 |
 | `$oОHМp` | `destroy_gun` | DestroyGun | frame2.js:8269 | MainTimeline.as:9989 | manual | crates/game/src/gun_pickup.rs:299 |
 | `$oОI10` | `dispose_atom` | DisposeAtom | frame2.js:7089 | MainTimeline.as:9613 | automatic | crates/game/src/atom_life.rs:11, crates/game/src/atom_life.rs:16, crates/game/src/atom_life.rs:129 |
 | `$oТeрA` | `get_player_should_be_dying` | GetPlayerShouldBeDying | frame2.js:2306 | MainTimeline.as:7013 | automatic | — |
@@ -176,7 +176,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$еНcОсI` | `bullet_logic` | BulletLogic | frame2.js:28390 | MainTimeline.as:25944 | automatic | crates/game/src/frame.rs:558, crates/game/src/frame.rs:559 |
 | `$еТ11Мl` | `player_can_give_exp` | PlayerCanGiveExp | frame2.js:44137 | MainTimeline.as:38975 | automatic | — |
 | `$ееlTO` | `zero_one` | zero_one | frame2.js:5424 | MainTimeline.as:8539 | automatic | — |
-| `$ееААT` | `load_map` | LoadMap | frame2.js:10515 | MainTimeline.as:12238 | automatic | — |
+| `$ееААT` | `load_map` | LoadMap | frame2.js:10515 | MainTimeline.as:12238 | automatic | crates/game/src/map_load/attributes.rs:14, crates/game/src/map_load/first_pass.rs:25, crates/game/src/map_load/first_pass.rs:30, crates/game/src/map_load/first_pass.rs:35, crates/game/src/map_load/first_pass.rs:46, crates/game/src/map_load/first_pass.rs:54, crates/game/src/map_load/first_pass.rs:134, crates/game/src/map_load/first_pass.rs:191, crates/game/src/map_load/first_pass.rs:192, crates/game/src/map_load/first_pass.rs:302, crates/game/src/map_load/first_pass.rs:358, crates/game/src/map_load/first_pass.rs:407, crates/game/src/map_load/first_pass.rs:488, crates/game/src/map_load/first_pass.rs:599, crates/game/src/map_load/first_pass.rs:645, crates/game/src/map_load/first_pass.rs:686, crates/game/src/map_load/grid.rs:14, crates/game/src/map_load/grid.rs:19, crates/game/src/map_load/grid.rs:56, crates/game/src/map_load/mod.rs:103, crates/game/src/map_load/prologue.rs:16, crates/game/src/map_load/prologue.rs:21, crates/game/src/map_load/prologue.rs:26, crates/game/src/map_load/prologue.rs:44, crates/game/src/map_load/prologue.rs:74, crates/game/src/map_load/prologue.rs:111, crates/game/src/map_load/prologue.rs:142, crates/game/src/map_load/prologue.rs:175, crates/game/src/map_load/prologue.rs:197 |
 | `$о001lO` | `get_near_box_bsp_at` | GetNearBoxBSP_at | frame2.js:10348 | MainTimeline.as:12139 | automatic | crates/game/src/spatial.rs:56 |
 | `$о1eНp` | `redraw_psi` | RedrawPsi | frame2.js:19680 | MainTimeline.as:18206 | automatic | crates/game/src/weapon.rs:112 |
 | `$оAAАМТ` | `make_happy` | MakeHappy | frame2.js:16695 | MainTimeline.as:16404 | automatic | crates/game/src/alert.rs:51 |
@@ -194,7 +194,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$рTоОc` | `update_gravitator_vol` | UpdateGravitatorVol | frame2.js:43213 | MainTimeline.as:38295 | automatic | — |
 | `$рeHТрT` | `trace_point` | TracePoint | frame2.js:19603 | MainTimeline.as:18080 | automatic | crates/game/src/trace.rs:236, crates/game/src/trace.rs:290 |
 | `$рeOАНс` | `physics_explosion_no_sprite` | PhysicsExplosionNoSprite | frame2.js:17097 | MainTimeline.as:16501 | automatic | crates/game/src/explosion.rs:21, crates/game/src/explosion.rs:27, crates/game/src/explosion.rs:32, crates/game/src/explosion.rs:37, crates/game/src/explosion.rs:42, crates/game/src/explosion.rs:47, crates/game/src/explosion.rs:52, crates/game/src/explosion.rs:57, crates/game/src/explosion.rs:62, crates/game/src/explosion.rs:67, crates/game/src/explosion.rs:72, crates/game/src/explosion.rs:77, crates/game/src/explosion.rs:83, crates/game/src/explosion.rs:108, crates/game/src/explosion.rs:201, crates/game/src/explosion.rs:262, crates/game/src/explosion.rs:309, crates/game/src/explosion.rs:361, crates/game/src/explosion.rs:392, crates/game/src/explosion.rs:464 |
-| `$рlТеlO` | `push_synonym` | PushSynonym | frame2.js:10413 | MainTimeline.as:12162 | automatic | — |
+| `$рlТеlO` | `push_synonym` | PushSynonym | frame2.js:10413 | MainTimeline.as:12162 | automatic | crates/game/src/map_load/first_pass.rs:120 |
 | `$рНе01` | `release_effect` | — | frame2.js:32986 | — | manual | crates/game/src/effect.rs:576 |
 | `$рНеOо` | `get_ai_difficulty` | GetAIDifficulty | frame2.js:14871 | MainTimeline.as:15497 | automatic | — |
 | `$рНсоО` | `force_atom_sleep` | ForceAtomSleep | frame2.js:7081 | MainTimeline.as:9605 | automatic | crates/game/src/atom_life.rs:78 |
@@ -1051,7 +1051,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$о1еlО` | `ch_leg1_damp` | ch_leg1_damp | — | — | automatic | — |
 | `$оAAOО` | `wep_pause` | wep_pause | — | — | automatic | — |
 | `$оAeОe1` | `lag` | lag | — | — | automatic | — |
-| `$оIlО` | `name` | name | — | — | automatic | — |
+| `$оIlО` | `name` | name | — | — | automatic | crates/game/src/map_xml/mod.rs:20 |
 | `$оIpl` | `nick` | nick | — | — | automatic | — |
 | `$оOc0A` | `death` | death | — | — | automatic | — |
 | `$оOО1HТ` | `b_lt2` | b_lt2 | — | — | automatic | — |

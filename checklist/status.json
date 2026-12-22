@@ -346,5 +346,30 @@
   "frame2.js:15581:0": {
     "translated": "crates/game/src/hurt_feedback.rs::hurt_my_player",
     "function_checked": "replay_hurt_my_player (11 snapshots), replay_hurt_barrel; the screen edges and beeps are the HurtMyPlayer and HpBeep events"
+  },
+  "frame2.js:15127:0": {
+    "translated": "crates/game/src/map_load/barrel.rs::create_barrel",
+    "function_checked": "replay_load_map (barrel and c24a: 10 barrels, through load_map)"
+  },
+  "frame2.js:14734:0": {
+    "translated": "crates/game/src/map_load/first_pass.rs::add_trigger_action",
+    "function_checked": "replay_load_map (c24a: 2 trigger actions, through load_map)"
+  },
+  "frame2.js:10413:0": {
+    "translated": "crates/game/src/map_load/first_pass.rs::push_synonym"
+  },
+  "frame2.js:20532:0": {
+    "translated": "crates/game/src/map_load/prologue.rs::reset_blood_overlays"
+  },
+  "libs/tools.js:117:18": {
+    "translated": "crates/game/src/map_load/prologue.rs::open_protected_arrays"
+  },
+  "libs/xml.js:10:11": {
+    "translated": "crates/game/src/map_xml/mod.rs::read_xml",
+    "function_checked": "replay_map_xml (every element of the captured maps, key by key)"
+  },
+  "libs/xml.js:171:0": {
+    "translated": "crates/game/src/map_xml/unpack.rs::unpack",
+    "function_checked": "replay_map_xml (c24a, packed)"
   }
 }

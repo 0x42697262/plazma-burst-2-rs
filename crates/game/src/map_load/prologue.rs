@@ -1,0 +1,198 @@
+//! The loader's first statements: resets before its `try`, the settings
+//! and map text at the start of the `try`, the reader, and the counters
+//! and deadline before the first pass.
+use crate::contact::State;
+use crate::map_load::events::MapEvent;
+use crate::map_load::level::Level;
+use crate::map_load::{LoadError, LoadInput};
+use crate::map_xml::unpack::{PACKED_PREFIX, unpack};
+use crate::map_xml::{XmlElement, read_xml};
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
+
+/// Slots of `dm_slots_on_spawn` in the multiplayer app.
+///
+/// Original: literal in `$ееААT`, game/scripts/frame2.js:10589–10589
+const APP_SPAWN_SLOTS: [f64; 9] = [6.0, 1.0, 4.0, 2.0, 3.0, 8.0, 5.0, 9.0, 7.0];
+
+/// Seconds the loader may take in multiplayer, and in single player.
+///
+/// Original: literal in `$ееААT`, game/scripts/frame2.js:10695–10695
+const DEADLINE_SECONDS: (f64, f64) = (11.0, 15.0);
+
+/// Opening and closing tags the loader wraps the map in.
+///
+/// Original: `$MTep`, `$TOАТ` in `$ееААT`, game/scripts/frame2.js:10633–10633
+const WRAPPER: (&str, &str) = ("<r>", "</r>");
+
+/// `$oITOo` (libs/tools.js:117–126): open the protected arrays. Its
+/// reload, taken only when a console runs it (`new Error().stack`
+/// holding `at <anonymous>:`), is a dead candidate here.
+///
+/// Original: `$oITOo`, game/scripts/libs/tools.js:117–126
+fn open_protected_arrays(level: &mut Level) {
+    if !level.protected_arrays_open {
+        level.protected_arrays_open = true;
+    }
+}
+
+/// Resets before the `try`. The local `$Мe0ТIp`, the stop address the
+/// `catch` reports, and the empty function `$еАT1ее` are translated where
+/// the `catch` is.
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:10517–10557
+pub(crate) fn begin(state: &mut State, level: &mut Level) {
+    open_protected_arrays(level);
+    level.quicksave_flag = true;
+    level.water_clips = 0;
+    level.trigger_pair = Vec::from([-1.0, -1.0]);
+    level.trigger_flag = true;
+    state.fall_impact_height = 1.0;
+    state.fall_impact_stability = true;
+    state.kinetic_through_walls = false;
+    state.kinetic_range = 750.0;
+    level.reflect_distance = 30.0;
+    state.global_collision = true;
+    state.limb_breaking_allowed = true;
+    level.trigger_sprites = Vec::new();
+    level.overlay_sprite_made = true;
+    level.frame_guard = false;
+    level.timed_entries = Vec::new();
+    level.error_log = Vec::new();
+    level.load_count += 1.0;
+    level.tnds = 10.0;
+    level.mxnds1 = 0.0;
+    level.mxnds2 = 0.0;
+    level.mxnds3 = 0.0;
+    level.tnds = 10.0;
+}
+
+/// The settings the `try` starts with, the badge timer, and the map text:
+/// packed text is unpacked in place.
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:10561–10626
+pub(crate) fn start(
+    state: &State,
+    level: &mut Level,
+    input: &LoadInput,
+    events: &mut Vec<MapEvent>,
+) {
+    level.optimalupd = true;
+    level.cur_music_volume = 0.0;
+    level.music_colddown = 100.0;
+    level.show_frag_messages = true;
+    level.level_variables = Vec::new();
+    level.dm_slots_on_spawn = Vec::new();
+    level.dm_max_guns_on_spawn = 3.0;
+    level.user_says_trigger = -1.0;
+    level.on_user_connected_trigger = -1.0;
+    if state.mp_mode && state.mp_app {
+        level.multiplayer_repsawn_timer_speed = 1.5;
+    } else {
+        level.multiplayer_repsawn_timer_speed = 1.0;
+    }
+    level.enable_level_logic_errors = false;
+    if state.mp_app {
+        level.dm_slots_on_spawn = Vec::from(APP_SPAWN_SLOTS);
+    }
+    events.push(MapEvent::MouseVisible(state.mp_spectator));
+    events.push(MapEvent::BadgeTimer);
+    level.map_text.clone_from(&input.map_text);
+    if level.map_text.starts_with(PACKED_PREFIX) {
+        level.map_text = unpack(&level.map_text);
+        level.unpack_index = Some(-1.0);
+    }
+    level.parsed_flag = true;
+}
+
+/// `new $сАеMО("<r>"+root.$НМcрТр+"</r>")`.
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:10633–10633
+pub(crate) fn parse(level: &Level) -> Result<Vec<XmlElement>, LoadError> {
+    let wrapped: String = format!("{}{}{}", WRAPPER.0, level.map_text, WRAPPER.1);
+    Ok(read_xml(&wrapped)?)
+}
+
+/// The blood overlays `pb0` to `pb4`: their frames and visibility, with
+/// the global `i4` as the loop variable.
+///
+/// Original: `$HAoТAl`, game/scripts/frame2.js:20532–20566
+#[expect(clippy::float_cmp, reason = "The original compares exactly")]
+fn reset_blood_overlays(state: &mut State, input: &LoadInput) {
+    if !input.has_blood_overlays {
+        return;
+    }
+    if input.psychoblood_mode == 1.0 || input.psychoblood_mode == 3.0 {
+        state.i4 = 0.0;
+        while state.i4 < 4.0 {
+            state.i4 += 1.0;
+        }
+    } else if input.psychoblood_mode == 2.0 {
+        state.i4 = 0.0;
+        while state.i4 < 5.0 {
+            state.i4 += 1.0;
+        }
+    }
+}
+
+/// The blood overlays, the counters, the background shapes and the
+/// deadline; returns the deadline `$TcAТсA`.
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:10635–10695
+pub(crate) fn prepare(
+    state: &mut State,
+    level: &mut Level,
+    input: &LoadInput,
+    date_now: &mut dyn FnMut() -> f64,
+    events: &mut Vec<MapEvent>,
+) -> f64 {
+    reset_blood_overlays(state, input);
+    events.push(MapEvent::BloodOverlaysReset);
+    state.boxestotal = 0.0;
+    state.doorstotal = 0.0;
+    state.regionstotal = 0.0;
+    level.lampstotal = 0.0;
+    state.gunstotal = 0.0;
+    state.pushstotal = 0.0;
+    level.backgrounds_total = 0.0;
+    events.push(MapEvent::BackgroundShapesMade);
+    let started = date_now();
+    let seconds = if state.mp_mode {
+        DEADLINE_SECONDS.0
+    } else {
+        DEADLINE_SECONDS.1
+    };
+    started + seconds * 1000.0
+}
+
+/// `$р1оOAT`: throw once `Date.now()` passes the deadline, closing the
+/// connection first in multiplayer.
+///
+/// # Errors
+/// [`LoadError::Thrown`] at frame2.js:10712.
+///
+/// Original: `$р1оOAT` in `$ееААT`, game/scripts/frame2.js:10697–10715
+pub(crate) fn check_deadline(
+    state: &State,
+    deadline: f64,
+    date_now: &mut dyn FnMut() -> f64,
+    events: &mut Vec<MapEvent>,
+) -> Result<(), LoadError> {
+    let now = date_now();
+    if now > deadline {
+        let is_late = true;
+        if is_late {
+            if state.mp_mode {
+                events.push(MapEvent::Disconnect);
+            }
+            return Err(LoadError::Thrown(DEADLINE_LINE));
+        }
+    }
+    Ok(())
+}
+
+/// The `throw` of the deadline check.
+///
+/// Original: `$р1оOAT` in `$ееААT`, game/scripts/frame2.js:10712–10712
+const DEADLINE_LINE: u32 = 10712;

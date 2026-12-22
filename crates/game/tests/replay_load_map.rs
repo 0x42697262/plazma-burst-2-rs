@@ -1,0 +1,867 @@
+//! Replay the map loader against the Chrome samples that
+//! `tools/oracle/load-map-capture.sh` writes to `target/load-map/`, read
+//! through `tools/oracle/load-map-values.ts`. Each map's own file is loaded
+//! from `maps/`, unpacked and read in Rust; the unpacked text and every
+//! element must equal what the original reader made of the same map.
+#![cfg(all(feature = "physics", not(target_family = "wasm")))]
+
+use pb2_game::map_xml::unpack::{PACKED_PREFIX, unpack};
+use pb2_game::map_xml::{XmlValue, read_xml};
+use serde_json::Value;
+use std::{error::Error, path::Path, path::PathBuf, process::Command};
+
+type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
+
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+/// One JSON line per capture.
+fn captures(options: &[&str]) -> ReplayResult<Vec<Value>> {
+    let output = Command::new("node")
+        .current_dir(root())
+        .arg("tools/oracle/load-map-values.ts")
+        .args(options)
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    eprint!("{}", String::from_utf8_lossy(&output.stderr));
+    String::from_utf8(output.stdout)?
+        .lines()
+        .map(|row| Ok(serde_json::from_str(row)?))
+        .collect()
+}
+
+/// The map text the observer served: a test map or a campaign level.
+fn map_file(name: &str) -> ReplayResult<String> {
+    let campaign = root().join("maps/campaign").join(format!("{name}.map"));
+    let path = if campaign.exists() {
+        campaign
+    } else {
+        root().join("maps/test").join(format!("{name}.xml"))
+    };
+    Ok(std::fs::read_to_string(path)?)
+}
+
+fn field<'data>(object: &'data Value, key: &str) -> ReplayResult<&'data Value> {
+    object
+        .get(key)
+        .ok_or_else(|| format!("missing {key}").into())
+}
+
+fn text(value: &Value) -> ReplayResult<&str> {
+    value
+        .as_str()
+        .ok_or_else(|| format!("expected text, got {value}").into())
+}
+
+/// The original reader's elements of the text the loader parsed
+/// (frame2.js:10612–10633) equal the Rust reader's, key by key in `for-in`
+/// order; the unpacked text equals `root.$НМcрТр` after `LoadMap`.
+#[test]
+fn replay_map_xml() -> ReplayResult<()> {
+    let mut count = 0_usize;
+    for capture in captures(&["--xml"])? {
+        let name = text(field(&capture, "map")?)?;
+        let served = map_file(name)?;
+        let unpacked = if served.starts_with(PACKED_PREFIX) {
+            unpack(&served)
+        } else {
+            served
+        };
+        assert_eq!(
+            unpacked,
+            text(field(&capture, "text")?)?,
+            "{name}: unpacked text"
+        );
+        let elements =
+            read_xml(&format!("<r>{unpacked}</r>")).map_err(|error| format!("{error:?}"))?;
+        let expected = field(&capture, "elements")?
+            .as_array()
+            .ok_or("expected elements")?;
+        assert_eq!(elements.len(), expected.len(), "{name}: element count");
+        for (index, (element, recorded)) in elements.iter().zip(expected).enumerate() {
+            let pairs = element.attributes().map_err(|error| format!("{error:?}"))?;
+            let recorded = recorded.as_array().ok_or("expected pairs")?;
+            assert_eq!(pairs.len(), recorded.len(), "{name}: element {index}");
+            for ((key, value), pair) in pairs.iter().zip(recorded) {
+                assert_eq!(
+                    *key,
+                    text(pair.get(0).ok_or("no key")?)?,
+                    "{name}: element {index}"
+                );
+                match value {
+                    XmlValue::Text(content) => {
+                        assert_eq!(
+                            content,
+                            text(pair.get(1).ok_or("no value")?)?,
+                            "{name}: element {index} {key}"
+                        );
+                    }
+                    XmlValue::NameMethod | XmlValue::AttributesMethod => {
+                        assert_eq!(
+                            pair.get(1),
+                            Some(&serde_json::json!(["function"])),
+                            "{name}: {key}"
+                        );
+                    }
+                }
+            }
+            count += 1;
+        }
+    }
+    eprintln!("replay_map_xml: {count} elements");
+    Ok(())
+}
+
+use pb2_game::atom::World;
+use pb2_game::contact::State;
+use pb2_game::map_load::level::{
+    Attachment, AttachmentChild, ClipRef, Level, MapText, TimerTarget,
+};
+use pb2_game::map_load::{LoadError, LoadInput, UNTRANSLATED_FROM, load_map};
+use pb2_game::region::UseTarget;
+use pb2_game::script_value::ScriptValue;
+use serde_json::{Map, json};
+use std::collections::BTreeMap;
+
+/// The checkpoint at which the translated part of the loader stops:
+/// `$Мe0ТIp=3` (frame2.js:11501) writes only a local, so the state the
+/// sample at 11502 holds is the state there.
+const CHECKPOINT: u32 = 11502;
+
+fn hex(value: f64) -> Value {
+    json!(format!("{:016x}", value.to_bits()))
+}
+
+fn hexes(values: &[f64]) -> Value {
+    Value::Array(values.iter().copied().map(hex).collect())
+}
+
+fn number(value: &Value) -> ReplayResult<f64> {
+    Ok(f64::from_bits(u64::from_str_radix(
+        value
+            .as_str()
+            .ok_or_else(|| format!("expected binary64, got {value}"))?,
+        16,
+    )?))
+}
+
+/// A number global of the entry sample; `undefined` reads as NaN.
+fn entry_number(entry: &Value, name: &str) -> ReplayResult<f64> {
+    let value = field(entry, name)?;
+    if *value == json!(["undefined"]) {
+        return Ok(f64::NAN);
+    }
+    number(value)
+}
+
+/// `Boolean(value)` of a recorded value: a number is its bits, other
+/// text is a string.
+fn truthy(value: &Value) -> bool {
+    match value {
+        Value::Bool(flag) => *flag,
+        Value::String(text) if text.len() == 16 => {
+            number(value).is_ok_and(|bits| bits != 0.0 && !bits.is_nan())
+        }
+        Value::String(text) => !text.is_empty(),
+        _ => false,
+    }
+}
+
+fn script(value: ScriptValue, missing: &Value) -> Value {
+    match value {
+        ScriptValue::Undefined => missing.clone(),
+        ScriptValue::Null => Value::Null,
+        ScriptValue::Boolean(flag) => json!(flag),
+        ScriptValue::Number(number) => hex(number),
+    }
+}
+
+fn scripts(values: &[ScriptValue], missing: &Value) -> Value {
+    Value::Array(values.iter().map(|value| script(*value, missing)).collect())
+}
+
+fn encode_text(value: &MapText) -> Value {
+    match value {
+        MapText::Undefined => json!(["undefined"]),
+        MapText::Text(text) => json!(text),
+        MapText::Method => json!(["function"]),
+    }
+}
+
+fn holes(length: usize) -> Value {
+    Value::Array(vec![json!(["hole"]); length])
+}
+
+/// Keys of display objects that only the screen reads.
+const DISPLAY_KEYS: [&str; 17] = [
+    "scale_x",
+    "scale_y",
+    "mouseChildren",
+    "mouse_enabled",
+    "alpha",
+    "children",
+    "context2d_prerender_callback",
+    "current_frame",
+    "filters",
+    "graphics",
+    "label_to_frame",
+    "num_children",
+    "onOcclusionTest",
+    "parent",
+    "rotation",
+    "visible",
+    "goto_and_play",
+];
+
+/// Globals that only the screen reads, or locals of `LoadMap` the frame
+/// shows: `i` is its `var i` (frame2.js:12957).
+const DISPLAY_GLOBALS: [&str; 13] = [
+    "$1c10О",
+    "m_shape",
+    "game",
+    "graphics_3d",
+    "graphics_3d_front",
+    "stage",
+    "sky",
+    "$MТcTH",
+    "$e1eoО",
+    "new_active",
+    "i",
+    "root",
+    "$01clp1",
+];
+
+/// Compare a recorded object with the modeled keys: every recorded key
+/// is modeled or a display key, and every modeled key is recorded with
+/// the same value.
+fn compare_object(label: &str, recorded: &Value, modeled: &Map<String, Value>) -> ReplayResult<()> {
+    let recorded = recorded
+        .as_object()
+        .ok_or_else(|| format!("{label}: expected object, got {recorded}"))?;
+    for key in recorded.keys() {
+        assert!(
+            modeled.contains_key(key) || DISPLAY_KEYS.contains(&key.as_str()),
+            "{label}: unmodeled key {key}"
+        );
+    }
+    for (key, value) in modeled {
+        let found = recorded
+            .get(key)
+            .ok_or_else(|| format!("{label}: missing key {key}"))?;
+        compare(&format!("{label}.{key}"), found, value)?;
+    }
+    Ok(())
+}
+
+/// Compare a recorded value with a modeled one; an object in the model is
+/// compared by [`compare_object`]. A number global the original has not
+/// assigned yet is `undefined`, which [`State`] holds as NaN.
+fn compare(label: &str, recorded: &Value, modeled: &Value) -> ReplayResult<()> {
+    match (recorded, modeled) {
+        (Value::Array(left), Value::Array(right)) => {
+            assert_eq!(left.len(), right.len(), "{label}: length");
+            for (index, (first, second)) in left.iter().zip(right).enumerate() {
+                compare(&format!("{label}.{index}"), first, second)?;
+            }
+            Ok(())
+        }
+        (_, Value::Object(modeled)) => compare_object(label, recorded, modeled),
+        _ => {
+            let is_unassigned = *recorded == json!(["undefined"]) && *modeled == hex(f64::NAN);
+            if !is_unassigned {
+                assert_eq!(recorded, modeled, "{label}");
+            }
+            Ok(())
+        }
+    }
+}
+
+fn clip_path(clip: ClipRef) -> Value {
+    match clip {
+        ClipRef::Undefined => json!(["undefined"]),
+        ClipRef::Door(index) => json!(["same", format!("doors.{index}")]),
+        ClipRef::Switch(index) => json!(["same", format!("regions.{index}.mc")]),
+        ClipRef::Barrel(index) => json!(["same", format!("barrels.{index}")]),
+        ClipRef::BackgroundSprite(index) => json!(["sprite", index]),
+        ClipRef::Region(index) => json!(["same", format!("regions.{index}")]),
+        ClipRef::WaterClip(index) => json!(["water", index]),
+    }
+}
+
+fn attachment(item: &Attachment) -> Value {
+    let child = match &item.child {
+        AttachmentChild::Clip(clip) => clip_path(*clip),
+        AttachmentChild::Pusher(index) => hex(*index),
+    };
+    let mut object = Map::new();
+    object.insert(String::from("parent"), encode_text(&item.parent));
+    object.insert(String::from("child"), child);
+    object.insert(String::from("type"), hex(item.kind));
+    if let Some(id) = item.id {
+        object.insert(String::from("id"), hex(id));
+    }
+    if let Some(foreground) = item.foreground {
+        object.insert(String::from("foreground"), json!(foreground));
+    }
+    Value::Object(object)
+}
+
+fn build_object(pairs: Vec<(&str, Value)>) -> Value {
+    Value::Object(
+        pairs
+            .into_iter()
+            .map(|(key, value)| (String::from(key), value))
+            .collect(),
+    )
+}
+
+/// Every global the translated part of the loader writes, in the
+/// sample's encoding.
+#[expect(clippy::too_many_lines, reason = "One entry per global")]
+fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str, Value> {
+    let undefined = json!(["undefined"]);
+    let hole = json!(["hole"]);
+    let atoms = &world.atoms;
+    let chains = &world.chains;
+    let spatial = &state.spatial;
+    let mut globals = BTreeMap::new();
+    let mut put = |name: &'static str, value: Value| {
+        globals.insert(name, value);
+    };
+    put("boxestotal", hex(state.boxestotal));
+    put("doorstotal", hex(state.doorstotal));
+    put("regionstotal", hex(state.regionstotal));
+    put("gunstotal", hex(state.gunstotal));
+    put("pushstotal", hex(state.pushstotal));
+    put("watertotal", hex(state.watertotal));
+    put("barrelstotal", hex(state.barrelstotal));
+    put("lampstotal", hex(level.lampstotal));
+    put("triggerstotal", hex(level.triggerstotal));
+    put("timerstotal", hex(level.timerstotal));
+    put("$о01lc", hex(level.backgrounds_total));
+    put("atotal", hex(state.atotal));
+    put("chtotal", hex(chains.chtotal));
+    put("cr_i4", hex(state.cr_i4));
+    put("i5", hex(state.i5));
+    put("i2", hex(state.i2));
+    put("crjoint_cycle", hex(state.crjoint_cycle));
+    put("kinetic_range", hex(state.kinetic_range));
+    put("kinetic_through_walls", json!(state.kinetic_through_walls));
+    put("fall_impact_height", hex(state.fall_impact_height));
+    put("global_collision", json!(state.global_collision));
+    put("limb_breaking_allowed", json!(state.limb_breaking_allowed));
+    put("reflect_distance", hex(level.reflect_distance));
+    put("boxx", hexes(&spatial.boxx));
+    put("boxy", hexes(&spatial.boxy));
+    put("boxw", hexes(&spatial.boxw));
+    put("boxh", hexes(&spatial.boxh));
+    put("boxmat", hexes(&level.boxmat));
+    put("near_box_bsp_left", hex(spatial.near_box_bsp_left));
+    put("near_box_bsp_top", hex(spatial.near_box_bsp_top));
+    put("near_box_bsp_right", hex(level.near_box_bsp_right));
+    put("near_box_bsp_bottom", hex(level.near_box_bsp_bottom));
+    put("near_box_bsp_stepsize", hex(spatial.near_box_bsp_stepsize));
+    put("near_box_bsp_width", hex(spatial.near_box_bsp_width));
+    put("near_box_bsp_height", hex(spatial.near_box_bsp_height));
+    put(
+        "near_box_bsp",
+        Value::Array(
+            spatial
+                .near_box_bsp
+                .iter()
+                .map(|column| {
+                    Value::Array(
+                        column
+                            .iter()
+                            .map(|cell| {
+                                Value::Array(cell.iter().map(|index| json!(index)).collect())
+                            })
+                            .collect(),
+                    )
+                })
+                .collect(),
+        ),
+    );
+    put("ax", hexes(&atoms.ax));
+    put("ay", hexes(&atoms.ay));
+    put("lax", hexes(&atoms.lax));
+    put("lay", hexes(&atoms.lay));
+    put("atox", hexes(&atoms.atox));
+    put("atoy", hexes(&atoms.atoy));
+    put("arad", hexes(&atoms.arad));
+    put(
+        "around",
+        Value::Array(atoms.around.iter().map(|flag| json!(flag)).collect()),
+    );
+    put("amat", hexes(&atoms.amat));
+    put("aof", hexes(&atoms.aof));
+    put("aio", scripts(&atoms.aio, &hole));
+    put("aactive", scripts(&atoms.aactive, &hole));
+    put("atim", hexes(&atoms.atim));
+    put(
+        "ainwater",
+        Value::Array(atoms.ainwater.iter().map(|flag| json!(flag)).collect()),
+    );
+    put("ainwater_shape", hexes(&atoms.ainwater_shape));
+    put("ablood", hexes(&atoms.ablood));
+    put("ch_p", hexes(&chains.ch_p));
+    put("ch_c", hexes(&chains.ch_c));
+    put("chdef", hexes(&chains.chdef));
+    put("chdamp", hexes(&chains.chdamp));
+    put("chtypa", hexes(&chains.chtypa));
+    put("chio", scripts(&chains.chio, &hole));
+    put("atom_hash_keys", hexes(&world.atom_hash.atom_hash_keys));
+    put(
+        "atom_hash_cells",
+        build_object(vec![(
+            "entries",
+            Value::Array(
+                world
+                    .atom_hash
+                    .atom_hash_cells
+                    .iter()
+                    .map(|(key, cell)| {
+                        let found = world.atom_hash.cells.get(*cell);
+                        json!([
+                            hex(*key),
+                            found.map_or(Value::Null, |cell| build_object(vec![
+                                ("atoms", hexes(&cell.atoms)),
+                                ("hash", hex(cell.hash)),
+                                ("last_touched", hex(cell.last_touched)),
+                                ("add", json!(["function"])),
+                                ("delete", json!(["function"])),
+                            ]))
+                        ])
+                    })
+                    .collect(),
+            ),
+        )]),
+    );
+    put(
+        "atom_interpolation_samples",
+        Value::Array(
+            world
+                .atom_interpolation_samples
+                .iter()
+                .map(|samples| match samples {
+                    None => undefined.clone(),
+                    Some(list) => Value::Array(
+                        list.iter()
+                            .map(|sample| {
+                                build_object(vec![
+                                    ("x", hex(sample.position_horizontal)),
+                                    ("y", hex(sample.position_vertical)),
+                                    ("t", hex(sample.time)),
+                                ])
+                            })
+                            .collect(),
+                    ),
+                })
+                .collect(),
+        ),
+    );
+    let pushers = &world.pushers;
+    put("pushx", hexes(&pushers.pushx));
+    put("pushy", hexes(&pushers.pushy));
+    put("pushw", hexes(&pushers.pushw));
+    put("pushh", hexes(&pushers.pushh));
+    put("pushtox", hexes(&pushers.pushtox));
+    put("pushtoy", hexes(&pushers.pushtoy));
+    put("pushstab", hexes(&pushers.pushstab));
+    put("pushdamage", hexes(&pushers.pushdamage));
+    let water = &world.water;
+    put("wax", hexes(&water.wax));
+    put("way", hexes(&water.way));
+    put("waw", hexes(&water.waw));
+    put("wah", hexes(&water.wah));
+    put("wadamage", hexes(&water.wadamage));
+    put("wa_friction", scripts(&water.wa_friction, &hole));
+    put(
+        "$НсОТе",
+        Value::Array(vec![
+            build_object(vec![("x", hex(0.0)), ("y", hex(0.0))]);
+            level.water_clips
+        ]),
+    );
+    put(
+        "bgx",
+        hexes(
+            &level
+                .backgrounds
+                .iter()
+                .map(|item| item.horizontal)
+                .collect::<Vec<_>>(),
+        ),
+    );
+    put(
+        "bgy",
+        hexes(
+            &level
+                .backgrounds
+                .iter()
+                .map(|item| item.vertical)
+                .collect::<Vec<_>>(),
+        ),
+    );
+    put(
+        "bgw",
+        hexes(
+            &level
+                .backgrounds
+                .iter()
+                .map(|item| item.width)
+                .collect::<Vec<_>>(),
+        ),
+    );
+    put(
+        "bgh",
+        hexes(
+            &level
+                .backgrounds
+                .iter()
+                .map(|item| item.height)
+                .collect::<Vec<_>>(),
+        ),
+    );
+    put(
+        "bg_cast",
+        Value::Array(
+            level
+                .backgrounds
+                .iter()
+                .map(|item| json!(item.cast))
+                .collect(),
+        ),
+    );
+    put(
+        "synonym_uid",
+        Value::Array(level.synonym_uid.iter().map(|text| json!(text)).collect()),
+    );
+    put("synonym_id", hexes(&level.synonym_id));
+    put(
+        "attachments",
+        Value::Array(level.attachments.iter().map(attachment).collect()),
+    );
+    put(
+        "doors",
+        Value::Array(
+            level
+                .doors
+                .iter()
+                .map(|door| {
+                    build_object(vec![
+                        ("mouseChildren", json!(door.mouse_enabled)),
+                        ("mouse_enabled", json!(door.mouse_enabled)),
+                        ("vis", json!(door.vis)),
+                        ("x", hex(door.position_horizontal)),
+                        ("y", hex(door.position_vertical)),
+                        ("$MМАНcН", hex(door.start_horizontal)),
+                        ("$pIАlМ", hex(door.start_vertical)),
+                        ("scale_x", hex(door.scale_x)),
+                        ("scale_y", hex(door.scale_y)),
+                        ("w", hex(door.width)),
+                        ("h", hex(door.height)),
+                        ("tox", hex(door.tox)),
+                        ("toy", hex(door.toy)),
+                        ("moving", json!(door.moving)),
+                        ("$1НOМAM", json!(door.start_moving)),
+                        ("tarx", hex(door.tarx)),
+                        ("tary", hex(door.tary)),
+                        ("$IlHlH", hex(door.start_tarx)),
+                        ("$еТрcО", hex(door.start_tary)),
+                        ("use_target", hex(door.use_target)),
+                        ("use_on", hex(door.use_on)),
+                        ("maxspeed", hex(door.maxspeed)),
+                        ("$0еТНl1", hex(door.start_maxspeed)),
+                        ("onshot", hex(door.onshot)),
+                        ("playsounds", json!(door.playsounds)),
+                    ])
+                })
+                .collect(),
+        ),
+    );
+    put(
+        "regions",
+        Value::Array(
+            world
+                .regions
+                .iter()
+                .zip(&level.regions)
+                .map(|(region, record)| {
+                    let mut pairs = vec![
+                        ("x", hex(region.position_horizontal)),
+                        ("y", hex(region.position_vertical)),
+                        ("w", hex(region.width)),
+                        ("h", hex(region.height)),
+                        ("uses_timer", json!(region.uses_timer)),
+                        (
+                            "use_target",
+                            match &record.use_target {
+                                UseTarget::Index(index) => hex(*index),
+                                UseTarget::Name(name) => json!(name),
+                            },
+                        ),
+                        ("use_on", hex(region.use_on)),
+                        ("play_sound", json!(region.play_sound)),
+                    ];
+                    if let Some(switch) = &record.switch {
+                        pairs.push((
+                            "mc",
+                            build_object(vec![
+                                ("mouseChildren", json!(false)),
+                                ("mouse_enabled", json!(false)),
+                                ("x", hex(switch.position_horizontal)),
+                                ("y", hex(switch.position_vertical)),
+                                ("scale_x", hex(1.0)),
+                                ("scale_y", hex(1.0)),
+                                ("float_frame", hex(switch.float_frame)),
+                                ("$plс1Ac", hex(switch.switch_state)),
+                                ("current_frame", hex(switch.frame)),
+                            ]),
+                        ));
+                    }
+                    build_object(pairs)
+                })
+                .collect(),
+        ),
+    );
+    put(
+        "triggers",
+        Value::Array(
+            level
+                .triggers
+                .iter()
+                .map(|trigger| {
+                    build_object(vec![
+                        ("enabledd", json!(trigger.enabledd)),
+                        ("$1lTcТе", json!(trigger.execute)),
+                        ("s_enabledd", json!(trigger.s_enabledd)),
+                        ("maxcalls", hex(trigger.maxcalls)),
+                        ("$оpMМ0", hex(trigger.start_maxcalls)),
+                        ("actions_total", hex(trigger.actions_total)),
+                        (
+                            "actions_target_a",
+                            Value::Array(
+                                trigger.actions_target_a.iter().map(encode_text).collect(),
+                            ),
+                        ),
+                        (
+                            "actions_target_b",
+                            Value::Array(
+                                trigger.actions_target_b.iter().map(encode_text).collect(),
+                            ),
+                        ),
+                        ("$НT0еM", hexes(&trigger.actions_type)),
+                        ("uid", encode_text(&trigger.uid)),
+                    ])
+                })
+                .collect(),
+        ),
+    );
+    put(
+        "timers",
+        Value::Array(
+            level
+                .timers
+                .iter()
+                .map(|timer| match timer {
+                    None => hole.clone(),
+                    Some(timer) => build_object(vec![
+                        ("enabledd", json!(timer.enabledd)),
+                        ("s_enabledd", json!(timer.s_enabledd)),
+                        ("maxcalls", hex(timer.maxcalls)),
+                        ("$оpMМ0", hex(timer.start_maxcalls)),
+                        (
+                            "actions_target",
+                            match &timer.actions_target {
+                                TimerTarget::Name(name) => json!(name),
+                                TimerTarget::Index(index) => hex(*index),
+                            },
+                        ),
+                        ("$cTOHl", hex(timer.delay)),
+                        ("$pAopоH", hex(timer.start_delay)),
+                        ("ticknew", hex(timer.ticknew)),
+                    ]),
+                })
+                .collect(),
+        ),
+    );
+    put(
+        "barrels",
+        Value::Array(
+            world
+                .barrels
+                .iter()
+                .zip(&level.barrels)
+                .map(|(barrel, record)| {
+                    build_object(vec![
+                        ("mouseChildren", json!(false)),
+                        ("mouse_enabled", json!(false)),
+                        ("scale_x", hex(1.0)),
+                        ("scale_y", hex(1.0)),
+                        ("mdl", encode_text(&record.mdl)),
+                        ("current_frame", hex(record.frame)),
+                        ("x", hex(barrel.position_horizontal)),
+                        ("y", hex(barrel.position_vertical)),
+                        ("tox", hex(record.tox)),
+                        ("toy", hex(record.toy)),
+                        ("master", hex(record.master)),
+                        ("hea", hex(barrel.hea)),
+                        ("dist", hex(record.dist)),
+                        ("b_left_top", hex(barrel.b_left_top)),
+                        ("b_right_top", hex(record.b_right_top)),
+                        ("b_right_bottom", hex(barrel.b_right_bottom)),
+                        ("b_left_bottom", hex(barrel.b_left_bottom)),
+                        ("$сIeоеО", hex(record.ch_top)),
+                        ("ch_left", hex(record.ch_left)),
+                        ("ch_right", hex(record.ch_right)),
+                        ("$соoIMО", hex(record.ch_bottom)),
+                        ("ch_cross1", hex(record.ch_cross1)),
+                        ("ch_cross2", hex(record.ch_cross2)),
+                    ])
+                })
+                .collect(),
+        ),
+    );
+    put("level_variables", build_object(Vec::new()));
+    put("$НсAОМ", build_object(Vec::new()));
+    put("dm_slots_on_spawn", hexes(&level.dm_slots_on_spawn));
+    put("dm_max_guns_on_spawn", hex(level.dm_max_guns_on_spawn));
+    put("user_says_trigger", hex(level.user_says_trigger));
+    put(
+        "on_user_connected_trigger",
+        hex(level.on_user_connected_trigger),
+    );
+    put(
+        "multiplayer_repsawn_timer_speed",
+        hex(level.multiplayer_repsawn_timer_speed),
+    );
+    put(
+        "enable_level_logic_errors",
+        json!(level.enable_level_logic_errors),
+    );
+    put("optimalupd", json!(level.optimalupd));
+    put("cur_music_volume", hex(level.cur_music_volume));
+    put("music_colddown", hex(level.music_colddown));
+    put("show_frag_messages", json!(level.show_frag_messages));
+    put("tnds", hex(level.tnds));
+    put("mxnds1", hex(level.mxnds1));
+    put("mxnds2", hex(level.mxnds2));
+    put("mxnds3", hex(level.mxnds3));
+    put("$pcОсlH", hex(level.load_count));
+    put("$THАMТ", json!(level.trigger_flag));
+    put("$oepМ1", hexes(&level.trigger_pair));
+    put("$0рAОТ1", json!(level.frame_guard));
+    put("$рp1cAс", holes(level.timed_entries.len()));
+    put("$pТоAеА", holes(level.error_log.len()));
+    put("$TАeр1", json!(level.parsed_flag));
+    put("i4", hex(state.i4));
+    put("mp_startbarrels", Value::Array(Vec::new()));
+    globals
+}
+
+/// The entry sample's globals the loader reads, and the clock.
+fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, LoadInput)> {
+    let mut state = State::default();
+    let mut world = World::default();
+    let mut level = Level::default();
+    state.mp_mode = truthy(field(entry, "mp_mode")?);
+    state.mp_app = truthy(field(entry, "mp_app")?);
+    state.mp_spectator = truthy(field(entry, "mp_spectator")?);
+    state.force_custom_map = truthy(field(entry, "force_custom_map")?);
+    state.low_hps = truthy(field(entry, "low_hps")?);
+    state.owner_base_barrels = entry_number(entry, "owner_base_barrels")?;
+    state.fps_last = entry_number(entry, "fps_last")?;
+    state.i4 = entry_number(entry, "i4")?;
+    state.i2 = entry_number(entry, "i2")?;
+    state.i5 = entry_number(entry, "i5")?;
+    state.cr_i4 = entry_number(entry, "cr_i4")?;
+    state.crjoint_cycle = entry_number(entry, "crjoint_cycle")?;
+    state.watertotal = entry_number(entry, "watertotal")?;
+    state.barrelstotal = entry_number(entry, "barrelstotal")?;
+    state.atotal = entry_number(entry, "atotal")?;
+    state.spatial.near_box_bsp_left = entry_number(entry, "near_box_bsp_left")?;
+    state.spatial.near_box_bsp_top = entry_number(entry, "near_box_bsp_top")?;
+    world.atom_hash.atom_hash_cell_size = entry_number(entry, "atom_hash_cell_size")?;
+    level.near_box_bsp_right = entry_number(entry, "near_box_bsp_right")?;
+    level.near_box_bsp_bottom = entry_number(entry, "near_box_bsp_bottom")?;
+    level.triggerstotal = entry_number(entry, "triggerstotal")?;
+    level.timerstotal = entry_number(entry, "timerstotal")?;
+    level.load_count = entry_number(entry, "$pcОсlH")?;
+    let input = LoadInput {
+        map_text: map_file(name)?,
+        nickname: text(field(entry, "$1еT1Н")?)?.to_owned(),
+        psychoblood_mode: entry_number(entry, "psychoblood_mode")?,
+        has_blood_overlays: true,
+        background_check: truthy(field(entry, "$Аlоoe")?),
+        nan_tracking: truthy(field(entry, "$p1TоА")?),
+    };
+    Ok((state, world, level, input))
+}
+
+/// Load each captured map in Rust up to the first untranslated line and
+/// compare every global the original has written by then, and every
+/// global the translation writes, with the sample at that line.
+#[test]
+fn replay_load_map() -> ReplayResult<()> {
+    let mut count = 0_usize;
+    for capture in captures(&["--entry", &format!("--line={CHECKPOINT}")])? {
+        let name = text(field(&capture, "map")?)?;
+        let entry = field(&capture, "entry")?;
+        let sample = field(&capture, "samples")?
+            .as_array()
+            .and_then(|samples| samples.first())
+            .ok_or_else(|| format!("{name}: no sample at {CHECKPOINT}"))?;
+        let (mut state, mut world, mut level, input) = prepared(entry, name)?;
+        for draw in field(sample, "draws")?.as_array().ok_or("expected draws")? {
+            state.draws.push_back(number(field(draw, "bits")?)?);
+        }
+        let clock = number(field(sample, "clock")?)?;
+        let mut events = Vec::new();
+        let result = load_map(
+            &mut state,
+            &mut world,
+            &mut level,
+            &input,
+            &mut || clock,
+            &mut events,
+        );
+        assert_eq!(
+            result,
+            Err(LoadError::Untranslated(UNTRANSLATED_FROM)),
+            "{name}"
+        );
+        assert!(state.draws.is_empty(), "{name}: draws left");
+        let written = object(field(sample, "globals")?)?;
+        let model = modeled(&state, &world, &level);
+        for key in written.keys() {
+            assert!(
+                model.contains_key(key.as_str()) || DISPLAY_GLOBALS.contains(&key.as_str()),
+                "{name}: unmodeled global {key}"
+            );
+        }
+        for (key, value) in &model {
+            let recorded = written.get(*key).or_else(|| entry.get(*key));
+            let recorded = recorded.ok_or_else(|| format!("{name}: {key} is not recorded"))?;
+            compare(&format!("{name}: {key}"), recorded, value)?;
+        }
+        let root = written.get("root").or_else(|| entry.get("root"));
+        if let Some(text_value) = root.and_then(|root| root.get("$НМcрТр")) {
+            assert_eq!(text(text_value)?, level.map_text, "{name}: map text");
+        }
+        count += 1;
+    }
+    eprintln!("replay_load_map: {count} maps");
+    Ok(())
+}
+
+fn object(value: &Value) -> ReplayResult<&Map<String, Value>> {
+    value
+        .as_object()
+        .ok_or_else(|| format!("expected object, got {value}").into())
+}

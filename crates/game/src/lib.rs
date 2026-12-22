@@ -216,3 +216,10 @@ pub mod fps;
 
 #[cfg(feature = "physics")]
 pub mod frame_end;
+pub mod script_text;
+
+#[cfg(feature = "physics")]
+pub mod map_xml;
+
+#[cfg(feature = "physics")]
+pub mod map_load;
