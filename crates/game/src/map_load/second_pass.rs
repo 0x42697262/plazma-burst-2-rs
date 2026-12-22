@@ -14,6 +14,7 @@ use crate::map_load::character::{CharacterRecord, SpawnMemory};
 use crate::map_load::create_player::create_player;
 use crate::map_load::events::MapEvent;
 use crate::map_load::first_pass::push_synonym;
+use crate::map_load::gun::add_gun;
 use crate::map_load::level::{ClipRef, Level, MapText};
 use crate::map_load::prologue::check_deadline;
 use crate::map_load::{LoadError, LoadInput};
@@ -82,16 +83,18 @@ const GAME_MODE_TWO: f64 = 2.0;
 /// Original: `$ММ`, game/scripts/libs/flash.js:39–39
 const GAME_MODE_THREE: f64 = 3.0;
 
-/// The second loop over the elements. Each kind but `player` and `enemy`
-/// is not translated yet and stops the pass with
+/// The second loop over the elements. Each kind but `gun`, `player` and
+/// `enemy` is not translated yet and stops the pass with
 /// [`LoadError::Untranslated`] at its first statement.
 ///
 /// The locals `$eMс1TТ` and `$НМееec` (11661–11662) start as `""`; only
 /// the untranslated `inf` block writes them.
 ///
 /// # Incomplete
-/// Not translated: `decor` (11683–11848), `gun` (11849–11942), `song`
-/// (11943–11948), `inf` (11949–12200) and `lamp` (12201–12240).
+/// Not translated: `decor` (11683–11848), `song` (11943–11948), `inf`
+/// (11949–12200) and `lamp` (12201–12240). A `gun` of a class whose
+/// `onmade` script is not translated stops at frame2.js:9039 (see
+/// [`crate::map_load::gun::make_gun_by_class`]).
 ///
 /// # Errors
 /// As the blocks of each kind.
@@ -122,7 +125,7 @@ pub(crate) fn second_pass(
             return Err(LoadError::Untranslated(11685));
         }
         if name == "gun" {
-            return Err(LoadError::Untranslated(11851));
+            add_gun(state, world, level, input, &attributes, events)?;
         }
         if name == "song" {
             return Err(LoadError::Untranslated(11945));

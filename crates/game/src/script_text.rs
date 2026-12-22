@@ -171,6 +171,13 @@ pub fn parse_int(text: &str) -> f64 {
     magnitude
 }
 
+/// `text.trim()`: the text without the white space and line terminators
+/// of ECMA-262 at either end.
+#[must_use]
+pub fn trim(text: &str) -> &str {
+    text.trim_matches(is_string_space)
+}
+
 /// `text.length`: the count of UTF-16 code units.
 #[must_use]
 pub fn utf16_length(text: &str) -> usize {

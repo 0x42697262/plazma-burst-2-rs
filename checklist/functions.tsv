@@ -634,8 +634,8 @@ game/scripts/frame2.js	8261	0	8268	$AО1оОА
 game/scripts/frame2.js	8269	0	8295	$oОHМp	destroy_gun	names/map.jsonl manual	crates/game/src/gun_pickup.rs::destroy_gun		gun_callees::destroy_gun_disposes_of_its_atoms (hand-built; no captured gun fades out)		
 game/scripts/frame2.js	8342	0	8362	$lcpHl							
 game/scripts/frame2.js	8363	0	8558	$еMpll	gun_model_to_gun_name	names/map.jsonl automatic					
-game/scripts/frame2.js	8568	0	8573	$MО1ОНA							
-game/scripts/frame2.js	8574	0	9134	$еАеО1							
+game/scripts/frame2.js	8568	0	8573	$MО1ОНA	create_gun	names/map.jsonl manual					
+game/scripts/frame2.js	8574	0	9134	$еАеО1	make_gun_by_class	names/map.jsonl manual					
 game/scripts/frame2.js	8864	0	8867								
 game/scripts/frame2.js	8868	0	8981				crates/game/src/gun_pickup.rs::set_picken_by		gun_callees::picken_by_moves_the_ownership (hand-built; the setter's closure is not recorded)		
 game/scripts/frame2.js	9062	14	9075	$орООр			crates/game/src/gun_pickup.rs::place_from_atoms		replay_guns (81 snapshots of the gun loop)		

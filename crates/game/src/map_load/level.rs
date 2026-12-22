@@ -56,6 +56,11 @@ pub enum ClipRef {
     WaterClip(usize),
     /// `vehicles[index]`.
     Vehicle(usize),
+    /// `guns[index]`.
+    Gun(usize),
+    /// `null`, what the gun constructor returns for a model no class
+    /// test matches (frame2.js:8578, 9133).
+    Null,
 }
 
 /// What an attachment moves with its parent door, `attachments[i]`
@@ -394,6 +399,8 @@ pub struct Level {
     pub vehicles: Vec<VehicleRecord>,
     /// Character records by player index, beside [`crate::atom::World::mens`].
     pub characters: Vec<crate::map_load::character::CharacterRecord>,
+    /// Gun records by gun index, beside [`crate::atom::World::guns`].
+    pub guns: Vec<crate::map_load::gun::GunRecord>,
     /// `$MММA0l`: the door indices in order (frame2.js:11585–11588).
     pub door_order: Vec<f64>,
     /// `near_box_bsp`'s grid was made: `near_box_bsp_stepsize` and the

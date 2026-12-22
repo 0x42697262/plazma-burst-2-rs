@@ -14,6 +14,9 @@ pub mod create_player;
 pub mod events;
 pub mod first_pass;
 pub mod grid;
+pub mod gun;
+pub mod gun_class;
+pub mod gun_onmade;
 pub mod ledges;
 pub mod level;
 pub mod prologue;
@@ -103,6 +106,10 @@ pub struct LoadInput {
     /// `$ОoAоl` (`cur_loading`, frame2.js:19954): the name of the level
     /// being loaded.
     pub cur_loading: alloc::string::String,
+    /// `$М1оAО` (frame2.js:370): the match settings, comma-separated
+    /// `key=value` entries the server sends (libs/flash.js:3362), read
+    /// by the `gun` element in a server's match (11857–11890).
+    pub match_settings: alloc::string::String,
 }
 
 /// Load the map text of [`LoadInput::map_text`]. `date_now` returns
@@ -116,9 +123,10 @@ pub struct LoadInput {
 /// # Incomplete
 /// Translated: frame2.js:10515–11658, the prologue, the first pass over
 /// the elements, the box grid and the hand holders at box and door
-/// corners; and 11659–11682 with 12241–12663, the second pass's loop and
-/// its `player` and `enemy` elements. Not translated, so this
-/// returns [`LoadError::Untranslated`] where the original reaches it:
+/// corners; and 11659–11682 with 11849–11942 and 12241–12663, the second
+/// pass's loop and its `gun`, `player` and `enemy` elements. Not
+/// translated, so this returns [`LoadError::Untranslated`] where the
+/// original reaches it:
 /// - an `image` element (10781–10785), which calls `$НcpОc`
 ///   (frame2.js:403–691);
 /// - a `vehicle` element (11357–11435), which calls the vehicle
@@ -130,9 +138,13 @@ pub struct LoadInput {
 ///   the global `mc` holds and makes that object a barrel;
 /// - a vehicle kind other than the hand holder in `create_vehicle`
 ///   (frame2.js:15183–15455, 15472–15498);
-/// - the second pass's `decor` (11683–11848), `gun` (11849–11942),
-///   `song` (11943–11948), `inf` (11949–12200) and `lamp` (12201–12240)
-///   elements;
+/// - the second pass's `decor` (11683–11848), `song` (11943–11948),
+///   `inf` (11949–12200) and `lamp` (12201–12240) elements;
+/// - a gun whose class is not one of the seven whose clip and `onmade`
+///   script are translated (frame2.js:9039; see
+///   `gun_class::CLASS_FRAMES`), and the gun constructor's branch that
+///   rebuilds an existing gun (9088–9114), which the loader does not
+///   reach;
 /// - a character whose `char` is a custom character or whose `incar`
 ///   names a vehicle (12303, 12315), which [`LoadError::Unrepresentable`]
 ///   reports;

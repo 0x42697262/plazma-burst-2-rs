@@ -317,6 +317,8 @@ fn clip_path(clip: ClipRef) -> Value {
         ClipRef::Region(index) => json!(["same", format!("regions.{index}")]),
         ClipRef::WaterClip(index) => json!(["water", index]),
         ClipRef::Vehicle(index) => json!(["same", format!("vehicles.{index}")]),
+        ClipRef::Gun(index) => json!(["same", format!("guns.{index}")]),
+        ClipRef::Null => Value::Null,
     }
 }
 
@@ -888,7 +890,69 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     );
     put("voices", voices_object(level));
     put("i3", hex(state.i3));
+    put("guns", guns(world, level));
     globals
+}
+
+/// Every gun with the properties `make_gun_by_class` and the `onmade`
+/// script of its class wrote that the sampler records: those named in
+/// frame2.js's loader and its callees.
+fn guns(world: &World, level: &Level) -> Value {
+    let function = json!(["function"]);
+    Value::Array(
+        world
+            .guns
+            .iter()
+            .zip(&level.guns)
+            .map(|(gun, record)| {
+                build_object(vec![
+                    ("finish_reload", function.clone()),
+                    ("place_from_atoms", function.clone()),
+                    ("onmade", function.clone()),
+                    ("custom_life", hex(gun.custom_life)),
+                    ("custom_speed", hex(gun.custom_speed)),
+                    ("onshot", use_target(&gun.onshot)),
+                    ("onreload", use_target(&gun.clip.onreload)),
+                    ("speed_multiplier", hex(gun.speed_multiplier)),
+                    ("recoil_multiplier", hex(gun.recoil_multiplier)),
+                    ("knockback_multiplier", hex(gun.knockback_multiplier)),
+                    ("projectile_scale", hex(gun.projectile_scale)),
+                    ("model", json!(gun.model)),
+                    ("x", hex(gun.position_horizontal)),
+                    ("y", hex(gun.position_vertical)),
+                    ("$eТAeр", hex(gun.clip.atom_horizontal)),
+                    ("$IHAOp", hex(gun.clip.atom_vertical)),
+                    ("startx", hex(record.startx)),
+                    ("starty", hex(record.starty)),
+                    ("upg", hex(gun.clip.upg)),
+                    ("command", hex(gun.command)),
+                    ("wep", hex(gun.wep)),
+                    ("stat_power", hex(gun.stat_power)),
+                    ("stat_averange_min", hex(gun.clip.stat_averange_min)),
+                    ("stat_class", hex(gun.stat_class)),
+                    ("len1", hex(record.len1)),
+                    ("len2", hex(record.len2)),
+                    ("size1", hex(record.size1)),
+                    ("size2", hex(record.size2)),
+                    ("forcars", json!(gun.forcars)),
+                    ("floatframe", hex(gun.floatframe)),
+                    ("io", json!(gun.io)),
+                    ("deadtim", hex(gun.clip.deadtim)),
+                    ("av", hex(gun.av)),
+                    ("idd", hex(gun.idd)),
+                    ("b_p1", hex(gun.b_p1)),
+                    ("b_p2", hex(gun.b_p2)),
+                    ("ch_ch1", hex(gun.clip.ch_ch1)),
+                    ("mouseChildren", json!(record.mouse_enabled)),
+                    ("mouse_enabled", json!(record.mouse_enabled)),
+                    ("current_frame", hex(gun.current_frame)),
+                    ("alpha", hex(gun.clip.alpha)),
+                    ("scale_y", hex(gun.clip.scale_y)),
+                    ("rotation", hex(gun.rotation)),
+                ])
+            })
+            .collect(),
+    )
 }
 
 /// The entry sample's globals the loader reads, and the clock.
@@ -945,6 +1009,7 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
     state.hscreen_y = entry_number(entry, "hscreen_y")?;
     state.anonymous_mode = truthy(field(entry, "anonymous_mode")?);
     state.i3 = entry_number(entry, "i3")?;
+    state.owner_base_guns = entry_number(entry, "owner_base_guns")?;
     let game = field(entry, "game")?;
     state.game_horizontal = number(field(game, "x")?)?;
     state.game_vertical = number(field(game, "y")?)?;
@@ -965,6 +1030,7 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
         armor_a: entry_number(entry, "armorA")?,
         armor_b: entry_number(entry, "armorB")?,
         cur_loading: text(field(entry, "cur_loading")?)?.to_owned(),
+        match_settings: text(field(entry, "$М1оAО")?)?.to_owned(),
     };
     Ok((state, world, level, input))
 }
