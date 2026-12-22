@@ -158,6 +158,9 @@ pub mod limb_break;
 pub mod frame;
 
 #[cfg(feature = "physics")]
+pub mod var_change_cache;
+
+#[cfg(feature = "physics")]
 pub mod camera;
 
 #[cfg(feature = "physics")]

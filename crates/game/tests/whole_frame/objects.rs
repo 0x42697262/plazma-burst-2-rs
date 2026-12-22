@@ -1,0 +1,1011 @@
+//! The lists of objects of the whole frame: characters, guns, vehicles,
+//! projectiles, barrels and doors, each element's modeled properties by
+//! recorded name, and the clips and other objects this crate keeps in its
+//! state.
+
+use crate::whole_frame::Game;
+use crate::whole_frame::values::{
+    ReplayResult, Slot, dump_slot_over, field, flag, hex, is_undefined, list, load_slot, number,
+    object, script_json, script_value,
+};
+use pb2_game::atom::{AtomPosition, Barrel, Projectile, Vehicle};
+use pb2_game::atom_hash::AtomHashCell;
+use pb2_game::atom_life::PositionCorrection;
+use pb2_game::contact::{LevelEnd, Player, State};
+use pb2_game::integration::Gun;
+use pb2_game::interpolation::InterpolationSample;
+use pb2_game::spatial::Door;
+use pb2_game::var_change_cache::{CachedValue, ClipPlacement};
+use serde_json::{Map, Value, json};
+
+/// The modeled properties of an element, by recorded name.
+type Modeled<Item> = for<'target> fn(&'target mut Item, &str) -> Option<Slot<'target>>;
+
+/// The modeled properties of a character.
+#[expect(clippy::too_many_lines, reason = "One arm per property")]
+fn player_slot<'target>(player: &'target mut Player, key: &str) -> Option<Slot<'target>> {
+    Some(match key {
+        "login" => Slot::MaybeText(&mut player.login),
+        "nickname" => Slot::MaybeText(&mut player.nickname),
+        "visible" => Slot::Flag(&mut player.visible),
+        "dead" => Slot::Flag(&mut player.dead),
+        "alpha" => Slot::Number(&mut player.alpha),
+        "b_toe" => Slot::Number(&mut player.b_toe),
+        "isplayer" => Slot::Flag(&mut player.isplayer),
+        "io" => Slot::Flag(&mut player.io),
+        "dying" => Slot::Flag(&mut player.dying),
+        "brk_head" => Slot::Flag(&mut player.brk_head),
+        "brk_arms" => Slot::Flag(&mut player.brk_arms),
+        "brk_legs" => Slot::Flag(&mut player.brk_legs),
+        "brk_body" => Slot::Flag(&mut player.brk_body),
+        "b_body" => Slot::Number(&mut player.b_body),
+        "ang" => Slot::Number(&mut player.ang),
+        "side" => Slot::Number(&mut player.side),
+        "stability" => Slot::Number(&mut player.stability),
+        "b_leg1" => Slot::Number(&mut player.b_leg1),
+        "b_leg2" => Slot::Number(&mut player.b_leg2),
+        "ch_body" => Slot::Number(&mut player.ch_body),
+        "act_movex" => Slot::Number(&mut player.act_movex),
+        "deadtim" => Slot::Number(&mut player.deadtim),
+        "act_movey" => Slot::Number(&mut player.act_movey),
+        "b_head_end" => Slot::Number(&mut player.b_head_end),
+        "incar" => Slot::Number(&mut player.incar),
+        "$ОMррe" => Slot::Number(&mut player.holding_vehicle),
+        "b_arm2" => Slot::Number(&mut player.b_arm2),
+        "key_fall" => Slot::Flag(&mut player.key_fall),
+        "b_arm1" => Slot::Number(&mut player.b_arm1),
+        "b_head_start" => Slot::Number(&mut player.b_head_start),
+        "stand" => Slot::Flag(&mut player.stand),
+        "idd" => Slot::Number(&mut player.idd),
+        "sit" => Slot::Number(&mut player.sit),
+        "scale" => Slot::Number(&mut player.scale),
+        "hmax" => Slot::Number(&mut player.hmax),
+        "can_drop_guns" => Slot::Flag(&mut player.can_drop_guns),
+        "arm_nade" => Slot::Script(&mut player.arm_nade),
+        "is_ghost" => Slot::Flag(&mut player.is_ghost),
+        "real_hea" => Slot::Number(&mut player.real_hea),
+        "antigravity" => Slot::Number(&mut player.antigravity),
+        "antigravity_radius" => Slot::Number(&mut player.antigravity_radius),
+        "mobility" => Slot::Number(&mut player.mobility),
+        "inwater" => Slot::Flag(&mut player.inwater),
+        "can_be_hit" => Slot::Flag(&mut player.can_be_hit),
+        "jump_scale" => Slot::Number(&mut player.jump_scale),
+        "char" => Slot::Number(&mut player.char),
+        "act_fire" => Slot::Flag(&mut player.act_fire),
+        "lastshotby" => Slot::Number(&mut player.lastshotby),
+        "ping" => Slot::Number(&mut player.ping),
+        "mp_offset_x" => Slot::Number(&mut player.mp_offset_x),
+        "mp_offset_y" => Slot::Number(&mut player.mp_offset_y),
+        "hp_arms" => Slot::Number(&mut player.hp_arms),
+        "hp_legs" => Slot::Number(&mut player.hp_legs),
+        "hp_body" => Slot::Number(&mut player.hp_body),
+        "hp_head" => Slot::Number(&mut player.hp_head),
+        "last_shoot_chance" => Slot::Flag(&mut player.last_shoot_chance),
+        "mp_controlled" => Slot::Flag(&mut player.mp_controlled),
+        "mp_time" => Slot::Script(&mut player.mp_time),
+        "mp_x" => Slot::Number(&mut player.mp_x),
+        "mp_y" => Slot::Number(&mut player.mp_y),
+        "mp_tox" => Slot::Number(&mut player.mp_tox),
+        "mp_toy" => Slot::Number(&mut player.mp_toy),
+        "mp_x2" => Slot::Script(&mut player.mp_x2),
+        "mp_y2" => Slot::Script(&mut player.mp_y2),
+        "mp_tox2" => Slot::Script(&mut player.mp_tox2),
+        "mp_toy2" => Slot::Script(&mut player.mp_toy2),
+        "ondeath" => Slot::Target(&mut player.ondeath),
+        "mp_must_shoot_once" => Slot::Script(&mut player.mp_must_shoot_once),
+        "b_brk1" => Slot::Number(&mut player.b_brk1),
+        "b_brk2" => Slot::Number(&mut player.b_brk2),
+        "whenlastshot" => Slot::Number(&mut player.whenlastshot),
+        "pressure" => Slot::Number(&mut player.pressure),
+        "notspawned" => Slot::Flag(&mut player.notspawned),
+        "lastshotbygun" => Slot::LastGun(&mut player.lastshotbygun),
+        "regentim" => Slot::Number(&mut player.regentim),
+        "last_contact" => Slot::Number(&mut player.last_contact),
+        "enemy_vis_tim" => Slot::Number(&mut player.enemy_vis_tim),
+        "walk_x" => Slot::Script(&mut player.walk_x),
+        "walk_bug" => Slot::Script(&mut player.walk_bug),
+        "fire_pending" => Slot::Flag(&mut player.fire_pending),
+        "sword_spam_strength" => Slot::Number(&mut player.sword_spam_strength),
+        "wep_pause" => Slot::Number(&mut player.wep_pause),
+        "boost" => Slot::Number(&mut player.boost),
+        "melee_ani" => Slot::Number(&mut player.melee_ani),
+        "melee_tim" => Slot::Number(&mut player.melee_tim),
+        "sword_life" => Slot::Number(&mut player.sword_life),
+        "lastshot" => Slot::Hit(&mut player.lastshot),
+        "waiting" => Slot::Number(&mut player.waiting),
+        "moving_speed" => Slot::Number(&mut player.moving_speed),
+        "idle_phase" => Slot::Number(&mut player.idle_phase),
+        "step_sound_phase" => Slot::Number(&mut player.step_sound_phase),
+        "no_psi" => Slot::Flag(&mut player.no_psi),
+        "notseen" => Slot::Flag(&mut player.notseen),
+        "blood_red" => Slot::Number(&mut player.blood_red),
+        "blood_green" => Slot::Number(&mut player.blood_green),
+        "blood_blue" => Slot::Number(&mut player.blood_blue),
+        "ch_leg1_max" => Slot::Number(&mut player.ch_leg1_max),
+        "ch_leg2_max" => Slot::Number(&mut player.ch_leg2_max),
+        "ch_leg1_damp" => Slot::Number(&mut player.ch_leg1_damp),
+        "ch_leg2_damp" => Slot::Number(&mut player.ch_leg2_damp),
+        "ch_body_ang1" => Slot::Number(&mut player.ch_body_ang1),
+        "ch_body_ang2" => Slot::Number(&mut player.ch_body_ang2),
+        "ch_spine" => Slot::Number(&mut player.ch_spine),
+        "ch_brk1" => Slot::Number(&mut player.ch_brk1),
+        "ch_brk2" => Slot::Number(&mut player.ch_brk2),
+        "list_only" => Slot::Flag(&mut player.list_only),
+        "voice_quiet_until" => Slot::Number(&mut player.voice_quiet_until),
+        "defih" => Slot::Number(&mut player.defih),
+        "arm1_psi_visible" => Slot::Flag(&mut player.arm1_psi_visible),
+        "arm2_psi_visible" => Slot::Flag(&mut player.arm2_psi_visible),
+        "armored" => Slot::Number(&mut player.armored),
+        "botaction" => Slot::Number(&mut player.botaction),
+        "curwea" => Slot::Number(&mut player.curwea),
+        "hea" => Slot::Number(&mut player.hea),
+        "hunt" => Slot::Number(&mut player.hunt),
+        "position_horizontal" => Slot::Number(&mut player.position_horizontal),
+        "position_vertical" => Slot::Number(&mut player.position_vertical),
+        "rand" => Slot::Number(&mut player.rand),
+        "rand2" => Slot::Number(&mut player.rand2),
+        "rand3" => Slot::Number(&mut player.rand3),
+        "randtim" => Slot::Number(&mut player.randtim),
+        "respawns" => Slot::Number(&mut player.respawns),
+        "tarx" => Slot::Number(&mut player.tarx),
+        "tary" => Slot::Number(&mut player.tary),
+        "team" => Slot::Number(&mut player.team),
+        "tox" => Slot::Number(&mut player.tox),
+        "toy" => Slot::Number(&mut player.toy),
+        "voice_enemy_down_chance" => Slot::Script(&mut player.voice_enemy_down_chance),
+        _ => return None,
+    })
+}
+
+/// The modeled properties of a gun.
+fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> {
+    Some(match key {
+        "alpha" => Slot::Number(&mut gun.clip.alpha),
+        "scale_y" => Slot::Number(&mut gun.clip.scale_y),
+        "stat_class" => Slot::Number(&mut gun.stat_class),
+        "io" => Slot::Flag(&mut gun.io),
+        "forcars" => Slot::Flag(&mut gun.forcars),
+        "picken_by" => Slot::Number(&mut gun.picken_by),
+        "b_p1" => Slot::Number(&mut gun.b_p1),
+        "b_p2" => Slot::Number(&mut gun.b_p2),
+        "len2" => Slot::Number(&mut gun.len2),
+        "rotation" => Slot::Number(&mut gun.rotation),
+        "deadtim" => Slot::Number(&mut gun.clip.deadtim),
+        "current_frame" => Slot::Number(&mut gun.current_frame),
+        "idd" => Slot::Number(&mut gun.idd),
+        "speed_multiplier" => Slot::Number(&mut gun.speed_multiplier),
+        "ready" => Slot::Flag(&mut gun.ready),
+        "floatframe" => Slot::Number(&mut gun.floatframe),
+        "total_frames" => Slot::Number(&mut gun.total_frames),
+        "onreload" => Slot::Target(&mut gun.clip.onreload),
+        "av" => Slot::Number(&mut gun.av),
+        "stat_averange_max" => Slot::Number(&mut gun.clip.stat_averange_max),
+        "stat_averange_substract" => Slot::Number(&mut gun.clip.stat_averange_substract),
+        "stat_averange_min" => Slot::Number(&mut gun.clip.stat_averange_min),
+        "ch_ch1" => Slot::Number(&mut gun.clip.ch_ch1),
+        "zpos" => Slot::Number(&mut gun.clip.zpos),
+        "attachment" => Slot::Number(&mut gun.clip.attachment),
+        "wep" => Slot::Number(&mut gun.wep),
+        "nadekind" => Slot::Number(&mut gun.clip.nadekind),
+        "upg" => Slot::Number(&mut gun.clip.upg),
+        "command" => Slot::Number(&mut gun.command),
+        "stat_cursor" => Slot::Number(&mut gun.clip.stat_cursor),
+        "knockback_multiplier" => Slot::Number(&mut gun.knockback_multiplier),
+        "onshot" => Slot::Target(&mut gun.onshot),
+        "stat_averange_add" => Slot::Number(&mut gun.stat_averange_add),
+        "stat_count" => Slot::Number(&mut gun.stat_count),
+        "stat_averange" => Slot::Number(&mut gun.stat_averange),
+        "xpos1" => Slot::Number(&mut gun.xpos1),
+        "xpos2" => Slot::Number(&mut gun.xpos2),
+        "custom_life" => Slot::Number(&mut gun.custom_life),
+        "custom_speed" => Slot::Number(&mut gun.custom_speed),
+        "recoil_multiplier" => Slot::Number(&mut gun.recoil_multiplier),
+        "projectile_scale" => Slot::Number(&mut gun.projectile_scale),
+        "stat_bullets" => Slot::Number(&mut gun.stat_bullets),
+        "_visible" => Slot::Flag(&mut gun.clip.visible),
+        "fire_tim" => Slot::Number(&mut gun.clip.fire_tim),
+        "position_horizontal" => Slot::Number(&mut gun.position_horizontal),
+        "position_vertical" => Slot::Number(&mut gun.position_vertical),
+        "shots_left" => Slot::Number(&mut gun.shots_left),
+        "stat_power" => Slot::Number(&mut gun.stat_power),
+        _ => return None,
+    })
+}
+
+/// The modeled properties of a vehicle.
+fn vehicle_slot<'target>(vehicle: &'target mut Vehicle, key: &str) -> Option<Slot<'target>> {
+    Some(match key {
+        "dead" => Slot::Flag(&mut vehicle.dead),
+        "alpha" => Slot::Number(&mut vehicle.alpha),
+        "io" => Slot::Flag(&mut vehicle.io),
+        "master" => Slot::Number(&mut vehicle.master),
+        "typ" => Slot::Number(&mut vehicle.typ),
+        "b_w1" => Slot::Number(&mut vehicle.b_w1),
+        "b_w2" => Slot::Number(&mut vehicle.b_w2),
+        "wep0" => Slot::Number(&mut vehicle.wep0),
+        "b_p1" => Slot::Number(&mut vehicle.b_p1),
+        "b_c" => Slot::Number(&mut vehicle.b_c),
+        "b_p2" => Slot::Number(&mut vehicle.b_p2),
+        "side" => Slot::Number(&mut vehicle.side),
+        "b_c2" => Slot::Number(&mut vehicle.b_c2),
+        "b_c3" => Slot::Number(&mut vehicle.b_c3),
+        "b_w1b" => Slot::Number(&mut vehicle.b_w1b),
+        "b_w2b" => Slot::Number(&mut vehicle.b_w2b),
+        "deadtim" => Slot::Number(&mut vehicle.deadtim),
+        "ch_cross2" => Slot::Number(&mut vehicle.ch_cross2),
+        "b_p3" => Slot::Number(&mut vehicle.b_p3),
+        "move_state" => Slot::Number(&mut vehicle.move_state),
+        "move_height" => Slot::Number(&mut vehicle.move_height),
+        "corpse_h" => Slot::Number(&mut vehicle.corpse_h),
+        "jump_state" => Slot::Number(&mut vehicle.jump_state),
+        "jump_state2" => Slot::Number(&mut vehicle.jump_state2),
+        "wep1" => Slot::Number(&mut vehicle.wep1),
+        "wep2" => Slot::Number(&mut vehicle.wep2),
+        "grabtim" => Slot::Number(&mut vehicle.grabtim),
+        "current_frame" => Slot::Number(&mut vehicle.current_frame),
+        "b_c1" => Slot::Number(&mut vehicle.b_c1),
+        "resttim" => Slot::Number(&mut vehicle.resttim),
+        "attached" => Slot::Number(&mut vehicle.attached),
+        "idd" => Slot::Number(&mut vehicle.idd),
+        "hmax" => Slot::Number(&mut vehicle.hmax),
+        "$peрНo" => Slot::Flag(&mut vehicle.shown),
+        "ecosystem" => Slot::Flag(&mut vehicle.ecosystem),
+        "lastgun" => Slot::Number(&mut vehicle.lastgun),
+        "hea" => Slot::Number(&mut vehicle.hea),
+        "position_horizontal" => Slot::Number(&mut vehicle.position_horizontal),
+        "position_vertical" => Slot::Number(&mut vehicle.position_vertical),
+        _ => return None,
+    })
+}
+
+/// The modeled properties of a projectile.
+fn projectile_slot<'target>(bullet: &'target mut Projectile, key: &str) -> Option<Slot<'target>> {
+    Some(match key {
+        "visible" => Slot::Flag(&mut bullet.visible),
+        "dead" => Slot::Flag(&mut bullet.dead),
+        "master" => Slot::Number(&mut bullet.master),
+        "rotation" => Slot::Number(&mut bullet.rotation),
+        "current_frame" => Slot::Number(&mut bullet.current_frame),
+        "attached" => Slot::Number(&mut bullet.attached),
+        "scale" => Slot::Number(&mut bullet.scale),
+        "nadekind" => Slot::Number(&mut bullet.nadekind),
+        "inwater" => Slot::Script(&mut bullet.inwater),
+        "power" => Slot::Number(&mut bullet.power),
+        "lag" => Slot::Number(&mut bullet.lag),
+        "notbliped" => Slot::Flag(&mut bullet.notbliped),
+        "nx" => Slot::Number(&mut bullet.nx),
+        "ny" => Slot::Number(&mut bullet.ny),
+        "maxpower" => Slot::Number(&mut bullet.maxpower),
+        "knockback_multiplier" => Slot::Number(&mut bullet.knockback_multiplier),
+        "lastinbox" => Slot::Number(&mut bullet.lastinbox),
+        "maxbulletlife" => Slot::Number(&mut bullet.maxbulletlife),
+        "hasexploded" => Slot::Flag(&mut bullet.hasexploded),
+        "radius" => Slot::Number(&mut bullet.radius),
+        "heapo" => Slot::Number(&mut bullet.heapo),
+        "losthea" => Slot::Number(&mut bullet.losthea),
+        "life" => Slot::Number(&mut bullet.life),
+        "$cсl1О" => Slot::Number(&mut bullet.water_ticks),
+        "$еTМТ0О" => Slot::Script(&mut bullet.network_id),
+        "$есAеАе" => Slot::Script(&mut bullet.network_kind),
+        "cclass" => Slot::Number(&mut bullet.cclass),
+        "hea" => Slot::Number(&mut bullet.hea),
+        "position_horizontal" => Slot::Number(&mut bullet.position_horizontal),
+        "position_vertical" => Slot::Number(&mut bullet.position_vertical),
+        "source" => Slot::Number(&mut bullet.thisis),
+        "spx" => Slot::Number(&mut bullet.spx),
+        "spy" => Slot::Number(&mut bullet.spy),
+        _ => return None,
+    })
+}
+
+/// The modeled properties of a barrel.
+fn barrel_slot<'target>(barrel: &'target mut Barrel, key: &str) -> Option<Slot<'target>> {
+    Some(match key {
+        "visible" => Slot::Flag(&mut barrel.visible),
+        "master" => Slot::Number(&mut barrel.master),
+        "rotation" => Slot::Number(&mut barrel.rotation),
+        "ch_cross2" => Slot::Number(&mut barrel.ch_cross2),
+        "b_left_top" => Slot::Number(&mut barrel.b_left_top),
+        "b_left_bottom" => Slot::Number(&mut barrel.b_left_bottom),
+        "b_right_bottom" => Slot::Number(&mut barrel.b_right_bottom),
+        "b_right_top" => Slot::Number(&mut barrel.b_right_top),
+        "b_left1" => Slot::Number(&mut barrel.b_left1),
+        "b_right1" => Slot::Number(&mut barrel.b_right1),
+        "b_left2" => Slot::Number(&mut barrel.b_left2),
+        "b_right2" => Slot::Number(&mut barrel.b_right2),
+        "ch_left" => Slot::Number(&mut barrel.ch_left),
+        "ch_right" => Slot::Number(&mut barrel.ch_right),
+        "ch_cross1" => Slot::Number(&mut barrel.ch_cross1),
+        "dist" => Slot::Number(&mut barrel.dist),
+        "hea" => Slot::Number(&mut barrel.hea),
+        "position_horizontal" => Slot::Number(&mut barrel.position_horizontal),
+        "position_vertical" => Slot::Number(&mut barrel.position_vertical),
+        _ => return None,
+    })
+}
+
+/// The modeled properties of a door.
+fn door_slot<'target>(door: &'target mut Door, key: &str) -> Option<Slot<'target>> {
+    Some(match key {
+        "w" => Slot::Number(&mut door.width),
+        "h" => Slot::Number(&mut door.height),
+        "moving" => Slot::Flag(&mut door.moving),
+        "position_horizontal" => Slot::Number(&mut door.position_horizontal),
+        "position_vertical" => Slot::Number(&mut door.position_vertical),
+        "tox" => Slot::Number(&mut door.tox),
+        "toy" => Slot::Number(&mut door.toy),
+        _ => return None,
+    })
+}
+
+/// An element's modeled properties loaded from its recorded object.
+fn load_element<Item: Default>(recorded: &Value, modeled: Modeled<Item>) -> ReplayResult<Item> {
+    let mut item = Item::default();
+    for (key, value) in object(recorded)? {
+        if let Some(slot) = modeled(&mut item, key) {
+            load_slot(slot, value).map_err(|error| format!("property {key}: {error}"))?;
+        }
+    }
+    Ok(item)
+}
+
+/// An element after the frame: each property of the expected object read
+/// back from the element where modeled, else as it was before the frame;
+/// an element the frame made takes its unmodeled properties from the
+/// expected object.
+fn dump_element<Item>(
+    item: &mut Item,
+    before: Option<&Value>,
+    after: &Value,
+    modeled: Modeled<Item>,
+) -> Value {
+    let Some(after_fields) = after.as_object() else {
+        return before.cloned().unwrap_or_else(|| after.clone());
+    };
+    let before_fields = before.and_then(Value::as_object);
+    let mut fields = Map::new();
+    let keys = after_fields
+        .keys()
+        .chain(before_fields.into_iter().flat_map(Map::keys))
+        .cloned()
+        .collect::<std::collections::BTreeSet<_>>();
+    for key in keys {
+        let produced = match modeled(item, &key) {
+            Some(slot) => Some(dump_slot_over(
+                slot,
+                before_fields.and_then(|found| found.get(&key)),
+                after_fields.get(&key),
+            )),
+            None => match before_fields {
+                Some(found) => found.get(&key).cloned(),
+                None => after_fields.get(&key).cloned(),
+            },
+        };
+        if let Some(produced) = produced {
+            fields.insert(key, produced);
+        }
+    }
+    Value::Object(fields)
+}
+
+/// A list of objects loaded element by element.
+fn load_elements<Item: Default>(value: &Value, modeled: Modeled<Item>) -> ReplayResult<Vec<Item>> {
+    list(value, |element| load_element(element, modeled))
+}
+
+/// A list after the frame, element by element.
+fn dump_elements<Item>(
+    items: &mut [Item],
+    before: &Value,
+    after: &Value,
+    modeled: Modeled<Item>,
+) -> ReplayResult<Value> {
+    let before = before.as_array().ok_or("expected a list")?;
+    let after = after.as_array().ok_or("expected a list")?;
+    let mut dumped = Vec::new();
+    for (position, item) in items.iter_mut().enumerate() {
+        let wanted = after.get(position).unwrap_or(&Value::Null);
+        dumped.push(dump_element(item, before.get(position), wanted, modeled));
+    }
+    Ok(Value::Array(dumped))
+}
+
+/// A list of optional objects: `null` or `undefined` is `None`.
+fn load_optional_elements<Item: Default>(
+    value: &Value,
+    modeled: Modeled<Item>,
+) -> ReplayResult<Vec<Option<Item>>> {
+    list(value, |element| {
+        if element.is_null() || is_undefined(element) {
+            return Ok(None);
+        }
+        load_element(element, modeled).map(Some)
+    })
+}
+
+/// A list of optional objects after the frame; `None` reads back as it
+/// was recorded before the frame, or as `null`.
+fn dump_optional_elements<Item>(
+    items: &mut [Option<Item>],
+    before: &Value,
+    after: &Value,
+    modeled: Modeled<Item>,
+) -> ReplayResult<Value> {
+    let before = before.as_array().ok_or("expected a list")?;
+    let after = after.as_array().ok_or("expected a list")?;
+    let mut dumped = Vec::new();
+    for (position, item) in items.iter_mut().enumerate() {
+        let wanted = after.get(position).unwrap_or(&Value::Null);
+        let recorded = before.get(position);
+        dumped.push(match item {
+            None => match recorded {
+                Some(found) if found.is_null() || is_undefined(found) => found.clone(),
+                _ => Value::Null,
+            },
+            Some(found) => dump_element(
+                found,
+                recorded.filter(|value| value.is_object()),
+                wanted,
+                modeled,
+            ),
+        });
+    }
+    Ok(Value::Array(dumped))
+}
+
+/// An element of `vc_cache`: a number or a text.
+fn cached_value(value: &Value) -> ReplayResult<CachedValue> {
+    match value {
+        Value::String(text) if !crate::whole_frame::values::is_number(value) => {
+            Ok(CachedValue::Text(text.clone()))
+        }
+        _ => Ok(CachedValue::Number(number(value)?)),
+    }
+}
+
+/// A number that may be `undefined`.
+fn maybe_number(value: &Value) -> ReplayResult<Option<f64>> {
+    if is_undefined(value) {
+        return Ok(None);
+    }
+    Ok(Some(number(value)?))
+}
+
+/// An array index recorded as a number.
+fn index(value: &Value) -> ReplayResult<usize> {
+    let recorded = number(value)?;
+    let whole = recorded.to_string().parse::<u32>()?;
+    if f64::from(whole).to_bits() != recorded.to_bits() {
+        return Err(format!("{recorded} is no index").into());
+    }
+    Ok(usize::try_from(whole)?)
+}
+
+/// An array index as a recorded number.
+fn index_json(value: usize) -> ReplayResult<Value> {
+    Ok(hex(f64::from(u32::try_from(value)?)))
+}
+
+/// Array indices as recorded numbers.
+fn indices_json(values: &[usize]) -> ReplayResult<Value> {
+    Ok(Value::Array(
+        values
+            .iter()
+            .map(|found| index_json(*found))
+            .collect::<ReplayResult<_>>()?,
+    ))
+}
+
+/// An element of `atom_interpolation_samples`: `undefined` or its
+/// samples `{x, y, t}`.
+fn interpolation_samples(value: &Value) -> ReplayResult<Option<Vec<InterpolationSample>>> {
+    if is_undefined(value) {
+        return Ok(None);
+    }
+    list(value, |sample| {
+        Ok(InterpolationSample {
+            position_horizontal: number(field(sample, "position_horizontal")?)?,
+            position_vertical: number(field(sample, "position_vertical")?)?,
+            time: number(field(sample, "t")?)?,
+        })
+    })
+    .map(Some)
+}
+
+/// An element of `atom_pos_buffer`: `undefined` or `{x, y, lx, ly, tim}`.
+fn atom_position(entry: &Value) -> ReplayResult<Option<AtomPosition>> {
+    if is_undefined(entry) {
+        return Ok(None);
+    }
+    Ok(Some(AtomPosition {
+        position_horizontal: number(field(entry, "position_horizontal")?)?,
+        position_vertical: number(field(entry, "position_vertical")?)?,
+        lx: number(field(entry, "lx")?)?,
+        ly: number(field(entry, "ly")?)?,
+        time: number(field(entry, "tim")?)?,
+    }))
+}
+
+/// A cell of the atom hash: its atoms, key and last lookup.
+fn cell(value: &Value) -> ReplayResult<AtomHashCell> {
+    let mut found = AtomHashCell::default();
+    if let Some(atoms) = value.get("atoms") {
+        found.atoms = list(atoms, number)?;
+    }
+    if let Some(hash) = value.get("hash").filter(|hash| !is_undefined(hash)) {
+        found.hash = number(hash)?;
+    }
+    if let Some(touched) = value
+        .get("last_touched")
+        .filter(|touched| !is_undefined(touched))
+    {
+        found.last_touched = number(touched)?;
+    }
+    Ok(found)
+}
+
+/// A cell of the atom hash as recorded, with its methods.
+fn cell_json(found: &AtomHashCell) -> Value {
+    json!({
+        "atoms": Value::Array(found.atoms.iter().copied().map(hex).collect()),
+        "hash": hex(found.hash),
+        "last_touched": hex(found.last_touched),
+        "add": ["function"],
+        "delete": ["function"],
+    })
+}
+
+/// The cursor `myCursor`: its frame `$1opOMН`, its clip `_sprite`, the
+/// lines `ch2` to `ch4` and its text's `_htmlText`.
+fn load_cursor(state: &mut State, value: &Value) -> ReplayResult<()> {
+    let crosshair = &mut state.crosshair;
+    crosshair.current_frame = number(field(value, "$1opOMН")?)?;
+    let sprite = field(value, "_sprite")?;
+    state.cursor_position = (
+        number(field(sprite, "position_horizontal")?)?,
+        number(field(sprite, "position_vertical")?)?,
+    );
+    crosshair.sprite.current_frame = number(field(sprite, "current_frame")?)?;
+    crosshair.sprite.alpha = number(field(sprite, "alpha")?)?;
+    crosshair.sprite.scale_x = number(field(sprite, "scale_x")?)?;
+    crosshair.sprite.scale_y = number(field(sprite, "scale_y")?)?;
+    let [_, second, third, fourth] = &mut crosshair.lines;
+    let recorded = field(value, "ch2")?;
+    if let Some(found) = recorded.get("visible") {
+        second.visible = flag(found)?;
+    }
+    if let Some(found) = recorded.get("alpha") {
+        second.alpha = number(found)?;
+    }
+    if let Some(found) = recorded.get("scale_x") {
+        second.scale_x = number(found)?;
+    }
+    for (line, name) in [(third, "ch3"), (fourth, "ch4")] {
+        if let Some(found) = field(value, name)?.get("scale_y") {
+            line.scale_y = number(found)?;
+        }
+    }
+    let text = field(field(value, "txt")?, "_htmlText")?;
+    state.tooltip.text = text.as_str().map(str::to_owned);
+    Ok(())
+}
+
+/// The cursor as recorded, with the fields [`load_cursor`] reads after
+/// the frame.
+fn cursor_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
+    let crosshair = &state.crosshair;
+    let mut fields = object(recorded)?.clone();
+    fields.insert("$1opOMН".to_owned(), hex(crosshair.current_frame));
+    let mut sprite = object(field(recorded, "_sprite")?)?.clone();
+    sprite.insert(
+        "position_horizontal".to_owned(),
+        hex(state.cursor_position.0),
+    );
+    sprite.insert("position_vertical".to_owned(), hex(state.cursor_position.1));
+    sprite.insert(
+        "current_frame".to_owned(),
+        hex(crosshair.sprite.current_frame),
+    );
+    sprite.insert("alpha".to_owned(), hex(crosshair.sprite.alpha));
+    sprite.insert("scale_x".to_owned(), hex(crosshair.sprite.scale_x));
+    sprite.insert("scale_y".to_owned(), hex(crosshair.sprite.scale_y));
+    fields.insert("_sprite".to_owned(), Value::Object(sprite));
+    let [_, second, third, fourth] = &crosshair.lines;
+    let mut part = object(field(recorded, "ch2")?)?.clone();
+    part.insert("visible".to_owned(), json!(second.visible));
+    part.insert("alpha".to_owned(), hex(second.alpha));
+    part.insert("scale_x".to_owned(), hex(second.scale_x));
+    fields.insert("ch2".to_owned(), Value::Object(part));
+    for (line, name) in [(third, "ch3"), (fourth, "ch4")] {
+        let mut part = object(field(recorded, name)?)?.clone();
+        part.insert("scale_y".to_owned(), hex(line.scale_y));
+        fields.insert(name.to_owned(), Value::Object(part));
+    }
+    let mut text = object(field(recorded, "txt")?)?.clone();
+    text.insert(
+        "_htmlText".to_owned(),
+        state
+            .tooltip
+            .text
+            .as_ref()
+            .map_or(Value::Null, |found| json!(found)),
+    );
+    fields.insert("txt".to_owned(), Value::Object(text));
+    Ok(Value::Object(fields))
+}
+
+/// A recorded object with one field replaced.
+fn with_field(recorded: &Value, key: &str, value: Value) -> ReplayResult<Value> {
+    let mut fields = object(recorded)?.clone();
+    fields.insert(key.to_owned(), value);
+    Ok(Value::Object(fields))
+}
+
+/// The length of a recorded array, as a number.
+fn length(value: &Value) -> ReplayResult<f64> {
+    let count = value.as_array().ok_or("expected a list")?.len();
+    Ok(f64::from(u32::try_from(count)?))
+}
+
+/// Load a global that is a list of objects or a clip this crate keeps;
+/// `false` for any other.
+pub(crate) fn load_object_global(
+    game: &mut Game,
+    key: &str,
+    value: &Value,
+    _input: &Map<String, Value>,
+) -> ReplayResult<bool> {
+    let world = &mut game.world;
+    match key {
+        "mens" => world.mens = load_elements(value, player_slot)?,
+        "guns" => world.guns = load_elements(value, gun_slot)?,
+        "vehicles" => world.vehicles = load_elements(value, vehicle_slot)?,
+        "puls" => world.puls = load_optional_elements(value, projectile_slot)?,
+        "barrels" => world.barrels = load_elements(value, barrel_slot)?,
+        "doors" => game.state.doors = load_elements(value, door_slot)?,
+        "custom_songs" => {
+            game.state.sound_mix.custom_songs = length(value)?;
+        }
+        "vc_cache" => game.state.vc_cache = list(value, cached_value)?,
+        "game.parent" => {
+            game.state.game_parent = ClipPlacement {
+                scale_x: number(field(value, "scale_x")?)?,
+                scale_y: number(field(value, "scale_y")?)?,
+                position_horizontal: number(field(value, "position_horizontal")?)?,
+                position_vertical: number(field(value, "position_vertical")?)?,
+            };
+        }
+        "acollided" => world.atoms.acollided = list(value, maybe_number)?,
+        "near_box_bsp" => {
+            game.state.spatial.near_box_bsp =
+                list(value, |column| list(column, |row| list(row, index)))?;
+        }
+        "near_box_bsp_empty" => game.state.spatial.near_box_bsp_empty = list(value, index)?,
+        "tracep" => game.state.tracep = index(value)?,
+        "atom_near_boxes" if is_undefined(value) => game.state.atom_near_boxes = None,
+        "atom_near_boxes" => game.state.atom_near_boxes = Some(list(value, index)?),
+        "atom_interpolation_samples" => {
+            world.atom_interpolation_samples = list(value, interpolation_samples)?;
+        }
+        "atom_first_position_corrections" => {
+            world.atom_first_position_corrections = list(value, |entry| {
+                Ok(PositionCorrection {
+                    atom: number(field(entry, "a")?)?,
+                    position_horizontal: number(field(entry, "position_horizontal")?)?,
+                    position_vertical: number(field(entry, "position_vertical")?)?,
+                })
+            })?;
+        }
+        "atom_pos_buffer" => world.atom_pos_buffer = list(value, atom_position)?,
+        "atom_hash_cells" => {
+            let hash = &mut world.atom_hash;
+            hash.cells.clear();
+            hash.atom_hash_cells.clear();
+            for entry in list(field(value, "entries")?, |entry| Ok(entry.clone()))? {
+                let key = number(entry.get(0).ok_or("missing key")?)?;
+                hash.atom_hash_cells.push((key, hash.cells.len()));
+                hash.cells.push(cell(entry.get(1).ok_or("missing cell")?)?);
+            }
+        }
+        "emptied_atom_hash_cells" => {
+            let hash = &mut world.atom_hash;
+            hash.emptied_atom_hash_cells.clear();
+            for emptied in list(value, cell)? {
+                let found = hash
+                    .atom_hash_cells
+                    .iter()
+                    .map(|(_, found)| *found)
+                    .find(|found| {
+                        hash.cells
+                            .get(*found)
+                            .is_some_and(|candidate| candidate == &emptied)
+                    });
+                let position = if let Some(position) = found {
+                    position
+                } else {
+                    hash.cells.push(emptied);
+                    hash.cells.len() - 1
+                };
+                hash.emptied_atom_hash_cells.push(position);
+            }
+        }
+        "shared_empty_atom_hash_cell" => {
+            world.atom_hash.shared_empty_atom_hash_cell = list(field(value, "atoms")?, number)?;
+        }
+        "game" => {
+            game.state.game_horizontal = number(field(value, "position_horizontal")?)?;
+            game.state.game_vertical = number(field(value, "position_vertical")?)?;
+            game.state.game_clip_scale = (
+                number(field(value, "scale_x")?)?,
+                number(field(value, "scale_y")?)?,
+            );
+        }
+        "darkness" => {
+            game.state.darkness_alpha = number(field(value, "alpha")?)?;
+            game.state.darkness_visible = flag(field(value, "visible")?)?;
+        }
+        "level_end_force" => {
+            game.state.level_end_force = match value.as_str().ok_or("level_end_force")? {
+                "" => LevelEnd::Continue,
+                "exit" => LevelEnd::Exit,
+                "complete" => LevelEnd::Complete,
+                "failed" => LevelEnd::Failed,
+                "restart" => LevelEnd::Restart,
+                "credits" => LevelEnd::Credits,
+                other => return Err(format!("level_end_force {other}").into()),
+            };
+        }
+        "myCursor" => load_cursor(&mut game.state, value)?,
+        "str" if is_undefined(value) => game.state.str_text = None,
+        "str" => game.state.str_text = Some(value.as_str().ok_or("str")?.to_owned()),
+        "$oIlТ1" => {
+            value
+                .as_str()
+                .ok_or("shown hint")?
+                .clone_into(&mut game.state.hint.shown_hint);
+        }
+        "$Oc0TT" => {
+            let hint = &mut game.state.hint;
+            hint.visible = flag(field(value, "visible")?)?;
+            hint.alpha = script_value(field(value, "alpha")?)?;
+            let text = field(value, "txt")?;
+            hint.text_alpha = number(field(text, "alpha")?)?;
+            hint.text = text
+                .get("_htmlText")
+                .and_then(Value::as_str)
+                .map(str::to_owned);
+        }
+        "$TeIOl" => game.state.frame_close.menu_shown = flag(field(value, "visible")?)?,
+        "$lITeI" => game.state.frame_close.panel_shown = flag(field(value, "visible")?)?,
+        "HUD" => game.state.respawn.settings_shown = flag(field(value, "$pоIНp")?)?,
+        "$A1Hpe" => {
+            game.state.respawn.fade_visible = flag(field(value, "visible")?)?;
+            game.state.respawn.fade_alpha = number(field(value, "alpha")?)?;
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
+/// A list or clip global after the frame; `None` for any other.
+pub(crate) fn dump_object_global(
+    game: &mut Game,
+    key: &str,
+    before: &Value,
+    after: &Value,
+    _input: &Map<String, Value>,
+) -> ReplayResult<Option<Value>> {
+    let world = &mut game.world;
+    Ok(Some(match key {
+        "mens" => dump_elements(&mut world.mens, before, after, player_slot)?,
+        "guns" => dump_elements(&mut world.guns, before, after, gun_slot)?,
+        "vehicles" => dump_elements(&mut world.vehicles, before, after, vehicle_slot)?,
+        "puls" => dump_optional_elements(&mut world.puls, before, after, projectile_slot)?,
+        "barrels" => dump_elements(&mut world.barrels, before, after, barrel_slot)?,
+        "doors" => dump_elements(&mut game.state.doors, before, after, door_slot)?,
+        "vc_cache" => Value::Array(
+            game.state
+                .vc_cache
+                .iter()
+                .map(|entry| match entry {
+                    CachedValue::Number(found) => hex(*found),
+                    CachedValue::Text(found) => json!(found),
+                })
+                .collect(),
+        ),
+        "game.parent" => {
+            let placement = game.state.game_parent;
+            let mut fields = object(before)?.clone();
+            fields.insert("scale_x".to_owned(), hex(placement.scale_x));
+            fields.insert("scale_y".to_owned(), hex(placement.scale_y));
+            fields.insert(
+                "position_horizontal".to_owned(),
+                hex(placement.position_horizontal),
+            );
+            fields.insert(
+                "position_vertical".to_owned(),
+                hex(placement.position_vertical),
+            );
+            Value::Object(fields)
+        }
+        "custom_songs" => {
+            let recorded = before.as_array().ok_or("custom_songs")?;
+            if length(before)?.to_bits() != game.state.sound_mix.custom_songs.to_bits() {
+                return Err("custom_songs changed length".into());
+            }
+            Value::Array(recorded.clone())
+        }
+        "near_box_bsp" => Value::Array(
+            game.state
+                .spatial
+                .near_box_bsp
+                .iter()
+                .map(|column| {
+                    Ok(Value::Array(
+                        column
+                            .iter()
+                            .map(|row| indices_json(row))
+                            .collect::<ReplayResult<_>>()?,
+                    ))
+                })
+                .collect::<ReplayResult<_>>()?,
+        ),
+        "near_box_bsp_empty" => indices_json(&game.state.spatial.near_box_bsp_empty)?,
+        "tracep" => index_json(game.state.tracep)?,
+        "acollided" => Value::Array(
+            world
+                .atoms
+                .acollided
+                .iter()
+                .map(|found| found.map_or_else(|| json!(["undefined"]), hex))
+                .collect(),
+        ),
+        "atom_near_boxes" => match &game.state.atom_near_boxes {
+            None => json!(["undefined"]),
+            Some(boxes) => Value::Array(
+                boxes
+                    .iter()
+                    .map(|found| index_json(*found))
+                    .collect::<ReplayResult<_>>()?,
+            ),
+        },
+        "atom_interpolation_samples" => Value::Array(
+            world
+                .atom_interpolation_samples
+                .iter()
+                .map(|entry| match entry {
+                    None => json!(["undefined"]),
+                    Some(samples) => Value::Array(
+                        samples
+                            .iter()
+                            .map(|sample| {
+                                json!({
+                                    "position_horizontal": hex(sample.position_horizontal),
+                                    "position_vertical": hex(sample.position_vertical),
+                                    "t": hex(sample.time),
+                                })
+                            })
+                            .collect(),
+                    ),
+                })
+                .collect(),
+        ),
+        "atom_first_position_corrections" => Value::Array(
+            world
+                .atom_first_position_corrections
+                .iter()
+                .map(|entry| {
+                    json!({
+                        "a": hex(entry.atom),
+                        "position_horizontal": hex(entry.position_horizontal),
+                        "position_vertical": hex(entry.position_vertical),
+                    })
+                })
+                .collect(),
+        ),
+        "atom_pos_buffer" => Value::Array(
+            world
+                .atom_pos_buffer
+                .iter()
+                .map(|entry| match entry {
+                    None => json!(["undefined"]),
+                    Some(found) => json!({
+                        "position_horizontal": hex(found.position_horizontal),
+                        "position_vertical": hex(found.position_vertical),
+                        "lx": hex(found.lx),
+                        "ly": hex(found.ly),
+                        "tim": hex(found.time),
+                    }),
+                })
+                .collect(),
+        ),
+        "atom_hash_cells" => {
+            let hash = &world.atom_hash;
+            json!({"entries": hash
+                .atom_hash_cells
+                .iter()
+                .map(|(key, position)| Ok(json!([hex(*key), cell_json(hash.cells.get(*position).ok_or("cell")?)])))
+                .collect::<ReplayResult<Vec<_>>>()?})
+        }
+        "emptied_atom_hash_cells" => {
+            let hash = &world.atom_hash;
+            Value::Array(
+                hash.emptied_atom_hash_cells
+                    .iter()
+                    .map(|position| Ok(cell_json(hash.cells.get(*position).ok_or("cell")?)))
+                    .collect::<ReplayResult<_>>()?,
+            )
+        }
+        "shared_empty_atom_hash_cell" => {
+            let mut fields = object(before)?.clone();
+            fields.insert(
+                "atoms".to_owned(),
+                Value::Array(
+                    world
+                        .atom_hash
+                        .shared_empty_atom_hash_cell
+                        .iter()
+                        .copied()
+                        .map(hex)
+                        .collect(),
+                ),
+            );
+            Value::Object(fields)
+        }
+        "game" => {
+            let mut fields = object(before)?.clone();
+            fields.insert(
+                "position_horizontal".to_owned(),
+                hex(game.state.game_horizontal),
+            );
+            fields.insert(
+                "position_vertical".to_owned(),
+                hex(game.state.game_vertical),
+            );
+            fields.insert("scale_x".to_owned(), hex(game.state.game_clip_scale.0));
+            fields.insert("scale_y".to_owned(), hex(game.state.game_clip_scale.1));
+            Value::Object(fields)
+        }
+        "level_end_force" => json!(match game.state.level_end_force {
+            LevelEnd::Continue => "",
+            LevelEnd::Exit => "exit",
+            LevelEnd::Complete => "complete",
+            LevelEnd::Failed => "failed",
+            LevelEnd::Restart => "restart",
+            LevelEnd::Credits => "credits",
+        }),
+        "myCursor" => cursor_json(&game.state, before)?,
+        "str" => game
+            .state
+            .str_text
+            .as_ref()
+            .map_or_else(|| json!(["undefined"]), |found| json!(found)),
+        "$oIlТ1" => json!(game.state.hint.shown_hint),
+        "$Oc0TT" => {
+            let hint = &game.state.hint;
+            let mut text = object(field(before, "txt")?)?.clone();
+            text.insert("alpha".to_owned(), hex(hint.text_alpha));
+            if let Some(shown) = &hint.text {
+                text.insert("_htmlText".to_owned(), json!(shown));
+            }
+            let bar = with_field(before, "visible", json!(hint.visible))?;
+            let bar = with_field(&bar, "alpha", script_json(hint.alpha))?;
+            with_field(&bar, "txt", Value::Object(text))?
+        }
+        "$TeIOl" => with_field(before, "visible", json!(game.state.frame_close.menu_shown))?,
+        "$lITeI" => with_field(before, "visible", json!(game.state.frame_close.panel_shown))?,
+        "HUD" => with_field(before, "$pоIНp", json!(game.state.respawn.settings_shown))?,
+        "$A1Hpe" => with_field(
+            &with_field(before, "visible", json!(game.state.respawn.fade_visible))?,
+            "alpha",
+            hex(game.state.respawn.fade_alpha),
+        )?,
+        "darkness" => {
+            let mut fields = object(before)?.clone();
+            fields.insert("alpha".to_owned(), hex(game.state.darkness_alpha));
+            fields.insert("visible".to_owned(), json!(game.state.darkness_visible));
+            Value::Object(fields)
+        }
+        _ => return Ok(None),
+    }))
+}

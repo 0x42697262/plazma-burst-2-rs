@@ -101,3 +101,29 @@ test("blocks read data a clip inherits, never an accessor", () => {
   assert.deepEqual(sampleValues([new Clip()], [], ["visible"], true).objects,
     [{ fields: [["visible", false]] }]);
 });
+
+test("the whole scope skips the display tree of clips and bounds a sample", async () => {
+  const { physicsScope } = await import("#oracle/physics-scope");
+  class MovieClip { parent = null; children = []; x = 1; }
+  globalThis.MovieClip = MovieClip;
+  try {
+    const stage = new MovieClip();
+    const clip = new MovieClip();
+    stage.children.push(clip);
+    clip.parent = stage;
+    const attachment = { parent: clip, child: stage };
+    const keys = ["parent", "children", "x", "child"];
+    assert.deepEqual(sampleValues([clip], [], keys, false, ["parent", "children"]).objects,
+      [{ fields: [["x", ["bits", 0, 1072693248]]] }]);
+    assert.equal(sampleValues([attachment], [], keys, false, ["parent", "children"]).objects.length, 3);
+    assert.equal(sampleValues([clip], [], keys).objects.length, 4);
+    assert.throws(() => sampleValues([attachment], [], keys, false, [], 2), /More than 2 objects/);
+    process.env.PB2_SCOPE = "whole";
+    const plan = physicsScope().find(found => found.line === 38276);
+    assert.ok(plan.displaySkipped.includes("children") && plan.properties.includes("children"));
+    assert.ok(Number.isFinite(plan.limit));
+  } finally {
+    delete globalThis.MovieClip;
+    delete process.env.PB2_SCOPE;
+  }
+});

@@ -102,6 +102,16 @@ function isState(key, value) {
   return !(Array.isArray(value) && value[0] === "function");
 }
 
+// A sample of the whole frame keeps the globals that hold text, such as
+// the names the anti-tamper stores encode (frame2.js:38226–38247).
+function wholeSample(group, graph) {
+  return {globals: Object.fromEntries(group.globals.map((key, slot) =>
+    [names.get(key) ?? key, decodeHoles(graph, graph.globals[slot])])
+    .filter(([key, value]) => !builtins.has(key) &&
+      !(Array.isArray(value) && value[0] === "function"))),
+    args: graph.args.map(value => decodeHoles(graph, value))};
+}
+
 function holeSample(group, graph) {
   return {globals: Object.fromEntries(group.globals.map((key, slot) =>
     [names.get(key) ?? key, decodeHoles(graph, graph.globals[slot])])
@@ -238,6 +248,17 @@ function drawsFromSite(directory, sites) {
     const first = tick.expected.origins.findIndex(found => origin.test(found));
     return first === -1 ? [] : tick.input.draws.slice(first);
   });
+}
+
+// Every draw of frame2.js in each tick, with its line: the whole frame's
+// replay takes them in order. Draws of other scripts (sounds, display) are
+// left out; none of them is translated as a draw.
+function wholeFrameDraws(directory) {
+  return observed(directory, observation => observation.ticks.map(tick =>
+    tick.input.draws.flatMap((draw, index) => {
+      const origin = tick.expected.origins[index];
+      return origin.startsWith("scripts/frame2.js:") ? [[draw, Number(origin.split(":")[1])]] : [];
+    })));
 }
 
 // Lines of frame2.js from first to last that call Math.random.
@@ -562,6 +583,11 @@ const line = Number(process.argv[2]);
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";
+// "whole" reads the whole frame (38276) from the captures of
+// replay_on_enter_frame only, target/frame-whole-probe and target/frame-whole,
+// whose samples hold the globals of every callee and whose draws are every
+// draw of frame2.js in the tick (wholeFrameDraws).
+const wholeFrame = process.argv[3] === "whole";
 const fixtureRoot = "crates/game/tests/fixtures";
 // The movement scenes and the scenes with characters, guns and physical
 // elements (maps/test/README.md) are captured into separate roots; the
@@ -572,7 +598,8 @@ const playerRoots = ["target/player-values", "target/scenes-player", "target/sce
 // since target/scenes-frame-guns (tools/oracle/sample-values.ts), which
 // also records the atom interpolation its clips are placed with.
 const getterLines = new Set([40525]);
-const localRoots = getterLines.has(line) ? ["target/scenes-frame-guns"]
+const localRoots = wholeFrame ? ["target/frame-whole-probe", "target/frame-whole"]
+  : getterLines.has(line) ? ["target/scenes-frame-guns"]
   : wholeLines.has(line)
     ? [...(tailLines.has(line) ? ["target/scenes-frame-tail"] : []), "target/scenes-frame-whole-probe", "target/scenes-frame-whole"]
   : tailLines.has(line) ? ["target/scenes-frame-tail"]
@@ -583,7 +610,7 @@ const localRoots = getterLines.has(line) ? ["target/scenes-frame-guns"]
   : playerLines.has(line) && !fromPhysics ? playerRoots
     : ["target/physics-values", "target/scenes-physics"];
 // Committed fixtures are always read; player fixtures hold only player lines.
-const fixtures = globSync(join(fixtureRoot, "*/inputs.bin.gz")).map(path => dirname(path))
+const fixtures = wholeFrame ? [] : globSync(join(fixtureRoot, "*/inputs.bin.gz")).map(path => dirname(path))
   .filter(directory => (playerLines.has(line) && !fromPhysics) === directory.includes("/player-")).sort();
 // Local captures may still be written by a running matrix: only finished ones are read.
 const local = localRoots.map(root => valueCaptures(root)).reduce((all, found) =>
@@ -631,6 +658,22 @@ for (const directory of [...fixtures, ...local.complete]) {
         lite, world: traced && grid && {...traced, ...grid}, calls,
         draws: draws?.[tick] ?? null, draw_sites: sites?.[tick], clock: callClock(inputs, pair),
         input: holeSample(group, pair.input), output: holeSample(group, result.output),
+        returned: decodeHoles(result.returned, result.returned.args[0])}));
+    }
+    continue;
+  }
+  if (wholeFrame) {
+    const lite = /\d+-lite(\/|$)/.test(directory);
+    const draws = wholeFrameDraws(directory);
+    for (const [index, pair] of group.pairs.entries()) {
+      const result = outputs[index];
+      assert.equal(pair.ordinal, result.ordinal);
+      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+        complete: group.count === group.pairs.length && !group.incomplete, lite,
+        draws: draws?.[pair.tick]?.map(([draw]) => draw) ?? null,
+        draw_sites: draws?.[pair.tick]?.map(([, site]) => site) ?? null,
+        clock: callClock(inputs, pair),
+        input: wholeSample(group, pair.input), output: wholeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));
     }
     continue;

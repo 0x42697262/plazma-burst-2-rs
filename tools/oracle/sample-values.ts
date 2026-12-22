@@ -4,12 +4,21 @@
  * the first prototype that holds it as data, and a clip's `visible` from the
  * field its getter returns. `clock` is `Date.now()` at the pause: virtual time stands still while
  * a task runs, so it is the value the sampled call reads.
+ *
+ * `displaySkipped` lists keys not read on a display object (an instance of
+ * flash.js's MovieClip, game/scripts/flash.js:552): the display tree
+ * (`parent`, `children`), its drawing and its listeners, which lead from
+ * one clip to every clip of the stage; with it, the window's index keys,
+ * which name its frames, are skipped too. A sample that reaches more than
+ * `limit` objects fails instead of exhausting the page.
  */
-export function sampleValues(args, globals, properties, inherited = false) {
+export function sampleValues(args, globals, properties, inherited = false, displaySkipped = [],
+  limit = Infinity) {
   const objects = [];
   const seen = new Map();
   const numbers = new Float64Array(1);
   const words = new Uint32Array(numbers.buffer);
+  const displayKeys = properties.filter(key => !displaySkipped.includes(key));
   function encode(value) {
     if (value === undefined) return ["undefined"];
     if (value === null) return null;
@@ -20,6 +29,7 @@ export function sampleValues(args, globals, properties, inherited = false) {
     if (typeof value === "function") return ["function"];
     if (typeof value !== "object") return value;
     if (seen.has(value)) return ["ref", seen.get(value)];
+    if (objects.length >= limit) throw Error("More than " + limit + " objects");
     const index = objects.length;
     seen.set(value, index);
     const fields = [];
@@ -34,6 +44,12 @@ export function sampleValues(args, globals, properties, inherited = false) {
     // in insertion order.
     if (value instanceof Set) record.values = [...value].map(encode);
     let keys = properties;
+    if (displaySkipped.length && typeof MovieClip === "function" && value instanceof MovieClip)
+      keys = displayKeys;
+    // The window answers an index with its frames through an indexed
+    // getter, which debug-evaluate refuses as a possible side effect.
+    if (displaySkipped.length && value === globalThis)
+      keys = keys.filter(key => !/^[0-9]+$/.test(String(key)));
     if (Array.isArray(value) || ArrayBuffer.isView(value)) {
       record.length = value.length;
       keys = Object.keys(value);
