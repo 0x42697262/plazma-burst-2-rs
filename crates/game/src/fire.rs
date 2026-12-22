@@ -8,8 +8,8 @@ use crate::death::SWORDS;
 use crate::heal::heal_gun_applied;
 use crate::physics::{dist2_d, get_lite_phys};
 use crate::projectile::{
-    ProjectileBatch, dispose_projectile, ignore_character, inwater_at, new_bullet, nextpul,
-    projectile_mut, put, tracked,
+    ChildPlace, ClipLayer, ProjectileBatch, dispose_projectile, ignore_character, inwater_at,
+    new_bullet, nextpul, projectile_mut, put, tracked,
 };
 use crate::script_value::ScriptValue;
 use crate::shot::{Aim, apply_recoil, is_fast_firing, shoot_bullet};
@@ -648,6 +648,11 @@ fn swing(
     swing_sound(state, events, position)?;
     let index = state.pulscur;
     dispose_projectile(state, world, events, index)?;
+    events.push(Event::AddProjectileClip(
+        index,
+        ClipLayer::Game,
+        ChildPlace::Bottom,
+    ));
     put(&mut world.puls, slot(index)?, None, Some(new_bullet()))?;
     if state.mp_mode && player_index == state.mp_myid {
         projectile_mut(world, index)?.lag = state.mp_ping2 / state.c_sim_rt2 * 2.0;

@@ -444,6 +444,17 @@ pub enum Event {
     /// Network message `RELIABLE_PROJECTILE_REMOVE` from `$АТ0Тe`
     /// (frame2.js:31605–31617): the network id and the rounded position.
     SendProjectileRemove(f64, f64, f64),
+    /// `puls[i]=layer.addChildAt(new lazer, place)`: a new clip for this
+    /// projectile slot in this layer (frame2.js:31704–31707, 32059,
+    /// 35845); display only.
+    AddProjectileClip(
+        f64,
+        crate::projectile::ClipLayer,
+        crate::projectile::ChildPlace,
+    ),
+    /// `puls[i].parent.removeChild(puls[i])` (frame2.js:6738): the clip of
+    /// this projectile slot leaves its layer; display only.
+    RemoveProjectileClip(f64),
     /// `new_active.visible=true; new_active.gotoAndPlay(1)`
     /// (frame2.js:35181–35182): the team switch banner; display only.
     ShowNewActive,

@@ -28,6 +28,24 @@ const SYNCED_NETCODE: f64 = 3.0;
 /// Original: `$рАHАe`, game/_strings.js
 const BULLETS_INCREASED: &str = "bullets inc";
 
+/// The display layer a projectile's clip `lazer` is added to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClipLayer {
+    /// `game`.
+    Game,
+    /// `graphics_3d_front`.
+    Front,
+}
+
+/// Where among a layer's children a new projectile clip goes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChildPlace {
+    /// `addChildAt(clip, numChildren)`: above every child.
+    Top,
+    /// `addChildAt(clip, 0)`: below every child.
+    Bottom,
+}
+
 /// Set `list[index]`, growing the array as a script array grows; a
 /// growth beyond one element leaves NaN in the holes, which the callers
 /// never make because they write at most at `atotal`.
@@ -240,6 +258,7 @@ pub fn dispose_projectile(
             projectile_mut(world, index)?.attached = -1.0;
         }
         projectile_mut(world, index)?.visible = false;
+        events.push(Event::RemoveProjectileClip(index));
         *world.puls.get_mut(slot(index)?)? = None;
     }
     Some(())
@@ -447,6 +466,11 @@ pub(crate) fn spawn_held_grenade(
 ) -> Option<()> {
     let index = state.pulscur;
     dispose_projectile(state, world, events, index)?;
+    events.push(Event::AddProjectileClip(
+        index,
+        ClipLayer::Game,
+        ChildPlace::Top,
+    ));
     put(&mut world.puls, slot(index)?, None, Some(new_bullet()))?;
     let mover = world.mens.get(slot(holder)?)?.clone();
     let turn = mover.ang + PI;

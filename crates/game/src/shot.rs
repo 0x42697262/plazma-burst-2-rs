@@ -5,8 +5,9 @@ use crate::contact::{Event, Events, State, js_max};
 use crate::integration::Gun;
 use crate::physics::math_abs;
 use crate::projectile::{
-    PointShape, ProjectileBatch, create_point, dispose_projectile, ignore_character, inwater_at,
-    new_bullet, nextpul, projectile, projectile_mut, put, sync_projectile_create, tracked,
+    ChildPlace, ClipLayer, PointShape, ProjectileBatch, create_point, dispose_projectile,
+    ignore_character, inwater_at, new_bullet, nextpul, projectile, projectile_mut, put,
+    sync_projectile_create, tracked,
 };
 use crate::script_value::{ScriptValue, write};
 use crate::trace::{ThinRectangles, trace_line_f_nopushers};
@@ -26,6 +27,18 @@ const BEAM_MODELS: [&str; 3] = [
 ///
 /// Original: literal in `$0lMMpH`, game/scripts/frame2.js:31644–31644
 const FAST_FIRING_FRAMES: f64 = 5.0;
+
+/// Gun classes whose projectile clip goes to `graphics_3d_front`, in the
+/// order the original tests them; any other goes to `game`.
+///
+/// Original: literals in `$I0cAoс`, game/scripts/frame2.js:31704–31704
+const FRONT_CLIP_CLASSES: [f64; 3] = [0.0, 5.0, 2.0];
+
+/// Projectile frame (`stat_bullets`) whose clip goes to
+/// `graphics_3d_front` whatever the gun class.
+///
+/// Original: literal in `$I0cAoс`, game/scripts/frame2.js:31704–31704
+const FRONT_CLIP_BULLETS: f64 = 9.0;
 
 /// `stat_class` of a grenade launcher, whose bullets carry no lag.
 ///
@@ -195,6 +208,15 @@ pub fn shoot_bullet(
     let angle = js_round(aim.angle * 1000.0) / 1000.0;
     let index = state.pulscur;
     dispose_projectile(state, world, events, index)?;
+    let fired = gun(world, weapon)?;
+    let is_front =
+        FRONT_CLIP_CLASSES.contains(&fired.stat_class) || fired.stat_bullets == FRONT_CLIP_BULLETS;
+    let layer = if is_front {
+        ClipLayer::Front
+    } else {
+        ClipLayer::Game
+    };
+    events.push(Event::AddProjectileClip(index, layer, ChildPlace::Top));
     put(&mut world.puls, slot(index)?, None, Some(new_bullet()))?;
     let stat_class = gun(world, weapon)?.stat_class;
     let isplayer = world.mens.get(shooter)?.isplayer;
