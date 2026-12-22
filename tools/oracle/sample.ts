@@ -58,6 +58,13 @@ export async function observe(page: Page) {
         count() {
           return drawCounter;
         },
+        recent(length: number) {
+          if (records.length > limit)
+            throw Error("Random observation overflow");
+          return records.slice(records.length - length).map(({ value, stack }) => ({
+            value, site: stack.match(/\/(scripts\/[^():]+\.js):(\d+):(\d+)/)?.slice(1).join(":") ?? stack,
+          }));
+        },
         drain() {
           if (records.length > limit)
             throw Error("Random observation overflow");
