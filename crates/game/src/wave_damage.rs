@@ -252,11 +252,14 @@ pub fn apply_wave_damage_to_player_atom(
                         if owner == state.mp_myid {
                             let (origin_horizontal, origin_vertical) = hit.origin;
                             let (divisor, _) = HEALTH_LOSS;
-                            events.hurt_my_player(
+                            let direction = (
                                 origin_horizontal - number_at(&world.atoms.ax, state.i6),
                                 origin_vertical - number_at(&world.atoms.ay, state.i6),
-                                math_abs(hit.damage) / divisor,
                             );
+                            let power = math_abs(hit.damage) / divisor;
+                            crate::hurt_feedback::hurt_my_player(
+                                state, world, events, direction, power,
+                            )?;
                         }
                     }
                 }

@@ -148,7 +148,7 @@ function pushCalls(inputs, outputs, tick) {
 // callees of hurt that the physics captures sample: hurt_nopain, connect,
 // effect and flow_at.
 const physicsLines = new Set([25063, 25835, 6900, 6912, 6924, 25011, 25773, 25779, 4649, 16730,
-  16273, 7128, 6101, 6674]);
+  16273, 7128, 6101, 6674, 15581]);
 
 // effect's draws for the kinds physics calls it with (frame2.js:25478, 25514,
 // 25554): a splash (kind 3), metal sparks (kind 8), and the blood of flow_at

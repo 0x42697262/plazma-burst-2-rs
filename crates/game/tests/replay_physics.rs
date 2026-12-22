@@ -9,6 +9,7 @@ use pb2_game::atom_hash::{AtomHashCell, CellRef, NO_ATOM};
 use pb2_game::atom_life::PositionCorrection;
 use pb2_game::contact::{Event, Events, Hit, Player, State};
 use pb2_game::effect::{EffectClass, EffectClip};
+use pb2_game::hurt_feedback::HurtFeedback;
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::{
     InterpolationSample, MAX_INTERPOLATION_MORPH, MAX_INTERPOLATION_SAMPLES, Point,
@@ -2134,10 +2135,10 @@ fn replay_effect() -> ReplayResult<()> {
 }
 
 /// Globals the `hurt_barrel` samples record that only the audio and the
-/// display write and read: `play_sound`'s channel and pitch, the low
-/// health beep, and `hurt_i4`, the loop variable of the screen edges'
-/// fade in `hurt_my_player` (frame2.js:15580–15645), which nothing else
-/// reads. Kept out of the comparison.
+/// display write and read: `play_sound`'s channel and pitch. The low
+/// health beep's channel `hpbeepch` and `hurt_i4`, the loop variable of
+/// the screen edges' fade in `hurt_my_player` (frame2.js:15580–15645),
+/// are compared as [`HurtFeedback`], not by value.
 const BARREL_AUDIO: [&str; 5] = ["last_channel", "smod", "smod2", "hpbeepch", "hurt_i4"];
 
 /// Display properties of an effect clip made during the call that the
@@ -2350,6 +2351,9 @@ fn replay_hurt_barrel() -> ReplayResult<()> {
         let mut world = World::default();
         load(input, &mut state, &mut world)?;
         load_view(input, &mut state)?;
+        state.hurt_feedback = hurt_feedback(input)?;
+        state.global_regen_speed = number(field(input, "global_regen_speed")?)?;
+        state.global_regen_delay = number(field(input, "global_regen_delay")?)?;
         world.barrels = list(field(input, "barrels")?, full_barrel)?;
         for (name, target) in hurt_points(&mut state) {
             load_optional(input, name, target)?;
@@ -2402,6 +2406,11 @@ fn replay_hurt_barrel() -> ReplayResult<()> {
         )
         .ok_or_else(|| format!("{label}: hurt_barrel returned None"))?;
         let output = globals(&sample, "output")?;
+        assert_eq!(
+            state.hurt_feedback,
+            hurt_feedback(output)?,
+            "{label} hurt_my_player's globals"
+        );
         let mut produced = produce(&mut state, &mut world)?;
         produced.insert(
             "barrels".to_owned(),
@@ -2474,5 +2483,73 @@ fn replay_hurt_barrel() -> ReplayResult<()> {
     }
     assert!(count > 0, "no hurt_barrel snapshots");
     eprintln!("replay_hurt_barrel: {count} samples, {nested} nested calls replayed inside them");
+    Ok(())
+}
+
+/// The globals of `hurt_my_player` a sample records; `hpbeepch` is an
+/// object or `null`.
+fn hurt_feedback(globals: &Value) -> ReplayResult<HurtFeedback> {
+    Ok(HurtFeedback {
+        psychoblood_mode: number(field(globals, "psychoblood_mode")?)?,
+        beep_on_death: flag(field(globals, "BEEP_ON_DEATH")?)?,
+        beep_on_low_health: flag(field(globals, "BEEP_ON_LOW_HEALTH")?)?,
+        hp_warn_max: number(field(globals, "hp_warn_max")?)?,
+        hurt_i4: script_value(field(globals, "hurt_i4")?)?,
+        hpwarning: flag(field(globals, "hpwarning")?)?,
+        has_beep_channel: !field(globals, "hpbeepch")?.is_null(),
+    })
+}
+
+/// `hurt_my_player` in the movement, bot and death scenes: the hard
+/// landings and hits of the local player. The screen edges and the beeps
+/// are display and audio events; `hurt_i4`, `hpwarning` and whether
+/// `hpbeepch` is set are compared.
+#[test]
+fn replay_hurt_my_player() -> ReplayResult<()> {
+    let mut count = 0_usize;
+    let mut beeps = BTreeMap::<String, usize>::new();
+    for sample in samples(15581)? {
+        let label = label(&sample)?;
+        let input = globals(&sample, "input")?;
+        let mut state = State {
+            mp_myid: number(field(input, "mp_myid")?)?,
+            mp_spectator: flag(field(input, "mp_spectator")?)?,
+            screen_effects: flag(field(input, "screen_effects")?)?,
+            global_regen_speed: number(field(input, "global_regen_speed")?)?,
+            global_regen_delay: number(field(input, "global_regen_delay")?)?,
+            hurt_feedback: hurt_feedback(input)?,
+            ..State::default()
+        };
+        let world = World {
+            mens: list(field(input, "mens")?, player)?,
+            ..World::default()
+        };
+        let mut events = Events::default();
+        let direction = (
+            argument(&sample, "input", 0)?,
+            argument(&sample, "input", 1)?,
+        );
+        pb2_game::hurt_feedback::hurt_my_player(
+            &mut state,
+            &world,
+            &mut events,
+            direction,
+            argument(&sample, "input", 2)?,
+        )
+        .ok_or_else(|| format!("{label}: the original would throw"))?;
+        assert_eq!(
+            state.hurt_feedback,
+            hurt_feedback(globals(&sample, "output")?)?,
+            "{label}"
+        );
+        for event in &events.0 {
+            if let Event::HpBeep(beep) = event {
+                *beeps.entry(format!("{beep:?}")).or_default() += 1;
+            }
+        }
+        count += 1;
+    }
+    assert!(count > 0, "no hurt_my_player snapshots");
+    eprintln!("replay_hurt_my_player: {count} samples, beeps {beeps:?}");
     Ok(())
 }

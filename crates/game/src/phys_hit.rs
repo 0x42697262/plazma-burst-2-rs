@@ -653,11 +653,14 @@ pub fn phys_hit(
                         crate::flow::flow_at(state, world, events, origin, 0.0, speed, 3.0, sync)?;
                         hurt(state, world, events, owner, DEFAULT_HURT_POWER, date_now)?;
                         if owner == state.mp_myid {
-                            events.hurt_my_player(
+                            let direction = (
                                 value(&world.atoms.atox, atom)?,
                                 value(&world.atoms.atoy, atom)?,
-                                state.yy * state.yy * 0.05 * state.global_fall_damage_mult,
                             );
+                            let power = state.yy * state.yy * 0.05 * state.global_fall_damage_mult;
+                            crate::hurt_feedback::hurt_my_player(
+                                state, world, events, direction, power,
+                            )?;
                         }
                     }
                 }

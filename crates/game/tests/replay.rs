@@ -1343,8 +1343,10 @@ fn is_replayed_boundary(event: &Event) -> bool {
 /// A tick whose calls were only partly sampled cannot place a sample in the
 /// tick's draw queue, so its samples are skipped unless the tick drew
 /// nothing at the random sites of `phys_hit`. A hard landing calls
-/// `hurt_my_player`, which shakes the screen and writes what the sample
-/// records: such a sample is counted and not compared. A hard hit calls `p_alert` (frame2.js:24465), whose
+/// `flow_at`, `hurt` and `hurt_my_player`, whose globals these samples do
+/// not record (`VIOLENCE` among them): such a sample is counted and not
+/// compared, and `hurt_my_player` is replayed on its own
+/// (`replay_hurt_my_player`). A hard hit calls `p_alert` (frame2.js:24465), whose
 /// loop over the bots runs up to `playerstotal`; these samples record
 /// neither it nor `p_alert`'s loop globals, and the `p_alert` samples
 /// (17934) of these scenes hold one character, so the loop runs no bot
@@ -1428,7 +1430,7 @@ fn replay_phys_hit() -> ReplayResult<()> {
         if !unreplayed.is_empty() {
             for event in unreplayed {
                 assert!(
-                    matches!(event, Event::HurtMyPlayer(..)),
+                    matches!(event, Event::HurtMyPlayer(..) | Event::HpBeep(..)),
                     "{label} lacks boundary evidence for {event:?}"
                 );
                 let name = format!("{event:?}");

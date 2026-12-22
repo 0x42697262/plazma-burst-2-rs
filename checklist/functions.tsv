@@ -678,7 +678,7 @@ game/scripts/frame2.js	15158	0	15578	$lTHМTM
 game/scripts/frame2.js	15511	15	15536	$AeA1Оe			crates/game/src/vehicle.rs::add_rider				
 game/scripts/frame2.js	15538	15	15552	$oАOТТI			crates/game/src/vehicle.rs::remove_rider				
 game/scripts/frame2.js	15554	15	15558	$НоH0lM			crates/game/src/vehicle.rs::drop_riders				
-game/scripts/frame2.js	15581	0	15708	$1ОHоОА	hurt_my_player	names/map.jsonl automatic					
+game/scripts/frame2.js	15581	0	15708	$1ОHоОА	hurt_my_player	names/map.jsonl automatic	crates/game/src/hurt_feedback.rs::hurt_my_player		replay_hurt_my_player (11 snapshots), replay_hurt_barrel; the screen edges and beeps are the HurtMyPlayer and HpBeep events		
 game/scripts/frame2.js	15710	0	15817	$Hерoоe	alerted	names/map.jsonl automatic	crates/game/src/alert.rs::alerted				
 game/scripts/frame2.js	15818	0	15838	$НТсclT							
 game/scripts/frame2.js	15839	0	16271	$MрHMрI							

@@ -223,10 +223,14 @@ fn take_damage(
         )?;
     }
     if player_index == state.mp_myid {
-        events.hurt_my_player(-1.0, 0.0, damage / EDGE_SHARE * speed);
-        events.hurt_my_player(1.0, 0.0, damage / EDGE_SHARE * speed);
-        events.hurt_my_player(0.0, -1.0, damage / EDGE_SHARE * speed);
-        events.hurt_my_player(0.0, 1.0, damage / EDGE_SHARE * speed);
+        let power = damage / EDGE_SHARE * speed;
+        crate::hurt_feedback::hurt_my_player(state, world, events, (-1.0, 0.0), power)?;
+        let power = damage / EDGE_SHARE * speed;
+        crate::hurt_feedback::hurt_my_player(state, world, events, (1.0, 0.0), power)?;
+        let power = damage / EDGE_SHARE * speed;
+        crate::hurt_feedback::hurt_my_player(state, world, events, (0.0, -1.0), power)?;
+        let power = damage / EDGE_SHARE * speed;
+        crate::hurt_feedback::hurt_my_player(state, world, events, (0.0, 1.0), power)?;
     }
     Some(())
 }

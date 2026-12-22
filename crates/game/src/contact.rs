@@ -287,8 +287,12 @@ pub enum LimbChange {
 pub enum Event {
     /// Sound, horizontal position and vertical position.
     PlaySound(Sound, f64, f64),
-    /// Horizontal and vertical direction and damage.
+    /// The red screen edges of `hurt_my_player` (frame2.js:15584–15649):
+    /// horizontal and vertical direction and damage; display only (see
+    /// [`crate::hurt_feedback::hurt_my_player`]).
     HurtMyPlayer(f64, f64, f64),
+    /// A beep of the low health warning (frame2.js:15664–15696).
+    HpBeep(crate::hurt_feedback::HpBeep),
     /// Achievement identifier.
     IncBadge(f64),
     /// Slot index and new clip of [`crate::effect::effect`]: `ef[nextef]`
@@ -584,10 +588,6 @@ pub struct Events(pub Vec<Event>);
 impl Events {
     pub(crate) fn play_sound(&mut self, sound: Sound, horizontal: f64, vertical: f64) {
         self.0.push(Event::PlaySound(sound, horizontal, vertical));
-    }
-    pub(crate) fn hurt_my_player(&mut self, horizontal: f64, vertical: f64, damage: f64) {
-        self.0
-            .push(Event::HurtMyPlayer(horizontal, vertical, damage));
     }
     pub(crate) fn inc_badge(&mut self, badge: f64) {
         self.0.push(Event::IncBadge(badge));
@@ -1672,6 +1672,8 @@ pub struct State {
     /// Flash `SCREEN_EFFECTS`, the global `$00МeI`: `true` where it is
     /// declared (frame2.js:2410), set from the settings (frame18.js:742–743).
     pub screen_effects: bool,
+    /// The globals of `hurt_my_player`.
+    pub hurt_feedback: crate::hurt_feedback::HurtFeedback,
     /// Opacity of the white screen flash `whitness` (`$eMpсp`); display.
     pub whitness_alpha: f64,
     /// The white screen flash is shown.
@@ -2091,11 +2093,15 @@ pub fn collision(
                                 player.lastshotbygun =
                                     crate::last_shot_by_gun::LastShotByGun::Number(state.wall_hit);
                                 if contact.player_index == state.mp_myid {
-                                    events.hurt_my_player(
-                                        state.horizontal_contact,
-                                        0.0,
-                                        math_pow2(player.tox - contact.surface_horizontal) * 0.1,
-                                    );
+                                    let power =
+                                        math_pow2(player.tox - contact.surface_horizontal) * 0.1;
+                                    crate::hurt_feedback::hurt_my_player(
+                                        state,
+                                        world,
+                                        events,
+                                        (state.horizontal_contact, 0.0),
+                                        power,
+                                    )?;
                                 }
                                 hurt(
                                     state,
@@ -2322,11 +2328,15 @@ pub fn collision(
                                 player.lastshotbygun =
                                     crate::last_shot_by_gun::LastShotByGun::Number(state.wall_hit);
                                 if contact.player_index == state.mp_myid {
-                                    events.hurt_my_player(
-                                        0.0,
-                                        state.vertical_contact,
-                                        math_pow2(player.toy - contact.surface_vertical) * 0.1,
-                                    );
+                                    let power =
+                                        math_pow2(player.toy - contact.surface_vertical) * 0.1;
+                                    crate::hurt_feedback::hurt_my_player(
+                                        state,
+                                        world,
+                                        events,
+                                        (0.0, state.vertical_contact),
+                                        power,
+                                    )?;
                                 }
                             }
                             hurt(
