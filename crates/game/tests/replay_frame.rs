@@ -253,6 +253,7 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
         "stat_averange_max" => Slot::Number(&mut gun.clip.stat_averange_max),
         "stat_averange_min" => Slot::Number(&mut gun.clip.stat_averange_min),
         "stat_averange_substract" => Slot::Number(&mut gun.clip.stat_averange_substract),
+        "stat_cursor" => Slot::Number(&mut gun.clip.stat_cursor),
         "scale_y" => Slot::Number(&mut gun.clip.scale_y),
         "alpha" => Slot::Number(&mut gun.clip.alpha),
         "ch_ch1" => Slot::Number(&mut gun.clip.ch_ch1),
@@ -597,7 +598,14 @@ fn load(
     }
     match key {
         "amat" => replayed.world.atoms.amat = numbers(value)?,
-        "atim" => replayed.world.atoms.atim = numbers(value)?,
+        "atim" => {
+            replayed.world.atoms.atim = value
+                .as_array()
+                .ok_or("atim")?
+                .iter()
+                .map(script_value)
+                .collect::<ReplayResult<_>>()?;
+        }
         "aio" => {
             replayed.world.atoms.aio = value
                 .as_array()
@@ -778,7 +786,16 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
     }
     Ok(Some(match key {
         "amat" => hexes(&replayed.world.atoms.amat),
-        "atim" => hexes(&replayed.world.atoms.atim),
+        "atim" => Value::Array(
+            replayed
+                .world
+                .atoms
+                .atim
+                .iter()
+                .copied()
+                .map(script_json)
+                .collect(),
+        ),
         "chdef" => hexes(&replayed.world.chains.chdef),
         "timers" => Value::Array(
             replayed

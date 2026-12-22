@@ -77,7 +77,7 @@ fn world(mens: Vec<Player>) -> World {
         atoms.aof.push(owner);
         atoms.aio.push(ScriptValue::Boolean(false));
         atoms.aactive.push(ScriptValue::Undefined);
-        atoms.atim.push(5.0);
+        atoms.atim.push(ScriptValue::Number(5.0));
     };
     for player in &mens {
         for offset in [-30.0, -34.0, -3.0, -3.0, -40.0, -40.0, -55.0, -60.0] {
@@ -196,7 +196,7 @@ fn the_kinetic_pull_moves_an_enemy_and_alerts_it() {
     assert_eq!(world.mens[1].hunt, 0.0);
     assert!(world.mens[1].stability < 1.0);
     assert_eq!(world.atoms.aio[8], ScriptValue::Boolean(true));
-    assert_eq!(world.atoms.atim[8], 0.0);
+    assert_eq!(world.atoms.atim[8], ScriptValue::Number(0.0));
     assert_eq!(state.cinetic_target, 8.0);
     assert!(
         !state.ok2,

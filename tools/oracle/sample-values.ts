@@ -30,6 +30,9 @@ export function sampleValues(args, globals, properties, inherited = false) {
       for (const [key, element] of value)
         record.entries.push([encode(key), encode(element)]);
     }
+    // A Set, such as the gravitator decorations $ТeНMl (frame2.js:43212),
+    // in insertion order.
+    if (value instanceof Set) record.values = [...value].map(encode);
     let keys = properties;
     if (Array.isArray(value) || ArrayBuffer.isView(value)) {
       record.length = value.length;

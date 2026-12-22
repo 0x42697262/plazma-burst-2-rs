@@ -75,8 +75,9 @@ fn rope_atom(world: &World, index: f64, number: f64) -> Option<f64> {
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:39921–40147
 ///
 /// # Quirk
-/// A swinging holder's atom gets `atim[atom]=true` (40033), which every
-/// reader of `atim` takes as 1.
+/// A swinging holder's atom gets `atim[atom]=true` (40033), the boolean,
+/// which the physics adds `gspeed` to as 1 (25420, 25440) and never finds
+/// strictly equal to 0 (25341–25342).
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -149,7 +150,7 @@ fn place_segment(world: &mut World, events: &mut Events, index: f64, segment: f6
     let horizontal = number(&world.atoms.ax, atom)? - rope.position_horizontal;
     let vertical = number(&world.atoms.ay, atom)? - rope.position_vertical;
     set_atom_state(world, atom, ScriptValue::Boolean(true))?;
-    set_sleep_time(world, atom, 0.0)?;
+    set_sleep_time(world, atom, ScriptValue::Number(0.0))?;
     let next = rope_atom(world, index, segment + 1.0)?;
     let atoms = &world.atoms;
     let rotation = 180.0
@@ -256,7 +257,7 @@ fn swing(
         js_min(highest, rope.grab_position + act_movey * climb_share * pull),
     );
     set_atom_state(world, atom, ScriptValue::Boolean(true))?;
-    set_sleep_time(world, atom, 1.0)?;
+    set_sleep_time(world, atom, ScriptValue::Boolean(true))?;
     if state.key_pick || key_fall || character(world, master)?.dead {
         *lets_go = true;
     }

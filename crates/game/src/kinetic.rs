@@ -272,7 +272,7 @@ fn pull(state: &mut State, world: &mut World, events: &mut Events, held: f64) ->
         )?;
     }
     write(&mut world.atoms.aio, held, ScriptValue::Boolean(true))?;
-    *atom(&mut world.atoms.atim, held)? = 0.0;
+    *world.atoms.atim.get_mut(slot(held)?)? = ScriptValue::Number(0.0);
     if !read(&world.atoms.aactive, held).strictly_equals_number(STATIC_ATOM) {
         let owner = element(&world.atoms.aof, held)?;
         if owner >= state.owner_base_guns && owner < state.owner_base_guns + state.owner_range {

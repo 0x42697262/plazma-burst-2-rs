@@ -43,7 +43,7 @@ fn atoms(count: usize) -> Atoms {
         amat: vec![0.0; count],
         around: vec![true; count],
         aof: vec![0.0; count],
-        atim: vec![3.0; count],
+        atim: vec![ScriptValue::Number(3.0); count],
         aio: vec![ScriptValue::Boolean(true); count],
         ainwater: vec![false; count],
         ainwater_shape: vec![-1.0; count],
@@ -153,7 +153,7 @@ fn a_driven_car_pushes_its_wheel_on_the_ground() {
     atoms.ay[3] = 8.0;
     atoms.ay[4] = 8.0;
     atoms.acollided = vec![None, None, None, Some(1.0), None];
-    atoms.atim[3] = 7.0;
+    atoms.atim[3] = ScriptValue::Number(7.0);
     let mut world = World {
         atoms,
         mens: vec![Player {
@@ -197,7 +197,7 @@ fn a_driven_car_pushes_its_wheel_on_the_ground() {
     assert_eq!((world.atoms.ax[7], world.atoms.ay[7]), (0.0, 0.0 - 12.0));
     assert_eq!(world.atoms.atox[3], 1.0 - js_sin(heading) * 3.0);
     assert_eq!(world.atoms.atoy[3], 2.0 - js_cos(heading) * 3.0);
-    assert_eq!(world.atoms.atim[3], 0.0);
+    assert_eq!(world.atoms.atim[3], ScriptValue::Number(0.0));
     assert_eq!((world.atoms.atox[4], world.atoms.atoy[4]), (1.0, 2.0));
 }
 
@@ -300,9 +300,9 @@ fn a_driven_walker_at_rest_settles_its_stride() {
     assert_eq!(walker.move_height, 0.45);
     assert_eq!(walker.corpse_h, 90.0);
     assert_eq!(world.mens[0].stability, -0.1);
-    assert_eq!(world.atoms.atim[0], 0.0);
-    assert_eq!(world.atoms.atim[3], 0.0);
-    assert_eq!(world.atoms.atim[2], 3.0);
+    assert_eq!(world.atoms.atim[0], ScriptValue::Number(0.0));
+    assert_eq!(world.atoms.atim[3], ScriptValue::Number(0.0));
+    assert_eq!(world.atoms.atim[2], ScriptValue::Number(3.0));
     let chdef = &world.chains.chdef;
     assert_eq!(chdef[0], chdef[1]);
     assert_eq!(chdef[2], chdef[3]);
@@ -644,8 +644,8 @@ fn a_rope_is_grabbed_by_the_local_player() {
     assert_eq!((atoms.ax[0], atoms.ay[0]), (-7.0, -9.0));
     assert_eq!((atoms.atox[0], atoms.atoy[0]), (0.0, 0.0));
     assert_eq!((atoms.ax[2], atoms.ay[2]), (205.0, 12.0));
-    assert_eq!(atoms.atim[2], 1.0);
-    assert_eq!(atoms.atim[3], 0.0);
+    assert_eq!(atoms.atim[2], ScriptValue::Boolean(true));
+    assert_eq!(atoms.atim[3], ScriptValue::Number(0.0));
     assert_eq!(locals.second_loop_index, Some(9.0));
     let segments = events
         .0

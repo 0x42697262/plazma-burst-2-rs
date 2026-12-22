@@ -199,9 +199,9 @@ fn release(state: &mut State, world: &mut World, gun_index: f64) -> Option<()> {
     freed.forcars = false;
     let (grip, muzzle) = (freed.b_p1, freed.b_p2);
     set_atom_state(world, grip, ScriptValue::Boolean(true))?;
-    set_sleep_time(world, grip, 0.0)?;
+    set_sleep_time(world, grip, ScriptValue::Number(0.0))?;
     set_atom_state(world, muzzle, ScriptValue::Boolean(true))?;
-    set_sleep_time(world, muzzle, 0.0)?;
+    set_sleep_time(world, muzzle, ScriptValue::Number(0.0))?;
     let (least, range) = RELEASE_SPEED;
     *number_mut(&mut world.atoms.atox, grip)? = least + state.random()? * range;
     *number_mut(&mut world.atoms.atoy, grip)? = least + state.random()? * range;

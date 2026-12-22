@@ -21,6 +21,7 @@ use pb2_game::respawn::level_end::MainFrame;
 use pb2_game::respawn::respawn_at::spawn_guns_later;
 use pb2_game::respawn::spawn_guns::spawn_guns;
 use pb2_game::respawn::{RESPAWN_MODEL_V2, TimeoutCall};
+use pb2_game::script_value::ScriptValue;
 
 /// The local player 0, alive, with the death screen shown at `alpha`
 /// and both speeds 1.
@@ -356,11 +357,8 @@ fn a_slot_gun_is_brought_to_the_point() {
     world.atoms.lay = vec![0.0, 0.0];
     world.atoms.atox = vec![9.0, 9.0];
     world.atoms.atoy = vec![9.0, 9.0];
-    world.atoms.aio = vec![
-        pb2_game::script_value::ScriptValue::Boolean(false),
-        pb2_game::script_value::ScriptValue::Boolean(false),
-    ];
-    world.atoms.atim = vec![5.0, 5.0];
+    world.atoms.aio = vec![ScriptValue::Boolean(false), ScriptValue::Boolean(false)];
+    world.atoms.atim = vec![ScriptValue::Number(5.0), ScriptValue::Number(5.0)];
     let level = Level {
         dm_slots_on_spawn: vec![3.0],
         dm_max_guns_on_spawn: 3.0,
@@ -384,7 +382,10 @@ fn a_slot_gun_is_brought_to_the_point() {
     assert_eq!(world.atoms.ax, [290.0, 310.0]);
     assert_eq!(world.atoms.lay, [350.0, 350.0]);
     assert_eq!(world.atoms.atox, [0.0, 0.0]);
-    assert_eq!(world.atoms.atim, [0.0, 0.0]);
+    assert_eq!(
+        world.atoms.atim,
+        [ScriptValue::Number(0.0), ScriptValue::Number(0.0)]
+    );
     assert!(state.draws.is_empty());
 }
 

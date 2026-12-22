@@ -68,7 +68,7 @@ pub fn wake_up_atom(world: &mut World, atom: f64, timer: SleepTimer) -> Option<(
     if !state.strictly_equals_boolean(true) && !state.strictly_equals_boolean(false) {}
     write(&mut world.atoms.aio, atom, ScriptValue::Boolean(true))?;
     if timer == SleepTimer::Reset {
-        *world.atoms.atim.get_mut(slot(atom)?)? = 0.0;
+        *world.atoms.atim.get_mut(slot(atom)?)? = ScriptValue::Number(0.0);
     }
     Some(())
 }

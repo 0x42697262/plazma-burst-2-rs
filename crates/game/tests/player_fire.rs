@@ -55,7 +55,7 @@ fn world(patient: Player) -> World {
             atox: numbers.clone(),
             atoy: numbers,
             aio: vec![ScriptValue::Boolean(false); ATOMS],
-            atim: vec![9.0; ATOMS],
+            atim: vec![ScriptValue::Number(9.0); ATOMS],
             ..Atoms::default()
         },
         mens: vec![character(0.0, 0.0), patient],
@@ -109,7 +109,7 @@ fn a_dead_teammate_is_revived_at_its_toe() {
     assert_eq!(revived.wep_pause, 1.0, "changed_gun");
     assert_eq!(world.atoms.atoy[8], 8.0 - 8.0 - 4.0);
     assert_eq!(world.atoms.aio[8], ScriptValue::Boolean(true));
-    assert_eq!(world.atoms.atim[8], 0.0);
+    assert_eq!(world.atoms.atim[8], ScriptValue::Number(0.0));
     assert_eq!(
         events.0,
         vec![

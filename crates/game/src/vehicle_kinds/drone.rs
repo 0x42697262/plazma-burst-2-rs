@@ -344,7 +344,7 @@ fn push_atoms(state: &State, world: &mut World, index: f64, master: f64) -> Opti
         set_atom_state(world, atom, ScriptValue::Boolean(true))?;
     }
     for atom in atoms_of {
-        set_sleep_time(world, atom, 0.0)?;
+        set_sleep_time(world, atom, ScriptValue::Number(0.0))?;
     }
     Some(())
 }

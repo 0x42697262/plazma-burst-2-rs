@@ -512,7 +512,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     put("aof", hexes(&atoms.aof));
     put("aio", scripts(&atoms.aio, &hole));
     put("aactive", scripts(&atoms.aactive, &hole));
-    put("atim", hexes(&atoms.atim));
+    put("atim", scripts(&atoms.atim, &hole));
     put(
         "ainwater",
         Value::Array(atoms.ainwater.iter().map(|flag| json!(flag)).collect()),

@@ -40,8 +40,10 @@ pub struct Atoms {
     pub aio: Vec<ScriptValue>,
     /// Activity by atom or by owner index: `true`, `1000` or a hole.
     pub aactive: Vec<ScriptValue>,
-    /// Ticks spent slow, counted toward sleep.
-    pub atim: Vec<f64>,
+    /// Ticks spent slow, counted toward sleep: a number, or `true` where
+    /// a rope's holder swings (frame2.js:40033); every reader converts it
+    /// to a number or compares it strictly with 0.
+    pub atim: Vec<ScriptValue>,
     /// Submerged flags.
     pub ainwater: Vec<bool>,
     /// Water shape index of the last submersion, `-1` before any.

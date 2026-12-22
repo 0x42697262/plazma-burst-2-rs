@@ -134,7 +134,7 @@ pub(crate) fn walk(
     let feet = (walker.b_w1, walker.b_w2);
     for atom in [top, feet.0, feet.1] {
         set_atom_state(world, atom, ScriptValue::Boolean(true))?;
-        set_sleep_time(world, atom, 0.0)?;
+        set_sleep_time(world, atom, ScriptValue::Number(0.0))?;
     }
     if character(world, master)?.act_movex != 0.0 {
         step_forward(state, world, events, index, master)?;

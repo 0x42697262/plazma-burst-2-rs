@@ -167,7 +167,7 @@ fn phase_seven_releases_the_grenade() {
             atox: vec![2.0, 0.0],
             atoy: vec![-3.0, 0.0],
             aio: vec![ScriptValue::Boolean(false), ScriptValue::Boolean(false)],
-            atim: vec![5.0, 5.0],
+            atim: vec![ScriptValue::Number(5.0), ScriptValue::Number(5.0)],
             ..Atoms::default()
         },
         ..World::default()
@@ -190,7 +190,10 @@ fn phase_seven_releases_the_grenade() {
         world.atoms.aio.get(1).copied(),
         Some(ScriptValue::Boolean(true))
     );
-    assert_eq!(world.atoms.atim.get(1).copied(), Some(0.0));
+    assert_eq!(
+        world.atoms.atim.get(1).copied(),
+        Some(ScriptValue::Number(0.0))
+    );
     assert_eq!(state.held_grenade.mini_scenario_phase, 8.0);
 }
 

@@ -145,6 +145,25 @@ const scopes = {
       [41607, [41628]], [41628, [41654]], [41654, [41890], [5443, 6896, 8363]],
       [41890, [41983]]],
   },
+  /**
+   * The whole game loop for `replay_on_enter_frame`: onEnterFrame (38276)
+   * records the globals and properties of every function it calls,
+   * directly or through them (closureRoots), so one sample holds all a
+   * frame reads. handle_respawn_and_level_end (42163) records its
+   * callees' too and the clips' `_visible` field behind the `visible`
+   * getter (flash.js:622–625); damage_sound_logic (4453) and
+   * update_gravitator_vol (43213) are roots of their own.
+   */
+  whole: {
+    roots: [38276, 42163, 4453, 43213],
+    closureRoots: [38276, 42163],
+    extraProperties: {
+      38276: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties],
+      42163: displayFields, 43213: displayFields,
+    },
+    follows: [],
+    blocks: [],
+  },
   physics: {
     roots: [6912, 6924, 23599, 23609, 24281, 25006, 25011, 25063, 25773, 25779, 25835],
     follows: ["physics", "collision"],
@@ -274,7 +293,8 @@ export function scopeName() {
 
 /** Resolve direct calls to top-level declarations, excluding same-named methods. */
 export function physicsScope() {
-  const { roots: lines, follows, blocks, rootCallees = {}, extraProperties = {} } = scopes[scopeName()];
+  const { roots: lines, follows, blocks, rootCallees = {}, extraProperties = {}, closureRoots = [] } =
+    scopes[scopeName()];
   const roots = new Set(lines);
   const inventory = new Map();
   for (const line of readFileSync("inventory/functions.jsonl", "utf8").trim().split("\n")) {
@@ -342,10 +362,30 @@ export function physicsScope() {
       globals: [...references].filter(reference => !locals.has(reference) && !declarations.has(reference)),
     };
   }
+  // The functions a declaration calls by name, directly or through them.
+  function closure(statement) {
+    const reached = new Set([statement]);
+    const queue = [statement];
+    while (queue.length) {
+      ancestor(queue.pop().body, {
+        CallExpression(node) {
+          if (node.callee.type !== "Identifier") return;
+          const called = declarations.get(node.callee.name)?.statement;
+          if (called && !reached.has(called)) {
+            reached.add(called);
+            queue.push(called);
+          }
+        },
+      }, { ...base });
+    }
+    reached.delete(statement);
+    return [...reached].map(found => found.loc.start.line);
+  }
   for (const name of selected) {
     const { statement, row } = declarations.get(name);
     const found = functionReferences(statement);
-    for (const line of rootCallees[row.line] ?? []) {
+    const callees = closureRoots.includes(row.line) ? closure(statement) : rootCallees[row.line] ?? [];
+    for (const line of callees) {
       const callee = [...declarations.values()].find(item => item.statement.loc.start.line === line);
       if (!callee) throw Error("No declaration at " + line);
       const more = functionReferences(callee.statement);

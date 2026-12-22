@@ -78,7 +78,7 @@ fn world(mens: Vec<Player>) -> World {
             atoms.atoy.push(0.0);
             atoms.aof.push(player.idd);
             atoms.aio.push(ScriptValue::Boolean(true));
-            atoms.atim.push(5.0);
+            atoms.atim.push(ScriptValue::Number(5.0));
         }
     }
     atoms.aactive = vec![ScriptValue::Boolean(true); mens.len()];
@@ -138,8 +138,11 @@ fn a_hidden_character_wakes_and_is_redrawn() {
     assert!(!mover.notseen && mover.visible);
     assert_eq!(world.atoms.aio[0], ScriptValue::Boolean(true));
     assert_eq!(world.atoms.aio[1], ScriptValue::Boolean(true));
-    assert_eq!((world.atoms.atim[0], world.atoms.atim[1]), (0.0, 0.0));
-    assert_eq!(world.atoms.atim[2], 5.0);
+    assert_eq!(
+        (world.atoms.atim[0], world.atoms.atim[1]),
+        (ScriptValue::Number(0.0), ScriptValue::Number(0.0))
+    );
+    assert_eq!(world.atoms.atim[2], ScriptValue::Number(5.0));
     assert_eq!(state.xx, js_atan2(3.0, 30.0));
     assert_eq!(
         events.0,
@@ -307,7 +310,7 @@ fn the_field_throws_grenades_and_turns_projectiles() {
     let grenade_distance = dist2_d(-20.0, 0.0, 0.0, 0.0) * 1.5 / 7.5;
     assert_eq!(world.atoms.atox[9], 20.0 / grenade_distance);
     assert_eq!(world.atoms.aio[9], ScriptValue::Boolean(true));
-    assert_eq!(world.atoms.atim[9], 0.0);
+    assert_eq!(world.atoms.atim[9], ScriptValue::Number(0.0));
     assert_eq!(state.i3, 9.0);
     let bullet_distance = dist2_d(30.0, 0.0, 0.0, 0.0) * 1.5 / 7.5;
     let bullet = world.puls[2].as_ref().unwrap();

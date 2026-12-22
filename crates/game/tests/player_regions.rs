@@ -6,6 +6,7 @@ use pb2_game::atom::{Atoms, World};
 use pb2_game::contact::{Event, Events, Player, Sound, State};
 use pb2_game::player_logic::player_logic;
 use pb2_game::region::{Region, Timer, Trigger, UseTarget};
+use pb2_game::script_value::ScriptValue;
 
 /// Atoms of two characters, which share indices 0 to 7 in these worlds.
 const ATOMS: usize = 16;
@@ -46,7 +47,7 @@ fn world(players: u32, place: Region) -> World {
             ay: vec![100.0; ATOMS],
             atox: zeros.clone(),
             atoy: zeros,
-            atim: vec![0.0; ATOMS],
+            atim: vec![ScriptValue::Number(0.0); ATOMS],
             ..Atoms::default()
         },
         mens: (0..players)

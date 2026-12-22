@@ -81,6 +81,8 @@ function decodeHoles(graph, value, open = new Set()) {
   if (record.entries !== undefined) {
     decoded = {entries: record.entries.map(([key, child]) =>
       [decodeHoles(graph, key, open), decodeHoles(graph, child, open)])};
+  } else if (record.values !== undefined) {
+    decoded = {values: record.values.map(child => decodeHoles(graph, child, open))};
   } else if (record.length !== undefined) {
     decoded = new Array(record.length).fill(["undefined"]);
     for (const [key, child] of record.fields) decoded[key] = decodeHoles(graph, child, open);
@@ -543,14 +545,19 @@ const frameLines = new Map([[38276, 42104], [17918, 17931], [17850, 17867], [178
   [17439, 17463], [38282, 38296], [38300, 38389], [38395, 38450], [38504, 38653],
   [38655, 38752], [38754, 40520], [40525, 41071], [41073, 41108], [41110, 41200], [41202, 41264],
   [41362, 41519], [17546, 17681], [17097, 17438], [5535, 5637], [41527, 41605], [41607, 41624],
-  [41628, 41652], [41654, 41884], [41890, 41981], [4453, 4491], [42163, 43096]]);
+  [41628, 41652], [41654, 41884], [41890, 41981], [4453, 4491], [42163, 43096], [43213, 43522]]);
 // get_fps and the blocks after the thrown grenade are sampled since
 // target/scenes-frame-fps.
 const fpsLines = new Set([5535, 41527, 41607, 41628]);
 // The whole frame, the tooltips and the chat, which read the cursor's frame and
 // clip and the chat lines, and the frame's callees after them are sampled since
 // target/scenes-frame-tail.
-const tailLines = new Set([38276, 41654, 41890, 4453, 42163]);
+const tailLines = new Set([41654, 41890, 4453]);
+// The whole frame with every callee's globals (closureRoots), the death
+// screen with the clips' visible field, damage_sound_logic (also in the
+// tail captures) and update_gravitator_vol are sampled with
+// PB2_SCOPE=whole since target/scenes-frame-whole.
+const wholeLines = new Set([38276, 42163, 4453, 43213]);
 const line = Number(process.argv[2]);
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
@@ -566,6 +573,8 @@ const playerRoots = ["target/player-values", "target/scenes-player", "target/sce
 // also records the atom interpolation its clips are placed with.
 const getterLines = new Set([40525]);
 const localRoots = getterLines.has(line) ? ["target/scenes-frame-guns"]
+  : wholeLines.has(line)
+    ? [...(tailLines.has(line) ? ["target/scenes-frame-tail"] : []), "target/scenes-frame-whole-probe", "target/scenes-frame-whole"]
   : tailLines.has(line) ? ["target/scenes-frame-tail"]
   : fpsLines.has(line) ? ["target/scenes-frame-fps"]
   : frameLines.has(line) ? ["target/scenes-frame", "target/scenes-frame-barrel2", "target/scenes-frame-flare"]

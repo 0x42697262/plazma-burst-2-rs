@@ -730,7 +730,7 @@ fn atom_arrays(world: &mut World) -> Vec<(&'static str, &mut Vec<f64>)> {
 fn fill_unrecorded_atoms(world: &mut World) {
     let count = world.atoms.ax.len();
     world.atoms.aio.resize(count, ScriptValue::Boolean(true));
-    world.atoms.atim.resize(count, 0.0);
+    world.atoms.atim.resize(count, ScriptValue::Number(0.0));
 }
 
 /// The gun drop and the sword's recovery (frame2.js:35427–35509): every
@@ -1890,7 +1890,6 @@ fn fire_arrays<'world>(
         ("arad", &mut atoms.arad),
         ("amat", &mut atoms.amat),
         ("aof", &mut atoms.aof),
-        ("atim", &mut atoms.atim),
         ("ablood", &mut atoms.ablood),
         ("ainwater_shape", &mut atoms.ainwater_shape),
         ("atom_hash_keys", &mut world.atom_hash.atom_hash_keys),
@@ -1924,6 +1923,7 @@ fn fire_values(world: &mut World) -> Vec<(&'static str, &mut Vec<ScriptValue>)> 
     vec![
         ("aio", &mut world.atoms.aio),
         ("aactive", &mut world.atoms.aactive),
+        ("atim", &mut world.atoms.atim),
         ("chio", &mut world.chains.chio),
         ("wa_friction", &mut world.water.wa_friction),
     ]

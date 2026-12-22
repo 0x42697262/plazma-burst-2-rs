@@ -32,6 +32,24 @@ async function readReturn(session: CDPSession, remote, plan) {
   return sampleValues([value], [], []);
 }
 
+/**
+ * Globals the page defines as accessors on globalThis (flash.js:3564–3565),
+ * whose getters a side-effect-free evaluation refuses to call: read the
+ * data they return instead. `currentFrameLabel` returns
+ * `stage.frame_to_label[stage.currentFrame]` (flash.js:952–967) once the
+ * label table is built; an unbuilt table, which the getter would build,
+ * fails the sample.
+ */
+const accessorGlobals = {
+  currentFrameLabel: `(() => {
+    const own = key => Object.getOwnPropertyDescriptor(stage, key);
+    const labels = own("frame_to_label")?.value;
+    const frame = own("currentFrame");
+    if (!labels || !frame || !("value" in frame)) throw Error("Unreadable currentFrameLabel");
+    return labels[frame.value];
+  })()`,
+};
+
 /** Keep return breakpoints active and pair recursive invocations by stack depth. */
 export async function watchFunctions(session: CDPSession, output: string) {
   const active = new Map();
@@ -153,7 +171,7 @@ export async function watchFunctions(session: CDPSession, output: string) {
     if (finished) pending.delete(depth);
     if (current.slot === undefined || (!entry && !finished)) return;
     const keys = [...plan.properties.map(key => JSON.stringify(key)), ...plan.computed];
-    const globals = plan.globals.map(name =>
+    const globals = plan.globals.map(name => accessorGlobals[name] ??
       `(() => { if (typeof ${name} === "undefined") return undefined; return ${name}; })()`);
     const result = await session.send("Debugger.evaluateOnCallFrame", {
       callFrameId: frame.callFrameId, throwOnSideEffect: true,
