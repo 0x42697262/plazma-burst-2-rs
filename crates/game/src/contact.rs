@@ -1684,6 +1684,10 @@ pub struct State {
     pub screen_effects: bool,
     /// The globals of `hurt_my_player`.
     pub hurt_feedback: crate::hurt_feedback::HurtFeedback,
+    /// The health and energy bars the game loop reads back.
+    pub hud: crate::hud::Hud,
+    /// The local player's grenade throw.
+    pub held_grenade: crate::held_grenade::HeldGrenade,
     /// Opacity of the white screen flash `whitness` (`$eMpсp`); display.
     pub whitness_alpha: f64,
     /// The white screen flash is shown.

@@ -103,6 +103,9 @@ pub struct FrameLocals {
     /// Whether an unheld gun of a multiplayer match may be made anew,
     /// `$AH0cоI` (`var` at 40539).
     pub allow_reload: Option<bool>,
+    /// Loop variable `e` over the local player's effects (`var` at
+    /// 41277).
+    pub effect_index: Option<f64>,
 }
 
 /// What the frame reads from the page besides the game state.
@@ -141,8 +144,9 @@ pub struct FrameInput {
 /// - in the barrel loop ([`crate::barrel_loop::update_barrels`]), what
 ///   the explosion of a breaking barrel reaches untranslated (see
 ///   [`crate::explosion::physics_explosion_no_sprite`]);
-/// - the rest of the frame after the flares and the interpolation record
-///   ([`crate::flare`]), 41275–42074;
+/// - in the thrown grenade ([`crate::held_grenade::update_held_grenade`]),
+///   an `arm_nade` that is not a number;
+/// - the rest of the frame after the thrown grenade, 41520–42074;
 /// - `handle_respawn_and_level_end` (`$АрH0рс`, 42163–43096), called at
 ///   42083.
 ///
@@ -243,9 +247,9 @@ pub fn take_pressed_buttons(state: &mut State) {
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38393–38394
 ///
 /// # Incomplete
-/// The rest of the `if(system_non_stop)` block after the interpolation
-/// record, frame2.js:41275–41606, and the lines after it, 41607–42074,
-/// are not translated: this returns `None` there.
+/// The rest of the `if(system_non_stop)` block after the thrown grenade,
+/// frame2.js:41520–41606, and the lines after it, 41607–42074, are not
+/// translated: this returns `None` there.
 fn run_frame(
     state: &mut State,
     world: &mut World,
@@ -267,6 +271,8 @@ fn run_frame(
         crate::barrel_loop::update_barrels(state, world, events, locals, frame_time)?;
         crate::flare::update_flares(state, world, events, locals, frame_time)?;
         crate::flare::record_interpolation(state, world, events, frame_time)?;
+        crate::hud::update_bars(state, world, locals)?;
+        crate::held_grenade::update_held_grenade(state, world, events)?;
         return None;
     }
     None

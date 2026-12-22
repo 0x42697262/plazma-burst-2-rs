@@ -204,3 +204,9 @@ pub mod hurt_feedback;
 
 #[cfg(feature = "physics")]
 pub mod flare;
+
+#[cfg(feature = "physics")]
+pub mod hud;
+
+#[cfg(feature = "physics")]
+pub mod held_grenade;

@@ -456,6 +456,9 @@ fn state_slot<'target>(state: &'target mut State, key: &str) -> Option<Slot<'tar
         "easy_mode" => Slot::Flag(&mut state.easy_mode),
         "key_grab" => Slot::Flag(&mut state.key_grab),
         "grenades_total" => Slot::Number(&mut state.grenades_total),
+        "mini_scenario_cur" => Slot::Number(&mut state.held_grenade.mini_scenario_cur),
+        "mini_scenario_phase" => Slot::Number(&mut state.held_grenade.mini_scenario_phase),
+        "pressed_grenade_kind" => Slot::Number(&mut state.held_grenade.pressed_grenade_kind),
         "grenades_port_total" => Slot::Number(&mut state.grenades_port_total),
         "grenades_sh_total" => Slot::Number(&mut state.grenades_sh_total),
         "fps_now" => Slot::Number(&mut state.fps_now),
@@ -1322,7 +1325,7 @@ const VEHICLE_CALLEE_GLOBALS: [&str; 74] = [
     "$eТIAIО",
     "$ТеАеTр",
     "$eTIIo",
-    "$MТcTH",
+    "vehhp",
     "i6",
     "watertotal",
     "wax",
@@ -1747,5 +1750,54 @@ fn replay_barrels() -> ReplayResult<()> {
     })?;
     assert!(count > 0, "no samples");
     eprintln!("replay_barrels: {count} samples");
+    Ok(())
+}
+
+/// Globals of the thrown grenade block kept as recorded: the throw's
+/// sound `nade_throw`.
+const HELD_GRENADE_KEPT: [&str; 28] = [
+    "$McАоАM",
+    "a",
+    "a_rectangle_max_x",
+    "a_rectangle_max_y",
+    "a_rectangle_min_x",
+    "a_rectangle_min_y",
+    "ainwater",
+    "ainwater_shape",
+    "b",
+    "boxh",
+    "boxw",
+    "boxx",
+    "boxy",
+    "doorstotal",
+    "max_x",
+    "max_y",
+    "min_x",
+    "min_y",
+    "mp_assigning_special",
+    "mp_myspecials",
+    "owner_base_projectiles",
+    "pressed_grenade_kind",
+    "puls",
+    "pulscur",
+    "thin_rectangle_limit",
+    "tmp2",
+    "tracer_i4",
+    "wa_friction",
+];
+
+/// The thrown grenade block (frame2.js:41362–41519) in the frame scenes:
+/// no throw runs in them, so the block leaves everything as it was.
+#[test]
+fn replay_held_grenade() -> ReplayResult<()> {
+    let count = replay(41362, &HELD_GRENADE_KEPT, |replayed, _, _| {
+        pb2_game::held_grenade::update_held_grenade(
+            &mut replayed.state,
+            &mut replayed.world,
+            &mut replayed.events,
+        )
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_held_grenade: {count} samples");
     Ok(())
 }

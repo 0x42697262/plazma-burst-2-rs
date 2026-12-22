@@ -36,6 +36,9 @@ pub struct Special {
     pub pul: f64,
     /// State of the special, the property `stat`.
     pub stat: f64,
+    /// Grenade kind of the special, the property `nadekind`, which the
+    /// throw reads below netcode 3 (frame2.js:41374).
+    pub nadekind: f64,
 }
 
 /// Whether waking an atom also restarts its sleep timer, the original

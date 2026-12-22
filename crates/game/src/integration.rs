@@ -103,6 +103,11 @@ pub struct Gun {
     pub xpos2: f64,
     /// The fields the gun loop of the game loop reads and writes.
     pub clip: GunClip,
+    /// The slot holds the `new Object()` that a thrown grenade leaves for
+    /// the gun it took (frame2.js:41400–41401): only `io`, `false`, is
+    /// set and every other property reads `undefined`. The loops over the
+    /// guns test `io` first (for example 4959, 27574, 40525).
+    pub is_plain_object: bool,
 }
 
 /// Fields of a gun read and written by the gun loop of `onEnterFrame`
