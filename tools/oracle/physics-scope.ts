@@ -189,6 +189,27 @@ const scopes = {
   },
 };
 
+/**
+ * bullet_logic (frame2.js:28390) is a root of the frame scope since
+ * target/scenes-frame-bullet. Its samples also record the globals and
+ * properties of its callees: effect, the crossings and traces, the
+ * explosions with hurt_barrel and the push of a character, the limb damage
+ * (32350) with its callees, the shield and lamp helpers, say, the reports,
+ * the projectile helpers (new_bullet 31432, register 31543, removal 6725)
+ * and the small math helpers. The closures new_bullet stores on a
+ * projectile (`$AМ1clр`, `$сOо01Т`, 31458–31535) and the wall-hit closure
+ * of bullet_logic are nested functions the scan skips: their properties
+ * are listed.
+ */
+const bulletCallees = [...effectCallees, 5443, 6896, 6900, 19505, 7065, 7089, 10348, 18745, 17490,
+  17439, ...barrelCallees, 18058, 18104, 18153, 18242, 18270, 19468, 32350, 32163, 5127, 5144, 6793,
+  6811, 1262, 10265, 10232, 24126, 6674, 6725, 25006, 336, 23593, 19660, 19636, 28191, 2335,
+  31543, 31432, 18935, 5450, 32184, 42152, 6880];
+scopes.frame.roots.push(28390);
+scopes.frame.rootCallees[28390] = bulletCallees;
+scopes.frame.extraProperties[28390] = ["$Аp0ре0", "$0ТТHеl", "$сelMеH", "$T1c1lT", "$0AАеeA",
+  "$HсIclM", "time", "scale", ...displayFields];
+
 /** The outermost statement of a function body that starts at a line. */
 function statementAt(body, line: number) {
   let found;

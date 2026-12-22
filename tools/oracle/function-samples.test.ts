@@ -101,3 +101,15 @@ test("blocks read data a clip inherits, never an accessor", () => {
   assert.deepEqual(sampleValues([new Clip()], [], ["visible"], true).objects,
     [{ fields: [["visible", false]] }]);
 });
+
+test("a TrackNaNProperty accessor reads the value its closure keeps", () => {
+  const projectile = {};
+  let v = 4;
+  Object.defineProperty(projectile, "x", { get: ()=>
+  {
+  return v;
+  }, enumerable: true, configurable: true });
+  Object.defineProperty(projectile, "other", { get: () => v + 1, enumerable: true });
+  assert.deepEqual(sampleValues([projectile], [], ["x", "other"]).objects,
+    [{ fields: [["x", ["bits", 0, 0x40100000]]] }]);
+});

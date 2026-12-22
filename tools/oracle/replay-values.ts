@@ -546,6 +546,11 @@ const frameLines = new Map([[38276, 42104], [17918, 17931], [17850, 17867], [178
   [38655, 38752], [38754, 40520], [40525, 41071], [41073, 41108], [41110, 41200], [41202, 41264],
   [41362, 41519], [17546, 17681], [17097, 17438], [5535, 5637], [41527, 41605], [41607, 41624],
   [41628, 41652], [41654, 41884], [41890, 41981], [4453, 4491], [42163, 43096], [43213, 43522]]);
+frameLines.set(28390, 31026);
+// bullet_logic is sampled since target/scenes-frame-bullet, the authored
+// bullet maps since target/scenes-frame-bullet-maps; its samples carry the
+// draws taken during the call (function-samples.ts recordDraws).
+const bulletLines = new Set([28390]);
 // get_fps and the blocks after the thrown grenade are sampled since
 // target/scenes-frame-fps.
 const fpsLines = new Set([5535, 41527, 41607, 41628]);
@@ -572,7 +577,8 @@ const playerRoots = ["target/player-values", "target/scenes-player", "target/sce
 // since target/scenes-frame-guns (tools/oracle/sample-values.ts), which
 // also records the atom interpolation its clips are placed with.
 const getterLines = new Set([40525]);
-const localRoots = getterLines.has(line) ? ["target/scenes-frame-guns"]
+const localRoots = bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
+  : getterLines.has(line) ? ["target/scenes-frame-guns"]
   : wholeLines.has(line)
     ? [...(tailLines.has(line) ? ["target/scenes-frame-tail"] : []), "target/scenes-frame-whole-probe", "target/scenes-frame-whole"]
   : tailLines.has(line) ? ["target/scenes-frame-tail"]
@@ -638,13 +644,17 @@ for (const directory of [...fixtures, ...local.complete]) {
   if (frameLines.has(line)) {
     const lite = /\d+-lite(\/|$)/.test(directory);
     const draws = line === 17546 ? drawsFromSite(directory, randomSites(17546, 17681))
+      : bulletLines.has(line) ? null
       : siteDraws(directory, randomSites(line, frameLines.get(line)));
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
+      const callDraws = bulletLines.has(line)
+        ? result.output.draws?.map(draw => hexOf(draw.value)) ?? null
+        : draws?.[pair.tick] ?? null;
       console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete, lite,
-        draws: draws?.[pair.tick] ?? null, clock: callClock(inputs, pair),
+        draws: callDraws, clock: callClock(inputs, pair),
         input: holeSample(group, pair.input), output: holeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));
     }
