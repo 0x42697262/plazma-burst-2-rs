@@ -185,15 +185,15 @@ pub fn pick_up_gun(
         if holder == state.mp_myid {
             if kind == frag {
                 state.grenades_total += 1.0;
-                events.update_weps();
+                crate::weapon_bar::update_weps(state, world, events)?;
             }
             if kind == portal {
                 state.grenades_port_total += 1.0;
-                events.update_weps();
+                crate::weapon_bar::update_weps(state, world, events)?;
             }
             if kind == shield {
                 state.grenades_sh_total += 1.0;
-                events.update_weps();
+                crate::weapon_bar::update_weps(state, world, events)?;
             }
         }
     }
@@ -215,7 +215,7 @@ pub fn pick_up_gun(
     }
     if holder == state.mp_myid {
         take_if_chosen(state, world, events, index, holder)?;
-        events.update_weps();
+        crate::weapon_bar::update_weps(state, world, events)?;
     }
     Some(())
 }
@@ -262,7 +262,7 @@ fn take_if_better(
     reason = "Keep the original comparisons and nested tests"
 )]
 fn take_if_chosen(
-    state: &State,
+    state: &mut State,
     world: &mut World,
     events: &mut Events,
     index: f64,
@@ -475,7 +475,7 @@ pub fn set_picken_by(
         }
     }
     if is_local_drop {
-        events.update_weps();
+        crate::weapon_bar::update_weps(state, world, events)?;
     }
     Some(())
 }

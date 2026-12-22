@@ -180,9 +180,12 @@ fn a_bot_jumps_a_bullet_and_hunts_the_shooter() {
 #[test]
 fn changing_to_no_gun_shows_the_psi_blade() {
     let mut world = world(vec![character(1.0, 0.0, true)]);
-    let state = state(1.0);
+    let mut state = state(1.0);
     let mut events = Events::default();
-    assert_eq!(changed_gun(&state, &mut world, &mut events, 0.0), Some(()));
+    assert_eq!(
+        changed_gun(&mut state, &mut world, &mut events, 0.0),
+        Some(())
+    );
     let me = world.mens.first().cloned().unwrap_or_default();
     assert_eq!(me.wep_pause.to_bits(), 1.0_f64.to_bits());
     assert!(me.arm1_psi_visible && me.arm2_psi_visible);

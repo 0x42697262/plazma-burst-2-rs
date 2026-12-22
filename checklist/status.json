@@ -338,5 +338,9 @@
   "frame2.js:31053:0": {
     "translated": "crates/game/src/wave_damage.rs::player_local_atom_id_toglobal_atom_id",
     "function_checked": "replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks)"
+  },
+  "frame2.js:4953:0": {
+    "translated": "crates/game/src/weapon_bar.rs::update_weps",
+    "function_checked": "weapon_bar::single_player_recounts_the_frag_grenades, multiplayer_app_caps_the_health (hand-built; no capture records grenades_total around it); the bar's clips are the UpdateWeps event"
   }
 }

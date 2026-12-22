@@ -87,7 +87,7 @@ pub fn calc_wep_priority(state: &mut State, world: &World, gun: f64) -> Option<f
     reason = "The original compares the index loosely, both numbers"
 )]
 pub fn changed_gun(
-    state: &State,
+    state: &mut State,
     world: &mut World,
     events: &mut Events,
     index: f64,
@@ -97,7 +97,7 @@ pub fn changed_gun(
         if character.hea > 0.0 {
             character.wep_pause = 1.0;
             if index == state.mp_myid {
-                events.update_weps();
+                crate::weapon_bar::update_weps(state, world, events)?;
             }
         }
         redraw_psi(state, world, events, index)?;

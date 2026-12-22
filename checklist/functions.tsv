@@ -565,7 +565,7 @@ game/scripts/frame2.js	4649	0	4659	$МlНMo	get_atom_original_position	names/map
 game/scripts/frame2.js	4805	0	4810	$TсТMp							
 game/scripts/frame2.js	4900	0	4906	$eМорН							
 game/scripts/frame2.js	4911	0	4949	$cНOМH	handle_hp_beep	names/map.jsonl automatic					
-game/scripts/frame2.js	4953	0	5125	$pрMТl	update_weps	names/map.jsonl automatic					
+game/scripts/frame2.js	4953	0	5125	$pрMТl	update_weps	names/map.jsonl automatic	crates/game/src/weapon_bar.rs::update_weps		weapon_bar::single_player_recounts_the_frag_grenades, multiplayer_app_caps_the_health (hand-built; no capture records grenades_total around it); the bar's clips are the UpdateWeps event		
 game/scripts/frame2.js	5127	0	5143	$ТеTAo							
 game/scripts/frame2.js	5144	0	5151	$HсТoТ	explode_shield	names/map.jsonl automatic					
 game/scripts/frame2.js	5153	0	5218	$еTорl	calc_wep_priority	names/map.jsonl automatic	crates/game/src/weapon.rs::calc_wep_priority				

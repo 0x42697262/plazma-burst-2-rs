@@ -375,9 +375,10 @@ pub enum Event {
     /// Debug output `trace(text)` with one of the bot logic's fixed texts
     /// (game/_strings.js).
     DebugTrace(&'static str),
-    /// `update_weps` (frame2.js:4953–5003): redraw the weapon bar of the
-    /// local player. It writes only the bar's clips and its own loop
-    /// variables.
+    /// The display part of `update_weps` (frame2.js:4953–5125): redraw the
+    /// weapon bar of the local player, its slot and grenade clips and its
+    /// height. [`crate::weapon_bar::update_weps`] makes the writes the
+    /// simulation reads.
     UpdateWeps,
     /// The clip scales `redraw_psi` sets for this player index
     /// (frame2.js:19717–19736): each part's `scaleX` is `side*scale` and
@@ -619,9 +620,6 @@ impl Events {
     }
     pub(crate) fn debug_trace(&mut self, text: &'static str) {
         self.0.push(Event::DebugTrace(text));
-    }
-    pub(crate) fn update_weps(&mut self) {
-        self.0.push(Event::UpdateWeps);
     }
     pub(crate) fn redraw_clip_scales(&mut self, player_index: f64) {
         self.0.push(Event::RedrawClipScales(player_index));

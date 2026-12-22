@@ -192,3 +192,6 @@ pub mod flow;
 
 #[cfg(feature = "physics")]
 pub mod barrel_loop;
+
+#[cfg(feature = "physics")]
+pub mod weapon_bar;

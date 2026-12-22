@@ -254,7 +254,7 @@ fn switch_to_teammate(
         events.push(Event::PlaySoundFull(crate::contact::Sound::TeamSwitch));
         world.mens.get_mut(slot(better_index)?)?.isplayer = true;
         world.mens.get_mut(slot(index)?)?.isplayer = false;
-        events.update_weps();
+        crate::weapon_bar::update_weps(state, world, events)?;
     }
     if state.ok {
         state.darkness_visible = true;

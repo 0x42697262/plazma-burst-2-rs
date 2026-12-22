@@ -1490,7 +1490,7 @@ fn replay_control_bot() -> ReplayResult<()> {
 /// `mens`, `mp_myid`, `easy_mode` and `no_psi` are its globals.
 fn replay_character_callee(
     line: u32,
-    call: fn(&State, &mut World, &mut Events, f64) -> Option<()>,
+    call: fn(&mut State, &mut World, &mut Events, f64) -> Option<()>,
 ) -> ReplayResult<usize> {
     let mut count = 0_usize;
     for sample in samples(line)? {
@@ -1514,7 +1514,7 @@ fn replay_character_callee(
                 .ok_or("missing index")?,
         )?;
         let mut events = Events::default();
-        call(&state, &mut world, &mut events, index)
+        call(&mut state, &mut world, &mut events, index)
             .ok_or_else(|| format!("{label}: the original would throw"))?;
         for (key, expected) in output {
             let before = field(input, key)?;
@@ -1543,7 +1543,9 @@ fn replay_character_callee(
 /// `redraw_psi` after a pickup, a drop or a death in the authored scenes.
 #[test]
 fn replay_redraw_psi() -> ReplayResult<()> {
-    let count = replay_character_callee(19680, pb2_game::weapon::redraw_psi)?;
+    let count = replay_character_callee(19680, |state, world, events, index| {
+        pb2_game::weapon::redraw_psi(state, world, events, index)
+    })?;
     assert!(count > 0, "no redraw_psi snapshots");
     eprintln!("replay_redraw_psi: {count} samples");
     Ok(())

@@ -114,7 +114,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$pМоcT` | `var_change_prevent_start` | VarChangePreventStart | frame2.js:38010 | MainTimeline.as:33954 | automatic | crates/game/src/frame.rs:18, crates/game/src/frame.rs:181, crates/game/src/frame.rs:182 |
 | `$pНTс1` | `update_char_props` | UpdateCharProps | frame2.js:9172 | MainTimeline.as:10885 | automatic | — |
 | `$pНОoM` | `ignore_gun_pick_temp_can_i` | IgnoreGunPickTempCanI | frame2.js:2207 | MainTimeline.as:6926 | automatic | crates/game/src/gun_pickup.rs:41, crates/game/src/gun_pickup.rs:78 |
-| `$pрMТl` | `update_weps` | UpdateWeps | frame2.js:4953 | MainTimeline.as:8102 | automatic | — |
+| `$pрMТl` | `update_weps` | UpdateWeps | frame2.js:4953 | MainTimeline.as:8102 | automatic | crates/game/src/weapon_bar.rs:16, crates/game/src/weapon_bar.rs:21, crates/game/src/weapon_bar.rs:30, crates/game/src/weapon_bar.rs:84 |
 | `$pрOсО` | `mouse_leave_listener` | mouseLeaveListener | frame2.js:28120 | MainTimeline.as:25717 | automatic | — |
 | `$АATHc` | `flow_at` | FlowAt | frame2.js:6674 | MainTimeline.as:9370 | automatic | crates/game/src/flow.rs:9, crates/game/src/flow.rs:14, crates/game/src/flow.rs:19, crates/game/src/flow.rs:24, crates/game/src/flow.rs:29, crates/game/src/flow.rs:34, crates/game/src/flow.rs:61, crates/game/src/flow.rs:175 |
 | `$АIcОоТ` | `push_atom_interpolation_sample` | — | frame2.js:25779 | — | manual | crates/game/src/interpolation.rs:21, crates/game/src/interpolation.rs:116 |
@@ -215,7 +215,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$ср1О0` | `r2` | r2 | frame2.js:28191 | MainTimeline.as:25778 | automatic | — |
 | `$ссссol` | `sync_projectile_create` | — | frame2.js:31576 | — | manual | crates/game/src/projectile.rs:23, crates/game/src/projectile.rs:310 |
 | `ChatNewMsg` | `chat_new_msg` | ChatNewMsg | frame2.js:19774 | MainTimeline.as:18273 | automatic | — |
-| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1831 |
+| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1829 |
 | `decode` | `decode` | decode | frame2.js:1158 | MainTimeline.as:5707 | automatic | — |
 | `lib` | `lib` | lib | frame2.js:4370 | MainTimeline.as:7946 | automatic | — |
 | `limit` | `limit` | limit | frame2.js:23599 | MainTimeline.as:21906 | automatic | crates/game/src/physics.rs:5 |
