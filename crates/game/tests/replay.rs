@@ -945,6 +945,7 @@ fn replay_get_lite_phys() -> ReplayResult<()> {
 use pb2_game::atom::{Atoms, Barrel, Projectile, Vehicle, World};
 use pb2_game::contact::Event;
 use pb2_game::phys_hit::{Obstacle, phys_hit};
+use pb2_game::script_value::ScriptValue;
 use pb2_game::spatial::Door;
 use pb2_game::trace::{check_cross_simple, trace_point_no_ragdolls};
 use std::collections::{BTreeMap, VecDeque};
@@ -1340,13 +1341,137 @@ fn is_replayed_boundary(event: &Event) -> bool {
     )
 }
 
+/// What the `hurt`, `hurt_nopain`, `flow_at` and `hurt_my_player` of a
+/// hard landing (frame2.js:24787–24800) read and the `phys_hit` samples do
+/// not record: the globals, chains, atom flags and character properties of
+/// the landing's own `hurt` and `hurt_nopain` calls (`landing`), and the
+/// settings of the tick's first `hurt_my_player` call. Without them limb
+/// breaking stays off, and a broken leg keeps its radius where the
+/// original scales it (16317–16318) before `phys_hit` sets the atom on the
+/// surface with it (24913).
+fn load_landing(sample: &Value, state: &mut State, world: &mut World) -> ReplayResult<()> {
+    let callees = field(sample, "callees")?;
+    let landing = field(callees, "landing")?;
+    if !landing.is_null() {
+        for (key, target) in [
+            ("violence", &mut state.violence),
+            ("limb_breaking_allowed", &mut state.limb_breaking_allowed),
+            ("casual_mode", &mut state.casual_mode),
+            ("strict_mode", &mut state.strict_mode),
+            ("hints", &mut state.hints),
+            ("mp_app", &mut state.mp_app),
+            ("apply_remote_impulses", &mut state.apply_remote_impulses),
+            ("pro_bots", &mut state.pro_bots),
+        ] {
+            *target = flag(field(landing, key)?)?;
+        }
+        for (key, target) in [
+            ("dying_after", &mut state.dying_after),
+            ("head_hit", &mut state.head_hit),
+            ("arms_hit", &mut state.arms_hit),
+            ("legs_hit", &mut state.legs_hit),
+            ("owner_base_players", &mut state.owner_base_players),
+        ] {
+            *target = number(field(landing, key)?)?;
+        }
+        for (key, target) in [
+            ("hurt_x4", &mut state.hurt_x4),
+            ("hurt_y4", &mut state.hurt_y4),
+            ("hurt_xx2", &mut state.hurt_xx2),
+            ("hurt_yy2", &mut state.hurt_yy2),
+        ] {
+            let value = field(landing, key)?;
+            if *value != json!(["undefined"]) {
+                *target = number(value)?;
+            }
+        }
+        world.chains.chdef = numbers_of(landing, "chdef")?;
+        world.chains.chio = list(field(landing, "chio")?, script_flag)?;
+        world.atoms.aio = list(field(landing, "aio")?, script_flag)?;
+        world.chains.chtotal = f64::from(u32::try_from(world.chains.chdef.len())?);
+        state.atotal = f64::from(u32::try_from(world.atoms.ax.len())?);
+        let characters = field(landing, "mens")?.as_array().ok_or("missing mens")?;
+        for (player, values) in world.mens.iter_mut().zip(characters) {
+            landing_character(player, values)?;
+        }
+    }
+    let feedback = field(callees, "hurt_my_player")?;
+    if !feedback.is_null() {
+        state.screen_effects = flag(field(feedback, "screen_effects")?)?;
+        state.global_regen_speed = number(field(feedback, "global_regen_speed")?)?;
+        state.global_regen_delay = number(field(feedback, "global_regen_delay")?)?;
+        state.hurt_feedback.psychoblood_mode = number(field(feedback, "psychoblood_mode")?)?;
+        state.hurt_feedback.beep_on_death = flag(field(feedback, "BEEP_ON_DEATH")?)?;
+        state.hurt_feedback.beep_on_low_health = flag(field(feedback, "BEEP_ON_LOW_HEALTH")?)?;
+        state.hurt_feedback.hp_warn_max = number(field(feedback, "hp_warn_max")?)?;
+    }
+    Ok(())
+}
+
+/// A `chio` or `aio` entry: `true`, `false` or a number.
+fn script_flag(value: &Value) -> ReplayResult<ScriptValue> {
+    if let Some(boolean) = value.as_bool() {
+        return Ok(ScriptValue::Boolean(boolean));
+    }
+    Ok(ScriptValue::Number(number(value)?))
+}
+
+/// The properties of a character that `hurt` and `hurt_nopain` read and
+/// the `phys_hit` samples do not record.
+fn landing_character(player: &mut Player, values: &Value) -> ReplayResult<()> {
+    for (key, target) in [
+        ("regentim", &mut player.regentim),
+        ("last_contact", &mut player.last_contact),
+        ("alpha", &mut player.alpha),
+        ("voice_quiet_until", &mut player.voice_quiet_until),
+        ("side", &mut player.side),
+        ("scale", &mut player.scale),
+        ("lastshotby", &mut player.lastshotby),
+        ("char", &mut player.char),
+        ("team", &mut player.team),
+        ("b_brk1", &mut player.b_brk1),
+        ("b_brk2", &mut player.b_brk2),
+        ("ch_leg1_max", &mut player.ch_leg1_max),
+        ("ch_leg2_max", &mut player.ch_leg2_max),
+        ("ch_leg1_damp", &mut player.ch_leg1_damp),
+        ("ch_leg2_damp", &mut player.ch_leg2_damp),
+        ("ch_body_ang1", &mut player.ch_body_ang1),
+        ("ch_body_ang2", &mut player.ch_body_ang2),
+        ("ch_body", &mut player.ch_body),
+        ("ch_spine", &mut player.ch_spine),
+        ("blood_red", &mut player.blood_red),
+        ("blood_green", &mut player.blood_green),
+        ("blood_blue", &mut player.blood_blue),
+    ] {
+        *target = number(field(values, key)?)?;
+    }
+    for (key, target) in [
+        ("notspawned", &mut player.notspawned),
+        ("is_ghost", &mut player.is_ghost),
+        ("inwater", &mut player.inwater),
+        ("dead", &mut player.dead),
+        ("dying", &mut player.dying),
+        ("brk_legs", &mut player.brk_legs),
+        ("brk_arms", &mut player.brk_arms),
+        ("brk_body", &mut player.brk_body),
+        ("brk_head", &mut player.brk_head),
+    ] {
+        *target = flag(field(values, key)?)?;
+    }
+    let lines = field(field(values, "voice")?, "hurt")?
+        .as_array()
+        .ok_or("missing pain lines")?;
+    player.voice_hurt_lines = f64::from(u32::try_from(lines.len())?);
+    Ok(())
+}
+
 /// A tick whose calls were only partly sampled cannot place a sample in the
 /// tick's draw queue, so its samples are skipped unless the tick drew
 /// nothing at the random sites of `phys_hit`. A hard landing calls
-/// `flow_at`, `hurt` and `hurt_my_player`, whose globals these samples do
-/// not record (`VIOLENCE` among them): such a sample is counted and not
-/// compared, and `hurt_my_player` is replayed on its own
-/// (`replay_hurt_my_player`). A hard hit calls `p_alert` (frame2.js:24465), whose
+/// `flow_at`, `hurt` and `hurt_my_player`, whose inputs come from the
+/// tick's other samples ([`load_landing`]); its draws are the
+/// tick's at their sites. `hurt_my_player`'s screen edges and beeps are
+/// display and audio events, counted. A hard hit calls `p_alert` (frame2.js:24465), whose
 /// loop over the bots runs up to `playerstotal`; these samples record
 /// neither it nor `p_alert`'s loop globals, and the `p_alert` samples
 /// (17934) of these scenes hold one character, so the loop runs no bot
@@ -1416,6 +1541,7 @@ fn replay_phys_hit() -> ReplayResult<()> {
             ..State::default()
         };
         let mut world = world(values)?;
+        load_landing(&sample, &mut state, &mut world)?;
         let arguments = obstacle(label, field(input, "args")?)?;
         let mut events = Events::default();
         let date_now = number(field(&sample, "clock")?)?;
@@ -1430,7 +1556,10 @@ fn replay_phys_hit() -> ReplayResult<()> {
         if !unreplayed.is_empty() {
             for event in unreplayed {
                 assert!(
-                    matches!(event, Event::HurtMyPlayer(..) | Event::HpBeep(..)),
+                    matches!(
+                        event,
+                        Event::HurtMyPlayer(..) | Event::HpBeep(..) | Event::LimbDisplay(..)
+                    ),
                     "{label} lacks boundary evidence for {event:?}"
                 );
                 let name = format!("{event:?}");
@@ -1438,7 +1567,6 @@ fn replay_phys_hit() -> ReplayResult<()> {
                 *owed.entry(kind).or_default() += 1;
             }
             owed_samples += 1;
-            continue;
         }
         assert_eq!(
             field(&sample, "returned")?,
@@ -1569,7 +1697,7 @@ fn replay_phys_hit() -> ReplayResult<()> {
     assert!(count > 0);
     eprintln!(
         "replay_phys_hit: {count} samples replayed, {skipped} skipped, \
-         {owed_samples} with hurt_my_player {owed:?}"
+         {owed_samples} of them with hurt_my_player {owed:?}"
     );
     Ok(())
 }

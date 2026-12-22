@@ -471,9 +471,26 @@ function worldValues(source) {
   return new Map([...values].filter(([key]) => !varying.has(key)).map(([key, text]) => [key, JSON.parse(text)]));
 }
 
-// phys_hit's Math.random sites, frame2.js:24477 and 24632.
+// phys_hit's Math.random sites, frame2.js:24477 and 24632, and those of the
+// hurt a hard landing calls (24797): its pain line (16875), hurt_nopain's
+// breaks (16273-16655) and make_dying (16688). The breaks' flow_at and the
+// hits' effects draw only on screen; their draws are left out, as the
+// replay shows no screen. Hurt's lines drawn after the first draw of
+// player_logic (33902) or Collision belong to a later caller, as in
+// physicsDraws.
 function physHitDraws(directory) {
-  return siteDraws(directory, [24477, 24632]);
+  const [trace] = globSync(join(directory, "*.pb2trace"));
+  if (!trace) return null;
+  const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
+  const site = origin => Number(origin.split(":")[1]);
+  const later = new Set([33902, 23829, 23831, 23956, 23958]);
+  const hurtSites = new Set([16875, ...randomSites(16273, 16655), 16688]);
+  return observation.ticks.map(tick => {
+    const origins = tick.expected.origins;
+    const end = origins.findIndex(origin => later.has(site(origin)));
+    return tick.input.draws.filter((_, index) => [24477, 24632].includes(site(origins[index])) ||
+      (hurtSites.has(site(origins[index])) && (end < 0 || index < end)));
+  });
 }
 
 // Collision's flow_at arguments, frame2.js:23829, 23831, 23956 and 23958,
@@ -687,10 +704,37 @@ for (const directory of [...fixtures, ...local.complete]) {
       function hit(graph) {
         return {globals: namedGlobals(group, graph), args: graph.args.map(value => decode(graph, value))};
       }
+      // The settings of the hurt_my_player a hard landing calls (24800),
+      // from the tick's first call.
+      // The hurt (16730) and hurt_nopain (16273) calls of this landing are
+      // those of the tick whose characters' health is what this call
+      // leaves: they hold the globals, chains and character properties hurt
+      // and its breaks read, which phys_hit's samples do not. Hurt's values
+      // come first, as it runs first.
+      const health = globals => JSON.stringify(globals.mens?.map(character =>
+        [character?.hp_legs, character?.hp_arms, character?.hp_body, character?.hp_head]));
+      const leaves = health(namedGlobals(group, result.output));
+      // Hurt's samples do not record the health: hurt calls hurt_nopain
+      // once (16947), so the calls pair by their order in the tick when
+      // both counts agree.
+      const inTick = line => inputs.get(line)?.pairs.filter(candidate => candidate.tick === pair.tick) ?? [];
+      const nopainCalls = inTick(16273);
+      const hurtCalls = inTick(16730);
+      const nopainIndex = nopainCalls.findIndex(candidate =>
+        health(holeSample(inputs.get(16273), candidate.input).globals) === leaves);
+      const paired = nopainIndex >= 0 && hurtCalls.length === nopainCalls.length;
+      const nopainCall = paired ? holeSample(inputs.get(16273), nopainCalls[nopainIndex].input).globals : null;
+      const hurtCall = paired ? holeSample(inputs.get(16730), hurtCalls[nopainIndex].input).globals : null;
+      const landing = hurtCall && nopainCall ? {...nopainCall, ...hurtCall,
+        mens: hurtCall.mens.map((character, index) => ({...nopainCall.mens[index], ...character}))} : null;
+      const callees = {
+        hurt_my_player: firstInTick(inputs, allOutputs, 15581, pair.tick)?.input.globals ?? null,
+        landing,
+      };
       console.log(JSON.stringify({label, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete,
         draws: draws?.[pair.tick] ?? null, clock: callClock(inputs, pair),
-        world: traced && grid && {...traced, ...grid},
+        world: traced && grid && {...traced, ...grid}, callees,
         input: hit(pair.input), output: hit(result.output),
         returned: decode(result.returned, result.returned.args[0])}));
       continue;
