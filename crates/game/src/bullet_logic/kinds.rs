@@ -17,11 +17,11 @@ pub(crate) const ROCKET: f64 = 1.0;
 /// Original: `$OeесA`, game/scripts/frame2.js:4781–4781
 pub(crate) const RAIL: f64 = 2.0;
 
-/// Class 3 (`$O1есo`): a projectile that turns grenades back; no gun
-/// fires it.
+/// Class 3 (`$O1есo`): the sword's swing ([`crate::fire`] makes it),
+/// which turns grenades back.
 ///
 /// Original: `$O1есo`, game/scripts/frame2.js:4782–4782
-pub(crate) const REFLECTOR: f64 = 3.0;
+pub(crate) const SWORD: f64 = 3.0;
 
 /// Class 4 (`$АМeеM`): a launched grenade riding an atom.
 ///

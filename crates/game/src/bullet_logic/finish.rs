@@ -1,9 +1,8 @@
-//! The ends of a pass of `bullet_logic`: after the hit tests the wall hit
+//! The ends of `bullet_logic`'s passes: after the hit tests the wall hit
 //! closure runs and a projectile the server placed moves there
-//! (frame2.js:30584–30599); at the end of the body a hidden projectile is
+//! (frame2.js:30584–30599); after the inner loop a hidden projectile is
 //! disposed and a shown one samples its clip (31008–31017).
 use crate::atom::World;
-use crate::bullet_logic::PassEnd;
 use crate::bullet_logic::events::BulletEvent;
 use crate::bullet_logic::kinds::RAIL;
 use crate::bullet_logic::pass::Pass;
@@ -39,23 +38,22 @@ pub(crate) fn finish_hits(
     Some(())
 }
 
-/// A hidden projectile is disposed and the outer loop goes on with the
-/// next one (`continue $ТНOAMО`); a shown one samples its clip at `time`
-/// and the inner loop tests its condition again. `None` where the
-/// projectile is missing.
+/// After the inner loop, a hidden projectile is disposed and the outer
+/// loop goes on with the next one (`continue $ТНOAMО`); a shown one
+/// samples its clip at `time`. `None` where the projectile is missing.
 ///
 /// Original: block in `$еНcОсI`, game/scripts/frame2.js:31008–31017
-pub(crate) fn end_pass(
+pub(crate) fn end_projectile(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
-    pass: &mut Pass,
+    index: f64,
     time: f64,
-) -> Option<PassEnd> {
-    if !projectile(world, pass.index)?.visible {
-        dispose_projectile(state, world, events, pass.index)?;
-        return Some(PassEnd::Removed);
+) -> Option<()> {
+    if !projectile(world, index)?.visible {
+        dispose_projectile(state, world, events, index)?;
+        return Some(());
     }
-    events.push(Event::Bullet(BulletEvent::SampleClip(pass.index, time)));
-    Some(PassEnd::Next)
+    events.push(Event::Bullet(BulletEvent::SampleClip(index, time)));
+    Some(())
 }

@@ -5,7 +5,7 @@
 //! ricochets or goes through the wall ([`bullet`]), a rail bounces or
 //! stops ([`rail`]).
 use crate::atom::World;
-use crate::bullet_logic::kinds::{BULLET, PLASMA, REFLECTOR, ROCKET};
+use crate::bullet_logic::kinds::{BULLET, PLASMA, ROCKET, SWORD};
 use crate::bullet_logic::pass::Pass;
 use crate::bullet_logic::walls::NO_SIDE;
 use crate::contact::{Events, State};
@@ -79,10 +79,10 @@ pub(crate) fn run_wall_hit(
     pass: &mut Pass,
 ) -> Option<()> {
     let cclass = projectile(world, pass.index)?.cclass;
-    if cclass == ROCKET || cclass == REFLECTOR || cclass == PLASMA {
+    if cclass == ROCKET || cclass == SWORD || cclass == PLASMA {
         projectile_mut(world, pass.index)?.visible = false;
     }
-    if projectile(world, pass.index)?.cclass == REFLECTOR {
+    if projectile(world, pass.index)?.cclass == SWORD {
         hit_reflector(state, world, events, pass)?;
     }
     if projectile(world, pass.index)?.cclass == BULLET {

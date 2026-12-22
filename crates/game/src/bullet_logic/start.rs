@@ -2,7 +2,7 @@
 //! is remembered for the shooter's checks, a rail's water ticks run down
 //! and the pass's speed factor `thispulspeed` is chosen.
 use crate::atom::World;
-use crate::bullet_logic::kinds::{RAIL, REFLECTOR};
+use crate::bullet_logic::kinds::{RAIL, SWORD};
 use crate::bullet_logic::pass::Pass;
 use crate::bullet_logic::register::register_possible_bullet;
 use crate::contact::{Events, State, js_max};
@@ -39,7 +39,7 @@ pub(crate) fn start_pass(
         bullet.water_ticks = js_max(0.0, bullet.water_ticks - 1.0);
     }
     let bullet = projectile(world, index)?;
-    if bullet.cclass == RAIL || bullet.cclass == REFLECTOR {
+    if bullet.cclass == RAIL || bullet.cclass == SWORD {
         state.thispulspeed = 1.0;
     } else {
         let speed = if bullet.master == state.mp_myid {

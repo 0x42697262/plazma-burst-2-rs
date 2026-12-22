@@ -207,6 +207,9 @@ const bulletCallees = [...effectCallees, 5443, 6896, 6900, 19505, 7065, 7089, 10
   31543, 31432, 18935, 5450, 32184, 42152, 6880];
 scopes.frame.roots.push(28390);
 scopes.frame.rootCallees[28390] = bulletCallees;
+// The wall-hit closure (29365–29585) also reads the penetration factor
+// and a ricochet sound.
+scopes.frame.extraGlobals = { 28390: ["$НАоoO", "$МA1Alр"] };
 scopes.frame.extraProperties[28390] = ["$Аp0ре0", "$0ТТHеl", "$сelMеH", "$T1c1lT", "$0AАеeA",
   "$HсIclM", "time", "scale", ...displayFields];
 
@@ -314,8 +317,8 @@ export function scopeName() {
 
 /** Resolve direct calls to top-level declarations, excluding same-named methods. */
 export function physicsScope() {
-  const { roots: lines, follows, blocks, rootCallees = {}, extraProperties = {}, closureRoots = [] } =
-    scopes[scopeName()];
+  const { roots: lines, follows, blocks, rootCallees = {}, extraProperties = {}, closureRoots = [],
+    extraGlobals = {} } = scopes[scopeName()];
   const roots = new Set(lines);
   const inventory = new Map();
   for (const line of readFileSync("inventory/functions.jsonl", "utf8").trim().split("\n")) {
@@ -415,6 +418,7 @@ export function physicsScope() {
       found.computed = [...new Set([...found.computed, ...more.computed])];
     }
     found.properties = [...new Set([...found.properties, ...(extraProperties[row.line] ?? [])])];
+    found.globals = [...new Set([...found.globals, ...(extraGlobals[row.line] ?? [])])];
     const statements = statement.body.body;
     plans.push({
       name, offset: statement.start, owner: row.owner, line: row.line, end: row.end,

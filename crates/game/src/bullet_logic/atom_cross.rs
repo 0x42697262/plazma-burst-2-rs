@@ -2,13 +2,13 @@
 //! `$0cc1АA` and `$ТОрoMO` with the swept circle test of the global
 //! object `pb2_bullet` (`$TeMpeI`, frame2.js:17956–18017), and `$ААHМpc`.
 //!
-//! `pb2_bullet` keeps its properties between calls, but `$ТОрoMO` and
-//! `$АMMeео` write each one before they read it, so they live in
-//! [`SweptCircle`] for one call. Only `$ОTАpА`, which the characters'
-//! block reads later, is a global:
+//! `pb2_bullet` keeps its properties between calls:
+//! [`crate::bullet_logic::globals::Pb2Bullet`], with `$ОTАpА`, which the
+//! characters' block reads later, as
 //! [`crate::bullet_logic::globals::BulletGlobals::hit_fraction`].
 use crate::atom::{World, slot};
 use crate::barrel::number_at;
+use crate::bullet_logic::globals::Pb2Bullet;
 use crate::contact::{State, js_max, js_min};
 use crate::projectile::projectile;
 use crate::trace::check_cross;
@@ -31,102 +31,83 @@ const ATOM_STEP_SHARE: f64 = 1.0;
 /// Original: literals in `$TeMpeI.$АMMeео`, game/scripts/frame2.js:17992–17992
 const DERIVATIVE_FACTOR: f64 = 2.0;
 
-/// The properties of `pb2_bullet` one test writes and reads: the
-/// projectile's step and the step relative to the atom.
-#[derive(Debug, Clone, Copy)]
-struct SweptCircle {
-    /// `$e0оpМO`: the projectile's `lx`.
-    start_horizontal: f64,
-    /// `$oОТеcA`: the projectile's `ly`.
-    start_vertical: f64,
-    /// `$TОАМНА`: `nx-lx`.
-    step_horizontal: f64,
-    /// `$eHеTМО`: `ny-ly`.
-    step_vertical: f64,
-    /// `$оlОooM`: the atom's radius squared.
-    radius_squared: f64,
-    /// `$pсoOОо`: the projectile's start relative to the atom's.
-    relative_horizontal: f64,
-    /// `$ррАpIс`.
-    relative_vertical: f64,
-    /// `$10cIeO`: the projectile's step relative to the atom's.
-    relative_step_horizontal: f64,
-    /// `$loeТTT`.
-    relative_step_vertical: f64,
+/// `pb2_bullet.$Tо00pр(t)`: the squared distance between the projectile
+/// and the atom at time `time` of the step, 0 at its start and 1 at its
+/// end. A property not written yet reads NaN, as `undefined` does.
+///
+/// Original: `$TeMpeI.$Tо00pр`, game/scripts/frame2.js:17963–17968
+fn distance_squared_at(sweep: &Pb2Bullet, time: f64) -> f64 {
+    let horizontal =
+        number(sweep.relative_horizontal) + number(sweep.relative_step_horizontal) * time;
+    let vertical = number(sweep.relative_vertical) + number(sweep.relative_step_vertical) * time;
+    horizontal * horizontal + vertical * vertical
 }
 
-impl SweptCircle {
-    /// The squared distance between the projectile and the atom at time
-    /// `time` of the step, 0 at its start and 1 at its end.
-    ///
-    /// Original: `$TeMpeI.$Tо00pр`, game/scripts/frame2.js:17963–17968
-    fn distance_squared_at(&self, time: f64) -> f64 {
-        let horizontal = self.relative_horizontal + self.relative_step_horizontal * time;
-        let vertical = self.relative_vertical + self.relative_step_vertical * time;
-        horizontal * horizontal + vertical * vertical
-    }
+/// `Number(value)` of a property that is `undefined` until written.
+fn number(value: Option<f64>) -> f64 {
+    value.unwrap_or(f64::NAN)
+}
 
-    /// Whether the projectile's step passes within `radius` of the atom
-    /// moving from (`last_horizontal`, `last_vertical`) to
-    /// (`horizontal`, `vertical`): the closest of the start, the end and
-    /// the closest approach inside the step.
-    ///
-    /// Original: `$TeMpeI.$АMMeео`, game/scripts/frame2.js:17970–18007
-    fn hits(
-        &mut self,
-        state: &mut State,
-        atom_now: (f64, f64),
-        atom_last: (f64, f64),
-        radius: f64,
-    ) -> bool {
-        let (horizontal, vertical) = atom_now;
-        let (last_horizontal, last_vertical) = atom_last;
-        self.radius_squared = radius * radius;
-        let atom_start_horizontal =
-            last_horizontal + (horizontal - last_horizontal) * ATOM_START_SHARE;
-        let atom_start_vertical = last_vertical + (vertical - last_vertical) * ATOM_START_SHARE;
-        let atom_step_horizontal = (horizontal - last_horizontal) * ATOM_STEP_SHARE;
-        let atom_step_vertical = (vertical - last_vertical) * ATOM_STEP_SHARE;
-        self.relative_horizontal = self.start_horizontal - atom_start_horizontal;
-        self.relative_vertical = self.start_vertical - atom_start_vertical;
-        self.relative_step_horizontal = self.step_horizontal - atom_step_horizontal;
-        self.relative_step_vertical = self.step_vertical - atom_step_vertical;
-        let at_start = self.distance_squared_at(0.0);
-        if self.relative_step_horizontal != 0.0 || self.relative_step_vertical != 0.0 {
-            let at_end = self.distance_squared_at(1.0);
-            let closest =
-                (-DERIVATIVE_FACTOR * self.relative_horizontal * self.relative_step_horizontal
-                    - DERIVATIVE_FACTOR * self.relative_vertical * self.relative_step_vertical)
-                    / (DERIVATIVE_FACTOR
-                        * self.relative_step_horizontal
-                        * self.relative_step_horizontal
-                        + DERIVATIVE_FACTOR
-                            * self.relative_step_vertical
-                            * self.relative_step_vertical);
-            if closest > 0.0 && closest < 1.0 {
-                let at_closest = self.distance_squared_at(closest);
-                if at_closest <= at_start && at_closest <= at_end {
-                    return self.accept(state, closest, at_closest);
-                }
-            }
-            if at_end < at_start {
-                return self.accept(state, 1.0, at_end);
+/// `pb2_bullet.$АMMeео(x, y, lx, ly, radius)`: whether the projectile's
+/// step passes within `radius` of the atom moving from (`last_horizontal`,
+/// `last_vertical`) to (`horizontal`, `vertical`): the closest of the
+/// start, the end and the closest approach inside the step. Its writes
+/// to `pb2_bullet` stay there, as in the original.
+///
+/// Original: `$TeMpeI.$АMMeео`, game/scripts/frame2.js:17970–18007
+fn hits(state: &mut State, atom_now: (f64, f64), atom_last: (f64, f64), radius: f64) -> bool {
+    let (horizontal, vertical) = atom_now;
+    let (last_horizontal, last_vertical) = atom_last;
+    let sweep = &mut state.bullet_logic.pb2_bullet;
+    sweep.radius_squared = Some(radius * radius);
+    sweep.atom_start_horizontal =
+        Some(last_horizontal + (horizontal - last_horizontal) * ATOM_START_SHARE);
+    sweep.atom_start_vertical = Some(last_vertical + (vertical - last_vertical) * ATOM_START_SHARE);
+    sweep.atom_step_horizontal = Some((horizontal - last_horizontal) * ATOM_STEP_SHARE);
+    sweep.atom_step_vertical = Some((vertical - last_vertical) * ATOM_STEP_SHARE);
+    sweep.relative_horizontal =
+        Some(number(sweep.start_horizontal) - number(sweep.atom_start_horizontal));
+    sweep.relative_vertical =
+        Some(number(sweep.start_vertical) - number(sweep.atom_start_vertical));
+    sweep.relative_step_horizontal =
+        Some(number(sweep.step_horizontal) - number(sweep.atom_step_horizontal));
+    sweep.relative_step_vertical =
+        Some(number(sweep.step_vertical) - number(sweep.atom_step_vertical));
+    let sweep = *sweep;
+    let at_start = distance_squared_at(&sweep, 0.0);
+    let relative_horizontal = number(sweep.relative_horizontal);
+    let relative_vertical = number(sweep.relative_vertical);
+    let relative_step_horizontal = number(sweep.relative_step_horizontal);
+    let relative_step_vertical = number(sweep.relative_step_vertical);
+    if relative_step_horizontal != 0.0 || relative_step_vertical != 0.0 {
+        let at_end = distance_squared_at(&sweep, 1.0);
+        let closest = (-DERIVATIVE_FACTOR * relative_horizontal * relative_step_horizontal
+            - DERIVATIVE_FACTOR * relative_vertical * relative_step_vertical)
+            / (DERIVATIVE_FACTOR * relative_step_horizontal * relative_step_horizontal
+                + DERIVATIVE_FACTOR * relative_step_vertical * relative_step_vertical);
+        if closest > 0.0 && closest < 1.0 {
+            let at_closest = distance_squared_at(&sweep, closest);
+            if at_closest <= at_start && at_closest <= at_end {
+                return accept(state, closest, at_closest);
             }
         }
-        self.accept(state, 0.0, at_start)
-    }
-
-    /// Whether the squared distance `distance_squared` at time `time` is
-    /// within the radius; on a hit the time goes to `$ОTАpА`.
-    ///
-    /// Original: `$TeMpeI.$TApеoН`, game/scripts/frame2.js:18009–18017
-    fn accept(&self, state: &mut State, time: f64, distance_squared: f64) -> bool {
-        if distance_squared <= self.radius_squared {
-            state.bullet_logic.hit_fraction = time;
-            return true;
+        if at_end < at_start {
+            return accept(state, 1.0, at_end);
         }
-        false
     }
+    accept(state, 0.0, at_start)
+}
+
+/// `pb2_bullet.$TApеoН(t, distance)`: whether the squared distance at
+/// time `time` is within the radius; on a hit the time goes to `$ОTАpА`.
+///
+/// Original: `$TeMpeI.$TApеoН`, game/scripts/frame2.js:18009–18017
+fn accept(state: &mut State, time: f64, distance_squared: f64) -> bool {
+    if distance_squared <= number(state.bullet_logic.pb2_bullet.radius_squared) {
+        state.bullet_logic.hit_fraction = time;
+        return true;
+    }
+    false
 }
 
 /// `$0cc1АA(bullet, atom)`: whether projectile `bullet`'s last step
@@ -165,23 +146,19 @@ fn sweep_against_atom(
     atom: f64,
 ) -> Option<bool> {
     let flown = projectile(world, bullet)?;
-    let last_horizontal = flown.flight.lx.to_number();
-    let last_vertical = flown.flight.ly.to_number();
-    let mut circle = SweptCircle {
-        start_horizontal: last_horizontal,
-        start_vertical: last_vertical,
-        step_horizontal: flown.nx - last_horizontal,
-        step_vertical: flown.ny - last_vertical,
-        radius_squared: 0.0,
-        relative_horizontal: 0.0,
-        relative_vertical: 0.0,
-        relative_step_horizontal: 0.0,
-        relative_step_vertical: 0.0,
-    };
-    let right_edge = js_max(last_horizontal, flown.nx);
-    let left_edge = js_min(last_horizontal, flown.nx);
-    let bottom_edge = js_max(last_vertical, flown.ny);
-    let top_edge = js_min(last_vertical, flown.ny);
+    let sweep = &mut state.bullet_logic.pb2_bullet;
+    sweep.start_horizontal = Some(flown.flight.lx.to_number());
+    sweep.start_vertical = Some(flown.flight.ly.to_number());
+    sweep.step_horizontal = Some(flown.nx - flown.flight.lx.to_number());
+    sweep.step_vertical = Some(flown.ny - flown.flight.ly.to_number());
+    sweep.right_edge = Some(js_max(flown.flight.lx.to_number(), flown.nx));
+    sweep.left_edge = Some(js_min(flown.flight.lx.to_number(), flown.nx));
+    sweep.bottom_edge = Some(js_max(flown.flight.ly.to_number(), flown.ny));
+    sweep.top_edge = Some(js_min(flown.flight.ly.to_number(), flown.ny));
+    let right_edge = number(sweep.right_edge);
+    let left_edge = number(sweep.left_edge);
+    let bottom_edge = number(sweep.bottom_edge);
+    let top_edge = number(sweep.top_edge);
     if right_edge + 0.0
         < js_min(
             cache.position_horizontal - number_at(&world.atoms.arad, atom),
@@ -214,7 +191,7 @@ fn sweep_against_atom(
     {
         return Some(false);
     }
-    Some(circle.hits(
+    Some(hits(
         state,
         (cache.position_horizontal, cache.position_vertical),
         (cache.lx, cache.ly),

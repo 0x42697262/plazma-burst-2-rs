@@ -4,7 +4,7 @@
 use crate::atom::{World, slot};
 use crate::bullet_logic::clash::{is_present, master_team};
 use crate::bullet_logic::ignore::is_ignored;
-use crate::bullet_logic::kinds::{BULLET, REFLECTOR};
+use crate::bullet_logic::kinds::{BULLET, SWORD};
 use crate::bullet_logic::pass::Pass;
 use crate::contact::{Events, State};
 use crate::effect::{METAL_EFFECT, SPARK_EFFECT, effect};
@@ -84,7 +84,7 @@ pub(crate) fn reflect_projectiles(
     pass: &mut Pass,
 ) -> Option<()> {
     let index = pass.index;
-    if projectile(world, index)?.cclass == REFLECTOR {
+    if projectile(world, index)?.cclass == SWORD {
         let mut other = 0.0;
         while other <= state.pulsmax {
             if index != other {

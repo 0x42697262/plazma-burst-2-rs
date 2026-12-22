@@ -1,8 +1,9 @@
 //! `bullet_logic` (`$еНcОсI`, frame2.js:28390–31026): each visible
-//! projectile flies one tick. A rail runs many passes a tick, a strong
-//! bullet two, anything else one; each pass is one run of the inner loop's
-//! body (28441–31023), translated in source order by the modules below,
-//! one per contiguous block of the original.
+//! projectile flies one tick. A rail or a sword's swing runs passes while
+//! it is visible, a strong bullet two, anything else one; each pass is one
+//! run of the inner loop's body (28441–30996), translated in source order
+//! by the modules below, one per contiguous block of the original. After
+//! the inner loop a hidden projectile is disposed (31008–31017).
 //!
 //! The function's `var` locals (`i`, `i2`, `iter`, `tx`, …) are hoisted to
 //! the whole call; each block that uses one assigns it before it reads it,
@@ -47,16 +48,6 @@ pub(crate) mod wall_hit;
 pub(crate) mod walls;
 pub(crate) mod water;
 
-/// How one pass of the inner loop ended.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum PassEnd {
-    /// The body ran to its end: the loop tests its condition again.
-    Next,
-    /// The projectile was removed and `continue $ТНOAMО` (frame2.js:31014)
-    /// went on with the next projectile.
-    Removed,
-}
-
 /// Move each visible projectile. `time` is the frame's time the
 /// projectile clips take an interpolation sample at; `clock` is
 /// `getTimer()`, called once per read of the original. `None` where the
@@ -96,12 +87,10 @@ pub fn bullet_logic(
             }
             state.bullet_logic.i7 = 0.0;
             while runs_again(state, world, index)? {
-                let end = run_pass(state, world, level, events, index, &mut i2, time, clock)?;
-                if end == PassEnd::Removed {
-                    break;
-                }
+                run_pass(state, world, level, events, index, &mut i2, clock)?;
                 state.bullet_logic.i7 += 1.0;
             }
+            finish::end_projectile(state, world, events, index, time)?;
         }
         index += 1.0;
     }
@@ -109,7 +98,7 @@ pub fn bullet_logic(
 }
 
 /// The condition of the inner loop: a rail runs while it is visible and
-/// out of water or has water ticks left, a reflector while it is visible;
+/// out of water or has water ticks left, a sword's swing while it is visible;
 /// anything else runs once, a bullet of power above 4 twice, and a
 /// projectile showing frame 15 while it is visible.
 ///
@@ -121,7 +110,7 @@ fn runs_again(state: &State, world: &World, index: f64) -> Option<bool> {
     let is_rail_running =
         bullet.cclass == kinds::RAIL && (bullet.water_ticks >= 1.0 || !bullet.inwater.is_truthy());
     Some(
-        ((is_rail_running || bullet.cclass == kinds::REFLECTOR) && bullet.visible)
+        ((is_rail_running || bullet.cclass == kinds::SWORD) && bullet.visible)
             || (bullet.cclass != kinds::RAIL && i7 == 0.0)
             || (bullet.power > 4.0
                 && bullet.cclass == kinds::BULLET
@@ -134,7 +123,7 @@ fn runs_again(state: &State, world: &World, index: f64) -> Option<bool> {
 /// One pass of the inner loop's body, by block in source order. `i2` is
 /// the function's `var i2` (frame2.js:28561), which the vehicle block reads
 /// before it writes it (29628), so it flows from block to block. The
-/// body is frame2.js:28441–31023; each callee cites its block.
+/// body is frame2.js:28441–30996; each callee cites its block.
 fn run_pass(
     state: &mut State,
     world: &mut World,
@@ -142,9 +131,8 @@ fn run_pass(
     events: &mut Events,
     index: f64,
     i2: &mut f64,
-    time: f64,
     clock: &mut impl FnMut() -> f64,
-) -> Option<PassEnd> {
+) -> Option<()> {
     let mut pass = pass::Pass::new(index);
     start::start_pass(state, world, events, &mut pass, clock)?;
     clash::rail_clash(state, world, events, &mut pass)?;
@@ -167,6 +155,5 @@ fn run_pass(
     finish::finish_hits(state, world, events, &mut pass)?;
     blasts::explode(state, world, events, &mut pass, clock)?;
     fuse::fuse(state, world, level, events, &mut pass, clock)?;
-    trail::trail(state, world, events, &mut pass)?;
-    finish::end_pass(state, world, events, &mut pass, time)
+    trail::trail(state, world, events, &mut pass)
 }

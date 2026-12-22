@@ -19,4 +19,49 @@ pub struct BulletGlobals {
     /// `nextsh_i2` (`$0МMOM`, frame2.js:6792): the loop variable of
     /// `find_next_shield_slot` (`$оpHНI`, frame2.js:6793–6809).
     pub nextsh_i2: f64,
+    /// The properties of the global object `pb2_bullet` (`$TeMpeI`,
+    /// frame2.js:17956) that `$ТОрoMO` and its methods write.
+    pub pb2_bullet: Pb2Bullet,
+}
+
+/// The properties of `pb2_bullet` (`$TeMpeI`) besides `$ОTАpА`, the
+/// constants `$TeeАTе` and `$TAecМО` and its methods; each is `undefined`
+/// (`None`) until `$ТОрoMO` (frame2.js:18104–18152) or `$АMMeео`
+/// (17970–18007) first writes it.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct Pb2Bullet {
+    /// `$e0оpМO`: the projectile's `lx`.
+    pub start_horizontal: Option<f64>,
+    /// `$oОТеcA`: the projectile's `ly`.
+    pub start_vertical: Option<f64>,
+    /// `$TОАМНА`: `nx-lx`.
+    pub step_horizontal: Option<f64>,
+    /// `$eHеTМО`: `ny-ly`.
+    pub step_vertical: Option<f64>,
+    /// `csolver_maxx` (`$оo0pcI`): `Math.max(lx, nx)`.
+    pub right_edge: Option<f64>,
+    /// `csolver_minx` (`$pо1MHе`): `Math.min(lx, nx)`.
+    pub left_edge: Option<f64>,
+    /// `csolver_maxy` (`$еНTIpe`): `Math.max(ly, ny)`.
+    pub bottom_edge: Option<f64>,
+    /// `csolver_miny` (`$eHоcIT`): `Math.min(ly, ny)`.
+    pub top_edge: Option<f64>,
+    /// `$оlОooM`: the atom's radius squared.
+    pub radius_squared: Option<f64>,
+    /// `$cсOоOc`: the atom's position at the share `$TeeАTе` of its step.
+    pub atom_start_horizontal: Option<f64>,
+    /// `$pАоAеp`.
+    pub atom_start_vertical: Option<f64>,
+    /// `$МOlОМl`: the atom's step times `$TAecМО`.
+    pub atom_step_horizontal: Option<f64>,
+    /// `$cсTеАе`.
+    pub atom_step_vertical: Option<f64>,
+    /// `$pсoOОо`: the projectile's start relative to the atom's.
+    pub relative_horizontal: Option<f64>,
+    /// `$ррАpIс`.
+    pub relative_vertical: Option<f64>,
+    /// `$10cIeO`: the projectile's step relative to the atom's.
+    pub relative_step_horizontal: Option<f64>,
+    /// `$loeТTT`.
+    pub relative_step_vertical: Option<f64>,
 }
