@@ -22,6 +22,28 @@ pub struct BulletGlobals {
     /// The properties of the global object `pb2_bullet` (`$TeMpeI`,
     /// frame2.js:17956) that `$ТОрoMO` and its methods write.
     pub pb2_bullet: Pb2Bullet,
+    /// The global vector `P` (frame2.js:18239): the projectile's point at
+    /// a time of the crossing search.
+    pub segment_point: ScratchVector,
+    /// The global vector `A` (frame2.js:18240): the first atom's point at
+    /// that time.
+    pub segment_start: ScratchVector,
+    /// The global vector `B` (frame2.js:18241): the second atom's point at
+    /// that time.
+    pub segment_end: ScratchVector,
+    /// The global vector `$АеAОIО` (frame2.js:18238): the point of the
+    /// segment from `A` to `B` closest to `P`, which `$ТMTOM` writes.
+    pub segment_closest: ScratchVector,
+}
+
+/// An object of the class `$AlIНlТ` (frame2.js:18220–18237): a point,
+/// `(0, 0)` when made.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct ScratchVector {
+    /// `x`.
+    pub position_horizontal: f64,
+    /// `y`.
+    pub position_vertical: f64,
 }
 
 /// The properties of `pb2_bullet` (`$TeMpeI`) besides `$ОTАpА`, the

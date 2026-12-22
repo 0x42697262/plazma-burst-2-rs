@@ -3,6 +3,7 @@
 //! (frame2.js:18153–18334).
 use crate::atom::{AtomPosition, World, slot};
 use crate::barrel::number_at;
+use crate::bullet_logic::globals::{BulletGlobals, ScratchVector};
 use crate::contact::{State, js_max, js_min};
 use crate::projectile::projectile;
 
@@ -125,14 +126,25 @@ pub(crate) fn bullet_hits_segment(
                     };
                     let first_path = Path::of_atom(&first_position);
                     let second_path = Path::of_atom(&second_position);
-                    let touch = earliest_touch(step, radius, first_path, second_path);
+                    let touch = earliest_touch(
+                        &mut state.bullet_logic,
+                        step,
+                        radius,
+                        first_path,
+                        second_path,
+                    );
                     match touch {
                         None => {
                             if RETRIES_MISSED_CROSSING {
                                 if last_horizontal < lowest_horizontal {
                                     if position_horizontal > highest_horizontal {
-                                        let _ =
-                                            earliest_touch(step, radius, first_path, second_path);
+                                        let _ = earliest_touch(
+                                            &mut state.bullet_logic,
+                                            step,
+                                            radius,
+                                            first_path,
+                                            second_path,
+                                        );
                                     }
                                 }
                             }
@@ -167,46 +179,94 @@ fn highest(first: f64, second: f64, third: f64, fourth: f64) -> f64 {
     js_max(js_max(js_max(first, second), third), fourth)
 }
 
-/// The squared distance from `point` to the segment from `start` to
-/// `end`. The original writes the closest point into the shared vector
-/// `$АеAОIО` of the class `$AlIНlТ` (with `Set` and the copy method
-/// `$MIОеТM`), which only this function reads; the scratch vectors `P`,
-/// `A` and `B` are written by [`earliest_touch`] and only read here, so
-/// both are locals.
+/// The squared distance from `P` to the segment from `A` to `B`, the
+/// globals [`BulletGlobals::segment_point`],
+/// [`BulletGlobals::segment_start`] and [`BulletGlobals::segment_end`];
+/// the closest point goes into the global `$АеAОIО`
+/// ([`BulletGlobals::segment_closest`]) through `Set` and the copy
+/// method `$MIОеТM` of `$AlIНlТ` (frame2.js:18226–18236).
 ///
-/// Original: `$AlIНlТ` and its scratch vectors, game/scripts/frame2.js:18219–18241
 /// Original: `$ТMTOM`, game/scripts/frame2.js:18242–18269
-fn distance2_to_segment(point: (f64, f64), start: (f64, f64), end: (f64, f64)) -> f64 {
-    let mut horizontal = start.0 - end.0;
-    let mut vertical = start.1 - end.1;
+fn distance2_to_segment(globals: &mut BulletGlobals) -> f64 {
+    let point = globals.segment_point;
+    let start = globals.segment_start;
+    let end = globals.segment_end;
+    let mut horizontal = start.position_horizontal - end.position_horizontal;
+    let mut vertical = start.position_vertical - end.position_vertical;
     let length2 = horizontal * horizontal + vertical * vertical;
     if length2 == 0.0 {
-        horizontal = point.0 - start.0;
-        vertical = point.1 - start.1;
+        globals.segment_closest = start;
+        horizontal = point.position_horizontal - start.position_horizontal;
+        vertical = point.position_vertical - start.position_vertical;
         return horizontal * horizontal + vertical * vertical;
     }
-    let along = ((point.0 - start.0) * (end.0 - start.0) + (point.1 - start.1) * (end.1 - start.1))
+    let along = ((point.position_horizontal - start.position_horizontal)
+        * (end.position_horizontal - start.position_horizontal)
+        + (point.position_vertical - start.position_vertical)
+            * (end.position_vertical - start.position_vertical))
         / length2;
-    let closest = closest_point(along, start, end);
-    horizontal = point.0 - closest.0;
-    vertical = point.1 - closest.1;
+    if along < 0.0 {
+        globals.segment_closest = start;
+    } else if along > 1.0 {
+        globals.segment_closest = end;
+    } else {
+        globals.segment_closest = ScratchVector {
+            position_horizontal: start.position_horizontal
+                + along * (end.position_horizontal - start.position_horizontal),
+            position_vertical: start.position_vertical
+                + along * (end.position_vertical - start.position_vertical),
+        };
+    }
+    let closest = globals.segment_closest;
+    horizontal = point.position_horizontal - closest.position_horizontal;
+    vertical = point.position_vertical - closest.position_vertical;
     horizontal * horizontal + vertical * vertical
 }
 
-/// The point of the segment from `start` to `end` at `along`, its share
-/// of the length, kept within the ends: the branches of `$ТMTOM` that set
-/// `r` (frame2.js:18258–18264).
-fn closest_point(along: f64, start: (f64, f64), end: (f64, f64)) -> (f64, f64) {
-    if along < 0.0 {
-        return start;
+/// A point's position before the tick and its move during it: the
+/// constants `$Оllрро` to `$осТМIМ` of `$oОMOО0` (frame2.js:18275–18280)
+/// with the start they are added to.
+#[derive(Debug, Clone, Copy)]
+struct Motion {
+    /// Position before the tick.
+    from: (f64, f64),
+    /// Move during the tick.
+    delta: (f64, f64),
+}
+
+impl Motion {
+    /// The position at `time`, a fraction of the tick.
+    fn at(self, time: f64) -> ScratchVector {
+        ScratchVector {
+            position_horizontal: self.from.0 + self.delta.0 * time,
+            position_vertical: self.from.1 + self.delta.1 * time,
+        }
     }
-    if along > 1.0 {
-        return end;
+}
+
+/// The closure `$МlТp01(t, biased)` of `$oОMOО0` (frame2.js:18281–18307):
+/// it places `A`, `B` and `P` at time `time`, in that order, and returns
+/// the squared distance from `P` to the segment, at least the radius
+/// squared, plus a small bias toward early times when `is_biased`.
+fn distance2_at(
+    globals: &mut BulletGlobals,
+    motions: (Motion, Motion, Motion),
+    radius2: f64,
+    time: f64,
+    is_biased: bool,
+) -> f64 {
+    let (first, second, step) = motions;
+    globals.segment_start = first.at(time);
+    globals.segment_end = second.at(time);
+    globals.segment_point = step.at(time);
+    let mut distance2 = distance2_to_segment(globals);
+    if distance2 < radius2 {
+        distance2 = radius2;
     }
-    (
-        start.0 + along * (end.0 - start.0),
-        start.1 + along * (end.1 - start.1),
-    )
+    if is_biased {
+        distance2 += time * EARLY_BIAS;
+    }
+    distance2
 }
 
 /// The fraction of the tick, 0 to 1, at which the moving point `step`
@@ -217,44 +277,35 @@ fn closest_point(along: f64, start: (f64, f64), end: (f64, f64)) -> (f64, f64) {
 /// sum by two for these values.
 ///
 /// Original: `$oОMOО0`, game/scripts/frame2.js:18270–18334
-fn earliest_touch(step: Path, radius: f64, first: Path, second: Path) -> Option<f64> {
+fn earliest_touch(
+    globals: &mut BulletGlobals,
+    step: Path,
+    radius: f64,
+    first: Path,
+    second: Path,
+) -> Option<f64> {
     let radius2 = radius * radius;
-    let first_horizontal = first.to.0 - first.from.0;
-    let first_vertical = first.to.1 - first.from.1;
-    let second_horizontal = second.to.0 - second.from.0;
-    let second_vertical = second.to.1 - second.from.1;
-    let step_horizontal = step.to.0 - step.from.0;
-    let step_vertical = step.to.1 - step.from.1;
-    let distance2_at = |time: f64, is_biased: bool| -> f64 {
-        let start = (
-            first.from.0 + first_horizontal * time,
-            first.from.1 + first_vertical * time,
-        );
-        let end = (
-            second.from.0 + second_horizontal * time,
-            second.from.1 + second_vertical * time,
-        );
-        let point = (
-            step.from.0 + step_horizontal * time,
-            step.from.1 + step_vertical * time,
-        );
-        let mut distance2 = distance2_to_segment(point, start, end);
-        if distance2 < radius2 {
-            distance2 = radius2;
-        }
-        if is_biased {
-            distance2 += time * EARLY_BIAS;
-        }
-        distance2
+    let first_motion = Motion {
+        from: first.from,
+        delta: (first.to.0 - first.from.0, first.to.1 - first.from.1),
     };
+    let second_motion = Motion {
+        from: second.from,
+        delta: (second.to.0 - second.from.0, second.to.1 - second.from.1),
+    };
+    let step_motion = Motion {
+        from: step.from,
+        delta: (step.to.0 - step.from.0, step.to.1 - step.from.1),
+    };
+    let motions = (first_motion, second_motion, step_motion);
     let mut left = 0.0;
     let mut right = 1.0;
     let precision = SEARCH_PRECISION;
     while (right - left) > precision {
         let first_third = left + (right - left) / THIRDS;
         let second_third = right - (right - left) / THIRDS;
-        let first_distance2 = distance2_at(first_third, true);
-        let second_distance2 = distance2_at(second_third, true);
+        let first_distance2 = distance2_at(globals, motions, radius2, first_third, true);
+        let second_distance2 = distance2_at(globals, motions, radius2, second_third, true);
         if first_distance2 < second_distance2 {
             right = second_third;
         } else {
@@ -262,7 +313,7 @@ fn earliest_touch(step: Path, radius: f64, first: Path, second: Path) -> Option<
         }
     }
     let middle = f64::midpoint(left, right);
-    if distance2_at(middle, false) <= radius2 + TOUCH_TOLERANCE {
+    if distance2_at(globals, motions, radius2, middle, false) <= radius2 + TOUCH_TOLERANCE {
         return Some(middle);
     }
     None
