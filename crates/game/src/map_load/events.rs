@@ -124,17 +124,6 @@ pub enum MapEvent {
     /// The multiplayer interface is cleared and remade (`HUD.$ТНООH`,
     /// frame2.js:1232).
     HudReset,
-    /// A character got into a vehicle: it becomes transparent, and the
-    /// vehicle's label takes a color; for the local player its health
-    /// bar is shown (frame2.js:14757–14779).
-    EnteredVehicle {
-        /// The character's index.
-        character: f64,
-        /// The vehicle's index.
-        vehicle: f64,
-        /// The label's color.
-        label: crate::map_load::third_pass::VehicleLabel,
-    },
     /// A lens flare clip is made for flare `index` (frame2.js:12891).
     FlareMade(f64),
     /// The light map's shapes are added to the screen (12947–12949).

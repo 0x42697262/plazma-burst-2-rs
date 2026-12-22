@@ -16,8 +16,7 @@ use crate::map_load::uid::{decode_uid, decode_use_target};
 use crate::map_xml::XmlElement;
 use crate::physics::dist2_d;
 use crate::region::UseTarget;
-use crate::weapon::changed_gun;
-use crate::weapon_bar::update_weps;
+use crate::vehicle_kinds::seat::{SeatCheck, put_in_car};
 use alloc::vec::Vec;
 
 /// `incar` of a character who looks for the nearest free vehicle.
@@ -29,12 +28,6 @@ const NEAREST_VEHICLE: f64 = -2.0;
 ///
 /// Original: literal in `$ееААT`, game/scripts/frame2.js:12782–12782
 const VEHICLE_REACH: f64 = 100.0;
-
-/// The game scale while the local player drives a vehicle of kind 0, then
-/// of kind 1.
-///
-/// Original: literals in `$OcАe1`, game/scripts/frame2.js:14763–14765
-const DRIVING_SCALES: (f64, f64) = (0.75, 0.5);
 
 /// `incar` as JavaScript holds it: the text a map gave, or a number.
 #[must_use]
@@ -210,7 +203,7 @@ fn set_action(
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where a character or vehicle does not exist; as
-/// [`put_in_car`].
+/// [`enter_vehicle`].
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:12768–12803
 pub(crate) fn place_in_vehicles(
@@ -239,7 +232,7 @@ pub(crate) fn place_in_vehicles(
                     );
                     if distance < VEHICLE_REACH {
                         let target = UseTarget::Index(state.i2);
-                        put_in_car(state, world, (index, target), events)?;
+                        enter_vehicle(state, world, (index, target), events)?;
                         state.i2 = state.vehiclestotal;
                     }
                 }
@@ -254,7 +247,7 @@ pub(crate) fn place_in_vehicles(
             let is_text = matches!(current, UseTarget::Name(_));
             if is_index || is_text {
                 let target = decode_use_target(level, &current);
-                put_in_car(state, world, (index, target), events)?;
+                enter_vehicle(state, world, (index, target), events)?;
             }
         }
         index += 1.0;
@@ -262,90 +255,59 @@ pub(crate) fn place_in_vehicles(
     Ok(())
 }
 
-/// `put_in_car(a, b)` with `$еeрIОM` false, its only form in the loader:
-/// character `a` gets into vehicle `b`, unless it is a player in
-/// multiplayer. The character's transparency and the vehicle's label
-/// color are [`MapEvent::EnteredVehicle`].
+/// `put_in_car(a, b)` with `$еeрIОM` false, its only form in the loader,
+/// run by [`crate::vehicle_kinds::seat::put_in_car`]: character `a` gets
+/// into vehicle `b`, unless it is a player in multiplayer. Its events
+/// are [`MapEvent::Simulation`]. A vehicle `#` name the third pass left
+/// as text (`UseTarget::Name`) names no vehicle: `vehicles[b]` is
+/// `undefined`, passed as NaN, and the call stops where the original
+/// throws, after `changed_gun` (14754).
 ///
 /// # Errors
-/// [`LoadError::Thrown`] where the character or the vehicle does not
-/// exist (14745, 14755) or `mens[mp_myid]` does not (14776);
-/// [`LoadError::Unrepresentable`] where a callee cannot run.
-///
-/// Original: `$OcАe1`, game/scripts/frame2.js:14742–14784
-/// Flash: `PutInCar`, `flash/pb2_re34_fla/MainTimeline.as:15378`
-pub fn put_in_car(
+/// [`LoadError::Thrown`] where the character (14745 in multiplayer, else
+/// 14748) or the vehicle (14755) does not exist, or `mens[mp_myid]`
+/// does not (14776); [`LoadError::Unrepresentable`] where a callee
+/// cannot run. A callee that cannot run before the missing vehicle is
+/// reached is reported as the vehicle's throw.
+fn enter_vehicle(
     state: &mut State,
     world: &mut World,
     (character, vehicle): (f64, UseTarget),
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
-    let at = slot(character).ok_or(LoadError::Thrown(14745))?;
-    let player = world.mens.get(at).ok_or(LoadError::Thrown(14745))?;
-    if state.mp_mode && player.isplayer {
+    let vehicle_index = match vehicle {
+        UseTarget::Index(index) => index,
+        UseTarget::Name(_) => f64::NAN,
+    };
+    let mut called = Events(Vec::new());
+    let entered = put_in_car(
+        state,
+        world,
+        &mut called,
+        character,
+        vehicle_index,
+        SeatCheck::Checked,
+    );
+    events.extend(called.0.into_iter().map(MapEvent::Simulation));
+    if entered.is_some() {
         return Ok(());
     }
-    let mut called = Events(Vec::new());
-    changed_gun(state, world, &mut called, character).ok_or(LoadError::Unrepresentable(14754))?;
-    events.extend(called.0.drain(..).map(MapEvent::Simulation));
-    let UseTarget::Index(vehicle_index) = vehicle else {
+    let has_character = slot(character).is_some_and(|at| world.mens.get(at).is_some());
+    if !has_character {
+        let line = if state.mp_mode {
+            14745
+        } else {
+            14748
+        };
+        return Err(LoadError::Thrown(line));
+    }
+    let has_vehicle = slot(vehicle_index).is_some_and(|at| world.vehicles.get(at).is_some());
+    if !has_vehicle {
         return Err(LoadError::Thrown(14755));
-    };
-    let vehicle_at = slot(vehicle_index).ok_or(LoadError::Thrown(14755))?;
-    world
-        .vehicles
-        .get_mut(vehicle_at)
-        .ok_or(LoadError::Thrown(14755))?
-        .master = character;
-    let player = world.mens.get_mut(at).ok_or(LoadError::Thrown(14756))?;
-    set_incar(player, UseTarget::Index(vehicle_index));
-    let curwea = player.curwea;
-    let team = player.team;
-    let vehicle = world
-        .vehicles
-        .get_mut(vehicle_at)
-        .ok_or(LoadError::Thrown(14758))?;
-    vehicle.lastgun = curwea;
-    let mut label = VehicleLabel::Player;
-    if character == 0.0 {
-        let (car_scale, truck_scale) = DRIVING_SCALES;
-        if vehicle.typ == 0.0 {
-            state.game_scale = car_scale;
-        }
-        if vehicle.typ == 1.0 {
-            state.game_scale = truck_scale;
-        }
-        state.key_pick = false;
-    } else {
-        let my_team = slot(state.mp_myid)
-            .and_then(|mine| world.mens.get(mine))
-            .ok_or(LoadError::Thrown(14776))?
-            .team;
-        label = VehicleLabel::Enemy;
-        if team == my_team {
-            label = VehicleLabel::Friendly;
-        }
     }
-    events.push(MapEvent::EnteredVehicle {
-        character,
-        vehicle: vehicle_index,
-        label,
-    });
-    if character == state.mp_myid {
-        update_weps(state, world, &mut called).ok_or(LoadError::Unrepresentable(14783))?;
-        events.extend(called.0.into_iter().map(MapEvent::Simulation));
+    let has_local_player = slot(state.mp_myid).is_some_and(|at| world.mens.get(at).is_some());
+    if character != 0.0 && !has_local_player {
+        return Err(LoadError::Thrown(14776));
     }
-    Ok(())
-}
-
-/// The color of a vehicle's label after `put_in_car`: `$Aoppе`, `$TНА1l`
-/// or `$AНMee` (frame2.js:4165–4167).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum VehicleLabel {
-    /// The local player drives it; the vehicle's health bar is shown.
-    Player,
-    /// An ally of the local player.
-    Friendly,
-    /// An enemy.
-    Enemy,
+    Err(LoadError::Unrepresentable(14742))
 }

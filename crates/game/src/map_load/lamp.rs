@@ -1,10 +1,8 @@
-//! The second pass's `lamp` element and `trace_bg`, which it calls.
-#![expect(
-    clippy::collapsible_if,
-    reason = "Keep the original's nested tests and its loose comparisons"
-)]
+//! The second pass's `lamp` element, which calls
+//! [`crate::gravitator_sound::trace_bg`].
 use crate::atom::slot;
 use crate::contact::{State, js_min};
+use crate::gravitator_sound::trace_bg;
 use crate::map_load::LoadError;
 use crate::map_load::attributes::Attributes;
 use crate::map_load::first_pass::push_synonym;
@@ -64,7 +62,12 @@ pub(crate) fn add_lamp(
     let power2 = state.lamps_power2.get(index).copied().unwrap_or(f64::NAN);
     let horizontal = state.lamps_x.get(index).copied().unwrap_or(f64::NAN);
     let vertical = state.lamps_y.get(index).copied().unwrap_or(f64::NAN);
-    if power2 == FLARE || trace_bg(state, level, horizontal, vertical) {
+    let is_kept = if power2 == FLARE {
+        true
+    } else {
+        trace_bg(state, level, horizontal, vertical).ok_or(LoadError::Unrepresentable(9149))?
+    };
+    if is_kept {
         push_synonym(level, &attributes.get("uid"), level.lampstotal)?;
         level.lampstotal += 1.0;
     }
@@ -74,30 +77,4 @@ pub(crate) fn add_lamp(
 /// `list[index]=value`, growing the list with holes as an array does.
 fn store(list: &mut Vec<f64>, index: usize, value: f64) -> Result<(), LoadError> {
     put(list, index, f64::NAN, value).ok_or(LoadError::Unrepresentable(LAMP_LINE))
-}
-
-/// Whether the point is on a background, inclusive of its edges; the
-/// global loop variable `i3` is left at the background found, or at the
-/// count.
-///
-/// Original: `$Оoеe1`, game/scripts/frame2.js:9146–9157
-/// Flash: `TraceBg`, `flash/pb2_re34_fla/MainTimeline.as:10839`
-pub(crate) fn trace_bg(state: &mut State, level: &Level, horizontal: f64, vertical: f64) -> bool {
-    state.i3 = 0.0;
-    while state.i3 < level.backgrounds_total {
-        let found = slot(state.i3).and_then(|at| level.backgrounds.get(at));
-        if let Some(background) = found {
-            if horizontal >= background.horizontal {
-                if horizontal <= background.horizontal + background.width {
-                    if vertical >= background.vertical {
-                        if vertical <= background.vertical + background.height {
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
-        state.i3 += 1.0;
-    }
-    false
 }

@@ -89,13 +89,13 @@ pub(crate) fn start_level(
     level.lighting.start_atotal = state.atotal;
     level.lighting.start_chtotal = world.chains.chtotal;
     if state.mp_mode {
-        state.grenades_total = level.mp_start_grenades_count;
-        state.grenades_port_total = level.mp_start_grenades_port_count;
-        state.grenades_sh_total = level.mp_start_grenades_sh_count;
-        level.lighting.grenade_refill_counter = 0.0;
+        state.grenades_total = state.respawn.mp_start_grenades_count;
+        state.grenades_port_total = state.respawn.mp_start_grenades_port_count;
+        state.grenades_sh_total = state.respawn.mp_start_grenades_sh_count;
+        state.respawn.grenade_refill_calls = 0.0;
     }
     if POST_ERROR_CODE.is_empty() {
-        gen_flakes(state, world, &mut level.lighting, events)?;
+        gen_flakes(state, world, &level.lighting, events)?;
         start_game_timer(events);
         if state.mp_mode {
             greet_server(state, world, level, input, events)?;

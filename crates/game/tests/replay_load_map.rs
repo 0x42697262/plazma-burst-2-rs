@@ -453,6 +453,11 @@ fn vehicle_parts(vehicle: &Vehicle, record: &VehicleRecord, pairs: &mut Vec<(&st
 /// computed key (`"b_c"+i`, frame2.js:15420), which the sampler does not
 /// read.
 fn vehicle_kind_fields(vehicle: &Vehicle, pairs: &mut Vec<(&str, Value)>) {
+    let [left_top, right_top, left_bottom, right_bottom] =
+        vehicle.corners.map(|corner| corner.unwrap_or(f64::NAN));
+    let [left_top2, right_top2, left_bottom2, right_bottom2] = vehicle.corners2;
+    let [leg1_upper, leg1_lower, leg2_upper, leg2_lower] = vehicle.ch_legs;
+    let [ch_t0, ch_t1, ch_t2, ch_t3, ch_t4, ch_t5, ch_t6, ch_t7] = vehicle.ch_t;
     for (key, value) in [
         ("attached", vehicle.attached),
         ("resttim", vehicle.resttim),
@@ -467,28 +472,28 @@ fn vehicle_kind_fields(vehicle: &Vehicle, pairs: &mut Vec<(&str, Value)>) {
         ("b_p1", vehicle.b_p1),
         ("b_p2", vehicle.b_p2),
         ("b_p3", vehicle.b_p3),
-        ("b_lt", vehicle.b_lt),
-        ("b_rt", vehicle.b_rt),
-        ("b_lb", vehicle.b_lb),
-        ("b_rb", vehicle.b_rb),
-        ("b_lt2", vehicle.b_lt2),
-        ("b_rt2", vehicle.b_rt2),
-        ("b_lb2", vehicle.b_lb2),
-        ("b_rb2", vehicle.b_rb2),
+        ("b_lt", left_top),
+        ("b_rt", right_top),
+        ("b_lb", left_bottom),
+        ("b_rb", right_bottom),
+        ("b_lt2", left_top2),
+        ("b_rt2", right_top2),
+        ("b_lb2", left_bottom2),
+        ("b_rb2", right_bottom2),
         ("ch_cross", vehicle.ch_cross),
         ("ch_cross2", vehicle.ch_cross2),
-        ("ch_leg1upper", vehicle.ch_leg1upper),
-        ("ch_leg1lower", vehicle.ch_leg1lower),
-        ("ch_leg2upper", vehicle.ch_leg2upper),
-        ("ch_leg2lower", vehicle.ch_leg2lower),
-        ("ch_t0", vehicle.ch_t0),
-        ("ch_t1", vehicle.ch_t1),
-        ("ch_t2", vehicle.ch_t2),
-        ("ch_t3", vehicle.ch_t3),
-        ("ch_t4", vehicle.ch_t4),
-        ("ch_t5", vehicle.ch_t5),
-        ("ch_t6", vehicle.ch_t6),
-        ("ch_t7", vehicle.ch_t7),
+        ("ch_leg1upper", leg1_upper),
+        ("ch_leg1lower", leg1_lower),
+        ("ch_leg2upper", leg2_upper),
+        ("ch_leg2lower", leg2_lower),
+        ("ch_t0", ch_t0),
+        ("ch_t1", ch_t1),
+        ("ch_t2", ch_t2),
+        ("ch_t3", ch_t3),
+        ("ch_t4", ch_t4),
+        ("ch_t5", ch_t5),
+        ("ch_t6", ch_t6),
+        ("ch_t7", ch_t7),
         ("move_state", vehicle.move_state),
         ("move_height", vehicle.move_height),
         ("jump_state", vehicle.jump_state),
@@ -507,13 +512,13 @@ fn vehicle_kind_fields(vehicle: &Vehicle, pairs: &mut Vec<(&str, Value)>) {
 fn vehicle_object(vehicle: &Vehicle, record: &VehicleRecord) -> Value {
     let mut pairs = vec![
         ("idd", hex(vehicle.idd)),
-        ("current_frame", hex(record.frame)),
+        ("current_frame", hex(vehicle.current_frame)),
         ("typ", hex(vehicle.typ)),
         ("dead", json!(vehicle.dead)),
         ("master", hex(vehicle.master)),
-        ("wep0", hex(record.weapons[0])),
-        ("wep1", hex(record.weapons[1])),
-        ("wep2", hex(record.weapons[2])),
+        ("wep0", hex(vehicle.wep0)),
+        ("wep1", hex(vehicle.wep1)),
+        ("wep2", hex(vehicle.wep2)),
         ("side", hex(vehicle.side)),
         ("ecosystem", json!(vehicle.ecosystem)),
         ("io", json!(vehicle.io)),
@@ -545,6 +550,11 @@ fn vehicle_object(vehicle: &Vehicle, record: &VehicleRecord) -> Value {
         pairs.push(("$НоH0lM", json!(["function"])));
     }
     build_object(pairs)
+}
+
+/// A text global that is `undefined` until set.
+fn optional_text(value: Option<&str>) -> Value {
+    value.map_or(json!(["undefined"]), |text| json!(text))
 }
 
 fn build_object(pairs: Vec<(&str, Value)>) -> Value {
@@ -1063,7 +1073,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
 fn lighting_globals(state: &State, level: &Level, put: &mut impl FnMut(&'static str, Value)) {
     let lighting = &level.lighting;
     put("flakes_letitsnow", json!(lighting.flakes_letitsnow));
-    put("vtr_i2", hex(lighting.vtr_i2));
+    put("vtr_i2", hex(state.flakes.vtr_i2));
     put(
         "lightmap_ma",
         lighting.lightmap_ma.map_or(json!(["undefined"]), |matrix| {
@@ -1102,7 +1112,7 @@ fn lighting_globals(state: &State, level: &Level, put: &mut impl FnMut(&'static 
     put("grenades_total", hex(state.grenades_total));
     put("grenades_port_total", hex(state.grenades_port_total));
     put("grenades_sh_total", hex(state.grenades_sh_total));
-    put("$AHеAМ", hex(lighting.grenade_refill_counter));
+    put("$AHеAМ", hex(state.respawn.grenade_refill_calls));
     put("flakes_total", hex(state.flakes_total));
     put(
         "global_fall_sensitivity_mult",
@@ -1128,16 +1138,16 @@ fn lighting_entry(entry: &Value, state: &mut State, level: &mut Level) -> Replay
     state.grenades_port_total = entry_number(entry, "grenades_port_total")?;
     state.grenades_sh_total = entry_number(entry, "grenades_sh_total")?;
     state.flakes_total = entry_number(entry, "flakes_total")?;
+    state.flakes.vtr_i2 = entry_number(entry, "vtr_i2")?;
+    state.respawn.grenade_refill_calls = entry_number(entry, "$AHеAМ")?;
     state.global_fall_sensitivity_mult = entry_number(entry, "global_fall_sensitivity_mult")?;
     state.fps_now = entry_number(entry, "fps_now")?;
     state.april_2025 = truthy(field(entry, "APRIL_2025")?);
     let lighting = &mut level.lighting;
     lighting.flakes_letitsnow = truthy(field(entry, "flakes_letitsnow")?);
-    lighting.vtr_i2 = entry_number(entry, "vtr_i2")?;
     lighting.start_atotal = entry_number(entry, "$МАHре")?;
     lighting.start_chtotal = entry_number(entry, "$оTМрH")?;
     lighting.mp_start_guns_total = entry_number(entry, "$ТMТlр0")?;
-    lighting.grenade_refill_counter = entry_number(entry, "$AHеAМ")?;
     lighting.ready_for_first_sync = truthy(field(entry, "$1IHOН")?);
     lighting.lightmap_cache_key = match field(entry, "$01clp1")? {
         Value::String(key) => Some(key.clone()),
@@ -1197,22 +1207,25 @@ fn second_pass_globals(
     put("lamps_y", hexes(&state.lamps_y));
     put("lamps_power", hexes(&level.lamps_power));
     put("lamps_power2", hexes(&state.lamps_power2));
-    put("$рloоl", json!(level.water_title));
-    put("acid_name", json!(level.acid_name));
+    put("$рloоl", optional_text(state.tooltip.water_name.as_deref()));
+    put(
+        "acid_name",
+        optional_text(state.tooltip.acid_name.as_deref()),
+    );
     put("step_size", hex(level.step_size));
-    put("$popТо", json!(level.no_base));
+    put("$popТо", json!(state.sound_mix.no_wind));
     put("$HHMНe", json!(level.quick_save));
     put(
         "mp_start_grenades_count",
-        hex(level.mp_start_grenades_count),
+        hex(state.respawn.mp_start_grenades_count),
     );
     put(
         "mp_start_grenades_port_count",
-        hex(level.mp_start_grenades_port_count),
+        hex(state.respawn.mp_start_grenades_port_count),
     );
     put(
         "mp_start_grenades_sh_count",
-        hex(level.mp_start_grenades_sh_count),
+        hex(state.respawn.mp_start_grenades_sh_count),
     );
     put("force_snow", json!(level.force_snow));
     put("allow_var_sync", json!(level.allow_var_sync));
@@ -1546,14 +1559,15 @@ fn second_pass_entry(entry: &Value, state: &mut State, level: &mut Level) -> Rep
     state.lamps_y = numbers(field(entry, "lamps_y")?)?;
     state.lamps_power2 = numbers(field(entry, "lamps_power2")?)?;
     level.lamps_power = numbers(field(entry, "lamps_power")?)?;
-    text(field(entry, "$рloоl")?)?.clone_into(&mut level.water_title);
-    text(field(entry, "acid_name")?)?.clone_into(&mut level.acid_name);
+    state.tooltip.water_name = Some(text(field(entry, "$рloоl")?)?.to_owned());
+    state.tooltip.acid_name = Some(text(field(entry, "acid_name")?)?.to_owned());
     level.step_size = entry_number(entry, "step_size")?;
-    level.no_base = truthy(field(entry, "$popТо")?);
+    state.sound_mix.no_wind = truthy(field(entry, "$popТо")?);
     level.quick_save = truthy(field(entry, "$HHMНe")?);
-    level.mp_start_grenades_count = entry_number(entry, "mp_start_grenades_count")?;
-    level.mp_start_grenades_port_count = entry_number(entry, "mp_start_grenades_port_count")?;
-    level.mp_start_grenades_sh_count = entry_number(entry, "mp_start_grenades_sh_count")?;
+    state.respawn.mp_start_grenades_count = entry_number(entry, "mp_start_grenades_count")?;
+    state.respawn.mp_start_grenades_port_count =
+        entry_number(entry, "mp_start_grenades_port_count")?;
+    state.respawn.mp_start_grenades_sh_count = entry_number(entry, "mp_start_grenades_sh_count")?;
     level.force_snow = truthy(field(entry, "force_snow")?);
     level.allow_var_sync = truthy(field(entry, "allow_var_sync")?);
     level.naive_hit_confirmation = truthy(field(entry, "naive_hit_confirmation")?);

@@ -8,10 +8,12 @@
 use crate::atom::{AtomPosition, World, element, slot};
 use crate::contact::{Event, Events, State};
 use crate::integration::physics;
+use crate::map_load::level::Level;
 use crate::physics::{dist2_d, get_lite_phys};
 use crate::player_logic::player_logic;
 use crate::script_value::ScriptValue;
 use alloc::vec::Vec;
+use core::cell::RefCell;
 
 /// Frame of the main timeline while a level plays.
 ///
@@ -60,10 +62,6 @@ const PATH_CACHE_LIMITS: (f64, f64) = (200.0, 250.0);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum FrameEnd {
     /// It ran to its end.
-    #[expect(
-        dead_code,
-        reason = "The frame runs to its end once its later blocks are translated"
-    )]
     Finished,
     /// It threw: `throw new Error()` while a server answer waits
     /// (frame2.js:38308).
@@ -106,6 +104,8 @@ pub struct FrameLocals {
     /// Loop variable `e` over the local player's effects (`var` at
     /// 41277).
     pub effect_index: Option<f64>,
+    /// The opacity a chat line fades toward, `$НАpОА1` (`var` at 41910).
+    pub chat_target_alpha: Option<f64>,
 }
 
 /// What the frame reads from the page besides the game state.
@@ -128,10 +128,11 @@ pub struct FrameInput {
 ///   16725–16726, and its stores, 38160–38253 (in
 ///   [`var_change_prevent_end`]);
 /// - the lag display of multiplayer, 38354–38389;
-/// - the moving branch of `door_logic`, 28201–28270;
+/// - in `door_logic` ([`crate::door_logic::door_logic`]), a door's
+///   trigger and the attachments routine `$оМoОНI` (28307–28385);
 /// - a visible projectile in `bullet_logic`, 28398–31023;
-/// - a flake in `think_of_flakes`, 5852–5979;
-/// - an effect slot in use in `effects_logic`, 33007–33264;
+/// - in `effects_logic` ([`crate::effects_logic::effects_logic`]), an
+///   effect clip whose frame count the sprite sheets give;
 /// - in the vehicle loop ([`crate::vehicle::update_vehicles`]), the health
 ///   fix of multiplayer, 38768–38774, and the kinds other than the ledge,
 ///   38776–40147;
@@ -146,10 +147,16 @@ pub struct FrameInput {
 ///   [`crate::explosion::physics_explosion_no_sprite`]);
 /// - in the thrown grenade ([`crate::held_grenade::update_held_grenade`]),
 ///   an `arm_nade` that is not a number;
-/// - the tooltips while the cursor aims, 41699–41884, and the rest of
-///   the frame after them, 41890–42074;
-/// - `handle_respawn_and_level_end` (`$АрH0рс`, 42163–43096), called at
-///   42083.
+/// - the co-op timer of a multiplayer HUD (in
+///   [`crate::frame_close::close_frame`]);
+/// - in `handle_respawn_and_level_end`
+///   ([`crate::respawn::handle_respawn_and_level_end`], called at 42083),
+///   the respawn model `"v2"` of multiplayer and the main timeline's frame
+///   change at a level end.
+///
+/// `getTimer()` and `Date.now()` are one clock in the page
+/// (game/scripts/flash.js:3625): `handle_respawn_and_level_end` reads
+/// both from `clock`.
 ///
 /// A callee's `None` is never caught as the original catches a throw
 /// inside its `try`: where a callee would throw there, this returns
@@ -161,6 +168,7 @@ pub struct FrameInput {
 pub fn on_enter_frame(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     input: FrameInput,
     clock: &mut impl FnMut() -> f64,
@@ -168,11 +176,21 @@ pub fn on_enter_frame(
     var_change_prevent_start(state, world)?;
     take_pressed_buttons(state);
     let mut locals = FrameLocals::default();
-    let end = run_frame(state, world, events, &mut locals, input, clock)?;
+    let end = run_frame(state, world, level, events, &mut locals, input, clock)?;
     if end == FrameEnd::Thrown {
         events.push(Event::FrameError);
     }
-    handle_respawn_and_level_end()?;
+    let shared_clock = RefCell::new(clock);
+    let mut timer = || (shared_clock.borrow_mut())();
+    let mut date_now = || (shared_clock.borrow_mut())();
+    crate::respawn::handle_respawn_and_level_end(
+        state,
+        world,
+        level,
+        events,
+        &mut timer,
+        &mut date_now,
+    )?;
     release_pressed_buttons(state);
     var_change_prevent_end(state, world, events)
 }
@@ -246,14 +264,10 @@ pub fn take_pressed_buttons(state: &mut State) {
 ///
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38298–38299
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38393–38394
-///
-/// # Incomplete
-/// The tooltips while the cursor aims, frame2.js:41699–41884, and the
-/// lines after them, 41890–42074, are not translated: this returns `None`
-/// there.
 fn run_frame(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     locals: &mut FrameLocals,
     input: FrameInput,
@@ -263,10 +277,10 @@ fn run_frame(
         return Some(FrameEnd::Thrown);
     };
     if state.system_non_stop {
-        step_world(state, world, events, frame_time, clock)?;
+        step_world(state, world, level, events, frame_time, clock)?;
         crate::camera::update_camera(state, world, events, locals, clock)?;
         crate::camera::update_view(state, world, events, locals, frame_time)?;
-        crate::vehicle::update_vehicles(state, world, events, locals, frame_time)?;
+        crate::vehicle::update_vehicles(state, world, events, locals, frame_time, clock)?;
         crate::gun_loop::update_guns(state, world, events, locals, frame_time, clock)?;
         crate::timer_loop::update_timers(state, world, events, locals)?;
         crate::barrel_loop::update_barrels(state, world, events, locals, frame_time)?;
@@ -278,8 +292,13 @@ fn run_frame(
     }
     crate::frame_tail::show_my_player(state, world)?;
     crate::frame_tail::measure_simulation(state, clock);
-    crate::crosshair::update_crosshair(state, world)?;
-    None
+    if crate::crosshair::update_crosshair(state, world)? {
+        crate::tooltip::update_tooltip(state, world, level, locals)?;
+    }
+    crate::chat::update_chat(state, locals)?;
+    crate::hint::update_hint(state, events);
+    crate::frame_close::close_frame(state, world, level, events, clock)?;
+    Some(FrameEnd::Finished)
 }
 
 /// The frame start: the frame's time stamp, a server answer that throws,
@@ -350,6 +369,7 @@ fn check_reconnect(state: &State, events: &mut Events, clock: &mut impl FnMut() 
 fn step_world(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     frame_time: f64,
     clock: &mut impl FnMut() -> f64,
@@ -362,12 +382,12 @@ fn step_world(
         physics(state, world, events, frame_time, clock())?;
     }
     update_atom_path_cache(state, world, clock())?;
-    door_logic(state)?;
+    crate::door_logic::door_logic(state, world, level, events, frame_time)?;
     animate_region_buttons(state, world, events)?;
     bullet_logic(state, world)?;
     player_logic(state, world, events, clock(), frame_time)?;
-    think_of_flakes(state)?;
-    effects_logic(state)
+    crate::flakes::think_of_flakes(state, &world.water)?;
+    crate::effects_logic::effects_logic(state, world, events, frame_time)
 }
 
 /// The render bounds, the time shift's energy and the overlay.
@@ -522,26 +542,6 @@ fn put_entry(
     Some(())
 }
 
-/// Move each moving door toward its target.
-///
-/// Original: `$O11cоc`, game/scripts/frame2.js:28196–28200
-/// Original: end of `$O11cоc`, game/scripts/frame2.js:28271–28272
-/// Flash: `DoorLogic`
-///
-/// # Incomplete
-/// The body for a moving door, frame2.js:28201–28270, is not translated:
-/// where a door moves this returns `None`.
-fn door_logic(state: &State) -> Option<()> {
-    let mut door = 0.0;
-    while door < state.doorstotal {
-        if state.doors.get(slot(door)?)?.moving {
-            return None;
-        }
-        door += 1.0;
-    }
-    Some(())
-}
-
 /// Advance the animation of each region's button clip, a display step;
 /// the loop leaves the global `i2` at the region count.
 ///
@@ -578,52 +578,6 @@ fn bullet_logic(state: &State, world: &World) -> Option<()> {
         projectile += 1.0;
     }
     Some(())
-}
-
-/// Move the flakes of snow or rain; the loop variable is the global `i`.
-///
-/// Original: `$cMcМT`, game/scripts/frame2.js:5848–5851
-/// Original: end of `$cMcМT`, game/scripts/frame2.js:5980–5981
-/// Flash: `ThinkOfFlakes`
-///
-/// # Incomplete
-/// The body for a flake, frame2.js:5852–5979, is not translated: where
-/// there is a flake this returns `None`.
-fn think_of_flakes(state: &mut State) -> Option<()> {
-    state.loop_index = 0.0;
-    if state.loop_index < state.flakes_total {
-        return None;
-    }
-    Some(())
-}
-
-/// Animate, move and release the effect slots; the loop variable is the
-/// global `i`.
-///
-/// Original: `$роIсАА`, game/scripts/frame2.js:33002–33006
-/// Original: end of `$роIсАА`, game/scripts/frame2.js:33265–33267
-/// Flash: `EffectsLogic`
-///
-/// # Incomplete
-/// The body for a slot in use, frame2.js:33007–33264, is not translated:
-/// where one is in use this returns `None`.
-fn effects_logic(state: &mut State) -> Option<()> {
-    state.loop_index = 0.0;
-    while state.loop_index < state.maxef {
-        if let Some(Some(_)) = state.ef.get(slot(state.loop_index)?) {
-            return None;
-        }
-        state.loop_index += 1.0;
-    }
-    Some(())
-}
-
-/// `handle_respawn_and_level_end`, not translated.
-///
-/// Not translated: `$АрH0рс` (frame2.js:42163–43096); this returns
-/// `None`.
-fn handle_respawn_and_level_end() -> Option<()> {
-    None
 }
 
 /// A press still pending at the end of the frame is released.

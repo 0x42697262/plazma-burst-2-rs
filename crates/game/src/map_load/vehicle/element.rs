@@ -52,6 +52,9 @@ const ROPE_LINKS: [&str; 9] = [
 /// part clips.
 #[derive(Debug, Default)]
 struct ClipParts {
+    /// `$Т1cоO1`: a crate's number of pieces; NaN, `undefined`, on the
+    /// other clips.
+    debris_count: f64,
     /// `g0` to `g9` of a crate.
     pieces: Vec<CratePiece>,
     /// The named part clips in `addChild` order.
@@ -146,6 +149,7 @@ pub(crate) fn add_vehicle(
     let clip = VehicleClip {
         position: (attributes.float("x"), attributes.float("y")),
         speed: Some((attributes.float("tox"), attributes.float("toy"))),
+        debris_count: assembled.debris_count,
         crate_pieces: assembled.pieces,
         parts: assembled.parts,
     };
@@ -212,11 +216,17 @@ fn assemble_clip(state: &mut State, kind: f64) -> Result<ClipParts, LoadError> {
             part.position_vertical = vertical;
         }
     }
+    let mut debris_count = f64::NAN;
     let mut pieces = Vec::new();
     if kind == CRATE {
+        debris_count = f64::from(CRATE_PIECES);
         pieces = assemble_crate(state)?;
     }
-    Ok(ClipParts { pieces, parts })
+    Ok(ClipParts {
+        debris_count,
+        pieces,
+        parts,
+    })
 }
 
 /// A crate clip's ten pieces, each placed, turned and set to a frame by

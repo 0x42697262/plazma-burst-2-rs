@@ -265,10 +265,6 @@ pub struct BarrelRecord {
 /// [`crate::atom::Vehicle`] (frame2.js:15158–15578).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct VehicleRecord {
-    /// The frame `gotoAndStop(2)` shows.
-    pub frame: f64,
-    /// `wep0`, `wep1`, `wep2`.
-    pub weapons: [f64; 3],
     /// `nick`.
     pub nickname: String,
     /// `voice_channel` is `null`.
@@ -281,9 +277,11 @@ pub struct VehicleRecord {
     pub tox: Option<f64>,
     /// `toy` (frame2.js:11410), as [`VehicleRecord::tox`].
     pub toy: Option<f64>,
-    /// The wooden pieces `g0` to `g9` of a crate clip, `veh_crate`
-    /// (game/scripts/spritesheets.js:1903–1913); empty for other kinds.
-    pub crate_pieces: Vec<CratePiece>,
+    /// The frames the wooden pieces `g0` to `g9` of a crate clip,
+    /// `veh_crate`, asked for (game/scripts/spritesheets.js:1912), as
+    /// [`CratePiece::frame`]; their places, turns and visibility are
+    /// [`crate::atom::Vehicle::debris`]. Empty for other kinds.
+    pub crate_piece_frames: Vec<f64>,
     /// The named part clips the clip's assembly adds after its label
     /// `gui`, in `addChild` order (game/scripts/spritesheets.js:1859–2025);
     /// empty for a hand holder of the box and door corners.
@@ -518,27 +516,14 @@ pub struct Level {
     /// `near_box_bsp`'s grid was made: `near_box_bsp_stepsize` and the
     /// cell counts are in [`crate::spatial::SpatialIndex`].
     pub grid_made: bool,
-    /// `$рloоl`: the name the interface gives water (`watertitle`,
-    /// frame2.js:11964).
-    pub water_title: String,
-    /// `acid_name` (`$pTТcе`): the name it gives acid (11968).
-    pub acid_name: String,
     /// `step_size` (`$1Hсcр`), set by `shadowmap_size` (11976).
     pub step_size: f64,
     /// `sky.currentFrame`: the sky's frame, which a `sky` setting sets
     /// (11972) and the snow and light blocks read (13387, 13826).
     pub sky_frame: f64,
-    /// `$popТо`, set by `nobase` (11993).
-    pub no_base: bool,
     /// `$HHMНe`: quick saves are allowed; `no_quick_save` clears it
     /// (12076).
     pub quick_save: bool,
-    /// `mp_start_grenades_count` (`$cоcAM`, 12036).
-    pub mp_start_grenades_count: f64,
-    /// `mp_start_grenades_port_count` (`$11сoH`, 12041).
-    pub mp_start_grenades_port_count: f64,
-    /// `mp_start_grenades_sh_count` (`$coТcТ`, 12047).
-    pub mp_start_grenades_sh_count: f64,
     /// `force_snow` (`$АeTAO`, 12053).
     pub force_snow: bool,
     /// `allow_var_sync` (`$eАeОl`, 12062).
@@ -553,7 +538,8 @@ pub struct Level {
     pub decors: Vec<crate::map_load::decor::DecorRecord>,
     /// `decorstotal` (`$OОоНo`).
     pub decorstotal: f64,
-    /// `custom_songs` (`$peс1e`).
+    /// `custom_songs` (`$peс1e`), whose length the music mix reads
+    /// (frame2.js:43344).
     pub custom_songs: Vec<crate::map_load::song::CustomSong>,
     /// The ids of `custom_images` (`$роeАе`), which `image` elements
     /// fill.

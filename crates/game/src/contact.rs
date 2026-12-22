@@ -120,6 +120,18 @@ pub enum LevelEnd {
 pub enum Sound {
     /// Impact against a wall or floor.
     BodyFall,
+    /// Sound class `hint_appear` (`$ТТе0HТ`), game/scripts/sounds.js:19.
+    HintAppear,
+    /// Sound class `hint_disappear` (`$HoНAрI`), sounds.js:20.
+    HintDisappear,
+    /// Sound class `hit_dmg` (`$pсМНl`), sounds.js:148.
+    HitDamage,
+    /// Sound class `hit_dmg2` (`$pHеpe`), sounds.js:149.
+    HitDamage2,
+    /// Sound class `hit_dmg3` (`$ОoАоA`), sounds.js:150.
+    HitDamage3,
+    /// Sound class `hit_frag` (`$НоIрА`), sounds.js:151.
+    HitFrag,
     /// Sound class `robo_step1`, game/scripts/sounds.js.
     RoboStep1,
     /// Sound class `robo_step2`, game/scripts/sounds.js.
@@ -495,8 +507,101 @@ pub enum Event {
     /// shown; they write only the error list `$pТоAеА` the error screen
     /// reads.
     FrameError,
+    /// `talkerch.stop()` (frame2.js:42973): the talker's sound channel
+    /// stops; only sound code reads it.
+    StopTalker,
+    /// `ExternalInterface.call(text)` (frame2.js:43011): a call to the
+    /// page; nothing in the game reads its result.
+    CallPage(&'static str),
+    /// `ChatNewMsg(text)` (frame2.js:42818): a line in the chat.
+    ChatMessage(&'static str),
+    /// `$сМTОс0(mens[i])` (frame2.js:16955–17035) of this character
+    /// index: a copy of its clip stays behind and fades; display only.
+    CopyCharacterClip(f64),
+    /// The blood overlays `pb0` to `pb4` are set to the blood mode's
+    /// frame and hidden (frame2.js:20532–20566); display only.
+    BloodOverlaysReset,
+    /// Network message `RELIABLE_RESPAWN` (frame2.js:42923): the respawn
+    /// point and the local player's health.
+    SendRespawn(f64, f64, f64),
     /// `mp_get()`: ask the server for its state (frame2.js:38322).
     MpGet,
+    /// `setTimeout` of `play_sound_full` (frame2.js:4468–4471): the sound
+    /// plays after this many milliseconds.
+    PlaySoundFullLater(Sound, f64),
+    /// `play_sound` of a vehicle's sound at this point
+    /// (frame2.js:38834–39902, 17439–17462); sound only.
+    PlayVehicleSound(crate::vehicle_kinds::VehicleSound, f64, f64),
+    /// `gotoAndStop(frame)` of the clip of this vehicle index
+    /// (frame2.js:38833, 39380, 39511, 39895); [`crate::atom::Vehicle::current_frame`]
+    /// keeps the frame the simulation reads, the shown frame is display
+    /// only.
+    VehicleFrame(f64, f64),
+    /// `rotation` of the clip of this vehicle index (frame2.js:39509,
+    /// 39682); display only.
+    VehicleRotation(f64, f64),
+    /// `carbody.scaleY` of this vehicle index (frame2.js:38836, 39047,
+    /// 39862, 39897); display only.
+    VehicleBodyScale(f64, f64),
+    /// `carbody.rotation` of this vehicle index in degrees
+    /// (frame2.js:38962, 39336, 39919); display only.
+    VehicleBodyTurn(f64, f64),
+    /// `carbody.y` of this vehicle index (frame2.js:39916); display only.
+    VehicleBodyLift(f64, f64),
+    /// The wheel clips `w1` and `w2` of this car index: position and
+    /// rotation of each (frame2.js:38940–38958); display only.
+    PlaceCarWheels(f64, [f64; 6]),
+    /// The leg clips `leg1` and `leg2` of this walker index placed at
+    /// (0, 0) and the `scaleX` of `leg1`, `leg2`, `leg1b` and `leg2b` set
+    /// to its side as it dies (frame2.js:39036–39045); display only.
+    WalkerLegsSide(f64, f64),
+    /// The leg and foot clips of this walker index
+    /// (frame2.js:39338–39362); display only.
+    PlaceWalkerLegs(f64, crate::vehicle_kinds::walker::WalkerLegs),
+    /// The cap clips `cap_b`, `cap_t`, `cap_l` and `cap_r` of this
+    /// capsule index: position and rotation of each
+    /// (frame2.js:39477–39495); display only.
+    PlaceCapsuleCaps(f64, [[f64; 3]; 4]),
+    /// The segment clip `"ch"+n` of this rope index: segment number,
+    /// then its position, rotation and `scaleY` (frame2.js:39938–39947);
+    /// display only.
+    PlaceRopeSegment(f64, f64, [f64; 4]),
+    /// `gui.txt1.textColor` of this vehicle index (frame2.js:14770,
+    /// 14775–14778, 14815); display only.
+    VehicleNameColor(f64, crate::vehicle_kinds::NameColor),
+    /// `vehhp.visible`, the HUD's vehicle health bar
+    /// (frame2.js:14772, 14799); display only.
+    VehicleHealthShown(bool),
+    /// A looping sound's channel of `update_gravitator_vol`
+    /// (frame2.js:43213–43522) stops, plays or takes a mix.
+    LoopSound(
+        crate::gravitator_sound::LoopSound,
+        crate::gravitator_sound::LoopSoundAction,
+    ),
+    /// The debug screen `debug_screen` takes the position of `game`
+    /// (frame2.js:42034–42045); display only.
+    PlaceDebugScreen(f64, f64),
+    /// The team buttons of a multiplayer HUD show or hide
+    /// (game/scripts/screens/GameScene.js:1053–1054); display only.
+    ShowTeamButtons(bool),
+    /// `_onEndReached()` of the clip in this effect slot (frame2.js:33021):
+    /// `$АAp0O` hides it and takes it off its parent (32994–33000);
+    /// display only.
+    EffectEndReached(f64),
+    /// `gotoAndStop(frame)` of the clip in this effect slot
+    /// (frame2.js:33029); the clip's `current_frame` is state, the shown
+    /// frame display only.
+    EffectFrame(f64, f64),
+    /// The child `expl` of the clip in this effect slot steps this many
+    /// frames, at most to its last (frame2.js:33044); display only.
+    AdvanceEffectExpl(f64, f64),
+    /// `SetMCInterpolationData(time)` of the clip in this effect slot
+    /// (frame2.js:33263): slot, time; display only.
+    InterpolateEffect(f64, f64),
+    /// `play_sound(t_door1_stop, x, y, door)` (frame2.js:28217–28220) for
+    /// this door index at this point: the sound stops the door's last
+    /// one and becomes its channel; sound only.
+    DoorStopSound(f64, f64, f64),
     /// `timeshiftch=s_slow_up.play(0,0,vol)` (frame2.js:38424): the time
     /// shift's end sound; only sound code reads the channel.
     TimeshiftEnd,
@@ -1789,10 +1894,29 @@ pub struct State {
     pub screen_edges: crate::screen_edges::ScreenEdges,
     /// The cursor clip `myCursor` and its crosshair lines.
     pub crosshair: crate::crosshair::Crosshair,
+    /// The globals of `handle_respawn_and_level_end` (frame2.js:42163–43096)
+    /// and its callees that no other field holds.
+    pub respawn: crate::respawn::Respawn,
     /// Flash `TOOLTIPS`, a setting: `true` where it is declared
     /// (frame2.js:4066), set from the settings menu (frame18.js:678–679);
     /// a [`State::default`] has it `false`.
     pub tooltips: bool,
+    /// The cursor's tooltip and its globals.
+    pub tooltip: crate::tooltip::Tooltip,
+    /// The chat lines and their loop's globals.
+    pub chat: crate::chat::Chat,
+    /// The flakes of snow or rain and the globals of `think_of_flakes`.
+    pub flakes: crate::flakes::Flakes,
+    /// The hint bar and its globals.
+    pub hint: crate::hint::Hint,
+    /// The globals `x3` and `y3` of the vehicle kinds' logic.
+    pub vehicle_kinds: crate::vehicle_kinds::VehicleKinds,
+    /// The looping sounds of `update_gravitator_vol`.
+    pub sound_mix: crate::gravitator_sound::SoundMix,
+    /// The hit sounds of `damage_sound_logic`.
+    pub hit_sound: crate::hit_sound::HitSounds,
+    /// The globals of the frame's last statements.
+    pub frame_close: crate::frame_close::FrameClose,
 }
 
 /// A shield grenade's fields that an explosion reads.

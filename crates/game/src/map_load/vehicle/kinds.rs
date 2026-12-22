@@ -317,13 +317,13 @@ pub(crate) fn make_walker(assembly: &mut Assembly<'_>) -> Result<(), LoadError> 
         }
         let leg = (0.0, 210.0 / 2.0, 0.1);
         let pair = (assembly.vehicle.b_p1, assembly.vehicle.b_w1b);
-        assembly.vehicle.ch_leg1upper = assembly.link(pair, leg, 15269)?;
+        assembly.vehicle.ch_legs[0] = assembly.link(pair, leg, 15269)?;
         let pair = (assembly.vehicle.b_w1, assembly.vehicle.b_w1b);
-        assembly.vehicle.ch_leg1lower = assembly.link(pair, leg, 15270)?;
+        assembly.vehicle.ch_legs[1] = assembly.link(pair, leg, 15270)?;
         let pair = (assembly.vehicle.b_p1, assembly.vehicle.b_w2b);
-        assembly.vehicle.ch_leg2upper = assembly.link(pair, leg, 15272)?;
+        assembly.vehicle.ch_legs[2] = assembly.link(pair, leg, 15272)?;
         let pair = (assembly.vehicle.b_w2, assembly.vehicle.b_w2b);
-        assembly.vehicle.ch_leg2lower = assembly.link(pair, leg, 15273)?;
+        assembly.vehicle.ch_legs[3] = assembly.link(pair, leg, 15273)?;
         assembly.state.loop_index += 1.0;
     }
     let pair = (assembly.vehicle.b_w1, assembly.vehicle.b_w2);
@@ -363,44 +363,51 @@ pub(crate) fn make_capsule(assembly: &mut Assembly<'_>) -> Result<(), LoadError>
     let right = horizontal + 16.4;
     let top = vertical - 53.6;
     let bottom = vertical + 53.6;
-    assembly.vehicle.b_lt = assembly.point((left, top), shape, 15303)?;
-    assembly.vehicle.b_rt = assembly.point((right, top), shape, 15304)?;
-    assembly.vehicle.b_lb = assembly.point((left, bottom), shape, 15305)?;
-    assembly.vehicle.b_rb = assembly.point((right, bottom), shape, 15306)?;
-    assembly.vehicle.b_lt2 = assembly.point((left, top), shape, 15308)?;
-    assembly.vehicle.b_rt2 = assembly.point((right, top), shape, 15309)?;
-    assembly.vehicle.b_lb2 = assembly.point((left, bottom), shape, 15310)?;
-    assembly.vehicle.b_rb2 = assembly.point((right, bottom), shape, 15311)?;
+    let left_top = assembly.point((left, top), shape, 15303)?;
+    assembly.vehicle.corners[0] = Some(left_top);
+    let right_top = assembly.point((right, top), shape, 15304)?;
+    assembly.vehicle.corners[1] = Some(right_top);
+    let left_bottom = assembly.point((left, bottom), shape, 15305)?;
+    assembly.vehicle.corners[2] = Some(left_bottom);
+    let right_bottom = assembly.point((right, bottom), shape, 15306)?;
+    assembly.vehicle.corners[3] = Some(right_bottom);
+    assembly.vehicle.corners2[0] = assembly.point((left, top), shape, 15308)?;
+    assembly.vehicle.corners2[1] = assembly.point((right, top), shape, 15309)?;
+    assembly.vehicle.corners2[2] = assembly.point((left, bottom), shape, 15310)?;
+    assembly.vehicle.corners2[3] = assembly.point((right, bottom), shape, 15311)?;
+    let [left_top2, right_top2, left_bottom2, right_bottom2] = assembly.vehicle.corners2;
     assembly.state.loop_index = 0.0;
     while assembly.state.loop_index < 2.0 {
-        let vehicle = &*assembly.vehicle;
         let pairs = [
-            ((vehicle.b_lt, vehicle.b_rt), 15315),
-            ((vehicle.b_lb, vehicle.b_rb), 15316),
-            ((vehicle.b_lt2, vehicle.b_lb2), 15318),
-            ((vehicle.b_rt2, vehicle.b_rb2), 15319),
+            ((left_top, right_top), 15315),
+            ((left_bottom, right_bottom), 15316),
+            ((left_top2, left_bottom2), 15318),
+            ((right_top2, right_bottom2), 15319),
         ];
         for (pair, line) in pairs {
             assembly.vehicle.ch_cross = assembly.stiff(pair, line)?;
         }
         assembly.state.loop_index += 1.0;
     }
-    let pair = (assembly.vehicle.b_lt, assembly.vehicle.b_lt2);
-    assembly.vehicle.ch_t0 = assembly.stiff(pair, 15321)?;
-    let pair = (assembly.vehicle.b_rt, assembly.vehicle.b_rt2);
-    assembly.vehicle.ch_t1 = assembly.stiff(pair, 15322)?;
-    let pair = (assembly.vehicle.b_lb, assembly.vehicle.b_lb2);
-    assembly.vehicle.ch_t2 = assembly.stiff(pair, 15323)?;
-    let pair = (assembly.vehicle.b_rb, assembly.vehicle.b_rb2);
-    assembly.vehicle.ch_t3 = assembly.stiff(pair, 15324)?;
-    let pair = (assembly.vehicle.b_lt, assembly.vehicle.b_rb);
-    assembly.vehicle.ch_t4 = assembly.stiff(pair, 15326)?;
-    let pair = (assembly.vehicle.b_rt, assembly.vehicle.b_lb);
-    assembly.vehicle.ch_t5 = assembly.stiff(pair, 15327)?;
-    let pair = (assembly.vehicle.b_lt2, assembly.vehicle.b_rb2);
-    assembly.vehicle.ch_t6 = assembly.stiff(pair, 15328)?;
-    let pair = (assembly.vehicle.b_rt2, assembly.vehicle.b_lb2);
-    assembly.vehicle.ch_t7 = assembly.stiff(pair, 15329)?;
+    let links = [
+        ((left_top, left_top2), 15321),
+        ((right_top, right_top2), 15322),
+        ((left_bottom, left_bottom2), 15323),
+        ((right_bottom, right_bottom2), 15324),
+        ((left_top, right_bottom), 15326),
+        ((right_top, left_bottom), 15327),
+        ((left_top2, right_bottom2), 15328),
+        ((right_top2, left_bottom2), 15329),
+    ];
+    for (number, (pair, line)) in links.into_iter().enumerate() {
+        let made = assembly.stiff(pair, line)?;
+        let link = assembly
+            .vehicle
+            .ch_t
+            .get_mut(number)
+            .ok_or(LoadError::Unrepresentable(line))?;
+        *link = made;
+    }
     Ok(())
 }
 
@@ -415,8 +422,8 @@ pub(crate) fn make_capsule(assembly: &mut Assembly<'_>) -> Result<(), LoadError>
 ///
 /// Original: `$lTHМTM`, game/scripts/frame2.js:15333–15378
 pub(crate) fn make_crate(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
-    assembly.record.frame = 1.0;
-    for piece in &mut assembly.record.crate_pieces {
+    assembly.vehicle.current_frame = 1.0;
+    for piece in &mut assembly.vehicle.debris {
         piece.visible = false;
     }
     assembly.vehicle.hea = 20.0;
@@ -427,23 +434,27 @@ pub(crate) fn make_crate(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     assembly.hide_label();
     let (horizontal, vertical, _) = assembly.place();
     let shape = (10.0, false, 9.0);
-    assembly.vehicle.b_lt = assembly.point((horizontal - 20.0, vertical - 20.0), shape, 15348)?;
-    assembly.vehicle.b_rt = assembly.point((horizontal + 20.0, vertical - 20.0), shape, 15349)?;
-    assembly.vehicle.b_lb = assembly.point((horizontal - 20.0, vertical + 20.0), shape, 15350)?;
-    assembly.vehicle.b_rb = assembly.point((horizontal + 20.0, vertical + 20.0), shape, 15351)?;
-    assembly.vehicle.b_c = assembly.point((horizontal, vertical), (25.0, false, 9.0), 15353)?;
-    let vehicle = &*assembly.vehicle;
+    let left_top = assembly.point((horizontal - 20.0, vertical - 20.0), shape, 15348)?;
+    assembly.vehicle.corners[0] = Some(left_top);
+    let right_top = assembly.point((horizontal + 20.0, vertical - 20.0), shape, 15349)?;
+    assembly.vehicle.corners[1] = Some(right_top);
+    let left_bottom = assembly.point((horizontal - 20.0, vertical + 20.0), shape, 15350)?;
+    assembly.vehicle.corners[2] = Some(left_bottom);
+    let right_bottom = assembly.point((horizontal + 20.0, vertical + 20.0), shape, 15351)?;
+    assembly.vehicle.corners[3] = Some(right_bottom);
+    let body = assembly.point((horizontal, vertical), (25.0, false, 9.0), 15353)?;
+    assembly.vehicle.b_c = body;
     let pairs = [
-        ((vehicle.b_lt, vehicle.b_rt), 15358),
-        ((vehicle.b_lb, vehicle.b_rb), 15359),
-        ((vehicle.b_lt, vehicle.b_lb), 15361),
-        ((vehicle.b_rt, vehicle.b_rb), 15362),
-        ((vehicle.b_lt, vehicle.b_rb), 15364),
-        ((vehicle.b_rt, vehicle.b_lb), 15365),
-        ((vehicle.b_lt, vehicle.b_c), 15369),
-        ((vehicle.b_lb, vehicle.b_c), 15370),
-        ((vehicle.b_lt, vehicle.b_c), 15372),
-        ((vehicle.b_rt, vehicle.b_c), 15373),
+        ((left_top, right_top), 15358),
+        ((left_bottom, right_bottom), 15359),
+        ((left_top, left_bottom), 15361),
+        ((right_top, right_bottom), 15362),
+        ((left_top, right_bottom), 15364),
+        ((right_top, left_bottom), 15365),
+        ((left_top, body), 15369),
+        ((left_bottom, body), 15370),
+        ((left_top, body), 15372),
+        ((right_top, body), 15373),
     ];
     for (pair, line) in pairs {
         assembly.vehicle.ch_cross = assembly.stiff(pair, line)?;
@@ -552,36 +563,40 @@ fn rope_link(
     Ok(())
 }
 
-/// `mcc["b_c"+index]` for `index` from 0 to 9; `None` for another key.
+/// `mcc["b_c"+index]` for `index` from 0 to 9: `b_c1` to `b_c3` are
+/// the atoms the other kinds name, the rest
+/// [`Vehicle::rope_atoms`]; `None` for another key.
 fn rope_atom(vehicle: &Vehicle, index: f64) -> Option<f64> {
+    let [first, fifth, sixth, seventh, eighth, ninth, tenth] = vehicle.rope_atoms;
     match slot(index)? {
-        0 => Some(vehicle.b_c0),
+        0 => Some(first),
         1 => Some(vehicle.b_c1),
         2 => Some(vehicle.b_c2),
         3 => Some(vehicle.b_c3),
-        4 => Some(vehicle.b_c4),
-        5 => Some(vehicle.b_c5),
-        6 => Some(vehicle.b_c6),
-        7 => Some(vehicle.b_c7),
-        8 => Some(vehicle.b_c8),
-        9 => Some(vehicle.b_c9),
+        4 => Some(fifth),
+        5 => Some(sixth),
+        6 => Some(seventh),
+        7 => Some(eighth),
+        8 => Some(ninth),
+        9 => Some(tenth),
         _ => None,
     }
 }
 
 /// `mcc["b_c"+index]` to assign, as [`rope_atom`].
 fn rope_atom_mut(vehicle: &mut Vehicle, index: f64) -> Option<&mut f64> {
+    let [first, fifth, sixth, seventh, eighth, ninth, tenth] = &mut vehicle.rope_atoms;
     match slot(index)? {
-        0 => Some(&mut vehicle.b_c0),
+        0 => Some(first),
         1 => Some(&mut vehicle.b_c1),
         2 => Some(&mut vehicle.b_c2),
         3 => Some(&mut vehicle.b_c3),
-        4 => Some(&mut vehicle.b_c4),
-        5 => Some(&mut vehicle.b_c5),
-        6 => Some(&mut vehicle.b_c6),
-        7 => Some(&mut vehicle.b_c7),
-        8 => Some(&mut vehicle.b_c8),
-        9 => Some(&mut vehicle.b_c9),
+        4 => Some(fifth),
+        5 => Some(sixth),
+        6 => Some(seventh),
+        7 => Some(eighth),
+        8 => Some(ninth),
+        9 => Some(tenth),
         _ => None,
     }
 }

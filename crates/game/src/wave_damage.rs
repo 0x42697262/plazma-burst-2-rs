@@ -358,6 +358,7 @@ fn hurt_character(
                         ));
                     }
                     events.push(Event::DamageReport(damage / divisor));
+                    crate::hit_sound::damage_report(state, damage / divisor);
                     let found = world.mens.get(character)?;
                     if found.hea <= 0.0 && !found.isplayer {
                         let same_team = found.team == world.mens.get(slot(state.mp_myid)?)?.team;
@@ -365,6 +366,7 @@ fn hurt_character(
                             same_team,
                             crate::atom::index_value(character)?,
                         ));
+                        crate::hit_sound::queue_frag(state, crate::atom::index_value(character)?);
                     }
                 }
             }

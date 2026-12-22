@@ -8,7 +8,7 @@ use crate::map_load::LoadError;
 use crate::map_load::attributes::Attributes;
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::{Level, MapText};
-use crate::map_load::number_text::number_text;
+use crate::number_text::number_to_string;
 use crate::script_text::{after_first_unit, is_string_space, parse_int, utf16_length};
 use alloc::format;
 use alloc::string::String;
@@ -65,7 +65,7 @@ impl ImageArgument {
     fn parse_int(&self) -> f64 {
         match self {
             Self::Text(text) => text.parse_int(),
-            Self::Number(number) => parse_int(&number_text(*number)),
+            Self::Number(number) => parse_int(&number_to_string(*number)),
         }
     }
 }
@@ -146,18 +146,18 @@ pub(crate) fn request_custom_image(
     let height = height.parse_int();
     level.custom_images_requested += 1.0;
     let url = match &options.requesting_user {
-        None => format!("{IMAGE_ADDRESS}{}", number_text(id)),
+        None => format!("{IMAGE_ADDRESS}{}", number_to_string(id)),
         Some(user) => format!(
             "{IMAGE_ADDRESS}{}{REQUESTING_USER}{}",
-            number_text(id),
+            number_to_string(id),
             encode_uri_component(user)
         ),
     };
     let approval_url = match &options.requesting_user {
-        None => format!("{IMAGE_ADDRESS}{}{APPROVED_ONLY}", number_text(id)),
+        None => format!("{IMAGE_ADDRESS}{}{APPROVED_ONLY}", number_to_string(id)),
         Some(user) => format!(
             "{IMAGE_ADDRESS}{}{APPROVED_ONLY}{REQUESTING_USER}{}",
-            number_text(id),
+            number_to_string(id),
             encode_uri_component(user)
         ),
     };

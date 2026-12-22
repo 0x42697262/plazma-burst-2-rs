@@ -1,15 +1,13 @@
 //! Snow: the drifts `LoadMap` lays on the top edges of the boxes
-//! (frame2.js:13776–13803), `gen_flakes`, which makes the falling flakes,
-//! and `vertical_trace`, which both use to find open sky. The drifts and
-//! flakes are screen objects; their random draws and the global loop
-//! variables `vtr_i2` and `i` are kept.
-#![expect(
-    clippy::collapsible_if,
-    clippy::manual_midpoint,
-    reason = "Keep the original's nested tests and its arithmetic"
-)]
+//! (frame2.js:13776–13803) and `gen_flakes`, which makes the falling
+//! flakes into [`crate::flakes::Flakes`]; both find open sky with
+//! [`crate::flakes::vertical_trace`]. The drifts and flakes are screen
+//! objects; their random draws and the global loop variables `vtr_i2` and
+//! `i` are kept.
+#![expect(clippy::manual_midpoint, reason = "Keep the original's arithmetic")]
 use crate::atom::{World, slot};
 use crate::contact::State;
+use crate::flakes::{Flake, vertical_trace};
 use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
 use crate::map_load::lighting::{LightEvent, Lighting};
@@ -17,47 +15,6 @@ use crate::projectile::put;
 use alloc::vec::Vec;
 use core::f64::consts::PI;
 use pb2_js_number::{js_cos, js_sin};
-
-/// A snowflake as `gen_flakes` leaves it (frame2.js:5770–5841).
-#[derive(Debug, Clone, PartialEq)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "Independent properties of the original object"
-)]
-pub struct Flake {
-    /// It is in `graphics_3d_front`, in front of the characters.
-    pub front: bool,
-    /// `$oIToр`: its horizontal place in the world.
-    pub horizontal: f64,
-    /// `$НМIAТ`: its vertical place.
-    pub vertical: f64,
-    /// `$HoТp0`: its depth, scaled by 0.002 at the end.
-    pub depth: f64,
-    /// `origin.x`.
-    pub origin_horizontal: f64,
-    /// `origin.y`.
-    pub origin_vertical: f64,
-    /// `origin.rotation`.
-    pub origin_rotation: f64,
-    /// `rotation`.
-    pub rotation: f64,
-    /// `s_alpha` (`$eMо1p`): the alpha it shows with when not hidden.
-    pub s_alpha: f64,
-    /// `alpha`.
-    pub alpha: f64,
-    /// `hit`: it is inside something and hidden.
-    pub hit: bool,
-    /// `neverhit` (`$АО0оl`): it is too near the screen to hit anything.
-    pub neverhit: bool,
-    /// `visible`.
-    pub visible: bool,
-    /// `tox`.
-    pub tox: f64,
-    /// `toy`.
-    pub toy: f64,
-    /// `_scale`.
-    pub scale: f64,
-}
 
 /// The column width of the top edges, the unit of a drift's position.
 ///
@@ -100,11 +57,6 @@ const DRIFT_RISE: f64 = 0.8;
 ///
 /// Original: literal in `$сАТ1О`, game/scripts/frame2.js:5768–5768
 const FLAKES_TOTAL: f64 = 300.0;
-
-/// `flakes_spreadout` (`$l1AlМ`), declared 150 and never assigned.
-///
-/// Original: `$l1AlМ`, game/scripts/frame2.js:5724–5724
-const FLAKES_SPREADOUT: f64 = 150.0;
 
 /// A flake's depth: a random part up to the first value, less the second.
 ///
@@ -158,14 +110,14 @@ pub(crate) struct DriftEdge {
 /// front edge shape. The local `$HОpcl` (`xx`) is the flake's column.
 ///
 /// # Errors
-/// [`LoadError::Unrepresentable`] where a random draw is missing; as
-/// [`vertical_trace`] and [`precache`].
+/// [`LoadError::Unrepresentable`] where a random draw is missing;
+/// [`LoadError::Thrown`] where [`vertical_trace`] meets a missing door
+/// (5737); as [`precache`].
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:13778–13802
 pub(crate) fn draw_drift(
     state: &mut State,
     world: &World,
-    lighting: &mut Lighting,
     (edge, length): (DriftEdge, f64),
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
@@ -179,7 +131,7 @@ pub(crate) fn draw_drift(
         let horizontal = start + along * COLUMN;
         let draw = state.random().ok_or(LoadError::Unrepresentable(13782))?;
         let vertical = edge.top - above + (draw * range - JITTER_CENTER) - beyond;
-        if vertical_trace(state, world, lighting, horizontal, vertical)? {
+        if trace(state, world, horizontal, vertical)? {
             let draw = state.random().ok_or(LoadError::Unrepresentable(13784))?;
             let mut rad = size + draw * extra;
             if along < DRIFT_TAPER {
@@ -216,77 +168,6 @@ fn precache() -> Result<(), LoadError> {
     Ok(())
 }
 
-/// Whether nothing is below the point: no box, door or water with
-/// friction whose horizontal span holds it and whose top is above it.
-/// The loop variable is the global `vtr_i2`. A box or water past the end
-/// of its lists reads `undefined`, which no test passes.
-///
-/// # Errors
-/// [`LoadError::Thrown`] where a door below `doorstotal` does not exist.
-///
-/// Original: `$c0е0А`, game/scripts/frame2.js:5728–5750
-/// Flash: `VerticalTrace`
-pub(crate) fn vertical_trace(
-    state: &State,
-    world: &World,
-    lighting: &mut Lighting,
-    horizontal: f64,
-    vertical: f64,
-) -> Result<bool, LoadError> {
-    let read = |list: &Vec<f64>, at: f64| {
-        slot(at)
-            .and_then(|position| list.get(position))
-            .copied()
-            .unwrap_or(f64::NAN)
-    };
-    let spatial = &state.spatial;
-    lighting.vtr_i2 = 0.0;
-    while lighting.vtr_i2 < state.boxestotal {
-        let at = lighting.vtr_i2;
-        if horizontal >= read(&spatial.boxx, at) {
-            if horizontal <= read(&spatial.boxx, at) + read(&spatial.boxw, at) {
-                if vertical >= read(&spatial.boxy, at) {
-                    return Ok(false);
-                }
-            }
-        }
-        lighting.vtr_i2 += 1.0;
-    }
-    lighting.vtr_i2 = 0.0;
-    while lighting.vtr_i2 < state.doorstotal {
-        let door = slot(lighting.vtr_i2)
-            .and_then(|at| state.doors.get(at))
-            .ok_or(LoadError::Thrown(5737))?;
-        if horizontal >= door.position_horizontal {
-            if horizontal <= door.position_horizontal + door.width {
-                if vertical >= door.position_vertical {
-                    return Ok(false);
-                }
-            }
-        }
-        lighting.vtr_i2 += 1.0;
-    }
-    let water = &world.water;
-    lighting.vtr_i2 = 0.0;
-    while lighting.vtr_i2 < state.watertotal {
-        let at = lighting.vtr_i2;
-        if horizontal >= read(&water.wax, at) {
-            if horizontal <= read(&water.wax, at) + read(&water.waw, at) {
-                if vertical >= read(&water.way, at) {
-                    let has_friction = slot(at)
-                        .and_then(|position| water.wa_friction.get(position))
-                        .is_some_and(|value| value.is_truthy());
-                    if has_friction {
-                        return Ok(false);
-                    }
-                }
-            }
-        }
-        lighting.vtr_i2 += 1.0;
-    }
-    Ok(true)
-}
-
 /// With snow, high quality and fast graphics, 300 flakes at random
 /// places, depths, turns and sizes, hidden where something is below them
 /// unless they are too near to hit anything; otherwise no flakes. The
@@ -294,15 +175,16 @@ pub(crate) fn vertical_trace(
 /// property.
 ///
 /// # Errors
-/// [`LoadError::Unrepresentable`] where a random draw is missing; as
-/// [`vertical_trace`].
+/// [`LoadError::Unrepresentable`] where a random draw is missing;
+/// [`LoadError::Thrown`] where [`vertical_trace`] meets a missing door
+/// (5737).
 ///
 /// Original: `$сАТ1О`, game/scripts/frame2.js:5764–5847
 /// Flash: `GenFlakes`, `flash/pb2_re34_fla/MainTimeline.as:8769`
 pub(crate) fn gen_flakes(
     state: &mut State,
     world: &World,
-    lighting: &mut Lighting,
+    lighting: &Lighting,
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
     if !(lighting.flakes_letitsnow && state.hq && state.super_computer) {
@@ -314,8 +196,8 @@ pub(crate) fn gen_flakes(
     let mut flakes: Vec<Option<Flake>> = Vec::new();
     flakes.resize(count, None);
     state.loop_index = 0.0;
-    let result = make_flakes(state, world, lighting, &mut flakes, events);
-    lighting.flakes = flakes.into_iter().flatten().collect();
+    let result = make_flakes(state, world, &mut flakes, events);
+    state.flakes.flakes = flakes.into_iter().flatten().collect();
     result
 }
 
@@ -325,7 +207,6 @@ pub(crate) fn gen_flakes(
 fn make_flakes(
     state: &mut State,
     world: &World,
-    lighting: &mut Lighting,
     flakes: &mut Vec<Option<Flake>>,
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
@@ -347,17 +228,19 @@ fn make_flakes(
             index: state.loop_index,
             front,
         }));
-        let horizontal = horizontal_draw * (state.screen_x + FLAKES_SPREADOUT * 2.0)
+        let spreadout = state.flakes.flakes_spreadout;
+        let horizontal = horizontal_draw * (state.screen_x + spreadout * 2.0)
             - state.game_horizontal
-            - FLAKES_SPREADOUT;
-        let vertical = vertical_draw * (state.screen_y + FLAKES_SPREADOUT * 2.0)
-            - state.game_vertical
-            - FLAKES_SPREADOUT;
+            - spreadout;
+        let vertical =
+            vertical_draw * (state.screen_y + spreadout * 2.0) - state.game_vertical - spreadout;
         let s_alpha = (1.0 - (alpha_depth - depth) * alpha_rate) * alpha_scale;
+        let hit = !trace(state, world, horizontal, vertical)?;
+        let (new_horizontal, new_vertical, new_scale) = NEW_CLIP;
         let mut flake = Flake {
             front,
-            horizontal,
-            vertical,
+            flake_horizontal: horizontal,
+            flake_vertical: vertical,
             depth,
             origin_horizontal: js_sin(angle) * radius,
             origin_vertical: js_cos(angle) * radius,
@@ -365,12 +248,16 @@ fn make_flakes(
             rotation,
             s_alpha,
             alpha: s_alpha,
-            hit: !vertical_trace(state, world, lighting, horizontal, vertical)?,
+            hit,
             neverhit: false,
             visible: true,
             tox: 0.0,
             toy: 0.0,
             scale: 0.0,
+            position_horizontal: new_horizontal,
+            position_vertical: new_vertical,
+            scale_x: new_scale,
+            scale_y: new_scale,
         };
         if depth > NEVERHIT_DEPTH {
             flake.neverhit = true;
@@ -395,4 +282,24 @@ fn make_flakes(
         state.loop_index += 1.0;
     }
     Ok(())
+}
+
+/// `x`, `y` and `scaleX`, `scaleY` of a new clip, which `gen_flakes`
+/// leaves to `think_of_flakes`.
+///
+/// Original: `MovieClip`, game/scripts/flash.js:687–690
+const NEW_CLIP: (f64, f64, f64) = (0.0, 0.0, 1.0);
+
+/// `vertical_trace(x, y)`.
+///
+/// # Errors
+/// [`LoadError::Thrown`] where a door below `doorstotal` does not exist,
+/// whose position the original reads on `undefined` (5737).
+fn trace(
+    state: &mut State,
+    world: &World,
+    horizontal: f64,
+    vertical: f64,
+) -> Result<bool, LoadError> {
+    vertical_trace(state, &world.water, horizontal, vertical).ok_or(LoadError::Thrown(5737))
 }

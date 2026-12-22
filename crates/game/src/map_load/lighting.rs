@@ -31,8 +31,6 @@ use alloc::vec::Vec;
 pub struct Lighting {
     /// `flakes_letitsnow` (`$1сpAe`): snow falls and lies on the boxes.
     pub flakes_letitsnow: bool,
-    /// `vtr_i2` (`$pAе0e`): the loop variable of `vertical_trace`.
-    pub vtr_i2: f64,
     /// `lightmap_ma` (`$НcсрТО`); `None` while it is `undefined`.
     pub lightmap_ma: Option<LightmapMatrix>,
     /// `bg_cast` (`$cОpOО`) was set to `null` (13947). The first pass's
@@ -56,8 +54,6 @@ pub struct Lighting {
     /// `shadowbmp` (`$ОoIoА`): the bitmap that shows the light map, once
     /// made.
     pub shadow_bitmap: Option<ShadowBitmap>,
-    /// `flakes` (`$IAcМp`): the snowflakes `gen_flakes` makes.
-    pub flakes: Vec<crate::map_load::snow::Flake>,
     /// `$МАHре` (Flash `startatotal`): `atotal` when the map started,
     /// which a restart restores (frame2.js:15841).
     pub start_atotal: f64,
@@ -67,9 +63,6 @@ pub struct Lighting {
     /// `$ТMТlр0` (Flash `MP_start_guns_total`): `gunstotal` when the map
     /// started (frame2.js:16112, 16195).
     pub mp_start_guns_total: f64,
-    /// `$AHеAМ`: the counter of the multiplayer grenade refill
-    /// (frame2.js:4409–4413).
-    pub grenade_refill_counter: f64,
     /// `$1IHOН`: the client told the server it is ready for the first
     /// synchronization (frame2.js:14374); cleared by frame18.js:1779.
     pub ready_for_first_sync: bool,

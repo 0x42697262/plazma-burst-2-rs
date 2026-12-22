@@ -114,19 +114,36 @@ pub(crate) fn parse(level: &Level) -> Result<Vec<XmlElement>, LoadError> {
     Ok(read_xml(&wrapped)?)
 }
 
-/// The screen edges `pb0` to `pb4`: each goes to the blood mode's frame
-/// ([`MapEvent::BloodOverlayFrame`]) and a shown one becomes transparent
+/// The frame `gotoAndStop` sends the screen edges `pb0` up to, not
+/// including, `pb<edges>` to, which the caller shows: the loader as
+/// [`MapEvent::BloodOverlayFrame`], the level end as one display event.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct OverlayFrames {
+    /// How many edges, from `pb0`, go to [`OverlayFrames::frame`].
+    pub(crate) edges: f64,
+    /// The frame.
+    pub(crate) frame: f64,
+}
+
+/// The screen edges `pb0` to `pb4`: each goes to the blood mode's frame,
+/// returned for the caller to show, and a shown one becomes transparent
 /// and hidden, in [`State::screen_edges`]; in the soft modes the overlay
-/// `pb4` is hidden too. The global `i4` is the loop variable. Without
-/// the clips (`stage.pb0` missing) nothing happens.
+/// `pb4` is hidden too. The global `i4` is the loop variable.
+/// `has_blood_overlays` is whether `stage.pb0` exists; without it
+/// nothing happens and `None` is returned, as for a blood mode the
+/// function does not test. `psychoblood_mode` is the blood mode.
 ///
 /// Original: `$HAoТAl`, game/scripts/frame2.js:20532–20566
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
-fn reset_blood_overlays(state: &mut State, input: &LoadInput, events: &mut Vec<MapEvent>) {
-    if !input.has_blood_overlays {
-        return;
+pub(crate) fn reset_blood_overlays(
+    state: &mut State,
+    has_blood_overlays: bool,
+    psychoblood_mode: f64,
+) -> Option<OverlayFrames> {
+    if !has_blood_overlays {
+        return None;
     }
-    let mode = state.hurt_feedback.psychoblood_mode;
+    let mode = psychoblood_mode;
     if mode == 1.0 || mode == 3.0 {
         let frame = if mode == 3.0 {
             2.0
@@ -135,10 +152,6 @@ fn reset_blood_overlays(state: &mut State, input: &LoadInput, events: &mut Vec<M
         };
         state.i4 = 0.0;
         while state.i4 < 4.0 {
-            events.push(MapEvent::BloodOverlayFrame {
-                edge: state.i4,
-                frame,
-            });
             hide_edge(state, state.i4);
             state.i4 += 1.0;
         }
@@ -146,17 +159,19 @@ fn reset_blood_overlays(state: &mut State, input: &LoadInput, events: &mut Vec<M
             overlay.alpha = 0.0;
             overlay.visible = false;
         }
+        return Some(OverlayFrames { edges: 4.0, frame });
     } else if mode == 2.0 {
         state.i4 = 0.0;
         while state.i4 < 5.0 {
             hide_edge(state, state.i4);
-            events.push(MapEvent::BloodOverlayFrame {
-                edge: state.i4,
-                frame: mode,
-            });
             state.i4 += 1.0;
         }
+        return Some(OverlayFrames {
+            edges: 5.0,
+            frame: mode,
+        });
     }
+    None
 }
 
 /// The overlay clip `pb4`.
@@ -206,7 +221,18 @@ pub(crate) fn prepare(
     date_now: &mut dyn FnMut() -> f64,
     events: &mut Vec<MapEvent>,
 ) -> Result<f64, LoadError> {
-    reset_blood_overlays(state, input, events);
+    let frames = reset_blood_overlays(
+        state,
+        input.has_blood_overlays,
+        state.hurt_feedback.psychoblood_mode,
+    );
+    if let Some(OverlayFrames { edges, frame }) = frames {
+        let mut edge = 0.0;
+        while edge < edges {
+            events.push(MapEvent::BloodOverlayFrame { edge, frame });
+            edge += 1.0;
+        }
+    }
     fade_edges(state, input)?;
     state.boxestotal = 0.0;
     state.doorstotal = 0.0;

@@ -2,7 +2,7 @@
 //! JSON text hidden in the bits of the image's top left 16 by 128 pixels,
 //! read over defaults. The values are JavaScript values, so they are
 //! [`SkinValue`]s, with the conversions the callers apply to them.
-use crate::map_load::number_text::number_text;
+use crate::number_text::number_to_string;
 use crate::script_text::parse_float;
 use crate::script_value::string_to_number;
 use alloc::string::String;
@@ -67,7 +67,7 @@ impl SkinValue {
             Self::Null => String::from("null"),
             Self::Boolean(true) => String::from("true"),
             Self::Boolean(false) => String::from("false"),
-            Self::Number(number) => number_text(*number),
+            Self::Number(number) => number_to_string(*number),
             Self::Text(text) => text.clone(),
             Self::Array(elements) => {
                 let parts: Vec<String> = elements
@@ -195,7 +195,7 @@ pub fn skin_properties(pixels: &[u8]) -> SkinProperties {
     }
     for (_, value) in &mut entries {
         let number = parse_float(&value.to_text());
-        if value.to_text() == number_text(number) {
+        if value.to_text() == number_to_string(number) {
             *value = SkinValue::Number(number);
         }
     }
@@ -215,7 +215,7 @@ fn duration_total(entries: &[(String, SkinValue)], frames: &str, prefix: &str) -
     let count = lookup(entries, frames).to_number();
     let mut index = 0.0;
     while index < count {
-        let key = alloc::format!("{prefix}{}", number_text(index));
+        let key = alloc::format!("{prefix}{}", number_to_string(index));
         let duration = lookup(entries, &key);
         let addend = if duration.is_truthy() {
             duration

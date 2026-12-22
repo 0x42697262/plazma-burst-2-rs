@@ -1,0 +1,222 @@
+//! Hand-built checks of `effects_logic` (frame2.js:33002–33267): the
+//! frame step and release, the fire spark, the bubble and the following
+//! text. Each expected value is the original's arithmetic written out.
+#![cfg(feature = "physics")]
+#![expect(
+    clippy::float_cmp,
+    clippy::indexing_slicing,
+    clippy::field_reassign_with_default,
+    reason = "Hand-built states set field by field and compared exactly as the original computes"
+)]
+
+use pb2_game::atom::World;
+use pb2_game::contact::{Event, Events, Player, State};
+use pb2_game::effect::{EffectClass, EffectClip};
+use pb2_game::effects_logic::effects_logic;
+use pb2_game::integration::Water;
+use pb2_game::script_value::ScriptValue;
+
+/// The frame's time stamp.
+const TIME: f64 = 1234.0;
+
+/// A shown clip of `typ` with `total_frames` frames at (100, 50), as
+/// `effect` leaves it.
+fn clip(typ: f64, total_frames: Option<f64>) -> EffectClip {
+    EffectClip {
+        class: EffectClass::FireSpark,
+        typ,
+        float_frame: None,
+        rotation: 0.0,
+        scale_x: 1.0,
+        scale_y: 1.0,
+        alpha: 1.0,
+        blending: 1.0,
+        tint: None,
+        start: None,
+        framespeed: None,
+        life: 0.0,
+        position_horizontal: 100.0,
+        position_vertical: 50.0,
+        kind: 7.0,
+        frame_rate: 2.0,
+        tox: Some(3.0),
+        toy: Some(-1.0),
+        toang: Some(0.0),
+        total_frames,
+        attached: None,
+        text: None,
+        text_alpha: 1.0,
+        visible: true,
+        current_frame: 1.0,
+        has_expl: false,
+    }
+}
+
+/// Four effect slots with `slot` in slot 1, `GSPEED` 1, gravity 0.5.
+fn slots(slot: EffectClip) -> State {
+    let mut state = State::default();
+    state.maxef = 4.0;
+    state.gspeed = 1.0;
+    state.gravity = 0.5;
+    state.ef = vec![None, Some(slot), None];
+    state
+}
+
+/// The clip in slot 1, or a removed clip where the slot is empty.
+fn shown(state: &State) -> EffectClip {
+    state.ef[1].clone().unwrap_or_else(|| EffectClip {
+        visible: false,
+        ..clip(0.0, None)
+    })
+}
+
+#[test]
+fn a_fire_spark_flies_steps_a_frame_and_samples() {
+    let mut state = slots(EffectClip {
+        life: 0.5,
+        ..clip(3.0, Some(30.0))
+    });
+    let mut events = Events::default();
+    assert_eq!(
+        effects_logic(&mut state, &World::default(), &mut events, TIME),
+        Some(())
+    );
+    let spark = shown(&state);
+    assert_eq!(spark.life, 1.5);
+    assert_eq!(spark.current_frame, 2.0);
+    assert_eq!(spark.position_horizontal, 103.0);
+    assert_eq!(spark.position_vertical, 49.0);
+    assert_eq!(spark.toy, Some(-1.0 + 0.5));
+    assert_eq!(
+        events.0,
+        vec![
+            Event::EffectFrame(1.0, 2.0),
+            Event::InterpolateEffect(1.0, TIME)
+        ]
+    );
+    assert_eq!(state.loop_index, 4.0);
+    assert_eq!(state.i2, 0.0);
+}
+
+#[test]
+fn a_clip_past_its_last_frame_ends_and_is_released() {
+    let mut state = slots(EffectClip {
+        life: 15.0,
+        ..clip(3.0, Some(30.0))
+    });
+    let mut events = Events::default();
+    assert_eq!(
+        effects_logic(&mut state, &World::default(), &mut events, TIME),
+        Some(())
+    );
+    assert_eq!(state.ef[1], None);
+    assert_eq!(
+        events.0,
+        vec![Event::EffectEndReached(1.0), Event::RemoveEffect(1.0)]
+    );
+}
+
+#[test]
+fn a_frame_count_from_a_sprite_sheet_is_not_translated() {
+    let mut state = slots(EffectClip {
+        life: 1.0,
+        ..clip(3.0, None)
+    });
+    let mut events = Events::default();
+    assert_eq!(
+        effects_logic(&mut state, &World::default(), &mut events, TIME),
+        None
+    );
+}
+
+#[test]
+fn a_fire_spark_in_water_is_released_and_one_on_a_box_stops() {
+    let mut state = slots(clip(3.0, Some(30.0)));
+    state.watertotal = 1.0;
+    let mut world = World::default();
+    world.water = Water {
+        wax: vec![0.0],
+        way: vec![0.0],
+        waw: vec![200.0],
+        wah: vec![200.0],
+        wa_friction: vec![ScriptValue::Boolean(true)],
+        wadamage: vec![0.0],
+    };
+    let mut events = Events::default();
+    assert_eq!(
+        effects_logic(&mut state, &world, &mut events, TIME),
+        Some(())
+    );
+    assert_eq!(state.ef[1], None);
+    assert_eq!(events.0, vec![Event::RemoveEffect(1.0)]);
+
+    let mut state = slots(clip(3.0, Some(30.0)));
+    state.spatial.boxx = vec![0.0];
+    state.spatial.boxy = vec![0.0];
+    state.spatial.boxw = vec![200.0];
+    state.spatial.boxh = vec![200.0];
+    state.spatial.near_box_bsp_stepsize = 1000.0;
+    state.spatial.near_box_bsp_width = 1.0;
+    state.spatial.near_box_bsp_height = 1.0;
+    state.spatial.near_box_bsp = vec![vec![vec![0]]];
+    let mut events = Events::default();
+    assert_eq!(
+        effects_logic(&mut state, &World::default(), &mut events, TIME),
+        Some(())
+    );
+    let spark = shown(&state);
+    assert_eq!((spark.tox, spark.toy), (Some(0.0), Some(0.0)));
+    assert!(!state.ok);
+    assert_eq!(state.i2, 0.0);
+}
+
+#[test]
+fn a_bubble_out_of_water_is_released_after_its_draw() {
+    let mut state = slots(clip(2.0, Some(30.0)));
+    state.draws.push_back(0.75);
+    let mut events = Events::default();
+    assert_eq!(
+        effects_logic(&mut state, &World::default(), &mut events, TIME),
+        Some(())
+    );
+    assert_eq!(state.ef[1], None);
+    assert!(state.draws.is_empty());
+    assert_eq!(events.0, vec![Event::RemoveEffect(1.0)]);
+}
+
+#[test]
+fn a_text_eases_toward_its_characters_head() {
+    let mut text = clip(6.0, Some(90.0));
+    text.attached = Some(0.0);
+    text.text = Some("hello".into());
+    let mut state = slots(text);
+    let mut world = World::default();
+    world.atoms.ax = vec![160.0];
+    world.atoms.ay = vec![90.0];
+    world.mens = vec![Player {
+        b_head_start: 0.0,
+        ..Player::default()
+    }];
+    let mut events = Events::default();
+    assert_eq!(
+        effects_logic(&mut state, &world, &mut events, TIME),
+        Some(())
+    );
+    let text = shown(&state);
+    assert_eq!(text.position_horizontal, (160.0 + 100.0 * 5.0) / 6.0);
+    assert_eq!(text.position_vertical, (60.0 + 50.0 * 5.0) / 6.0);
+    assert_eq!(text.alpha, 1.0);
+    assert_eq!(events.0, vec![Event::InterpolateEffect(1.0, TIME)]);
+}
+
+#[test]
+fn a_text_for_a_missing_character_throws() {
+    let mut text = clip(6.0, Some(90.0));
+    text.attached = Some(3.0);
+    let mut state = slots(text);
+    let mut events = Events::default();
+    assert_eq!(
+        effects_logic(&mut state, &World::default(), &mut events, TIME),
+        None
+    );
+}

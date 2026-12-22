@@ -8,8 +8,8 @@ use crate::map_load::events::MapEvent;
 use crate::map_load::first_pass::custom_image::{find_or_request_skin_image, parse_hexadecimal};
 use crate::map_load::first_pass::skin_properties::{SkinProperties, SkinValue};
 use crate::map_load::level::{Level, MapText};
-use crate::map_load::number_text::number_text;
 use crate::map_load::voices::{assign_voice, voice};
+use crate::number_text::number_to_string;
 use crate::script_text::{after_first_unit, parse_int};
 use alloc::format;
 use alloc::string::String;
@@ -475,7 +475,7 @@ pub fn custom_character_loaded(
         .characters
         .get_mut(index)
         .ok_or(LoadError::Unrepresentable(9211))?;
-    let expected = CharacterValue::Text(format!("c{}", number_text(id)));
+    let expected = CharacterValue::Text(format!("c{}", number_to_string(id)));
     if expected != character_value(player) {
         return Ok(());
     }

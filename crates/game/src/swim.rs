@@ -23,7 +23,7 @@ const MULTIPLAYER_STROKE: f64 = 1.0;
 /// Game mode `$ММ.$рocoТ`.
 ///
 /// Original: `$ММ.$рocoТ`, game/scripts/libs/flash.js:38–38
-const TEAM_MODE: f64 = 2.0;
+pub(crate) const TEAM_MODE: f64 = 2.0;
 
 /// Share of the stroke on a diagonal, the original's four digits of
 /// one over the square root of 2.

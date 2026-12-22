@@ -2,7 +2,7 @@
 //! as a number.
 use crate::map_load::LoadError;
 use crate::map_load::level::{Level, MapText};
-use crate::map_load::number_text::number_text;
+use crate::number_text::number_to_string;
 use crate::region::UseTarget;
 use crate::script_text::{parse_int, starts_with_unit};
 use alloc::string::String;
@@ -41,7 +41,7 @@ pub(crate) fn decode_uid(
 /// Original: `$cIсA1`, game/scripts/frame2.js:10421–10443
 pub(crate) fn decode_use_target(level: &Level, value: &UseTarget) -> UseTarget {
     let text = match value {
-        UseTarget::Index(number) => number_text(*number),
+        UseTarget::Index(number) => number_to_string(*number),
         UseTarget::Name(text) => text.clone(),
     };
     decode_uid_text(level, text)
@@ -63,7 +63,7 @@ fn decode_uid_text(level: &Level, text: String) -> UseTarget {
         };
     }
     let number = parse_int(&text);
-    if number_text(number) == text {
+    if number_to_string(number) == text {
         return UseTarget::Index(number);
     }
     UseTarget::Name(text)

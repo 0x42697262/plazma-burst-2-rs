@@ -11,8 +11,9 @@ use crate::map_load::attributes::Attributes;
 use crate::map_load::events::MapEvent;
 use crate::map_load::gun::{GunParams, make_gun_by_class};
 use crate::map_load::level::{ClipRef, Level, MapText};
-use crate::map_load::number_text::number_text;
 use crate::map_load::{LoadError, LoadInput};
+use crate::number_text::number_to_string;
+use crate::respawn::Respawn;
 use crate::script_text::utf16_length;
 use crate::script_value::ScriptValue;
 use crate::weapon::changed_gun;
@@ -107,10 +108,10 @@ pub(crate) fn add_info(
         colors.acid = concatenated(&value, 11960)?;
     }
     if mark.is("watertitle") {
-        level.water_title = concatenated(&value, 11964)?;
+        state.tooltip.water_name = Some(concatenated(&value, 11964)?);
     }
     if mark.is("acidtitle") {
-        level.acid_name = concatenated(&value, 11968)?;
+        state.tooltip.acid_name = Some(concatenated(&value, 11968)?);
     }
     if mark.is("sky") {
         level.sky_frame = sky_frame(value.parse_int());
@@ -122,8 +123,8 @@ pub(crate) fn add_info(
     if mark.is("gravity") {
         state.gravity = value.parse_float();
     }
-    apply_modes(state, world, level, (&mark, &value), events)?;
-    apply_counts(level, &mark, &value)?;
+    apply_modes(state, world, (&mark, &value), events)?;
+    apply_counts(&mut state.respawn, level, (&mark, &value))?;
     apply_switches(state, level, &mark);
     if !state.mp_mode {
         add_hero_guns(state, world, level, input, attributes, events)?;
@@ -171,7 +172,6 @@ fn concatenated(value: &MapText, line: u32) -> Result<String, LoadError> {
 fn apply_modes(
     state: &mut State,
     world: &mut World,
-    level: &mut Level,
     (mark, value): (&MapText, &MapText),
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
@@ -180,7 +180,7 @@ fn apply_modes(
         events.push(MapEvent::CasualShown);
     }
     if mark.is("nobase") {
-        level.no_base = true;
+        state.sound_mix.no_wind = true;
     }
     if mark.is("game2") {
         state.plazma_game = false;
@@ -246,18 +246,22 @@ fn game_scale(value: &MapText) -> f64 {
 /// As [`number_limited`].
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:12034–12050
-fn apply_counts(level: &mut Level, mark: &MapText, value: &MapText) -> Result<(), LoadError> {
+fn apply_counts(
+    respawn: &mut Respawn,
+    level: &mut Level,
+    (mark, value): (&MapText, &MapText),
+) -> Result<(), LoadError> {
     if mark.is("he_nades_count") {
-        level.mp_start_grenades_count = js_max(0.0, number_limited(value)?);
-        level.mxnds1 += level.mp_start_grenades_count;
+        respawn.mp_start_grenades_count = js_max(0.0, number_limited(value)?);
+        level.mxnds1 += respawn.mp_start_grenades_count;
     }
     if mark.is("port_nades_count") {
-        level.mp_start_grenades_port_count = js_max(0.0, number_limited(value)?);
-        level.mxnds2 += level.mp_start_grenades_port_count;
+        respawn.mp_start_grenades_port_count = js_max(0.0, number_limited(value)?);
+        level.mxnds2 += respawn.mp_start_grenades_port_count;
     }
     if mark.is("sh_nades_count") {
-        level.mp_start_grenades_sh_count = js_max(0.0, number_limited(value)?);
-        level.mxnds3 += level.mp_start_grenades_sh_count;
+        respawn.mp_start_grenades_sh_count = js_max(0.0, number_limited(value)?);
+        level.mxnds3 += respawn.mp_start_grenades_sh_count;
     }
     Ok(())
 }
@@ -278,7 +282,7 @@ fn number_limited(value: &MapText) -> Result<f64, LoadError> {
     if number > LIMIT {
         return Ok(LIMIT);
     }
-    let own_text = number_text(number);
+    let own_text = number_to_string(number);
     let is_own_text = value.is(&own_text);
     if !is_own_text {
         let length = match value {

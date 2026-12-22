@@ -102,7 +102,8 @@ fn rope_links_its_ten_atoms_from_both_ends() -> Result<(), LoadError> {
         ])
     );
     let vehicle = world.vehicles.first().ok_or(LoadError::Thrown(0))?;
-    assert_eq!(vehicle.b_c9.to_bits(), 9.0_f64.to_bits());
+    let [_, .., tenth] = vehicle.rope_atoms;
+    assert_eq!(tenth.to_bits(), 9.0_f64.to_bits());
     assert_eq!(vehicle.resttim.to_bits(), 0.0_f64.to_bits());
     Ok(())
 }
@@ -122,15 +123,19 @@ fn crate_draws_forty_numbers_and_hides_its_pieces() -> Result<(), LoadError> {
     assert_eq!(state.atotal.to_bits(), 5.0_f64.to_bits());
     assert_eq!(world.chains.chtotal.to_bits(), 10.0_f64.to_bits());
     let record = level.vehicles.first().ok_or(LoadError::Thrown(0))?;
-    assert_eq!(record.frame.to_bits(), 1.0_f64.to_bits());
-    assert_eq!(record.crate_pieces.len(), 10);
-    for piece in &record.crate_pieces {
+    assert_eq!(bits(&record.crate_piece_frames), bits(&[3.0; 10]));
+    let vehicle = world.vehicles.first().ok_or(LoadError::Thrown(0))?;
+    assert_eq!(vehicle.current_frame.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(vehicle.debris_count.to_bits(), 10.0_f64.to_bits());
+    assert_eq!(vehicle.debris.len(), 10);
+    assert!(vehicle.debris_atoms.is_empty());
+    assert_eq!(vehicle.corners.map(|corner| corner.is_some()), [true; 4]);
+    for piece in &vehicle.debris {
         assert!(!piece.visible);
         assert_eq!(piece.position_horizontal.to_bits(), 15.0_f64.to_bits());
         assert_eq!(piece.rotation.to_bits(), 270.0_f64.to_bits());
-        assert_eq!(piece.frame.to_bits(), 3.0_f64.to_bits());
+        assert_eq!(piece.alpha.to_bits(), 1.0_f64.to_bits());
     }
-    let vehicle = world.vehicles.first().ok_or(LoadError::Thrown(0))?;
     assert_eq!(vehicle.side.to_bits(), 1.0_f64.to_bits());
     assert_eq!(vehicle.grabtim.to_bits(), 10.0_f64.to_bits());
     Ok(())

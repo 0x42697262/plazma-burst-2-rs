@@ -124,23 +124,23 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:40476–40520
 ///
 /// # Incomplete
-/// The kinds other than the ledge are not translated: kind 0,
-/// frame2.js:38776–38963, kind 1, 38964–39366, kind 2, 39367–39498, kind
-/// 3, 39499–39722, kinds 4 and 7, 39723–39920, and kind 5, 39921–40147.
-/// Where a vehicle of one of them runs this returns `None`; so does the
-/// health fix of multiplayer (38768–38774), whose vehicles would run.
+/// The health fix of multiplayer (38768–38774) is not translated: in
+/// multiplayer a vehicle that runs returns `None`. `clock` is
+/// `getTimer()`, which the explosions of a destroyed car (38850), walker
+/// (39068), drone or corvette (39906–39908) read.
 pub fn update_vehicles(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
     locals: &mut FrameLocals,
     frame_time: f64,
+    clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     let mut index = 0.0;
     locals.loop_index = Some(index);
     while index < state.vehiclestotal {
         if vehicle(world, index)?.io {
-            update_vehicle(state, world, events, locals, index, frame_time)?;
+            update_vehicle(state, world, events, locals, index, frame_time, clock)?;
         }
         index += 1.0;
         locals.loop_index = Some(index);
@@ -163,6 +163,7 @@ fn update_vehicle(
     locals: &mut FrameLocals,
     index: f64,
     frame_time: f64,
+    clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     let mut shown = false;
     let current = vehicle(world, index)?;
@@ -184,7 +185,7 @@ fn update_vehicle(
         if state.mp_mode {
             return None;
         }
-        run_kind(state, world, events, locals, index)?;
+        run_kind(state, world, events, locals, index, clock)?;
         let current = vehicle(world, index)?;
         events.push(Event::UpdateVehicleHealthBar(
             index,
@@ -205,9 +206,13 @@ fn update_vehicle(
     Some(())
 }
 
-/// The logic of the vehicle's kind.
+/// The logic of the vehicle's kind, tested in the original's order: the
+/// car and the walker each by their own `if`, then one chain from the
+/// capsule to the ledge.
 ///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40147–40148
+/// `clock` is `getTimer()`, which the kinds' explosions read.
+///
+/// Original: block in `$cHIIH`, game/scripts/frame2.js:38776–40148
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the kind loosely, both numbers"
@@ -218,15 +223,27 @@ fn run_kind(
     events: &mut Events,
     locals: &mut FrameLocals,
     index: f64,
+    clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
+    let mut timer = || Some(clock());
+    if vehicle(world, index)?.typ == 0.0 {
+        crate::vehicle_kinds::car::update_car(state, world, events, locals, index, &mut timer)?;
+    }
+    if vehicle(world, index)?.typ == 1.0 {
+        crate::vehicle_kinds::walker::update_walker(
+            state, world, events, locals, index, &mut timer,
+        )?;
+    }
     let kind = vehicle(world, index)?.typ;
-    if kind == 0.0 || kind == 1.0 || kind == 2.0 || kind == 3.0 || kind == 4.0 || kind == 7.0 {
-        return None;
-    }
-    if kind == 5.0 {
-        return None;
-    }
-    if kind == LEDGE {
+    if kind == 2.0 {
+        crate::vehicle_kinds::capsule::update_capsule(state, world, events, locals, index)?;
+    } else if kind == 3.0 {
+        crate::vehicle_kinds::gun_box::update_gun_box(state, world, events, locals, index)?;
+    } else if kind == 4.0 || kind == 7.0 {
+        crate::vehicle_kinds::drone::update_drone(state, world, events, locals, index, &mut timer)?;
+    } else if kind == 5.0 {
+        crate::vehicle_kinds::rope::update_rope(state, world, events, locals, index)?;
+    } else if kind == LEDGE {
         update_ledge(state, world, events, locals, index)?;
     }
     Some(())

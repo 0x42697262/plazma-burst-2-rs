@@ -87,6 +87,26 @@ const barrelCallees = [17546, 17934, 6990, 7191, 7128, 17097, 31080, 31028, 3105
  */
 const debrisProperties = ["visible", ...[...Array(10).keys()].flatMap(piece => ["g" + piece, "b_g" + piece])];
 
+/**
+ * The cursor object `myCursor` (game/scripts/ui.js:424–553) answers
+ * `currentFrame`, `x` and `y` through getters: record the data behind
+ * them, its frame `$1opOMН` and its clip `_sprite`.
+ */
+const cursorProperties = ["$1opOMН", "_sprite"];
+
+/**
+ * The chat lines `item0` to `item10` of the chat clip, which the chat
+ * names by a computed key (frame2.js:41893).
+ */
+const chatProperties = [...Array(11).keys()].map(line => "item" + line);
+
+/**
+ * A clip's `visible` and a text's `htmlText` are getters over the data
+ * fields `_visible` and `_htmlText` (game/scripts/flash.js:622–625,
+ * 2153–2156).
+ */
+const displayFields = ["_visible", "_htmlText"];
+
 const scopes = {
   /**
    * The game loop onEnterFrame (frame2.js:38276) with its small callees
@@ -100,7 +120,9 @@ const scopes = {
    * (41202, before 41266), the thrown grenade (41362, before 41527), the end of the world
    * step with get_fps (41527, before 41607), the multiplayer player (41607, before 41628),
    * the simulation timer (41628, before 41654), the cursor and tooltips (41654, before 41890),
-   * and the chat (41890, before 41983); get_fps (5535) is a root too. The hint and the
+   * and the chat (41890, before 41983); get_fps (5535) is a root too, and since
+   * target/scenes-frame-tail damage_sound_logic (4453) and handle_respawn_and_level_end
+   * (42163); update_gravitator_vol (43213) reads values the sampler cannot. The hint and the
    * sounds after it name sound objects of sounds.js that the page never defines, which
    * the sampler cannot read. hurt_barrel (17546) and
    * physics_explosion_no_sprite (17097) also record the globals of
@@ -108,9 +130,12 @@ const scopes = {
    */
   frame: {
     roots: [38276, 17918, 17850, 17868, 5415, 19570, 18019, 14786, 14742, 17490, 17439, 17546,
-      17097, 5535],
+      17097, 5535, 4453, 42163],
     rootCallees: { 17546: barrelCallees, 17097: barrelCallees },
-    extraProperties: { 17546: debrisProperties, 17097: debrisProperties, 41110: debrisProperties },
+    extraProperties: { 17546: debrisProperties, 17097: debrisProperties, 41110: debrisProperties,
+      38276: [...cursorProperties, ...chatProperties],
+      41654: [...cursorProperties, ...displayFields],
+      41890: [...chatProperties, ...displayFields] },
     follows: [],
     blocks: [[38282, [38300]], [38300, [38393]], [38395, [38460]],
       [38504, [38655], [5415, 23593]], [38655, [38754], [6896]],

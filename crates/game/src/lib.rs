@@ -225,7 +225,43 @@ pub mod frame_tail;
 
 #[cfg(feature = "physics")]
 pub mod crosshair;
+
+#[cfg(feature = "physics")]
+pub mod tooltip;
+
+#[cfg(feature = "physics")]
+pub mod vehicle_kinds;
+
+#[cfg(feature = "physics")]
+pub mod chat;
+
+#[cfg(feature = "physics")]
+pub mod flakes;
+
+#[cfg(feature = "physics")]
+pub mod effects_logic;
+
+#[cfg(feature = "physics")]
+pub mod door_logic;
+
+#[cfg(feature = "physics")]
+pub mod hint;
+
+#[cfg(feature = "physics")]
+pub mod gravitator_sound;
+
+#[cfg(feature = "physics")]
+pub mod hit_sound;
+
+#[cfg(feature = "physics")]
+pub mod frame_close;
+#[cfg(feature = "physics")]
+pub mod respawn;
 pub mod script_text;
+
+pub mod gun_name;
+
+pub mod number_text;
 
 #[cfg(feature = "physics")]
 pub mod map_xml;

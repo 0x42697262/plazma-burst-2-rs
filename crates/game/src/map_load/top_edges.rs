@@ -260,7 +260,7 @@ pub(crate) fn draw_top_edges(
                         left: own.left,
                         top: own.top,
                     };
-                    draw_drift(state, world, &mut level.lighting, (edge, length), events)?;
+                    draw_drift(state, world, (edge, length), events)?;
                 }
                 state.i2 += length - 1.0;
             }

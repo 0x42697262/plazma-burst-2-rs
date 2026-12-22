@@ -1933,6 +1933,9 @@ fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
         attached: clip_number(recorded, "attached")?,
         text: None,
         text_alpha: 1.0,
+        visible: true,
+        current_frame: 1.0,
+        has_expl: false,
     };
     for key in recorded.as_object().ok_or("clip")?.keys() {
         let known = [

@@ -37,7 +37,6 @@ pub mod light_sprites;
 pub mod lighting;
 pub mod lightmap;
 pub mod lights_setup;
-pub mod number_text;
 pub mod prologue;
 pub mod second_pass;
 pub mod snow;

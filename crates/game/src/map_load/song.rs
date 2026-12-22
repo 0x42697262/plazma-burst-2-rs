@@ -7,8 +7,8 @@ use crate::map_load::attributes::Attributes;
 use crate::map_load::events::MapEvent;
 use crate::map_load::first_pass::push_synonym;
 use crate::map_load::level::{Level, MapText};
-use crate::map_load::number_text::number_text;
 use crate::map_load::uid::decode_uid;
+use crate::number_text::number_to_string;
 use crate::region::UseTarget;
 use alloc::format;
 use alloc::string::String;
@@ -156,7 +156,7 @@ fn custom_song_register(
         let last = url.rsplit(PATH_SEPARATOR).next().unwrap_or_default();
         let draw = state.random().ok_or(LoadError::Unrepresentable(800))?;
         let (cache, separator) = NEWGROUNDS_CACHE;
-        let request = format!("{cache}{last}{separator}{}", number_text(draw));
+        let request = format!("{cache}{last}{separator}{}", number_to_string(draw));
         events.push(MapEvent::SongRequest(request));
     } else {
         return Err(LoadError::Thrown(869));

@@ -6,7 +6,7 @@ pub mod kinds;
 #[cfg(test)]
 mod tests;
 
-use crate::atom::{Vehicle, World, slot};
+use crate::atom::{BarrelClip, Vehicle, World, slot};
 use crate::contact::State;
 use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
@@ -68,6 +68,10 @@ pub struct VehicleClip {
     /// `tox` and `toy`, which the first pass sets (frame2.js:11409–11410);
     /// `None` while `undefined`, as on a hand holder.
     pub speed: Option<(f64, f64)>,
+    /// `$Т1cоO1`, which a crate clip's assembly sets to its number of
+    /// pieces (game/scripts/spritesheets.js:1886); NaN while `undefined`,
+    /// as on every other clip.
+    pub debris_count: f64,
     /// The pieces of a crate clip's assembly; empty for other clips.
     pub crate_pieces: Vec<CratePiece>,
     /// The named part clips of its assembly, in `addChild` order.
@@ -92,6 +96,7 @@ pub(crate) fn create_vehicle(
     let clip = VehicleClip {
         position: place,
         speed: None,
+        debris_count: f64::NAN,
         crate_pieces: Vec::new(),
         parts: Vec::new(),
     };
@@ -101,15 +106,12 @@ pub(crate) fn create_vehicle(
 /// Make the vehicle `kind` facing `side` from `clip`, as
 /// `vehicles[vehiclestotal]`, and count it.
 ///
-/// `idd`, `dead`, `master`, the weapons, `side`, `ecosystem`, `io`,
-/// `nick`, `voice_channel` and `shown` are set by 15160–15179 for every
-/// kind; `gotoAndStop(2)` (15162) runs a crate clip's frame logic, which
-/// shows its pieces (game/scripts/spritesheets.js:1894–1900). `hea`,
-/// `hmax`, `attached`, `resttim` and the atoms and constraints are
-/// `undefined`, here NaN, until a kind's branch sets them; `riders`
-/// (`$TIcоAe`) is `undefined` for every kind but the hand holder (15509)
-/// and is modeled as empty. A kind that no branch tests, the first
-/// pass's -1 for an unknown model, runs only the common code.
+/// [`new_vehicle`] lists what 15160–15179 set for every kind;
+/// `gotoAndStop(2)` (15162) runs a crate clip's frame logic, which shows
+/// its pieces (game/scripts/spritesheets.js:1894–1900). `nick` and
+/// `voice_channel` are in the [`VehicleRecord`]. A kind that no branch
+/// tests, the first pass's -1 for an unknown model, runs only the common
+/// code.
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where a jeep's clip has no wheel clips;
@@ -130,20 +132,30 @@ pub(crate) fn create_vehicle_from_clip(
     let index = state.vehiclestotal;
     let at = slot(index).ok_or(LoadError::Unrepresentable(15161))?;
     let mut record = VehicleRecord {
-        frame: 2.0,
-        weapons: [-1.0; 3],
         nickname: String::new(),
         voice_channel_null: true,
         holder_methods: false,
         tox: clip.speed.map(|(tox, _)| tox),
         toy: clip.speed.map(|(_, toy)| toy),
-        crate_pieces: clip.crate_pieces,
+        crate_piece_frames: clip.crate_pieces.iter().map(|piece| piece.frame).collect(),
         parts: clip.parts,
     };
-    for piece in &mut record.crate_pieces {
+    let mut vehicle = new_vehicle(index, kind, side, clip.position);
+    vehicle.debris_count = clip.debris_count;
+    vehicle.debris = clip
+        .crate_pieces
+        .iter()
+        .map(|piece| BarrelClip {
+            position_horizontal: piece.position_horizontal,
+            position_vertical: piece.position_vertical,
+            rotation: piece.rotation,
+            alpha: NEW_CLIP_ALPHA,
+            visible: piece.visible,
+        })
+        .collect();
+    for piece in &mut vehicle.debris {
         piece.visible = true;
     }
-    let mut vehicle = new_vehicle(index, kind, side, clip.position);
     let owner = state.owner_base_vehicles + index;
     let mut assembly = Assembly {
         state: &mut *state,
@@ -188,21 +200,67 @@ pub(crate) fn create_vehicle_from_clip(
     Ok(())
 }
 
-/// The vehicle as 15160–15179 leave it: the properties every kind sets,
-/// `x` and `y` from its maker, and NaN for every property still
-/// `undefined`.
+/// The opacity of a clip its maker has not changed, `this.alpha=1` in
+/// the clip's constructor: `create_vehicle` never sets the vehicle's
+/// `alpha`, nor the assembly its crate pieces'.
+///
+/// Original: `MovieClip`, game/scripts/flash.js:695–695
+const NEW_CLIP_ALPHA: f64 = 1.0;
+
+/// `-1`, no gun, in `wep0`, `wep1` and `wep2`.
+///
+/// Original: literal in `$lTHМTM`, game/scripts/frame2.js:15167–15169
+const NO_GUN: f64 = -1.0;
+
+/// `-1`, no driver, in `master`.
+///
+/// Original: literal in `$lTHМTM`, game/scripts/frame2.js:15166–15166
+const NO_MASTER: f64 = -1.0;
+
+/// The frame `gotoAndStop(2)` shows before a kind's branch runs.
+///
+/// Original: literal in `$lTHМTM`, game/scripts/frame2.js:15162–15162
+const FIRST_FRAME: f64 = 2.0;
+
+/// The vehicle as 15160–15179 leave it, before a kind's branch.
+///
+/// Set there: `idd` (`$MeсНе`, 15160), `current_frame` 2
+/// (`gotoAndStop(2)`, 15162), `typ` (`$eрlсe`, 15164), `dead`
+/// (`$оeoТе`) false (15165), `master` -1 (15166), `wep0`, `wep1` and
+/// `wep2` -1 (15167–15169), `side` (15171), `ecosystem` false (15173),
+/// `io` true (15174) and `shown` (`$peрНo`) true (15179). `x` and `y`
+/// are the clip's, set by its maker (frame2.js:11407–11408 for the first
+/// pass), and `alpha` is the new clip's 1 (game/scripts/flash.js:695).
+///
+/// `undefined` until a kind's branch sets it, modeled as main's tick
+/// code reads it: NaN for the numbers `hea`, `hmax`, `attached`,
+/// `resttim`, `lastgun` (set only by `put_in_car`, 14758), the atoms,
+/// `ch_cross`, `ch_cross2`, `ch_legs`, `corners2`, `ch_t`,
+/// `rope_atoms`, the walker's state, `grabtim` and `grab_position`
+/// (`$ОI0eOО`, set by the rope's tick, 39959); `None` for each of
+/// `corners`. `b_c` is NaN for `undefined`, so `b_c_undefined`, which
+/// only a dead box sets (39540), is false. `riders` (`$TIcоAe`) is
+/// `undefined` for every kind but the hand holder (15509) and is
+/// modeled as empty. `debris_count`, `debris` and `debris_atoms` are the
+/// clip's (see [`create_vehicle_from_clip`]); no debris atom exists
+/// before a box breaks, so `debris_atoms` is empty.
 fn new_vehicle(index: f64, kind: f64, side: f64, place: (f64, f64)) -> Vehicle {
     Vehicle {
         idd: index,
+        current_frame: FIRST_FRAME,
         typ: kind,
         dead: false,
-        master: -1.0,
+        master: NO_MASTER,
+        wep0: NO_GUN,
+        wep1: NO_GUN,
+        wep2: NO_GUN,
         side,
         ecosystem: false,
         io: true,
         shown: true,
         position_horizontal: place.0,
         position_vertical: place.1,
+        alpha: NEW_CLIP_ALPHA,
         hea: f64::NAN,
         hmax: f64::NAN,
         attached: f64::NAN,
@@ -210,6 +268,7 @@ fn new_vehicle(index: f64, kind: f64, side: f64, place: (f64, f64)) -> Vehicle {
         lastgun: f64::NAN,
         riders: Vec::new(),
         b_c: f64::NAN,
+        b_c_undefined: false,
         b_c1: f64::NAN,
         b_c2: f64::NAN,
         b_c3: f64::NAN,
@@ -220,35 +279,13 @@ fn new_vehicle(index: f64, kind: f64, side: f64, place: (f64, f64)) -> Vehicle {
         b_p1: f64::NAN,
         b_p2: f64::NAN,
         b_p3: f64::NAN,
-        b_lt: f64::NAN,
-        b_rt: f64::NAN,
-        b_lb: f64::NAN,
-        b_rb: f64::NAN,
-        b_lt2: f64::NAN,
-        b_rt2: f64::NAN,
-        b_lb2: f64::NAN,
-        b_rb2: f64::NAN,
-        b_c0: f64::NAN,
-        b_c4: f64::NAN,
-        b_c5: f64::NAN,
-        b_c6: f64::NAN,
-        b_c7: f64::NAN,
-        b_c8: f64::NAN,
-        b_c9: f64::NAN,
+        corners: [None; 4],
+        corners2: [f64::NAN; 4],
+        rope_atoms: [f64::NAN; 7],
         ch_cross: f64::NAN,
         ch_cross2: f64::NAN,
-        ch_leg1upper: f64::NAN,
-        ch_leg1lower: f64::NAN,
-        ch_leg2upper: f64::NAN,
-        ch_leg2lower: f64::NAN,
-        ch_t0: f64::NAN,
-        ch_t1: f64::NAN,
-        ch_t2: f64::NAN,
-        ch_t3: f64::NAN,
-        ch_t4: f64::NAN,
-        ch_t5: f64::NAN,
-        ch_t6: f64::NAN,
-        ch_t7: f64::NAN,
+        ch_legs: [f64::NAN; 4],
+        ch_t: [f64::NAN; 8],
         move_state: f64::NAN,
         move_height: f64::NAN,
         jump_state: f64::NAN,
@@ -256,5 +293,9 @@ fn new_vehicle(index: f64, kind: f64, side: f64, place: (f64, f64)) -> Vehicle {
         corpse_h: f64::NAN,
         deadtim: f64::NAN,
         grabtim: f64::NAN,
+        grab_position: f64::NAN,
+        debris_count: f64::NAN,
+        debris: Vec::new(),
+        debris_atoms: Vec::new(),
     }
 }
