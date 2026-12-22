@@ -364,7 +364,7 @@ fn gravitators_and_music_mix() {
     );
     let left = 600.0 / pb2_game::explosion::dist3_dm(0.0, 0.0, 600.0);
     let right = 600.0 / pb2_game::explosion::dist3_dm(600.0, 0.0, 600.0);
-    assert_eq!(state.sound_mix.smod, left);
+    assert_eq!(state.sound_mix.smod, Some(left));
     assert_eq!(state.xx, (right * 0.5) * (0.75 * 0.5));
     assert_eq!(state.xx2, (left * 0.5) * (0.75 * 0.5));
     assert_eq!(state.yy, 0.0);
