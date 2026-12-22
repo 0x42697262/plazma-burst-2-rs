@@ -3,8 +3,13 @@
 //! The loop body is split into private functions, one per contiguous
 //! block of the original, each citing its line range. Locals the original
 //! declares with `var` anywhere in the function live in [`Frame`], because
-//! they keep their values from one player to the next.
+//! they keep their values from one player to the next. Every line of the
+//! function is translated; only the trigger runner `$pАTIТ`
+//! (game/scripts/actions.js:47–6504) it calls is not, see
+//! [`player_logic`].
 use crate::alert::{alerted, make_happy};
+use crate::antigravity::Separation;
+use crate::appearance::update_appearance;
 use crate::atom::{World, element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::bone::{NetworkPull, turn_mp_bone2, verift_mp};
@@ -130,6 +135,10 @@ struct Frame {
     /// (36311), read at 36937 and 37312 by the same player. Set before
     /// those reads on every path that reaches them.
     water_friction: ScriptValue,
+    /// The locals `dx`, `dy` and `$cТеМM` of the antigravity field (`var`
+    /// at frame2.js:37664–37666 and 37700–37702), written before every
+    /// read in the same pass.
+    separation: Separation,
 }
 
 impl Frame {
@@ -149,6 +158,7 @@ impl Frame {
             effect_index: ScriptValue::Undefined,
             was_firing: false,
             water_friction: ScriptValue::Undefined,
+            separation: Separation::default(),
         }
     }
 }
@@ -166,17 +176,17 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 }
 
 /// Update every player in slot order. `None` where the original would
-/// throw on a missing object.
+/// throw on a missing object. `date_now` is the value of `getTimer()`,
+/// which is `Date.now()` (flash.js:3625); `tick_time` is the function's
+/// argument `$оIeHeТ`, the `Date.now()` its caller took at the start of
+/// the frame (frame2.js:38302) and passes on (38489), which only the
+/// character redraw reads (37495).
 ///
 /// # Incomplete
-/// Not translated yet: frame2.js:37485–37835 (the display tail after the
-/// living branch), and the trigger
-/// executor `$pАTIТ` (game/scripts/actions.js:47–6504), which a region
-/// would run at frame2.js:33818, a death at 35405 and a gun's `onshot` at
-/// 35540. Each visible player runs lines 33276–37484 and then nothing
-/// further; a region, a death or a shot that would run a trigger makes
-/// this return `None`. `date_now` is the value of `getTimer()`, which is
-/// `Date.now()` (flash.js:3625).
+/// Only the trigger runner `$pАTIТ` (game/scripts/actions.js:47–6504) is
+/// not translated. Where the original runs it, from a region
+/// (frame2.js:33818), a death (35405) or a gun's `onshot` (35540), this
+/// returns `None`.
 ///
 /// Original: `$0Мpеol`, game/scripts/frame2.js:33269–37846
 /// Flash: `PlayerLogic`, `flash/pb2_re34_fla/MainTimeline.as:29656`
@@ -185,12 +195,13 @@ pub fn player_logic(
     world: &mut World,
     events: &mut Events,
     date_now: f64,
+    tick_time: f64,
 ) -> Option<()> {
     let mut frame = Frame::new();
     frame.player_index = 0.0;
     while frame.player_index < state.playerstotal {
         if player(world, frame.player_index)?.io {
-            update_player(state, world, events, &mut frame, date_now)?;
+            update_player(state, world, events, &mut frame, (date_now, tick_time))?;
         }
         frame.player_index += 1.0;
     }
@@ -205,11 +216,11 @@ fn update_player(
     world: &mut World,
     events: &mut Events,
     frame: &mut Frame,
-    date_now: f64,
+    clocks: (f64, f64),
 ) -> Option<()> {
     regenerate(state, world, events, frame)?;
     if is_in_view(state, world, frame)? {
-        update_visible_player(state, world, events, frame, date_now)
+        update_visible_player(state, world, events, frame, clocks)
     } else {
         hide_player(world, frame)
     }
@@ -361,20 +372,25 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     Some(())
 }
 
-/// Visible branch, translated up to frame2.js:37484.
+/// Visible branch: activation, network correction, regions and
+/// controls, death, fire, surroundings, the living branch and the
+/// appearance. `clocks` holds `getTimer()` and `PlayerLogic`'s argument.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
 ///
 /// # Incomplete
-/// Lines 37485–37835 after the living branch are not translated.
+/// The trigger runner `$pАTIТ` (game/scripts/actions.js:47–6504) is not
+/// translated: a region (frame2.js:33818), a death (35405) or a gun's
+/// `onshot` (35540) that would run it returns `None`.
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
 fn update_visible_player(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
     frame: &mut Frame,
-    date_now: f64,
+    clocks: (f64, f64),
 ) -> Option<()> {
+    let (date_now, tick_time) = clocks;
     activate(state, world, events, frame)?;
     if state.mp_gamestate != MATCH_STATE_ONE || !player(world, frame.player_index)?.dead {
         correct_network_position(state, world, events, frame)?;
@@ -412,7 +428,14 @@ fn update_visible_player(
     if character(state, world)?.hea > 0.0 {
         update_living_player(state, world, events, frame, date_now)?;
     }
-    Some(())
+    update_appearance(
+        state,
+        world,
+        events,
+        frame.player_index,
+        tick_time,
+        &mut frame.separation,
+    )
 }
 
 /// The branch of a living character, `if(mc.hea>0)`: its blocks run in

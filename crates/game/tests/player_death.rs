@@ -118,8 +118,22 @@ fn state(players: f64) -> State {
 
 fn run(state: &mut State, world: &mut World, date_now: f64) -> (Option<()>, Vec<Event>) {
     let mut events = Events::default();
-    let result = player_logic(state, world, &mut events, date_now);
-    (result, events.0)
+    let result = player_logic(state, world, &mut events, date_now, date_now);
+    (result, without_appearance(events.0))
+}
+
+/// The events of the blocks before the appearance (frame2.js:37485–37835),
+/// whose redraw, health bar and skin events `player_appearance.rs` pins.
+fn without_appearance(events: Vec<Event>) -> Vec<Event> {
+    events
+        .into_iter()
+        .filter(|event| {
+            !matches!(
+                event,
+                Event::RedrawCharacter(..) | Event::UpdateHealthBar(..) | Event::AnimateSkin(..)
+            )
+        })
+        .collect()
 }
 
 #[test]
@@ -139,8 +153,12 @@ fn a_single_player_death_fails_the_level_after_two_draws() {
         ]
     );
     assert!(state.draws.is_empty());
-    assert_eq!(state.xx, 0.25 * PI * 2.0);
     assert_eq!(state.game_horizontal, (0.25 * PI * 2.0).sin() * 200.0);
+    assert_eq!(
+        state.xx,
+        pb2_js_number::js_atan2(1.0, 2.0),
+        "the redraw's spine angle (frame2.js:8003) replaces the death's xx"
+    );
     assert_eq!(state.level_end_force, LevelEnd::Failed);
     assert!(state.darkness_visible);
     let dead = &world.mens[0];

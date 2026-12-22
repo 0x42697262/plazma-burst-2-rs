@@ -325,6 +325,25 @@ pub enum Event {
     /// shows frame 1, or 2 while a damage over time effect runs. Only
     /// these lines read or write the bar's frame; display only.
     GuiFrame(f64, f64),
+    /// The health bar of this character index (frame2.js:37500–37523)
+    /// with its `real_hea`, `hea` and `hmax` and the tick speed `gspeed`:
+    /// while the bar is visible, its fill `gui.h.scaleX` is 1.1 above full
+    /// health or the share of health while `real_hea` is above 0, else the
+    /// fill is 0 and the bar fades by 0.1 times `gspeed` until it is
+    /// hidden. Only the display reads the bar's `visible`, `alpha` and
+    /// fill.
+    UpdateHealthBar(f64, f64, f64, f64, f64),
+    /// The skin animation of this character index (frame2.js:37530–37626)
+    /// advanced by these milliseconds (`thispulspeed*33.3333333`): while its
+    /// flag `$рAТTе` holds (set by game/scripts/spritesheets.js:1426,
+    /// 1453), each animated part of `$еТMТН` is redrawn at the frame of the
+    /// time `$оНeMТ`, which grows by the milliseconds while a part has
+    /// more than one frame, else the flag clears. Only the display and the
+    /// sprite sheets read the flag, the parts and the time.
+    AnimateSkin(f64, f64),
+    /// `game.removeChild(mc)` (frame2.js:37820): the clip of this
+    /// character index leaves the display list after its corpse faded.
+    RemoveCharacterClip(f64),
 }
 
 /// Output log retained by the caller across contacts.
@@ -729,6 +748,15 @@ pub struct Player {
     /// (40135); the local player copies the global `key_fall` into it
     /// every living tick (37376). Read at 37382, 37431, 40037 and 40198.
     pub key_fall: bool,
+    /// Strength of the antigravity field around the character, the
+    /// property `antigravity`: 0 at creation (frame2.js:7545), set by
+    /// triggers; a nonzero value pushes nearby characters and projectiles
+    /// away (37650–37750).
+    pub antigravity: f64,
+    /// Reach of the antigravity field, the property `antigravity_radius`:
+    /// 200 at creation (frame2.js:7546), set by triggers
+    /// (actions.js:3597, 6070).
+    pub antigravity_radius: f64,
 }
 
 /// The shot position and angle the server sent for a remote player,
@@ -1255,6 +1283,22 @@ pub struct State {
     /// declared (frame2.js:4745), `true` while the key is down (27403),
     /// `false` on release and reset (27807, 28184, 38621, 40138, 40272).
     pub key_fall: bool,
+    /// The fastest graphics setting, `SUPER_COMPUTER`: `false` where it is
+    /// declared (frame2.js:2400), set from the settings menu
+    /// (frame18.js:666–667).
+    pub super_computer: bool,
+    /// High quality graphics, `HQ`: `true` where it is declared
+    /// (frame2.js:2422).
+    pub hq: bool,
+    /// The simulation is behind, `c_sim_stress`: `false` where it is
+    /// declared (frame2.js:4125), set each frame from the time the
+    /// simulation takes (41632–41634).
+    pub c_sim_stress: bool,
+    /// A map setting, Flash `MEAT_MODE` (MainTimeline.as:33747): `false`
+    /// where it is declared (frame2.js:2362) and on reset (frame18.js:242),
+    /// `true` from the map (frame2.js:12013). Dead bots count `deadtim`
+    /// under it on every quality setting (37761).
+    pub meat_mode: bool,
 }
 
 impl State {

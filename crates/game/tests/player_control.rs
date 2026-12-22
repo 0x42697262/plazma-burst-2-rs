@@ -71,6 +71,20 @@ fn state(players: f64) -> State {
     }
 }
 
+/// The events of the blocks before the appearance (frame2.js:37485–37835),
+/// whose redraw, health bar and skin events `player_appearance.rs` pins.
+fn without_appearance(events: Vec<Event>) -> Vec<Event> {
+    events
+        .into_iter()
+        .filter(|event| {
+            !matches!(
+                event,
+                Event::RedrawCharacter(..) | Event::UpdateHealthBar(..) | Event::AnimateSkin(..)
+            )
+        })
+        .collect()
+}
+
 #[test]
 fn keys_and_mouse_set_movement_and_aim() {
     let mut world = world(vec![character(1.0, 0.0)]);
@@ -83,7 +97,7 @@ fn keys_and_mouse_set_movement_and_aim() {
     state.draws = [0.5].into();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0),
+        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
         Some(())
     );
     let me = first(&world);
@@ -107,7 +121,7 @@ fn the_movement_keys_are_ignored_in_match_state_two() {
     state.draws = [0.5].into();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0),
+        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
         Some(())
     );
     assert_eq!(first(&world).act_movey.to_bits(), 0.0_f64.to_bits());
@@ -122,12 +136,12 @@ fn a_new_shot_is_announced_and_skips_the_draw() {
     state.mouse_y = 20.0;
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0),
+        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
         Some(())
     );
     assert!(first(&world).act_fire);
     assert_eq!(
-        events.0,
+        without_appearance(events.0),
         vec![
             Event::AnnounceShot(0.0, 0.0, 0.0),
             Event::GuiFrame(0.0, 1.0)
@@ -135,11 +149,11 @@ fn a_new_shot_is_announced_and_skips_the_draw() {
     );
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0),
+        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
         Some(())
     );
     assert_eq!(
-        events.0,
+        without_appearance(events.0),
         vec![Event::GuiFrame(0.0, 1.0)],
         "only the first tick of fire announces"
     );
@@ -157,13 +171,13 @@ fn an_enemy_near_the_aim_becomes_the_hunt_with_an_alert() {
     state.draws = [0.7].into();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0),
+        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
         Some(())
     );
     assert_eq!(first(&world).hunt.to_bits(), 1.0_f64.to_bits());
     assert_eq!(first(&world).last_contact.to_bits(), 0.0_f64.to_bits());
     assert_eq!(
-        events.0,
+        without_appearance(events.0),
         vec![
             Event::Say(0.0, VoiceList::EnemySpotted, 2.0),
             Event::GuiFrame(0.0, 1.0),
@@ -184,12 +198,12 @@ fn a_dead_hunt_is_dropped_with_a_cheer() {
     state.draws = [0.9].into();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0),
+        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
         Some(())
     );
     assert_eq!(first(&world).hunt.to_bits(), (-1.0_f64).to_bits());
     assert_eq!(
-        events.0,
+        without_appearance(events.0),
         vec![
             Event::Say(0.0, VoiceList::EnemyDown, 1.0),
             Event::GuiFrame(0.0, 1.0),
@@ -207,11 +221,11 @@ fn a_hunt_out_of_range_is_reported() {
     state.mp_mode = true;
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0),
+        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
         Some(())
     );
     assert_eq!(
-        events.0,
+        without_appearance(events.0),
         vec![Event::HuntOutOfRange(5.0), Event::GuiFrame(0.0, 1.0)]
     );
 }

@@ -135,3 +135,15 @@ pub mod stability;
 
 #[cfg(feature = "physics")]
 pub mod character_redraw;
+
+#[cfg(feature = "physics")]
+pub mod effect;
+
+#[cfg(feature = "physics")]
+pub mod antigravity;
+
+#[cfg(feature = "physics")]
+pub mod corpse;
+
+#[cfg(feature = "physics")]
+pub mod appearance;

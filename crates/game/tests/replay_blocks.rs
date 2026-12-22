@@ -10,6 +10,7 @@
 //! name are not recorded and not compared.
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
+use pb2_game::antigravity::Separation;
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, Hit, Player, State, Subject};
 use pb2_game::gun_script::CanShootScript;
@@ -284,6 +285,11 @@ fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
             Slot::Number(&mut player.step_sound_phase),
         ),
         ("key_fall", Slot::Flag(&mut player.key_fall)),
+        ("antigravity", Slot::Number(&mut player.antigravity)),
+        (
+            "antigravity_radius",
+            Slot::Number(&mut player.antigravity_radius),
+        ),
     ]
 }
 
@@ -402,9 +408,21 @@ fn produce_slots(recorded: &Value, slots: Vec<(&'static str, Slot<'_>)>) -> Repl
 }
 
 /// Clip scales, which this crate sets through a display event
-/// (`redraw_clip_scales`), not in its state, and a clip's display parent,
-/// whose children change as bullet clips are added.
-const DISPLAY_EVENT_KEYS: [&str; 3] = ["scale_x", "scale_y", "parent"];
+/// (`redraw_clip_scales`), not in its state, a clip's display parent,
+/// whose children change as bullet clips are added, and what only the
+/// display reads and writes through the appearance's events: the health
+/// bar clip `gui` (`RedrawCharacter`, `UpdateHealthBar`) and the skin
+/// animation's parts, time and flag (`$еТMТН`, `$оНeMТ`, `$рAТTе`,
+/// `AnimateSkin`).
+const DISPLAY_EVENT_KEYS: [&str; 7] = [
+    "scale_x",
+    "scale_y",
+    "parent",
+    "gui",
+    "$еТMТН",
+    "$оНeMТ",
+    "$рAТTе",
+];
 
 /// Compare by bits; clip scales are left to the display event.
 fn compare(label: &str, path: &str, expected: &Value, actual: &Value) {
@@ -473,7 +491,7 @@ const SPAWN_ASIDE: [&str; 33] = [
 
 /// Properties of a character that are no plain field of [`Player`]: its
 /// part clips (the arms' psi blades are read apart), its voice lists, its
-/// death trigger, its clip frame, its methods, what only its spawn
+/// death trigger, its clip frame and display data, its methods, what only its spawn
 /// writes ([`SPAWN_ASIDE`]), the time stamp of `say` (`last_say_sound`,
 /// frame2.js:6823, which only `say` reads) and the chain of a broken body
 /// (`ch_brk1` and `ch_brk2`, written only by `hurt_nopain`, owed).
@@ -490,6 +508,7 @@ fn is_kept_aside(key: &str, value: &Value) -> bool {
             | "num_children"
             | "total_frames"
             | "rotation"
+            | "userData"
     ) || DISPLAY_EVENT_KEYS.contains(&key)
         || SPAWN_ASIDE.contains(&key)
         || value.is_object()
@@ -1708,6 +1727,10 @@ fn fire_flags(state: &mut State) -> Vec<(&'static str, &mut bool)> {
         ("key_kinetic", &mut state.key_kinetic),
         ("kinetic_through_walls", &mut state.kinetic_through_walls),
         ("key_fall", &mut state.key_fall),
+        ("super_computer", &mut state.super_computer),
+        ("hq", &mut state.hq),
+        ("c_sim_stress", &mut state.c_sim_stress),
+        ("meat_mode", &mut state.meat_mode),
     ]
 }
 
@@ -1914,12 +1937,22 @@ fn projectile_slots(bullet: &mut pb2_game::atom::Projectile) -> Vec<(&'static st
 }
 
 /// Projectile properties this crate keeps as display state or apart: the
-/// clip's fade, frames, children, methods, glow and scale, the server
-/// position and the ignore list, whose length is compared apart.
+/// clip's fade, frames, children, methods, glow, scale, blending,
+/// graphics and display data, the server position and the ignore list,
+/// whose length is compared apart.
 fn is_projectile_aside(key: &str, value: &Value) -> bool {
     matches!(
         key,
-        "alpha" | "total_frames" | "num_children" | "$НОеppТ" | "$Аp0ре0" | "scale_x" | "scale_y"
+        "alpha"
+            | "total_frames"
+            | "num_children"
+            | "$НОеppТ"
+            | "$Аp0ре0"
+            | "scale_x"
+            | "scale_y"
+            | "blending"
+            | "graphics"
+            | "userData"
     ) || value.is_object()
         || value == &json!(["function"])
 }
@@ -2008,13 +2041,16 @@ struct BlockLocals {
     water_friction: ScriptValue,
     /// `e`, the effects loop variable (frame2.js:36904).
     effect_index: ScriptValue,
-    /// `dx`, a `var` local of `PlayerLogic` (frame2.js:37664). The
-    /// samples of every block record it, never the global `dx` the line
-    /// traces write, which it shadows.
-    separation_horizontal: ScriptValue,
-    /// `dy` (frame2.js:37665), as `dx`.
-    separation_vertical: ScriptValue,
+    /// `dx`, `dy` and `$cТеМM` of the antigravity field
+    /// (frame2.js:37664–37666). The samples of every block record these
+    /// `var` locals of `PlayerLogic` under `dx` and `dy`, never the global
+    /// `dx` the line traces write, which the locals shadow.
+    separation: Separation,
 }
+
+/// The antigravity field's distance, a `var` local of `PlayerLogic`
+/// (frame2.js:37666) the names map leaves unnamed.
+const SEPARATION_DISTANCE: &str = "$cТеМM";
 
 /// The block's function: state, world, events, player index,
 /// `getTimer()` and the locals of `PlayerLogic` it reads or writes.
@@ -2307,6 +2343,33 @@ fn replay_update_stability() -> ReplayResult<()> {
     Ok(())
 }
 
+/// The end of the visible branch (frame2.js:37485–37835), for each
+/// character of the finished scenes in each sampled tick, alive or dead:
+/// the wake-up of a hidden one, the redraw, the health bar and skin
+/// events, the visibility, the ghost and model 5 tests, the antigravity
+/// and the corpse tests. No sample is a ghost, model 5, has antigravity or
+/// is a dead bot, so `player_appearance.rs` pins those by hand. The
+/// samples record neither `xx` nor the samples' times the redraw writes.
+#[test]
+fn replay_update_appearance() -> ReplayResult<()> {
+    let replayed = replay_world_block(37485, |state, world, events, index, now, locals| {
+        pb2_game::appearance::update_appearance(
+            state,
+            world,
+            events,
+            index,
+            now,
+            &mut locals.separation,
+        )
+    })?;
+    assert!(replayed.count > 0, "no appearance snapshots");
+    eprintln!(
+        "replay_update_appearance: {} samples from {:?}, events {:?}",
+        replayed.count, replayed.scenes, replayed.owed
+    );
+    Ok(())
+}
+
 /// Replay a block of `PlayerLogic` whose samples record its callees'
 /// globals: every recorded global is loaded by name, the block runs, and
 /// every global is compared after it.
@@ -2369,18 +2432,21 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
         let mut locals = BlockLocals {
             water_friction: ScriptValue::Undefined,
             effect_index: ScriptValue::Undefined,
-            separation_horizontal: ScriptValue::Undefined,
-            separation_vertical: ScriptValue::Undefined,
+            separation: Separation::default(),
         };
         let mut unset_flags = Vec::new();
         for (key, value) in object(input)? {
             match key.as_str() {
                 "dx" => {
-                    locals.separation_horizontal = script_value(value)?;
+                    locals.separation.horizontal = script_value(value)?;
                     continue;
                 }
                 "dy" => {
-                    locals.separation_vertical = script_value(value)?;
+                    locals.separation.vertical = script_value(value)?;
+                    continue;
+                }
+                SEPARATION_DISTANCE => {
+                    locals.separation.distance = script_value(value)?;
                     continue;
                 }
                 _ => {}
@@ -2625,8 +2691,9 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
                     "tracep" => hex(f64::from(u32::try_from(state.tracep)?)),
                     "water_friction" => script_json(locals.water_friction),
                     "e" => script_json(locals.effect_index),
-                    "dx" => script_json(locals.separation_horizontal),
-                    "dy" => script_json(locals.separation_vertical),
+                    "dx" => script_json(locals.separation.horizontal),
+                    "dy" => script_json(locals.separation.vertical),
+                    SEPARATION_DISTANCE => script_json(locals.separation.distance),
                     "target_frame" => gui_frame(&events).map_or_else(|| before.clone(), hex),
                     "dot_effects" => gui_frame(&events).map_or_else(
                         || before.clone(),
