@@ -128,7 +128,7 @@ pub(crate) fn update_lightmap(
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
     let is_forced = update == LightmapUpdate::Forced;
-    if !(is_forced || level.optimalupd) {
+    if !(is_forced || state.optimalupd) {
         return Ok(());
     }
     if !state.hq {
@@ -172,11 +172,11 @@ pub(crate) fn update_lightmap(
     } else {
         is_fast(date_now() - started, state.mp_mode)
     };
-    level.optimalupd = is_optimal;
+    state.optimalupd = is_optimal;
     if state.lite_phys {
-        level.optimalupd = false;
+        state.optimalupd = false;
     }
-    if !level.optimalupd {
+    if !state.optimalupd {
         let took = date_now() - started;
         events.push(MapEvent::Light(LightEvent::LightMapAbandoned(took)));
         state.i4 = 0.0;

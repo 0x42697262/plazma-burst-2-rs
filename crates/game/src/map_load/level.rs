@@ -427,8 +427,6 @@ pub struct Level {
     pub mxnds2: f64,
     /// `mxnds3`.
     pub mxnds3: f64,
-    /// `optimalupd`.
-    pub optimalupd: bool,
     /// `cur_music_volume`.
     pub cur_music_volume: f64,
     /// `music_colddown`.
@@ -455,8 +453,6 @@ pub struct Level {
     /// The global `i` the unpacking leaves (libs/xml.js:173); `None`
     /// while the loader has not unpacked.
     pub unpack_index: Option<f64>,
-    /// `$TАeр1`, set at 10626.
-    pub parsed_flag: bool,
     /// `$о01lc`: the background count.
     pub backgrounds_total: f64,
     /// `bgx`, `bgy`, `bgw`, `bgh`, `bg_cast`.

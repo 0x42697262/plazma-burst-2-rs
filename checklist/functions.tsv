@@ -343,7 +343,7 @@ game/scripts/frame1.js	1062	46	1069
 game/scripts/frame1.js	1071	46	1074								
 game/scripts/frame17.js	2	0	46	StartLoadingScreen			crates/game/src/main_timeline/screens.rs::start_loading_screen				
 game/scripts/frame17.js	31	11	39				crates/game/src/main_timeline/screens.rs::start_level_after_loading				
-game/scripts/frame18.js	11	0	1773	StartGame							
+game/scripts/frame18.js	11	0	1773	StartGame			crates/game/src/main_timeline/start_game/mod.rs::start_game				
 game/scripts/frame18.js	442	48	483								
 game/scripts/frame18.js	485	53	486								
 game/scripts/frame18.js	488	53	489								
@@ -407,7 +407,7 @@ game/scripts/frame18.js	957	48	965
 game/scripts/frame18.js	966	48	974								
 game/scripts/frame18.js	1004	48	1045								
 game/scripts/frame18.js	1017	7	1021								
-game/scripts/frame18.js	1113	11	1117								
+game/scripts/frame18.js	1113	11	1117				crates/game/src/main_timeline/start_game/finish.rs::shrink_darkness				
 game/scripts/frame18.js	1162	11	1165	$e0IHс							
 game/scripts/frame18.js	1167	34	1167	$оНHlH							
 game/scripts/frame18.js	1167	61	1167	$TlIро							
@@ -435,7 +435,7 @@ game/scripts/frame18.js	1505	11	1505
 game/scripts/frame18.js	1682	39	1714								
 game/scripts/frame18.js	1698	11	1702								
 game/scripts/frame18.js	1715	46	1720								
-game/scripts/frame18.js	1757	11	1767								
+game/scripts/frame18.js	1757	11	1767				crates/game/src/main_timeline/start_game/mod.rs::leave_failed_level				
 game/scripts/frame18.js	1775	0	1794	StopGame			crates/game/src/main_timeline/stop_game.rs::stop_game				
 game/scripts/frame2.js	44	0	95	$AHТрА							
 game/scripts/frame2.js	96	0	300	$сIHHA							
@@ -472,7 +472,7 @@ game/scripts/frame2.js	882	0	976	$IМсоо
 game/scripts/frame2.js	948	0	961	$МНTеI							
 game/scripts/frame2.js	979	0	992	$ОcoеM							
 game/scripts/frame2.js	1007	0	1027	$coОlp	drop_game_timer	names/map.jsonl manual	crates/game/src/main_timeline/stop_game.rs::drop_game_timer				
-game/scripts/frame2.js	1028	0	1041	$НОHAM							
+game/scripts/frame2.js	1028	0	1041	$НОHAM			crates/game/src/map_load/finish.rs::start_game_timer				
 game/scripts/frame2.js	1043	0	1052	$ooloе	unlag_fps	names/map.jsonl automatic					
 game/scripts/frame2.js	1054	0	1065	$0Оо1р	on_enter_frame_alt	names/map.jsonl automatic					
 game/scripts/frame2.js	1067	0	1070	$Тo1MM	manage_game_timer	names/map.jsonl automatic					

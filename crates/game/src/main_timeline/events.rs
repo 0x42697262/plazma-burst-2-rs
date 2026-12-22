@@ -118,6 +118,86 @@ pub enum ScreenEvent {
     /// (MissionFailed.js:215–329) are attached; as
     /// [`ScreenEvent::MissionFailedRetryButtons`].
     MissionFailedOtherButtons,
+    /// The display part of `HUD.$АAорI()`
+    /// (game/scripts/screens/GameScene.js:19–866), the level's HUD: the
+    /// health, vehicle and energy bars, the weapon bar, the buttons, the
+    /// menu and log panels, the sticker panel, the hint bar, the chat clip
+    /// and the pause and lag panels are made and added to the stage, with
+    /// the mouse handlers of their buttons, which run on later clicks.
+    /// What of them the simulation reads is set by
+    /// [`crate::main_timeline::game_scene::create_game_hud`].
+    CreateGameHud,
+    /// `sky.transform.colorTransform=new ColorTransform(1,1,1)`
+    /// (game/scripts/frame18.js:38); display only.
+    SkyColorReset,
+    /// `new_active.gotoAndStop(1)` (frame18.js:131), the team switch
+    /// banner's animation; display only.
+    RewindNewActive,
+    /// `addChild(debug_screen)` (frame18.js:238): the debug screen moves
+    /// to the top of the main timeline's children; display only.
+    AddDebugScreen,
+    /// `$АcсAТ.visible=false` (frame18.js:269), the chat input box;
+    /// display only.
+    HideChatInput,
+    /// The network damage report `$АсM10` becomes a new empty object
+    /// (frame18.js:336); only the network reads it, as
+    /// [`crate::contact::Event::AprilRayDamage`] adds to it.
+    ClearDamageReport,
+    /// `$e1eoО["gi"+index].gotoAndStop(1)` (frame18.js:365), a weapon icon
+    /// of the weapon bar; display only.
+    RewindWeaponIcon(f64),
+    /// `vehhp.visible=false` (frame18.js:375), the vehicle bar; display
+    /// only.
+    HideVehicleBar,
+    /// The pause and lag panels `$сHIlН` and `$1Mpео` hide and stop taking
+    /// the mouse (`$сOoНН`, frame18.js:376–379); display only.
+    HidePauseAndLagPanels,
+    /// `stage.quality` becomes `"MEDIUM"` (`true`) with `HQ` or `"LOW"`
+    /// (frame18.js:381–384): a property of the stage clip nothing reads.
+    StageQualityMedium(bool),
+    /// `darkness.scaleX=darkness.scaleY=1` (frame18.js:392–393); the
+    /// renderer alone reads the scale.
+    DarknessFullSize,
+    /// `game.joint.visible=false` (frame18.js:397); display only.
+    HideJoint,
+    /// The settings screen's buttons take the frames of the settings and
+    /// get their mouse handlers (frame18.js:442–1045); the handlers run on
+    /// later clicks in the menu, inputs not translated here.
+    SettingsScreenShown,
+    /// `myCursor.txt.htmlText=""` without tooltips (frame18.js:1060–1063);
+    /// display only.
+    ClearCursorText,
+    /// `$cecНH.gotoAndStop(1)` and `$ppАсо.gotoAndStop(1)`
+    /// (frame18.js:1098–1099), two HUD buttons; display only.
+    RewindHudButtons,
+    /// `darkness.scaleX=darkness.scaleY=0` (frame18.js:1115–1116), run by
+    /// [`crate::main_timeline::PageTimeoutCall::ShrinkDarkness`]; display
+    /// only.
+    DarknessShrunk,
+    /// `$TeIOl.$MТН0р.text=MP_map_name` (frame18.js:1254): the menu panel
+    /// shows the map's name, [`crate::contact::State::mp_map_name`];
+    /// display only.
+    MenuShowsMapName,
+    /// The rating stars of the menu panel are shown with their mouse
+    /// handlers (`true`, frame18.js:1337–1473) or hidden (1475); the
+    /// handlers run on later clicks.
+    RatingShown(bool),
+    /// `$сOoНН(game)` and `$сOoНН(graphics_3d_front)` (frame18.js:1480–1481):
+    /// the layers stop taking the mouse; display only.
+    LayersIgnoreMouse,
+    /// `clearMCInterpolationData()` of `game`, `graphics_3d` and
+    /// `graphics_3d_front` (frame18.js:1484–1486): the renderer's
+    /// interpolation samples of the clips are dropped.
+    ClearClipInterpolation,
+    /// `globalThis.$1OlHр` becomes the screenshot upload function with its
+    /// two locals (frame18.js:1491–1724); it runs when called later.
+    DefineScreenshotUpload,
+    /// `JSAudio.UpdateGlobalVolume()` (frame18.js:1751); sound only.
+    UpdateGlobalVolume,
+    /// `HUD.CreateAlertScreen(LAST_ERROR)` (frame18.js:1764) after a level
+    /// that did not load; the page's `LAST_ERROR` is then cleared
+    /// ([`crate::contact::Event::LastError`]).
+    LoadFailedAlert,
     /// `myCursor.txt.visible` takes this value (game/scripts/ui.js:525),
     /// the cursor's text; display only.
     CursorTextVisible(bool),

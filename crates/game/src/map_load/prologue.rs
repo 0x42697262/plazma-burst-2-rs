@@ -88,7 +88,7 @@ pub(crate) fn start(
     input: &LoadInput,
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
-    level.optimalupd = true;
+    state.optimalupd = true;
     level.cur_music_volume = 0.0;
     level.music_colddown = 100.0;
     stop_address::set(&mut level.stop_address, 1.0);
@@ -126,7 +126,7 @@ pub(crate) fn start(
     let synonyms = crate::number_text::number_to_string(synonym_count());
     stop_address::append(&mut level.stop_address, &format!("; qp is {synonyms}"));
     stop_address::append(&mut level.stop_address, "; pass qp eq tst");
-    level.parsed_flag = true;
+    state.firstframe = true;
     stop_address::append(&mut level.stop_address, "; bfr parse");
     Ok(())
 }

@@ -80,8 +80,8 @@ fn playing_song() -> CustomSong {
 /// Go to `label` in `level` with a clock at 0.
 fn go_in(state: &mut State, level: &mut Level, label: FrameLabel) -> (Option<()>, Events) {
     let mut events = Events::default();
-    let world = World::default();
-    let result = go_to_and_stop(state, &world, level, &mut events, label, &mut || 0.0);
+    let mut world = World::default();
+    let result = go_to_and_stop(state, &mut world, level, &mut events, label, &mut || 0.0);
     (result, events)
 }
 
@@ -257,23 +257,39 @@ fn a_restart_builds_the_loading_screen_and_schedules_the_level() {
 
 /// The loading screen's timeout: outside a level `VarChangePreventStart`
 /// returns at once (frame2.js:38012), then the frame change to `gaming`
-/// shows the layers and reaches `StartGame`, which is not translated.
+/// shows the layers and runs `StartGame`, here on a map text that is not
+/// a map: `LoadMap` reports the error and returns `false`, so the level
+/// stops again and the timeout that sends the player back is set
+/// (frame18.js:1753–1767). The frame change then ends.
 #[test]
-fn the_loading_timeout_reaches_start_game() {
+fn the_loading_timeout_starts_the_level() {
     let mut state = State::default();
     state.main_timeline_frame = 17.0;
     state.main_timeline.previous_frame = 17.0;
     state.main_timeline.previous_frame_label = PreviousLabel::Label(FrameLabel::Loading);
+    state.main_timeline.mp_logs_shown = Some(false);
     let mut events = Events::default();
-    let world = World::default();
+    let mut world = World::default();
     let mut level = Level::default();
     let result =
-        start_level_after_loading(&mut state, &world, &mut level, &mut events, &mut || 0.0);
-    assert_eq!(result, None);
+        start_level_after_loading(&mut state, &mut world, &mut level, &mut events, &mut || 0.0);
+    assert_eq!(result, Some(()));
     assert_eq!(state.main_timeline_frame, 18.0);
     assert!(state.main_timeline.game_visible);
-    assert!(state.main_timeline.frame_change_locked);
-    assert_eq!(events.0, [Event::Screen(ScreenEvent::LayersVisible(true))]);
+    assert!(!state.main_timeline.frame_change_locked);
+    assert_eq!(
+        events.0.first(),
+        Some(&Event::Screen(ScreenEvent::LayersVisible(true)))
+    );
+    assert_eq!(
+        state
+            .main_timeline
+            .page_timeouts
+            .last()
+            .map(|timeout| timeout.call),
+        Some(PageTimeoutCall::LeaveFailedLevel)
+    );
+    assert_eq!(state.main_timeline.listeners, StageListeners::default());
 }
 
 /// The credits after the last level: the game stops, then the credits are
@@ -352,9 +368,9 @@ fn the_campaign_screen_is_not_translated() {
 fn the_same_frame_changes_nothing() {
     let mut state = playing();
     let mut events = Events::default();
-    let world = World::default();
+    let mut world = World::default();
     let mut level = Level::default();
-    let result = on_frame_changed(&mut state, &world, &mut level, &mut events, &mut || 0.0);
+    let result = on_frame_changed(&mut state, &mut world, &mut level, &mut events, &mut || 0.0);
     assert_eq!(result, Some(()));
     assert!(events.0.is_empty());
     assert_eq!(state.main_timeline.listeners, ALL_LISTENERS);

@@ -736,6 +736,9 @@ pub enum Event {
     /// What the main timeline's frame change shows, plays or asks of the
     /// page (game/scripts/flash.js:3423–3559 and its callees).
     Screen(crate::main_timeline::events::ScreenEvent),
+    /// What `LoadMap` showed, played or asked of the page when the level
+    /// start called it (game/scripts/frame18.js:1109), in order.
+    LoadMap(Vec<crate::map_load::events::MapEvent>),
     /// A display, sound or network call of `bullet_logic`.
     Bullet(crate::bullet_logic::events::BulletEvent),
 }
@@ -1922,6 +1925,13 @@ pub struct State {
     /// Shift is held, the global `$НT1оl`: `true` on key down
     /// (frame2.js:27488), `false` on key up and reset (27814, 28181).
     pub key_shift: bool,
+    /// The grenade key is down, the global `key_grenade` (`$MрAОО`):
+    /// `false` where it is declared (frame2.js:4741) and at a level start
+    /// (frame18.js:315).
+    pub key_grenade: bool,
+    /// A slow motion key is down, so holding it toggles once: the global
+    /// `key_alt` (`$eO1Мс`), `false` at a level start (frame18.js:317).
+    pub key_alt: bool,
     /// Position of the cursor clip `myCursor` on the stage.
     pub cursor_position: (f64, f64),
     /// Vehicle the local player grabbed last in multiplayer,

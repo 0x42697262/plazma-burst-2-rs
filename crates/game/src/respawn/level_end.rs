@@ -83,7 +83,7 @@ const EXTERNAL_INTERFACE_AVAILABLE: bool = false;
 /// multiplayer lobby (an exit in multiplayer).
 pub fn end_level(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     level: &mut Level,
     events: &mut Events,
     clock: &mut impl FnMut() -> f64,
@@ -174,7 +174,7 @@ fn call_page(events: &mut Events) {
 /// translated; see [`crate::main_timeline::on_frame_changed`].
 pub fn goto_and_stop(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     level: &mut Level,
     events: &mut Events,
     label: MainFrame,

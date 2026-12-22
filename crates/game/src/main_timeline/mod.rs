@@ -11,7 +11,11 @@ use crate::map_load::level::Level;
 use alloc::vec::Vec;
 
 pub mod events;
+pub mod game_scene;
+pub mod level_start;
+pub mod page;
 pub mod screens;
+pub mod start_game;
 pub mod stop_game;
 
 /// A label of the main timeline, a key of `frame_to_label`, which the
@@ -177,9 +181,10 @@ impl PreviousLabel {
 
 /// Which listeners of the level are registered: none at page load; the
 /// level start `StartGame` adds the six of the stage
-/// (game/scripts/frame18.js:1740–1748) and `StartGameTimer` (`$НОHAM`,
-/// frame2.js:1028–1041) the frame handler and the right button; neither is
-/// translated. [`crate::main_timeline::stop_game`] removes them.
+/// (game/scripts/frame18.js:1740–1748, [`crate::main_timeline::start_game`])
+/// and `StartGameTimer` (`$НОHAM`, frame2.js:1028–1041,
+/// [`crate::map_load::finish`]) the frame handler and the right button.
+/// [`crate::main_timeline::stop_game`] removes them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -211,6 +216,14 @@ pub enum PageTimeoutCall {
     /// The anonymous function of game/scripts/frame17.js:31–39, translated
     /// as [`crate::main_timeline::screens::start_level_after_loading`].
     StartLevelAfterLoading,
+    /// The anonymous function of game/scripts/frame18.js:1113–1117, which
+    /// a level start without screen fade effects sets 100 milliseconds
+    /// ahead: [`crate::main_timeline::events::ScreenEvent::DarknessShrunk`].
+    ShrinkDarkness,
+    /// The anonymous function of frame18.js:1757–1767, which a level that
+    /// did not load sets 0 milliseconds ahead, translated as
+    /// [`crate::main_timeline::start_game::leave_failed_level`].
+    LeaveFailedLevel,
 }
 
 /// One pending `setTimeout(f, delay)` of the page. The page runs `f` as
@@ -265,6 +278,11 @@ pub struct MainTimeline {
     pub lock_cursor: f64,
     /// The page's pending `setTimeout` calls.
     pub page_timeouts: Vec<PageTimeout>,
+    /// The globals the level start writes that no other field holds.
+    pub level_start: crate::main_timeline::level_start::LevelStart,
+    /// The globals `LoadMap` reads that no other field holds, which the
+    /// level start passes it.
+    pub load_input: crate::map_load::LoadInput,
 }
 
 impl Default for MainTimeline {
@@ -281,6 +299,8 @@ impl Default for MainTimeline {
             mp_logs_shown: None,
             lock_cursor: 0.0,
             page_timeouts: Vec::new(),
+            level_start: crate::main_timeline::level_start::LevelStart::default(),
+            load_input: crate::map_load::LoadInput::default(),
         }
     }
 }
@@ -299,7 +319,7 @@ const NO_PREVIOUS_FRAME: f64 = -1.0;
 /// See [`on_frame_changed`].
 pub fn go_to_and_stop(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     level: &mut Level,
     events: &mut Events,
     label: FrameLabel,
@@ -321,7 +341,8 @@ pub fn go_to_and_stop(
 /// them (none on leaving `gaming` for `main`, `channel`, `loading` or
 /// `credits`):
 /// - on entering `startup`, `onFrame1` (flash.js:3435);
-/// - on entering `gaming`, `StartGame` (frame18.js:11–1773);
+/// - on entering `gaming`, the parts of `StartGame` (frame18.js:11–1773)
+///   [`crate::main_timeline::start_game::start_game`] does not translate;
 /// - on entering `campaign`, `HUD.CreateCampaignScreen`
 ///   (screens/Campaign.js:165–537);
 /// - on entering `difch`, `custom`, `eq`, `eq2`, `achiv`, `name_prompt`,
@@ -335,7 +356,7 @@ pub fn go_to_and_stop(
 #[expect(clippy::float_cmp, reason = "The original compares with `!==`")]
 pub fn on_frame_changed(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     level: &mut Level,
     events: &mut Events,
     clock: &mut impl FnMut() -> f64,
@@ -354,7 +375,8 @@ pub fn on_frame_changed(
             return None;
         }
         if current == Some(FrameLabel::Gaming) {
-            return None;
+            crate::main_timeline::start_game::start_game(state, world, level, events, clock)
+                .ok()?;
         }
         if previous == PreviousLabel::Label(FrameLabel::Gaming) {
             crate::main_timeline::stop_game::stop_game(state, level, events)?;

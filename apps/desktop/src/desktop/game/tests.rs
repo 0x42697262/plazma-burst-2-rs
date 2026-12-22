@@ -1,10 +1,12 @@
 use crate::desktop::game::draws::Draws;
-use crate::desktop::game::input::{Keys, key_down, key_up};
+use crate::desktop::game::input::{key_down, key_up};
 use crate::desktop::game::schedule::Schedule;
 use crate::desktop::game::start::load;
 use crate::desktop::game::stop::Stop;
 use crate::desktop::game::tick::tick;
 use pb2_game::frame::FrameInput;
+use pb2_game::main_timeline::start_game::StartError;
+use pb2_game::map_load::LoadError;
 use std::path::Path;
 
 const SEED: (u64, u64) = (0x1234_5678, 0x9abc_def0);
@@ -31,11 +33,10 @@ fn campaign_level_runs() -> Result<(), String> {
     .map_err(|stop| stop.to_string())?;
     let player = game.world.mens.first().ok_or("no player")?;
     let first = (player.position_horizontal, player.position_vertical);
-    let mut keys = Keys::default();
     let mut stop = None;
     for tick_index in 0..200 {
         if tick_index == 100 {
-            key_down(&mut game.state, &game.world, &mut keys, 68);
+            key_down(&mut game.state, &game.world, 68);
         }
         time += STEP;
         draws.fill(&mut game.state);
@@ -59,7 +60,8 @@ fn campaign_level_runs() -> Result<(), String> {
     Ok(())
 }
 
-/// Every test map either loads or stops at a line of `LoadMap`.
+/// Every test map either starts, with the frame handler on, or stops at
+/// a line of `LoadMap`.
 #[test]
 fn test_maps_load_or_stop() -> Result<(), String> {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../maps/test");
@@ -72,9 +74,17 @@ fn test_maps_load_or_stop() -> Result<(), String> {
         let mut draws = Draws::from_seed(SEED.0, SEED.1);
         let text = std::fs::read_to_string(&path).map_err(|error| error.to_string())?;
         match load(text, &mut || START, &mut |state| draws.fill(state)) {
-            Ok(_) => loaded += 1,
+            Ok(game) => {
+                assert!(game.state.main_timeline.listeners.enter_frame);
+                loaded += 1;
+            }
             Err(stop) => assert!(
-                matches!(stop, Stop::Load(_) | Stop::Unrepresentable(_)),
+                matches!(
+                    stop,
+                    Stop::Start(StartError::Load(
+                        LoadError::Untranslated(_) | LoadError::Unrepresentable(_)
+                    ))
+                ),
                 "{}: {stop}",
                 path.display()
             ),
@@ -90,16 +100,15 @@ fn test_maps_load_or_stop() -> Result<(), String> {
 fn keys_write_the_original_globals() {
     let mut state = pb2_game::contact::State::default();
     let world = pb2_game::atom::World::default();
-    let mut keys = Keys::default();
-    key_down(&mut state, &world, &mut keys, 65);
-    key_down(&mut state, &world, &mut keys, 37);
-    key_up(&mut state, &mut keys, 65);
+    key_down(&mut state, &world, 65);
+    key_down(&mut state, &world, 37);
+    key_up(&mut state, 65);
     assert!(!state.key_left);
-    key_down(&mut state, &world, &mut keys, 32);
+    key_down(&mut state, &world, 32);
     assert!(state.key_up && state.key_up_pending);
-    key_down(&mut state, &world, &mut keys, 88);
+    key_down(&mut state, &world, 88);
     assert!(state.key_fall);
-    key_up(&mut state, &mut keys, 88);
+    key_up(&mut state, 88);
     assert!(!state.key_fall);
 }
 

@@ -52,7 +52,7 @@ pub enum CursorFrame {
 /// Original: `StartLoadingScreen`, game/scripts/frame17.js:2–46
 pub fn start_loading_screen(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     level: &mut Level,
     events: &mut Events,
     clock: &mut impl FnMut() -> f64,
@@ -80,13 +80,12 @@ pub fn start_loading_screen(
 ///
 /// Original: anonymous function in `StartLoadingScreen`, game/scripts/frame17.js:31–39
 ///
-/// # Incomplete
-/// The frame change to `gaming` runs `StartGame`, which is not
-/// translated (see [`crate::main_timeline::on_frame_changed`]), so this
-/// returns `None` there.
+/// `None` where the frame change to `gaming` does: where the level start
+/// reaches code not translated yet (see
+/// [`crate::main_timeline::start_game::start_game`]).
 pub fn start_level_after_loading(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     level: &mut Level,
     events: &mut Events,
     clock: &mut impl FnMut() -> f64,
@@ -102,7 +101,7 @@ pub fn start_level_after_loading(
 /// Original: `HUD.CreateMissionFailedScreen`, game/scripts/screens/MissionFailed.js:7–51
 pub fn create_mission_failed_screen(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     level: &mut Level,
     events: &mut Events,
     clock: &mut impl FnMut() -> f64,
@@ -119,7 +118,7 @@ pub fn create_mission_failed_screen(
 /// Original: `$HI1еoI`, game/scripts/screens/MissionFailed.js:59–332
 pub fn show_mission_failed(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     level: &mut Level,
     events: &mut Events,
     clock: &mut impl FnMut() -> f64,
@@ -154,7 +153,7 @@ pub fn show_mission_failed(
 /// Original: `HUD.CreateCreditsScreen`, game/scripts/screens/Credits.js:181–503
 pub fn create_credits_screen(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     level: &mut Level,
     events: &mut Events,
     clock: &mut impl FnMut() -> f64,

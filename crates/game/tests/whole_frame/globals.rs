@@ -386,7 +386,7 @@ fn scalar_slots<'game>(
         "allow" => vec![Slot::Flag(&mut state.allow)],
         "is2" => vec![Slot::Number(&mut state.is2)],
         "apply_remote_impulses" => vec![Slot::Flag(&mut state.apply_remote_impulses)],
-        "optimalupd" => vec![Slot::Flag(&mut level.optimalupd)],
+        "optimalupd" => vec![Slot::Flag(&mut state.optimalupd)],
         "hurt_i4" => vec![Slot::Script(&mut state.hurt_feedback.hurt_i4)],
         "hpwarning" => vec![Slot::Flag(&mut state.hurt_feedback.hpwarning)],
         "hp_warn_max" => vec![Slot::Number(&mut state.hurt_feedback.hp_warn_max)],

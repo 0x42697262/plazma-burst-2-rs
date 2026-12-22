@@ -456,5 +456,17 @@
   },
   "frame2.js:38276:0": {
     "function_checked": "replay_on_enter_frame (93 whole-frame samples of 8 scenes, every global and draw bitwise, none excluded)"
+  },
+  "frame18.js:11:0": {
+    "translated": "crates/game/src/main_timeline/start_game/mod.rs::start_game"
+  },
+  "frame2.js:1028:0": {
+    "translated": "crates/game/src/map_load/finish.rs::start_game_timer"
+  },
+  "frame18.js:1113:11": {
+    "translated": "crates/game/src/main_timeline/start_game/finish.rs::shrink_darkness"
+  },
+  "frame18.js:1757:11": {
+    "translated": "crates/game/src/main_timeline/start_game/mod.rs::leave_failed_level"
   }
 }

@@ -88,6 +88,7 @@ fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32
         state,
         world,
         level,
+        ..
     } = &mut game;
     let mut events = Events::default();
     let mut locals = FrameLocals::default();
@@ -154,6 +155,7 @@ fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32
         state,
         world,
         level,
+        ..
     } = &mut game;
     let shared = RefCell::new(clock);
     let mut timer = || (shared.borrow_mut())();
@@ -252,6 +254,7 @@ fn locate_tail(
         state,
         world,
         level,
+        ..
     } = game;
     let mut events = Events::default();
     if pb2_game::frame_tail::show_my_player(state, world).is_none() {

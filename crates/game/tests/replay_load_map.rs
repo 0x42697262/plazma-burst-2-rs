@@ -1033,7 +1033,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
         "enable_level_logic_errors",
         json!(level.enable_level_logic_errors),
     );
-    put("optimalupd", json!(level.optimalupd));
+    put("optimalupd", json!(state.optimalupd));
     put("cur_music_volume", hex(level.cur_music_volume));
     put("music_colddown", hex(level.music_colddown));
     put("show_frag_messages", json!(level.show_frag_messages));
@@ -1047,7 +1047,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     put("$0рAОТ1", json!(level.frame_guard));
     put("$рp1cAс", holes(level.timed_entries.len()));
     put("$pТоAеА", holes(level.error_log.len()));
-    put("$TАeр1", json!(level.parsed_flag));
+    put("$TАeр1", json!(state.firstframe));
     put("i4", hex(state.i4));
     put("mp_startbarrels", Value::Array(Vec::new()));
     put(
@@ -2168,3 +2168,121 @@ fn voices_object(level: &Level) -> Value {
     }
     Value::Object(voices)
 }
+
+/// The level start before `LoadMap` (`StartGame`, frame18.js:32–1099),
+/// run on a page that only made its declarations
+/// ([`pb2_game::main_timeline::page::declare_page`]), gives every global
+/// `LoadMap`'s first sample records the recorded bits. The inputs are
+/// what the observer's page holds that neither decides: the multiplayer
+/// switches, the `HQ` setting and the clock. [`UNASSIGNED_GLOBALS`] are
+/// recorded `undefined` or `null`, which their fields cannot hold.
+#[test]
+fn replay_level_start() -> ReplayResult<()> {
+    let mut count = 0_usize;
+    let mut differences = BTreeMap::new();
+    let hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(|_| {}));
+    for capture in captures(&["--entry"])? {
+        let name = text(field(&capture, "map")?)?.to_owned();
+        let entry = field(&capture, "entry")?;
+        let mut state = State::default();
+        let mut world = World::default();
+        let mut level = Level::default();
+        state.draws.push_back(0.0);
+        let fps_last = entry_number(entry, "fps_last")?;
+        pb2_game::main_timeline::page::declare_page(
+            &mut state,
+            &mut world,
+            &mut level,
+            &mut || fps_last,
+        )
+        .ok_or("declare_page")?;
+        state.mp_mode = truthy(field(entry, "mp_mode")?);
+        state.mp_app = truthy(field(entry, "mp_app")?);
+        state.hq = truthy(field(entry, "hq")?);
+        let mut events = pb2_game::contact::Events::default();
+        pb2_game::main_timeline::start_game::prepare_level(
+            &mut state,
+            &mut world,
+            &mut level,
+            &mut events,
+        )
+        .map_err(|error| format!("{name}: {error:?}"))?;
+        for (key, value) in &modeled(&state, &world, &level) {
+            let Some(recorded) = entry.get(*key) else {
+                continue;
+            };
+            if UNASSIGNED_GLOBALS.contains(key) {
+                assert!(
+                    *recorded == json!(["undefined"]) || recorded.is_null(),
+                    "{name}: {key} is {recorded}"
+                );
+                continue;
+            }
+            let label = format!("{name}: {key}");
+            let same = std::panic::catch_unwind(|| compare(&label, recorded, value));
+            if !matches!(same, Ok(Ok(()))) {
+                differences
+                    .entry(*key)
+                    .or_insert_with(|| format!("{name}: recorded {recorded}, start {value}"));
+            }
+        }
+        count += 1;
+    }
+    std::panic::set_hook(hook);
+    let listed: Vec<String> = differences
+        .iter()
+        .map(|(key, text)| format!("{key}: {text}"))
+        .collect();
+    assert!(listed.is_empty(), "{}", listed.join("\n"));
+    eprintln!("replay_level_start: {count} maps");
+    assert!(count > 0);
+    Ok(())
+}
+
+/// Globals declared without a value or with `null` and not assigned
+/// before `LoadMap`, whose fields hold a number or a list.
+const UNASSIGNED_GLOBALS: [&str; 42] = [
+    "$AHеAМ",
+    "$MММA0l",
+    "$НсAОМ",
+    "a_rectangle_max_x",
+    "a_rectangle_max_y",
+    "a_rectangle_min_x",
+    "a_rectangle_min_y",
+    "cr_i4",
+    "crjoint_cycle",
+    "cx",
+    "cy",
+    "dm_slots_on_spawn",
+    "dx",
+    "flakes_total",
+    "g_maxx",
+    "g_maxy",
+    "g_minx",
+    "g_miny",
+    "i2",
+    "i3",
+    "i5",
+    "i7",
+    "level_variables",
+    "max_x",
+    "max_y",
+    "min_x",
+    "min_y",
+    "near_box_bsp",
+    "near_box_bsp_bottom",
+    "near_box_bsp_height",
+    "near_box_bsp_left",
+    "near_box_bsp_right",
+    "near_box_bsp_top",
+    "near_box_bsp_width",
+    "on_user_connected_trigger",
+    "retux",
+    "retuy",
+    "tmp2",
+    "upd_weps_i2",
+    "user_says_trigger",
+    "v",
+    "vtr_i2",
+];

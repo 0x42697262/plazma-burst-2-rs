@@ -1,6 +1,8 @@
 //! The desktop window on the translated game `pb2_game` (feature `game`).
 //!
-//! The level starts as the page starts it ([`start::load`]), each tick is
+//! The level starts as the page starts it ([`start::load`]): the page's
+//! declarations, then the frame change to `gaming` with the level start
+//! `StartGame`. While the frame handler is on, each tick is
 //! [`pb2_game::frame::on_enter_frame`] at the page's tick times
 //! ([`schedule::Schedule`]) with the clock and the random draws supplied
 //! here, and keys and the mouse go through the original's handlers
@@ -14,10 +16,8 @@ mod schedule;
 mod start;
 mod stop;
 mod tick;
-mod values;
 
 use crate::desktop::game::draws::Draws;
-use crate::desktop::game::input::Keys;
 use crate::desktop::game::schedule::{Schedule, date_now};
 use crate::desktop::game::start::Game;
 use crate::desktop::game::stop::Stop;
@@ -49,7 +49,6 @@ struct Session {
     game: Option<Game>,
     stop: Option<Stop>,
     draws: Draws,
-    keys: Keys,
     schedule: Schedule,
     cursor: (f64, f64),
     ticks: u64,
@@ -69,7 +68,6 @@ impl Session {
             game,
             stop,
             draws,
-            keys: Keys::default(),
             schedule: Schedule::default(),
             cursor: (0.0, 0.0),
             ticks: 0,
@@ -83,7 +81,12 @@ impl Session {
         let (Some(game), None) = (&mut self.game, self.stop) else {
             return;
         };
-        if !self.schedule.poll(time) {
+        self.draws.fill(&mut game.state);
+        if let Err(stop) = game.run_page_timeouts(time, &mut date_now) {
+            self.stop = Some(stop);
+            return;
+        }
+        if !self.schedule.poll(time) || !game.state.main_timeline.listeners.enter_frame {
             return;
         }
         self.draws.fill(&mut game.state);
@@ -94,6 +97,7 @@ impl Session {
             Ok(_) => self.ticks += 1,
             Err(stop) => self.stop = Some(stop),
         }
+        game.take_timeouts(time);
     }
 
     fn key(&mut self, key: KeyCode, pressed: bool) {
@@ -101,9 +105,9 @@ impl Session {
             return;
         };
         if pressed {
-            input::key_down(&mut game.state, &game.world, &mut self.keys, code);
+            input::key_down(&mut game.state, &game.world, code);
         } else {
-            input::key_up(&mut game.state, &mut self.keys, code);
+            input::key_up(&mut game.state, code);
         }
     }
 

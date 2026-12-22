@@ -108,7 +108,7 @@ pub(crate) fn start_level(
         gen_flakes(state, world, &level.lighting, events)?;
         stop_address::set(&mut level.stop_address, 17.0);
         stop_address::note("L-map 17");
-        start_game_timer(events);
+        start_game_timer(state);
         stop_address::set(&mut level.stop_address, 18.0);
         stop_address::note("L-map 18");
         if state.mp_mode {
@@ -246,12 +246,15 @@ fn run_start_triggers(level: &Level) -> Result<(), LoadError> {
     Ok(())
 }
 
-/// `StartGameTimer`: the frame loop and the right mouse button listener
-/// start.
+/// `StartGameTimer`: the root's frame listener `on_enter_frame` and the
+/// stage's right button listener `r_down` (`$TМpc0`) are added, so the
+/// page runs a tick at each frame from now on.
 ///
 /// Original: `$НОHAM`, game/scripts/frame2.js:1028–1041
-fn start_game_timer(events: &mut Vec<MapEvent>) {
-    events.push(MapEvent::Light(LightEvent::GameTimerStarted));
+/// Flash: `StartGameTimer`, `flash/pb2_re34_fla/MainTimeline.as:5659`
+pub fn start_game_timer(state: &mut State) {
+    state.main_timeline.listeners.enter_frame = true;
+    state.main_timeline.listeners.right_mouse_down = true;
 }
 
 /// `ShowNoAch`: unless a custom map is forced, two chat lines warn that

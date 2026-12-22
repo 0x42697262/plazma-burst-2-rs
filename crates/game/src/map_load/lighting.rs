@@ -170,9 +170,6 @@ pub enum LightEvent {
         /// It is added to `graphics_3d_front`.
         front: bool,
     },
-    /// `StartGameTimer` (`$НОHAM`, frame2.js:1028–1041): the frame loop
-    /// `on_enter_frame` and the right mouse button listener start.
-    GameTimerStarted,
     /// The queue of network messages is emptied (14368) and the server is
     /// told `RELIABLE_CLIENT_READY_FOR_FIRST_SYNC` (14370–14371).
     ReadyForFirstSync,

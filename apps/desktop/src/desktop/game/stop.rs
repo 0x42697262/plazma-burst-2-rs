@@ -1,5 +1,7 @@
 //! Why the game stopped: the original line where `pb2_game` reaches code
 //! it does not translate yet, shown in the window.
+use pb2_game::main_timeline::start_game::StartError;
+use pb2_game::map_load::LoadError;
 use std::fmt;
 
 /// Where the level start or a tick stopped.
@@ -7,16 +9,13 @@ use std::fmt;
 pub(crate) enum Stop {
     /// The random draw queue ran out before the level start.
     Draws,
-    /// `LoadMap` reaches this untranslated line of frame2.js.
-    Load(u32),
-    /// `LoadMap` writes a value at this line that `pb2_game` cannot hold.
-    Unrepresentable(u32),
-    /// `LoadMap` throws at this line, and its `catch` returns `false`.
-    Thrown(u32),
-    /// The map text could not be read.
-    MapText,
-    /// `LoadMap` returned `false`.
-    NotLoaded,
+    /// The level start `StartGame` stopped.
+    Start(StartError),
+    /// A frame change of the stage returned `None` outside the level
+    /// start.
+    FrameChange,
+    /// A page timeout returned `None`.
+    Timeout,
     /// `onEnterFrame` returned `None` in this callee, whose original starts
     /// at this line of this script.
     Frame {
@@ -30,13 +29,29 @@ impl fmt::Display for Stop {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Draws => write!(formatter, "stopped: no random draws left"),
-            Self::Load(line) => write!(formatter, "stopped at frame2.js:{line} (LoadMap)"),
-            Self::Unrepresentable(line) => {
+            Self::Start(StartError::Untranslated(script, line)) => {
+                write!(formatter, "stopped at {script}:{line} (StartGame)")
+            }
+            Self::Start(StartError::Thrown(script, line)) => {
+                write!(formatter, "stopped at {script}:{line} (StartGame threw)")
+            }
+            Self::Start(StartError::Unrepresentable(script, line)) => {
+                write!(formatter, "stopped at {script}:{line} (StartGame value)")
+            }
+            Self::Start(StartError::Load(LoadError::Untranslated(line))) => {
+                write!(formatter, "stopped at frame2.js:{line} (LoadMap)")
+            }
+            Self::Start(StartError::Load(LoadError::Unrepresentable(line))) => {
                 write!(formatter, "stopped at frame2.js:{line} (LoadMap value)")
             }
-            Self::Thrown(line) => write!(formatter, "stopped at frame2.js:{line} (LoadMap threw)"),
-            Self::MapText => write!(formatter, "stopped: unreadable map text"),
-            Self::NotLoaded => write!(formatter, "stopped: LoadMap returned false"),
+            Self::Start(StartError::Load(LoadError::Thrown(line))) => {
+                write!(formatter, "stopped at frame2.js:{line} (LoadMap threw)")
+            }
+            Self::Start(StartError::Load(LoadError::Xml(_))) => {
+                write!(formatter, "stopped: unreadable map text")
+            }
+            Self::FrameChange => write!(formatter, "stopped: a frame change is not translated"),
+            Self::Timeout => write!(formatter, "stopped: a page timeout is not translated"),
             Self::Frame {
                 callee,
                 script,

@@ -17,15 +17,6 @@ use pb2_game::physics::dist2_d;
 use pb2_game::script_value::string_to_number;
 use winit::keyboard::KeyCode;
 
-/// Globals the handlers write that [`State`] does not hold.
-#[derive(Debug, Clone, Copy, Default)]
-pub(crate) struct Keys {
-    /// `$eO1Мс`: a slow motion key is down, so holding it toggles once.
-    pub(crate) key_alt: bool,
-    /// `$MрAОО`: the grenade key is down.
-    pub(crate) key_grenade: bool,
-}
-
 /// The browser's `keyCode` of a key, as the handlers compare it.
 pub(crate) fn key_code(key: KeyCode) -> Option<u32> {
     let code = match key {
@@ -88,7 +79,7 @@ const ACTIVE_HELD: f64 = 1000.0;
 /// Original: block in `$M10eAо`, game/scripts/frame2.js:27302–27303
 /// Original: block in `$M10eAо`, game/scripts/frame2.js:27396–27403
 /// Original: block in `$M10eAо`, game/scripts/frame2.js:27487–27488
-pub(crate) fn key_down(state: &mut State, world: &World, keys: &mut Keys, code: u32) {
+pub(crate) fn key_down(state: &mut State, world: &World, code: u32) {
     if code == 65 || code == 37 {
         state.key_left = true;
     }
@@ -109,7 +100,7 @@ pub(crate) fn key_down(state: &mut State, world: &World, keys: &mut Keys, code: 
         state.key_down = true;
     }
     if code == 71 || code == 96 || code == 13 {
-        keys.key_grenade = true;
+        state.key_grenade = true;
     }
     if code == 69 || code == 45 {
         state.key_pick = true;
@@ -117,7 +108,7 @@ pub(crate) fn key_down(state: &mut State, world: &World, keys: &mut Keys, code: 
     if code == 88 {
         state.key_fall = true;
     }
-    slow_motion(state, world, keys, code);
+    slow_motion(state, world, code);
     if code == 16 {
         state.key_shift = true;
     }
@@ -148,9 +139,9 @@ fn restart(state: &mut State) {
 /// Z toggles slow motion; Page Down ends it and Page Up starts it.
 ///
 /// Original: block in `$M10eAо`, game/scripts/frame2.js:27405–27486
-fn slow_motion(state: &mut State, world: &World, keys: &mut Keys, code: u32) {
-    if code == 90 && !keys.key_alt && !state.mp_mode {
-        keys.key_alt = true;
+fn slow_motion(state: &mut State, world: &World, code: u32) {
+    if code == 90 && !state.key_alt && !state.mp_mode {
+        state.key_alt = true;
         if state.timeshift > 0.0 {
             state.timeshift = 0.0;
             flash(state);
@@ -158,15 +149,15 @@ fn slow_motion(state: &mut State, world: &World, keys: &mut Keys, code: u32) {
             start_timeshift(state, world);
         }
     }
-    if code == 34 && !keys.key_alt && !state.mp_mode {
-        keys.key_alt = true;
+    if code == 34 && !state.key_alt && !state.mp_mode {
+        state.key_alt = true;
         if state.timeshift > 0.0 {
             state.timeshift = 0.0;
             flash(state);
         }
     }
-    if code == 33 && !keys.key_alt && !state.mp_mode {
-        keys.key_alt = true;
+    if code == 33 && !state.key_alt && !state.mp_mode {
+        state.key_alt = true;
         if state.timeshift <= 0.0 {
             start_timeshift(state, world);
         }
@@ -284,7 +275,7 @@ fn on_foot(character: &Player) -> bool {
 ///
 /// Original: block in `k_up`, game/scripts/frame2.js:27793–27815
 /// Original: block in `k_up`, game/scripts/frame2.js:27825–27833
-pub(crate) fn key_up(state: &mut State, keys: &mut Keys, code: u32) {
+pub(crate) fn key_up(state: &mut State, code: u32) {
     if code == 65 || code == 37 {
         state.key_left = false;
     }
@@ -298,7 +289,7 @@ pub(crate) fn key_up(state: &mut State, keys: &mut Keys, code: u32) {
         state.key_down = false;
     }
     if code == 71 || code == 96 || code == 13 {
-        keys.key_grenade = false;
+        state.key_grenade = false;
     }
     if code == 69 || code == 45 {
         state.key_pick = false;
@@ -307,7 +298,7 @@ pub(crate) fn key_up(state: &mut State, keys: &mut Keys, code: u32) {
         state.key_fall = false;
     }
     if code == 90 || code == 34 || code == 33 {
-        keys.key_alt = false;
+        state.key_alt = false;
     }
     if code == 16 {
         state.key_shift = false;

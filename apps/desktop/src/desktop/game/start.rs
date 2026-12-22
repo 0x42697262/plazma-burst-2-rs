@@ -1,19 +1,15 @@
-//! Start a level as the page does: the page's declarations, the stage's
-//! frame change to `gaming`, the part of `StartGame` that sets
-//! simulation globals, and its call of `LoadMap`.
-//!
-//! `StartGame` (game/scripts/frame18.js:11–1773) is not translated in
-//! `pb2_game`. Of its statements this sets only the literal writes of
-//! [`State`] globals before `LoadMap` ([`values::start_literals`]) and the
-//! few computed ones below; the screens, sounds, listeners and the calls
-//! it makes are left out.
+//! Start a level as the page does: the page's declarations
+//! ([`pb2_game::main_timeline::page::declare_page`]), then the stage goes
+//! to `gaming`, whose frame change runs the level start `StartGame`
+//! ([`pb2_game::main_timeline::start_game::start_game`]) with its call of
+//! `LoadMap`. The page timeouts the game sets run here at their time
+//! ([`Game::run_page_timeouts`]).
 use crate::desktop::game::stop::Stop;
-use crate::desktop::game::values;
 use pb2_game::atom::World;
-use pb2_game::contact::{LevelEnd, State};
-use pb2_game::main_timeline::{FrameLabel, PreviousLabel};
+use pb2_game::contact::{Events, State};
+use pb2_game::main_timeline::{FrameLabel, PageTimeoutCall, go_to_and_stop};
+use pb2_game::map_load::LoadInput;
 use pb2_game::map_load::level::Level;
-use pb2_game::map_load::{LoadError, LoadInput, load_map};
 
 /// The game's state between ticks.
 #[derive(Debug, Clone, Default)]
@@ -21,86 +17,22 @@ pub(crate) struct Game {
     pub(crate) state: State,
     pub(crate) world: World,
     pub(crate) level: Level,
+    /// The page's pending `setTimeout` calls, with the clock time each is
+    /// due.
+    pub(crate) timeouts: Vec<(f64, PageTimeoutCall)>,
 }
 
-/// Name the page gives the player before a login.
-///
-/// Original: literal, game/scripts/frame2.js:2393
+/// The name the player types in the name prompt (`$1еT1Н`, declared `""`
+/// at game/scripts/frame2.js:2393); the window has no name prompt.
 const NICKNAME: &str = "Player";
-
-/// `vs_salt` takes this many values.
-///
-/// Original: literal, game/scripts/frame2.js:8565
-const SALT_RANGE: f64 = 10.0;
-
-/// Values of the level start's rules in a multiplayer app and otherwise:
-/// regeneration delay, fall damage, fall sensitivity, high physics boost.
-///
-/// Original: literals in `StartGame`, game/scripts/frame18.js:77–83
-const APP_RULES: [(f64, f64); 4] = [(2.0, 1.0), (1.0, 1.0), (0.9, 1.0), (2.8, 1.0)];
-
-/// The first value in a multiplayer app, the second otherwise: the
-/// conditional `($pMМ1&&$IHТcc)? app : other` of `StartGame`.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:77
-fn app_rule(is_app: bool, (app, other): (f64, f64)) -> f64 {
-    if is_app {
-        app
-    } else {
-        other
-    }
-}
-
-/// The page's state before the level: the declarations, then the two
-/// that read the clock and the one that draws a random number.
-///
-/// Original: declarations, game/scripts/frame2.js:4153, 4156 and 8565
-fn declare(state: &mut State, clock: &mut impl FnMut() -> f64) -> Option<()> {
-    values::declare(state);
-    state.fps_last = clock();
-    state.fps_now = clock();
-    let draw = state.draws.pop_front()?;
-    state.vs_salt = (draw * SALT_RANGE).floor();
-    Some(())
-}
-
-/// The computed writes of `StartGame` before `LoadMap`, after the literal
-/// ones of [`values::start_literals`].
-///
-/// Original: statements of `StartGame`, game/scripts/frame18.js:40, 57, 77, 79, 80, 83, 89, 90, 92, 230 and 362
-fn start_game(state: &mut State) {
-    values::start_literals(state);
-    state.kinetic_module_enabled = !state.mp_mode;
-    state.lock_camera_region = None;
-    let is_app = state.mp_mode && state.mp_app;
-    let [regen, fall_damage, fall_sensitivity, boost] =
-        APP_RULES.map(|values| app_rule(is_app, values));
-    state.global_regen_delay = regen;
-    state.global_fall_damage_mult = fall_damage;
-    state.global_fall_sensitivity_mult = fall_sensitivity;
-    state.boost_high_physics = boost;
-    state.temp_keep_dmg_belows.clear();
-    state.temp_ignore_gun_pick.clear();
-    state.possible_bullet_data.clear();
-    state.surf_lnk_to.clear();
-    state.level_end_force = LevelEnd::Continue;
-}
 
 /// Load `map_text` into a new game. `clock` is `getTimer()`; random draws
 /// come from the queue of the returned state, filled by `fill`.
 ///
-/// The stage goes to `gaming` (flash.js:993–1007), whose frame change
-/// (flash.js:3423–3559) runs `StartGame`; `StartGame` calls `LoadMap`
-/// (frame18.js:1109) and reads the clock (1110). The frame change then
-/// marks the mouse as moved and stores the frame (3529, 3550–3553).
-///
 /// # Errors
-/// [`Stop`] where the loader reaches code not translated yet, writes a
-/// value this crate cannot hold, or does not load the map.
-///
-/// Original: block in `stage._onFrameChanged`, game/scripts/flash.js:3425–3437
-/// Original: block in `stage._onFrameChanged`, game/scripts/flash.js:3529, 3550, 3551 and 3553
-/// Original: statements of `StartGame`, game/scripts/frame18.js:1109, 1110 and 1779
+/// [`Stop`] where the page's declarations run out of draws, or the level
+/// start reaches code not translated yet, writes a value this crate
+/// cannot hold, or throws.
 pub(crate) fn load(
     map_text: String,
     clock: &mut impl FnMut() -> f64,
@@ -108,43 +40,132 @@ pub(crate) fn load(
 ) -> Result<Game, Stop> {
     let mut game = Game::default();
     fill(&mut game.state);
-    declare(&mut game.state, clock).ok_or(Stop::Draws)?;
-    let state = &mut game.state;
-    state.main_timeline_frame = FrameLabel::Gaming.frame();
-    state.main_timeline.frame_change_locked = true;
-    state.main_timeline.game_visible = true;
-    start_game(state);
-    let input = LoadInput {
-        map_text,
-        nickname: NICKNAME.into(),
-        has_blood_overlays: true,
-        ..LoadInput::default()
-    };
-    let mut events = Vec::new();
-    let mut date_now = || clock();
-    let loaded = load_map(
+    pb2_game::main_timeline::page::declare_page(
         &mut game.state,
         &mut game.world,
         &mut game.level,
-        &input,
-        &mut date_now,
-        &mut events,
+        &mut *clock,
     )
-    .map_err(|error| match error {
-        LoadError::Untranslated(line) => Stop::Load(line),
-        LoadError::Unrepresentable(line) => Stop::Unrepresentable(line),
-        LoadError::Thrown(line) => Stop::Thrown(line),
-        LoadError::Xml(_) => Stop::MapText,
-    })?;
-    if !loaded {
-        return Err(Stop::NotLoaded);
-    }
-    let state = &mut game.state;
-    state.mp_ping1 = clock();
-    state.main_timeline.mp_level_started = false;
-    pb2_game::main_timeline::mouse_move_handler(state);
-    state.main_timeline.previous_frame = state.main_timeline_frame;
-    state.main_timeline.previous_frame_label = PreviousLabel::Label(FrameLabel::Gaming);
-    state.main_timeline.frame_change_locked = false;
+    .ok_or(Stop::Draws)?;
+    game.state.main_timeline.load_input = LoadInput {
+        map_text,
+        nickname: NICKNAME.into(),
+        has_blood_overlays: true,
+        ..game.state.main_timeline.load_input.clone()
+    };
+    game.change_frame(FrameLabel::Gaming, clock)?;
     Ok(game)
+}
+
+impl Game {
+    /// `gotoAndStop(label)` of the stage, which runs the frame change and,
+    /// for `gaming`, the level start. Where it returns `None`, the level
+    /// start runs again on the state from before to say where it stopped.
+    fn change_frame(
+        &mut self,
+        label: FrameLabel,
+        clock: &mut impl FnMut() -> f64,
+    ) -> Result<(), Stop> {
+        let before = self.clone();
+        let mut events = Events::default();
+        let Self {
+            state,
+            world,
+            level,
+            ..
+        } = self;
+        if go_to_and_stop(state, world, level, &mut events, label, clock).is_some() {
+            self.take_timeouts(clock());
+            return Ok(());
+        }
+        Err(locate(before, label, clock))
+    }
+
+    /// Move the timeouts the game set into the list, due `delay`
+    /// milliseconds from `now`.
+    pub(crate) fn take_timeouts(&mut self, now: f64) {
+        for timeout in self.state.main_timeline.page_timeouts.drain(..) {
+            self.timeouts.push((now + timeout.delay, timeout.call));
+        }
+    }
+
+    /// Run the timeouts due at `now`, each as its own task, in the order
+    /// they were set.
+    ///
+    /// # Errors
+    /// [`Stop::Timeout`] where one returns `None`, and as `load` where
+    /// one starts a level.
+    pub(crate) fn run_page_timeouts(
+        &mut self,
+        now: f64,
+        clock: &mut impl FnMut() -> f64,
+    ) -> Result<(), Stop> {
+        while let Some(index) = self.timeouts.iter().position(|(due, _)| *due <= now) {
+            let (_, call) = self.timeouts.remove(index);
+            let before = self.clone();
+            let mut events = Events::default();
+            let Self {
+                state,
+                world,
+                level,
+                ..
+            } = self;
+            let ran = match call {
+                PageTimeoutCall::StartLevelAfterLoading => {
+                    pb2_game::main_timeline::screens::start_level_after_loading(
+                        state,
+                        world,
+                        level,
+                        &mut events,
+                        clock,
+                    )
+                }
+                PageTimeoutCall::ShrinkDarkness => {
+                    pb2_game::main_timeline::start_game::finish::shrink_darkness(&mut events);
+                    Some(())
+                }
+                PageTimeoutCall::LeaveFailedLevel => {
+                    pb2_game::main_timeline::start_game::leave_failed_level(
+                        state,
+                        world,
+                        level,
+                        &mut events,
+                        clock,
+                    )
+                }
+            };
+            if ran.is_none() {
+                return Err(match call {
+                    PageTimeoutCall::StartLevelAfterLoading => {
+                        locate(before, FrameLabel::Gaming, clock)
+                    }
+                    PageTimeoutCall::ShrinkDarkness | PageTimeoutCall::LeaveFailedLevel => {
+                        Stop::Timeout
+                    }
+                });
+            }
+            self.take_timeouts(clock());
+        }
+        Ok(())
+    }
+}
+
+/// Where a frame change to `label` stopped: for `gaming`, the level
+/// start's own error on a copy of the state from before.
+fn locate(mut before: Game, label: FrameLabel, clock: &mut impl FnMut() -> f64) -> Stop {
+    if label != FrameLabel::Gaming {
+        return Stop::FrameChange;
+    }
+    before.state.main_timeline_frame = label.frame();
+    let mut events = Events::default();
+    match pb2_game::main_timeline::start_game::start_game(
+        &mut before.state,
+        &mut before.world,
+        &mut before.level,
+        &mut events,
+        clock,
+    ) {
+        Ok(()) => Stop::FrameChange,
+        Err(error) => Stop::Start(error),
+    }
 }
