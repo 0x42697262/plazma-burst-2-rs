@@ -283,6 +283,7 @@ fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
             "step_sound_phase",
             Slot::Number(&mut player.step_sound_phase),
         ),
+        ("key_fall", Slot::Flag(&mut player.key_fall)),
     ]
 }
 
@@ -1706,6 +1707,7 @@ fn fire_flags(state: &mut State) -> Vec<(&'static str, &mut bool)> {
         ("hints", &mut state.hints),
         ("key_kinetic", &mut state.key_kinetic),
         ("kinetic_through_walls", &mut state.kinetic_through_walls),
+        ("key_fall", &mut state.key_fall),
     ]
 }
 
@@ -2282,6 +2284,24 @@ fn replay_update_limb_poses() -> ReplayResult<()> {
     assert!(replayed.count > 0, "no limb pose snapshots");
     eprintln!(
         "replay_update_limb_poses: {} samples from {:?}, events {:?}",
+        replayed.count, replayed.scenes, replayed.owed
+    );
+    Ok(())
+}
+
+/// Stability (frame2.js:37374–37484), for each living character of the
+/// finished scenes in each sampled tick: the local player's fall key
+/// copied to `key_fall`, the throw down with its roll, the boost of a
+/// standing character, a fallen one getting up with its traces, and the
+/// clamps.
+#[test]
+fn replay_update_stability() -> ReplayResult<()> {
+    let replayed = replay_world_block(37374, |state, world, _, index, _, _| {
+        pb2_game::stability::update_stability(state, world, index)
+    })?;
+    assert!(replayed.count > 0, "no stability snapshots");
+    eprintln!(
+        "replay_update_stability: {} samples from {:?}, events {:?}",
         replayed.count, replayed.scenes, replayed.owed
     );
     Ok(())

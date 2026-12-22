@@ -129,3 +129,6 @@ pub mod arm_pose;
 
 #[cfg(feature = "physics")]
 pub mod swim;
+
+#[cfg(feature = "physics")]
+pub mod stability;

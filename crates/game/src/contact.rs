@@ -721,6 +721,11 @@ pub struct Player {
     /// `step_sound_phase`): 0 at creation (7688), moved by the walk and
     /// wrapped at ±π with a step sound (36804–36846).
     pub step_sound_phase: f64,
+    /// The fall key holds this character down, the property `$ОeНIpo`:
+    /// `false` at creation (frame2.js:7749) and when it leaves a vehicle
+    /// (40135); the local player copies the global `key_fall` into it
+    /// every living tick (37376). Read at 37382, 37431, 40037 and 40198.
+    pub key_fall: bool,
 }
 
 /// The shot position and angle the server sent for a remote player,
@@ -1243,6 +1248,10 @@ pub struct State {
     /// `kinetic_through_walls`; `false` from the map loader
     /// (frame2.js:10526), set by a trigger of kind 441 (actions.js:4971).
     pub kinetic_through_walls: bool,
+    /// The fall key is held: the global `key_fall`; `false` where it is
+    /// declared (frame2.js:4745), `true` while the key is down (27403),
+    /// `false` on release and reset (27807, 28184, 38621, 40138, 40272).
+    pub key_fall: bool,
 }
 
 impl State {

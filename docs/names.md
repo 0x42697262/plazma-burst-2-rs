@@ -6,7 +6,7 @@ Each obfuscated identifier of `game/scripts/frame2.js` and the Rust name it gets
 name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks HTML5-only code.
 "In Rust" lists doc comments that cite the identifier as `Original:`.
 
-1201 identifiers.
+1203 identifiers.
 
 ## Functions (201)
 
@@ -207,14 +207,14 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$ср1О0` | `r2` | r2 | frame2.js:28191 | MainTimeline.as:25778 | automatic | — |
 | `$ссссol` | `sync_projectile_create` | — | frame2.js:31576 | — | manual | crates/game/src/projectile.rs:310 |
 | `ChatNewMsg` | `chat_new_msg` | ChatNewMsg | frame2.js:19774 | MainTimeline.as:18273 | automatic | — |
-| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1304 |
+| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1313 |
 | `decode` | `decode` | decode | frame2.js:1158 | MainTimeline.as:5707 | automatic | — |
 | `lib` | `lib` | lib | frame2.js:4370 | MainTimeline.as:7946 | automatic | — |
 | `limit` | `limit` | limit | frame2.js:23599 | MainTimeline.as:21906 | automatic | crates/game/src/physics.rs:5 |
 | `mouseMoveHandler` | `mouse_move_handler` | mouseMoveHandler | frame2.js:3808 | MainTimeline.as:7941 | automatic | — |
 | `replace` | `replace` | replace | frame2.js:3633 | MainTimeline.as:7812 | automatic | — |
 
-## Globals (528)
+## Globals (529)
 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
@@ -334,6 +334,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$IOTеН` | `arcade_game_mode` | ARCADE_GAME_MODE | frame2.js:2365 | MainTimeline.as:1141 | automatic | — |
 | `$IOМТO` | `mxnds1` | mxnds1 | frame2.js:10493 | MainTimeline.as:2687 | automatic | — |
 | `$IcМMc` | `lax` | lax | frame2.js:4540 | MainTimeline.as:2279 | automatic | — |
+| `$IcеНе` | `game_mode` | MP_type | frame2.js:2383 | MainTimeline.as:1167 | manual | — |
 | `$IeА1I` | `strict_mode` | STRICT_MODE | frame2.js:2361 | MainTimeline.as:1135 | automatic | — |
 | `$Il` | `ax` | ax | frame2.js:4537 | MainTimeline.as:2275 | automatic | — |
 | `$IАccH` | `flarestotal` | flarestotal | frame2.js:4526 | MainTimeline.as:2261 | automatic | — |
@@ -747,7 +748,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `x3` | `x3` | x3 | frame2.js:4814 | MainTimeline.as:2485 | automatic | — |
 | `x4` | `x4` | x4 | frame2.js:4814 | MainTimeline.as:2489 | automatic | — |
 
-## Properties (472)
+## Properties (473)
 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
@@ -985,6 +986,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$ОMIНlA` | `arm_nade` | arm_nade | — | — | automatic | — |
 | `$ОOAT0l` | `b_rb2` | b_rb2 | — | — | automatic | — |
 | `$ОOеоH` | `enemy_down_sp_chance` | enemy_down_sp_chance | — | — | automatic | — |
+| `$ОeНIpo` | `key_fall` | — | — | — | manual | — |
 | `$ОАOрр` | `mdl_arm2_lower` | mdl_arm2_lower | — | — | automatic | — |
 | `$ОАpМО` | `can_be_hit` | can_be_hit | — | — | automatic | — |
 | `$ОНо1сO` | `stucky` | stucky | — | — | automatic | — |
