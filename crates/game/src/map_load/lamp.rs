@@ -7,6 +7,7 @@ use crate::map_load::LoadError;
 use crate::map_load::attributes::Attributes;
 use crate::map_load::first_pass::push_synonym;
 use crate::map_load::level::Level;
+use crate::map_load::stop_address;
 use crate::projectile::put;
 use alloc::vec::Vec;
 
@@ -31,8 +32,7 @@ const NO_FLARE: f64 = -1.0;
 const LAMP_LINE: u32 = 12206;
 
 /// A `lamp` element: written at `lampstotal`, and counted when it has a
-/// flare or stands on a background. The stop address `$Мe0ТIp` (12203)
-/// is only read by the untranslated `catch`; it is not kept. The read
+/// flare or stands on a background, after the stop address 4004 (12203). The read
 /// `lamps_sprites[lampstotal]` (12210) has no effect: the array exists.
 /// The branch for a lamp with a flare (12213–12229) is empty.
 ///
@@ -46,6 +46,7 @@ pub(crate) fn add_lamp(
     level: &mut Level,
     attributes: &Attributes,
 ) -> Result<(), LoadError> {
+    stop_address::set(&mut level.stop_address, 4004.0);
     let index = slot(level.lampstotal).ok_or(LoadError::Unrepresentable(LAMP_LINE))?;
     store(&mut state.lamps_x, index, attributes.float("x"))?;
     store(&mut state.lamps_y, index, attributes.float("y"))?;

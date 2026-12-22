@@ -13,6 +13,7 @@ use crate::contact::{State, js_max, js_min};
 use crate::map_load::LoadError;
 use crate::map_load::level::Level;
 use crate::map_load::lighting::LampSprite;
+use crate::map_load::stop_address::{self, StopAddress};
 use crate::physics::dist2_d;
 use crate::projectile::put;
 use crate::trace::check_cross_simple_opti;
@@ -78,6 +79,8 @@ pub(crate) fn make_lamp_sprites(state: &mut State, level: &mut Level) -> Result<
         ratios.push(ratio);
         ratio += RATIO_STEP;
     }
+    stop_address::set(&mut level.stop_address, 1316.0);
+    stop_address::note("L-map 1316");
     state.i4 = 0.0;
     while state.i4 < state.i5 {
         let at = slot(state.i4).ok_or(LoadError::Unrepresentable(14014))?;
@@ -95,16 +98,22 @@ pub(crate) fn make_lamp_sprites(state: &mut State, level: &mut Level) -> Result<
             }
             ratio += RATIO_STEP;
         }
+        stop_address::set(&mut level.stop_address, 1317.0);
         let (first, second, third) = DIAMETER_FACTORS;
         let diameter = power * first * second * third;
+        stop_address::set(&mut level.stop_address, 1318.0);
         let center = (read(&state.lamps_x), read(&state.lamps_y));
+        stop_address::set(&mut level.stop_address, 1320.0);
         let (no_flare_step, flare_step) = RAY_STEPS;
         let step = if power2 == NO_FLARE {
             PI * no_flare_step
         } else {
             PI * flare_step
         };
-        let outline = trace_outline(state, center, diameter, step);
+        stop_address::set(&mut level.stop_address, 1321.0);
+        let outline = trace_outline(state, &mut level.stop_address, center, (diameter, step));
+        stop_address::set(&mut level.stop_address, 1331.0);
+        stop_address::set(&mut level.stop_address, 1332.0);
         let sprite = LampSprite {
             center,
             radius: diameter / 2.0,
@@ -114,6 +123,7 @@ pub(crate) fn make_lamp_sprites(state: &mut State, level: &mut Level) -> Result<
         };
         put(&mut level.lighting.lamps_sprites, at, None, Some(sprite))
             .ok_or(LoadError::Unrepresentable(14193))?;
+        stop_address::set(&mut level.stop_address, 1333.0);
         state.i4 += 1.0;
     }
     Ok(())
@@ -130,18 +140,20 @@ pub(crate) fn make_lamp_sprites(state: &mut State, level: &mut Level) -> Result<
 /// Original: `$ееААT`, game/scripts/frame2.js:14085–14179
 fn trace_outline(
     state: &mut State,
+    address: &mut StopAddress,
     (lamp_horizontal, lamp_vertical): (f64, f64),
-    diameter: f64,
-    step: f64,
+    (diameter, step): (f64, f64),
 ) -> Vec<(f64, f64)> {
     let mut outline = Vec::new();
     let mut angle = 0.0;
     while angle < PI * 2.0 {
         let mut reach = diameter / 2.0;
+        stop_address::set(address, 1322.0);
         let mut horizontal = lamp_horizontal + js_sin(angle) * reach;
         let mut vertical = lamp_vertical + js_cos(angle) * reach;
         state.xx2 = lamp_horizontal;
         state.yy2 = lamp_vertical;
+        stop_address::set(address, 1323.0);
         state.i2 = 0.0;
         while state.i2 < state.boxestotal {
             let edges = box_edges(state, state.i2);
@@ -158,7 +170,8 @@ fn trace_outline(
                         [left, top, left, bottom],
                         [right, top, right, bottom],
                     ];
-                    for side in sides {
+                    for (side_address, side) in SIDE_ADDRESSES.into_iter().zip(sides) {
+                        stop_address::set(address, side_address);
                         let ray = [horizontal, vertical, state.xx2, state.yy2];
                         if check_cross_simple_opti(state, ray, side) {
                             state.vertical_contact =
@@ -170,17 +183,31 @@ fn trace_outline(
                             }
                         }
                     }
+                    stop_address::set(address, AFTER_SIDES_ADDRESS);
                 }
             }
             state.i2 += 1.0;
         }
         horizontal = lamp_horizontal + js_sin(angle) * reach;
         vertical = lamp_vertical + js_cos(angle) * reach;
+        stop_address::set(address, 1329.0);
         outline.push((horizontal, vertical));
+        stop_address::set(address, 1330.0);
         angle += step;
     }
     outline
 }
+
+/// The stop address before the test of each side: top, bottom, left,
+/// right.
+///
+/// Original: literals in `$ееААT`, game/scripts/frame2.js:14112–14148
+const SIDE_ADDRESSES: [f64; 4] = [1324.0, 1325.0, 1326.0, 1327.0];
+
+/// The stop address after the four sides.
+///
+/// Original: literal in `$ееААT`, game/scripts/frame2.js:14161–14161
+const AFTER_SIDES_ADDRESS: f64 = 1328.0;
 
 /// Box `index`'s left, top, right and bottom edges, as the original sums
 /// them: `boxx[i2]+boxw[i2]` and `boxy[i2]+boxh[i2]`; `undefined` reads

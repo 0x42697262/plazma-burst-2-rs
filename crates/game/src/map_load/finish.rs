@@ -11,10 +11,13 @@ use crate::map_load::events::MapEvent;
 use crate::map_load::level::Level;
 use crate::map_load::lighting::LightEvent;
 use crate::map_load::snow::gen_flakes;
+use crate::map_load::stop_address;
 use crate::map_load::{LoadError, LoadInput, UNTRANSLATED_FROM};
 use crate::script_text::{trim, utf16_length};
 use crate::script_value::ScriptValue;
 use crate::weapon_bar::update_weps;
+use alloc::format;
+use alloc::string::String;
 use alloc::vec::Vec;
 
 /// The match settings whose key turns fall damage off: `no-impact`,
@@ -52,12 +55,14 @@ const POST_ERROR_CODE: &str = "";
 /// with snow, the front edge shape `$oАpеeМ` is added to the screen (its
 /// result `$Tо1Hсе` is a local never read).
 ///
-/// Original: `$ееААT`, game/scripts/frame2.js:14256–14304
+/// Original: `$ееААT`, game/scripts/frame2.js:14253–14304
 pub(crate) fn add_snow_shape(
-    level: &Level,
+    level: &mut Level,
     date_now: &mut dyn FnMut() -> f64,
     events: &mut Vec<MapEvent>,
 ) {
+    stop_address::set(&mut level.stop_address, 14.0);
+    stop_address::note("L-map 14");
     let _traces_end = date_now();
     if level.lighting.flakes_letitsnow {
         events.push(MapEvent::Light(LightEvent::SnowShapeAdded));
@@ -88,25 +93,42 @@ pub(crate) fn start_level(
 ) -> Result<(), LoadError> {
     level.lighting.start_atotal = state.atotal;
     level.lighting.start_chtotal = world.chains.chtotal;
+    stop_address::set(&mut level.stop_address, 15.0);
+    stop_address::note("L-map 15");
     if state.mp_mode {
         state.grenades_total = state.respawn.mp_start_grenades_count;
         state.grenades_port_total = state.respawn.mp_start_grenades_port_count;
         state.grenades_sh_total = state.respawn.mp_start_grenades_sh_count;
         state.respawn.grenade_refill_calls = 0.0;
     }
+    stop_address::set(&mut level.stop_address, 15.1);
     if POST_ERROR_CODE.is_empty() {
+        stop_address::set(&mut level.stop_address, 16.0);
+        stop_address::note("L-map 16");
         gen_flakes(state, world, &level.lighting, events)?;
+        stop_address::set(&mut level.stop_address, 17.0);
+        stop_address::note("L-map 17");
         start_game_timer(events);
+        stop_address::set(&mut level.stop_address, 18.0);
+        stop_address::note("L-map 18");
         if state.mp_mode {
             greet_server(state, world, level, input, events)?;
         } else if input.im_a_cheater {
+            stop_address::set(&mut level.stop_address, 1803.0);
+            stop_address::note("L-map 1803");
             show_no_ach(state, events);
             play_sound_full(events);
+            stop_address::set(&mut level.stop_address, 1804.0);
+            stop_address::note("L-map 1804");
         }
+        stop_address::set(&mut level.stop_address, 19.0);
+        stop_address::note("L-map 19");
         if state.mp_mode {
             apply_match(state, world, input)?;
         }
         run_start_triggers(level)?;
+        stop_address::set(&mut level.stop_address, 20.0);
+        stop_address::note("L-map 20");
         events.push(MapEvent::Simulation(Event::GcTime));
         start_frame_clock(state, date_now);
         Ok(())
@@ -135,6 +157,9 @@ fn greet_server(
     input: &LoadInput,
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
+    stop_address::set(&mut level.stop_address, 1801.0);
+    stop_address::append(&mut level.stop_address, "; Player does not exist");
+    stop_address::note("L-map 1801");
     if !state.mp_spectator {
         let at = slot(state.mp_myid)
             .filter(|at| *at < world.mens.len())
@@ -146,6 +171,8 @@ fn greet_server(
             .login_name
             .clone_from(&input.login_name);
     }
+    stop_address::set(&mut level.stop_address, 1802.0);
+    stop_address::note("L-map 1802");
     events.push(MapEvent::HudReset);
     if state.mp_spectator {
         let mut called = Events(Vec::new());
@@ -288,12 +315,89 @@ fn close_protected_arrays(level: &mut Level, events: &mut Vec<MapEvent>) {
 }
 
 /// The `catch`: the error is traced and reported, and `LAST_ERROR`
-/// composed for the alert screen; `LoadMap` then returns `false`.
+/// composed for the alert screen from the stop address the `try` left
+/// ([`Level::stop_address`]) and the map's length; `LoadMap` then returns
+/// `false`. The error's message, the page's viewer parameter and the
+/// browser's engine text are the page's: [`LightEvent::LoadFailed`]
+/// carries the rest, and [`compose_last_error`] makes the text as the
+/// `catch` does.
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:14455–14551
 pub(crate) fn report_error(level: &Level, line: u32, events: &mut Vec<MapEvent>) {
     events.push(MapEvent::Light(LightEvent::LoadFailed {
         line,
         map_length: utf16_length(&level.map_text),
+        stop_address: level.stop_address.to_text(),
     }));
+}
+
+/// What `LAST_ERROR` is made of in the `catch`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ErrorReport<'text> {
+    /// `cur_loading`, the level's name.
+    pub cur_loading: &'text str,
+    /// `error.$cM0НОА`, the code some errors of the game carry; `None`
+    /// where it is `undefined`, as on the browser's own errors.
+    pub code: Option<&'text str>,
+    /// `error.message`.
+    pub message: &'text str,
+    /// `String($Мe0ТIp)`, the stop address.
+    pub stop_address: &'text str,
+    /// `root.$НМcрТр.length`.
+    pub map_length: usize,
+    /// `String(this.loaderInfo.parameters.l)`.
+    pub viewer: &'text str,
+    /// `$pТАТMо()` (libs/errors.js:51–69): the browser's engine as JSON.
+    pub engine: &'text str,
+}
+
+/// The longest line of `LAST_ERROR`, in UTF-16 units; a longer one is
+/// split, the rest becoming the next line.
+///
+/// Original: literal in `$ееААT`, game/scripts/frame2.js:14499–14499
+const LAST_ERROR_LINE: usize = 78;
+
+/// `LAST_ERROR` (`$Т1рcН`) as the `catch` makes it: the level, the
+/// error's code and message, the stop address, the map size and viewer,
+/// the engine, then each line longer than [`LAST_ERROR_LINE`] split.
+/// `None` where a split falls inside a surrogate pair, which a Rust
+/// string cannot hold.
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:14483–14520
+#[must_use]
+pub fn compose_last_error(report: &ErrorReport<'_>) -> Option<String> {
+    let message_head = match report.code {
+        Some(code) => format!("Error code: {code}\nError message: "),
+        None => String::from("Error message: "),
+    };
+    let text = format!(
+        "Map \"{}\" start failed due to error.\n\n{message_head}{}\nLoadMap_StopAddress: {}\nMap size: {} bytes | Viewer: {}\nJS Engine: {}",
+        report.cur_loading,
+        report.message,
+        report.stop_address,
+        report.map_length,
+        report.viewer,
+        report.engine
+    );
+    let mut lines: Vec<Vec<u16>> = text
+        .split('\n')
+        .map(|line| line.encode_utf16().collect())
+        .collect();
+    let mut index = 0;
+    while index < lines.len() {
+        let line = lines.get_mut(index)?;
+        if line.len() > LAST_ERROR_LINE {
+            let rest = line.split_off(LAST_ERROR_LINE);
+            lines.insert(index + 1, rest);
+        }
+        index += 1;
+    }
+    let mut joined = String::new();
+    for (position, line) in lines.iter().enumerate() {
+        if position > 0 {
+            joined.push('\n');
+        }
+        joined.push_str(&String::from_utf16(line).ok()?);
+    }
+    Some(joined)
 }

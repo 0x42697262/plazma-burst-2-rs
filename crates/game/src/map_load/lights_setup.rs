@@ -7,6 +7,7 @@ use crate::flare::Flare;
 use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::Level;
+use crate::map_load::stop_address;
 use crate::physics::math_abs;
 use crate::projectile::put;
 use alloc::vec::Vec;
@@ -92,6 +93,7 @@ const BOUNDS_DIVISOR: f64 = 20.0;
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:12808–12882
 pub(crate) fn add_decor_lamps(state: &mut State, level: &mut Level) -> Result<(), LoadError> {
+    stop_address::note("L-map 6");
     let mut index = 0.0;
     while index < level.decorstotal {
         let decor = slot(index)
@@ -179,13 +181,15 @@ fn store(list: &mut Vec<f64>, index: usize, value: f64) -> Result<(), LoadError>
 /// A lens flare for each lamp with a flare, at the lamp, transparent,
 /// fading in to power 1. Its `no_mouse` is a screen property.
 ///
-/// Original: `$ееААT`, game/scripts/frame2.js:12885–12902
+/// Original: `$ееААT`, game/scripts/frame2.js:12884–12902
 pub(crate) fn add_flares(
     state: &mut State,
     world: &mut World,
-    level: &Level,
+    level: &mut Level,
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
+    stop_address::set(&mut level.stop_address, 7.0);
+    stop_address::note("L-map 7");
     let (_, with_flare) = LAMP_FLARES;
     state.i2 = 0.0;
     while state.i2 < level.lampstotal {
@@ -220,6 +224,7 @@ pub(crate) fn add_flares(
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:12906–12949
 pub(crate) fn set_bounds(state: &mut State, level: &mut Level, events: &mut Vec<MapEvent>) {
+    stop_address::note("L-map 8");
     if !state.super_computer {
         level.step_size *= 2.0;
     }

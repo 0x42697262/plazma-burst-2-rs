@@ -21,12 +21,14 @@ fn root() -> PathBuf {
 /// of every class at each upgrade, `maps/test/guns_upg0.xml` to
 /// `guns_upg3.xml`, sampled at 12664 only with
 /// `PB2_LOAD_MAP_CHECKPOINTS=12664`; written by
-/// `tools/oracle/load-map-fixture.ts`), then the local ones, and the
-/// campaign levels with vehicles (c0a, c6a, c17a, c40a).
-const ROOTS: [&str; 3] = [
+/// `tools/oracle/load-map-fixture.ts`), then the local ones, the
+/// campaign levels with vehicles (c0a, c6a, c17a, c40a), and the
+/// captures that also record the stop address `$Мe0ТIp`.
+const ROOTS: [&str; 4] = [
     "crates/game/tests/fixtures/load-map",
     "target/load-map",
     "target/load-map-vehicles",
+    "target/load-map-stop",
 ];
 
 /// One JSON line per capture.
@@ -1838,6 +1840,16 @@ fn replay_capture(
     }
     assert_eq!(result, Ok(()), "{name}");
     assert!(state.draws.is_empty(), "{name}: draws left");
+    if let Some(recorded) = sample.get("stopAddress").and_then(Value::as_str) {
+        assert_eq!(
+            level.stop_address.to_text(),
+            recorded,
+            "{name}: stop address at {line}"
+        );
+    }
+    if field(sample, "globals")?.is_null() {
+        return Ok(Ok(()));
+    }
     let written = object(field(sample, "globals")?)?;
     let mut model = modeled(&state, &world, &level);
     drop_unread_accessors(written, entry, &mut model);

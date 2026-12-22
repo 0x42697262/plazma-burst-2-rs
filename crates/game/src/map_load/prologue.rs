@@ -4,6 +4,7 @@
 use crate::contact::State;
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::Level;
+use crate::map_load::stop_address::{self, StopAddress};
 use crate::map_load::{LoadError, LoadInput};
 use crate::map_xml::unpack::{PACKED_PREFIX, unpack};
 use crate::map_xml::{XmlElement, read_xml};
@@ -37,9 +38,9 @@ fn open_protected_arrays(level: &mut Level) {
     }
 }
 
-/// Resets before the `try`. The local `$Мe0ТIp`, the stop address the
-/// `catch` reports, and the empty function `$еАT1ее` are translated where
-/// the `catch` is.
+/// Resets before the `try`, with the local `$Мe0ТIp`, the stop address the
+/// `catch` reports ([`crate::map_load::stop_address`]); the empty function
+/// `$еАT1ее` it declares is [`crate::map_load::stop_address::note`].
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:10517–10557
 pub(crate) fn begin(state: &mut State, level: &mut Level) {
@@ -62,6 +63,7 @@ pub(crate) fn begin(state: &mut State, level: &mut Level) {
     level.error_log = Vec::new();
     level.load_count += 1.0;
     level.tnds = 10.0;
+    level.stop_address = StopAddress::default();
     level.mxnds1 = 0.0;
     level.mxnds2 = 0.0;
     level.mxnds3 = 0.0;
@@ -69,18 +71,29 @@ pub(crate) fn begin(state: &mut State, level: &mut Level) {
 }
 
 /// The settings the `try` starts with, the badge timer, and the map text:
-/// packed text is unpacked in place.
+/// packed text is unpacked in place. The stop address records the first
+/// three characters of the text, whether it is packed, the synonym count
+/// of the unpacker (`$реTOр`, libs/xml.js:148, 83 after the page's
+/// calls at 180–262) and each step.
 ///
-/// Original: `$ееААT`, game/scripts/frame2.js:10561–10626
+/// # Errors
+/// [`LoadError::Unrepresentable`] at 10609 where the text's third UTF-16
+/// unit is the first half of a pair: `slice(0,3)` then ends in a lone
+/// surrogate, which a Rust string cannot hold.
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:10561–10632
 pub(crate) fn start(
     state: &State,
     level: &mut Level,
     input: &LoadInput,
     events: &mut Vec<MapEvent>,
-) {
+) -> Result<(), LoadError> {
     level.optimalupd = true;
     level.cur_music_volume = 0.0;
     level.music_colddown = 100.0;
+    stop_address::set(&mut level.stop_address, 1.0);
+    stop_address::note("L-map 1");
+    stop_address::set(&mut level.stop_address, 1001.0);
     level.show_frag_messages = true;
     level.level_variables = Vec::new();
     level.dm_slots_on_spawn = Vec::new();
@@ -99,19 +112,68 @@ pub(crate) fn start(
     events.push(MapEvent::MouseVisible(state.mp_spectator));
     events.push(MapEvent::BadgeTimer);
     level.map_text.clone_from(&input.map_text);
-    if level.map_text.starts_with(PACKED_PREFIX) {
+    let head =
+        utf16_prefix(&level.map_text, PREFIX_UNITS).ok_or(LoadError::Unrepresentable(10609))?;
+    stop_address::append(&mut level.stop_address, &format!("{SEPARATOR}{head}"));
+    let is_packed = head == PACKED_PREFIX;
+    stop_address::append(&mut level.stop_address, &format!("{SEPARATOR}{is_packed}"));
+    if is_packed {
+        stop_address::append(&mut level.stop_address, "; eq qp");
         level.map_text = unpack(&level.map_text);
         level.unpack_index = Some(-1.0);
+        stop_address::append(&mut level.stop_address, "; unqp ok");
     }
+    let synonyms = crate::number_text::number_to_string(synonym_count());
+    stop_address::append(&mut level.stop_address, &format!("; qp is {synonyms}"));
+    stop_address::append(&mut level.stop_address, "; pass qp eq tst");
     level.parsed_flag = true;
+    stop_address::append(&mut level.stop_address, "; bfr parse");
+    Ok(())
 }
 
-/// `new $сАеMО("<r>"+root.$НМcрТр+"</r>")`.
+/// `"; "`, the separator of the stop address's notes (`$АMсpT`).
 ///
-/// Original: `$ееААT`, game/scripts/frame2.js:10633–10633
-pub(crate) fn parse(level: &Level) -> Result<Vec<XmlElement>, LoadError> {
+/// Original: literal in `$ееААT`, game/scripts/frame2.js:10609–10610
+const SEPARATOR: &str = "; ";
+
+/// `slice(0,3)` of the map text.
+///
+/// Original: literal in `$ееААT`, game/scripts/frame2.js:10609–10612
+const PREFIX_UNITS: usize = 3;
+
+/// `$реTOр`: the synonym pairs the unpacker's table holds, one per call
+/// of `$HМ1OТТ` or `$oНоeH1` when the page loads (libs/xml.js:148–262).
+fn synonym_count() -> f64 {
+    let count = u32::try_from(crate::map_xml::unpack::PAIRS.len()).unwrap_or(u32::MAX);
+    f64::from(count)
+}
+
+/// The first `units` UTF-16 code units of `text`; `None` where they end
+/// inside a surrogate pair.
+fn utf16_prefix(text: &str, units: usize) -> Option<String> {
+    let mut taken = 0_usize;
+    let mut prefix = String::new();
+    for letter in text.chars() {
+        if taken >= units {
+            break;
+        }
+        taken += letter.len_utf16();
+        if taken > units {
+            return None;
+        }
+        prefix.push(letter);
+    }
+    Some(prefix)
+}
+
+/// `new $сАеMО("<r>"+root.$НМcрТр+"</r>")`, then the stop address 1004.
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:10633–10634
+pub(crate) fn parse(level: &mut Level) -> Result<Vec<XmlElement>, LoadError> {
     let wrapped: String = format!("{}{}{}", WRAPPER.0, level.map_text, WRAPPER.1);
-    Ok(read_xml(&wrapped)?)
+    let elements = read_xml(&wrapped)?;
+    stop_address::set(&mut level.stop_address, 1004.0);
+    Ok(elements)
 }
 
 /// The frame `gotoAndStop` sends the screen edges `pb0` up to, not
@@ -221,6 +283,7 @@ pub(crate) fn prepare(
     date_now: &mut dyn FnMut() -> f64,
     events: &mut Vec<MapEvent>,
 ) -> Result<f64, LoadError> {
+    stop_address::set(&mut level.stop_address, 1005.0);
     let frames = reset_blood_overlays(
         state,
         input.has_blood_overlays,
@@ -233,7 +296,9 @@ pub(crate) fn prepare(
             edge += 1.0;
         }
     }
+    stop_address::set(&mut level.stop_address, 1006.0);
     fade_edges(state, input)?;
+    stop_address::set(&mut level.stop_address, 1007.0);
     state.boxestotal = 0.0;
     state.doorstotal = 0.0;
     state.regionstotal = 0.0;
@@ -241,7 +306,10 @@ pub(crate) fn prepare(
     state.gunstotal = 0.0;
     state.pushstotal = 0.0;
     level.backgrounds_total = 0.0;
+    stop_address::set(&mut level.stop_address, 1008.0);
     events.push(MapEvent::BackgroundShapesMade);
+    stop_address::set(&mut level.stop_address, 2.0);
+    stop_address::note("L-map 2");
     let started = date_now();
     let seconds = if state.mp_mode {
         DEADLINE_SECONDS.0

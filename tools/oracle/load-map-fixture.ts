@@ -6,7 +6,8 @@ import { gunzipSync, gzipSync } from "node:zlib";
 /**
  * Writes a small LoadMap capture for `crates/game/tests/fixtures/`: the
  * first sample, the samples at the given lines and the return's map text
- * and elements, without the return's globals.
+ * and elements, without the return's globals; the other samples keep only
+ * their line, draws, clock and stop address.
  *
  * Usage: `node tools/oracle/load-map-fixture.ts <capture> <new directory> <line…>`
  */
@@ -16,7 +17,10 @@ const kept = new Set(lines.map(Number));
 const capture = deserialize(gunzipSync(readFileSync(join(source, "load-map.bin.gz"))));
 const samples = capture.samples.flatMap((sample, index) => {
   if (index === 0 || kept.has(sample.line)) return [sample];
-  if (sample.exit) return [{ ...sample, values: null }];
+  // Every other sample keeps its line, draws, clock and stop address, so
+  // the replay checks the stop address there.
+  if (sample.exit || sample.stopAddress !== undefined)
+    return [{ ...sample, clock: sample.values?.clock, values: null }];
   return [];
 });
 mkdirSync(target);

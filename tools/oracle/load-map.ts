@@ -220,7 +220,9 @@ export async function watchLoadMap(session: CDPSession, output: string) {
       }
       const values = await evaluate(
         `(${sampleValues.toString()})([],[${readable.map(slot => globals[slot]).join(",")}],[${keys.join(",")}].filter(key => typeof key === "string" || typeof key === "number"),false)`);
-      const sample = { line: stop.line, exit: stop.exit, draws, values };
+      // LoadMap's local stop address, which its catch reports.
+      const stopAddress = await evaluate("$Мe0ТIp");
+      const sample = { line: stop.line, exit: stop.exit, draws, values, stopAddress };
       if (stop.exit) {
         Object.assign(sample, {
           text: await evaluate("root.$НМcрТр"),

@@ -12,6 +12,7 @@ use crate::map_load::events::MapEvent;
 use crate::map_load::info::MapColors;
 use crate::map_load::level::{AttachmentChild, ClipRef, Level, TextureClip, WaterClipState};
 use crate::map_load::prologue::check_deadline;
+use crate::map_load::stop_address;
 use crate::map_load::uid::decode_uid;
 use crate::projectile::put;
 use crate::region::UseTarget;
@@ -294,13 +295,15 @@ fn grow(list: &mut Vec<f64>, at: usize, amount: f64) -> Result<(), LoadError> {
 /// [`LoadError::Thrown`] where the deadline passed or a door does not
 /// exist; [`LoadError::Unrepresentable`] where an index is not one.
 ///
-/// Original: `$ееААT`, game/scripts/frame2.js:13065–13135
+/// Original: `$ееААT`, game/scripts/frame2.js:13064–13135
 pub(crate) fn add_textures(
     state: &mut State,
     level: &mut Level,
     (deadline, date_now): (f64, &mut dyn FnMut() -> f64),
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
+    stop_address::set(&mut level.stop_address, 9.0);
+    stop_address::note("L-map 9");
     let (edge, twice) = EDGE;
     let (left, right, top, bottom) = (state.g_minx, state.g_maxx, state.g_miny, state.g_maxy);
     let texture = |horizontal: f64, scale_x: f64, scale_y: f64, vertical: f64| TextureClip {

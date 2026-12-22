@@ -15,6 +15,7 @@ use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::Level;
 use crate::map_load::prologue::check_deadline;
+use crate::map_load::stop_address;
 use alloc::vec::Vec;
 
 /// The width of a column of the panel test.
@@ -105,10 +106,11 @@ const CORNER_PROBE: f64 = 5.0;
 )]
 pub(crate) fn draw_box_edges(
     state: &mut State,
-    level: &Level,
+    level: &mut Level,
     (deadline, date_now): (f64, &mut dyn FnMut() -> f64),
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
+    stop_address::note("L-map 10");
     events.push(MapEvent::EdgeShapesMade);
     let always_true = true;
     if !always_true {

@@ -6,6 +6,7 @@ use crate::contact::State;
 use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::{ClipRef, Level};
+use crate::map_load::stop_address;
 use crate::map_load::vehicle::{HAND_HOLDER, create_vehicle};
 use crate::trace_no_doors::trace_line_no_doors;
 use alloc::vec::Vec;
@@ -121,6 +122,8 @@ pub(crate) fn place_box_ledges(
     level: &mut Level,
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
+    stop_address::set(&mut level.stop_address, 3.0);
+    stop_address::note("L-map 3");
     let mut index = 0.0;
     while index < state.boxestotal {
         add_near_box_bsp(state, index)?;
@@ -228,4 +231,5 @@ pub(crate) fn fix_grid(state: &mut State, level: &mut Level) {
         }
         column += 1.0;
     }
+    stop_address::set(&mut level.stop_address, 4.0);
 }

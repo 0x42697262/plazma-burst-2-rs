@@ -41,6 +41,7 @@ pub mod prologue;
 pub mod second_pass;
 pub mod snow;
 pub mod song;
+pub mod stop_address;
 pub mod surfaces;
 pub mod third_pass;
 pub mod top_edges;
@@ -201,12 +202,11 @@ pub struct LoadInput {
 ///   (14365–14366), which the message handler `$c0рlc`
 ///   (libs/flash.js:1864) handles.
 ///
-/// The local stop address `$Мe0ТIp` and the calls of the empty function
-/// `$еАT1ее` are only read by the `catch`, which puts the stop address
-/// into the alert text; the stop address follows from the line that
-/// threw, which [`LoadError::Thrown`] holds, so they are not kept. The
-/// `Original:` line below cites the declaration only; each translated
-/// block cites its own lines.
+/// The local stop address `$Мe0ТIp` is [`level::Level::stop_address`],
+/// set at each step as the original sets it, and the empty function
+/// `$еАT1ее` is [`stop_address::note`], called at each of its sites
+/// ([`stop_address`]). The `Original:` line below cites the declaration
+/// only; each translated block cites its own lines.
 ///
 /// The `catch` (14455–14551) is translated here: where [`load_map_to`]
 /// returns [`LoadError::Thrown`], the error is reported
@@ -243,14 +243,23 @@ pub fn load_map(
     }
 }
 
-/// [`load_map`] up to the statement `stop`, where it returns `Ok`,
-/// without the `catch`.
+/// [`load_map`] up to the statement `stop`, where it returns `Ok`: its
+/// `try` block, without the `catch`. The stop addresses set just before
+/// a checkpoint's statement are set here, so a stop there finds them
+/// set as the original's does.
 ///
 /// # Errors
 /// As [`load_map`], for what runs before `stop`, and
 /// [`LoadError::Thrown`] where the original throws inside its `try`.
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:10515–10516
+/// Original: `$ееААT`, game/scripts/frame2.js:10558–10558
+/// Original: `$ееААT`, game/scripts/frame2.js:12768–12768
+/// Original: `$ееААT`, game/scripts/frame2.js:12807–12807
+/// Original: `$ееААT`, game/scripts/frame2.js:12905–12905
+/// Original: `$ееААT`, game/scripts/frame2.js:13144–13144
+/// Original: `$ееААT`, game/scripts/frame2.js:13374–13374
+/// Original: `$ееААT`, game/scripts/frame2.js:13817–13817
 pub fn load_map_to(
     state: &mut State,
     world: &mut World,
@@ -260,7 +269,7 @@ pub fn load_map_to(
     stop: Checkpoint,
 ) -> Result<(), LoadError> {
     prologue::begin(state, level);
-    prologue::start(state, level, input, events);
+    prologue::start(state, level, input, events)?;
     let elements = prologue::parse(level)?;
     let deadline = prologue::prepare(state, level, input, date_now, events)?;
     first_pass::first_pass(
@@ -279,20 +288,23 @@ pub fn load_map_to(
     if stop == Checkpoint::AfterSecondPass {
         return Ok(());
     }
-    third_pass::after_second_pass(state, events);
+    third_pass::after_second_pass(state, level, events);
     if stop == Checkpoint::ThirdPass {
         return Ok(());
     }
     third_pass::third_pass(state, world, level, &elements, (deadline, date_now), events)?;
+    stop_address::set(&mut level.stop_address, 5019.0);
     if stop == Checkpoint::Vehicles {
         return Ok(());
     }
     third_pass::place_in_vehicles(state, world, level, events)?;
+    stop_address::set(&mut level.stop_address, 6.0);
     if stop == Checkpoint::Decorations {
         return Ok(());
     }
     lights_setup::add_decor_lamps(state, level)?;
     lights_setup::add_flares(state, world, level, events)?;
+    stop_address::set(&mut level.stop_address, 8.0);
     if stop == Checkpoint::Lamps {
         return Ok(());
     }
@@ -300,15 +312,18 @@ pub fn load_map_to(
     surfaces::bind_attachments(state, world, level, (deadline, date_now), events)?;
     surfaces::show_water(state, world, level, &colors, (deadline, date_now), events)?;
     surfaces::add_textures(state, level, (deadline, date_now), events)?;
+    stop_address::set(&mut level.stop_address, 10.0);
     if stop == Checkpoint::BoxEdges {
         return Ok(());
     }
     box_edges::draw_box_edges(state, level, (deadline, date_now), events)?;
+    stop_address::set(&mut level.stop_address, 11.0);
     if stop == Checkpoint::AfterBoxEdges {
         return Ok(());
     }
     top_edges::set_snow_flag(state, level);
     top_edges::draw_top_edges(state, world, level, (deadline, date_now), events)?;
+    stop_address::set(&mut level.stop_address, 13.0);
     if stop == Checkpoint::Light {
         return Ok(());
     }

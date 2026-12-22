@@ -451,6 +451,9 @@ pub struct Level {
     pub enable_level_logic_errors: bool,
     /// `root.$НМcрТр`: the map text, unpacked by the loader.
     pub map_text: String,
+    /// `$Мe0ТIp`, `LoadMap`'s local stop address, which its `catch` puts
+    /// into the error text; a local, so no capture holds it.
+    pub stop_address: crate::map_load::stop_address::StopAddress,
     /// The global `i` the unpacking leaves (libs/xml.js:173); `None`
     /// while the loader has not unpacked.
     pub unpack_index: Option<f64>,

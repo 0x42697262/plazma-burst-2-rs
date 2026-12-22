@@ -23,6 +23,7 @@ use crate::map_load::lamp::add_lamp;
 use crate::map_load::level::{ClipRef, Level, MapText};
 use crate::map_load::prologue::check_deadline;
 use crate::map_load::song::add_song;
+use crate::map_load::stop_address;
 use crate::map_load::{LoadError, LoadInput};
 use crate::map_xml::XmlElement;
 use crate::region::UseTarget;
@@ -117,6 +118,7 @@ pub(crate) fn second_pass(
     date_now: &mut dyn FnMut() -> f64,
     events: &mut Vec<MapEvent>,
 ) -> Result<MapColors, LoadError> {
+    stop_address::note("L-map 4");
     let mut colors = MapColors::default();
     for element in elements {
         check_deadline(state, deadline, date_now, events)?;
@@ -143,6 +145,11 @@ pub(crate) fn second_pass(
             add_character(state, world, level, input, (name, &attributes), events)?;
         }
     }
+    stop_address::set(&mut level.stop_address, 5.0);
+    stop_address::append(
+        &mut level.stop_address,
+        "; Player does not exist. Can't display team table",
+    );
     Ok(colors)
 }
 
@@ -252,6 +259,7 @@ fn add_character(
     (name, attributes): (&str, &Attributes),
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
+    stop_address::set(&mut level.stop_address, 4005.0);
     let index = state.playerstotal;
     let at = slot(index).ok_or(LoadError::Unrepresentable(12250))?;
     level.mc = ClipRef::Character(at);

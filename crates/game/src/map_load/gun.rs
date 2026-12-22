@@ -18,6 +18,7 @@ use crate::map_load::first_pass::push_synonym;
 use crate::map_load::gun_class::{CLASS_TESTS, ItemCount, cet, class_frames};
 use crate::map_load::gun_onmade::onmade;
 use crate::map_load::level::{ClipRef, Level, MapText};
+use crate::map_load::stop_address;
 use crate::map_load::{LoadError, LoadInput};
 use crate::physics::math_abs;
 use crate::projectile::{PointShape, create_point, put};
@@ -178,8 +179,7 @@ const GUN_ATOM_MATERIAL: f64 = 2.0;
 /// player on a campaign map, two model swaps; then `make_gun_by_class`,
 /// whose result is the global `mc`.
 ///
-/// The stop address `$Мe0ТIp` (11851, 11892) is only read by the
-/// untranslated `catch`; it is not kept.
+/// The stop address is 4002 (11851), then gets the model (11892).
 ///
 /// # Errors
 /// As `push_synonym` and [`make_gun_by_class`].
@@ -193,12 +193,14 @@ pub(crate) fn add_gun(
     attributes: &Attributes,
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
+    stop_address::set(&mut level.stop_address, 4002.0);
     let mut model = attributes.get("model");
     let command = attributes.int("command");
     let upgrade = attributes.int("upg");
     if state.mp_app {
         replace_model(&mut model, &input.match_settings);
     }
+    stop_address::append_attribute(&mut level.stop_address, "; ", &model, 11892)?;
     push_synonym(level, &attributes.get("uid"), state.gunstotal)?;
     if state.low_hps {
         if !state.mp_mode {

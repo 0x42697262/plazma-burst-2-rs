@@ -21,6 +21,7 @@ use crate::map_load::first_pass::push_synonym;
 use crate::map_load::level::{
     Attachment, AttachmentChild, AttachmentResolved, ClipRef, Level, MapText,
 };
+use crate::map_load::stop_address;
 use crate::projectile::put;
 use crate::script_text::{after_first_unit, parse_int, starts_with_unit, utf16_length};
 use alloc::string::String;
@@ -71,7 +72,7 @@ pub struct DecorRecord {
 /// Frames whose frame logic defines `on_move`: the ray frames through
 /// `$МTеcHT`, `$pоНAAl` and `$1НеТoH`, and frame 76.
 ///
-/// Original: `AssembleDecorMovieClip`, game/scripts/spritesheets.js:866–1101
+/// Original: block in `AssembleDecorMovieClip`, game/scripts/spritesheets.js:866–1101
 pub const ON_MOVE_FRAMES: [usize; 13] = [5, 6, 7, 8, 9, 10, 11, 17, 33, 34, 71, 74, 76];
 
 /// The frame whose `on_move` copies the clip's position.
@@ -82,7 +83,7 @@ const COPYING_FRAME: usize = 76;
 /// The frame labels of a decoration clip in frame order, frame 1 first,
 /// which `label_to_frame` maps to their frames.
 ///
-/// Original: `AssembleDecorMovieClip`, game/scripts/spritesheets.js:1131–1218
+/// Original: block in `AssembleDecorMovieClip`, game/scripts/spritesheets.js:1131–1218
 pub const DECOR_LABELS: [&str; 88] = [
     "",
     "stone",
@@ -237,8 +238,7 @@ const STORE_LINE: u32 = 11823;
 /// Original: `$оeoce`, game/scripts/libs/tools.js:559–561
 const TEXT_ENTITIES: [(&str, &str); 3] = [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\"")];
 
-/// A `decor` element. The stop address `$Мe0ТIp` (11685) is only read by
-/// the untranslated `catch`; it is not kept.
+/// A `decor` element, after the stop address 4001 (11685).
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the original throws: a custom image that
@@ -252,6 +252,7 @@ pub(crate) fn add_decor(
     attributes: &Attributes,
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
+    stop_address::set(&mut level.stop_address, 4001.0);
     let model = concatenated(&attributes.get("model"), 11687)?;
     let custom_image = custom_image(level, &model, events)?;
     let depth = decor_depth(attributes, &model, custom_image);

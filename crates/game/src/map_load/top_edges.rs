@@ -17,6 +17,7 @@ use crate::map_load::level::Level;
 use crate::map_load::lighting::LightEvent;
 use crate::map_load::prologue::check_deadline;
 use crate::map_load::snow::{DriftEdge, draw_drift};
+use crate::map_load::stop_address;
 use crate::script_value::ScriptValue;
 use alloc::vec::Vec;
 
@@ -184,8 +185,9 @@ const CORNER_PROBE: f64 = 5.0;
 /// the `Date` reads is not used. Pinned by `replay_load_map` at 13818,
 /// where every capture has `flakes_letitsnow` false.
 ///
-/// Original: `$ееААT`, game/scripts/frame2.js:13377–13396
+/// Original: `$ееААT`, game/scripts/frame2.js:13375–13396
 pub(crate) fn set_snow_flag(state: &State, level: &mut Level) {
+    stop_address::note("L-map 11");
     let month = ScriptValue::Undefined.to_number();
     let (last_new_year_month, first_year_end_month) = SNOW_MONTHS;
     let is_winter = month <= last_new_year_month || month >= first_year_end_month;
@@ -222,7 +224,7 @@ pub(crate) fn set_snow_flag(state: &State, level: &mut Level) {
 /// [`LoadError::Unrepresentable`] where a corner test cannot read the
 /// grid or a random draw is missing.
 ///
-/// Original: `$ееААT`, game/scripts/frame2.js:13401–13811
+/// Original: `$ееААT`, game/scripts/frame2.js:13398–13811
 #[expect(
     unused_assignments,
     reason = "The original sets len to 0 (13423) before the loop that sets it again"
@@ -234,6 +236,8 @@ pub(crate) fn draw_top_edges(
     (deadline, date_now): (f64, &mut dyn FnMut() -> f64),
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
+    stop_address::set(&mut level.stop_address, 12.0);
+    stop_address::note("L-map 12");
     let mut col: Vec<Option<bool>> = Vec::new();
     let mut index = 0.0;
     while index < state.boxestotal {

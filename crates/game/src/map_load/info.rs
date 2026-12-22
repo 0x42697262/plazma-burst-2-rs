@@ -11,6 +11,7 @@ use crate::map_load::attributes::Attributes;
 use crate::map_load::events::MapEvent;
 use crate::map_load::gun::{GunParams, make_gun_by_class};
 use crate::map_load::level::{ClipRef, Level, MapText};
+use crate::map_load::stop_address;
 use crate::map_load::{LoadError, LoadInput};
 use crate::number_text::number_to_string;
 use crate::respawn::Respawn;
@@ -81,8 +82,8 @@ const GAME_MODE_TWO: f64 = 2.0;
 /// Original: literals in `$cTр0` and `$eерН`, game/scripts/frame2.js:12188–12188
 const SLOT_SEPARATORS: (&str, &str) = (" ", ",");
 
-/// An `inf` element. The stop address `$Мe0ТIp` (11951–11952) is only
-/// read by the untranslated `catch`; it is not kept.
+/// An `inf` element, after the stop address 4003 and its `mark`
+/// (11951–11952).
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the original throws: a `mark` whose
@@ -99,7 +100,9 @@ pub(crate) fn add_info(
     colors: &mut MapColors,
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
+    stop_address::set(&mut level.stop_address, 4003.0);
     let mark = attributes.get("mark");
+    stop_address::append_attribute(&mut level.stop_address, ";mrk=", &mark, 11952)?;
     let value = attributes.get("forteam");
     if mark.is("watercolor") {
         colors.water = concatenated(&value, 11956)?;

@@ -16,6 +16,7 @@ use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::Level;
 use crate::map_load::prologue::check_deadline;
+use crate::map_load::stop_address;
 use crate::projectile::put;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -187,15 +188,20 @@ pub enum LightEvent {
     /// `$oIeeol` (game/scripts/libs/tools.js:140–155) copies the protected
     /// arrays for the integrity check.
     ProtectedArraysCopied,
-    /// The `catch` (14455–14513): the error is traced and reported, and
-    /// `LAST_ERROR` composed for the alert screen from the map's name, the
-    /// error's code and message, the stop address, the map text's length
-    /// and the engine's name, broken into lines of 78 characters.
+    /// The `catch` (14455–14551): the error is traced and reported, and
+    /// `LAST_ERROR` composed for the alert screen
+    /// ([`crate::map_load::finish::compose_last_error`]) from the map's
+    /// name, the error's code and message, the stop address, the map
+    /// text's length and the engine's name, broken into lines of 78
+    /// characters.
     LoadFailed {
         /// The line that threw.
         line: u32,
         /// `root.$НМcрТр.length`, in UTF-16 code units.
         map_length: usize,
+        /// The stop address `$Мe0ТIp` as text, which the `catch` puts
+        /// into `LAST_ERROR` (frame2.js:14487, 14489).
+        stop_address: String,
     },
 }
 
@@ -272,13 +278,14 @@ const HALF_PIXEL: f64 = 0.5;
 /// [`LoadError::Thrown`] where the deadline passed or a callee throws;
 /// [`LoadError::Unrepresentable`] where an index is not one.
 ///
-/// Original: `$ееААT`, game/scripts/frame2.js:13820–14251
+/// Original: `$ееААT`, game/scripts/frame2.js:13818–14251
 pub(crate) fn light(
     state: &mut State,
     level: &mut Level,
     (deadline, date_now): (f64, &mut dyn FnMut() -> f64),
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
+    stop_address::note("L-map 13");
     let _started = date_now();
     if !state.hq {
         return Ok(());
@@ -289,20 +296,30 @@ pub(crate) fn light(
             ambient = value;
         }
     }
+    stop_address::set(&mut level.stop_address, 1301.0);
+    stop_address::note("L-map 1301");
     #[expect(
         clippy::no_effect_underscore_binding,
         reason = "The original's local `$0oAH0р` is assigned and never read"
     )]
     let _lamps_before = level.lampstotal;
     add_ambient_lamps(state, level, ambient, (deadline, &mut *date_now), events)?;
+    stop_address::set(&mut level.stop_address, 1302.0);
+    stop_address::note("L-map 1302");
     let (near, far) = MARGIN_STEPS;
     state.g_minx -= level.step_size * near;
     state.g_miny -= level.step_size * near;
     state.g_maxx += level.step_size * far;
     state.g_maxy += level.step_size * far;
+    stop_address::set(&mut level.stop_address, 1303.0);
+    stop_address::note("L-map 1303");
     make_light_map(state, level, events)?;
+    stop_address::set(&mut level.stop_address, 1315.0);
+    stop_address::note("L-map 1315");
     crate::map_load::light_sprites::make_lamp_sprites(state, level)?;
     crate::map_load::lightmap::show_light_map(state, level, (deadline, date_now), events)?;
+    stop_address::set(&mut level.stop_address, 1340.0);
+    stop_address::note("L-map 1340");
     state.g_minx += level.step_size * near;
     state.g_miny += level.step_size * near;
     state.g_maxx -= level.step_size * far;
@@ -421,12 +438,20 @@ fn make_light_map(
         translate_y: -state.g_miny / step,
     };
     level.lighting.lightmap_ma = Some(matrix);
+    stop_address::set(&mut level.stop_address, 1304.0);
+    stop_address::note("L-map 1304");
     let width = js_max((state.g_maxx - state.g_minx) / step, MIN_BITMAP_SIZE);
     let height = js_max((state.g_maxy - state.g_miny) / step, MIN_BITMAP_SIZE);
+    stop_address::set(&mut level.stop_address, 1305.0);
+    stop_address::note("L-map 1305");
     level.lighting.light_bitmap = true;
     events.push(MapEvent::Light(LightEvent::LightBitmapMade(width, height)));
+    stop_address::set(&mut level.stop_address, 1306.0);
+    stop_address::note("L-map 1306");
     let half_width = HALF_PIXEL / matrix.scale_x;
     let half_height = HALF_PIXEL / matrix.scale_y;
+    stop_address::set(&mut level.stop_address, 1307.0);
+    stop_address::note("L-map 1307");
     state.i3 = 0.0;
     while state.i3 < level.backgrounds_total {
         if level.lighting.bg_cast_released {
@@ -435,6 +460,10 @@ fn make_light_map(
         let at = slot(state.i3).ok_or(LoadError::Unrepresentable(BG_CAST_LINE))?;
         let background = level.backgrounds.get(at);
         if background.is_some_and(|found| found.cast) {
+            stop_address::set(&mut level.stop_address, 1308.0);
+            stop_address::note("L-map 1308");
+            stop_address::set(&mut level.stop_address, 1309.0);
+            stop_address::note("L-map 1309");
             let read = |value: fn(&crate::map_load::level::Background) -> f64| {
                 background.map_or(f64::NAN, value)
             };
@@ -445,12 +474,22 @@ fn make_light_map(
                 read(|found| found.height) + half_height,
             ];
             events.push(MapEvent::Light(LightEvent::ShadowRect(rect)));
+            stop_address::set(&mut level.stop_address, 1310.0);
+            stop_address::note("L-map 1310");
         }
         state.i3 += 1.0;
     }
     level.lighting.bg_cast_released = true;
+    stop_address::set(&mut level.stop_address, 1311.0);
+    stop_address::note("L-map 1311");
     events.push(MapEvent::Light(LightEvent::ShadowsDrawn));
+    stop_address::set(&mut level.stop_address, 1312.0);
+    stop_address::note("L-map 1312");
+    stop_address::set(&mut level.stop_address, 1313.0);
+    stop_address::note("L-map 1313");
     level.lighting.light_base = true;
+    stop_address::set(&mut level.stop_address, 1314.0);
+    stop_address::note("L-map 1314");
     state.i5 = level.lampstotal;
     level.i7 = state.doorstotal;
     state.doorstotal = 0.0;

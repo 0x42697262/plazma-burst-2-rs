@@ -18,7 +18,7 @@ use pb2_js_number::to_int32;
 /// The line of `no_mouse` (`$сOoНН`), which throws on `mc` still
 /// `undefined`.
 ///
-/// Original: `$сOoНН`, game/scripts/frame2.js:3787–3787
+/// Original: block in `$сOoНН`, game/scripts/frame2.js:3787–3787
 const NO_MOUSE_LINE: u32 = 3787;
 
 /// The kind of a model no test matches, `var n=-1`.
@@ -33,12 +33,12 @@ const CRATE_PIECES: u32 = 10;
 
 /// Position of the jeep clip's wheel `w1`, set by its assembly.
 ///
-/// Original: `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1939–1940
+/// Original: block in `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1939–1940
 const WHEEL_W1: (f64, f64) = (-51.1, 45.35);
 
 /// Position of the jeep clip's wheel `w2` (`$рАеIo0`).
 ///
-/// Original: `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1942–1943
+/// Original: block in `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1942–1943
 const WHEEL_W2: (f64, f64) = (90.1, 45.35);
 
 /// The rope clip's named links `ch0` to `ch8`.
@@ -236,7 +236,7 @@ fn assemble_clip(state: &mut State, kind: f64) -> Result<ClipParts, LoadError> {
 /// # Errors
 /// [`LoadError::Unrepresentable`] when the random draws run out.
 ///
-/// Original: `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1884–1916
+/// Original: block in `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1884–1916
 fn assemble_crate(state: &mut State) -> Result<Vec<CratePiece>, LoadError> {
     let mut pieces = Vec::new();
     for _ in 0..CRATE_PIECES {

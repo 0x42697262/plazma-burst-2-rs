@@ -11,6 +11,7 @@ use crate::map_load::events::MapEvent;
 use crate::map_load::level::Level;
 use crate::map_load::lighting::{LightEvent, ShadowBitmap};
 use crate::map_load::prologue::check_deadline;
+use crate::map_load::stop_address;
 use crate::projectile::put;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -61,6 +62,8 @@ pub(crate) fn show_light_map(
         scale_y: 1.0,
         updated: false,
     });
+    stop_address::set(&mut level.stop_address, 1334.0);
+    stop_address::note("L-map 1334");
     let map_text = level.map_text.clone();
     update_lightmap(
         state,
@@ -69,7 +72,11 @@ pub(crate) fn show_light_map(
         (Some(deadline), date_now),
         events,
     )?;
+    stop_address::set(&mut level.stop_address, 1335.0);
+    stop_address::note("L-map 1335");
     state.doorstotal = level.i7;
+    stop_address::set(&mut level.stop_address, 1336.0);
+    stop_address::note("L-map 1336");
     let step = level.step_size;
     let shadow = level
         .lighting
@@ -77,14 +84,20 @@ pub(crate) fn show_light_map(
         .as_mut()
         .ok_or(LoadError::Thrown(14220))?;
     shadow.smoothing = true;
+    stop_address::set(&mut level.stop_address, 1337.0);
+    stop_address::note("L-map 1337");
     shadow.shown = true;
     if step >= HIDDEN_STEP {
         shadow.visible = false;
     }
+    stop_address::set(&mut level.stop_address, 1338.0);
+    stop_address::note("L-map 1338");
     shadow.position_horizontal = state.g_minx;
     shadow.position_vertical = state.g_miny;
     shadow.scale_x = step;
     shadow.scale_y = step;
+    stop_address::set(&mut level.stop_address, 1339.0);
+    stop_address::note("L-map 1339");
     shadow.smoothing = true;
     events.push(MapEvent::Light(LightEvent::ShadowBitmapShown(*shadow)));
     Ok(())
