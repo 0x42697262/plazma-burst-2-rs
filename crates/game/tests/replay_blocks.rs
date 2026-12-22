@@ -1931,7 +1931,8 @@ const FIRE_UNCHANGED: [&str; 18] = [
 /// Globals of the callees of `hurt` and of the contacts that this crate
 /// emits as events or has not translated, which the samples of the
 /// blocks from 36015 on record: `hurt_my_player`'s screen edges and
-/// beeps (frame2.js:15581), the death screen, `effect`'s slots (6101), `inc_badge`'s
+/// beeps (frame2.js:15581), the death screen, `effect`'s slots (6101), whose clips
+/// these samples record without their properties, `inc_badge`'s
 /// stats, and the atom hash of the `create_point` that `hurt_nopain` calls
 /// (6990).
 /// A replay requires them unchanged, so a sample in which the original
@@ -2619,6 +2620,10 @@ fn replay_world_block(line: u32, call: BlockCall) -> ReplayResult<BlockReplay> {
                 "doors" => state.doors = list(value, load_door)?,
                 "water_friction" => locals.water_friction = script_value(value)?,
                 "e" => locals.effect_index = script_value(value)?,
+                "game" => {
+                    state.game_horizontal = number(field(value, "position_horizontal")?)?;
+                    state.game_vertical = number(field(value, "position_vertical")?)?;
+                }
                 "guns"
                 | "puls"
                 | "mc2"

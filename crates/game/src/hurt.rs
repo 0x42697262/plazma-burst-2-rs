@@ -2,6 +2,7 @@
 //! the region last hit, and the hand-over to dying.
 use crate::atom::{Atoms, World, slot};
 use crate::contact::{Events, Player, State, VoiceList};
+use crate::effect::{BUBBLE_EFFECT, effect};
 use crate::heal::make_dying;
 use crate::limb_break::hurt_nopain;
 use crate::spawn::spawn_player_immediately;
@@ -21,11 +22,6 @@ const GHOST_HURT_ALPHA: f64 = 0.3;
 ///
 /// Original: literal in `$оo1pO`, game/scripts/frame2.js:16950–16950
 const DYING_STABILITY: f64 = -2.0;
-
-/// Effect kind of the splash at the head of a character in water.
-///
-/// Original: literal in `$оo1pO`, game/scripts/frame2.js:16939–16939
-const WATER_SPLASH_EFFECT: f64 = 2.0;
 
 /// Add to one element of an atom array; `None` where the original would
 /// write to a property that is not an element.
@@ -91,8 +87,8 @@ fn jolt(state: &State, atoms: &mut Atoms, player: &Player, power: f64) -> Option
 /// throw on a missing character or write outside the atom arrays, or where
 /// a random draw is missing.
 ///
-/// `say` and `effect` are not translated; they are emitted as events in
-/// call order.
+/// `say` (frame2.js:6811), which only plays the line and writes its own
+/// time stamp, is emitted as an event in call order.
 ///
 /// Original: `$оo1pO`, game/scripts/frame2.js:16730–16952
 /// Flash: `Hurt`, `flash/pb2_re34_fla/MainTimeline.as:16421`
@@ -143,13 +139,17 @@ pub fn hurt(
         jolt(state, &mut world.atoms, player, power)?;
         if player.inwater {
             let head = slot(player.b_head_start)?;
-            events.effect(
-                *world.atoms.ax.get(head)?,
-                *world.atoms.ay.get(head)?,
-                WATER_SPLASH_EFFECT,
+            let (horizontal, vertical) = (*world.atoms.ax.get(head)?, *world.atoms.ay.get(head)?);
+            effect(
+                state,
+                world,
+                events,
+                horizontal,
+                vertical,
+                BUBBLE_EFFECT,
                 0.0,
                 0.0,
-            );
+            )?;
         }
     }
     let player = world.mens.get(index)?;

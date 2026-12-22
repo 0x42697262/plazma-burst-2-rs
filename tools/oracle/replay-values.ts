@@ -142,15 +142,23 @@ function pushCalls(inputs, outputs, tick) {
 }
 
 // Physics, the constraint solver, the HTML5 atom helpers, hurt and the
-// callees of hurt that the physics captures sample: hurt_nopain and connect.
+// callees of hurt that the physics captures sample: hurt_nopain, connect
+// and effect.
 const physicsLines = new Set([25063, 25835, 6900, 6912, 6924, 25011, 25773, 25779, 4649, 16730,
-  16273, 7128]);
+  16273, 7128, 6101]);
 
-// Draws inside physics: phys_hit's sites and the pain line of hurt, frame2.js:16875.
-// The game loop calls physics before player_logic (frame2.js:38462–38489), so a pain
-// line drawn after a draw of player_logic (33902) or of its callee Collision
-// (23829, 23831, 23956, 23958) in the same tick is hurt called from outside physics.
-// A pain line drawn before physics would stay in the queue and fail the replay.
+// effect's draws for the kinds physics calls it with (frame2.js:25478, 25514,
+// 25554): a splash (kind 3, 6225–6236) and metal sparks (kind 8, 6307 and the
+// speed of their typ 4 at 6641–6642). flow_at, which physics sends as an event,
+// calls effect with kinds 0 and 10, and with kind 8 for armored characters, whose
+// draws these sites cannot tell apart; no capture draws at 6307.
+const physicsEffectSites = [6225, 6227, 6230, 6233, 6236, 6307, 6641, 6642];
+
+// Draws inside physics: phys_hit's sites, the pain line of hurt, frame2.js:16875,
+// and effect's (physicsEffectSites). The game loop calls physics before
+// player_logic (frame2.js:38462–38489), so a pain or effect line drawn after a draw of player_logic (33902) or of its callee Collision
+// (23829, 23831, 23956, 23958) in the same tick is called from outside physics.
+// A line drawn before physics would stay in the queue and fail the replay.
 function physicsDraws(directory) {
   const [trace] = globSync(join(directory, "*.pb2trace"));
   if (!trace) return null;
@@ -162,7 +170,8 @@ function physicsDraws(directory) {
     const end = origins.findIndex(origin => later.has(site(origin)));
     return tick.input.draws.filter((_, index) =>
       [24477, 24632].includes(site(origins[index])) ||
-      (site(origins[index]) === 16875 && (end < 0 || index < end)));
+      ((site(origins[index]) === 16875 || physicsEffectSites.includes(site(origins[index]))) &&
+        (end < 0 || index < end)));
   });
 }
 
@@ -367,7 +376,8 @@ for (const directory of [...fixtures, ...local.complete]) {
     const ticks = group.pairs.map(pair => pair.tick);
     const draws = line === 25063 ? physicsDraws(directory)
       : line === 16730 ? siteDraws(directory, [16875])
-        : line === 16273 ? siteDraws(directory, [...randomSites(16273, 16655), 16688]) : null;
+        : line === 16273 ? siteDraws(directory, [...randomSites(16273, 16655), 16688])
+          : line === 6101 ? siteDraws(directory, randomSites(6101, 6672)) : null;
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
@@ -379,6 +389,7 @@ for (const directory of [...fixtures, ...local.complete]) {
           physics2: firstInTick(inputs, allOutputs, 25835, tick),
           original_position: firstInTick(inputs, allOutputs, 4649, tick),
           hurt: firstInTick(inputs, allOutputs, 16730, tick),
+          effect: firstInTick(inputs, allOutputs, 6101, tick),
         }
         : line === 25773 ? pushCalls(inputs, allOutputs, tick) : null;
       console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick,

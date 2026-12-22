@@ -112,8 +112,9 @@ fn acid_water_hurts_and_shows_the_screen_edges() {
 }
 
 /// A draw above 0.95 runs `hurt` before the screen edges; in water it
-/// splashes at the head (`effect`, kind 2) and then breaks no limb
-/// (`hurt_nopain`, with limb breaking off).
+/// tries a bubble at the head (`effect`, kind 2), which the screen of
+/// scale 0 never shows, and then breaks no limb (`hurt_nopain`, with limb
+/// breaking off).
 #[test]
 fn a_high_draw_hurts_before_the_screen_edges() {
     let mut state = state(0.96);
@@ -133,7 +134,6 @@ fn a_high_draw_hurts_before_the_screen_edges() {
     assert_eq!(
         events.0,
         vec![
-            Event::Effect(0.0, 20.0, 2.0, 0.0, 0.0),
             Event::HurtMyPlayer(-1.0, 0.0, 0.5),
             Event::HurtMyPlayer(1.0, 0.0, 0.5),
             Event::HurtMyPlayer(0.0, -1.0, 0.5),

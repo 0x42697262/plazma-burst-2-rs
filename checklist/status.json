@@ -241,5 +241,13 @@
   "frame2.js:44146:0": {
     "translated": "crates/game/src/limb_break.rs::exp_task",
     "dead_candidate": "branch only: every statement after the unconditional return at frame2.js:44149 (44153-44212) never runs"
+  },
+  "frame2.js:6101:0": {
+    "translated": "crates/game/src/effect.rs::effect",
+    "function_checked": "replay_effect (501 snapshots)",
+    "dead_candidate": "branch only: the NaN test under $p1TоА (frame2.js:6107-6111), declared false at frame2.js:8 and never assigned"
+  },
+  "frame2.js:32986:0": {
+    "translated": "crates/game/src/effect.rs::release_effect"
   }
 }

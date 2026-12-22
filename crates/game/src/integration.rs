@@ -5,6 +5,7 @@ use crate::atom_hash::{AtomHash, CellRef, NO_ATOM};
 use crate::atom_life::{SleepTimer, force_atom_sleep, get_atom_original_position, wake_up_atom};
 use crate::constraint::{ALWAYS_ACTIVE, physics2};
 use crate::contact::{Events, State, js_max, js_min};
+use crate::effect::{METAL_EFFECT, SPLASH_EFFECT, effect};
 use crate::hurt::{DEFAULT_HURT_POWER, hurt};
 use crate::phys_hit::{Obstacle, phys_hit};
 use crate::physics::{dist2_d, get_lite_phys, vector_dist2_d};
@@ -150,6 +151,11 @@ const EMPTIED_CELL_LIFETIME: f64 = 300.0;
 ///
 /// Original: literal in `$lMoе0е`, game/scripts/frame2.js:25073–25073
 const BLOOD_EFFECT_INTERVAL: f64 = 2.0;
+
+/// Vertical speed of the metal sparks an armored atom bleeds.
+///
+/// Original: literal in `$lMoе0е`, game/scripts/frame2.js:25554–25554
+const METAL_BLEED_SPEED: f64 = -2.0;
 
 /// `mp_gamestate` in which atoms do not collide with each other in
 /// multiplayer.
@@ -807,13 +813,19 @@ fn float_in_water(
         if !*world.atoms.ainwater.get(atom)? {
             if has_friction(world)? {
                 if state.xx > 4.0 {
-                    events.effect(
-                        at(&world.atoms.ax, atom)?,
-                        state.horizontal_contact,
-                        3.0,
+                    let horizontal = at(&world.atoms.ax, atom)?;
+                    let vertical = state.horizontal_contact;
+                    let speed = at(&world.atoms.atoy, atom)?;
+                    effect(
+                        state,
+                        world,
+                        events,
+                        horizontal,
+                        vertical,
+                        SPLASH_EFFECT,
                         0.0,
-                        at(&world.atoms.atoy, atom)?,
-                    );
+                        speed,
+                    )?;
                 }
             }
             *world.atoms.ainwater.get_mut(atom)? = true;
@@ -842,13 +854,19 @@ fn float_in_water(
         if *world.atoms.ainwater.get(atom)? {
             if has_friction(world)? {
                 if state.xx > 4.0 {
-                    events.effect(
-                        at(&world.atoms.ax, atom)?,
-                        at(&world.atoms.ay, atom)?,
-                        3.0,
+                    let horizontal = at(&world.atoms.ax, atom)?;
+                    let vertical = at(&world.atoms.ay, atom)?;
+                    let speed = at(&world.atoms.atoy, atom)?;
+                    effect(
+                        state,
+                        world,
+                        events,
+                        horizontal,
+                        vertical,
+                        SPLASH_EFFECT,
                         0.0,
-                        at(&world.atoms.atoy, atom)?,
-                    );
+                        speed,
+                    )?;
                 }
             }
             *world.atoms.ainwater.get_mut(atom)? = false;
@@ -895,7 +913,17 @@ fn bleed(
                     false,
                 );
             } else {
-                events.effect(at(&atoms.ax, atom)?, at(&atoms.ay, atom)?, 8.0, 0.0, -2.0);
+                let (horizontal, vertical) = (at(&atoms.ax, atom)?, at(&atoms.ay, atom)?);
+                effect(
+                    state,
+                    world,
+                    events,
+                    horizontal,
+                    vertical,
+                    METAL_EFFECT,
+                    0.0,
+                    METAL_BLEED_SPEED,
+                )?;
             }
         }
     }

@@ -202,13 +202,23 @@ fn the_kinetic_pull_moves_an_enemy_and_alerts_it() {
         !state.ok2,
         "the arm's spark is off the screen, the atom's drew 0.5"
     );
-    assert_eq!(
-        events.0,
-        vec![
-            Event::Effect(300.0, 70.0, 13.0, 0.0, 0.0),
-            Event::Effect(arm_horizontal, arm_vertical, 13.0, 0.0, 0.0),
-        ]
-    );
+    let sparks: Vec<(f64, f64, f64, f64, f64, f64)> = events
+        .0
+        .iter()
+        .filter_map(|event| match event {
+            Event::Effect(slot, spark) => Some((
+                *slot,
+                spark.kind,
+                spark.position_horizontal,
+                spark.position_vertical,
+                spark.rotation,
+                spark.blending,
+            )),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(events.0.len(), 1, "only the atom's spark is shown");
+    assert_eq!(sparks, vec![(0.0, 13.0, 300.0, 70.0, 180.0, 2.0)]);
 }
 
 /// A pulled gun held by a teammate who may drop guns leaves its hands

@@ -215,9 +215,12 @@ fn a_dying_player_bleeds_and_writhes() {
     let mut world = world(vec![mover]);
     world.atoms.ay[0] = 100.0;
     world.atoms.ax[0] = -10.0;
-    let mut state = state(&[0.9]);
+    let mut state = state(&[0.9, 0.5, 0.25]);
     state.mp_gamestate = 1.0;
     state.game_mode = 3.0;
+    state.game_scale = 1.0;
+    state.screen_x = 800.0;
+    state.screen_y = 400.0;
     let mut effect_index = ScriptValue::Undefined;
     let events = run(
         &mut state,
@@ -225,13 +228,28 @@ fn a_dying_player_bleeds_and_writhes() {
         ScriptValue::Number(0.5),
         &mut effect_index,
     );
+    assert_eq!(events.0.len(), 2);
+    assert_eq!(events.0[0], Event::GuiFrame(0.0, 1.0));
+    let bubbles: Vec<(f64, f64, f64, f64, f64)> = events
+        .0
+        .iter()
+        .filter_map(|event| match event {
+            Event::Effect(slot, bubble) => Some((
+                *slot,
+                bubble.kind,
+                bubble.typ,
+                bubble.position_horizontal,
+                bubble.position_vertical,
+            )),
+            _ => None,
+        })
+        .collect();
     assert_eq!(
-        events.0,
-        vec![
-            Event::GuiFrame(0.0, 1.0),
-            Event::Effect(0.0, 45.0, 2.0, 0.0, 0.0),
-        ]
+        bubbles,
+        vec![(0.0, 2.0, 2.0, 0.0, 40.0)],
+        "the bubble drew its offset, -10+0.5*20 and -10+0.25*20"
     );
+    assert!(state.draws.is_empty());
     assert_eq!(effect_index, ScriptValue::Number(0.0));
     let mover = &world.mens[0];
     assert_eq!(mover.hea, 1.0);

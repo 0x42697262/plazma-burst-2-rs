@@ -214,6 +214,16 @@ pub enum Sound {
     BloodHead,
     /// Sound class `blood_head2`, game/scripts/sounds.js:283.
     BloodHead2,
+    /// Sound class `fail_shot`, game/scripts/sounds.js:271.
+    FailShot,
+    /// Sound class `water_splash1`, game/scripts/sounds.js:276.
+    WaterSplash1,
+    /// Sound class `water_splash2`, game/scripts/sounds.js:277.
+    WaterSplash2,
+    /// Sound class `water_splash3`, game/scripts/sounds.js:278.
+    WaterSplash3,
+    /// Sound class `teleport_spawn`, game/scripts/sounds.js:106.
+    TeleportSpawn,
 }
 
 /// A display change of `hurt_nopain` (frame2.js:16273–16655) to the part
@@ -259,14 +269,23 @@ pub enum LimbChange {
 pub enum Event {
     /// Sound, horizontal position and vertical position.
     PlaySound(Sound, f64, f64),
-    /// Origin, effect parameters and local-player flag.
+    /// Origin, effect kind, speed, count and network flag of `flow_at`
+    /// (frame2.js:6674–6724, owed): it sends the flow when the flag is set
+    /// and calls [`crate::effect::effect`] per drop, whose `ok2`, slots and
+    /// draws this event does not reproduce.
     FlowAt(f64, f64, f64, f64, f64, f64, bool),
     /// Horizontal and vertical direction and damage.
     HurtMyPlayer(f64, f64, f64),
     /// Achievement identifier.
     IncBadge(f64),
-    /// Effect origin, effect kind and two effect parameters.
-    Effect(f64, f64, f64, f64, f64),
+    /// Slot index and new clip of [`crate::effect::effect`]: `ef[nextef]`
+    /// added to `game` or `graphics_3d_front` by its class, with what
+    /// `effect` set on it.
+    Effect(f64, alloc::boxed::Box<crate::effect::EffectClip>),
+    /// `$рНе01(i)` (frame2.js:32986–32993): the clip of this effect slot is
+    /// hidden and leaves the display list; [`crate::effect::effect`]
+    /// empties the slot.
+    RemoveEffect(f64),
     /// Barrel index, network sync flag and third flag.
     HurtBarrel(f64, bool, bool),
     /// Atom index and missing projectile owner from the reported message.
@@ -455,17 +474,6 @@ impl Events {
     }
     pub(crate) fn inc_badge(&mut self, badge: f64) {
         self.0.push(Event::IncBadge(badge));
-    }
-    pub(crate) fn effect(
-        &mut self,
-        horizontal: f64,
-        vertical: f64,
-        kind: f64,
-        first: f64,
-        second: f64,
-    ) {
-        self.0
-            .push(Event::Effect(horizontal, vertical, kind, first, second));
     }
     pub(crate) fn hurt_barrel(&mut self, barrel: f64, sync: bool, third: bool) {
         self.0.push(Event::HurtBarrel(barrel, sync, third));
@@ -1254,6 +1262,33 @@ pub struct State {
     /// Opacity of the death screen, which the main loop reads to end a
     /// level (frame2.js:42199).
     pub darkness_alpha: f64,
+    /// Next effect slot, `nextef` (`$НM0МТ`); 0 at frame2.js:4832 and at
+    /// each level start (game/scripts/frame18.js:331).
+    pub nextef: f64,
+    /// Effect slots `ef` (frame2.js:4831): `None` for `null` or a slot
+    /// past the end; emptied at each level start (frame18.js:231).
+    pub ef: Vec<Option<crate::effect::EffectClip>>,
+    /// Number of effect slots, `maxef` (`$MOcеМ`); 64 at frame2.js:4833,
+    /// 224 or 128 by the quality setting (frame18.js:405, 407).
+    pub maxef: f64,
+    /// Share of the given speed a new drop keeps, `eftemp` (`$OIсоI`,
+    /// frame2.js:6620); `undefined` until then.
+    pub eftemp: f64,
+    /// Angle of a new drop's push, `ef_xx` (`$роО0р`, frame2.js:6622).
+    pub ef_xx: f64,
+    /// Speed of a new drop's push, `ef_yy` (`$ТОTрM`, frame2.js:6623).
+    pub ef_yy: f64,
+    /// `$oepМ1[0]`: the text a trigger asked to show over a character, or
+    /// `None` for -1 (game/scripts/actions.js:5279, 6161).
+    pub spawn_text: Option<String>,
+    /// `$oepМ1[1]`: the character of that text, or -1.
+    pub spawn_text_target: f64,
+    /// Character of the last spawn text, `spawn_text_for` (`$MIНоо`,
+    /// frame2.js:1099); `undefined` until a text names one.
+    pub spawn_text_for: f64,
+    /// The text global `str` as `effect` sets it (frame2.js:6498); `None`
+    /// while this crate holds no text there.
+    pub str_text: Option<String>,
     /// Limbs may break, `limb_breaking_allowed` (`$oАlоO`); `true` at
     /// frame2.js:10506 and 10530, set by a trigger action
     /// (game/scripts/actions.js:5205).

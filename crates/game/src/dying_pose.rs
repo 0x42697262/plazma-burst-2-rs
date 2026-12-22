@@ -5,6 +5,7 @@
 //! fallen, and writhes on the ground, turning to face along its body.
 use crate::atom::{World, element, slot};
 use crate::contact::{Events, Player, State};
+use crate::effect::{BUBBLE_EFFECT, effect};
 use crate::script_value::ScriptValue;
 use pb2_js_number::{js_cos, js_sin};
 
@@ -12,11 +13,6 @@ use pb2_js_number::{js_cos, js_sin};
 ///
 /// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36938–36938
 const BUBBLE_CHANCE: f64 = 0.8;
-
-/// Effect kind of the bubble at the head.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36939–36939
-const BUBBLE_EFFECT: f64 = 2.0;
 
 /// Health a dying player loses per tick.
 ///
@@ -163,13 +159,18 @@ pub(crate) fn pose_dying(
         if water_friction.is_truthy() {
             if state.random()? > BUBBLE_CHANCE {
                 let head = character(state, world)?.b_head_start;
-                events.effect(
-                    element(&world.atoms.ax, head)?,
-                    element(&world.atoms.ay, head)?,
+                let horizontal = element(&world.atoms.ax, head)?;
+                let vertical = element(&world.atoms.ay, head)?;
+                effect(
+                    state,
+                    world,
+                    events,
+                    horizontal,
+                    vertical,
                     BUBBLE_EFFECT,
                     0.0,
                     0.0,
-                );
+                )?;
             }
         }
     }

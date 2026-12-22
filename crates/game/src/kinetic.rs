@@ -9,7 +9,7 @@
 use crate::alert::alerted;
 use crate::atom::{World, element, slot};
 use crate::contact::{Events, Player, State, js_max, js_min};
-use crate::effect::show_cinetic_effect;
+use crate::effect::{CINETIC_EFFECT, effect};
 use crate::line_trace::trace_line;
 use crate::physics::{dist2_d, vector_dist2_d};
 use crate::script_value::{ScriptValue, read, write};
@@ -250,8 +250,26 @@ fn pull(state: &mut State, world: &mut World, events: &mut Events, held: f64) ->
         let (held_horizontal, held_vertical) =
             (element(&atoms.ax, held)?, element(&atoms.ay, held)?);
         let (arm_horizontal, arm_vertical) = (element(&atoms.ax, arm)?, element(&atoms.ay, arm)?);
-        show_cinetic_effect(state, events, held_horizontal, held_vertical)?;
-        show_cinetic_effect(state, events, arm_horizontal, arm_vertical)?;
+        effect(
+            state,
+            world,
+            events,
+            held_horizontal,
+            held_vertical,
+            CINETIC_EFFECT,
+            0.0,
+            0.0,
+        )?;
+        effect(
+            state,
+            world,
+            events,
+            arm_horizontal,
+            arm_vertical,
+            CINETIC_EFFECT,
+            0.0,
+            0.0,
+        )?;
     }
     write(&mut world.atoms.aio, held, ScriptValue::Boolean(true))?;
     *atom(&mut world.atoms.atim, held)? = 0.0;

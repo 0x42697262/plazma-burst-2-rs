@@ -5,6 +5,7 @@ use crate::atom::{Projectile, World, slot};
 use crate::contact::{
     Events, FIRST_REDUCED_MODE, Hit, SECOND_REDUCED_MODE, Sound, State, js_max, js_min,
 };
+use crate::effect::{METAL_EFFECT, effect};
 use crate::hurt::{DEFAULT_HURT_POWER, hurt};
 use crate::physics::math_abs;
 use crate::trace::{check_cross_simple, trace_point_no_ragdolls};
@@ -387,7 +388,16 @@ pub fn phys_hit(
                         let horizontal = value(&world.atoms.ax, atom)?;
                         let vertical = value(&world.atoms.ay, atom)?;
                         events.play_sound(Sound::SteelHor, horizontal, vertical);
-                        events.effect(horizontal, vertical, 8.0, 0.0, 0.0);
+                        effect(
+                            state,
+                            world,
+                            events,
+                            horizontal,
+                            vertical,
+                            METAL_EFFECT,
+                            0.0,
+                            0.0,
+                        )?;
                     }
                 } else if state.yy > 3.0 {
                     let horizontal = value(&world.atoms.ax, atom)?;
@@ -418,11 +428,56 @@ pub fn phys_hit(
                 if state.yy > 14.0 {
                     let horizontal = value(&world.atoms.ax, atom)?;
                     let vertical = value(&world.atoms.ay, atom)?;
-                    events.effect(horizontal, vertical, 8.0, 0.0, 0.0);
-                    events.effect(horizontal, vertical, 8.0, 0.0, 0.0);
-                    events.effect(horizontal, vertical, 8.0, 0.0, 0.0);
-                    events.effect(horizontal, vertical, 8.0, 0.0, 0.0);
-                    events.effect(horizontal, vertical, 8.0, 0.0, 0.0);
+                    effect(
+                        state,
+                        world,
+                        events,
+                        horizontal,
+                        vertical,
+                        METAL_EFFECT,
+                        0.0,
+                        0.0,
+                    )?;
+                    effect(
+                        state,
+                        world,
+                        events,
+                        horizontal,
+                        vertical,
+                        METAL_EFFECT,
+                        0.0,
+                        0.0,
+                    )?;
+                    effect(
+                        state,
+                        world,
+                        events,
+                        horizontal,
+                        vertical,
+                        METAL_EFFECT,
+                        0.0,
+                        0.0,
+                    )?;
+                    effect(
+                        state,
+                        world,
+                        events,
+                        horizontal,
+                        vertical,
+                        METAL_EFFECT,
+                        0.0,
+                        0.0,
+                    )?;
+                    effect(
+                        state,
+                        world,
+                        events,
+                        horizontal,
+                        vertical,
+                        METAL_EFFECT,
+                        0.0,
+                        0.0,
+                    )?;
                     if value(&world.atoms.amat, atom)? != 6.0 {
                         let vehicle = world.vehicles.get_mut(slot(
                             value(&world.atoms.aof, atom)? - state.owner_base_vehicles,

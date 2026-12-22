@@ -425,7 +425,7 @@ fn compare_callees(
 /// again with them from the callees' own snapshots of the same tick (see
 /// [`Callees`]), and their exit snapshots are compared too.
 /// `hurt_my_player`, `inc_badge` and `say` only touch the screen, the
-/// achievements and the sound; they are counted, as are the owed callees
+/// achievements and the sound; they are counted, as are the other events
 /// of `hurt`.
 #[test]
 fn replay_collision() -> ReplayResult<()> {
@@ -840,7 +840,7 @@ fn replay_collision() -> ReplayResult<()> {
     assert!(count > 0);
     eprintln!(
         "replay_collision: {count} samples replayed, {with_callees} with hurt or turn_bone, \
-         external events {external:?}, owed events of hurt {owed:?}"
+         external events {external:?}, other events of hurt {owed:?}"
     );
     Ok(())
 }
@@ -1281,16 +1281,15 @@ fn compare_world(label: &str, actual: &World, values: &Value) -> ReplayResult<()
 fn is_replayed_boundary(event: &Event) -> bool {
     matches!(
         event,
-        Event::PlaySound(..) | Event::Effect(..) | Event::FlowAt(..)
+        Event::PlaySound(..) | Event::Effect(..) | Event::RemoveEffect(..) | Event::FlowAt(..)
     )
 }
 
 /// A tick whose calls were only partly sampled cannot place a sample in the
 /// tick's draw queue, so its samples are skipped unless the tick drew
 /// nothing at the random sites of `phys_hit`. A hard landing calls
-/// `hurt_nopain` (frame2.js:16273) and `hurt_my_player`, which are not
-/// translated and write what the sample records: such a sample is counted
-/// and not compared. A hard hit calls `p_alert` (frame2.js:24465), whose
+/// `hurt_my_player`, which shakes the screen and writes what the sample
+/// records: such a sample is counted and not compared. A hard hit calls `p_alert` (frame2.js:24465), whose
 /// loop over the bots runs up to `playerstotal`; these samples record
 /// neither it nor `p_alert`'s loop globals, and the `p_alert` samples
 /// (17934) of these scenes hold one character, so the loop runs no bot
@@ -1513,7 +1512,7 @@ fn replay_phys_hit() -> ReplayResult<()> {
     assert!(count > 0);
     eprintln!(
         "replay_phys_hit: {count} samples replayed, {skipped} skipped, \
-         {owed_samples} owed to untranslated callees {owed:?}"
+         {owed_samples} with hurt_my_player {owed:?}"
     );
     Ok(())
 }

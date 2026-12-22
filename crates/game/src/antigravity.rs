@@ -7,7 +7,7 @@
 use crate::atom::{World, element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::contact::{Events, Player, State};
-use crate::effect::show_cinetic_effect;
+use crate::effect::{CINETIC_EFFECT, effect};
 use crate::physics::dist2_d;
 use crate::script_value::ScriptValue;
 use core::f64::consts::PI;
@@ -304,14 +304,37 @@ fn turn_projectile(
         let bullet = world.puls.get(position)?.as_ref()?;
         let (bullet_horizontal, bullet_vertical) =
             (bullet.position_horizontal, bullet.position_vertical);
-        show_cinetic_effect(state, events, bullet_horizontal, bullet_vertical)?;
+        effect(
+            state,
+            world,
+            events,
+            bullet_horizontal,
+            bullet_vertical,
+            CINETIC_EFFECT,
+            0.0,
+            0.0,
+        )?;
     }
     Some(())
 }
 
 /// `effect(ax[atom], ay[atom], 13, 0, 0)`.
-fn spark_at_atom(state: &mut State, world: &World, events: &mut Events, atom: f64) -> Option<()> {
+fn spark_at_atom(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    atom: f64,
+) -> Option<()> {
     let horizontal = element(&world.atoms.ax, atom)?;
     let vertical = element(&world.atoms.ay, atom)?;
-    show_cinetic_effect(state, events, horizontal, vertical)
+    effect(
+        state,
+        world,
+        events,
+        horizontal,
+        vertical,
+        CINETIC_EFFECT,
+        0.0,
+        0.0,
+    )
 }

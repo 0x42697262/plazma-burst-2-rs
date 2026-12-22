@@ -8,6 +8,7 @@ use pb2_game::atom::{Barrel, Projectile, Vehicle, World};
 use pb2_game::atom_hash::{AtomHashCell, CellRef, NO_ATOM};
 use pb2_game::atom_life::PositionCorrection;
 use pb2_game::contact::{Event, Events, Hit, Player, State};
+use pb2_game::effect::{EffectClass, EffectClip};
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::{
     InterpolationSample, MAX_INTERPOLATION_MORPH, MAX_INTERPOLATION_SAMPLES, Point,
@@ -1261,6 +1262,10 @@ fn replay_physics() -> ReplayResult<()> {
             load_missing(&known, globals(pain, "input")?, &mut state, &mut world)?;
         }
         let date_now = number(field(&sample, "clock")?)?;
+        let shown = field(calls, "effect")?;
+        if !shown.is_null() {
+            load_view(globals(shown, "input")?, &mut state)?;
+        }
         let corrections = field(calls, "original_position")?;
         if !corrections.is_null() {
             load_missing(
@@ -1340,7 +1345,7 @@ fn replay_physics() -> ReplayResult<()> {
     }
     assert!(count > 0, "no physics snapshots");
     eprintln!(
-        "replay_physics: {count} samples, {breaks} limb breaks owed to hurt_nopain, \
+        "replay_physics: {count} samples, {breaks} limb breaks skipped, \
          owed events {owed:?}"
     );
     Ok(())
@@ -1459,11 +1464,12 @@ fn replay_force_atom_sleep() -> ReplayResult<()> {
 
 /// A character's limb, head or body health went from above zero to zero
 /// or below during the call, or the atom arrays grew. `hurt_nopain`
-/// (frame2.js:16273–16655), which hurt calls at 16947 and this crate owes,
-/// then breaks it: it scales the limb's atom radius (16317–16318), changes
-/// its chains and makes atoms, which the sample records. The constraint
-/// solver's own sample, taken after that, then names atoms the physics
-/// sample does not hold.
+/// (frame2.js:16273–16655), which hurt calls at 16947, then breaks it: it
+/// scales the limb's atom radius (16317–16318), changes its chains and
+/// makes atoms, which the sample records. The physics samples record none
+/// of its globals (`limb_breaking_allowed` first), so the replay runs it
+/// with limb breaking off and skips such a sample; `replay_hurt_nopain`
+/// replays the breaks.
 fn limb_broke(input: &Value, output: &Value) -> bool {
     let length = |globals: &Value| globals.get("ax").and_then(Value::as_array).map(Vec::len);
     if length(input) != length(output) {
@@ -1503,13 +1509,13 @@ fn without_voice(globals: &Value) -> Value {
 }
 
 /// Hurt draws the index of its pain line from the tick's queue at
-/// frame2.js:16875, so every call of a tick must be sampled. `say` and
-/// `hurt_nopain` are owed.
-/// Hurt makes no atom itself (no `create_point` call in frame2.js:16730–
-/// 16952); a call after which the atom arrays are longer reached an owed
-/// callee that makes them on a death, `effect` (6101, called at 16939) or
-/// `hurt_nopain` (16273, called at 16947). Such a call is counted and not
-/// compared.
+/// frame2.js:16875, so every call of a tick must be sampled. `say` is an
+/// event. Hurt makes no atom itself (no `create_point` call in
+/// frame2.js:16730–16952); a call after which the atom arrays are longer
+/// reached `hurt_nopain` (16273, called at 16947), which splits a body.
+/// Hurt's samples record none of its globals (`limb_breaking_allowed`
+/// first), so the replay runs it with limb breaking off: such a call is
+/// counted and not compared, and `replay_hurt_nopain` replays the breaks.
 #[test]
 fn replay_hurt() -> ReplayResult<()> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
@@ -1598,9 +1604,7 @@ fn replay_hurt() -> ReplayResult<()> {
         );
     }
     assert!(count > 0, "no hurt snapshots");
-    eprintln!(
-        "replay_hurt: {count} samples, {breaks} owed to a callee that made atoms, owed events {owed:?}"
-    );
+    eprintln!("replay_hurt: {count} samples, {breaks} limb breaks skipped, events {owed:?}");
     Ok(())
 }
 
@@ -1770,5 +1774,307 @@ fn replay_connect() -> ReplayResult<()> {
     })?;
     assert!(count > 0, "no connect snapshots");
     eprintln!("replay_connect: {count} samples");
+    Ok(())
+}
+
+/// The view `effect` tests its point against and its slot count: the
+/// position of `game`, `game_scale`, `screen_x`, `screen_y` and `maxef`
+/// (`$MOcеМ`). They do not change while a tick runs, so physics, which
+/// does not record them, takes them from the first `effect` call of the
+/// tick.
+fn load_view(globals: &Value, state: &mut State) -> ReplayResult<()> {
+    let view = field(globals, "game")?;
+    state.game_horizontal = number(field(view, "position_horizontal")?)?;
+    state.game_vertical = number(field(view, "position_vertical")?)?;
+    state.game_scale = number(field(globals, "game_scale")?)?;
+    state.screen_x = number(field(globals, "screen_x")?)?;
+    state.screen_y = number(field(globals, "screen_y")?)?;
+    state.maxef = number(field(globals, EFFECT_SLOTS)?)?;
+    Ok(())
+}
+
+/// `maxef`, the number of effect slots, by its snapshot name.
+const EFFECT_SLOTS: &str = "$MOcеМ";
+
+/// `effect`'s table of kept kinds, `$peM1Т` (frame2.js:6083–6098),
+/// assigned only where it is declared. A sample records the keys read
+/// before and after the call, so the replay compares the keys both hold.
+const KEPT_KINDS_TABLE: &str = "$peM1Т";
+
+/// The pending spawn text `$oepМ1` by its snapshot name.
+const SPAWN_TEXT: &str = "$oepМ1";
+
+/// The class of an effect clip by its kind (frame2.js:6146–6597).
+fn effect_class(kind: f64) -> ReplayResult<EffectClass> {
+    let classes = [
+        EffectClass::Blood,
+        EffectClass::Spark,
+        EffectClass::Bubble,
+        EffectClass::Splash,
+        EffectClass::FireExplosion,
+        EffectClass::Rail,
+        EffectClass::RailTarget,
+        EffectClass::FireSpark,
+        EffectClass::Metal,
+        EffectClass::Metal,
+        EffectClass::BloodSprite,
+        EffectClass::BfgExplosion,
+        EffectClass::BfgExplosion,
+        EffectClass::Cinetic,
+        EffectClass::Teleport,
+        EffectClass::UnderwaterExplosion,
+        EffectClass::PlasmaExplosion,
+        EffectClass::Rail2,
+        EffectClass::PlasmaBarExplosion,
+        EffectClass::AltBlood,
+        EffectClass::SpawnText,
+        EffectClass::Rail3,
+        EffectClass::Rail4,
+        EffectClass::Rail5,
+        EffectClass::Rail6,
+    ];
+    let position = pb2_game::atom::slot(kind).ok_or("effect kind")?;
+    Ok(*classes.get(position).ok_or("effect kind")?)
+}
+
+/// Properties of an effect clip that belong to its class or to the
+/// display: its color transform, frame count and drawing, a spawn text's
+/// text clip and its methods. They are kept as recorded.
+const CLIP_ASIDE: [&str; 4] = ["transform", "total_frames", "graphics", "msgtext"];
+
+/// An optional number property of a recorded clip.
+fn clip_number(recorded: &Value, key: &str) -> ReplayResult<Option<f64>> {
+    recorded.get(key).map(number).transpose()
+}
+
+/// A recorded effect slot: `null`, or a clip with the numbers `effect`
+/// sets.
+fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
+    if recorded.is_null() {
+        return Ok(None);
+    }
+    let kind = number(field(recorded, "$1еp1А")?)?;
+    let mut clip = EffectClip {
+        class: effect_class(kind)?,
+        typ: number(field(recorded, "typ")?)?,
+        float_frame: clip_number(recorded, "float_frame")?,
+        rotation: number(field(recorded, "rotation")?)?,
+        scale_x: number(field(recorded, "scale_x")?)?,
+        scale_y: number(field(recorded, "scale_y")?)?,
+        alpha: number(field(recorded, "alpha")?)?,
+        blending: number(field(recorded, "blending")?)?,
+        tint: None,
+        start: None,
+        framespeed: clip_number(recorded, "framespeed")?,
+        life: number(field(recorded, "life")?)?,
+        position_horizontal: number(field(recorded, "position_horizontal")?)?,
+        position_vertical: number(field(recorded, "position_vertical")?)?,
+        kind,
+        frame_rate: number(field(recorded, "$OеМIo")?)?,
+        tox: clip_number(recorded, "tox")?,
+        toy: clip_number(recorded, "toy")?,
+        toang: clip_number(recorded, "toang")?,
+        total_frames: None,
+        attached: clip_number(recorded, "attached")?,
+        text: None,
+        text_alpha: 1.0,
+    };
+    for key in recorded.as_object().ok_or("clip")?.keys() {
+        let known = [
+            "$1еp1А",
+            "typ",
+            "float_frame",
+            "rotation",
+            "scale_x",
+            "scale_y",
+            "alpha",
+            "blending",
+            "framespeed",
+            "life",
+            "position_horizontal",
+            "position_vertical",
+            "$OеМIo",
+            "tox",
+            "toy",
+            "toang",
+            "attached",
+        ];
+        if !known.contains(&key.as_str()) && !CLIP_ASIDE.contains(&key.as_str()) {
+            return Err(format!("unknown clip property {key}").into());
+        }
+    }
+    clip.tint = None;
+    Ok(Some(clip))
+}
+
+/// An effect slot after the call: the numbers `effect` set, and the
+/// class's and display's properties as recorded.
+fn clip_json(expected: &Value, clip: Option<&EffectClip>) -> ReplayResult<Value> {
+    let Some(clip) = clip else {
+        return Ok(Value::Null);
+    };
+    let optional = |value: Option<f64>| value.map_or(Value::Null, hex);
+    let mut produced = json!({
+        "$1еp1А": hex(clip.kind), "typ": hex(clip.typ), "float_frame": optional(clip.float_frame),
+        "rotation": hex(clip.rotation), "scale_x": hex(clip.scale_x), "scale_y": hex(clip.scale_y),
+        "alpha": hex(clip.alpha), "blending": hex(clip.blending),
+        "framespeed": optional(clip.framespeed), "life": hex(clip.life),
+        "position_horizontal": hex(clip.position_horizontal),
+        "position_vertical": hex(clip.position_vertical), "$OеМIo": hex(clip.frame_rate),
+        "tox": optional(clip.tox), "toy": optional(clip.toy), "toang": optional(clip.toang),
+        "attached": optional(clip.attached),
+    });
+    let fields = produced.as_object_mut().ok_or("clip")?;
+    fields.retain(|key, value| expected.get(key).is_some() || !value.is_null());
+    for key in CLIP_ASIDE {
+        if let Some(value) = expected.get(key) {
+            fields.insert(key.to_owned(), value.clone());
+        }
+    }
+    Ok(produced)
+}
+
+/// A number global that may be `undefined`.
+fn load_optional(globals: &Value, key: &str, target: &mut f64) -> ReplayResult<()> {
+    if let Some(value) = globals.get(key)
+        && !is_undefined(value)
+    {
+        *target = number(value)?;
+    }
+    Ok(())
+}
+
+/// `effect` during play: the blood of `flow_at` and the splashes of
+/// atoms entering and leaving water in the authored scenes. Every slot of
+/// `ef` is loaded with the numbers its clip holds and compared after the
+/// call; the class's and display's properties are kept as recorded. Its
+/// draws are the tick's draws at its sites, in sample order.
+#[test]
+fn replay_effect() -> ReplayResult<()> {
+    let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
+    let mut count = 0_usize;
+    let mut shown = 0_usize;
+    let mut kinds = BTreeMap::<String, usize>::new();
+    for sample in samples(6101)? {
+        let label = label(&sample)?;
+        assert!(
+            flag(field(&sample, "complete")?)?,
+            "{label} belongs to a partly sampled run; its draws cannot be placed"
+        );
+        let key = (
+            text(&sample, "directory")?.to_owned(),
+            field(&sample, "tick")?.as_u64().ok_or("missing tick")?,
+        );
+        let draws = field(&sample, "draws")?;
+        let recorded_draws = if draws.is_null() {
+            VecDeque::new()
+        } else {
+            list(draws, number)?.into()
+        };
+        let queue = queues.entry(key).or_insert(recorded_draws);
+        let input = globals(&sample, "input")?;
+        let mut state = State::default();
+        let mut world = World::default();
+        load_view(input, &mut state)?;
+        state.ok2 = flag(field(input, "ok2")?)?;
+        state.nextef = number(field(input, "nextef")?)?;
+        state.plazma_game = flag(field(input, "plazma_game")?)?;
+        state.effcolor = optional_number(field(input, "effcolor")?)?;
+        load_optional(input, "spawn_text_for", &mut state.spawn_text_for)?;
+        load_optional(input, "eftemp", &mut state.eftemp)?;
+        load_optional(input, "ef_xx", &mut state.ef_xx)?;
+        load_optional(input, "ef_yy", &mut state.ef_yy)?;
+        let pending = field(input, SPAWN_TEXT)?.as_array().ok_or("spawn text")?;
+        let pending_target = pending.get(1).ok_or("spawn text target")?;
+        state.spawn_text_target = number(pending_target)?;
+        let pending_text = pending.first().ok_or("spawn text")?;
+        if pending_text != &hex(-1.0) {
+            return Err(format!("{label}: a spawn text is pending").into());
+        }
+        state.ef = list(field(input, "ef")?, load_clip)?;
+        world.mens = list(field(input, "mens")?, player)?;
+        state.draws = std::mem::take(queue);
+        let arguments = (
+            argument(&sample, "input", 0)?,
+            argument(&sample, "input", 1)?,
+            argument(&sample, "input", 2)?,
+            argument(&sample, "input", 3)?,
+            argument(&sample, "input", 4)?,
+        );
+        let mut events = Events::default();
+        let result = pb2_game::effect::effect(
+            &mut state,
+            &mut world,
+            &mut events,
+            arguments.0,
+            arguments.1,
+            arguments.2,
+            arguments.3,
+            arguments.4,
+        );
+        *queue = std::mem::take(&mut state.draws);
+        result.ok_or_else(|| format!("{label} the original would throw or a draw is missing"))?;
+        if events
+            .0
+            .iter()
+            .any(|event| matches!(event, Event::Effect(..)))
+        {
+            shown += 1;
+        }
+        *kinds.entry(format!("{}", arguments.2)).or_default() += 1;
+        let output = globals(&sample, "output")?;
+        let mut produced = Map::new();
+        produced.insert("ok2".to_owned(), json!(state.ok2));
+        produced.insert("nextef".to_owned(), hex(state.nextef));
+        for (name, value) in [
+            ("spawn_text_for", state.spawn_text_for),
+            ("eftemp", state.eftemp),
+            ("ef_xx", state.ef_xx),
+            ("ef_yy", state.ef_yy),
+        ] {
+            produced.insert(name.to_owned(), hex(value));
+        }
+        produced.insert(
+            SPAWN_TEXT.to_owned(),
+            json!([hex(-1.0), hex(state.spawn_text_target)]),
+        );
+        let wanted = field(output, "ef")?.as_array().ok_or("ef")?;
+        assert_eq!(wanted.len(), state.ef.len(), "{label} ef length");
+        produced.insert(
+            "ef".to_owned(),
+            Value::Array(
+                wanted
+                    .iter()
+                    .zip(&state.ef)
+                    .map(|(expected, clip)| clip_json(expected, clip.as_ref()))
+                    .collect::<ReplayResult<_>>()?,
+            ),
+        );
+        for (name, value) in output.as_object().ok_or("globals")? {
+            if name == KEPT_KINDS_TABLE {
+                for (kind, recorded) in value.as_object().ok_or("kinds")? {
+                    if let Some(before) = field(input, name)?.get(kind) {
+                        assert_eq!(before, recorded, "{label} {name}[{kind}] changed");
+                    }
+                }
+                produced.insert(name.clone(), value.clone());
+                continue;
+            }
+            if !produced.contains_key(name) {
+                assert_eq!(input.get(name), Some(value), "{label} {name} changed");
+                produced.insert(name.clone(), value.clone());
+            }
+        }
+        compare_globals(&label, input, output, &produced, &BTreeSet::new())?;
+        count += 1;
+    }
+    for ((directory, tick), queue) in &queues {
+        assert!(
+            queue.is_empty(),
+            "{directory} tick {tick} left draws {queue:?}"
+        );
+    }
+    assert!(count > 0, "no effect snapshots");
+    eprintln!("replay_effect: {count} samples, {shown} shown, by kind {kinds:?}");
     Ok(())
 }

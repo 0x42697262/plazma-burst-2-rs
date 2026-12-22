@@ -235,18 +235,25 @@ fn the_field_pushes_a_character_apart_with_sparks() {
     assert!(state.ok2);
     assert!(state.draws.is_empty());
     assert_eq!(state.i2, 0.0, "the projectile loop runs no pass");
-    let sparks: Vec<&Event> = events
+    let sparks: Vec<(f64, f64, f64, f64)> = events
         .0
         .iter()
-        .filter(|event| matches!(event, Event::Effect(..)))
+        .filter_map(|event| match event {
+            Event::Effect(slot, spark) => Some((
+                *slot,
+                spark.position_horizontal,
+                spark.position_vertical,
+                spark.kind,
+            )),
+            _ => None,
+        })
         .collect();
     assert_eq!(
         sparks,
-        vec![
-            &Event::Effect(0.0, -30.0, 13.0, 0.0, 0.0),
-            &Event::Effect(40.0, -30.0, 13.0, 0.0, 0.0),
-        ]
+        vec![(0.0, 0.0, -30.0, 13.0), (0.0, 40.0, -30.0, 13.0)],
+        "with no slots (maxef 0) each spark takes slot 0 and releases the last"
     );
+    assert!(events.0.contains(&Event::RemoveEffect(0.0)));
 }
 
 /// A spark off the screen draws nothing and clears `ok2`.
