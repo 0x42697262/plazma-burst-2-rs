@@ -496,7 +496,7 @@ const frameLines = new Map([[38276, 42104], [17918, 17931], [17850, 17867], [178
   [5415, 5422], [19570, 19602], [18019, 18052], [14786, 14816], [14742, 14784], [17490, 17543],
   [17439, 17463], [38282, 38296], [38300, 38389], [38395, 38450], [38504, 38653],
   [38655, 38752], [38754, 40520], [40525, 41071], [41073, 41108], [41110, 41200],
-  [41362, 41519]]);
+  [41362, 41519], [17546, 17681], [17097, 17438]]);
 const line = Number(process.argv[2]);
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
@@ -512,7 +512,7 @@ const playerRoots = ["target/player-values", "target/scenes-player", "target/sce
 // also records the atom interpolation its clips are placed with.
 const getterLines = new Set([40525]);
 const localRoots = getterLines.has(line) ? ["target/scenes-frame-guns"]
-  : frameLines.has(line) ? ["target/scenes-frame"]
+  : frameLines.has(line) ? ["target/scenes-frame", "target/scenes-frame-barrel"]
   : laterBlocks.has(line) && !fromPhysics ? ["target/scenes-blocks"]
   : line === 33269 && !fromPhysics ? [...playerRoots, "target/scenes-blocks"]
   : playerLines.has(line) && !fromPhysics ? playerRoots

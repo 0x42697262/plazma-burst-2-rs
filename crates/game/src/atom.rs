@@ -72,6 +72,60 @@ pub struct Barrel {
     /// Right atom of the lower half of a broken barrel, `b_right2`
     /// (frame2.js:17601); as [`Barrel::b_right1`].
     pub b_right2: f64,
+    /// Top right atom, `b_right_top` (frame2.js:15139).
+    pub b_right_top: f64,
+    /// Left atom of the upper half of a broken barrel, `b_left1`
+    /// (frame2.js:17583); as [`Barrel::b_right1`].
+    pub b_left1: f64,
+    /// Left atom of the lower half of a broken barrel, `b_left2`
+    /// (frame2.js:17589); as [`Barrel::b_right1`].
+    pub b_left2: f64,
+    /// Rotation of the clip in degrees.
+    pub rotation: f64,
+    /// The clip is shown.
+    pub visible: bool,
+    /// Who hurt it last, `master` (`$OOHAТ`): a player index or -1.
+    pub master: f64,
+    /// Size factor, `dist` (`$НlТlО`).
+    pub dist: f64,
+    /// Model, `mdl`: `bar_blue`, `bar_orange` or `bar_red`.
+    pub mdl: alloc::string::String,
+    /// Constraints of the whole barrel, `ch_left`, `ch_right`,
+    /// `ch_cross1` and `ch_cross2`, that a broken barrel joins anew.
+    pub ch_left: f64,
+    /// See [`Barrel::ch_left`].
+    pub ch_right: f64,
+    /// See [`Barrel::ch_left`].
+    pub ch_cross1: f64,
+    /// See [`Barrel::ch_left`].
+    pub ch_cross2: f64,
+    /// Constraints of the lower half of a broken barrel, Flash
+    /// `ch_left2`, `ch_right2`, `ch_cross3`, `ch_cross4`, `ch_mid1` and
+    /// `ch_mid2` (frame2.js:17613–17620); NaN before it breaks.
+    pub broken_chains: [f64; 6],
+    /// The upper half's clip `b1`.
+    pub b1: BarrelClip,
+    /// The lower half's clip `b2`.
+    pub b2: BarrelClip,
+    /// The debris clips `g0` to `g9`.
+    pub debris: [BarrelClip; 10],
+    /// The debris atoms `b_g0` to `b_g9`; `None` while `undefined`.
+    pub debris_atoms: [Option<f64>; 10],
+}
+
+/// A part clip of a barrel: a half or a piece of debris.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct BarrelClip {
+    /// Horizontal position relative to the barrel, the property `x`.
+    pub position_horizontal: f64,
+    /// Vertical position relative to the barrel, the property `y`.
+    pub position_vertical: f64,
+    /// Rotation in degrees.
+    pub rotation: f64,
+    /// Opacity.
+    pub alpha: f64,
+    /// The clip is shown.
+    pub visible: bool,
 }
 
 /// Vehicle fields accessed by atom contact.

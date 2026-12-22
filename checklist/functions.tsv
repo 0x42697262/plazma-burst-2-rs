@@ -788,7 +788,7 @@ game/scripts/frame2.js	28390	0	31026	$еНcОсI	bullet_logic	names/map.jsonl au
 game/scripts/frame2.js	29365	8	29585	$AeеolО							
 game/scripts/frame2.js	31028	0	31052	$сMIeАН	global_atom_id_toplayer_local_atom_id	names/map.jsonl automatic					
 game/scripts/frame2.js	31053	0	31077	$M0eIТО	player_local_atom_id_toglobal_atom_id	names/map.jsonl automatic					
-game/scripts/frame2.js	31080	0	31421	$МсTОlT							
+game/scripts/frame2.js	31080	0	31421	$МсTОlT	apply_wave_damage_to_player_atom	names/map.jsonl manual					
 game/scripts/frame2.js	31122	7	31139								
 game/scripts/frame2.js	31432	0	31542	$MeMe1А	new_bullet	names/map.jsonl automatic	crates/game/src/projectile.rs::new_bullet				
 game/scripts/frame2.js	31458	15	31520	$AМ1clр							

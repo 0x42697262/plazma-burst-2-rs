@@ -76,6 +76,7 @@ pusher counters (`parsed.extra` in the manifest). Walls are the corridor's.
 | gun | drop, 2 s | Corridor, `gun_pistol2` at (60,-10) | Walk right over the gun (pickup), stop, hold V: the gun drop 35427–35509 |
 | pool | entry, 4.5 s (3 s at 60 Hz) | Corridor, water (-300,-150,600,150), pusher over the whole room pushing right by 0.2 | Fall into water while pushed |
 | barrel | walk, 2 s | Corridor, `bar_blue` barrels at (0,-13) and (100,-13), player at (0,-150) | Landing on a barrel, then walking over the second |
+| barrel_break | blade, 42 ticks | Corridor, player at (0,-80) with `gun_rl` (upgrade 3) at its feet, a column of twelve sleeping `bar_blue` barrels at x 120 from y -13 up to -299 | A rocket breaks a barrel and the explosions break the others: hurt_barrel 17546–17681, physics_explosion_no_sprite 17097–17438, apply_wave_damage_to_player_atom 31080–31431, the broken barrels in the barrel loop 41150–41188 |
 | fire | blade, 42 ticks | Corridor, player at (0,-80), `gun_pistol` (upgrade 3) at its feet | The swing, the pickup, then the pistol fires while the button is held: the fire block 35510–35911, shoot_bullet 31688–32050, apply_recoil 31646–31686, p_alert 17934–17954 |
 | fire_shotgun | blade, 42 ticks | As fire, `gun_shotgun` | Several bullets per shot (class 2) |
 | fire_gl | blade, 42 ticks | As fire, `gun_gl` | Grenades on new atoms (class 4): create_point, set_atom_original_position |

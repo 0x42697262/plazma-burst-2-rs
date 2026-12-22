@@ -33,6 +33,7 @@ export const maps = [
   "gun",
   "pool",
   "barrel",
+  "barrel_break",
   "fire",
   "fire_shotgun",
   "fire_gl",

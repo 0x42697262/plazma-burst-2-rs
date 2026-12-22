@@ -174,3 +174,21 @@ pub mod gun_pickup;
 
 #[cfg(feature = "physics")]
 pub mod timer_loop;
+
+#[cfg(feature = "physics")]
+pub mod barrel;
+
+#[cfg(feature = "physics")]
+pub mod reconnect;
+
+#[cfg(feature = "physics")]
+pub mod explosion;
+
+#[cfg(feature = "physics")]
+pub mod wave_damage;
+
+#[cfg(feature = "physics")]
+pub mod flow;
+
+#[cfg(feature = "physics")]
+pub mod barrel_loop;

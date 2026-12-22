@@ -1,0 +1,17 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="-800" y="-500" w="40" h="500" m="1" />
+<box x="760" y="-500" w="40" h="500" m="1" />
+<player x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<gun x="0" y="-10" model="gun_rl" command="-1" upg="3" />
+<barrel x="120" y="-13" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-39" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-65" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-91" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-117" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-143" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-169" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-195" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-221" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-247" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-273" model="bar_blue" tox="0" toy="0" />
+<barrel x="120" y="-299" model="bar_blue" tox="0" toy="0" />

@@ -67,6 +67,18 @@ const vehicleCallees = [17918, 17850, 14786, 14742, 17490, 17439, 6990, 7089, 70
  * interpolation (25011) that the clip placement `$орООр` of each gun calls.
  */
 const gunCallees = [17868, 19739, 19680, 7065, 8269, 15018, 19570, 18745, 6896, 347, 25011];
+/**
+ * Callees of hurt_barrel (frame2.js:17546) when a barrel breaks: p_alert,
+ * create_point, re_connect, connect, physics_explosion_no_sprite (17097)
+ * with the explosion's push of a character (31080), its atom lookups
+ * (31028, 31053), is_bullet_here_possible (32184), wake_up_atom, alerted,
+ * shot_light, the traces, dist2_d, dist3_dm, explosion_sound_barrel
+ * (17464), play_sound, math_abs, the reports, hurt_my_player,
+ * apply_lowered_hp, hurt with its callees and effect with its callees.
+ */
+const barrelCallees = [17546, 17934, 6990, 7191, 7128, 17097, 31080, 31028, 31053, 32184, 7065,
+  15710, 10265, 18745, 6896, 3642, 17464, 3652, 5443, 4387, 4394, 15581, 2228, ...hurtCallees,
+  ...effectCallees];
 
 const scopes = {
   /**
@@ -78,15 +90,19 @@ const scopes = {
    * (38504, before 38655), the view (38655, before 38754), the vehicle loop
    * (38754, before 40525), the gun loop (40525, before 41073), the timers
    * (41073, before 41110), the barrels (41110, before 41202) and the
-   * thrown grenade (41362, before 41527).
+   * thrown grenade (41362, before 41527). hurt_barrel (17546) and
+   * physics_explosion_no_sprite (17097) also record the globals of
+   * their callees (rootCallees).
    */
   frame: {
-    roots: [38276, 17918, 17850, 17868, 5415, 19570, 18019, 14786, 14742, 17490, 17439],
+    roots: [38276, 17918, 17850, 17868, 5415, 19570, 18019, 14786, 14742, 17490, 17439, 17546,
+      17097],
+    rootCallees: { 17546: barrelCallees, 17097: barrelCallees },
     follows: [],
     blocks: [[38282, [38300]], [38300, [38393]], [38395, [38460]],
       [38504, [38655], [5415, 23593]], [38655, [38754], [6896]],
       [38754, [40525], vehicleCallees], [40525, [41073], gunCallees], [41073, [41110]],
-      [41110, [41202], [17546, 6896, 7089]], [41362, [41527], [32052, 17783, 18935, 7065]]],
+      [41110, [41202], [6896, 7089, ...barrelCallees]], [41362, [41527], [32052, 17783, 18935, 7065]]],
   },
   physics: {
     roots: [6912, 6924, 23599, 23609, 24281, 25006, 25011, 25063, 25773, 25779, 25835],
@@ -217,7 +233,7 @@ export function scopeName() {
 
 /** Resolve direct calls to top-level declarations, excluding same-named methods. */
 export function physicsScope() {
-  const { roots: lines, follows, blocks } = scopes[scopeName()];
+  const { roots: lines, follows, blocks, rootCallees = {} } = scopes[scopeName()];
   const roots = new Set(lines);
   const inventory = new Map();
   for (const line of readFileSync("inventory/functions.jsonl", "utf8").trim().split("\n")) {
@@ -288,6 +304,14 @@ export function physicsScope() {
   for (const name of selected) {
     const { statement, row } = declarations.get(name);
     const found = functionReferences(statement);
+    for (const line of rootCallees[row.line] ?? []) {
+      const callee = [...declarations.values()].find(item => item.statement.loc.start.line === line);
+      if (!callee) throw Error("No declaration at " + line);
+      const more = functionReferences(callee.statement);
+      found.globals = [...new Set([...found.globals, ...more.globals])];
+      found.properties = [...new Set([...found.properties, ...more.properties])];
+      found.computed = [...new Set([...found.computed, ...more.computed])];
+    }
     const statements = statement.body.body;
     plans.push({
       name, offset: statement.start, owner: row.owner, line: row.line, end: row.end,

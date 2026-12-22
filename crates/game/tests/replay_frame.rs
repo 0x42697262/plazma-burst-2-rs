@@ -12,7 +12,7 @@
 //! are kept as recorded, so a change the original makes to one fails too.
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
-use pb2_game::atom::{AtomPosition, Vehicle, World};
+use pb2_game::atom::{AtomPosition, Barrel, BarrelClip, Vehicle, World};
 use pb2_game::contact::{Event, Events, Player, State, Subject};
 use pb2_game::frame::{FrameInput, FrameLocals};
 use pb2_game::integration::Gun;
@@ -416,6 +416,9 @@ fn state_slot<'target>(state: &'target mut State, key: &str) -> Option<Slot<'tar
         "dying_weapon_drop" => Slot::Flag(&mut state.dying_weapon_drop),
         "unstable_weapon_drop" => Slot::Flag(&mut state.unstable_weapon_drop),
         "auto_pick_new_weps" => Slot::Flag(&mut state.auto_pick_new_weps),
+        "barrelstotal" => Slot::Number(&mut state.barrelstotal),
+        "owner_base_barrels" => Slot::Number(&mut state.owner_base_barrels),
+        "expl_hurt_full" => Slot::Flag(&mut state.expl_hurt_full),
         _ => return None,
     })
 }
@@ -463,6 +466,8 @@ fn atom_numbers<'target>(world: &'target mut World, key: &str) -> Option<&'targe
         "atoy" => &mut atoms.atoy,
         "lax" => &mut atoms.lax,
         "lay" => &mut atoms.lay,
+        "aof" => &mut atoms.aof,
+        "arad" => &mut atoms.arad,
         _ => return None,
     })
 }
@@ -537,6 +542,15 @@ fn load(
                 .collect::<ReplayResult<_>>()?;
         }
         "mens" => replayed.world.mens = load_objects(value, player_slot)?,
+        "barrels" => {
+            replayed.world.barrels = value
+                .as_array()
+                .ok_or("barrels")?
+                .iter()
+                .map(barrel)
+                .collect::<ReplayResult<_>>()?;
+        }
+        "n2" => replayed.state.n2 = optional(value)?.unwrap_or(f64::NAN),
         "guns" => replayed.world.guns = load_objects(value, gun_slot)?,
         "doors" => replayed.state.doors = load_objects(value, door_slot)?,
         "vehicles" => {
@@ -674,6 +688,16 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
                 .collect(),
         ),
         "mens" => dump_objects(recorded, &mut replayed.world.mens, player_slot)?,
+        "barrels" => Value::Array(
+            replayed
+                .world
+                .barrels
+                .iter()
+                .zip(recorded.as_array().ok_or("barrels")?)
+                .map(|(found, before)| barrel_json(found, before))
+                .collect::<ReplayResult<_>>()?,
+        ),
+        "n2" => optional_json(Some(replayed.state.n2).filter(|found| !found.is_nan())),
         "guns" => dump_objects(recorded, &mut replayed.world.guns, gun_slot)?,
         "doors" => dump_objects(recorded, &mut replayed.state.doors, door_slot)?,
         "vehicles" => {
@@ -739,6 +763,94 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
         ),
         _ => return Ok(None),
     }))
+}
+
+/// The modeled numbers of a barrel, by recorded name.
+fn barrel_numbers(found: &mut Barrel) -> Vec<(&'static str, &mut f64)> {
+    let [left2, right2, cross3, cross4, mid1, mid2] = &mut found.broken_chains;
+    vec![
+        ("b_left_top", &mut found.b_left_top),
+        ("b_left_bottom", &mut found.b_left_bottom),
+        ("b_right_bottom", &mut found.b_right_bottom),
+        ("b_right_top", &mut found.b_right_top),
+        ("b_left1", &mut found.b_left1),
+        ("b_left2", &mut found.b_left2),
+        ("b_right1", &mut found.b_right1),
+        ("b_right2", &mut found.b_right2),
+        ("rotation", &mut found.rotation),
+        ("master", &mut found.master),
+        ("ch_left", &mut found.ch_left),
+        ("ch_right", &mut found.ch_right),
+        ("ch_cross1", &mut found.ch_cross1),
+        ("ch_cross2", &mut found.ch_cross2),
+        ("dist", &mut found.dist),
+        ("position_horizontal", &mut found.position_horizontal),
+        ("position_vertical", &mut found.position_vertical),
+        ("hea", &mut found.hea),
+        ("$еIОТсo", left2),
+        ("$АО1OоА", right2),
+        ("$p00АMО", cross3),
+        ("$1еОeАН", cross4),
+        ("$MAeoA0", mid1),
+        ("$0cI0НI", mid2),
+    ]
+}
+
+/// A recorded barrel clip `b1` or `b2`.
+fn barrel_clip(value: &Value) -> ReplayResult<BarrelClip> {
+    Ok(BarrelClip {
+        position_horizontal: number(field(value, "position_horizontal")?)?,
+        position_vertical: number(field(value, "position_vertical")?)?,
+        rotation: number(field(value, "rotation")?)?,
+        alpha: number(field(value, "alpha")?)?,
+        visible: true,
+    })
+}
+
+/// A recorded barrel with its modeled fields.
+fn barrel(value: &Value) -> ReplayResult<Barrel> {
+    let mut found = Barrel {
+        b_left1: f64::NAN,
+        b_left2: f64::NAN,
+        b_right1: f64::NAN,
+        b_right2: f64::NAN,
+        broken_chains: [f64::NAN; 6],
+        ..Barrel::default()
+    };
+    for (key, slot) in barrel_numbers(&mut found) {
+        if let Some(recorded) = value.get(key) {
+            *slot = number(recorded)?;
+        }
+    }
+    if let Some(model) = value.get("mdl").and_then(Value::as_str) {
+        model.clone_into(&mut found.mdl);
+    }
+    found.b1 = barrel_clip(field(value, "b1")?)?;
+    found.b2 = barrel_clip(field(value, "b2")?)?;
+    Ok(found)
+}
+
+/// A barrel as recorded, with its modeled fields after the block.
+fn barrel_json(found: &Barrel, recorded: &Value) -> ReplayResult<Value> {
+    let mut copy = found.clone();
+    let mut fields = object(recorded)?.clone();
+    for (key, slot) in barrel_numbers(&mut copy) {
+        if fields.contains_key(key) || !slot.is_nan() {
+            fields.insert(key.to_owned(), hex(*slot));
+        }
+    }
+    for (key, clip) in [("b1", found.b1), ("b2", found.b2)] {
+        let mut part = object(field(recorded, key)?)?.clone();
+        part.insert(
+            "position_horizontal".to_owned(),
+            hex(clip.position_horizontal),
+        );
+        part.insert("position_vertical".to_owned(), hex(clip.position_vertical));
+        part.insert("rotation".to_owned(), hex(clip.rotation));
+        part.insert("alpha".to_owned(), hex(clip.alpha));
+        fields.insert(key.to_owned(), Value::Object(part));
+    }
+    Ok(Value::Object(fields))
 }
 
 /// An element of `timers`: `undefined` or its modeled fields.
@@ -909,7 +1021,13 @@ fn replay(
                 (None, None, Some(gun)) => {
                     actual.get("guns").and_then(|list| list.get(gun)).cloned()
                 }
-                (None, None, None) => input.get("mc").cloned(),
+                (None, None, None) => match replayed.state.mc_barrel {
+                    Some(found) => actual
+                        .get("barrels")
+                        .and_then(|list| list.get(found))
+                        .cloned(),
+                    None => input.get("mc").cloned(),
+                },
             };
             actual.insert(
                 "mc".to_owned(),
@@ -1269,5 +1387,44 @@ fn replay_timers() -> ReplayResult<()> {
     })?;
     assert!(count > 0, "no samples");
     eprintln!("replay_timers: {count} samples");
+    Ok(())
+}
+
+/// Globals of the barrel loop's callees (`tools/oracle/physics-scope.ts`,
+/// `barrelCallees`) that a barrel which does not break leaves alone.
+const BARREL_CALLEE_GLOBALS: [&str; 14] = [
+    "atom_interpolation_samples",
+    "watertotal",
+    "wax",
+    "waw",
+    "way",
+    "wah",
+    "wa_friction",
+    "$ОIрIM1",
+    "$IlAeрс",
+    "mp_myspecials_total",
+    "mp_myspecials",
+    "mp_specials",
+    "disposing_atom",
+    "atom_hash_keys",
+];
+
+/// The barrel loop (frame2.js:41110–41200) with the recorded clock as
+/// the frame's time stamp.
+#[test]
+fn replay_barrels() -> ReplayResult<()> {
+    let count = replay(41110, &BARREL_CALLEE_GLOBALS, |replayed, clock, _| {
+        let time = clock();
+        replayed.state.draws = replayed.draws.iter().copied().collect();
+        pb2_game::barrel_loop::update_barrels(
+            &mut replayed.state,
+            &mut replayed.world,
+            &mut replayed.events,
+            &mut replayed.locals,
+            time,
+        )
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_barrels: {count} samples");
     Ok(())
 }

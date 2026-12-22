@@ -232,6 +232,16 @@ pub enum Sound {
     Beam5RechargeB,
     /// Sound class `rl_reload`, game/scripts/sounds.js:344.
     RlReload,
+    /// Sound class `glass1`, game/scripts/sounds.js:77.
+    Glass1,
+    /// Sound class `glass2`, game/scripts/sounds.js:78.
+    Glass2,
+    /// Sound class `barrel`, game/scripts/sounds.js:79.
+    Barrel,
+    /// Sound class `barrel2`, game/scripts/sounds.js:80.
+    Barrel2,
+    /// Sound class `explode_underwater`, game/scripts/sounds.js:424.
+    ExplodeUnderwater,
 }
 
 /// A display change of `hurt_nopain` (frame2.js:16273–16655) to the part
@@ -294,8 +304,41 @@ pub enum Event {
     /// hidden and leaves the display list; [`crate::effect::effect`]
     /// empties the slot.
     RemoveEffect(f64),
-    /// Barrel index, network sync flag and third flag.
-    HurtBarrel(f64, bool, bool),
+    /// Network message `RELIABLE_BARREL` of [`crate::barrel::hurt_barrel`]
+    /// (frame2.js:17560–17567): barrel index, its health rounded up and
+    /// at least 0, whether an explosion hurt it, and its position.
+    SendBarrel(f64, f64, bool, f64, f64),
+    /// The clip of this barrel index plays from this frame
+    /// (`gotoAndPlay`, frame2.js:17573) or stops at it (`gotoAndStop`,
+    /// 17675); display only.
+    BarrelFrame(f64, f64, bool),
+    /// Network message of `flow_at` (frame2.js:6684–6692): origin, kind,
+    /// speed and drop count.
+    SendFlow(f64, f64, f64, f64, f64, f64),
+    /// `throwOnce` of an explosion's atom without a character
+    /// (frame2.js:17293): the atom and its owner; only the error report
+    /// reads it.
+    ExplosionWithoutCharacter(f64, f64),
+    /// `trace` of a wave on a character's atom number that names no atom
+    /// (frame2.js:31106); debug output only.
+    WaveWithoutAtom(f64),
+    /// `MP_custom_events` of a bleeding hit on the local player
+    /// (frame2.js:31340): its index, the atom's position, the flow's
+    /// speed, the author and the damage.
+    SendHurtFlow(f64, f64, f64, f64, f64, f64, f64),
+    /// The hit marker `$eMpсp` gains this opacity, half more when the
+    /// victim died, and shows (frame2.js:31353–31362); display only.
+    HitMarker(f64, bool),
+    /// `damage_report` (`$орOeТ`, frame2.js:4387–4393): damage for the hit
+    /// sound's accumulator, which only the sound reads.
+    DamageReport(f64),
+    /// `frag_report` (`$сpНеH`, frame2.js:4394): whether the victim was of
+    /// the local player's team, and its index; display and sound only.
+    FragReport(bool, f64),
+    /// The clips of this barrel index take an interpolation sample at
+    /// this time (`SetMCInterpolationDataRecursively`, frame2.js:41192);
+    /// display only.
+    SampleBarrelClips(f64, f64),
     /// Atom index and missing projectile owner from the reported message.
     ThrowOnce(f64, f64),
     /// Character index and a display step of
@@ -572,9 +615,6 @@ impl Events {
     }
     pub(crate) fn inc_badge(&mut self, badge: f64) {
         self.0.push(Event::IncBadge(badge));
-    }
-    pub(crate) fn hurt_barrel(&mut self, barrel: f64, sync: bool, third: bool) {
-        self.0.push(Event::HurtBarrel(barrel, sync, third));
     }
     pub(crate) fn throw_once(&mut self, atom: f64, owner: f64) {
         self.0.push(Event::ThrowOnce(atom, owner));
@@ -1706,6 +1746,55 @@ pub struct State {
     /// Door each surface link follows, `surf_lnk_to` (`$сHрОT`); the
     /// links `surf_lnk` are pushed with it (frame2.js:5715–5717).
     pub surf_lnk_to: Vec<f64>,
+    /// Barrel the global `mc` names, set by the barrel loop
+    /// (frame2.js:41124) with [`State::mc`], [`State::mc_vehicle`] and
+    /// [`State::mc_gun`] `None`.
+    pub mc_barrel: Option<usize>,
+    /// Loop variable `n2` of the barrel loop and `hurt_barrel`
+    /// (frame2.js:41161, 17623).
+    pub n2: f64,
+    /// Loop variable `i6` (`$сI0рp`) where it is not declared with `let`
+    /// (frame2.js:17416, 17431, 17467).
+    pub i6: f64,
+    /// Loop variable `is2` (`$0ОAНIр`) of the shield grenades in
+    /// `physics_explosion_no_sprite` (frame2.js:17183).
+    pub is2: f64,
+    /// `allow`: no shield grenade covers the atom (frame2.js:17182).
+    pub allow: bool,
+    /// `expl_hurt_full` (`$оT1Te`): an explosion hurts its own team, set
+    /// around a barrel's explosion (frame2.js:17640–17642).
+    pub expl_hurt_full: bool,
+    /// `dist_to_face` (`$ТТMpo`): 600 where it is declared
+    /// (frame2.js:3650).
+    pub dist_to_face: f64,
+    /// `ALLOW_LIGHT_BREAK` (`$IHОIT`): `true` where it is declared
+    /// (frame2.js:374).
+    pub allow_light_break: bool,
+    /// Lamp count, `lampstotal`.
+    pub lampstotal: f64,
+    /// Power of each lamp, `lamps_power2`; a lamp that is out has 0.
+    pub lamps_power2: Vec<f64>,
+    /// Horizontal position of each lamp, `lamps_x`.
+    pub lamps_x: Vec<f64>,
+    /// Vertical position of each lamp, `lamps_y`.
+    pub lamps_y: Vec<f64>,
+    /// Shield grenade count, `shnades_total`.
+    pub shnades_total: f64,
+    /// Shield grenades, `shnades`.
+    pub shnades: Vec<Shnade>,
+}
+
+/// A shield grenade's fields that an explosion reads.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct Shnade {
+    /// Slot in use.
+    pub io: bool,
+    /// Horizontal position, the property `x`.
+    pub position_horizontal: f64,
+    /// Vertical position, the property `y`.
+    pub position_vertical: f64,
+    /// Radius of the shield, `radius`.
+    pub radius: f64,
 }
 
 impl State {

@@ -366,11 +366,15 @@ pub fn phys_hit(
                         value(&world.atoms.aof, atom)? - state.owner_base_barrels,
                     )?)?;
                     barrel.hea -= math_abs(value(&world.atoms.atoy, atom)?) * 1.0;
-                    events.hurt_barrel(
+                    crate::barrel::hurt_barrel(
+                        state,
+                        world,
+                        events,
                         value(&world.atoms.aof, atom)? - state.owner_base_barrels,
-                        true,
-                        false,
-                    );
+                        crate::barrel::BarrelSync::Send,
+                        crate::barrel::BarrelBlow::Other,
+                        date_now,
+                    )?;
                 }
             }
         } else if value(&world.atoms.amat, atom)? == 4.0 {
