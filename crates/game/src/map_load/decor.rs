@@ -58,7 +58,26 @@ pub struct DecorRecord {
     pub label: String,
     /// `txt.text` of a text decoration, decoded.
     pub text: Option<String>,
+    /// `on_move` (`$ОIрpА`) is a function, which the frame logic of
+    /// [`ON_MOVE_FRAMES`] defines; otherwise `null`, which the logic sets
+    /// before every frame change (game/scripts/spritesheets.js:839).
+    pub on_move: bool,
+    /// `$eсМeОс` and `$МTо0рo`, the position the `on_move` of frame 76
+    /// (`hakase`) copies (spritesheets.js:1095–1099); `None` while
+    /// `undefined`.
+    pub moved_position: Option<(f64, f64)>,
 }
+
+/// Frames whose frame logic defines `on_move`: the ray frames through
+/// `$МTеcHT`, `$pоНAAl` and `$1НеТoH`, and frame 76.
+///
+/// Original: `AssembleDecorMovieClip`, game/scripts/spritesheets.js:866–1101
+pub const ON_MOVE_FRAMES: [usize; 13] = [5, 6, 7, 8, 9, 10, 11, 17, 33, 34, 71, 74, 76];
+
+/// The frame whose `on_move` copies the clip's position.
+///
+/// Original: literal in `AssembleDecorMovieClip`, game/scripts/spritesheets.js:1092–1092
+const COPYING_FRAME: usize = 76;
 
 /// The frame labels of a decoration clip in frame order, frame 1 first,
 /// which `label_to_frame` maps to their frames.
@@ -269,10 +288,25 @@ pub(crate) fn add_decor(
         index,
         label: record.label.clone(),
     });
+    let frame = frame_of(&record.label);
+    record.on_move = frame.is_some_and(|number| ON_MOVE_FRAMES.contains(&number));
+    if record.on_move {
+        move_decor(&mut record, frame);
+    }
     let at = slot(index).ok_or(LoadError::Unrepresentable(STORE_LINE))?;
-    put(&mut level.decors, at, DecorRecord::default(), record)
-        .ok_or(LoadError::Unrepresentable(STORE_LINE))?;
-    events.push(MapEvent::DecorMoved(index));
+    put(
+        &mut level.decors,
+        at,
+        DecorRecord::default(),
+        record.clone(),
+    )
+    .ok_or(LoadError::Unrepresentable(STORE_LINE))?;
+    if record.on_move {
+        if let Some(stored) = level.decors.get_mut(at) {
+            move_decor(stored, frame);
+        }
+        events.push(MapEvent::DecorMoved(index));
+    }
     push_synonym(level, &attributes.get("uid"), index)?;
     if attributes.names_parent("attach") {
         level.attachments.push(Attachment {
@@ -294,6 +328,25 @@ pub(crate) fn add_decor(
     }
     level.decorstotal += 1.0;
     Ok(())
+}
+
+/// The frame a label names, frame 1 first; `None` for a label the clip
+/// does not have.
+fn frame_of(label: &str) -> Option<usize> {
+    DECOR_LABELS
+        .iter()
+        .position(|known| *known == label)
+        .map(|position| position + 1)
+}
+
+/// `mc.on_move()`, run by the frame logic after the frame change
+/// (spritesheets.js:859–863) and by the loader (frame2.js:11825–11826):
+/// frame 76's copies the position; the others move display sprites,
+/// which [`MapEvent::DecorMoved`] reports.
+fn move_decor(record: &mut DecorRecord, frame: Option<usize>) {
+    if frame == Some(COPYING_FRAME) {
+        record.moved_position = Some((record.position_horizontal, record.position_vertical));
+    }
 }
 
 /// `"" + value`.

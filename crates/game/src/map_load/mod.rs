@@ -196,12 +196,6 @@ pub struct LoadInput {
 ///   class: the original then writes the element's properties on
 ///   whatever object the global `mc` holds, so one object would sit in
 ///   two of this crate's lists;
-/// - a character whose `char` is a custom character (`c` and digits):
-///   `update_char_props`' custom branch (frame2.js:9182–9251) stops at
-///   9183;
-/// - the gun constructor's branch that rebuilds an existing gun
-///   (9088–9114), which only trigger actions call and which
-///   [`crate::map_load::gun`] has no way to request;
 /// - a trigger that runs at the start (frame2.js:14437): the trigger
 ///   runner `$pАTIТ` (game/scripts/actions.js:47–6504);
 /// - in multiplayer, the network messages queued while loading

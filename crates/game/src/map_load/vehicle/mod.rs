@@ -10,7 +10,7 @@ use crate::atom::{Vehicle, World, slot};
 use crate::contact::State;
 use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
-use crate::map_load::level::{ClipRef, CratePiece, Level, VehicleRecord};
+use crate::map_load::level::{ClipRef, CratePiece, Level, VehiclePart, VehicleRecord};
 use crate::map_load::vehicle::kinds::{
     Assembly, make_capsule, make_corvette, make_crate, make_drone, make_hand_holder, make_jeep,
     make_rope, make_walker,
@@ -70,6 +70,8 @@ pub struct VehicleClip {
     pub speed: Option<(f64, f64)>,
     /// The pieces of a crate clip's assembly; empty for other clips.
     pub crate_pieces: Vec<CratePiece>,
+    /// The named part clips of its assembly, in `addChild` order.
+    pub parts: Vec<VehiclePart>,
 }
 
 /// `create_vehicle(mc, kind, side)` for a clip at `place` whose `tox` and
@@ -91,6 +93,7 @@ pub(crate) fn create_vehicle(
         position: place,
         speed: None,
         crate_pieces: Vec::new(),
+        parts: Vec::new(),
     };
     create_vehicle_from_clip(state, world, level, clip, kind, side, events)
 }
@@ -109,6 +112,7 @@ pub(crate) fn create_vehicle(
 /// pass's -1 for an unknown model, runs only the common code.
 ///
 /// # Errors
+/// [`LoadError::Thrown`] where a jeep's clip has no wheel clips;
 /// [`LoadError::Unrepresentable`] where a slot, an atom or a constraint
 /// cannot be made.
 ///
@@ -134,6 +138,7 @@ pub(crate) fn create_vehicle_from_clip(
         tox: clip.speed.map(|(tox, _)| tox),
         toy: clip.speed.map(|(_, toy)| toy),
         crate_pieces: clip.crate_pieces,
+        parts: clip.parts,
     };
     for piece in &mut record.crate_pieces {
         piece.visible = true;

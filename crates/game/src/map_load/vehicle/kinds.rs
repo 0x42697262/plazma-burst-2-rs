@@ -48,16 +48,6 @@ const HAND_HOLDER_LABEL: &str = "Hand holder";
 /// Original: `$рcHрe`, game/_strings.js
 const CORVETTE_NAME: &str = "Corvette";
 
-/// Position of the jeep clip's wheel `w1`, set by its assembly.
-///
-/// Original: `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1939–1940
-const WHEEL_W1: (f64, f64) = (-51.1, 45.35);
-
-/// Position of the jeep clip's wheel `w2` (`$рАеIo0`).
-///
-/// Original: `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1942–1943
-const WHEEL_W2: (f64, f64) = (90.1, 45.35);
-
 /// Health of a hand holder.
 ///
 /// Original: literal in `$lTHМTM`, game/scripts/frame2.js:15458–15458
@@ -154,6 +144,20 @@ impl Assembly<'_> {
         self.events.push(MapEvent::VehicleGuiHidden(self.clip));
     }
 
+    /// `mcc[name].x` and `mcc[name].y` of a part clip.
+    ///
+    /// # Errors
+    /// [`LoadError::Thrown`] at `line` where the clip has no such part:
+    /// reading a property of `undefined` throws.
+    fn part(&self, name: &str, line: u32) -> Result<(f64, f64), LoadError> {
+        self.record
+            .parts
+            .iter()
+            .find(|part| part.name == name)
+            .map(|part| (part.position_horizontal, part.position_vertical))
+            .ok_or(LoadError::Thrown(line))
+    }
+
     /// `x`, `y` and `side` of the vehicle, which a branch reads after it
     /// has set them.
     fn place(&self) -> (f64, f64, f64) {
@@ -167,9 +171,11 @@ impl Assembly<'_> {
 
 /// The jeep, kind 0: two round wheels of material 4, `b_w1b` and
 /// `b_w2b` the same atoms, three body atoms of material 5, and ten
-/// constraints made twice.
+/// constraints made twice. The wheels' places are the clip's `w1` and
+/// `w2` part clips'.
 ///
 /// # Errors
+/// [`LoadError::Thrown`] where the clip has no `w1` or `w2`;
 /// [`LoadError::Unrepresentable`] where an atom or constraint cannot be
 /// made.
 ///
@@ -183,24 +189,28 @@ pub(crate) fn make_jeep(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     let wheel = (32.0, true, 4.0);
     let body = (35.0, false, 5.0);
     let corner = (40.0, false, 5.0);
+    let wheel_w1 = assembly.part("w1", 15192)?;
     assembly.vehicle.b_w1 = assembly.point(
-        (horizontal + WHEEL_W1.0 * side, vertical + WHEEL_W1.1),
+        (horizontal + wheel_w1.0 * side, vertical + wheel_w1.1),
         wheel,
         15192,
     )?;
+    let wheel_w2 = assembly.part("w2", 15193)?;
     assembly.vehicle.b_w2 = assembly.point(
-        (horizontal + WHEEL_W2.0 * side, vertical + WHEEL_W2.1),
+        (horizontal + wheel_w2.0 * side, vertical + wheel_w2.1),
         wheel,
         15193,
     )?;
     assembly.vehicle.b_w1b = assembly.vehicle.b_w1;
     assembly.vehicle.b_w2b = assembly.vehicle.b_w2;
     assembly.vehicle.b_c = assembly.point((horizontal, vertical), body, 15198)?;
+    let wheel_w1 = assembly.part("w1", 15200)?;
     assembly.vehicle.b_c2 =
-        assembly.point((horizontal + WHEEL_W1.0 * side, vertical), corner, 15200)?;
+        assembly.point((horizontal + wheel_w1.0 * side, vertical), corner, 15200)?;
+    let wheel_w2 = assembly.part("w2", 15201)?;
     assembly.vehicle.b_c3 = assembly.point(
         (
-            horizontal + (WHEEL_W2.0 / 2.0 + 10.0) * side,
+            horizontal + (wheel_w2.0 / 2.0 + 10.0) * side,
             vertical + 20.0,
         ),
         corner,
@@ -319,6 +329,12 @@ pub(crate) fn make_walker(assembly: &mut Assembly<'_>) -> Result<(), LoadError> 
     let pair = (assembly.vehicle.b_w1, assembly.vehicle.b_w2);
     let stiffness = assembly.state.xx;
     assembly.vehicle.ch_cross2 = assembly.link(pair, (2.0, 150.0, stiffness), 15275)?;
+    for part in &mut assembly.record.parts {
+        if part.name == "leg1" || part.name == "leg2" {
+            part.position_horizontal = 0.0;
+            part.position_vertical = 0.0;
+        }
+    }
     assembly.events.push(MapEvent::WalkerLegsPlaced {
         vehicle: assembly.clip,
         side: assembly.vehicle.side,

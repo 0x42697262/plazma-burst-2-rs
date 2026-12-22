@@ -18,8 +18,13 @@ fn root() -> PathBuf {
 }
 
 /// The committed captures (floor, pool and c24a, written by
-/// `tools/oracle/load-map-fixture.ts`), then the local ones.
-const ROOTS: [&str; 2] = ["crates/game/tests/fixtures/load-map", "target/load-map"];
+/// `tools/oracle/load-map-fixture.ts`), then the local ones, and the
+/// campaign levels with vehicles (c0a, c6a, c17a, c40a).
+const ROOTS: [&str; 3] = [
+    "crates/game/tests/fixtures/load-map",
+    "target/load-map",
+    "target/load-map-vehicles",
+];
 
 /// One JSON line per capture.
 fn captures(options: &[&str]) -> ReplayResult<Vec<Value>> {
@@ -412,6 +417,93 @@ fn barrel_children(barrel: &Barrel) -> Value {
     )
 }
 
+/// Part clips of a vehicle the sampler records: the ones `create_vehicle`
+/// names (`leg1`, `leg2` and `origin` are display keys).
+const RECORDED_PARTS: [&str; 5] = ["carbody", "w1", "w2", "leg1b", "leg2b"];
+
+/// Part clips the sample's encoder reaches first through the clip's
+/// `children`, so it writes them as a path to that child.
+const PARTS_REACHED_THROUGH_CHILDREN: [&str; 1] = ["w1"];
+
+/// A vehicle's part clips as the sample holds them: `x` and `y`, or the
+/// path to the child, `gui` being child 0.
+fn vehicle_parts(vehicle: &Vehicle, record: &VehicleRecord, pairs: &mut Vec<(&str, Value)>) {
+    for (position, part) in record.parts.iter().enumerate() {
+        if !RECORDED_PARTS.contains(&part.name) {
+            continue;
+        }
+        let value = if PARTS_REACHED_THROUGH_CHILDREN.contains(&part.name) {
+            json!([
+                "same",
+                format!("vehicles.{}.children.{}", vehicle.idd, position + 1)
+            ])
+        } else {
+            build_object(vec![
+                ("x", hex(part.position_horizontal)),
+                ("y", hex(part.position_vertical)),
+            ])
+        };
+        pairs.push((part.name, value));
+    }
+}
+
+/// The atoms, constraints and state of a vehicle's kind that are set:
+/// the others are `undefined`, NaN in the model, and absent from the
+/// sample. A rope's `b_c0` and `b_c4` to `b_c9` are named only by a
+/// computed key (`"b_c"+i`, frame2.js:15420), which the sampler does not
+/// read.
+fn vehicle_kind_fields(vehicle: &Vehicle, pairs: &mut Vec<(&str, Value)>) {
+    for (key, value) in [
+        ("attached", vehicle.attached),
+        ("resttim", vehicle.resttim),
+        ("b_c", vehicle.b_c),
+        ("b_c1", vehicle.b_c1),
+        ("b_c2", vehicle.b_c2),
+        ("b_c3", vehicle.b_c3),
+        ("b_w1", vehicle.b_w1),
+        ("b_w2", vehicle.b_w2),
+        ("b_w1b", vehicle.b_w1b),
+        ("b_w2b", vehicle.b_w2b),
+        ("b_p1", vehicle.b_p1),
+        ("b_p2", vehicle.b_p2),
+        ("b_p3", vehicle.b_p3),
+        ("b_lt", vehicle.b_lt),
+        ("b_rt", vehicle.b_rt),
+        ("b_lb", vehicle.b_lb),
+        ("b_rb", vehicle.b_rb),
+        ("b_lt2", vehicle.b_lt2),
+        ("b_rt2", vehicle.b_rt2),
+        ("b_lb2", vehicle.b_lb2),
+        ("b_rb2", vehicle.b_rb2),
+        ("ch_cross", vehicle.ch_cross),
+        ("ch_cross2", vehicle.ch_cross2),
+        ("ch_leg1upper", vehicle.ch_leg1upper),
+        ("ch_leg1lower", vehicle.ch_leg1lower),
+        ("ch_leg2upper", vehicle.ch_leg2upper),
+        ("ch_leg2lower", vehicle.ch_leg2lower),
+        ("ch_t0", vehicle.ch_t0),
+        ("ch_t1", vehicle.ch_t1),
+        ("ch_t2", vehicle.ch_t2),
+        ("ch_t3", vehicle.ch_t3),
+        ("ch_t4", vehicle.ch_t4),
+        ("ch_t5", vehicle.ch_t5),
+        ("ch_t6", vehicle.ch_t6),
+        ("ch_t7", vehicle.ch_t7),
+        ("move_state", vehicle.move_state),
+        ("move_height", vehicle.move_height),
+        ("jump_state", vehicle.jump_state),
+        ("jump_state2", vehicle.jump_state2),
+        ("corpse_h", vehicle.corpse_h),
+        ("deadtim", vehicle.deadtim),
+        ("grabtim", vehicle.grabtim),
+        ("lastgun", vehicle.lastgun),
+    ] {
+        if !value.is_nan() {
+            pairs.push((key, hex(value)));
+        }
+    }
+}
+
 fn vehicle_object(vehicle: &Vehicle, record: &VehicleRecord) -> Value {
     let mut pairs = vec![
         ("idd", hex(vehicle.idd)),
@@ -432,12 +524,15 @@ fn vehicle_object(vehicle: &Vehicle, record: &VehicleRecord) -> Value {
         ("y", hex(vehicle.position_vertical)),
         ("hea", hex(vehicle.hea)),
         ("hmax", hex(vehicle.hmax)),
-        ("attached", hex(vehicle.attached)),
-        ("resttim", hex(vehicle.resttim)),
     ];
-    if !vehicle.lastgun.is_nan() {
-        pairs.push(("lastgun", hex(vehicle.lastgun)));
+    if let Some(tox) = record.tox {
+        pairs.push(("tox", hex(tox)));
     }
+    if let Some(toy) = record.toy {
+        pairs.push(("toy", hex(toy)));
+    }
+    vehicle_kind_fields(vehicle, &mut pairs);
+    vehicle_parts(vehicle, record, &mut pairs);
     if record.holder_methods {
         let riders: Vec<f64> = vehicle
             .riders
@@ -862,7 +957,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
                                 UseTarget::Index(index) => hex(*index),
                             },
                         ),
-                        ("$cTOHl", hex(timer.ddelay)),
+                        ("ddelay", hex(timer.ddelay)),
                         ("$pAopоH", hex(record.start_delay)),
                         ("ticknew", hex(timer.ticknew)),
                     ]),
@@ -1184,14 +1279,39 @@ fn decor_object(record: &DecorRecord) -> Value {
             build_object(vec![
                 ("x", hex(record.bitmap_horizontal)),
                 ("y", hex(record.bitmap_vertical)),
-                ("visible", json!(record.bitmap_visible)),
+                ("bitmap_data", decor_bitmap_data()),
             ]),
         ),
     ];
     if let Some(text) = &record.text {
         pairs.push(("txt", build_object(vec![("text", json!(text))])));
     }
+    decor_on_move(record, &mut pairs);
     build_object(pairs)
+}
+
+/// `custom_bitmap.bitmap_data`, beside its `x` and `y` (its `visible` is
+/// an accessor the sampler does not read): a `BitmapData` object, the default one
+/// `new Bitmap()` makes (game/scripts/flash.js:2280) or the custom
+/// image's (frame2.js:11817), none of whose properties the sampler
+/// records.
+fn decor_bitmap_data() -> Value {
+    json!({})
+}
+
+/// A decoration's `on_move`, a function or `null`, and the position the
+/// one of frame 76 copies.
+fn decor_on_move(record: &DecorRecord, pairs: &mut Vec<(&str, Value)>) {
+    let on_move = if record.on_move {
+        json!(["function"])
+    } else {
+        Value::Null
+    };
+    pairs.push(("on_move", on_move));
+    if let Some((horizontal, vertical)) = record.moved_position {
+        pairs.push(("$eсМeОс", hex(horizontal)));
+        pairs.push(("$МTо0рo", hex(vertical)));
+    }
 }
 
 /// A registered song with the properties the register writes.
@@ -1247,6 +1367,7 @@ fn guns(world: &World, level: &Level) -> Value {
                     ("size1", hex(record.size1)),
                     ("size2", hex(record.size2)),
                     ("forcars", json!(gun.forcars)),
+                    ("picken_by", hex(gun.picken_by)),
                     ("floatframe", hex(gun.floatframe)),
                     ("io", json!(gun.io)),
                     ("deadtim", hex(gun.clip.deadtim)),
@@ -1278,6 +1399,8 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
     state.force_custom_map = truthy(field(entry, "force_custom_map")?);
     state.low_hps = truthy(field(entry, "low_hps")?);
     state.owner_base_barrels = entry_number(entry, "owner_base_barrels")?;
+    state.owner_base_vehicles = entry_number(entry, "owner_base_vehicles")?;
+    state.arcade_game_mode = truthy(field(entry, "arcade_game_mode")?);
     state.fps_last = entry_number(entry, "fps_last")?;
     state.i4 = entry_number(entry, "i4")?;
     state.i2 = entry_number(entry, "i2")?;
@@ -1535,7 +1658,8 @@ fn replay_capture(
     assert_eq!(result, Ok(()), "{name}");
     assert!(state.draws.is_empty(), "{name}: draws left");
     let written = object(field(sample, "globals")?)?;
-    let model = modeled(&state, &world, &level);
+    let mut model = modeled(&state, &world, &level);
+    drop_unread_accessors(written, entry, &mut model);
     for key in written.keys() {
         assert!(
             model.contains_key(key.as_str()) || DISPLAY_GLOBALS.contains(&key.as_str()),
@@ -1552,6 +1676,32 @@ fn replay_capture(
         assert_eq!(text(text_value)?, level.map_text, "{name}: map text");
     }
     Ok(Ok(()))
+}
+
+/// A gun's `picken_by` is an accessor, which `tools/oracle/sample-values.ts`
+/// reads only since it learned to call that getter: a capture written
+/// before holds no `picken_by` on its guns, so the model leaves it out
+/// there.
+fn drop_unread_accessors(
+    written: &Map<String, Value>,
+    entry: &Value,
+    model: &mut BTreeMap<&'static str, Value>,
+) {
+    let recorded = written.get("guns").or_else(|| entry.get("guns"));
+    let first = recorded
+        .and_then(Value::as_array)
+        .and_then(|guns| guns.first());
+    let is_read = first.is_none_or(|gun| gun.get("picken_by").is_some());
+    if is_read {
+        return;
+    }
+    if let Some(Value::Array(guns)) = model.get_mut("guns") {
+        for gun in guns {
+            if let Value::Object(fields) = gun {
+                fields.remove("picken_by");
+            }
+        }
+    }
 }
 
 fn object(value: &Value) -> ReplayResult<&Map<String, Value>> {

@@ -1,0 +1,227 @@
+//! Hand-built checks of the gun constructor's rebuild branch
+//! (`make_gun_by_class(model, guns[i], true)`, frame2.js:9087–9114),
+//! which only trigger actions call, so no captured map load reaches it.
+//! Each expected value is the original's arithmetic written out.
+#![cfg(feature = "physics")]
+#![expect(
+    clippy::indexing_slicing,
+    clippy::float_cmp,
+    reason = "Hand-built worlds of fixed size, compared exactly as the original computes"
+)]
+
+use pb2_game::atom::World;
+use pb2_game::contact::{Event, Player, State};
+use pb2_game::integration::Gun;
+use pb2_game::map_load::LoadError;
+use pb2_game::map_load::events::MapEvent;
+use pb2_game::map_load::gun::{GunRecord, rebuild_gun_by_class};
+use pb2_game::map_load::level::{ClipRef, Level, MapText};
+use pb2_game::region::UseTarget;
+use pb2_game::script_value::ScriptValue;
+
+/// A pistol made by the constructor at `guns[0]`, on atoms 0 and 1 and
+/// constraint 0, turned and flipped, with its multipliers set.
+fn scene() -> (State, World, Level) {
+    let mut world = World::default();
+    let mut pistol = Gun {
+        model: String::from("gun_pistol"),
+        wep: 1.0,
+        idd: 0.0,
+        picken_by: -1.0,
+        io: true,
+        b_p1: 0.0,
+        b_p2: 1.0,
+        position_horizontal: 100.0,
+        position_vertical: 50.0,
+        rotation: 30.0,
+        command: 1.0,
+        onshot: UseTarget::Index(-1.0),
+        speed_multiplier: 1.5,
+        recoil_multiplier: 1.0,
+        knockback_multiplier: 1.0,
+        projectile_scale: 2.0,
+        total_frames: 9.0,
+        current_frame: 2.0,
+        ..Gun::default()
+    };
+    pistol.clip.upg = 2.0;
+    pistol.clip.ch_ch1 = 0.0;
+    pistol.clip.scale_x = 1.0;
+    pistol.clip.scale_y = -1.0;
+    pistol.clip.owner_slot = -1.0;
+    world.guns = vec![pistol];
+    world.atoms.arad = vec![5.0, 4.0];
+    world.chains.ch_p = vec![0.0];
+    world.chains.ch_c = vec![1.0];
+    world.chains.chdef = vec![15.0];
+    world.chains.chdamp = vec![1.0];
+    world.chains.chtypa = vec![0.0];
+    world.chains.chio = vec![ScriptValue::Boolean(true)];
+    let level = Level {
+        guns: vec![GunRecord {
+            class: "gun_pistol",
+            startx: 90.0,
+            starty: 40.0,
+            len1: 0.0,
+            len2: 15.0,
+            size1: 5.0,
+            size2: 4.0,
+            ..GunRecord::default()
+        }],
+        ..Level::default()
+    };
+    let state = State {
+        gunstotal: 1.0,
+        mp_myid: 5.0,
+        ..State::default()
+    };
+    (state, world, level)
+}
+
+/// A rifle replaces the pistol in place: same index, atoms resized to
+/// the rifle's sizes 7 and 6 (guns.js:1683–1684), the constraint
+/// rejoined at |0−25|, the pistol's placement and `params` properties
+/// kept, no new gun counted, and the pistol's clip removed last.
+#[test]
+fn a_rifle_takes_the_place_of_a_pistol() {
+    let (mut state, mut world, mut level) = scene();
+    let mut events = Vec::new();
+    let made = rebuild_gun_by_class(
+        &mut state,
+        &mut world,
+        &mut level,
+        &MapText::Text(String::from("gun_rifle")),
+        0,
+        &mut events,
+    );
+    assert_eq!(made, Ok(Some(0)));
+    assert_eq!(state.gunstotal, 1.0);
+    assert_eq!(world.guns.len(), 1);
+    let rifle = &world.guns[0];
+    assert_eq!(rifle.model, "gun_rifle");
+    assert_eq!(rifle.idd, 0.0);
+    assert_eq!(rifle.picken_by, -1.0);
+    assert_eq!((rifle.b_p1, rifle.b_p2), (0.0, 1.0));
+    assert_eq!(world.atoms.arad, vec![7.0, 6.0]);
+    assert_eq!(rifle.clip.ch_ch1, 0.0);
+    assert_eq!(world.chains.chdef[0], 25.0);
+    assert_eq!(world.chains.chdamp[0], 1.0);
+    assert_eq!(world.chains.chio[0], ScriptValue::Boolean(true));
+    assert_eq!(
+        (rifle.position_horizontal, rifle.position_vertical),
+        (100.0, 50.0)
+    );
+    assert_eq!(rifle.rotation, 30.0);
+    assert_eq!((rifle.clip.scale_x, rifle.clip.scale_y), (1.0, -1.0));
+    assert_eq!(rifle.clip.upg, 2.0);
+    assert_eq!(rifle.command, 1.0);
+    assert_eq!(rifle.speed_multiplier, 1.5);
+    assert_eq!(rifle.projectile_scale, 2.0);
+    assert_eq!(rifle.stat_power, 0.7 * 0.9);
+    assert_eq!(rifle.stat_averange_add, 0.15 * 0.8);
+    assert_eq!((rifle.total_frames, rifle.current_frame), (5.0, 2.0));
+    assert_eq!((level.guns[0].startx, level.guns[0].starty), (90.0, 40.0));
+    assert_eq!(level.guns[0].class, "gun_rifle");
+    assert_eq!(events.first(), Some(&MapEvent::ClipMade(ClipRef::Gun(0))));
+    assert_eq!(
+        events.last(),
+        Some(&MapEvent::Simulation(Event::RemoveGunClip(0.0)))
+    );
+}
+
+/// The pistol's holder lets it go (its slot 1 freed, its hands emptied,
+/// frame2.js:8868–8981) and then holds the rifle in the rifle's slot 2.
+#[test]
+fn the_holder_moves_to_the_new_clip() {
+    let (mut state, mut world, mut level) = scene();
+    world.guns[0].picken_by = 0.0;
+    world.guns[0].clip.owner = Some(0);
+    world.guns[0].clip.owner_slot = 1.0;
+    let mut holder = Player {
+        idd: 0.0,
+        hea: 100.0,
+        curwea: 0.0,
+        ..Player::default()
+    };
+    holder.weapon_slots[1] = Some(0.0);
+    world.mens = vec![holder];
+    let mut events = Vec::new();
+    let made = rebuild_gun_by_class(
+        &mut state,
+        &mut world,
+        &mut level,
+        &MapText::Text(String::from("gun_rifle")),
+        0,
+        &mut events,
+    );
+    assert_eq!(made, Ok(Some(0)));
+    let holder = &world.mens[0];
+    assert_eq!(holder.weapon_slots[1], None);
+    assert_eq!(holder.weapon_slots[2], Some(0.0));
+    assert_eq!(holder.curwea, -1.0);
+    assert_eq!(holder.wep_pause, 1.0);
+    let rifle = &world.guns[0];
+    assert_eq!(rifle.picken_by, 0.0);
+    assert_eq!(rifle.clip.owner, Some(0));
+    assert_eq!(rifle.clip.owner_slot, 2.0);
+}
+
+/// A model no class test matches returns `null` and leaves the gun.
+#[test]
+fn an_unknown_model_leaves_the_gun() {
+    let (mut state, mut world, mut level) = scene();
+    let before = world.clone();
+    let mut events = Vec::new();
+    let made = rebuild_gun_by_class(
+        &mut state,
+        &mut world,
+        &mut level,
+        &MapText::Text(String::from("gun_none")),
+        0,
+        &mut events,
+    );
+    assert_eq!(made, Ok(None));
+    assert_eq!(world, before);
+    assert!(events.is_empty());
+}
+
+/// A missing gun: the class test still makes and counts the grenade
+/// pickup, then reading `params.onshot` of `undefined` throws (8993).
+#[test]
+fn a_missing_gun_throws_after_counting() {
+    let (mut state, mut world, mut level) = scene();
+    let mut events = Vec::new();
+    let made = rebuild_gun_by_class(
+        &mut state,
+        &mut world,
+        &mut level,
+        &MapText::Text(String::from("item_grenade")),
+        3,
+        &mut events,
+    );
+    assert_eq!(made, Err(LoadError::Thrown(8993)));
+    assert_eq!(level.mxnds1, 1.0);
+    assert_eq!(events, vec![MapEvent::ClipMade(ClipRef::Gun(3))]);
+    assert_eq!(world.guns[0].model, "gun_pistol");
+}
+
+/// The plain object a thrown grenade leaves has no `x` (9014).
+#[test]
+fn a_plain_object_cannot_be_rebuilt() {
+    let (mut state, mut world, mut level) = scene();
+    world.guns[0] = Gun {
+        is_plain_object: true,
+        ..Gun::default()
+    };
+    let mut events = Vec::new();
+    let made = rebuild_gun_by_class(
+        &mut state,
+        &mut world,
+        &mut level,
+        &MapText::Text(String::from("gun_rifle")),
+        0,
+        &mut events,
+    );
+    assert_eq!(made, Err(LoadError::Unrepresentable(9014)));
+    assert!(world.guns[0].is_plain_object);
+}

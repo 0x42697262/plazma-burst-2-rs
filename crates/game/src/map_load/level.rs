@@ -284,6 +284,22 @@ pub struct VehicleRecord {
     /// The wooden pieces `g0` to `g9` of a crate clip, `veh_crate`
     /// (game/scripts/spritesheets.js:1903–1913); empty for other kinds.
     pub crate_pieces: Vec<CratePiece>,
+    /// The named part clips the clip's assembly adds after its label
+    /// `gui`, in `addChild` order (game/scripts/spritesheets.js:1859–2025);
+    /// empty for a hand holder of the box and door corners.
+    pub parts: Vec<VehiclePart>,
+}
+
+/// A named part clip of a vehicle clip, such as `carbody` or a jeep's
+/// wheel `w1`.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct VehiclePart {
+    /// The property that holds it, by its readable name.
+    pub name: &'static str,
+    /// `x`.
+    pub position_horizontal: f64,
+    /// `y`.
+    pub position_vertical: f64,
 }
 
 /// One wooden piece `g0` to `g9` of a crate clip, placed by its assembly
@@ -549,6 +565,14 @@ pub struct Level {
     /// element (frame2.js:423) and compared with the loaded ones by the
     /// loading screen (frame18.js:1499).
     pub custom_images_requested: f64,
+    /// `def_login` (`$Oeо0`): the saved login, which names the requesting
+    /// user of the local player's custom skin when the connection has no
+    /// user (frame2.js:9193); `None` while `undefined`.
+    pub def_login: Option<String>,
+    /// `$ММ.$ppO0l.uid`: the connection's user id (frame2.js:9193);
+    /// `None` where `$ММ.$ppO0l` is not set, [`MapText::Undefined`] for a
+    /// user without one.
+    pub connection_user_uid: Option<MapText>,
     /// The globals of the blocks from frame2.js:13377 to the end of the
     /// loader: snow, the light map and the counts a restart restores.
     pub lighting: crate::map_load::lighting::Lighting,

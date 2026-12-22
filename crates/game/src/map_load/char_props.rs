@@ -5,10 +5,16 @@ use crate::contact::{Events, Player, State};
 use crate::map_load::LoadError;
 use crate::map_load::character::{CharacterRecord, CharacterValue, character_value};
 use crate::map_load::events::MapEvent;
-use crate::map_load::level::Level;
-use crate::map_load::voices::assign_voice;
+use crate::map_load::first_pass::custom_image::{find_or_request_skin_image, parse_hexadecimal};
+use crate::map_load::first_pass::skin_properties::{SkinProperties, SkinValue};
+use crate::map_load::level::{Level, MapText};
+use crate::map_load::number_text::number_text;
+use crate::map_load::voices::{assign_voice, voice};
+use crate::script_text::{after_first_unit, parse_int};
+use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
+use pb2_js_number::to_int32;
 
 /// The first statement that reads the character, `mc[nick]`; a missing
 /// character fails here.
@@ -16,10 +22,20 @@ use alloc::vec::Vec;
 /// Original: `$pНTс1`, game/scripts/frame2.js:9176–9176
 const CHARACTER_LINE: u32 = 9176;
 
-/// The first statement of the custom character branch.
+/// The name a custom character shows while its skin loads.
 ///
-/// Original: `$pНTс1`, game/scripts/frame2.js:9183–9183
-const CUSTOM_CHARACTER_LINE: u32 = 9183;
+/// Original: `$0lepc`, game/_strings.js
+const LOADING_NAME: &str = "Loading...";
+
+/// The requesting user of a custom skin before a login is found:
+/// `"!Error[2]:"` and the `typeof` of `login_name`.
+///
+/// Original: `$ОlOHe`, game/_strings.js
+const LOGIN_ERROR: &str = "!Error[2]:";
+
+/// The `typeof` of `login_name`, which [`CharacterRecord::login_name`]
+/// always holds as text.
+const STRING_TYPE: &str = "string";
 
 /// A display blending mode, `Blending.ADDITIVE`, `NORMAL` or `MULTIPLY`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -331,19 +347,14 @@ fn is_custom_character(character: &CharacterValue) -> bool {
 /// `char`, then undo the mobility and ghost state of a character the
 /// player chose or of a multiplayer character outside the team mode, and
 /// give a player back its own name in multiplayer or when it chose its
-/// character. `_custom_check` is the parameter `$сA1pс`, read only by the
-/// custom character branch, which chooses with it the login whose image
-/// it loads (frame2.js:9188–9197).
+/// character. `custom_check` is the parameter `$сA1pс`, read only by the
+/// custom character branch ([`custom_character`]), which chooses with it
+/// the login whose image it loads (frame2.js:9188–9197).
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] where the character, its record or an
-/// atom it sizes is missing, or `redraw_psi` reads a missing character.
-///
-/// # Incomplete
-/// The custom character branch (frame2.js:9182–9251), taken when
-/// `char` is text that starts with `c`, is not translated: it needs
-/// `$НcpОc` (403–691), which makes the custom image it loads; such a
-/// character stops with [`LoadError::Untranslated`] at 9183.
+/// atom it sizes is missing, or `redraw_psi` reads a missing character;
+/// [`LoadError::Thrown`] where a custom skin is past the image limit.
 ///
 /// Original: `$pНTс1`, game/scripts/frame2.js:9172–10051
 /// Flash: `UpdateCharProps`, `flash/pb2_re34_fla/MainTimeline.as:10885`
@@ -353,7 +364,7 @@ pub(crate) fn update_char_props(
     world: &mut World,
     level: &mut Level,
     index: usize,
-    _custom_check: bool,
+    custom_check: bool,
     input: &CharPropsInput,
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
@@ -369,10 +380,11 @@ pub(crate) fn update_char_props(
     target.player()?.is_ghost = false;
     let value = character_value(target.player()?);
     if is_custom_character(&value) {
-        return Err(LoadError::Untranslated(CUSTOM_CHARACTER_LINE));
+        custom_character(&mut target, &value, custom_check)?;
+    } else {
+        let character = (value.to_number(), value.strict_number());
+        set_builtin_character(&mut target, character, input)?;
     }
-    let character = (value.to_number(), value.strict_number());
-    set_builtin_character(&mut target, character, input)?;
     let charset_by_user = target.record()?.charset_by_user;
     if charset_by_user || (target.state.mp_mode && target.state.game_mode != TEAM_MODE) {
         target.mobility(NORMAL_MOBILITY)?;
@@ -383,6 +395,118 @@ pub(crate) fn update_char_props(
             target.record()?.nickname = saved_nickname;
         }
     }
+    Ok(())
+}
+
+/// The custom character branch: the skin's image id after the `c`, the
+/// user it is requested for when `custom_check` is set (the local
+/// player's connection user or saved login, another character's
+/// `login_name`), the image found or requested, the name `Loading...`,
+/// and the callback queued on the image
+/// ([`MapEvent::CustomCharacterQueued`]): images load after the loader,
+/// so the callback, [`custom_character_loaded`], always waits.
+///
+/// # Errors
+/// As [`find_or_request_skin_image`].
+///
+/// Original: `$pНTс1`, game/scripts/frame2.js:9182–9251
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+fn custom_character(
+    target: &mut Target<'_>,
+    value: &CharacterValue,
+    custom_check: bool,
+) -> Result<(), LoadError> {
+    let text = match value {
+        CharacterValue::Text(text) => text.clone(),
+        CharacterValue::Script(_) => String::new(),
+    };
+    let id = parse_int(&after_first_unit(&text));
+    let mut requesting_user: Option<String> = None;
+    if custom_check {
+        let login_type = STRING_TYPE;
+        requesting_user = Some(format!("{LOGIN_ERROR}{login_type}"));
+        if target.player()?.idd == target.state.mp_myid {
+            requesting_user = match &target.level.connection_user_uid {
+                Some(MapText::Text(uid)) => Some(uid.clone()),
+                Some(MapText::Undefined | MapText::Method) => None,
+                None => target.level.def_login.clone(),
+            };
+        } else if login_type == STRING_TYPE {
+            requesting_user = Some(target.record()?.login_name.clone());
+        }
+    }
+    let image = find_or_request_skin_image(target.level, id, requesting_user, target.events)?;
+    target.record()?.nickname = String::from(LOADING_NAME);
+    target.events.push(MapEvent::CustomCharacterQueued {
+        character: target.index,
+        image,
+    });
+    Ok(())
+}
+
+/// The callback a custom character queued on its skin's image
+/// (frame2.js:9208–9250), which the image's load handler runs with the
+/// skin properties `img.$OAAМ1()` read
+/// ([`crate::map_load::first_pass::skin_properties::skin_properties`]):
+/// if the character still shows skin `c` and `id`, its armor, its name
+/// while it is `Loading...`, its voice where the skin names one in
+/// `voices`, its blood color when `blood_color` is text (otherwise the
+/// `try` fails silently), and the blending of its swords.
+///
+/// # Errors
+/// [`LoadError::Unrepresentable`] where the character or its record is
+/// missing.
+///
+/// Original: `$pНTс1`, game/scripts/frame2.js:9209–9249
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+pub fn custom_character_loaded(
+    world: &mut World,
+    level: &mut Level,
+    index: usize,
+    id: f64,
+    skin: &SkinProperties,
+    events: &mut Vec<MapEvent>,
+) -> Result<(), LoadError> {
+    let player = world
+        .mens
+        .get_mut(index)
+        .ok_or(LoadError::Unrepresentable(9211))?;
+    let record = level
+        .characters
+        .get_mut(index)
+        .ok_or(LoadError::Unrepresentable(9211))?;
+    let expected = CharacterValue::Text(format!("c{}", number_text(id)));
+    if expected != character_value(player) {
+        return Ok(());
+    }
+    player.armored = parse_int(&skin.get("armored").to_text());
+    if record.nickname == LOADING_NAME {
+        record.nickname = skin.get("name").to_text();
+    }
+    if let Some(entry) = voice(&skin.get("voice").to_text()) {
+        assign_voice(player, record, entry.name).ok_or(LoadError::Unrepresentable(9221))?;
+    }
+    if let SkinValue::Text(color) = skin.get("blood_color") {
+        let parsed = to_int32(parse_hexadecimal(&after_first_unit(&color)));
+        player.blood_red = f64::from((parsed >> 16) & 0xFF) / 255.0 * 2.0;
+        player.blood_green = f64::from((parsed >> 8) & 0xFF) / 255.0 * 2.0;
+        player.blood_blue = f64::from(parsed & 0xFF) / 255.0 * 2.0;
+    }
+    let mut swords = parse_int(&skin.get("swords").to_text());
+    if swords.is_nan() || swords == 0.0 {
+        swords = 0.0;
+    }
+    let mut blending = Blending::Additive;
+    if swords == 1.0 {
+        blending = Blending::Normal;
+    }
+    if swords == 2.0 {
+        blending = Blending::Multiply;
+    }
+    events.push(MapEvent::ArmBlending {
+        character: index,
+        blending,
+    });
     Ok(())
 }
 

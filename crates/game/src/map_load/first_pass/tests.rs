@@ -1,10 +1,17 @@
-//! The first pass's `image` element and a background showing a custom
-//! image, checked against values worked out by hand from
-//! frame2.js:403–702 and 10781–10987.
+//! The first pass's `image` element, a background showing a custom
+//! image, the skin properties of a custom character and its branch of
+//! `update_char_props`, checked against values worked out by hand from
+//! frame2.js:403–702, 9182–9251 and 10781–10987.
 use crate::atom::World;
-use crate::contact::State;
+use crate::contact::{Player, State};
+use crate::map_load::char_props::{
+    Blending, CharPropsInput, custom_character_loaded, update_char_props,
+};
+use crate::map_load::character::{CharacterRecord, CharacterValue, set_character_value};
 use crate::map_load::events::MapEvent;
+use crate::map_load::first_pass::custom_image::find_or_request_skin_image;
 use crate::map_load::first_pass::first_pass;
+use crate::map_load::first_pass::skin_properties::{SKIN_PIXEL_BYTES, SkinValue, skin_properties};
 use crate::map_load::level::Level;
 use crate::map_load::{LoadError, LoadInput};
 use crate::map_xml::read_xml;
@@ -51,6 +58,7 @@ fn image_is_requested_and_kept() -> Result<(), LoadError> {
             approval_url: String::from(
                 "https://www.plazmaburst2.com/mimage_cache.php?image_id=17&approved_status_only=1"
             ),
+            fits_bitmap: false,
         }]
     );
     Ok(())
@@ -122,4 +130,193 @@ fn background_without_its_custom_image_throws() {
         ),
         Err(LoadError::Thrown(701))
     );
+}
+
+/// The 16 by 128 RGBA pixels that hide `text`: three bits a pixel, a
+/// set bit as a byte of 255.
+fn skin_pixels(text: &str) -> Vec<u8> {
+    let mut bits: Vec<bool> = Vec::new();
+    for byte in text.bytes() {
+        for shift in (0..8).rev() {
+            bits.push((byte >> shift) & 1 == 1);
+        }
+    }
+    let mut pixels = alloc::vec![0_u8; SKIN_PIXEL_BYTES];
+    for (position, bit) in bits.iter().enumerate() {
+        let byte = position / 3 * 4 + position % 3;
+        if let Some(slot) = pixels.get_mut(byte) {
+            *slot = 255 * u8::from(*bit);
+        }
+    }
+    pixels
+}
+
+/// A character with its record, for `update_char_props`.
+fn character_world(char_text: &str) -> (World, Level) {
+    let mut player = Player::default();
+    set_character_value(&mut player, CharacterValue::Text(String::from(char_text)));
+    let world = World {
+        mens: alloc::vec![player],
+        ..World::default()
+    };
+    let level = Level {
+        characters: alloc::vec![CharacterRecord::default()],
+        ..Level::default()
+    };
+    (world, level)
+}
+
+#[test]
+fn skin_text_is_read_over_the_defaults() {
+    let skin = skin_properties(&skin_pixels(
+        r##"{"name":"Bob","armored":"0","voice":"android","blood_color":"#336699","swords":"2","alive_frames":"2","alive_duration0":"5","alive_duration1":3,"x":"5.0"}"##,
+    ));
+    assert!(skin.is_parsed);
+    assert_eq!(skin.get("name"), SkinValue::Text(String::from("Bob")));
+    assert_eq!(skin.get("armored"), SkinValue::Number(0.0));
+    assert_eq!(skin.get("dead_frames"), SkinValue::Number(0.0));
+    assert_eq!(skin.get("x"), SkinValue::Text(String::from("5.0")));
+    assert_eq!(skin.alive_total, SkinValue::Number(8.0));
+    assert_eq!(skin.dead_total, SkinValue::Number(0.0));
+}
+
+#[test]
+fn skin_without_json_keeps_the_defaults() {
+    let skin = skin_properties(&skin_pixels("not json"));
+    assert!(!skin.is_parsed);
+    assert_eq!(skin.get("name"), SkinValue::Text(String::from("?")));
+    assert_eq!(skin.get("alive_frames"), SkinValue::Number(1.0));
+    assert_eq!(
+        skin.get("blood_color"),
+        SkinValue::Text(String::from("#00ff00"))
+    );
+    assert_eq!(skin.alive_total, SkinValue::Number(0.0));
+}
+
+#[test]
+fn custom_character_requests_its_skin_once_and_waits() -> Result<(), LoadError> {
+    let (mut world, mut level) = character_world("c42");
+    world
+        .mens
+        .push(world.mens.first().cloned().ok_or(LoadError::Thrown(0))?);
+    level.characters.push(
+        level
+            .characters
+            .first()
+            .cloned()
+            .ok_or(LoadError::Thrown(0))?,
+    );
+    let mut state = State::default();
+    let mut events = Vec::new();
+    let input = CharPropsInput {
+        skin_model: [CharacterValue::default(), CharacterValue::default()],
+    };
+    for index in 0..2 {
+        update_char_props(
+            &mut state,
+            &mut world,
+            &mut level,
+            index,
+            false,
+            &input,
+            &mut events,
+        )?;
+    }
+    assert_eq!(level.custom_images, [42.0]);
+    assert_eq!(level.custom_image_sizes, [(2.0, 2.0)]);
+    let requests = events
+        .iter()
+        .filter(|event| {
+            matches!(
+                event,
+                MapEvent::CustomImageRequested {
+                    fits_bitmap: true,
+                    ..
+                }
+            )
+        })
+        .count();
+    assert_eq!(requests, 1);
+    let queued: Vec<&MapEvent> = events
+        .iter()
+        .filter(|event| matches!(event, MapEvent::CustomCharacterQueued { .. }))
+        .collect();
+    assert_eq!(
+        queued,
+        [
+            &MapEvent::CustomCharacterQueued {
+                character: 0,
+                image: 42.0
+            },
+            &MapEvent::CustomCharacterQueued {
+                character: 1,
+                image: 42.0
+            },
+        ]
+    );
+    let record = level.characters.first().ok_or(LoadError::Thrown(0))?;
+    assert_eq!(record.nickname, "Loading...");
+    Ok(())
+}
+
+#[test]
+fn loaded_skin_sets_armor_name_voice_blood_and_blending() -> Result<(), LoadError> {
+    let (mut world, mut level) = character_world("c42");
+    if let Some(record) = level.characters.first_mut() {
+        record.nickname = String::from("Loading...");
+    }
+    let skin = skin_properties(&skin_pixels(
+        r##"{"name":"Bob","armored":"0","voice":"android","blood_color":"#336699","swords":"2"}"##,
+    ));
+    let mut events = Vec::new();
+    custom_character_loaded(&mut world, &mut level, 0, 42.0, &skin, &mut events)?;
+    let player = world.mens.first().ok_or(LoadError::Thrown(0))?;
+    let record = level.characters.first().ok_or(LoadError::Thrown(0))?;
+    assert_eq!(player.armored.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(record.nickname, "Bob");
+    assert_eq!(record.voice, "android");
+    assert_eq!(
+        player.blood_green.to_bits(),
+        (102.0_f64 / 255.0 * 2.0).to_bits()
+    );
+    assert_eq!(
+        events,
+        [MapEvent::ArmBlending {
+            character: 0,
+            blending: Blending::Multiply
+        }]
+    );
+    let mut other = Vec::new();
+    custom_character_loaded(&mut world, &mut level, 0, 7.0, &skin, &mut other)?;
+    assert!(other.is_empty());
+    Ok(())
+}
+
+#[test]
+fn skin_request_names_its_user() -> Result<(), LoadError> {
+    let mut level = Level::default();
+    let mut events = Vec::new();
+    let image = find_or_request_skin_image(
+        &mut level,
+        1e21,
+        Some(String::from("a b/\u{fc}")),
+        &mut events,
+    )?;
+    assert_eq!(image.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(
+        events,
+        [MapEvent::CustomImageRequested {
+            id: 1.0,
+            width: 2.0,
+            height: 2.0,
+            url: String::from(
+                "https://www.plazmaburst2.com/mimage_cache.php?image_id=1&requesting_user=a%20b%2F%C3%BC"
+            ),
+            approval_url: String::from(
+                "https://www.plazmaburst2.com/mimage_cache.php?image_id=1&approved_status_only=1&requesting_user=a%20b%2F%C3%BC"
+            ),
+            fits_bitmap: true,
+        }]
+    );
+    Ok(())
 }

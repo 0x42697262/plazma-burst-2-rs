@@ -211,6 +211,9 @@ pub enum MapEvent {
         url: alloc::string::String,
         /// The approval check's address.
         approval_url: alloc::string::String,
+        /// `$оОМlA`: once loaded, the image takes its bitmap's width and
+        /// height (frame2.js:597–601).
+        fits_bitmap: bool,
     },
     /// A background is drawn with the missing image's bitmap until custom
     /// image `image` is loaded; then its bitmap, tinted when `tint` is
@@ -228,4 +231,20 @@ pub enum MapEvent {
     /// What the blocks from frame2.js:13377 to the end of the loader do
     /// on screen, in the interface, on the network and in sound.
     Light(crate::map_load::lighting::LightEvent),
+    /// A character showing a custom skin waits for its image: the
+    /// callback queued on custom image `image` (`$1рТ1М`,
+    /// frame2.js:9208–9250) runs
+    /// [`crate::map_load::char_props::custom_character_loaded`] once the
+    /// image is loaded, unless it failed.
+    CustomCharacterQueued {
+        /// The character's index in `mens`.
+        character: usize,
+        /// The custom image's id.
+        image: f64,
+    },
+    /// Reading the skin properties of custom image `image` threw: the
+    /// error is traced once and `spawn_level_logic_error_if_needed`
+    /// logs `"Skin parse failed for c"` and the id with the error's
+    /// message (frame2.js:535–537).
+    SkinParseFailed(f64),
 }

@@ -7,7 +7,7 @@ use crate::map_load::LoadError;
 use crate::map_load::attributes::Attributes;
 use crate::map_load::events::MapEvent;
 use crate::map_load::first_pass::push_synonym;
-use crate::map_load::level::{ClipRef, CratePiece, Level};
+use crate::map_load::level::{ClipRef, CratePiece, Level, VehiclePart};
 use crate::map_load::vehicle::{
     CAPSULE, CORVETTE, CRATE, DRONE, HAND_HOLDER, JEEP, ROPE, VehicleClip, WALKER,
     create_vehicle_from_clip,
@@ -30,6 +30,33 @@ const NO_KIND: f64 = -1.0;
 ///
 /// Original: literal in `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1886–1886
 const CRATE_PIECES: u32 = 10;
+
+/// Position of the jeep clip's wheel `w1`, set by its assembly.
+///
+/// Original: `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1939–1940
+const WHEEL_W1: (f64, f64) = (-51.1, 45.35);
+
+/// Position of the jeep clip's wheel `w2` (`$рАеIo0`).
+///
+/// Original: `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1942–1943
+const WHEEL_W2: (f64, f64) = (90.1, 45.35);
+
+/// The rope clip's named links `ch0` to `ch8`.
+///
+/// Original: literal in `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1981–1983
+const ROPE_LINKS: [&str; 9] = [
+    "ch0", "ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7", "ch8",
+];
+
+/// What a vehicle clip's assembly made: a crate's pieces and the named
+/// part clips.
+#[derive(Debug, Default)]
+struct ClipParts {
+    /// `g0` to `g9` of a crate.
+    pieces: Vec<CratePiece>,
+    /// The named part clips in `addChild` order.
+    parts: Vec<VehiclePart>,
+}
 
 /// The models the element tests, in the original's order, with the
 /// kind each makes.
@@ -80,28 +107,28 @@ pub(crate) fn add_vehicle(
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
     let mut kind = NO_KIND;
-    let mut made: Option<(usize, Vec<CratePiece>)> = None;
+    let mut made: Option<(usize, ClipParts)> = None;
     let model = attributes.get("model");
     for (name, model_kind) in MODELS {
         if model.is(name) {
-            let pieces = assemble_clip(state, model_kind)?;
+            let assembled = assemble_clip(state, model_kind)?;
             let at = slot(state.vehiclestotal).ok_or(LoadError::Unrepresentable(11405))?;
             level.mc = ClipRef::Vehicle(at);
-            if !pieces.is_empty() {
+            if !assembled.pieces.is_empty() {
                 events.push(MapEvent::CratePiecesPlaced {
                     vehicle: ClipRef::Vehicle(at),
-                    pieces: pieces.clone(),
+                    pieces: assembled.pieces.clone(),
                 });
             }
             events.push(MapEvent::ClipMade(ClipRef::Vehicle(at)));
-            made = Some((at, pieces));
+            made = Some((at, assembled));
             kind = model_kind;
             if model_kind == HAND_HOLDER && !state.hints {
                 assign_to_window_origin();
             }
         }
     }
-    let Some((at, crate_pieces)) = made else {
+    let Some((at, assembled)) = made else {
         return match level.mc {
             ClipRef::Undefined | ClipRef::Null => Err(LoadError::Thrown(NO_MOUSE_LINE)),
             ClipRef::Character(_)
@@ -119,7 +146,8 @@ pub(crate) fn add_vehicle(
     let clip = VehicleClip {
         position: (attributes.float("x"), attributes.float("y")),
         speed: Some((attributes.float("tox"), attributes.float("toy"))),
-        crate_pieces,
+        crate_pieces: assembled.pieces,
+        parts: assembled.parts,
     };
     push_synonym(level, &attributes.get("uid"), state.vehiclestotal)?;
     let side = attributes.float("side");
@@ -146,17 +174,49 @@ pub(crate) fn add_vehicle(
 /// in sloppy mode, so it does nothing (frame2.js:11396–11397).
 const fn assign_to_window_origin() {}
 
-/// The random draws of a vehicle clip's assembly
-/// (game/scripts/flash.js:212–216): only a crate's draws any, for its
-/// pieces; every other model's assembly only adds and draws clips.
+/// What a vehicle clip's assembly makes (game/scripts/flash.js:212–216,
+/// game/scripts/spritesheets.js:1859–2025): after the label `gui`, each
+/// model's named part clips at their parents' origin, the jeep's wheels
+/// at their places; a crate draws random numbers for its pieces. The
+/// frame logic, sprites and the hand holder's animated marker are
+/// display only.
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] when the random draws run out.
-fn assemble_clip(state: &mut State, kind: f64) -> Result<Vec<CratePiece>, LoadError> {
-    if kind == CRATE {
-        return assemble_crate(state);
+fn assemble_clip(state: &mut State, kind: f64) -> Result<ClipParts, LoadError> {
+    let names: &[&'static str] = match kind {
+        DRONE | CORVETTE => &["carbody"],
+        CAPSULE => &["cap_b", "cap_t", "cap_l", "cap_r"],
+        WALKER => &["leg2", "leg2b", "carbody", "leg1", "leg1b"],
+        JEEP => &["carbody", "w1", "w2"],
+        ROPE => &ROPE_LINKS,
+        HAND_HOLDER => &["origin"],
+        _ => &[],
+    };
+    let mut parts: Vec<VehiclePart> = names
+        .iter()
+        .map(|name| VehiclePart {
+            name,
+            position_horizontal: 0.0,
+            position_vertical: 0.0,
+        })
+        .collect();
+    for part in &mut parts {
+        let place = match part.name {
+            "w1" => Some(WHEEL_W1),
+            "w2" => Some(WHEEL_W2),
+            _ => None,
+        };
+        if let Some((horizontal, vertical)) = place {
+            part.position_horizontal = horizontal;
+            part.position_vertical = vertical;
+        }
     }
-    Ok(Vec::new())
+    let mut pieces = Vec::new();
+    if kind == CRATE {
+        pieces = assemble_crate(state)?;
+    }
+    Ok(ClipParts { pieces, parts })
 }
 
 /// A crate clip's ten pieces, each placed, turned and set to a frame by

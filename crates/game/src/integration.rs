@@ -179,6 +179,10 @@ pub struct GunClip {
     /// with [`GunClip::maxbullets`] (guns.js:870, 6730), one taken per shot
     /// by the frame scripts (guns.js:886, 6746).
     pub curbullets: f64,
+    /// Horizontal scale of the clip, `scaleX`: 1 when it is made
+    /// (flash.js:654–712), set to 1 again at frame2.js:16140 and copied
+    /// to the clip that rebuilds the gun (9110).
+    pub scale_x: f64,
 }
 
 /// Pusher regions by pusher index.

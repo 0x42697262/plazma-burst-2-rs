@@ -11,6 +11,7 @@ use crate::map_load::level::{Level, MapText};
 use crate::map_load::number_text::number_text;
 use crate::script_text::{after_first_unit, is_string_space, parse_int, utf16_length};
 use alloc::format;
+use alloc::string::String;
 use alloc::vec::Vec;
 
 /// Most custom images a level holds before the next one throws, `$cАIАp`.
@@ -39,6 +40,48 @@ const UNDEFINED_TEXT: &str = "undefined";
 /// Original: literal in `$ееААT`, game/scripts/frame2.js:10964–10964
 const COLOR_LENGTH: usize = 7;
 
+/// Address part that names the user a skin is requested for.
+///
+/// Original: `$Тll1`, game/_strings.js
+const REQUESTING_USER: &str = "&requesting_user=";
+
+/// Size a skin's image is requested with before its bitmap gives the
+/// real one.
+///
+/// Original: literal in `$сМсlc`, game/scripts/frame2.js:699–699
+const SKIN_REQUEST_SIZE: f64 = 2.0;
+
+/// An argument of `$НcpОc` before its `parseInt`: map text, or a number.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum ImageArgument {
+    /// An attribute of an `image` element.
+    Text(MapText),
+    /// A number, as the skin form passes.
+    Number(f64),
+}
+
+impl ImageArgument {
+    /// `parseInt(value)`: a number is first written as text.
+    fn parse_int(&self) -> f64 {
+        match self {
+            Self::Text(text) => text.parse_int(),
+            Self::Number(number) => parse_int(&number_text(*number)),
+        }
+    }
+}
+
+/// The optional parameters of `$НcpОc`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub(crate) struct ImageOptions {
+    /// `$оОМlA`: the image takes its bitmap's size once loaded.
+    pub(crate) fits_bitmap: bool,
+    /// `$1МоОH`: a skin; past the limit it reports instead of throwing.
+    pub(crate) is_skin: bool,
+    /// `$Mo1Ip`: the user the image is requested for; `None` while
+    /// `undefined`.
+    pub(crate) requesting_user: Option<String>,
+}
+
 /// An `image` element: `$НcpОc(b["#id"], b["#width"], b["#height"])`.
 ///
 /// # Errors
@@ -53,66 +96,143 @@ pub(crate) fn add_image(
     request_custom_image(
         level,
         [
-            &attributes.get("id"),
-            &attributes.get("width"),
-            &attributes.get("height"),
+            ImageArgument::Text(attributes.get("id")),
+            ImageArgument::Text(attributes.get("width")),
+            ImageArgument::Text(attributes.get("height")),
         ],
+        &ImageOptions::default(),
         events,
-    )
+    )?;
+    Ok(())
 }
 
-/// `$НcpОc(id, width, height)` with the defaults the loader leaves: the
-/// image keeps the given size (`$оОМlA` false), more than
-/// [`CUSTOM_IMAGE_LIMIT`] images throw (`$1МоОH` false), and no
-/// requesting user is named (`$Mo1Ip` undefined). Counts the request in
-/// `$HTрМp`, makes the image object, asks for the download and the
-/// approval check, and appends the image to `custom_images`.
+/// `$НcpОc(id, width, height, $оОМlA, $1МоОH, $Mo1Ip)`: past
+/// [`CUSTOM_IMAGE_LIMIT`] images it throws, or for a skin reports; then
+/// it counts the request in `$HTрМp`, makes the image object, asks for
+/// the download and the approval check, naming the requesting user when
+/// there is one, appends the image to `custom_images` and returns its id.
 ///
 /// The image object's other properties (frame2.js:425–436, 438–577) are
-/// its loading state and the methods `$OAAМ1`, `$1рТ1М` and `$оlAe0`,
-/// which the loader does not call; the listeners (583–632, 660–677) run
-/// when the network answers, after the loader. `$ТТсМ.load(request)`
-/// (680), whose failure would throw at 685, only starts a request.
+/// its loading state and the methods `$OAAМ1` (see
+/// [`crate::map_load::first_pass::skin_properties`]), `$1рТ1М` and
+/// `$оlAe0`; the listeners (583–632, 660–677) run when the network
+/// answers, after the loader. `$ТТсМ.load(request)` (680), whose failure
+/// would throw at 685, only starts a request.
 ///
 /// # Errors
 /// [`LoadError::Thrown`] when `custom_images` already holds more than
-/// [`CUSTOM_IMAGE_LIMIT`] images.
+/// [`CUSTOM_IMAGE_LIMIT`] images: at 414, or for a skin at 410.
 ///
-/// # Incomplete
-/// Only the loader's call form is translated; the skin loading form
-/// (`find_custom_image_object` with `$Н0рpT` true, which passes
-/// `$оОМlA` and `$1МоОH` true) is not called by the loader.
+/// # Quirk
+/// A skin past the limit calls `spawn_level_logic_error_if_needed(e, …)`
+/// (410), where no `e` is declared: reading it throws a `ReferenceError`
+/// before the report, so a skin throws too, one line earlier.
 ///
 /// Original: `$НcpОc`, game/scripts/frame2.js:403–691
 pub(crate) fn request_custom_image(
     level: &mut Level,
-    [id, width, height]: [&MapText; 3],
+    [id, width, height]: [ImageArgument; 3],
+    options: &ImageOptions,
     events: &mut Vec<MapEvent>,
-) -> Result<(), LoadError> {
+) -> Result<f64, LoadError> {
     if level.custom_images.len() > CUSTOM_IMAGE_LIMIT {
+        if options.is_skin {
+            return Err(LoadError::Thrown(410));
+        }
         return Err(LoadError::Thrown(414));
     }
     let id = id.parse_int();
     let width = width.parse_int();
     let height = height.parse_int();
     level.custom_images_requested += 1.0;
-    let url = format!("{IMAGE_ADDRESS}{}", number_text(id));
-    let approval_url = format!("{IMAGE_ADDRESS}{}{APPROVED_ONLY}", number_text(id));
+    let url = match &options.requesting_user {
+        None => format!("{IMAGE_ADDRESS}{}", number_text(id)),
+        Some(user) => format!(
+            "{IMAGE_ADDRESS}{}{REQUESTING_USER}{}",
+            number_text(id),
+            encode_uri_component(user)
+        ),
+    };
+    let approval_url = match &options.requesting_user {
+        None => format!("{IMAGE_ADDRESS}{}{APPROVED_ONLY}", number_text(id)),
+        Some(user) => format!(
+            "{IMAGE_ADDRESS}{}{APPROVED_ONLY}{REQUESTING_USER}{}",
+            number_text(id),
+            encode_uri_component(user)
+        ),
+    };
     events.push(MapEvent::CustomImageRequested {
         id,
         width,
         height,
         url,
         approval_url,
+        fits_bitmap: options.fits_bitmap,
     });
     level.custom_images.push(id);
     level.custom_image_sizes.push((width, height));
-    Ok(())
+    Ok(id)
+}
+
+/// `find_custom_image_object(id, true, requesting_user)`: the custom
+/// image of that id, or a new skin image requested for it,
+/// `$НcpОc(id, 2, 2, true, true, requesting_user)`.
+///
+/// # Errors
+/// As [`request_custom_image`].
+///
+/// Original: `$сМсlc`, game/scripts/frame2.js:692–702
+pub(crate) fn find_or_request_skin_image(
+    level: &mut Level,
+    id: f64,
+    requesting_user: Option<String>,
+    events: &mut Vec<MapEvent>,
+) -> Result<f64, LoadError> {
+    if let Ok(found) = find_custom_image_object(level, id) {
+        return Ok(found);
+    }
+    let options = ImageOptions {
+        fits_bitmap: true,
+        is_skin: true,
+        requesting_user,
+    };
+    request_custom_image(
+        level,
+        [
+            ImageArgument::Number(id),
+            ImageArgument::Number(SKIN_REQUEST_SIZE),
+            ImageArgument::Number(SKIN_REQUEST_SIZE),
+        ],
+        &options,
+        events,
+    )
+}
+
+/// `encodeURIComponent(text)`: every character but letters, digits and
+/// `-_.!~*'()` becomes the percent escapes of its UTF-8 bytes.
+fn encode_uri_component(text: &str) -> String {
+    let mut encoded = String::new();
+    for character in text.chars() {
+        let is_kept = character.is_ascii_alphanumeric() || "-_.!~*'()".contains(character);
+        if is_kept {
+            encoded.push(character);
+        } else {
+            let mut buffer = [0_u8; 4];
+            for byte in character.encode_utf8(&mut buffer).bytes() {
+                encoded.push('%');
+                for digit in [byte / 16, byte % 16] {
+                    let hexadecimal = char::from_digit(u32::from(digit), 16).unwrap_or('0');
+                    encoded.push(hexadecimal.to_ascii_uppercase());
+                }
+            }
+        }
+    }
+    encoded
 }
 
 /// `find_custom_image_object(id)`: the custom image of that id, compared
-/// with `===`, so a NaN id finds none. The form that makes a missing
-/// image (`$Н0рpT` true) is not called by the loader.
+/// with `===`, so a NaN id finds none; the form that makes a missing
+/// image is [`find_or_request_skin_image`].
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where no custom image has the id.
@@ -176,7 +296,7 @@ fn tint(color: &MapText) -> Option<f64> {
 
 /// `parseInt(text, 16)`: white space, a sign, an optional `0x`, then the
 /// longest run of hexadecimal digits; NaN without one.
-fn parse_hexadecimal(text: &str) -> f64 {
+pub(crate) fn parse_hexadecimal(text: &str) -> f64 {
     let trimmed = text.trim_start_matches(is_string_space);
     let (sign, unsigned) = match trimmed.strip_prefix('-') {
         Some(rest) => (-1.0, rest),

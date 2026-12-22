@@ -3,6 +3,7 @@
 //! and vehicles. Custom images are in [`custom_image`]; vehicles in
 //! [`crate::map_load::vehicle::element`].
 pub mod custom_image;
+pub mod skin_properties;
 #[cfg(test)]
 mod tests;
 
