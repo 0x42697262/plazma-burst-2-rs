@@ -14,7 +14,7 @@ fn allowed(source: &str, target: &str, internal: bool) -> bool {
             !internal
                 || matches!(
                     target,
-                    "pb2_sim" | "pb2_preview" | "pb2_map_format" | "pb2_asset_import"
+                    "pb2_sim" | "pb2_game" | "pb2_preview" | "pb2_map_format" | "pb2_asset_import"
                 )
         }
         "pb2_asset_import_cli" | "xtask" => true,

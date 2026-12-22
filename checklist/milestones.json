@@ -40,7 +40,7 @@
         },
         {
           "what": "The desktop app runs a map on crates/game, with the original's input handlers",
-          "done": false
+          "done": true
         },
         {
           "what": "crates/sim is removed",

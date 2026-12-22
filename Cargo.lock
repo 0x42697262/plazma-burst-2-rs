@@ -1691,6 +1691,7 @@ dependencies = [
  "kira",
  "num-traits",
  "pb2_asset_import",
+ "pb2_game",
  "pb2_map_format",
  "pb2_preview",
  "pb2_sim",
