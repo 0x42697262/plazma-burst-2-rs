@@ -293,6 +293,10 @@ pub enum Event {
     HurtMyPlayer(f64, f64, f64),
     /// A beep of the low health warning (frame2.js:15664–15696).
     HpBeep(crate::hurt_feedback::HpBeep),
+    /// The fade of the red screen edges in the game loop
+    /// (frame2.js:41527–41591); display only (see
+    /// [`crate::frame_end::end_world_step`]).
+    FadeScreenEdges(crate::frame_end::ScreenEdgeFade),
     /// Achievement identifier.
     IncBadge(f64),
     /// Slot index and new clip of [`crate::effect::effect`]: `ef[nextef]`
@@ -1688,6 +1692,8 @@ pub struct State {
     pub hud: crate::hud::Hud,
     /// The local player's grenade throw.
     pub held_grenade: crate::held_grenade::HeldGrenade,
+    /// The globals of `get_fps` besides the time stamps and the speeds.
+    pub frame_rate: crate::fps::FrameRate,
     /// Opacity of the white screen flash `whitness` (`$eMpсp`); display.
     pub whitness_alpha: f64,
     /// The white screen flash is shown.

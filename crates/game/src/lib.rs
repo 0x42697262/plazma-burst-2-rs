@@ -210,3 +210,9 @@ pub mod hud;
 
 #[cfg(feature = "physics")]
 pub mod held_grenade;
+
+#[cfg(feature = "physics")]
+pub mod fps;
+
+#[cfg(feature = "physics")]
+pub mod frame_end;

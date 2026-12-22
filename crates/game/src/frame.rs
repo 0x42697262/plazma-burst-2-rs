@@ -146,7 +146,7 @@ pub struct FrameInput {
 ///   [`crate::explosion::physics_explosion_no_sprite`]);
 /// - in the thrown grenade ([`crate::held_grenade::update_held_grenade`]),
 ///   an `arm_nade` that is not a number;
-/// - the rest of the frame after the thrown grenade, 41520–42074;
+/// - the rest of the frame after `get_fps`, 41607–42074;
 /// - `handle_respawn_and_level_end` (`$АрH0рс`, 42163–43096), called at
 ///   42083.
 ///
@@ -247,9 +247,8 @@ pub fn take_pressed_buttons(state: &mut State) {
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38393–38394
 ///
 /// # Incomplete
-/// The rest of the `if(system_non_stop)` block after the thrown grenade,
-/// frame2.js:41520–41606, and the lines after it, 41607–42074, are not
-/// translated: this returns `None` there.
+/// The lines after the `if(system_non_stop)` block, frame2.js:
+/// 41607–42074, are not translated: this returns `None` there.
 fn run_frame(
     state: &mut State,
     world: &mut World,
@@ -273,6 +272,7 @@ fn run_frame(
         crate::flare::record_interpolation(state, world, events, frame_time)?;
         crate::hud::update_bars(state, world, locals)?;
         crate::held_grenade::update_held_grenade(state, world, events)?;
+        crate::frame_end::end_world_step(state, world, events, clock)?;
         return None;
     }
     None
