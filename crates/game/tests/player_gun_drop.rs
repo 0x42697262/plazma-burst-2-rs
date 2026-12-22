@@ -56,7 +56,7 @@ fn world() -> World {
             atox: numbers.clone(),
             atoy: numbers,
             aio: vec![ScriptValue::Boolean(false); ATOMS],
-            atim: vec![9.0; ATOMS],
+            atim: vec![ScriptValue::Number(9.0); ATOMS],
             ..Atoms::default()
         },
         mens: vec![character()],
@@ -110,7 +110,7 @@ fn the_drop_key_throws_the_gun_along_the_aim() {
     assert_eq!(atoms.atoy[9], 9.0 + (0.25_f64.cos() * 1.0 + 2.0));
     assert_eq!((atoms.ax[8], atoms.ax[9]), (-12.0, -11.0));
     assert_eq!(atoms.aio[8], ScriptValue::Boolean(true));
-    assert_eq!(atoms.atim[9], 0.0);
+    assert_eq!(atoms.atim[9], ScriptValue::Number(0.0));
     assert_eq!(world.guns[0].picken_by, -1.0);
     assert_eq!(world.mens[0].curwea, -1.0);
     assert_eq!(

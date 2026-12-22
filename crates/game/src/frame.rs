@@ -124,13 +124,16 @@ pub struct FrameInput {
 /// # Incomplete
 /// Not translated, so this returns `None` where the original runs them:
 /// - the anti-tamper checks of multiplayer, frame2.js:38031–38122 (in
-///   [`var_change_prevent_start`]), the stack test of its getter,
-///   16725–16726, and its stores, 38160–38253 (in
-///   [`var_change_prevent_end`]);
+///   [`var_change_prevent_start`]), and the stack test of its getter,
+///   16725–16726;
 /// - the lag display of multiplayer, 38354–38389;
 /// - in `door_logic` ([`crate::door_logic::door_logic`]), a door's
-///   trigger and the attachments routine `$оМoОНI` (28307–28385);
-/// - a visible projectile in `bullet_logic`, 28398–31023;
+///   trigger and, for a level with attachments, their resolution after
+///   loading (12957–12991);
+/// - in `bullet_logic` ([`crate::bullet_logic::bullet_logic`]), a
+///   door's `onshot` trigger (`exec_trigger`, called at 29312) and the
+///   retry of a refused hit in `apply_limb_damage_to_player`
+///   (32403–32413);
 /// - in `effects_logic` ([`crate::effects_logic::effects_logic`]), an
 ///   effect clip whose frame count the sprite sheets give;
 /// - in the vehicle loop ([`crate::vehicle::update_vehicles`]), the health
@@ -151,8 +154,9 @@ pub struct FrameInput {
 ///   [`crate::frame_close::close_frame`]);
 /// - in `handle_respawn_and_level_end`
 ///   ([`crate::respawn::handle_respawn_and_level_end`], called at 42083),
-///   the respawn model `"v2"` of multiplayer and the main timeline's frame
-///   change at a level end.
+///   the respawn model `"v2"` of multiplayer and, in the main timeline's
+///   frame change at a level end, the screens of the campaign and the
+///   multiplayer lobby.
 ///
 /// `getTimer()` and `Date.now()` are one clock in the page
 /// (game/scripts/flash.js:3625): `handle_respawn_and_level_end` reads
@@ -192,7 +196,7 @@ pub fn on_enter_frame(
         &mut date_now,
     )?;
     release_pressed_buttons(state);
-    var_change_prevent_end(state, world, events)
+    var_change_prevent_end(state, world, level, events)
 }
 
 /// The start of the anti-tamper check: only while a level plays, in
@@ -384,7 +388,7 @@ fn step_world(
     update_atom_path_cache(state, world, clock())?;
     crate::door_logic::door_logic(state, world, level, events, frame_time)?;
     animate_region_buttons(state, world, events)?;
-    bullet_logic(state, world)?;
+    crate::bullet_logic::bullet_logic(state, world, level, events, frame_time, clock)?;
     player_logic(state, world, events, clock(), frame_time)?;
     crate::flakes::think_of_flakes(state, &world.water)?;
     crate::effects_logic::effects_logic(state, world, events, frame_time)
@@ -557,29 +561,6 @@ fn animate_region_buttons(state: &mut State, world: &World, events: &mut Events)
     Some(())
 }
 
-/// Move each visible projectile.
-///
-/// Original: `$еНcОсI`, game/scripts/frame2.js:28390–28397
-/// Original: end of `$еНcОсI`, game/scripts/frame2.js:31024–31026
-/// Flash: `BulletLogic`
-///
-/// # Incomplete
-/// The body for a visible projectile, frame2.js:28398–31023, is not
-/// translated: where one is visible this returns `None`.
-#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
-fn bullet_logic(state: &State, world: &World) -> Option<()> {
-    let mut projectile = 0.0;
-    while projectile <= state.pulsmax {
-        if let Some(Some(slot_projectile)) = world.puls.get(slot(projectile)?) {
-            if slot_projectile.visible {
-                return None;
-            }
-        }
-        projectile += 1.0;
-    }
-    Some(())
-}
-
 /// A press still pending at the end of the frame is released.
 ///
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:42091–42101
@@ -595,19 +576,18 @@ fn release_pressed_buttons(state: &mut State) {
 }
 
 /// The end of the anti-tamper check: the arrays' snapshot is refreshed
-/// (`$oIeeol`, game/scripts/libs/tools.js:140–155, an event), then only
-/// while a level plays and not right after the values were stored.
+/// (`$oIeeol`, game/scripts/libs/tools.js:140–155, an event), then, only
+/// while a level plays and not right after the values were stored, the
+/// protected values are hashed into `vc_cache`
+/// ([`crate::var_change_cache::store_protected_values`]).
 ///
 /// Original: `$oеeес`, game/scripts/frame2.js:38142–38159
 /// Original: end of `$oеeес`, game/scripts/frame2.js:38254–38254
 /// Flash: `VarChangePreventEnd`
-///
-/// # Incomplete
-/// The stores of 47 values, frame2.js:38160–38254, are not translated:
-/// where they run this returns `None`.
 pub(crate) fn var_change_prevent_end(
-    state: &State,
+    state: &mut State,
     world: &World,
+    level: &Level,
     events: &mut Events,
 ) -> Option<()> {
     events.push(Event::TamperSnapshot);
@@ -617,5 +597,5 @@ pub(crate) fn var_change_prevent_end(
     if state.vc_fresh {
         return Some(());
     }
-    None
+    crate::var_change_cache::store_protected_values(state, world, level)
 }

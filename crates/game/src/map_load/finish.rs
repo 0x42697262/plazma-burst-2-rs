@@ -186,7 +186,7 @@ fn greet_server(
         return Err(LoadError::Thrown(14371));
     }
     events.push(MapEvent::Light(LightEvent::ReadyForFirstSync));
-    level.lighting.ready_for_first_sync = true;
+    state.main_timeline.mp_level_started = true;
     Ok(())
 }
 

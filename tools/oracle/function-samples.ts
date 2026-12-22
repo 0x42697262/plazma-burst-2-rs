@@ -6,6 +6,11 @@ import { serialize } from "node:v8";
 import { gzipSync } from "node:zlib";
 
 const capacity = 200;
+/**
+ * Lines whose samples also record the Math.random count and, at the exit,
+ * the draws since the entry (recordDraws): bullet_logic (frame2.js:28390).
+ */
+const drawRecorded = new Set([28390]);
 
 /** Keep the first invocation and a deterministic reservoir over subsequent calls. */
 export function sampleSlot(ordinal: number) {
@@ -20,7 +25,7 @@ async function readReturn(session: CDPSession, remote, plan) {
   if (remote.objectId) {
     const result = await session.send("Runtime.callFunctionOn", {
       objectId: remote.objectId,
-      functionDeclaration: `function() { return (${sampleValues.toString()})([this],[],${JSON.stringify(plan.properties)}); }`,
+      functionDeclaration: `function() { return (${sampleValues.toString()})([this],[],${JSON.stringify(plan.properties)},false,${JSON.stringify(plan.displaySkipped)},${plan.limit}); }`,
       returnByValue: true, throwOnSideEffect: true,
     });
     if (result.exceptionDetails) throw Error("Unreadable return at " + plan.line);
@@ -32,6 +37,24 @@ async function readReturn(session: CDPSession, remote, plan) {
   return sampleValues([value], [], []);
 }
 
+/**
+ * Globals the page defines as accessors on globalThis (flash.js:3564–3565),
+ * whose getters a side-effect-free evaluation refuses to call: read the
+ * data they return instead. `currentFrameLabel` returns
+ * `stage.frame_to_label[stage.currentFrame]` (flash.js:952–967) once the
+ * label table is built; an unbuilt table, which the getter would build,
+ * fails the sample.
+ */
+const accessorGlobals = {
+  currentFrameLabel: `(() => {
+    const own = key => Object.getOwnPropertyDescriptor(stage, key);
+    const labels = own("frame_to_label")?.value;
+    const frame = own("currentFrame");
+    if (!labels || !frame || !("value" in frame)) throw Error("Unreadable currentFrameLabel");
+    return labels[frame.value];
+  })()`,
+};
+
 /** Keep return breakpoints active and pair recursive invocations by stack depth. */
 export async function watchFunctions(session: CDPSession, output: string) {
   const active = new Map();
@@ -41,7 +64,8 @@ export async function watchFunctions(session: CDPSession, output: string) {
   let tick = 0;
   // The player scope also reads data a clip inherits and a clip's visible
   // field (sample-values.ts); the physics scope keeps its own properties.
-  const inherited = scopeName() === "player";
+  // The whole frame runs PlayerLogic, so it reads them too.
+  const inherited = ["player", "whole"].includes(scopeName());
   // A block may start where another ends: one breakpoint serves both.
   const located = new Map<string, string>();
   async function stopAt(line: number, column: number, plan, entry: boolean) {
@@ -153,14 +177,39 @@ export async function watchFunctions(session: CDPSession, output: string) {
     if (finished) pending.delete(depth);
     if (current.slot === undefined || (!entry && !finished)) return;
     const keys = [...plan.properties.map(key => JSON.stringify(key)), ...plan.computed];
-    const globals = plan.globals.map(name =>
+    const globals = plan.globals.map(name => accessorGlobals[name] ??
       `(() => { if (typeof ${name} === "undefined") return undefined; return ${name}; })()`);
     const result = await session.send("Debugger.evaluateOnCallFrame", {
       callFrameId: frame.callFrameId, throwOnSideEffect: true,
-      expression: `(${sampleValues.toString()})([...arguments],[${globals.join(",")}],[${keys.join(",")}].filter(key => typeof key === "string" || typeof key === "number"),${inherited})`,
-      returnByValue: true, timeout: 3000,
+      expression: `(${sampleValues.toString()})([...arguments],[${globals.join(",")}],[${keys.join(",")}].filter(key => typeof key === "string" || typeof key === "number"),${inherited},${JSON.stringify(plan.displaySkipped)},${plan.limit})`,
+      returnByValue: true, timeout: plan.limit === Infinity ? 3000 : 60000,
     });
-    if (result.exceptionDetails) throw Error("Unreadable values at " + plan.line);
+    if (result.exceptionDetails) {
+      // Name the globals that cannot be read alone, such as a getter that
+      // debug-evaluate cannot prove free of side effects.
+      const unreadable = [];
+      const attempt = async (expression: string, keys: string[]) => {
+        const single = await session.send("Debugger.evaluateOnCallFrame", {
+          callFrameId: frame.callFrameId, throwOnSideEffect: true,
+          expression: `(${sampleValues.toString()})([],[${expression}],[${keys.join(",")}],${inherited},${JSON.stringify(plan.displaySkipped)},${plan.limit})`,
+          returnByValue: true, timeout: 60000,
+        });
+        return !single.exceptionDetails;
+      };
+      for (const [slot, expression] of globals.entries()) {
+        if (await attempt(expression, [])) {
+          if (await attempt(expression, keys)) continue;
+          const failing = [];
+          for (const key of keys) if (!(await attempt(expression, [key]))) failing.push(key);
+          unreadable.push(plan.globals[slot] + " " + failing.join(" "));
+        } else unreadable.push(plan.globals[slot]);
+        if (unreadable.length >= 5) break;
+      }
+      throw Error("Unreadable values at " + plan.line + ": " +
+        (result.exceptionDetails.exception?.description ?? result.exceptionDetails.text).slice(0, 300) +
+        "; unreadable globals " + JSON.stringify(unreadable));
+    }
+    if (drawRecorded.has(plan.line)) await recordDraws(frame, result.result.value, entry ? null : current.input);
     if (entry) current.input = result.result.value;
     if (finished) {
       let returned = sampleValues([undefined], [], []);
@@ -171,6 +220,33 @@ export async function watchFunctions(session: CDPSession, output: string) {
         returnLine: frame.location.lineNumber + 1,
       };
     }
+  }
+
+  /**
+   * The Math.random count at a sample of a line in drawRecorded and, at
+   * its exit, the draws since its entry with their sites (sample.ts
+   * observe), which no trace tick can attribute to a call: bullet_logic's
+   * callees draw at the same sites as the physics before it and the
+   * PlayerLogic after it. `null` where the page does not observe draws.
+   */
+  async function recordDraws(frame, sample, input) {
+    const counted = await session.send("Debugger.evaluateOnCallFrame", {
+      callFrameId: frame.callFrameId, throwOnSideEffect: true, returnByValue: true, timeout: 3000,
+      expression: `typeof Math.random.count === "function" ? Math.random.count() : null`,
+    });
+    sample.draw_count = counted.exceptionDetails ? null : counted.result.value;
+    if (!input) return;
+    const taken = typeof input.draw_count === "number" && typeof sample.draw_count === "number"
+      ? sample.draw_count - input.draw_count : null;
+    if (taken === null) {
+      sample.draws = null;
+      return;
+    }
+    const recent = await session.send("Debugger.evaluateOnCallFrame", {
+      callFrameId: frame.callFrameId, throwOnSideEffect: true, returnByValue: true, timeout: 3000,
+      expression: `(() => { try { return Math.random.recent(${taken}); } catch { return null; } })()`,
+    });
+    sample.draws = recent.exceptionDetails ? null : recent.result.value;
   }
 
   session.on("Debugger.paused", paused);

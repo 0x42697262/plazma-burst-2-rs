@@ -59,7 +59,7 @@ fn a_far_door_steps_toward_its_target_and_wakes_near_atoms() {
     world.atoms.ay = vec![10.0, 10.0];
     world.atoms.arad = vec![5.0, 5.0];
     world.atoms.aio = vec![ScriptValue::Boolean(false), ScriptValue::Boolean(false)];
-    world.atoms.atim = vec![7.0, 7.0];
+    world.atoms.atim = vec![ScriptValue::Number(7.0), ScriptValue::Number(7.0)];
     let mut events = Events::default();
     assert_eq!(
         door_logic(&mut state, &mut world, &mut level, &mut events, TIME),
@@ -92,7 +92,10 @@ fn a_far_door_steps_toward_its_target_and_wakes_near_atoms() {
         world.atoms.aio,
         vec![ScriptValue::Boolean(true), ScriptValue::Boolean(false)]
     );
-    assert_eq!(world.atoms.atim, vec![0.0, 7.0]);
+    assert_eq!(
+        world.atoms.atim,
+        vec![ScriptValue::Number(0.0), ScriptValue::Number(7.0)]
+    );
     assert_eq!(state.i2, 2.0);
     assert!(events.0.is_empty());
 }

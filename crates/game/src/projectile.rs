@@ -142,7 +142,12 @@ pub fn create_point(
     put_number(&mut atoms.ablood, point, 0.0)?;
     let owner = element(&atoms.aof, state.cr_i4)?;
     write(&mut atoms.aactive, owner, ScriptValue::Boolean(false))?;
-    put_number(&mut atoms.atim, point, 0.0)?;
+    put(
+        &mut atoms.atim,
+        point,
+        ScriptValue::Undefined,
+        ScriptValue::Number(0.0),
+    )?;
     put(&mut atoms.ainwater, point, false, false)?;
     put_number(&mut atoms.ainwater_shape, point, -1.0)?;
     state.crjoint_cycle = 0.0;

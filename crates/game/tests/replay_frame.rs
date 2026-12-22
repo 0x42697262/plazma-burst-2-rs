@@ -598,7 +598,14 @@ fn load(
     }
     match key {
         "amat" => replayed.world.atoms.amat = numbers(value)?,
-        "atim" => replayed.world.atoms.atim = numbers(value)?,
+        "atim" => {
+            replayed.world.atoms.atim = value
+                .as_array()
+                .ok_or("atim")?
+                .iter()
+                .map(script_value)
+                .collect::<ReplayResult<_>>()?;
+        }
         "aio" => {
             replayed.world.atoms.aio = value
                 .as_array()
@@ -779,7 +786,16 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
     }
     Ok(Some(match key {
         "amat" => hexes(&replayed.world.atoms.amat),
-        "atim" => hexes(&replayed.world.atoms.atim),
+        "atim" => Value::Array(
+            replayed
+                .world
+                .atoms
+                .atim
+                .iter()
+                .copied()
+                .map(script_json)
+                .collect(),
+        ),
         "chdef" => hexes(&replayed.world.chains.chdef),
         "timers" => Value::Array(
             replayed

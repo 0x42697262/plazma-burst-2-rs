@@ -78,7 +78,7 @@ fn world(players: Vec<Player>) -> World {
             amat: vec![0.0; count],
             aof: vec![0.0; count],
             aio: vec![ScriptValue::Boolean(true); count],
-            atim: vec![0.0; count],
+            atim: vec![ScriptValue::Number(0.0); count],
             ainwater: vec![false; count],
             ainwater_shape: vec![-1.0; count],
             ablood: vec![0.0; count],

@@ -1,7 +1,10 @@
 //! The end of a level once the death screen is dark
 //! (frame2.js:42969–43079): the talker stops and the main timeline goes
 //! to the screen of how the level ended.
+use crate::atom::World;
 use crate::contact::{Event, Events, LevelEnd, State};
+use crate::main_timeline::FrameLabel;
+use crate::map_load::level::Level;
 
 /// Frames of the main timeline labeled `main`, `campaign`, `credits`,
 /// `channel`, `loading` and `MPLobby` (`frame_to_label`, the stage's
@@ -39,6 +42,19 @@ impl MainFrame {
             Self::MultiplayerLobby => 25.0,
         }
     }
+
+    /// The label itself.
+    #[must_use]
+    pub fn label(self) -> FrameLabel {
+        match self {
+            Self::Main => FrameLabel::Main,
+            Self::Campaign => FrameLabel::Campaign,
+            Self::Credits => FrameLabel::Credits,
+            Self::Channel => FrameLabel::Channel,
+            Self::Loading => FrameLabel::Loading,
+            Self::MultiplayerLobby => FrameLabel::MultiplayerLobby,
+        }
+    }
 }
 
 /// The page function every level end calls, `"L2()"` (`$AoООА`).
@@ -56,13 +72,22 @@ const EXTERNAL_INTERFACE_AVAILABLE: bool = false;
 /// The level ends: the talker stops, then the main timeline leaves for
 /// the lobby or the campaign on an exit, the loading screen on a
 /// restart, the mission failed screen on a failure, the channel or the
-/// campaign on a completion, the credits after them.
+/// campaign on a completion, the credits after them. `clock` is
+/// `getTimer()`.
 ///
 /// Original: block in `$АрH0рс`, game/scripts/frame2.js:42970–43079
 ///
 /// # Incomplete
-/// Each `gotoAndStop` returns `None` in [`goto_and_stop`].
-pub fn end_level(state: &mut State, events: &mut Events) -> Option<()> {
+/// A `gotoAndStop` returns `None` where [`goto_and_stop`] does: for the
+/// campaign (an exit or a completion in single player) and the
+/// multiplayer lobby (an exit in multiplayer).
+pub fn end_level(
+    state: &mut State,
+    world: &World,
+    level: &mut Level,
+    events: &mut Events,
+    clock: &mut impl FnMut() -> f64,
+) -> Option<()> {
     mark(state, 9);
     if state.respawn.has_talkerch {
         events.push(Event::StopTalker);
@@ -78,29 +103,36 @@ pub fn end_level(state: &mut State, events: &mut Events) -> Option<()> {
             state.mp_mode = false;
             mark(state, 14);
             call_page(events);
-            goto_and_stop(state, MainFrame::MultiplayerLobby)?;
+            goto_and_stop(
+                state,
+                world,
+                level,
+                events,
+                MainFrame::MultiplayerLobby,
+                clock,
+            )?;
         } else {
             mark(state, 15);
             call_page(events);
-            goto_and_stop(state, MainFrame::Campaign)?;
+            goto_and_stop(state, world, level, events, MainFrame::Campaign, clock)?;
         }
     }
     mark(state, 16);
     if state.level_end_force == LevelEnd::Restart {
         events.push(Event::LastError(""));
-        goto_and_stop(state, MainFrame::Loading)?;
+        goto_and_stop(state, world, level, events, MainFrame::Loading, clock)?;
     }
     if state.level_end_force == LevelEnd::Failed {
         call_page(events);
         state.fun_time_spend = 0.0;
-        goto_and_stop(state, MainFrame::Main)?;
+        goto_and_stop(state, world, level, events, MainFrame::Main, clock)?;
     }
     if state.level_end_force == LevelEnd::Complete {
         call_page(events);
         if state.mp_mode {
-            goto_and_stop(state, MainFrame::Channel)?;
+            goto_and_stop(state, world, level, events, MainFrame::Channel, clock)?;
         } else {
-            goto_and_stop(state, MainFrame::Campaign)?;
+            goto_and_stop(state, world, level, events, MainFrame::Campaign, clock)?;
         }
     }
     if state.level_end_force == LevelEnd::Credits {
@@ -108,7 +140,7 @@ pub fn end_level(state: &mut State, events: &mut Events) -> Option<()> {
         if state.sound_mix.music_volume <= 0.0 {
             state.sound_mix.music_volume = state.sound_mix.fx_volume;
         }
-        goto_and_stop(state, MainFrame::Credits)?;
+        goto_and_stop(state, world, level, events, MainFrame::Credits, clock)?;
     }
     Some(())
 }
@@ -130,16 +162,23 @@ fn call_page(events: &mut Events) {
 }
 
 /// `gotoAndStop(label)` of the main timeline: the stage takes the
-/// label's frame, then runs its frame change.
+/// label's frame, then runs its frame change
+/// ([`crate::main_timeline::go_to_and_stop`]).
 ///
 /// Original: `MovieClip.gotoAndStop`, game/scripts/flash.js:993–1007
 ///
 /// # Incomplete
-/// The stage's frame change `stage._onFrameChanged`
-/// (game/scripts/flash.js:3423–3538), which stops the game and builds the
-/// next screen, is not translated: this returns `None` after the frame
-/// is set.
-pub fn goto_and_stop(state: &mut State, label: MainFrame) -> Option<()> {
-    state.main_timeline_frame = label.frame();
-    None
+/// The frame change returns `None` on entering `campaign` and `MPLobby`,
+/// whose screens `HUD.CreateCampaignScreen` (screens/Campaign.js:165–537)
+/// and `HUD.CreateMPLobbyScreen` (screens/MPLobby.js:675–831) are not
+/// translated; see [`crate::main_timeline::on_frame_changed`].
+pub fn goto_and_stop(
+    state: &mut State,
+    world: &World,
+    level: &mut Level,
+    events: &mut Events,
+    label: MainFrame,
+    clock: &mut impl FnMut() -> f64,
+) -> Option<()> {
+    crate::main_timeline::go_to_and_stop(state, world, level, events, label.label(), clock)
 }

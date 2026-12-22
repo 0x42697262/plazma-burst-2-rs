@@ -668,7 +668,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     put("aof", hexes(&atoms.aof));
     put("aio", scripts(&atoms.aio, &hole));
     put("aactive", scripts(&atoms.aactive, &hole));
-    put("atim", hexes(&atoms.atim));
+    put("atim", scripts(&atoms.atim, &hole));
     put(
         "ainwater",
         Value::Array(atoms.ainwater.iter().map(|flag| json!(flag)).collect()),
@@ -1123,7 +1123,10 @@ fn lighting_globals(state: &State, level: &Level, put: &mut impl FnMut(&'static 
         "global_fall_sensitivity_mult",
         hex(state.global_fall_sensitivity_mult),
     );
-    put("$1IHOН", json!(lighting.ready_for_first_sync));
+    put(
+        "mp_level_started",
+        json!(state.main_timeline.mp_level_started),
+    );
     put("fps_now", hex(state.fps_now));
     put("fps_last", hex(state.fps_last));
     put("APRIL_2025", json!(state.april_2025));
@@ -1148,12 +1151,12 @@ fn lighting_entry(entry: &Value, state: &mut State, level: &mut Level) -> Replay
     state.global_fall_sensitivity_mult = entry_number(entry, "global_fall_sensitivity_mult")?;
     state.fps_now = entry_number(entry, "fps_now")?;
     state.april_2025 = truthy(field(entry, "APRIL_2025")?);
+    state.main_timeline.mp_level_started = truthy(field(entry, "mp_level_started")?);
     let lighting = &mut level.lighting;
     lighting.flakes_letitsnow = truthy(field(entry, "flakes_letitsnow")?);
     lighting.start_atotal = entry_number(entry, "$МАHре")?;
     lighting.start_chtotal = entry_number(entry, "$оTМрH")?;
     lighting.mp_start_guns_total = entry_number(entry, "$ТMТlр0")?;
-    lighting.ready_for_first_sync = truthy(field(entry, "$1IHOН")?);
     lighting.lightmap_cache_key = match field(entry, "$01clp1")? {
         Value::String(key) => Some(key.clone()),
         _ => None,

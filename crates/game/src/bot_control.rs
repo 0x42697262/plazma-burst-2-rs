@@ -25,6 +25,7 @@ use crate::contact::{Events, Player, State, Subject, js_max, js_min};
 use crate::integration::Gun;
 use crate::line_trace::{trace_ally_line, trace_line, trace_line_f};
 use crate::physics::{dist2_d, math_abs, random_element};
+use crate::player_logic::Center;
 use crate::script_value::ScriptValue;
 use crate::trace::{check_cross, trace_point, trace_point_no_ragdolls};
 use crate::weapon::{calc_wep_priority, changed_gun};
@@ -142,6 +143,7 @@ pub fn control_bot(
     events: &mut Events,
     index: f64,
     was_firing: &mut bool,
+    center: &mut Center,
 ) -> Option<()> {
     let mover = character(world, index)?;
     if mover.botaction == 4.0 {
@@ -164,7 +166,7 @@ pub fn control_bot(
     } else {
         change_weapon(state, world, events, index)?;
         state.ok = true;
-        chase_hunted(state, world, events, index)?;
+        chase_hunted(state, world, events, index, center)?;
     }
     if state.debug_mode {
         events.debug_trace(TRACE_END);
@@ -517,13 +519,14 @@ fn chase_hunted(
     world: &mut World,
     events: &mut Events,
     index: f64,
+    center: &mut Center,
 ) -> Option<()> {
     let hunt = character(world, index)?.hunt;
     if hunt != -1.0 {
         if character(world, hunt)?.io {
             aim_at_hunted(state, world, index)?;
             if may_attack(state, world, index)? {
-                attack_hunted(state, world, index)?;
+                attack_hunted(state, world, index, center)?;
             } else {
                 seek_line_or_gun(state, world, index)?;
             }
@@ -738,9 +741,14 @@ fn may_attack(state: &mut State, world: &World, index: f64) -> Option<bool> {
 /// with a clear line. `cx` holds the bot's range offset.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:34277–34418
-fn attack_hunted(state: &mut State, world: &mut World, index: f64) -> Option<()> {
+fn attack_hunted(
+    state: &mut State,
+    world: &mut World,
+    index: f64,
+    center: &mut Center,
+) -> Option<()> {
     let mover = character(world, index)?;
-    state.cx = mover.rand3 * 200.0;
+    center.horizontal = ScriptValue::Number(mover.rand3 * 200.0);
     let arm_horizontal = atom_horizontal(world, mover.b_arm1)?;
     let arm_vertical = atom_vertical(world, mover.b_arm1)?;
     let (tarx, tary) = (mover.tarx, mover.tary);
@@ -757,14 +765,14 @@ fn attack_hunted(state: &mut State, world: &mut World, index: f64) -> Option<()>
                 arm_vertical,
             )?);
     if is_in_line_of_fire {
-        fire_at_hunted(state, world, index)?;
+        fire_at_hunted(state, world, index, center)?;
     } else {
         let me = character(world, state.mp_myid)?;
         let mover = character(world, index)?;
         let is_healthy =
             (mover.hea > mover.hmax * 0.2 && mover.team != me.team) || mover.hea > mover.hmax * 0.5;
         if is_healthy {
-            find_line_of_fire(state, world, index)?;
+            find_line_of_fire(state, world, index, center)?;
         }
     }
     Some(())
@@ -775,12 +783,17 @@ fn attack_hunted(state: &mut State, world: &mut World, index: f64) -> Option<()>
 /// keep a distance by health.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:34284–34360
-fn fire_at_hunted(state: &mut State, world: &mut World, index: f64) -> Option<()> {
+fn fire_at_hunted(
+    state: &mut State,
+    world: &mut World,
+    index: f64,
+    center: &mut Center,
+) -> Option<()> {
     character_mut(world, index)?.last_contact = 0.0;
     let mover = character(world, index)?;
     let arm_horizontal = atom_horizontal(world, mover.b_arm1)?;
     let arm_vertical = atom_vertical(world, mover.b_arm1)?;
-    let (rx, ry, cx) = (state.rx, state.ry, state.cx);
+    let (rx, ry, cx) = (state.rx, state.ry, center.horizontal.to_number());
     if mover.curwea == -1.0 && mover.arm1_psi_visible {
         let mover = character_mut(world, index)?;
         if dist2_d(mover.tarx, mover.tary, arm_horizontal, arm_vertical) > 50.0 {
@@ -803,7 +816,7 @@ fn fire_at_hunted(state: &mut State, world: &mut World, index: f64) -> Option<()
         }
     } else {
         let hunt = mover.hunt;
-        shoot_gun(state, world, index)?;
+        shoot_gun(state, world, index, center)?;
         let hunted = character(world, hunt)?;
         let is_hunted_unarmed = hunted.curwea == -1.0 && !hunted.dying;
         let mover = character_mut(world, index)?;
@@ -834,8 +847,8 @@ fn fire_at_hunted(state: &mut State, world: &mut World, index: f64) -> Option<()
 /// aim near enough, or the enemy is invisible.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:34306–34335
-fn shoot_gun(state: &mut State, world: &mut World, index: f64) -> Option<()> {
-    let (rx, ry, cx, xx) = (state.rx, state.ry, state.cx, state.xx);
+fn shoot_gun(state: &mut State, world: &mut World, index: f64, center: &mut Center) -> Option<()> {
+    let (rx, ry, cx, xx) = (state.rx, state.ry, center.horizontal.to_number(), state.xx);
     let scale = state.game_scale;
     let mover = character(world, index)?;
     let is_beyond_range = (xx > 570.0 / scale + cx && state.easy_mode) || xx > 1400.0 / scale;
@@ -873,8 +886,13 @@ fn shoot_gun(state: &mut State, world: &mut World, index: f64) -> Option<()> {
 /// otherwise a random spot; otherwise toward the aim when `cx` is large.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:34365–34416
-fn find_line_of_fire(state: &mut State, world: &mut World, index: f64) -> Option<()> {
-    let (movex, movey) = choose_line_of_fire(state, world, index)?;
+fn find_line_of_fire(
+    state: &mut State,
+    world: &mut World,
+    index: f64,
+    center: &mut Center,
+) -> Option<()> {
+    let (movex, movey) = choose_line_of_fire(state, world, index, center)?;
     let mover = character_mut(world, index)?;
     if let Some(value) = movex {
         mover.act_movex = value;
@@ -891,12 +909,13 @@ fn choose_line_of_fire(
     state: &mut State,
     world: &World,
     index: f64,
+    center: &mut Center,
 ) -> Option<(Option<f64>, Option<f64>)> {
     let mover = character(world, index)?;
     let arm_horizontal = atom_horizontal(world, mover.b_arm1)?;
     let arm_vertical = atom_vertical(world, mover.b_arm1)?;
     let (tarx, tary) = (mover.tarx, mover.tary);
-    let cx = state.cx;
+    let cx = center.horizontal.to_number();
     let spread = 100.0 + mover.rand * 100.0;
     let raised = arm_vertical - 100.0 * mover.mobility;
     if trace_line(

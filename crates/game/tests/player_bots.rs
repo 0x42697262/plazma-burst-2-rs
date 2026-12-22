@@ -9,6 +9,7 @@ use pb2_game::atom::{Atoms, Projectile, World};
 use pb2_game::contact::{Event, Events, Player, State, Subject};
 use pb2_game::integration::Gun;
 use pb2_game::player_logic::player_logic;
+use pb2_game::script_value::ScriptValue;
 use pb2_game::trace::{check_cross, trace_point};
 use pb2_game::weapon::{calc_wep_priority, changed_gun};
 
@@ -41,7 +42,7 @@ fn world(players: Vec<Player>) -> World {
             atox: zeros.clone(),
             atoy: zeros,
             arad: vec![10.0; ATOMS],
-            atim: vec![0.0; ATOMS],
+            atim: vec![ScriptValue::Number(0.0); ATOMS],
             ..Atoms::default()
         },
         mens: players,

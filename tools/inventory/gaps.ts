@@ -16,7 +16,10 @@ import { join } from "node:path";
  * by a list of ranges `N–M` and single lines `N`, separated by commas and
  * `and`, which may continue on the next doc line.
  *
- * Usage: `node tools/inventory/gaps.ts`
+ * `--incomplete` also lists, per function, the lines its `# Incomplete`
+ * section declares and no citation covers: what is left to translate.
+ *
+ * Usage: `node tools/inventory/gaps.ts [--incomplete]`
  */
 const RUST_ROOT = "crates/game/src";
 const CHECKLIST = "checklist/functions.tsv";
@@ -127,7 +130,7 @@ export function findGaps() {
     covered.set(citation.script, set);
   }
   const sources = new Map<string, string[]>();
-  const gaps: { row: Row; lines: number[] }[] = [];
+  const gaps: { row: Row; lines: number[]; untranslated: number[] }[] = [];
   for (const row of [...checked].sort((left, right) => left.file.localeCompare(right.file) || left.start - right.start)) {
     const path = join(SCRIPTS, row.file);
     if (!existsSync(path)) continue;
@@ -146,13 +149,14 @@ export function findGaps() {
     }
     const set = covered.get(row.file) ?? new Set<number>();
     const lines: number[] = [];
+    const untranslated: number[] = [];
     for (let line = row.start; line <= row.end; line++) {
       const text = source[line - 1] ?? "";
-      if (BRACES_ONLY.test(text)) continue;
-      if (set.has(line) || declared.has(line)) continue;
-      lines.push(line);
+      if (BRACES_ONLY.test(text) || set.has(line)) continue;
+      if (declared.has(line)) untranslated.push(line);
+      else lines.push(line);
     }
-    if (lines.length) gaps.push({ row, lines });
+    if (lines.length || untranslated.length) gaps.push({ row, lines, untranslated });
   }
   return gaps;
 }
@@ -175,7 +179,14 @@ function ranges(lines: number[]) {
 }
 
 if (import.meta.main) {
-  const gaps = findGaps();
+  const found = findGaps();
+  if (process.argv.includes("--incomplete")) {
+    for (const { row, untranslated } of found) {
+      if (untranslated.length)
+        console.log(`${row.file}:${row.start}–${row.end} ${row.original}: ${untranslated.length} lines declared incomplete: ${ranges(untranslated)}`);
+    }
+  }
+  const gaps = found.filter((entry) => entry.lines.length);
   for (const { row, lines } of gaps)
     console.log(`${row.file}:${row.start}–${row.end} ${row.original}: ${lines.length} uncited lines: ${ranges(lines)}`);
   if (gaps.length) {

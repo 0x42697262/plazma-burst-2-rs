@@ -522,7 +522,6 @@ fn arrays<'state>(
         ("aof", &mut atoms.aof),
         ("arad", &mut atoms.arad),
         ("amat", &mut atoms.amat),
-        ("atim", &mut atoms.atim),
         ("ainwater_shape", &mut atoms.ainwater_shape),
         ("ablood", &mut atoms.ablood),
         ("atom_hash_keys", &mut world.atom_hash.atom_hash_keys),
@@ -549,6 +548,7 @@ fn mixed(world: &mut World) -> Vec<(&'static str, &mut Vec<ScriptValue>)> {
         ("chio", &mut world.chains.chio),
         ("aio", &mut world.atoms.aio),
         ("aactive", &mut world.atoms.aactive),
+        ("atim", &mut world.atoms.atim),
         ("wa_friction", &mut world.water.wa_friction),
     ]
 }

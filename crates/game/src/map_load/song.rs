@@ -29,6 +29,9 @@ pub struct CustomSong {
     pub registered: f64,
     /// `loop`.
     pub looping: bool,
+    /// The song has a `channel`: set when it starts playing
+    /// (frame2.js:940), absent (`undefined`) until then.
+    pub has_channel: bool,
 }
 
 /// The most songs a map can hold.
@@ -148,6 +151,7 @@ fn custom_song_register(
         callback,
         registered: date_now(),
         looping,
+        has_channel: false,
     };
     if url.is_empty() || url == NO_SONG {
     } else if url.starts_with(FREE_MUSIC_ARCHIVE) {

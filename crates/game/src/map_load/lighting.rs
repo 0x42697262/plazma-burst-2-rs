@@ -64,9 +64,6 @@ pub struct Lighting {
     /// `$ТMТlр0` (Flash `MP_start_guns_total`): `gunstotal` when the map
     /// started (frame2.js:16112, 16195).
     pub mp_start_guns_total: f64,
-    /// `$1IHOН`: the client told the server it is ready for the first
-    /// synchronization (frame2.js:14374); cleared by frame18.js:1779.
-    pub ready_for_first_sync: bool,
 }
 
 /// `lightmap_ma`, a `Matrix(a, b, c, d, tx, ty)` (13884).

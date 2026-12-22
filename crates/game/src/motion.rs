@@ -12,6 +12,8 @@ use crate::atom::{World, element, index_value, slot};
 use crate::bone::verift_mp;
 use crate::contact::{Contact, Events, Player, State, Subject, collision, js_min};
 use crate::physics::math_abs;
+use crate::player_logic::Center;
+use crate::script_value::ScriptValue;
 
 /// Checkpoint number `verift_mp` receives after the step.
 ///
@@ -127,6 +129,7 @@ pub fn update_motion(
     world: &mut World,
     events: &mut Events,
     date_now: f64,
+    center: &mut Center,
 ) -> Option<()> {
     let speed = state.thispulspeed;
     let gravity = state.gravity;
@@ -155,7 +158,7 @@ pub fn update_motion(
     if mover.incar == -1.0 {
         if mover.stability < 0.0 {
         } else {
-            collide(state, world, events, date_now)?;
+            collide(state, world, events, date_now, center)?;
         }
     }
     Some(())
@@ -171,13 +174,14 @@ fn call_collision(
     world: &mut World,
     events: &mut Events,
     date_now: f64,
+    center: &mut Center,
 ) -> Option<()> {
     let index = state.mc?;
     let mut contact = Contact {
         player_index: world.mens.get(index)?.idd,
-        left: state.cx,
+        left: center.horizontal.to_number(),
         right: state.xx,
-        top: state.cy,
+        top: center.vertical.to_number(),
         bottom: state.yy,
         width: state.xx2,
         height: state.yy2,
@@ -201,7 +205,13 @@ fn is_pinned(state: &State) -> bool {
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:36049–36296
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
-fn collide(state: &mut State, world: &mut World, events: &mut Events, date_now: f64) -> Option<()> {
+fn collide(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    date_now: f64,
+    center: &mut Center,
+) -> Option<()> {
     state.x4 = 0.0;
     state.y4 = 0.0;
     state.retux = 0.0;
@@ -209,12 +219,12 @@ fn collide(state: &mut State, world: &mut World, events: &mut Events, date_now: 
     state.rx = 0.0;
     state.ry = 0.0;
     state.ok3 = true;
-    collide_with_boxes(state, world, events, date_now)?;
+    collide_with_boxes(state, world, events, date_now, center)?;
     state.ok2 = false;
-    collide_with_doors(state, world, events, date_now)?;
+    collide_with_doors(state, world, events, date_now, center)?;
     settle(state, world)?;
-    collide_with_barrels(state, world, events, date_now)?;
-    collide_with_vehicles(state, world, events, date_now)?;
+    collide_with_barrels(state, world, events, date_now, center)?;
+    collide_with_vehicles(state, world, events, date_now, center)?;
     if state.ok2 {
         if is_pinned(state) {
             let mover = character_mut(state, world)?;
@@ -242,6 +252,7 @@ fn collide_with_boxes(
     world: &mut World,
     events: &mut Events,
     date_now: f64,
+    center: &mut Center,
 ) -> Option<()> {
     let mover = character(state, world)?;
     let horizontal = mover.position_horizontal;
@@ -256,13 +267,13 @@ fn collide_with_boxes(
         let top = element(&spatial.boxy, state.i2)?;
         let width = element(&spatial.boxw, state.i2)?;
         let height = element(&spatial.boxh, state.i2)?;
-        state.cx = left - state.player_width * mover.scale;
+        center.horizontal = ScriptValue::Number(left - state.player_width * mover.scale);
         state.xx = left + width + state.player_width * mover.scale;
-        state.cy = top + mover.sit * state.sitmax * mover.scale;
+        center.vertical = ScriptValue::Number(top + mover.sit * state.sitmax * mover.scale);
         state.yy = top + height + CHARACTER_HEIGHT * mover.scale;
         state.xx2 = width;
         state.yy2 = height;
-        call_collision(state, world, events, date_now)?;
+        call_collision(state, world, events, date_now, center)?;
     }
     Some(())
 }
@@ -275,6 +286,7 @@ fn collide_with_doors(
     world: &mut World,
     events: &mut Events,
     date_now: f64,
+    center: &mut Center,
 ) -> Option<()> {
     state.i2 = 0.0;
     while state.i2 < state.doorstotal {
@@ -282,13 +294,15 @@ fn collide_with_doors(
         let mover = character(state, world)?;
         state.x4 = door.tox;
         state.y4 = door.toy;
-        state.cx = door.position_horizontal - state.player_width * mover.scale;
+        center.horizontal =
+            ScriptValue::Number(door.position_horizontal - state.player_width * mover.scale);
         state.xx = door.position_horizontal + door.width + state.player_width * mover.scale;
-        state.cy = door.position_vertical + mover.sit * state.sitmax * mover.scale;
+        center.vertical =
+            ScriptValue::Number(door.position_vertical + mover.sit * state.sitmax * mover.scale);
         state.yy = door.position_vertical + door.height + CHARACTER_HEIGHT * mover.scale;
         state.xx2 = door.width;
         state.yy2 = door.height;
-        call_collision(state, world, events, date_now)?;
+        call_collision(state, world, events, date_now, center)?;
         state.i2 += 1.0;
     }
     Some(())
@@ -334,15 +348,16 @@ fn collide_with_barrels(
     world: &mut World,
     events: &mut Events,
     date_now: f64,
+    center: &mut Center,
 ) -> Option<()> {
     state.i2 = 0.0;
     while state.i2 < state.barrelstotal {
         let barrel_slot = slot(state.i2)?;
         state.mc2 = Some(Subject::Barrel(barrel_slot));
         if world.barrels.get(barrel_slot)?.hea > 0.0 {
-            collide_with_intact_barrel(state, world, events, date_now, barrel_slot)?;
+            collide_with_intact_barrel(state, world, events, date_now, barrel_slot, center)?;
         } else {
-            collide_with_broken_barrel(state, world, events, date_now, barrel_slot)?;
+            collide_with_broken_barrel(state, world, events, date_now, barrel_slot, center)?;
         }
         state.i2 += 1.0;
     }
@@ -359,23 +374,27 @@ fn collide_with_intact_barrel(
     events: &mut Events,
     date_now: f64,
     barrel_slot: usize,
+    center: &mut Center,
 ) -> Option<()> {
     let barrel = world.barrels.get(barrel_slot)?.clone();
     let atoms = &world.atoms;
     state.x4 = mean(&atoms.atox, barrel.b_left_top, barrel.b_right_bottom)?;
     state.y4 = mean(&atoms.atoy, barrel.b_left_top, barrel.b_right_bottom)?;
     let mover = character(state, world)?;
-    state.cx = barrel.position_horizontal
-        - BARREL_HALF_WIDTH
-        - state.player_width * mover.scale
-        - math_abs(state.x4) / 2.0;
+    center.horizontal = ScriptValue::Number(
+        barrel.position_horizontal
+            - BARREL_HALF_WIDTH
+            - state.player_width * mover.scale
+            - math_abs(state.x4) / 2.0,
+    );
     state.xx = barrel.position_horizontal
         + BARREL_HALF_WIDTH
         + state.player_width * mover.scale
         + math_abs(state.x4) / 2.0;
-    state.cy = barrel.position_vertical - BARREL_HALF_HEIGHT
-        + mover.sit * state.sitmax * mover.scale
-        - math_abs(state.y4) / 2.0;
+    center.vertical = ScriptValue::Number(
+        barrel.position_vertical - BARREL_HALF_HEIGHT + mover.sit * state.sitmax * mover.scale
+            - math_abs(state.y4) / 2.0,
+    );
     state.yy = barrel.position_vertical
         + BARREL_HALF_HEIGHT
         + CHARACTER_HEIGHT * mover.scale
@@ -383,7 +402,7 @@ fn collide_with_intact_barrel(
     state.xx2 = BARREL_WIDTH;
     state.yy2 = BARREL_HEIGHT;
     state.ok3 = true;
-    call_collision(state, world, events, date_now)
+    call_collision(state, world, events, date_now, center)
 }
 
 /// A broken barrel `mc2`: each half that moves faster than 3 is a box
@@ -402,6 +421,7 @@ fn collide_with_broken_barrel(
     events: &mut Events,
     date_now: f64,
     barrel_slot: usize,
+    center: &mut Center,
 ) -> Option<()> {
     state.ok3 = false;
     state.xx2 = BARREL_WIDTH;
@@ -415,14 +435,17 @@ fn collide_with_broken_barrel(
         let middle_horizontal = mean(&atoms.ax, barrel.b_left_top, barrel.b_right1)?;
         let middle_vertical = mean(&atoms.ay, barrel.b_left_top, barrel.b_right1)?;
         let mover = character(state, world)?;
-        state.cx = middle_horizontal - BROKEN_BARREL_HALF_SIDE - math_abs(state.x4) / 2.0;
+        center.horizontal = ScriptValue::Number(
+            middle_horizontal - BROKEN_BARREL_HALF_SIDE - math_abs(state.x4) / 2.0,
+        );
         state.xx = middle_horizontal + BROKEN_BARREL_HALF_SIDE + math_abs(state.x4) / 2.0;
-        state.cy = middle_vertical - BROKEN_BARREL_HALF_SIDE
-            + mover.sit * state.sitmax * mover.scale
-            - math_abs(state.y4) / 2.0;
+        center.vertical = ScriptValue::Number(
+            middle_vertical - BROKEN_BARREL_HALF_SIDE + mover.sit * state.sitmax * mover.scale
+                - math_abs(state.y4) / 2.0,
+        );
         state.yy = middle_vertical + BROKEN_BARREL_HALF_SIDE + CHARACTER_HEIGHT * mover.scale
             - math_abs(state.y4) / 2.0;
-        call_collision(state, world, events, date_now)?;
+        call_collision(state, world, events, date_now, center)?;
     }
     let atoms = &world.atoms;
     state.x4 = mean(&atoms.atox, barrel.b_left_bottom, barrel.b_right2)?;
@@ -432,16 +455,19 @@ fn collide_with_broken_barrel(
         let middle_horizontal = mean(&atoms.ax, barrel.b_left_bottom, barrel.b_right2)?;
         let middle_vertical = mean(&atoms.ay, barrel.b_left_bottom, barrel.b_right2)?;
         let mover = character(state, world)?;
-        state.cx = middle_horizontal - BROKEN_BARREL_HALF_SIDE - math_abs(state.x4) / 2.0;
+        center.horizontal = ScriptValue::Number(
+            middle_horizontal - BROKEN_BARREL_HALF_SIDE - math_abs(state.x4) / 2.0,
+        );
         state.xx = middle_horizontal + BROKEN_BARREL_HALF_SIDE + math_abs(state.x4) / 2.0;
-        state.cy = middle_vertical - BROKEN_BARREL_HALF_SIDE
-            + mover.sit * state.sitmax * mover.scale
-            - math_abs(state.y4) / 2.0;
+        center.vertical = ScriptValue::Number(
+            middle_vertical - BROKEN_BARREL_HALF_SIDE + mover.sit * state.sitmax * mover.scale
+                - math_abs(state.y4) / 2.0,
+        );
         state.yy = middle_vertical
             + BROKEN_BARREL_HALF_SIDE
             + CHARACTER_HEIGHT * mover.scale
             + math_abs(state.y4) / 2.0;
-        call_collision(state, world, events, date_now)?;
+        call_collision(state, world, events, date_now, center)?;
     }
     Some(())
 }
@@ -456,6 +482,7 @@ fn collide_with_vehicles(
     world: &mut World,
     events: &mut Events,
     date_now: f64,
+    center: &mut Center,
 ) -> Option<()> {
     state.i3 = 0.0;
     while state.i3 < state.vehiclestotal {
@@ -476,11 +503,12 @@ fn collide_with_vehicles(
                         date_now,
                         &atoms,
                         WHOLE_SPEED,
+                        center,
                     )?;
                 }
                 if kind == SINGLE_ATOM_VEHICLE {
                     state.i2 = vehicle.b_c;
-                    collide_with_vehicle_atom(state, world, events, date_now, WHOLE_SPEED)?;
+                    collide_with_vehicle_atom(state, world, events, date_now, WHOLE_SPEED, center)?;
                 }
                 if kind == WHEELED_VEHICLE {
                     let atoms = [
@@ -499,6 +527,7 @@ fn collide_with_vehicles(
                         date_now,
                         &atoms,
                         WHOLE_SPEED,
+                        center,
                     )?;
                 }
                 if kind == LEGGED_VEHICLE {
@@ -511,7 +540,9 @@ fn collide_with_vehicles(
                         (5.0, vehicle.b_w1b),
                         (6.0, vehicle.b_w2b),
                     ];
-                    collide_with_vehicle_atoms(state, world, events, date_now, &atoms, HALF_SPEED)?;
+                    collide_with_vehicle_atoms(
+                        state, world, events, date_now, &atoms, HALF_SPEED, center,
+                    )?;
                 }
             }
         }
@@ -533,6 +564,7 @@ fn collide_with_vehicle_atoms(
     date_now: f64,
     atoms: &[(f64, f64)],
     speed_divisor: f64,
+    center: &mut Center,
 ) -> Option<()> {
     let count = index_value(atoms.len())?;
     state.i4 = 0.0;
@@ -542,7 +574,7 @@ fn collide_with_vehicle_atoms(
                 state.i2 = *atom;
             }
         }
-        collide_with_vehicle_atom(state, world, events, date_now, speed_divisor)?;
+        collide_with_vehicle_atom(state, world, events, date_now, speed_divisor, center)?;
         state.i4 += 1.0;
     }
     Some(())
@@ -559,6 +591,7 @@ fn collide_with_vehicle_atom(
     events: &mut Events,
     date_now: f64,
     speed_divisor: f64,
+    center: &mut Center,
 ) -> Option<()> {
     let atom = state.i2;
     let atoms = &world.atoms;
@@ -568,15 +601,18 @@ fn collide_with_vehicle_atom(
     let vertical = element(&atoms.ay, atom)?;
     let radius = element(&atoms.arad, atom)?;
     let mover = character(state, world)?;
-    state.cx =
-        horizontal - radius - state.player_width * mover.scale - math_abs(state.x4) / speed_divisor;
+    center.horizontal = ScriptValue::Number(
+        horizontal - radius - state.player_width * mover.scale - math_abs(state.x4) / speed_divisor,
+    );
     state.xx =
         horizontal + radius + state.player_width * mover.scale + math_abs(state.x4) / speed_divisor;
-    state.cy = vertical - radius + mover.sit * state.sitmax * mover.scale
-        - math_abs(state.y4) / speed_divisor;
+    center.vertical = ScriptValue::Number(
+        vertical - radius + mover.sit * state.sitmax * mover.scale
+            - math_abs(state.y4) / speed_divisor,
+    );
     state.yy =
         vertical + radius + CHARACTER_HEIGHT * mover.scale + math_abs(state.y4) / speed_divisor;
     state.xx2 = radius * 2.0;
     state.yy2 = radius * 2.0;
-    call_collision(state, world, events, date_now)
+    call_collision(state, world, events, date_now, center)
 }

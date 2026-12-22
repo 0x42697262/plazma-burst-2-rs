@@ -158,6 +158,9 @@ pub mod limb_break;
 pub mod frame;
 
 #[cfg(feature = "physics")]
+pub mod var_change_cache;
+
+#[cfg(feature = "physics")]
 pub mod camera;
 
 #[cfg(feature = "physics")]
@@ -245,6 +248,9 @@ pub mod effects_logic;
 pub mod door_logic;
 
 #[cfg(feature = "physics")]
+pub mod bullet_logic;
+
+#[cfg(feature = "physics")]
 pub mod hint;
 
 #[cfg(feature = "physics")]
@@ -255,6 +261,8 @@ pub mod hit_sound;
 
 #[cfg(feature = "physics")]
 pub mod frame_close;
+#[cfg(feature = "physics")]
+pub mod main_timeline;
 #[cfg(feature = "physics")]
 pub mod respawn;
 pub mod script_text;

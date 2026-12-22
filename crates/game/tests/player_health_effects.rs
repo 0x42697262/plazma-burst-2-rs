@@ -59,7 +59,7 @@ fn world(mens: Vec<Player>) -> World {
             atoms.atox.push(0.0);
             atoms.atoy.push(0.0);
             atoms.aio.push(ScriptValue::Boolean(false));
-            atoms.atim.push(5.0);
+            atoms.atim.push(ScriptValue::Number(5.0));
         }
     }
     World {
@@ -152,7 +152,13 @@ fn a_running_effect_takes_health_and_shows_the_bar() {
             .iter()
             .all(|awake| *awake == ScriptValue::Boolean(true))
     );
-    assert!(world.atoms.atim.iter().all(|timer| *timer == 0.0));
+    assert!(
+        world
+            .atoms
+            .atim
+            .iter()
+            .all(|timer| *timer == ScriptValue::Number(0.0))
+    );
 }
 
 /// A draw above 0.95 hurts; an effect that runs out hurts again and is
@@ -198,7 +204,7 @@ fn no_health_skips_the_block() {
     );
     assert!(events.0.is_empty());
     assert_eq!(effect_index, ScriptValue::Undefined);
-    assert_eq!(world.atoms.atim[0], 5.0);
+    assert_eq!(world.atoms.atim[0], ScriptValue::Number(5.0));
 }
 
 /// A dying player in water bubbles at the head on a draw above 0.8,

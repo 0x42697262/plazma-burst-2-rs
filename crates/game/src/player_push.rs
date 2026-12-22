@@ -6,6 +6,8 @@
 use crate::atom::{World, slot};
 use crate::contact::{Player, State, Subject, js_max};
 use crate::physics::math_abs;
+use crate::player_logic::Center;
+use crate::script_value::ScriptValue;
 
 /// Half the width of a character of scale 1 as `mc` tests the overlap.
 ///
@@ -72,7 +74,12 @@ fn player_mut(world: &mut World, index: usize) -> Option<&mut Player> {
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
 )]
-pub(crate) fn push_players(state: &mut State, world: &mut World, player_index: f64) -> Option<()> {
+pub(crate) fn push_players(
+    state: &mut State,
+    world: &mut World,
+    player_index: f64,
+    center: &mut Center,
+) -> Option<()> {
     state.i2 = 0.0;
     while state.i2 < state.playerstotal {
         if state.i2 != player_index {
@@ -85,7 +92,7 @@ pub(crate) fn push_players(state: &mut State, world: &mut World, player_index: f
                     if pushed.stability > 0.0 {
                         if pushed.hea > 0.0 {
                             if overlaps(state, mover, pushed) {
-                                push_pair(state, world, other)?;
+                                push_pair(state, world, other, center)?;
                             }
                         }
                     }
@@ -117,21 +124,29 @@ fn overlaps(state: &State, mover: &Player, pushed: &Player) -> bool {
 /// top of the other.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:36428–36555
-fn push_pair(state: &mut State, world: &mut World, other: usize) -> Option<()> {
+fn push_pair(
+    state: &mut State,
+    world: &mut World,
+    other: usize,
+    center: &mut Center,
+) -> Option<()> {
     let sitmax = state.sitmax;
     let mover = player(world, state.mc?)?;
     let pushed = player(world, other)?;
-    state.cx = math_abs(pushed.position_horizontal - mover.position_horizontal) * SIDEWAYS_WEIGHT;
-    state.cy = math_abs(pushed.position_vertical - mover.position_vertical);
+    center.horizontal = ScriptValue::Number(
+        math_abs(pushed.position_horizontal - mover.position_horizontal) * SIDEWAYS_WEIGHT,
+    );
+    center.vertical =
+        ScriptValue::Number(math_abs(pushed.position_vertical - mover.position_vertical));
     let is_on_top = mover.position_vertical
         < pushed.position_vertical - CHARACTER_HEIGHT * pushed.scale
             + mover.sit * sitmax * mover.scale
             + STANDING_DEPTH;
     if is_on_top {
-        state.cx = 0.0;
-        state.cy = 1.0;
+        center.horizontal = ScriptValue::Number(0.0);
+        center.vertical = ScriptValue::Number(1.0);
     }
-    if state.cx > state.cy {
+    if center.horizontal.to_number() > center.vertical.to_number() {
         push_sideways(state, world, other)
     } else {
         stack(state, world, other)

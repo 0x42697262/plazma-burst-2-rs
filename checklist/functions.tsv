@@ -341,8 +341,8 @@ game/scripts/frame1.js	957	0	963	$Hlcс0
 game/scripts/frame1.js	969	0	1049	$Mрерp							
 game/scripts/frame1.js	1062	46	1069								
 game/scripts/frame1.js	1071	46	1074								
-game/scripts/frame17.js	2	0	46	StartLoadingScreen							
-game/scripts/frame17.js	31	11	39								
+game/scripts/frame17.js	2	0	46	StartLoadingScreen			crates/game/src/main_timeline/screens.rs::start_loading_screen				
+game/scripts/frame17.js	31	11	39				crates/game/src/main_timeline/screens.rs::start_level_after_loading				
 game/scripts/frame18.js	11	0	1773	StartGame							
 game/scripts/frame18.js	442	48	483								
 game/scripts/frame18.js	485	53	486								
@@ -436,7 +436,7 @@ game/scripts/frame18.js	1682	39	1714
 game/scripts/frame18.js	1698	11	1702								
 game/scripts/frame18.js	1715	46	1720								
 game/scripts/frame18.js	1757	11	1767								
-game/scripts/frame18.js	1775	0	1794	StopGame							
+game/scripts/frame18.js	1775	0	1794	StopGame			crates/game/src/main_timeline/stop_game.rs::stop_game				
 game/scripts/frame2.js	44	0	95	$AHТрА							
 game/scripts/frame2.js	96	0	300	$сIHHA							
 game/scripts/frame2.js	130	0	139	$HO1Ае							
@@ -471,7 +471,7 @@ game/scripts/frame2.js	874	0	978	$IАМе0	custom_song_play	names/map.jsonl auto
 game/scripts/frame2.js	882	0	976	$IМсоо							
 game/scripts/frame2.js	948	0	961	$МНTеI							
 game/scripts/frame2.js	979	0	992	$ОcoеM							
-game/scripts/frame2.js	1007	0	1027	$coОlp							
+game/scripts/frame2.js	1007	0	1027	$coОlp	drop_game_timer	names/map.jsonl manual	crates/game/src/main_timeline/stop_game.rs::drop_game_timer				
 game/scripts/frame2.js	1028	0	1041	$НОHAM							
 game/scripts/frame2.js	1043	0	1052	$ooloе	unlag_fps	names/map.jsonl automatic					
 game/scripts/frame2.js	1054	0	1065	$0Оо1р	on_enter_frame_alt	names/map.jsonl automatic					
@@ -542,7 +542,7 @@ game/scripts/frame2.js	3723	0	3765	$Аоео0	play_sound_full	names/map.jsonl au
 game/scripts/frame2.js	3767	0	3776	$M1ММH							
 game/scripts/frame2.js	3785	0	3789	$сOoНН	no_mouse	names/map.jsonl automatic					
 game/scripts/frame2.js	3791	0	3794	$Нclcс	no_mouse2	names/map.jsonl automatic					
-game/scripts/frame2.js	3808	0	3811	mouseMoveHandler	mouse_move_handler	names/map.jsonl automatic					
+game/scripts/frame2.js	3808	0	3811	mouseMoveHandler	mouse_move_handler	names/map.jsonl automatic	crates/game/src/main_timeline/mod.rs::mouse_move_handler				
 game/scripts/frame2.js	3857	0	3869	$А0llo							
 game/scripts/frame2.js	3871	0	3874	$АHAАp							
 game/scripts/frame2.js	3876	41	3933								
@@ -579,7 +579,7 @@ game/scripts/frame2.js	5455	0	5496	$0oрIp
 game/scripts/frame2.js	5457	0	5467	$pТlco							
 game/scripts/frame2.js	5468	0	5478	exitFullscreen							
 game/scripts/frame2.js	5479	0	5481	$cНTOТ							
-game/scripts/frame2.js	5497	0	5510	$MМc1Т							
+game/scripts/frame2.js	5497	0	5510	$MМc1Т	update_pointer_lock	names/map.jsonl manual	crates/game/src/main_timeline/stop_game.rs::update_pointer_lock				
 game/scripts/frame2.js	5512	33	5533								
 game/scripts/frame2.js	5535	0	5637	$HI1OH	get_fps	names/map.jsonl automatic	crates/game/src/fps.rs::get_fps		replay_get_fps (24 snapshots, 12 of them with mp_fps 5 after the local player died)		
 game/scripts/frame2.js	5651	0	5684	$oАlМН							
@@ -710,7 +710,7 @@ game/scripts/frame2.js	18009	16	18017	$TApеoН
 game/scripts/frame2.js	18019	0	18052	$IАрlсl	update_atom_path_cache	names/map.jsonl manual	crates/game/src/frame.rs::update_atom_path_cache		replay_update_atom_path_cache (81 snapshots)		
 game/scripts/frame2.js	18058	0	18103	$0cc1АA							
 game/scripts/frame2.js	18104	0	18152	$ТОрoMO							
-game/scripts/frame2.js	18153	0	18218	$0ОНHMе							
+game/scripts/frame2.js	18153	0	18218	$0ОНHMе							branch only: the retry under globalThis.$НHНlcH at 18192-18206, a global no script writes
 game/scripts/frame2.js	18222	11	18226	constructor							
 game/scripts/frame2.js	18227	3	18231	Set							
 game/scripts/frame2.js	18232	7	18236	$MIОеТM							
@@ -783,8 +783,8 @@ game/scripts/frame2.js	28146	0	28189	$eTОрH	mouse_move_listener	names/map.json
 game/scripts/frame2.js	28191	0	28194	$ср1О0	r2	names/map.jsonl automatic					
 game/scripts/frame2.js	28196	0	28272	$O11cоc	door_logic	names/map.jsonl automatic					
 game/scripts/frame2.js	28274	0	28305	$оll0рА	animate_region_buttons	names/map.jsonl manual	crates/game/src/frame.rs::animate_region_buttons				
-game/scripts/frame2.js	28307	0	28385	$оМoОНI							
-game/scripts/frame2.js	28390	0	31026	$еНcОсI	bullet_logic	names/map.jsonl automatic					
+game/scripts/frame2.js	28307	0	28385	$оМoОНI							branch only: the door branch (28321-28331) tests the attachment's own x, y, w, h, tox and toy, which no script writes, so it wakes no atom; door_logic calls it over an empty list, since the attachments' resolution (12957-12991) is not translated
+game/scripts/frame2.js	28390	0	31026	$еНcОсI	bullet_logic	names/map.jsonl automatic					branch only: at 28495 rx is set undefined before 28525, so the dist2_d test at 28526-28527 never runs, and $сI0рp!=-2 at 28524 is always true; if(homing_speed<1) at 30243-30244 after Math.max(25,...); the empty else at 30128-30132; the door side test if(i3==3) at 29269, as i3 runs 0-3; the vehicle loops compare i4 with mp_myid instead of 0 (29628, 29671); every line translated (28390-31026) but exec_trigger $pАTIТ (actions.js:47) at 29312, where bullet_logic returns None
 game/scripts/frame2.js	29365	8	29585	$AeеolО							
 game/scripts/frame2.js	31028	0	31052	$сMIeАН	global_atom_id_toplayer_local_atom_id	names/map.jsonl automatic	crates/game/src/wave_damage.rs::global_atom_id_toplayer_local_atom_id		replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks)		
 game/scripts/frame2.js	31053	0	31077	$M0eIТО	player_local_atom_id_toglobal_atom_id	names/map.jsonl automatic	crates/game/src/wave_damage.rs::player_local_atom_id_toglobal_atom_id		replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks)		
@@ -802,7 +802,7 @@ game/scripts/frame2.js	31688	0	32050	$I0cAoс	shoot_bullet	names/map.jsonl manua
 game/scripts/frame2.js	32052	0	32147	$1МHНTM	spawn_held_grenade	names/map.jsonl manual	crates/game/src/projectile.rs::spawn_held_grenade				
 game/scripts/frame2.js	32163	0	32183	$оMeAeH							
 game/scripts/frame2.js	32184	0	32349	$рТeерО	is_bullet_here_possible	names/map.jsonl automatic					
-game/scripts/frame2.js	32350	0	32889	$eМcМlТ	apply_limb_damage_to_player	names/map.jsonl automatic					
+game/scripts/frame2.js	32350	0	32889	$eМcМlТ	apply_limb_damage_to_player	names/map.jsonl automatic					branch only: if(v<0) throw at 32526-32527, v is at least 0.01 there; the retry through $ТMО1e at 32403-32413, since is_bullet_here_possible returns true outside multiplayer; it returns None there, as crate::respawn has no timeout for it
 game/scripts/frame2.js	32403	7	32413								
 game/scripts/frame2.js	32986	0	32993	$рНе01	release_effect	names/map.jsonl manual	crates/game/src/effect.rs::release_effect				
 game/scripts/frame2.js	32994	0	33001	$АAp0O							
@@ -810,7 +810,7 @@ game/scripts/frame2.js	33002	0	33267	$роIсАА	effects_logic	names/map.jsonl 
 game/scripts/frame2.js	33269	0	37846	$0Мpеol	player_logic	names/map.jsonl automatic			replay_player_logic (1081 snapshots; skipped: 43 with draws the trace does not attribute, 102 without a clock; the untranslated trigger runner is reached by none)		branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; catch blocks at 35276-35282 and 35310-35316 guard code that cannot throw; fire_pending ($pо1НО) at 35427-35432 is only ever set false; the mp offset reset at 36376-36377 never runs, because its wall test traces from mc.b_p2, which no character has (undefined, NaN bounds); the empty test if(u<70){} at 37097-37100 and if(!key_kinetic) cinetic_target=-1 at 37234-37235, which runs only inside if(key_kinetic&&...) at 37088 with nothing between clearing key_kinetic; the else of if(mc.io) at 37498, since io is cleared within the function only after it (37784, 37824) and only the trigger runner could clear it before; every line translated (33276-37845) but the trigger runner $pАTIТ (actions.js:47-6504) it calls at 33818, 35405 and 35540, where player_logic returns None
 game/scripts/frame2.js	33423	0	33436	rotate			crates/game/src/player_logic.rs::rotate				
 game/scripts/frame2.js	37847	0	37858	$OcОAp							
-game/scripts/frame2.js	37883	0	37894	$pcМТlс							
+game/scripts/frame2.js	37883	0	37894	$pcМТlс	var_hash	names/map.jsonl manual					
 game/scripts/frame2.js	37895	0	37911	$1МOpАс	var_un_hash	names/map.jsonl automatic					
 game/scripts/frame2.js	37914	0	37958	$eeОMеО							
 game/scripts/frame2.js	37917	0	37944	c							
@@ -820,7 +820,7 @@ game/scripts/frame2.js	37959	0	37967	$MеOHОe
 game/scripts/frame2.js	37968	0	37995	$cАрlHc	var_change_check	names/map.jsonl automatic					
 game/scripts/frame2.js	37996	0	37999	$TIМope	var_change_cache	names/map.jsonl automatic					
 game/scripts/frame2.js	38010	0	38123	$pМоcT	var_change_prevent_start	names/map.jsonl automatic					
-game/scripts/frame2.js	38124	0	38141	$O0рo1I							
+game/scripts/frame2.js	38124	0	38141	$O0рo1I	gun_checksum	names/map.jsonl manual					
 game/scripts/frame2.js	38142	0	38254	$oеeес	var_change_prevent_end	names/map.jsonl automatic					
 game/scripts/frame2.js	38255	0	38259	$TpоМНp							
 game/scripts/frame2.js	38276	0	42104	$cHIIH	on_enter_frame	names/map.jsonl automatic					
@@ -856,7 +856,7 @@ game/scripts/frame2.js	43641	0	43644	$TНoIА	set_hint	names/map.jsonl automatic
 game/scripts/frame2.js	43646	0	43688	$рITАM	replace_with_variables	names/map.jsonl automatic					
 game/scripts/frame2.js	43689	0	43716	$TОIAM							
 game/scripts/frame2.js	43718	0	43767	$оеIТМ	dialog_say	names/map.jsonl automatic					
-game/scripts/frame2.js	43769	0	43777	$eНеlе	reset_vol	names/map.jsonl automatic					
+game/scripts/frame2.js	43769	0	43777	$eНеlе	reset_vol	names/map.jsonl automatic	crates/game/src/main_timeline/screens.rs::reset_vol				
 game/scripts/frame2.js	43862	0	44121	$НМoОАM	exp_changed	names/map.jsonl automatic					
 game/scripts/frame2.js	43927	0	43936	$ОоpOoO							
 game/scripts/frame2.js	43937	0	43940	$1HH1оH							
@@ -3061,7 +3061,7 @@ game/scripts/screens/Confirm.js	126	166	126	action
 game/scripts/screens/Confirm.js	129	19	129								
 game/scripts/screens/Confirm.js	131	12	143	$ТTTсH1							
 game/scripts/screens/Confirm.js	142	19	142								
-game/scripts/screens/Credits.js	181	24	503	CreateCreditsScreen							
+game/scripts/screens/Credits.js	181	24	503	CreateCreditsScreen			crates/game/src/main_timeline/screens.rs::create_credits_screen				
 game/scripts/screens/Credits.js	292	15	312								
 game/scripts/screens/Credits.js	355	15	375								
 game/scripts/screens/Credits.js	383	12	387	$cН1eМc							
@@ -3154,7 +3154,7 @@ game/scripts/screens/GameScene.js	383	7	399	action
 game/scripts/screens/GameScene.js	423	7	435	action							
 game/scripts/screens/GameScene.js	609	34	619	context2d_prerender_callback							
 game/scripts/screens/GameScene.js	674	40	690	onFrameChanged							
-game/scripts/screens/GameScene.js	867	11	921	$сОplp							
+game/scripts/screens/GameScene.js	867	11	921	$сОplp			crates/game/src/main_timeline/stop_game.rs::dispose_game_screen				
 game/scripts/screens/GameScene.js	925	12	1039	$plО0H1							
 game/scripts/screens/GameScene.js	1044	12	1055	$AM0е01							
 game/scripts/screens/GameScene.js	1057	11	1234	$ТНООH							
@@ -3312,9 +3312,9 @@ game/scripts/screens/Menu.js	848	7	947	$еоOTН
 game/scripts/screens/Menu.js	1003	0	1020	$MMH0рА							
 game/scripts/screens/Menu.js	1022	8	1052	$AHO1O1							
 game/scripts/screens/Menu.js	1046	19	1051								
-game/scripts/screens/MissionFailed.js	7	30	51	CreateMissionFailedScreen							
+game/scripts/screens/MissionFailed.js	7	30	51	CreateMissionFailedScreen			crates/game/src/main_timeline/screens.rs::create_mission_failed_screen				
 game/scripts/screens/MissionFailed.js	53	31	56	DisposeMissionFailedScreen							
-game/scripts/screens/MissionFailed.js	59	8	332	$HI1еoI							
+game/scripts/screens/MissionFailed.js	59	8	332	$HI1еoI			crates/game/src/main_timeline/screens.rs::show_mission_failed				
 game/scripts/screens/MissionFailed.js	89	42	96								
 game/scripts/screens/MissionFailed.js	98	47	99								
 game/scripts/screens/MissionFailed.js	101	47	102								
@@ -3680,7 +3680,7 @@ game/scripts/ui.js	478	5	481	y
 game/scripts/ui.js	484	9	488	alpha							
 game/scripts/ui.js	489	9	493	alpha							
 game/scripts/ui.js	494	16	500	currentLabel							
-game/scripts/ui.js	501	12	528	gotoAndStop							
+game/scripts/ui.js	501	12	528	gotoAndStop			crates/game/src/main_timeline/screens.rs::cursor_go_to_and_stop				branch only: else 8; at ui.js:511, which leaves f a string for a label other than loading and gaming; every caller passes one of those or a number (frame2.js:3798, 3889, 3893; frame17.js:24; frame18.js:343; MissionFailed.js:94; ui.js:531, 548), so CursorFrame has no such variant
 game/scripts/ui.js	529	12	533	gotoAndPlay							
 game/scripts/ui.js	534	16	537	currentFrame							
 game/scripts/ui.js	538	16	538	visible							

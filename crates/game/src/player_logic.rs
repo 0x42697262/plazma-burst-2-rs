@@ -102,13 +102,9 @@ struct Frame {
     /// Squared length of the network span, then its length; `var` at
     /// 33400, read in the same block.
     network_span_length: f64,
-    /// Center of rotation, horizontal; the local `cx`, `var` at 33405 and
-    /// reassigned at 33446 before the second turn; read only by `rotate`,
-    /// called after both.
-    center_horizontal: f64,
-    /// Center of rotation, vertical; the local `cy`, as
-    /// [`Frame::center_horizontal`].
-    center_vertical: f64,
+    /// The locals `cx` and `cy`: the center of rotation of `rotate` here,
+    /// and the scratch values of the other blocks.
+    center: Center,
     /// Angle between the character and its network span; `var` at 33408,
     /// read in the same block and by `rotate` called from it.
     turn: f64,
@@ -149,8 +145,7 @@ impl Frame {
             network_span_horizontal: f64::NAN,
             network_span_vertical: f64::NAN,
             network_span_length: f64::NAN,
-            center_horizontal: f64::NAN,
-            center_vertical: f64::NAN,
+            center: Center::default(),
             turn: f64::NAN,
             is_toe_path_clear: false,
             is_body_path_clear: false,
@@ -162,6 +157,19 @@ impl Frame {
             separation: Separation::default(),
         }
     }
+}
+
+/// The function's own `var cx, cy` (frame2.js:33405–33406), one pair for
+/// every block of `PlayerLogic` and its closure `rotate` (33423–33436):
+/// they hide the globals [`State::cx`] and [`State::cy`] there, which the
+/// callees, such as `Collision`, use. `undefined` when the call starts;
+/// each block writes them before it reads them.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Center {
+    /// `cx`.
+    pub horizontal: ScriptValue,
+    /// `cy`.
+    pub vertical: ScriptValue,
 }
 
 fn player(world: &World, player_index: f64) -> Option<&Player> {
@@ -412,6 +420,7 @@ fn update_visible_player(
                 events,
                 frame.player_index,
                 &mut frame.was_firing,
+                &mut frame.center,
             )?;
         }
     }
@@ -425,7 +434,14 @@ fn update_visible_player(
     if prepare_shot(state, world, events, frame.player_index, date_now)? {
         update_fire(state, world, events, frame.player_index, date_now)?;
     }
-    update_surroundings(state, world, events, frame.player_index, date_now)?;
+    update_surroundings(
+        state,
+        world,
+        events,
+        frame.player_index,
+        date_now,
+        &mut frame.center,
+    )?;
     if character(state, world)?.hea > 0.0 {
         update_living_player(state, world, events, frame, date_now)?;
     }
@@ -450,7 +466,7 @@ fn update_living_player(
     frame: &mut Frame,
     date_now: f64,
 ) -> Option<()> {
-    update_motion(state, world, events, date_now)?;
+    update_motion(state, world, events, date_now, &mut frame.center)?;
     update_water_and_aim(
         state,
         world,
@@ -459,7 +475,7 @@ fn update_living_player(
         date_now,
         &mut frame.water_friction,
     )?;
-    update_standing(state, world, events, frame.player_index)?;
+    update_standing(state, world, events, frame.player_index, &mut frame.center)?;
     update_health_effects(
         state,
         world,
@@ -475,6 +491,7 @@ fn update_living_player(
         events,
         frame.player_index,
         frame.water_friction,
+        &mut frame.center,
     )?;
     update_stability(state, world, frame.player_index)
 }
@@ -952,10 +969,12 @@ fn turn_toward_network_span(state: &State, world: &mut World, frame: &mut Frame)
     if frame.network_span_length > 1.0 {
         frame.network_span_length = js_sqrt(frame.network_span_length);
         let atoms = &world.atoms;
-        frame.center_horizontal =
-            (element(&atoms.ax, character.b_body)? + element(&atoms.ax, character.b_toe)?) / 2.0;
-        frame.center_vertical =
-            (element(&atoms.ay, character.b_body)? + element(&atoms.ay, character.b_toe)?) / 2.0;
+        frame.center.horizontal = ScriptValue::Number(
+            (element(&atoms.ax, character.b_body)? + element(&atoms.ax, character.b_toe)?) / 2.0,
+        );
+        frame.center.vertical = ScriptValue::Number(
+            (element(&atoms.ay, character.b_body)? + element(&atoms.ay, character.b_toe)?) / 2.0,
+        );
         frame.turn = js_atan2(
             element(&atoms.ax, character.b_body)? - element(&atoms.ax, character.b_toe)?,
             element(&atoms.ay, character.b_body)? - element(&atoms.ay, character.b_toe)?,
@@ -980,8 +999,10 @@ fn turn_toward_network_span(state: &State, world: &mut World, frame: &mut Frame)
             ] {
                 rotate(world, frame, atom)?;
             }
-            frame.center_horizontal = element(&world.atoms.ax, character.b_body)?;
-            frame.center_vertical = element(&world.atoms.ay, character.b_body)?;
+            frame.center.horizontal =
+                ScriptValue::Number(element(&world.atoms.ax, character.b_body)?);
+            frame.center.vertical =
+                ScriptValue::Number(element(&world.atoms.ay, character.b_body)?);
             frame.turn *= -1.0;
             rotate(world, frame, character.b_arm1)?;
             rotate(world, frame, character.b_arm2)?;
@@ -1000,12 +1021,14 @@ fn rotate(world: &mut World, frame: &Frame, atom: f64) -> Option<()> {
     let atoms = &mut world.atoms;
     let horizontal = element(&atoms.ax, atom)?;
     let vertical = element(&atoms.ay, atom)?;
-    let new_horizontal = (cosine * (horizontal - frame.center_horizontal))
-        + (sine * (vertical - frame.center_vertical))
-        + frame.center_horizontal;
-    let new_vertical = (cosine * (vertical - frame.center_vertical))
-        - (sine * (horizontal - frame.center_horizontal))
-        + frame.center_vertical;
+    let center_horizontal = frame.center.horizontal.to_number();
+    let center_vertical = frame.center.vertical.to_number();
+    let new_horizontal = (cosine * (horizontal - center_horizontal))
+        + (sine * (vertical - center_vertical))
+        + center_horizontal;
+    let new_vertical = (cosine * (vertical - center_vertical))
+        - (sine * (horizontal - center_horizontal))
+        + center_vertical;
     *atom_mut(&mut atoms.atox, atom)? += (new_horizontal - element(&atoms.ax, atom)?) * 0.5;
     *atom_mut(&mut atoms.atoy, atom)? += (new_vertical - element(&atoms.ay, atom)?) * 0.5;
     *atom_mut(&mut atoms.ax, atom)? = new_horizontal;

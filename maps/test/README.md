@@ -84,6 +84,8 @@ pusher counters (`parsed.extra` in the manifest). Walls are the corridor's.
 | fire_plasma | blade, 42 ticks | As fire, `gun_plasmagun` | Plasma (class 5) |
 | fire_heal | blade, 30 ticks | As fire, `gun_defibrillator`, enemy of team 1 at (30,-80) | The defibrillator shocks the enemy: heal_gun_applied 5222–5411 |
 | flare | walk, 2 s | Corridor, player at (0,-80), lamps with a flare at (200,-150), on screen, and (3000,-300), off it | The flare loop of the game loop 41202–41264, captured with `PB2_SCOPE=frame PB2_PLAYER_SCENES=flare` into `target/scenes-frame-flare` |
+| bullet_rail | blade, 42 ticks | As fire, `gun_railgun` | Rails (class 2), which run many passes of bullet_logic's inner loop a tick (frame2.js:28411–28440) and hit the floor |
+| bullet_water | blade, 42 ticks | As fire, water (-760,-40,1520,40) over the floor | Bullets entering water (29588–29615) and slowed in it (28690–28710) before they hit the floor |
 | guns_upg0 to guns_upg3 | LoadMap only | Corridor, player at (0,-80), one `gun` of each of the 100 classes of `make_gun_by_class` (frame2.js:8578–8849) in its table order, 15 units apart from x -740, at upgrade 0 to 3 | Every class's `onmade` script (guns.js) and both branches of each upgrade test; sampled with `PB2_LOAD_MAP_CHECKPOINTS=12664 sh tools/oracle/load-map-capture.sh "$PWD/target/load-map-guns" guns_upg0 guns_upg1 guns_upg2 guns_upg3`, committed as fixtures for `replay_load_map` |
 
 The bot kills the player on the fourth tick at 20 and 30 Hz, and the game
@@ -95,6 +97,9 @@ tick 5 to tick 23 at (540,275), right of and above the player. The enemy
 of fire_heal kills the player before tick 35, so that sequence records 30
 ticks. Capture them with
 `PB2_PLAYER_SCENES="fire fire_shotgun fire_gl fire_rl fire_plasma fire_heal" sh tools/oracle/player-capture.sh "$PWD/target/scenes-fire"`.
+bullet_logic (28390) is sampled with `PB2_SCOPE=frame` into `target/scenes-frame-bullet`
+for the fire, bot, gun and barrel_break scenes, and into `target/scenes-frame-bullet-maps`
+for bullet_rail and bullet_water.
 The block of the map's bounds and pushers (35915–36008) was sampled
 later, into `target/scenes-world`, with
 `PB2_PLAYER_SCENES="pool bot death fire walk limp"`; the pool's pusher

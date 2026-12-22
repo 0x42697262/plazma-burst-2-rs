@@ -107,6 +107,12 @@ const chatProperties = [...Array(11).keys()].map(line => "item" + line);
  */
 const displayFields = ["_visible", "_htmlText"];
 
+/**
+ * A SoundTransform answers `volume` and the four pans through getters
+ * over these data fields (game/scripts/flash.js:3633–3680).
+ */
+const soundTransformFields = ["_volume", "_leftToLeft", "_leftToRight", "_rightToLeft", "_rightToRight"];
+
 const scopes = {
   /**
    * The game loop onEnterFrame (frame2.js:38276) with its small callees
@@ -145,6 +151,58 @@ const scopes = {
       [41607, [41628]], [41628, [41654]], [41654, [41890], [5443, 6896, 8363]],
       [41890, [41983]]],
   },
+  /**
+   * The whole game loop for `replay_on_enter_frame`: onEnterFrame (38276)
+   * records the globals and properties of every function it calls,
+   * directly or through them (closureRoots), so one sample holds all a
+   * frame reads; the respawn scope samples handle_respawn_and_level_end
+   * (42163), damage_sound_logic (4453) and update_gravitator_vol (43213).
+   *
+   * The closure names about 700 properties, among them the display tree's
+   * `parent` and `children`: read on every clip, they lead from one clip to
+   * every clip, drawing and bitmap of the stage, and a sample of the floor
+   * scene closed Chrome after 40 minutes. On a display object (MovieClip,
+   * flash.js:552) the sampler skips `displaySkipped`: the tree, the
+   * drawing (`graphics` with its `draw_operations` and `bounds`, the
+   * bitmaps), the transforms and filters, the blending and the end
+   * callback. The simulation reads none of them: frame2.js reads `parent`
+   * and `children` only to add or remove clips (6738, 17014–17026,
+   * 32996–32999) and in the multiplayer checks (38081–38084, 38212–38215),
+   * `graphics` and `bounds` to draw and to place text and effect clips
+   * (6518, 6525, 19792, 37543), and `blending` to draw (6393, 7581–7589).
+   * A plain object keeps every key, such as an attachment's `parent` and
+   * `child` (12978–12991). A sample reaching more than `limit` objects
+   * fails the capture instead.
+   */
+  whole: {
+    displaySkipped: ["parent", "children", "graphics", "draw_operations", "bounds", "bitmap",
+      "bitmapData", "bitmap_data", "contentLoaderInfo", "transform", "colorTransform", "matrix",
+      "filters", "soundTransform", "blending", "_onEndReached", "onEndReached"],
+    limit: 200000,
+    // The anti-tamper stores read the scale and position of the game
+    // clip's parent (frame2.js:38212–38215), which displaySkipped leaves
+    // out: the frame records that clip as a global of its own.
+    extraGlobals: { 38276: ["game.parent"] },
+    roots: [38276],
+    closureRoots: [38276],
+    extraProperties: {
+      38276: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties],
+    },
+    follows: [],
+    blocks: [],
+  },
+  /**
+   * handle_respawn_and_level_end (42163) with the clips' `_visible` field
+   * behind the `visible` getter (flash.js:622–625), which the frame scope
+   * does not record, and damage_sound_logic (4453) and
+   * update_gravitator_vol (43213).
+   */
+  respawn: {
+    roots: [42163, 4453, 43213],
+    extraProperties: { 42163: displayFields, 43213: [...displayFields, ...soundTransformFields] },
+    follows: [],
+    blocks: [],
+  },
   physics: {
     roots: [6912, 6924, 23599, 23609, 24281, 25006, 25011, 25063, 25773, 25779, 25835],
     follows: ["physics", "collision"],
@@ -169,6 +227,30 @@ const scopes = {
       [37485, [{ update: 33273 }], [7065, 7089, 4649, 6924, ...effectCallees]]],
   },
 };
+
+/**
+ * bullet_logic (frame2.js:28390) is a root of the frame scope since
+ * target/scenes-frame-bullet. Its samples also record the globals and
+ * properties of its callees: effect, the crossings and traces, the
+ * explosions with hurt_barrel and the push of a character, the limb damage
+ * (32350) with its callees, the shield and lamp helpers, say, the reports,
+ * the projectile helpers (new_bullet 31432, register 31543, removal 6725)
+ * and the small math helpers. The closures new_bullet stores on a
+ * projectile (`$AМ1clр`, `$сOо01Т`, 31458–31535) and the wall-hit closure
+ * of bullet_logic are nested functions the scan skips: their properties
+ * are listed.
+ */
+const bulletCallees = [...effectCallees, 5443, 6896, 6900, 19505, 7065, 7089, 10348, 18745, 17490,
+  17439, ...barrelCallees, 18058, 18104, 18153, 18242, 18270, 19468, 32350, 32163, 5127, 5144, 6793,
+  6811, 1262, 10265, 10232, 24126, 6674, 6725, 25006, 336, 23593, 19660, 19636, 28191, 2335,
+  31543, 31432, 18935, 5450, 32184, 42152, 6880];
+scopes.frame.roots.push(28390);
+scopes.frame.rootCallees[28390] = bulletCallees;
+// The wall-hit closure (29365–29585) also reads the penetration factor
+// and a ricochet sound.
+scopes.frame.extraGlobals = { 28390: ["$НАоoO", "$МA1Alр"] };
+scopes.frame.extraProperties[28390] = ["$Аp0ре0", "$0ТТHеl", "$сelMеH", "$T1c1lT", "$0AАеeA",
+  "$HсIclM", "time", "scale", ...displayFields];
 
 /** The outermost statement of a function body that starts at a line. */
 function statementAt(body, line: number) {
@@ -274,7 +356,8 @@ export function scopeName() {
 
 /** Resolve direct calls to top-level declarations, excluding same-named methods. */
 export function physicsScope() {
-  const { roots: lines, follows, blocks, rootCallees = {}, extraProperties = {} } = scopes[scopeName()];
+  const { roots: lines, follows, blocks, rootCallees = {}, extraProperties = {}, closureRoots = [],
+    displaySkipped = [], limit = Infinity, extraGlobals = {} } = scopes[scopeName()];
   const roots = new Set(lines);
   const inventory = new Map();
   for (const line of readFileSync("inventory/functions.jsonl", "utf8").trim().split("\n")) {
@@ -342,10 +425,30 @@ export function physicsScope() {
       globals: [...references].filter(reference => !locals.has(reference) && !declarations.has(reference)),
     };
   }
+  // The functions a declaration calls by name, directly or through them.
+  function closure(statement) {
+    const reached = new Set([statement]);
+    const queue = [statement];
+    while (queue.length) {
+      ancestor(queue.pop().body, {
+        CallExpression(node) {
+          if (node.callee.type !== "Identifier") return;
+          const called = declarations.get(node.callee.name)?.statement;
+          if (called && !reached.has(called)) {
+            reached.add(called);
+            queue.push(called);
+          }
+        },
+      }, { ...base });
+    }
+    reached.delete(statement);
+    return [...reached].map(found => found.loc.start.line);
+  }
   for (const name of selected) {
     const { statement, row } = declarations.get(name);
     const found = functionReferences(statement);
-    for (const line of rootCallees[row.line] ?? []) {
+    const callees = closureRoots.includes(row.line) ? closure(statement) : rootCallees[row.line] ?? [];
+    for (const line of callees) {
       const callee = [...declarations.values()].find(item => item.statement.loc.start.line === line);
       if (!callee) throw Error("No declaration at " + line);
       const more = functionReferences(callee.statement);
@@ -354,12 +457,13 @@ export function physicsScope() {
       found.computed = [...new Set([...found.computed, ...more.computed])];
     }
     found.properties = [...new Set([...found.properties, ...(extraProperties[row.line] ?? [])])];
+    found.globals = [...new Set([...found.globals, ...(extraGlobals[row.line] ?? [])])];
     const statements = statement.body.body;
     plans.push({
       name, offset: statement.start, owner: row.owner, line: row.line, end: row.end,
       entry: statements[0]?.loc.start, last: statements.at(-1)?.loc.start,
       computed: found.computed, returns: found.returns, properties: found.properties,
-      globals: found.globals,
+      globals: found.globals, displaySkipped, limit,
     });
   }
   const byLine = new Map([...declarations.values()].map(found => [found.statement.loc.start.line, found]));
@@ -387,6 +491,7 @@ export function physicsScope() {
       line: first, end: exits.at(-1).loc.start.line, block: true,
       entry: entry.loc.start, exits: exits.map(exit => exit.loc.start), returns: [],
       computed: [...computed], properties: [...properties], globals: [...globals],
+      displaySkipped, limit,
     });
   }
   return plans;

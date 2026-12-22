@@ -77,6 +77,11 @@ const WIND_BOUNDS: (f64, f64) = (1.0, 0.0);
 /// Original: literals, game/scripts/frame2.js:2417–2418
 const VOLUMES: (f64, f64) = (0.5, 0.5);
 
+/// `CUSTOM_MUSIC_VOLUME` where it is declared.
+///
+/// Original: literal, game/scripts/frame2.js:2419–2419
+const CUSTOM_MUSIC_VOLUME: f64 = 0.5;
+
 /// A channel's `volume` at the function's end.
 ///
 /// Original: literals in `$рTоОc`, game/scripts/frame2.js:43516–43520
@@ -179,12 +184,20 @@ pub struct SoundMix {
     /// The gravitator decorations `$ТeНMl` (43212), by position: a set
     /// the decorations join when their clip shows a gravitator frame
     /// (game/scripts/spritesheets.js:810–822) and leave when removed
-    /// (564), cleared at a level start (frame18.js:63).
+    /// (564), cleared at a level start (frame18.js:63). A decoration
+    /// joins when `LoadMap` places it (frame2.js:11683–11848) and its
+    /// clip's frame change runs; that branch of the loader is not
+    /// translated, so nothing fills it yet. The 59 samples of
+    /// `replay_update_gravitator_vol` record it empty: the test maps hold
+    /// no `antigravity`, `antigravity_left`, `antigravity_right`,
+    /// `doomwrath_rapier_active`, `doomwrath_rapier_active2`,
+    /// `falkok_ship3` or `falkok_ship6` decoration.
     pub gravitator_decors: Vec<(f64, f64)>,
-    /// `smod` (`$еT0oT`): the left ear's loudness of the last decoration.
-    pub smod: f64,
-    /// `smod2` (`$рОIОр`): the right ear's.
-    pub smod2: f64,
+    /// `smod` (`$еT0oT`): the left ear's loudness of the last decoration;
+    /// `undefined` (`None`) until the first, as it is never declared.
+    pub smod: Option<f64>,
+    /// `smod2` (`$рОIОр`): the right ear's, `undefined` until the first.
+    pub smod2: Option<f64>,
     /// `vol.volume` (`$ТрОТе`, `new SoundTransform(fx_volume)` at 3615).
     pub master_volume: f64,
     /// The setting `fx_volume` (`$АHсее`), 0.5 (2417).
@@ -198,6 +211,14 @@ pub struct SoundMix {
     pub wind_base: f64,
     /// `$0HНTI`: when the menu song last started, never declared.
     pub main_song_started: Option<f64>,
+    /// `vol2.volume` (`$ОАМoo`, `new SoundTransform(music_volume)` at
+    /// 3616), the music's transform; sound only.
+    pub vol2_volume: f64,
+    /// `vol2_custom.volume` (`$eАolА`, `new
+    /// SoundTransform(CUSTOM_MUSIC_VOLUME)` at 3617); sound only.
+    pub vol2_custom_volume: f64,
+    /// The setting `CUSTOM_MUSIC_VOLUME`, 0.5 (2419).
+    pub custom_music_volume: f64,
 }
 
 impl Default for SoundMix {
@@ -219,14 +240,17 @@ impl Default for SoundMix {
             am_wind_transform: SoundTransform::new(0.0),
             main_song_transform: SoundTransform::new(0.0),
             gravitator_decors: Vec::new(),
-            smod: 0.0,
-            smod2: 0.0,
+            smod: None,
+            smod2: None,
             master_volume: fx_volume,
             fx_volume,
             music_volume,
             no_wind: false,
             wind_base: 0.0,
             main_song_started: None,
+            vol2_volume: music_volume,
+            vol2_custom_volume: CUSTOM_MUSIC_VOLUME,
+            custom_music_volume: CUSTOM_MUSIC_VOLUME,
         }
     }
 }
@@ -337,21 +361,23 @@ fn mix_gravitator(state: &mut State, events: &mut Events) {
         while let Some(&(horizontal, vertical)) = state.sound_mix.gravitator_decors.get(decor) {
             let on_screen_horizontal = horizontal * state.game_scale + state.game_horizontal;
             let on_screen_vertical = vertical * state.game_scale + state.game_vertical - height;
-            state.sound_mix.smod = state.dist_to_face
+            let left = state.dist_to_face
                 / dist3_dm(
                     on_screen_horizontal - middle - ear,
                     on_screen_vertical,
                     state.dist_to_face,
                 );
-            state.sound_mix.smod2 = state.dist_to_face
+            state.sound_mix.smod = Some(left);
+            let right = state.dist_to_face
                 / dist3_dm(
                     on_screen_horizontal - middle + ear,
                     on_screen_vertical,
                     state.dist_to_face,
                 );
-            state.xx += state.sound_mix.smod2 * share;
+            state.sound_mix.smod2 = Some(right);
+            state.xx += right * share;
             state.yy += crossed;
-            state.xx2 += state.sound_mix.smod * share;
+            state.xx2 += left * share;
             state.yy2 += crossed;
             decor += 1;
         }

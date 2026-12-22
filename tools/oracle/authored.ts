@@ -41,6 +41,8 @@ export const maps = [
   "fire_plasma",
   "fire_heal",
   "flare",
+  "bullet_rail",
+  "bullet_water",
   "guns_upg0",
   "guns_upg1",
   "guns_upg2",

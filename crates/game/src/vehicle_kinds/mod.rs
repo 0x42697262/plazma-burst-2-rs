@@ -162,8 +162,8 @@ pub(crate) fn set_atom_state(world: &mut World, atom: f64, value: ScriptValue) -
 }
 
 /// `atim[atom]=value`.
-pub(crate) fn set_sleep_time(world: &mut World, atom: f64, value: f64) -> Option<()> {
-    *number_mut(&mut world.atoms.atim, atom)? = value;
+pub(crate) fn set_sleep_time(world: &mut World, atom: f64, value: ScriptValue) -> Option<()> {
+    *world.atoms.atim.get_mut(slot(atom)?)? = value;
     Some(())
 }
 

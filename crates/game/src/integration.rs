@@ -690,8 +690,8 @@ fn resolve_pair(
     } else {
         1.0
     };
-    let is_moving = at(&atoms.atim, atom)? == 0.0
-        || at(&atoms.atim, other)? == 0.0
+    let is_moving = sleep_time(&atoms.atim, atom)?.strictly_equals_number(0.0)
+        || sleep_time(&atoms.atim, other)?.strictly_equals_number(0.0)
         || vector_dist2_d(at(&atoms.atox, atom)?, at(&atoms.atoy, atom)?)
             + vector_dist2_d(at(&atoms.atox, other)?, at(&atoms.atoy, other)?)
             > 2.0 * fast_speed * lite_factor;
@@ -775,8 +775,8 @@ fn move_awake_atom(
         state.xx /= 2.0;
     }
     if state.xx < state.gravity * 2.5 {
-        *world.atoms.atim.get_mut(atom)? += state.gspeed;
-        if at(&world.atoms.atim, atom)? > 10.0 {
+        add_sleep_time(&mut world.atoms.atim, atom, state.gspeed)?;
+        if sleep_time(&world.atoms.atim, atom)?.to_number() > 10.0 {
             force_atom_sleep(world, index)?;
         }
     } else {
@@ -786,11 +786,11 @@ fn move_awake_atom(
             && at(&atoms.ay, atom)? > state.render_min_y
             && at(&atoms.ay, atom)? < state.render_max_y;
         if is_on_screen {
-            *world.atoms.atim.get_mut(atom)? = 0.0;
+            *world.atoms.atim.get_mut(atom)? = ScriptValue::Number(0.0);
         } else {
             if state.xx < state.gravity * 3.0 {
-                *world.atoms.atim.get_mut(atom)? += state.gspeed;
-                if at(&world.atoms.atim, atom)? > 20.0 {
+                add_sleep_time(&mut world.atoms.atim, atom, state.gspeed)?;
+                if sleep_time(&world.atoms.atim, atom)?.to_number() > 20.0 {
                     force_atom_sleep(world, index)?;
                 }
             }
@@ -1242,5 +1242,17 @@ fn crush(
             }
         }
     }
+    Some(())
+}
+
+/// `atim[atom]`, a number or `true` (frame2.js:40033).
+fn sleep_time(list: &[ScriptValue], atom: usize) -> Option<ScriptValue> {
+    list.get(atom).copied()
+}
+
+/// `atim[atom]+=step`: `true` adds as 1 and leaves a number.
+fn add_sleep_time(list: &mut [ScriptValue], atom: usize, step: f64) -> Option<()> {
+    let time = list.get_mut(atom)?;
+    *time = ScriptValue::Number(time.to_number() + step);
     Some(())
 }
