@@ -1322,6 +1322,7 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
     state.anonymous_mode = truthy(field(entry, "anonymous_mode")?);
     state.i3 = entry_number(entry, "i3")?;
     state.owner_base_guns = entry_number(entry, "owner_base_guns")?;
+    state.hurt_feedback.psychoblood_mode = entry_number(entry, "psychoblood_mode")?;
     second_pass_entry(entry, &mut state, &mut level)?;
     let game = field(entry, "game")?;
     state.game_horizontal = number(field(game, "x")?)?;
@@ -1335,7 +1336,6 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
     let input = LoadInput {
         map_text: map_file(name)?,
         nickname: text(field(entry, "$1еT1Н")?)?.to_owned(),
-        psychoblood_mode: entry_number(entry, "psychoblood_mode")?,
         has_blood_overlays: true,
         background_check: truthy(field(entry, "$Аlоoe")?),
         nan_tracking: truthy(field(entry, "$p1TоА")?),

@@ -384,7 +384,7 @@ fn onmade_gun_defibrillator(gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 7.0;
     gun.has_sound = true;
     record.sou = "wea_defibrillator";
-    record.stat_cursor = 2.0;
+    gun.clip.stat_cursor = 2.0;
     record.cost = 500.0;
     record.costupg = 0.0;
     record.len1 = 0.0;
@@ -420,7 +420,7 @@ fn onmade_gun_gl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 4.0;
     gun.has_sound = true;
     record.sou = "wea_gl";
-    record.stat_cursor = 1.0;
+    gun.clip.stat_cursor = 1.0;
     record.len1 = 0.0;
     record.len2 = 15.0;
     record.size1 = 9.0;
@@ -466,7 +466,7 @@ fn onmade_gun_pistol(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_pistol";
-    record.stat_cursor = 0.0;
+    gun.clip.stat_cursor = 0.0;
     record.cost = 800.0;
     record.costupg = 200.0;
     if !state.mp_mode {
@@ -515,7 +515,7 @@ fn onmade_gun_pistol2(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_pistol2";
-    record.stat_cursor = 0.0;
+    gun.clip.stat_cursor = 0.0;
     record.cost = 750.0;
     record.costupg = 125.0;
     if !state.mp_mode {
@@ -564,7 +564,7 @@ fn onmade_gun_plasmagun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 5.0;
     gun.has_sound = true;
     record.sou = "wea_plasmagun";
-    record.stat_cursor = 1.0;
+    gun.clip.stat_cursor = 1.0;
     record.len1 = 0.0;
     record.len2 = 25.0;
     record.size1 = 9.0;
@@ -613,7 +613,7 @@ fn onmade_gun_rl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 1.0;
     gun.has_sound = true;
     record.sou = "wea_rocket_launch";
-    record.stat_cursor = 2.0;
+    gun.clip.stat_cursor = 2.0;
     record.len1 = 0.0;
     record.len2 = 25.0;
     record.size1 = 9.0;
@@ -662,7 +662,7 @@ fn onmade_gun_shotgun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_shotgun";
-    record.stat_cursor = 1.0;
+    gun.clip.stat_cursor = 1.0;
     record.len1 = 0.0;
     record.len2 = 15.0;
     record.size1 = 7.0;

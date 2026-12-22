@@ -133,8 +133,6 @@ pub struct LoadInput {
     pub map_text: alloc::string::String,
     /// `$1еT1Н`: the player's name (frame2.js:2393).
     pub nickname: alloc::string::String,
-    /// `psychoblood_mode`, read by the blood overlays (frame2.js:20538).
-    pub psychoblood_mode: f64,
     /// `stage.pb0` exists (frame2.js:20535).
     pub has_blood_overlays: bool,
     /// `$Аlоoe` (frame1.js:476): declared `false` and never assigned, so
@@ -271,7 +269,7 @@ pub fn load_map_to(
     prologue::begin(state, level);
     prologue::start(state, level, input, events);
     let elements = prologue::parse(level)?;
-    let deadline = prologue::prepare(state, level, input, date_now, events);
+    let deadline = prologue::prepare(state, level, input, date_now, events)?;
     first_pass::first_pass(
         state, world, level, input, &elements, deadline, date_now, events,
     )?;

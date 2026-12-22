@@ -216,6 +216,15 @@ pub mod fps;
 
 #[cfg(feature = "physics")]
 pub mod frame_end;
+
+#[cfg(feature = "physics")]
+pub mod screen_edges;
+
+#[cfg(feature = "physics")]
+pub mod frame_tail;
+
+#[cfg(feature = "physics")]
+pub mod crosshair;
 pub mod script_text;
 
 #[cfg(feature = "physics")]

@@ -581,7 +581,7 @@ game/scripts/frame2.js	5468	0	5478	exitFullscreen
 game/scripts/frame2.js	5479	0	5481	$cНTOТ							
 game/scripts/frame2.js	5497	0	5510	$MМc1Т							
 game/scripts/frame2.js	5512	33	5533								
-game/scripts/frame2.js	5535	0	5637	$HI1OH	get_fps	names/map.jsonl automatic					
+game/scripts/frame2.js	5535	0	5637	$HI1OH	get_fps	names/map.jsonl automatic	crates/game/src/fps.rs::get_fps		replay_get_fps (24 snapshots, 12 of them with mp_fps 5 after the local player died)		
 game/scripts/frame2.js	5651	0	5684	$oАlМН							
 game/scripts/frame2.js	5713	0	5718	$ААAoH	link_surface	names/map.jsonl automatic	crates/game/src/map_load/surfaces.rs::link_surface		replay_load_map (37 maps at frame2.js:13145: surf_lnk, surf_lnk_to and i7, through load_map)		
 game/scripts/frame2.js	5728	0	5750	$c0е0А	vertical_trace	names/map.jsonl automatic					
@@ -678,7 +678,7 @@ game/scripts/frame2.js	15158	0	15578	$lTHМTM	create_vehicle	names/map.jsonl man
 game/scripts/frame2.js	15511	15	15536	$AeA1Оe			crates/game/src/vehicle.rs::add_rider				
 game/scripts/frame2.js	15538	15	15552	$oАOТТI			crates/game/src/vehicle.rs::remove_rider				
 game/scripts/frame2.js	15554	15	15558	$НоH0lM			crates/game/src/vehicle.rs::drop_riders				
-game/scripts/frame2.js	15581	0	15708	$1ОHоОА	hurt_my_player	names/map.jsonl automatic	crates/game/src/hurt_feedback.rs::hurt_my_player		replay_hurt_my_player (11 snapshots), replay_hurt_barrel; the screen edges and beeps are the HurtMyPlayer and HpBeep events		
+game/scripts/frame2.js	15581	0	15708	$1ОHоОА	hurt_my_player	names/map.jsonl automatic	crates/game/src/hurt_feedback.rs::hurt_my_player		replay_hurt_my_player (11 snapshots), replay_hurt_barrel; the screen edges (State::screen_edges, which the sampler cannot read) by frame_end::a_hit_shows_the_edges (hand-built); the beeps are the HpBeep events		
 game/scripts/frame2.js	15710	0	15817	$Hерoоe	alerted	names/map.jsonl automatic	crates/game/src/alert.rs::alerted				
 game/scripts/frame2.js	15818	0	15838	$НТсclT							
 game/scripts/frame2.js	15839	0	16271	$MрHMрI							

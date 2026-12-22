@@ -463,6 +463,16 @@ fn state_slot<'target>(state: &'target mut State, key: &str) -> Option<Slot<'tar
         "grenades_port_total" => Slot::Number(&mut state.grenades_port_total),
         "grenades_sh_total" => Slot::Number(&mut state.grenades_sh_total),
         "fps_now" => Slot::Number(&mut state.fps_now),
+        "fps_last" => Slot::Number(&mut state.fps_last),
+        "fps_delta" => Slot::Number(&mut state.frame_rate.fps_delta),
+        "mp_fps" => Slot::Number(&mut state.frame_rate.mp_fps),
+        "CAMPAIGN_ABILITY" => Slot::Number(&mut state.frame_rate.campaign_ability),
+        "sp_unlimit_framerate" => Slot::Flag(&mut state.frame_rate.sp_unlimit_framerate),
+        "psychoblood_mode" => Slot::Number(&mut state.hurt_feedback.psychoblood_mode),
+        "i4" => Slot::Number(&mut state.i4),
+        "global_regen_speed" => Slot::Number(&mut state.global_regen_speed),
+        "global_regen_delay" => Slot::Number(&mut state.global_regen_delay),
+        "spawn" => Slot::Flag(&mut state.spawn),
         "timerstotal" => Slot::Number(&mut state.timerstotal),
         "debug_mode" => Slot::Flag(&mut state.debug_mode),
         "player_width" => Slot::Number(&mut state.player_width),
@@ -550,6 +560,12 @@ fn load(
     }
     if let Some(slot) = local_slot(&mut replayed.locals, key) {
         *slot = optional(value)?;
+        return Ok(true);
+    }
+    if key == "$eMpсp" {
+        let alpha = number(field(value, "alpha")?)?;
+        replayed.state.whitness_alpha = alpha;
+        replayed.state.whitness_visible = alpha != 0.0;
         return Ok(true);
     }
     if key == "$AH0cоI" {
@@ -689,6 +705,11 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
     }
     if let Some(slot) = local_slot(&mut replayed.locals, key) {
         return Ok(Some(optional_json(*slot)));
+    }
+    if key == "$eMpсp" {
+        let mut fields = object(recorded)?.clone();
+        fields.insert("alpha".to_owned(), hex(replayed.state.whitness_alpha));
+        return Ok(Some(Value::Object(fields)));
     }
     if key == "$AH0cоI" {
         return Ok(Some(
@@ -1039,8 +1060,9 @@ fn recorded_rider(replayed: &Replayed, rider: usize) -> ReplayResult<Value> {
 /// Globals a block names that this crate keeps as display, network or
 /// builtins; each must keep its recorded value, except the display clips
 /// whose changes the block's events reproduce ([`checked_display`]).
-const KEPT: [&str; 21] = [
+const KEPT: [&str; 22] = [
     "globalThis",
+    "stage",
     "$1Mpео",
     "mp_ping_last",
     "mp_ping_rl",
@@ -1799,5 +1821,63 @@ fn replay_held_grenade() -> ReplayResult<()> {
     })?;
     assert!(count > 0, "no samples");
     eprintln!("replay_held_grenade: {count} samples");
+    Ok(())
+}
+
+/// `get_fps` (frame2.js:5535–5637) with the recorded clock: `getTimer()`
+/// reads the virtual time, which stands still while a tick runs.
+#[test]
+fn replay_get_fps() -> ReplayResult<()> {
+    let count = replay(5535, &[], |replayed, clock, _| {
+        pb2_game::fps::get_fps(&mut replayed.state, &mut || clock())
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_get_fps: {count} samples");
+    Ok(())
+}
+
+/// The end of the world step (frame2.js:41527–41605) with `get_fps`. The
+/// sampler cannot read the edge clips `stage["pb"+n]`: every sampled
+/// tick keeps them as `load_map` leaves them, hidden, and the recorded
+/// `i4` and speeds are compared.
+#[test]
+fn replay_end_world_step() -> ReplayResult<()> {
+    let count = replay(41527, &[], |replayed, clock, _| {
+        pb2_game::frame_end::end_world_step(&mut replayed.state, &mut replayed.world, &mut || {
+            clock()
+        })
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_end_world_step: {count} samples");
+    Ok(())
+}
+
+/// The local player of multiplayer (frame2.js:41607–41624); the captures
+/// are single player, so the block only reads `mp_mode`.
+#[test]
+fn replay_show_my_player() -> ReplayResult<()> {
+    let count = replay(41607, &[], |replayed, _, _| {
+        pb2_game::frame_tail::show_my_player(&replayed.state, &mut replayed.world)
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_show_my_player: {count} samples");
+    Ok(())
+}
+
+/// The simulation timer and the white flash (frame2.js:41628–41650). The
+/// sampler records the flash's `alpha` but not its `visible` accessor:
+/// every write that makes the opacity other than 0 shows it (frame2.js:
+/// 16259–16260, 22336–22337, 27419–27481, 29868–29872, 30821–30827) and
+/// only the fade hides it, with the opacity 0 (41646–41647), so a flash
+/// is taken as shown where its opacity is not 0; a shown flash at 0 ends
+/// the block at 0 as a hidden one does.
+#[test]
+fn replay_measure_simulation() -> ReplayResult<()> {
+    let count = replay(41628, &[], |replayed, clock, _| {
+        pb2_game::frame_tail::measure_simulation(&mut replayed.state, &mut || clock());
+        Some(())
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_measure_simulation: {count} samples");
     Ok(())
 }

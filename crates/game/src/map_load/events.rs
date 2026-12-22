@@ -13,9 +13,15 @@ pub enum MapEvent {
     /// `setTimeout(…, 2000)` (10597–10607): after two seconds, award
     /// badge 23 in multiplayer, or 24 when a custom map is forced.
     BadgeTimer,
-    /// The blood overlays `pb0` to `pb4` are set to the blood mode's frame
-    /// and hidden (20532–20566), then faded out (10664–10665).
-    BloodOverlaysReset,
+    /// The screen edge clip `pb<edge>` goes to a frame of the blood mode
+    /// (frame2.js:20542, 20561); its opacity and visibility are
+    /// [`crate::contact::State::screen_edges`].
+    BloodOverlayFrame {
+        /// The edge, 0 to 4.
+        edge: f64,
+        /// The frame.
+        frame: f64,
+    },
     /// The shape that holds background drawings, `m_shape`, and the front
     /// one are made (10680–10689).
     BackgroundShapesMade,

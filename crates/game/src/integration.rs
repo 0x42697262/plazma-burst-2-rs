@@ -139,6 +139,9 @@ pub struct GunClip {
     pub stat_averange_max: f64,
     /// Least spread, `stat_averange_min`.
     pub stat_averange_min: f64,
+    /// Which crosshair lines the gun shows, `stat_cursor` (`$OMоlН`), set
+    /// by its class (guns.js:49): 0 two lines, 1 the third, 2 the fourth.
+    pub stat_cursor: f64,
     /// Spread lost per tick, `stat_averange_substract`.
     pub stat_averange_substract: f64,
     /// Grenade kind of a grenade (`wep` of `-2`), `nadekind`: 1 frag, 2

@@ -114,30 +114,89 @@ pub(crate) fn parse(level: &Level) -> Result<Vec<XmlElement>, LoadError> {
     Ok(read_xml(&wrapped)?)
 }
 
-/// The blood overlays `pb0` to `pb4`: their frames and visibility, with
-/// the global `i4` as the loop variable.
+/// The screen edges `pb0` to `pb4`: each goes to the blood mode's frame
+/// ([`MapEvent::BloodOverlayFrame`]) and a shown one becomes transparent
+/// and hidden, in [`State::screen_edges`]; in the soft modes the overlay
+/// `pb4` is hidden too. The global `i4` is the loop variable. Without
+/// the clips (`stage.pb0` missing) nothing happens.
 ///
 /// Original: `$HAoТAl`, game/scripts/frame2.js:20532–20566
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
-fn reset_blood_overlays(state: &mut State, input: &LoadInput) {
+fn reset_blood_overlays(state: &mut State, input: &LoadInput, events: &mut Vec<MapEvent>) {
     if !input.has_blood_overlays {
         return;
     }
-    if input.psychoblood_mode == 1.0 || input.psychoblood_mode == 3.0 {
+    let mode = state.hurt_feedback.psychoblood_mode;
+    if mode == 1.0 || mode == 3.0 {
+        let frame = if mode == 3.0 {
+            2.0
+        } else {
+            1.0
+        };
         state.i4 = 0.0;
         while state.i4 < 4.0 {
+            events.push(MapEvent::BloodOverlayFrame {
+                edge: state.i4,
+                frame,
+            });
+            hide_edge(state, state.i4);
             state.i4 += 1.0;
         }
-    } else if input.psychoblood_mode == 2.0 {
+        if let Some(overlay) = state.screen_edges.edges.get_mut(OVERLAY) {
+            overlay.alpha = 0.0;
+            overlay.visible = false;
+        }
+    } else if mode == 2.0 {
         state.i4 = 0.0;
         while state.i4 < 5.0 {
+            hide_edge(state, state.i4);
+            events.push(MapEvent::BloodOverlayFrame {
+                edge: state.i4,
+                frame: mode,
+            });
             state.i4 += 1.0;
         }
     }
 }
 
+/// The overlay clip `pb4`.
+///
+/// Original: literal in `$HAoТAl`, game/scripts/frame2.js:20550–20551
+const OVERLAY: usize = 4;
+
+/// `if(edge.visible){edge.alpha=0; edge.visible=false;}`.
+///
+/// Original: `$HAoТAl`, game/scripts/frame2.js:20543–20547
+fn hide_edge(state: &mut State, index: f64) {
+    let edge = crate::atom::slot(index).and_then(|at| state.screen_edges.edges.get_mut(at));
+    if let Some(edge) = edge.filter(|edge| edge.visible) {
+        edge.alpha = 0.0;
+        edge.visible = false;
+    }
+}
+
+/// `stage["pb"+i].alpha=0` for the five edges.
+///
+/// # Errors
+/// [`LoadError::Thrown`] without the clips, whose `alpha` the original
+/// sets on `undefined`.
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:10664–10665
+fn fade_edges(state: &mut State, input: &LoadInput) -> Result<(), LoadError> {
+    if !input.has_blood_overlays {
+        return Err(LoadError::Thrown(10665));
+    }
+    for edge in &mut state.screen_edges.edges {
+        edge.alpha = 0.0;
+    }
+    Ok(())
+}
+
 /// The blood overlays, the counters, the background shapes and the
 /// deadline; returns the deadline `$TcAТсA`.
+///
+/// # Errors
+/// As `fade_edges`.
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:10635–10695
 pub(crate) fn prepare(
@@ -146,9 +205,9 @@ pub(crate) fn prepare(
     input: &LoadInput,
     date_now: &mut dyn FnMut() -> f64,
     events: &mut Vec<MapEvent>,
-) -> f64 {
-    reset_blood_overlays(state, input);
-    events.push(MapEvent::BloodOverlaysReset);
+) -> Result<f64, LoadError> {
+    reset_blood_overlays(state, input, events);
+    fade_edges(state, input)?;
     state.boxestotal = 0.0;
     state.doorstotal = 0.0;
     state.regionstotal = 0.0;
@@ -163,7 +222,7 @@ pub(crate) fn prepare(
     } else {
         DEADLINE_SECONDS.1
     };
-    started + seconds * 1000.0
+    Ok(started + seconds * 1000.0)
 }
 
 /// `$р1оOAT`: throw once `Date.now()` passes the deadline, closing the

@@ -26,7 +26,7 @@ pub(crate) fn onmade_phsc_aug(gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_vehminigun";
-    record.stat_cursor = 0.0;
+    gun.clip.stat_cursor = 0.0;
     record.len1 = 0.0;
     record.len2 = 30.0;
     record.size1 = 7.0;
@@ -57,7 +57,7 @@ pub(crate) fn onmade_phsc_plasma_shotgun(gun: &mut Gun, record: &mut GunRecord) 
     gun.stat_class = 5.0;
     gun.has_sound = true;
     record.sou = "wea_plasma_shotgun";
-    record.stat_cursor = 1.0;
+    gun.clip.stat_cursor = 1.0;
     record.len1 = 0.0;
     record.len2 = 25.0;
     record.size1 = 9.0;
@@ -88,7 +88,7 @@ pub(crate) fn onmade_phsc_android_shotgun(gun: &mut Gun, record: &mut GunRecord)
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_android_shotgun";
-    record.stat_cursor = 1.0;
+    gun.clip.stat_cursor = 1.0;
     record.len1 = 0.0;
     record.len2 = 30.0;
     record.size1 = 7.0;
@@ -119,7 +119,7 @@ pub(crate) fn onmade_phsc_ph01(gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_ph01";
-    record.stat_cursor = 0.0;
+    gun.clip.stat_cursor = 0.0;
     record.len1 = 0.0;
     record.len2 = 40.0;
     record.size1 = 7.0;
@@ -150,7 +150,7 @@ pub(crate) fn onmade_phsc_ph01b(gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_ph01";
-    record.stat_cursor = 0.0;
+    gun.clip.stat_cursor = 0.0;
     record.len1 = 0.0;
     record.len2 = 40.0;
     record.size1 = 7.0;
@@ -181,7 +181,7 @@ pub(crate) fn onmade_ditzy_energy_rifle(state: &State, gun: &mut Gun, record: &m
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_ditzy_energy_rifle";
-    record.stat_cursor = 2.0;
+    gun.clip.stat_cursor = 2.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
     if !state.mp_mode {
@@ -230,7 +230,7 @@ pub(crate) fn onmade_ditzy_cs_ik(state: &State, gun: &mut Gun, record: &mut GunR
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_ditzy_cs_ik";
-    record.stat_cursor = 0.0;
+    gun.clip.stat_cursor = 0.0;
     record.len1 = 0.0;
     record.len2 = 30.0;
     record.size1 = 8.0;
@@ -278,7 +278,7 @@ pub(crate) fn onmade_ditzy_cs_ik2(state: &State, gun: &mut Gun, record: &mut Gun
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_ditzy_cs_ik2";
-    record.stat_cursor = 0.0;
+    gun.clip.stat_cursor = 0.0;
     record.len1 = 0.0;
     record.len2 = 30.0;
     record.size1 = 8.0;
@@ -328,7 +328,7 @@ pub(crate) fn onmade_ditzy_focus_beam(gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 2.0;
     gun.has_sound = true;
     record.sou = "beam5";
-    record.stat_cursor = 2.0;
+    gun.clip.stat_cursor = 2.0;
     gun.knockback_multiplier = 0.0;
     gun.recoil_multiplier = 0.0;
     record.cost = 2500.0;

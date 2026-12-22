@@ -47,8 +47,6 @@ pub struct GunRecord {
     pub size1: f64,
     /// `size2` (Flash name, `$р0еТIТ`): the rear atom's radius.
     pub size2: f64,
-    /// `stat_cursor` (`$OMоlН`): the cursor of the gun.
-    pub stat_cursor: f64,
     /// `cost` (Flash name, `$IТpAо`): the gun's price in the shop.
     pub cost: f64,
     /// `costupg` (Flash name, `$MoOMрo`): the price of an upgrade.

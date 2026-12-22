@@ -26,7 +26,7 @@ pub(crate) fn onmade_gun_apistol(state: &State, gun: &mut Gun, record: &mut GunR
     gun.stat_class = 2.0;
     gun.has_sound = true;
     record.sou = "wea_apistol";
-    record.stat_cursor = 2.0;
+    gun.clip.stat_cursor = 2.0;
     record.cost = 600.0;
     record.costupg = 250.0;
     if !state.mp_mode {
@@ -75,7 +75,7 @@ pub(crate) fn onmade_gun_arifle(state: &State, gun: &mut Gun, record: &mut GunRe
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_rifle_alt";
-    record.stat_cursor = 0.0;
+    gun.clip.stat_cursor = 0.0;
     if !state.mp_mode {
         if gun.clip.upg == 0.0 {
             gun.stat_averange *= 1.5;
@@ -124,7 +124,7 @@ pub(crate) fn onmade_gun_arifle2(state: &State, gun: &mut Gun, record: &mut GunR
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_shotgun_alt";
-    record.stat_cursor = 0.0;
+    gun.clip.stat_cursor = 0.0;
     if !state.mp_mode {
         if gun.clip.upg == 0.0 {
             gun.stat_averange *= 1.5;
@@ -173,7 +173,7 @@ pub(crate) fn onmade_gun_vgun(state: &State, gun: &mut Gun, record: &mut GunReco
     gun.stat_class = 6.0;
     gun.has_sound = true;
     record.sou = "robo_bug_launch";
-    record.stat_cursor = 1.0;
+    gun.clip.stat_cursor = 1.0;
     record.len1 = 0.0;
     record.len2 = 25.0;
     record.size1 = 9.0;
@@ -218,7 +218,7 @@ pub(crate) fn onmade_gun_bfg(state: &State, gun: &mut Gun, record: &mut GunRecor
     gun.stat_class = 5.0;
     gun.has_sound = true;
     record.sou = "wea_evil_shot";
-    record.stat_cursor = 1.0;
+    gun.clip.stat_cursor = 1.0;
     record.len1 = 0.0;
     record.len2 = 25.0;
     record.size1 = 9.0;
@@ -267,7 +267,7 @@ pub(crate) fn onmade_gun_plasmacannon(state: &State, gun: &mut Gun, record: &mut
     gun.stat_class = 0.0;
     gun.has_sound = true;
     record.sou = "wea_energy";
-    record.stat_cursor = 0.0;
+    gun.clip.stat_cursor = 0.0;
     record.len1 = 0.0;
     record.len2 = 20.0;
     record.size1 = 9.0;
@@ -319,7 +319,7 @@ pub(crate) fn onmade_gun_sharkgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.stat_class = 0.0;
     gun.has_sound = false;
     record.sou = "";
-    record.stat_cursor = 0.0;
+    gun.clip.stat_cursor = 0.0;
     record.cost = 500.0;
     record.costupg = 0.0;
     record.len1 = 0.0;

@@ -502,8 +502,6 @@ pub struct Level {
     /// `near_box_bsp`'s grid was made: `near_box_bsp_stepsize` and the
     /// cell counts are in [`crate::spatial::SpatialIndex`].
     pub grid_made: bool,
-    /// `pb0` to `pb4` were faded out (10664–10665).
-    pub blood_overlays_hidden: bool,
     /// `$рloоl`: the name the interface gives water (`watertitle`,
     /// frame2.js:11964).
     pub water_title: String,
