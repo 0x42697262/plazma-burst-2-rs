@@ -52,6 +52,12 @@ export function sampleValues(args, globals, properties, inherited = false) {
       // its closure keeps (game/scripts/frame2.js:8864–8867): read it.
       if (key === "picken_by" && descriptor && typeof descriptor.get === "function")
         fields.push([key, encode(descriptor.get.call(value))]);
+      // TrackNaNProperty (game/scripts/libs/tools.js:331–355) turns a
+      // projectile's x, y, nx, ny and more into accessors whose getter
+      // only returns the value its closure keeps: read it.
+      else if (descriptor && typeof descriptor.get === "function" &&
+        /^\(\)=>\s*\{\s*return v;\s*\}$/.test(descriptor.get.toString()))
+        fields.push([key, encode(descriptor.get.call(value))]);
       else if (descriptor && "value" in descriptor)
         fields.push([key, encode(descriptor.value)]);
     }

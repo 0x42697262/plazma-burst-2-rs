@@ -62,7 +62,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         pool) scene_run pool pool entry $((rate * 9 / 2 > 180 ? 180 : rate * 9 / 2)) ;;
         barrel) scene_run barrel barrel walk "$duration" ;;
         barrel_break) scene_run barrel_break barrel_break blade 42 ;;
-        fire | fire_shotgun | fire_gl | fire_rl | fire_plasma) scene_run "$scene" "$scene" blade 42 ;;
+        fire | fire_shotgun | fire_gl | fire_rl | fire_plasma | bullet_rail | bullet_water) scene_run "$scene" "$scene" blade 42 ;;
         fire_heal) scene_run fire_heal fire_heal blade 30 ;;
         flare) scene_run flare flare walk "$duration" ;;
         *) exit 2 ;;

@@ -6,6 +6,11 @@ import { serialize } from "node:v8";
 import { gzipSync } from "node:zlib";
 
 const capacity = 200;
+/**
+ * Lines whose samples also record the Math.random count and, at the exit,
+ * the draws since the entry (recordDraws): bullet_logic (frame2.js:28390).
+ */
+const drawRecorded = new Set([28390]);
 
 /** Keep the first invocation and a deterministic reservoir over subsequent calls. */
 export function sampleSlot(ordinal: number) {
@@ -179,6 +184,7 @@ export async function watchFunctions(session: CDPSession, output: string) {
       returnByValue: true, timeout: 3000,
     });
     if (result.exceptionDetails) throw Error("Unreadable values at " + plan.line);
+    if (drawRecorded.has(plan.line)) await recordDraws(frame, result.result.value, entry ? null : current.input);
     if (entry) current.input = result.result.value;
     if (finished) {
       let returned = sampleValues([undefined], [], []);
@@ -189,6 +195,33 @@ export async function watchFunctions(session: CDPSession, output: string) {
         returnLine: frame.location.lineNumber + 1,
       };
     }
+  }
+
+  /**
+   * The Math.random count at a sample of a line in drawRecorded and, at
+   * its exit, the draws since its entry with their sites (sample.ts
+   * observe), which no trace tick can attribute to a call: bullet_logic's
+   * callees draw at the same sites as the physics before it and the
+   * PlayerLogic after it. `null` where the page does not observe draws.
+   */
+  async function recordDraws(frame, sample, input) {
+    const counted = await session.send("Debugger.evaluateOnCallFrame", {
+      callFrameId: frame.callFrameId, throwOnSideEffect: true, returnByValue: true, timeout: 3000,
+      expression: `typeof Math.random.count === "function" ? Math.random.count() : null`,
+    });
+    sample.draw_count = counted.exceptionDetails ? null : counted.result.value;
+    if (!input) return;
+    const taken = typeof input.draw_count === "number" && typeof sample.draw_count === "number"
+      ? sample.draw_count - input.draw_count : null;
+    if (taken === null) {
+      sample.draws = null;
+      return;
+    }
+    const recent = await session.send("Debugger.evaluateOnCallFrame", {
+      callFrameId: frame.callFrameId, throwOnSideEffect: true, returnByValue: true, timeout: 3000,
+      expression: `(() => { try { return Math.random.recent(${taken}); } catch { return null; } })()`,
+    });
+    sample.draws = recent.exceptionDetails ? null : recent.result.value;
   }
 
   session.on("Debugger.paused", paused);

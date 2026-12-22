@@ -119,7 +119,7 @@ pub fn physics_explosion(
     center: (f64, f64),
     strength: (f64, f64, f64),
     by: f64,
-    source: &'static str,
+    source: impl Into<crate::last_shot_by_gun::LastShotByGun>,
     date_now: f64,
 ) -> Option<()> {
     let (horizontal, vertical) = center;

@@ -254,6 +254,37 @@ pub enum Sound {
     Barrel2,
     /// Sound class `explode_underwater`, game/scripts/sounds.js:424.
     ExplodeUnderwater,
+    /// Sound class `grenade_act` (`$lOМclI`), game/scripts/sounds.js:422.
+    GrenadeAct,
+    /// Sound class `portnade_act2` (`$AHMpТM`), game/scripts/sounds.js:109.
+    PortnadeAct2,
+    /// Sound class `shnade_act` (`$IОMHcА`), game/scripts/sounds.js:111.
+    ShnadeAct,
+    /// Sound class `shnade_explode` (`$ТeоеHp`), game/scripts/sounds.js:112.
+    ShnadeExplode,
+    /// Sound class `shnade_hit` (`$lMMеМo`), game/scripts/sounds.js:113.
+    ShnadeHit,
+    /// Sound class `shnade_hit_low` (`$1OсpIO`), game/scripts/sounds.js:114.
+    ShnadeHitLow,
+    /// Sound class `shnade_offline` (`$сTclM`), game/scripts/sounds.js:115,
+    /// at half volume (116).
+    ShnadeOffline,
+    /// Sound class `metal_hit` (`$о1А0M`), game/scripts/sounds.js:290.
+    MetalHit,
+    /// Sound class `blood_hit_sword` (`$IсlMр`), game/scripts/sounds.js:281.
+    BloodHitSword,
+    /// Sound class `blood_hit` (`$TсAMT`), game/scripts/sounds.js:280.
+    BloodHit,
+    /// Sound class `bounce_bullet` (`$МA1Alр`), game/scripts/sounds.js:118.
+    BounceBullet,
+    /// Sound class `explode_bfg` (`$AIlНTT`), game/scripts/sounds.js:341.
+    ExplodeBfg,
+    /// Sound class `plasma_explosion` (`$сAсНoe`), game/scripts/sounds.js:425.
+    PlasmaExplosion,
+    /// Sound class `robo_bug_jump` (`$АА0еНc`), game/scripts/sounds.js:25.
+    RoboBugJump,
+    /// Sound class `portnade_explode` (`$НОolОМ`), game/scripts/sounds.js:108.
+    PortnadeExplode,
 }
 
 /// A display change of `hurt_nopain` (frame2.js:16273–16655) to the part
@@ -697,6 +728,8 @@ pub enum Event {
     /// What the main timeline's frame change shows, plays or asks of the
     /// page (game/scripts/flash.js:3423–3559 and its callees).
     Screen(crate::main_timeline::events::ScreenEvent),
+    /// A display, sound or network call of `bullet_logic`.
+    Bullet(crate::bullet_logic::events::BulletEvent),
 }
 
 /// Output log retained by the caller across contacts.
@@ -1884,6 +1917,8 @@ pub struct State {
     pub shnades_total: f64,
     /// Shield grenades, `shnades`.
     pub shnades: Vec<Shnade>,
+    /// The globals only `bullet_logic` and its callees use.
+    pub bullet_logic: crate::bullet_logic::globals::BulletGlobals,
     /// The red screen edges `stage["pb"+n]`.
     pub screen_edges: crate::screen_edges::ScreenEdges,
     /// The cursor clip `myCursor` and its crosshair lines.
@@ -1913,6 +1948,68 @@ pub struct State {
     pub frame_close: crate::frame_close::FrameClose,
     /// The globals of the main timeline's frame change and its callees.
     pub main_timeline: crate::main_timeline::MainTimeline,
+    /// Damage the local player made, `$АTсре`, Flash `FUN_DAMAGE_MADE`:
+    /// 0 where it is declared (frame2.js:43632).
+    pub fun_damage_made: f64,
+    /// Damage the local player took, `$I0рce`, Flash `FUN_DAMAGE_TAKEN`:
+    /// 0 where it is declared (frame2.js:43634).
+    pub fun_damage_taken: f64,
+    /// Headshots the local player made, `$р0ТoI`, Flash
+    /// `FUN_HEADSHOTS_MADE`: 0 where it is declared (frame2.js:43633).
+    pub fun_headshots_made: f64,
+    /// Projectiles of the local player that hit, `$poTMc`, Flash
+    /// `FUN_NICE_BULLETS`: 0 where it is declared (frame2.js:43628).
+    pub fun_nice_bullets: f64,
+    /// `$НАоoO`, Flash `weapon_penetration_factor`: how far a bullet
+    /// goes through a wall (frame2.js:29439–29441); 0 where it is declared
+    /// (frame2.js:4663), 1 at each level start (frame18.js:49), set by a
+    /// trigger action (actions.js:1982).
+    pub weapon_penetration_factor: f64,
+    /// `$MppHI`, Flash `TRIGGER_PROJECTILE_POWER`: the power of the
+    /// projectile that runs a door's `onshot` trigger (frame2.js:29311);
+    /// -1 where it is declared (frame2.js:368), read by trigger actions
+    /// (actions.js:3285, 3292).
+    pub trigger_projectile_power: f64,
+    /// `possible_bullet_data` (`$MOI1А`, frame2.js:31429): where other
+    /// players' projectiles were in the last 3 seconds, filled by
+    /// `register_possible_bullet` (31543–31574) and read by
+    /// `is_bullet_here_possible` (32273–32290); emptied at each level
+    /// start (frame18.js:92).
+    pub possible_bullet_data: Vec<PossibleBullet>,
+    /// The global `mcc` (`$Т0TpА`, frame2.js:1005): the character a
+    /// teleport grenade moves (frame2.js:30875); `None` until set.
+    pub mcc: Option<Subject>,
+    /// Loop variable `a_int` (`$АeМАН`, frame2.js:1003) of the flare loops
+    /// of `$О1ОOA` and `$TTОpс` (frame2.js:10236, 10253, 15888).
+    pub a_int: f64,
+    /// `optimalupd` (`$АelееO`): the light map is redrawn when a lamp
+    /// breaks; `true` where it is declared (frame2.js:10149) and at each
+    /// level load (10561), `false` once a redraw took too long (10212) or
+    /// with light physics (10215–10216); a [`State::default`] has it
+    /// `false`.
+    pub optimalupd: bool,
+    /// `naive_hit_confirmation` (`$НccрМ`): the server takes every hit;
+    /// `false` where it is declared (frame2.js:375) and at each level
+    /// start (frame18.js:69), `true` when the map loader finds a mark
+    /// named `naive_hit_confirmation` (frame2.js:12070–12072); read by
+    /// `is_bullet_here_possible` (32195).
+    pub naive_hit_confirmation: bool,
+}
+
+/// One entry of [`State::possible_bullet_data`]: `{x, y, currentFrame,
+/// master, timer}` (frame2.js:31564–31572).
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct PossibleBullet {
+    /// The projectile's `x`.
+    pub position_horizontal: f64,
+    /// The projectile's `y`.
+    pub position_vertical: f64,
+    /// The projectile's `currentFrame`.
+    pub current_frame: f64,
+    /// The projectile's owner, `master`.
+    pub master: f64,
+    /// `getTimer()` when it was registered.
+    pub timer: f64,
 }
 
 /// A shield grenade's fields that an explosion reads.
@@ -1926,6 +2023,9 @@ pub struct Shnade {
     pub position_vertical: f64,
     /// Radius of the shield, `radius`.
     pub radius: f64,
+    /// Index of the grenade projectile that made the shield, `parentish`
+    /// (frame2.js:28897).
+    pub parentish: f64,
 }
 
 impl State {

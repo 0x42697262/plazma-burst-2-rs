@@ -429,5 +429,17 @@
   "frame2.js:703:0": {
     "translated": "crates/game/src/map_load/second_pass.rs::int",
     "function_checked": "replay_load_map (28 maps at frame2.js:12664, the char attribute of each character)"
+  },
+  "frame2.js:28390:0": {
+    "dead_candidate": "branch only: at 28495 rx is set undefined before 28525, so the dist2_d test at 28526-28527 never runs, and $сI0рp!=-2 at 28524 is always true; if(homing_speed<1) at 30243-30244 after Math.max(25,...); the empty else at 30128-30132; the door side test if(i3==3) at 29269, as i3 runs 0-3; the vehicle loops compare i4 with mp_myid instead of 0 (29628, 29671); every line translated (28390-31026) but exec_trigger $pАTIТ (actions.js:47) at 29312, where bullet_logic returns None"
+  },
+  "frame2.js:32350:0": {
+    "dead_candidate": "branch only: if(v<0) throw at 32526-32527, v is at least 0.01 there; the retry through $ТMО1e at 32403-32413, since is_bullet_here_possible returns true outside multiplayer; it returns None there, as crate::respawn has no timeout for it"
+  },
+  "frame2.js:28307:0": {
+    "dead_candidate": "branch only: the door branch (28321-28331) tests the attachment's own x, y, w, h, tox and toy, which no script writes, so it wakes no atom; door_logic calls it over an empty list, since the attachments' resolution (12957-12991) is not translated"
+  },
+  "frame2.js:18153:0": {
+    "dead_candidate": "branch only: the retry under globalThis.$НHНlcH at 18192-18206, a global no script writes"
   }
 }

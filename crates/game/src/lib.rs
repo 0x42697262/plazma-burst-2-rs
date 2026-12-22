@@ -245,6 +245,9 @@ pub mod effects_logic;
 pub mod door_logic;
 
 #[cfg(feature = "physics")]
+pub mod bullet_logic;
+
+#[cfg(feature = "physics")]
 pub mod hint;
 
 #[cfg(feature = "physics")]

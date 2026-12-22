@@ -129,8 +129,12 @@ pub struct FrameInput {
 ///   [`var_change_prevent_end`]);
 /// - the lag display of multiplayer, 38354–38389;
 /// - in `door_logic` ([`crate::door_logic::door_logic`]), a door's
-///   trigger and the attachments routine `$оМoОНI` (28307–28385);
-/// - a visible projectile in `bullet_logic`, 28398–31023;
+///   trigger and, for a level with attachments, their resolution after
+///   loading (12957–12991);
+/// - in `bullet_logic` ([`crate::bullet_logic::bullet_logic`]), a
+///   door's `onshot` trigger (`exec_trigger`, called at 29312) and the
+///   retry of a refused hit in `apply_limb_damage_to_player`
+///   (32403–32413);
 /// - in `effects_logic` ([`crate::effects_logic::effects_logic`]), an
 ///   effect clip whose frame count the sprite sheets give;
 /// - in the vehicle loop ([`crate::vehicle::update_vehicles`]), the health
@@ -385,7 +389,7 @@ fn step_world(
     update_atom_path_cache(state, world, clock())?;
     crate::door_logic::door_logic(state, world, level, events, frame_time)?;
     animate_region_buttons(state, world, events)?;
-    bullet_logic(state, world)?;
+    crate::bullet_logic::bullet_logic(state, world, level, events, frame_time, clock)?;
     player_logic(state, world, events, clock(), frame_time)?;
     crate::flakes::think_of_flakes(state, &world.water)?;
     crate::effects_logic::effects_logic(state, world, events, frame_time)
@@ -554,29 +558,6 @@ fn animate_region_buttons(state: &mut State, world: &World, events: &mut Events)
             events.push(Event::AnimateRegionButton(state.i2, state.gspeed));
         }
         state.i2 += 1.0;
-    }
-    Some(())
-}
-
-/// Move each visible projectile.
-///
-/// Original: `$еНcОсI`, game/scripts/frame2.js:28390–28397
-/// Original: end of `$еНcОсI`, game/scripts/frame2.js:31024–31026
-/// Flash: `BulletLogic`
-///
-/// # Incomplete
-/// The body for a visible projectile, frame2.js:28398–31023, is not
-/// translated: where one is visible this returns `None`.
-#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
-fn bullet_logic(state: &State, world: &World) -> Option<()> {
-    let mut projectile = 0.0;
-    while projectile <= state.pulsmax {
-        if let Some(Some(slot_projectile)) = world.puls.get(slot(projectile)?) {
-            if slot_projectile.visible {
-                return None;
-            }
-        }
-        projectile += 1.0;
     }
     Some(())
 }
