@@ -32,7 +32,7 @@
         },
         {
           "what": "A CI check fails on any original line inside a translated function that is neither cited nor declared incomplete",
-          "done": false
+          "done": true
         },
         {
           "what": "The whole tick replays bit for bit on every captured scene (replay_on_enter_frame, not ignored)",
@@ -40,7 +40,7 @@
         },
         {
           "what": "The desktop app runs a map on crates/game, with the original's input handlers",
-          "done": false
+          "done": true
         },
         {
           "what": "crates/sim is removed",

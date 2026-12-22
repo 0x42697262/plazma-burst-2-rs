@@ -106,7 +106,7 @@ pub fn explosion_sound(
 /// and speed. `date_now` is `getTimer()` during the call. `None` where
 /// the push returns `None` or a draw is missing.
 ///
-/// Original: `$рM1lМ`, game/scripts/frame2.js:17490–17532
+/// Original: `$рM1lМ`, game/scripts/frame2.js:17490–17543
 /// Flash: `PhysicsExplosion`, `flash/pb2_re34_fla/MainTimeline.as:16798`
 #[expect(
     clippy::too_many_arguments,

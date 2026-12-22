@@ -216,6 +216,7 @@ pub struct LoadInput {
 /// original's, and are returned.
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:10515–10516
+/// Original: `return true` of `$ееААT`, game/scripts/frame2.js:14564
 /// Flash: `LoadMap`, `flash/pb2_re34_fla/MainTimeline.as:12238`
 pub fn load_map(
     state: &mut State,

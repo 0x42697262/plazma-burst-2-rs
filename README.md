@@ -27,6 +27,27 @@ Z toggles slow motion. Page Up enables it and Page Down cancels it.
 R resets and Escape exits. F1–F3 select 20, 30 and 60 Hz. F4 switches physics
 quality and restarts. Losing focus releases held inputs and pauses the clock.
 
+### On the translated game
+
+The `game` feature runs the window on `pb2_game`, the statement-by-statement
+translation, instead of the fitted `pb2_sim`. `PB2_MAP` names a map file;
+without it, campaign level 25 (`maps/campaign/c24a.map`) loads.
+
+```sh
+cargo run --locked --release -p pb2_desktop --features game -- "$PB2_ASSETS"
+PB2_MAP=maps/test/barrel.xml cargo run --locked --release -p pb2_desktop --features game -- "$PB2_ASSETS"
+```
+
+Walls, doors, water, every atom and constraint (characters, barrels,
+vehicles) and the guns are drawn from the game's state. The keys are the
+original's: A/D or the arrows walk, W, Up or Space jump, S or Down crouch,
+X goes limp, Z toggles slow motion (Page Up and Page Down start and end
+it), C takes a kinetic target, E picks up, V grabs, Shift and the left
+button fire at the pointer. Ticks run at the page's tick times, 20 per
+second as declared; F1–F3 choose 20, 30 or 60. Where a tick reaches code
+that is not translated yet, the game stops and the window shows
+"stopped at <file>:<line>". Escape exits.
+
 The desktop adapter presents sprites with winit and pixels and uses Kira
 for footsteps and blade sounds. Movement remains available if audio
 initialization fails. Use the local asset test to exercise motion and

@@ -1,5 +1,7 @@
 #[cfg(feature = "debug-views")]
 mod debug;
+#[cfg(feature = "game")]
+mod game;
 mod media;
 mod overlay;
 #[cfg(feature = "debug-views")]
@@ -690,8 +692,23 @@ impl ApplicationHandler for Game {
     }
 }
 
+/// The window on the translated game.
+#[cfg(feature = "game")]
+fn run_game(settings: &Settings) -> Result<(), String> {
+    crate::desktop::game::run(settings)
+}
+
+/// Without the `game` feature there is no translated game to run.
+#[cfg(not(feature = "game"))]
+fn run_game(_settings: &Settings) -> Result<(), String> {
+    Err("The translated game requires the game feature".into())
+}
+
 pub(super) fn run() -> Result<(), String> {
     let settings = Settings::load()?;
+    if cfg!(feature = "game") {
+        return run_game(&settings);
+    }
     let root = &settings.assets;
     let assets = Assets::load(root)?;
     let audio = match &settings.frame {

@@ -55,7 +55,7 @@ const FOLLOWING_TEXT: f64 = 6.0;
 /// spawn text sets its own (frame2.js:6508–6511), so the `else 8;`
 /// branch (33022–33023), a bare number, is never reached.
 ///
-/// Original: `AssembleEffectMovieClip`, game/scripts/spritesheets.js:459–462
+/// Original: block in `AssembleEffectMovieClip`, game/scripts/spritesheets.js:459–462
 const HAS_ON_END_REACHED: bool = true;
 
 /// Share of its speed a drop keeps per tick in water, and the share of

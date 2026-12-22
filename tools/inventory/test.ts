@@ -87,3 +87,23 @@ test("checklist includes anonymous and bundled functions with distinct positions
   assert.ok(functions.some((entry) => entry.file === "libs/socket.io.min.js"));
   assert.equal(checklist(), readFileSync("checklist/functions.tsv", "utf8"));
 });
+
+test("gaps reads doc blocks and leaves the translated list out of # Incomplete", async () => {
+  const { docBlocks, incompleteSection } = await import("#inventory/gaps");
+  const blocks = docBlocks("/// First\n/// Original: `f`, game/scripts/frame2.js:10–20\nfn f() {}\n//! Crate\n");
+  assert.deepEqual(blocks, ["First\nOriginal: `f`, game/scripts/frame2.js:10–20", "Crate"]);
+  const section = incompleteSection("Load.\n\n# Incomplete\nTranslated: frame2.js:10–20, every block. Not translated: 14 and 16–17.\n\n# Errors\n99");
+  assert.ok(!section.includes("10–20"));
+  assert.ok(section.includes("16–17"));
+  assert.ok(!section.includes("99"));
+});
+
+test("gaps reads every range and single line of a cited list", async () => {
+  const { citations } = await import("#inventory/gaps");
+  const lines = (text: string) => citations(text).map((entry) => [entry.description, entry.start, entry.end]);
+  assert.deepEqual(lines("Original: game/scripts/frame2.js:4785 and 4783"), [["", 4785, 4785], ["", 4783, 4783]]);
+  assert.deepEqual(lines("Original: block in `f`, game/scripts/frame2.js:10–12,\n30, 41 and 50–52\nNext"), [
+    ["block in `f`", 10, 12], ["block in `f`", 30, 30], ["block in `f`", 41, 41], ["block in `f`", 50, 52],
+  ]);
+  assert.deepEqual(lines("Original: `f`, game/scripts/frame2.js:10–20, 12 calls"), [["`f`", 10, 20]]);
+});

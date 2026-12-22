@@ -38,5 +38,6 @@ pb2_asset_import = { path = "crates/asset_import", default-features = false }
 png = "0.17"
 serde_json = { version = "1", features = ["float_roundtrip"] }
 pb2_sim = { path = "crates/sim", default-features = false }
+pb2_game = { path = "crates/game", default-features = false }
 tiny-skia = "0.11"
 num-traits = "0.2"
