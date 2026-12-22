@@ -106,7 +106,7 @@ Scripts with the most translated lines first; the rest are not started.
 | `?` | `` frame2.js:8868–8981 | gun_callees::picken_by_moves_the_ownership (hand-built; the setter's closure is not recorded) |
 | `?` | `$орООр` frame2.js:9062–9075 | replay_guns (81 snapshots of the gun loop) |
 | `?` | `$0TlIcM` frame2.js:9077–9085 | replay_guns (1 reload), gun_callees::finish_reload_runs_the_looped_script (hand-built) |
-| `add_near_box_bsp` | `$0cоAHo` frame2.js:10299–10344 | replay_load_map (every box of 11 maps, through load_map) |
+| `add_near_box_bsp` | `$0cоAHo` frame2.js:10299–10344 | replay_load_map (every box of the 36 test maps and c24a, through load_map) |
 | `get_near_box_bsp_at` | `$о001lO` frame2.js:10348–10408 | replay_get_near_box_bsp_at (11 snapshots) |
 | `?` | `$HpAlоН` frame2.js:14734–14740 | replay_load_map (c24a: 2 trigger actions, through load_map) |
 | `pick_up_gun` | `$cTоpeо` frame2.js:15018–15125 | replay_guns (81 snapshots of the gun loop; 3 pickups, 2 by the player and 1 by a bot) |
@@ -124,7 +124,7 @@ Scripts with the most translated lines first; the rest are not started.
 | `p_alert` | `$TMOср` frame2.js:17934–17954 | replay_update_fire (22 shots), replay_p_alert (34 snapshots) |
 | `update_atom_path_cache` | `$IАрlсl` frame2.js:18019–18052 | replay_update_atom_path_cache (81 snapshots) |
 | `trace_line` | `$МАрМcl` frame2.js:18745–18933 | replay_trace_line (2 snapshots) |
-| `trace_line_no_doors` | `$OM1МеА` frame2.js:19154–19241 | replay_load_map (four corner traces per box of 11 maps, through load_map) |
+| `trace_line_no_doors` | `$OM1МеА` frame2.js:19154–19241 | replay_load_map (four corner traces per box of the 36 test maps and c24a, through load_map) |
 | `check_cross_simple` | `$AOIoTO` frame2.js:19551–19569 | replay_check_cross_simple (202 snapshots) |
 | `check_cross_simple_opti` | `$oе1AеН` frame2.js:19570–19602 | frame_callees::check_cross_simple_opti_tests_the_boxes_first (hand-built; no captured scene reaches it) |
 | `trace_point_no_ragdolls` | `$0oеcН` frame2.js:19660–19678 | replay_trace_point_no_ragdolls (453 snapshots) |
@@ -143,5 +143,5 @@ Scripts with the most translated lines first; the rest are not started.
 | `apply_recoil` | `$MAНрOA` frame2.js:31646–31686 | replay_update_fire (22 shots) |
 | `shoot_bullet` | `$I0cAoс` frame2.js:31688–32050 | replay_update_fire (22 shots; pistol, shotgun, grenade launcher, rocket launcher, plasma gun) |
 | `player_logic` | `$0Мpеol` frame2.js:33269–37846 | replay_player_logic (1081 snapshots; skipped: 43 with draws the trace does not attribute, 102 without a clock; the untranslated trigger runner is reached by none) |
-| `?` | `constructor` libs/xml.js:10–140 | replay_map_xml (every element of the captured maps, key by key) |
+| `?` | `constructor` libs/xml.js:10–140 | replay_map_xml (every element of the 36 test maps and c24a, key by key) |
 | `?` | `$сOAМpO` libs/xml.js:171–178 | replay_map_xml (c24a, packed) |
