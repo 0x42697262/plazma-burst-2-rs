@@ -1,12 +1,15 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { citations, docBlocks } from "#inventory/gaps";
 
 /**
  * Generate `docs/progress.md`: how much of the original game is translated,
  * computed only from evidence in the repository, so it cannot drift.
  *
  * - Lines translated: the union of the original line ranges that Rust doc
- *   comments cite as `Original: <name>, game/scripts/<file>:<start>–<end>`.
+ *   comments cite as `Original: <name>, game/scripts/<file>:<start>–<end>`,
+ *   with every range and single line of a cited list (`citations` in
+ *   `tools/inventory/gaps.ts`).
  * - Checked: checklist rows whose `function_checked` column is filled.
  * - Milestones: `checklist/milestones.json` names the functions each one
  *   needs; a milestone is done when every one of them is checked and every
@@ -23,7 +26,6 @@ const LENGTHS = "checklist/script-lines.json";
 const SCRIPTS = "game/scripts";
 const BUNDLED_LIBRARY = /\.min\.js$|easeljs-NEXT|localforage/u;
 const RUST_ROOT = "crates/game/src";
-const CITATION = /Original: [^\n]*?game\/scripts\/([^:\s]+):(\d+)[–-](\d+)/gu;
 const PERCENT_DIGITS = 1;
 const PERCENT = 100;
 const TOP_FILES = 12;
@@ -62,11 +64,12 @@ function rustFiles(directory: string): string[] {
 function citedLines() {
   const lines = new Map<string, Set<number>>();
   for (const file of rustFiles(RUST_ROOT)) {
-    for (const match of readFileSync(file, "utf8").matchAll(CITATION)) {
-      const [, script, start, end] = match;
-      const set = lines.get(script) ?? new Set<number>();
-      for (let line = Number(start); line <= Number(end); line++) set.add(line);
-      lines.set(script, set);
+    for (const block of docBlocks(readFileSync(file, "utf8"))) {
+      for (const { script, start, end } of citations(block)) {
+        const set = lines.get(script) ?? new Set<number>();
+        for (let line = start; line <= end; line++) set.add(line);
+        lines.set(script, set);
+      }
     }
   }
   return lines;
