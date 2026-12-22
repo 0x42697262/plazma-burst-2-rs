@@ -1,5 +1,4 @@
 use crate::desktop::game::draws::Draws;
-use crate::desktop::game::input::{key_down, key_up};
 use crate::desktop::game::schedule::Schedule;
 use crate::desktop::game::start::load;
 use crate::desktop::game::stop::Stop;
@@ -36,7 +35,16 @@ fn campaign_level_runs() -> Result<(), String> {
     let mut stop = None;
     for tick_index in 0..200 {
         if tick_index == 100 {
-            key_down(&mut game.state, &game.world, 68);
+            let mut events = pb2_game::contact::Events::default();
+            pb2_game::key_handlers::key_down(
+                &mut game.state,
+                &mut game.world,
+                &mut game.level,
+                &mut events,
+                68,
+                &mut || time,
+            )
+            .ok_or("key D")?;
         }
         time += STEP;
         draws.fill(&mut game.state);
@@ -92,24 +100,6 @@ fn test_maps_load_or_stop() -> Result<(), String> {
     }
     assert!(loaded > 0);
     Ok(())
-}
-
-/// A and Left share the movement flag and a release of either clears it,
-/// as `k_up` does; Space sets the jump and its pending press.
-#[test]
-fn keys_write_the_original_globals() {
-    let mut state = pb2_game::contact::State::default();
-    let world = pb2_game::atom::World::default();
-    key_down(&mut state, &world, 65);
-    key_down(&mut state, &world, 37);
-    key_up(&mut state, 65);
-    assert!(!state.key_left);
-    key_down(&mut state, &world, 32);
-    assert!(state.key_up && state.key_up_pending);
-    key_down(&mut state, &world, 88);
-    assert!(state.key_fall);
-    key_up(&mut state, 88);
-    assert!(!state.key_fall);
 }
 
 /// At 20 ticks per second, a frame 10 milliseconds after a tick runs

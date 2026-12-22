@@ -192,7 +192,11 @@ pub enum ScreenEvent {
     /// `globalThis.$1OlHр` becomes the screenshot upload function with its
     /// two locals (frame18.js:1491–1724); it runs when called later.
     DefineScreenshotUpload,
-    /// `JSAudio.UpdateGlobalVolume()` (frame18.js:1751); sound only.
+    /// The pause panel `$сHIlН` shows (`true`, P at frame2.js:27372) or
+    /// hides (27383); display only.
+    PausePanelShown(bool),
+    /// `JSAudio.UpdateGlobalVolume()` (frame18.js:1751, frame2.js:27373,
+    /// 27384); sound only.
     UpdateGlobalVolume,
     /// `HUD.CreateAlertScreen(LAST_ERROR)` (frame18.js:1764) after a level
     /// that did not load; the page's `LAST_ERROR` is then cleared

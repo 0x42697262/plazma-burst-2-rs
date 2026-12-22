@@ -329,3 +329,24 @@ fn held_atom(arm_nade: ScriptValue) -> Option<f64> {
         ScriptValue::Undefined | ScriptValue::Null | ScriptValue::Boolean(_) => None,
     }
 }
+
+/// `$HpООАA(n)`: with no throw running, a local player who lives, has
+/// arms and is not a multiplayer spectator starts throw `n` at phase 0;
+/// returns whether it started. A missing local player is the original's
+/// `TypeError`: `None`.
+///
+/// Original: `$HpООАA`, game/scripts/frame2.js:26079–26101
+#[expect(clippy::float_cmp, reason = "The original compares with `===`")]
+pub fn start_mini_scenario(state: &mut State, world: &World, scenario: f64) -> Option<bool> {
+    let (none, _) = SCENARIO;
+    if state.held_grenade.mini_scenario_cur == none {
+        let player = world.mens.get(slot(state.mp_myid)?)?;
+        if player.dead || player.brk_arms || (state.mp_mode && state.mp_spectator) {
+            return Some(false);
+        }
+        state.held_grenade.mini_scenario_cur = scenario;
+        state.held_grenade.mini_scenario_phase = 0.0;
+        return Some(true);
+    }
+    Some(false)
+}

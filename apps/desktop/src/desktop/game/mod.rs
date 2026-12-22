@@ -6,7 +6,7 @@
 //! [`pb2_game::frame::on_enter_frame`] at the page's tick times
 //! ([`schedule::Schedule`]) with the clock and the random draws supplied
 //! here, and keys and the mouse go through the original's handlers
-//! ([`input`]). Where a tick returns `None`, the game stops and the window
+//! ([`pb2_game::key_handlers`], with the key codes of [`input`]). Where a tick returns `None`, the game stops and the window
 //! shows the original line it reached ([`tick`]); nothing here calls the
 //! fitted simulation `pb2_sim`.
 mod draw;
@@ -24,6 +24,7 @@ use crate::desktop::game::stop::Stop;
 use crate::desktop::media::Assets;
 use crate::desktop::{HEIGHT, WIDTH, overlay};
 use num_traits::ToPrimitive;
+use pb2_game::contact::Events;
 use pb2_game::frame::FrameInput;
 use pixels::{Pixels, SurfaceTexture};
 use std::{path::PathBuf, sync::Arc};
@@ -104,10 +105,21 @@ impl Session {
         let (Some(game), Some(code)) = (&mut self.game, input::key_code(key)) else {
             return;
         };
-        if pressed {
-            input::key_down(&mut game.state, &game.world, code);
+        let handled = if pressed {
+            let mut events = Events::default();
+            pb2_game::key_handlers::key_down(
+                &mut game.state,
+                &mut game.world,
+                &mut game.level,
+                &mut events,
+                code,
+                &mut date_now,
+            )
         } else {
-            input::key_up(&mut game.state, code);
+            pb2_game::key_handlers::key_up(&mut game.state, code)
+        };
+        if handled.is_none() {
+            self.stop = Some(Stop::KeyHandler(code));
         }
     }
 
@@ -116,9 +128,9 @@ impl Session {
             return;
         };
         if pressed {
-            input::mouse_down(&mut game.state);
+            pb2_game::key_handlers::mouse_down(&mut game.state);
         } else {
-            input::mouse_up(&mut game.state);
+            pb2_game::key_handlers::mouse_up(&mut game.state);
         }
     }
 
@@ -180,7 +192,7 @@ impl App {
                     down.to_f64().ok_or(RENDER_ERROR)?,
                 );
                 if let Some(game) = &mut self.session.game {
-                    input::mouse_move(&mut game.state);
+                    pb2_game::key_handlers::mouse_move(&mut game.state);
                 }
             }
             WindowEvent::MouseInput {

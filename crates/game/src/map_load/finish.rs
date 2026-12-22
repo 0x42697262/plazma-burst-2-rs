@@ -280,7 +280,7 @@ fn play_sound_full(events: &mut Vec<MapEvent>) {
 /// The frame clock starts: `fps_last` and `fps_now` are now.
 ///
 /// Original: `$poННAо`, game/scripts/frame2.js:14566–14569
-fn start_frame_clock(state: &mut State, date_now: &mut dyn FnMut() -> f64) {
+pub(crate) fn start_frame_clock(state: &mut State, date_now: &mut dyn FnMut() -> f64) {
     let now = date_now();
     state.fps_now = now;
     state.fps_last = now;

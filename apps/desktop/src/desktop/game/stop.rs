@@ -16,6 +16,8 @@ pub(crate) enum Stop {
     FrameChange,
     /// A page timeout returned `None`.
     Timeout,
+    /// The key handler of this key code returned `None`.
+    KeyHandler(u32),
     /// `onEnterFrame` returned `None` in this callee, whose original starts
     /// at this line of this script.
     Frame {
@@ -52,6 +54,12 @@ impl fmt::Display for Stop {
             }
             Self::FrameChange => write!(formatter, "stopped: a frame change is not translated"),
             Self::Timeout => write!(formatter, "stopped: a page timeout is not translated"),
+            Self::KeyHandler(code) => {
+                write!(
+                    formatter,
+                    "stopped: the handler of key {code} is not translated"
+                )
+            }
             Self::Frame {
                 callee,
                 script,

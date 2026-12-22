@@ -80,6 +80,9 @@ pub mod gun_script;
 pub mod heal;
 
 #[cfg(feature = "physics")]
+pub mod key_handlers;
+
+#[cfg(feature = "physics")]
 pub mod shot;
 
 #[cfg(feature = "physics")]

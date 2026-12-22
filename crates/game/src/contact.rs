@@ -1932,6 +1932,18 @@ pub struct State {
     /// A slow motion key is down, so holding it toggles once: the global
     /// `key_alt` (`$eO1Мс`), `false` at a level start (frame18.js:317).
     pub key_alt: bool,
+    /// The gun the local player held before the last weapon switch,
+    /// `last_gun_b4_psi` (`$ТОoc1`): -1 where it is declared
+    /// (frame2.js:4135); Q switches back to it.
+    pub last_gun_b4_psi: f64,
+    /// `$OНАo1`: the weapon slots in the order the local player last chose
+    /// them, at most 20; `[0]` where it is declared (frame2.js:4136),
+    /// kept by `$AeАIр` (4137–4147) and read by Q (27318–27332).
+    pub weapon_slot_order: Vec<f64>,
+    /// The setting `Q_KEY_ACTION`: 1 makes Q go through the last chosen
+    /// slots, anything else swaps with
+    /// [`State::last_gun_b4_psi`] (frame2.js:27308).
+    pub q_key_action: f64,
     /// Position of the cursor clip `myCursor` on the stage.
     pub cursor_position: (f64, f64),
     /// Vehicle the local player grabbed last in multiplayer,

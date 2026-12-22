@@ -28,8 +28,12 @@ const SALT_RANGE: f64 = 10.0;
 /// read by `gtlt`, `fps_last` and `fps_now`; `vs_salt` takes a random
 /// draw. `None` where no draw is left.
 ///
+/// Without a save, the settings take the defaults they are registered
+/// with; of those this sets the one no declaration gives.
+///
 /// Original: declaration, game/scripts/actions.js:9
 /// Original: declaration, game/scripts/main.js:6
+/// Original: setting `Q_KEY_ACTION` and its default, game/scripts/frame2.js:3012
 pub fn declare_page(
     state: &mut State,
     world: &mut World,
@@ -41,6 +45,7 @@ pub fn declare_page(
     declare_world(state, world, level, clock)?;
     declare_level(state, world, level);
     state.main_debug_mode = false;
+    state.q_key_action = 1.0;
     Some(())
 }
 
@@ -155,7 +160,7 @@ fn declare_settings(state: &mut State, level: &mut Level, clock: &mut dyn FnMut(
 /// The declarations of the world, the physics and the effects.
 ///
 /// Original: declarations, game/scripts/frame2.js:3600, 3650, 4029, 4036, 4042, 4045, 4065, 4067,
-/// 4072, 4078, 4093, 4095, 4100, 4115, 4116, 4117, 4122, 4123, 4125, 4130, 4132, 4149, 4150, 4153,
+/// 4072, 4078, 4093, 4095, 4100, 4115, 4116, 4117, 4122, 4123, 4125, 4130, 4132, 4135, 4136, 4149, 4150, 4153,
 /// 4156, 4157, 4174, 4449, 4451, 4493, 4497, 4526, 4554, 4562, 4563, 4564, 4565, 4566, 4568, 4662,
 /// 4663, 4664, 4665, 4666, 4676, 4677, 4685, 4707, 4708, 4709, 4710, 4712, 4714, 4715, 4716, 4717,
 /// 4718, 4719, 4720, 4721, 4733, 4735, 4736, 4737, 4738, 4740, 4742, 4743, 4744, 4745, 4746, 4747,
@@ -190,6 +195,8 @@ fn declare_world(
     state.c_sim_stress = false;
     state.open_top = true;
     state.system_non_stop = true;
+    state.last_gun_b4_psi = -1.0;
+    state.weapon_slot_order = alloc::vec![0.0];
     state.held_grenade.mini_scenario_cur = -1.0;
     state.held_grenade.mini_scenario_phase = 0.0;
     state.fps_last = clock();
