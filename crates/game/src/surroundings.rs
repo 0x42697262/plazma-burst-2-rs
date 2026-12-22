@@ -6,6 +6,8 @@ use crate::bone::verift_mp;
 use crate::contact::{Events, Hit, Player, State, js_max, js_min};
 use crate::hurt::{DEFAULT_HURT_POWER, hurt};
 use crate::physics::math_abs;
+use crate::player_logic::Center;
+use crate::script_value::ScriptValue;
 
 /// Checkpoint number `verift_mp` receives after the fire block.
 ///
@@ -58,6 +60,7 @@ pub fn update_surroundings(
     events: &mut Events,
     player_index: f64,
     date_now: f64,
+    center: &mut Center,
 ) -> Option<()> {
     character_mut(state, world)?.last_shoot_chance = false;
     if state.mp_mode {
@@ -78,7 +81,7 @@ pub fn update_surroundings(
     kill_outside_map(state, world)?;
     state.i2 = 0.0;
     while state.i2 < state.pushstotal {
-        push(state, world, events, player_index, date_now)?;
+        push(state, world, events, player_index, date_now, center)?;
         state.i2 += 1.0;
     }
     Some(())
@@ -144,6 +147,7 @@ fn push(
     events: &mut Events,
     player_index: f64,
     date_now: f64,
+    center: &mut Center,
 ) -> Option<()> {
     let pushers = &world.pushers;
     let pusher = state.i2;
@@ -158,14 +162,15 @@ fn push(
         return Some(());
     }
     let (low_horizontal, high_horizontal) = atom_box(&world.atoms.ax, mover)?;
-    state.cx = low_horizontal;
+    center.horizontal = ScriptValue::Number(low_horizontal);
     state.xx = high_horizontal;
     let (low_vertical, high_vertical) = atom_box(&world.atoms.ay, mover)?;
-    state.cy = low_vertical;
+    center.vertical = ScriptValue::Number(low_vertical);
     state.yy = high_vertical;
     let right = element(&pushers.pushw, pusher)?;
     let bottom = element(&pushers.pushh, pusher)?;
-    let misses = (state.xx < left || state.cx > right) || (state.yy < top || state.cy > bottom);
+    let misses = (state.xx < left || center.horizontal.to_number() > right)
+        || (state.yy < top || center.vertical.to_number() > bottom);
     if misses {
         return Some(());
     }

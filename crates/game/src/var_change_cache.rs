@@ -184,17 +184,10 @@ fn boolean(value: bool) -> ProtectedValue<'static> {
     ProtectedValue::Value(ScriptValue::Boolean(value))
 }
 
-/// A text, or `undefined`, to protect.
-fn text(value: Option<&str>) -> ProtectedValue<'_> {
-    value.map_or(
-        ProtectedValue::Value(ScriptValue::Undefined),
-        ProtectedValue::Text,
-    )
-}
-
 /// The stores: each protected value at the next slot, in source order,
-/// then each gun's checksum. The local player is `mens[mp_myid]`; `None`
-/// where it is missing, where the original throws. Only `vc_cache`
+/// then each gun's checksum. The local player is `mens[mp_myid]`, whose
+/// `login_name` and `nick` are its record in [`Level::characters`];
+/// `None` where it is missing, where the original throws. Only `vc_cache`
 /// changes, and no value read here is read from it.
 ///
 /// Original: block in `$oеeес`, game/scripts/frame2.js:38160–38253
@@ -204,6 +197,7 @@ pub(crate) fn store_protected_values(
     level: &Level,
 ) -> Option<()> {
     let me = world.mens.get(slot(state.mp_myid)?)?;
+    let my_record = level.characters.get(slot(state.mp_myid)?)?;
     let parent = state.game_parent;
     let room = state.mp_room_name.clone();
     let map = state.mp_map_name.clone();
@@ -275,8 +269,8 @@ pub(crate) fn store_protected_values(
         number(me.mobility),
         boolean(me.inwater),
         boolean(me.can_be_hit),
-        text(me.login.as_deref()),
-        text(me.nickname.as_deref()),
+        ProtectedValue::Text(&my_record.login_name),
+        ProtectedValue::Text(&my_record.nickname),
         number(me.jump_scale),
         boolean(me.can_drop_guns),
         number(me.char),

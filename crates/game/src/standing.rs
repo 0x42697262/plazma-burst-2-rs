@@ -9,6 +9,7 @@ use crate::airborne_legs::stride_in_air;
 use crate::atom::{World, element};
 use crate::bone::{turn_bone, verift_mp};
 use crate::contact::{Events, Player, State};
+use crate::player_logic::Center;
 use crate::player_push::push_players;
 use crate::stride::stride_on_foot;
 use crate::torso::pose_torso;
@@ -140,6 +141,7 @@ pub fn update_standing(
     world: &mut World,
     events: &mut Events,
     player_index: f64,
+    center: &mut Center,
 ) -> Option<()> {
     if character(state, world)?.stability > 0.0 {
         follow_toe_when_falling(state, world)?;
@@ -147,7 +149,7 @@ pub fn update_standing(
             verify_character_atoms(state, world, CHECKPOINT_TOE)?;
         }
         if state.global_collision {
-            push_players(state, world, player_index)?;
+            push_players(state, world, player_index, center)?;
         }
         if state.mp_mode {
             verify_character_atoms(state, world, CHECKPOINT_PUSH)?;

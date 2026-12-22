@@ -18,6 +18,7 @@ use pb2_game::contact::{Event, Events, Player, State};
 use pb2_game::integration::Gun;
 use pb2_game::limb_pose::update_limb_poses;
 use pb2_game::physics::dist2_d;
+use pb2_game::player_logic::Center;
 use pb2_game::script_value::ScriptValue;
 use pb2_js_number::{js_cos, js_sin};
 use std::collections::VecDeque;
@@ -120,16 +121,34 @@ fn state(draws: &[f64]) -> State {
 }
 
 fn run(state: &mut State, world: &mut World, water_friction: ScriptValue) -> Events {
+    run_with_center(state, world, water_friction).0
+}
+
+/// Run the block; returns its events and `PlayerLogic`'s `cx` and `cy`
+/// after it.
+fn run_with_center(
+    state: &mut State,
+    world: &mut World,
+    water_friction: ScriptValue,
+) -> (Events, Center) {
     let mut events = Events::default();
+    let mut center = Center::default();
     let index = state.mc.map_or(f64::NAN, |slot| {
         f64::from(u32::try_from(slot).unwrap_or(u32::MAX))
     });
     assert_eq!(
-        update_limb_poses(state, world, &mut events, index, water_friction),
+        update_limb_poses(
+            state,
+            world,
+            &mut events,
+            index,
+            water_friction,
+            &mut center
+        ),
         Some(())
     );
     assert!(state.draws.is_empty(), "draws left: {:?}", state.draws);
-    events
+    (events, center)
 }
 
 /// `turn_bone` of `atom` of `mc` toward `target` on `world`.
@@ -169,7 +188,7 @@ fn the_kinetic_pull_moves_an_enemy_and_alerts_it() {
         (js_sin(0.2) * 30.0, 70.0 + js_cos(0.2) * 30.0),
         1.0,
     );
-    let events = run(&mut state, &mut world, ScriptValue::Boolean(true));
+    let (events, center) = run_with_center(&mut state, &mut world, ScriptValue::Boolean(true));
     let (arm_horizontal, arm_vertical) = (expected.atoms.ax[5], expected.atoms.ay[5]);
     let reach = dist2_d(arm_horizontal, arm_vertical, 0.0, 400.0);
     let pull_horizontal = (arm_horizontal + js_sin(0.0) * reach - 300.0) / reach * 4.0;
@@ -184,8 +203,11 @@ fn the_kinetic_pull_moves_an_enemy_and_alerts_it() {
     let pull_horizontal = pull_horizontal / strength * 100.0 * full;
     let pull_vertical = pull_vertical / strength * 100.0 * full;
     assert_eq!(state.horizontal_contact, strength);
-    assert_eq!(state.cx, pull_horizontal * 0.25);
-    assert_eq!(state.cy, pull_vertical * 0.25);
+    assert_eq!(
+        center.horizontal,
+        ScriptValue::Number(pull_horizontal * 0.25)
+    );
+    assert_eq!(center.vertical, ScriptValue::Number(pull_vertical * 0.25));
     assert_eq!(world.atoms.ax[5], arm_horizontal);
     assert_eq!(world.atoms.atox[8], pull_horizontal);
     assert_eq!(world.atoms.atoy[8], pull_vertical);

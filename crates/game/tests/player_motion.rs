@@ -15,6 +15,7 @@
 use pb2_game::atom::{Atoms, Barrel, Vehicle, World};
 use pb2_game::contact::{Events, Player, State, Subject};
 use pb2_game::motion::update_motion;
+use pb2_game::player_logic::Center;
 use pb2_game::spatial::Door;
 
 /// A character standing at (0, 145), scale 1, no crouch, on foot.
@@ -58,17 +59,30 @@ fn world(atoms: Atoms) -> World {
     }
 }
 
-fn run(state: &mut State, world: &mut World) {
+/// Run the block; returns `PlayerLogic`'s `cx` and `cy` after it.
+fn run(state: &mut State, world: &mut World) -> Center {
     let mut events = Events::default();
-    assert_eq!(update_motion(state, world, &mut events, 0.0), Some(()));
+    let mut center = Center::default();
+    assert_eq!(
+        update_motion(state, world, &mut events, 0.0, &mut center),
+        Some(())
+    );
     assert!(events.0.is_empty(), "{:?}", events.0);
+    center
 }
 
 /// The arguments of the last `Collision` call: `cx`, `xx`, `cy`, `yy`,
 /// `xx2`, `yy2`, `x4`, `y4`.
-fn arguments(state: &State) -> [f64; 8] {
+fn arguments(state: &State, center: Center) -> [f64; 8] {
     [
-        state.cx, state.xx, state.cy, state.yy, state.xx2, state.yy2, state.x4, state.y4,
+        center.horizontal.to_number(),
+        state.xx,
+        center.vertical.to_number(),
+        state.yy,
+        state.xx2,
+        state.yy2,
+        state.x4,
+        state.y4,
     ]
 }
 
@@ -86,9 +100,9 @@ fn a_door_moves_its_box_with_its_speed() {
         moving: false,
     }];
     let mut world = world(Atoms::default());
-    run(&mut state, &mut world);
+    let center = run(&mut state, &mut world);
     assert_eq!(
-        arguments(&state),
+        arguments(&state, center),
         [290.0, 360.0, 0.0, 102.0, 50.0, 20.0, 1.0, 2.0]
     );
     assert_eq!(state.i2, 0.0, "the barrel loop resets i2");
@@ -114,9 +128,9 @@ fn an_intact_barrel_is_a_box_widened_by_half_its_speed() {
         b_right_bottom: 1.0,
         ..Barrel::default()
     }];
-    run(&mut state, &mut world);
+    let center = run(&mut state, &mut world);
     assert_eq!(
-        arguments(&state),
+        arguments(&state, center),
         [481.5, 518.5, -16.0, 98.0, 20.0, 30.0, 3.0, -2.0]
     );
     assert!(state.ok3);
@@ -146,9 +160,9 @@ fn a_broken_barrel_upper_half_subtracts_its_speed_from_its_bottom() {
         b_right2: 3.0,
         ..Barrel::default()
     }];
-    run(&mut state, &mut world);
+    let center = run(&mut state, &mut world);
     assert_eq!(
-        arguments(&state),
+        arguments(&state, center),
         [8.5, 31.5, 39.5, 141.5, 20.0, 20.0, 0.0, 0.0]
     );
     assert!(!state.ok3);
@@ -175,9 +189,9 @@ fn a_broken_barrel_lower_half_adds_its_speed_to_its_bottom() {
         b_right2: 3.0,
         ..Barrel::default()
     }];
-    run(&mut state, &mut world);
+    let center = run(&mut state, &mut world);
     assert_eq!(
-        arguments(&state),
+        arguments(&state, center),
         [138.0, 162.0, 8.5, 113.5, 20.0, 20.0, 4.0, -3.0]
     );
     assert!(!state.ok3);
@@ -202,9 +216,9 @@ fn a_two_atom_vehicle_is_touched_at_b_c_then_b_c1() {
         b_c1: 1.0,
         ..Vehicle::default()
     }];
-    run(&mut state, &mut world);
+    let center = run(&mut state, &mut world);
     assert_eq!(
-        arguments(&state),
+        arguments(&state, center),
         [1968.0, 2032.0, -21.0, 103.0, 40.0, 40.0, -2.0, -1.0]
     );
     assert_eq!((state.i2, state.i3, state.i4), (1.0, 1.0, 2.0));
@@ -237,9 +251,9 @@ fn a_legged_vehicle_adds_half_the_speed_of_seven_atoms() {
         b_w2b: 6.0,
         ..Vehicle::default()
     }];
-    run(&mut state, &mut world);
+    let center = run(&mut state, &mut world);
     assert_eq!(
-        arguments(&state),
+        arguments(&state, center),
         [1581.5, 1618.5, -8.5, 90.5, 10.0, 10.0, 7.0, -7.0]
     );
     assert_eq!((state.i2, state.i4), (6.0, 7.0));
@@ -270,9 +284,9 @@ fn a_wheeled_vehicle_adds_the_whole_speed_of_seven_atoms() {
         b_w2b: 6.0,
         ..Vehicle::default()
     }];
-    run(&mut state, &mut world);
+    let center = run(&mut state, &mut world);
     assert_eq!(
-        arguments(&state),
+        arguments(&state, center),
         [1578.0, 1622.0, -12.0, 94.0, 10.0, 10.0, 7.0, -7.0]
     );
     assert_eq!((state.i2, state.i4), (6.0, 7.0));
@@ -341,9 +355,9 @@ fn a_character_lands_on_a_living_drone() {
         b_c: 0.0,
         ..Vehicle::default()
     }];
-    run(&mut state, &mut world);
+    let center = run(&mut state, &mut world);
     assert_eq!(
-        arguments(&state),
+        arguments(&state, center),
         [-20.0, 20.0, 140.0, 242.0, 20.0, 20.0, 0.0, 0.0]
     );
     let mover = &world.mens[0];

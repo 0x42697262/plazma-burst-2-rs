@@ -14,6 +14,7 @@ use pb2_game::atom_life::PositionCorrection;
 use pb2_game::contact::{LevelEnd, Player, State};
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::InterpolationSample;
+use pb2_game::map_load::character::CharacterRecord;
 use pb2_game::spatial::Door;
 use pb2_game::var_change_cache::{CachedValue, ClipPlacement};
 use serde_json::{Map, Value, json};
@@ -25,8 +26,6 @@ type Modeled<Item> = for<'target> fn(&'target mut Item, &str) -> Option<Slot<'ta
 #[expect(clippy::too_many_lines, reason = "One arm per property")]
 fn player_slot<'target>(player: &'target mut Player, key: &str) -> Option<Slot<'target>> {
     Some(match key {
-        "login" => Slot::MaybeText(&mut player.login),
-        "nickname" => Slot::MaybeText(&mut player.nickname),
         "visible" => Slot::Flag(&mut player.visible),
         "dead" => Slot::Flag(&mut player.dead),
         "alpha" => Slot::Number(&mut player.alpha),
@@ -641,6 +640,37 @@ fn with_field(recorded: &Value, key: &str, value: Value) -> ReplayResult<Value> 
     Ok(Value::Object(fields))
 }
 
+/// The properties of a character that [`CharacterRecord`] holds: its
+/// login `login_name` and name `nick`, recorded as `login` and
+/// `nickname`.
+fn character_record(element: &Value) -> ReplayResult<CharacterRecord> {
+    let recorded_text = |key: &str| -> ReplayResult<String> {
+        Ok(field(element, key)?
+            .as_str()
+            .ok_or_else(|| format!("{key} is not a text"))?
+            .to_owned())
+    };
+    Ok(CharacterRecord {
+        login_name: recorded_text("login")?,
+        nickname: recorded_text("nickname")?,
+        ..CharacterRecord::default()
+    })
+}
+
+/// The dumped characters with the login and name of their records.
+fn with_records(dumped: Value, records: &[CharacterRecord]) -> ReplayResult<Value> {
+    let Value::Array(mut characters) = dumped else {
+        return Err("mens is not a list".into());
+    };
+    for (character, record) in characters.iter_mut().zip(records) {
+        if let Some(fields) = character.as_object_mut() {
+            fields.insert("login".to_owned(), json!(record.login_name));
+            fields.insert("nickname".to_owned(), json!(record.nickname));
+        }
+    }
+    Ok(Value::Array(characters))
+}
+
 /// The length of a recorded array, as a number.
 fn length(value: &Value) -> ReplayResult<f64> {
     let count = value.as_array().ok_or("expected a list")?.len();
@@ -657,7 +687,10 @@ pub(crate) fn load_object_global(
 ) -> ReplayResult<bool> {
     let world = &mut game.world;
     match key {
-        "mens" => world.mens = load_elements(value, player_slot)?,
+        "mens" => {
+            world.mens = load_elements(value, player_slot)?;
+            game.level.characters = list(value, character_record)?;
+        }
         "guns" => world.guns = load_elements(value, gun_slot)?,
         "vehicles" => world.vehicles = load_elements(value, vehicle_slot)?,
         "puls" => world.puls = load_optional_elements(value, projectile_slot)?,
@@ -756,6 +789,9 @@ pub(crate) fn load_object_global(
             };
         }
         "myCursor" => load_cursor(&mut game.state, value)?,
+        crate::whole_frame::chat::CHAT_CLIP => {
+            crate::whole_frame::chat::load_chat(&mut game.state, value)?;
+        }
         "str" if is_undefined(value) => game.state.str_text = None,
         "str" => game.state.str_text = Some(value.as_str().ok_or("str")?.to_owned()),
         "$oIlТ1" => {
@@ -797,7 +833,10 @@ pub(crate) fn dump_object_global(
 ) -> ReplayResult<Option<Value>> {
     let world = &mut game.world;
     Ok(Some(match key {
-        "mens" => dump_elements(&mut world.mens, before, after, player_slot)?,
+        "mens" => with_records(
+            dump_elements(&mut world.mens, before, after, player_slot)?,
+            &game.level.characters,
+        )?,
         "guns" => dump_elements(&mut world.guns, before, after, gun_slot)?,
         "vehicles" => dump_elements(&mut world.vehicles, before, after, vehicle_slot)?,
         "puls" => dump_optional_elements(&mut world.puls, before, after, projectile_slot)?,
@@ -975,6 +1014,10 @@ pub(crate) fn dump_object_global(
             LevelEnd::Credits => "credits",
         }),
         "myCursor" => cursor_json(&game.state, before)?,
+        crate::whole_frame::chat::CHAT_CLIP => {
+            crate::whole_frame::chat::dump_chat(&game.state, before)?
+        }
+        "globalThis" => crate::whole_frame::chat::dump_global_this(&game.state, before)?,
         "str" => game
             .state
             .str_text
@@ -1004,6 +1047,9 @@ pub(crate) fn dump_object_global(
             let mut fields = object(before)?.clone();
             fields.insert("alpha".to_owned(), hex(game.state.darkness_alpha));
             fields.insert("visible".to_owned(), json!(game.state.darkness_visible));
+            if fields.contains_key("_visible") {
+                fields.insert("_visible".to_owned(), json!(game.state.darkness_visible));
+            }
             Value::Object(fields)
         }
         _ => return Ok(None),

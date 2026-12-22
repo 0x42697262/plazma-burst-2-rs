@@ -8,10 +8,12 @@
 //! model keeps its recorded value, so a change the original makes to it
 //! fails the comparison.
 
+mod chat;
 pub(crate) mod display;
 mod globals;
 pub(crate) mod locate;
 mod objects;
+pub(crate) mod sound;
 mod values;
 
 use pb2_game::atom::World;

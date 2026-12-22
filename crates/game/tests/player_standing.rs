@@ -15,6 +15,8 @@
 
 use pb2_game::atom::{Atoms, World};
 use pb2_game::contact::{Event, Events, Player, Sound, State, Subject};
+use pb2_game::player_logic::Center;
+use pb2_game::script_value::ScriptValue;
 use pb2_game::standing::update_standing;
 use pb2_js_number::{js_pow, js_sqrt};
 use std::collections::VecDeque;
@@ -84,9 +86,19 @@ fn state(playerstotal: f64) -> State {
 }
 
 fn run(state: &mut State, world: &mut World) -> Events {
+    run_with_center(state, world).0
+}
+
+/// Run the block; returns its events and `PlayerLogic`'s `cx` and `cy`
+/// after it.
+fn run_with_center(state: &mut State, world: &mut World) -> (Events, Center) {
     let mut events = Events::default();
-    assert_eq!(update_standing(state, world, &mut events, 0.0), Some(()));
-    events
+    let mut center = Center::default();
+    assert_eq!(
+        update_standing(state, world, &mut events, 0.0, &mut center),
+        Some(())
+    );
+    (events, center)
 }
 
 /// Side by side, the horizontal distance times 2.5 exceeds the vertical
@@ -100,9 +112,9 @@ fn characters_side_by_side_are_pushed_apart() {
     other.tox = -1.0;
     let mut world = world(vec![mover, other]);
     let mut state = state(2.0);
-    run(&mut state, &mut world);
-    assert_eq!(state.cx, 50.0);
-    assert_eq!(state.cy, 0.0);
+    let (_, center) = run_with_center(&mut state, &mut world);
+    assert_eq!(center.horizontal, ScriptValue::Number(50.0));
+    assert_eq!(center.vertical, ScriptValue::Number(0.0));
     assert_eq!(state.i2, 2.0);
     assert_eq!(state.mc2, Some(Subject::Character(1)));
     assert_eq!(world.mens[0].position_horizontal, -5.0);

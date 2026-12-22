@@ -16,6 +16,7 @@ use pb2_game::contact::{Event, Events, Hit, Player, State, Subject};
 use pb2_game::gun_script::CanShootScript;
 use pb2_game::integration::Gun;
 use pb2_game::last_shot_by_gun::LastShotByGun;
+use pb2_game::player_logic::Center;
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
 use serde_json::{Map, Value, json};
@@ -1126,7 +1127,6 @@ fn bot_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
         ("yy", &mut state.yy),
         ("rx", &mut state.rx),
         ("ry", &mut state.ry),
-        ("cx", &mut state.cx),
         ("pspeed", &mut state.pspeed),
         ("thispulspeed", &mut state.thispulspeed),
         ("gspeed", &mut state.gspeed),
@@ -1326,7 +1326,12 @@ fn replay_control_bot() -> ReplayResult<()> {
         }
         let player_index = number(field(input, "i")?)?;
         let mut was_firing = false;
+        let mut center = Center::default();
         for (key, value) in object(input)? {
+            if key == "cx" {
+                center.horizontal = script_value(value)?;
+                continue;
+            }
             if let Some((_, target)) = bot_numbers(&mut state)
                 .into_iter()
                 .find(|(name, _)| name == key)
@@ -1376,6 +1381,7 @@ fn replay_control_bot() -> ReplayResult<()> {
             &mut events,
             player_index,
             &mut was_firing,
+            &mut center,
         );
         *queue = std::mem::take(&mut state.draws);
         result.ok_or_else(|| format!("{label}: the original would throw"))?;
@@ -1405,6 +1411,7 @@ fn replay_control_bot() -> ReplayResult<()> {
                 (None, Some(value), _) => json!(value),
                 (None, None, Some(values)) => values,
                 (None, None, None) => match key.as_str() {
+                    "cx" => script_json(center.horizontal),
                     "mc" => character_json(
                         &label,
                         before,
@@ -1776,8 +1783,6 @@ fn fire_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
         ("g_maxx", &mut state.g_maxx),
         ("pushstotal", &mut state.pushstotal),
         ("i2", &mut state.i2),
-        ("cx", &mut state.cx),
-        ("cy", &mut state.cy),
         ("vertical_contact", &mut state.vertical_contact),
         ("game_scale", &mut state.game_scale),
         ("gravity", &mut state.gravity),
@@ -2251,6 +2256,11 @@ struct BlockLocals {
     /// `reflect_distance` of the level (frame2.js:1050), which this crate
     /// keeps in [`pb2_game::map_load::level::Level`].
     reflect_distance: f64,
+    /// `cx` and `cy`: `PlayerLogic`'s own `var cx, cy` (frame2.js:33405–
+    /// 33406) in a sample of `PlayerLogic` or one of its blocks, which the
+    /// sampler reads in that function's scope; `None` in `bullet_logic`,
+    /// whose `cx` and `cy` are the globals [`State::cx`] and [`State::cy`].
+    center: Option<Center>,
 }
 
 /// The antigravity field's distance, a `var` local of `PlayerLogic`
@@ -2414,8 +2424,9 @@ fn replay_update_fire() -> ReplayResult<()> {
 /// the hurt they call.
 #[test]
 fn replay_update_surroundings() -> ReplayResult<()> {
-    let replayed = replay_world_block(35915, |state, world, events, index, now, _| {
-        pb2_game::surroundings::update_surroundings(state, world, events, index, now)
+    let replayed = replay_world_block(35915, |state, world, events, index, now, locals| {
+        let center = locals.center.as_mut()?;
+        pb2_game::surroundings::update_surroundings(state, world, events, index, now, center)
     })?;
     assert!(replayed.count > 0, "no surroundings snapshots");
     eprintln!(
@@ -2432,8 +2443,9 @@ fn replay_update_surroundings() -> ReplayResult<()> {
 /// `Collision`'s and those of the hurt it calls.
 #[test]
 fn replay_update_motion() -> ReplayResult<()> {
-    let replayed = replay_world_block(36015, |state, world, events, _, now, _| {
-        pb2_game::motion::update_motion(state, world, events, now)
+    let replayed = replay_world_block(36015, |state, world, events, _, now, locals| {
+        let center = locals.center.as_mut()?;
+        pb2_game::motion::update_motion(state, world, events, now, center)
     })?;
     assert!(replayed.count > 0, "no motion snapshots");
     eprintln!(
@@ -2475,8 +2487,9 @@ fn replay_update_water_and_aim() -> ReplayResult<()> {
 /// branch are pinned by hand in `player_standing.rs`.
 #[test]
 fn replay_update_standing() -> ReplayResult<()> {
-    let replayed = replay_world_block(36386, |state, world, events, index, _, _| {
-        pb2_game::standing::update_standing(state, world, events, index)
+    let replayed = replay_world_block(36386, |state, world, events, index, _, locals| {
+        let center = locals.center.as_mut()?;
+        pb2_game::standing::update_standing(state, world, events, index, center)
     })?;
     assert!(replayed.count > 0, "no standing snapshots");
     eprintln!(
@@ -2521,7 +2534,15 @@ fn replay_update_health_effects() -> ReplayResult<()> {
 #[test]
 fn replay_update_limb_poses() -> ReplayResult<()> {
     let replayed = replay_world_block(37071, |state, world, events, index, _, locals| {
-        pb2_game::limb_pose::update_limb_poses(state, world, events, index, locals.water_friction)
+        let center = locals.center.as_mut()?;
+        pb2_game::limb_pose::update_limb_poses(
+            state,
+            world,
+            events,
+            index,
+            locals.water_friction,
+            center,
+        )
     })?;
     assert!(replayed.count > 0, "no limb pose snapshots");
     eprintln!(
@@ -2872,6 +2893,25 @@ fn load_global(
     locals: &mut BlockLocals,
     unset_flags: &mut Vec<String>,
 ) -> ReplayResult<bool> {
+    match (key, locals.center.as_mut()) {
+        ("cx", Some(center)) => {
+            center.horizontal = script_value(value)?;
+            return Ok(true);
+        }
+        ("cy", Some(center)) => {
+            center.vertical = script_value(value)?;
+            return Ok(true);
+        }
+        ("cx", None) => {
+            state.cx = number(value)?;
+            return Ok(true);
+        }
+        ("cy", None) => {
+            state.cy = number(value)?;
+            return Ok(true);
+        }
+        _ => {}
+    }
     match key {
         "dx" => locals.separation.horizontal = script_value(value)?,
         "dy" => locals.separation.vertical = script_value(value)?,
@@ -3457,6 +3497,10 @@ fn replay_world_sample(
         effect_index: ScriptValue::Undefined,
         separation: Separation::default(),
         reflect_distance: f64::NAN,
+        center: match call {
+            WorldCall::Block(_) | WorldCall::PlayerLogic => Some(Center::default()),
+            WorldCall::BulletLogic => None,
+        },
     };
     let mut unset_flags = Vec::new();
     if is_whole {
@@ -3798,6 +3842,13 @@ fn replay_world_sample(
                     |sound| hex_or_undefined(sound.left_volume),
                 ),
                 "tracep" => hex(f64::from(u32::try_from(state.tracep)?)),
+                "cx" | "cy" if is_whole => expected.clone(),
+                "cx" => locals
+                    .center
+                    .map_or_else(|| hex(state.cx), |center| script_json(center.horizontal)),
+                "cy" => locals
+                    .center
+                    .map_or_else(|| hex(state.cy), |center| script_json(center.vertical)),
                 "water_friction" => script_json(locals.water_friction),
                 "e" => script_json(locals.effect_index),
                 "dx" => script_json(locals.separation.horizontal),

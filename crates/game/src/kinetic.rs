@@ -12,6 +12,7 @@ use crate::contact::{Events, Player, State, js_max, js_min};
 use crate::effect::{CINETIC_EFFECT, effect};
 use crate::line_trace::trace_line;
 use crate::physics::{dist2_d, vector_dist2_d};
+use crate::player_logic::Center;
 use crate::script_value::{ScriptValue, read, write};
 use crate::standing::turn;
 use pb2_js_number::{js_cos, js_sin};
@@ -140,6 +141,7 @@ pub(crate) fn pull_kinetic_target(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
+    center: &mut Center,
 ) -> Option<()> {
     let (spread, reach) = ARM_REACH;
     let mover = character(state, world)?;
@@ -173,7 +175,7 @@ pub(crate) fn pull_kinetic_target(
             if state.kinetic_through_walls || has_clear_line(state, world, held)? {
                 if is_slow_enough(state, world, held)? {
                     if state.horizontal_contact < state.kinetic_range + RANGE_MARGIN {
-                        pull(state, world, events, held)?;
+                        pull(state, world, events, held, center)?;
                     }
                 }
             }
@@ -220,29 +222,52 @@ fn is_slow_enough(state: &State, world: &World, held: f64) -> Option<bool> {
 /// push back, the effects, the wake-up and the gun taken from its holder.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:37112–37236
-fn pull(state: &mut State, world: &mut World, events: &mut Events, held: f64) -> Option<()> {
+fn pull(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    held: f64,
+    center: &mut Center,
+) -> Option<()> {
     if state.horizontal_contact < MIN_REACH {
         state.horizontal_contact = MIN_REACH;
     }
     let mover = character(state, world)?;
     let reach = state.horizontal_contact;
-    state.cx = element(&world.atoms.ax, mover.b_arm2)? + js_sin(mover.ang) * reach;
-    state.cy = element(&world.atoms.ay, mover.b_arm2)? + js_cos(mover.ang) * reach;
-    state.cx = (state.cx - element(&world.atoms.ax, held)?) / reach * PULL_GAIN;
-    state.cy = (state.cy - element(&world.atoms.ay, held)?) / reach * PULL_GAIN;
-    state.horizontal_contact = dist2_d(state.cx, state.cy, 0.0, 0.0);
+    center.horizontal =
+        ScriptValue::Number(element(&world.atoms.ax, mover.b_arm2)? + js_sin(mover.ang) * reach);
+    center.vertical =
+        ScriptValue::Number(element(&world.atoms.ay, mover.b_arm2)? + js_cos(mover.ang) * reach);
+    center.horizontal = ScriptValue::Number(
+        (center.horizontal.to_number() - element(&world.atoms.ax, held)?) / reach * PULL_GAIN,
+    );
+    center.vertical = ScriptValue::Number(
+        (center.vertical.to_number() - element(&world.atoms.ay, held)?) / reach * PULL_GAIN,
+    );
+    state.horizontal_contact = dist2_d(
+        center.horizontal.to_number(),
+        center.vertical.to_number(),
+        0.0,
+        0.0,
+    );
     if state.horizontal_contact < MIN_PULL {
         state.horizontal_contact = MIN_PULL;
     }
     let (full_speed, full_strength) = PULL_SPEED;
     let strength = state.horizontal_contact;
-    state.cx = state.cx / strength * full_speed * js_min(strength / full_strength, 1.0);
-    state.cy = state.cy / strength * full_speed * js_min(strength / full_strength, 1.0);
+    center.horizontal = ScriptValue::Number(
+        center.horizontal.to_number() / strength
+            * full_speed
+            * js_min(strength / full_strength, 1.0),
+    );
+    center.vertical = ScriptValue::Number(
+        center.vertical.to_number() / strength * full_speed * js_min(strength / full_strength, 1.0),
+    );
     let speed = state.thispulspeed;
-    *atom(&mut world.atoms.atox, held)? += state.cx * speed;
-    *atom(&mut world.atoms.atoy, held)? += state.cy * speed;
+    *atom(&mut world.atoms.atox, held)? += center.horizontal.to_number() * speed;
+    *atom(&mut world.atoms.atoy, held)? += center.vertical.to_number() * speed;
     if !read(&world.atoms.aactive, held).strictly_equals_number(STATIC_ATOM) {
-        push_back(state, world, events, held)?;
+        push_back(state, world, events, held, center)?;
     }
     if state.random()? < EFFECT_CHANCE * speed {
         let arm = character(state, world)?.b_arm2;
@@ -297,11 +322,17 @@ fn pull(state: &mut State, world: &mut World, events: &mut Events, held: f64) ->
     clippy::manual_range_contains,
     reason = "Keep the original nested tests, exact comparisons and bounds"
 )]
-fn push_back(state: &mut State, world: &mut World, events: &mut Events, held: f64) -> Option<()> {
-    state.cx *= RECOIL_SHARE;
-    state.cy *= RECOIL_SHARE;
+fn push_back(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    held: f64,
+    center: &mut Center,
+) -> Option<()> {
+    center.horizontal = ScriptValue::Number(center.horizontal.to_number() * RECOIL_SHARE);
+    center.vertical = ScriptValue::Number(center.vertical.to_number() * RECOIL_SHARE);
     let speed = state.thispulspeed;
-    let (horizontal, vertical) = (state.cx, state.cy);
+    let (horizontal, vertical) = (center.horizontal.to_number(), center.vertical.to_number());
     let body = character(state, world)?.b_body;
     *atom(&mut world.atoms.atox, body)? -= horizontal * speed;
     *atom(&mut world.atoms.atoy, body)? -= vertical * speed;

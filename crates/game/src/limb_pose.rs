@@ -8,6 +8,7 @@ use crate::arm_pose::pose_arms;
 use crate::atom::{World, slot};
 use crate::contact::{Events, Player, State};
 use crate::kinetic::pull_kinetic_target;
+use crate::player_logic::Center;
 use crate::script_value::ScriptValue;
 use crate::swim::swim;
 use core::f64::consts::PI;
@@ -49,6 +50,7 @@ pub fn update_limb_poses(
     events: &mut Events,
     player_index: f64,
     water_friction: ScriptValue,
+    center: &mut Center,
 ) -> Option<()> {
     if character(state, world)?.stability > POSED_STABILITY {
         let (fallen, stable) = TURN_STRENGTH;
@@ -66,7 +68,7 @@ pub fn update_limb_poses(
             }
         }
         if state.key_kinetic && player_index == state.mp_myid {
-            pull_kinetic_target(state, world, events)?;
+            pull_kinetic_target(state, world, events, center)?;
         }
         pose_arms(state, world, player_index)?;
         if character(state, world)?.stability <= 0.0 {

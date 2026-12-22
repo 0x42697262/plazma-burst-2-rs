@@ -1131,12 +1131,6 @@ pub struct Player {
     /// 200 at creation (frame2.js:7546), set by triggers
     /// (actions.js:3597, 6070).
     pub antigravity_radius: f64,
-    /// The character's login, the property `login` (`$AHop`); `None` for
-    /// `undefined`.
-    pub login: Option<String>,
-    /// The character's name, the property `nickname` (`$оIpl`); `None`
-    /// for `undefined`.
-    pub nickname: Option<String>,
 }
 
 /// The shot position and angle the server sent for a remote player,

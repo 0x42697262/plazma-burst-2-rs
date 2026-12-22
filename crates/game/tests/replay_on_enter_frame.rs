@@ -118,6 +118,7 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     let wanted = Value::Object(wanted);
     let mut actual = Value::Object(whole_frame::dump(&mut game, input, expected)?);
     whole_frame::display::apply_display(&events, &mut actual, &wanted);
+    whole_frame::sound::apply_sounds(&events, input, &mut actual, &wanted)?;
     let mut found = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN);
     if left > 0 {
         found.push(format!("{left} draws left"));
@@ -131,13 +132,13 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
 /// Every complete sample that runs no trigger and shows no projectile
 /// passes.
 ///
-/// Ignored until the open translation error it shows is fixed: the
-/// blocks of `PlayerLogic` write the global `cx` and `cy`
-/// ([`pb2_game::contact::State::cx`]), where the original writes the
-/// function's own `var cx, cy` (frame2.js:33405–33406), so the globals
-/// differ after the frame.
+/// Ignored while the loader models too little of the death scene: the
+/// effects `ef` and `nextef`, the global `mc`, the game clip's children,
+/// the vehicles' `_visible` and a character's `voice_channel` keep their
+/// recorded value there, so the frame's writes to them fail the
+/// comparison. The floor and walk samples pass.
 #[test]
-#[ignore = "PlayerLogic writes the global cx and cy, frame2.js:33405-33406 declares them local"]
+#[ignore = "the loader does not model ef, nextef, the global mc and a few clip fields of the death scene"]
 fn replay_on_enter_frame() -> ReplayResult<()> {
     let mut passed = 0_usize;
     let mut skipped: BTreeMap<&str, usize> = BTreeMap::new();
