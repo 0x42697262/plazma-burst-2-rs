@@ -122,7 +122,7 @@
   },
   "frame2.js:33269:0": {
     "dead_candidate": "branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; catch blocks at 35276-35282 and 35310-35316 guard code that cannot throw; fire_pending ($pо1НО) at 35427-35432 is only ever set false; the mp offset reset at 36376-36377 never runs, because its wall test traces from mc.b_p2, which no character has (undefined, NaN bounds); the empty test if(u<70){} at 37097-37100 and if(!key_kinetic) cinetic_target=-1 at 37234-37235, which runs only inside if(key_kinetic&&...) at 37088 with nothing between clearing key_kinetic; the else of if(mc.io) at 37498, since io is cleared within the function only after it (37784, 37824) and only the trigger runner could clear it before; every line translated (33276-37845) but the trigger runner $pАTIТ (actions.js:47-6504) it calls at 33818, 35405 and 35540, where player_logic returns None",
-    "function_checked": "replay_player_logic (1048 snapshots; skipped: 57 with draws the trace does not attribute, 102 without a clock; the untranslated trigger runner is reached by none)"
+    "function_checked": "replay_player_logic (1081 snapshots; skipped: 43 with draws the trace does not attribute, 102 without a clock; the untranslated trigger runner is reached by none)"
   },
   "frame2.js:15710:0": {
     "translated": "crates/game/src/alert.rs::alerted"

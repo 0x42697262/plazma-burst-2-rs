@@ -565,7 +565,11 @@ for (const directory of [...fixtures, ...local.complete]) {
       : line === 33949 ? siteDraws(directory, [7261, ...randomSites(33949, 34993)])
       : line === 35510 ? fireDraws(directory)
       : line === 35915 ? surroundingsDraws(directory)
-      : line === 33269 ? observed(directory, playerLogicDraws)
+      : line === 33269 ? observed(directory, observation => playerLogicDraws(observation, tick => {
+        const pair = group.pairs.find(found => found.tick === tick);
+        const slot = pair && holeSample(group, pair.input).globals.mp_myid;
+        return typeof slot === "string" ? Buffer.from(slot, "hex").readDoubleBE() : null;
+      }))
         : laterBlocks.has(line) ? blockDraws(directory, line) : null;
     if (line === 33269) {
       const world = mapWorld(directory, group.globals);

@@ -22,6 +22,16 @@ import { readFileSync } from "node:fs";
 const playerLogicLine = 33269;
 const loopLine = 38276;
 
+/**
+ * The hunt scan's draw (frame2.js:33902) lies in the local player's
+ * controls, `if(i==mp_myid&&!mp_half_bot)` (33845), so only the iteration
+ * of slot `mp_myid` takes it. siteKinds checks that no line of
+ * PlayerLogic before it draws or reaches a function that draws. When
+ * `mp_myid` is 0, that iteration is the first, so nothing PlayerLogic
+ * draws precedes it: the tick's draws before it are not PlayerLogic's.
+ */
+const huntScanLine = 33902;
+
 type Kind = "player" | "before" | "after" | "outside" | "shared";
 
 let kinds: ((site: number) => Kind) | undefined;
@@ -75,6 +85,16 @@ function siteKinds(): (site: number) => Kind {
     if (node.start < call.start) before.add(node.name);
     else if (node.start >= call.end) after.add(node.name);
   });
+  const lines = readFileSync("game/scripts/frame2.js", "utf8").split("\n");
+  const draws = node => lines.slice(node.loc.start.line - 1, node.loc.end.line).some(text => text.includes("Math.random"));
+  const prefix = new Set<string>();
+  full(playerLogic.body, node => {
+    if (node.type === "Identifier" && byName.has(node.name) && node.loc.start.line < huntScanLine) prefix.add(node.name);
+  });
+  const prefixDraws = lines.slice(playerLogicLine - 1, huntScanLine - 1).some(text => text.includes("Math.random")) ||
+    [...reach(prefix)].some(name => draws(byName.get(name)));
+  if (prefixDraws || !lines[huntScanLine - 1].includes("Math.random"))
+    throw Error("PlayerLogic may draw before its hunt scan at " + huntScanLine);
   const fromPlayer = reach([playerLogic.id.name]);
   const fromBefore = reach(before);
   const fromAfter = reach(after);
@@ -107,9 +127,11 @@ function siteKinds(): (site: number) => Kind {
 
 /**
  * Per tick of a trace, PlayerLogic's draws, or null when the tick is
- * ambiguous (see above).
+ * ambiguous (see above). `localSlot(tick)` is the tick's `mp_myid`, or
+ * null: where it is 0 and PlayerLogic's first own draw is the hunt scan,
+ * its draws start there (huntScanLine).
  */
-export function playerLogicDraws(observation): (string[] | null)[] {
+export function playerLogicDraws(observation, localSlot: (tick: number) => number | null = () => null): (string[] | null)[] {
   const kind = siteKinds();
   const site = (origin: string) => Number(origin.split(":")[1]);
   return observation.ticks.map((tick, index) => {
@@ -127,7 +149,9 @@ export function playerLogicDraws(observation): (string[] | null)[] {
     }
     if (kinds.slice(first, last + 1).includes("outside"))
       throw Error("A draw outside PlayerLogic within its draws in tick " + index);
-    const start = kinds.slice(0, first).findLastIndex(found => found === "before" || found === "outside") + 1;
+    const isFirstScan = site(tick.expected.origins[first]) === huntScanLine && localSlot(index) === 0;
+    const start = isFirstScan ? first
+      : kinds.slice(0, first).findLastIndex(found => found === "before" || found === "outside") + 1;
     const bound = kinds.findIndex((found, position) => position > last && (found === "after" || found === "outside"));
     const end = bound < 0 ? kinds.length : bound;
     const isAmbiguous = kinds.slice(start, first).includes("shared") ||
