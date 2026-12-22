@@ -1,0 +1,404 @@
+//! The second pass's `decor` element, and the frame label test it calls;
+//! `find_custom_image_object` is shared with the first pass, in
+//! [`crate::map_load::first_pass::custom_image`].
+//!
+//! A decoration clip is assembled by `AssembleDecorMovieClip`
+//! (game/scripts/spritesheets.js:548–1218): its frame change logic, the
+//! enter-frame animations it installs and the `on_move` method some
+//! frames define only move and show sprites, so they are
+//! [`MapEvent`]s here. Its frame labels are the table of
+//! [`DECOR_LABELS`].
+#![expect(
+    clippy::collapsible_if,
+    reason = "Keep the original's nested tests as written"
+)]
+use crate::atom::slot;
+use crate::map_load::LoadError;
+use crate::map_load::attributes::Attributes;
+use crate::map_load::events::MapEvent;
+use crate::map_load::first_pass::custom_image::find_custom_image_object;
+use crate::map_load::first_pass::push_synonym;
+use crate::map_load::level::{
+    Attachment, AttachmentChild, AttachmentResolved, ClipRef, Level, MapText,
+};
+use crate::projectile::put;
+use crate::script_text::{after_first_unit, parse_int, starts_with_unit, utf16_length};
+use alloc::string::String;
+use alloc::vec::Vec;
+
+/// What the loader writes on a decoration clip, `decors[index]`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct DecorRecord {
+    /// `$pHOpeH`: 0 behind the map, 1 in front of it, 2 in front of the
+    /// characters (`graphics_3d_front`).
+    pub depth: f64,
+    /// `custom_bitmap.x`.
+    pub bitmap_horizontal: f64,
+    /// `custom_bitmap.y`.
+    pub bitmap_vertical: f64,
+    /// `custom_bitmap.visible`.
+    pub bitmap_visible: bool,
+    /// The custom image whose bitmap the clip shows, `None` for a
+    /// decoration of the library.
+    pub custom_image: Option<f64>,
+    /// `mouseEnabled` and `mouseChildren`, false after `no_mouse`.
+    pub mouse_enabled: bool,
+    /// `x`.
+    pub position_horizontal: f64,
+    /// `y`.
+    pub position_vertical: f64,
+    /// `rotation`.
+    pub rotation: f64,
+    /// `scaleX`.
+    pub scale_x: f64,
+    /// `scaleY`.
+    pub scale_y: f64,
+    /// The frame label `gotoAndStop` went to: the model, or `null` for a
+    /// custom image.
+    pub label: String,
+    /// `txt.text` of a text decoration, decoded.
+    pub text: Option<String>,
+}
+
+/// The frame labels of a decoration clip in frame order, frame 1 first,
+/// which `label_to_frame` maps to their frames.
+///
+/// Original: `AssembleDecorMovieClip`, game/scripts/spritesheets.js:1131–1218
+pub const DECOR_LABELS: [&str; 88] = [
+    "",
+    "stone",
+    "stone2",
+    "ship",
+    "antigravity",
+    "teleport",
+    "teleport2",
+    "ray_left",
+    "ray_right",
+    "ray_ceil",
+    "ray_floor",
+    "null",
+    "0",
+    "antigravity0",
+    "ship_noir",
+    "final_place",
+    "final_place2",
+    "teleport_x",
+    "teleport2_x",
+    "pixel_door",
+    "wall_lamp_right",
+    "wall_lamp_left",
+    "wall_lamp_up",
+    "wall_lamp_down",
+    "back_lamp_vertical",
+    "back_lamp_horizontal",
+    "wall_lamp_right_on",
+    "wall_lamp_left_on",
+    "wall_lamp_up_on",
+    "wall_lamp_down_on",
+    "back_lamp_vertical_on",
+    "back_lamp_horizontal_on",
+    "antigravity_right",
+    "antigravity_left",
+    "column_red",
+    "column_green",
+    "column_blue",
+    "mined_barrel",
+    "darkstar_device",
+    "darkstar_device_destroyed",
+    "text",
+    "text2",
+    "text3",
+    "pixel_door2",
+    "pixel_teleport",
+    "darkstar_camera_left",
+    "darkstar_camera_right",
+    "ditzy_flag_blue",
+    "ditzy_flag_red",
+    "ditzy_flag_dark",
+    "ditzy_flag_empty",
+    "darkstar_healing_kit",
+    "darkstar_holo_on",
+    "darkstar_holo_on_red",
+    "darkstar_holo_off",
+    "darkstar_holo_earth",
+    "darkstar_holo_c9",
+    "static_barrel1",
+    "static_barrel2",
+    "static_barrel3",
+    "fttp_vehicle",
+    "fttp_vehicle2",
+    "fttp_wheel",
+    "fttp_drone",
+    "doomwrath_rapier_idle",
+    "doomwrath_rapier_active",
+    "doomwrath_rapier_idle2",
+    "doomwrath_rapier_active2",
+    "falkok_ship1",
+    "falkok_ship2",
+    "falkok_ship3",
+    "falkok_ship4",
+    "falkok_ship5",
+    "falkok_ship6",
+    "darkstar_crate",
+    "hakase",
+    "darkstar_weapon_crate",
+    "darkstar_portable_fission",
+    "darkstar_portable_fission_brk",
+    "darkstar_ceiling_camera",
+    "doomzerker_locker",
+    "doomzerker_locker2",
+    "doomzerker_locker3",
+    "darkstar_tree1",
+    "darkstar_tree2",
+    "darkstar_pot",
+    "darkstar_pot_tree1",
+    "darkstar_pot_tree2",
+];
+
+/// The models drawn behind the map when the element gives no depth.
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:11742–11767
+const BACK_MODELS: [&str; 26] = [
+    "back_lamp_vertical",
+    "back_lamp_horizontal",
+    "back_lamp_vertical_on",
+    "back_lamp_horizontal_on",
+    "text",
+    "text2",
+    "text3",
+    "pixel_teleport",
+    "ditzy_flag_blue",
+    "ditzy_flag_red",
+    "ditzy_flag_dark",
+    "ditzy_flag_empty",
+    "darkstar_healing_kit",
+    "darkstar_holo_on",
+    "darkstar_holo_on_red",
+    "darkstar_holo_off",
+    "darkstar_holo_earth",
+    "darkstar_holo_c9",
+    "doomzerker_locker",
+    "doomzerker_locker2",
+    "doomzerker_locker3",
+    "darkstar_tree1",
+    "darkstar_tree2",
+    "darkstar_pot",
+    "darkstar_pot_tree1",
+    "darkstar_pot_tree2",
+];
+
+/// The first character of a custom image's model, `c`.
+///
+/// Original: literal in `$pOрс`, game/scripts/frame2.js:11697–11697
+const CUSTOM_PREFIX: char = 'c';
+
+/// The label a decoration showing a custom image goes to.
+///
+/// Original: literal in `$oАTТ`, game/scripts/frame2.js:11815–11815
+const NULL_LABEL: &str = "null";
+
+/// The prefix of a text decoration's model.
+///
+/// Original: literal in `$А1lAA`, game/scripts/frame2.js:11839–11839
+const TEXT_PREFIX: &str = "text";
+
+/// The line of the throw of a missing decoration.
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:11806–11806
+const MISSING_LINE: u32 = 11806;
+
+/// The line where the decoration is stored.
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:11823–11823
+const STORE_LINE: u32 = 11823;
+
+/// The entities of a decoration's text and the characters they stand
+/// for, in the order `$оeoce` replaces them.
+///
+/// Original: `$оeoce`, game/scripts/libs/tools.js:559–561
+const TEXT_ENTITIES: [(&str, &str); 3] = [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\"")];
+
+/// A `decor` element. The stop address `$Мe0ТIp` (11685) is only read by
+/// the untranslated `catch`; it is not kept.
+///
+/// # Errors
+/// [`LoadError::Thrown`] where the original throws: a custom image that
+/// does not exist (frame2.js:701), or a model that is not a frame label
+/// (11806); [`LoadError::Unrepresentable`] for a method where the
+/// original reads its source text; as `push_synonym`.
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:11683–11848
+pub(crate) fn add_decor(
+    level: &mut Level,
+    attributes: &Attributes,
+    events: &mut Vec<MapEvent>,
+) -> Result<(), LoadError> {
+    let model = concatenated(&attributes.get("model"), 11687)?;
+    let custom_image = custom_image(level, &model, events)?;
+    let depth = decor_depth(attributes, &model, custom_image);
+    let index = level.decorstotal;
+    events.push(MapEvent::DecorMade { index, depth });
+    let mut record = DecorRecord {
+        depth,
+        custom_image,
+        ..DecorRecord::default()
+    };
+    if attributes.has("u") {
+        record.bitmap_horizontal = attributes.float("u");
+    }
+    if attributes.has("v") {
+        record.bitmap_vertical = attributes.float("v");
+    }
+    record.mouse_enabled = false;
+    record.position_horizontal = attributes.float("x");
+    record.position_vertical = attributes.float("y");
+    record.rotation = or_zero(attributes.float("r"));
+    record.scale_x = scale(attributes, "sx");
+    record.scale_y = scale(attributes, "sy");
+    if custom_image.is_none() {
+        if !has_frame_label(&model) {
+            return Err(LoadError::Thrown(MISSING_LINE));
+        }
+        record.label.clone_from(&model);
+        record.bitmap_visible = false;
+    } else {
+        record.label = String::from(NULL_LABEL);
+        record.bitmap_visible = true;
+    }
+    events.push(MapEvent::DecorFrame {
+        index,
+        label: record.label.clone(),
+    });
+    let at = slot(index).ok_or(LoadError::Unrepresentable(STORE_LINE))?;
+    put(&mut level.decors, at, DecorRecord::default(), record)
+        .ok_or(LoadError::Unrepresentable(STORE_LINE))?;
+    events.push(MapEvent::DecorMoved(index));
+    push_synonym(level, &attributes.get("uid"), index)?;
+    if attributes.names_parent("attach") {
+        level.attachments.push(Attachment {
+            parent: attributes.get("attach"),
+            resolved: AttachmentResolved::default(),
+            child: AttachmentChild::Clip(ClipRef::Decor(at)),
+            kind: 2.0,
+            id: None,
+            foreground: None,
+        });
+    }
+    if model.starts_with(TEXT_PREFIX) {
+        if attributes.has("text") {
+            let text = decoded_text(&concatenated(&attributes.get("text"), 11843)?);
+            if let Some(record) = level.decors.get_mut(at) {
+                record.text = Some(text);
+            }
+        }
+    }
+    level.decorstotal += 1.0;
+    Ok(())
+}
+
+/// `"" + value`.
+fn concatenated(value: &MapText, line: u32) -> Result<String, LoadError> {
+    match value {
+        MapText::Text(text) => Ok(text.clone()),
+        MapText::Undefined => Ok(String::from("undefined")),
+        MapText::Method => Err(LoadError::Unrepresentable(line)),
+    }
+}
+
+/// The custom image a model `c` and digits names, whose bitmap is made
+/// and filled once the image is loaded (11712–11719).
+///
+/// # Errors
+/// As [`find_custom_image_object`](crate::map_load::first_pass::custom_image::find_custom_image_object).
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:11694–11722
+fn custom_image(
+    level: &Level,
+    model: &str,
+    events: &mut Vec<MapEvent>,
+) -> Result<Option<f64>, LoadError> {
+    let mut image = None;
+    if utf16_length(model) > 1 {
+        if starts_with_unit(model, CUSTOM_PREFIX) {
+            let rest = after_first_unit(model);
+            if has_decimal_digit(&rest) {
+                let id = parse_int(&rest);
+                let found = find_custom_image_object(level, id)?;
+                events.push(MapEvent::DecorBitmap(found));
+                image = Some(found);
+            }
+        }
+    }
+    Ok(image)
+}
+
+/// `!isNaN(parseInt(text, 10))`: a decimal digit after the white space
+/// and an optional sign. The original's branch for NaN (11703–11705) is
+/// empty.
+fn has_decimal_digit(text: &str) -> bool {
+    let trimmed = text.trim_start_matches(crate::script_text::is_string_space);
+    let unsigned = trimmed.strip_prefix(['+', '-']).unwrap_or(trimmed);
+    unsigned.starts_with(|character: char| character.is_ascii_digit())
+}
+
+/// `$pHOpeH`: the element's `f` where it has one or shows a custom
+/// image, otherwise 0 for the models of [`BACK_MODELS`] and 1 for the
+/// rest.
+///
+/// Original: `$ееААT`, game/scripts/frame2.js:11724–11768
+fn decor_depth(attributes: &Attributes, model: &str, custom_image: Option<f64>) -> f64 {
+    let front = attributes.get("f");
+    if custom_image.is_some() || front != MapText::Undefined {
+        if front.is("1") || front.is("true") {
+            return 1.0;
+        }
+        if front.is("0") || front.is("false") || front == MapText::Undefined {
+            return 0.0;
+        }
+        return 2.0;
+    }
+    let is_back = BACK_MODELS.contains(&model);
+    if is_back {
+        0.0
+    } else {
+        1.0
+    }
+}
+
+/// `value || 0`.
+fn or_zero(value: f64) -> f64 {
+    let is_falsy = value.is_nan() || value == 0.0;
+    if is_falsy {
+        0.0
+    } else {
+        value
+    }
+}
+
+/// `(b[key]!==undefined) ? parseFloat(b[key]) : 1`.
+fn scale(attributes: &Attributes, key: &str) -> f64 {
+    if attributes.has(key) {
+        attributes.float(key)
+    } else {
+        1.0
+    }
+}
+
+/// `typeof mc.label_to_frame[label] === "number"`: the label is one of
+/// the decoration clip's frame labels.
+///
+/// Original: `$1НО1c`, game/scripts/frame2.js:10444–10457
+pub(crate) fn has_frame_label(label: &str) -> bool {
+    DECOR_LABELS.contains(&label)
+}
+
+/// `$оeoce(text)`: the entities `&lt;`, `&gt;` and `&quot;` replaced.
+///
+/// Original: `$оeoce`, game/scripts/libs/tools.js:554–563
+fn decoded_text(text: &str) -> String {
+    let mut decoded = String::from(text);
+    for (entity, character) in TEXT_ENTITIES {
+        decoded = decoded.split(entity).collect::<Vec<_>>().join(character);
+    }
+    decoded
+}

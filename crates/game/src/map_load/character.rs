@@ -5,63 +5,129 @@ use crate::script_value::ScriptValue;
 use alloc::string::String;
 use alloc::vec::Vec;
 
+/// The JavaScript value of a character's `char` or of a part model: a
+/// number, `undefined` (an element of `skin_model` never set,
+/// frame2.js:9279), or text (a custom character's `c` and digits, from
+/// `int`, frame2.js:712–716).
+#[derive(Debug, Clone, PartialEq)]
+pub enum CharacterValue {
+    /// A value that is not text.
+    Script(ScriptValue),
+    /// A string.
+    Text(String),
+}
+
+impl Default for CharacterValue {
+    fn default() -> Self {
+        Self::Script(ScriptValue::Undefined)
+    }
+}
+
+impl CharacterValue {
+    /// A number.
+    #[must_use]
+    pub const fn number(value: f64) -> Self {
+        Self::Script(ScriptValue::Number(value))
+    }
+
+    /// `Number(value)`, which `==`, `<`, `>=` and the like apply when the
+    /// other side is a number.
+    #[must_use]
+    pub fn to_number(&self) -> f64 {
+        match self {
+            Self::Script(value) => value.to_number(),
+            Self::Text(text) => crate::script_value::string_to_number(text),
+        }
+    }
+
+    /// The number for `===`: `None` for a value that is not a number,
+    /// which equals no number strictly.
+    #[must_use]
+    pub const fn strict_number(&self) -> Option<f64> {
+        match self {
+            Self::Script(ScriptValue::Number(value)) => Some(*value),
+            Self::Script(_) | Self::Text(_) => None,
+        }
+    }
+}
+
+/// `mens[i].char`.
+#[must_use]
+pub fn character_value(player: &crate::contact::Player) -> CharacterValue {
+    match &player.char_value {
+        Some(value) => value.clone(),
+        None => CharacterValue::number(player.char),
+    }
+}
+
+/// `mens[i].char = value`: a number goes to [`crate::contact::Player::char`].
+pub fn set_character_value(player: &mut crate::contact::Player, value: CharacterValue) {
+    match value {
+        CharacterValue::Script(ScriptValue::Number(number)) => {
+            player.char_value = None;
+            player.char = number;
+        }
+        other => player.char_value = Some(other),
+    }
+}
+
 /// The part models of a character, the properties `mdl_leg1_upper` to
 /// `mdl_head` (frame2.js:7841–7858): each part's character number.
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct PartModels {
     /// `mdl_leg1_upper` (`$AААH1`).
-    pub leg1_upper: f64,
+    pub leg1_upper: CharacterValue,
     /// `mdl_leg1_middle` (`$сТlAМ`).
-    pub leg1_middle: f64,
+    pub leg1_middle: CharacterValue,
     /// `mdl_leg1_lower` (`$ТIpec`).
-    pub leg1_lower: f64,
+    pub leg1_lower: CharacterValue,
     /// `mdl_leg2_upper` (`$НOоМO`).
-    pub leg2_upper: f64,
+    pub leg2_upper: CharacterValue,
     /// `mdl_leg2_middle` (`$ОIMОo`).
-    pub leg2_middle: f64,
+    pub leg2_middle: CharacterValue,
     /// `mdl_leg2_lower` (`$cHАoс`).
-    pub leg2_lower: f64,
+    pub leg2_lower: CharacterValue,
     /// `mdl_arm1_upper` (`$Hlppе`).
-    pub arm1_upper: f64,
+    pub arm1_upper: CharacterValue,
     /// `mdl_arm1_lower` (`$Аc01о`).
-    pub arm1_lower: f64,
+    pub arm1_lower: CharacterValue,
     /// `mdl_arm2_upper` (`$ТрH0c`).
-    pub arm2_upper: f64,
+    pub arm2_upper: CharacterValue,
     /// `mdl_arm2_lower` (`$ОАOрр`).
-    pub arm2_lower: f64,
+    pub arm2_lower: CharacterValue,
     /// `mdl_toe` (`$A0АоА`).
-    pub toe: f64,
+    pub toe: CharacterValue,
     /// `mdl_body` (`$THMcM`).
-    pub body: f64,
+    pub body: CharacterValue,
     /// `mdl_head` (`$lOeНc`).
-    pub head: f64,
+    pub head: CharacterValue,
 }
 
 impl PartModels {
     /// Every part set to `model`.
     #[must_use]
-    pub const fn all(model: f64) -> Self {
+    pub fn all(model: &CharacterValue) -> Self {
         Self {
-            leg1_upper: model,
-            leg1_middle: model,
-            leg1_lower: model,
-            leg2_upper: model,
-            leg2_middle: model,
-            leg2_lower: model,
-            arm1_upper: model,
-            arm1_lower: model,
-            arm2_upper: model,
-            arm2_lower: model,
-            toe: model,
-            body: model,
-            head: model,
+            leg1_upper: model.clone(),
+            leg1_middle: model.clone(),
+            leg1_lower: model.clone(),
+            leg2_upper: model.clone(),
+            leg2_middle: model.clone(),
+            leg2_lower: model.clone(),
+            arm1_upper: model.clone(),
+            arm1_lower: model.clone(),
+            arm2_upper: model.clone(),
+            arm2_lower: model.clone(),
+            toe: model.clone(),
+            body: model.clone(),
+            head: model.clone(),
         }
     }
 }
 
 /// What a multiplayer map's bot keeps of its element for its next spawn
 /// (frame2.js:12651–12654, read back at 15928–15931).
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct SpawnMemory {
     /// `$ОМlАAА`: the team.
     pub team: f64,
@@ -70,7 +136,7 @@ pub struct SpawnMemory {
     /// `$рHОМMM`: the bot action.
     pub botaction: f64,
     /// `$OОТpMо`: the character number.
-    pub char: f64,
+    pub char: CharacterValue,
 }
 
 /// A character's properties that [`crate::contact::Player`] does not

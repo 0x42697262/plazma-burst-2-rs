@@ -126,9 +126,13 @@ fn replay_map_xml() -> ReplayResult<()> {
 use pb2_game::atom::{Barrel, Vehicle, World};
 use pb2_game::contact::{Hit, State};
 use pb2_game::last_shot_by_gun::LastShotByGun;
+use pb2_game::map_load::character::{CharacterValue, character_value};
+use pb2_game::map_load::decor::DecorRecord;
+use pb2_game::map_load::info::InventoryItem;
 use pb2_game::map_load::level::{
-    Attachment, AttachmentChild, ClipRef, Level, MapText, VehicleRecord,
+    ActionTarget, Attachment, AttachmentChild, ClipRef, Level, MapText, VehicleRecord,
 };
+use pb2_game::map_load::song::CustomSong;
 use pb2_game::map_load::voices::{VOICES, voice};
 use pb2_game::map_load::{Checkpoint, LoadError, LoadInput, load_map_to};
 use pb2_game::region::UseTarget;
@@ -138,9 +142,18 @@ use std::collections::BTreeMap;
 
 /// The checkpoints the replay compares, with the line the observer
 /// samples at each.
-const CHECKPOINTS: [(Checkpoint, u32); 2] = [
+const CHECKPOINTS: [(Checkpoint, u32); 11] = [
     (Checkpoint::SecondPass, 11659),
     (Checkpoint::AfterSecondPass, 12664),
+    (Checkpoint::ThirdPass, 12682),
+    (Checkpoint::Vehicles, 12770),
+    (Checkpoint::Decorations, 12808),
+    (Checkpoint::Lamps, 12906),
+    (Checkpoint::BoxEdges, 13145),
+    (Checkpoint::AfterBoxEdges, 13375),
+    (Checkpoint::Light, 13818),
+    (Checkpoint::AfterLight, 14306),
+    (Checkpoint::Return, 14564),
 ];
 
 fn hex(value: f64) -> Value {
@@ -203,6 +216,13 @@ fn encode_text(value: &MapText) -> Value {
     }
 }
 
+fn encode_action_target(value: &ActionTarget) -> Value {
+    match value {
+        ActionTarget::Text(text) => encode_text(text),
+        ActionTarget::Decoded(target) => use_target(target),
+    }
+}
+
 fn holes(length: usize) -> Value {
     Value::Array(vec![json!(["hole"]); length])
 }
@@ -243,7 +263,9 @@ const DISPLAY_KEYS: [&str; 27] = [
 /// shows: `i` is its `var i` (frame2.js:12957). `upd_weps_i` and
 /// `upd_weps_i2` are `update_weps`' loop variables, which only the weapon
 /// bar's setup reads (frame18.js:364; see `pb2_game::weapon_bar`).
-const DISPLAY_GLOBALS: [&str; 15] = [
+const DISPLAY_GLOBALS: [&str; 23] = [
+    "temp",
+    "graphics_3d_front",
     "upd_weps_i",
     "upd_weps_i2",
     "$1c10О",
@@ -259,6 +281,12 @@ const DISPLAY_GLOBALS: [&str; 15] = [
     "i",
     "root",
     "$01clp1",
+    "$lAрНрH",
+    "$lорМ1",
+    "$ее1оАТ",
+    "shadowbmp",
+    "lamps_sprites",
+    "flakes",
 ];
 
 /// Compare a recorded object with the modeled keys: every recorded key
@@ -318,6 +346,7 @@ fn clip_path(clip: ClipRef) -> Value {
         ClipRef::WaterClip(index) => json!(["water", index]),
         ClipRef::Vehicle(index) => json!(["same", format!("vehicles.{index}")]),
         ClipRef::Gun(index) => json!(["same", format!("guns.{index}")]),
+        ClipRef::Decor(index) => json!(["same", format!("decors.{index}")]),
         ClipRef::Null => Value::Null,
     }
 }
@@ -336,6 +365,20 @@ fn attachment(item: &Attachment) -> Value {
     }
     if let Some(foreground) = item.foreground {
         object.insert(String::from("foreground"), json!(foreground));
+    }
+    let resolved = &item.resolved;
+    if let Some(parent) = resolved.parent {
+        object.insert(String::from("parent"), clip_path(parent));
+    }
+    for (key, value) in [
+        ("dx", resolved.dx),
+        ("dy", resolved.dy),
+        ("$АрAеoН", resolved.width_offset),
+        ("$Ap0АА", resolved.height_offset),
+    ] {
+        if let Some(number) = value {
+            object.insert(String::from(key), hex(number));
+        }
     }
     Value::Object(object)
 }
@@ -392,6 +435,9 @@ fn vehicle_object(vehicle: &Vehicle, record: &VehicleRecord) -> Value {
         ("attached", hex(vehicle.attached)),
         ("resttim", hex(vehicle.resttim)),
     ];
+    if !vehicle.lastgun.is_nan() {
+        pairs.push(("lastgun", hex(vehicle.lastgun)));
+    }
     if record.holder_methods {
         let riders: Vec<f64> = vehicle
             .riders
@@ -593,10 +639,24 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     put("wa_friction", scripts(&water.wa_friction, &hole));
     put(
         "$НсОТе",
-        Value::Array(vec![
-            build_object(vec![("x", hex(0.0)), ("y", hex(0.0))]);
-            level.water_clips
-        ]),
+        Value::Array(
+            (0..level.water_clips)
+                .map(
+                    |at| match level.water_clip_states.get(at).and_then(Option::as_ref) {
+                        None => build_object(vec![("x", hex(0.0)), ("y", hex(0.0))]),
+                        Some(clip) => build_object(vec![
+                            ("x", hex(clip.position_horizontal)),
+                            ("y", hex(clip.position_vertical)),
+                            ("scale_x", hex(clip.scale_x)),
+                            ("scale_y", hex(clip.scale_y)),
+                            ("mouseChildren", json!(false)),
+                            ("mouse_enabled", json!(false)),
+                            ("current_frame", hex(clip.frame)),
+                        ]),
+                    },
+                )
+                .collect(),
+        ),
     );
     put(
         "bgx",
@@ -758,13 +818,21 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
                         (
                             "actions_target_a",
                             Value::Array(
-                                trigger.actions_target_a.iter().map(encode_text).collect(),
+                                trigger
+                                    .actions_target_a
+                                    .iter()
+                                    .map(encode_action_target)
+                                    .collect(),
                             ),
                         ),
                         (
                             "actions_target_b",
                             Value::Array(
-                                trigger.actions_target_b.iter().map(encode_text).collect(),
+                                trigger
+                                    .actions_target_b
+                                    .iter()
+                                    .map(encode_action_target)
+                                    .collect(),
                             ),
                         ),
                         ("$НT0еM", hexes(&trigger.actions_type)),
@@ -891,7 +959,251 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     put("voices", voices_object(level));
     put("i3", hex(state.i3));
     put("guns", guns(world, level));
+    second_pass_globals(state, world, level, &mut put);
     globals
+}
+
+/// The globals of the blocks from frame2.js:13377 to the end of the
+/// loader. `bg_cast` is written again: the light block sets it to `null`.
+fn lighting_globals(state: &State, level: &Level, put: &mut impl FnMut(&'static str, Value)) {
+    let lighting = &level.lighting;
+    put("flakes_letitsnow", json!(lighting.flakes_letitsnow));
+    put("vtr_i2", hex(lighting.vtr_i2));
+    put(
+        "lightmap_ma",
+        lighting.lightmap_ma.map_or(json!(["undefined"]), |matrix| {
+            build_object(vec![("a", hex(matrix.scale_x)), ("d", hex(matrix.scale_y))])
+        }),
+    );
+    if lighting.bg_cast_released {
+        put("bg_cast", Value::Null);
+    } else {
+        put(
+            "bg_cast",
+            Value::Array(
+                level
+                    .backgrounds
+                    .iter()
+                    .map(|item| json!(item.cast))
+                    .collect(),
+            ),
+        );
+    }
+    put("xx2", hex(state.xx2));
+    put("yy2", hex(state.yy2));
+    put("v", hex(state.vertical_contact));
+    put("retux", hex(state.retux));
+    put("retuy", hex(state.retuy));
+    put(
+        "$01clp1",
+        lighting
+            .lightmap_cache_key
+            .as_ref()
+            .map_or(Value::Null, |key| json!(key)),
+    );
+    put("$МАHре", hex(lighting.start_atotal));
+    put("$оTМрH", hex(lighting.start_chtotal));
+    put("$ТMТlр0", hex(lighting.mp_start_guns_total));
+    put("grenades_total", hex(state.grenades_total));
+    put("grenades_port_total", hex(state.grenades_port_total));
+    put("grenades_sh_total", hex(state.grenades_sh_total));
+    put("$AHеAМ", hex(lighting.grenade_refill_counter));
+    put("flakes_total", hex(state.flakes_total));
+    put(
+        "global_fall_sensitivity_mult",
+        hex(state.global_fall_sensitivity_mult),
+    );
+    put("$1IHOН", json!(lighting.ready_for_first_sync));
+    put("fps_now", hex(state.fps_now));
+    put("fps_last", hex(state.fps_last));
+    put("APRIL_2025", json!(state.april_2025));
+}
+
+/// The entry values of the globals the blocks from frame2.js:13377 to the
+/// end of the loader read or write.
+fn lighting_entry(entry: &Value, state: &mut State, level: &mut Level) -> ReplayResult<()> {
+    state.hq = truthy(field(entry, "hq")?);
+    state.lite_phys = truthy(field(entry, "lite_phys")?);
+    state.xx2 = entry_number(entry, "xx2")?;
+    state.yy2 = entry_number(entry, "yy2")?;
+    state.vertical_contact = entry_number(entry, "v")?;
+    state.retux = entry_number(entry, "retux")?;
+    state.retuy = entry_number(entry, "retuy")?;
+    state.grenades_total = entry_number(entry, "grenades_total")?;
+    state.grenades_port_total = entry_number(entry, "grenades_port_total")?;
+    state.grenades_sh_total = entry_number(entry, "grenades_sh_total")?;
+    state.flakes_total = entry_number(entry, "flakes_total")?;
+    state.global_fall_sensitivity_mult = entry_number(entry, "global_fall_sensitivity_mult")?;
+    state.fps_now = entry_number(entry, "fps_now")?;
+    state.april_2025 = truthy(field(entry, "APRIL_2025")?);
+    let lighting = &mut level.lighting;
+    lighting.flakes_letitsnow = truthy(field(entry, "flakes_letitsnow")?);
+    lighting.vtr_i2 = entry_number(entry, "vtr_i2")?;
+    lighting.start_atotal = entry_number(entry, "$МАHре")?;
+    lighting.start_chtotal = entry_number(entry, "$оTМрH")?;
+    lighting.mp_start_guns_total = entry_number(entry, "$ТMТlр0")?;
+    lighting.grenade_refill_counter = entry_number(entry, "$AHеAМ")?;
+    lighting.ready_for_first_sync = truthy(field(entry, "$1IHOН")?);
+    lighting.lightmap_cache_key = match field(entry, "$01clp1")? {
+        Value::String(key) => Some(key.clone()),
+        _ => None,
+    };
+    lighting.lightmap_cache = !field(entry, "$ее1оАТ")?.is_null();
+    for undefined in ["lightmap_ma", "$lAрНрH", "$lорМ1", "shadowbmp"] {
+        assert_eq!(
+            field(entry, undefined)?,
+            &json!(["undefined"]),
+            "{undefined} at the entry"
+        );
+    }
+    assert_eq!(field(entry, "lamps_sprites")?, &json!([]), "lamps_sprites");
+    Ok(())
+}
+
+/// The globals of the second pass's `decor`, `song`, `inf` and `lamp`
+/// elements.
+fn second_pass_globals(
+    state: &State,
+    world: &World,
+    level: &Level,
+    put: &mut impl FnMut(&'static str, Value),
+) {
+    let flares = &world.flares;
+    put("flarestotal", hex(flares.flarestotal));
+    put("flare_power", hexes(&flares.flare_power));
+    put(
+        "flare",
+        Value::Array(
+            flares
+                .flare
+                .iter()
+                .map(|flare| {
+                    build_object(vec![
+                        ("x", hex(flare.position_horizontal)),
+                        ("y", hex(flare.position_vertical)),
+                        ("alpha", hex(flare.alpha)),
+                    ])
+                })
+                .collect(),
+        ),
+    );
+    put("gravity", hex(state.gravity));
+    put("game_scale", hex(state.game_scale));
+    put("casual_mode", json!(state.casual_mode));
+    put("strict_mode", json!(state.strict_mode));
+    put("auto_revive", json!(state.auto_revive));
+    put("meat_mode", json!(state.meat_mode));
+    put("no_psi", json!(state.no_psi));
+    put("plazma_game", json!(state.plazma_game));
+    put("allow_light_break", json!(state.allow_light_break));
+    put("dying_weapon_drop", json!(state.dying_weapon_drop));
+    put("unstable_weapon_drop", json!(state.unstable_weapon_drop));
+    put("lamps_x", hexes(&state.lamps_x));
+    put("lamps_y", hexes(&state.lamps_y));
+    put("lamps_power", hexes(&level.lamps_power));
+    put("lamps_power2", hexes(&state.lamps_power2));
+    put("$рloоl", json!(level.water_title));
+    put("acid_name", json!(level.acid_name));
+    put("step_size", hex(level.step_size));
+    put("$popТо", json!(level.no_base));
+    put("$HHMНe", json!(level.quick_save));
+    put(
+        "mp_start_grenades_count",
+        hex(level.mp_start_grenades_count),
+    );
+    put(
+        "mp_start_grenades_port_count",
+        hex(level.mp_start_grenades_port_count),
+    );
+    put(
+        "mp_start_grenades_sh_count",
+        hex(level.mp_start_grenades_sh_count),
+    );
+    put("force_snow", json!(level.force_snow));
+    put("allow_var_sync", json!(level.allow_var_sync));
+    put(
+        "naive_hit_confirmation",
+        json!(level.naive_hit_confirmation),
+    );
+    put("$оОpeeМ", clip_path(level.inventory_gun));
+    put("mp_myid", hex(state.mp_myid));
+    put("key_pick", json!(state.key_pick));
+    put("g_minx", hex(state.g_minx));
+    put("g_maxx", hex(state.g_maxx));
+    put("g_miny", hex(state.g_miny));
+    put("g_maxy", hex(state.g_maxy));
+    put("cx", hex(state.cx));
+    put(
+        "tracep",
+        hex(f64::from(u32::try_from(state.tracep).unwrap_or(u32::MAX))),
+    );
+    put("cy", hex(state.cy));
+    put("i7", hex(level.i7));
+    put("surf_lnk_to", hexes(&state.surf_lnk_to));
+    put(
+        "surf_lnk",
+        Value::Array(
+            level
+                .surf_lnk
+                .iter()
+                .map(|clip| {
+                    build_object(vec![
+                        ("x", hex(clip.position_horizontal)),
+                        ("y", hex(clip.position_vertical)),
+                        ("scale_x", hex(clip.scale_x)),
+                        ("scale_y", hex(clip.scale_y)),
+                    ])
+                })
+                .collect(),
+        ),
+    );
+    put("decorstotal", hex(level.decorstotal));
+    put(
+        "decors",
+        Value::Array(level.decors.iter().map(decor_object).collect()),
+    );
+    put(
+        "custom_songs",
+        Value::Array(level.custom_songs.iter().map(song_object).collect()),
+    );
+    lighting_globals(state, level, put);
+}
+
+/// A decoration clip with the properties the loader writes.
+fn decor_object(record: &DecorRecord) -> Value {
+    let mut pairs = vec![
+        ("mouseChildren", json!(record.mouse_enabled)),
+        ("mouse_enabled", json!(record.mouse_enabled)),
+        ("x", hex(record.position_horizontal)),
+        ("y", hex(record.position_vertical)),
+        ("rotation", hex(record.rotation)),
+        ("scale_x", hex(record.scale_x)),
+        ("scale_y", hex(record.scale_y)),
+        (
+            "custom_bitmap",
+            build_object(vec![
+                ("x", hex(record.bitmap_horizontal)),
+                ("y", hex(record.bitmap_vertical)),
+                ("visible", json!(record.bitmap_visible)),
+            ]),
+        ),
+    ];
+    if let Some(text) = &record.text {
+        pairs.push(("txt", build_object(vec![("text", json!(text))])));
+    }
+    build_object(pairs)
+}
+
+/// A registered song with the properties the register writes.
+fn song_object(song: &CustomSong) -> Value {
+    build_object(vec![
+        ("url", json!(song.url)),
+        ("volume", hex(song.volume)),
+        ("$0ooОT", hex(song.target_volume)),
+        ("callback", use_target(&song.callback)),
+        ("$еII1H", hex(song.registered)),
+        ("loop", json!(song.looping)),
+    ])
 }
 
 /// Every gun with the properties `make_gun_by_class` and the `onmade`
@@ -1010,6 +1322,7 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
     state.anonymous_mode = truthy(field(entry, "anonymous_mode")?);
     state.i3 = entry_number(entry, "i3")?;
     state.owner_base_guns = entry_number(entry, "owner_base_guns")?;
+    second_pass_entry(entry, &mut state, &mut level)?;
     let game = field(entry, "game")?;
     state.game_horizontal = number(field(game, "x")?)?;
     state.game_vertical = number(field(game, "y")?)?;
@@ -1017,7 +1330,7 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
         .as_array()
         .ok_or("expected skin_model")?
         .iter()
-        .map(|value| Ok(ScriptValue::Number(number(value)?)))
+        .map(recorded_character)
         .collect::<ReplayResult<Vec<_>>>()?;
     let input = LoadInput {
         map_text: map_file(name)?,
@@ -1031,8 +1344,131 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
         armor_b: entry_number(entry, "armorB")?,
         cur_loading: text(field(entry, "cur_loading")?)?.to_owned(),
         match_settings: text(field(entry, "$М1оAО")?)?.to_owned(),
+        inventory_a: inventory(field(entry, "inventory_a")?)?,
+        inventory_b: inventory(field(entry, "inventory_b")?)?,
+        im_a_cheater: truthy(field(entry, "im_a_cheater")?),
+        login_name: text(field(entry, "$МоОcl")?)?.to_owned(),
+        queued_messages: 0,
+        has_connection: false,
+        force_player_health: None,
     };
     Ok((state, world, level, input))
+}
+
+/// A character value as the sample encodes it.
+fn character_json(value: &CharacterValue) -> Value {
+    match value {
+        CharacterValue::Text(text) => json!(text),
+        CharacterValue::Script(script_value) => script(*script_value, &json!(["undefined"])),
+    }
+}
+
+/// A recorded `skin_model` element: a number's bits, `undefined`, or text.
+fn recorded_character(value: &Value) -> ReplayResult<CharacterValue> {
+    if *value == json!(["undefined"]) {
+        return Ok(CharacterValue::default());
+    }
+    match value {
+        Value::String(text) if text.len() == 16 => Ok(CharacterValue::number(number(value)?)),
+        Value::String(text) => Ok(CharacterValue::Text(text.clone())),
+        _ => Err(format!("unexpected skin_model element {value}").into()),
+    }
+}
+
+/// A recorded list of numbers.
+fn numbers(value: &Value) -> ReplayResult<Vec<f64>> {
+    value
+        .as_array()
+        .ok_or("expected a list")?
+        .iter()
+        .map(number)
+        .collect()
+}
+
+/// A hero's inventory as the save holds it.
+fn inventory(value: &Value) -> ReplayResult<Vec<InventoryItem>> {
+    value
+        .as_array()
+        .ok_or("expected an inventory")?
+        .iter()
+        .map(|item| {
+            let mdl = match item.get("mdl") {
+                Some(Value::String(model)) => MapText::Text(model.clone()),
+                _ => MapText::Undefined,
+            };
+            let upg = match item.get("upg") {
+                Some(value) => ScriptValue::Number(number(value)?),
+                None => ScriptValue::Undefined,
+            };
+            Ok(InventoryItem { mdl, upg })
+        })
+        .collect()
+}
+
+/// The entry values of the globals the second pass's `inf` and `lamp`
+/// elements write.
+fn second_pass_entry(entry: &Value, state: &mut State, level: &mut Level) -> ReplayResult<()> {
+    state.gravity = entry_number(entry, "gravity")?;
+    state.game_scale = entry_number(entry, "game_scale")?;
+    state.casual_mode = truthy(field(entry, "casual_mode")?);
+    state.strict_mode = truthy(field(entry, "strict_mode")?);
+    state.auto_revive = truthy(field(entry, "auto_revive")?);
+    state.meat_mode = truthy(field(entry, "meat_mode")?);
+    state.no_psi = truthy(field(entry, "no_psi")?);
+    state.plazma_game = truthy(field(entry, "plazma_game")?);
+    state.allow_light_break = truthy(field(entry, "allow_light_break")?);
+    state.dying_weapon_drop = truthy(field(entry, "dying_weapon_drop")?);
+    state.unstable_weapon_drop = truthy(field(entry, "unstable_weapon_drop")?);
+    state.lamps_x = numbers(field(entry, "lamps_x")?)?;
+    state.lamps_y = numbers(field(entry, "lamps_y")?)?;
+    state.lamps_power2 = numbers(field(entry, "lamps_power2")?)?;
+    level.lamps_power = numbers(field(entry, "lamps_power")?)?;
+    text(field(entry, "$рloоl")?)?.clone_into(&mut level.water_title);
+    text(field(entry, "acid_name")?)?.clone_into(&mut level.acid_name);
+    level.step_size = entry_number(entry, "step_size")?;
+    level.no_base = truthy(field(entry, "$popТо")?);
+    level.quick_save = truthy(field(entry, "$HHMНe")?);
+    level.mp_start_grenades_count = entry_number(entry, "mp_start_grenades_count")?;
+    level.mp_start_grenades_port_count = entry_number(entry, "mp_start_grenades_port_count")?;
+    level.mp_start_grenades_sh_count = entry_number(entry, "mp_start_grenades_sh_count")?;
+    level.force_snow = truthy(field(entry, "force_snow")?);
+    level.allow_var_sync = truthy(field(entry, "allow_var_sync")?);
+    level.naive_hit_confirmation = truthy(field(entry, "naive_hit_confirmation")?);
+    level.decorstotal = entry_number(entry, "decorstotal")?;
+    state.super_computer = truthy(field(entry, "super_computer")?);
+    state.open_top = truthy(field(entry, "open_top")?);
+    state.key_pick = truthy(field(entry, "key_pick")?);
+    level.i7 = entry_number(entry, "i7")?;
+    level.sky_frame = number(field(field(entry, "sky")?, "current_frame")?)?;
+    let tracep = entry_number(entry, "tracep")?;
+    if !tracep.is_nan() {
+        state.tracep = usize::try_from(tracep.to_bits())
+            .map_or(0, |_| format!("{tracep}").parse().unwrap_or(0));
+    }
+    for name in ["g_minx", "g_maxx", "g_miny", "g_maxy", "cx", "cy"] {
+        let value = entry_number(entry, name)?;
+        match name {
+            "g_minx" => state.g_minx = value,
+            "g_maxx" => state.g_maxx = value,
+            "g_miny" => state.g_miny = value,
+            "g_maxy" => state.g_maxy = value,
+            "cx" => state.cx = value,
+            _ => state.cy = value,
+        }
+    }
+    for empty in [
+        "decors",
+        "custom_songs",
+        "custom_images",
+        "surf_lnk",
+        "surf_lnk_to",
+        "flare",
+        "flare_power",
+    ] {
+        assert_eq!(field(entry, empty)?, &json!([]), "{empty} at the entry");
+    }
+    lighting_entry(entry, state, level)?;
+    Ok(())
 }
 
 /// Load each captured map in Rust up to each checkpoint and compare every
@@ -1042,12 +1478,13 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
 /// out.
 #[test]
 fn replay_load_map() -> ReplayResult<()> {
+    let all = captures(&["--entry"])?;
     for (checkpoint, line) in CHECKPOINTS {
         let mut count = 0_usize;
         let mut untranslated = Vec::new();
-        for capture in captures(&["--entry", &format!("--line={line}")])? {
-            let name = text(field(&capture, "map")?)?;
-            match replay_capture(&capture, checkpoint, line)? {
+        for capture in &all {
+            let name = text(field(capture, "map")?)?;
+            match replay_capture(capture, checkpoint, line)? {
                 Ok(()) => count += 1,
                 Err(stop) => untranslated.push(format!("{name} ({stop})")),
             }
@@ -1070,10 +1507,12 @@ fn replay_capture(
 ) -> ReplayResult<Result<(), String>> {
     let name = text(field(capture, "map")?)?;
     let entry = field(capture, "entry")?;
-    let Some(sample) = field(capture, "samples")?
-        .as_array()
-        .and_then(|samples| samples.first())
-    else {
+    let wanted = json!(line);
+    let Some(sample) = field(capture, "samples")?.as_array().and_then(|samples| {
+        samples
+            .iter()
+            .find(|sample| sample.get("line") == Some(&wanted))
+    }) else {
         return Ok(Err(format!("no sample at {line}")));
     };
     let (mut state, mut world, mut level, input) = prepared(entry, name)?;
@@ -1162,7 +1601,7 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
     let mut list = Vec::new();
     for (index, (player, record)) in world.mens.iter().zip(&level.characters).enumerate() {
         let function = json!(["function"]);
-        let models = record.models;
+        let models = &record.models;
         let mut pairs = vec![
             ("x", hex(player.position_horizontal)),
             ("y", hex(player.position_vertical)),
@@ -1267,7 +1706,13 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
             ("$ТoHрM", hex(record.ltox)),
             ("$eрoOlO", hex(record.ltoy)),
             ("ang", hex(player.ang)),
-            ("incar", hex(player.incar)),
+            (
+                "incar",
+                player
+                    .incar_text
+                    .as_ref()
+                    .map_or_else(|| hex(player.incar), |text| json!(text)),
+            ),
             ("$ОMррe", hex(player.holding_vehicle)),
             ("stability", hex(player.stability)),
             ("curwea", hex(player.curwea)),
@@ -1319,26 +1764,26 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
             ("$MсoTO", hex(record.ch_body_ang4)),
             ("$1I0el", hex(record.ch_body_ang4b)),
             ("$ToрlI", hex(record.ch_body_ang5)),
-            ("mdl_leg1_upper", hex(models.leg1_upper)),
-            ("mdl_leg1_middle", hex(models.leg1_middle)),
-            ("mdl_leg1_lower", hex(models.leg1_lower)),
-            ("mdl_leg2_upper", hex(models.leg2_upper)),
-            ("mdl_leg2_middle", hex(models.leg2_middle)),
-            ("mdl_leg2_lower", hex(models.leg2_lower)),
-            ("mdl_arm1_upper", hex(models.arm1_upper)),
-            ("mdl_arm1_lower", hex(models.arm1_lower)),
-            ("mdl_arm2_upper", hex(models.arm2_upper)),
-            ("mdl_arm2_lower", hex(models.arm2_lower)),
-            ("mdl_toe", hex(models.toe)),
-            ("mdl_body", hex(models.body)),
-            ("mdl_head", hex(models.head)),
+            ("mdl_leg1_upper", character_json(&models.leg1_upper)),
+            ("mdl_leg1_middle", character_json(&models.leg1_middle)),
+            ("mdl_leg1_lower", character_json(&models.leg1_lower)),
+            ("mdl_leg2_upper", character_json(&models.leg2_upper)),
+            ("mdl_leg2_middle", character_json(&models.leg2_middle)),
+            ("mdl_leg2_lower", character_json(&models.leg2_lower)),
+            ("mdl_arm1_upper", character_json(&models.arm1_upper)),
+            ("mdl_arm1_lower", character_json(&models.arm1_lower)),
+            ("mdl_arm2_upper", character_json(&models.arm2_upper)),
+            ("mdl_arm2_lower", character_json(&models.arm2_lower)),
+            ("mdl_toe", character_json(&models.toe)),
+            ("mdl_body", character_json(&models.body)),
+            ("mdl_head", character_json(&models.head)),
             ("redraw_character", function.clone()),
             ("$ОНMIА", function.clone()),
             ("$Нc0eМ", function.clone()),
             ("$pHсоH", function.clone()),
             ("effects", json!([])),
             ("ondeath", use_target(&player.ondeath)),
-            ("char", hex(player.char)),
+            ("char", character_json(&character_value(player))),
             ("charset_by_user", json!(record.charset_by_user)),
             ("isplayer", json!(player.isplayer)),
             ("nick_color", json!(record.nick_color)),
@@ -1348,11 +1793,11 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
             pairs.push(("mp_offset_x", hex(player.mp_offset_x)));
             pairs.push(("mp_offset_y", hex(player.mp_offset_y)));
         }
-        if let Some(memory) = record.spawn_memory {
+        if let Some(memory) = &record.spawn_memory {
             pairs.push(("$ОМlАAА", hex(memory.team)));
             pairs.push(("$AсоНТ0", hex(memory.side)));
             pairs.push(("$рHОМMM", hex(memory.botaction)));
-            pairs.push(("$OОТpMо", hex(memory.char)));
+            pairs.push(("$OОТpMо", character_json(&memory.char)));
         }
         list.push(build_object(pairs));
     }

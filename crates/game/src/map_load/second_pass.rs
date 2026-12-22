@@ -10,13 +10,19 @@ use crate::atom::{World, slot};
 use crate::contact::{Event, Events, Player, State};
 use crate::map_load::attributes::Attributes;
 use crate::map_load::char_props::{CharPropsInput, update_char_props};
-use crate::map_load::character::{CharacterRecord, SpawnMemory};
+use crate::map_load::character::{
+    CharacterRecord, CharacterValue, SpawnMemory, character_value, set_character_value,
+};
 use crate::map_load::create_player::create_player;
+use crate::map_load::decor::add_decor;
 use crate::map_load::events::MapEvent;
 use crate::map_load::first_pass::push_synonym;
 use crate::map_load::gun::add_gun;
+use crate::map_load::info::{MapColors, add_info};
+use crate::map_load::lamp::add_lamp;
 use crate::map_load::level::{ClipRef, Level, MapText};
 use crate::map_load::prologue::check_deadline;
+use crate::map_load::song::add_song;
 use crate::map_load::{LoadError, LoadInput};
 use crate::map_xml::XmlElement;
 use crate::region::UseTarget;
@@ -83,18 +89,14 @@ const GAME_MODE_TWO: f64 = 2.0;
 /// Original: `$ММ`, game/scripts/libs/flash.js:39–39
 const GAME_MODE_THREE: f64 = 3.0;
 
-/// The second loop over the elements. Each kind but `gun`, `player` and
-/// `enemy` is not translated yet and stops the pass with
-/// [`LoadError::Untranslated`] at its first statement.
-///
-/// The locals `$eMс1TТ` and `$НМееec` (11661–11662) start as `""`; only
-/// the untranslated `inf` block writes them.
+/// The second loop over the elements: decorations, guns, songs,
+/// settings, lamps and characters; it returns the loader's locals
+/// `$eMс1TТ` and `$НМееec` (11661–11662), which start as `""` and which
+/// only an `inf` element writes.
 ///
 /// # Incomplete
-/// Not translated: `decor` (11683–11848), `song` (11943–11948), `inf`
-/// (11949–12200) and `lamp` (12201–12240). A `gun` of a class whose
-/// `onmade` script is not translated stops at frame2.js:9039 (see
-/// [`crate::map_load::gun::make_gun_by_class`]).
+/// A `gun` of a class whose `onmade` script is not translated stops at
+/// frame2.js:9039 (see [`crate::map_load::gun::make_gun_by_class`]).
 ///
 /// # Errors
 /// As the blocks of each kind.
@@ -114,7 +116,8 @@ pub(crate) fn second_pass(
     deadline: f64,
     date_now: &mut dyn FnMut() -> f64,
     events: &mut Vec<MapEvent>,
-) -> Result<(), LoadError> {
+) -> Result<MapColors, LoadError> {
+    let mut colors = MapColors::default();
     for element in elements {
         check_deadline(state, deadline, date_now, events)?;
         let name = element
@@ -122,25 +125,25 @@ pub(crate) fn second_pass(
             .map_err(|_| LoadError::Thrown(ELEMENT_NAME_LINE))?;
         let attributes = Attributes::of(element, ATTRIBUTES_LINE)?;
         if name == "decor" {
-            return Err(LoadError::Untranslated(11685));
+            add_decor(level, &attributes, events)?;
         }
         if name == "gun" {
             add_gun(state, world, level, input, &attributes, events)?;
         }
         if name == "song" {
-            return Err(LoadError::Untranslated(11945));
+            add_song(state, level, &attributes, date_now, events)?;
         }
         if name == "inf" {
-            return Err(LoadError::Untranslated(11951));
+            add_info(state, world, level, input, &attributes, &mut colors, events)?;
         }
         if name == "lamp" {
-            return Err(LoadError::Untranslated(12203));
+            add_lamp(state, level, &attributes)?;
         }
         if name == "player" || name == "enemy" {
             add_character(state, world, level, input, (name, &attributes), events)?;
         }
     }
-    Ok(())
+    Ok(colors)
 }
 
 /// The value of `int(text)` (`$Нecрl`): a number, or a custom
@@ -149,7 +152,7 @@ enum CharacterNumber {
     /// A number.
     Number(f64),
     /// The text itself, `c` and digits.
-    Custom,
+    Custom(String),
 }
 
 /// `int(value)`: the integer of a text that is exactly the integer's
@@ -168,7 +171,7 @@ fn int(value: &MapText) -> Result<CharacterNumber, LoadError> {
     }
     if let Some(rest) = text.strip_prefix('c') {
         if *rest == integer_text(parse_int(rest)) {
-            return Ok(CharacterNumber::Custom);
+            return Ok(CharacterNumber::Custom(text.clone()));
         }
     }
     Ok(CharacterNumber::Number(1.0))
@@ -208,35 +211,15 @@ fn character_at<'world>(
     Ok((player, record))
 }
 
-/// `$рHоеН[index]` as a character number; `undefined` cannot be one.
-fn skin_model(input: &LoadInput, index: usize, line: u32) -> Result<f64, LoadError> {
-    match input.skin_model.get(index) {
-        Some(ScriptValue::Number(number)) => Ok(*number),
-        Some(ScriptValue::Undefined | ScriptValue::Null | ScriptValue::Boolean(_)) | None => {
-            Err(LoadError::Unrepresentable(line))
-        }
-    }
-}
-
-/// `$рHоеН[index]` for `update_char_props`, which keeps the two
-/// entries it reads as numbers: an entry that is not a number is NaN.
-fn skin_number(input: &LoadInput, index: usize) -> f64 {
-    match input.skin_model.get(index) {
-        Some(ScriptValue::Number(number)) => *number,
-        Some(ScriptValue::Undefined | ScriptValue::Null | ScriptValue::Boolean(_)) | None => {
-            f64::NAN
-        }
-    }
+/// `$рHоеН[index]`: `undefined` past the end.
+fn skin_model(input: &LoadInput, index: usize) -> CharacterValue {
+    input.skin_model.get(index).cloned().unwrap_or_default()
 }
 
 /// `$рHоеН[0]>=49`; `null` reads as 0 and `undefined` as NaN, both
 /// false.
 fn chose_proxy(input: &LoadInput) -> bool {
-    match input.skin_model.first() {
-        Some(ScriptValue::Number(number)) => *number >= 49.0,
-        Some(ScriptValue::Boolean(flag)) => f64::from(u8::from(*flag)) >= 49.0,
-        Some(ScriptValue::Null | ScriptValue::Undefined) | None => false,
-    }
+    skin_model(input, 0).to_number() >= 49.0
 }
 
 /// A `player` or `enemy` element: its clip and start values, then
@@ -246,12 +229,10 @@ fn chose_proxy(input: &LoadInput) -> bool {
 /// armor; `spawn_player_immediately`; the low-health limit; and what a
 /// multiplayer bot keeps for its next spawn.
 ///
-/// # Incomplete
-/// A custom character (`int` returns `c` and digits, 12315), an `incar`
-/// that names a vehicle with `#` (12303) and a character number read from
-/// a missing `$рHоеН` entry are not representable: [`Player::char`] and
-/// [`Player::incar`] are numbers. These stop with
-/// [`LoadError::Unrepresentable`].
+/// A custom character's `char` (`int` returns `c` and digits, 12315)
+/// and a missing `$рHоеН` entry (`undefined`) are kept in
+/// [`Player::char_value`]; an `incar` that names a vehicle with `#`
+/// (12303) in [`Player::incar_text`].
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the original reads `charAt` of a missing
@@ -343,19 +324,24 @@ fn add_character(
     player.armored = 0.0;
     let incar = attributes.get("incar");
     if incar.starts_with('#', 12301)? {
-        return Err(LoadError::Unrepresentable(12303));
+        if let MapText::Text(text) = &incar {
+            player.incar_text = Some(text.clone());
+        }
+    } else {
+        player.incar_text = None;
+        player.incar = incar.parse_int();
     }
-    player.incar = incar.parse_int();
-    player.char = match int(&attributes.get("char"))? {
-        CharacterNumber::Number(number) => number,
-        CharacterNumber::Custom => return Err(LoadError::Unrepresentable(12315)),
+    let character = match int(&attributes.get("char"))? {
+        CharacterNumber::Number(number) => CharacterValue::number(number),
+        CharacterNumber::Custom(text) => CharacterValue::Text(text),
     };
+    set_character_value(player, character);
     if !state.mp_mode || (state.mp_mode && state.game_mode == GAME_MODE_TWO) {
-        if player.char == 2.0 {
+        if character_value(player).to_number() == 2.0 {
             if player.hmax > 325.0 {
-                player.char = 70.0;
+                set_character_value(player, CharacterValue::number(70.0));
             } else if player.hmax > 170.0 {
-                player.char = 71.0;
+                set_character_value(player, CharacterValue::number(71.0));
             }
         }
     }
@@ -364,25 +350,26 @@ fn add_character(
         local_character(state, world, level, input, attributes, at)?;
     }
     let (player, record) = character_at(world, level, at, 12409)?;
-    record.models.head = player.char;
-    if player.char >= 40.0 && player.char <= 48.0 {
-        player.char = 1.0;
+    record.models.head = character_value(player);
+    let number = character_value(player).to_number();
+    if number >= 40.0 && number <= 48.0 {
+        set_character_value(player, CharacterValue::number(1.0));
     }
-    if player.char == 61.0 {
-        player.char = 3.0;
+    if character_value(player).to_number() == 61.0 {
+        set_character_value(player, CharacterValue::number(3.0));
     }
-    let model = player.char;
-    record.models.leg1_upper = model;
-    record.models.leg1_middle = model;
-    record.models.leg1_lower = model;
-    record.models.leg2_upper = model;
-    record.models.leg2_middle = model;
-    record.models.leg2_lower = model;
-    record.models.arm1_upper = model;
-    record.models.arm1_lower = model;
-    record.models.arm2_upper = model;
-    record.models.arm2_lower = model;
-    record.models.toe = model;
+    let model = character_value(player);
+    record.models.leg1_upper = model.clone();
+    record.models.leg1_middle = model.clone();
+    record.models.leg1_lower = model.clone();
+    record.models.leg2_upper = model.clone();
+    record.models.leg2_middle = model.clone();
+    record.models.leg2_lower = model.clone();
+    record.models.arm1_upper = model.clone();
+    record.models.arm1_lower = model.clone();
+    record.models.arm2_upper = model.clone();
+    record.models.arm2_lower = model.clone();
+    record.models.toe = model.clone();
     record.models.body = model;
     if name == "player" {
         if state.mp_myid == player.idd {
@@ -414,15 +401,15 @@ fn local_character(
     let (player, record) = character_at(world, level, at, 12338)?;
     if state.mp_mode {
         if state.game_mode == GAME_MODE_ONE {
-            player.char = skin_model(input, 2, 12342)?;
+            set_character_value(player, skin_model(input, 2));
         } else if state.game_mode == GAME_MODE_THREE {
             if state.mp_myid % 2.0 == 0.0 {
                 player.team = 13.0;
-                player.char = skin_model(input, 3, 12353)?;
+                set_character_value(player, skin_model(input, 3));
                 paint(record, BLUE);
             } else {
                 player.team = 12.0;
-                player.char = skin_model(input, 3, 12362)?;
+                set_character_value(player, skin_model(input, 3));
                 paint(record, RED);
             }
             let (health, most_health) = first.ok_or(LoadError::Thrown(12366))?;
@@ -431,18 +418,18 @@ fn local_character(
         } else {
             let chosen = attributes.float("char");
             if chosen == -1.0 {
-                player.char = skin_model(input, 2, 12375)?;
+                set_character_value(player, skin_model(input, 2));
                 record.charset_by_user = true;
             } else if chosen == 73.0 {
-                player.char = skin_model(input, 3, 12381)?;
+                set_character_value(player, skin_model(input, 3));
                 paint(record, BLUE);
             } else if chosen == 74.0 {
-                player.char = skin_model(input, 3, 12389)?;
+                set_character_value(player, skin_model(input, 3));
                 paint(record, RED);
             }
         }
     } else if attributes.float("char") == -1.0 {
-        player.char = skin_model(input, 2, 12400)?;
+        set_character_value(player, skin_model(input, 2));
         record.charset_by_user = true;
         record.nickname.clone_from(&input.nickname);
     }
@@ -471,7 +458,7 @@ fn finish_character(
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
     let skin = CharPropsInput {
-        skin_model: [skin_number(input, 0), skin_number(input, 1)],
+        skin_model: [skin_model(input, 0), skin_model(input, 1)],
     };
     update_char_props(state, world, level, at, false, &skin, events)?;
     let local_team = slot(state.mp_myid)
@@ -513,7 +500,7 @@ fn finish_character(
                 team: player.team,
                 side: player.side,
                 botaction: player.botaction,
-                char: player.char,
+                char: character_value(player),
             });
         }
     }
@@ -555,20 +542,21 @@ fn name_color(
         }
         return Ok(());
     }
-    if player.idd == state.mp_myid || player.char == 3.0 {
+    let character = character_value(player).to_number();
+    if player.idd == state.mp_myid || character == 3.0 {
         record.nick_color = String::from(COLOR_PLAYER);
         if !state.force_custom_map {
             state.xx = 0.0;
-            if player.char == 1.0 {
+            if character == 1.0 {
                 state.xx = input.armor_a;
             }
-            if player.char == 3.0 {
+            if character == 3.0 {
                 state.xx = input.armor_b;
             }
             if !state.mp_mode || (state.mp_mode && state.game_mode == GAME_MODE_TWO) {
-                let is_marine = player.char == 3.0
-                    || player.char == 1.0
-                    || (player.char >= 40.0 && player.char <= 49.0);
+                let is_marine = character == 3.0
+                    || character == 1.0
+                    || (character >= 40.0 && character <= 49.0);
                 if is_marine {
                     player.hea *= (500.0 + state.xx * 50.0) / player.hmax;
                     player.hmax = 500.0 + state.xx * 50.0;
@@ -604,7 +592,7 @@ fn team_zero_color(state: &State, team: f64) -> &'static str {
 /// Original: `$ееААT`, game/scripts/frame2.js:12572–12643
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn limit_health(player: &mut Player, input: &LoadInput) {
-    let character = player.char;
+    let character = character_value(player).to_number();
     let mut limit = 130.0;
     if character == 3.0 || character == 1.0 || (character >= 40.0 && character <= 49.0) {
         limit = 130.0;
@@ -650,9 +638,8 @@ fn limit_health(player: &mut Player, input: &LoadInput) {
 /// `$рHоеН[0]==value`, with the loose equality of a number.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn first_skin_is(input: &LoadInput, value: f64) -> bool {
-    match input.skin_model.first() {
-        Some(ScriptValue::Number(number)) => *number == value,
-        Some(ScriptValue::Boolean(flag)) => f64::from(u8::from(*flag)) == value,
-        Some(ScriptValue::Null | ScriptValue::Undefined) | None => false,
+    match skin_model(input, 0) {
+        CharacterValue::Script(ScriptValue::Null | ScriptValue::Undefined) => false,
+        other => other.to_number() == value,
     }
 }

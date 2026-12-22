@@ -462,7 +462,7 @@ game/scripts/frame2.js	619	0	631
 game/scripts/frame2.js	660	0	676	$HАсТA							
 game/scripts/frame2.js	692	0	702	$сМсlc	find_custom_image_object	names/map.jsonl automatic					
 game/scripts/frame2.js	703	0	719	$Нecрl	int	names/map.jsonl automatic	crates/game/src/map_load/second_pass.rs::int		replay_load_map (28 maps at frame2.js:12664, the char attribute of each character)		
-game/scripts/frame2.js	721	0	872	$TepоA							
+game/scripts/frame2.js	721	0	872	$TepоA	custom_song_register	names/map.jsonl manual					
 game/scripts/frame2.js	754	0	780	$HАсТA							
 game/scripts/frame2.js	806	0	856	$HАсТA							
 game/scripts/frame2.js	830	0	832								
@@ -583,7 +583,7 @@ game/scripts/frame2.js	5497	0	5510	$MМc1Т
 game/scripts/frame2.js	5512	33	5533								
 game/scripts/frame2.js	5535	0	5637	$HI1OH	get_fps	names/map.jsonl automatic					
 game/scripts/frame2.js	5651	0	5684	$oАlМН							
-game/scripts/frame2.js	5713	0	5718	$ААAoH	link_surface	names/map.jsonl automatic					
+game/scripts/frame2.js	5713	0	5718	$ААAoH	link_surface	names/map.jsonl automatic	crates/game/src/map_load/surfaces.rs::link_surface		replay_load_map (37 maps at frame2.js:13145: surf_lnk, surf_lnk_to and i7, through load_map)		
 game/scripts/frame2.js	5728	0	5750	$c0е0А	vertical_trace	names/map.jsonl automatic					
 game/scripts/frame2.js	5751	0	5762	$oМMТр	water_trace	names/map.jsonl automatic					
 game/scripts/frame2.js	5764	0	5847	$сАТ1О	gen_flakes	names/map.jsonl automatic					
@@ -640,7 +640,7 @@ game/scripts/frame2.js	8864	0	8867
 game/scripts/frame2.js	8868	0	8981				crates/game/src/gun_pickup.rs::set_picken_by		gun_callees::picken_by_moves_the_ownership (hand-built; the setter's closure is not recorded)		
 game/scripts/frame2.js	9062	14	9075	$орООр			crates/game/src/gun_pickup.rs::place_from_atoms		replay_guns (81 snapshots of the gun loop)		
 game/scripts/frame2.js	9077	15	9085	$0TlIcM			crates/game/src/gun_pickup.rs::finish_reload		replay_guns (1 reload), gun_callees::finish_reload_runs_the_looped_script (hand-built)		
-game/scripts/frame2.js	9146	0	9157	$Оoеe1	trace_bg	names/map.jsonl automatic					
+game/scripts/frame2.js	9146	0	9157	$Оoеe1	trace_bg	names/map.jsonl automatic	crates/game/src/map_load/lamp.rs::trace_bg		replay_load_map (c24a: 4 lamps at frame2.js:12664, i3 included, through load_map)		
 game/scripts/frame2.js	9158	0	9169	$НoОIoс	trace_bg_falloff	names/map.jsonl automatic					
 game/scripts/frame2.js	9172	0	10051	$pНTс1	update_char_props	names/map.jsonl automatic					
 game/scripts/frame2.js	9209	0	9249								
@@ -651,8 +651,8 @@ game/scripts/frame2.js	10265	0	10282	$eoТеMр	shot_light	names/map.jsonl autom
 game/scripts/frame2.js	10299	0	10344	$0cоAHo	add_near_box_bsp	names/map.jsonl manual	crates/game/src/map_load/ledges.rs::add_near_box_bsp		replay_load_map (every box of the 36 test maps and c24a, through load_map)		
 game/scripts/frame2.js	10348	0	10408	$о001lO	get_near_box_bsp_at	names/map.jsonl automatic	crates/game/src/spatial.rs::get_near_box_bsp_at		replay_get_near_box_bsp_at (11 snapshots)		
 game/scripts/frame2.js	10413	0	10420	$рlТеlO	push_synonym	names/map.jsonl automatic	crates/game/src/map_load/first_pass.rs::push_synonym				
-game/scripts/frame2.js	10421	0	10442	$cIсA1	decode_uid	names/map.jsonl automatic					
-game/scripts/frame2.js	10444	0	10457	$1НО1c							
+game/scripts/frame2.js	10421	0	10442	$cIсA1	decode_uid	names/map.jsonl automatic	crates/game/src/map_load/uid.rs::decode_uid		replay_load_map (37 maps at frame2.js:12770: every region, trigger action, timer and character target, through load_map)		
+game/scripts/frame2.js	10444	0	10457	$1НО1c	has_frame_label	names/map.jsonl manual					
 game/scripts/frame2.js	10458	0	10472	$Мс01HН	number_limited	names/map.jsonl automatic					
 game/scripts/frame2.js	10476	0	10484	$AH01cр	user_says	names/map.jsonl automatic					
 game/scripts/frame2.js	10515	0	14565	$ееААT	load_map	names/map.jsonl automatic					

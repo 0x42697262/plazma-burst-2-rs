@@ -12,9 +12,10 @@
 //! per entry of the symbol's `frames` array.
 //!
 //! # Incomplete
-//! Only the classes of `CLASS_FRAMES` have their frame count here, and
-//! only their `onmade` scripts are translated
-//! ([`crate::map_load::gun_onmade`]).
+//! `CLASS_FRAMES` holds the frame count of every class of
+//! `Guns.gun_class_scripts` (all the classes of `CLASS_TESTS`); the
+//! stub `AssembleGunMovieClip` installs when a class's sprite sheet is
+//! missing (spritesheets.js:1748–1775) is not translated.
 use crate::map_load::LoadError;
 
 /// The line where `make_gun_by_class` calls the class's `onmade`
@@ -362,8 +363,10 @@ pub(crate) const fn cet(text: &'static str) -> &'static str {
     text
 }
 
-/// The frame count of the sprite sheet of each class whose clip is
-/// translated: the length of the symbol's `frames` array.
+/// The frame count of the sprite sheet of each class: the length of the
+/// `frames` array of the symbol `SpriteSheets.$АllеIH` names for it
+/// (spritesheets.js:106–168, or the class name with `_` as spaces,
+/// 171–181).
 ///
 /// Original: frames of `pistol_instance_1`, `game/flash_export/guns.js:335`
 /// Original: frames of `Shotgun_instance_1`, `game/flash_export/guns.js:159`
@@ -372,7 +375,100 @@ pub(crate) const fn cet(text: &'static str) -> &'static str {
 /// Original: frames of `Rocket_Launcher_instance_1`, `game/flash_export/guns.js:137`
 /// Original: frames of `defibrillator_instance_1`, `game/flash_export/guns.js:225`
 /// Original: frames of `PlasmaGun_instance_1`, `game/flash_export/guns.js:60`
-pub(crate) const CLASS_FRAMES: [(&str, f64); 7] = [
+/// Original: frames of `Rifle_instance_1`, `game/flash_export/guns.js:104`
+/// Original: frames of `RifleB_instance_1`, `game/flash_export/guns.js:126`
+/// Original: frames of `Rifle_real_instance_1`, `game/flash_export/guns.js:115`
+/// Original: frames of `gun_oicw_instance_1`, `game/flash_export/guns.js:313`
+/// Original: frames of `gun_m4a1_instance_1`, `game/flash_export/guns.js:291`
+/// Original: frames of `pixel_rifle_instance_1`, `game/flash_export/guns.js:368`
+/// Original: frames of `RayRifle_instance_1`, `game/flash_export/guns.js:93`
+/// Original: frames of `gun_minigun_instance_1`, `game/flash_export/guns.js:302`
+/// Original: frames of `invisgun_instance_1`, `game/flash_export/guns.js:324`
+/// Original: frames of `gun_glock_instance_1`, `game/flash_export/guns.js:280`
+/// Original: frames of `pistolB_instance_1`, `game/flash_export/guns.js:357`
+/// Original: frames of `alien-gun_instance_1`, `game/flash_export/guns.js:192`
+/// Original: frames of `alien-rifle_instance_1`, `game/flash_export/guns.js:203`
+/// Original: frames of `alien-rifle-advanced_instance_1`, `game/flash_export/guns.js:214`
+/// Original: frames of `Virus_Gun_instance_1`, `game/flash_export/guns.js:181`
+/// Original: frames of `BFG9000_instance_1`, `game/flash_export/guns.js:5`
+/// Original: frames of `Plasma_Cannon_instance_1`, `game/flash_export/guns.js:49`
+/// Original: frames of `sharkgun_instance_1`, `game/flash_export/guns.js:577`
+/// Original: frames of `Rocket_Launcher_old_instance_1`, `game/flash_export/guns.js:148`
+/// Original: frames of `pixel_rl_instance_1`, `game/flash_export/guns.js:379`
+/// Original: frames of `Railgun_instance_1`, `game/flash_export/guns.js:71`
+/// Original: frames of `Railgun2_instance_1`, `game/flash_export/guns.js:82`
+/// Original: frames of `sniper_instance_1`, `game/flash_export/guns.js:588`
+/// Original: frames of `sp_sh_instance_1`, `game/flash_export/guns.js:599`
+/// Original: frames of `real-shotgun_instance_1`, `game/flash_export/guns.js:511`
+/// Original: frames of `ShotgunB_instance_1`, `game/flash_export/guns.js:170`
+/// Original: frames of `rl_instance_1`, `game/flash_export/guns.js:555`
+/// Original: frames of `vehcannon_instance_1`, `game/flash_export/guns.js:610`
+/// Original: frames of `Minigl_instance_1`, `game/flash_export/guns.js:27`
+/// Original: frames of `Minigun_instance_1`, `game/flash_export/guns.js:38`
+/// Original: frames of `fttp_vehgun_instance_1`, `game/flash_export/guns.js:236`
+/// Original: frames of `grenade_pickable_instance_1`, `game/flash_export/guns.js:247`
+/// Original: frames of `grenade_port_instance_1`, `game/flash_export/guns.js:258`
+/// Original: frames of `grenade_shield_instance_1`, `game/flash_export/guns.js:269`
+/// Original: frames of `darkstar_1_assault_rifle_instance_1`, `game/flash_export/fanart_guns.js:27`
+/// Original: frames of `darkstar_1_gauss_rifle_instance_1`, `game/flash_export/fanart_guns.js:71`
+/// Original: frames of `darkstar_1_minigun_instance_1`, `game/flash_export/fanart_guns.js:82`
+/// Original: frames of `darkstar_1_phanx_rifle_instance_1`, `game/flash_export/fanart_guns.js:126`
+/// Original: frames of `darkstar_1_usniper_instance_1`, `game/flash_export/fanart_guns.js:170`
+/// Original: frames of `darkstar_1_cs_ragequit_instance_1`, `game/flash_export/fanart_guns.js:60`
+/// Original: frames of `darkstar_1_owo_rl_instance_1`, `game/flash_export/fanart_guns.js:115`
+/// Original: frames of `darkstar_1_railgun_instance_1`, `game/flash_export/fanart_guns.js:137`
+/// Original: frames of `darkstar_1_railgun2_instance_1`, `game/flash_export/fanart_guns.js:148`
+/// Original: frames of `darkstar_1_alien_rail_sg_instance_1`, `game/flash_export/fanart_guns.js:16`
+/// Original: frames of `darkstar_1_nade_c9_instance_1`, `game/flash_export/fanart_guns.js:93`
+/// Original: frames of `darkstar_1_nade_c9b_instance_1`, `game/flash_export/fanart_guns.js:104`
+/// Original: frames of `darkstar_1_rl_instance_1`, `game/flash_export/fanart_guns.js:159`
+/// Original: frames of `darkstar_1_bison_instance_1`, `game/flash_export/fanart_guns.js:49`
+/// Original: frames of `darkstar_1_auto_sg_instance_1`, `game/flash_export/fanart_guns.js:38`
+/// Original: frames of `lazyrain_alien_laser_rifle_instance_1`, `game/flash_export/fanart_guns.js:280`
+/// Original: frames of `lazyrain_alien_laser_rifle2_instance_1`, `game/flash_export/fanart_guns.js:291`
+/// Original: frames of `lazyrain_cannon_instance_1`, `game/flash_export/fanart_guns.js:302`
+/// Original: frames of `lazyrain_cannon2_instance_1`, `game/flash_export/fanart_guns.js:313`
+/// Original: frames of `lazyrain_psi_cutter_instance_1`, `game/flash_export/fanart_guns.js:379`
+/// Original: frames of `lazyrain_heal_pistol_instance_1`, `game/flash_export/fanart_guns.js:346`
+/// Original: frames of `lazyrain_gravy_rl_instance_1`, `game/flash_export/fanart_guns.js:324`
+/// Original: frames of `lazyrain_gravy_rl2_instance_1`, `game/flash_export/fanart_guns.js:335`
+/// Original: frames of `lazyrain_acid_gl_instance_1`, `game/flash_export/fanart_guns.js:269`
+/// Original: frames of `lazyrain_plasma_smg_instance_1`, `game/flash_export/fanart_guns.js:357`
+/// Original: frames of `lazyrain_plasma_smg2_instance_1`, `game/flash_export/fanart_guns.js:368`
+/// Original: frames of `moonhawk_phantom_instance_1`, `game/flash_export/fanart_guns.js:456`
+/// Original: frames of `moonhawk_phantom2_instance_1`, `game/flash_export/fanart_guns.js:467`
+/// Original: frames of `moonhawk_smg_instance_1`, `game/flash_export/fanart_guns.js:500`
+/// Original: frames of `moonhawk_crossfire_instance_1`, `game/flash_export/fanart_guns.js:445`
+/// Original: frames of `moonhawk_railgun_instance_1`, `game/flash_export/fanart_guns.js:478`
+/// Original: frames of `moonhawk_railgun2_instance_1`, `game/flash_export/fanart_guns.js:489`
+/// Original: frames of `roxxar_marksman_rifle_instance_1`, `game/flash_export/fanart_guns.js:588`
+/// Original: frames of `roxxar_pistol_instance_1`, `game/flash_export/fanart_guns.js:599`
+/// Original: frames of `roxxar_rifle_instance_1`, `game/flash_export/fanart_guns.js:610`
+/// Original: frames of `roxxar_shotgun_instance_1`, `game/flash_export/fanart_guns.js:621`
+/// Original: frames of `roxxar_android_railgun_instance_1`, `game/flash_export/fanart_guns.js:577`
+/// Original: frames of `phsc_aug_instance_1`, `game/flash_export/fanart_guns.js:533`
+/// Original: frames of `phsc_plasma_shotgun_instance_1`, `game/flash_export/fanart_guns.js:566`
+/// Original: frames of `phsc_android_shotgun_instance_1`, `game/flash_export/fanart_guns.js:522`
+/// Original: frames of `phsc_ph01_instance_1`, `game/flash_export/fanart_guns.js:544`
+/// Original: frames of `phsc_ph01b_instance_1`, `game/flash_export/fanart_guns.js:555`
+/// Original: frames of `ditzy_energy_rifle_instance_1`, `game/flash_export/fanart_guns.js:203`
+/// Original: frames of `ditzy_cs_ik_instance_1`, `game/flash_export/fanart_guns.js:181`
+/// Original: frames of `ditzy_cs_ik2_instance_1`, `game/flash_export/fanart_guns.js:192`
+/// Original: frames of `ditzy_focus_beam_instance_1`, `game/flash_export/fanart_guns.js:214`
+/// Original: frames of `lostmydollar_av135_instance_1`, `game/flash_export/fanart_guns.js:390`
+/// Original: frames of `lostmydollar_needle_instance_1`, `game/flash_export/fanart_guns.js:401`
+/// Original: frames of `lostmydollar_qccv50_instance_1`, `game/flash_export/fanart_guns.js:412`
+/// Original: frames of `lostmydollar_rmk36_instance_1`, `game/flash_export/fanart_guns.js:423`
+/// Original: frames of `lostmydollar_rpg_instance_1`, `game/flash_export/fanart_guns.js:434`
+/// Original: frames of `incompetence_cr30_instance_1`, `game/flash_export/fanart_guns.js:236`
+/// Original: frames of `incompetence_archetype_27xx_instance_1`, `game/flash_export/fanart_guns.js:225`
+/// Original: frames of `incompetence_glhf_instance_1`, `game/flash_export/fanart_guns.js:247`
+/// Original: frames of `incompetence_glhf2_instance_1`, `game/flash_export/fanart_guns.js:258`
+/// Original: frames of `thetoppestkek_shotgun_nxs25_instance_1`, `game/flash_export/fanart_guns.js:643`
+/// Original: frames of `thetoppestkek_scavenger_sg_instance_1`, `game/flash_export/fanart_guns.js:632`
+/// Original: frames of `mrjaksnes_android_sniper_instance_1`, `game/flash_export/fanart_guns.js:511`
+/// Original: frames of `boom5_revolver_instance_1`, `game/flash_export/fanart_guns.js:5`
+pub(crate) const CLASS_FRAMES: [(&str, f64); 100] = [
     ("gun_pistol", 9.0),
     ("gun_shotgun", 20.0),
     ("gun_pistol2", 11.0),
@@ -380,6 +476,99 @@ pub(crate) const CLASS_FRAMES: [(&str, f64); 7] = [
     ("gun_rl", 30.0),
     ("gun_defibrillator", 25.0),
     ("gun_plasmagun", 7.0),
+    ("gun_rifle", 5.0),
+    ("gun_rifle_b", 5.0),
+    ("gun_real_rifle", 6.0),
+    ("gun_oicw", 30.0),
+    ("gun_m4a1", 40.0),
+    ("gun_pixel_rifle", 6.0),
+    ("gun_rayrifle", 5.0),
+    ("gun_minigun", 5.0),
+    ("gun_invisgun", 15.0),
+    ("gun_glock", 31.0),
+    ("gun_pistol_b", 9.0),
+    ("gun_apistol", 10.0),
+    ("gun_arifle", 12.0),
+    ("gun_arifle2", 12.0),
+    ("gun_vgun", 90.0),
+    ("gun_bfg", 60.0),
+    ("gun_plasmacannon", 55.0),
+    ("gun_sharkgun", 10.0),
+    ("gun_rl0", 30.0),
+    ("gun_pixel_rl", 30.0),
+    ("gun_railgun", 35.0),
+    ("gun_railgun2", 75.0),
+    ("gun_sniper", 60.0),
+    ("gun_sp_sh", 40.0),
+    ("gun_real_shotgun", 20.0),
+    ("gun_shotgun_b", 20.0),
+    ("gun_vehgun", 40.0),
+    ("gun_vehcannon", 10.0),
+    ("gun_vehminigl", 15.0),
+    ("gun_vehminigun", 9.0),
+    ("gun_fttp_vehgun", 8.0),
+    ("item_grenade", 9.0),
+    ("item_grenade_port", 9.0),
+    ("item_grenade_shield", 9.0),
+    ("darkstar_1_assault_rifle", 5.0),
+    ("darkstar_1_gauss_rifle", 75.0),
+    ("darkstar_1_minigun", 5.0),
+    ("darkstar_1_phanx_rifle", 8.0),
+    ("darkstar_1_usniper", 60.0),
+    ("darkstar_1_cs_ragequit", 64.0),
+    ("darkstar_1_owo_rl", 30.0),
+    ("darkstar_1_railgun", 35.0),
+    ("darkstar_1_railgun2", 35.0),
+    ("darkstar_1_alien_rail_sg", 20.0),
+    ("darkstar_1_nade_c9", 70.0),
+    ("darkstar_1_nade_c9b", 70.0),
+    ("darkstar_1_rl", 15.0),
+    ("darkstar_1_bison", 5.0),
+    ("darkstar_1_auto_sg", 8.0),
+    ("lazyrain_alien_laser_rifle", 30.0),
+    ("lazyrain_alien_laser_rifle2", 30.0),
+    ("lazyrain_cannon", 20.0),
+    ("lazyrain_cannon2", 20.0),
+    ("lazyrain_psi_cutter", 55.0),
+    ("lazyrain_heal_pistol", 45.0),
+    ("lazyrain_gravy_rl", 30.0),
+    ("lazyrain_gravy_rl2", 30.0),
+    ("lazyrain_acid_gl", 50.0),
+    ("lazyrain_plasma_smg", 6.0),
+    ("lazyrain_plasma_smg2", 6.0),
+    ("moonhawk_phantom", 7.0),
+    ("moonhawk_phantom2", 7.0),
+    ("moonhawk_smg", 4.0),
+    ("moonhawk_crossfire", 42.0),
+    ("moonhawk_railgun", 15.0),
+    ("moonhawk_railgun2", 15.0),
+    ("roxxar_marksman_rifle", 22.0),
+    ("roxxar_pistol", 17.0),
+    ("roxxar_rifle", 25.0),
+    ("roxxar_shotgun", 36.0),
+    ("roxxar_android_railgun", 40.0),
+    ("phsc_aug", 12.0),
+    ("phsc_plasma_shotgun", 27.0),
+    ("phsc_android_shotgun", 30.0),
+    ("phsc_ph01", 16.0),
+    ("phsc_ph01b", 16.0),
+    ("ditzy_energy_rifle", 30.0),
+    ("ditzy_cs_ik", 6.0),
+    ("ditzy_cs_ik2", 6.0),
+    ("ditzy_focus_beam", 30.0),
+    ("lostmydollar_av135", 6.0),
+    ("lostmydollar_needle", 13.0),
+    ("lostmydollar_qccv50", 4.0),
+    ("lostmydollar_rmk36", 7.0),
+    ("lostmydollar_rpg", 50.0),
+    ("incompetence_cr30", 16.0),
+    ("incompetence_archetype_27xx", 30.0),
+    ("incompetence_glhf", 14.0),
+    ("incompetence_glhf2", 14.0),
+    ("thetoppestkek_shotgun_nxs25", 30.0),
+    ("thetoppestkek_scavenger_sg", 15.0),
+    ("mrjaksnes_android_sniper", 30.0),
+    ("boom5_revolver", 13.0),
 ];
 
 /// The frame count of `class`'s clip.

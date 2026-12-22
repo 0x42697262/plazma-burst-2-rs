@@ -183,6 +183,9 @@ pub struct Vehicle {
     pub attached: f64,
     /// Ticks before a ledge grabs again, `resttim` (`$Ae0lTр`).
     pub resttim: f64,
+    /// `lastgun` (`$pОMTOo`): the gun its driver held when getting in
+    /// (frame2.js:14758).
+    pub lastgun: f64,
     /// Players hanging on a ledge, `$TIcоAe` (frame2.js:15509), by slot
     /// in `mens`, in the list's order.
     pub riders: Vec<usize>,
@@ -193,6 +196,83 @@ pub struct Vehicle {
     pub idd: f64,
     /// Most health, `hmax`.
     pub hmax: f64,
+    /// Top left atom `b_lt` (`$oIHАHc`) of kinds 2 and 3
+    /// (frame2.js:15303, 15348); NaN while `undefined`.
+    pub b_lt: f64,
+    /// Top right atom `b_rt` (`$Арс0ce`) of kinds 2 and 3.
+    pub b_rt: f64,
+    /// Bottom left atom `b_lb` (`$МрII1А`) of kinds 2 and 3.
+    pub b_lb: f64,
+    /// Bottom right atom `b_rb` (`$TоТpAе`) of kinds 2 and 3.
+    pub b_rb: f64,
+    /// Second top left atom `b_lt2` (`$оOО1HТ`) of kind 2
+    /// (frame2.js:15308).
+    pub b_lt2: f64,
+    /// Second top right atom `b_rt2` (`$00АoOН`) of kind 2.
+    pub b_rt2: f64,
+    /// Second bottom left atom `b_lb2` (`$oОTТTp`) of kind 2.
+    pub b_lb2: f64,
+    /// Second bottom right atom `b_rb2` (`$ОOAT0l`) of kind 2.
+    pub b_rb2: f64,
+    /// Atom `b_c0` of kind 5, the first of the rope's `"b_c"+i`
+    /// (frame2.js:15420); [`Vehicle::b_c1`] to [`Vehicle::b_c3`] are the
+    /// same properties as the other kinds' atoms.
+    pub b_c0: f64,
+    /// Atom `b_c4` of kind 5.
+    pub b_c4: f64,
+    /// Atom `b_c5` of kind 5.
+    pub b_c5: f64,
+    /// Atom `b_c6` of kind 5.
+    pub b_c6: f64,
+    /// Atom `b_c7` of kind 5.
+    pub b_c7: f64,
+    /// Atom `b_c8` of kind 5.
+    pub b_c8: f64,
+    /// Atom `b_c9` of kind 5.
+    pub b_c9: f64,
+    /// `ch_cross` (`$lМMТАТ`): the last constraint kinds 0, 1, 2, 3 and 7
+    /// made in their loops (frame2.js:15205–15496).
+    pub ch_cross: f64,
+    /// `ch_cross2` (`$роеpрН`) of kind 1, between its feet (15275).
+    pub ch_cross2: f64,
+    /// `ch_leg1upper` (`$cpAАр`) of kind 1 (15269).
+    pub ch_leg1upper: f64,
+    /// `ch_leg1lower` (`$HeрoI1`) of kind 1 (15270).
+    pub ch_leg1lower: f64,
+    /// `ch_leg2upper` (`$l0ТMМ1`) of kind 1 (15272).
+    pub ch_leg2upper: f64,
+    /// `ch_leg2lower` (`$ое0ОlМ`) of kind 1 (15273).
+    pub ch_leg2lower: f64,
+    /// `ch_t0` (`$cTTсос`) of kind 2 (15321).
+    pub ch_t0: f64,
+    /// `ch_t1` (`$0АMeТТ`) of kind 2.
+    pub ch_t1: f64,
+    /// `ch_t2` (`$Не0срО`) of kind 2.
+    pub ch_t2: f64,
+    /// `ch_t3` (`$eсoМ1M`) of kind 2.
+    pub ch_t3: f64,
+    /// `ch_t4` (`$MНоТ0О`) of kind 2.
+    pub ch_t4: f64,
+    /// `ch_t5` (`$I0IIАl`) of kind 2.
+    pub ch_t5: f64,
+    /// `ch_t6` (`$оpсcМТ`) of kind 2.
+    pub ch_t6: f64,
+    /// `ch_t7` (`$1МНОIе`) of kind 2.
+    pub ch_t7: f64,
+    /// `move_state` (`$1АНlAс`) of kind 1, 0 when made (15230).
+    pub move_state: f64,
+    /// `move_height` (`$opсТcр`) of kind 1.
+    pub move_height: f64,
+    /// `jump_state` (`$сMpОoo`) of kind 1.
+    pub jump_state: f64,
+    /// `jump_state2` (`$IсНIeе`) of kind 1, π/2 when made (15233).
+    pub jump_state2: f64,
+    /// `corpse_h` (`$o1oМеH`) of kind 1, 80 when made (15234).
+    pub corpse_h: f64,
+    /// `deadtim` (`$ОрОAA`) of kind 1.
+    pub deadtim: f64,
+    /// `grabtim` (`$AMeeре`) of kind 3, 10 when made (15342).
+    pub grabtim: f64,
 }
 
 /// Projectile fields accessed by atom contact.

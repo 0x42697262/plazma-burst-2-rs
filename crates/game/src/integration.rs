@@ -167,6 +167,15 @@ pub struct GunClip {
     /// The weapon slot the owner keeps the gun in, `$АeATо` of the same
     /// closure (frame2.js:8861); `-1` with no owner.
     pub owner_slot: f64,
+    /// Magazine size, `$рсоM1М` (Flash `maxbullets`): set by the `onmade`
+    /// scripts of `gun_glock` (guns.js:869) and `gun_m4a1` (guns.js:6729);
+    /// their frame scripts refill [`GunClip::curbullets`] from it
+    /// (guns.js:939, 6795).
+    pub maxbullets: f64,
+    /// Rounds left in the magazine, `$ocНоHA` (Flash `curbullets`): set
+    /// with [`GunClip::maxbullets`] (guns.js:870, 6730), one taken per shot
+    /// by the frame scripts (guns.js:886, 6746).
+    pub curbullets: f64,
 }
 
 /// Pusher regions by pusher index.

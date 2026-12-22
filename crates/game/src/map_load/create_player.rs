@@ -9,7 +9,7 @@ use crate::atom::{World, slot};
 use crate::constraint::{Link, connect};
 use crate::contact::{Events, Hit, Player, State, js_max};
 use crate::last_shot_by_gun::LastShotByGun;
-use crate::map_load::character::{CharacterRecord, PartModels};
+use crate::map_load::character::{CharacterRecord, CharacterValue, PartModels};
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::{Level, MapText};
 use crate::map_load::voices::assign_voice;
@@ -246,9 +246,9 @@ pub(crate) fn create_player(
     make_body(state, world, level, at)?;
     events.push(MapEvent::CharacterFrame(index));
     let (player, record) = character_at(world, level, at)?;
-    record.models = PartModels::all(1.0);
+    record.models = PartModels::all(&CharacterValue::number(1.0));
     player.armored = 1.0;
-    record.models = PartModels::all(1.0);
+    record.models = PartModels::all(&CharacterValue::number(1.0));
     record.position_sent_at = 0.0;
     record.health_report_pending = false;
     if player.hea <= 0.0 {

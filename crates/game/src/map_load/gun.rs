@@ -55,6 +55,37 @@ pub struct GunRecord {
     pub costupg: f64,
     /// `sou` (`$оТlс0`): the class of the firing sound (game/scripts/sounds.js).
     pub sou: &'static str,
+    /// Horizontal position, `x`, of the `riflestatus` child clip that an
+    /// `onmade` script adds (`this.riflestatus=this.addChild(new
+    /// MovieClip())`, for example guns.js:2182–2183); see
+    /// [`crate::integration::GunClip::has_rifle_status`].
+    pub rifle_status_horizontal: f64,
+    /// Vertical position, `y`, of the `riflestatus` child clip (for
+    /// example guns.js:2184).
+    pub rifle_status_vertical: f64,
+    /// The sprite sheet parts `SpriteSheets.recognized_parts[…]` the
+    /// script installs on the `riflestatus` clip with
+    /// `InstallFrameChangeLogic`, the first one present being used (for
+    /// example guns.js:2185); empty without the clip.
+    pub rifle_status_parts: &'static [&'static str],
+    /// The frame `riflestatus.gotoAndStop` shows (for example
+    /// guns.js:2191); `None` where the script does not call it.
+    pub rifle_status_frame: Option<f64>,
+    /// Horizontal position, `x`, of the laser `ray` child clip that an
+    /// `onmade` script adds (for example guns.js:2186–2187); see
+    /// [`crate::integration::GunClip::has_ray`].
+    pub ray_horizontal: f64,
+    /// Vertical position, `y`, of the `ray` child clip (for example
+    /// guns.js:2188).
+    pub ray_vertical: f64,
+    /// The sprite sheet parts installed on the `ray` clip, the first one
+    /// present being used (`recognized_parts[a]||recognized_parts[b]`,
+    /// for example guns.js:2189); empty without the clip.
+    pub ray_parts: &'static [&'static str],
+    /// The script cleared the clip's vector drawing: `gun_invisgun`'s
+    /// `$HОeoll.visible=false;` (guns.js:512), which `$АpННAA` rewrites to
+    /// `this.graphics.clear();` (guns.js:6849).
+    pub is_graphics_cleared: bool,
 }
 
 /// The object `params` of `make_gun_by_class`: the properties it reads,

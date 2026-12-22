@@ -93,7 +93,7 @@ for (const directory of directories) {
   const first = globalsOf(capture, capture.samples[0]);
   const firstText = JSON.stringify(Object.entries(first).map(([key, value]) => [key, JSON.stringify(value)]));
   const known = new Map(JSON.parse(firstText));
-  const samples = capture.samples.filter(sample => onlyLine === null || sample.line === onlyLine).map(sample => {
+  const samples = capture.samples.filter(sample => (onlyLine === null || sample.line === onlyLine) && sample.values).map(sample => {
     const globals = globalsOf(capture, sample);
     const changed = Object.fromEntries(Object.entries(globals)
       .filter(([key, value]) => all || known.get(key) !== JSON.stringify(value)));

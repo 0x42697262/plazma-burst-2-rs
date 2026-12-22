@@ -8,19 +8,44 @@
 //! loader writes on them kept in [`Level`].
 pub mod attributes;
 pub mod barrel;
+pub mod box_edges;
 pub mod char_props;
 pub mod character;
 pub mod create_player;
+pub mod decor;
 pub mod events;
+pub mod finish;
 pub mod first_pass;
 pub mod grid;
 pub mod gun;
 pub mod gun_class;
 pub mod gun_onmade;
+pub mod gun_onmade_alien;
+pub mod gun_onmade_darkstar;
+pub mod gun_onmade_fanart;
+pub mod gun_onmade_heavy;
+pub mod gun_onmade_lazyrain;
+pub mod gun_onmade_moonhawk_roxxar;
+pub mod gun_onmade_phsc_ditzy;
+pub mod gun_onmade_rifle;
+pub mod gun_onmade_vehicle;
+pub mod info;
+pub mod lamp;
 pub mod ledges;
 pub mod level;
+pub mod light_sprites;
+pub mod lighting;
+pub mod lightmap;
+pub mod lights_setup;
+pub mod number_text;
 pub mod prologue;
 pub mod second_pass;
+pub mod snow;
+pub mod song;
+pub mod surfaces;
+pub mod third_pass;
+pub mod top_edges;
+pub mod uid;
 pub mod vehicle;
 pub mod voices;
 
@@ -31,11 +56,11 @@ use crate::map_load::level::Level;
 use crate::map_xml::XmlError;
 use alloc::vec::Vec;
 
-/// Line of the first statement not yet translated: the test of
-/// `mp_spectator` after the second pass over the elements
-/// (frame2.js:12666); the empty call before it changes nothing the
-/// loader keeps.
-pub const UNTRANSLATED_FROM: u32 = 12666;
+/// Line of the first statement of `LoadMap` whose callee is not
+/// translated: the call of the trigger runner `$pАTIТ`
+/// (game/scripts/actions.js:47–6504) for a trigger that runs at the
+/// start (frame2.js:14437).
+pub const UNTRANSLATED_FROM: u32 = 14437;
 
 /// A statement of `LoadMap`'s `try` block at which [`load_map_to`]
 /// returns: the places where the observer samples the original
@@ -47,7 +72,26 @@ pub enum Checkpoint {
     SecondPass,
     /// The call after the second pass (frame2.js:12664).
     AfterSecondPass,
-    /// The end of the loader.
+    /// The first local of the third pass (frame2.js:12682).
+    ThirdPass,
+    /// The loop that puts characters in vehicles (frame2.js:12770).
+    Vehicles,
+    /// The call before the decorations' lamps (frame2.js:12808).
+    Decorations,
+    /// The call before the light map's step (frame2.js:12906).
+    Lamps,
+    /// The call before the box edges (frame2.js:13145).
+    BoxEdges,
+    /// The call after the box edges (frame2.js:13375).
+    AfterBoxEdges,
+    /// The call before the light block (frame2.js:13818).
+    Light,
+    /// The first statement after the light block and the snow shape
+    /// (frame2.js:14306).
+    AfterLight,
+    /// The end of the loader: its `return true` (frame2.js:14564). The
+    /// `return false` of the `catch` (14550) is [`load_map`]'s, after
+    /// [`load_map_to`] returns [`LoadError::Thrown`].
     Return,
 }
 
@@ -80,6 +124,10 @@ impl From<XmlError> for LoadError {
 /// player's name and the switches the loader tests that this crate does
 /// not otherwise hold.
 #[derive(Debug, Clone, PartialEq, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Independent globals and switches of the original"
+)]
 pub struct LoadInput {
     /// `root.$НМcрТр`: the map text as received.
     pub map_text: alloc::string::String,
@@ -98,7 +146,7 @@ pub struct LoadInput {
     /// `$рHоеН` (`skin_model`, frame2.js:2475): the player's chosen
     /// characters, read by the `player` element (12342–12400) and
     /// `update_char_props`.
-    pub skin_model: Vec<crate::script_value::ScriptValue>,
+    pub skin_model: Vec<crate::map_load::character::CharacterValue>,
     /// `armorA` (frame2.js:2494), loaded from the save (2869).
     pub armor_a: f64,
     /// `armorB` (frame2.js:2495).
@@ -110,51 +158,71 @@ pub struct LoadInput {
     /// `key=value` entries the server sends (libs/flash.js:3362), read
     /// by the `gun` element in a server's match (11857–11890).
     pub match_settings: alloc::string::String,
+    /// `inventoryA` (`$ll11o`, frame2.js:2494): the first hero's guns,
+    /// read by an `inf` element's `hero1_guns` (12088–12099).
+    pub inventory_a: Vec<crate::map_load::info::InventoryItem>,
+    /// `inventoryB` (`$AАcco`, frame2.js:2495): the second hero's guns.
+    pub inventory_b: Vec<crate::map_load::info::InventoryItem>,
+    /// `IM_A_CHEATER` (`$TccHО`, frame2.js:2406), set by the cheats
+    /// (26436–26796); read at 14377.
+    pub im_a_cheater: bool,
+    /// `MP_login_name` (`$МоОcl`, frame2.js:1285), set by the lobby
+    /// (screens/MPLobby.js:176); read at 14351.
+    pub login_name: alloc::string::String,
+    /// `$ММ.$АТcoTl.length`: the network messages queued while the map
+    /// loads (libs/flash.js:3549, 4079), handled at 14365–14366.
+    pub queued_messages: usize,
+    /// `$ММ.$HТIeН||$ММ.$eA0рc` is an object: the connection the loader
+    /// tells that it is ready (14370–14371).
+    pub has_connection: bool,
+    /// `$ММ.match_details.force_player_health` (14395–14403); `None`
+    /// where `$ММ.match_details` is falsy.
+    pub force_player_health: Option<crate::script_value::ScriptValue>,
 }
 
 /// Load the map text of [`LoadInput::map_text`]. `date_now` returns
-/// `Date.now()` each time the original reads it; random draws come from
-/// [`State`]'s queue.
+/// `Date.now()` (and `getTimer()`, the same clock) each time the original
+/// reads it; random draws come from [`State`]'s queue. Returns whether
+/// the map loaded, as the original's `return true` and `return false`.
 ///
 /// # Errors
-/// [`LoadError::Thrown`] where the original throws inside its `try`, and
-/// [`LoadError::Untranslated`] where it reaches code not translated yet.
+/// [`LoadError::Untranslated`] where the original reaches code not
+/// translated yet, [`LoadError::Unrepresentable`] where it writes a value
+/// this crate cannot hold, and [`LoadError::Xml`] where the reader fails.
 ///
 /// # Incomplete
-/// Translated: frame2.js:10515–11658, the prologue, the first pass over
-/// the elements, the box grid and the hand holders at box and door
-/// corners; and 11659–11682 with 11849–11942 and 12241–12663, the second
-/// pass's loop and its `gun`, `player` and `enemy` elements. Not
-/// translated, so this returns [`LoadError::Untranslated`] where the
-/// original reaches it:
-/// - an `image` element (10781–10785), which calls `$НcpОc`
-///   (frame2.js:403–691);
-/// - a `vehicle` element (11357–11435), which calls the vehicle
-///   constructor `$lTHМTM` (frame2.js:15158–15578);
-/// - a `bg` element whose material names a custom image (10941–10987),
-///   which calls `find_custom_image_object` (frame2.js:692–702);
-/// - a `barrel` whose model is not one of the three barrels (11329–11349):
-///   the original then writes the barrel's properties on whatever object
-///   the global `mc` holds and makes that object a barrel;
-/// - a vehicle kind other than the hand holder in `create_vehicle`
-///   (frame2.js:15183–15455, 15472–15498);
-/// - the second pass's `decor` (11683–11848), `song` (11943–11948),
-///   `inf` (11949–12200) and `lamp` (12201–12240) elements;
-/// - a gun whose class is not one of the seven whose clip and `onmade`
-///   script are translated (frame2.js:9039; see
-///   `gun_class::CLASS_FRAMES`), and the gun constructor's branch that
-///   rebuilds an existing gun (9088–9114), which the loader does not
-///   reach;
-/// - a character whose `char` is a custom character or whose `incar`
-///   names a vehicle (12303, 12315), which [`LoadError::Unrepresentable`]
-///   reports;
-/// - everything from frame2.js:12666 to 14454, the rest of the `try`;
-/// - the `catch` block (14455–14551) and the end (14555–14564).
+/// Translated: frame2.js:10515–14565, every block of the `try`, the
+/// `catch` and the end. Not translated, so this returns
+/// [`LoadError::Untranslated`] where the original reaches it:
+/// - a `barrel` (11339) or `vehicle` (11405) whose model matches no
+///   class: the original then writes the element's properties on
+///   whatever object the global `mc` holds, so one object would sit in
+///   two of this crate's lists;
+/// - a character whose `char` is a custom character (`c` and digits):
+///   `update_char_props`' custom branch (frame2.js:9182–9251) stops at
+///   9183;
+/// - the gun constructor's branch that rebuilds an existing gun
+///   (9088–9114), which only trigger actions call and which
+///   [`crate::map_load::gun`] has no way to request;
+/// - a trigger that runs at the start (frame2.js:14437): the trigger
+///   runner `$pАTIТ` (game/scripts/actions.js:47–6504);
+/// - in multiplayer, the network messages queued while loading
+///   (14365–14366), which the message handler `$c0рlc`
+///   (libs/flash.js:1864) handles.
 ///
 /// The local stop address `$Мe0ТIp` and the calls of the empty function
-/// `$еАT1ее` are only read by the untranslated `catch`, which reports the
-/// stop address; they are not kept. The `Original:` line below cites the
-/// declaration only; each translated block cites its own lines.
+/// `$еАT1ее` are only read by the `catch`, which puts the stop address
+/// into the alert text; the stop address follows from the line that
+/// threw, which [`LoadError::Thrown`] holds, so they are not kept. The
+/// `Original:` line below cites the declaration only; each translated
+/// block cites its own lines.
+///
+/// The `catch` (14455–14551) is translated here: where [`load_map_to`]
+/// returns [`LoadError::Thrown`], the error is reported
+/// ([`crate::map_load::lighting::LightEvent::LoadFailed`]) and this
+/// returns `Ok(false)`, the original's `return false`; its `return
+/// true` (14564) is `Ok(true)`. Other errors are this crate's, not the
+/// original's, and are returned.
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:10515–10516
 /// Flash: `LoadMap`, `flash/pb2_re34_fla/MainTimeline.as:12238`
@@ -165,21 +233,31 @@ pub fn load_map(
     input: &LoadInput,
     date_now: &mut dyn FnMut() -> f64,
     events: &mut Vec<MapEvent>,
-) -> Result<(), LoadError> {
-    load_map_to(
+) -> Result<bool, LoadError> {
+    let result = load_map_to(
         state,
         world,
         level,
         input,
-        (date_now, events),
+        (&mut *date_now, &mut *events),
         Checkpoint::Return,
-    )
+    );
+    match result {
+        Ok(()) => Ok(true),
+        Err(LoadError::Thrown(line)) => {
+            finish::report_error(level, line, events);
+            Ok(false)
+        }
+        Err(error) => Err(error),
+    }
 }
 
-/// [`load_map`] up to the statement `stop`, where it returns `Ok`.
+/// [`load_map`] up to the statement `stop`, where it returns `Ok`,
+/// without the `catch`.
 ///
 /// # Errors
-/// As [`load_map`], for what runs before `stop`.
+/// As [`load_map`], for what runs before `stop`, and
+/// [`LoadError::Thrown`] where the original throws inside its `try`.
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:10515–10516
 pub fn load_map_to(
@@ -204,11 +282,51 @@ pub fn load_map_to(
     if stop == Checkpoint::SecondPass {
         return Ok(());
     }
-    second_pass::second_pass(
+    let colors = second_pass::second_pass(
         state, world, level, input, &elements, deadline, date_now, events,
     )?;
     if stop == Checkpoint::AfterSecondPass {
         return Ok(());
     }
-    Err(LoadError::Untranslated(UNTRANSLATED_FROM))
+    third_pass::after_second_pass(state, events);
+    if stop == Checkpoint::ThirdPass {
+        return Ok(());
+    }
+    third_pass::third_pass(state, world, level, &elements, (deadline, date_now), events)?;
+    if stop == Checkpoint::Vehicles {
+        return Ok(());
+    }
+    third_pass::place_in_vehicles(state, world, level, events)?;
+    if stop == Checkpoint::Decorations {
+        return Ok(());
+    }
+    lights_setup::add_decor_lamps(state, level)?;
+    lights_setup::add_flares(state, world, level, events)?;
+    if stop == Checkpoint::Lamps {
+        return Ok(());
+    }
+    lights_setup::set_bounds(state, level, events);
+    surfaces::bind_attachments(state, world, level, (deadline, date_now), events)?;
+    surfaces::show_water(state, world, level, &colors, (deadline, date_now), events)?;
+    surfaces::add_textures(state, level, (deadline, date_now), events)?;
+    if stop == Checkpoint::BoxEdges {
+        return Ok(());
+    }
+    box_edges::draw_box_edges(state, level, (deadline, date_now), events)?;
+    if stop == Checkpoint::AfterBoxEdges {
+        return Ok(());
+    }
+    top_edges::set_snow_flag(state, level);
+    top_edges::draw_top_edges(state, world, level, (deadline, date_now), events)?;
+    if stop == Checkpoint::Light {
+        return Ok(());
+    }
+    lighting::light(state, level, (deadline, date_now), events)?;
+    finish::add_snow_shape(level, date_now, events);
+    if stop == Checkpoint::AfterLight {
+        return Ok(());
+    }
+    finish::start_level(state, world, level, input, date_now, events)?;
+    finish::end(state, level, input, events);
+    Ok(())
 }

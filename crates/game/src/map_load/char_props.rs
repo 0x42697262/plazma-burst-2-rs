@@ -3,7 +3,7 @@
 use crate::atom::{World, slot};
 use crate::contact::{Events, Player, State};
 use crate::map_load::LoadError;
-use crate::map_load::character::CharacterRecord;
+use crate::map_load::character::{CharacterRecord, CharacterValue, character_value};
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::Level;
 use crate::map_load::voices::assign_voice;
@@ -33,12 +33,13 @@ pub enum Blending {
 }
 
 /// What `update_char_props` reads that [`State`] does not hold.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct CharPropsInput {
     /// Elements 0 and 1 of the global `skin_model` (`$рHоеН`,
     /// frame2.js:2475): the head model the player chose for the marine
-    /// and for the proxy; an element never set, `undefined`, is NaN.
-    pub skin_model: [f64; 2],
+    /// and for the proxy; an element never set is `undefined`, which the
+    /// part models then hold and which compares with no number.
+    pub skin_model: [CharacterValue; 2],
 }
 
 /// The blood color factors `blood_red`, `blood_green` and `blood_blue`
@@ -315,11 +316,14 @@ impl Target<'_> {
     }
 }
 
-/// `typeof mc.char === "string"`: the character number is always a
-/// number here, so the custom character branch (frame2.js:9181–9251) is
-/// never taken.
-const fn is_custom_character(_character: f64) -> bool {
-    false
+/// `typeof mc.char === "string" && mc.char.charAt(0) === "c"`.
+///
+/// Original: `$pНTс1`, game/scripts/frame2.js:9181–9181
+fn is_custom_character(character: &CharacterValue) -> bool {
+    match character {
+        CharacterValue::Text(text) => crate::script_text::starts_with_unit(text, 'c'),
+        CharacterValue::Script(_) => false,
+    }
 }
 
 /// Set the armor, voice, name, mobility, ghost state, blood color, part
@@ -336,11 +340,10 @@ const fn is_custom_character(_character: f64) -> bool {
 /// atom it sizes is missing, or `redraw_psi` reads a missing character.
 ///
 /// # Incomplete
-/// `typeof mc.char === "string"` (frame2.js:9181) is always false, as
-/// [`Player::char`] is a number: the custom character branch
-/// (9182–9251), which loads the custom character's image and on load
-/// sets its armor, name, voice, blood color and arm blending, is not
-/// translated and would stop with [`LoadError::Untranslated`].
+/// The custom character branch (frame2.js:9182–9251), taken when
+/// `char` is text that starts with `c`, is not translated: it needs
+/// `$НcpОc` (403–691), which makes the custom image it loads; such a
+/// character stops with [`LoadError::Untranslated`] at 9183.
 ///
 /// Original: `$pНTс1`, game/scripts/frame2.js:9172–10051
 /// Flash: `UpdateCharProps`, `flash/pb2_re34_fla/MainTimeline.as:10885`
@@ -364,10 +367,11 @@ pub(crate) fn update_char_props(
     let saved_nickname = target.record()?.nickname.clone();
     target.voice("usurpation", 9178)?;
     target.player()?.is_ghost = false;
-    let character = target.player()?.char;
-    if is_custom_character(character) {
+    let value = character_value(target.player()?);
+    if is_custom_character(&value) {
         return Err(LoadError::Untranslated(CUSTOM_CHARACTER_LINE));
     }
+    let character = (value.to_number(), value.strict_number());
     set_builtin_character(&mut target, character, input)?;
     let charset_by_user = target.record()?.charset_by_user;
     if charset_by_user || (target.state.mp_mode && target.state.game_mode != TEAM_MODE) {
@@ -404,7 +408,7 @@ fn is_one_of(character: f64, numbers: &[f64]) -> bool {
 )]
 fn set_builtin_character(
     target: &mut Target<'_>,
-    character: f64,
+    (character, strict): (f64, Option<f64>),
     input: &CharPropsInput,
 ) -> Result<(), LoadError> {
     target.blending(Blending::Additive);
@@ -417,29 +421,29 @@ fn set_builtin_character(
             target.voice("hexagon", 9263)?;
         }
         target.redraw_psi(9265)?;
-        if character == 36.0 {
+        if strict == Some(36.0) {
             target.nickname("Hermes")?;
         }
-        if character == 37.0 {
+        if strict == Some(37.0) {
             target.nickname("Hexagon")?;
         }
         if !target.state.mp_mode {
             if is_marine {
-                let [head_model, _] = input.skin_model;
-                target.record()?.models.head = head_model;
-                if head_model >= FULL_SKIN_MODEL {
+                let [head_model, _] = &input.skin_model;
+                target.record()?.models.head = head_model.clone();
+                if head_model.to_number() >= FULL_SKIN_MODEL {
                     let models = &mut target.record()?.models;
-                    models.body = head_model;
-                    models.leg1_upper = head_model;
-                    models.leg1_middle = head_model;
-                    models.leg1_lower = head_model;
-                    models.leg2_upper = head_model;
-                    models.leg2_middle = head_model;
-                    models.leg2_lower = head_model;
-                    models.arm1_upper = head_model;
-                    models.arm1_lower = head_model;
-                    models.arm2_upper = head_model;
-                    models.arm2_lower = head_model;
+                    models.body = head_model.clone();
+                    models.leg1_upper = head_model.clone();
+                    models.leg1_middle = head_model.clone();
+                    models.leg1_lower = head_model.clone();
+                    models.leg2_upper = head_model.clone();
+                    models.leg2_middle = head_model.clone();
+                    models.leg2_lower = head_model.clone();
+                    models.arm1_upper = head_model.clone();
+                    models.arm1_lower = head_model.clone();
+                    models.arm2_upper = head_model.clone();
+                    models.arm2_lower = head_model.clone();
                     target.mobility(SKIN_MOBILITY)?;
                     target.heavy_atoms(9306)?;
                     let player = target.player()?;
@@ -491,10 +495,10 @@ fn set_builtin_character(
         }
         target.blood(RED_BLOOD)?;
         if !target.state.mp_mode && !target.state.force_custom_map && character == 3.0 {
-            let [_, proxy_head] = input.skin_model;
-            target.record()?.models.head = proxy_head;
+            let [_, proxy_head] = &input.skin_model;
+            target.record()?.models.head = proxy_head.clone();
         }
-        if target.record()?.models.head == HELMETLESS_HEAD {
+        if target.record()?.models.head.strict_number() == Some(HELMETLESS_HEAD) {
             target.voice("proxy_helmetless", 9420)?;
         }
         if !target.state.mp_mode {
@@ -733,16 +737,16 @@ fn set_builtin_character(
         target.armored(armored)?;
         if character >= 149.0 {
             target.voice("noir_lime", 9990)?;
-        } else if is_one_of(character, &[142.0, 143.0, 144.0, 148.0]) {
+        } else if strict.is_some_and(|number| is_one_of(number, &[142.0, 143.0, 144.0, 148.0])) {
             target.voice("proxy_helmetless", 9993)?;
         } else {
             target.voice("civilian_male", 9995)?;
         }
         target.redraw_psi(9999)?;
         if !is_player {
-            if character == 147.0 || character == 148.0 {
+            if strict == Some(147.0) || strict == Some(148.0) {
                 target.nickname("Worker")?;
-            } else if character == 149.0 || character == 150.0 {
+            } else if strict == Some(149.0) || strict == Some(150.0) {
                 target.nickname("S.W.A.T.")?;
             } else {
                 target.nickname("Civilian")?;
