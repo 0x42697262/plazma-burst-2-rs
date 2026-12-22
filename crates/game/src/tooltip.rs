@@ -6,7 +6,7 @@
 //! locals `i2` and `i` and the global `ok` as they end, which later code
 //! reads.
 use crate::atom::{World, element, slot};
-use crate::contact::State;
+use crate::contact::{State, StrValue};
 use crate::frame::FrameLocals;
 use crate::gun_name::gun_model_to_gun_name;
 use crate::map_load::level::Level;
@@ -192,9 +192,12 @@ pub struct Tooltip {
 }
 
 /// `str+=part`: a `str` that is `undefined` reads `"undefined"`.
-fn append(text: &mut Option<String>, part: &str) {
-    text.get_or_insert_with(|| String::from(UNDEFINED))
-        .push_str(part);
+fn append(value: &mut Option<StrValue>, part: &str) {
+    let mut text = value
+        .as_ref()
+        .map_or_else(|| String::from(UNDEFINED), StrValue::to_text);
+    text.push_str(part);
+    *value = Some(StrValue::Text(text));
 }
 
 /// `name` as a concatenation writes it: a record this crate does not hold
@@ -230,7 +233,7 @@ pub fn update_tooltip(
     if moved < REST_DISTANCE {
         if !state.tooltip.tooltip_updated {
             state.tooltip.tooltip_updated = true;
-            state.str_text = Some(String::from(EMPTY));
+            state.str_value = Some(StrValue::Text(String::from(EMPTY)));
             state.ok = true;
             name_water(state, world, locals)?;
             name_vehicles(state, world, level, locals)?;
@@ -238,7 +241,7 @@ pub fn update_tooltip(
             if state.ok {
                 name_guns(state, world, locals)?;
             }
-            state.tooltip.text.clone_from(&state.str_text);
+            state.tooltip.text = state.str_value.as_ref().map(StrValue::to_text);
         }
     } else {
         state.tooltip.rest_time = 0.0;
@@ -264,18 +267,18 @@ fn name_water(state: &mut State, world: &World, locals: &mut FrameLocals) -> Opt
                 let mut text = String::from(RED);
                 text.push_str(name_text(state.tooltip.acid_name.as_ref()));
                 text.push_str(END_LINE);
-                state.str_text = Some(text);
+                state.str_value = Some(StrValue::Text(text));
                 let mut part = number_to_string(damage * ticks);
                 part.push_str(DAMAGE_PER_SECOND);
-                append(&mut state.str_text, &part);
+                append(&mut state.str_value, &part);
                 let hmax = world.mens.get(slot(state.mp_myid)?)?.hmax;
                 let seconds = js_floor(hmax / damage / ticks * tenths) / tenths;
                 let mut part = String::from(YELLOW);
                 part.push_str(&number_to_string(seconds));
                 part.push_str(SECONDS_TO_DIE);
-                append(&mut state.str_text, &part);
+                append(&mut state.str_value, &part);
             } else {
-                state.str_text.clone_from(&state.tooltip.water_name);
+                state.str_value = state.tooltip.water_name.clone().map(StrValue::Text);
             }
         }
         shape += 1.0;
@@ -313,14 +316,14 @@ fn side_color(state: &mut State, world: &World, character: f64) -> Option<()> {
     let own_team = world.mens.get(slot(state.mp_myid)?)?.team;
     if team == own_team {
         if character == state.mp_myid {
-            append(&mut state.str_text, GREEN);
+            append(&mut state.str_value, GREEN);
         } else {
-            append(&mut state.str_text, YELLOW);
+            append(&mut state.str_value, YELLOW);
         }
     } else if world.mens.get(slot(character)?)?.dead {
-        append(&mut state.str_text, DARK_RED);
+        append(&mut state.str_value, DARK_RED);
     } else {
-        append(&mut state.str_text, RED);
+        append(&mut state.str_value, RED);
     }
     Some(())
 }
@@ -334,12 +337,12 @@ fn side_name(state: &mut State, world: &World, character: f64) -> Option<()> {
     let own_team = world.mens.get(slot(state.mp_myid)?)?.team;
     if team == own_team {
         if character == state.mp_myid {
-            append(&mut state.str_text, YOU);
+            append(&mut state.str_value, YOU);
         } else {
-            append(&mut state.str_text, ALLY);
+            append(&mut state.str_value, ALLY);
         }
     } else {
-        append(&mut state.str_text, ENEMY);
+        append(&mut state.str_value, ENEMY);
     }
     Some(())
 }
@@ -370,22 +373,22 @@ fn name_vehicles(
             ) < REACH.0
         {
             if vehicle.dead {
-                state.str_text = Some(String::from(DESTROYED));
+                state.str_value = Some(StrValue::Text(String::from(DESTROYED)));
             } else {
-                state.str_text = Some(String::from(EMPTY));
+                state.str_value = Some(StrValue::Text(String::from(EMPTY)));
                 state.ok = false;
             }
             let mut part = String::from(name_text(nickname));
             part.push_str(NEW_LINE);
-            append(&mut state.str_text, &part);
+            append(&mut state.str_value, &part);
             let driver = vehicle.master;
             locals.loop_index = Some(driver);
             if driver != NONE {
                 side_color(state, world, driver)?;
                 side_name(state, world, driver)?;
-                append(&mut state.str_text, END_FONT);
+                append(&mut state.str_value, END_FONT);
             } else if !vehicle.dead {
-                append(&mut state.str_text, NEUTRAL);
+                append(&mut state.str_value, NEUTRAL);
             }
         }
         index += 1.0;
@@ -427,15 +430,15 @@ fn name_characters(
                 .map(|record| &record.nickname);
             let mut text = String::from(name_text(nickname));
             text.push_str(NEW_LINE);
-            state.str_text = Some(text);
+            state.str_value = Some(StrValue::Text(text));
             side_color(state, world, index)?;
             describe_condition(state, world, index)?;
             side_name(state, world, index)?;
             let character = world.mens.get(slot(index)?)?;
             if character.isplayer && index != state.mp_myid {
-                append(&mut state.str_text, PLAYER);
+                append(&mut state.str_value, PLAYER);
             }
-            append(&mut state.str_text, END_FONT);
+            append(&mut state.str_value, END_FONT);
             if !character.dead {
                 state.ok = false;
             }
@@ -453,14 +456,14 @@ fn name_characters(
 fn describe_condition(state: &mut State, world: &World, index: f64) -> Option<()> {
     let character = world.mens.get(slot(index)?)?;
     if character.dead {
-        append(&mut state.str_text, DEAD);
+        append(&mut state.str_value, DEAD);
     } else if character.dying {
-        append(&mut state.str_text, DYING);
+        append(&mut state.str_value, DYING);
     } else if character.hunt == NONE
         && character.team != world.mens.get(slot(state.mp_myid)?)?.team
         && !character.isplayer
     {
-        append(&mut state.str_text, INACTIVE);
+        append(&mut state.str_value, INACTIVE);
     }
     Some(())
 }
@@ -493,18 +496,18 @@ fn name_guns(state: &mut State, world: &World, locals: &mut FrameLocals) -> Opti
         {
             let mut text = String::from(gun_model_to_gun_name(&gun.model));
             text.push_str(NEW_LINE);
-            state.str_text = Some(text);
+            state.str_value = Some(StrValue::Text(text));
             if gun.wep > 0.0 {
                 if gun.clip.upg == 0.0 {
-                    append(&mut state.str_text, NO_UPGRADES);
+                    append(&mut state.str_value, NO_UPGRADES);
                 } else {
                     let mut part = String::from(UPGRADE_LEVEL);
                     part.push_str(&number_to_string(gun.clip.upg));
                     part.push_str(END_FONT);
-                    append(&mut state.str_text, &part);
+                    append(&mut state.str_value, &part);
                 }
             }
-            append(&mut state.str_text, NEW_LINE);
+            append(&mut state.str_value, NEW_LINE);
             if gun.wep > 0.0 {
                 let is_usable = gun.command == NONE
                     || gun.command == world.mens.get(slot(state.mp_myid)?)?.team;
@@ -512,9 +515,9 @@ fn name_guns(state: &mut State, world: &World, locals: &mut FrameLocals) -> Opti
                     let mut part = String::from(SLOT);
                     part.push_str(&number_to_string(gun.wep));
                     part.push_str(END_FONT);
-                    append(&mut state.str_text, &part);
+                    append(&mut state.str_value, &part);
                 } else {
-                    append(&mut state.str_text, UNKNOWN_TECHNOLOGY);
+                    append(&mut state.str_value, UNKNOWN_TECHNOLOGY);
                 }
             }
         }

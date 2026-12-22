@@ -10,7 +10,7 @@
 //! [`crate::contact::Event::RemoveEffect`].
 use crate::alert::p_alert;
 use crate::atom::{World, slot};
-use crate::contact::{Event, Events, Sound, State, js_max, js_min};
+use crate::contact::{Event, Events, Sound, State, StrValue, js_max, js_min};
 use crate::physics::math_abs;
 use alloc::{boxed::Box, string::String};
 use core::f64::consts::PI;
@@ -913,13 +913,13 @@ fn show_rail(state: &mut State, class: EffectClass, angle: f64) -> Option<f64> {
 /// character does not exist, on which the original throws.
 fn show_spawn_text(state: &mut State, world: &World) -> Option<()> {
     if let Some(text) = &state.spawn_text {
-        state.str_text = Some(text.clone());
+        state.str_value = Some(StrValue::Text(text.clone()));
     }
     if state.spawn_text_target != NONE {
         state.spawn_text_for = state.spawn_text_target;
     }
     place(state, EffectClass::SpawnText)?;
-    let text = state.str_text.clone();
+    let text = state.str_value.as_ref().map(StrValue::to_text);
     let attached = state.spawn_text_for;
     let shown = clip(state)?;
     shown.total_frames = Some(SPAWN_TEXT_FRAMES);

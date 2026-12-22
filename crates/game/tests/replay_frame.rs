@@ -653,9 +653,11 @@ fn load(
         "mc2" => replayed.state.mc2 = recorded_subject(value, globals),
         "$pОеlО" => load_chat(&mut replayed.state, value)?,
         "str" => {
-            replayed.state.str_text = match value {
+            replayed.state.str_value = match value {
                 found if is_undefined(found) => None,
-                found if found.is_string() => Some(format!("{UNWRITTEN_TEXT}{found}")),
+                found if found.is_string() => Some(pb2_game::contact::StrValue::Text(format!(
+                    "{UNWRITTEN_TEXT}{found}"
+                ))),
                 found => return Err(format!("str {found}").into()),
             };
         }
@@ -851,9 +853,11 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
         "mens" => dump_objects(recorded, &mut replayed.world.mens, player_slot)?,
         "myCursor" if recorded.get("$1opOMН").is_some() => cursor_json(&replayed.state, recorded)?,
         "$pОеlО" => chat_json(&replayed.state, recorded)?,
-        "str" => match &replayed.state.str_text {
+        "str" => match &replayed.state.str_value {
             None => json!(["undefined"]),
-            Some(text) if text.starts_with(UNWRITTEN_TEXT) => recorded.clone(),
+            Some(pb2_game::contact::StrValue::Text(text)) if text.starts_with(UNWRITTEN_TEXT) => {
+                recorded.clone()
+            }
             Some(_) => return Ok(Some(Value::Null)),
         },
         "wa_friction" => Value::Array(
@@ -1225,9 +1229,11 @@ fn replay(
             if key == "str" && !expected.contains_key(key) {
                 let is_written = replayed
                     .state
-                    .str_text
+                    .str_value
                     .as_ref()
-                    .is_some_and(|text| !text.starts_with(UNWRITTEN_TEXT));
+                    .is_some_and(|value| {
+                        !matches!(value, pb2_game::contact::StrValue::Text(text) if text.starts_with(UNWRITTEN_TEXT))
+                    });
                 if !is_written {
                     return Err(format!("{label}: str is a string after the block").into());
                 }

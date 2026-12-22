@@ -1193,6 +1193,27 @@ pub enum Subject {
     Vehicle(usize),
 }
 
+/// A value of the global `str`, which holds a text or a number.
+#[derive(Debug, Clone, PartialEq)]
+pub enum StrValue {
+    /// A text.
+    Text(String),
+    /// A number.
+    Number(f64),
+}
+
+impl StrValue {
+    /// The value as `String(str)` gives it, as concatenation and
+    /// `htmlText` read it.
+    #[must_use]
+    pub fn to_text(&self) -> String {
+        match self {
+            Self::Text(found) => found.clone(),
+            Self::Number(found) => crate::number_text::number_to_string(*found),
+        }
+    }
+}
+
 /// Simulation globals accessed by player contact.
 #[derive(Default, Debug, Clone)]
 #[expect(
@@ -1613,9 +1634,10 @@ pub struct State {
     /// Character of the last spawn text, `spawn_text_for` (`$MIНоо`,
     /// frame2.js:1099); `undefined` until a text names one.
     pub spawn_text_for: f64,
-    /// The text global `str` as `effect` sets it (frame2.js:6498); `None`
-    /// while this crate holds no text there.
-    pub str_text: Option<String>,
+    /// The global `str`: a text where `effect` (frame2.js:6498) and the
+    /// tooltip (41700–41900) set it, a number where `bullet_logic` stores
+    /// a limb part in it (30339 and below); `None` while `undefined`.
+    pub str_value: Option<StrValue>,
     /// Limbs may break, `limb_breaking_allowed` (`$oАlоO`); `true` at
     /// frame2.js:10506 and 10530, set by a trigger action
     /// (game/scripts/actions.js:5205).

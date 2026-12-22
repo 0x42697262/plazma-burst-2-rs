@@ -98,7 +98,10 @@ fn acid_tells_its_damage() {
     let expected = "<font color='#FF0000'>Acid</font>\n60 damage per second\n\
                     <font color='#FFFF00'>1.6 seconds to die</font>\n";
     assert_eq!(state.tooltip.text.as_deref(), Some(expected));
-    assert_eq!(state.str_text.as_deref(), Some(expected));
+    assert_eq!(
+        state.str_value,
+        Some(pb2_game::contact::StrValue::Text(expected.to_owned()))
+    );
     assert!(state.tooltip.tooltip_updated);
     assert!(state.ok);
     assert_eq!(locals.second_loop_index, Some(0.0));

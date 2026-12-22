@@ -11,7 +11,7 @@ use crate::whole_frame::values::{
 use pb2_game::atom::{AtomPosition, Barrel, Projectile, Vehicle};
 use pb2_game::atom_hash::AtomHashCell;
 use pb2_game::atom_life::PositionCorrection;
-use pb2_game::contact::{Events, LevelEnd, Player, State};
+use pb2_game::contact::{Events, LevelEnd, Player, State, StrValue};
 use pb2_game::gun_drop::IgnoredGunPick;
 use pb2_game::heal::KeptHealth;
 use pb2_game::integration::Gun;
@@ -887,8 +887,13 @@ pub(crate) fn load_object_global(
         crate::whole_frame::chat::CHAT_CLIP => {
             crate::whole_frame::chat::load_chat(&mut game.state, value)?;
         }
-        "str" if is_undefined(value) => game.state.str_text = None,
-        "str" => game.state.str_text = Some(value.as_str().ok_or("str")?.to_owned()),
+        "str" if is_undefined(value) => game.state.str_value = None,
+        "str" if crate::whole_frame::values::is_number(value) => {
+            game.state.str_value = Some(StrValue::Number(number(value)?));
+        }
+        "str" => {
+            game.state.str_value = Some(StrValue::Text(value.as_str().ok_or("str")?.to_owned()));
+        }
         "$oIlТ1" => {
             value
                 .as_str()
@@ -1139,11 +1144,11 @@ pub(crate) fn dump_object_global(
             crate::whole_frame::chat::dump_chat(&game.state, before)?
         }
         "globalThis" => crate::whole_frame::chat::dump_global_this(&game.state, before)?,
-        "str" => game
-            .state
-            .str_text
-            .as_ref()
-            .map_or_else(|| json!(["undefined"]), |found| json!(found)),
+        "str" => match &game.state.str_value {
+            None => json!(["undefined"]),
+            Some(StrValue::Text(found)) => json!(found),
+            Some(StrValue::Number(found)) => hex(*found),
+        },
         "$oIlТ1" => json!(game.state.hint.shown_hint),
         "$Oc0TT" => {
             let hint = &game.state.hint;

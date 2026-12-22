@@ -6,8 +6,7 @@ use crate::bullet_logic::characters::limbs::{Limb, find_limb};
 use crate::bullet_logic::ignore::is_ignored;
 use crate::bullet_logic::kinds;
 use crate::bullet_logic::pass::Pass;
-use crate::contact::{Events, FIRST_REDUCED_MODE, Player, State, Subject};
-use crate::number_text::number_to_string;
+use crate::contact::{Events, FIRST_REDUCED_MODE, Player, State, StrValue, Subject};
 use crate::projectile::{PLAYER_KIND, projectile};
 
 mod hit;
@@ -129,11 +128,9 @@ pub(crate) fn subject_index(state: &State) -> Option<usize> {
     }
 }
 
-/// `str=part`: the global `str` holds the limb part. The text global
-/// keeps it as `String(part)`, which is what the readers of `str` as
-/// text see; this block reads the number back from its return value.
+/// `str=part`: the global `str` holds the limb part, a number.
 pub(crate) fn set_part(state: &mut State, part: f64) -> f64 {
-    state.str_text = Some(number_to_string(part));
+    state.str_value = Some(StrValue::Number(part));
     part
 }
 
