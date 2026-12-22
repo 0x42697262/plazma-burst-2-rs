@@ -489,6 +489,14 @@ const playerLines = new Set([33269, 33423, 2325, 17682, 17742, 17783, 23593, 195
   18745, 19042, 19245, 2193, 7259, 31646, 6990, 6725, 6744, 31432, 31576, 31611, 32052, 5153,
   19739, 19680, 7065, 7081, 7089, 15710, 16695, 33949, 35007, 35427, 35510, 31688, 31628,
   17934, 5222, 4641, 16656, 2228, 35915, ...laterBlocks.keys()]);
+// The game loop onEnterFrame, its callees and its blocks (physics-scope.ts),
+// sampled with PB2_SCOPE=frame into target/scenes-frame, by first line, to
+// the last line of the block or function.
+const frameLines = new Map([[38276, 42104], [17918, 17931], [17850, 17867], [17868, 17881],
+  [5415, 5422], [19570, 19602], [18019, 18052], [14786, 14816], [14742, 14784], [17490, 17543],
+  [17439, 17463], [38282, 38296], [38300, 38389], [38395, 38450], [38504, 38653],
+  [38655, 38752], [38754, 40520], [40525, 41071], [41073, 41108], [41110, 41200],
+  [41362, 41519]]);
 const line = Number(process.argv[2]);
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
@@ -499,7 +507,8 @@ const fixtureRoot = "crates/game/tests/fixtures";
 // later blocks only into target/scenes-blocks, which may not exist yet.
 // PlayerLogic itself is sampled in every player root, target/scenes-blocks too.
 const playerRoots = ["target/player-values", "target/scenes-player", "target/scenes-fire", "target/scenes-world"];
-const localRoots = laterBlocks.has(line) && !fromPhysics ? ["target/scenes-blocks"]
+const localRoots = frameLines.has(line) ? ["target/scenes-frame"]
+  : laterBlocks.has(line) && !fromPhysics ? ["target/scenes-blocks"]
   : line === 33269 && !fromPhysics ? [...playerRoots, "target/scenes-blocks"]
   : playerLines.has(line) && !fromPhysics ? playerRoots
     : ["target/physics-values", "target/scenes-physics"];
@@ -550,6 +559,20 @@ for (const directory of [...fixtures, ...local.complete]) {
         complete: group.count === group.pairs.length && !group.incomplete,
         lite, world: traced && grid && {...traced, ...grid}, calls,
         draws: draws?.[tick] ?? null, clock: callClock(inputs, pair),
+        input: holeSample(group, pair.input), output: holeSample(group, result.output),
+        returned: decodeHoles(result.returned, result.returned.args[0])}));
+    }
+    continue;
+  }
+  if (frameLines.has(line)) {
+    const lite = /\d+-lite(\/|$)/.test(directory);
+    const draws = siteDraws(directory, randomSites(line, frameLines.get(line)));
+    for (const [index, pair] of group.pairs.entries()) {
+      const result = outputs[index];
+      assert.equal(pair.ordinal, result.ordinal);
+      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+        complete: group.count === group.pairs.length && !group.incomplete, lite,
+        draws: draws?.[pair.tick] ?? null, clock: callClock(inputs, pair),
         input: holeSample(group, pair.input), output: holeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));
     }

@@ -52,7 +52,41 @@ const hurtCallees = [16730, 16656, 16273, 6811, 24126, 19739, 19680, 6990, 7128,
  */
 const effectCallees = [6101, 32986, 32994, 17934, 6896, 5450, 18745, 5443, 3652, 3642];
 
+/**
+ * Callees of the vehicle loop of the game loop (frame2.js:38754–40520):
+ * turn_bone3, turn_bone4, putout_car, put_in_car, physics_explosion,
+ * explosion_sound, create_point, dispose_atom, wake_up_atom, the gun
+ * change, the traces, dist2_d, get_lite_phys, math_abs and set_mc_frame.
+ */
+const vehicleCallees = [17918, 17850, 14786, 14742, 17490, 17439, 6990, 7089, 7065, 19739,
+  19680, 18745, 19603, 19636, 6896, 336, 5443, 347];
+/**
+ * Callees of the gun loop (frame2.js:40525–41071): the bone snap, the gun
+ * change, wake_up_atom, the gun removal (8269) and pickup (15018), the
+ * line traces and crossings, dist2_d and set_mc_frame.
+ */
+const gunCallees = [17868, 19739, 19680, 7065, 8269, 15018, 19570, 18745, 6896, 347];
+
 const scopes = {
+  /**
+   * The game loop onEnterFrame (frame2.js:38276) with its small callees
+   * and its blocks from a first statement to the first of the statements
+   * that can follow it: the held buttons (38282, before the try body at
+   * 38300), the frame start (38300, before 38393), the
+   * render bounds, time shift and overlay (38395, before 38460), the camera
+   * (38504, before 38655), the view (38655, before 38754), the vehicle loop
+   * (38754, before 40525), the gun loop (40525, before 41073), the timers
+   * (41073, before 41110), the barrels (41110, before 41202) and the
+   * thrown grenade (41362, before 41527).
+   */
+  frame: {
+    roots: [38276, 17918, 17850, 17868, 5415, 19570, 18019, 14786, 14742, 17490, 17439],
+    follows: [],
+    blocks: [[38282, [38300]], [38300, [38393]], [38395, [38460]],
+      [38504, [38655], [5415, 23593]], [38655, [38754], [6896]],
+      [38754, [40525], vehicleCallees], [40525, [41073], gunCallees], [41073, [41110]],
+      [41110, [41202], [17546, 6896, 7089]], [41362, [41527], [32052, 17783, 18935, 7065]]],
+  },
   physics: {
     roots: [6912, 6924, 23599, 23609, 24281, 25006, 25011, 25063, 25773, 25779, 25835],
     follows: ["physics", "collision"],
