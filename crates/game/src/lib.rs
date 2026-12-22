@@ -171,3 +171,6 @@ pub mod gun_loop;
 
 #[cfg(feature = "physics")]
 pub mod gun_pickup;
+
+#[cfg(feature = "physics")]
+pub mod timer_loop;

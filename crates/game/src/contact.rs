@@ -514,6 +514,10 @@ pub enum Event {
     /// The `riflestatus` lamp of this gun index goes to this frame
     /// (frame2.js:40994, 41052); display only.
     RifleStatusFrame(f64, f64),
+    /// `trace("timer", i, enabledd, maxcalls, ticknew, ddelay,
+    /// actions_target)` of this timer index in debug mode
+    /// (frame2.js:41078); only the debug output reads it.
+    TraceTimer(f64),
     /// The `riflestatus` lamp of this gun index is shown or hidden by a
     /// frame script of its class; display only.
     RifleStatusVisible(f64, bool),
@@ -1364,6 +1368,8 @@ pub struct State {
     pub cwp_d: f64,
     /// Barrel count.
     pub barrelstotal: f64,
+    /// Timers in use, `timerstotal`.
+    pub timerstotal: f64,
     /// Vehicle count, `vehiclestotal` (0 at frame2.js:4719).
     pub vehiclestotal: f64,
     /// Collision resolves the contact it tests: the global `ok3`

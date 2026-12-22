@@ -105,9 +105,18 @@ impl Trigger {
     }
 }
 
-/// Fields of an element of `timers` that regions write.
+/// Fields of an element of `timers` that regions and the timer loop of
+/// the game loop (frame2.js:41075–41108) read and write.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Timer {
     /// Running; a boolean (frame2.js:11299–11303).
     pub enabledd: bool,
+    /// Calls left, `maxcalls`; `-1` for no limit.
+    pub maxcalls: f64,
+    /// Ticks counted since the last call, `ticknew`.
+    pub ticknew: f64,
+    /// Ticks between two calls, `ddelay` (Flash name).
+    pub ddelay: f64,
+    /// Trigger run at each call, `actions_target`; `-1` for none.
+    pub actions_target: UseTarget,
 }

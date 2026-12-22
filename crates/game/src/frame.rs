@@ -136,7 +136,9 @@ pub struct FrameInput {
 ///   an unheld gun in a multiplayer app (`$еАеО1`, 8574–9134), a gun's
 ///   `onreload` trigger, a gun hung on the body, and the gun frame
 ///   scripts of [`crate::gun_frame`] not translated;
-/// - the rest of the frame after the gun loop, 41073–42074;
+/// - a timer's trigger in the timer loop
+///   ([`crate::timer_loop::update_timers`]), 41104;
+/// - the rest of the frame after the timer loop, 41110–42074;
 /// - `handle_respawn_and_level_end` (`$АрH0рс`, 42163–43096), called at
 ///   42083.
 ///
@@ -237,8 +239,8 @@ pub fn take_pressed_buttons(state: &mut State) {
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38393–38394
 ///
 /// # Incomplete
-/// The rest of the `if(system_non_stop)` block after the gun loop,
-/// frame2.js:41073–41606, and the lines after it, 41607–42074, are not
+/// The rest of the `if(system_non_stop)` block after the timer loop,
+/// frame2.js:41110–41606, and the lines after it, 41607–42074, are not
 /// translated: this returns `None` there.
 fn run_frame(
     state: &mut State,
@@ -257,6 +259,7 @@ fn run_frame(
         crate::camera::update_view(state, world, events, locals, frame_time)?;
         crate::vehicle::update_vehicles(state, world, events, locals, frame_time)?;
         crate::gun_loop::update_guns(state, world, events, locals, frame_time, clock)?;
+        crate::timer_loop::update_timers(state, world, events, locals)?;
         return None;
     }
     None

@@ -17,7 +17,7 @@ use pb2_game::contact::{Event, Events, Player, State, Subject};
 use pb2_game::frame::{FrameInput, FrameLocals};
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::InterpolationSample;
-use pb2_game::region::UseTarget;
+use pb2_game::region::{Timer, UseTarget};
 use pb2_game::script_value::ScriptValue;
 use pb2_game::spatial::Door;
 use serde_json::{Map, Value, json};
@@ -404,6 +404,8 @@ fn state_slot<'target>(state: &'target mut State, key: &str) -> Option<Slot<'tar
         "grenades_port_total" => Slot::Number(&mut state.grenades_port_total),
         "grenades_sh_total" => Slot::Number(&mut state.grenades_sh_total),
         "fps_now" => Slot::Number(&mut state.fps_now),
+        "timerstotal" => Slot::Number(&mut state.timerstotal),
+        "debug_mode" => Slot::Flag(&mut state.debug_mode),
         "player_width" => Slot::Number(&mut state.player_width),
         "boxestotal" => Slot::Number(&mut state.boxestotal),
         "trigger_player_initiator" => Slot::Number(&mut state.trigger_player_initiator),
@@ -510,6 +512,14 @@ fn load(
                 .collect::<ReplayResult<_>>()?;
         }
         "chdef" => replayed.world.chains.chdef = numbers(value)?,
+        "timers" => {
+            replayed.world.timers = value
+                .as_array()
+                .ok_or("timers")?
+                .iter()
+                .map(timer)
+                .collect::<ReplayResult<_>>()?;
+        }
         "atom_interpolation_samples" => {
             replayed.world.atom_interpolation_samples = value
                 .as_array()
@@ -612,6 +622,15 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
         "amat" => hexes(&replayed.world.atoms.amat),
         "atim" => hexes(&replayed.world.atoms.atim),
         "chdef" => hexes(&replayed.world.chains.chdef),
+        "timers" => Value::Array(
+            replayed
+                .world
+                .timers
+                .iter()
+                .zip(recorded.as_array().ok_or("timers")?)
+                .map(|(entry, before)| timer_json(entry.as_ref(), before))
+                .collect::<ReplayResult<_>>()?,
+        ),
         "atom_interpolation_samples" => Value::Array(
             replayed
                 .world
@@ -720,6 +739,32 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
         ),
         _ => return Ok(None),
     }))
+}
+
+/// An element of `timers`: `undefined` or its modeled fields.
+fn timer(value: &Value) -> ReplayResult<Option<Timer>> {
+    if is_undefined(value) {
+        return Ok(None);
+    }
+    Ok(Some(Timer {
+        enabledd: flag(field(value, "enabledd")?)?,
+        maxcalls: number(field(value, "maxcalls")?)?,
+        ticknew: number(field(value, "ticknew")?)?,
+        ddelay: number(field(value, "ddelay")?)?,
+        actions_target: UseTarget::Index(number(field(value, "actions_target")?)?),
+    }))
+}
+
+/// A timer as recorded, with its modeled fields after the block.
+fn timer_json(entry: Option<&Timer>, recorded: &Value) -> ReplayResult<Value> {
+    let Some(found) = entry else {
+        return Ok(recorded.clone());
+    };
+    let mut fields = object(recorded)?.clone();
+    fields.insert("enabledd".to_owned(), json!(found.enabledd));
+    fields.insert("maxcalls".to_owned(), hex(found.maxcalls));
+    fields.insert("ticknew".to_owned(), hex(found.ticknew));
+    Ok(Value::Object(fields))
 }
 
 /// An element of `atom_interpolation_samples`: `undefined` or its
@@ -1208,5 +1253,21 @@ fn replay_guns() -> ReplayResult<()> {
     })?;
     assert!(count > 0, "no samples");
     eprintln!("replay_guns: {count} samples");
+    Ok(())
+}
+
+/// The timer loop (frame2.js:41073–41108): no captured map has a timer.
+#[test]
+fn replay_timers() -> ReplayResult<()> {
+    let count = replay(41073, &[], |replayed, _, _| {
+        pb2_game::timer_loop::update_timers(
+            &mut replayed.state,
+            &mut replayed.world,
+            &mut replayed.events,
+            &mut replayed.locals,
+        )
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_timers: {count} samples");
     Ok(())
 }

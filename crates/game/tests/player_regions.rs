@@ -120,7 +120,13 @@ fn a_region_starts_its_timer() {
         player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
         Some(())
     );
-    assert_eq!(world.timers, vec![Some(Timer { enabledd: true })]);
+    assert_eq!(
+        world.timers,
+        vec![Some(Timer {
+            enabledd: true,
+            ..Timer::default()
+        })]
+    );
     assert_eq!(state.trigger_player_initiator.to_bits(), 0.0_f64.to_bits());
     assert_eq!(
         state.i2.to_bits(),
@@ -152,7 +158,13 @@ fn feet_must_be_41_units_inside() {
         player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
         Some(())
     );
-    assert_eq!(world.timers, vec![Some(Timer { enabledd: false })]);
+    assert_eq!(
+        world.timers,
+        vec![Some(Timer {
+            enabledd: false,
+            ..Timer::default()
+        })]
+    );
 }
 
 #[test]
@@ -169,7 +181,13 @@ fn a_button_needs_the_use_key_and_sounds_and_shows_its_state() {
         player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
         Some(())
     );
-    assert_eq!(world.timers, vec![Some(Timer { enabledd: false })]);
+    assert_eq!(
+        world.timers,
+        vec![Some(Timer {
+            enabledd: false,
+            ..Timer::default()
+        })]
+    );
     state.key_pick = true;
     let mut events = Events::default();
     assert_eq!(
@@ -177,7 +195,13 @@ fn a_button_needs_the_use_key_and_sounds_and_shows_its_state() {
         Some(())
     );
     assert!(!state.key_pick);
-    assert_eq!(world.timers, vec![Some(Timer { enabledd: true })]);
+    assert_eq!(
+        world.timers,
+        vec![Some(Timer {
+            enabledd: true,
+            ..Timer::default()
+        })]
+    );
     assert_eq!(
         without_appearance(events.0),
         vec![
@@ -233,7 +257,13 @@ fn rule_seven_counts_the_team_inside() {
     );
     assert!(!state.ok2);
     assert_eq!(state.i4.to_bits(), 2.0_f64.to_bits());
-    assert_eq!(world.timers, vec![Some(Timer { enabledd: true })]);
+    assert_eq!(
+        world.timers,
+        vec![Some(Timer {
+            enabledd: true,
+            ..Timer::default()
+        })]
+    );
     if let Some(teammate) = world.mens.get_mut(1) {
         teammate.position_horizontal = 500.0;
     }

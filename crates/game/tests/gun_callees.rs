@@ -3,7 +3,7 @@
 //! `looped` scripts and an untranslated frame script (pistols only), the
 //! removal of a gun (no gun faded out), the `picken_by` setter with an
 //! owner (the setter's closure is not recorded), and the pickup delay of
-//! a dropped gun. Each expected value is the original's arithmetic
+//! a dropped gun, and the timer loop (no captured map has a timer). Each expected value is the original's arithmetic
 //! written out.
 #![cfg(feature = "physics")]
 #![expect(
@@ -15,12 +15,15 @@
 
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, Player, Sound, State};
+use pb2_game::frame::FrameLocals;
 use pb2_game::gun_drop::IgnoredGunPick;
 use pb2_game::gun_frame::{end_reached, goto_and_stop, next_frame};
 use pb2_game::gun_pickup::{destroy_gun, finish_reload, ignore_gun_pick_temp_can_i, set_picken_by};
 use pb2_game::gun_script::{ThinkNowScript, think_now};
 use pb2_game::integration::Gun;
+use pb2_game::region::{Timer, UseTarget};
 use pb2_game::script_value::ScriptValue;
+use pb2_game::timer_loop::update_timers;
 
 fn gun(model: &str) -> Gun {
     Gun {
@@ -183,4 +186,46 @@ fn a_dropped_gun_waits_a_second() {
     assert_eq!(state.temp_ignore_gun_pick.len(), 1);
     assert!(ignore_gun_pick_temp_can_i(&mut state, 2, &mut || 1100.0));
     assert!(state.temp_ignore_gun_pick.is_empty());
+}
+
+/// The timer loop (frame2.js:41073–41108) counts `gspeed` ticks, uses a
+/// call after the delay and stops at the last; a timer with a trigger
+/// stops the frame, as the trigger runner is not translated.
+#[test]
+fn timers_count_down_their_calls() {
+    let mut world = World::default();
+    world.timers = vec![Some(Timer {
+        enabledd: true,
+        maxcalls: 1.0,
+        ddelay: 1.0,
+        ..Timer::default()
+    })];
+    let mut state = State {
+        timerstotal: 1.0,
+        gspeed: 0.75,
+        ..State::default()
+    };
+    let mut events = Events::default();
+    let mut locals = FrameLocals::default();
+    assert!(update_timers(&mut state, &mut world, &mut events, &mut locals).is_some());
+    let counted = world.timers[0].clone().unwrap_or_default();
+    assert_eq!(
+        (counted.ticknew, counted.maxcalls, counted.enabledd),
+        (0.75, 1.0, true)
+    );
+    assert!(update_timers(&mut state, &mut world, &mut events, &mut locals).is_some());
+    let called = world.timers[0].clone().unwrap_or_default();
+    assert_eq!(
+        (called.ticknew, called.maxcalls, called.enabledd),
+        (0.0, 0.0, false)
+    );
+    assert_eq!(locals.loop_index, Some(1.0));
+    world.timers = vec![Some(Timer {
+        enabledd: true,
+        maxcalls: -1.0,
+        ddelay: 0.5,
+        actions_target: UseTarget::Index(3.0),
+        ..Timer::default()
+    })];
+    assert!(update_timers(&mut state, &mut world, &mut events, &mut locals).is_none());
 }
