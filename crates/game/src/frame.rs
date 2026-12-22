@@ -151,8 +151,9 @@ pub struct FrameInput {
 ///   [`crate::frame_close::close_frame`]);
 /// - in `handle_respawn_and_level_end`
 ///   ([`crate::respawn::handle_respawn_and_level_end`], called at 42083),
-///   the respawn model `"v2"` of multiplayer and the main timeline's frame
-///   change at a level end.
+///   the respawn model `"v2"` of multiplayer and, in the main timeline's
+///   frame change at a level end, the screens of the campaign and the
+///   multiplayer lobby.
 ///
 /// `getTimer()` and `Date.now()` are one clock in the page
 /// (game/scripts/flash.js:3625): `handle_respawn_and_level_end` reads

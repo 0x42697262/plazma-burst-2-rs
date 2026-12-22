@@ -88,7 +88,7 @@ impl CursorSprite {
     /// callback is not part of the simulation.
     ///
     /// Original: `MovieClip.gotoAndStop`, game/scripts/flash.js:1011–1015
-    fn go_to_and_stop(&mut self, frame: f64) {
+    pub(crate) fn go_to_and_stop(&mut self, frame: f64) {
         self.current_frame = js_max(FIRST_FRAME, js_min(self.total_frames, frame));
     }
 }
@@ -135,6 +135,10 @@ pub struct Crosshair {
     /// `myCursor.$cAIpIH`, the opacity `myCursor.alpha` sets: 1 where it
     /// is declared (ui.js:478).
     pub alpha: f64,
+    /// `myCursor.$OрАlTо`, the cursor animates: `true` from the
+    /// `myCursor.gotoAndPlay(1)` of frame2.js:3798, `false` after a
+    /// `gotoAndStop` (ui.js:520), `true` after a `gotoAndPlay` (532).
+    pub is_playing: bool,
 }
 
 impl Default for Crosshair {
@@ -145,6 +149,7 @@ impl Default for Crosshair {
             lines: [CrosshairLine::default(); 4],
             sprite: CursorSprite::default(),
             alpha: 1.0,
+            is_playing: true,
         }
     }
 }
