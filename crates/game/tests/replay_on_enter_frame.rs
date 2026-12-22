@@ -63,15 +63,6 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     let expected = object(field(field(sample, "output")?, "globals")?)?;
     let mut game = Game::default();
     whole_frame::load(&mut game, input)?;
-    let is_projectile_visible = game
-        .world
-        .puls
-        .iter()
-        .flatten()
-        .any(|projectile| projectile.visible);
-    if is_projectile_visible {
-        return Ok(Outcome::Skipped("a visible projectile (bullet_logic)"));
-    }
     let draws = field(sample, "draws")?;
     if draws.is_null() {
         return Ok(Outcome::Skipped("no trace"));
@@ -119,6 +110,7 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     let mut actual = Value::Object(whole_frame::dump(&mut game, input, expected)?);
     whole_frame::display::apply_display(&events, &mut actual, &wanted);
     whole_frame::sound::apply_sounds(&events, input, &mut actual, &wanted)?;
+    whole_frame::subjects::apply_subjects(&game.state, &mut actual);
     let mut found = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN);
     if left > 0 {
         found.push(format!("{left} draws left"));
@@ -132,13 +124,14 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
 /// Every complete sample that runs no trigger and shows no projectile
 /// passes.
 ///
-/// Ignored while the loader models too little of the death scene: the
-/// effects `ef` and `nextef`, the global `mc`, the game clip's children,
-/// the vehicles' `_visible` and a character's `voice_channel` keep their
-/// recorded value there, so the frame's writes to them fail the
-/// comparison. The floor and walk samples pass.
+/// Ignored while 37 of 95 samples fail. The loader does not yet model
+/// the effects `ef` and `nextef`, a barrel in the global `mc`, the guns
+/// inside `temp_ignore_gun_pick` and `temp_keep_dmg_belows`, and
+/// `update_weps` keeps its loop variables `upd_weps_i` and `upd_weps_i2`
+/// local where frame2.js:4955–4958 writes the globals. The floor and
+/// walk samples pass.
 #[test]
-#[ignore = "the loader does not model ef, nextef, the global mc and a few clip fields of the death scene"]
+#[ignore = "37 of 95 samples fail: ef, nextef, a barrel in mc and the temp lists are not loaded; upd_weps_i2 is local"]
 fn replay_on_enter_frame() -> ReplayResult<()> {
     let mut passed = 0_usize;
     let mut skipped: BTreeMap<&str, usize> = BTreeMap::new();

@@ -14,6 +14,7 @@ mod globals;
 pub(crate) mod locate;
 mod objects;
 pub(crate) mod sound;
+pub(crate) mod subjects;
 mod values;
 
 use pb2_game::atom::World;

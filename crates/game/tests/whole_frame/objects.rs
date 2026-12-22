@@ -161,7 +161,11 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
     Some(match key {
         "alpha" => Slot::Number(&mut gun.clip.alpha),
         "scale_y" => Slot::Number(&mut gun.clip.scale_y),
+        "$eТAeр" => Slot::Number(&mut gun.clip.atom_horizontal),
+        "$IHAOp" => Slot::Number(&mut gun.clip.atom_vertical),
+        "$оАH1e" => Slot::Number(&mut gun.clip.atom_rotation),
         "stat_class" => Slot::Number(&mut gun.stat_class),
+        "model" => Slot::Text(&mut gun.model),
         "io" => Slot::Flag(&mut gun.io),
         "forcars" => Slot::Flag(&mut gun.forcars),
         "picken_by" => Slot::Number(&mut gun.picken_by),
@@ -683,7 +687,7 @@ pub(crate) fn load_object_global(
     game: &mut Game,
     key: &str,
     value: &Value,
-    _input: &Map<String, Value>,
+    input: &Map<String, Value>,
 ) -> ReplayResult<bool> {
     let world = &mut game.world;
     match key {
@@ -787,6 +791,20 @@ pub(crate) fn load_object_global(
                 "credits" => LevelEnd::Credits,
                 other => return Err(format!("level_end_force {other}").into()),
             };
+        }
+        "mc" => {
+            return Ok(crate::whole_frame::subjects::load_mc(
+                &mut game.state,
+                input,
+                value,
+            ));
+        }
+        "mc2" => {
+            return Ok(crate::whole_frame::subjects::load_mc2(
+                &mut game.state,
+                input,
+                value,
+            ));
         }
         "myCursor" => load_cursor(&mut game.state, value)?,
         crate::whole_frame::chat::CHAT_CLIP => {
