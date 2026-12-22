@@ -21,7 +21,7 @@ const TIME: f64 = 1234.0;
 
 /// A shown clip of `typ` with `total_frames` frames at (100, 50), as
 /// `effect` leaves it.
-fn clip(typ: f64, total_frames: Option<f64>) -> EffectClip {
+fn clip(typ: f64, total_frames: f64) -> EffectClip {
     EffectClip {
         class: EffectClass::FireSpark,
         typ,
@@ -66,7 +66,7 @@ fn slots(slot: EffectClip) -> State {
 fn shown(state: &State) -> EffectClip {
     state.ef[1].clone().unwrap_or_else(|| EffectClip {
         visible: false,
-        ..clip(0.0, None)
+        ..clip(0.0, 30.0)
     })
 }
 
@@ -74,7 +74,7 @@ fn shown(state: &State) -> EffectClip {
 fn a_fire_spark_flies_steps_a_frame_and_samples() {
     let mut state = slots(EffectClip {
         life: 0.5,
-        ..clip(3.0, Some(30.0))
+        ..clip(3.0, 30.0)
     });
     let mut events = Events::default();
     assert_eq!(
@@ -102,7 +102,7 @@ fn a_fire_spark_flies_steps_a_frame_and_samples() {
 fn a_clip_past_its_last_frame_ends_and_is_released() {
     let mut state = slots(EffectClip {
         life: 15.0,
-        ..clip(3.0, Some(30.0))
+        ..clip(3.0, 30.0)
     });
     let mut events = Events::default();
     assert_eq!(
@@ -116,22 +116,26 @@ fn a_clip_past_its_last_frame_ends_and_is_released() {
     );
 }
 
+/// Each class's frame count is its sprite sheet part's
+/// (`game/flash_export/effects.js`, read by
+/// `tools/oracle/sprite-frames.ts`): blood 90, a spark 24 and a blood
+/// sprite 36, as the whole-frame captures record them; the bloodless
+/// blood sets 10 and the plasma explosion shows the fire explosion's 28.
 #[test]
-fn a_frame_count_from_a_sprite_sheet_is_not_translated() {
-    let mut state = slots(EffectClip {
-        life: 1.0,
-        ..clip(3.0, None)
-    });
-    let mut events = Events::default();
-    assert_eq!(
-        effects_logic(&mut state, &World::default(), &mut events, TIME),
-        None
-    );
+fn a_clip_has_its_parts_frame_count() {
+    let frames = pb2_game::effect::assembled_total_frames;
+    assert_eq!(frames(EffectClass::Blood), Some(90.0));
+    assert_eq!(frames(EffectClass::Spark), Some(24.0));
+    assert_eq!(frames(EffectClass::BloodSprite), Some(36.0));
+    assert_eq!(frames(EffectClass::AltBlood), Some(10.0));
+    assert_eq!(frames(EffectClass::PlasmaExplosion), Some(28.0));
+    assert_eq!(frames(EffectClass::UnderwaterExplosion), Some(16.0));
+    assert_eq!(frames(EffectClass::SpawnText), Some(30.0));
 }
 
 #[test]
 fn a_fire_spark_in_water_is_released_and_one_on_a_box_stops() {
-    let mut state = slots(clip(3.0, Some(30.0)));
+    let mut state = slots(clip(3.0, 30.0));
     state.watertotal = 1.0;
     let mut world = World::default();
     world.water = Water {
@@ -150,7 +154,7 @@ fn a_fire_spark_in_water_is_released_and_one_on_a_box_stops() {
     assert_eq!(state.ef[1], None);
     assert_eq!(events.0, vec![Event::RemoveEffect(1.0)]);
 
-    let mut state = slots(clip(3.0, Some(30.0)));
+    let mut state = slots(clip(3.0, 30.0));
     state.spatial.boxx = vec![0.0];
     state.spatial.boxy = vec![0.0];
     state.spatial.boxw = vec![200.0];
@@ -172,7 +176,7 @@ fn a_fire_spark_in_water_is_released_and_one_on_a_box_stops() {
 
 #[test]
 fn a_bubble_out_of_water_is_released_after_its_draw() {
-    let mut state = slots(clip(2.0, Some(30.0)));
+    let mut state = slots(clip(2.0, 30.0));
     state.draws.push_back(0.75);
     let mut events = Events::default();
     assert_eq!(
@@ -186,7 +190,7 @@ fn a_bubble_out_of_water_is_released_after_its_draw() {
 
 #[test]
 fn a_text_eases_toward_its_characters_head() {
-    let mut text = clip(6.0, Some(90.0));
+    let mut text = clip(6.0, 90.0);
     text.attached = Some(0.0);
     text.text = Some("hello".into());
     let mut state = slots(text);
@@ -211,7 +215,7 @@ fn a_text_eases_toward_its_characters_head() {
 
 #[test]
 fn a_text_for_a_missing_character_throws() {
-    let mut text = clip(6.0, Some(90.0));
+    let mut text = clip(6.0, 90.0);
     text.attached = Some(3.0);
     let mut state = slots(text);
     let mut events = Events::default();

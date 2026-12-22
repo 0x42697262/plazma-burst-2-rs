@@ -145,17 +145,10 @@ fn release(state: &mut State, events: &mut Events) -> Option<Flow> {
 /// Animate, move and release the effect slots; the loop variable is the
 /// global `i`. `time` is the frame's `Date.now()` the interpolation
 /// samples take. `None` where the original throws (an attached character
-/// is missing, a text clip has no text) or reaches code not translated.
+/// is missing, a text clip has no text).
 ///
 /// Original: `$роIсАА`, game/scripts/frame2.js:33002–33267
 /// Flash: `EffectsLogic`
-///
-/// # Incomplete
-/// A clip's `totalFrames` comes from its sprite sheet
-/// (game/scripts/spritesheets.js:353), which this crate does not load:
-/// only a clip whose [`EffectClip::total_frames`] is set (the spawn text)
-/// is translated. Where a shown clip's frame count would be read without
-/// it, at frame2.js:33018 and 33251, this returns `None`.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn effects_logic(
     state: &mut State,
@@ -224,7 +217,7 @@ fn step_frame(state: &mut State, events: &mut Events) -> Option<Flow> {
     let frame = 1.0 + f64::from(to_int32(shown.life * shown.frame_rate));
     shown.life += gspeed;
     if shown.current_frame != frame {
-        let total_frames = shown.total_frames?;
+        let total_frames = shown.total_frames;
         if frame > total_frames {
             if HAS_ON_END_REACHED {
                 events.push(Event::EffectEndReached(index));
@@ -456,7 +449,7 @@ fn follow_text(state: &mut State, world: &World, events: &mut Events) -> Option<
         }
     }
     let (short, shown_frames, per_character, fade) = TEXT_FADE;
-    if clip(state)?.total_frames? < short {
+    if clip(state)?.total_frames < short {
         let shown = clip(state)?;
         let text_length =
             f64::from(u32::try_from(shown.text.as_ref()?.encode_utf16().count()).ok()?);

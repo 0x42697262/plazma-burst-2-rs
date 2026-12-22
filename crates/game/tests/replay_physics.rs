@@ -1893,9 +1893,9 @@ fn effect_class(kind: f64) -> ReplayResult<EffectClass> {
 }
 
 /// Properties of an effect clip that belong to its class or to the
-/// display: its color transform, frame count and drawing, a spawn text's
-/// text clip and its methods. They are kept as recorded.
-const CLIP_ASIDE: [&str; 4] = ["transform", "total_frames", "graphics", "msgtext"];
+/// display: its color transform and drawing, a spawn text's text clip
+/// and its methods. They are kept as recorded.
+const CLIP_ASIDE: [&str; 3] = ["transform", "graphics", "msgtext"];
 
 /// An optional number property of a recorded clip.
 fn clip_number(recorded: &Value, key: &str) -> ReplayResult<Option<f64>> {
@@ -1929,7 +1929,7 @@ fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
         tox: clip_number(recorded, "tox")?,
         toy: clip_number(recorded, "toy")?,
         toang: clip_number(recorded, "toang")?,
-        total_frames: None,
+        total_frames: total_frames(recorded, effect_class(kind)?)?,
         attached: clip_number(recorded, "attached")?,
         text: None,
         text_alpha: 1.0,
@@ -1956,6 +1956,7 @@ fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
             "toy",
             "toang",
             "attached",
+            "total_frames",
         ];
         if !known.contains(&key.as_str()) && !CLIP_ASIDE.contains(&key.as_str()) {
             return Err(format!("unknown clip property {key}").into());
@@ -1963,6 +1964,24 @@ fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
     }
     clip.tint = None;
     Ok(Some(clip))
+}
+
+/// A recorded clip's `totalFrames`, which must be the frame count its
+/// class's assembly gives ([`pb2_game::effect::assembled_total_frames`])
+/// except for the spawn text, which `effect` sets; a clip recorded
+/// without one has the assembled count, which the comparison after the
+/// call checks against the recorded clips.
+fn total_frames(recorded: &Value, class: pb2_game::effect::EffectClass) -> ReplayResult<f64> {
+    let assembled = pb2_game::effect::assembled_total_frames(class).ok_or("part not loaded")?;
+    let Some(value) = recorded.get("total_frames") else {
+        return Ok(assembled);
+    };
+    let found = number(value)?;
+    let is_spawn_text = class == pb2_game::effect::EffectClass::SpawnText;
+    if !is_spawn_text && found.to_bits() != assembled.to_bits() {
+        return Err(format!("{class:?} records {found} frames, its part has {assembled}").into());
+    }
+    Ok(found)
 }
 
 /// An effect slot after the call: the numbers `effect` set, and the
@@ -1980,7 +1999,7 @@ fn clip_json(expected: &Value, clip: Option<&EffectClip>) -> ReplayResult<Value>
         "position_horizontal": hex(clip.position_horizontal),
         "position_vertical": hex(clip.position_vertical), "$OеМIo": hex(clip.frame_rate),
         "tox": optional(clip.tox), "toy": optional(clip.toy), "toang": optional(clip.toang),
-        "attached": optional(clip.attached),
+        "attached": optional(clip.attached), "total_frames": hex(clip.total_frames),
     });
     let fields = produced.as_object_mut().ok_or("clip")?;
     fields.retain(|key, value| expected.get(key).is_some() || !value.is_null());

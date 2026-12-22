@@ -148,16 +148,23 @@ pub(crate) fn add_info(
 ///
 /// Original: `gotoAndStop`, game/scripts/flash.js:993–1017
 fn sky_frame(frame: f64) -> f64 {
-    js_max(1.0, js_min(SKY_FRAMES, frame))
+    js_max(1.0, js_min(sky_frames(), frame))
 }
 
-/// The sky clip's frame count: the frames of `game/flash_export/sky`,
-/// `frame0001.jpg` to `frame0018.jpg`. UNVERIFIED: the sprite sheet
-/// `AssembleFrameBasedMovieClip` reads it from (game/scripts/ui.js:405)
-/// was not opened.
+/// The sky clip's frame count: `AssembleFrameBasedMovieClip(sky,"sky")`
+/// (game/scripts/ui.js:405) installs the frame logic of the part `sky`
+/// when it is loaded with frames, which sets `totalFrames` to its frame
+/// count; otherwise the clip keeps a new clip's 30.
 ///
-/// Original: `game/flash_export/sky`
-const SKY_FRAMES: f64 = 18.0;
+/// Original: block in `AssembleFrameBasedMovieClip`, game/scripts/spritesheets.js:1618–1624
+fn sky_frames() -> f64 {
+    crate::sprite_sheet::part_frames(SKY_PART).unwrap_or(crate::sprite_sheet::DEFAULT_TOTAL_FRAMES)
+}
+
+/// The sky's resource and part (`$lcAoр`).
+///
+/// Original: literal in `$TМНAoО`, game/scripts/ui.js:405–405
+const SKY_PART: &str = "sky";
 
 /// `"" + value`: the text, `"undefined"`, or a method's source, which
 /// this crate does not hold.

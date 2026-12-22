@@ -10,12 +10,31 @@ import { readFileSync } from "node:fs";
  * applied here and the text is parsed with acorn as a function body; the
  * class name comes from the string table in game/_strings.js.
  */
-function stringTable() {
+export function stringTable() {
   const text = readFileSync("game/_strings.js", "utf8");
   const table = new Map<string, string>();
   const pattern = /\$1leеTO\.(\$[^=]+)=(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`([^`]*)`)/g;
   for (const match of text.matchAll(pattern)) table.set(match[1], match[2] ?? match[3] ?? match[4]);
   return table;
+}
+
+/** The keys of `Guns.gun_class_scripts`, in the order guns.js assigns them. */
+export function gunClassNames(): string[] {
+  const table = stringTable();
+  const program = parse(readFileSync("game/scripts/guns.js", "utf8"), { ecmaVersion: "latest" });
+  const names: string[] = [];
+  ancestor(program, {
+    AssignmentExpression(node) {
+      const target = node.left;
+      if (target.type !== "MemberExpression" || !target.computed) return;
+      if (target.object.type !== "MemberExpression" || target.object.property.name !== "gun_class_scripts") return;
+      if (target.property.type !== "Identifier" || node.right.type !== "ObjectExpression") return;
+      const gun = table.get(target.property.name);
+      if (!gun) throw Error("Unknown gun key " + target.property.name);
+      if (!names.includes(gun)) names.push(gun);
+    },
+  }, { ...base });
+  return names;
 }
 
 /** The text a frame script becomes before `new Function` (guns.js:6838–6849). */

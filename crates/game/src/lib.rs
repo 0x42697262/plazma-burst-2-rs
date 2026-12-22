@@ -143,6 +143,9 @@ pub mod character_redraw;
 pub mod effect;
 
 #[cfg(feature = "physics")]
+mod sprite_sheet;
+
+#[cfg(feature = "physics")]
 pub mod antigravity;
 
 #[cfg(feature = "physics")]

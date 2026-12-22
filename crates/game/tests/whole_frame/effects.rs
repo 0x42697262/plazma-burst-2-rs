@@ -64,8 +64,16 @@ pub(crate) fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
         }
     }
     let kind = number(field(recorded, "$1еp1А")?)?;
+    let class = effect_class(kind)?;
+    let total_frames = number(field(recorded, "total_frames")?)?;
+    let assembled = pb2_game::effect::assembled_total_frames(class).ok_or("part not loaded")?;
+    if class != EffectClass::SpawnText && total_frames.to_bits() != assembled.to_bits() {
+        return Err(
+            format!("{class:?} records {total_frames} frames, its part has {assembled}").into(),
+        );
+    }
     Ok(Some(EffectClip {
-        class: effect_class(kind)?,
+        class,
         typ: number(field(recorded, "typ")?)?,
         float_frame: clip_number(recorded, "float_frame")?,
         rotation: number(field(recorded, "rotation")?)?,
@@ -84,7 +92,7 @@ pub(crate) fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
         tox: clip_number(recorded, "tox")?,
         toy: clip_number(recorded, "toy")?,
         toang: clip_number(recorded, "toang")?,
-        total_frames: clip_number(recorded, "total_frames")?,
+        total_frames,
         attached: clip_number(recorded, "attached")?,
         text: None,
         text_alpha: 1.0,
@@ -118,7 +126,7 @@ fn modeled(clip: &EffectClip) -> Vec<(&'static str, Option<Value>)> {
         ("tox", optional(clip.tox)),
         ("toy", optional(clip.toy)),
         ("toang", optional(clip.toang)),
-        ("total_frames", optional(clip.total_frames)),
+        ("total_frames", Some(hex(clip.total_frames))),
         ("attached", optional(clip.attached)),
         ("visible", Some(Value::Bool(clip.visible))),
         ("_visible", Some(Value::Bool(clip.visible))),
@@ -138,7 +146,6 @@ fn clip_json(clip: &EffectClip, base: Option<&Value>) -> Value {
             Some(found) => {
                 fields.insert(key.to_owned(), found);
             }
-            None if key == "total_frames" => {}
             None => {
                 fields.remove(key);
             }

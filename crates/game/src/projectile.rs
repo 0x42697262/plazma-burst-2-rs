@@ -422,6 +422,25 @@ pub(crate) fn ignore_character(
     Some(())
 }
 
+/// The part a projectile's `lazer` clip shows (`$oНMoО`).
+///
+/// Original: literal in `AssembleProjectileMovieClip`, game/scripts/spritesheets.js:1740–1740
+const PROJECTILE_PART: &str = "lazer copy";
+
+/// `gotoAndStop(frame)` of a projectile's `lazer` clip: the frame within
+/// 1 and the clip's frame count, which `AssembleProjectileMovieClip`
+/// sets by installing the frame logic of its part (spritesheets.js:1740,
+/// 343–353). The frame handlers it installs with it draw the glow and
+/// the animated children, which are the display's. `None` where the part
+/// is not loaded, on which the original throws.
+///
+/// Original: `MovieClip.gotoAndStop`, game/scripts/flash.js:1011–1015
+pub(crate) fn go_to_and_stop(bullet: &mut Projectile, frame: f64) -> Option<()> {
+    let total_frames = crate::sprite_sheet::part_frames(PROJECTILE_PART)?;
+    bullet.current_frame = crate::contact::js_max(1.0, crate::contact::js_min(total_frames, frame));
+    Some(())
+}
+
 /// The fields a new `lazer` clip and `new_bullet` give a projectile.
 /// The `TrackNaNProperty` calls (31434–31441) make a later write of a
 /// value that is NaN or not finite to `x`, `y`, `nx`, `ny` and four more
@@ -513,13 +532,13 @@ pub(crate) fn spawn_held_grenade(
     bullet.nadekind = nadekind;
     bullet.maxbulletlife = 60.0;
     if nadekind == 1.0 {
-        bullet.current_frame = 11.0;
+        go_to_and_stop(bullet, 11.0)?;
     }
     if nadekind == 2.0 {
-        bullet.current_frame = 17.0;
+        go_to_and_stop(bullet, 17.0)?;
     }
     if nadekind == 3.0 {
-        bullet.current_frame = 19.0;
+        go_to_and_stop(bullet, 19.0)?;
         bullet.maxbulletlife = 60.0 + 30.0 * 60.0;
         bullet.hasexploded = false;
         bullet.radius = 0.0;

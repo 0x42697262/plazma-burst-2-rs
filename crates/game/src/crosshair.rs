@@ -49,10 +49,25 @@ const LINE_FRAMES: (f64, f64, f64) = (9.0, 8.0, 7.0);
 /// Original: literal in `MovieClip.gotoAndStop`, game/scripts/flash.js:1011–1011
 const FIRST_FRAME: f64 = 1.0;
 
-/// Frames the cursor's clip is taken to hold: frames 7 to 9 are the
-/// crosshairs its setters show (ui.js:538–541), and no frame past 9 is
-/// named anywhere.
-const CURSOR_FRAMES: f64 = 9.0;
+/// The parts `myCursor.init` tries for the cursor's clip, in order
+/// (`$T0HOе`, `$МecоM`, `$еM0оО`).
+///
+/// Original: literals in `init`, game/scripts/ui.js:427–427
+const CURSOR_PARTS: [&str; 3] = ["curr v2", "curr", "myCursor"];
+
+/// The cursor's frame count: `myCursor.init` installs the frame logic of
+/// the first of [`CURSOR_PARTS`] that is loaded, which sets `totalFrames`
+/// to its frame count. The page throws at start where none is; the
+/// sprite sheets hold `myCursor` (`tools/oracle/sprite-frames.test.ts`),
+/// so a new clip's 30 is never kept.
+///
+/// Original: block in `init`, game/scripts/ui.js:427–427
+fn cursor_frames() -> f64 {
+    CURSOR_PARTS
+        .iter()
+        .find_map(|part| crate::sprite_sheet::part_frames(part))
+        .unwrap_or(crate::sprite_sheet::DEFAULT_TOTAL_FRAMES)
+}
 
 /// The cursor's clip `myCursor._sprite`, as far as the crosshair's
 /// setters change it.
@@ -75,7 +90,7 @@ impl Default for CursorSprite {
     fn default() -> Self {
         Self {
             current_frame: FIRST_FRAME,
-            total_frames: CURSOR_FRAMES,
+            total_frames: cursor_frames(),
             alpha: 1.0,
             scale_x: 1.0,
             scale_y: 1.0,

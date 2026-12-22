@@ -12,6 +12,7 @@ use crate::alert::p_alert;
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, Sound, State, StrValue, js_max, js_min};
 use crate::physics::math_abs;
+use crate::sprite_sheet::{DEFAULT_TOTAL_FRAMES, part_frames, resource_part};
 use alloc::{boxed::Box, string::String};
 use core::f64::consts::PI;
 use pb2_js_number::{js_cos, js_sin, js_sqrt, parse_int_of_number};
@@ -473,8 +474,10 @@ pub struct EffectClip {
     pub toy: Option<f64>,
     /// Spin in degrees per tick, `toang`.
     pub toang: Option<f64>,
-    /// `totalFrames` set by `effect`, for the spawn text.
-    pub total_frames: Option<f64>,
+    /// `totalFrames`: the frame count of the clip's sprite sheet part
+    /// ([`assembled_total_frames`]), and 90 for the spawn text, which
+    /// `effect` sets.
+    pub total_frames: f64,
     /// Character a spawn text follows, `attached` (`$TAесс`).
     pub attached: Option<f64>,
     /// Text of a spawn text, `msgtext.htmlText`.
@@ -494,9 +497,10 @@ pub struct EffectClip {
 
 impl EffectClip {
     /// A new clip of `class`, with every property `effect` reads from it
-    /// before setting it at its defaults.
-    fn new(class: EffectClass) -> Self {
-        Self {
+    /// before setting it at its defaults; `None` where its sprite sheet
+    /// part is not loaded, on which the original throws.
+    fn new(class: EffectClass) -> Option<Self> {
+        Some(Self {
             class,
             typ: PLAYING,
             float_frame: None,
@@ -516,14 +520,100 @@ impl EffectClip {
             tox: None,
             toy: None,
             toang: None,
-            total_frames: None,
+            total_frames: assembled_total_frames(class)?,
             attached: None,
             text: None,
             text_alpha: 1.0,
             visible: true,
             current_frame: 1.0,
             has_expl: false,
-        }
+        })
+    }
+}
+
+/// The resource each class is made from (`new eff_blood`… in `effect`,
+/// frame2.js:6146–6597); the spawn text is a plain `new MovieClip()`
+/// (6504), which no assembly runs on.
+fn resource_name(class: EffectClass) -> Option<&'static str> {
+    let name = match class {
+        EffectClass::Blood => "eff_blood",
+        EffectClass::Spark => "eff_iskra",
+        EffectClass::Bubble => "eff_bubble",
+        EffectClass::Splash => "eff_splash",
+        EffectClass::FireExplosion => FIRE_EXPLOSION_RESOURCE,
+        EffectClass::Rail => "rail",
+        EffectClass::RailTarget => "rail_target",
+        EffectClass::FireSpark => "eff_firespark",
+        EffectClass::Metal => "eff_metal",
+        EffectClass::BloodSprite => "eff_blood_sprite",
+        EffectClass::BfgExplosion => "explosion_bfg",
+        EffectClass::Cinetic => "eff_cinetic",
+        EffectClass::Teleport => "eff_teleport",
+        EffectClass::UnderwaterExplosion => UNDERWATER_EXPLOSION_RESOURCE,
+        EffectClass::PlasmaExplosion => "explosion_plasma",
+        EffectClass::Rail2 => "rail2",
+        EffectClass::PlasmaBarExplosion => "explosion_plasma_bar",
+        EffectClass::AltBlood => ALT_BLOOD_RESOURCE,
+        EffectClass::SpawnText => return None,
+        EffectClass::Rail3 => "rail3",
+        EffectClass::Rail4 => "rail4",
+        EffectClass::Rail5 => "rail5",
+        EffectClass::Rail6 => "rail6",
+    };
+    Some(name)
+}
+
+/// The resource `AssembleEffectMovieClip` draws by its own lines (`$сeоHе`).
+///
+/// Original: literal in `AssembleEffectMovieClip`, game/scripts/spritesheets.js:468–468
+const ALT_BLOOD_RESOURCE: &str = "altblood";
+
+/// `totalFrames` the bloodless blood's assembly sets.
+///
+/// Original: literal in `AssembleEffectMovieClip`, game/scripts/spritesheets.js:485–485
+const ALT_BLOOD_FRAMES: f64 = 10.0;
+
+/// The underwater explosion, which keeps its own part (`$оАНер`).
+///
+/// Original: literal in `AssembleEffectMovieClip`, game/scripts/spritesheets.js:498–498
+const UNDERWATER_EXPLOSION_RESOURCE: &str = "explosion_underwater";
+
+/// Prefix of the explosions that show the fire explosion's part (`$еHocp`).
+///
+/// Original: literal in `AssembleEffectMovieClip`, game/scripts/spritesheets.js:503–503
+const EXPLOSION_PREFIX: &str = "explosion_";
+
+/// The fire explosion, whose part every other explosion shows (`$оlAeH`).
+///
+/// Original: literal in `AssembleEffectMovieClip`, game/scripts/spritesheets.js:535–535
+const FIRE_EXPLOSION_RESOURCE: &str = "explosion_fire";
+
+/// `totalFrames` of a new clip of `class` once its assembly has run:
+/// the bloodless blood sets 10; every other explosion than the underwater
+/// one takes the fire explosion's part; a resource with a part installs
+/// its frame logic, whose first run sets `totalFrames` to the part's
+/// frame count (spritesheets.js:343–353 through the `onFrameChanged`
+/// setter, flash.js:930–944); without a part, or for the spawn text, the
+/// clip keeps a new clip's 30. `None` where the part is not loaded, on
+/// which `part.frames` throws. The colors, blending and scale it also
+/// sets are the display's.
+///
+/// Original: block in `AssembleEffectMovieClip`, game/scripts/spritesheets.js:464–468, 485, 495–503, 535 and 540–544
+/// Original: block in `InstallFrameChangeLogic`, game/scripts/spritesheets.js:343–345 and 353
+#[must_use]
+pub fn assembled_total_frames(class: EffectClass) -> Option<f64> {
+    let Some(mut resource) = resource_name(class) else {
+        return Some(DEFAULT_TOTAL_FRAMES);
+    };
+    if resource == ALT_BLOOD_RESOURCE {
+        return Some(ALT_BLOOD_FRAMES);
+    } else if resource == UNDERWATER_EXPLOSION_RESOURCE {
+    } else if resource.starts_with(EXPLOSION_PREFIX) {
+        resource = FIRE_EXPLOSION_RESOURCE;
+    }
+    match resource_part(resource) {
+        Some(part) => part_frames(part),
+        None => Some(DEFAULT_TOTAL_FRAMES),
     }
 }
 
@@ -600,7 +690,7 @@ fn place(state: &mut State, class: EffectClass) -> Option<()> {
     if index >= state.ef.len() {
         state.ef.resize(index.checked_add(1)?, None);
     }
-    *state.ef.get_mut(index)? = Some(EffectClip::new(class));
+    *state.ef.get_mut(index)? = Some(EffectClip::new(class)?);
     Some(())
 }
 
@@ -922,7 +1012,7 @@ fn show_spawn_text(state: &mut State, world: &World) -> Option<()> {
     let text = state.str_value.as_ref().map(StrValue::to_text);
     let attached = state.spawn_text_for;
     let shown = clip(state)?;
-    shown.total_frames = Some(SPAWN_TEXT_FRAMES);
+    shown.total_frames = SPAWN_TEXT_FRAMES;
     shown.typ = FOLLOWING_TEXT;
     shown.text = text;
     shown.attached = Some(attached);

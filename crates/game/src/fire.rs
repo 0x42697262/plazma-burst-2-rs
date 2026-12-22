@@ -7,6 +7,7 @@ use crate::contact::{Event, Events, Player, Sound, State, Subject, js_max, js_mi
 use crate::death::SWORDS;
 use crate::heal::heal_gun_applied;
 use crate::physics::{dist2_d, get_lite_phys};
+use crate::projectile::go_to_and_stop;
 use crate::projectile::{
     ChildPlace, ClipLayer, ProjectileBatch, dispose_projectile, ignore_character, inwater_at,
     new_bullet, nextpul, projectile_mut, put, tracked,
@@ -686,7 +687,7 @@ fn swing(
     bullet.knockback_multiplier = 1.0;
     bullet.inwater = inwater;
     bullet.master = player_index;
-    bullet.current_frame = 1.0;
+    go_to_and_stop(bullet, 1.0)?;
     ignore_character(state, world, index, player_index)?;
     let boxes = state.boxestotal;
     let bullet = projectile_mut(world, index)?;

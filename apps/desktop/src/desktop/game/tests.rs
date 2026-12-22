@@ -19,9 +19,9 @@ fn map(name: &str) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|error| error.to_string())
 }
 
-/// Campaign level 25 loads on `pb2_game`; over 200 ticks of 50
+/// Campaign level 25 loads on `pb2_game`; over 90 ticks of 50
 /// milliseconds the player falls to the floor, then walks right while D
-/// is held, or the tick that stops names an original line.
+/// is held from tick 40. (A bot shoots the player dead near tick 99.)
 #[test]
 fn campaign_level_runs() -> Result<(), String> {
     let mut draws = Draws::from_seed(SEED.0, SEED.1);
@@ -33,8 +33,8 @@ fn campaign_level_runs() -> Result<(), String> {
     let player = game.world.mens.first().ok_or("no player")?;
     let first = (player.position_horizontal, player.position_vertical);
     let mut stop = None;
-    for tick_index in 0..200 {
-        if tick_index == 100 {
+    for tick_index in 0..90 {
+        if tick_index == 40 {
             let mut events = pb2_game::contact::Events::default();
             pb2_game::key_handlers::key_down(
                 &mut game.state,
@@ -56,15 +56,11 @@ fn campaign_level_runs() -> Result<(), String> {
             break;
         }
     }
-    match stop {
-        None => {
-            let player = game.world.mens.first().ok_or("no player")?;
-            let last = (player.position_horizontal, player.position_vertical);
-            assert!(last.1 > first.1, "the player fell: {first:?} to {last:?}");
-            assert!(last.0 > first.0, "the player walked: {first:?} to {last:?}");
-        }
-        Some(found) => assert!(matches!(found, Stop::Frame { .. }), "{found}"),
-    }
+    assert_eq!(stop, None, "the game stopped");
+    let player = game.world.mens.first().ok_or("no player")?;
+    let last = (player.position_horizontal, player.position_vertical);
+    assert!(last.1 > first.1, "the player fell: {first:?} to {last:?}");
+    assert!(last.0 > first.0, "the player walked: {first:?} to {last:?}");
     Ok(())
 }
 

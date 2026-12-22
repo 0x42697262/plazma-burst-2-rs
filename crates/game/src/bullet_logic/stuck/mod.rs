@@ -12,6 +12,7 @@ use crate::bullet_logic::stuck::shield_slots::{
     atom_number_mut, explode_shield, find_next_shield_slot, put_shield, shield_slot,
 };
 use crate::contact::{Event, Events, Shnade, Sound, State, js_max};
+use crate::projectile::go_to_and_stop;
 use crate::projectile::{projectile, projectile_mut, tracked};
 use crate::script_value::ScriptValue;
 
@@ -165,7 +166,7 @@ fn arm_with(
     frame: f64,
     sound: Sound,
 ) -> Option<()> {
-    projectile_mut(world, index)?.current_frame = frame;
+    go_to_and_stop(projectile_mut(world, index)?, frame)?;
     let bullet = projectile(world, index)?;
     events.play_sound(sound, bullet.position_horizontal, bullet.position_vertical);
     Some(())
@@ -256,7 +257,7 @@ fn open_shield(
         bullet.position_horizontal,
         bullet.position_vertical,
     );
-    bullet.current_frame = OPEN_FRAME;
+    go_to_and_stop(bullet, OPEN_FRAME)?;
     bullet.flight.outer_ring_alpha = 0.0;
     bullet.flight.inner_ring_alpha = 0.0;
     bullet.flight.stuckx = bullet.position_horizontal;

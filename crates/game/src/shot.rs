@@ -4,6 +4,7 @@ use crate::atom_life::set_atom_original_position;
 use crate::contact::{Event, Events, State, js_max};
 use crate::integration::Gun;
 use crate::physics::math_abs;
+use crate::projectile::go_to_and_stop;
 use crate::projectile::{
     ChildPlace, ClipLayer, PointShape, ProjectileBatch, create_point, dispose_projectile,
     ignore_character, inwater_at, new_bullet, nextpul, projectile, projectile_mut, put,
@@ -270,7 +271,7 @@ pub fn shoot_bullet(
     bullet.lastinbox = boxes;
     bullet.master = shooter_idd;
     bullet.network_kind = ScriptValue::Number(weapon_data.idd);
-    bullet.current_frame = weapon_data.stat_bullets;
+    go_to_and_stop(bullet, weapon_data.stat_bullets)?;
     bullet.rotation = 90.0 - direction / PI * 180.0;
     let vertical_part = js_cos(direction);
     let horizontal_part = js_sin(direction);
@@ -532,7 +533,7 @@ fn throw_grenade(
         bullet.maxbulletlife = 90.0;
         if weapon.stat_bullets == STICKY_GRENADE {
             bullet.nadekind = 3.0;
-            bullet.current_frame = 19.0;
+            go_to_and_stop(bullet, 19.0)?;
             bullet.maxbulletlife = 60.0 + 30.0 * 60.0;
             bullet.hasexploded = false;
             bullet.radius = 0.0;
