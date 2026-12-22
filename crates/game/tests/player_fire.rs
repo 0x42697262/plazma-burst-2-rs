@@ -112,7 +112,7 @@ fn a_dead_teammate_is_revived_at_its_toe() {
     assert_eq!(
         events.0,
         vec![
-            Event::RedrawCharacter(1.0),
+            Event::RedrawCharacter(1.0, 500.0),
             Event::RedrawClipScales(1.0),
             Event::ShowGui(1.0),
         ]

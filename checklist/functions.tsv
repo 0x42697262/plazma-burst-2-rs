@@ -624,7 +624,7 @@ game/scripts/frame2.js	7482	0	7515
 game/scripts/frame2.js	7577	14	7590	$Hpc1е							
 game/scripts/frame2.js	7633	30	7633								
 game/scripts/frame2.js	7633	41	7649								
-game/scripts/frame2.js	7891	14	8119	$OМoMА							
+game/scripts/frame2.js	7891	14	8119	$OМoMА	redraw_character	names/map.jsonl manual	crates/game/src/character_redraw.rs::redraw_character				
 game/scripts/frame2.js	8121	14	8135	$ОНMIА							
 game/scripts/frame2.js	8153	14	8202	$Нc0eМ							
 game/scripts/frame2.js	8204	14	8226	$pHсоH							

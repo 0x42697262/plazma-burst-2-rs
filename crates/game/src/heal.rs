@@ -3,6 +3,7 @@
 //! for a character until the server confirms it.
 use crate::atom::{World, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
+use crate::character_redraw::redraw_character;
 use crate::contact::{Event, Events, Hit, State, VoiceList, js_max, js_min};
 use crate::hurt::{DEFAULT_HURT_POWER, hurt};
 use crate::weapon::changed_gun;
@@ -280,7 +281,7 @@ fn revive(
     } else if patient.brk_arms {
         revive_broken(state, world, events, target, (power, is_forced, date_now))?;
     } else {
-        revive_whole(state, world, events, target, (power, is_forced))?;
+        revive_whole(state, world, events, target, (power, is_forced, date_now))?;
     }
     let patient = world.mens.get(index)?;
     let my_team = world.mens.get(slot(state.mp_myid)?)?.team;
@@ -321,7 +322,8 @@ fn revive_broken(
     Some(())
 }
 
-/// An unbroken character: a dead one is set on its feet at its toe, then
+/// An unbroken character: a dead one is set on its feet at its toe and
+/// redrawn at `date_now` (`$OМoMА()` takes `Date.now()` by default), then
 /// health never lower than before, and a living one is neither dead nor
 /// dying and redraws its gun.
 ///
@@ -331,9 +333,9 @@ fn revive_whole(
     world: &mut World,
     events: &mut Events,
     target: f64,
-    shot: (f64, bool),
+    shot: (f64, bool, f64),
 ) -> Option<()> {
-    let (power, is_forced) = shot;
+    let (power, is_forced, date_now) = shot;
     let index = slot(target)?;
     let toe = world.mens.get(index)?.b_toe;
     let atoms = &world.atoms;
@@ -347,7 +349,7 @@ fn revive_whole(
         patient.toy = toe_speed.1;
         patient.position_horizontal = toe_position.0;
         patient.position_vertical = toe_position.1;
-        events.push(Event::RedrawCharacter(target));
+        redraw_character(state, world, events, index, date_now)?;
     }
     let patient = world.mens.get_mut(index)?;
     if patient.hea < LOW_HEALTH {

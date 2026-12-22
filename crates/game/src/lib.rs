@@ -132,3 +132,6 @@ pub mod swim;
 
 #[cfg(feature = "physics")]
 pub mod stability;
+
+#[cfg(feature = "physics")]
+pub mod character_redraw;

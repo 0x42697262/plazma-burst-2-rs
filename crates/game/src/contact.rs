@@ -314,9 +314,12 @@ pub enum Event {
     /// `gui.alpha=1; gui.visible=true` of this character index
     /// (frame2.js:5356–5363); display only.
     ShowGui(f64),
-    /// `mc2.$OМoMА()` (frame2.js:5326, defined at 7891): the character
-    /// clip of this index is placed at its atoms; display only.
-    RedrawCharacter(f64),
+    /// `redraw_character` (`$OМoMА`, frame2.js:7891–8119) of this
+    /// character index at this time: its gui, leg, arm, body and head clips
+    /// are placed at the interpolated positions of its atoms. Display only:
+    /// [`crate::character_redraw::redraw_character`] makes the writes the
+    /// simulation reads (the samples' times and `xx`) before it sends this.
+    RedrawCharacter(f64, f64),
     /// `if(mc.gui.currentFrame!==frame) mc.gui.gotoAndStop(frame)`
     /// (frame2.js:36931–36932): the health bar of this character index
     /// shows frame 1, or 2 while a damage over time effect runs. Only

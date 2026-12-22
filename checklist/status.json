@@ -217,5 +217,8 @@
   },
   "frame2.js:2228:0": {
     "translated": "crates/game/src/heal.rs::apply_lowered_hp"
+  },
+  "frame2.js:7891:14": {
+    "translated": "crates/game/src/character_redraw.rs::redraw_character"
   }
 }
