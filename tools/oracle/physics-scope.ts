@@ -97,13 +97,18 @@ const scopes = {
    * (38504, before 38655), the view (38655, before 38754), the vehicle loop
    * (38754, before 40525), the gun loop (40525, before 41073), the timers
    * (41073, before 41110), the barrels (41110, before 41202), the flares
-   * (41202, before 41266) and the thrown grenade (41362, before 41527). hurt_barrel (17546) and
+   * (41202, before 41266), the thrown grenade (41362, before 41527), the end of the world
+   * step with get_fps (41527, before 41607), the multiplayer player (41607, before 41628),
+   * the simulation timer (41628, before 41654), the cursor and tooltips (41654, before 41890),
+   * and the chat (41890, before 41983); get_fps (5535) is a root too. The hint and the
+   * sounds after it name sound objects of sounds.js that the page never defines, which
+   * the sampler cannot read. hurt_barrel (17546) and
    * physics_explosion_no_sprite (17097) also record the globals of
    * their callees (rootCallees).
    */
   frame: {
     roots: [38276, 17918, 17850, 17868, 5415, 19570, 18019, 14786, 14742, 17490, 17439, 17546,
-      17097],
+      17097, 5535],
     rootCallees: { 17546: barrelCallees, 17097: barrelCallees },
     extraProperties: { 17546: debrisProperties, 17097: debrisProperties, 41110: debrisProperties },
     follows: [],
@@ -111,7 +116,9 @@ const scopes = {
       [38504, [38655], [5415, 23593]], [38655, [38754], [6896]],
       [38754, [40525], vehicleCallees], [40525, [41073], gunCallees], [41073, [41110]],
       [41110, [41202], [6896, 7089, ...barrelCallees]], [41202, [41266]],
-      [41362, [41527], [32052, 17783, 18935, 7065]]],
+      [41362, [41527], [32052, 17783, 18935, 7065]], [41527, [41607], [5535, 336]],
+      [41607, [41628]], [41628, [41654]], [41654, [41890], [5443, 6896, 8363]],
+      [41890, [41983]]],
   },
   physics: {
     roots: [6912, 6924, 23599, 23609, 24281, 25006, 25011, 25063, 25773, 25779, 25835],

@@ -463,6 +463,16 @@ fn state_slot<'target>(state: &'target mut State, key: &str) -> Option<Slot<'tar
         "grenades_port_total" => Slot::Number(&mut state.grenades_port_total),
         "grenades_sh_total" => Slot::Number(&mut state.grenades_sh_total),
         "fps_now" => Slot::Number(&mut state.fps_now),
+        "fps_last" => Slot::Number(&mut state.fps_last),
+        "fps_delta" => Slot::Number(&mut state.frame_rate.fps_delta),
+        "mp_fps" => Slot::Number(&mut state.frame_rate.mp_fps),
+        "CAMPAIGN_ABILITY" => Slot::Number(&mut state.frame_rate.campaign_ability),
+        "sp_unlimit_framerate" => Slot::Flag(&mut state.frame_rate.sp_unlimit_framerate),
+        "psychoblood_mode" => Slot::Number(&mut state.hurt_feedback.psychoblood_mode),
+        "i4" => Slot::Number(&mut state.i4),
+        "global_regen_speed" => Slot::Number(&mut state.global_regen_speed),
+        "global_regen_delay" => Slot::Number(&mut state.global_regen_delay),
+        "spawn" => Slot::Flag(&mut state.spawn),
         "timerstotal" => Slot::Number(&mut state.timerstotal),
         "debug_mode" => Slot::Flag(&mut state.debug_mode),
         "player_width" => Slot::Number(&mut state.player_width),
@@ -1039,8 +1049,9 @@ fn recorded_rider(replayed: &Replayed, rider: usize) -> ReplayResult<Value> {
 /// Globals a block names that this crate keeps as display, network or
 /// builtins; each must keep its recorded value, except the display clips
 /// whose changes the block's events reproduce ([`checked_display`]).
-const KEPT: [&str; 21] = [
+const KEPT: [&str; 22] = [
     "globalThis",
+    "stage",
     "$1Mpео",
     "mp_ping_last",
     "mp_ping_rl",
@@ -1799,5 +1810,33 @@ fn replay_held_grenade() -> ReplayResult<()> {
     })?;
     assert!(count > 0, "no samples");
     eprintln!("replay_held_grenade: {count} samples");
+    Ok(())
+}
+
+/// `get_fps` (frame2.js:5535–5637) with the recorded clock: `getTimer()`
+/// reads the virtual time, which stands still while a tick runs.
+#[test]
+fn replay_get_fps() -> ReplayResult<()> {
+    let count = replay(5535, &[], |replayed, clock, _| {
+        pb2_game::fps::get_fps(&mut replayed.state, &mut || clock())
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_get_fps: {count} samples");
+    Ok(())
+}
+
+/// The end of the world step (frame2.js:41527–41605) with `get_fps`. The
+/// sampler cannot read the edge clips `stage["pb"+n]`: every sampled
+/// tick keeps them as `load_map` leaves them, hidden, and the recorded
+/// `i4` and speeds are compared.
+#[test]
+fn replay_end_world_step() -> ReplayResult<()> {
+    let count = replay(41527, &[], |replayed, clock, _| {
+        pb2_game::frame_end::end_world_step(&mut replayed.state, &mut replayed.world, &mut || {
+            clock()
+        })
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_end_world_step: {count} samples");
     Ok(())
 }

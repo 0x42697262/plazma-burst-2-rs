@@ -581,7 +581,7 @@ game/scripts/frame2.js	5468	0	5478	exitFullscreen
 game/scripts/frame2.js	5479	0	5481	$cНTOТ							
 game/scripts/frame2.js	5497	0	5510	$MМc1Т							
 game/scripts/frame2.js	5512	33	5533								
-game/scripts/frame2.js	5535	0	5637	$HI1OH	get_fps	names/map.jsonl automatic					
+game/scripts/frame2.js	5535	0	5637	$HI1OH	get_fps	names/map.jsonl automatic	crates/game/src/fps.rs::get_fps		replay_get_fps (24 snapshots, 12 of them with mp_fps 5 after the local player died)		
 game/scripts/frame2.js	5651	0	5684	$oАlМН							
 game/scripts/frame2.js	5713	0	5718	$ААAoH	link_surface	names/map.jsonl automatic					
 game/scripts/frame2.js	5728	0	5750	$c0е0А	vertical_trace	names/map.jsonl automatic					

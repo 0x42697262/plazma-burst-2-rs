@@ -346,5 +346,9 @@
   "frame2.js:15581:0": {
     "translated": "crates/game/src/hurt_feedback.rs::hurt_my_player",
     "function_checked": "replay_hurt_my_player (11 snapshots), replay_hurt_barrel; the screen edges (State::screen_edges, which the sampler cannot read) by frame_end::a_hit_shows_the_edges (hand-built); the beeps are the HpBeep events"
+  },
+  "frame2.js:5535:0": {
+    "translated": "crates/game/src/fps.rs::get_fps",
+    "function_checked": "replay_get_fps (24 snapshots, 12 of them with mp_fps 5 after the local player died)"
   }
 }
