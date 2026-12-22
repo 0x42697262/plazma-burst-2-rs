@@ -485,7 +485,7 @@ fn make_light_map(
     stop_address::set(&mut level.stop_address, 1314.0);
     stop_address::note("L-map 1314");
     state.i5 = state.lampstotal;
-    level.i7 = state.doorstotal;
+    state.i7 = state.doorstotal;
     state.doorstotal = 0.0;
     state.cx = (state.g_maxx - state.g_minx) / step;
     state.cy = (state.g_maxy - state.g_miny) / step;

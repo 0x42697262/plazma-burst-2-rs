@@ -238,7 +238,7 @@ pub(crate) fn add_gun(
         start: None,
     };
     let made = make_gun_by_class(state, world, level, &model, &params, events)?;
-    level.mc = match made {
+    state.mc = match made {
         Some(at) => ClipRef::Gun(at),
         None => ClipRef::Null,
     };

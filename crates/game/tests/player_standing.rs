@@ -15,6 +15,7 @@
 
 use pb2_game::atom::{Atoms, World};
 use pb2_game::contact::{Event, Events, Player, Sound, State, Subject};
+use pb2_game::map_load::level::ClipRef;
 use pb2_game::player_logic::Center;
 use pb2_game::script_value::ScriptValue;
 use pb2_game::standing::update_standing;
@@ -70,7 +71,7 @@ fn world(mens: Vec<Player>) -> World {
 
 fn state(playerstotal: f64) -> State {
     State {
-        mc: Some(0),
+        mc: ClipRef::Character(0),
         mp_myid: 0.0,
         playerstotal,
         thispulspeed: 1.0,

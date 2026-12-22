@@ -15,6 +15,7 @@ use pb2_game::atom::{Atoms, World};
 use pb2_game::contact::{Event, Events, Hit, Player, State};
 use pb2_game::integration::Water;
 use pb2_game::last_shot_by_gun::LastShotByGun;
+use pb2_game::map_load::level::ClipRef;
 use pb2_game::script_value::ScriptValue;
 use pb2_game::water::update_water_and_aim;
 use pb2_js_number::js_atan2;
@@ -60,7 +61,7 @@ fn world() -> World {
 
 fn state(draw: f64) -> State {
     let mut state = State {
-        mc: Some(0),
+        mc: ClipRef::Character(0),
         thispulspeed: 1.0,
         sitmax: 14.0,
         watertotal: 1.0,

@@ -28,11 +28,11 @@ pub struct IgnoredGunPick {
 }
 
 fn character(state: &State, world: &World) -> Option<Player> {
-    world.mens.get(state.mc?).cloned()
+    world.mens.get(state.mc.character()?).cloned()
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// Keep the local player from picking `gun` up again for a second.

@@ -9,6 +9,7 @@ use crate::atom::{World, slot};
 use crate::contact::{Event, Events, State};
 use crate::frame::FrameLocals;
 use crate::interpolation::record_atom_interpolation;
+use crate::map_load::level::ClipRef;
 
 /// Ghosts of a flare, `f2` to `f6`.
 pub const GHOSTS: usize = 5;
@@ -107,11 +108,7 @@ pub fn update_flares(
     locals.loop_index = Some(index);
     while index < world.flares.flarestotal {
         let flare_slot = slot(index)?;
-        state.mc = None;
-        state.mc_vehicle = None;
-        state.mc_gun = None;
-        state.mc_barrel = None;
-        state.mc_flare = Some(flare_slot);
+        state.mc = ClipRef::Flare(flare_slot);
         let power = world
             .flares
             .flare_power

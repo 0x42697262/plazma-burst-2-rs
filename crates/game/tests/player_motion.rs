@@ -14,6 +14,7 @@
 
 use pb2_game::atom::{Atoms, Barrel, Vehicle, World};
 use pb2_game::contact::{Events, Player, State, Subject};
+use pb2_game::map_load::level::ClipRef;
 use pb2_game::motion::update_motion;
 use pb2_game::player_logic::Center;
 use pb2_game::spatial::Door;
@@ -37,7 +38,7 @@ fn character() -> Player {
 /// Gravity 0.5, width 10, crouch height 14, unit speeds, an empty grid.
 fn state() -> State {
     let mut state = State {
-        mc: Some(0),
+        mc: ClipRef::Character(0),
         gravity: 0.5,
         thispulspeed: 1.0,
         player_width: 10.0,

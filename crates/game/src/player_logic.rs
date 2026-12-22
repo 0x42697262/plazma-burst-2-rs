@@ -20,6 +20,7 @@ use crate::fire::update_fire;
 use crate::gun_drop::prepare_shot;
 use crate::health_effects::update_health_effects;
 use crate::limb_pose::update_limb_poses;
+use crate::map_load::level::ClipRef;
 use crate::motion::update_motion;
 use crate::physics::{dist2_d, get_lite_phys, math_abs, vector_dist2_d};
 use crate::region::{Region, Trigger, UseTarget};
@@ -497,7 +498,7 @@ fn update_living_player(
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// Movement keys, the aim point, the fire button and the hunted enemy of
@@ -511,7 +512,7 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 )]
 fn control_local_player(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
     let is_playing = state.mp_gamestate != MATCH_STATE_TWO;
-    let mover = world.mens.get_mut(state.mc?)?;
+    let mover = world.mens.get_mut(state.mc.character()?)?;
     if is_playing {
         if state.key_left {
             mover.act_movex = -1.0;
@@ -580,7 +581,7 @@ fn find_hunted_enemy(state: &mut State, world: &mut World, events: &mut Events) 
                         );
                         if distance < HUNT_RANGE {
                             if mover.hunt != state.i2 {
-                                let index = state.mc?;
+                                let index = state.mc.character()?;
                                 character_mut(state, world)?.hunt = -1.0;
                                 alerted(state, world, events, index)?;
                                 character_mut(state, world)?.hunt = state.i2;
@@ -608,7 +609,7 @@ fn keep_hunted_enemy(state: &mut State, world: &mut World, events: &mut Events) 
             let hunted = player(world, hunt)?;
             if hunted.io {
                 if hunted.dead {
-                    let index = state.mc?;
+                    let index = state.mc.character()?;
                     make_happy(state, world, events, index)?;
                     character_mut(state, world)?.hunt = -1.0;
                 } else {
@@ -635,7 +636,7 @@ fn keep_hunted_enemy(state: &mut State, world: &mut World, events: &mut Events) 
 /// The character the global `mc` names; [`activate`] set it to this
 /// player at frame2.js:33357.
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn region(world: &World, index: f64) -> Option<&Region> {
@@ -885,8 +886,7 @@ fn activate(
 ) -> Option<()> {
     let index = frame.player_index;
     write(&mut world.atoms.aactive, index, ScriptValue::Boolean(true))?;
-    state.mc = Some(slot(index)?);
-    state.mc_vehicle = None;
+    state.mc = ClipRef::Character(slot(index)?);
     let character = player_mut(world, index)?;
     if !character.isplayer || (index == state.mp_myid && !state.mp_spectator) || !state.mp_mode {
         character.real_hea = character.hea;
@@ -912,7 +912,7 @@ fn activate(
 /// Original: calls in `$0Мpеol`, game/scripts/frame2.js:33369–33376,
 /// 33707–33714 and 34996–35003
 fn verify_atoms(state: &State, world: &mut World, checkpoint: f64) -> Option<()> {
-    let character = world.mens.get(state.mc?)?;
+    let character = world.mens.get(state.mc.character()?)?;
     let atoms = [
         character.b_body,
         character.b_toe,

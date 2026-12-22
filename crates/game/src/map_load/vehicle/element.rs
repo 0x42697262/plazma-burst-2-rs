@@ -116,7 +116,7 @@ pub(crate) fn add_vehicle(
         if model.is(name) {
             let assembled = assemble_clip(state, model_kind)?;
             let at = slot(state.vehiclestotal).ok_or(LoadError::Unrepresentable(11405))?;
-            level.mc = ClipRef::Vehicle(at);
+            state.mc = ClipRef::Vehicle(at);
             if !assembled.pieces.is_empty() {
                 events.push(MapEvent::CratePiecesPlaced {
                     vehicle: ClipRef::Vehicle(at),
@@ -132,7 +132,7 @@ pub(crate) fn add_vehicle(
         }
     }
     let Some((at, assembled)) = made else {
-        return match level.mc {
+        return match state.mc {
             ClipRef::Undefined | ClipRef::Null => Err(LoadError::Thrown(NO_MOUSE_LINE)),
             ClipRef::Character(_)
             | ClipRef::Door(_)
@@ -143,7 +143,8 @@ pub(crate) fn add_vehicle(
             | ClipRef::WaterClip(_)
             | ClipRef::Vehicle(_)
             | ClipRef::Gun(_)
-            | ClipRef::Decor(_) => Err(LoadError::Untranslated(11405)),
+            | ClipRef::Decor(_)
+            | ClipRef::Flare(_) => Err(LoadError::Untranslated(11405)),
         };
     };
     let clip = VehicleClip {

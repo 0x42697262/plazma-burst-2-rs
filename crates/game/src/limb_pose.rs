@@ -31,7 +31,7 @@ const TURN_STRENGTH: (f64, f64) = (0.8, 1.0);
 const DYING_TURN_SHARE: (f64, f64) = (0.9, 0.7);
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 /// Pose the limbs of `mc`, player `player_index`, while its stability is

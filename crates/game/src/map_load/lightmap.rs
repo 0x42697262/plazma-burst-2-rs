@@ -74,7 +74,7 @@ pub(crate) fn show_light_map(
     )?;
     stop_address::set(&mut level.stop_address, 1335.0);
     stop_address::note("L-map 1335");
-    state.doorstotal = level.i7;
+    state.doorstotal = state.i7;
     stop_address::set(&mut level.stop_address, 1336.0);
     stop_address::note("L-map 1336");
     let step = level.step_size;

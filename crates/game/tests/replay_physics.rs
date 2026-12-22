@@ -1366,7 +1366,7 @@ fn replay_physics() -> ReplayResult<()> {
         assert!(is_undefined(field(&sample, "returned")?), "{label} return");
         let mut produced = produce(&mut state, &mut world)?;
         let mut skipped = BTreeSet::new();
-        if let Some(player) = state.mc {
+        if let Some(player) = state.mc.character() {
             produced.insert(
                 "mc".to_owned(),
                 player_json(world.mens.get(player).ok_or("missing mc")?),

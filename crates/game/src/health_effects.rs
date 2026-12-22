@@ -40,11 +40,11 @@ const BOT_LIMB_WEIGHT: (f64, f64) = (20.0, 21.0);
 const CHECKPOINT_AWAKE: f64 = 3.0;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// Effects, health bar, dying or limb health, and the wake-up of `mc`,

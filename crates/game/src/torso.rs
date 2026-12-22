@@ -98,11 +98,11 @@ const UNSTEADY: f64 = 0.5;
 const UNSTEADY_SPEED: f64 = 0.4;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// Pose the toe, body and head of `mc` and set its walking speed.

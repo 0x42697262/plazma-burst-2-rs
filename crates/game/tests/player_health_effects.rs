@@ -15,6 +15,7 @@
 use pb2_game::atom::{Atoms, World};
 use pb2_game::contact::{EffectKind, Event, Events, Hit, Player, State, StatusEffect};
 use pb2_game::health_effects::update_health_effects;
+use pb2_game::map_load::level::ClipRef;
 use pb2_game::script_value::ScriptValue;
 use pb2_js_number::{js_cos, js_sin};
 use std::collections::VecDeque;
@@ -71,7 +72,7 @@ fn world(mens: Vec<Player>) -> World {
 
 fn state(draws: &[f64]) -> State {
     State {
-        mc: Some(0),
+        mc: ClipRef::Character(0),
         mp_myid: 0.0,
         playerstotal: 1.0,
         thispulspeed: 1.0,
@@ -91,7 +92,7 @@ fn run(
     effect_index: &mut ScriptValue,
 ) -> Events {
     let mut events = Events::default();
-    let index = state.mc.map_or(f64::NAN, |slot| {
+    let index = state.mc.character().map_or(f64::NAN, |slot| {
         f64::from(u32::try_from(slot).unwrap_or(u32::MAX))
     });
     assert_eq!(
@@ -296,7 +297,7 @@ fn dying_bots_bleed_by_team_and_distance() {
     let mut world = world(vec![character(0, 0.0, 100.0), near_ally, far_ally, enemy]);
     for (slot, lost) in [(1, 0.0), (2, 0.01), (3, 0.05)] {
         let mut state = state(&[]);
-        state.mc = Some(slot);
+        state.mc = ClipRef::Character(slot);
         let mut effect_index = ScriptValue::Undefined;
         run(
             &mut state,
@@ -322,7 +323,7 @@ fn enemy_bots_regain_limbs_only_with_pro_bots() {
     enemy.hp_body = 80.0;
     let mut world = world(vec![character(0, 0.0, 100.0), enemy]);
     let mut state = state(&[]);
-    state.mc = Some(1);
+    state.mc = ClipRef::Character(1);
     let mut effect_index = ScriptValue::Undefined;
     run(
         &mut state,

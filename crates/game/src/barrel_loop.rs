@@ -7,6 +7,7 @@ use crate::atom_life::dispose_atom;
 use crate::barrel::{BarrelBlow, BarrelSync, DEBRIS_COUNT, atom_state, hurt_barrel, number_at};
 use crate::contact::{Event, Events, State};
 use crate::frame::FrameLocals;
+use crate::map_load::level::ClipRef;
 use crate::physics::dist2_d;
 use crate::script_value::{ScriptValue, read_optional, write};
 use core::f64::consts::PI;
@@ -84,11 +85,7 @@ pub fn update_barrels(
                 index + state.owner_base_barrels,
                 ScriptValue::Boolean(true),
             )?;
-            state.mc = None;
-            state.mc_vehicle = None;
-            state.mc_gun = None;
-            state.mc_barrel = Some(barrel_slot);
-            state.mc_flare = None;
+            state.mc = ClipRef::Barrel(barrel_slot);
             if world.barrels.get(barrel_slot)?.hea > 0.0 {
                 follow_intact(state, world, events, index, frame_time)?;
             } else {

@@ -42,11 +42,11 @@ const PUSHER_NEAR_BELOW: f64 = 240.0;
 const PUSHER_MARGIN: f64 = 10.0;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// From the fire block's end to the pushers, for `mc`, player

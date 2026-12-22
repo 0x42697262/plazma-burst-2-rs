@@ -16,6 +16,7 @@ use pb2_game::contact::{Event, Events, Hit, Player, State, Subject};
 use pb2_game::gun_script::CanShootScript;
 use pb2_game::integration::Gun;
 use pb2_game::last_shot_by_gun::LastShotByGun;
+use pb2_game::map_load::level::ClipRef;
 use pb2_game::player_logic::Center;
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
@@ -753,7 +754,8 @@ fn replay_prepare_shot() -> ReplayResult<()> {
             match key.as_str() {
                 "mc" => {
                     let position = number(field(&Value::Object(input.clone()), "i")?)?;
-                    state.mc = Some(load_character(&label, value, &mut world, position)?);
+                    state.mc =
+                        ClipRef::Character(load_character(&label, value, &mut world, position)?);
                 }
                 "mp_myid" => state.mp_myid = number(value)?,
                 "mp_spectator" => state.mp_spectator = flag(value)?,
@@ -780,7 +782,11 @@ fn replay_prepare_shot() -> ReplayResult<()> {
         )?;
         let player_index = number(field(&Value::Object(input.clone()), "i")?)?;
         let date_now = number(field(&sample, "clock")?)?;
-        let held = world.mens.get(state.mc.ok_or("mc")?).ok_or("mc")?.curwea;
+        let held = world
+            .mens
+            .get(state.mc.character().ok_or("mc")?)
+            .ok_or("mc")?
+            .curwea;
         let mut events = Events::default();
         pb2_game::gun_drop::prepare_shot(
             &mut state,
@@ -790,7 +796,7 @@ fn replay_prepare_shot() -> ReplayResult<()> {
             date_now,
         )
         .ok_or_else(|| format!("{label}: the original would throw"))?;
-        let character = state.mc.ok_or("mc")?;
+        let character = state.mc.character().ok_or("mc")?;
         let is_unarmed = |gun: f64| gun.to_bits() == NO_GUN.to_bits();
         if !is_unarmed(held) && is_unarmed(world.mens.get(character).ok_or("mc")?.curwea) {
             drops += 1;
@@ -978,7 +984,7 @@ fn replay_update_death() -> ReplayResult<()> {
             }
             match key.as_str() {
                 "mc" => {
-                    state.mc = Some(load_character(
+                    state.mc = ClipRef::Character(load_character(
                         &label,
                         value,
                         &mut world,
@@ -1005,7 +1011,11 @@ fn replay_update_death() -> ReplayResult<()> {
         let date_now = number(field(&sample, "clock")?)?;
         state.draws = std::mem::take(queue);
         let mut events = Events::default();
-        let was_dead = world.mens.get(state.mc.ok_or("mc")?).ok_or("mc")?.dead;
+        let was_dead = world
+            .mens
+            .get(state.mc.character().ok_or("mc")?)
+            .ok_or("mc")?
+            .dead;
         let result = pb2_game::death::update_death(
             &mut state,
             &mut world,
@@ -1015,7 +1025,7 @@ fn replay_update_death() -> ReplayResult<()> {
         );
         *queue = std::mem::take(&mut state.draws);
         result.ok_or_else(|| format!("{label}: the original would throw or run a trigger"))?;
-        let character_slot = state.mc.ok_or("mc")?;
+        let character_slot = state.mc.character().ok_or("mc")?;
         if !was_dead && world.mens.get(character_slot).ok_or("mc")?.dead {
             deaths += 1;
         }
@@ -1354,7 +1364,14 @@ fn replay_control_bot() -> ReplayResult<()> {
                 continue;
             }
             match key.as_str() {
-                "mc" => state.mc = Some(load_character(&label, value, &mut world, player_index)?),
+                "mc" => {
+                    state.mc = ClipRef::Character(load_character(
+                        &label,
+                        value,
+                        &mut world,
+                        player_index,
+                    )?);
+                }
                 "arad" => world.atoms.arad = list(value, number)?,
                 "puls" => world.puls = list(value, |recorded| load_projectile(&label, recorded))?,
                 "game" => {
@@ -1390,7 +1407,7 @@ fn replay_control_bot() -> ReplayResult<()> {
             let kind = name.split('(').next().unwrap_or_default().to_owned();
             *owed.entry(kind).or_default() += 1;
         }
-        let character_slot = state.mc.ok_or("mc")?;
+        let character_slot = state.mc.character().ok_or("mc")?;
         let (game_horizontal, game_vertical) = (state.game_horizontal, state.game_vertical);
         for (key, expected) in output {
             let before = field(input, key)?;
@@ -2714,7 +2731,7 @@ fn bullet_logic_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
         ("$poTMc", &mut state.fun_nice_bullets),
         ("$р0ТoI", &mut state.fun_headshots_made),
         ("i6", &mut state.i6),
-        ("i7", &mut state.bullet_logic.i7),
+        ("i7", &mut state.i7),
         ("is2", &mut state.is2),
         ("n2", &mut state.n2),
         ("lampstotal", &mut state.lampstotal),
@@ -3592,9 +3609,12 @@ fn replay_world_sample(
         }
         match (key.as_str(), player_index) {
             ("mc", Some(index)) => {
-                state.mc = Some(load_character(label, value, &mut world, index)?);
+                state.mc = ClipRef::Character(load_character(label, value, &mut world, index)?);
             }
-            ("mc", None) => state.mc = recorded_character_slot(value, input.get("mens")),
+            ("mc", None) => {
+                state.mc = recorded_character_slot(value, input.get("mens"))
+                    .map_or(ClipRef::Undefined, ClipRef::Character);
+            }
             ("game", _) => {
                 state.game_horizontal = number(field(value, "position_horizontal")?)?;
                 state.game_vertical = number(field(value, "position_vertical")?)?;
@@ -3702,7 +3722,7 @@ fn replay_world_sample(
         *replay.owed.entry(kind).or_default() += 1;
     }
     let sound = sound_after(input, &events)?;
-    let character_slot = state.mc;
+    let character_slot = state.mc.character();
     let game_position = (state.game_horizontal, state.game_vertical);
     for (key, expected) in output {
         let before = field(input, key)?;

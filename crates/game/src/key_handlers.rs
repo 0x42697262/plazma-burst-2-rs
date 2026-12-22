@@ -16,7 +16,7 @@
 use crate::atom::{World, element, slot};
 use crate::contact::{Event, Events, LevelEnd, Player, State};
 use crate::main_timeline::events::ScreenEvent;
-use crate::map_load::level::{ClipRef, Level};
+use crate::map_load::level::ClipRef;
 use crate::physics::dist2_d;
 use crate::script_value::string_to_number;
 use alloc::string::String;
@@ -78,7 +78,6 @@ const NO_WEAPON_KEYS: [u32; 3] = [167, 192, 0];
 pub fn key_down(
     state: &mut State,
     world: &mut World,
-    level: &mut Level,
     events: &mut Events,
     code: u32,
     clock: &mut impl FnMut() -> f64,
@@ -111,7 +110,7 @@ pub fn key_down(
         state.key_grab = true;
     }
     if code == 81 {
-        switch_back(state, world, level, events)?;
+        switch_back(state, world, events)?;
     }
     if !state.mp_mode && code == 80 {
         pause(state, world, events, clock)?;
@@ -137,7 +136,7 @@ pub fn key_down(
         state.cinetic_target = -1.0;
         take_kinetic_target(state, world);
     }
-    weapon_keys(state, world, level, events, code)
+    weapon_keys(state, world, events, code)
 }
 
 /// Space or R after a failed level asks for its restart.
@@ -193,12 +192,7 @@ fn slot_gun(player: &Player, slot_number: f64) -> Option<f64> {
     clippy::if_not_else,
     reason = "The original compares with `===` and `==` and keeps its branch order"
 )]
-fn switch_back(
-    state: &mut State,
-    world: &mut World,
-    level: &mut Level,
-    events: &mut Events,
-) -> Option<()> {
+fn switch_back(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
     let myid = state.mp_myid;
     if state.q_key_action == 1.0 {
         let player = world.mens.get(slot(myid)?)?;
@@ -233,7 +227,7 @@ fn switch_back(
     if state.last_gun_b4_psi != -1.0 {
         if state.last_gun_b4_psi < state.gunstotal {
             let index = slot(state.last_gun_b4_psi)?;
-            level.mc = ClipRef::Gun(index);
+            state.mc = ClipRef::Gun(index);
             let gun = world.guns.get(index)?;
             if gun.picken_by == myid
                 && !gun.forcars
@@ -346,13 +340,7 @@ fn gun_model(world: &World, index: f64) -> Option<String> {
     clippy::float_cmp,
     reason = "The original compares with `===` and `==`"
 )]
-fn weapon_keys(
-    state: &mut State,
-    world: &mut World,
-    level: &mut Level,
-    events: &mut Events,
-    code: u32,
-) -> Option<()> {
+fn weapon_keys(state: &mut State, world: &mut World, events: &mut Events, code: u32) -> Option<()> {
     let myid = state.mp_myid;
     let is_alive = world.mens.get(slot(myid)?)?.hea > 0.0;
     let is_weapon_key = (48..=57).contains(&code) || NO_WEAPON_KEYS.contains(&code);
@@ -375,7 +363,7 @@ fn weapon_keys(
     while state.loop_index < state.gunstotal {
         let index = slot(state.loop_index)?;
         if world.guns.get(index)?.io {
-            level.mc = ClipRef::Gun(index);
+            state.mc = ClipRef::Gun(index);
             let gun = world.guns.get(index)?;
             let is_mine = gun.picken_by == myid && !gun.forcars;
             let weapon = gun.wep;

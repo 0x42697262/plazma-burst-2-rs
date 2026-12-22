@@ -116,11 +116,11 @@ const EFFECT_CHANCE: f64 = 0.3;
 const NOBODY: f64 = -1.0;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 fn atom(list: &mut [f64], atom: f64) -> Option<&mut f64> {

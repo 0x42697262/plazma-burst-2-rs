@@ -130,7 +130,7 @@ fn scalar_slots<'game>(
         "grenades_sh_total" => vec![Slot::Number(&mut state.grenades_sh_total)],
         "upd_weps_i" => vec![Slot::Number(&mut state.upd_weps_i)],
         "fun_damage_taken" => vec![Slot::Number(&mut state.fun_damage_taken)],
-        "i7" => vec![Slot::Number(&mut state.bullet_logic.i7)],
+        "i7" => vec![Slot::Number(&mut state.i7)],
         "upd_weps_i2" => vec![Slot::Number(&mut state.upd_weps_i2)],
         "$MOcеМ" => vec![Slot::Number(&mut state.maxef)],
         "super_computer" => vec![Slot::Flag(&mut state.super_computer)],

@@ -10,6 +10,7 @@ use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::bone::turn_bone;
 use crate::contact::{Event, Events, State};
 use crate::integration::Gun;
+use crate::map_load::level::ClipRef;
 use crate::projectile::spawn_held_grenade;
 use crate::script_value::ScriptValue;
 use crate::trace::{ThinRectangles, trace_line_f_nopushers};
@@ -104,11 +105,7 @@ pub fn update_held_grenade(
     let (idle, throwing) = SCENARIO;
     if state.held_grenade.mini_scenario_cur != idle {
         if state.held_grenade.mini_scenario_cur == throwing {
-            state.mc = slot(state.mp_myid);
-            state.mc_vehicle = None;
-            state.mc_gun = None;
-            state.mc_barrel = None;
-            state.mc_flare = None;
+            state.mc = slot(state.mp_myid).map_or(ClipRef::Undefined, ClipRef::Character);
             state.i3 = GRENADE_KINDS.0;
             if state.mp_mode {
                 if state.netcode < KEYED_NETCODE {

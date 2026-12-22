@@ -16,6 +16,7 @@ use pb2_game::gun_script::{CanShootScript, can_shoot};
 use pb2_game::heal::{KeptHealth, apply_lowered_hp, heal_gun_applied, make_dying};
 use pb2_game::integration::Gun;
 use pb2_game::last_shot_by_gun::LastShotByGun;
+use pb2_game::map_load::level::ClipRef;
 use pb2_game::script_value::ScriptValue;
 use pb2_game::shot::is_fast_firing;
 
@@ -322,7 +323,7 @@ fn a_remote_shot_with_a_fresh_correction_throws() {
     state.mp_mode = true;
     state.mp_myid = 1.0;
     state.mp_favor_the_shooter = true;
-    state.mc = Some(0);
+    state.mc = ClipRef::Character(0);
     state.draws = [0.5].into();
     let mut events = Events::default();
     assert_eq!(

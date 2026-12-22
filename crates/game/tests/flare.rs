@@ -12,6 +12,7 @@ use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, State};
 use pb2_game::flare::{Flare, Flares, update_flares};
 use pb2_game::frame::FrameLocals;
+use pb2_game::map_load::level::ClipRef;
 
 fn screen() -> State {
     State {
@@ -53,7 +54,7 @@ fn low_quality_hides_the_ghosts() {
     assert!(found.visible);
     assert!(found.ghosts.iter().all(|ghost| !ghost.visible));
     assert_eq!(locals.loop_index, Some(1.0));
-    assert_eq!(state.mc_flare, Some(0));
+    assert_eq!(state.mc, ClipRef::Flare(0));
     assert!(events.0.is_empty());
 }
 

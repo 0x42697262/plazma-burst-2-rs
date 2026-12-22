@@ -353,6 +353,7 @@ fn clip_path(clip: ClipRef) -> Value {
         ClipRef::Vehicle(index) => json!(["same", format!("vehicles.{index}")]),
         ClipRef::Gun(index) => json!(["same", format!("guns.{index}")]),
         ClipRef::Decor(index) => json!(["same", format!("decors.{index}")]),
+        ClipRef::Flare(index) => json!(["same", format!("flare.{index}")]),
         ClipRef::Null => Value::Null,
     }
 }
@@ -1254,7 +1255,7 @@ fn second_pass_globals(
         hex(f64::from(u32::try_from(state.tracep).unwrap_or(u32::MAX))),
     );
     put("cy", hex(state.cy));
-    put("i7", hex(level.i7));
+    put("i7", hex(state.i7));
     put("surf_lnk_to", hexes(&state.surf_lnk_to));
     put(
         "surf_lnk",
@@ -1747,7 +1748,7 @@ fn second_pass_entry(entry: &Value, state: &mut State, level: &mut Level) -> Rep
     state.super_computer = truthy(field(entry, "super_computer")?);
     state.open_top = truthy(field(entry, "open_top")?);
     state.key_pick = truthy(field(entry, "key_pick")?);
-    level.i7 = entry_number(entry, "i7")?;
+    state.i7 = entry_number(entry, "i7")?;
     level.sky_frame = number(field(field(entry, "sky")?, "current_frame")?)?;
     let tracep = entry_number(entry, "tracep")?;
     if !tracep.is_nan() {

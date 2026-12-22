@@ -1398,16 +1398,10 @@ pub struct State {
     pub f_min: f64,
     /// Box list of the current atom's grid cell; `None` while `undefined`.
     pub atom_near_boxes: Option<Vec<usize>>,
-    /// Character the global `mc` names once the pressure check assigned
-    /// it; `None` while it holds an object this crate does not model.
-    pub mc: Option<usize>,
-    /// Vehicle the global `mc` names, set with [`State::mc`] `None` by the
-    /// vehicle loop (frame2.js:38764); `None` when `mc` names anything
-    /// else.
-    pub mc_vehicle: Option<usize>,
-    /// Gun the global `mc` names, set by the gun loop (frame2.js:40626)
-    /// with [`State::mc`] and [`State::mc_vehicle`] `None`.
-    pub mc_gun: Option<usize>,
+    /// The global `mc` (declared at frame2.js:1004): the clip `LoadMap`
+    /// made last, then the character, vehicle, gun, barrel or flare the
+    /// per-tick loops name.
+    pub mc: crate::map_load::level::ClipRef,
     /// Frag grenades the local player carries, `grenades_total`.
     pub grenades_total: f64,
     /// Portal grenades the local player carries, `grenades_port_total`.
@@ -1702,6 +1696,11 @@ pub struct State {
     pub cr_i4: f64,
     /// Atom loop variable of `create_point`.
     pub i5: f64,
+    /// `i7` (`$cеНlН`, declared at frame2.js:1090): the index
+    /// `link_surface` writes at, the door count `LoadMap` keeps while
+    /// it counts the doors again (frame2.js:13145, lighting) and the
+    /// loop variable of `bullet_logic`'s inner loop (28411).
+    pub i7: f64,
     /// Water loop variable of `create_point`.
     pub crjoint_cycle: f64,
     /// The drop key is held: the global `$lo0Тр`, Flash `key_grab`.
@@ -1952,13 +1951,6 @@ pub struct State {
     /// Door each surface link follows, `surf_lnk_to` (`$сHрОT`); the
     /// links `surf_lnk` are pushed with it (frame2.js:5715–5717).
     pub surf_lnk_to: Vec<f64>,
-    /// Barrel the global `mc` names, set by the barrel loop
-    /// (frame2.js:41124) with [`State::mc`], [`State::mc_vehicle`] and
-    /// [`State::mc_gun`] `None`.
-    pub mc_barrel: Option<usize>,
-    /// Flare the global `mc` names, set by the flare loop (frame2.js:41204)
-    /// with the other `mc` fields `None`.
-    pub mc_flare: Option<usize>,
     /// Loop variable `n2` of the barrel loop and `hurt_barrel`
     /// (frame2.js:41161, 17623).
     pub n2: f64,

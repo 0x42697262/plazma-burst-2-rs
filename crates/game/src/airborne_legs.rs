@@ -51,11 +51,11 @@ const AIR_STEER_LIMIT: f64 = 3.0;
 const AIR_STEER: f64 = 0.4;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// Legs in the air trail the speed (the globals `u` and `v`), each

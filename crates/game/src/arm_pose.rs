@@ -86,7 +86,7 @@ const IDLE_DROP: (f64, f64) = (25.0, 1.0);
 const IDLE_TURN: f64 = 0.3;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 /// Pose the arms of `mc`, player `player_index`, with the strength `xx`.

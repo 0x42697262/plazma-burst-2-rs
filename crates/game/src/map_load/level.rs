@@ -60,9 +60,63 @@ pub enum ClipRef {
     Gun(usize),
     /// `decors[index]`.
     Decor(usize),
+    /// `flares[index]`, which the flare loop names (frame2.js:41204).
+    Flare(usize),
     /// `null`, what the gun constructor returns for a model no class
     /// test matches (frame2.js:8578, 9133).
     Null,
+}
+
+impl ClipRef {
+    /// The character index where this names `mens[index]`.
+    #[must_use]
+    pub fn character(self) -> Option<usize> {
+        if let Self::Character(index) = self {
+            Some(index)
+        } else {
+            None
+        }
+    }
+
+    /// The vehicle index where this names `vehicles[index]`.
+    #[must_use]
+    pub fn vehicle(self) -> Option<usize> {
+        if let Self::Vehicle(index) = self {
+            Some(index)
+        } else {
+            None
+        }
+    }
+
+    /// The gun index where this names `guns[index]`.
+    #[must_use]
+    pub fn gun(self) -> Option<usize> {
+        if let Self::Gun(index) = self {
+            Some(index)
+        } else {
+            None
+        }
+    }
+
+    /// The barrel index where this names `barrels[index]`.
+    #[must_use]
+    pub fn barrel(self) -> Option<usize> {
+        if let Self::Barrel(index) = self {
+            Some(index)
+        } else {
+            None
+        }
+    }
+
+    /// The flare index where this names `flares[index]`.
+    #[must_use]
+    pub fn flare(self) -> Option<usize> {
+        if let Self::Flare(index) = self {
+            Some(index)
+        } else {
+            None
+        }
+    }
 }
 
 /// What an attachment moves with its parent door, `attachments[i]`
@@ -478,8 +532,6 @@ pub struct Level {
     /// (frame2.js:13007–13051), by water index; `None` for one not
     /// shown.
     pub water_clip_states: Vec<Option<WaterClipState>>,
-    /// `i7` (`$cеНlН`), the index `link_surface` writes at.
-    pub i7: f64,
     /// `surf_lnk` (`$1МIОc`): the door texture clips.
     pub surf_lnk: Vec<TextureClip>,
     /// Door clips by door index.
@@ -496,8 +548,6 @@ pub struct Level {
     pub barrels: Vec<BarrelRecord>,
     /// `mp_startbarrels`.
     pub mp_startbarrels: Vec<StartBarrel>,
-    /// The global `mc`.
-    pub mc: ClipRef,
     /// Vehicle records by vehicle index.
     pub vehicles: Vec<VehicleRecord>,
     /// Character records by player index, beside [`crate::atom::World::mens`].
@@ -542,10 +592,6 @@ pub struct Level {
     /// element (frame2.js:423) and compared with the loaded ones by the
     /// loading screen (frame18.js:1499).
     pub custom_images_requested: f64,
-    /// `def_login` (`$Oeо0`): the saved login, which names the requesting
-    /// user of the local player's custom skin when the connection has no
-    /// user (frame2.js:9193); `None` while `undefined`.
-    pub def_login: Option<String>,
     /// `$ММ.$ppO0l.uid`: the connection's user id (frame2.js:9193);
     /// `None` where `$ММ.$ppO0l` is not set, [`MapText::Undefined`] for a
     /// user without one.

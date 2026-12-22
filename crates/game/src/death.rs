@@ -46,11 +46,11 @@ const YOU_ARE_DEAD: &str = "YOU ARE DEAD.";
 const HINT_YOU_ARE_DEAD: &str = "You are dead.";
 
 fn character(state: &State, world: &World) -> Option<Player> {
-    world.mens.get(state.mc?).cloned()
+    world.mens.get(state.mc.character()?).cloned()
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 fn player(world: &World, index: f64) -> Option<&Player> {

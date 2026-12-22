@@ -6,6 +6,7 @@
 use crate::atom::{Vehicle, World, element, slot};
 use crate::contact::{Event, Events, Player, State, Subject, js_max, js_min};
 use crate::frame::FrameLocals;
+use crate::map_load::level::ClipRef;
 use crate::physics::{dist2_d, get_lite_phys, math_abs};
 use crate::script_value::{ScriptValue, read, write};
 use pb2_js_number::{js_pow, js_sqrt};
@@ -175,8 +176,7 @@ fn update_vehicle(
         || (current.master != -1.0 && read(&world.atoms.aactive, current.master).is_truthy())
         || (current.typ == LEDGE && state.mp_mode);
     if is_run {
-        state.mc = None;
-        state.mc_vehicle = Some(slot(index)?);
+        state.mc = ClipRef::Vehicle(slot(index)?);
         write(
             &mut world.atoms.aactive,
             index + state.owner_base_vehicles,

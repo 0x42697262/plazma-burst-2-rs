@@ -7,6 +7,7 @@ use crate::atom::{World, element, index_value, slot};
 use crate::bone::morph_with_time_scale;
 use crate::contact::{Event, Events, Player, State};
 use crate::frame::FrameLocals;
+use crate::map_load::level::ClipRef;
 use crate::physics::{dist2_d, min_max};
 use pb2_js_number::{js_round, js_sin};
 
@@ -433,8 +434,7 @@ fn show_heal_hint(
     locals: &mut FrameLocals,
 ) -> Option<()> {
     let local_slot = slot(state.mp_myid)?;
-    state.mc = Some(local_slot);
-    state.mc_vehicle = None;
+    state.mc = ClipRef::Character(local_slot);
     let local = world.mens.get(local_slot)?;
     state.ok = false;
     if !local.dead {

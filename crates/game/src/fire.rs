@@ -65,11 +65,11 @@ const SWORD_LIFE: f64 = 6.0;
 const SWORD_CLASS: f64 = 3.0;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 fn atom_speed(list: &mut [f64], atom: f64) -> Option<&mut f64> {
@@ -231,7 +231,7 @@ fn shoot(
         is_named: true,
         values: vec![mover.curwea],
     };
-    let shooter = state.mc?;
+    let shooter = state.mc.character()?;
     let mut bullet = 0.0;
     while bullet < gun.stat_count {
         let (horizontal, vertical) = bullet_start(state, world, player_index, &gun, date_now)?;
@@ -437,7 +437,7 @@ fn heal_touched(
     weapon: usize,
     date_now: f64,
 ) -> Option<()> {
-    let shooter = state.mc?;
+    let shooter = state.mc.character()?;
     state.i3 = 0.0;
     while state.i3 < state.playerstotal {
         let other = world.mens.get(slot(state.i3)?)?;

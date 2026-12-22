@@ -95,11 +95,11 @@ const WRITHE_SWING: (f64, f64, f64) = (0.7, 0.4, 0.8);
 const LYING_HEIGHT: f64 = 20.0;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// The atoms of a character the writhing moves.

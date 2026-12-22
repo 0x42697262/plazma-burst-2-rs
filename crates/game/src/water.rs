@@ -72,11 +72,11 @@ const FACING_STABILITY: f64 = 0.3;
 const NO_ATOM_POSITION: f64 = f64::NAN;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// Water, network check, facing and aim of `mc`, player `player_index`.

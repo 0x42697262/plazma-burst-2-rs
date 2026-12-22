@@ -7,6 +7,7 @@ use crate::constraint::{ALWAYS_ACTIVE, physics2};
 use crate::contact::{Events, State, js_max, js_min};
 use crate::effect::{METAL_EFFECT, SPLASH_EFFECT, effect};
 use crate::hurt::{DEFAULT_HURT_POWER, hurt};
+use crate::map_load::level::ClipRef;
 use crate::phys_hit::{Obstacle, phys_hit};
 use crate::physics::{dist2_d, get_lite_phys, vector_dist2_d};
 use crate::script_value::{ScriptValue, read, read_optional};
@@ -1168,8 +1169,7 @@ fn crush(
     if owner < state.owner_base_players + state.owner_range {
         let player_index = slot(owner)?;
         if world.mens.get(player_index)?.io {
-            state.mc = Some(player_index);
-            state.mc_vehicle = None;
+            state.mc = ClipRef::Character(player_index);
             let player = world.mens.get_mut(player_index)?;
             if !state.mp_mode || !player.isplayer || owner == state.mp_myid {
                 if player.stability <= 0.0 {

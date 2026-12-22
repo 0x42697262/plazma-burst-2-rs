@@ -17,6 +17,7 @@ use pb2_game::bone::turn_bone;
 use pb2_game::contact::{Event, Events, Player, State};
 use pb2_game::integration::Gun;
 use pb2_game::limb_pose::update_limb_poses;
+use pb2_game::map_load::level::ClipRef;
 use pb2_game::physics::dist2_d;
 use pb2_game::player_logic::Center;
 use pb2_game::script_value::ScriptValue;
@@ -105,7 +106,7 @@ fn world(mens: Vec<Player>) -> World {
 
 fn state(draws: &[f64]) -> State {
     State {
-        mc: Some(0),
+        mc: ClipRef::Character(0),
         mp_myid: 0.0,
         playerstotal: 2.0,
         thispulspeed: 1.0,
@@ -133,7 +134,7 @@ fn run_with_center(
 ) -> (Events, Center) {
     let mut events = Events::default();
     let mut center = Center::default();
-    let index = state.mc.map_or(f64::NAN, |slot| {
+    let index = state.mc.character().map_or(f64::NAN, |slot| {
         f64::from(u32::try_from(slot).unwrap_or(u32::MAX))
     });
     assert_eq!(
@@ -153,7 +154,7 @@ fn run_with_center(
 
 /// `turn_bone` of `atom` of `mc` toward `target` on `world`.
 fn turn(state: &State, world: &mut World, atom: u32, target: (f64, f64), power: f64) {
-    let owner = state.mc.unwrap_or_default();
+    let owner = state.mc.character().unwrap_or_default();
     assert!(turn_bone(state, world, f64::from(atom), target, owner, power).is_some());
 }
 
@@ -297,7 +298,7 @@ fn a_firing_bot_holds_its_gun_with_both_hands() {
     bot.ang = 1.0;
     let mut world = world(vec![character(0, 0.0, 100.0), bot]);
     let mut state = state(&[]);
-    state.mc = Some(1);
+    state.mc = ClipRef::Character(1);
     let mut expected = world.clone();
     let power = 1.0 * 0.7 * 1.5;
     turn(

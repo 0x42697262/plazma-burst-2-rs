@@ -86,7 +86,7 @@ pub(crate) fn push_players(
             let other = slot(state.i2)?;
             if player(world, other)?.io {
                 state.mc2 = Some(Subject::Character(other));
-                let mover = player(world, state.mc?)?;
+                let mover = player(world, state.mc.character()?)?;
                 let pushed = player(world, other)?;
                 if pushed.team != mover.team || mover.team > 0.0 || pushed.team > 0.0 {
                     if pushed.stability > 0.0 {
@@ -131,7 +131,7 @@ fn push_pair(
     center: &mut Center,
 ) -> Option<()> {
     let sitmax = state.sitmax;
-    let mover = player(world, state.mc?)?;
+    let mover = player(world, state.mc.character()?)?;
     let pushed = player(world, other)?;
     center.horizontal = ScriptValue::Number(
         math_abs(pushed.position_horizontal - mover.position_horizontal) * SIDEWAYS_WEIGHT,
@@ -162,7 +162,7 @@ fn push_pair(
     reason = "The original adds and halves; midpoint rounds differently"
 )]
 fn push_sideways(state: &mut State, world: &mut World, other: usize) -> Option<()> {
-    let own = state.mc?;
+    let own = state.mc.character()?;
     let mover = player(world, own)?;
     let pushed = player(world, other)?;
     state.horizontal_contact = (mover.position_horizontal + pushed.position_horizontal) / 2.0;
@@ -195,7 +195,7 @@ fn push_sideways(state: &mut State, world: &mut World, other: usize) -> Option<(
     reason = "Keep the original if-else of who is on top"
 )]
 fn stack(state: &mut State, world: &mut World, other: usize) -> Option<()> {
-    let own = state.mc?;
+    let own = state.mc.character()?;
     let sitmax = state.sitmax;
     let mover = player(world, own)?;
     let pushed = player(world, other)?;

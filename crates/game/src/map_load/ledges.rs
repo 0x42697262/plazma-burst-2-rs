@@ -105,7 +105,7 @@ fn hand_holder(
     events: &mut Vec<MapEvent>,
 ) -> Result<usize, LoadError> {
     let at = slot(state.vehiclestotal).ok_or(LoadError::Unrepresentable(15161))?;
-    level.mc = ClipRef::Vehicle(at);
+    state.mc = ClipRef::Vehicle(at);
     events.push(MapEvent::ClipMade(ClipRef::Vehicle(at)));
     create_vehicle(state, world, level, place, HAND_HOLDER, side, events)?;
     Ok(at)

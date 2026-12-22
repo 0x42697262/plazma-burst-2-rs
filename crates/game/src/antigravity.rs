@@ -8,6 +8,7 @@ use crate::atom::{World, element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::contact::{Events, Player, State};
 use crate::effect::{CINETIC_EFFECT, effect};
+use crate::map_load::level::ClipRef;
 use crate::physics::dist2_d;
 use crate::script_value::ScriptValue;
 use core::f64::consts::PI;
@@ -83,11 +84,11 @@ impl Default for Separation {
 }
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 fn speed_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
@@ -145,7 +146,7 @@ fn push_character(
     let index = slot(state.i2)?;
     let other = world.mens.get(index)?;
     if other.io {
-        if Some(index) != state.mc {
+        if ClipRef::Character(index) != state.mc {
             if other.incar == -1.0 {
                 if other.hea > 0.0 {
                     let other_body = other.b_body;

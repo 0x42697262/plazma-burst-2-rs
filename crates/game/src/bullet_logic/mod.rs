@@ -85,10 +85,10 @@ pub fn bullet_logic(
                 };
                 projectile_mut(world, index)?.water_ticks += step * 1.0;
             }
-            state.bullet_logic.i7 = 0.0;
+            state.i7 = 0.0;
             while runs_again(state, world, index)? {
                 run_pass(state, world, level, events, index, &mut i2, clock)?;
-                state.bullet_logic.i7 += 1.0;
+                state.i7 += 1.0;
             }
             finish::end_projectile(state, world, events, index, time)?;
         }
@@ -106,7 +106,7 @@ pub fn bullet_logic(
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn runs_again(state: &State, world: &World, index: f64) -> Option<bool> {
     let bullet = projectile(world, index)?;
-    let i7 = state.bullet_logic.i7;
+    let i7 = state.i7;
     let is_rail_running =
         bullet.cclass == kinds::RAIL && (bullet.water_ticks >= 1.0 || !bullet.inwater.is_truthy());
     Some(

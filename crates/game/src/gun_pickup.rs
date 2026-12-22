@@ -350,7 +350,7 @@ pub fn place_from_atoms(state: &State, world: &mut World, index: f64, time: f64)
         * half_turn
         - quarter_turn;
     let mc = slot(index)?;
-    if state.mc_gun != Some(mc) {
+    if state.mc.gun() != Some(mc) {
         return None;
     }
     let atoms = &world.atoms;

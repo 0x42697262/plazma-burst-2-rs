@@ -203,6 +203,12 @@ fn child_position(
             .get(at)
             .map(|gun| (gun.position_horizontal, gun.position_vertical))
             .ok_or(missing),
+        ClipRef::Flare(at) => world
+            .flares
+            .flare
+            .get(at)
+            .map(|flare| (flare.position_horizontal, flare.position_vertical))
+            .ok_or(missing),
         ClipRef::Undefined | ClipRef::Null => Err(missing),
     }
 }
@@ -387,7 +393,7 @@ fn link_surface(
 ) -> Result<(), LoadError> {
     let count =
         u32::try_from(level.surf_lnk.len()).map_err(|_| LoadError::Unrepresentable(5715))?;
-    level.i7 = f64::from(count);
+    state.i7 = f64::from(count);
     level.surf_lnk.push(clip);
     state.surf_lnk_to.push(door);
     Ok(())

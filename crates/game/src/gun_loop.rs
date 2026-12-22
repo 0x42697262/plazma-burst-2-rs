@@ -15,6 +15,7 @@ use crate::gun_pickup::{
 use crate::gun_script::think_now;
 use crate::integration::Gun;
 use crate::line_trace::trace_line;
+use crate::map_load::level::ClipRef;
 use crate::physics::dist2_d;
 use crate::script_value::{ScriptValue, read, write};
 use crate::trace::check_cross_simple_opti;
@@ -334,9 +335,7 @@ fn update_shown_gun(
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     let gun_slot = slot(index)?;
-    state.mc = None;
-    state.mc_vehicle = None;
-    state.mc_gun = Some(gun_slot);
+    state.mc = ClipRef::Gun(gun_slot);
     let mc = gun_mut(world, index)?;
     if mc.av > mc.clip.stat_averange_max {
         mc.av = mc.clip.stat_averange_max - mc.clip.stat_averange_substract;

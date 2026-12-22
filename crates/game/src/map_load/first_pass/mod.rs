@@ -445,7 +445,7 @@ fn add_door(
     let index = state.doorstotal;
     let at = slot(index).ok_or(LoadError::Unrepresentable(11143))?;
     let made = ClipRef::Door(at);
-    level.mc = made;
+    state.mc = made;
     events.push(MapEvent::ClipMade(made));
     let horizontal = attributes.float("x");
     let vertical = attributes.float("y");
@@ -559,7 +559,7 @@ fn add_region(
     };
     if region.use_on == 1.0 || region.use_on == 9.0 || region.use_on == 10.0 {
         let made = ClipRef::Switch(at);
-        level.mc = made;
+        state.mc = made;
         events.push(MapEvent::ClipMade(made));
         record.switch = Some(SwitchClip {
             use_on: region.use_on,
@@ -757,7 +757,7 @@ fn add_barrel(
             text
         }
         MapText::Text(_) | MapText::Undefined | MapText::Method => {
-            if level.mc == ClipRef::Undefined || level.mc == ClipRef::Null {
+            if state.mc == ClipRef::Undefined || state.mc == ClipRef::Null {
                 return Err(LoadError::Thrown(3787));
             }
             return Err(LoadError::Untranslated(11339));
@@ -766,7 +766,7 @@ fn add_barrel(
     let index = state.barrelstotal;
     let glass = make_barrel_clip(state, index, events)?;
     let at = slot(index).ok_or(LoadError::Unrepresentable(15129))?;
-    level.mc = ClipRef::Barrel(at);
+    state.mc = ClipRef::Barrel(at);
     let horizontal = attributes.float("x");
     let vertical = attributes.float("y");
     let tox = attributes.float("tox");

@@ -21,11 +21,11 @@ const STRESSED_FADE: (f64, f64) = (100.0, 0.4);
 const FADE: (f64, f64) = (200.0, 0.1);
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// Count, fade and remove the corpse of `mc`, player `player_index`.

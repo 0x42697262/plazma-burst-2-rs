@@ -84,11 +84,11 @@ const CROUCH_LOSS: f64 = 0.3;
 const SWAY_STEP: f64 = 0.1;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// `verift_mp` on the eight atoms of `mc`, in the original order, with a
@@ -127,7 +127,7 @@ pub(crate) fn turn(
     target: (f64, f64),
     power: f64,
 ) -> Option<()> {
-    turn_bone(state, world, atom, target, state.mc?, power)?;
+    turn_bone(state, world, atom, target, state.mc.character()?, power)?;
     Some(())
 }
 

@@ -4,8 +4,6 @@
 /// globals other systems share live in [`crate::contact::State`].
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct BulletGlobals {
-    /// Loop variable `i7` (`$cеНlН`) of the inner loop, frame2.js:28411.
-    pub i7: f64,
     /// `pb2_bullet.$ОTАpА` (`$TeMpeI`, frame2.js:17960, initially 0): the
     /// fraction of the projectile's step, from `lx, ly` to `nx, ny`, at
     /// which the last crossing test found the hit (written at 18013 and

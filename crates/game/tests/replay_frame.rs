@@ -19,6 +19,7 @@ use pb2_game::frame::{FrameInput, FrameLocals};
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::InterpolationSample;
 use pb2_game::map_load::character::CharacterRecord;
+use pb2_game::map_load::level::ClipRef;
 use pb2_game::map_load::level::{Level, VehicleRecord};
 use pb2_game::region::{Timer, UseTarget};
 use pb2_game::script_value::ScriptValue;
@@ -1262,33 +1263,26 @@ fn replay(
             actual.insert("game".to_owned(), Value::Object(fields));
         }
         if actual.contains_key("mc") {
-            let named = match (
-                replayed.state.mc,
-                replayed.state.mc_vehicle,
-                replayed.state.mc_gun,
-            ) {
-                (Some(character), _, _) => actual
-                    .get("mens")
-                    .and_then(|list| list.get(character))
-                    .cloned(),
-                (None, Some(vehicle), _) => actual
-                    .get("vehicles")
-                    .and_then(|list| list.get(vehicle))
-                    .cloned(),
-                (None, None, Some(gun)) => {
-                    actual.get("guns").and_then(|list| list.get(gun)).cloned()
-                }
-                (None, None, None) => match (replayed.state.mc_barrel, replayed.state.mc_flare) {
-                    (Some(found), _) => actual
-                        .get("barrels")
-                        .and_then(|list| list.get(found))
-                        .cloned(),
-                    (None, Some(found)) => actual
-                        .get("flare")
-                        .and_then(|list| list.get(found))
-                        .cloned(),
-                    (None, None) => input.get("mc").cloned(),
-                },
+            let element = |list: &str, position: usize| {
+                actual
+                    .get(list)
+                    .and_then(|found| found.get(position))
+                    .cloned()
+            };
+            let named = match replayed.state.mc {
+                ClipRef::Character(character) => element("mens", character),
+                ClipRef::Vehicle(vehicle) => element("vehicles", vehicle),
+                ClipRef::Gun(gun) => element("guns", gun),
+                ClipRef::Barrel(found) => element("barrels", found),
+                ClipRef::Flare(found) => element("flare", found),
+                ClipRef::Undefined
+                | ClipRef::Null
+                | ClipRef::Door(_)
+                | ClipRef::Switch(_)
+                | ClipRef::BackgroundSprite(_)
+                | ClipRef::Region(_)
+                | ClipRef::WaterClip(_)
+                | ClipRef::Decor(_) => input.get("mc").cloned(),
             };
             actual.insert(
                 "mc".to_owned(),

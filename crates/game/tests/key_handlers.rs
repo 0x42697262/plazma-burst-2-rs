@@ -61,9 +61,9 @@ fn curwea(game: &(State, World, Level)) -> Option<f64> {
 
 /// Press `code` with the clock at `time`.
 fn press(game: &mut (State, World, Level), code: u32, time: f64) -> Option<()> {
-    let (state, world, level) = game;
+    let (state, world, _) = game;
     let mut events = Events::default();
-    key_down(state, world, level, &mut events, code, &mut || time)
+    key_down(state, world, &mut events, code, &mut || time)
 }
 
 /// A and Left share the movement flag and a release of either clears it,

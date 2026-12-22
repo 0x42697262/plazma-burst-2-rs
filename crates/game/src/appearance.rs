@@ -32,7 +32,7 @@ const HIDDEN_MODEL: f64 = 5.0;
 const SKIN_MILLISECONDS: f64 = 33.333_333_3;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn player_mut(world: &mut World, player_index: f64) -> Option<&mut Player> {
@@ -40,7 +40,7 @@ fn player_mut(world: &mut World, player_index: f64) -> Option<&mut Player> {
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// From the wake-up to the corpse, for `mc`, player `player_index`.
@@ -65,7 +65,7 @@ pub fn update_appearance(
         wake_up_atom(world, toe, SleepTimer::Reset)?;
         wake_up_atom(world, body, SleepTimer::Reset)?;
     }
-    let index = state.mc?;
+    let index = state.mc.character()?;
     redraw_character(state, world, events, index, tick_time)?;
     if character(state, world)?.io {
         show(state, world, events, player_index)?;

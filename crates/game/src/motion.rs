@@ -111,11 +111,11 @@ const WHOLE_SPEED: f64 = 1.0;
 const HALF_SPEED: f64 = 2.0;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// Step `mc` by its speed, add gravity, and resolve its contacts while it
@@ -176,7 +176,7 @@ fn call_collision(
     date_now: f64,
     center: &mut Center,
 ) -> Option<()> {
-    let index = state.mc?;
+    let index = state.mc.character()?;
     let mut contact = Contact {
         player_index: world.mens.get(index)?.idd,
         left: center.horizontal.to_number(),

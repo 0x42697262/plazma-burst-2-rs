@@ -16,6 +16,7 @@ use pb2_game::antigravity::Separation;
 use pb2_game::appearance::update_appearance;
 use pb2_game::atom::{Atoms, Projectile, World};
 use pb2_game::contact::{Event, Events, Player, State};
+use pb2_game::map_load::level::ClipRef;
 use pb2_game::physics::dist2_d;
 use pb2_game::script_value::ScriptValue;
 use pb2_js_number::js_atan2;
@@ -91,7 +92,7 @@ fn world(mens: Vec<Player>) -> World {
 
 fn state(players: f64, draws: &[f64]) -> State {
     State {
-        mc: Some(0),
+        mc: ClipRef::Character(0),
         mp_myid: 0.0,
         playerstotal: players,
         pulsmax: -1.0,
@@ -109,7 +110,7 @@ fn state(players: f64, draws: &[f64]) -> State {
 fn run(state: &mut State, world: &mut World, player_index: f64) -> (Option<()>, Events) {
     let mut events = Events::default();
     let mut separation = Separation::default();
-    state.mc = pb2_game::atom::slot(player_index);
+    state.mc = pb2_game::atom::slot(player_index).map_or(ClipRef::Undefined, ClipRef::Character);
     let result = update_appearance(
         state,
         world,

@@ -262,7 +262,7 @@ fn add_character(
     stop_address::set(&mut level.stop_address, 4005.0);
     let index = state.playerstotal;
     let at = slot(index).ok_or(LoadError::Unrepresentable(12250))?;
-    level.mc = ClipRef::Character(at);
+    state.mc = ClipRef::Character(at);
     events.push(MapEvent::ClipMade(ClipRef::Character(at)));
     let mut character = Player::default();
     let mut record = CharacterRecord::default();

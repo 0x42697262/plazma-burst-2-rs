@@ -33,11 +33,11 @@ const STEP_SOUNDS: f64 = 4.0;
 const ROBOT: f64 = 2.0;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// The walk: the legs' phase and the step sounds' phase advance, the

@@ -14,6 +14,7 @@ use pb2_game::atom_life::Special;
 use pb2_game::contact::{Event, Events, Player, State};
 use pb2_game::held_grenade::{HeldGrenade, update_held_grenade};
 use pb2_game::integration::{Gun, GunClip};
+use pb2_game::map_load::level::ClipRef;
 use pb2_game::script_value::ScriptValue;
 
 fn throwing(phase: f64) -> State {
@@ -58,7 +59,7 @@ fn phase_zero_takes_a_grenade_gun() {
         Some(())
     );
     assert_eq!(state.i3, 1.0);
-    assert_eq!(state.mc, Some(0));
+    assert_eq!(state.mc, ClipRef::Character(0));
     assert!(!state.ok);
     assert_eq!(state.i2, 3.0);
     assert!(world.guns.first().is_some_and(|gun| gun.io));

@@ -2,12 +2,12 @@
 //! of `mens`, `guns`, `barrels` or `vehicles`, which the sample records
 //! as a copy of that element. The element is found by its recorded
 //! copy before the frame; after it, the global is the dump of the element
-//! [`State::mc`], [`State::mc_gun`], [`State::mc_vehicle`],
-//! [`State::mc_barrel`] or [`State::mc2`] names. `globalThis.mc` is the
+//! [`State::mc`] or [`State::mc2`] names. `globalThis.mc` is the
 //! same object. The entries of `temp_keep_dmg_belows` and
 //! `temp_ignore_gun_pick` hold a character or a gun in `mc` the same way.
 
 use pb2_game::contact::{State, Subject};
+use pb2_game::map_load::level::ClipRef;
 use serde_json::{Map, Value};
 
 /// The lists a subject can be an element of, with the recorded name of
@@ -43,18 +43,13 @@ pub(crate) fn position_in(input: &Map<String, Value>, list: &str, value: &Value)
 
 /// Load the global `mc`; `false` when it names no element.
 pub(crate) fn load_mc(state: &mut State, input: &Map<String, Value>, value: &Value) -> bool {
-    state.mc = None;
-    state.mc_gun = None;
-    state.mc_vehicle = None;
-    state.mc_barrel = None;
-    state.mc_flare = None;
-    match find_subject(input, value) {
-        Some(Subject::Character(position)) => state.mc = Some(position),
-        Some(Subject::Gun(position)) => state.mc_gun = Some(position),
-        Some(Subject::Vehicle(position)) => state.mc_vehicle = Some(position),
-        Some(Subject::Barrel(position)) => state.mc_barrel = Some(position),
+    state.mc = match find_subject(input, value) {
+        Some(Subject::Character(position)) => ClipRef::Character(position),
+        Some(Subject::Gun(position)) => ClipRef::Gun(position),
+        Some(Subject::Vehicle(position)) => ClipRef::Vehicle(position),
+        Some(Subject::Barrel(position)) => ClipRef::Barrel(position),
         None => return false,
-    }
+    };
     true
 }
 
@@ -81,12 +76,20 @@ pub(crate) fn apply_subjects(state: &State, actual: &mut Value) {
     let Some(fields) = actual.as_object_mut() else {
         return;
     };
-    let mc = match (state.mc, state.mc_gun, state.mc_vehicle, state.mc_barrel) {
-        (Some(position), _, _, _) => Some(Subject::Character(position)),
-        (None, Some(position), _, _) => Some(Subject::Gun(position)),
-        (None, None, Some(position), _) => Some(Subject::Vehicle(position)),
-        (None, None, None, Some(position)) => Some(Subject::Barrel(position)),
-        (None, None, None, None) => None,
+    let mc = match state.mc {
+        ClipRef::Character(position) => Some(Subject::Character(position)),
+        ClipRef::Gun(position) => Some(Subject::Gun(position)),
+        ClipRef::Vehicle(position) => Some(Subject::Vehicle(position)),
+        ClipRef::Barrel(position) => Some(Subject::Barrel(position)),
+        ClipRef::Undefined
+        | ClipRef::Null
+        | ClipRef::Door(_)
+        | ClipRef::Switch(_)
+        | ClipRef::BackgroundSprite(_)
+        | ClipRef::Region(_)
+        | ClipRef::WaterClip(_)
+        | ClipRef::Decor(_)
+        | ClipRef::Flare(_) => None,
     };
     if let Some(element) = mc.and_then(|subject| element_of(fields, subject)) {
         if fields.contains_key("mc") {

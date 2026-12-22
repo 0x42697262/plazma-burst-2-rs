@@ -39,7 +39,6 @@ fn campaign_level_runs() -> Result<(), String> {
             pb2_game::key_handlers::key_down(
                 &mut game.state,
                 &mut game.world,
-                &mut game.level,
                 &mut events,
                 68,
                 &mut || time,

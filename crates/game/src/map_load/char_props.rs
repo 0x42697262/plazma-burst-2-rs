@@ -429,7 +429,7 @@ fn custom_character(
             requesting_user = match &target.level.connection_user_uid {
                 Some(MapText::Text(uid)) => Some(uid.clone()),
                 Some(MapText::Undefined | MapText::Method) => None,
-                None => target.level.def_login.clone(),
+                None => Some(target.state.def_login.clone()),
             };
         } else if login_type == STRING_TYPE {
             requesting_user = Some(target.record()?.login_name.clone());

@@ -105,11 +105,11 @@ const STANDING_RECOVERY: (f64, f64) = (0.1, 0.1);
 const LOWEST_STABILITY: f64 = -0.5;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 fn speed_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {

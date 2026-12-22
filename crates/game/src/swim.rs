@@ -67,11 +67,11 @@ const LEAP_SPEED: f64 = -8.0;
 const LEAP_STABILITY: f64 = 0.7;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// Swim with the movement keys of `mc`. `water_friction` is the local

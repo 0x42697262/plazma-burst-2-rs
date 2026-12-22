@@ -77,7 +77,7 @@ fn jeep_makes_five_atoms_and_twenty_links() -> Result<(), LoadError> {
     let record = level.vehicles.first().ok_or(LoadError::Thrown(0))?;
     assert_eq!(record.nickname, "Mobile r081-CS");
     assert_eq!(record.tox, Some(1.0));
-    assert_eq!(level.mc, ClipRef::Vehicle(0));
+    assert_eq!(state.mc, ClipRef::Vehicle(0));
     Ok(())
 }
 
@@ -193,7 +193,7 @@ fn unknown_model_throws_or_stops() {
         run(xml, &mut loaded, &mut events),
         Err(LoadError::Thrown(3787))
     );
-    loaded.2.mc = ClipRef::Door(0);
+    loaded.0.mc = ClipRef::Door(0);
     assert_eq!(
         run(xml, &mut loaded, &mut events),
         Err(LoadError::Untranslated(11405))

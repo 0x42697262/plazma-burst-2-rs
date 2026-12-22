@@ -83,11 +83,11 @@ const RUNNING_JUMP_SPEED: f64 = 0.3;
 const JUMP_SPREAD: f64 = 5.0;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
-    world.mens.get(state.mc?)
+    world.mens.get(state.mc.character()?)
 }
 
 fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Player> {
-    world.mens.get_mut(state.mc?)
+    world.mens.get_mut(state.mc.character()?)
 }
 
 /// Legs of `mc` on foot, the jump and the walk; `events` receives the
