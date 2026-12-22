@@ -177,6 +177,7 @@ fn trace_point_only_boxes_checks_inclusive_edges() {
 }
 
 use pb2_game::contact::{Contact, Events, Hit, Player, State, collision};
+use pb2_game::last_shot_by_gun::LastShotByGun;
 
 fn field<'data>(object: &'data Value, key: &str) -> ReplayResult<&'data Value> {
     object
@@ -194,6 +195,30 @@ fn hit(value: &Value) -> ReplayResult<Hit> {
         return Ok(Hit::Number(number(value)?));
     }
     Ok(Hit::Name(text.to_owned()))
+}
+
+/// A recorded `lastshotbygun`: a number in hex, or an explosion's source
+/// text. The text lives as long as the test.
+fn last_gun(value: &Value) -> ReplayResult<LastShotByGun> {
+    let text = value.as_str().ok_or("missing lastshotbygun")?;
+    if text.len() == 16 && text.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Ok(LastShotByGun::Number(number(value)?));
+    }
+    Ok(LastShotByGun::Text(Box::leak(
+        text.to_owned().into_boxed_str(),
+    )))
+}
+
+/// `lastshotbygun` compared bit for bit when it is a number.
+fn compare_last_gun(label: &str, actual: LastShotByGun, expected: LastShotByGun) {
+    match (actual, expected) {
+        (LastShotByGun::Number(actual), LastShotByGun::Number(expected)) => assert_eq!(
+            actual.to_bits(),
+            expected.to_bits(),
+            "{label} lastshotbygun expected {expected}, actual {actual}"
+        ),
+        (actual, expected) => assert_eq!(actual, expected, "{label} lastshotbygun"),
+    }
 }
 
 fn optional_number(value: &Value) -> ReplayResult<Option<f64>> {
@@ -546,7 +571,7 @@ fn replay_collision() -> ReplayResult<()> {
             hp_body: number(field(values, "hp_body")?)?,
             hp_legs: number(field(values, "hp_legs")?)?,
             lastshot: hit(field(values, "lastshot")?)?,
-            lastshotbygun: number(field(values, "lastshotbygun")?)?,
+            lastshotbygun: last_gun(field(values, "lastshotbygun")?)?,
             act_movey: number(field(values, "act_movey")?)?,
             act_movex: number(field(values, "act_movex")?)?,
             jump_scale: number(field(values, "jump_scale")?)?,
@@ -772,12 +797,11 @@ fn replay_collision() -> ReplayResult<()> {
             hit(field(values, "lastshot")?)?,
             "{label} lastshot"
         );
-        compare_number(
+        compare_last_gun(
             label,
-            "lastshotbygun",
             player.lastshotbygun,
-            field(values, "lastshotbygun")?,
-        )?;
+            last_gun(field(values, "lastshotbygun")?)?,
+        );
         compare_number(
             label,
             "act_movey",
@@ -1112,7 +1136,7 @@ fn character(value: &Value) -> ReplayResult<Player> {
         b_arm2: number(field(value, "b_arm2")?)?,
         hp_arms: number(field(value, "hp_arms")?)?,
         lastshot: hit(field(value, "lastshot")?)?,
-        lastshotbygun: number(field(value, "lastshotbygun")?)?,
+        lastshotbygun: last_gun(field(value, "lastshotbygun")?)?,
         armored: number(field(value, "armored")?)?,
         hea: number(field(value, "hea")?)?,
         ..Player::default()
@@ -1249,11 +1273,6 @@ fn compare_world(label: &str, actual: &World, values: &Value) -> ReplayResult<()
             ("b_arm1", player.b_arm1, expected_player.b_arm1),
             ("b_arm2", player.b_arm2, expected_player.b_arm2),
             ("hp_arms", player.hp_arms, expected_player.hp_arms),
-            (
-                "lastshotbygun",
-                player.lastshotbygun,
-                expected_player.lastshotbygun,
-            ),
             ("armored", player.armored, expected_player.armored),
             ("hea", player.hea, expected_player.hea),
         ] {
@@ -1266,6 +1285,7 @@ fn compare_world(label: &str, actual: &World, values: &Value) -> ReplayResult<()
                 name(key)
             );
         }
+        compare_last_gun(label, player.lastshotbygun, expected_player.lastshotbygun);
         assert_eq!(
             player.isplayer,
             expected_player.isplayer,

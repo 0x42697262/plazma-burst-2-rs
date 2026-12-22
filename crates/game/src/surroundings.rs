@@ -95,7 +95,7 @@ fn kill_outside_map(state: &State, world: &mut World) -> Option<()> {
     if mover.position_vertical > state.g_maxy {
         mover.hea = 0.0;
         mover.lastshot = Hit::Number(body_hit);
-        mover.lastshotbygun = FELL;
+        mover.lastshotbygun = crate::last_shot_by_gun::LastShotByGun::Number(FELL);
     }
     if !state.open_top {
         if mover.position_vertical < state.g_miny
@@ -104,7 +104,7 @@ fn kill_outside_map(state: &State, world: &mut World) -> Option<()> {
         {
             mover.hea = 0.0;
             mover.lastshot = Hit::Number(body_hit);
-            mover.lastshotbygun = NOTHING;
+            mover.lastshotbygun = crate::last_shot_by_gun::LastShotByGun::Number(NOTHING);
         }
     }
     Some(())
@@ -182,7 +182,7 @@ fn push(
         if !state.mp_mode || state.mp_myid == player_index || !mover.isplayer {
             mover.hea -= math_abs(damage * speed);
             mover.lastshot = Hit::Number(state.body_hit);
-            mover.lastshotbygun = NOTHING;
+            mover.lastshotbygun = crate::last_shot_by_gun::LastShotByGun::Number(NOTHING);
         }
         if damage < 0.0 {
             bleed(

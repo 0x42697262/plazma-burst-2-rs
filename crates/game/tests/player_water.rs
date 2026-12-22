@@ -14,6 +14,7 @@
 use pb2_game::atom::{Atoms, World};
 use pb2_game::contact::{Event, Events, Hit, Player, State};
 use pb2_game::integration::Water;
+use pb2_game::last_shot_by_gun::LastShotByGun;
 use pb2_game::script_value::ScriptValue;
 use pb2_game::water::update_water_and_aim;
 use pb2_js_number::js_atan2;
@@ -94,7 +95,7 @@ fn acid_water_hurts_and_shows_the_screen_edges() {
     assert_eq!(mover.stability, -0.1);
     assert_eq!(mover.hea, 98.0);
     assert_eq!(mover.lastshot, Hit::Number(3.0));
-    assert_eq!(mover.lastshotbygun, -14.0);
+    assert_eq!(mover.lastshotbygun, LastShotByGun::Number(-14.0));
     assert_eq!(mover.regentim, 0.0);
     assert_eq!(mover.side, 1.0);
     assert_eq!(mover.ang, js_atan2(100.0, 10.0));

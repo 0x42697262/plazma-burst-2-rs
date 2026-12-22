@@ -195,3 +195,6 @@ pub mod barrel_loop;
 
 #[cfg(feature = "physics")]
 pub mod weapon_bar;
+
+#[cfg(feature = "physics")]
+pub mod last_shot_by_gun;

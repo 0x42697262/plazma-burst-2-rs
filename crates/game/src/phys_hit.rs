@@ -641,7 +641,8 @@ pub fn phys_hit(
                                 * state.global_fall_damage_mult_limbs;
                         }
                         player.lastshot = Hit::Number(state.body_hit);
-                        player.lastshotbygun = state.wall_hit;
+                        player.lastshotbygun =
+                            crate::last_shot_by_gun::LastShotByGun::Number(state.wall_hit);
                         state.effcolor = Some(owner);
                         let origin = (value(&world.atoms.ax, atom)?, value(&world.atoms.ay, atom)?);
                         let speed = (

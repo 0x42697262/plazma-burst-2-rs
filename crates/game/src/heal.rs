@@ -220,7 +220,7 @@ pub fn heal_gun_applied(
                 patient.lastshot = Hit::Number(body_hit);
                 patient.lastshotby = healer_idd;
                 patient.whenlastshot = date_now;
-                patient.lastshotbygun = gun;
+                patient.lastshotbygun = crate::last_shot_by_gun::LastShotByGun::Number(gun);
             }
         }
     }

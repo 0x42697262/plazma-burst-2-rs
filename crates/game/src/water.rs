@@ -209,7 +209,7 @@ fn take_damage(
     if !state.mp_mode || state.mp_myid == player_index || !mover.isplayer {
         mover.hea -= damage * speed;
         mover.lastshot = Hit::Number(body_hit);
-        mover.lastshotbygun = ACID;
+        mover.lastshotbygun = crate::last_shot_by_gun::LastShotByGun::Number(ACID);
     }
     mover.regentim = 0.0;
     if state.random()? > HURT_CHANCE {

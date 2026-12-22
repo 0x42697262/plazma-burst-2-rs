@@ -13,6 +13,7 @@ use pb2_game::integration::Gun;
 use pb2_game::interpolation::{
     InterpolationSample, MAX_INTERPOLATION_MORPH, MAX_INTERPOLATION_SAMPLES, Point,
 };
+use pb2_game::last_shot_by_gun::LastShotByGun;
 use pb2_game::script_value::ScriptValue;
 use pb2_game::spatial::{Door, SpatialIndex};
 use serde_json::{Map, Value, json};
@@ -174,7 +175,6 @@ fn player(value: &Value) -> ReplayResult<Player> {
         ("b_arm1", &mut player.b_arm1),
         ("b_arm2", &mut player.b_arm2),
         ("hp_arms", &mut player.hp_arms),
-        ("lastshotbygun", &mut player.lastshotbygun),
         ("armored", &mut player.armored),
         ("hea", &mut player.hea),
         ("incar", &mut player.incar),
@@ -242,6 +242,15 @@ fn player(value: &Value) -> ReplayResult<Player> {
             .ok_or("missing pain lines")?;
         player.voice_hurt_lines = f64::from(u32::try_from(lines.len())?);
     }
+    if let Some(gun) = value.get("lastshotbygun") {
+        let name = gun.as_str().ok_or("missing lastshotbygun")?;
+        let last_gun = if name.len() == 16 && name.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            LastShotByGun::Number(number(gun)?)
+        } else {
+            LastShotByGun::Text(Box::leak(name.to_owned().into_boxed_str()))
+        };
+        player.lastshotbygun = last_gun;
+    }
     if let Some(shot) = value.get("lastshot") {
         let name = shot.as_str().ok_or("missing hit")?;
         let lastshot = if name.len() == 16 && name.bytes().all(|byte| byte.is_ascii_hexdigit()) {
@@ -259,6 +268,10 @@ fn player_json(player: &Player) -> Value {
         Hit::Number(number) => hex(*number),
         Hit::Name(name) => json!(name),
     };
+    let last_gun = match player.lastshotbygun {
+        LastShotByGun::Number(number) => hex(number),
+        LastShotByGun::Text(text) => json!(text),
+    };
     let mut body = json!({
         "stability": hex(player.stability), "b_leg1": hex(player.b_leg1),
         "b_leg2": hex(player.b_leg2), "hp_legs": hex(player.hp_legs),
@@ -266,7 +279,7 @@ fn player_json(player: &Player) -> Value {
         "hp_body": hex(player.hp_body), "b_head_end": hex(player.b_head_end),
         "b_head_start": hex(player.b_head_start), "hp_head": hex(player.hp_head),
         "b_arm1": hex(player.b_arm1), "b_arm2": hex(player.b_arm2),
-        "hp_arms": hex(player.hp_arms), "lastshotbygun": hex(player.lastshotbygun),
+        "hp_arms": hex(player.hp_arms), "lastshotbygun": last_gun,
         "armored": hex(player.armored), "hea": hex(player.hea), "incar": hex(player.incar),
         "pressure": hex(player.pressure), "curwea": hex(player.curwea),
         "team": hex(player.team), "position_horizontal": hex(player.position_horizontal),
@@ -2143,8 +2156,7 @@ const NEW_CLIP_DISPLAY: [&str; 5] = [
 const MERGED_LISTS: [&str; 5] = ["mens", "guns", "vehicles", "puls", "doors"];
 
 /// The recorded objects of a list with the fields `modeled` holds put
-/// over them; a source text the crate stores as NaN in `lastshotbygun`
-/// keeps its recorded text.
+/// over them.
 fn merge_list(recorded: &Value, modeled: &Value) -> ReplayResult<Value> {
     let empty = Vec::new();
     let made = modeled.as_array().unwrap_or(&empty);
@@ -2159,10 +2171,7 @@ fn merge_list(recorded: &Value, modeled: &Value) -> ReplayResult<Value> {
         };
         let mut fields = fields.clone();
         for (key, number) in found {
-            let is_text_source = key == "lastshotbygun"
-                && fields.get(key).is_some_and(Value::is_string)
-                && number == &hex(f64::NAN);
-            if fields.contains_key(key) && !is_text_source {
+            if fields.contains_key(key) {
                 fields.insert(key.clone(), number.clone());
             }
         }

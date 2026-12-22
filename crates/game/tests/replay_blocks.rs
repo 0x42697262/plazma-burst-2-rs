@@ -15,6 +15,7 @@ use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, Hit, Player, State, Subject};
 use pb2_game::gun_script::CanShootScript;
 use pb2_game::integration::Gun;
+use pb2_game::last_shot_by_gun::LastShotByGun;
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
 use serde_json::{Map, Value, json};
@@ -149,6 +150,7 @@ enum Slot<'object> {
     Text(&'object mut String),
     Target(&'object mut UseTarget),
     Hit(&'object mut Hit),
+    LastGun(&'object mut LastShotByGun),
 }
 
 fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
@@ -172,7 +174,7 @@ fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
         ("hea", Slot::Number(&mut player.hea)),
         ("hp_body", Slot::Number(&mut player.hp_body)),
         ("hp_legs", Slot::Number(&mut player.hp_legs)),
-        ("lastshotbygun", Slot::Number(&mut player.lastshotbygun)),
+        ("lastshotbygun", Slot::LastGun(&mut player.lastshotbygun)),
         ("act_movey", Slot::Number(&mut player.act_movey)),
         ("act_movex", Slot::Number(&mut player.act_movex)),
         ("jump_scale", Slot::Number(&mut player.jump_scale)),
@@ -360,6 +362,28 @@ fn gun_slots(gun: &mut Gun) -> Vec<(&'static str, Slot<'_>)> {
     ]
 }
 
+/// A recorded `lastshotbygun`: a number in hex, or an explosion's
+/// source text. The text lives as long as the test.
+fn last_gun(value: &Value) -> ReplayResult<LastShotByGun> {
+    match value {
+        Value::String(text)
+            if !text.chars().all(|digit| digit.is_ascii_hexdigit()) || text.len() != 16 =>
+        {
+            Ok(LastShotByGun::Text(Box::leak(
+                text.clone().into_boxed_str(),
+            )))
+        }
+        _ => number(value).map(LastShotByGun::Number),
+    }
+}
+
+fn last_gun_json(value: LastShotByGun) -> Value {
+    match value {
+        LastShotByGun::Number(number) => hex(number),
+        LastShotByGun::Text(text) => json!(text),
+    }
+}
+
 /// Load every recorded property into `slots`; an unknown one is an error.
 fn load_slots(
     label: &str,
@@ -390,6 +414,7 @@ fn load_slots(
                 }
                 _ => number(value).map(|read| **target = Hit::Number(read)),
             },
+            Slot::LastGun(target) => last_gun(value).map(|read| **target = read),
         };
         loaded.map_err(|error| format!("{label}: property {key}: {error}"))?;
     }
@@ -414,6 +439,7 @@ fn produce_slots(recorded: &Value, slots: Vec<(&'static str, Slot<'_>)>) -> Repl
                     Hit::Number(index) => hex(*index),
                     Hit::Name(name) => json!(name),
                 },
+                Slot::LastGun(target) => last_gun_json(*target),
             };
             produced.insert(key.to_owned(), value);
         }

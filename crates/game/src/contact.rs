@@ -684,7 +684,7 @@ pub struct Player {
     /// Most recent hit region.
     pub lastshot: Hit,
     /// Most recent damage source.
-    pub lastshotbygun: f64,
+    pub lastshotbygun: crate::last_shot_by_gun::LastShotByGun,
     /// Vertical movement input.
     pub act_movey: f64,
     /// Horizontal movement input.
@@ -2088,7 +2088,8 @@ pub fn collision(
                                             * state.global_fall_damage_mult_limbs;
                                 }
                                 player.lastshot = Hit::Number(state.body_hit);
-                                player.lastshotbygun = state.wall_hit;
+                                player.lastshotbygun =
+                                    crate::last_shot_by_gun::LastShotByGun::Number(state.wall_hit);
                                 if contact.player_index == state.mp_myid {
                                     events.hurt_my_player(
                                         state.horizontal_contact,
@@ -2318,7 +2319,8 @@ pub fn collision(
                                     }
                                 }
                                 player.lastshot = Hit::Number(state.body_hit);
-                                player.lastshotbygun = state.wall_hit;
+                                player.lastshotbygun =
+                                    crate::last_shot_by_gun::LastShotByGun::Number(state.wall_hit);
                                 if contact.player_index == state.mp_myid {
                                     events.hurt_my_player(
                                         0.0,

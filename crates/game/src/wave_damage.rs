@@ -174,9 +174,7 @@ pub fn is_bullet_here_possible(state: &State) -> Option<bool> {
 /// the retry of a hit the server would refuse (31119–31144) and the
 /// multiplayer branches that read the server's state (31275) or apply a
 /// favored shooter's hit (31399–31414) are not translated: there this
-/// returns `None`. `lastshotbygun` takes the text `source` (31250); this
-/// crate stores NaN there, which no simulation comparison matches, as
-/// the text matches no gun index.
+/// returns `None`.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -398,7 +396,7 @@ fn take_damage(
     } else {
         found.lastshotby = by;
     }
-    found.lastshotbygun = f64::NAN;
+    found.lastshotbygun = crate::last_shot_by_gun::LastShotByGun::Text(hit.source);
     found.whenlastshot = date_now;
     let (multiplayer_share, single_share) = OWN_SHARE;
     if !hit.hurt_full {

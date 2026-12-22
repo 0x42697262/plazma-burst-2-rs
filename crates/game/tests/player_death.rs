@@ -14,6 +14,7 @@
 use pb2_game::atom::{Atoms, Projectile, World};
 use pb2_game::constraint::Chains;
 use pb2_game::contact::{Event, Events, LevelEnd, Player, Sound, State, VoiceList};
+use pb2_game::last_shot_by_gun::LastShotByGun;
 use pb2_game::player_logic::player_logic;
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
@@ -35,7 +36,7 @@ fn character(slot: usize, team: f64, isplayer: bool) -> Player {
         curwea: -1.0,
         team,
         lastshotby: -1.0,
-        lastshotbygun: -1.0,
+        lastshotbygun: LastShotByGun::Number(-1.0),
         ondeath: UseTarget::Index(-1.0),
         arm_nade: ScriptValue::Undefined,
         voice_death_lines: 4.0,
@@ -248,7 +249,7 @@ fn a_sword_kill_of_an_enemy_awards_its_badges() {
     players[0].stability = 0.0;
     players[0].dying = true;
     players[1].lastshotby = 0.0;
-    players[1].lastshotbygun = -11.0;
+    players[1].lastshotbygun = LastShotByGun::Number(-11.0);
     players[1].char = 12.0;
     players[1].voice_death_lines = 0.0;
     players[1].real_hea = 0.0;

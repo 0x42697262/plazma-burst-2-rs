@@ -409,7 +409,7 @@ fn count_kill(state: &mut State, world: &World, events: &mut Events) -> Option<(
                 if state.pro_bots {
                     events.inc_badge(19.0);
                 }
-                if mover.lastshotbygun == SWORDS {
+                if mover.lastshotbygun.loosely_equals_number(SWORDS) {
                     events.inc_badge(1.0);
                     if mover.char == 12.0 {
                         events.inc_badge(18.0);

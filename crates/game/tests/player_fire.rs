@@ -15,6 +15,7 @@ use pb2_game::contact::{Event, Events, Player, ShotCorrection, State, VoiceList}
 use pb2_game::gun_script::{CanShootScript, can_shoot};
 use pb2_game::heal::{KeptHealth, apply_lowered_hp, heal_gun_applied, make_dying};
 use pb2_game::integration::Gun;
+use pb2_game::last_shot_by_gun::LastShotByGun;
 use pb2_game::script_value::ScriptValue;
 use pb2_game::shot::is_fast_firing;
 
@@ -179,7 +180,7 @@ fn an_enemy_is_shocked() {
     assert_eq!(shocked.hea, 70.0);
     assert!(shocked.dying);
     assert_eq!(shocked.regentim, 0.0, "hurt");
-    assert_eq!(shocked.lastshotbygun, 6.0);
+    assert_eq!(shocked.lastshotbygun, LastShotByGun::Number(6.0));
     assert_eq!(shocked.whenlastshot, 500.0);
 }
 
