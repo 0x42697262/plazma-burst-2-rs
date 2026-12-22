@@ -117,10 +117,10 @@ fn replay_map_xml() -> ReplayResult<()> {
     Ok(())
 }
 
-use pb2_game::atom::World;
+use pb2_game::atom::{Vehicle, World};
 use pb2_game::contact::State;
 use pb2_game::map_load::level::{
-    Attachment, AttachmentChild, ClipRef, Level, MapText, TimerTarget,
+    Attachment, AttachmentChild, ClipRef, Level, MapText, TimerTarget, VehicleRecord,
 };
 use pb2_game::map_load::{LoadError, LoadInput, UNTRANSLATED_FROM, load_map};
 use pb2_game::region::UseTarget;
@@ -128,10 +128,9 @@ use pb2_game::script_value::ScriptValue;
 use serde_json::{Map, json};
 use std::collections::BTreeMap;
 
-/// The checkpoint at which the translated part of the loader stops:
-/// `$Мe0ТIp=3` (frame2.js:11501) writes only a local, so the state the
-/// sample at 11502 holds is the state there.
-const CHECKPOINT: u32 = 11502;
+/// The checkpoint at which the translated part of the loader stops, the
+/// sample at the first untranslated statement (frame2.js:11659).
+const CHECKPOINT: u32 = UNTRANSLATED_FROM;
 
 fn hex(value: f64) -> Value {
     json!(format!("{:016x}", value.to_bits()))
@@ -198,7 +197,9 @@ fn holes(length: usize) -> Value {
 }
 
 /// Keys of display objects that only the screen reads.
-const DISPLAY_KEYS: [&str; 17] = [
+const DISPLAY_KEYS: [&str; 19] = [
+    "gui",
+    "origin",
     "scale_x",
     "scale_y",
     "mouseChildren",
@@ -290,6 +291,7 @@ fn clip_path(clip: ClipRef) -> Value {
         ClipRef::BackgroundSprite(index) => json!(["sprite", index]),
         ClipRef::Region(index) => json!(["same", format!("regions.{index}")]),
         ClipRef::WaterClip(index) => json!(["water", index]),
+        ClipRef::Vehicle(index) => json!(["same", format!("vehicles.{index}")]),
     }
 }
 
@@ -309,6 +311,47 @@ fn attachment(item: &Attachment) -> Value {
         object.insert(String::from("foreground"), json!(foreground));
     }
     Value::Object(object)
+}
+
+/// A grid cell: its box indices.
+fn grid_cell(cell: &[usize]) -> Value {
+    Value::Array(
+        cell.iter()
+            .map(|index| hex(f64::from(u32::try_from(*index).unwrap_or(u32::MAX))))
+            .collect(),
+    )
+}
+
+fn vehicle_object(vehicle: &Vehicle, record: &VehicleRecord) -> Value {
+    let mut pairs = vec![
+        ("idd", hex(record.idd)),
+        ("current_frame", hex(record.frame)),
+        ("typ", hex(vehicle.typ)),
+        ("dead", json!(vehicle.dead)),
+        ("master", hex(record.master)),
+        ("wep0", hex(record.weapons[0])),
+        ("wep1", hex(record.weapons[1])),
+        ("wep2", hex(record.weapons[2])),
+        ("side", hex(record.side)),
+        ("ecosystem", json!(vehicle.ecosystem)),
+        ("io", json!(vehicle.io)),
+        ("nickname", json!(record.nickname)),
+        ("voice_channel", Value::Null),
+        ("$peрНo", json!(record.active_flag)),
+        ("x", hex(record.position_horizontal)),
+        ("y", hex(record.position_vertical)),
+        ("hea", hex(vehicle.hea)),
+        ("hmax", hex(record.hmax)),
+        ("attached", hex(record.attached)),
+        ("resttim", hex(record.resttim)),
+    ];
+    if let Some(holders) = &record.holders {
+        pairs.push(("$TIcоAe", hexes(holders)));
+        pairs.push(("$AeA1Оe", json!(["function"])));
+        pairs.push(("$oАOТТI", json!(["function"])));
+        pairs.push(("$НоH0lM", json!(["function"])));
+    }
+    build_object(pairs)
 }
 
 fn build_object(pairs: Vec<(&str, Value)>) -> Value {
@@ -374,16 +417,31 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
             spatial
                 .near_box_bsp
                 .iter()
-                .map(|column| {
-                    Value::Array(
-                        column
-                            .iter()
-                            .map(|cell| {
-                                Value::Array(cell.iter().map(|index| json!(index)).collect())
-                            })
-                            .collect(),
-                    )
-                })
+                .map(|column| Value::Array(column.iter().map(|cell| grid_cell(cell)).collect()))
+                .collect(),
+        ),
+    );
+    put("vehiclestotal", hex(state.vehiclestotal));
+    put("tracer_i4", hex(state.tracer_i4));
+    put("a_rectangle_min_x", hex(state.a_rectangle_min_x));
+    put("a_rectangle_max_x", hex(state.a_rectangle_max_x));
+    put("a_rectangle_min_y", hex(state.a_rectangle_min_y));
+    put("a_rectangle_max_y", hex(state.a_rectangle_max_y));
+    put("min_x", hex(state.min_x));
+    put("max_x", hex(state.max_x));
+    put("min_y", hex(state.min_y));
+    put("max_y", hex(state.max_y));
+    put("dx", hex(state.dx));
+    put("tmp2", hex(state.tmp2));
+    put("$MММA0l", hexes(&level.door_order));
+    put(
+        "vehicles",
+        Value::Array(
+            world
+                .vehicles
+                .iter()
+                .zip(&level.vehicles)
+                .map(|(vehicle, record)| vehicle_object(vehicle, record))
                 .collect(),
         ),
     );
@@ -786,6 +844,20 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
     state.barrelstotal = entry_number(entry, "barrelstotal")?;
     state.atotal = entry_number(entry, "atotal")?;
     state.spatial.near_box_bsp_left = entry_number(entry, "near_box_bsp_left")?;
+    state.vehiclestotal = entry_number(entry, "vehiclestotal")?;
+    state.doorstotal = entry_number(entry, "doorstotal")?;
+    state.tracer_i4 = entry_number(entry, "tracer_i4")?;
+    state.a_rectangle_min_x = entry_number(entry, "a_rectangle_min_x")?;
+    state.a_rectangle_max_x = entry_number(entry, "a_rectangle_max_x")?;
+    state.a_rectangle_min_y = entry_number(entry, "a_rectangle_min_y")?;
+    state.a_rectangle_max_y = entry_number(entry, "a_rectangle_max_y")?;
+    state.min_x = entry_number(entry, "min_x")?;
+    state.max_x = entry_number(entry, "max_x")?;
+    state.min_y = entry_number(entry, "min_y")?;
+    state.max_y = entry_number(entry, "max_y")?;
+    state.dx = entry_number(entry, "dx")?;
+    state.tmp2 = entry_number(entry, "tmp2")?;
+    state.hints = truthy(field(entry, "hints")?);
     state.spatial.near_box_bsp_top = entry_number(entry, "near_box_bsp_top")?;
     world.atom_hash.atom_hash_cell_size = entry_number(entry, "atom_hash_cell_size")?;
     level.near_box_bsp_right = entry_number(entry, "near_box_bsp_right")?;

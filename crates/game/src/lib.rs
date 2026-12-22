@@ -223,3 +223,6 @@ pub mod map_xml;
 
 #[cfg(feature = "physics")]
 pub mod map_load;
+
+#[cfg(feature = "physics")]
+pub mod trace_no_doors;

@@ -52,6 +52,8 @@ pub enum ClipRef {
     Region(usize),
     /// The water clip `water_clips[index]`.
     WaterClip(usize),
+    /// `vehicles[index]`.
+    Vehicle(usize),
 }
 
 /// What an attachment moves with its parent door, `attachments[i]`
@@ -257,6 +259,42 @@ pub struct BarrelRecord {
     pub glass: Vec<(f64, f64)>,
 }
 
+/// What `create_vehicle` writes on a vehicle clip besides
+/// [`crate::atom::Vehicle`] (frame2.js:15158–15578).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct VehicleRecord {
+    /// `idd`: the vehicle index.
+    pub idd: f64,
+    /// The frame `gotoAndStop(2)` shows.
+    pub frame: f64,
+    /// `master`.
+    pub master: f64,
+    /// `wep0`, `wep1`, `wep2`.
+    pub weapons: [f64; 3],
+    /// `side`.
+    pub side: f64,
+    /// `nick`.
+    pub nickname: String,
+    /// `voice_channel` is `null`.
+    pub voice_channel_null: bool,
+    /// `$peрНo`, set true at 15179.
+    pub active_flag: bool,
+    /// `x`, set by the caller before the call.
+    pub position_horizontal: f64,
+    /// `y`, set by the caller before the call.
+    pub position_vertical: f64,
+    /// `hmax`.
+    pub hmax: f64,
+    /// `attached`: the door a hand holder follows, `-1` for none.
+    pub attached: f64,
+    /// `resttim`.
+    pub resttim: f64,
+    /// `$TIcоAe`: the players a hand holder holds, with its methods
+    /// `$AeA1Оe`, `$oАOТТI` and `$НоH0lM` (15509–15558); `None` for
+    /// other kinds.
+    pub holders: Option<Vec<f64>>,
+}
+
 /// A barrel of a multiplayer map, kept for the server's start
 /// (frame2.js:11353).
 #[derive(Debug, Clone, PartialEq)]
@@ -405,6 +443,10 @@ pub struct Level {
     pub mp_startbarrels: Vec<StartBarrel>,
     /// The global `mc`.
     pub mc: ClipRef,
+    /// Vehicle records by vehicle index.
+    pub vehicles: Vec<VehicleRecord>,
+    /// `$MММA0l`: the door indices in order (frame2.js:11585–11588).
+    pub door_order: Vec<f64>,
     /// `near_box_bsp`'s grid was made: `near_box_bsp_stepsize` and the
     /// cell counts are in [`crate::spatial::SpatialIndex`].
     pub grid_made: bool,

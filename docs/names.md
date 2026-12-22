@@ -6,13 +6,14 @@ Each obfuscated identifier of `game/scripts/frame2.js` and the Rust name it gets
 name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks HTML5-only code.
 "In Rust" lists doc comments that cite the identifier as `Original:`.
 
-1238 identifiers.
+1240 identifiers.
 
-## Functions (209)
+## Functions (211)
 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
 | `$0cТeо` | `update_player_color_sp` | UpdatePlayerColorSP | frame2.js:2654 | MainTimeline.as:7099 | automatic | — |
+| `$0cоAHo` | `add_near_box_bsp` | addNearBoxBSP | frame2.js:10299 | MainTimeline.as:12112 | manual | crates/game/src/map_load/ledges.rs:16, crates/game/src/map_load/ledges.rs:34 |
 | `$0lMMpH` | `is_fast_firing` | — | frame2.js:31628 | — | manual | crates/game/src/shot.rs:27, crates/game/src/shot.rs:92 |
 | `$0oеcН` | `trace_point_no_ragdolls` | TracePointNoRagdolls | frame2.js:19660 | MainTimeline.as:18167 | automatic | crates/game/src/trace.rs:191 |
 | `$0pHАс` | `connect` | Connect | frame2.js:7128 | MainTimeline.as:9650 | automatic | crates/game/src/constraint.rs:24, crates/game/src/constraint.rs:29, crates/game/src/constraint.rs:34, crates/game/src/constraint.rs:53 |
@@ -62,7 +63,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$MрТ1o` | `say` | Say | frame2.js:6811 | MainTimeline.as:9467 | automatic | — |
 | `$O11cоc` | `door_logic` | DoorLogic | frame2.js:28196 | MainTimeline.as:25783 | automatic | crates/game/src/frame.rs:523, crates/game/src/frame.rs:524 |
 | `$OIТеМ` | `allow_extra_bullet_class_sync` | AllowExtraBulletClassSync | frame2.js:2335 | MainTimeline.as:7043 | automatic | — |
-| `$OM1МеА` | `trace_line_no_doors` | TraceLine_no_doors | frame2.js:19154 | MainTimeline.as:17606 | automatic | — |
+| `$OM1МеА` | `trace_line_no_doors` | TraceLine_no_doors | frame2.js:19154 | MainTimeline.as:17606 | automatic | crates/game/src/trace_no_doors.rs:9, crates/game/src/trace_no_doors.rs:18 |
 | `$OOcoA` | `ignore_gun_pick_temp` | IgnoreGunPickTemp | frame2.js:2193 | MainTimeline.as:6908 | manual | crates/game/src/gun_drop.rs:40 |
 | `$OcАe1` | `put_in_car` | PutInCar | frame2.js:14742 | MainTimeline.as:15378 | automatic | — |
 | `$OpАеM` | `add_item_to_hero3` | AddItemToHero3 | frame2.js:2511 | MainTimeline.as:7078 | automatic | — |
@@ -94,6 +95,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$eМcМlТ` | `apply_limb_damage_to_player` | ApplyLimbDamageToPlayer | frame2.js:32350 | MainTimeline.as:28717 | automatic | — |
 | `$eНеlе` | `reset_vol` | ResetVol | frame2.js:43769 | MainTimeline.as:38705 | automatic | — |
 | `$lMoе0е` | `physics` | Physics | frame2.js:25063 | MainTimeline.as:23034 | automatic | crates/game/src/integration.rs:213, crates/game/src/integration.rs:218, crates/game/src/integration.rs:223, crates/game/src/integration.rs:238 |
+| `$lTHМTM` | `create_vehicle` | create_vehicle | frame2.js:15158 | MainTimeline.as:15685 | manual | crates/game/src/map_load/vehicle.rs:15, crates/game/src/map_load/vehicle.rs:20, crates/game/src/map_load/vehicle.rs:26, crates/game/src/map_load/vehicle.rs:50, crates/game/src/map_load/vehicle.rs:51, crates/game/src/map_load/vehicle.rs:52 |
 | `$loсАТ` | `re_connect` | ReConnect | frame2.js:7191 | MainTimeline.as:9692 | automatic | crates/game/src/reconnect.rs:12, crates/game/src/reconnect.rs:20 |
 | `$o0MIс` | `changed_gun` | ChangedGun | frame2.js:19739 | MainTimeline.as:18257 | automatic | crates/game/src/weapon.rs:83 |
 | `$oIH1H` | `add_item_to_hero4` | AddItemToHero4 | frame2.js:2518 | MainTimeline.as:7086 | automatic | — |
@@ -176,7 +178,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$еНcОсI` | `bullet_logic` | BulletLogic | frame2.js:28390 | MainTimeline.as:25944 | automatic | crates/game/src/frame.rs:558, crates/game/src/frame.rs:559 |
 | `$еТ11Мl` | `player_can_give_exp` | PlayerCanGiveExp | frame2.js:44137 | MainTimeline.as:38975 | automatic | — |
 | `$ееlTO` | `zero_one` | zero_one | frame2.js:5424 | MainTimeline.as:8539 | automatic | — |
-| `$ееААT` | `load_map` | LoadMap | frame2.js:10515 | MainTimeline.as:12238 | automatic | crates/game/src/map_load/attributes.rs:14, crates/game/src/map_load/first_pass.rs:25, crates/game/src/map_load/first_pass.rs:30, crates/game/src/map_load/first_pass.rs:35, crates/game/src/map_load/first_pass.rs:46, crates/game/src/map_load/first_pass.rs:54, crates/game/src/map_load/first_pass.rs:134, crates/game/src/map_load/first_pass.rs:191, crates/game/src/map_load/first_pass.rs:192, crates/game/src/map_load/first_pass.rs:302, crates/game/src/map_load/first_pass.rs:358, crates/game/src/map_load/first_pass.rs:407, crates/game/src/map_load/first_pass.rs:488, crates/game/src/map_load/first_pass.rs:599, crates/game/src/map_load/first_pass.rs:645, crates/game/src/map_load/first_pass.rs:686, crates/game/src/map_load/grid.rs:14, crates/game/src/map_load/grid.rs:19, crates/game/src/map_load/grid.rs:56, crates/game/src/map_load/mod.rs:103, crates/game/src/map_load/prologue.rs:16, crates/game/src/map_load/prologue.rs:21, crates/game/src/map_load/prologue.rs:26, crates/game/src/map_load/prologue.rs:44, crates/game/src/map_load/prologue.rs:74, crates/game/src/map_load/prologue.rs:111, crates/game/src/map_load/prologue.rs:142, crates/game/src/map_load/prologue.rs:175, crates/game/src/map_load/prologue.rs:197 |
+| `$ееААT` | `load_map` | LoadMap | frame2.js:10515 | MainTimeline.as:12238 | automatic | crates/game/src/map_load/attributes.rs:14, crates/game/src/map_load/first_pass.rs:25, crates/game/src/map_load/first_pass.rs:30, crates/game/src/map_load/first_pass.rs:35, crates/game/src/map_load/first_pass.rs:46, crates/game/src/map_load/first_pass.rs:54, crates/game/src/map_load/first_pass.rs:134, crates/game/src/map_load/first_pass.rs:191, crates/game/src/map_load/first_pass.rs:192, crates/game/src/map_load/first_pass.rs:302, crates/game/src/map_load/first_pass.rs:358, crates/game/src/map_load/first_pass.rs:407, crates/game/src/map_load/first_pass.rs:488, crates/game/src/map_load/first_pass.rs:599, crates/game/src/map_load/first_pass.rs:645, crates/game/src/map_load/first_pass.rs:686, crates/game/src/map_load/grid.rs:14, crates/game/src/map_load/grid.rs:19, crates/game/src/map_load/grid.rs:56, crates/game/src/map_load/ledges.rs:23, crates/game/src/map_load/ledges.rs:117, crates/game/src/map_load/ledges.rs:163, crates/game/src/map_load/ledges.rs:215, crates/game/src/map_load/mod.rs:110, crates/game/src/map_load/prologue.rs:16, crates/game/src/map_load/prologue.rs:21, crates/game/src/map_load/prologue.rs:26, crates/game/src/map_load/prologue.rs:44, crates/game/src/map_load/prologue.rs:74, crates/game/src/map_load/prologue.rs:111, crates/game/src/map_load/prologue.rs:142, crates/game/src/map_load/prologue.rs:175, crates/game/src/map_load/prologue.rs:197 |
 | `$о001lO` | `get_near_box_bsp_at` | GetNearBoxBSP_at | frame2.js:10348 | MainTimeline.as:12139 | automatic | crates/game/src/spatial.rs:56 |
 | `$о1eНp` | `redraw_psi` | RedrawPsi | frame2.js:19680 | MainTimeline.as:18206 | automatic | crates/game/src/weapon.rs:112 |
 | `$оAAАМТ` | `make_happy` | MakeHappy | frame2.js:16695 | MainTimeline.as:16404 | automatic | crates/game/src/alert.rs:51 |

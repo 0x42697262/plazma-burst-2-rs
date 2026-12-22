@@ -11,8 +11,10 @@ pub mod barrel;
 pub mod events;
 pub mod first_pass;
 pub mod grid;
+pub mod ledges;
 pub mod level;
 pub mod prologue;
+pub mod vehicle;
 
 use crate::atom::World;
 use crate::contact::State;
@@ -21,9 +23,11 @@ use crate::map_load::level::Level;
 use crate::map_xml::XmlError;
 use alloc::vec::Vec;
 
-/// Line of the first statement not yet translated: the ledge loop of the
-/// boxes, `$Мe0ТIp=3` (frame2.js:11501).
-pub const UNTRANSLATED_FROM: u32 = 11501;
+/// Line of the first statement not yet translated: the call
+/// `$еАT1ее("L-map 4")` before the second pass over the elements
+/// (frame2.js:11659); the empty call and the stop address before it
+/// change nothing the loader keeps.
+pub const UNTRANSLATED_FROM: u32 = 11659;
 
 /// Why [`load_map`] stopped.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -80,8 +84,9 @@ pub struct LoadInput {
 /// [`LoadError::Untranslated`] where it reaches code not translated yet.
 ///
 /// # Incomplete
-/// Translated: frame2.js:10515–11500, the prologue, the first pass over
-/// the elements and the box grid's allocation. Not translated, so this
+/// Translated: frame2.js:10515–11658, the prologue, the first pass over
+/// the elements, the box grid and the hand holders at box and door
+/// corners. Not translated, so this
 /// returns [`LoadError::Untranslated`] where the original reaches it:
 /// - an `image` element (10781–10785), which calls `$НcpОc`
 ///   (frame2.js:403–691);
@@ -92,7 +97,9 @@ pub struct LoadInput {
 /// - a `barrel` whose model is not one of the three barrels (11329–11349):
 ///   the original then writes the barrel's properties on whatever object
 ///   the global `mc` holds and makes that object a barrel;
-/// - everything from frame2.js:11501 to 14454, the rest of the `try`;
+/// - a vehicle kind other than the hand holder in `create_vehicle`
+///   (frame2.js:15183–15455, 15472–15498);
+/// - everything from frame2.js:11659 to 14454, the rest of the `try`;
 /// - the `catch` block (14455–14551) and the end (14555–14564).
 ///
 /// The local stop address `$Мe0ТIp` and the calls of the empty function
@@ -118,5 +125,8 @@ pub fn load_map(
         state, world, level, input, &elements, deadline, date_now, events,
     )?;
     grid::size_grid(state, level, deadline, date_now, events)?;
+    ledges::place_box_ledges(state, world, level, events)?;
+    ledges::place_door_ledges(state, world, level, events)?;
+    ledges::fix_grid(state, level);
     Err(LoadError::Untranslated(UNTRANSLATED_FROM))
 }

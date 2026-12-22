@@ -648,7 +648,7 @@ game/scripts/frame2.js	10155	0	10231	$IpорHр	update_lightmap	names/map.jsonl 
 game/scripts/frame2.js	10232	0	10248	$О1ОOA							
 game/scripts/frame2.js	10249	0	10264	$TTОpс							
 game/scripts/frame2.js	10265	0	10282	$eoТеMр	shot_light	names/map.jsonl automatic					
-game/scripts/frame2.js	10299	0	10344	$0cоAHo							
+game/scripts/frame2.js	10299	0	10344	$0cоAHo	add_near_box_bsp	names/map.jsonl manual	crates/game/src/map_load/ledges.rs::add_near_box_bsp		replay_load_map (every box of 11 maps, through load_map)		
 game/scripts/frame2.js	10348	0	10408	$о001lO	get_near_box_bsp_at	names/map.jsonl automatic	crates/game/src/spatial.rs::get_near_box_bsp_at		replay_get_near_box_bsp_at (11 snapshots)		
 game/scripts/frame2.js	10413	0	10420	$рlТеlO	push_synonym	names/map.jsonl automatic	crates/game/src/map_load/first_pass.rs::push_synonym				
 game/scripts/frame2.js	10421	0	10442	$cIсA1	decode_uid	names/map.jsonl automatic					
@@ -674,7 +674,7 @@ game/scripts/frame2.js	14871	0	14878	$рНеOо	get_ai_difficulty	names/map.json
 game/scripts/frame2.js	14886	0	15016	$MрМсН0							
 game/scripts/frame2.js	15018	0	15125	$cTоpeо	pick_up_gun	names/map.jsonl manual	crates/game/src/gun_pickup.rs::pick_up_gun		replay_guns (81 snapshots of the gun loop; 3 pickups, 2 by the player and 1 by a bot)		
 game/scripts/frame2.js	15127	0	15157	$oМТHТ	create_barrel	names/map.jsonl automatic	crates/game/src/map_load/barrel.rs::create_barrel		replay_load_map (barrel and c24a: 10 barrels, through load_map)		
-game/scripts/frame2.js	15158	0	15578	$lTHМTM							
+game/scripts/frame2.js	15158	0	15578	$lTHМTM	create_vehicle	names/map.jsonl manual					
 game/scripts/frame2.js	15511	15	15536	$AeA1Оe			crates/game/src/vehicle.rs::add_rider				
 game/scripts/frame2.js	15538	15	15552	$oАOТТI			crates/game/src/vehicle.rs::remove_rider				
 game/scripts/frame2.js	15554	15	15558	$НоH0lM			crates/game/src/vehicle.rs::drop_riders				
@@ -720,7 +720,7 @@ game/scripts/frame2.js	18281	12	18306	$МlТp01
 game/scripts/frame2.js	18745	0	18933	$МАрМcl	trace_line	names/map.jsonl automatic	crates/game/src/line_trace.rs::trace_line		replay_trace_line (2 snapshots)		
 game/scripts/frame2.js	18935	0	19040	$0АO0o	trace_line_f_nopushers	names/map.jsonl automatic	crates/game/src/trace.rs::trace_line_f_nopushers				
 game/scripts/frame2.js	19042	0	19151	$МIMlMО	trace_line_f	names/map.jsonl automatic	crates/game/src/line_trace.rs::trace_line_f				
-game/scripts/frame2.js	19154	0	19241	$OM1МеА	trace_line_no_doors	names/map.jsonl automatic					
+game/scripts/frame2.js	19154	0	19241	$OM1МеА	trace_line_no_doors	names/map.jsonl automatic	crates/game/src/trace_no_doors.rs::trace_line_no_doors		replay_load_map (four corner traces per box of 11 maps, through load_map)		
 game/scripts/frame2.js	19245	0	19447	$АОlTО1	trace_ally_line	names/map.jsonl automatic	crates/game/src/line_trace.rs::trace_ally_line				
 game/scripts/frame2.js	19449	0	19466	$cOToA	update_cur_gun	names/map.jsonl automatic					
 game/scripts/frame2.js	19468	0	19503	$ААHМpc							

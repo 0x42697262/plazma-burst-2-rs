@@ -371,5 +371,13 @@
   "libs/xml.js:171:0": {
     "translated": "crates/game/src/map_xml/unpack.rs::unpack",
     "function_checked": "replay_map_xml (c24a, packed)"
+  },
+  "frame2.js:19154:0": {
+    "translated": "crates/game/src/trace_no_doors.rs::trace_line_no_doors",
+    "function_checked": "replay_load_map (four corner traces per box of 11 maps, through load_map)"
+  },
+  "frame2.js:10299:0": {
+    "translated": "crates/game/src/map_load/ledges.rs::add_near_box_bsp",
+    "function_checked": "replay_load_map (every box of 11 maps, through load_map)"
   }
 }

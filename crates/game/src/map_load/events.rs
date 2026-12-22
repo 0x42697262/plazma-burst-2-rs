@@ -38,6 +38,10 @@ pub enum MapEvent {
     NanTracking(f64),
     /// A clip is made and added to the display list.
     ClipMade(ClipRef),
+    /// The `origin` marker of a vehicle clip is hidden.
+    VehicleOriginHidden(ClipRef),
+    /// The name label `gui` of a vehicle clip is hidden.
+    VehicleGuiHidden(ClipRef),
     /// The assembly of a barrel clip placed its ten glass pieces
     /// (spritesheets.js:1820–1829).
     BarrelGlass {
