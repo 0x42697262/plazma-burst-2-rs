@@ -1,26 +1,12 @@
 //! `hurt_my_player` (`$1ОHоОА`, frame2.js:15581–15708): the local player
-//! was hurt. The red screen edges (`stage["pb"+n]`) are the display's
+//! was hurt. The red screen edges (`stage["pb"+n]`) are
+//! [`crate::screen_edges`], also told to the display as
 //! [`Event::HurtMyPlayer`]; the loop variable `hurt_i4`, the low health
 //! warning `hpwarning` and whether the beep channel `hpbeepch` is set are
 //! globals kept in [`HurtFeedback`], and the beeps are [`Event::HpBeep`].
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, State};
 use crate::script_value::ScriptValue;
-
-/// `psychoblood_mode` values that fade the four screen edges in a little.
-///
-/// Original: literals in `$1ОHоОА`, game/scripts/frame2.js:15586–15586
-const SOFT_MODES: (f64, f64) = (1.0, 3.0);
-
-/// `psychoblood_mode` value that fades the hit edge in strongly.
-///
-/// Original: literal in `$1ОHоОА`, game/scripts/frame2.js:15613–15613
-const STRONG_MODE: f64 = 2.0;
-
-/// Screen edges, and the edges with the full screen overlay.
-///
-/// Original: literals in `$1ОHоОА`, game/scripts/frame2.js:15603, 15632
-const EDGES: (f64, f64) = (4.0, 5.0);
 
 /// `global_regen_delay` below which the low health beep plays.
 ///
@@ -93,8 +79,7 @@ impl Default for HurtFeedback {
 #[expect(
     clippy::collapsible_if,
     clippy::collapsible_else_if,
-    clippy::float_cmp,
-    reason = "Keep the original nested tests and exact comparisons"
+    reason = "Keep the original nested tests"
 )]
 pub fn hurt_my_player(
     state: &mut State,
@@ -105,19 +90,7 @@ pub fn hurt_my_player(
 ) -> Option<()> {
     let (horizontal, vertical) = direction;
     events.push(Event::HurtMyPlayer(horizontal, vertical, power));
-    let (first_soft, second_soft) = SOFT_MODES;
-    let (edges, edges_and_overlay) = EDGES;
-    let feedback = &mut state.hurt_feedback;
-    let mode = feedback.psychoblood_mode;
-    if mode == first_soft || mode == second_soft {
-        feedback.hurt_i4 = count_edges(edges);
-    } else if mode == STRONG_MODE {
-        if state.screen_effects {
-            feedback.hurt_i4 = count_edges(edges_and_overlay);
-        } else {
-            feedback.hurt_i4 = count_edges(edges);
-        }
-    }
+    crate::screen_edges::show_hurt_edges(state, direction, power)?;
     let me = world.mens.get(slot(state.mp_myid)?)?;
     let feedback = &mut state.hurt_feedback;
     if me.hea <= 0.0 {
@@ -150,19 +123,6 @@ pub fn hurt_my_player(
         }
     }
     Some(())
-}
-
-/// `for(hurt_i4=0;hurt_i4<count;hurt_i4++)` over the edge clips, whose
-/// fades are the display's: `hurt_i4` ends at `count`.
-///
-/// Original: loops in `$1ОHоОА`, game/scripts/frame2.js:15603–15610,
-/// 15632–15637 and 15641–15646
-fn count_edges(count: f64) -> ScriptValue {
-    let mut edge = 0.0;
-    while edge < count {
-        edge += 1.0;
-    }
-    ScriptValue::Number(edge)
 }
 
 /// `if(hpbeepch!=null){hpbeepch.stop();hpbeepch=null;}`.

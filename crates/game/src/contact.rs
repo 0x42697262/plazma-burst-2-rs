@@ -287,16 +287,12 @@ pub enum LimbChange {
 pub enum Event {
     /// Sound, horizontal position and vertical position.
     PlaySound(Sound, f64, f64),
-    /// The red screen edges of `hurt_my_player` (frame2.js:15584–15649):
-    /// horizontal and vertical direction and damage; display only (see
-    /// [`crate::hurt_feedback::hurt_my_player`]).
+    /// A hit of `hurt_my_player` (frame2.js:15584–15649): horizontal and
+    /// vertical direction and damage, for the display; the edges it fades
+    /// in are [`State::screen_edges`].
     HurtMyPlayer(f64, f64, f64),
     /// A beep of the low health warning (frame2.js:15664–15696).
     HpBeep(crate::hurt_feedback::HpBeep),
-    /// The fade of the red screen edges in the game loop
-    /// (frame2.js:41527–41591); display only (see
-    /// [`crate::frame_end::end_world_step`]).
-    FadeScreenEdges(crate::frame_end::ScreenEdgeFade),
     /// Achievement identifier.
     IncBadge(f64),
     /// Slot index and new clip of [`crate::effect::effect`]: `ef[nextef]`
@@ -1780,6 +1776,8 @@ pub struct State {
     pub shnades_total: f64,
     /// Shield grenades, `shnades`.
     pub shnades: Vec<Shnade>,
+    /// The red screen edges `stage["pb"+n]`.
+    pub screen_edges: crate::screen_edges::ScreenEdges,
 }
 
 /// A shield grenade's fields that an explosion reads.

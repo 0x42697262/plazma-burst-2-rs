@@ -216,3 +216,6 @@ pub mod fps;
 
 #[cfg(feature = "physics")]
 pub mod frame_end;
+
+#[cfg(feature = "physics")]
+pub mod screen_edges;

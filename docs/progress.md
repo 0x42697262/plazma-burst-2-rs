@@ -108,7 +108,7 @@ Scripts with the most translated lines first; the rest are not started.
 | `?` | `$0TlIcM` frame2.js:9077–9085 | replay_guns (1 reload), gun_callees::finish_reload_runs_the_looped_script (hand-built) |
 | `get_near_box_bsp_at` | `$о001lO` frame2.js:10348–10408 | replay_get_near_box_bsp_at (11 snapshots) |
 | `pick_up_gun` | `$cTоpeо` frame2.js:15018–15125 | replay_guns (81 snapshots of the gun loop; 3 pickups, 2 by the player and 1 by a bot) |
-| `hurt_my_player` | `$1ОHоОА` frame2.js:15581–15708 | replay_hurt_my_player (11 snapshots), replay_hurt_barrel; the screen edges and beeps are the HurtMyPlayer and HpBeep events |
+| `hurt_my_player` | `$1ОHоОА` frame2.js:15581–15708 | replay_hurt_my_player (11 snapshots), replay_hurt_barrel; the screen edges (State::screen_edges, which the sampler cannot read) by frame_end::a_hit_shows_the_edges (hand-built); the beeps are the HpBeep events |
 | `hurt_nopain` | `$IHcоТ` frame2.js:16273–16655 | replay_hurt_nopain (12 snapshots) |
 | `make_dying` | `$Нес1p` frame2.js:16656–16694 | replay_make_dying (2 snapshots) |
 | `hurt` | `$оo1pO` frame2.js:16730–16952 | replay_hurt (3 snapshots) |

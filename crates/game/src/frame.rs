@@ -272,7 +272,7 @@ fn run_frame(
         crate::flare::record_interpolation(state, world, events, frame_time)?;
         crate::hud::update_bars(state, world, locals)?;
         crate::held_grenade::update_held_grenade(state, world, events)?;
-        crate::frame_end::end_world_step(state, world, events, clock)?;
+        crate::frame_end::end_world_step(state, world, clock)?;
         return None;
     }
     None
