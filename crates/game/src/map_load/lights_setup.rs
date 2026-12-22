@@ -117,13 +117,13 @@ pub(crate) fn add_decor_lamps(state: &mut State, level: &mut Level) -> Result<()
             if LAMP_LEFT.contains(&label.as_str()) {
                 offset_horizontal = -LAMP_OFFSET;
             }
-            let at = slot(level.lampstotal).ok_or(LoadError::Unrepresentable(12873))?;
+            let at = slot(state.lampstotal).ok_or(LoadError::Unrepresentable(12873))?;
             let (no_flare, _) = LAMP_FLARES;
             store(&mut state.lamps_x, at, horizontal + offset_horizontal)?;
             store(&mut state.lamps_y, at, vertical + offset_vertical)?;
             store(&mut level.lamps_power, at, DECOR_LAMP_POWER)?;
             store(&mut state.lamps_power2, at, no_flare)?;
-            level.lampstotal += 1.0;
+            state.lampstotal += 1.0;
         }
         index += 1.0;
     }
@@ -143,15 +143,15 @@ fn remove_near_lamps(
     vertical: f64,
 ) -> Result<(), LoadError> {
     state.i2 = 0.0;
-    while state.i2 < level.lampstotal {
+    while state.i2 < state.lampstotal {
         let at = slot(state.i2).ok_or(LoadError::Unrepresentable(12835))?;
         let lamp_horizontal = state.lamps_x.get(at).copied().unwrap_or(f64::NAN);
         let lamp_vertical = state.lamps_y.get(at).copied().unwrap_or(f64::NAN);
         let distance = math_abs(horizontal - lamp_horizontal) + math_abs(vertical - lamp_vertical);
         if distance < LAMP_MERGE_DISTANCE {
-            level.lampstotal -= 1.0;
+            state.lampstotal -= 1.0;
             state.i3 = state.i2;
-            while state.i3 < level.lampstotal {
+            while state.i3 < state.lampstotal {
                 let to = slot(state.i3).ok_or(LoadError::Unrepresentable(12840))?;
                 let from = to.saturating_add(1);
                 shift(&mut state.lamps_x, to, from)?;
@@ -192,7 +192,7 @@ pub(crate) fn add_flares(
     stop_address::note("L-map 7");
     let (_, with_flare) = LAMP_FLARES;
     state.i2 = 0.0;
-    while state.i2 < level.lampstotal {
+    while state.i2 < state.lampstotal {
         let at = slot(state.i2).ok_or(LoadError::Unrepresentable(12889))?;
         let power2 = state.lamps_power2.get(at).copied();
         if power2 == Some(with_flare) {

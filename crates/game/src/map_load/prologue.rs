@@ -302,7 +302,7 @@ pub(crate) fn prepare(
     state.boxestotal = 0.0;
     state.doorstotal = 0.0;
     state.regionstotal = 0.0;
-    level.lampstotal = 0.0;
+    state.lampstotal = 0.0;
     state.gunstotal = 0.0;
     state.pushstotal = 0.0;
     level.backgrounds_total = 0.0;

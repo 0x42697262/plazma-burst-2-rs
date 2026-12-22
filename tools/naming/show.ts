@@ -8,7 +8,8 @@ import { parse } from "acorn";
  * `frame2.js` to the terminal, unchanged, with a note under each line naming
  * its obfuscated identifiers. Writes no file and produces nothing runnable.
  *
- * Usage: `node tools/naming/show.ts <line in frame2.js>`
+ * Usage: `node tools/naming/show.ts <line> [script]`, the script being
+ * `game/scripts/frame2.js` unless given.
  */
 const NOTE_PREFIX = "      ↳ ";
 const IDENTIFIER = /[\p{L}$_][\p{L}\p{N}$_]*/gu;
@@ -22,7 +23,7 @@ function enclosingFunction(text: string, line: number) {
       node.loc.start.line <= line &&
       node.loc.end.line >= line,
   );
-  if (!declaration) throw Error("No top-level function contains frame2.js:" + line);
+  if (!declaration) throw Error("No top-level function contains line " + line);
   return { start: declaration.loc.start.line, end: declaration.loc.end.line };
 }
 
@@ -35,8 +36,8 @@ function describe(identifier: string, names: Map<string, NameRow[]>, strings: Ma
   return identifier + " = " + described.join(" / ");
 }
 
-export function show(line: number) {
-  const text = readFileSync(SCRIPT_PATH, "utf8");
+export function show(line: number, path = SCRIPT_PATH) {
+  const text = readFileSync(path, "utf8");
   const lines = text.split("\n");
   const { start, end } = enclosingFunction(text, line);
   const names = new Map<string, NameRow[]>();
@@ -56,6 +57,6 @@ export function show(line: number) {
 
 if (import.meta.main) {
   const line = Number(process.argv[2]);
-  if (!Number.isInteger(line) || line < 1) throw Error("Usage: node tools/naming/show.ts <line>");
-  console.log(show(line));
+  if (!Number.isInteger(line) || line < 1) throw Error("Usage: node tools/naming/show.ts <line> [script]");
+  console.log(show(line, process.argv[3]));
 }

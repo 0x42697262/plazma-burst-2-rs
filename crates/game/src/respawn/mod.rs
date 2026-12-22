@@ -141,9 +141,6 @@ pub struct Respawn {
     /// (frame2.js:1123) and at a level start (frame18.js:1084), set by the
     /// map (frame2.js:12047).
     pub mp_start_grenades_sh_count: f64,
-    /// `psychoblood_mode` (`$АTO10`), the blood mode the blood overlays
-    /// read (frame2.js:20538).
-    pub psychoblood_mode: f64,
     /// `stage.pb0` exists (frame2.js:20535).
     pub has_blood_overlays: bool,
     /// `talkerch` (`$0lH1p`) is not `null` or `undefined`: `undefined`

@@ -587,9 +587,9 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     put("pushstotal", hex(state.pushstotal));
     put("watertotal", hex(state.watertotal));
     put("barrelstotal", hex(state.barrelstotal));
-    put("lampstotal", hex(level.lampstotal));
+    put("lampstotal", hex(state.lampstotal));
     put("triggerstotal", hex(level.triggerstotal));
-    put("timerstotal", hex(level.timerstotal));
+    put("timerstotal", hex(state.timerstotal));
     put("$о01lc", hex(level.backgrounds_total));
     put("atotal", hex(state.atotal));
     put("chtotal", hex(chains.chtotal));
@@ -1239,7 +1239,7 @@ fn second_pass_globals(
     put("allow_var_sync", json!(level.allow_var_sync));
     put(
         "naive_hit_confirmation",
-        json!(level.naive_hit_confirmation),
+        json!(state.naive_hit_confirmation),
     );
     put("$оОpeeМ", clip_path(level.inventory_gun));
     put("mp_myid", hex(state.mp_myid));
@@ -1615,7 +1615,7 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
     level.near_box_bsp_right = entry_number(entry, "near_box_bsp_right")?;
     level.near_box_bsp_bottom = entry_number(entry, "near_box_bsp_bottom")?;
     level.triggerstotal = entry_number(entry, "triggerstotal")?;
-    level.timerstotal = entry_number(entry, "timerstotal")?;
+    state.timerstotal = entry_number(entry, "timerstotal")?;
     level.load_count = entry_number(entry, "$pcОсlH")?;
     state.pro_bots = truthy(field(entry, "pro_bots")?);
     state.mp_favor_the_shooter = truthy(field(entry, "mp_favor_the_shooter")?);
@@ -1742,7 +1742,7 @@ fn second_pass_entry(entry: &Value, state: &mut State, level: &mut Level) -> Rep
     state.respawn.mp_start_grenades_sh_count = entry_number(entry, "mp_start_grenades_sh_count")?;
     level.force_snow = truthy(field(entry, "force_snow")?);
     level.allow_var_sync = truthy(field(entry, "allow_var_sync")?);
-    level.naive_hit_confirmation = truthy(field(entry, "naive_hit_confirmation")?);
+    state.naive_hit_confirmation = truthy(field(entry, "naive_hit_confirmation")?);
     level.decorstotal = entry_number(entry, "decorstotal")?;
     state.super_computer = truthy(field(entry, "super_computer")?);
     state.open_top = truthy(field(entry, "open_top")?);

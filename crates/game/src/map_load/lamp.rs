@@ -47,7 +47,7 @@ pub(crate) fn add_lamp(
     attributes: &Attributes,
 ) -> Result<(), LoadError> {
     stop_address::set(&mut level.stop_address, 4004.0);
-    let index = slot(level.lampstotal).ok_or(LoadError::Unrepresentable(LAMP_LINE))?;
+    let index = slot(state.lampstotal).ok_or(LoadError::Unrepresentable(LAMP_LINE))?;
     store(&mut state.lamps_x, index, attributes.float("x"))?;
     store(&mut state.lamps_y, index, attributes.float("y"))?;
     store(
@@ -69,8 +69,8 @@ pub(crate) fn add_lamp(
         trace_bg(state, level, horizontal, vertical).ok_or(LoadError::Unrepresentable(9149))?
     };
     if is_kept {
-        push_synonym(level, &attributes.get("uid"), level.lampstotal)?;
-        level.lampstotal += 1.0;
+        push_synonym(level, &attributes.get("uid"), state.lampstotal)?;
+        state.lampstotal += 1.0;
     }
     Ok(())
 }

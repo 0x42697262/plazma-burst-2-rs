@@ -316,7 +316,7 @@ fn apply_switches(state: &mut State, level: &mut Level, mark: &MapText) {
         state.allow_light_break = false;
     }
     if mark.is("naive_hit_confirmation") {
-        level.naive_hit_confirmation = true;
+        state.naive_hit_confirmation = true;
     }
     if mark.is("no_quick_save") {
         level.quick_save = false;

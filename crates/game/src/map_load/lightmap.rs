@@ -180,7 +180,7 @@ pub(crate) fn update_lightmap(
         let took = date_now() - started;
         events.push(MapEvent::Light(LightEvent::LightMapAbandoned(took)));
         state.i4 = 0.0;
-        while state.i4 < level.lampstotal {
+        while state.i4 < state.lampstotal {
             let at = slot(state.i4).ok_or(LoadError::Unrepresentable(10226))?;
             put(&mut level.lighting.lamps_sprites, at, None, None)
                 .ok_or(LoadError::Unrepresentable(10226))?;
@@ -219,7 +219,7 @@ fn draw_lamps(
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
     state.i4 = 0.0;
-    while state.i4 < level.lampstotal {
+    while state.i4 < state.lampstotal {
         let at = slot(state.i4).ok_or(LoadError::Unrepresentable(10170))?;
         let power2 = state.lamps_power2.get(at).copied().unwrap_or(f64::NAN);
         if power2 != 0.0 {

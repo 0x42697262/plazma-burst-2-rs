@@ -93,7 +93,7 @@ pub fn respawn_at(
     player.defih = 0.0;
     let (has_overlays, blood_mode) = (
         state.respawn.has_blood_overlays,
-        state.respawn.psychoblood_mode,
+        state.hurt_feedback.psychoblood_mode,
     );
     crate::map_load::prologue::reset_blood_overlays(state, has_overlays, blood_mode);
     events.push(Event::BloodOverlaysReset);

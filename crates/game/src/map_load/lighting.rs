@@ -299,7 +299,7 @@ pub(crate) fn light(
         clippy::no_effect_underscore_binding,
         reason = "The original's local `$0oAH0р` is assigned and never read"
     )]
-    let _lamps_before = level.lampstotal;
+    let _lamps_before = state.lampstotal;
     add_ambient_lamps(state, level, ambient, (deadline, &mut *date_now), events)?;
     stop_address::set(&mut level.stop_address, 1302.0);
     stop_address::note("L-map 1302");
@@ -351,12 +351,12 @@ fn add_ambient_lamps(
                         .ok_or(LoadError::Unrepresentable(13858))?;
                     state.tracep = tracep;
                     if is_free {
-                        let at = slot(level.lampstotal).ok_or(LoadError::Unrepresentable(13860))?;
+                        let at = slot(state.lampstotal).ok_or(LoadError::Unrepresentable(13860))?;
                         store(&mut state.lamps_x, at, horizontal)?;
                         store(&mut state.lamps_y, at, vertical)?;
                         store(&mut level.lamps_power, at, AMBIENT_POWER * ambient)?;
                         store(&mut state.lamps_power2, at, NO_FLARE)?;
-                        level.lampstotal += 1.0;
+                        state.lampstotal += 1.0;
                     }
                 }
             }
@@ -487,7 +487,7 @@ fn make_light_map(
     level.lighting.light_base = true;
     stop_address::set(&mut level.stop_address, 1314.0);
     stop_address::note("L-map 1314");
-    state.i5 = level.lampstotal;
+    state.i5 = state.lampstotal;
     level.i7 = state.doorstotal;
     state.doorstotal = 0.0;
     state.cx = (state.g_maxx - state.g_minx) / step;

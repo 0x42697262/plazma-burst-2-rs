@@ -464,8 +464,6 @@ pub struct Level {
     /// Sprites a background with an attachment or far texture made
     /// (10870, 10882).
     pub background_sprites: Vec<bool>,
-    /// `lampstotal`.
-    pub lampstotal: f64,
     /// `boxmat`: box materials by box index.
     pub boxmat: Vec<f64>,
     /// `near_box_bsp_right`: the right edge of the boxes.
@@ -498,8 +496,6 @@ pub struct Level {
     pub triggerstotal: f64,
     /// Timers by timer index; `None` for a hole.
     pub timers: Vec<Option<TimerRecord>>,
-    /// `timerstotal`.
-    pub timerstotal: f64,
     /// Barrel records by barrel index.
     pub barrels: Vec<BarrelRecord>,
     /// `mp_startbarrels`.
@@ -529,8 +525,6 @@ pub struct Level {
     pub force_snow: bool,
     /// `allow_var_sync` (`$eАeОl`, 12062).
     pub allow_var_sync: bool,
-    /// `naive_hit_confirmation` (`$НccрМ`, 12072).
-    pub naive_hit_confirmation: bool,
     /// `$оОpeeМ`: the last gun a hero setting made (12092–12175).
     pub inventory_gun: ClipRef,
     /// `lamps_power` (`$elррo`).

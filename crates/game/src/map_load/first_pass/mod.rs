@@ -111,7 +111,7 @@ pub(crate) fn first_pass(
             add_trigger(world, level, &attributes)?;
         }
         if name == "timer" {
-            add_timer(world, level, &attributes)?;
+            add_timer(state, world, level, &attributes)?;
         }
         if name == "barrel" {
             add_barrel(state, world, level, &attributes, events)?;
@@ -679,11 +679,12 @@ fn add_trigger(
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:11296–11322
 fn add_timer(
+    state: &mut State,
     world: &mut World,
     level: &mut Level,
     attributes: &Attributes,
 ) -> Result<(), LoadError> {
-    let index = level.timerstotal;
+    let index = state.timerstotal;
     let at = slot(index).ok_or(LoadError::Unrepresentable(11298))?;
     let enabledd = attributes.is("enabled", "true");
     let maxcalls = attributes.int("maxcalls");
@@ -712,7 +713,7 @@ fn add_timer(
     put(&mut level.timers, at, None, Some(record)).ok_or(LoadError::Unrepresentable(11298))?;
     put(&mut world.timers, at, None, Some(timer)).ok_or(LoadError::Unrepresentable(11298))?;
     push_synonym(level, &attributes.get("uid"), index)?;
-    level.timerstotal += 1.0;
+    state.timerstotal += 1.0;
     Ok(())
 }
 
