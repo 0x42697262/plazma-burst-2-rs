@@ -1,6 +1,7 @@
 //! Replay the map loader against the Chrome samples that
-//! `tools/oracle/load-map-capture.sh` writes to `target/load-map/`, read
-//! through `tools/oracle/load-map-values.ts`. Each map's own file is loaded
+//! `tools/oracle/load-map-capture.sh` writes to `target/load-map/`, and
+//! the committed ones in `tests/fixtures/load-map/`, read through
+//! `tools/oracle/load-map-values.ts`. Each map's own file is loaded
 //! from `maps/`, unpacked and read in Rust; the unpacked text and every
 //! element must equal what the original reader made of the same map.
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
@@ -16,12 +17,17 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
+/// The committed captures (floor, pool and c24a, written by
+/// `tools/oracle/load-map-fixture.ts`), then the local ones.
+const ROOTS: [&str; 2] = ["crates/game/tests/fixtures/load-map", "target/load-map"];
+
 /// One JSON line per capture.
 fn captures(options: &[&str]) -> ReplayResult<Vec<Value>> {
     let output = Command::new("node")
         .current_dir(root())
         .arg("tools/oracle/load-map-values.ts")
         .args(options)
+        .args(ROOTS)
         .output()?;
     assert!(
         output.status.success(),
