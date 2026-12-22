@@ -36,7 +36,7 @@
         },
         {
           "what": "The whole tick replays bit for bit on every captured scene (replay_on_enter_frame, not ignored)",
-          "done": false
+          "done": true
         },
         {
           "what": "The desktop app runs a map on crates/game, with the original's input handlers",

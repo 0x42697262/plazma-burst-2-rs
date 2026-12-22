@@ -4,6 +4,7 @@
 //! ([`crate::whole_frame::objects`]).
 
 use crate::whole_frame::Game;
+use crate::whole_frame::bullet;
 use crate::whole_frame::objects;
 use crate::whole_frame::values::{ReplayResult, Slot, dump_slot_over, load_slot};
 use pb2_game::atom::World;
@@ -128,6 +129,8 @@ fn scalar_slots<'game>(
         "grenades_port_total" => vec![Slot::Number(&mut state.grenades_port_total)],
         "grenades_sh_total" => vec![Slot::Number(&mut state.grenades_sh_total)],
         "upd_weps_i" => vec![Slot::Number(&mut state.upd_weps_i)],
+        "fun_damage_taken" => vec![Slot::Number(&mut state.fun_damage_taken)],
+        "i7" => vec![Slot::Number(&mut state.bullet_logic.i7)],
         "upd_weps_i2" => vec![Slot::Number(&mut state.upd_weps_i2)],
         "$MOcеМ" => vec![Slot::Number(&mut state.maxef)],
         "super_computer" => vec![Slot::Flag(&mut state.super_computer)],
@@ -445,8 +448,19 @@ pub(crate) fn load_global(
     if key == GLOBAL_THIS {
         load_global_this(game, value, input)?;
     }
+    if key == PB2_BULLET {
+        bullet::load_pb2_bullet(&mut game.state.bullet_logic, value)?;
+        return Ok(true);
+    }
+    if let Some(vector) = bullet::vector_slot(&mut game.state.bullet_logic, key) {
+        bullet::load_vector(vector, value)?;
+        return Ok(true);
+    }
     objects::load_object_global(game, key, value, input)
 }
+
+/// The global object `pb2_bullet` (`$TeMpeI`).
+const PB2_BULLET: &str = "pb2_bullet";
 
 /// The global object, whose properties are the globals a script creates
 /// by assigning them (`a`, `b`, `dx`): the sampler records them on it
@@ -470,6 +484,10 @@ fn load_global_this(
         for slot in scalar_slots(&mut game.state, &mut game.world, &mut game.level, name) {
             load_slot(slot, recorded).map_err(|error| format!("globalThis.{name}: {error}"))?;
         }
+        if let Some(vector) = bullet::vector_slot(&mut game.state.bullet_logic, name) {
+            bullet::load_vector(vector, recorded)
+                .map_err(|error| format!("globalThis.{name}: {error}"))?;
+        }
     }
     Ok(())
 }
@@ -486,6 +504,13 @@ fn dump_global_this(game: &mut Game, before: &Value, after: &Value) -> ReplayRes
         .collect::<std::collections::BTreeSet<_>>();
     for name in names {
         let recorded = fields.get(&name).cloned();
+        if let Some(vector) = bullet::vector_slot(&mut game.state.bullet_logic, &name) {
+            let vector = *vector;
+            if let Some(found) = &recorded {
+                fields.insert(name, bullet::dump_vector(vector, found)?);
+            }
+            continue;
+        }
         let slots = scalar_slots(&mut game.state, &mut game.world, &mut game.level, &name);
         let Some(slot) = slots.into_iter().next() else {
             continue;
@@ -521,6 +546,16 @@ pub(crate) fn dump_global(
             .collect();
         let changed = copies.iter().find(|copy| *copy != before);
         return Ok(changed.or(copies.first()).cloned());
+    }
+    if key == PB2_BULLET {
+        return Ok(Some(bullet::dump_pb2_bullet(
+            &mut game.state.bullet_logic,
+            before,
+            after,
+        )?));
+    }
+    if let Some(vector) = bullet::vector_slot(&mut game.state.bullet_logic, key) {
+        return Ok(Some(bullet::dump_vector(*vector, before)?));
     }
     let dumped = objects::dump_object_global(game, key, before, after, events)?;
     if key == GLOBAL_THIS {

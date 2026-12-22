@@ -609,7 +609,14 @@ const playerRoots = ["target/player-values", "target/scenes-player", "target/sce
 // since target/scenes-frame-guns (tools/oracle/sample-values.ts), which
 // also records the atom interpolation its clips are placed with.
 const getterLines = new Set([40525]);
-const localRoots = wholeFrame ? ["target/frame-whole-probe", "target/frame-whole"]
+// target/frame-whole was sampled by a sample-values.ts older than a7155ac,
+// which did not read the accessors TrackNaNProperty puts on a projectile
+// (game/scripts/libs/tools.js:331–355, called at frame2.js:31434–31441):
+// a projectile alive at a sample's entry lacks x, y, nx and ny there. A
+// scene recaptured into target/frame-whole-tracked replaces its older
+// capture (supersededWhole).
+const trackedWholeRoot = "target/frame-whole-tracked";
+const localRoots = wholeFrame ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]
   : wholeLines.has(line) ? ["target/scenes-frame-whole"]
@@ -627,8 +634,18 @@ const localRoots = wholeFrame ? ["target/frame-whole-probe", "target/frame-whole
 const fixtures = wholeFrame ? [] : globSync(join(fixtureRoot, "*/inputs.bin.gz")).map(path => dirname(path))
   .filter(directory => (playerLines.has(line) && !fromPhysics) === directory.includes("/player-")).sort();
 // Local captures may still be written by a running matrix: only finished ones are read.
-const local = localRoots.map(root => valueCaptures(root)).reduce((all, found) =>
+const gathered = localRoots.map(root => valueCaptures(root)).reduce((all, found) =>
   ({complete: [...all.complete, ...found.complete], incomplete: [...all.incomplete, ...found.incomplete]}));
+const tracked = gathered.complete.filter(directory => directory.startsWith(trackedWholeRoot + "/"))
+  .map(directory => directory.slice(trackedWholeRoot.length));
+function supersededWhole(directory) {
+  return wholeFrame && directory.startsWith("target/frame-whole/") &&
+    tracked.includes(directory.slice("target/frame-whole".length));
+}
+const superseded = gathered.complete.filter(supersededWhole);
+const local = {complete: gathered.complete.filter(directory => !supersededWhole(directory)),
+  incomplete: gathered.incomplete};
+for (const directory of superseded) console.error("  superseded " + directory + " by " + trackedWholeRoot);
 console.error("replay-values " + line + ": " + (fixtures.length + local.complete.length) +
   " captures read, " + local.incomplete.length + " incomplete skipped" +
   local.incomplete.map(directory => "\n  skipped " + directory).join(""));

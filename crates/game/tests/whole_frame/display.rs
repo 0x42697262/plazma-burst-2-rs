@@ -5,6 +5,7 @@
 
 use pb2_game::contact::{Event, Events};
 use pb2_game::effect::EffectClass;
+use pb2_game::projectile::ClipLayer;
 use serde_json::{Map, Value};
 
 /// The parts of a character's clip that the redraw (`RedrawCharacter`)
@@ -27,7 +28,10 @@ const CHARACTER_PARTS: [&str; 11] = [
 /// Take the expected value of every display field an event of the frame
 /// writes: the layers' position from [`Event::PlaceLayers`], a clip's
 /// `interpolation_data` whose newest sample has the time of an
-/// interpolation event, and a character's parts after its redraw.
+/// interpolation event, a character's parts after its redraw, a
+/// vehicle's visibility from [`Event::VehicleVisible`], `LAST_ERROR`
+/// (`last_error`) from [`Event::LastError`] and the layers' child counts
+/// ([`count_children`]).
 pub(crate) fn apply_display(
     events: &Events,
     input: &Map<String, Value>,
@@ -58,6 +62,12 @@ pub(crate) fn apply_display(
                 redrawn.push(character);
             }
             Event::AnimateSkin(character, _) => redrawn.push(character),
+            Event::VehicleVisible(vehicle, shown) => show_vehicle(actual, vehicle, shown),
+            Event::LastError(text) => {
+                if let Some(fields) = actual.as_object_mut() {
+                    fields.insert("last_error".to_owned(), Value::String(text.to_owned()));
+                }
+            }
             _ => {}
         }
     }
@@ -82,6 +92,22 @@ pub(crate) fn apply_display(
             if let Some(found) = after.get(part) {
                 fields.insert(part.to_owned(), found.clone());
             }
+        }
+    }
+}
+
+/// `vehicles[i].visible=shown` (frame2.js:40518–40519), the field the
+/// sampler records as `visible` and `_visible`.
+fn show_vehicle(actual: &mut Value, vehicle: f64, shown: bool) {
+    let fields = pb2_game::atom::slot(vehicle)
+        .and_then(|position| actual.get_mut("vehicles")?.get_mut(position))
+        .and_then(Value::as_object_mut);
+    let Some(fields) = fields else {
+        return;
+    };
+    for key in ["visible", "_visible"] {
+        if fields.contains_key(key) {
+            fields.insert(key.to_owned(), Value::Bool(shown));
         }
     }
 }
@@ -193,6 +219,43 @@ fn kind_layer(bits: u64) -> Layer {
     Layer::Front
 }
 
+/// Gun classes whose projectile clip goes to `graphics_3d_front`
+/// (frame2.js:31704).
+const FRONT_CLIP_CLASSES: [f64; 3] = [0.0, 5.0, 2.0];
+
+/// Projectile frame whose clip goes to `graphics_3d_front`
+/// (frame2.js:31704).
+const FRONT_CLIP_BULLETS: f64 = 9.0;
+
+/// The layer of each projectile slot's clip recorded before the frame,
+/// by the rule of frame2.js:31704: its gun class `cclass` and its frame.
+fn recorded_projectile_layers(input: &Map<String, Value>) -> Vec<Option<Layer>> {
+    let Some(slots) = input.get("puls").and_then(Value::as_array) else {
+        return Vec::new();
+    };
+    let read = |slot: &Value, key: &str| {
+        slot.get(key)
+            .and_then(Value::as_str)
+            .and_then(|text| u64::from_str_radix(text, 16).ok())
+            .map(f64::from_bits)
+    };
+    slots
+        .iter()
+        .map(|slot| {
+            if !slot.is_object() {
+                return None;
+            }
+            let class = read(slot, "cclass")?;
+            let frame = read(slot, "current_frame")?;
+            let is_front = FRONT_CLIP_CLASSES.contains(&class) || frame == FRONT_CLIP_BULLETS;
+            if is_front {
+                return Some(Layer::Front);
+            }
+            Some(Layer::Game)
+        })
+        .collect()
+}
+
 /// The layer of each effect slot recorded before the frame.
 fn recorded_effect_layers(input: &Map<String, Value>) -> Vec<Option<Layer>> {
     let Some(slots) = input.get("ef").and_then(Value::as_array) else {
@@ -211,9 +274,14 @@ fn recorded_effect_layers(input: &Map<String, Value>) -> Vec<Option<Layer>> {
 /// `numChildren` of `game` and `graphics_3d_front` after the clips the
 /// frame's events add and remove: [`Event::Effect`] adds its clip to the
 /// layer of its class, [`Event::RemoveEffect`] removes the clip of its
-/// slot from that clip's layer.
+/// slot from that clip's layer. [`Event::AddProjectileClip`] adds the
+/// `lazer` clip to its layer and, as the clip library assembles it, its
+/// glow `rot_glow` to `graphics_3d_front` (game/scripts/spritesheets.js:1632);
+/// [`Event::RemoveProjectileClip`] removes both, the glow through the
+/// clip's `onRemove` (spritesheets.js:1645–1651, flash.js:1051).
 fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Value) {
     let mut slots = recorded_effect_layers(input);
+    let mut projectiles = recorded_projectile_layers(input);
     let mut changes = [0_i32; 2];
     let mut change = |layer: Layer, step: i32| {
         let position = match layer {
@@ -236,6 +304,31 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
                     if let Some(found) = slots.get_mut(position) {
                         *found = Some(layer);
                     }
+                }
+            }
+            Event::AddProjectileClip(index, layer, _) => {
+                let layer = match layer {
+                    ClipLayer::Game => Layer::Game,
+                    ClipLayer::Front => Layer::Front,
+                };
+                change(layer, 1);
+                change(Layer::Front, 1);
+                if let Some(position) = pb2_game::atom::slot(*index) {
+                    if projectiles.len() <= position {
+                        projectiles.resize(position + 1, None);
+                    }
+                    if let Some(found) = projectiles.get_mut(position) {
+                        *found = Some(layer);
+                    }
+                }
+            }
+            Event::RemoveProjectileClip(index) => {
+                let removed = pb2_game::atom::slot(*index)
+                    .and_then(|position| projectiles.get_mut(position))
+                    .and_then(Option::take);
+                if let Some(layer) = removed {
+                    change(layer, -1);
+                    change(Layer::Front, -1);
                 }
             }
             Event::RemoveEffect(index) => {

@@ -9,48 +9,67 @@
 //! which [`apply_sounds`] leaves alone in a frame that plays no sound.
 //! A sound reads `game_scale` and the game clip's position when it plays:
 //! the frame's [`Event::ScaleLayers`] and [`Event::PlaceLayers`] set them
-//! (frame2.js:38725, 38740).
+//! (frame2.js:38725, 38740). A sound heard everywhere
+//! ([`Event::PlaySoundFull`], `play_sound_full`, frame2.js:3723–3760) takes
+//! the next channel too, with sound on and `game` visible or the main
+//! timeline away from its `gaming` label, and leaves the volumes alone.
 
 use crate::whole_frame::values::{ReplayResult, field, hex, number};
 use pb2_game::contact::{Event, Events};
+use pb2_game::hurt_feedback::HpBeep;
 use serde_json::{Map, Value};
 
 /// The screen's center, horizontal and vertical, and each ear's offset
 /// from it, in pixels.
 const SCREEN_CENTER: (f64, f64) = (400.0, 200.0);
 
+/// The main timeline's label while a level plays, `$АОеe`: away from it
+/// `play_sound_full` (frame2.js:3723–3760) plays even with `game` hidden.
+const GAMING_LABEL: &str = "gaming";
+
 /// Each ear's horizontal distance from the screen's center.
 const EAR_OFFSET: f64 = 300.0;
 
-/// Write `last_channel`, `smod`, `smod2` and `s_channel` of `actual` as the
-/// frame's sounds leave them; nothing when it plays none.
+/// Write `last_channel`, `smod`, `smod2`, `s_channel`, `hpbeepch` and the
+/// speaking characters' `last_say_sound` and `voice_channel` of `actual`
+/// as the frame's sounds leave them; nothing when it plays none. `clock`
+/// is the frame's `getTimer()`.
 pub(crate) fn apply_sounds(
     events: &Events,
     input: &Map<String, Value>,
     actual: &mut Value,
     expected: &Value,
+    clock: f64,
 ) -> ReplayResult<()> {
-    let is_played = events
-        .0
-        .iter()
-        .any(|event| matches!(event, Event::PlaySound(..)));
+    let is_played = events.0.iter().any(|event| {
+        matches!(
+            event,
+            Event::PlaySound(..)
+                | Event::PlaySoundFull(_)
+                | Event::PlayGunSound(..)
+                | Event::Say(..)
+                | Event::SayAlways(..)
+                | Event::HpBeep(_)
+        )
+    });
     if !is_played {
         return Ok(());
     }
     let Some(recorded) = input.get("last_channel") else {
         return Ok(());
     };
-    let is_playing = input.get("nonmute").and_then(Value::as_bool) == Some(true)
-        && input
-            .get("game")
-            .and_then(|game| game.get("visible"))
-            .and_then(Value::as_bool)
-            == Some(true);
-    if !is_playing {
-        return Ok(());
-    }
+    let is_on = input.get("nonmute").and_then(Value::as_bool) == Some(true);
+    let is_game_visible = input
+        .get("game")
+        .and_then(|game| game.get("visible"))
+        .and_then(Value::as_bool)
+        == Some(true);
+    let is_gaming = input.get("currentFrameLabel").and_then(Value::as_str) == Some(GAMING_LABEL);
+    let is_positioned_heard = is_on && is_game_visible;
+    let is_full_heard = is_on && (!is_gaming || is_game_visible);
     let mut channel = number(recorded)?;
     let mut volumes = None;
+    let mut beep = None;
     let limit = number(field_of(input, "max_channels")?)?;
     let face = number(field_of(input, "dist_to_face")?)?;
     let mut scale = number(field_of(input, "game_scale")?)?;
@@ -61,6 +80,8 @@ pub(crate) fn apply_sounds(
         pb2_js_number::js_sqrt(horizontal * horizontal + vertical * vertical + face * face)
     };
     let (center_horizontal, center_vertical) = SCREEN_CENTER;
+    let mut said = Vec::new();
+    let first_channel = channel;
     for event in &events.0 {
         let (horizontal, vertical) = match *event {
             Event::ScaleLayers(zoom) => {
@@ -72,7 +93,38 @@ pub(crate) fn apply_sounds(
                 game_vertical = placed_vertical;
                 continue;
             }
-            Event::PlaySound(_, horizontal, vertical) => (horizontal, vertical),
+            Event::PlaySound(_, horizontal, vertical)
+            | Event::PlayGunSound(_, horizontal, vertical)
+                if is_positioned_heard =>
+            {
+                channel += 1.0;
+                if channel >= limit {
+                    channel = 0.0;
+                }
+                (horizontal, vertical)
+            }
+            Event::PlaySoundFull(_) if is_full_heard => {
+                channel += 1.0;
+                if channel >= limit {
+                    channel = 0.0;
+                }
+                continue;
+            }
+            Event::HpBeep(HpBeep::Stop) => {
+                beep = Some(false);
+                continue;
+            }
+            Event::HpBeep(HpBeep::Death | HpBeep::LowHealth) => {
+                beep = Some(true);
+                continue;
+            }
+            Event::Say(speaker, _, _) | Event::SayAlways(speaker, _, _) => {
+                let is_always = matches!(event, Event::SayAlways(..));
+                let Some(position) = speak(actual, speaker, clock, is_always, &mut said) else {
+                    continue;
+                };
+                position
+            }
             _ => continue,
         };
         let screen_horizontal = horizontal * scale + game_horizontal - center_horizontal;
@@ -81,10 +133,6 @@ pub(crate) fn apply_sounds(
             face / distance(screen_horizontal - EAR_OFFSET, screen_vertical),
             face / distance(screen_horizontal + EAR_OFFSET, screen_vertical),
         ));
-        channel += 1.0;
-        if channel >= limit {
-            channel = 0.0;
-        }
     }
     let Some(fields) = actual.as_object_mut() else {
         return Err("the globals are not an object".into());
@@ -94,10 +142,74 @@ pub(crate) fn apply_sounds(
         fields.insert("smod".to_owned(), hex(right));
         fields.insert("smod2".to_owned(), hex(left));
     }
-    if let Some(channels) = expected.get("s_channel") {
+    let is_channel_played = channel.to_bits() != first_channel.to_bits();
+    let channels = expected.get("s_channel").filter(|_| is_channel_played);
+    if let Some(channels) = channels {
         fields.insert("s_channel".to_owned(), channels.clone());
     }
+    match beep {
+        Some(true) => {
+            if let Some(channel) = expected.get("hpbeepch") {
+                fields.insert("hpbeepch".to_owned(), channel.clone());
+            }
+        }
+        Some(false) => {
+            fields.insert("hpbeepch".to_owned(), Value::Null);
+        }
+        None => {}
+    }
+    for speaker in said {
+        let wanted = expected
+            .get("mens")
+            .and_then(|characters| characters.get(speaker))
+            .and_then(|character| character.get(VOICE_CHANNEL))
+            .cloned();
+        let character = fields
+            .get_mut("mens")
+            .and_then(|characters| characters.get_mut(speaker))
+            .and_then(Value::as_object_mut);
+        if let (Some(character), Some(wanted)) = (character, wanted) {
+            character.insert(VOICE_CHANNEL.to_owned(), wanted);
+        }
+    }
     Ok(())
+}
+
+/// The voice channel property of a character, `$1OА0o`.
+const VOICE_CHANNEL: &str = "voice_channel";
+
+/// The time stamp `say` keeps on a character, `$pсНoТ`.
+const LAST_SAY_SOUND: &str = "last_say_sound";
+
+/// Milliseconds after a line within which `say` keeps a character quiet.
+const QUIET_AFTER_LINE: f64 = 500.0;
+
+/// `say(mens[speaker], line, always)` (frame2.js:6811–6878): unless
+/// `always`, a line within 500 ms of the last is dropped; otherwise the
+/// character's `last_say_sound` becomes `clock`, its voice channel plays
+/// and its position sets the volumes. Returns that position, or `None`
+/// for a dropped line.
+fn speak(
+    actual: &mut Value,
+    speaker: f64,
+    clock: f64,
+    is_always: bool,
+    said: &mut Vec<usize>,
+) -> Option<(f64, f64)> {
+    let position = pb2_game::atom::slot(speaker)?;
+    let character = actual.get_mut("mens")?.get_mut(position)?.as_object_mut()?;
+    let last = character
+        .get(LAST_SAY_SOUND)
+        .and_then(|value| number(value).ok())
+        .unwrap_or(0.0);
+    if !is_always && clock <= last + QUIET_AFTER_LINE {
+        return None;
+    }
+    character.insert(LAST_SAY_SOUND.to_owned(), hex(clock));
+    said.push(position);
+    let horizontal = number(character.get("position_horizontal")?).ok()?;
+    let vertical = number(character.get("position_vertical")?).ok()?;
+    Some((horizontal, vertical))
 }
 
 /// The recorded global `key`.

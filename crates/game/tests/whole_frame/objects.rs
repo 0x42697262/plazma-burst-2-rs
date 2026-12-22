@@ -687,6 +687,29 @@ fn psi_clip<'data>(recorded: &'data Value, path: &[&str; 3]) -> Option<&'data Va
     path.iter().try_fold(recorded, |found, key| found.get(*key))
 }
 
+/// The number of lines of each list of a character's voice `voice`
+/// (frame2.js:4183–4363), and its `enemy_down_sp_chance`.
+fn load_voice(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
+    let Some(voice) = recorded.get("voice") else {
+        return Ok(());
+    };
+    let lines = |key: &str| -> ReplayResult<f64> {
+        let count = field(voice, key)?.as_array().ok_or(key.to_owned())?.len();
+        Ok(f64::from(u32::try_from(count)?))
+    };
+    character.voice_hurt_lines = lines("hurt")?;
+    character.voice_death_lines = lines("death")?;
+    character.voice_dying_lines = lines("dying")?;
+    character.voice_enemy_spotted_lines = lines("enemy_spotted")?;
+    character.voice_enemy_down_lines = lines("enemy_down")?;
+    character.voice_enemy_down_chance = voice
+        .get("enemy_down_sp_chance")
+        .map(script_value)
+        .transpose()?
+        .unwrap_or(pb2_game::script_value::ScriptValue::Undefined);
+    Ok(())
+}
+
 /// Load the psi blades' visibility of a character.
 fn load_psi(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
     let [first, second] = PSI_PATHS;
@@ -740,10 +763,18 @@ pub(crate) fn load_object_global(
             for (character, recorded) in world.mens.iter_mut().zip(value.as_array().ok_or("mens")?)
             {
                 load_psi(character, recorded)?;
+                load_voice(character, recorded)?;
             }
             game.level.characters = list(value, character_record)?;
         }
-        "guns" => world.guns = load_elements(value, gun_slot)?,
+        "guns" => {
+            world.guns = load_elements(value, gun_slot)?;
+            for (gun, recorded) in world.guns.iter_mut().zip(value.as_array().ok_or("guns")?) {
+                gun.has_sound = recorded
+                    .get("sou")
+                    .is_some_and(|sound| !sound.is_null() && !is_undefined(sound));
+            }
+        }
         "vehicles" => world.vehicles = load_elements(value, vehicle_slot)?,
         "puls" => world.puls = load_optional_elements(value, projectile_slot)?,
         "barrels" => world.barrels = load_elements(value, barrel_slot)?,
@@ -755,6 +786,12 @@ pub(crate) fn load_object_global(
             game.level.custom_songs.clear();
         }
         "vc_cache" => game.state.vc_cache = list(value, cached_value)?,
+        "level_variables" => {
+            if !object(value)?.is_empty() {
+                return Err("recorded level variables are not loaded yet".into());
+            }
+            game.state.level_variables.clear();
+        }
         "game.parent" => {
             game.state.game_parent = ClipPlacement {
                 scale_x: number(field(value, "scale_x")?)?,
@@ -970,6 +1007,12 @@ pub(crate) fn dump_object_global(
             );
             Value::Object(fields)
         }
+        "level_variables" => {
+            if !game.state.level_variables.is_empty() {
+                return Err("level_variables changed".into());
+            }
+            before.clone()
+        }
         "custom_songs" => {
             let recorded = before.as_array().ok_or("custom_songs")?;
             if recorded.len() != game.level.custom_songs.len() {
@@ -1157,7 +1200,10 @@ pub(crate) fn dump_object_global(
             if let Some(shown) = &hint.text {
                 text.insert("_htmlText".to_owned(), json!(shown));
             }
-            let bar = with_field(before, "visible", json!(hint.visible))?;
+            let mut bar = with_field(before, "visible", json!(hint.visible))?;
+            if before.get("_visible").is_some() {
+                bar = with_field(&bar, "_visible", json!(hint.visible))?;
+            }
             let bar = with_field(&bar, "alpha", script_json(hint.alpha))?;
             with_field(&bar, "txt", Value::Object(text))?
         }

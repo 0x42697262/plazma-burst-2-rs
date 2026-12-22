@@ -823,7 +823,7 @@ game/scripts/frame2.js	38010	0	38123	$pМоcT	var_change_prevent_start	names/map
 game/scripts/frame2.js	38124	0	38141	$O0рo1I	gun_checksum	names/map.jsonl manual					
 game/scripts/frame2.js	38142	0	38254	$oеeес	var_change_prevent_end	names/map.jsonl automatic					
 game/scripts/frame2.js	38255	0	38259	$TpоМНp							
-game/scripts/frame2.js	38276	0	42104	$cHIIH	on_enter_frame	names/map.jsonl automatic					
+game/scripts/frame2.js	38276	0	42104	$cHIIH	on_enter_frame	names/map.jsonl automatic			replay_on_enter_frame (93 whole-frame samples of 8 scenes, every global and draw bitwise, none excluded)		
 game/scripts/frame2.js	42106	41	42141								
 game/scripts/frame2.js	42144	0	42151	$рOcT0o							
 game/scripts/frame2.js	42152	0	42161	$ТMО1e							

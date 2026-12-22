@@ -34,6 +34,7 @@ fn samples() -> ReplayResult<Vec<Value>> {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
+    eprint!("{}", String::from_utf8_lossy(&output.stderr));
     let rows = String::from_utf8(output.stdout)?;
     rows.lines()
         .map(|row| Ok(serde_json::from_str(row)?))
@@ -115,7 +116,7 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     let wanted = Value::Object(wanted);
     let mut actual = Value::Object(whole_frame::dump(&mut game, input, expected, &events)?);
     whole_frame::display::apply_display(&events, input, &mut actual, &wanted);
-    whole_frame::sound::apply_sounds(&events, input, &mut actual, &wanted)?;
+    whole_frame::sound::apply_sounds(&events, input, &mut actual, &wanted, clock_value)?;
     whole_frame::subjects::apply_subjects(&game.state, &mut actual);
     let mut found = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN);
     if left > 0 {
@@ -127,19 +128,18 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     Ok(Outcome::Failed(found.join("\n    ")))
 }
 
-/// Every complete sample that runs no trigger and shows no projectile
-/// passes.
+/// Every complete sample passes bit for bit: 93 samples of
+/// `target/frame-whole-probe` (floor), `target/frame-whole` (barrel,
+/// death, floor, gun, walk) and `target/frame-whole-tracked` (bot,
+/// fire), which replaces the bot and fire captures of
+/// `target/frame-whole`: those were sampled before the sampler read the
+/// projectiles' tracked `x`, `y`, `nx` and `ny` (replay-values.ts prints
+/// each superseded capture). No sample is excluded; a skipped one is
+/// counted and printed with its reason.
 ///
 /// `PB2_ONLY=<label end>` replays only the samples whose label ends so;
 /// `PB2_EVENTS=1` prints each replayed sample's events.
-///
-/// Ignored while 10 of 95 samples fail: a projectile's position is not
-/// recorded (fire#7, fire#11, bot#3), the clips a shot adds to `game` and
-/// `graphics_3d_front` send no event (fire#3, fire#6, fire#9), and the
-/// hint and visibility samples of bot#4 and death#5, #11 and #12 are not
-/// traced yet.
 #[test]
-#[ignore = "10 of 95 samples fail: unrecorded projectile positions, shot clips without events, hints"]
 fn replay_on_enter_frame() -> ReplayResult<()> {
     let mut passed = 0_usize;
     let mut skipped: BTreeMap<&str, usize> = BTreeMap::new();
