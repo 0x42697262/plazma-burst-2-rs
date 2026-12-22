@@ -7,7 +7,7 @@ use crate::whole_frame::Game;
 use crate::whole_frame::objects;
 use crate::whole_frame::values::{ReplayResult, Slot, dump_slot_over, load_slot};
 use pb2_game::atom::World;
-use pb2_game::contact::State;
+use pb2_game::contact::{Events, State};
 use pb2_game::map_load::level::Level;
 use serde_json::{Map, Value};
 
@@ -442,7 +442,66 @@ pub(crate) fn load_global(
         }
         return Ok(true);
     }
+    if key == GLOBAL_THIS {
+        load_global_this(game, value, input)?;
+    }
     objects::load_object_global(game, key, value, input)
+}
+
+/// The global object, whose properties are the globals a script creates
+/// by assigning them (`a`, `b`, `dx`): the sampler records them on it
+/// once they exist.
+const GLOBAL_THIS: &str = "globalThis";
+
+/// Load the plain globals of the global object that the frame's own
+/// scope does not record: those a `var` local of `onEnterFrame` hides
+/// (`dx`) and those recorded only there.
+fn load_global_this(
+    game: &mut Game,
+    value: &Value,
+    input: &Map<String, Value>,
+) -> ReplayResult<()> {
+    for (name, recorded) in crate::whole_frame::values::object(value)? {
+        let is_hidden =
+            crate::whole_frame::FRAME_LOCALS.contains(&name.as_str()) || !input.contains_key(name);
+        if !is_hidden {
+            continue;
+        }
+        for slot in scalar_slots(&mut game.state, &mut game.world, &mut game.level, name) {
+            load_slot(slot, recorded).map_err(|error| format!("globalThis.{name}: {error}"))?;
+        }
+    }
+    Ok(())
+}
+
+/// The global object after the frame: each plain global on it read back
+/// from the game, and one the frame created (absent before, as
+/// `undefined` is) added once the game holds a value for it.
+fn dump_global_this(game: &mut Game, before: &Value, after: &Value) -> ReplayResult<Value> {
+    let mut fields = crate::whole_frame::values::object(before)?.clone();
+    let names = fields
+        .keys()
+        .chain(after.as_object().into_iter().flat_map(Map::keys))
+        .cloned()
+        .collect::<std::collections::BTreeSet<_>>();
+    for name in names {
+        let recorded = fields.get(&name).cloned();
+        let slots = scalar_slots(&mut game.state, &mut game.world, &mut game.level, &name);
+        let Some(slot) = slots.into_iter().next() else {
+            continue;
+        };
+        let undefined = serde_json::json!(["undefined"]);
+        let dumped = dump_slot_over(
+            slot,
+            Some(recorded.as_ref().unwrap_or(&undefined)),
+            after.get(&name),
+        );
+        if recorded.is_none() && dumped == undefined {
+            continue;
+        }
+        fields.insert(name, dumped);
+    }
+    Ok(Value::Object(fields))
 }
 
 /// The global `key` after the frame, or `None` when this crate does not
@@ -452,7 +511,7 @@ pub(crate) fn dump_global(
     key: &str,
     before: &Value,
     after: &Value,
-    input: &Map<String, Value>,
+    events: &Events,
 ) -> ReplayResult<Option<Value>> {
     let slots = scalar_slots(&mut game.state, &mut game.world, &mut game.level, key);
     if !slots.is_empty() {
@@ -463,5 +522,10 @@ pub(crate) fn dump_global(
         let changed = copies.iter().find(|copy| *copy != before);
         return Ok(changed.or(copies.first()).cloned());
     }
-    objects::dump_object_global(game, key, before, after, input)
+    let dumped = objects::dump_object_global(game, key, before, after, events)?;
+    if key == GLOBAL_THIS {
+        let base = dumped.unwrap_or_else(|| before.clone());
+        return Ok(Some(dump_global_this(game, &base, after)?));
+    }
+    Ok(dumped)
 }

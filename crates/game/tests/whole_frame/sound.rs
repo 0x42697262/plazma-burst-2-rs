@@ -7,6 +7,9 @@
 //! sound functions read `last_channel` and `s_channel`; the gravitator's
 //! decoration (`update_gravitator_vol`) writes `smod` and `smod2` too,
 //! which [`apply_sounds`] leaves alone in a frame that plays no sound.
+//! A sound reads `game_scale` and the game clip's position when it plays:
+//! the frame's [`Event::ScaleLayers`] and [`Event::PlaceLayers`] set them
+//! (frame2.js:38725, 38740).
 
 use crate::whole_frame::values::{ReplayResult, field, hex, number};
 use pb2_game::contact::{Event, Events};
@@ -27,15 +30,11 @@ pub(crate) fn apply_sounds(
     actual: &mut Value,
     expected: &Value,
 ) -> ReplayResult<()> {
-    let played: Vec<(f64, f64)> = events
+    let is_played = events
         .0
         .iter()
-        .filter_map(|event| match *event {
-            Event::PlaySound(_, horizontal, vertical) => Some((horizontal, vertical)),
-            _ => None,
-        })
-        .collect();
-    if played.is_empty() {
+        .any(|event| matches!(event, Event::PlaySound(..)));
+    if !is_played {
         return Ok(());
     }
     let Some(recorded) = input.get("last_channel") else {
@@ -54,15 +53,28 @@ pub(crate) fn apply_sounds(
     let mut volumes = None;
     let limit = number(field_of(input, "max_channels")?)?;
     let face = number(field_of(input, "dist_to_face")?)?;
-    let scale = number(field_of(input, "game_scale")?)?;
+    let mut scale = number(field_of(input, "game_scale")?)?;
     let game = field_of(input, "game")?;
-    let game_horizontal = number(field(game, "position_horizontal")?)?;
-    let game_vertical = number(field(game, "position_vertical")?)?;
+    let mut game_horizontal = number(field(game, "position_horizontal")?)?;
+    let mut game_vertical = number(field(game, "position_vertical")?)?;
     let distance = |horizontal: f64, vertical: f64| {
         pb2_js_number::js_sqrt(horizontal * horizontal + vertical * vertical + face * face)
     };
     let (center_horizontal, center_vertical) = SCREEN_CENTER;
-    for (horizontal, vertical) in played {
+    for event in &events.0 {
+        let (horizontal, vertical) = match *event {
+            Event::ScaleLayers(zoom) => {
+                scale = zoom;
+                continue;
+            }
+            Event::PlaceLayers(placed_horizontal, placed_vertical, _) => {
+                game_horizontal = placed_horizontal;
+                game_vertical = placed_vertical;
+                continue;
+            }
+            Event::PlaySound(_, horizontal, vertical) => (horizontal, vertical),
+            _ => continue,
+        };
         let screen_horizontal = horizontal * scale + game_horizontal - center_horizontal;
         let screen_vertical = vertical * scale + game_vertical - center_vertical;
         volumes = Some((
