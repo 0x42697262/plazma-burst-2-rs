@@ -211,15 +211,7 @@ pub fn heal_gun_applied(
         } else {
             if !patient.dead {
                 world.mens.get_mut(index)?.hea -= DAMAGE_PER_POWER * power;
-                hurt(
-                    state,
-                    &mut world.mens,
-                    &mut world.atoms,
-                    events,
-                    target,
-                    DEFAULT_HURT_POWER,
-                    date_now,
-                )?;
+                hurt(state, world, events, target, DEFAULT_HURT_POWER, date_now)?;
                 if world.mens.get(index)?.hea < SHOCK_DYING_HEALTH {
                     make_dying(state, world, events, target, date_now)?;
                 }

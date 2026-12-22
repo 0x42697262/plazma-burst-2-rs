@@ -547,7 +547,7 @@ fn character(label: &str, recorded: &Value) -> ReplayResult<Player> {
                 "hurt" => character.voice_hurt_lines = lines,
                 "enemy_spotted" => character.voice_enemy_spotted_lines = lines,
                 "enemy_down" => character.voice_enemy_down_lines = lines,
-                "dying" => {}
+                "dying" => character.voice_dying_lines = lines,
                 _ => return Err(format!("{label}: unknown voice list {key}").into()),
             }
         }
@@ -1549,6 +1549,104 @@ fn replay_changed_gun() -> ReplayResult<()> {
     let count = replay_character_callee(19739, pb2_game::weapon::changed_gun)?;
     assert!(count > 0, "no changed_gun snapshots");
     eprintln!("replay_changed_gun: {count} samples");
+    Ok(())
+}
+
+/// `make_dying` of the characters the authored death scenes hurt below
+/// `dying_after`: its argument is the character, loaded into slot 0 of
+/// `mens`. It reads no global; its draw (frame2.js:16688) is taken only
+/// with a dying line, which no sampled character has.
+#[test]
+fn replay_make_dying() -> ReplayResult<()> {
+    let mut count = 0_usize;
+    for sample in samples(16656)? {
+        let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
+        let input = field(&sample, "input")?;
+        let output = field(&sample, "output")?;
+        assert!(
+            object(field(input, "globals")?)?.is_empty(),
+            "{label}: make_dying names a global"
+        );
+        let before = field(input, "args")?.get(0).ok_or("missing character")?;
+        let after = field(output, "args")?.get(0).ok_or("missing character")?;
+        let mut state = State::default();
+        let draws = field(&sample, "draws")?;
+        if !draws.is_null() {
+            state.draws = list(draws, number)?.into();
+        }
+        let mut world = World {
+            mens: vec![character(&label, before)?],
+            ..World::default()
+        };
+        let mut events = Events::default();
+        let date_now = number(field(&sample, "clock")?)?;
+        pb2_game::heal::make_dying(&mut state, &mut world, &mut events, 0.0, date_now)
+            .ok_or_else(|| format!("{label}: the original would throw"))?;
+        assert!(state.draws.is_empty(), "{label} left draws");
+        let player = world.mens.get_mut(0).ok_or("mens")?;
+        let produced = character_json(&label, before, after, player)?;
+        compare(&label, "character", after, &produced);
+        count += 1;
+    }
+    assert!(count > 0, "no make_dying snapshots");
+    eprintln!("replay_make_dying: {count} samples");
+    Ok(())
+}
+
+/// `p_alert` of the authored scenes: a hard landing or a shot alerts the
+/// bots around a point. Its globals are `alert_i5`, `playerstotal`,
+/// `mens`, `alert_tes` and `screen_x`.
+#[test]
+fn replay_p_alert() -> ReplayResult<()> {
+    let mut count = 0_usize;
+    for sample in samples(17934)? {
+        let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
+        let input = field(field(&sample, "input")?, "globals")?;
+        let output = object(field(field(&sample, "output")?, "globals")?)?;
+        let mut state = State::default();
+        let mut world = World::default();
+        for (key, value) in object(input)? {
+            match key.as_str() {
+                "mens" => world.mens = list(value, |recorded| character(&label, recorded))?,
+                "alert_i5" => state.alert_i5 = number_or_undefined(value)?,
+                "alert_tes" => state.alert_tes = number_or_undefined(value)?,
+                "playerstotal" => state.playerstotal = number(value)?,
+                "screen_x" => state.screen_x = number(value)?,
+                _ => return Err(format!("{label}: unknown global {key}").into()),
+            }
+        }
+        let arguments = field(field(&sample, "input")?, "args")?;
+        let horizontal = number(arguments.get(0).ok_or("missing horizontal")?)?;
+        let vertical = number(arguments.get(1).ok_or("missing vertical")?)?;
+        pb2_game::alert::p_alert(&mut state, &mut world, horizontal, vertical)
+            .ok_or_else(|| format!("{label}: the original would throw"))?;
+        for (key, expected) in output {
+            let before = field(input, key)?;
+            let actual = match key.as_str() {
+                "mens" => Value::Array(
+                    expected
+                        .as_array()
+                        .ok_or("mens")?
+                        .iter()
+                        .zip(before.as_array().ok_or("mens")?)
+                        .zip(world.mens.iter_mut())
+                        .map(|((after, recorded), player)| {
+                            character_json(&label, recorded, after, player)
+                        })
+                        .collect::<ReplayResult<_>>()?,
+                ),
+                "alert_i5" => hex_or_undefined(state.alert_i5),
+                "alert_tes" => hex_or_undefined(state.alert_tes),
+                "playerstotal" => hex(state.playerstotal),
+                "screen_x" => hex(state.screen_x),
+                _ => before.clone(),
+            };
+            compare(&label, key, expected, &actual);
+        }
+        count += 1;
+    }
+    assert!(count > 0, "no p_alert snapshots");
+    eprintln!("replay_p_alert: {count} samples");
     Ok(())
 }
 

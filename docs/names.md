@@ -105,7 +105,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$oеeес` | `var_change_prevent_end` | VarChangePreventEnd | frame2.js:38142 | MainTimeline.as:34048 | automatic | — |
 | `$pTсHO` | `cet` | cet | frame2.js:309 | MainTimeline.as:5225 | automatic | — |
 | `$plA0оo` | `interpolated_atom_position` | — | frame2.js:25011 | — | manual | crates/game/src/interpolation.rs:69 |
-| `$pllсTc` | `phys_hit` | PhysHit | frame2.js:24281 | MainTimeline.as:22448 | automatic | crates/game/src/phys_hit.rs:68 |
+| `$pllсTc` | `phys_hit` | PhysHit | frame2.js:24281 | MainTimeline.as:22448 | automatic | crates/game/src/phys_hit.rs:69 |
 | `$pАTIТ` | `exec_trigger` | EXEC_TRIGGER | — | MainTimeline.as:31494 | manual | — |
 | `$pМ1Аe` | `clear_atom_interpolation` | — | frame2.js:25006 | — | manual | crates/game/src/interpolation.rs:59 |
 | `$pМоcT` | `var_change_prevent_start` | VarChangePreventStart | frame2.js:38010 | MainTimeline.as:33954 | automatic | — |
@@ -208,7 +208,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$ср1О0` | `r2` | r2 | frame2.js:28191 | MainTimeline.as:25778 | automatic | — |
 | `$ссссol` | `sync_projectile_create` | — | frame2.js:31576 | — | manual | crates/game/src/projectile.rs:310 |
 | `ChatNewMsg` | `chat_new_msg` | ChatNewMsg | frame2.js:19774 | MainTimeline.as:18273 | automatic | — |
-| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1360 |
+| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1350 |
 | `decode` | `decode` | decode | frame2.js:1158 | MainTimeline.as:5707 | automatic | — |
 | `lib` | `lib` | lib | frame2.js:4370 | MainTimeline.as:7946 | automatic | — |
 | `limit` | `limit` | limit | frame2.js:23599 | MainTimeline.as:21906 | automatic | crates/game/src/physics.rs:5 |

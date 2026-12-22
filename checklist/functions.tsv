@@ -683,7 +683,7 @@ game/scripts/frame2.js	15710	0	15817	$Hерoоe	alerted	names/map.jsonl automati
 game/scripts/frame2.js	15818	0	15838	$НТсclT							
 game/scripts/frame2.js	15839	0	16271	$MрHMрI							
 game/scripts/frame2.js	16273	0	16655	$IHcоТ	hurt_nopain	names/map.jsonl automatic					
-game/scripts/frame2.js	16656	0	16694	$Нес1p	make_dying	names/map.jsonl automatic	crates/game/src/heal.rs::make_dying				
+game/scripts/frame2.js	16656	0	16694	$Нес1p	make_dying	names/map.jsonl automatic	crates/game/src/heal.rs::make_dying		replay_make_dying (2 snapshots)		
 game/scripts/frame2.js	16695	0	16721	$оAAАМТ	make_happy	names/map.jsonl automatic	crates/game/src/alert.rs::make_happy				
 game/scripts/frame2.js	16722	32	16729								
 game/scripts/frame2.js	16729	2	16729								
@@ -703,7 +703,7 @@ game/scripts/frame2.js	17850	0	17867	$АННМlН	turn_bone4	names/map.jsonl aut
 game/scripts/frame2.js	17868	0	17881	$ММеOlI							
 game/scripts/frame2.js	17882	0	17917	$A1IТMe	turn_bone2	names/map.jsonl automatic					
 game/scripts/frame2.js	17918	0	17931	$1еTАIM	turn_bone3	names/map.jsonl automatic					
-game/scripts/frame2.js	17934	0	17954	$TMOср	p_alert	names/map.jsonl automatic	crates/game/src/alert.rs::p_alert		replay_update_fire (22 shots)		
+game/scripts/frame2.js	17934	0	17954	$TMOср	p_alert	names/map.jsonl automatic	crates/game/src/alert.rs::p_alert		replay_update_fire (22 shots), replay_p_alert (34 snapshots)		
 game/scripts/frame2.js	17963	16	17968	$Tо00pр							
 game/scripts/frame2.js	17970	16	18007	$АMMeео							
 game/scripts/frame2.js	18009	16	18017	$TApеoН							

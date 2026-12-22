@@ -592,9 +592,7 @@ fn replay_collision() -> ReplayResult<()> {
             assert!(
                 matches!(
                     event,
-                    Event::HurtNopain(..)
-                        | Event::MakeDying(..)
-                        | Event::SpawnPlayerImmediately(..)
+                    Event::HurtNopain(..) | Event::SpawnPlayerImmediately(..)
                 ),
                 "{label} lacks boundary evidence for {event:?}"
             );
@@ -1285,13 +1283,12 @@ fn compare_world(label: &str, actual: &World, values: &Value) -> ReplayResult<()
     Ok(())
 }
 
-/// Events with recorded outcomes elsewhere, or none at all: sounds, visual
-/// effects and `p_alert`, whose only write in these captures is `alert_i5`
-/// (line 17934 samples, one player).
+/// Events with recorded outcomes elsewhere, or none at all: sounds and
+/// visual effects.
 fn is_replayed_boundary(event: &Event) -> bool {
     matches!(
         event,
-        Event::PlaySound(..) | Event::Effect(..) | Event::FlowAt(..) | Event::PAlert(..)
+        Event::PlaySound(..) | Event::Effect(..) | Event::FlowAt(..)
     )
 }
 
@@ -1300,7 +1297,11 @@ fn is_replayed_boundary(event: &Event) -> bool {
 /// nothing at the random sites of `phys_hit`. A hard landing calls
 /// `hurt_nopain` (frame2.js:16273) and `hurt_my_player`, which are not
 /// translated and write what the sample records: such a sample is counted
-/// and not compared.
+/// and not compared. A hard hit calls `p_alert` (frame2.js:24465), whose
+/// loop over the bots runs up to `playerstotal`; these samples record
+/// neither it nor `p_alert`'s loop globals, and the `p_alert` samples
+/// (17934) of these scenes hold one character, so the loop runs no bot
+/// and `playerstotal` keeps its default.
 #[test]
 fn replay_phys_hit() -> ReplayResult<()> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();

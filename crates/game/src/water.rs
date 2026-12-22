@@ -215,8 +215,7 @@ fn take_damage(
     if state.random()? > HURT_CHANCE {
         hurt(
             state,
-            &mut world.mens,
-            &mut world.atoms,
+            world,
             events,
             player_index,
             DEFAULT_HURT_POWER,

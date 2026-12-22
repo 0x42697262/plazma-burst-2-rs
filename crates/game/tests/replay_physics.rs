@@ -1260,7 +1260,6 @@ fn replay_physics() -> ReplayResult<()> {
                 event,
                 Event::IncBadge(..)
                     | Event::Say(..)
-                    | Event::MakeDying(..)
                     | Event::HurtNopain(..)
                     | Event::SpawnPlayerImmediately(..)
             ) {
@@ -1512,8 +1511,7 @@ fn replay_hurt() -> ReplayResult<()> {
         let mut events = Events::default();
         let result = pb2_game::hurt::hurt(
             &mut state,
-            &mut world.mens,
-            &mut world.atoms,
+            &mut world,
             &mut events,
             player_index,
             power,

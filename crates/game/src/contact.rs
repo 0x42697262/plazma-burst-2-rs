@@ -191,8 +191,6 @@ pub enum Event {
     IncBadge(f64),
     /// Effect origin, effect kind and two effect parameters.
     Effect(f64, f64, f64, f64, f64),
-    /// Point that alerts nearby bots.
-    PAlert(f64, f64),
     /// Barrel index, network sync flag and third flag.
     HurtBarrel(f64, bool, bool),
     /// Atom index and missing projectile owner from the reported message.
@@ -208,8 +206,6 @@ pub enum Event {
     /// in the last 500 ms; it writes only its own time stamp `$pсНoТ`,
     /// which nothing else reads.
     Say(f64, VoiceList, f64),
-    /// Character index, for `make_dying` (frame2.js:16656, owed).
-    MakeDying(f64),
     /// Character index, for `hurt_nopain` (frame2.js:16273, owed), which
     /// breaks limbs whose health ran out.
     HurtNopain(f64),
@@ -392,9 +388,6 @@ impl Events {
         self.0
             .push(Event::Effect(horizontal, vertical, kind, first, second));
     }
-    pub(crate) fn p_alert(&mut self, horizontal: f64, vertical: f64) {
-        self.0.push(Event::PAlert(horizontal, vertical));
-    }
     pub(crate) fn hurt_barrel(&mut self, barrel: f64, sync: bool, third: bool) {
         self.0.push(Event::HurtBarrel(barrel, sync, third));
     }
@@ -417,9 +410,6 @@ impl Events {
     }
     pub(crate) fn hunt_out_of_range(&mut self, hunt: f64) {
         self.0.push(Event::HuntOutOfRange(hunt));
-    }
-    pub(crate) fn make_dying(&mut self, player_index: f64) {
-        self.0.push(Event::MakeDying(player_index));
     }
     pub(crate) fn hurt_nopain(&mut self, player_index: f64) {
         self.0.push(Event::HurtNopain(player_index));
@@ -1609,8 +1599,7 @@ pub fn collision(
                                 }
                                 hurt(
                                     state,
-                                    &mut world.mens,
-                                    &mut world.atoms,
+                                    world,
                                     events,
                                     contact.player_index,
                                     DEFAULT_HURT_POWER,
@@ -1821,8 +1810,7 @@ pub fn collision(
                             }
                             hurt(
                                 state,
-                                &mut world.mens,
-                                &mut world.atoms,
+                                world,
                                 events,
                                 contact.player_index,
                                 DEFAULT_HURT_POWER,

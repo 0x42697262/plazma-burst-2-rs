@@ -140,8 +140,7 @@ fn hurt_character(
 ) -> Option<()> {
     hurt(
         state,
-        &mut world.mens,
-        &mut world.atoms,
+        world,
         events,
         player_index,
         DEFAULT_HURT_POWER,

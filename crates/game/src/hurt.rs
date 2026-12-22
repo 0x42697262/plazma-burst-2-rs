@@ -1,7 +1,8 @@
 //! Pain reaction of a character: the voice line, the jolt of its limbs by
 //! the region last hit, and the hand-over to dying.
-use crate::atom::{Atoms, slot};
+use crate::atom::{Atoms, World, slot};
 use crate::contact::{Events, Player, State, VoiceList};
+use crate::heal::make_dying;
 use pb2_js_number::js_floor;
 
 /// Strength of a hit when the caller passes none.
@@ -88,9 +89,8 @@ fn jolt(state: &State, atoms: &mut Atoms, player: &Player, power: f64) -> Option
 /// throw on a missing character or write outside the atom arrays, or where
 /// a random draw is missing.
 ///
-/// `say`, `spawn_player_immediately`, `effect`, `make_dying` and
-/// `hurt_nopain` are not translated; they are emitted as events in call
-/// order.
+/// `say`, `spawn_player_immediately`, `effect` and `hurt_nopain` are not
+/// translated; they are emitted as events in call order.
 ///
 /// Original: `$оo1pO`, game/scripts/frame2.js:16730–16952
 /// Flash: `Hurt`, `flash/pb2_re34_fla/MainTimeline.as:16421`
@@ -101,8 +101,7 @@ fn jolt(state: &State, atoms: &mut Atoms, player: &Player, power: f64) -> Option
 )]
 pub fn hurt(
     state: &mut State,
-    mens: &mut [Player],
-    atoms: &mut Atoms,
+    world: &mut World,
     events: &mut Events,
     player_index: f64,
     power: f64,
@@ -110,7 +109,7 @@ pub fn hurt(
 ) -> Option<()> {
     let mut power = power;
     let index = slot(player_index)?;
-    let isplayer = mens.get(index)?.isplayer;
+    let isplayer = world.mens.get(index)?.isplayer;
     if !state.mp_mode
         || state.apply_remote_impulses
         || (player_index == state.mp_myid && !state.mp_spectator)
@@ -119,7 +118,7 @@ pub fn hurt(
     } else {
         power = 0.0;
     }
-    let player = mens.get_mut(index)?;
+    let player = world.mens.get_mut(index)?;
     player.regentim = 0.0;
     if player.notspawned {
         events.spawn_player_immediately(player_index);
@@ -137,27 +136,27 @@ pub fn hurt(
                 events.say(player_index, VoiceList::Hurt, line);
             }
         }
-        let player = mens.get(index)?;
-        jolt(state, atoms, player, power)?;
+        let player = world.mens.get(index)?;
+        jolt(state, &mut world.atoms, player, power)?;
         if player.inwater {
             let head = slot(player.b_head_start)?;
             events.effect(
-                *atoms.ax.get(head)?,
-                *atoms.ay.get(head)?,
+                *world.atoms.ax.get(head)?,
+                *world.atoms.ay.get(head)?,
                 WATER_SPLASH_EFFECT,
                 0.0,
                 0.0,
             );
         }
     }
-    let player = mens.get(index)?;
+    let player = world.mens.get(index)?;
     if player.hea < state.dying_after
         && (player_index != state.mp_myid || state.mp_spectator || state.mp_mode || state.pro_bots)
     {
-        events.make_dying(player_index);
+        make_dying(state, world, events, player_index, date_now)?;
     }
     events.hurt_nopain(player_index);
-    let player = mens.get_mut(index)?;
+    let player = world.mens.get_mut(index)?;
     if player.dying {
         player.stability = DYING_STABILITY;
     }

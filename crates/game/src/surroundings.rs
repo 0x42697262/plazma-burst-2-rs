@@ -196,8 +196,7 @@ fn push(
         if state.random()? > 0.95 || damage < 0.0 {
             hurt(
                 state,
-                &mut world.mens,
-                &mut world.atoms,
+                world,
                 events,
                 player_index,
                 DEFAULT_HURT_POWER,

@@ -1062,15 +1062,7 @@ fn crush(
                             if index == player.b_body || index == player.b_toe {
                                 player.hp_body = 0.0;
                                 player.hea = 0.0;
-                                hurt(
-                                    state,
-                                    &mut world.mens,
-                                    &mut world.atoms,
-                                    events,
-                                    owner,
-                                    DEFAULT_HURT_POWER,
-                                    date_now,
-                                )?;
+                                hurt(state, world, events, owner, DEFAULT_HURT_POWER, date_now)?;
                             }
                             let player = world.mens.get(player_index)?;
                             if player.dying || player.dead {
@@ -1079,8 +1071,7 @@ fn crush(
                                     player.hp_legs = 0.0;
                                     hurt(
                                         state,
-                                        &mut world.mens,
-                                        &mut world.atoms,
+                                        world,
                                         events,
                                         owner,
                                         DEFAULT_HURT_POWER,
@@ -1092,8 +1083,7 @@ fn crush(
                                     player.hp_head = 0.0;
                                     hurt(
                                         state,
-                                        &mut world.mens,
-                                        &mut world.atoms,
+                                        world,
                                         events,
                                         owner,
                                         DEFAULT_HURT_POWER,
@@ -1105,8 +1095,7 @@ fn crush(
                                     player.hp_arms = 0.0;
                                     hurt(
                                         state,
-                                        &mut world.mens,
-                                        &mut world.atoms,
+                                        world,
                                         events,
                                         owner,
                                         DEFAULT_HURT_POWER,
@@ -1120,15 +1109,7 @@ fn crush(
                             }
                         } else {
                             if player.pressure == 0.0 {
-                                hurt(
-                                    state,
-                                    &mut world.mens,
-                                    &mut world.atoms,
-                                    events,
-                                    owner,
-                                    DEFAULT_HURT_POWER,
-                                    date_now,
-                                )?;
+                                hurt(state, world, events, owner, DEFAULT_HURT_POWER, date_now)?;
                             }
                             let player = world.mens.get_mut(player_index)?;
                             player.pressure += js_ceil(4.0 * state.gspeed);
