@@ -15,6 +15,7 @@
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, LevelEnd, Player, State};
 use pb2_game::integration::Gun;
+use pb2_game::main_timeline::events::ScreenEvent;
 use pb2_game::map_load::level::Level;
 use pb2_game::respawn::handle_respawn_and_level_end;
 use pb2_game::respawn::level_end::MainFrame;
@@ -120,23 +121,41 @@ fn darkness_stops_at_one() {
 }
 
 /// Once dark, a failed level that became a restart stops the game and
-/// leaves for the loading screen; the frame change is not translated.
+/// leaves for the loading screen, whose frame change builds it (with no
+/// earlier frame change, the previous label is still `'?'`, so `StopGame`
+/// does not run; sound is off, so the looping sounds are not mixed).
 #[test]
 fn a_dark_restart_goes_to_the_loading_screen() {
     let (mut state, mut world, mut level) = shown(1.0);
     world.mens[0].dead = true;
     state.level_end_force = LevelEnd::Restart;
     state.main_timeline_frame = 18.0;
+    state.sound_mix.nonmute = false;
     let (result, events) = run(&mut state, &mut world, &mut level, 0.0);
-    assert_eq!(result, None);
+    assert_eq!(result, Some(()));
     assert!(!state.system_non_stop);
     assert_eq!(state.main_timeline_frame, MainFrame::Loading.frame());
-    assert_eq!(events.0, [Event::LastError("")]);
+    assert_eq!(
+        events.0,
+        [
+            Event::LastError(""),
+            Event::Screen(ScreenEvent::LayersVisible(false)),
+            Event::Screen(ScreenEvent::CreateLoadingScreen),
+            Event::Screen(ScreenEvent::StageScaleShowAll),
+            Event::Screen(ScreenEvent::StageAlignDefault),
+            Event::Screen(ScreenEvent::HideLevelTitle),
+            Event::Screen(ScreenEvent::RewindLevelTitle),
+            Event::Screen(ScreenEvent::StageQualityHigh),
+            Event::LastError(""),
+            Event::Screen(ScreenEvent::CursorTextVisible(false)),
+        ]
+    );
     assert_eq!(state.respawn.respawn_logic_last_addr, 16.0);
 }
 
 /// An exit in single player stops the talker, clears the time spent and
-/// leaves for the campaign; the page call is never made.
+/// leaves for the campaign, whose screen is not translated; the page call
+/// is never made.
 #[test]
 fn a_dark_exit_goes_to_the_campaign() {
     let (mut state, mut world, mut level) = shown(1.0);
@@ -147,7 +166,14 @@ fn a_dark_exit_goes_to_the_campaign() {
     assert_eq!(result, None);
     assert_eq!(state.fun_time_spend, 0.0);
     assert_eq!(state.main_timeline_frame, MainFrame::Campaign.frame());
-    assert_eq!(events.0, [Event::StopTalker, Event::LastError("")]);
+    assert_eq!(
+        events.0,
+        [
+            Event::StopTalker,
+            Event::LastError(""),
+            Event::Screen(ScreenEvent::LayersVisible(false)),
+        ]
+    );
     assert_eq!(state.respawn.respawn_logic_last_addr, 15.0);
 }
 

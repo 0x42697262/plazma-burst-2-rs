@@ -694,6 +694,9 @@ pub enum Event {
     /// report `$АсM10` (frame2.js:41000–41029); only the network reads
     /// the report.
     AprilRayDamage(f64, f64, f64),
+    /// What the main timeline's frame change shows, plays or asks of the
+    /// page (game/scripts/flash.js:3423–3559 and its callees).
+    Screen(crate::main_timeline::events::ScreenEvent),
 }
 
 /// Output log retained by the caller across contacts.
@@ -1908,6 +1911,8 @@ pub struct State {
     pub hit_sound: crate::hit_sound::HitSounds,
     /// The globals of the frame's last statements.
     pub frame_close: crate::frame_close::FrameClose,
+    /// The globals of the main timeline's frame change and its callees.
+    pub main_timeline: crate::main_timeline::MainTimeline,
 }
 
 /// A shield grenade's fields that an explosion reads.

@@ -77,6 +77,11 @@ const WIND_BOUNDS: (f64, f64) = (1.0, 0.0);
 /// Original: literals, game/scripts/frame2.js:2417–2418
 const VOLUMES: (f64, f64) = (0.5, 0.5);
 
+/// `CUSTOM_MUSIC_VOLUME` where it is declared.
+///
+/// Original: literal, game/scripts/frame2.js:2419–2419
+const CUSTOM_MUSIC_VOLUME: f64 = 0.5;
+
 /// A channel's `volume` at the function's end.
 ///
 /// Original: literals in `$рTоОc`, game/scripts/frame2.js:43516–43520
@@ -208,6 +213,14 @@ pub struct SoundMix {
     pub wind_base: f64,
     /// `$0HНTI`: when the menu song last started, never declared.
     pub main_song_started: Option<f64>,
+    /// `vol2.volume` (`$ОАМoo`, `new SoundTransform(music_volume)` at
+    /// 3616), the music's transform; sound only.
+    pub vol2_volume: f64,
+    /// `vol2_custom.volume` (`$eАolА`, `new
+    /// SoundTransform(CUSTOM_MUSIC_VOLUME)` at 3617); sound only.
+    pub vol2_custom_volume: f64,
+    /// The setting `CUSTOM_MUSIC_VOLUME`, 0.5 (2419).
+    pub custom_music_volume: f64,
 }
 
 impl Default for SoundMix {
@@ -238,6 +251,9 @@ impl Default for SoundMix {
             no_wind: false,
             wind_base: 0.0,
             main_song_started: None,
+            vol2_volume: music_volume,
+            vol2_custom_volume: CUSTOM_MUSIC_VOLUME,
+            custom_music_volume: CUSTOM_MUSIC_VOLUME,
         }
     }
 }

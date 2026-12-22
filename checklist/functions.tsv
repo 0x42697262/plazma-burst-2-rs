@@ -341,8 +341,8 @@ game/scripts/frame1.js	957	0	963	$Hlcс0
 game/scripts/frame1.js	969	0	1049	$Mрерp							
 game/scripts/frame1.js	1062	46	1069								
 game/scripts/frame1.js	1071	46	1074								
-game/scripts/frame17.js	2	0	46	StartLoadingScreen							
-game/scripts/frame17.js	31	11	39								
+game/scripts/frame17.js	2	0	46	StartLoadingScreen			crates/game/src/main_timeline/screens.rs::start_loading_screen				
+game/scripts/frame17.js	31	11	39				crates/game/src/main_timeline/screens.rs::start_level_after_loading				
 game/scripts/frame18.js	11	0	1773	StartGame							
 game/scripts/frame18.js	442	48	483								
 game/scripts/frame18.js	485	53	486								
@@ -436,7 +436,7 @@ game/scripts/frame18.js	1682	39	1714
 game/scripts/frame18.js	1698	11	1702								
 game/scripts/frame18.js	1715	46	1720								
 game/scripts/frame18.js	1757	11	1767								
-game/scripts/frame18.js	1775	0	1794	StopGame							
+game/scripts/frame18.js	1775	0	1794	StopGame			crates/game/src/main_timeline/stop_game.rs::stop_game				
 game/scripts/frame2.js	44	0	95	$AHТрА							
 game/scripts/frame2.js	96	0	300	$сIHHA							
 game/scripts/frame2.js	130	0	139	$HO1Ае							
@@ -471,7 +471,7 @@ game/scripts/frame2.js	874	0	978	$IАМе0	custom_song_play	names/map.jsonl auto
 game/scripts/frame2.js	882	0	976	$IМсоо							
 game/scripts/frame2.js	948	0	961	$МНTеI							
 game/scripts/frame2.js	979	0	992	$ОcoеM							
-game/scripts/frame2.js	1007	0	1027	$coОlp							
+game/scripts/frame2.js	1007	0	1027	$coОlp	drop_game_timer	names/map.jsonl manual	crates/game/src/main_timeline/stop_game.rs::drop_game_timer				
 game/scripts/frame2.js	1028	0	1041	$НОHAM							
 game/scripts/frame2.js	1043	0	1052	$ooloе	unlag_fps	names/map.jsonl automatic					
 game/scripts/frame2.js	1054	0	1065	$0Оо1р	on_enter_frame_alt	names/map.jsonl automatic					
@@ -542,7 +542,7 @@ game/scripts/frame2.js	3723	0	3765	$Аоео0	play_sound_full	names/map.jsonl au
 game/scripts/frame2.js	3767	0	3776	$M1ММH							
 game/scripts/frame2.js	3785	0	3789	$сOoНН	no_mouse	names/map.jsonl automatic					
 game/scripts/frame2.js	3791	0	3794	$Нclcс	no_mouse2	names/map.jsonl automatic					
-game/scripts/frame2.js	3808	0	3811	mouseMoveHandler	mouse_move_handler	names/map.jsonl automatic					
+game/scripts/frame2.js	3808	0	3811	mouseMoveHandler	mouse_move_handler	names/map.jsonl automatic	crates/game/src/main_timeline/mod.rs::mouse_move_handler				
 game/scripts/frame2.js	3857	0	3869	$А0llo							
 game/scripts/frame2.js	3871	0	3874	$АHAАp							
 game/scripts/frame2.js	3876	41	3933								
@@ -579,7 +579,7 @@ game/scripts/frame2.js	5455	0	5496	$0oрIp
 game/scripts/frame2.js	5457	0	5467	$pТlco							
 game/scripts/frame2.js	5468	0	5478	exitFullscreen							
 game/scripts/frame2.js	5479	0	5481	$cНTOТ							
-game/scripts/frame2.js	5497	0	5510	$MМc1Т							
+game/scripts/frame2.js	5497	0	5510	$MМc1Т	update_pointer_lock	names/map.jsonl manual	crates/game/src/main_timeline/stop_game.rs::update_pointer_lock				
 game/scripts/frame2.js	5512	33	5533								
 game/scripts/frame2.js	5535	0	5637	$HI1OH	get_fps	names/map.jsonl automatic	crates/game/src/fps.rs::get_fps		replay_get_fps (24 snapshots, 12 of them with mp_fps 5 after the local player died)		
 game/scripts/frame2.js	5651	0	5684	$oАlМН							
@@ -856,7 +856,7 @@ game/scripts/frame2.js	43641	0	43644	$TНoIА	set_hint	names/map.jsonl automatic
 game/scripts/frame2.js	43646	0	43688	$рITАM	replace_with_variables	names/map.jsonl automatic					
 game/scripts/frame2.js	43689	0	43716	$TОIAM							
 game/scripts/frame2.js	43718	0	43767	$оеIТМ	dialog_say	names/map.jsonl automatic					
-game/scripts/frame2.js	43769	0	43777	$eНеlе	reset_vol	names/map.jsonl automatic					
+game/scripts/frame2.js	43769	0	43777	$eНеlе	reset_vol	names/map.jsonl automatic	crates/game/src/main_timeline/screens.rs::reset_vol				
 game/scripts/frame2.js	43862	0	44121	$НМoОАM	exp_changed	names/map.jsonl automatic					
 game/scripts/frame2.js	43927	0	43936	$ОоpOoO							
 game/scripts/frame2.js	43937	0	43940	$1HH1оH							
@@ -3061,7 +3061,7 @@ game/scripts/screens/Confirm.js	126	166	126	action
 game/scripts/screens/Confirm.js	129	19	129								
 game/scripts/screens/Confirm.js	131	12	143	$ТTTсH1							
 game/scripts/screens/Confirm.js	142	19	142								
-game/scripts/screens/Credits.js	181	24	503	CreateCreditsScreen							
+game/scripts/screens/Credits.js	181	24	503	CreateCreditsScreen			crates/game/src/main_timeline/screens.rs::create_credits_screen				
 game/scripts/screens/Credits.js	292	15	312								
 game/scripts/screens/Credits.js	355	15	375								
 game/scripts/screens/Credits.js	383	12	387	$cН1eМc							
@@ -3154,7 +3154,7 @@ game/scripts/screens/GameScene.js	383	7	399	action
 game/scripts/screens/GameScene.js	423	7	435	action							
 game/scripts/screens/GameScene.js	609	34	619	context2d_prerender_callback							
 game/scripts/screens/GameScene.js	674	40	690	onFrameChanged							
-game/scripts/screens/GameScene.js	867	11	921	$сОplp							
+game/scripts/screens/GameScene.js	867	11	921	$сОplp			crates/game/src/main_timeline/stop_game.rs::dispose_game_screen				
 game/scripts/screens/GameScene.js	925	12	1039	$plО0H1							
 game/scripts/screens/GameScene.js	1044	12	1055	$AM0е01							
 game/scripts/screens/GameScene.js	1057	11	1234	$ТНООH							
@@ -3312,9 +3312,9 @@ game/scripts/screens/Menu.js	848	7	947	$еоOTН
 game/scripts/screens/Menu.js	1003	0	1020	$MMH0рА							
 game/scripts/screens/Menu.js	1022	8	1052	$AHO1O1							
 game/scripts/screens/Menu.js	1046	19	1051								
-game/scripts/screens/MissionFailed.js	7	30	51	CreateMissionFailedScreen							
+game/scripts/screens/MissionFailed.js	7	30	51	CreateMissionFailedScreen			crates/game/src/main_timeline/screens.rs::create_mission_failed_screen				
 game/scripts/screens/MissionFailed.js	53	31	56	DisposeMissionFailedScreen							
-game/scripts/screens/MissionFailed.js	59	8	332	$HI1еoI							
+game/scripts/screens/MissionFailed.js	59	8	332	$HI1еoI			crates/game/src/main_timeline/screens.rs::show_mission_failed				
 game/scripts/screens/MissionFailed.js	89	42	96								
 game/scripts/screens/MissionFailed.js	98	47	99								
 game/scripts/screens/MissionFailed.js	101	47	102								
@@ -3680,7 +3680,7 @@ game/scripts/ui.js	478	5	481	y
 game/scripts/ui.js	484	9	488	alpha							
 game/scripts/ui.js	489	9	493	alpha							
 game/scripts/ui.js	494	16	500	currentLabel							
-game/scripts/ui.js	501	12	528	gotoAndStop							
+game/scripts/ui.js	501	12	528	gotoAndStop			crates/game/src/main_timeline/screens.rs::cursor_go_to_and_stop				branch only: else 8; at ui.js:511, which leaves f a string for a label other than loading and gaming; every caller passes one of those or a number (frame2.js:3798, 3889, 3893; frame17.js:24; frame18.js:343; MissionFailed.js:94; ui.js:531, 548), so CursorFrame has no such variant
 game/scripts/ui.js	529	12	533	gotoAndPlay							
 game/scripts/ui.js	534	16	537	currentFrame							
 game/scripts/ui.js	538	16	538	visible							

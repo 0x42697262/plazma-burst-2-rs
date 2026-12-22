@@ -169,8 +169,9 @@ pub struct Respawn {
 /// - the respawn model `"v2"` of a multiplayer match, its server queue
 ///   request and the search for a respawn point in its answer
 ///   (frame2.js:42274–42724), in [`crate::respawn::search::respawn`];
-/// - the frame change of the main timeline that each level end calls
-///   (`stage._onFrameChanged`, game/scripts/flash.js:3423–3538), in
+/// - in the frame change of the main timeline that each level end calls
+///   (`stage._onFrameChanged`, game/scripts/flash.js:3423–3559), the
+///   screens of the campaign and the multiplayer lobby, in
 ///   [`crate::respawn::level_end::goto_and_stop`];
 /// - a remembered respawn point of the model `"v2"` (frame2.js:42832),
 ///   in [`crate::respawn::respawn_at::respawn_at`].
@@ -264,7 +265,7 @@ fn darken(
                 }
             } else {
                 mark(state, 9);
-                crate::respawn::level_end::end_level(state, events)?;
+                crate::respawn::level_end::end_level(state, world, level, events, clock)?;
             };
         }
     }

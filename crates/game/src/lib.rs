@@ -256,6 +256,8 @@ pub mod hit_sound;
 #[cfg(feature = "physics")]
 pub mod frame_close;
 #[cfg(feature = "physics")]
+pub mod main_timeline;
+#[cfg(feature = "physics")]
 pub mod respawn;
 pub mod script_text;
 
