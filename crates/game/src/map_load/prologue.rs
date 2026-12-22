@@ -115,20 +115,25 @@ pub(crate) fn parse(level: &Level) -> Result<Vec<XmlElement>, LoadError> {
 }
 
 /// The blood overlays `pb0` to `pb4`: their frames and visibility, with
-/// the global `i4` as the loop variable.
+/// the global `i4` as the loop variable. `has_blood_overlays` is whether
+/// `stage.pb0` exists, `psychoblood_mode` the blood mode.
 ///
 /// Original: `$HAoТAl`, game/scripts/frame2.js:20532–20566
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
-fn reset_blood_overlays(state: &mut State, input: &LoadInput) {
-    if !input.has_blood_overlays {
+pub(crate) fn reset_blood_overlays(
+    state: &mut State,
+    has_blood_overlays: bool,
+    psychoblood_mode: f64,
+) {
+    if !has_blood_overlays {
         return;
     }
-    if input.psychoblood_mode == 1.0 || input.psychoblood_mode == 3.0 {
+    if psychoblood_mode == 1.0 || psychoblood_mode == 3.0 {
         state.i4 = 0.0;
         while state.i4 < 4.0 {
             state.i4 += 1.0;
         }
-    } else if input.psychoblood_mode == 2.0 {
+    } else if psychoblood_mode == 2.0 {
         state.i4 = 0.0;
         while state.i4 < 5.0 {
             state.i4 += 1.0;
@@ -147,7 +152,7 @@ pub(crate) fn prepare(
     date_now: &mut dyn FnMut() -> f64,
     events: &mut Vec<MapEvent>,
 ) -> f64 {
-    reset_blood_overlays(state, input);
+    reset_blood_overlays(state, input.has_blood_overlays, input.psychoblood_mode);
     events.push(MapEvent::BloodOverlaysReset);
     state.boxestotal = 0.0;
     state.doorstotal = 0.0;

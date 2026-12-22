@@ -193,6 +193,76 @@ pub struct Vehicle {
     pub idd: f64,
     /// Most health, `hmax`.
     pub hmax: f64,
+    /// Gun index of the first gun, `wep0` (`$рeО0pA`), `-1` for none:
+    /// the gun of kinds 0, 1, 4 and 7 and the first of the box (kind 3).
+    pub wep0: f64,
+    /// The driver's gun when it got in, `lastgun` (`$pОMTOo`), given back
+    /// when it gets out (frame2.js:14760, 14808).
+    pub lastgun: f64,
+    /// Frame of the vehicle's clip, `currentFrame`: `gotoAndStop` of the
+    /// kinds sets it; the box (kind 3) reads it (frame2.js:39675).
+    pub current_frame: f64,
+    /// Opacity of the vehicle's clip, `alpha`: a dead walker fades and is
+    /// removed below 0.3 (frame2.js:39086–39091).
+    pub alpha: f64,
+    /// Ticks since a walker died, `deadtim` (`$ОрОAA`), counted by 10 per
+    /// tick (frame2.js:39031, 39105).
+    pub deadtim: f64,
+    /// Phase of a walker's stride, `move_state` (`$1АНlAс`).
+    pub move_state: f64,
+    /// Height of a walker's stride, `move_height` (`$opсТcр`).
+    pub move_height: f64,
+    /// Height of a walker's body above its feet, `corpse_h` (`$o1oМеH`).
+    pub corpse_h: f64,
+    /// Phase of a walker's first step sound, `jump_state` (`$сMpОoo`).
+    pub jump_state: f64,
+    /// Phase of a walker's second step sound, `jump_state2` (`$IсНIeе`).
+    pub jump_state2: f64,
+    /// Constraint of a walker that lengthens to 70 when it dies,
+    /// `ch_cross2` (`$роеpрН`).
+    pub ch_cross2: f64,
+    /// Constraints of a walker's legs, `ch_leg1upper` (`$cpAАр`),
+    /// `ch_leg1lower` (`$HeрoI1`), `ch_leg2upper` (`$l0ТMМ1`) and
+    /// `ch_leg2lower` (`$ое0ОlМ`), in this order.
+    pub ch_legs: [f64; 4],
+    /// Corner atoms of the capsule (kind 2) and of the box (kind 3):
+    /// `b_lt` (`$oIHАHc`), `b_rt` (`$Арс0ce`), `b_lb` (`$МрII1А`) and
+    /// `b_rb` (`$TоТpAе`), in this order; `None` once a dead box sets
+    /// them to `undefined` (frame2.js:39541–39544).
+    pub corners: [Option<f64>; 4],
+    /// Second corner atoms of the capsule: `b_lt2` (`$оOО1HТ`), `b_rt2`
+    /// (`$00АoOН`), `b_lb2` (`$oОTТTp`) and `b_rb2` (`$ОOAT0l`), in this
+    /// order.
+    pub corners2: [f64; 4],
+    /// Constraints `ch_t0` to `ch_t7` of the capsule, which break when it
+    /// dies (frame2.js:39383–39391).
+    pub ch_t: [f64; 8],
+    /// The box's `b_c` holds `undefined` (frame2.js:39540): set when a
+    /// dead box disposes its atoms, after which [`Vehicle::b_c`] names no
+    /// atom.
+    pub b_c_undefined: bool,
+    /// Gun index of the box's second gun, `wep1` (`$АoОcIT`), `-1` for
+    /// none.
+    pub wep1: f64,
+    /// Gun index of the box's third gun, `wep2` (`$TОpHер`), `-1` for
+    /// none.
+    pub wep2: f64,
+    /// Ticks the box still grabs guns, `grabtim` (`$AMeeре`).
+    pub grabtim: f64,
+    /// Number of debris clips of the box, the property `$Т1cоO1`.
+    pub debris_count: f64,
+    /// The box's debris clips `g0`, `g1`, … (`"g"+n2`), by number.
+    pub debris: Vec<BarrelClip>,
+    /// The box's debris atoms `b_g0`, `b_g1`, … (`"b_g"+n2`), by number;
+    /// `None` while `undefined`.
+    pub debris_atoms: Vec<Option<f64>>,
+    /// The rope's atoms `b_c0` and `b_c4` to `b_c9` (`"b_c"+n`); `b_c1`
+    /// to `b_c3` are [`Vehicle::b_c1`] to [`Vehicle::b_c3`].
+    pub rope_atoms: [f64; 7],
+    /// Where along the rope its holder hangs, the property `$ОI0eOО`:
+    /// the number of the rope atom it grabbed, then a fraction between
+    /// 0.5 and 8 (frame2.js:39959, 40029).
+    pub grab_position: f64,
 }
 
 /// Projectile fields accessed by atom contact.

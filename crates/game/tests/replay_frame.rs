@@ -1500,6 +1500,7 @@ fn replay_vehicles() -> ReplayResult<()> {
             &mut replayed.events,
             &mut replayed.locals,
             time,
+            &mut || clock(),
         )
     })?;
     assert!(count > 0, "no samples");

@@ -481,6 +481,15 @@ pub struct EffectClip {
     pub text: Option<String>,
     /// Alpha of a spawn text's text.
     pub text_alpha: f64,
+    /// `visible`: `true` for a new clip; only `$АAp0O` (frame2.js:32994)
+    /// hides it, as the slot is emptied.
+    pub visible: bool,
+    /// `currentFrame`: 1 for a new clip and after `gotoAndStop(1)` or
+    /// `gotoAndPlay(1)` (game/scripts/flash.js:676, 990–1011).
+    pub current_frame: f64,
+    /// The child clip `expl` (`$pOТоАp`) exists inside the clip: no code
+    /// sets `expl`, so `false`.
+    pub has_expl: bool,
 }
 
 impl EffectClip {
@@ -511,6 +520,9 @@ impl EffectClip {
             attached: None,
             text: None,
             text_alpha: 1.0,
+            visible: true,
+            current_frame: 1.0,
+            has_expl: false,
         }
     }
 }
@@ -574,7 +586,7 @@ fn is_kept(state: &State) -> bool {
 /// where the slot holds no clip, on which the original throws.
 ///
 /// Original: `$рНе01`, game/scripts/frame2.js:32986–32993
-fn release_effect(state: &mut State, events: &mut Events, index: f64) -> Option<()> {
+pub(crate) fn release_effect(state: &mut State, events: &mut Events, index: f64) -> Option<()> {
     let taken = state.ef.get_mut(slot(index)?)?;
     taken.take()?;
     events.push(Event::RemoveEffect(index));

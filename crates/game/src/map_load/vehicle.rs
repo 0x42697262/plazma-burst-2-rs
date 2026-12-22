@@ -103,6 +103,7 @@ pub(crate) fn create_vehicle(
         b_p1: f64::NAN,
         b_p2: f64::NAN,
         b_p3: f64::NAN,
+        ..Vehicle::default()
     };
     for (untranslated, line) in UNTRANSLATED_KINDS {
         if kind == untranslated {

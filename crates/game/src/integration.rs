@@ -108,6 +108,11 @@ pub struct Gun {
     /// set and every other property reads `undefined`. The loops over the
     /// guns test `io` first (for example 4959, 27574, 40525).
     pub is_plain_object: bool,
+    /// Length of the gun from its grip to its muzzle atom, `len2`
+    /// (`$eHоНс`): set by the gun's class and read by the constructor
+    /// (frame2.js:9102, 9126) and by the vehicles that aim it
+    /// (38810–39766).
+    pub len2: f64,
 }
 
 /// Fields of a gun read and written by the gun loop of `onEnterFrame`
