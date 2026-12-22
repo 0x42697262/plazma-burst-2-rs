@@ -9,6 +9,7 @@
 use crate::alert::alerted;
 use crate::atom::{World, element, slot};
 use crate::contact::{Events, Player, State, js_max, js_min};
+use crate::effect::show_cinetic_effect;
 use crate::line_trace::trace_line;
 use crate::physics::{dist2_d, vector_dist2_d};
 use crate::script_value::{ScriptValue, read, write};
@@ -107,11 +108,6 @@ const ON_FOOT: f64 = -1.0;
 ///
 /// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37198–37198
 const EFFECT_CHANCE: f64 = 0.3;
-
-/// Effect kind at the atom and at the arm.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37200–37201
-const PULL_EFFECT: f64 = 13.0;
 
 /// `picken_by` of a gun nobody holds, and `curwea` of empty hands.
 ///
@@ -251,20 +247,11 @@ fn pull(state: &mut State, world: &mut World, events: &mut Events, held: f64) ->
     if state.random()? < EFFECT_CHANCE * speed {
         let arm = character(state, world)?.b_arm2;
         let atoms = &world.atoms;
-        events.effect(
-            element(&atoms.ax, held)?,
-            element(&atoms.ay, held)?,
-            PULL_EFFECT,
-            0.0,
-            0.0,
-        );
-        events.effect(
-            element(&atoms.ax, arm)?,
-            element(&atoms.ay, arm)?,
-            PULL_EFFECT,
-            0.0,
-            0.0,
-        );
+        let (held_horizontal, held_vertical) =
+            (element(&atoms.ax, held)?, element(&atoms.ay, held)?);
+        let (arm_horizontal, arm_vertical) = (element(&atoms.ax, arm)?, element(&atoms.ay, arm)?);
+        show_cinetic_effect(state, events, held_horizontal, held_vertical)?;
+        show_cinetic_effect(state, events, arm_horizontal, arm_vertical)?;
     }
     write(&mut world.atoms.aio, held, ScriptValue::Boolean(true))?;
     *atom(&mut world.atoms.atim, held)? = 0.0;

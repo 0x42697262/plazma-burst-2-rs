@@ -153,10 +153,14 @@ fn the_kinetic_pull_moves_an_enemy_and_alerts_it() {
     enemy.stand = false;
     enemy.isplayer = false;
     let mut world = world(vec![mover, enemy]);
-    let mut state = state(&[0.1]);
+    let mut state = state(&[0.1, 0.5]);
     state.key_kinetic = true;
     state.kinetic_through_walls = true;
     state.cinetic_target = 8.0;
+    state.game_scale = 1.0;
+    state.screen_x = 800.0;
+    state.screen_y = 400.0;
+    state.game_horizontal = -400.0;
     let mut expected = world.clone();
     turn(
         &state,
@@ -194,6 +198,10 @@ fn the_kinetic_pull_moves_an_enemy_and_alerts_it() {
     assert_eq!(world.atoms.aio[8], ScriptValue::Boolean(true));
     assert_eq!(world.atoms.atim[8], 0.0);
     assert_eq!(state.cinetic_target, 8.0);
+    assert!(
+        !state.ok2,
+        "the arm's spark is off the screen, the atom's drew 0.5"
+    );
     assert_eq!(
         events.0,
         vec![
