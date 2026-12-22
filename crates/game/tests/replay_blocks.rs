@@ -791,6 +791,9 @@ fn replay_prepare_shot() -> ReplayResult<()> {
                     Some(Subject::Barrel(_)) => {
                         return Err(format!("{label}: mc2 became a barrel").into());
                     }
+                    Some(Subject::Vehicle(_)) => {
+                        return Err(format!("{label}: mc2 became a vehicle").into());
+                    }
                     None => input.get("mc2").cloned().unwrap_or(Value::Null),
                 },
                 "guns" => Value::Array(
@@ -1440,6 +1443,9 @@ fn replay_control_bot() -> ReplayResult<()> {
                         )?,
                         Some(Subject::Barrel(_)) => {
                             return Err(format!("{label}: mc2 became a barrel").into());
+                        }
+                        Some(Subject::Vehicle(_)) => {
+                            return Err(format!("{label}: mc2 became a vehicle").into());
                         }
                         None => before.clone(),
                     },
@@ -3239,6 +3245,9 @@ fn replay_world_sample(
                         expected,
                         barrel_slots(world.barrels.get_mut(barrel).ok_or("barrel")?),
                     )?,
+                    Some(Subject::Vehicle(_)) => {
+                        return Err(format!("{label}: mc2 became a vehicle").into());
+                    }
                     None => before.clone(),
                 },
                 "barrels" => {
@@ -3253,6 +3262,7 @@ fn replay_world_sample(
                 )?,
                 "doors" => Value::Array(state.doors.iter().map(door_json).collect()),
                 "last_channel" => sound.map_or_else(|| before.clone(), |sound| hex(sound.channel)),
+                "s_channel" => sound_channels(before, expected, &events),
                 "smod" => sound.map_or_else(
                     || before.clone(),
                     |sound| hex_or_undefined(sound.right_volume),
@@ -3392,6 +3402,22 @@ fn sound_after(input: &Value, events: &Events) -> ReplayResult<Option<SoundGloba
         }
     }
     Ok(Some(sound))
+}
+
+/// The sound channels `s_channel` after the block: a channel that plays
+/// a sound of the block's [`Event::PlaySound`] events gains the handlers
+/// of the audio player, which only the sound functions read, so with a
+/// sound played the recorded channels are taken; otherwise they keep
+/// their value.
+fn sound_channels(before: &Value, expected: &Value, events: &Events) -> Value {
+    let is_played = events
+        .0
+        .iter()
+        .any(|event| matches!(event, Event::PlaySound(..)));
+    if is_played {
+        return expected.clone();
+    }
+    before.clone()
 }
 
 /// Health bar frame while a damage over time effect runs

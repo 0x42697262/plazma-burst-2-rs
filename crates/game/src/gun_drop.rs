@@ -116,7 +116,7 @@ pub fn prepare_shot(
 fn may_drop(state: &State, world: &World, mover: &Player) -> Option<bool> {
     let subject_is_player = match state.mc2? {
         Subject::Character(other) => world.mens.get(other)?.isplayer,
-        Subject::Gun(_) | Subject::Barrel(_) => false,
+        Subject::Gun(_) | Subject::Barrel(_) | Subject::Vehicle(_) => false,
     };
     if !subject_is_player {
         return Some(true);
@@ -140,8 +140,8 @@ fn drop_gun(
     let mover = character(state, world)?;
     let gun_slot = slot(mover.curwea)?;
     state.mc2 = Some(Subject::Gun(gun_slot));
-    let gun = world.guns.get_mut(gun_slot)?;
-    gun.picken_by = -1.0;
+    crate::gun_pickup::set_picken_by(state, world, events, gun_slot, -1.0)?;
+    let gun = world.guns.get(gun_slot)?;
     let (first, second, gun_id) = (gun.b_p1, gun.b_p2, gun.idd);
     if index == state.mp_myid && state.key_grab {
         ignore_gun_pick_temp(state, gun_slot, date_now);

@@ -286,5 +286,29 @@
   },
   "frame2.js:15554:15": {
     "translated": "crates/game/src/vehicle.rs::drop_riders"
+  },
+  "frame2.js:15018:0": {
+    "translated": "crates/game/src/gun_pickup.rs::pick_up_gun",
+    "function_checked": "replay_guns (81 snapshots of the gun loop; 3 pickups, 2 by the player and 1 by a bot)"
+  },
+  "frame2.js:8269:0": {
+    "translated": "crates/game/src/gun_pickup.rs::destroy_gun",
+    "function_checked": "gun_callees::destroy_gun_disposes_of_its_atoms (hand-built; no captured gun fades out)"
+  },
+  "frame2.js:2207:0": {
+    "translated": "crates/game/src/gun_pickup.rs::ignore_gun_pick_temp_can_i",
+    "function_checked": "gun_callees::a_dropped_gun_waits_a_second (hand-built; no captured scene picks up a dropped gun)"
+  },
+  "frame2.js:9062:14": {
+    "translated": "crates/game/src/gun_pickup.rs::place_from_atoms",
+    "function_checked": "replay_guns (81 snapshots of the gun loop)"
+  },
+  "frame2.js:9077:15": {
+    "translated": "crates/game/src/gun_pickup.rs::finish_reload",
+    "function_checked": "replay_guns (1 reload), gun_callees::finish_reload_runs_the_looped_script (hand-built)"
+  },
+  "frame2.js:8868:0": {
+    "translated": "crates/game/src/gun_pickup.rs::set_picken_by",
+    "function_checked": "gun_callees::picken_by_moves_the_ownership (hand-built; the setter's closure is not recorded)"
   }
 }

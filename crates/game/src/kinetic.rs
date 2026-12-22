@@ -276,7 +276,7 @@ fn pull(state: &mut State, world: &mut World, events: &mut Events, held: f64) ->
     if !read(&world.atoms.aactive, held).strictly_equals_number(STATIC_ATOM) {
         let owner = element(&world.atoms.aof, held)?;
         if owner >= state.owner_base_guns && owner < state.owner_base_guns + state.owner_range {
-            take_gun(state, world, owner - state.owner_base_guns)?;
+            take_gun(state, world, events, owner - state.owner_base_guns)?;
         }
     }
     if !state.key_kinetic {
@@ -368,7 +368,12 @@ fn speed_difference(state: &State, world: &World, held: f64) -> Option<f64> {
     clippy::float_cmp,
     reason = "Keep the original nested tests and exact comparisons"
 )]
-fn take_gun(state: &mut State, world: &mut World, gun_index: f64) -> Option<()> {
+fn take_gun(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    gun_index: f64,
+) -> Option<()> {
     let gun = world.guns.get(slot(gun_index)?)?;
     if gun.picken_by != NOBODY {
         state.ok = true;
@@ -383,7 +388,13 @@ fn take_gun(state: &mut State, world: &mut World, gun_index: f64) -> Option<()> 
                         if holding.curwea == gun_index {
                             holding.curwea = NOBODY;
                         }
-                        world.guns.get_mut(slot(gun_index)?)?.picken_by = NOBODY;
+                        crate::gun_pickup::set_picken_by(
+                            state,
+                            world,
+                            events,
+                            slot(gun_index)?,
+                            NOBODY,
+                        )?;
                         state.ok = false;
                     }
                 }

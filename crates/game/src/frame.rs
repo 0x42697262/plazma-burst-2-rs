@@ -100,6 +100,9 @@ pub struct FrameLocals {
     pub ledge_move_vertical: Option<f64>,
     /// A ledge's speed along its door, `$cТеМM` (40174).
     pub ledge_speed: Option<f64>,
+    /// Whether an unheld gun of a multiplayer match may be made anew,
+    /// `$AH0cоI` (`var` at 40539).
+    pub allow_reload: Option<bool>,
 }
 
 /// What the frame reads from the page besides the game state.
@@ -129,7 +132,11 @@ pub struct FrameInput {
 /// - in the vehicle loop ([`crate::vehicle::update_vehicles`]), the health
 ///   fix of multiplayer, 38768–38774, and the kinds other than the ledge,
 ///   38776–40147;
-/// - the rest of the frame after the vehicle loop, 40525–42074;
+/// - in the gun loop ([`crate::gun_loop::update_guns`]), the remaking of
+///   an unheld gun in a multiplayer app (`$еАеО1`, 8574–9134), a gun's
+///   `onreload` trigger, a gun hung on the body, and the gun frame
+///   scripts of [`crate::gun_frame`] not translated;
+/// - the rest of the frame after the gun loop, 41073–42074;
 /// - `handle_respawn_and_level_end` (`$АрH0рс`, 42163–43096), called at
 ///   42083.
 ///
@@ -230,8 +237,8 @@ pub fn take_pressed_buttons(state: &mut State) {
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38393–38394
 ///
 /// # Incomplete
-/// The rest of the `if(system_non_stop)` block after the vehicle loop,
-/// frame2.js:40525–41606, and the lines after it, 41607–42074, are not
+/// The rest of the `if(system_non_stop)` block after the gun loop,
+/// frame2.js:41073–41606, and the lines after it, 41607–42074, are not
 /// translated: this returns `None` there.
 fn run_frame(
     state: &mut State,
@@ -249,6 +256,7 @@ fn run_frame(
         crate::camera::update_camera(state, world, events, locals, clock)?;
         crate::camera::update_view(state, world, events, locals, frame_time)?;
         crate::vehicle::update_vehicles(state, world, events, locals, frame_time)?;
+        crate::gun_loop::update_guns(state, world, events, locals, frame_time, clock)?;
         return None;
     }
     None

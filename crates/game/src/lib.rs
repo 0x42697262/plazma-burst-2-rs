@@ -162,3 +162,12 @@ pub mod camera;
 
 #[cfg(feature = "physics")]
 pub mod vehicle;
+
+#[cfg(feature = "physics")]
+pub mod gun_frame;
+
+#[cfg(feature = "physics")]
+pub mod gun_loop;
+
+#[cfg(feature = "physics")]
+pub mod gun_pickup;

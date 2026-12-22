@@ -63,9 +63,10 @@ const vehicleCallees = [17918, 17850, 14786, 14742, 17490, 17439, 6990, 7089, 70
 /**
  * Callees of the gun loop (frame2.js:40525–41071): the bone snap, the gun
  * change, wake_up_atom, the gun removal (8269) and pickup (15018), the
- * line traces and crossings, dist2_d and set_mc_frame.
+ * line traces and crossings, dist2_d, set_mc_frame, and the atom
+ * interpolation (25011) that the clip placement `$орООр` of each gun calls.
  */
-const gunCallees = [17868, 19739, 19680, 7065, 8269, 15018, 19570, 18745, 6896, 347];
+const gunCallees = [17868, 19739, 19680, 7065, 8269, 15018, 19570, 18745, 6896, 347, 25011];
 
 const scopes = {
   /**

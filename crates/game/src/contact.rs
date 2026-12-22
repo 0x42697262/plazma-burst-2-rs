@@ -224,6 +224,14 @@ pub enum Sound {
     WaterSplash3,
     /// Sound class `teleport_spawn`, game/scripts/sounds.js:106.
     TeleportSpawn,
+    /// Sound class `wea_pickup`, game/scripts/sounds.js:298.
+    WeaPickup,
+    /// Sound class `beam1_rechargeB`, game/scripts/sounds.js:186.
+    Beam1RechargeB,
+    /// Sound class `beam5_rechargeB`, game/scripts/sounds.js:188.
+    Beam5RechargeB,
+    /// Sound class `rl_reload`, game/scripts/sounds.js:344.
+    RlReload,
 }
 
 /// A display change of `hurt_nopain` (frame2.js:16273–16655) to the part
@@ -500,6 +508,30 @@ pub enum Event {
     /// `leg2` of this character index moved by this offset as it climbs a
     /// ledge (frame2.js:40361–40383); display only.
     ShiftCharacterClips(f64, f64, f64),
+    /// The weapon slot icon `gi<wep>` of the HUD goes to this frame
+    /// (frame2.js:15120); display only.
+    WeaponSlotFrame(f64, f64),
+    /// The `riflestatus` lamp of this gun index goes to this frame
+    /// (frame2.js:40994, 41052); display only.
+    RifleStatusFrame(f64, f64),
+    /// The `riflestatus` lamp of this gun index is shown or hidden by a
+    /// frame script of its class; display only.
+    RifleStatusVisible(f64, bool),
+    /// The clip of this gun index leaves the scene, `game.removeChild`
+    /// (frame2.js:8290); display only.
+    RemoveGunClip(f64),
+    /// The laser `ray` of this gun index is shown with this length `u`,
+    /// for the holder's aim angle `ang` (frame2.js:41058–41065): placed
+    /// at 43 units, scaled by `(u-43)/100` and turned by
+    /// `((90-rotation)-ang/PI*180)*sign(scaleY)` of the gun; display only.
+    ShowGunRay(f64, f64, f64),
+    /// The laser `ray` of this gun index is hidden (frame2.js:41068).
+    HideGunRay(f64),
+    /// Damage of the April 2025 ray to this character index, `4` times
+    /// this tick speed, by this gun index, added to the network damage
+    /// report `$АсM10` (frame2.js:41000–41029); only the network reads
+    /// the report.
+    AprilRayDamage(f64, f64, f64),
 }
 
 /// Output log retained by the caller across contacts.
@@ -757,6 +789,11 @@ pub struct Player {
     /// (frame2.js:7746) and every write stores a boolean, so the original's
     /// `act_fire==false` (33886) is a boolean test.
     pub act_fire: bool,
+    /// The gun of each weapon slot from `0` to `9` that this character
+    /// owns, the data properties `_slot0` to `_slot9` (frame2.js:7473):
+    /// the gun's `idd`, `None` for `$ММ.$pTcHМ`, `-1`, the only other
+    /// value the game stores there.
+    pub weapon_slots: [Option<f64>; 10],
     /// Aim point, horizontal, in world units; 0 from the spawn function
     /// (frame2.js:7714).
     pub tarx: f64,
@@ -976,6 +1013,10 @@ pub enum Subject {
     /// each barrel in it (frame2.js:36114). A barrel has no `isplayer`,
     /// `io`, `dying`, `dead` or `incar`, which read `undefined`.
     Barrel(usize),
+    /// An element of `vehicles`: the gun loop stores the vehicle that
+    /// holds a vehicle gun (frame2.js:40842). A vehicle has no `dying` or
+    /// `incar`, which read `undefined`.
+    Vehicle(usize),
 }
 
 /// Simulation globals accessed by player contact.
@@ -1155,6 +1196,30 @@ pub struct State {
     /// vehicle loop (frame2.js:38764); `None` when `mc` names anything
     /// else.
     pub mc_vehicle: Option<usize>,
+    /// Gun the global `mc` names, set by the gun loop (frame2.js:40626)
+    /// with [`State::mc`] and [`State::mc_vehicle`] `None`.
+    pub mc_gun: Option<usize>,
+    /// Frag grenades the local player carries, `grenades_total`.
+    pub grenades_total: f64,
+    /// Portal grenades the local player carries, `grenades_port_total`.
+    pub grenades_port_total: f64,
+    /// Shield grenades the local player carries, `grenades_sh_total`.
+    pub grenades_sh_total: f64,
+    /// `fps_now`, the time stamp the rifle status lamp blinks by.
+    pub fps_now: f64,
+    /// A dying bot may drop its gun: the map flag `no_dying_weapon_drop`
+    /// clears it (frame2.js:16, 12080).
+    pub dying_weapon_drop: bool,
+    /// An unstable bot may drop its gun: the map flag
+    /// `no_unstable_weapon_drop` clears it (frame2.js:17, 12083).
+    pub unstable_weapon_drop: bool,
+    /// The setting `auto_pick_new_weps` (frame2.js:2408, 2981): the local
+    /// player takes a picked gun in hand.
+    pub auto_pick_new_weps: bool,
+    /// `curA`, the model of the first gun chosen in the menu.
+    pub cur_a: String,
+    /// `curB`, the model of the second gun chosen in the menu.
+    pub cur_b: String,
     /// Box count.
     pub boxestotal: f64,
     /// Rectangle loop variable of line traces.
@@ -1246,6 +1311,10 @@ pub struct State {
     /// mouse-down handler (frame2.js:27859) and `false` by the mouse-up
     /// handler (28110) and on start (8904).
     pub is_fire_held: bool,
+    /// A quick save is being loaded, `$ОcHесl.$рMl0IН`
+    /// (game/scripts/quicksave.js): the `picken_by` setter then skips its
+    /// ownership test (frame2.js:8884).
+    pub quicksave_loading: bool,
     /// Shots are announced by the shooter's own messages.
     pub mp_favor_the_shooter: bool,
     /// A bot stands in an enemy's bug swarm this tick: the global `$0сТсp`.

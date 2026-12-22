@@ -45,7 +45,11 @@ export function sampleValues(args, globals, properties, inherited = false) {
       // (game/scripts/flash.js:622–625): read that field, not the getter.
       if (inherited && key === "visible" && descriptor && !("value" in descriptor))
         descriptor = Object.getOwnPropertyDescriptor(value, "_visible");
-      if (descriptor && "value" in descriptor)
+      // A gun's picken_by is an accessor whose getter only returns the value
+      // its closure keeps (game/scripts/frame2.js:8864–8867): read it.
+      if (key === "picken_by" && descriptor && typeof descriptor.get === "function")
+        fields.push([key, encode(descriptor.get.call(value))]);
+      else if (descriptor && "value" in descriptor)
         fields.push([key, encode(descriptor.value)]);
     }
     return ["ref", index];

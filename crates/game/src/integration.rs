@@ -101,6 +101,67 @@ pub struct Gun {
     /// (Flash `xpos2`): set by the gun's class and a trigger
     /// (actions.js:3961); read at frame2.js:37248.
     pub xpos2: f64,
+    /// The fields the gun loop of the game loop reads and writes.
+    pub clip: GunClip,
+}
+
+/// Fields of a gun read and written by the gun loop of `onEnterFrame`
+/// (frame2.js:40525–41071), its pickup and its removal.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct GunClip {
+    /// Opacity of the clip, `alpha`: it follows the holder's and fades a
+    /// dropped gun out until it is removed (frame2.js:40817–40827).
+    pub alpha: f64,
+    /// Vertical scale of the clip, `scaleY`: the holder's side.
+    pub scale_y: f64,
+    /// The clip is shown, `visible`.
+    pub visible: bool,
+    /// Ticks the gun lay unheld, `deadtim`.
+    pub deadtim: f64,
+    /// Upgrade level, `upg`.
+    pub upg: f64,
+    /// Offset of the gun beside the arm, `zpos` (Flash name).
+    pub zpos: f64,
+    /// Where a gun not in hand hangs on its holder, `attachment`: 0 the
+    /// toe and leg, 1 along the back, 2 the head, 3 the head start, 4 the
+    /// body.
+    pub attachment: f64,
+    /// Constraint between the gun's two atoms, `ch_ch1`.
+    pub ch_ch1: f64,
+    /// Trigger run when the gun has reloaded, `onreload`; `-1` for none.
+    pub onreload: crate::region::UseTarget,
+    /// Largest spread, `stat_averange_max`.
+    pub stat_averange_max: f64,
+    /// Least spread, `stat_averange_min`.
+    pub stat_averange_min: f64,
+    /// Spread lost per tick, `stat_averange_substract`.
+    pub stat_averange_substract: f64,
+    /// Grenade kind of a grenade (`wep` of `-2`), `nadekind`: 1 frag, 2
+    /// portal, 3 shield.
+    pub nadekind: f64,
+    /// Ticks until the class's `ThinkNow` reloads, `fire_tim` (Flash
+    /// name).
+    pub fire_tim: f64,
+    /// The `ThinkNow` script of the gun's class, `None` where the class
+    /// defines none and the property reads `undefined`.
+    pub think_now: Option<crate::gun_script::ThinkNowScript>,
+    /// The gun has a laser `ray` clip; `ray` reads `undefined` otherwise.
+    pub has_ray: bool,
+    /// The gun has a `riflestatus` clip.
+    pub has_rifle_status: bool,
+    /// Horizontal position of the front atom when the clip was last
+    /// placed from its atoms; a trigger reads it (actions.js:3924).
+    pub atom_horizontal: f64,
+    /// Vertical position of the front atom then (actions.js:3925).
+    pub atom_vertical: f64,
+    /// Rotation of the atoms then, in degrees (actions.js:3926).
+    pub atom_rotation: f64,
+    /// The character that owns the gun in its weapon slot, `owner` of the
+    /// `picken_by` setter's closure (frame2.js:8860); `None` for `null`.
+    pub owner: Option<usize>,
+    /// The weapon slot the owner keeps the gun in, `$АeATо` of the same
+    /// closure (frame2.js:8861); `-1` with no owner.
+    pub owner_slot: f64,
 }
 
 /// Pusher regions by pusher index.

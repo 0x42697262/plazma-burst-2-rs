@@ -507,7 +507,12 @@ const fixtureRoot = "crates/game/tests/fixtures";
 // later blocks only into target/scenes-blocks, which may not exist yet.
 // PlayerLogic itself is sampled in every player root, target/scenes-blocks too.
 const playerRoots = ["target/player-values", "target/scenes-player", "target/scenes-fire", "target/scenes-world"];
-const localRoots = frameLines.has(line) ? ["target/scenes-frame"]
+// The gun loop reads the guns' picken_by, an accessor the sampler reads
+// since target/scenes-frame-guns (tools/oracle/sample-values.ts), which
+// also records the atom interpolation its clips are placed with.
+const getterLines = new Set([40525]);
+const localRoots = getterLines.has(line) ? ["target/scenes-frame-guns"]
+  : frameLines.has(line) ? ["target/scenes-frame"]
   : laterBlocks.has(line) && !fromPhysics ? ["target/scenes-blocks"]
   : line === 33269 && !fromPhysics ? [...playerRoots, "target/scenes-blocks"]
   : playerLines.has(line) && !fromPhysics ? playerRoots

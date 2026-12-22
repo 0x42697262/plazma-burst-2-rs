@@ -1291,6 +1291,16 @@ fn hunted_view(state: &State, world: &World) -> Option<HuntedView> {
             incar: f64::NAN,
             is_dead: false,
         }),
+        Subject::Vehicle(index) => {
+            let hunted = world.vehicles.get(index)?;
+            Some(HuntedView {
+                is_dying: false,
+                io: hunted.io,
+                hea: hunted.hea,
+                incar: f64::NAN,
+                is_dead: hunted.dead,
+            })
+        }
     }
 }
 

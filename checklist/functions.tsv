@@ -501,7 +501,7 @@ game/scripts/frame2.js	1948	64	1951
 game/scripts/frame2.js	2020	0	2049	$IIHc1							
 game/scripts/frame2.js	2078	0	2129	$lМcеp							
 game/scripts/frame2.js	2193	0	2206	$OOcoA	ignore_gun_pick_temp	names/map.jsonl manual	crates/game/src/gun_drop.rs::ignore_gun_pick_temp				
-game/scripts/frame2.js	2207	0	2220	$pНОoM	ignore_gun_pick_temp_can_i	names/map.jsonl automatic					
+game/scripts/frame2.js	2207	0	2220	$pНОoM	ignore_gun_pick_temp_can_i	names/map.jsonl automatic	crates/game/src/gun_pickup.rs::ignore_gun_pick_temp_can_i		gun_callees::a_dropped_gun_waits_a_second (hand-built; no captured scene picks up a dropped gun)		
 game/scripts/frame2.js	2228	0	2255	$TlTе1	apply_lowered_hp	names/map.jsonl automatic	crates/game/src/heal.rs::apply_lowered_hp				
 game/scripts/frame2.js	2256	0	2273	$ррТcе	get_player_temp_affection_obj	names/map.jsonl automatic					
 game/scripts/frame2.js	2274	0	2283	$Нo1MО							
@@ -631,15 +631,15 @@ game/scripts/frame2.js	8204	14	8226	$pHсоH
 game/scripts/frame2.js	8211	14	8225								
 game/scripts/frame2.js	8239	0	8258	$OHlIlA							
 game/scripts/frame2.js	8261	0	8268	$AО1оОА							
-game/scripts/frame2.js	8269	0	8295	$oОHМp							
+game/scripts/frame2.js	8269	0	8295	$oОHМp	destroy_gun	names/map.jsonl manual	crates/game/src/gun_pickup.rs::destroy_gun		gun_callees::destroy_gun_disposes_of_its_atoms (hand-built; no captured gun fades out)		
 game/scripts/frame2.js	8342	0	8362	$lcpHl							
 game/scripts/frame2.js	8363	0	8558	$еMpll	gun_model_to_gun_name	names/map.jsonl automatic					
 game/scripts/frame2.js	8568	0	8573	$MО1ОНA							
 game/scripts/frame2.js	8574	0	9134	$еАеО1							
 game/scripts/frame2.js	8864	0	8867								
-game/scripts/frame2.js	8868	0	8981								
-game/scripts/frame2.js	9062	14	9075	$орООр							
-game/scripts/frame2.js	9077	15	9085	$0TlIcM							
+game/scripts/frame2.js	8868	0	8981				crates/game/src/gun_pickup.rs::set_picken_by		gun_callees::picken_by_moves_the_ownership (hand-built; the setter's closure is not recorded)		
+game/scripts/frame2.js	9062	14	9075	$орООр			crates/game/src/gun_pickup.rs::place_from_atoms		replay_guns (81 snapshots of the gun loop)		
+game/scripts/frame2.js	9077	15	9085	$0TlIcM			crates/game/src/gun_pickup.rs::finish_reload		replay_guns (1 reload), gun_callees::finish_reload_runs_the_looped_script (hand-built)		
 game/scripts/frame2.js	9146	0	9157	$Оoеe1	trace_bg	names/map.jsonl automatic					
 game/scripts/frame2.js	9158	0	9169	$НoОIoс	trace_bg_falloff	names/map.jsonl automatic					
 game/scripts/frame2.js	9172	0	10051	$pНTс1	update_char_props	names/map.jsonl automatic					
@@ -672,7 +672,7 @@ game/scripts/frame2.js	14840	0	14851	$е10Oс	spawn_level_logic_error_if_needed	
 game/scripts/frame2.js	14852	0	14870	$HlОНА	set_ai_difficulty	names/map.jsonl automatic					
 game/scripts/frame2.js	14871	0	14878	$рНеOо	get_ai_difficulty	names/map.jsonl automatic					
 game/scripts/frame2.js	14886	0	15016	$MрМсН0							
-game/scripts/frame2.js	15018	0	15125	$cTоpeо							
+game/scripts/frame2.js	15018	0	15125	$cTоpeо	pick_up_gun	names/map.jsonl manual	crates/game/src/gun_pickup.rs::pick_up_gun		replay_guns (81 snapshots of the gun loop; 3 pickups, 2 by the player and 1 by a bot)		
 game/scripts/frame2.js	15127	0	15157	$oМТHТ	create_barrel	names/map.jsonl automatic					
 game/scripts/frame2.js	15158	0	15578	$lTHМTM							
 game/scripts/frame2.js	15511	15	15536	$AeA1Оe			crates/game/src/vehicle.rs::add_rider				

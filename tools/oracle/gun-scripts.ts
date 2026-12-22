@@ -30,6 +30,18 @@ export type FrameFunction = { gun: string; frame: string; name: string; line: nu
 
 /** Every function a frame script of a gun class declares, with its guns.js lines. */
 export function frameFunctions(): FrameFunction[] {
+  return readFrames().functions;
+}
+
+export type FrameScript = { gun: string; frame: string; line: number };
+
+/** Every frame script of a gun class with statements besides function declarations. */
+export function frameScripts(): FrameScript[] {
+  return readFrames().scripted;
+}
+
+function readFrames() {
+  const scripted: FrameScript[] = [];
   const table = stringTable();
   const source = readFileSync("game/scripts/guns.js", "utf8");
   const program = parse(source, { ecmaVersion: "latest", locations: true });
@@ -50,6 +62,9 @@ export function frameFunctions(): FrameFunction[] {
         const text = prepared(raw);
         const script = parse("function frame(){\n" + text + "\n}", { ecmaVersion: "latest", locations: true });
         const first = frame.value.loc.start.line;
+        const statements = script.body[0].body.body
+          .filter(statement => statement.type !== "FunctionDeclaration" && statement.type !== "EmptyStatement");
+        if (statements.length) scripted.push({ gun, frame: String(frame.key.value ?? frame.key.name), line: first });
         for (const statement of script.body[0].body.body) {
           if (statement.type !== "FunctionDeclaration") continue;
           found.push({
@@ -61,7 +76,7 @@ export function frameFunctions(): FrameFunction[] {
       }
     },
   }, { ...base });
-  return found;
+  return { functions: found, scripted };
 }
 
 if (import.meta.main) {

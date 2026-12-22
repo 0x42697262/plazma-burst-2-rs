@@ -267,7 +267,8 @@ fn shoot(
     let gun = world.guns.get_mut(weapon)?;
     gun.ready = false;
     gun.floatframe = FIRED_FRAME;
-    gun.current_frame = FIRED_FRAME;
+    crate::gun_frame::goto_and_stop(world, events, weapon, FIRED_FRAME)?;
+    let gun = world.guns.get(weapon)?;
     if gun.has_sound {
         let (horizontal, vertical) = (gun.position_horizontal, gun.position_vertical);
         events.push(Event::PlayGunSound(

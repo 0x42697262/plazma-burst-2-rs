@@ -4,6 +4,7 @@
 //! into functions; one Rust function here stands for one such script,
 //! read from the text, never run. `tools/oracle/gun-scripts.ts` parses
 //! guns.js and checks that this list names every class that defines one.
+use crate::contact::{Events, Sound};
 use crate::integration::Gun;
 
 /// A gun class whose first frame defines `CanShoot` (`$lOMO1I`). A gun
@@ -58,4 +59,161 @@ fn can_shoot_darkstar_1_owo_rl(gun: &Gun) -> bool {
 /// Original: `$lOMO1I` of `ditzy_focus_beam`, game/scripts/guns.js:6293–6296
 fn can_shoot_ditzy_focus_beam(gun: &Gun) -> bool {
     gun.shots_left > 0.0
+}
+
+/// A gun class whose first frame defines `ThinkNow` (`$clО0Aр`), which
+/// the gun loop calls each tick with the tick speed (frame2.js:40529). A
+/// gun of any other class has none, and the gun loop reads `undefined`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ThinkNowScript {
+    /// `gun_oicw`, guns.js:608.
+    GunOicw,
+    /// `lazyrain_alien_laser_rifle`, guns.js:3493.
+    LazyrainAlienLaserRifle,
+    /// `lazyrain_alien_laser_rifle2`, guns.js:3593.
+    LazyrainAlienLaserRifle2,
+    /// `roxxar_rifle`, guns.js:4036.
+    RoxxarRifle,
+    /// `incompetence_cr30`, guns.js:4447.
+    IncompetenceCr30,
+    /// `darkstar_1_owo_rl`, guns.js:5349.
+    Darkstar1OwoRl,
+    /// `ditzy_focus_beam`, guns.js:6298.
+    DitzyFocusBeam,
+}
+
+/// Shots a two-shot rifle is refilled to.
+///
+/// Original: literal in `$clО0Aр` of `gun_oicw`, game/scripts/guns.js:613–614
+const TWO_SHOTS: f64 = 2.0;
+
+/// Shots an alien laser rifle is refilled to.
+///
+/// Original: literal in `$clО0Aр` of `lazyrain_alien_laser_rifle`, game/scripts/guns.js:3501–3503
+const LASER_SHOTS: f64 = 60.0;
+
+/// Rockets `darkstar_1_owo_rl` is refilled to.
+///
+/// Original: literal in `$clО0Aр` of `darkstar_1_owo_rl`, game/scripts/guns.js:5357–5359
+const OWO_ROCKETS: f64 = 4.0;
+
+/// Shots `ditzy_focus_beam` is refilled to.
+///
+/// Original: literal in `$clО0Aр` of `ditzy_focus_beam`, game/scripts/guns.js:6306–6308
+const FOCUS_BEAM_SHOTS: f64 = 20.0;
+
+/// Run the `ThinkNow` script of the gun's class on the gun with the tick
+/// speed `speed`: once `fire_tim` runs out the shots are refilled, some
+/// classes with a sound at the gun.
+pub fn think_now(script: ThinkNowScript, gun: &mut Gun, events: &mut Events, speed: f64) {
+    match script {
+        ThinkNowScript::GunOicw => think_now_gun_oicw(gun, speed),
+        ThinkNowScript::LazyrainAlienLaserRifle => {
+            think_now_lazyrain_alien_laser_rifle(gun, events, speed);
+        }
+        ThinkNowScript::LazyrainAlienLaserRifle2 => {
+            think_now_lazyrain_alien_laser_rifle2(gun, events, speed);
+        }
+        ThinkNowScript::RoxxarRifle => think_now_roxxar_rifle(gun, speed),
+        ThinkNowScript::IncompetenceCr30 => think_now_incompetence_cr30(gun, speed),
+        ThinkNowScript::Darkstar1OwoRl => think_now_darkstar_1_owo_rl(gun, events, speed),
+        ThinkNowScript::DitzyFocusBeam => think_now_ditzy_focus_beam(gun, events, speed),
+    }
+}
+
+/// Refill two shots once the cooldown is over.
+///
+/// Original: `$clО0Aр` of `gun_oicw`, game/scripts/guns.js:608–615
+fn think_now_gun_oicw(gun: &mut Gun, speed: f64) {
+    if gun.clip.fire_tim > 0.0 {
+        gun.clip.fire_tim -= speed;
+    } else if gun.shots_left < TWO_SHOTS {
+        gun.shots_left = TWO_SHOTS;
+    }
+}
+
+/// Refill 60 shots with a recharge sound once the cooldown is over.
+///
+/// Original: `$clО0Aр` of `lazyrain_alien_laser_rifle`, game/scripts/guns.js:3493–3507
+fn think_now_lazyrain_alien_laser_rifle(gun: &mut Gun, events: &mut Events, speed: f64) {
+    if gun.clip.fire_tim > 0.0 {
+        gun.clip.fire_tim -= speed;
+    } else if gun.shots_left < LASER_SHOTS {
+        gun.shots_left = LASER_SHOTS;
+        events.play_sound(
+            Sound::Beam1RechargeB,
+            gun.position_horizontal,
+            gun.position_vertical,
+        );
+    }
+}
+
+/// Refill 60 shots with a recharge sound once the cooldown is over.
+///
+/// Original: `$clО0Aр` of `lazyrain_alien_laser_rifle2`, game/scripts/guns.js:3593–3607
+fn think_now_lazyrain_alien_laser_rifle2(gun: &mut Gun, events: &mut Events, speed: f64) {
+    if gun.clip.fire_tim > 0.0 {
+        gun.clip.fire_tim -= speed;
+    } else if gun.shots_left < LASER_SHOTS {
+        gun.shots_left = LASER_SHOTS;
+        events.play_sound(
+            Sound::Beam1RechargeB,
+            gun.position_horizontal,
+            gun.position_vertical,
+        );
+    }
+}
+
+/// Refill two shots once the cooldown is over.
+///
+/// Original: `$clО0Aр` of `roxxar_rifle`, game/scripts/guns.js:4036–4043
+fn think_now_roxxar_rifle(gun: &mut Gun, speed: f64) {
+    if gun.clip.fire_tim > 0.0 {
+        gun.clip.fire_tim -= speed;
+    } else if gun.shots_left < TWO_SHOTS {
+        gun.shots_left = TWO_SHOTS;
+    }
+}
+
+/// Refill two shots once the cooldown is over.
+///
+/// Original: `$clО0Aр` of `incompetence_cr30`, game/scripts/guns.js:4447–4454
+fn think_now_incompetence_cr30(gun: &mut Gun, speed: f64) {
+    if gun.clip.fire_tim > 0.0 {
+        gun.clip.fire_tim -= speed;
+    } else if gun.shots_left < TWO_SHOTS {
+        gun.shots_left = TWO_SHOTS;
+    }
+}
+
+/// Refill four rockets with a reload sound once the cooldown is over.
+///
+/// Original: `$clО0Aр` of `darkstar_1_owo_rl`, game/scripts/guns.js:5349–5363
+fn think_now_darkstar_1_owo_rl(gun: &mut Gun, events: &mut Events, speed: f64) {
+    if gun.clip.fire_tim > 0.0 {
+        gun.clip.fire_tim -= speed;
+    } else if gun.shots_left < OWO_ROCKETS {
+        gun.shots_left = OWO_ROCKETS;
+        events.play_sound(
+            Sound::RlReload,
+            gun.position_horizontal,
+            gun.position_vertical,
+        );
+    }
+}
+
+/// Refill 20 shots with a recharge sound once the cooldown is over.
+///
+/// Original: `$clО0Aр` of `ditzy_focus_beam`, game/scripts/guns.js:6298–6312
+fn think_now_ditzy_focus_beam(gun: &mut Gun, events: &mut Events, speed: f64) {
+    if gun.clip.fire_tim > 0.0 {
+        gun.clip.fire_tim -= speed;
+    } else if gun.shots_left < FOCUS_BEAM_SHOTS {
+        gun.shots_left = FOCUS_BEAM_SHOTS;
+        events.play_sound(
+            Sound::Beam5RechargeB,
+            gun.position_horizontal,
+            gun.position_vertical,
+        );
+    }
 }

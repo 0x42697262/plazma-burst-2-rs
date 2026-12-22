@@ -1,0 +1,186 @@
+//! Hand-built checks of the gun loop's callees that no captured scene
+//! reaches: the `ThinkNow` scripts (no captured gun has one), the
+//! `looped` scripts and an untranslated frame script (pistols only), the
+//! removal of a gun (no gun faded out), the `picken_by` setter with an
+//! owner (the setter's closure is not recorded), and the pickup delay of
+//! a dropped gun. Each expected value is the original's arithmetic
+//! written out.
+#![cfg(feature = "physics")]
+#![expect(
+    clippy::indexing_slicing,
+    clippy::float_cmp,
+    clippy::field_reassign_with_default,
+    reason = "Hand-built worlds of fixed size, compared exactly as the original computes"
+)]
+
+use pb2_game::atom::World;
+use pb2_game::contact::{Event, Events, Player, Sound, State};
+use pb2_game::gun_drop::IgnoredGunPick;
+use pb2_game::gun_frame::{end_reached, goto_and_stop, next_frame};
+use pb2_game::gun_pickup::{destroy_gun, finish_reload, ignore_gun_pick_temp_can_i, set_picken_by};
+use pb2_game::gun_script::{ThinkNowScript, think_now};
+use pb2_game::integration::Gun;
+use pb2_game::script_value::ScriptValue;
+
+fn gun(model: &str) -> Gun {
+    Gun {
+        model: model.to_owned(),
+        total_frames: 30.0,
+        current_frame: 5.0,
+        picken_by: -1.0,
+        ..Gun::default()
+    }
+}
+
+/// `$clО0Aр` of `lazyrain_alien_laser_rifle` (guns.js:3493–3507) counts
+/// `fire_tim` down, then refills 60 shots with a sound.
+#[test]
+fn think_now_refills_after_the_cooldown() {
+    let mut rifle = gun("lazyrain_alien_laser_rifle");
+    rifle.clip.fire_tim = 0.5;
+    rifle.shots_left = 3.0;
+    let mut events = Events::default();
+    think_now(
+        ThinkNowScript::LazyrainAlienLaserRifle,
+        &mut rifle,
+        &mut events,
+        0.75,
+    );
+    assert_eq!(rifle.clip.fire_tim, -0.25);
+    assert_eq!(rifle.shots_left, 3.0);
+    think_now(
+        ThinkNowScript::LazyrainAlienLaserRifle,
+        &mut rifle,
+        &mut events,
+        0.75,
+    );
+    assert_eq!(rifle.shots_left, 60.0);
+    assert_eq!(
+        events.0,
+        [Event::PlaySound(Sound::Beam1RechargeB, 0.0, 0.0)]
+    );
+    think_now(ThinkNowScript::GunOicw, &mut rifle, &mut events, 0.75);
+    assert_eq!(rifle.shots_left, 60.0);
+}
+
+/// `$0TlIcM` (frame2.js:9077–9085) makes the gun ready at frame 2, and
+/// the `looped` script of `gun_m4a1` (guns.js:6797–6802) moves its hands.
+#[test]
+fn finish_reload_runs_the_looped_script() {
+    let mut world = World::default();
+    world.guns = vec![gun("gun_m4a1")];
+    let mut events = Events::default();
+    assert!(finish_reload(&mut world, &mut events, 0.0).is_some());
+    let reloaded = &world.guns[0];
+    assert!(reloaded.ready);
+    assert_eq!(reloaded.floatframe, 2.0);
+    assert_eq!(reloaded.current_frame, 2.0);
+    assert_eq!((reloaded.xpos1, reloaded.xpos2), (0.4, 1.0));
+    world.guns = vec![gun("gun_sniper")];
+    assert!(end_reached(&mut world, &mut events, 0).is_some());
+    assert_eq!(events.0, [Event::RifleStatusVisible(0.0, true)]);
+}
+
+/// A clip that enters a frame with an untranslated script returns
+/// `None`; `nextFrame` past the end wraps to frame 1; `gotoAndStop`
+/// clamps to the clip's frames.
+#[test]
+fn frame_changes_follow_the_movie_clip() {
+    let mut world = World::default();
+    world.guns = vec![gun("gun_glock")];
+    let mut events = Events::default();
+    world.guns[0].current_frame = 7.0;
+    assert!(next_frame(&mut world, &mut events, 0).is_none());
+    world.guns = vec![gun("gun_pistol")];
+    world.guns[0].current_frame = 30.0;
+    assert!(next_frame(&mut world, &mut events, 0).is_some());
+    assert_eq!(world.guns[0].current_frame, 1.0);
+    assert!(goto_and_stop(&mut world, &mut events, 0, 40.0).is_some());
+    assert_eq!(world.guns[0].current_frame, 30.0);
+}
+
+/// `$oОHМp` (frame2.js:8269–8295) takes the gun out of use and disposes of
+/// its atoms.
+#[test]
+fn destroy_gun_disposes_of_its_atoms() {
+    let mut world = World::default();
+    world.guns = vec![Gun {
+        io: true,
+        b_p1: 0.0,
+        b_p2: 1.0,
+        ..gun("gun_pistol")
+    }];
+    world.guns[0].clip.visible = true;
+    world.atoms.aio = vec![ScriptValue::Boolean(true); 2];
+    world.atoms.ax = vec![0.0; 2];
+    world.atoms.ay = vec![0.0; 2];
+    world.atoms.aof = vec![0.0; 2];
+    world.atom_interpolation_samples = vec![None, None];
+    let mut state = State {
+        owner_base_guns: 2.0,
+        ..State::default()
+    };
+    world.atoms.aactive = vec![ScriptValue::Boolean(true); 3];
+    let mut events = Events::default();
+    assert!(destroy_gun(&mut state, &mut world, &mut events, 0.0).is_some());
+    let removed = &world.guns[0];
+    assert!(!removed.io);
+    assert!(!removed.clip.visible);
+    assert!(removed.b_p1.is_nan() && removed.b_p2.is_nan());
+    assert_eq!(world.atoms.aactive[2], ScriptValue::Boolean(false));
+    assert_eq!(events.0.last(), Some(&Event::RemoveGunClip(0.0)));
+}
+
+/// The `picken_by` setter (frame2.js:8868–8981): a new holder with the
+/// weapon slot free owns the gun; a later holder frees the slot and
+/// empties the owner's hands.
+#[test]
+fn picken_by_moves_the_ownership() {
+    let mut world = World::default();
+    world.guns = vec![Gun {
+        wep: 3.0,
+        idd: 0.0,
+        ..gun("gun_pistol")
+    }];
+    world.mens = vec![
+        Player {
+            idd: 0.0,
+            hea: 100.0,
+            ..Player::default()
+        },
+        Player {
+            idd: 1.0,
+            ..Player::default()
+        },
+    ];
+    let mut state = State {
+        mp_myid: 5.0,
+        ..State::default()
+    };
+    let mut events = Events::default();
+    assert!(set_picken_by(&mut state, &mut world, &mut events, 0, 0.0).is_some());
+    assert_eq!(world.mens[0].weapon_slots[3], Some(0.0));
+    assert_eq!(world.guns[0].clip.owner, Some(0));
+    world.mens[0].curwea = 0.0;
+    assert!(set_picken_by(&mut state, &mut world, &mut events, 0, -1.0).is_some());
+    assert_eq!(world.mens[0].weapon_slots[3], None);
+    assert_eq!(world.mens[0].curwea, -1.0);
+    assert_eq!(world.mens[0].wep_pause, 1.0);
+    assert_eq!(world.guns[0].clip.owner, None);
+    assert_eq!(world.guns[0].picken_by, -1.0);
+}
+
+/// `$pНОoM` (frame2.js:2207–2220) refuses a gun dropped under a second
+/// ago and forgets an older entry.
+#[test]
+fn a_dropped_gun_waits_a_second() {
+    let mut state = State::default();
+    state.temp_ignore_gun_pick = vec![IgnoredGunPick {
+        gun: 2,
+        timer: 100.0,
+    }];
+    assert!(!ignore_gun_pick_temp_can_i(&mut state, 2, &mut || 1099.0));
+    assert_eq!(state.temp_ignore_gun_pick.len(), 1);
+    assert!(ignore_gun_pick_temp_can_i(&mut state, 2, &mut || 1100.0));
+    assert!(state.temp_ignore_gun_pick.is_empty());
+}
