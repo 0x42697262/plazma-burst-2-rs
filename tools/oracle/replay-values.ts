@@ -98,7 +98,7 @@ function decodeHoles(graph, value, open = new Set()) {
 const builtins = new Set(["Infinity", "undefined", "Math", "Error"]);
 function isState(key, value) {
   if (builtins.has(key)) return false;
-  if (typeof value === "string" && !/^[0-9a-f]{16}$/.test(value)) return false;
+  if (typeof value === "string" && !/^[0-9a-f]{16}$/.test(value)) return stringLines.has(line);
   return !(Array.isArray(value) && value[0] === "function");
 }
 
@@ -553,11 +553,17 @@ const fpsLines = new Set([5535, 41527, 41607, 41628]);
 // clip and the chat lines, and the frame's callees after them are sampled since
 // target/scenes-frame-tail.
 const tailLines = new Set([41654, 41890, 4453]);
-// The whole frame with every callee's globals (closureRoots), the death
-// screen with the clips' visible field, damage_sound_logic (also in the
-// tail captures) and update_gravitator_vol are sampled with
-// PB2_SCOPE=whole since target/scenes-frame-whole.
-const wholeLines = new Set([38276, 42163, 4453, 43213]);
+// The whole frame with every callee's globals (closureRoots) is sampled
+// with PB2_SCOPE=whole into target/scenes-frame-whole; the death screen
+// with the clips' visible field, damage_sound_logic (also in the tail
+// captures) and update_gravitator_vol with PB2_SCOPE=respawn into
+// target/scenes-frame-respawn; since target/scenes-frame-respawn2 also the
+// SoundTransform fields update_gravitator_vol reads.
+const wholeLines = new Set([38276]);
+const respawnLines = new Set([42163, 4453, 43213]);
+// Lines whose replays read text globals, such as level_end_force
+// (frame2.js:42173), which the other replays leave out.
+const stringLines = new Set([42163, 43213]);
 const line = Number(process.argv[2]);
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
@@ -573,8 +579,10 @@ const playerRoots = ["target/player-values", "target/scenes-player", "target/sce
 // also records the atom interpolation its clips are placed with.
 const getterLines = new Set([40525]);
 const localRoots = getterLines.has(line) ? ["target/scenes-frame-guns"]
-  : wholeLines.has(line)
-    ? [...(tailLines.has(line) ? ["target/scenes-frame-tail"] : []), "target/scenes-frame-whole-probe", "target/scenes-frame-whole"]
+  : wholeLines.has(line) ? ["target/scenes-frame-whole"]
+  : respawnLines.has(line)
+    ? [...(tailLines.has(line) ? ["target/scenes-frame-tail"] : []),
+      ...(line === 43213 ? [] : ["target/scenes-frame-respawn"]), "target/scenes-frame-respawn2"]
   : tailLines.has(line) ? ["target/scenes-frame-tail"]
   : fpsLines.has(line) ? ["target/scenes-frame-fps"]
   : frameLines.has(line) ? ["target/scenes-frame", "target/scenes-frame-barrel2", "target/scenes-frame-flare"]

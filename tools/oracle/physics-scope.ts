@@ -107,6 +107,12 @@ const chatProperties = [...Array(11).keys()].map(line => "item" + line);
  */
 const displayFields = ["_visible", "_htmlText"];
 
+/**
+ * A SoundTransform answers `volume` and the four pans through getters
+ * over these data fields (game/scripts/flash.js:3633–3680).
+ */
+const soundTransformFields = ["_volume", "_leftToLeft", "_leftToRight", "_rightToLeft", "_rightToRight"];
+
 const scopes = {
   /**
    * The game loop onEnterFrame (frame2.js:38276) with its small callees
@@ -149,18 +155,27 @@ const scopes = {
    * The whole game loop for `replay_on_enter_frame`: onEnterFrame (38276)
    * records the globals and properties of every function it calls,
    * directly or through them (closureRoots), so one sample holds all a
-   * frame reads. handle_respawn_and_level_end (42163) records its
-   * callees' too and the clips' `_visible` field behind the `visible`
-   * getter (flash.js:622–625); damage_sound_logic (4453) and
-   * update_gravitator_vol (43213) are roots of their own.
+   * frame reads. A first capture of the floor scene closed the browser
+   * after 40 minutes (target/scenes-frame-whole-probe.log).
    */
   whole: {
-    roots: [38276, 42163, 4453, 43213],
-    closureRoots: [38276, 42163],
+    roots: [38276],
+    closureRoots: [38276],
     extraProperties: {
       38276: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties],
-      42163: displayFields, 43213: displayFields,
     },
+    follows: [],
+    blocks: [],
+  },
+  /**
+   * handle_respawn_and_level_end (42163) with the clips' `_visible` field
+   * behind the `visible` getter (flash.js:622–625), which the frame scope
+   * does not record, and damage_sound_logic (4453) and
+   * update_gravitator_vol (43213).
+   */
+  respawn: {
+    roots: [42163, 4453, 43213],
+    extraProperties: { 42163: displayFields, 43213: [...displayFields, ...soundTransformFields] },
     follows: [],
     blocks: [],
   },
