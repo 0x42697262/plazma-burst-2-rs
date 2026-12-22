@@ -38,6 +38,12 @@ const UNTRANSLATED_KINDS: [(f64, u32); 7] = [
 /// `vehicles[vehiclestotal]`, and count it. The clip is
 /// `vehicles[vehiclestotal]` before it is made.
 ///
+/// `idd`, `dead`, `master`, `side`, `ecosystem`, `io` and `shown` are set
+/// by 15160–15179 for every kind; `x` and `y` by the caller. `hea`,
+/// `hmax`, `attached`, `resttim` and the atoms are `undefined`, here NaN,
+/// until a kind's branch sets them; `riders` (`$TIcоAe`) is `undefined`
+/// for every kind but the hand holder (15509) and is modeled as empty.
+///
 /// # Errors
 /// [`LoadError::Untranslated`] for a kind other than a hand holder.
 ///
@@ -64,24 +70,28 @@ pub(crate) fn create_vehicle(
     let index = state.vehiclestotal;
     let at = slot(index).ok_or(LoadError::Unrepresentable(15161))?;
     let mut record = VehicleRecord {
-        idd: index,
         frame: 2.0,
-        master: -1.0,
         weapons: [-1.0; 3],
-        side,
         nickname: String::new(),
         voice_channel_null: true,
-        active_flag: true,
-        position_horizontal: place.0,
-        position_vertical: place.1,
-        ..VehicleRecord::default()
+        holder_methods: false,
     };
     let mut vehicle = Vehicle {
+        idd: index,
         typ: kind,
         dead: false,
+        master: -1.0,
+        side,
         ecosystem: false,
         io: true,
+        shown: true,
+        position_horizontal: place.0,
+        position_vertical: place.1,
         hea: f64::NAN,
+        hmax: f64::NAN,
+        attached: f64::NAN,
+        resttim: f64::NAN,
+        riders: Vec::new(),
         b_c: f64::NAN,
         b_c1: f64::NAN,
         b_c2: f64::NAN,
@@ -101,19 +111,20 @@ pub(crate) fn create_vehicle(
     }
     if kind == HAND_HOLDER {
         vehicle.hea = HAND_HOLDER_HEALTH;
-        record.hmax = HAND_HOLDER_HEALTH;
-        record.attached = -1.0;
+        vehicle.hmax = HAND_HOLDER_HEALTH;
+        vehicle.attached = -1.0;
         if !state.hints {
             events.push(MapEvent::VehicleOriginHidden(ClipRef::Vehicle(at)));
         }
         events.push(MapEvent::VehicleGuiHidden(ClipRef::Vehicle(at)));
-        record.resttim = 0.0;
+        vehicle.resttim = 0.0;
     }
     if state.mp_mode {
         events.push(MapEvent::VehicleGuiHidden(ClipRef::Vehicle(at)));
     }
     if kind == HAND_HOLDER {
-        record.holders = Some(Vec::new());
+        vehicle.riders = Vec::new();
+        record.holder_methods = true;
     }
     put(&mut world.vehicles, at, Vehicle::default(), vehicle)
         .ok_or(LoadError::Unrepresentable(15161))?;

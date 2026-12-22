@@ -1,12 +1,13 @@
 //! A barrel's clip and `create_barrel`, which makes its four atoms and
 //! six constraints.
-use crate::atom::{Barrel, World, slot};
+use crate::atom::{Barrel, BarrelClip, World, slot};
 use crate::constraint::{Link, connect};
 use crate::contact::State;
 use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
-use crate::map_load::level::{BarrelRecord, Level, MapText};
+use crate::map_load::level::{BarrelRecord, Level};
 use crate::projectile::{PointShape, create_point, put};
+use alloc::string::String;
 use alloc::vec::Vec;
 use pb2_js_number::js_sqrt;
 
@@ -45,8 +46,37 @@ pub(crate) fn make_barrel_clip(
     Ok(offsets)
 }
 
+/// The halves `b1` and `b2` of a new barrel clip: a new clip at its
+/// parent's origin, unturned and opaque (game/scripts/flash.js:686–695),
+/// hidden by the assembly (game/scripts/spritesheets.js:1839–1840).
+/// `gotoAndStop(2)` (frame2.js:15130) shows none of them: the assembly's
+/// only frame callback is frame 5's (spritesheets.js:1843–1853).
+const HIDDEN_PART: BarrelClip = BarrelClip {
+    position_horizontal: 0.0,
+    position_vertical: 0.0,
+    rotation: 0.0,
+    alpha: 1.0,
+    visible: false,
+};
+
+/// The debris clips `g0` to `g9` of a new barrel clip: placed at the
+/// glass offsets the assembly drew (spritesheets.js:1823–1824) and hidden
+/// (1828), otherwise as [`HIDDEN_PART`].
+fn debris_clips(glass: &[(f64, f64)]) -> [BarrelClip; 10] {
+    let mut clips = [HIDDEN_PART; 10];
+    for (clip, (horizontal, vertical)) in clips.iter_mut().zip(glass) {
+        clip.position_horizontal = *horizontal;
+        clip.position_vertical = *vertical;
+    }
+    clips
+}
+
 /// Make a barrel's atoms and constraints and count it. `place` holds the
-/// clip's `x`, `y`, `tox` and `toy`.
+/// clip's `x`, `y`, `tox` and `toy`; `model` is `mdl` (frame2.js:11340),
+/// `master` is -1 (11345) and `rotation` and `visible` are a new clip's
+/// (game/scripts/flash.js:666, 692). The atoms `b_left1`, `b_left2`,
+/// `b_right1`, `b_right2`, `b_g0` to `b_g9` and the broken barrel's
+/// constraints are `undefined` until it breaks (17583–17620).
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] where an atom or constraint cannot be
@@ -58,9 +88,9 @@ pub(crate) fn create_barrel(
     state: &mut State,
     world: &mut World,
     level: &mut Level,
-    model: MapText,
+    model: String,
     place: [f64; 4],
-    glass: Vec<(f64, f64)>,
+    glass: &[(f64, f64)],
 ) -> Result<(), LoadError> {
     let [horizontal, vertical, tox, toy] = place;
     let at = slot(state.barrelstotal).ok_or(LoadError::Unrepresentable(15129))?;
@@ -103,10 +133,10 @@ pub(crate) fn create_barrel(
     let ch_cross1 = link(state, world, left_top, right_bottom, diagonal)?;
     let ch_cross2 = link(state, world, right_top, left_bottom, diagonal)?;
     let mut dist = 2.6;
-    if model.is("bar_blue") {
+    if model == "bar_blue" {
         dist *= 1.5;
     }
-    if model.is("bar_red") {
+    if model == "bar_red" {
         dist *= 2.0;
     }
     let barrel = Barrel {
@@ -118,22 +148,30 @@ pub(crate) fn create_barrel(
         b_left_bottom: left_bottom,
         b_right1: f64::NAN,
         b_right2: f64::NAN,
-    };
-    let record = BarrelRecord {
-        mdl: model,
-        tox,
-        toy,
+        b_right_top: right_top,
+        b_left1: f64::NAN,
+        b_left2: f64::NAN,
+        rotation: 0.0,
+        visible: true,
         master: -1.0,
         dist,
-        b_right_top: right_top,
-        ch_top,
+        mdl: model,
         ch_left,
         ch_right,
-        ch_bottom,
         ch_cross1,
         ch_cross2,
+        broken_chains: [f64::NAN; 6],
+        b1: HIDDEN_PART,
+        b2: HIDDEN_PART,
+        debris: debris_clips(glass),
+        debris_atoms: [None; 10],
+    };
+    let record = BarrelRecord {
+        tox,
+        toy,
+        ch_top,
+        ch_bottom,
         frame: 2.0,
-        glass,
     };
     put(&mut world.barrels, at, Barrel::default(), barrel)
         .ok_or(LoadError::Unrepresentable(15129))?;

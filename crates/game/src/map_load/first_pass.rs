@@ -7,7 +7,7 @@ use crate::map_load::barrel::{create_barrel, make_barrel_clip};
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::{
     Attachment, AttachmentChild, Background, ClipRef, DoorClip, Level, MapText, RegionRecord,
-    StartBarrel, SwitchClip, TimerRecord, TimerTarget, TriggerRecord,
+    StartBarrel, SwitchClip, TimerRecord, TriggerRecord,
 };
 use crate::map_load::prologue::check_deadline;
 use crate::map_load::{LoadError, LoadInput};
@@ -464,6 +464,7 @@ fn add_door(
             height: clip.height,
             tox: 0.0,
             toy: 0.0,
+            moving,
         },
     )
     .ok_or(LoadError::Unrepresentable(11143))?;
@@ -655,26 +656,27 @@ fn add_timer(
     let target = attributes.get("target");
     let actions_target = if target.starts_with('#', 11310)? {
         match &target {
-            MapText::Text(text) => TimerTarget::Name(text.clone()),
-            MapText::Undefined | MapText::Method => TimerTarget::Index(f64::NAN),
+            MapText::Text(text) => UseTarget::Name(text.clone()),
+            MapText::Undefined | MapText::Method => UseTarget::Index(f64::NAN),
         }
     } else {
-        TimerTarget::Index(target.parse_int())
+        UseTarget::Index(target.parse_int())
     };
     let delay = attributes.int("delay");
     let record = TimerRecord {
-        enabledd,
         s_enabledd: enabledd,
-        maxcalls,
         start_maxcalls: maxcalls,
-        actions_target,
-        delay,
         start_delay: delay,
+    };
+    let timer = Timer {
+        enabledd,
+        maxcalls,
         ticknew: 0.0,
+        ddelay: delay,
+        actions_target,
     };
     put(&mut level.timers, at, None, Some(record)).ok_or(LoadError::Unrepresentable(11298))?;
-    put(&mut world.timers, at, None, Some(Timer { enabledd }))
-        .ok_or(LoadError::Unrepresentable(11298))?;
+    put(&mut world.timers, at, None, Some(timer)).ok_or(LoadError::Unrepresentable(11298))?;
     push_synonym(level, &attributes.get("uid"), index)?;
     level.timerstotal += 1.0;
     Ok(())
@@ -701,14 +703,17 @@ fn add_barrel(
         });
         return Ok(());
     }
-    let model = attributes.get("model");
-    let is_known = model.is("bar_orange") || model.is("bar_blue") || model.is("bar_red");
-    if !is_known {
-        if level.mc == ClipRef::Undefined {
-            return Err(LoadError::Thrown(3787));
+    let model = match attributes.get("model") {
+        MapText::Text(text) if text == "bar_orange" || text == "bar_blue" || text == "bar_red" => {
+            text
         }
-        return Err(LoadError::Untranslated(11339));
-    }
+        MapText::Text(_) | MapText::Undefined | MapText::Method => {
+            if level.mc == ClipRef::Undefined {
+                return Err(LoadError::Thrown(3787));
+            }
+            return Err(LoadError::Untranslated(11339));
+        }
+    };
     let index = state.barrelstotal;
     let glass = make_barrel_clip(state, index, events)?;
     let at = slot(index).ok_or(LoadError::Unrepresentable(15129))?;
@@ -724,6 +729,6 @@ fn add_barrel(
         level,
         model,
         [horizontal, vertical, tox, toy],
-        glass,
+        &glass,
     )
 }

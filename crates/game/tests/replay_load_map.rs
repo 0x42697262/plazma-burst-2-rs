@@ -123,10 +123,10 @@ fn replay_map_xml() -> ReplayResult<()> {
     Ok(())
 }
 
-use pb2_game::atom::{Vehicle, World};
+use pb2_game::atom::{Barrel, Vehicle, World};
 use pb2_game::contact::State;
 use pb2_game::map_load::level::{
-    Attachment, AttachmentChild, ClipRef, Level, MapText, TimerTarget, VehicleRecord,
+    Attachment, AttachmentChild, ClipRef, Level, MapText, VehicleRecord,
 };
 use pb2_game::map_load::{LoadError, LoadInput, UNTRANSLATED_FROM, load_map};
 use pb2_game::region::UseTarget;
@@ -328,31 +328,56 @@ fn grid_cell(cell: &[usize]) -> Value {
     )
 }
 
+/// The barrel clip's children in `addChild` order: the debris clips `g0`
+/// to `g9`, then the halves `b1` and `b2` (spritesheets.js:1822, 1833).
+fn barrel_children(barrel: &Barrel) -> Value {
+    Value::Array(
+        barrel
+            .debris
+            .iter()
+            .chain([&barrel.b1, &barrel.b2])
+            .map(|clip| {
+                build_object(vec![
+                    ("x", hex(clip.position_horizontal)),
+                    ("y", hex(clip.position_vertical)),
+                    ("rotation", hex(clip.rotation)),
+                    ("alpha", hex(clip.alpha)),
+                ])
+            })
+            .collect(),
+    )
+}
+
 fn vehicle_object(vehicle: &Vehicle, record: &VehicleRecord) -> Value {
     let mut pairs = vec![
-        ("idd", hex(record.idd)),
+        ("idd", hex(vehicle.idd)),
         ("current_frame", hex(record.frame)),
         ("typ", hex(vehicle.typ)),
         ("dead", json!(vehicle.dead)),
-        ("master", hex(record.master)),
+        ("master", hex(vehicle.master)),
         ("wep0", hex(record.weapons[0])),
         ("wep1", hex(record.weapons[1])),
         ("wep2", hex(record.weapons[2])),
-        ("side", hex(record.side)),
+        ("side", hex(vehicle.side)),
         ("ecosystem", json!(vehicle.ecosystem)),
         ("io", json!(vehicle.io)),
         ("nickname", json!(record.nickname)),
         ("voice_channel", Value::Null),
-        ("$peрНo", json!(record.active_flag)),
-        ("x", hex(record.position_horizontal)),
-        ("y", hex(record.position_vertical)),
+        ("$peрНo", json!(vehicle.shown)),
+        ("x", hex(vehicle.position_horizontal)),
+        ("y", hex(vehicle.position_vertical)),
         ("hea", hex(vehicle.hea)),
-        ("hmax", hex(record.hmax)),
-        ("attached", hex(record.attached)),
-        ("resttim", hex(record.resttim)),
+        ("hmax", hex(vehicle.hmax)),
+        ("attached", hex(vehicle.attached)),
+        ("resttim", hex(vehicle.resttim)),
     ];
-    if let Some(holders) = &record.holders {
-        pairs.push(("$TIcоAe", hexes(holders)));
+    if record.holder_methods {
+        let riders: Vec<f64> = vehicle
+            .riders
+            .iter()
+            .map(|rider| f64::from(u32::try_from(*rider).unwrap_or(u32::MAX)))
+            .collect();
+        pairs.push(("$TIcоAe", hexes(&riders)));
         pairs.push(("$AeA1Оe", json!(["function"])));
         pairs.push(("$oАOТТI", json!(["function"])));
         pairs.push(("$НоH0lM", json!(["function"])));
@@ -617,22 +642,23 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
             level
                 .doors
                 .iter()
-                .map(|door| {
+                .zip(&state.doors)
+                .map(|(door, moved)| {
                     build_object(vec![
                         ("mouseChildren", json!(door.mouse_enabled)),
                         ("mouse_enabled", json!(door.mouse_enabled)),
                         ("vis", json!(door.vis)),
-                        ("x", hex(door.position_horizontal)),
-                        ("y", hex(door.position_vertical)),
+                        ("x", hex(moved.position_horizontal)),
+                        ("y", hex(moved.position_vertical)),
                         ("$MМАНcН", hex(door.start_horizontal)),
                         ("$pIАlМ", hex(door.start_vertical)),
                         ("scale_x", hex(door.scale_x)),
                         ("scale_y", hex(door.scale_y)),
-                        ("w", hex(door.width)),
-                        ("h", hex(door.height)),
-                        ("tox", hex(door.tox)),
-                        ("toy", hex(door.toy)),
-                        ("moving", json!(door.moving)),
+                        ("w", hex(moved.width)),
+                        ("h", hex(moved.height)),
+                        ("tox", hex(moved.tox)),
+                        ("toy", hex(moved.toy)),
+                        ("moving", json!(moved.moving)),
                         ("$1НOМAM", json!(door.start_moving)),
                         ("tarx", hex(door.tarx)),
                         ("tary", hex(door.tary)),
@@ -733,24 +759,25 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
             level
                 .timers
                 .iter()
-                .map(|timer| match timer {
-                    None => hole.clone(),
-                    Some(timer) => build_object(vec![
+                .zip(&world.timers)
+                .map(|pair| match pair {
+                    (Some(record), Some(timer)) => build_object(vec![
                         ("enabledd", json!(timer.enabledd)),
-                        ("s_enabledd", json!(timer.s_enabledd)),
+                        ("s_enabledd", json!(record.s_enabledd)),
                         ("maxcalls", hex(timer.maxcalls)),
-                        ("$оpMМ0", hex(timer.start_maxcalls)),
+                        ("$оpMМ0", hex(record.start_maxcalls)),
                         (
                             "actions_target",
                             match &timer.actions_target {
-                                TimerTarget::Name(name) => json!(name),
-                                TimerTarget::Index(index) => hex(*index),
+                                UseTarget::Name(name) => json!(name),
+                                UseTarget::Index(index) => hex(*index),
                             },
                         ),
-                        ("$cTOHl", hex(timer.delay)),
-                        ("$pAopоH", hex(timer.start_delay)),
+                        ("$cTOHl", hex(timer.ddelay)),
+                        ("$pAopоH", hex(record.start_delay)),
                         ("ticknew", hex(timer.ticknew)),
                     ]),
+                    (None, _) | (Some(_), None) => hole.clone(),
                 })
                 .collect(),
         ),
@@ -768,25 +795,27 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
                         ("mouse_enabled", json!(false)),
                         ("scale_x", hex(1.0)),
                         ("scale_y", hex(1.0)),
-                        ("mdl", encode_text(&record.mdl)),
+                        ("mdl", json!(barrel.mdl)),
                         ("current_frame", hex(record.frame)),
                         ("x", hex(barrel.position_horizontal)),
                         ("y", hex(barrel.position_vertical)),
                         ("tox", hex(record.tox)),
                         ("toy", hex(record.toy)),
-                        ("master", hex(record.master)),
+                        ("master", hex(barrel.master)),
                         ("hea", hex(barrel.hea)),
-                        ("dist", hex(record.dist)),
+                        ("dist", hex(barrel.dist)),
                         ("b_left_top", hex(barrel.b_left_top)),
-                        ("b_right_top", hex(record.b_right_top)),
+                        ("b_right_top", hex(barrel.b_right_top)),
                         ("b_right_bottom", hex(barrel.b_right_bottom)),
                         ("b_left_bottom", hex(barrel.b_left_bottom)),
                         ("$сIeоеО", hex(record.ch_top)),
-                        ("ch_left", hex(record.ch_left)),
-                        ("ch_right", hex(record.ch_right)),
+                        ("ch_left", hex(barrel.ch_left)),
+                        ("ch_right", hex(barrel.ch_right)),
                         ("$соoIMО", hex(record.ch_bottom)),
-                        ("ch_cross1", hex(record.ch_cross1)),
-                        ("ch_cross2", hex(record.ch_cross2)),
+                        ("ch_cross1", hex(barrel.ch_cross1)),
+                        ("ch_cross2", hex(barrel.ch_cross2)),
+                        ("rotation", hex(barrel.rotation)),
+                        ("children", barrel_children(barrel)),
                     ])
                 })
                 .collect(),

@@ -183,8 +183,8 @@ pub(crate) fn place_door_ledges(
                 events,
             )?;
             events.push(MapEvent::VehicleOriginHidden(ClipRef::Vehicle(left)));
-            if let Some(record) = level.vehicles.get_mut(left) {
-                record.attached = index;
+            if let Some(vehicle) = world.vehicles.get_mut(left) {
+                vehicle.attached = index;
             }
             let right = hand_holder(
                 state,
@@ -198,8 +198,8 @@ pub(crate) fn place_door_ledges(
                 events,
             )?;
             events.push(MapEvent::VehicleOriginHidden(ClipRef::Vehicle(right)));
-            if let Some(record) = level.vehicles.get_mut(right) {
-                record.attached = index;
+            if let Some(vehicle) = world.vehicles.get_mut(right) {
+                vehicle.attached = index;
             }
         }
         index += 1.0;

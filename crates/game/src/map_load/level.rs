@@ -195,104 +195,49 @@ pub struct TriggerRecord {
     pub uid: MapText,
 }
 
-/// A timer's target: text starting with `#`, or a number.
-#[derive(Debug, Clone, PartialEq)]
-pub enum TimerTarget {
-    /// The `#` text.
-    Name(String),
-    /// `parseInt` of the text.
-    Index(f64),
-}
-
-/// A timer as the loader makes it (frame2.js:11296–11322).
+/// What the loader writes on a timer besides [`crate::region::Timer`]
+/// (frame2.js:11296–11322): the starting values a restart restores.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TimerRecord {
-    /// `enabledd`.
-    pub enabledd: bool,
     /// `s_enabledd`.
     pub s_enabledd: bool,
-    /// `maxcalls`.
-    pub maxcalls: f64,
     /// `$оpMМ0`: the starting `maxcalls`.
     pub start_maxcalls: f64,
-    /// `actions_target`.
-    pub actions_target: TimerTarget,
-    /// `$cTOHl`: the delay.
-    pub delay: f64,
-    /// `$pAopоH`: the starting delay.
+    /// `$pAopоH`: the starting `ddelay`.
     pub start_delay: f64,
-    /// `ticknew`.
-    pub ticknew: f64,
 }
 
 /// What the loader writes on a barrel clip besides
 /// [`crate::atom::Barrel`] (frame2.js:11325–11350, 15127–15157).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct BarrelRecord {
-    /// `mdl`: the model text.
-    pub mdl: MapText,
     /// `tox`.
     pub tox: f64,
     /// `toy`.
     pub toy: f64,
-    /// `master`.
-    pub master: f64,
-    /// `dist`.
-    pub dist: f64,
-    /// `b_right_top`.
-    pub b_right_top: f64,
     /// `$сIeоеО`: the top edge constraint.
     pub ch_top: f64,
-    /// `ch_left`.
-    pub ch_left: f64,
-    /// `ch_right`.
-    pub ch_right: f64,
     /// `$соoIMО`: the bottom edge constraint.
     pub ch_bottom: f64,
-    /// `ch_cross1`.
-    pub ch_cross1: f64,
-    /// `ch_cross2`.
-    pub ch_cross2: f64,
     /// The frame `gotoAndStop(2)` shows (frame2.js:15130).
     pub frame: f64,
-    /// The glass offsets the clip's assembly drew (spritesheets.js:1823–1824).
-    pub glass: Vec<(f64, f64)>,
 }
 
 /// What `create_vehicle` writes on a vehicle clip besides
 /// [`crate::atom::Vehicle`] (frame2.js:15158–15578).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct VehicleRecord {
-    /// `idd`: the vehicle index.
-    pub idd: f64,
     /// The frame `gotoAndStop(2)` shows.
     pub frame: f64,
-    /// `master`.
-    pub master: f64,
     /// `wep0`, `wep1`, `wep2`.
     pub weapons: [f64; 3],
-    /// `side`.
-    pub side: f64,
     /// `nick`.
     pub nickname: String,
     /// `voice_channel` is `null`.
     pub voice_channel_null: bool,
-    /// `$peрНo`, set true at 15179.
-    pub active_flag: bool,
-    /// `x`, set by the caller before the call.
-    pub position_horizontal: f64,
-    /// `y`, set by the caller before the call.
-    pub position_vertical: f64,
-    /// `hmax`.
-    pub hmax: f64,
-    /// `attached`: the door a hand holder follows, `-1` for none.
-    pub attached: f64,
-    /// `resttim`.
-    pub resttim: f64,
-    /// `$TIcоAe`: the players a hand holder holds, with its methods
-    /// `$AeA1Оe`, `$oАOТТI` and `$НоH0lM` (15509–15558); `None` for
-    /// other kinds.
-    pub holders: Option<Vec<f64>>,
+    /// A hand holder's methods `$AeA1Оe`, `$oАOТТI` and `$НоH0lM`
+    /// (15509–15558) are set.
+    pub holder_methods: bool,
 }
 
 /// A barrel of a multiplayer map, kept for the server's start
