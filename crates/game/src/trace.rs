@@ -146,6 +146,44 @@ fn cross_segments(state: &mut State, first: [f64; 4], second: [f64; 4]) -> bool 
     false
 }
 
+/// [`check_cross_simple`] after a test of the two segments' bounding
+/// boxes: segments whose boxes do not overlap return `false` and leave
+/// `v`, `retux` and `retuy` unchanged.
+///
+/// Original: `$oе1AеН`, game/scripts/frame2.js:19570–19602
+#[expect(
+    clippy::collapsible_if,
+    reason = "Keep the four original bounding box tests separate"
+)]
+pub fn check_cross_simple_opti(state: &mut State, first: [f64; 4], second: [f64; 4]) -> bool {
+    let [
+        first_horizontal,
+        first_vertical,
+        second_horizontal,
+        second_vertical,
+    ] = first;
+    let [
+        third_horizontal,
+        third_vertical,
+        fourth_horizontal,
+        fourth_vertical,
+    ] = second;
+    if greater(first_horizontal, second_horizontal) >= lesser(third_horizontal, fourth_horizontal) {
+        if lesser(first_horizontal, second_horizontal)
+            <= greater(third_horizontal, fourth_horizontal)
+        {
+            if greater(first_vertical, second_vertical) >= lesser(third_vertical, fourth_vertical) {
+                if lesser(first_vertical, second_vertical)
+                    <= greater(third_vertical, fourth_vertical)
+                {
+                    return cross_segments(state, first, second);
+                }
+            }
+        }
+    }
+    false
+}
+
 /// Whether a point lies outside every nearby world box and every door,
 /// with inclusive edges. The loop variable is the global `i3`.
 /// Missing geometry returns `None`.

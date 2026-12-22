@@ -83,6 +83,7 @@ fn a_door_moves_its_box_with_its_speed() {
         height: 20.0,
         tox: 1.0,
         toy: 2.0,
+        moving: false,
     }];
     let mut world = world(Atoms::default());
     run(&mut state, &mut world);

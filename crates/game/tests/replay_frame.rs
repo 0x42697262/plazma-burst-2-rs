@@ -1,0 +1,960 @@
+//! Replay the blocks of the game loop `onEnterFrame` and its small
+//! callees against the Chrome snapshots that `tools/oracle/player-capture.sh`
+//! takes with `PB2_SCOPE=frame` into `target/scenes-frame`. The sampler
+//! records a block between its first statement and the first statement
+//! that can follow it (`tools/oracle/physics-scope.ts`): every global and
+//! `onEnterFrame` local the block names, the globals of the callees it
+//! lists, and the properties it reads of the objects they hold. Every
+//! recorded global is loaded by name, or named here as one the block does
+//! not write and kept as recorded; after the block, the whole recording is
+//! compared by bits. A recorded global this file does not know fails the
+//! replay. Properties of recorded objects that this crate does not model
+//! are kept as recorded, so a change the original makes to one fails too.
+#![cfg(all(feature = "physics", not(target_family = "wasm")))]
+
+use pb2_game::atom::{AtomPosition, Vehicle, World};
+use pb2_game::contact::{Event, Events, Player, State};
+use pb2_game::frame::{FrameInput, FrameLocals};
+use pb2_game::integration::Gun;
+use pb2_game::script_value::ScriptValue;
+use pb2_game::spatial::Door;
+use serde_json::{Map, Value, json};
+use std::{error::Error, path::Path, process::Command};
+
+type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
+
+fn samples(line: u32) -> ReplayResult<Vec<Value>> {
+    let output = Command::new("node")
+        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+        .arg("tools/oracle/replay-values.ts")
+        .arg(line.to_string())
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let rows = String::from_utf8(output.stdout)?;
+    rows.lines()
+        .map(|row| Ok(serde_json::from_str(row)?))
+        .collect()
+}
+
+fn field<'data>(object: &'data Value, key: &str) -> ReplayResult<&'data Value> {
+    object
+        .get(key)
+        .ok_or_else(|| format!("missing {key}").into())
+}
+
+fn object(value: &Value) -> ReplayResult<&Map<String, Value>> {
+    value
+        .as_object()
+        .ok_or_else(|| format!("expected object, got {value}").into())
+}
+
+fn is_undefined(value: &Value) -> bool {
+    value == &json!(["undefined"])
+}
+
+fn number(value: &Value) -> ReplayResult<f64> {
+    Ok(f64::from_bits(u64::from_str_radix(
+        value
+            .as_str()
+            .ok_or_else(|| format!("expected binary64, got {value}"))?,
+        16,
+    )?))
+}
+
+fn flag(value: &Value) -> ReplayResult<bool> {
+    value
+        .as_bool()
+        .ok_or_else(|| format!("expected boolean, got {value}").into())
+}
+
+fn hex(value: f64) -> Value {
+    json!(format!("{:016x}", value.to_bits()))
+}
+
+fn optional(value: &Value) -> ReplayResult<Option<f64>> {
+    if is_undefined(value) {
+        return Ok(None);
+    }
+    Ok(Some(number(value)?))
+}
+
+fn optional_json(value: Option<f64>) -> Value {
+    value.map_or_else(|| json!(["undefined"]), hex)
+}
+
+fn numbers(value: &Value) -> ReplayResult<Vec<f64>> {
+    value
+        .as_array()
+        .ok_or_else(|| format!("expected array, got {value}"))?
+        .iter()
+        .map(number)
+        .collect()
+}
+
+fn hexes(values: &[f64]) -> Value {
+    Value::Array(values.iter().copied().map(hex).collect())
+}
+
+fn script_value(value: &Value) -> ReplayResult<ScriptValue> {
+    if let Some(found) = value.as_bool() {
+        return Ok(ScriptValue::Boolean(found));
+    }
+    if is_undefined(value) {
+        return Ok(ScriptValue::Undefined);
+    }
+    Ok(ScriptValue::Number(number(value)?))
+}
+
+fn script_json(value: ScriptValue) -> Value {
+    match value {
+        ScriptValue::Boolean(found) => json!(found),
+        ScriptValue::Undefined => json!(["undefined"]),
+        ScriptValue::Number(found) => hex(found),
+        ScriptValue::Null => Value::Null,
+    }
+}
+
+/// A number or boolean field of a modeled object or of the state.
+enum Slot<'target> {
+    Number(&'target mut f64),
+    Flag(&'target mut bool),
+}
+
+fn load_slot(slot: Slot<'_>, value: &Value) -> ReplayResult<()> {
+    match slot {
+        Slot::Number(target) => *target = number(value)?,
+        Slot::Flag(target) => *target = flag(value)?,
+    }
+    Ok(())
+}
+
+fn dump_slot(slot: Slot<'_>) -> Value {
+    match slot {
+        Slot::Number(target) => hex(*target),
+        Slot::Flag(target) => json!(*target),
+    }
+}
+
+/// The modeled properties of a character, by recorded name.
+fn player_slot<'target>(player: &'target mut Player, key: &str) -> Option<Slot<'target>> {
+    Some(match key {
+        "position_horizontal" => Slot::Number(&mut player.position_horizontal),
+        "position_vertical" => Slot::Number(&mut player.position_vertical),
+        "tarx" => Slot::Number(&mut player.tarx),
+        "tary" => Slot::Number(&mut player.tary),
+        "tox" => Slot::Number(&mut player.tox),
+        "toy" => Slot::Number(&mut player.toy),
+        "b_toe" => Slot::Number(&mut player.b_toe),
+        "b_body" => Slot::Number(&mut player.b_body),
+        "b_arm1" => Slot::Number(&mut player.b_arm1),
+        "b_arm2" => Slot::Number(&mut player.b_arm2),
+        "b_leg1" => Slot::Number(&mut player.b_leg1),
+        "b_leg2" => Slot::Number(&mut player.b_leg2),
+        "b_head_start" => Slot::Number(&mut player.b_head_start),
+        "b_head_end" => Slot::Number(&mut player.b_head_end),
+        "dead" => Slot::Flag(&mut player.dead),
+        "dying" => Slot::Flag(&mut player.dying),
+        "isplayer" => Slot::Flag(&mut player.isplayer),
+        "io" => Slot::Flag(&mut player.io),
+        "team" => Slot::Number(&mut player.team),
+        "hunt" => Slot::Number(&mut player.hunt),
+        "curwea" => Slot::Number(&mut player.curwea),
+        "brk_head" => Slot::Flag(&mut player.brk_head),
+        "brk_arms" => Slot::Flag(&mut player.brk_arms),
+        "brk_legs" => Slot::Flag(&mut player.brk_legs),
+        "brk_body" => Slot::Flag(&mut player.brk_body),
+        "incar" => Slot::Number(&mut player.incar),
+        "side" => Slot::Number(&mut player.side),
+        "act_movex" => Slot::Number(&mut player.act_movex),
+        "act_movey" => Slot::Number(&mut player.act_movey),
+        "stand" => Slot::Flag(&mut player.stand),
+        "idd" => Slot::Number(&mut player.idd),
+        "stability" => Slot::Number(&mut player.stability),
+        "sit" => Slot::Number(&mut player.sit),
+        "scale" => Slot::Number(&mut player.scale),
+        "key_fall" => Slot::Flag(&mut player.key_fall),
+        "$ОMррe" => Slot::Number(&mut player.holding_vehicle),
+        "alpha" => Slot::Number(&mut player.alpha),
+        "hea" => Slot::Number(&mut player.hea),
+        _ => return None,
+    })
+}
+
+/// The modeled properties of a vehicle, by recorded name.
+fn vehicle_slot<'target>(vehicle: &'target mut Vehicle, key: &str) -> Option<Slot<'target>> {
+    Some(match key {
+        "position_horizontal" => Slot::Number(&mut vehicle.position_horizontal),
+        "position_vertical" => Slot::Number(&mut vehicle.position_vertical),
+        "io" => Slot::Flag(&mut vehicle.io),
+        "dead" => Slot::Flag(&mut vehicle.dead),
+        "typ" => Slot::Number(&mut vehicle.typ),
+        "hea" => Slot::Number(&mut vehicle.hea),
+        "hmax" => Slot::Number(&mut vehicle.hmax),
+        "master" => Slot::Number(&mut vehicle.master),
+        "side" => Slot::Number(&mut vehicle.side),
+        "attached" => Slot::Number(&mut vehicle.attached),
+        "resttim" => Slot::Number(&mut vehicle.resttim),
+        "idd" => Slot::Number(&mut vehicle.idd),
+        "$peрНo" => Slot::Flag(&mut vehicle.shown),
+        _ => return None,
+    })
+}
+
+/// The modeled properties of a gun, by recorded name.
+fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> {
+    Some(match key {
+        "position_horizontal" => Slot::Number(&mut gun.position_horizontal),
+        "position_vertical" => Slot::Number(&mut gun.position_vertical),
+        "io" => Slot::Flag(&mut gun.io),
+        "forcars" => Slot::Flag(&mut gun.forcars),
+        "stat_class" => Slot::Number(&mut gun.stat_class),
+        "picken_by" => Slot::Number(&mut gun.picken_by),
+        _ => return None,
+    })
+}
+
+/// The modeled properties of a door, by recorded name.
+fn door_slot<'target>(door: &'target mut Door, key: &str) -> Option<Slot<'target>> {
+    Some(match key {
+        "position_horizontal" => Slot::Number(&mut door.position_horizontal),
+        "position_vertical" => Slot::Number(&mut door.position_vertical),
+        "w" => Slot::Number(&mut door.width),
+        "h" => Slot::Number(&mut door.height),
+        "tox" => Slot::Number(&mut door.tox),
+        "toy" => Slot::Number(&mut door.toy),
+        "moving" => Slot::Flag(&mut door.moving),
+        _ => return None,
+    })
+}
+
+type Modeled<Item> = for<'target> fn(&'target mut Item, &str) -> Option<Slot<'target>>;
+
+fn load_objects<Item: Default>(value: &Value, modeled: Modeled<Item>) -> ReplayResult<Vec<Item>> {
+    let mut loaded = Vec::new();
+    for element in value.as_array().ok_or("expected a list")? {
+        let mut item = Item::default();
+        for (key, recorded) in object(element)? {
+            if let Some(slot) = modeled(&mut item, key) {
+                load_slot(slot, recorded)?;
+            }
+        }
+        loaded.push(item);
+    }
+    Ok(loaded)
+}
+
+fn dump_objects<Item>(
+    recorded: &Value,
+    items: &mut [Item],
+    modeled: Modeled<Item>,
+) -> ReplayResult<Value> {
+    let mut dumped = Vec::new();
+    for (element, item) in recorded
+        .as_array()
+        .ok_or("expected a list")?
+        .iter()
+        .zip(items.iter_mut())
+    {
+        let mut fields = object(element)?.clone();
+        for (key, value) in &mut fields {
+            if let Some(slot) = modeled(item, key) {
+                *value = dump_slot(slot);
+            }
+        }
+        dumped.push(Value::Object(fields));
+    }
+    Ok(Value::Array(dumped))
+}
+
+/// The modeled globals of the state, by recorded name.
+fn state_slot<'target>(state: &'target mut State, key: &str) -> Option<Slot<'target>> {
+    Some(match key {
+        "$AMAеМ" => Slot::Flag(&mut state.fire_press_pending),
+        "$IlMНM" => Slot::Flag(&mut state.is_fire_held),
+        "$1p0pМ" => Slot::Flag(&mut state.key_up_pending),
+        "key_up" => Slot::Flag(&mut state.key_up),
+        "key_down" => Slot::Flag(&mut state.key_down),
+        "key_left" => Slot::Flag(&mut state.key_left),
+        "key_right" => Slot::Flag(&mut state.key_right),
+        "key_fall" => Slot::Flag(&mut state.key_fall),
+        "key_pick" => Slot::Flag(&mut state.key_pick),
+        "$НT1оl" => Slot::Flag(&mut state.key_shift),
+        "allow_unlag_fps" => Slot::Flag(&mut state.allow_unlag_fps),
+        "mp_get_done_hap" => Slot::Flag(&mut state.mp_get_done_hap),
+        "mp_mode" => Slot::Flag(&mut state.mp_mode),
+        "mp_spectator" => Slot::Flag(&mut state.mp_spectator),
+        "mp_force_disconnect" => Slot::Flag(&mut state.mp_force_disconnect),
+        "$TOрОT" => Slot::Flag(&mut state.reconnect_on_lost_connection),
+        "mp_ping1" => Slot::Number(&mut state.mp_ping1),
+        "mouse_x" => Slot::Number(&mut state.mouse_x),
+        "mouse_y" => Slot::Number(&mut state.mouse_y),
+        "c_sim_rt" => Slot::Number(&mut state.c_sim_rt),
+        "c_sim_rt2" => Slot::Number(&mut state.c_sim_rt2),
+        "$TАeр1" => Slot::Flag(&mut state.firstframe),
+        "system_non_stop" => Slot::Flag(&mut state.system_non_stop),
+        "$1oOАA" => Slot::Number(&mut state.screen_min_x),
+        "$Mc0Tc" => Slot::Number(&mut state.screen_min_y),
+        "$Ocpp0" => Slot::Number(&mut state.screen_max_x),
+        "$АААTo" => Slot::Number(&mut state.screen_max_y),
+        "game_scale" => Slot::Number(&mut state.game_scale),
+        "lgame_scale" => Slot::Number(&mut state.lgame_scale),
+        "screen_x" => Slot::Number(&mut state.screen_x),
+        "screen_y" => Slot::Number(&mut state.screen_y),
+        "hscreen_x" => Slot::Number(&mut state.hscreen_x),
+        "hscreen_y" => Slot::Number(&mut state.hscreen_y),
+        "$оМОlо" => Slot::Flag(&mut state.freeze_offscreen_entities),
+        "render_min_x" => Slot::Number(&mut state.render_min_x),
+        "render_min_y" => Slot::Number(&mut state.render_min_y),
+        "render_max_x" => Slot::Number(&mut state.render_max_x),
+        "render_max_y" => Slot::Number(&mut state.render_max_y),
+        "fun_time_spend" => Slot::Number(&mut state.fun_time_spend),
+        "wspeed" => Slot::Number(&mut state.wspeed),
+        "plazma_game" => Slot::Flag(&mut state.plazma_game),
+        "allow_timeshift" => Slot::Flag(&mut state.allow_timeshift),
+        "energy" => Slot::Number(&mut state.energy),
+        "energy_max" => Slot::Number(&mut state.energy_max),
+        "timeshift" => Slot::Number(&mut state.timeshift),
+        "mp_myid" => Slot::Number(&mut state.mp_myid),
+        "hq" => Slot::Flag(&mut state.hq),
+        "screen_effects" => Slot::Flag(&mut state.screen_effects),
+        "gspeed" => Slot::Number(&mut state.gspeed),
+        "gspeed2" => Slot::Number(&mut state.gspeed2),
+        "lock_camera_intensity" => Slot::Number(&mut state.lock_camera_intensity),
+        "xx" => Slot::Number(&mut state.xx),
+        "yy" => Slot::Number(&mut state.yy),
+        "xx2" => Slot::Number(&mut state.xx2),
+        "yy2" => Slot::Number(&mut state.yy2),
+        "shakeammout" => Slot::Number(&mut state.shakeammout),
+        "$ОMOTе" => Slot::Number(&mut state.death_cam),
+        "playerstotal" => Slot::Number(&mut state.playerstotal),
+        "$рpHсH" => Slot::Flag(&mut state.soft_screen),
+        "ok" => Slot::Flag(&mut state.ok),
+        "i3" => Slot::Number(&mut state.i3),
+        "gunstotal" => Slot::Number(&mut state.gunstotal),
+        "UNLIMITED_SCREEN_REFRESH_RATE" => Slot::Flag(&mut state.unlimited_screen_refresh_rate),
+        "vehiclestotal" => Slot::Number(&mut state.vehiclestotal),
+        "owner_base_vehicles" => Slot::Number(&mut state.owner_base_vehicles),
+        "lite_phys" => Slot::Flag(&mut state.lite_phys),
+        "sitmax" => Slot::Number(&mut state.sitmax),
+        "horizontal_contact" => Slot::Number(&mut state.horizontal_contact),
+        "vertical_contact" => Slot::Number(&mut state.vertical_contact),
+        "mp_last_linked" => Slot::Number(&mut state.mp_last_linked),
+        "atotal" => Slot::Number(&mut state.atotal),
+        _ => return None,
+    })
+}
+
+/// The modeled locals of `onEnterFrame`, by recorded name.
+fn local_slot<'target>(
+    locals: &'target mut FrameLocals,
+    key: &str,
+) -> Option<&'target mut Option<f64>> {
+    Some(match key {
+        "i" => &mut locals.loop_index,
+        "i2" => &mut locals.second_loop_index,
+        "$HIсооо" => &mut locals.look_horizontal,
+        "$pО0АIp" => &mut locals.look_vertical,
+        "old_x" => &mut locals.old_horizontal,
+        "old_y" => &mut locals.old_vertical,
+        "$оpМ1IМ" => &mut locals.discretion_horizontal,
+        "$MМeОpA" => &mut locals.discretion_vertical,
+        "$ерoеoТ" => &mut locals.door_speed_horizontal,
+        "$HH1eeр" => &mut locals.door_speed_vertical,
+        "dx" => &mut locals.ledge_move_horizontal,
+        "dy" => &mut locals.ledge_move_vertical,
+        "$cТеМM" => &mut locals.ledge_speed,
+        _ => return None,
+    })
+}
+
+/// One sample's state, world and locals.
+#[derive(Default)]
+struct Replayed {
+    state: State,
+    world: World,
+    locals: FrameLocals,
+    events: Events,
+}
+
+/// Recorded atom arrays of numbers, by name.
+fn atom_numbers<'target>(world: &'target mut World, key: &str) -> Option<&'target mut Vec<f64>> {
+    let atoms = &mut world.atoms;
+    Some(match key {
+        "ax" => &mut atoms.ax,
+        "ay" => &mut atoms.ay,
+        "atox" => &mut atoms.atox,
+        "atoy" => &mut atoms.atoy,
+        "lax" => &mut atoms.lax,
+        "lay" => &mut atoms.lay,
+        _ => return None,
+    })
+}
+
+/// The slot in `mens` of a recorded character object.
+fn character_slot(recorded: &Value, mens: &Value) -> ReplayResult<usize> {
+    mens.as_array()
+        .and_then(|list| list.iter().position(|other| other == recorded))
+        .ok_or_else(|| "a rider that is not in mens".into())
+}
+
+fn load(
+    replayed: &mut Replayed,
+    key: &str,
+    value: &Value,
+    globals: &Map<String, Value>,
+) -> ReplayResult<bool> {
+    if let Some(slot) = state_slot(&mut replayed.state, key) {
+        load_slot(slot, value)?;
+        return Ok(true);
+    }
+    if let Some(slot) = local_slot(&mut replayed.locals, key) {
+        *slot = optional(value)?;
+        return Ok(true);
+    }
+    if let Some(list) = atom_numbers(&mut replayed.world, key) {
+        *list = numbers(value)?;
+        return Ok(true);
+    }
+    match key {
+        "aactive" => {
+            replayed.world.atoms.aactive = value
+                .as_array()
+                .ok_or("aactive")?
+                .iter()
+                .map(script_value)
+                .collect::<ReplayResult<_>>()?;
+        }
+        "mens" => replayed.world.mens = load_objects(value, player_slot)?,
+        "guns" => replayed.world.guns = load_objects(value, gun_slot)?,
+        "doors" => replayed.state.doors = load_objects(value, door_slot)?,
+        "vehicles" => {
+            replayed.world.vehicles = load_objects(value, vehicle_slot)?;
+            let mens = globals.get("mens").unwrap_or(&Value::Null);
+            for (vehicle, recorded) in replayed
+                .world
+                .vehicles
+                .iter_mut()
+                .zip(value.as_array().ok_or("vehicles")?)
+            {
+                if let Some(riders) = recorded.get("$TIcоAe") {
+                    for rider in riders.as_array().ok_or("riders")? {
+                        vehicle.riders.push(character_slot(rider, mens)?);
+                    }
+                }
+            }
+        }
+        "game" => {
+            replayed.state.game_horizontal = number(field(value, "position_horizontal")?)?;
+            replayed.state.game_vertical = number(field(value, "position_vertical")?)?;
+            if let (Some(horizontal), Some(vertical)) = (value.get("scale_x"), value.get("scale_y"))
+            {
+                replayed.state.game_clip_scale = (number(horizontal)?, number(vertical)?);
+            }
+        }
+        "darkness" => replayed.state.darkness_alpha = number(field(value, "alpha")?)?,
+        "lock_camera_region" => {
+            replayed.state.lock_camera_region = None;
+            if !value.is_null() {
+                replayed.state.lock_camera_region = Some((
+                    number(field(value, "position_horizontal")?)?,
+                    number(field(value, "position_vertical")?)?,
+                ));
+            }
+        }
+        "$lHеeе" => replayed.state.spectator_speed.0 = number(value)?,
+        "$0оНеc" => replayed.state.spectator_speed.1 = number(value)?,
+        "surf_lnk_to" => replayed.state.surf_lnk_to = numbers(value)?,
+        "atom_pos_buffer" => {
+            replayed.world.atom_pos_buffer = value
+                .as_array()
+                .ok_or("atom_pos_buffer")?
+                .iter()
+                .map(|entry| {
+                    if is_undefined(entry) {
+                        return Ok(None);
+                    }
+                    Ok(Some(AtomPosition {
+                        position_horizontal: number(field(entry, "position_horizontal")?)?,
+                        position_vertical: number(field(entry, "position_vertical")?)?,
+                        lx: number(field(entry, "lx")?)?,
+                        ly: number(field(entry, "ly")?)?,
+                        time: number(field(entry, "tim")?)?,
+                    }))
+                })
+                .collect::<ReplayResult<_>>()?;
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
+fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Option<Value>> {
+    if let Some(slot) = state_slot(&mut replayed.state, key) {
+        return Ok(Some(dump_slot(slot)));
+    }
+    if let Some(slot) = local_slot(&mut replayed.locals, key) {
+        return Ok(Some(optional_json(*slot)));
+    }
+    if let Some(list) = atom_numbers(&mut replayed.world, key) {
+        return Ok(Some(hexes(list)));
+    }
+    Ok(Some(match key {
+        "aactive" => Value::Array(
+            replayed
+                .world
+                .atoms
+                .aactive
+                .iter()
+                .copied()
+                .map(script_json)
+                .collect(),
+        ),
+        "mens" => dump_objects(recorded, &mut replayed.world.mens, player_slot)?,
+        "guns" => dump_objects(recorded, &mut replayed.world.guns, gun_slot)?,
+        "doors" => dump_objects(recorded, &mut replayed.state.doors, door_slot)?,
+        "vehicles" => {
+            let mut dumped = dump_objects(recorded, &mut replayed.world.vehicles, vehicle_slot)?;
+            for (fields, vehicle) in dumped
+                .as_array_mut()
+                .ok_or("vehicles")?
+                .iter_mut()
+                .zip(&replayed.world.vehicles)
+            {
+                if fields.get("$TIcоAe").is_some() {
+                    let riders = vehicle
+                        .riders
+                        .iter()
+                        .map(|rider| recorded_rider(replayed, *rider))
+                        .collect::<ReplayResult<Vec<_>>>()?;
+                    fields["$TIcоAe"] = Value::Array(riders);
+                }
+            }
+            dumped
+        }
+        "game" => {
+            let mut fields = object(recorded)?.clone();
+            fields.insert(
+                "position_horizontal".to_owned(),
+                hex(replayed.state.game_horizontal),
+            );
+            fields.insert(
+                "position_vertical".to_owned(),
+                hex(replayed.state.game_vertical),
+            );
+            if fields.contains_key("scale_x") {
+                fields.insert("scale_x".to_owned(), hex(replayed.state.game_clip_scale.0));
+                fields.insert("scale_y".to_owned(), hex(replayed.state.game_clip_scale.1));
+            }
+            Value::Object(fields)
+        }
+        "darkness" => {
+            let mut fields = object(recorded)?.clone();
+            fields.insert("alpha".to_owned(), hex(replayed.state.darkness_alpha));
+            Value::Object(fields)
+        }
+        "lock_camera_region" => recorded.clone(),
+        "$lHеeе" => hex(replayed.state.spectator_speed.0),
+        "$0оНеc" => hex(replayed.state.spectator_speed.1),
+        "surf_lnk_to" => hexes(&replayed.state.surf_lnk_to),
+        "atom_pos_buffer" => Value::Array(
+            replayed
+                .world
+                .atom_pos_buffer
+                .iter()
+                .map(|entry| match entry {
+                    None => json!(["undefined"]),
+                    Some(found) => json!({
+                        "position_horizontal": hex(found.position_horizontal),
+                        "position_vertical": hex(found.position_vertical),
+                        "lx": hex(found.lx),
+                        "ly": hex(found.ly),
+                        "tim": hex(found.time),
+                    }),
+                })
+                .collect(),
+        ),
+        _ => return Ok(None),
+    }))
+}
+
+/// A rider as the recording shows it: the character object of its slot,
+/// as the input recorded it, with its modeled fields after the block.
+fn recorded_rider(replayed: &Replayed, rider: usize) -> ReplayResult<Value> {
+    Err(format!(
+        "rider {rider} of {} characters is not compared",
+        replayed.world.mens.len()
+    )
+    .into())
+}
+
+/// Globals a block names that this crate keeps as display, network or
+/// builtins; each must keep its recorded value, except the display clips
+/// whose changes the block's events reproduce ([`checked_display`]).
+const KEPT: [&str; 22] = [
+    "globalThis",
+    "$1Mpео",
+    "mp_ping_last",
+    "mp_ping_rl",
+    "mp_app",
+    "$HАHcр",
+    "timeshiftch",
+    "$МHТрMо",
+    "vol",
+    "$eMpсp",
+    "myCursor",
+    "new_active",
+    "$oOeAо",
+    "surf_lnk",
+    "Math",
+    "getTimer",
+    "mouseX",
+    "mouseY",
+    "$оIeHeТ",
+    "mc",
+    "graphics_3d",
+    "graphics_3d_front",
+];
+
+/// Display clips whose recorded changes the events of the block are
+/// checked against instead.
+fn checked_display(key: &str) -> bool {
+    matches!(key, "graphics_3d" | "graphics_3d_front")
+}
+
+/// Replay `line` with `run`, which gets the clock and the stage mouse of
+/// the sample. Returns the number of samples replayed.
+fn replay(
+    line: u32,
+    kept: &[&str],
+    run: impl Fn(&mut Replayed, &mut dyn FnMut() -> f64, FrameInput) -> Option<()>,
+) -> ReplayResult<usize> {
+    let mut count = 0;
+    for sample in samples(line)? {
+        let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
+        if !flag(field(&sample, "complete")?)? {
+            continue;
+        }
+        let input = object(field(field(&sample, "input")?, "globals")?)?;
+        let expected = object(field(field(&sample, "output")?, "globals")?)?;
+        let mut replayed = Replayed::default();
+        replayed.state.lite_phys = flag(field(&sample, "lite")?)?;
+        for (key, value) in input {
+            let is_kept = kept.contains(&key.as_str()) || KEPT.contains(&key.as_str());
+            if !load(&mut replayed, key, value, input)? && !is_kept {
+                return Err(format!("{label}: unknown global {key}").into());
+            }
+        }
+        let clock_value = number(field(&sample, "clock")?)?;
+        let mut clock = || clock_value;
+        let stage_mouse = (
+            input.get("mouseX").map(number).transpose()?.unwrap_or(0.0),
+            input.get("mouseY").map(number).transpose()?.unwrap_or(0.0),
+        );
+        run(&mut replayed, &mut clock, FrameInput { stage_mouse })
+            .ok_or_else(|| format!("{label}: the block returned None"))?;
+        let mut actual = Map::new();
+        for (key, value) in input {
+            let after = expected
+                .get(key)
+                .ok_or_else(|| format!("{label}: no output {key}"))?;
+            if checked_display(key) {
+                check_layers(&replayed, key, after)?;
+                actual.insert(key.clone(), after.clone());
+                continue;
+            }
+            let dumped = dump(&mut replayed, key, value)?;
+            actual.insert(key.clone(), dumped.unwrap_or_else(|| value.clone()));
+        }
+        if let (Some(game), Some(after)) = (actual.get("game").cloned(), expected.get("game")) {
+            let mut fields = object(&game)?.clone();
+            if let Some(recorded) = after.get("interpolation_data") {
+                fields.insert("interpolation_data".to_owned(), recorded.clone());
+            }
+            actual.insert("game".to_owned(), Value::Object(fields));
+        }
+        if actual.contains_key("mc") {
+            let named = match (replayed.state.mc, replayed.state.mc_vehicle) {
+                (Some(character), _) => actual
+                    .get("mens")
+                    .and_then(|list| list.get(character))
+                    .cloned(),
+                (None, Some(vehicle)) => actual
+                    .get("vehicles")
+                    .and_then(|list| list.get(vehicle))
+                    .cloned(),
+                (None, None) => input.get("mc").cloned(),
+            };
+            actual.insert(
+                "mc".to_owned(),
+                named.ok_or("mc names an unrecorded object")?,
+            );
+        }
+        assert_eq!(&actual, expected, "{label}");
+        count += 1;
+    }
+    Ok(count)
+}
+
+/// The layers follow `game`: their recorded position after the block is
+/// the one [`Event::PlaceLayers`] gives.
+fn check_layers(replayed: &Replayed, key: &str, after: &Value) -> ReplayResult<()> {
+    let placed = replayed.events.0.iter().find_map(|event| match event {
+        Event::PlaceLayers(horizontal, vertical, _) => Some((*horizontal, *vertical)),
+        _ => None,
+    });
+    let (horizontal, vertical) = placed.ok_or("no PlaceLayers event")?;
+    assert_eq!(
+        field(after, "position_horizontal")?,
+        &hex(horizontal),
+        "{key}"
+    );
+    assert_eq!(field(after, "position_vertical")?, &hex(vertical), "{key}");
+    Ok(())
+}
+
+/// The held buttons (frame2.js:38282–38296) of every sampled tick.
+#[test]
+fn replay_frame_buttons() -> ReplayResult<()> {
+    let count = replay(38282, &[], |replayed, _, _| {
+        pb2_game::frame::take_pressed_buttons(&mut replayed.state);
+        Some(())
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_frame_buttons: {count} samples");
+    Ok(())
+}
+
+/// The frame start (frame2.js:38300–38389) with the recorded clock and
+/// stage mouse.
+#[test]
+fn replay_frame_start() -> ReplayResult<()> {
+    let count = replay(38300, &[], |replayed, clock, input| {
+        pb2_game::frame::start_frame(
+            &mut replayed.state,
+            &mut replayed.events,
+            input,
+            &mut || clock(),
+        )?
+        .map(|_| ())
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_frame_start: {count} samples");
+    Ok(())
+}
+
+/// The render bounds, time shift and overlay (frame2.js:38395–38450).
+#[test]
+fn replay_prepare_world_step() -> ReplayResult<()> {
+    let count = replay(38395, &[], |replayed, _, _| {
+        pb2_game::frame::prepare_world_step(
+            &mut replayed.state,
+            &replayed.world,
+            &mut replayed.events,
+        )
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_prepare_world_step: {count} samples");
+    Ok(())
+}
+
+/// The camera (frame2.js:38504–38653) with the recorded clock.
+#[test]
+fn replay_camera() -> ReplayResult<()> {
+    let count = replay(38504, &[], |replayed, clock, _| {
+        let mut call = || clock();
+        pb2_game::camera::update_camera(
+            &mut replayed.state,
+            &replayed.world,
+            &mut replayed.events,
+            &mut replayed.locals,
+            &mut call,
+        )
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_camera: {count} samples");
+    Ok(())
+}
+
+/// The view (frame2.js:38655–38752): the shake, the heal hint and the
+/// layers, whose recorded positions follow `game`.
+#[test]
+fn replay_view() -> ReplayResult<()> {
+    let count = replay(38655, &[], |replayed, clock, _| {
+        let time = clock();
+        pb2_game::camera::update_view(
+            &mut replayed.state,
+            &replayed.world,
+            &mut replayed.events,
+            &mut replayed.locals,
+            time,
+        )
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_view: {count} samples");
+    Ok(())
+}
+
+/// `UpdateAtomPathCache` (frame2.js:18019–18052) with the recorded clock.
+#[test]
+fn replay_update_atom_path_cache() -> ReplayResult<()> {
+    let count = replay(18019, &[], |replayed, clock, _| {
+        pb2_game::frame::update_atom_path_cache(&replayed.state, &mut replayed.world, clock())
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_update_atom_path_cache: {count} samples");
+    Ok(())
+}
+
+/// Globals of the vehicle loop's callees (`tools/oracle/physics-scope.ts`,
+/// `vehicleCallees`) that the ledges, the only kind the scenes hold, do not
+/// name: each must keep its recorded value.
+const VEHICLE_CALLEE_GLOBALS: [&str; 74] = [
+    "gunstotal",
+    "mc2",
+    "$OТMHep",
+    "arad",
+    "amat",
+    "around",
+    "chdef",
+    "acollided",
+    "aio",
+    "atim",
+    "chio",
+    "x3",
+    "y3",
+    "x4",
+    "n2",
+    "$с1TI1е",
+    "$есOНТA",
+    "$IpсH0Н",
+    "$ТecA1H",
+    "$eТIAIО",
+    "$ТеАеTр",
+    "$eTIIo",
+    "$MТcTH",
+    "i6",
+    "watertotal",
+    "wax",
+    "waw",
+    "way",
+    "wah",
+    "wa_friction",
+    "super_computer",
+    "c_sim_stress",
+    "$оolОpН",
+    "$e01oМТ",
+    "$е1cMOс",
+    "cr_i4",
+    "i5",
+    "chtotal",
+    "ch_p",
+    "ch_c",
+    "aof",
+    "atom_hash_keys",
+    "atom_interpolation_samples",
+    "ablood",
+    "ainwater",
+    "ainwater_shape",
+    "crjoint_cycle",
+    "mp_myspecials_total",
+    "mp_myspecials",
+    "mp_specials",
+    "disposing_atom",
+    "easy_mode",
+    "no_psi",
+    "tracer_i4",
+    "boxestotal",
+    "doorstotal",
+    "boxx",
+    "a_rectangle_min_x",
+    "boxy",
+    "a_rectangle_min_y",
+    "boxw",
+    "a_rectangle_max_x",
+    "boxh",
+    "a_rectangle_max_y",
+    "min_x",
+    "max_x",
+    "min_y",
+    "max_y",
+    "a",
+    "b",
+    "tmp2",
+    "owner_range",
+    "ragdoll_collide",
+    "tracep",
+];
+
+/// The vehicle loop (frame2.js:38754–40520): every scene holds four
+/// ledges (kind 6), without a door or a rider.
+#[test]
+fn replay_vehicles() -> ReplayResult<()> {
+    let count = replay(38754, &VEHICLE_CALLEE_GLOBALS, |replayed, clock, _| {
+        let time = clock();
+        pb2_game::vehicle::update_vehicles(
+            &mut replayed.state,
+            &mut replayed.world,
+            &mut replayed.events,
+            &mut replayed.locals,
+            time,
+        )
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_vehicles: {count} samples");
+    Ok(())
+}
+
+/// `min_max` (frame2.js:5415–5422): the returned value of every sample.
+#[test]
+fn replay_min_max() -> ReplayResult<()> {
+    let mut count = 0;
+    for sample in samples(5415)? {
+        let args = field(field(&sample, "input")?, "args")?
+            .as_array()
+            .ok_or("args")?;
+        let [lower, value, upper] = [0, 1, 2].map(|index| args.get(index).map(number));
+        let returned = pb2_game::physics::min_max(
+            lower.ok_or("lower")??,
+            value.ok_or("value")??,
+            upper.ok_or("upper")??,
+        );
+        assert_eq!(field(&sample, "returned")?, &hex(returned), "{sample}");
+        count += 1;
+    }
+    assert!(count > 0, "no samples");
+    eprintln!("replay_min_max: {count} samples");
+    Ok(())
+}
+
+/// `$ММеOlI` (frame2.js:17868–17881), the gun loop's bone snap: every
+/// atom array after the call.
+#[test]
+fn replay_snap_bone() -> ReplayResult<()> {
+    let mut count = 0;
+    for sample in samples(17868)? {
+        let input = field(&sample, "input")?;
+        let args = numbers(field(input, "args")?)?;
+        let [atom, horizontal, vertical, anchor] =
+            <[f64; 4]>::try_from(args).map_err(|_| "four arguments")?;
+        let mut replayed = Replayed::default();
+        for (key, value) in object(field(input, "globals")?)? {
+            if !load(&mut replayed, key, value, object(field(input, "globals")?)?)? {
+                return Err(format!("unknown global {key}").into());
+            }
+        }
+        pb2_game::bone::snap_bone(&mut replayed.world, atom, (horizontal, vertical), anchor)
+            .ok_or("snap_bone failed")?;
+        for (key, value) in object(field(field(&sample, "output")?, "globals")?)? {
+            let dumped = dump(&mut replayed, key, value)?.ok_or("undumped")?;
+            assert_eq!(&dumped, value, "{key}");
+        }
+        count += 1;
+    }
+    assert!(count > 0, "no samples");
+    eprintln!("replay_snap_bone: {count} samples");
+    Ok(())
+}

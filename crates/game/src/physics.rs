@@ -15,6 +15,21 @@ pub fn limit(lower: f64, value: f64, upper: f64) -> f64 {
     value
 }
 
+/// `value` held between `lower` and `upper`, tested in that order.
+///
+/// Original: `$M0cО0`, game/scripts/frame2.js:5415–5422
+/// Flash: `min_max`
+#[must_use]
+pub fn min_max(lower: f64, value: f64, upper: f64) -> f64 {
+    if value < lower {
+        return lower;
+    }
+    if value > upper {
+        return upper;
+    }
+    value
+}
+
 /// Preserve the sign of zero when testing the magnitude.
 ///
 /// Original: `$сTpНО`, game/scripts/frame2.js:5443–5448

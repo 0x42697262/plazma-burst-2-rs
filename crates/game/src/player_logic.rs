@@ -869,6 +869,7 @@ fn activate(
     let index = frame.player_index;
     write(&mut world.atoms.aactive, index, ScriptValue::Boolean(true))?;
     state.mc = Some(slot(index)?);
+    state.mc_vehicle = None;
     let character = player_mut(world, index)?;
     if !character.isplayer || (index == state.mp_myid && !state.mp_spectator) || !state.mp_mode {
         character.real_hea = character.hea;

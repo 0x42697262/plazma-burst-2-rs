@@ -1079,6 +1079,7 @@ fn crush(
         let player_index = slot(owner)?;
         if world.mens.get(player_index)?.io {
             state.mc = Some(player_index);
+            state.mc_vehicle = None;
             let player = world.mens.get_mut(player_index)?;
             if !state.mp_mode || !player.isplayer || owner == state.mp_myid {
                 if player.stability <= 0.0 {

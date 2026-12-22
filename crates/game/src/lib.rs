@@ -153,3 +153,12 @@ pub mod spawn;
 
 #[cfg(feature = "physics")]
 pub mod limb_break;
+
+#[cfg(feature = "physics")]
+pub mod frame;
+
+#[cfg(feature = "physics")]
+pub mod camera;
+
+#[cfg(feature = "physics")]
+pub mod vehicle;

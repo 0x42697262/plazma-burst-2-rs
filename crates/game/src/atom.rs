@@ -76,6 +76,10 @@ pub struct Barrel {
 
 /// Vehicle fields accessed by atom contact.
 #[derive(Debug, Default, Clone, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Independent vehicle flags from the original object"
+)]
 pub struct Vehicle {
     /// Health.
     pub hea: f64,
@@ -112,6 +116,29 @@ pub struct Vehicle {
     pub b_p2: f64,
     /// Atom `b_p3` of kind 1.
     pub b_p3: f64,
+    /// Horizontal position, the property `x`.
+    pub position_horizontal: f64,
+    /// Vertical position, the property `y`.
+    pub position_vertical: f64,
+    /// Player index of the driver, `master` (`$OOHAТ`), `-1` for none.
+    pub master: f64,
+    /// Facing, `side` (`$ееоАН`): 1 or -1.
+    pub side: f64,
+    /// Door a ledge (kind 6) rides on, `attached` (`$TAесс`), `-1` for
+    /// none.
+    pub attached: f64,
+    /// Ticks before a ledge grabs again, `resttim` (`$Ae0lTр`).
+    pub resttim: f64,
+    /// Players hanging on a ledge, `$TIcоAe` (frame2.js:15509), by slot
+    /// in `mens`, in the list's order.
+    pub riders: Vec<usize>,
+    /// The clip is shown while in view, `$peрНo`.
+    pub shown: bool,
+    /// Vehicle index, `$MeсНе`, which a hanging player's
+    /// [`Player::holding_vehicle`] holds.
+    pub idd: f64,
+    /// Most health, `hmax`.
+    pub hmax: f64,
 }
 
 /// Projectile fields accessed by atom contact.
@@ -254,6 +281,26 @@ pub struct World {
     pub triggers: Vec<Option<Trigger>>,
     /// Timers by index; `None` for an `undefined` slot.
     pub timers: Vec<Option<Timer>>,
+    /// `atom_pos_buffer` (`$TОlIАс`, frame2.js:18054): the last two
+    /// positions of each atom and when they were taken; `None` for
+    /// `undefined`.
+    pub atom_pos_buffer: Vec<Option<AtomPosition>>,
+}
+
+/// An element of `atom_pos_buffer`, `{x, y, lx, ly, time}`
+/// (frame2.js:18035).
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct AtomPosition {
+    /// Horizontal position, the property `x`.
+    pub position_horizontal: f64,
+    /// Vertical position, the property `y`.
+    pub position_vertical: f64,
+    /// Previous horizontal position, `lx` (`$oIОMeТ`).
+    pub lx: f64,
+    /// Previous vertical position, `ly` (`$1рМоОМ`).
+    pub ly: f64,
+    /// `getTimer()` when it was taken.
+    pub time: f64,
 }
 
 /// Array slot named by a number, or `None` where the original property

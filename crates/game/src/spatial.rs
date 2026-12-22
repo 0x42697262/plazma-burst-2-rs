@@ -18,6 +18,8 @@ pub struct Door {
     pub tox: f64,
     /// Vertical speed.
     pub toy: f64,
+    /// Travelling to its target, `moving` (`$1TIeе`).
+    pub moving: bool,
 }
 
 /// Parallel arrays and cell lists used to select nearby world boxes.

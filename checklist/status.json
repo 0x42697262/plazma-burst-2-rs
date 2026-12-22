@@ -250,5 +250,41 @@
   },
   "frame2.js:32986:0": {
     "translated": "crates/game/src/effect.rs::release_effect"
+  },
+  "frame2.js:5415:0": {
+    "translated": "crates/game/src/physics.rs::min_max",
+    "function_checked": "replay_min_max (162 snapshots)"
+  },
+  "frame2.js:17850:0": {
+    "translated": "crates/game/src/bone.rs::turn_bone4",
+    "function_checked": "frame_callees::turn_bone4_pulls_by_a_quarter (hand-built; no captured scene reaches it)"
+  },
+  "frame2.js:17868:0": {
+    "translated": "crates/game/src/bone.rs::snap_bone",
+    "function_checked": "replay_snap_bone (28 snapshots)"
+  },
+  "frame2.js:17918:0": {
+    "translated": "crates/game/src/bone.rs::turn_bone3",
+    "function_checked": "frame_callees::turn_bone3_places_the_atom (hand-built; no captured scene reaches it)"
+  },
+  "frame2.js:18019:0": {
+    "translated": "crates/game/src/frame.rs::update_atom_path_cache",
+    "function_checked": "replay_update_atom_path_cache (81 snapshots)"
+  },
+  "frame2.js:19570:0": {
+    "translated": "crates/game/src/trace.rs::check_cross_simple_opti",
+    "function_checked": "frame_callees::check_cross_simple_opti_tests_the_boxes_first (hand-built; no captured scene reaches it)"
+  },
+  "frame2.js:28274:0": {
+    "translated": "crates/game/src/frame.rs::animate_region_buttons"
+  },
+  "frame2.js:15511:15": {
+    "translated": "crates/game/src/vehicle.rs::add_rider"
+  },
+  "frame2.js:15538:15": {
+    "translated": "crates/game/src/vehicle.rs::remove_rider"
+  },
+  "frame2.js:15554:15": {
+    "translated": "crates/game/src/vehicle.rs::drop_riders"
   }
 }

@@ -438,6 +438,68 @@ pub enum Event {
     /// `game.removeChild(mc)` (frame2.js:37820): the clip of this
     /// character index leaves the display list after its corpse faded.
     RemoveCharacterClip(f64),
+    /// `ReportCaughtError(e)` and `spawn_level_logic_error_if_needed(e,
+    /// "Some level objects or logic have caused error within game loop")`
+    /// (frame2.js:42077–42078, 14840–14851): the error is logged and
+    /// shown; they write only the error list `$pТоAеА` the error screen
+    /// reads.
+    FrameError,
+    /// `mp_get()`: ask the server for its state (frame2.js:38322).
+    MpGet,
+    /// `timeshiftch=s_slow_up.play(0,0,vol)` (frame2.js:38424): the time
+    /// shift's end sound; only sound code reads the channel.
+    TimeshiftEnd,
+    /// `$оll0рА` (frame2.js:28274–28305) for this region index with this
+    /// `gspeed`: the region's button clip counts its animation timer and
+    /// steps its frame; only display code reads the clip.
+    AnimateRegionButton(f64, f64),
+    /// `$oIeeol()` (game/scripts/libs/tools.js:140–155): the integrity
+    /// check refreshes its copies of the protected arrays; it writes only
+    /// its own flag and map, which only the integrity checks read.
+    TamperSnapshot,
+    /// `update_team_color(mens[i])` (frame2.js:24108–24124) of this
+    /// player index: the name color and its text field; display only.
+    UpdateTeamColor(f64),
+    /// `myCursor` placed at this stage position; display only.
+    PlaceCursor(f64, f64),
+    /// `new_active` placed at this stage position while it is shown
+    /// (frame2.js:38667–38671); display only.
+    PlaceNewActive(f64, f64),
+    /// The heal hint `$oOeAо` shown at this stage position
+    /// (frame2.js:38700–38702); display only.
+    ShowHealHint(f64, f64),
+    /// The heal hint `$oOeAо` hidden (frame2.js:38709); display only.
+    HideHealHint,
+    /// `graphics_3d` and `graphics_3d_front` scaled to this zoom
+    /// (frame2.js:38725–38726); display only.
+    ScaleLayers(f64),
+    /// Each interpolated clip forgets its samples
+    /// (frame2.js:38733–38737); display only.
+    ClearInterpolatedClips,
+    /// `graphics_3d` and `graphics_3d_front` placed at `game`'s position
+    /// and the three take an interpolation sample at this time
+    /// (frame2.js:38740–38745); display only.
+    PlaceLayers(f64, f64, f64),
+    /// Surface link `surf_lnk[i]` placed at its door's position and
+    /// sampled at this time (frame2.js:38749–38751): index, position,
+    /// time; display only.
+    PlaceSurfaceLink(f64, f64, f64, f64),
+    /// The health bar of this vehicle index (frame2.js:40476–40495) with
+    /// its `hea`, `hmax` and the tick speed `gspeed`: while the bar is
+    /// shown it sits 150 units above the vehicle and its fill is the share
+    /// of health, else it fades by 0.1 times `gspeed` until hidden. Only
+    /// the display reads the bar.
+    UpdateVehicleHealthBar(f64, f64, f64, f64),
+    /// The clips of this vehicle index take an interpolation sample at
+    /// this time (frame2.js:40503); display only.
+    SampleVehicleClips(f64, f64),
+    /// `vehicles[i].visible` set to this value when it differs
+    /// (frame2.js:40518–40519); only the display and the tooltip read it.
+    VehicleVisible(f64, bool),
+    /// The clips `gui`, `body`, `head`, `toe`, `arm1`, `arm2`, `leg1` and
+    /// `leg2` of this character index moved by this offset as it climbs a
+    /// ledge (frame2.js:40361–40383); display only.
+    ShiftCharacterClips(f64, f64, f64),
 }
 
 /// Output log retained by the caller across contacts.
@@ -847,6 +909,9 @@ pub struct Player {
     /// `step_sound_phase`): 0 at creation (7688), moved by the walk and
     /// wrapped at ±π with a step sound (36804–36846).
     pub step_sound_phase: f64,
+    /// Vehicle index of the ledge or rope the character hangs on,
+    /// `$ОMррe`, `-1` for none (frame2.js:7756, 15535, 15551, 39963).
+    pub holding_vehicle: f64,
     /// The fall key holds this character down, the property `$ОeНIpo`:
     /// `false` at creation (frame2.js:7749) and when it leaves a vehicle
     /// (40135); the local player copies the global `key_fall` into it
@@ -1086,6 +1151,10 @@ pub struct State {
     /// Character the global `mc` names once the pressure check assigned
     /// it; `None` while it holds an object this crate does not model.
     pub mc: Option<usize>,
+    /// Vehicle the global `mc` names, set with [`State::mc`] `None` by the
+    /// vehicle loop (frame2.js:38764); `None` when `mc` names anything
+    /// else.
+    pub mc_vehicle: Option<usize>,
     /// Box count.
     pub boxestotal: f64,
     /// Rectangle loop variable of line traces.
@@ -1451,6 +1520,117 @@ pub struct State {
     /// `true` from the map (frame2.js:12013). Dead bots count `deadtim`
     /// under it on every quality setting (37761).
     pub meat_mode: bool,
+    /// The fire button went down since the last frame: the global
+    /// `$AMAеМ`, `false` where it is declared (frame2.js:34), set `true`
+    /// with the fire button by the mouse-down handler (27860) and `false`
+    /// by the game loop (38285, 42094).
+    pub fire_press_pending: bool,
+    /// The jump key went down since the last frame: the global `$1p0pМ`,
+    /// `false` where it is declared (frame2.js:35), set `true` with
+    /// `key_up` by the key-down handler (27216) and `false` by the game
+    /// loop (38293, 42100).
+    pub key_up_pending: bool,
+    /// Frame of the main timeline, the root's `currentFrame`: 18 while a
+    /// level plays.
+    pub main_timeline_frame: f64,
+    /// The protected values were just stored, `vc_fresh` (`$рАIpН`):
+    /// `true` where it is declared (frame2.js:8561), set by the level start
+    /// (frame18.js:32) and `$TpоМНp` (frame2.js:38257), cleared at 38024.
+    pub vc_fresh: bool,
+    /// The frame handler may be restarted to unlag, `allow_unlag_fps`
+    /// (`$oсclТ`, frame2.js:1042); set every frame (38300), read and
+    /// cleared by `$ooloе` (1045–1047).
+    pub allow_unlag_fps: bool,
+    /// A server answer waits to be applied, `mp_get_done_hap`.
+    pub mp_get_done_hap: bool,
+    /// The connection was dropped on purpose, `mp_force_disconnect`.
+    pub mp_force_disconnect: bool,
+    /// Flash `RECONNECT_ON_LOST_CONNECTION`, the global `$TOрОT`, read only
+    /// inside `if(false)` (frame2.js:38316–38317).
+    pub reconnect_on_lost_connection: bool,
+    /// `getTimer()` of the last server answer, `mp_ping1`.
+    pub mp_ping1: f64,
+    /// `getTimer()` when the simulation of the frame started, then the
+    /// milliseconds it took, `c_sim_rt` (`$НlOpO`, frame2.js:38338, 41628).
+    pub c_sim_rt: f64,
+    /// The level has not drawn its first frame yet, Flash `firstframe`
+    /// (`$TАeр1`): `true` where it is declared (frame2.js:4174) and at a
+    /// level start (10626, frame18.js:294), `false` at the end of the
+    /// first frame (41604).
+    pub firstframe: bool,
+    /// Left edge of the screen in world units, `$1oOАA` (frame2.js:4895),
+    /// read by the on-screen test `$eМорН` (4900–4906).
+    pub screen_min_x: f64,
+    /// Top edge of the screen in world units, `$Mc0Tc` (frame2.js:4896).
+    pub screen_min_y: f64,
+    /// Right edge of the screen in world units, `$Ocpp0` (frame2.js:4897).
+    pub screen_max_x: f64,
+    /// Bottom edge of the screen in world units, `$АААTo` (frame2.js:4898).
+    pub screen_max_y: f64,
+    /// Flash `FREEZE_OFFSCREEN_ENTITIES`, the global `$оМОlо`: `true`
+    /// where it is declared (frame2.js:382).
+    pub freeze_offscreen_entities: bool,
+    /// Smoothed frame time in ticks of 1/30 s, `WSPEED` (`$cAATе`): 0.5
+    /// where it is declared (frame2.js:2441), set by `get_fps` (5551).
+    pub wspeed: f64,
+    /// Time shift may be used, `ALLOW_TIMESHIFT` (`$ОopеH`, frame2.js:4756).
+    pub allow_timeshift: bool,
+    /// Time shift running, `timeshift` (`$1НeOO`, frame2.js:4753).
+    pub timeshift: f64,
+    /// Time shift energy, `energy` (`$еO1Оl`, frame2.js:4755).
+    pub energy: f64,
+    /// Most time shift energy, `energy_max` (`$сlIоO`, frame2.js:4754).
+    pub energy_max: f64,
+    /// Flash `SCREEN_EFFECTS`, the global `$00МeI`: `true` where it is
+    /// declared (frame2.js:2410), set from the settings (frame18.js:742–743).
+    pub screen_effects: bool,
+    /// Opacity of the white screen flash `whitness` (`$eMpсp`); display.
+    pub whitness_alpha: f64,
+    /// The white screen flash is shown.
+    pub whitness_visible: bool,
+    /// Opacity of the overlay `globalThis.$OTIoMc`, which
+    /// game/scripts/libs/flash.js:1219–1222 shows from 0; display.
+    pub overlay_alpha: f64,
+    /// The overlay `globalThis.$OTIoMc` is shown.
+    pub overlay_visible: bool,
+    /// Flake count, `flakes_total` (`$lАeАo`).
+    pub flakes_total: f64,
+    /// Pull of the camera toward a region, `lock_camera_intensity`
+    /// (`$ННOlе`): 0 where it is declared (frame2.js:2165).
+    pub lock_camera_intensity: f64,
+    /// Position of the region the camera is pulled to,
+    /// `lock_camera_region` (`$OcIOО`): `None` for `null`
+    /// (frame2.js:2164, actions.js:3355).
+    pub lock_camera_region: Option<(f64, f64)>,
+    /// `game.scaleX` and `game.scaleY`, set to `game_scale` when it
+    /// changes (frame2.js:38722–38723).
+    pub game_clip_scale: (f64, f64),
+    /// Zoom applied to the clips, `lgame_scale` (`$ОТоM1`): 1 where it is
+    /// declared (frame2.js:2156).
+    pub lgame_scale: f64,
+    /// Screen shake, `SHAKEAMMOUT` (`$МТАеМ`): 0 where it is declared
+    /// (frame2.js:1345).
+    pub shakeammout: f64,
+    /// Player the camera follows after death or as a spectator,
+    /// `death_cam` (`$ОMOTе`): -1 where it is declared (frame1.js:622).
+    pub death_cam: f64,
+    /// The camera eases toward its target, Flash `SOFT_SCREEN`
+    /// (`$рpHсH`): `true` where it is declared (frame2.js:2409).
+    pub soft_screen: bool,
+    /// Speed of the spectator's free camera, the globals `$lHеeе` and
+    /// `$0оНеc`: 0 where they are declared (frame2.js:4749–4750).
+    pub spectator_speed: (f64, f64),
+    /// Shift is held, the global `$НT1оl`: `true` on key down
+    /// (frame2.js:27488), `false` on key up and reset (27814, 28181).
+    pub key_shift: bool,
+    /// Position of the cursor clip `myCursor` on the stage.
+    pub cursor_position: (f64, f64),
+    /// Vehicle the local player grabbed last in multiplayer,
+    /// `mp_last_linked` (`$МоТMO`, frame2.js:40225).
+    pub mp_last_linked: f64,
+    /// Door each surface link follows, `surf_lnk_to` (`$сHрОT`); the
+    /// links `surf_lnk` are pushed with it (frame2.js:5715–5717).
+    pub surf_lnk_to: Vec<f64>,
 }
 
 impl State {

@@ -570,7 +570,7 @@ game/scripts/frame2.js	5127	0	5143	$ТеTAo
 game/scripts/frame2.js	5144	0	5151	$HсТoТ	explode_shield	names/map.jsonl automatic					
 game/scripts/frame2.js	5153	0	5218	$еTорl	calc_wep_priority	names/map.jsonl automatic	crates/game/src/weapon.rs::calc_wep_priority				
 game/scripts/frame2.js	5222	0	5411	$еHТТе	heal_gun_applied	names/map.jsonl automatic	crates/game/src/heal.rs::heal_gun_applied				
-game/scripts/frame2.js	5415	0	5422	$M0cО0	min_max	names/map.jsonl automatic					
+game/scripts/frame2.js	5415	0	5422	$M0cО0	min_max	names/map.jsonl automatic	crates/game/src/physics.rs::min_max		replay_min_max (162 snapshots)		
 game/scripts/frame2.js	5424	0	5431	$ееlTO	zero_one	names/map.jsonl automatic					
 game/scripts/frame2.js	5432	0	5441	$ОМHрА	difr	names/map.jsonl automatic					
 game/scripts/frame2.js	5443	0	5448	$сTpНО	math_abs	names/map.jsonl automatic	crates/game/src/physics.rs::math_abs		replay_math_abs (22 snapshots)		
@@ -675,9 +675,9 @@ game/scripts/frame2.js	14886	0	15016	$MрМсН0
 game/scripts/frame2.js	15018	0	15125	$cTоpeо							
 game/scripts/frame2.js	15127	0	15157	$oМТHТ	create_barrel	names/map.jsonl automatic					
 game/scripts/frame2.js	15158	0	15578	$lTHМTM							
-game/scripts/frame2.js	15511	15	15536	$AeA1Оe							
-game/scripts/frame2.js	15538	15	15552	$oАOТТI							
-game/scripts/frame2.js	15554	15	15558	$НоH0lM							
+game/scripts/frame2.js	15511	15	15536	$AeA1Оe			crates/game/src/vehicle.rs::add_rider				
+game/scripts/frame2.js	15538	15	15552	$oАOТТI			crates/game/src/vehicle.rs::remove_rider				
+game/scripts/frame2.js	15554	15	15558	$НоH0lM			crates/game/src/vehicle.rs::drop_riders				
 game/scripts/frame2.js	15581	0	15708	$1ОHоОА	hurt_my_player	names/map.jsonl automatic					
 game/scripts/frame2.js	15710	0	15817	$Hерoоe	alerted	names/map.jsonl automatic	crates/game/src/alert.rs::alerted				
 game/scripts/frame2.js	15818	0	15838	$НТсclT							
@@ -699,15 +699,15 @@ game/scripts/frame2.js	17682	0	17711	$ОHe1AO	verift_mp	names/map.jsonl automati
 game/scripts/frame2.js	17712	0	17741	$рТMcМM	turn_mp_bone	names/map.jsonl automatic					
 game/scripts/frame2.js	17742	0	17781	$сMccТс	turn_mp_bone2	names/map.jsonl automatic	crates/game/src/bone.rs::turn_mp_bone2				
 game/scripts/frame2.js	17783	0	17849	$ОOАTрА	turn_bone	names/map.jsonl automatic	crates/game/src/bone.rs::turn_bone		replay_turn_bone (902 snapshots)		
-game/scripts/frame2.js	17850	0	17867	$АННМlН	turn_bone4	names/map.jsonl automatic					
-game/scripts/frame2.js	17868	0	17881	$ММеOlI							
+game/scripts/frame2.js	17850	0	17867	$АННМlН	turn_bone4	names/map.jsonl automatic	crates/game/src/bone.rs::turn_bone4		frame_callees::turn_bone4_pulls_by_a_quarter (hand-built; no captured scene reaches it)		
+game/scripts/frame2.js	17868	0	17881	$ММеOlI	snap_bone	names/map.jsonl manual	crates/game/src/bone.rs::snap_bone		replay_snap_bone (28 snapshots)		
 game/scripts/frame2.js	17882	0	17917	$A1IТMe	turn_bone2	names/map.jsonl automatic					
-game/scripts/frame2.js	17918	0	17931	$1еTАIM	turn_bone3	names/map.jsonl automatic					
+game/scripts/frame2.js	17918	0	17931	$1еTАIM	turn_bone3	names/map.jsonl automatic	crates/game/src/bone.rs::turn_bone3		frame_callees::turn_bone3_places_the_atom (hand-built; no captured scene reaches it)		
 game/scripts/frame2.js	17934	0	17954	$TMOср	p_alert	names/map.jsonl automatic	crates/game/src/alert.rs::p_alert		replay_update_fire (22 shots), replay_p_alert (34 snapshots)		
 game/scripts/frame2.js	17963	16	17968	$Tо00pр							
 game/scripts/frame2.js	17970	16	18007	$АMMeео							
 game/scripts/frame2.js	18009	16	18017	$TApеoН							
-game/scripts/frame2.js	18019	0	18052	$IАрlсl							
+game/scripts/frame2.js	18019	0	18052	$IАрlсl	update_atom_path_cache	names/map.jsonl manual	crates/game/src/frame.rs::update_atom_path_cache		replay_update_atom_path_cache (81 snapshots)		
 game/scripts/frame2.js	18058	0	18103	$0cc1АA							
 game/scripts/frame2.js	18104	0	18152	$ТОрoMO							
 game/scripts/frame2.js	18153	0	18218	$0ОНHMе							
@@ -726,7 +726,7 @@ game/scripts/frame2.js	19449	0	19466	$cOToA	update_cur_gun	names/map.jsonl autom
 game/scripts/frame2.js	19468	0	19503	$ААHМpc							
 game/scripts/frame2.js	19505	0	19550	$TОpе0р	check_cross	names/map.jsonl automatic	crates/game/src/trace.rs::check_cross				
 game/scripts/frame2.js	19551	0	19569	$AOIoTO	check_cross_simple	names/map.jsonl automatic	crates/game/src/trace.rs::check_cross_simple		replay_check_cross_simple (202 snapshots)		
-game/scripts/frame2.js	19570	0	19602	$oе1AеН	check_cross_simple_opti	names/map.jsonl automatic					
+game/scripts/frame2.js	19570	0	19602	$oе1AеН	check_cross_simple_opti	names/map.jsonl automatic	crates/game/src/trace.rs::check_cross_simple_opti		frame_callees::check_cross_simple_opti_tests_the_boxes_first (hand-built; no captured scene reaches it)		
 game/scripts/frame2.js	19603	0	19634	$рeHТрT	trace_point	names/map.jsonl automatic	crates/game/src/trace.rs::trace_point				
 game/scripts/frame2.js	19636	0	19647	$ТНOМНI	trace_point_only_boxes	names/map.jsonl automatic					
 game/scripts/frame2.js	19660	0	19678	$0oеcН	trace_point_no_ragdolls	names/map.jsonl automatic	crates/game/src/trace.rs::trace_point_no_ragdolls		replay_trace_point_no_ragdolls (453 snapshots)		
@@ -782,7 +782,7 @@ game/scripts/frame2.js	28120	0	28145	$pрOсО	mouse_leave_listener	names/map.js
 game/scripts/frame2.js	28146	0	28189	$eTОрH	mouse_move_listener	names/map.jsonl automatic					
 game/scripts/frame2.js	28191	0	28194	$ср1О0	r2	names/map.jsonl automatic					
 game/scripts/frame2.js	28196	0	28272	$O11cоc	door_logic	names/map.jsonl automatic					
-game/scripts/frame2.js	28274	0	28305	$оll0рА							
+game/scripts/frame2.js	28274	0	28305	$оll0рА	animate_region_buttons	names/map.jsonl manual	crates/game/src/frame.rs::animate_region_buttons				
 game/scripts/frame2.js	28307	0	28385	$оМoОНI							
 game/scripts/frame2.js	28390	0	31026	$еНcОсI	bullet_logic	names/map.jsonl automatic					
 game/scripts/frame2.js	29365	8	29585	$AeеolО							

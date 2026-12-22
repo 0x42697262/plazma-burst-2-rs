@@ -206,3 +206,88 @@ pub fn turn_bone(
     *atoms.atoy.get_mut(index)? = (element(&atoms.atoy, atom)? * 4.0 + owner_vertical) * 0.2;
     Some(share)
 }
+
+/// Pull atom `atom` toward `target` by a quarter of `power` times the
+/// tick speed, moving its position and its speed (and its previous
+/// position with reduced physics when the share is above 0.2). `None`
+/// where the atom does not name an array element.
+///
+/// Original: `$АННМlН`, game/scripts/frame2.js:17850–17867
+/// Flash: `TurnBone4`
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub fn turn_bone4(
+    state: &State,
+    world: &mut World,
+    atom: f64,
+    target: (f64, f64),
+    power: f64,
+) -> Option<()> {
+    let (target_horizontal, target_vertical) = target;
+    let mut share = power;
+    share *= 0.25 * state.gspeed;
+    let index = slot(atom)?;
+    let atoms = &mut world.atoms;
+    *atoms.ax.get_mut(index)? -= (element(&atoms.ax, atom)? - target_horizontal) * share;
+    *atoms.ay.get_mut(index)? -= (element(&atoms.ay, atom)? - target_vertical) * share;
+    if get_lite_phys(state.lite_phys) {
+        if share > 0.2 {
+            *atoms.lax.get_mut(index)? -= (element(&atoms.ax, atom)? - target_horizontal) * share;
+            *atoms.lay.get_mut(index)? -= (element(&atoms.ay, atom)? - target_vertical) * share;
+        }
+    }
+    *atoms.atox.get_mut(index)? -= (element(&atoms.ax, atom)? - target_horizontal) * share;
+    *atoms.atoy.get_mut(index)? -= (element(&atoms.ay, atom)? - target_vertical) * share;
+    Some(())
+}
+
+/// Put atom `atom` at `target` with the speed of atom `anchor`, and shift
+/// its previous position by the same move, so its own speed is kept by
+/// reduced physics. `None` where an atom does not name an array element.
+///
+/// Original: `$ММеOlI`, game/scripts/frame2.js:17868–17881
+pub fn snap_bone(world: &mut World, atom: f64, target: (f64, f64), anchor: f64) -> Option<()> {
+    let (target_horizontal, target_vertical) = target;
+    let index = slot(atom)?;
+    let atoms = &mut world.atoms;
+    let horizontal_move = target_horizontal - element(&atoms.ax, atom)?;
+    let vertical_move = target_vertical - element(&atoms.ay, atom)?;
+    *atoms.ax.get_mut(index)? = target_horizontal;
+    *atoms.ay.get_mut(index)? = target_vertical;
+    let anchor_horizontal = element(&atoms.atox, anchor)?;
+    *atoms.atox.get_mut(index)? = anchor_horizontal;
+    let anchor_vertical = element(&atoms.atoy, anchor)?;
+    *atoms.atoy.get_mut(index)? = anchor_vertical;
+    *atoms.lax.get_mut(index)? += horizontal_move;
+    *atoms.lay.get_mut(index)? += vertical_move;
+    Some(())
+}
+
+/// Put atom `atom` at `target` with speed `speed`, and its previous
+/// position there too with reduced physics. `power` is unread. `None`
+/// where the atom does not name an array element.
+///
+/// Original: `$1еTАIM`, game/scripts/frame2.js:17918–17931
+/// Flash: `TurnBone3`
+pub fn turn_bone3(
+    state: &State,
+    world: &mut World,
+    atom: f64,
+    target: (f64, f64),
+    speed: (f64, f64),
+    power: f64,
+) -> Option<()> {
+    let _ = power;
+    let (target_horizontal, target_vertical) = target;
+    let (speed_horizontal, speed_vertical) = speed;
+    let index = slot(atom)?;
+    let atoms = &mut world.atoms;
+    *atoms.atox.get_mut(index)? = speed_horizontal;
+    *atoms.atoy.get_mut(index)? = speed_vertical;
+    *atoms.ax.get_mut(index)? = target_horizontal;
+    *atoms.ay.get_mut(index)? = target_vertical;
+    if get_lite_phys(state.lite_phys) {
+        *atoms.lax.get_mut(index)? = target_horizontal;
+        *atoms.lay.get_mut(index)? = target_vertical;
+    }
+    Some(())
+}
