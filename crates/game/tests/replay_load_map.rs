@@ -270,14 +270,10 @@ const DISPLAY_KEYS: [&str; 27] = [
 ];
 
 /// Globals that only the screen reads, or locals of `LoadMap` the frame
-/// shows: `i` is its `var i` (frame2.js:12957). `upd_weps_i` and
-/// `upd_weps_i2` are `update_weps`' loop variables, which only the weapon
-/// bar's setup reads (frame18.js:364; see `pb2_game::weapon_bar`).
-const DISPLAY_GLOBALS: [&str; 23] = [
+/// shows: `i` is its `var i` (frame2.js:12957).
+const DISPLAY_GLOBALS: [&str; 21] = [
     "temp",
     "graphics_3d_front",
-    "upd_weps_i",
-    "upd_weps_i2",
     "$1c10О",
     "m_shape",
     "game",
@@ -1117,6 +1113,8 @@ fn lighting_globals(state: &State, level: &Level, put: &mut impl FnMut(&'static 
     put("grenades_total", hex(state.grenades_total));
     put("grenades_port_total", hex(state.grenades_port_total));
     put("grenades_sh_total", hex(state.grenades_sh_total));
+    put("upd_weps_i", hex(state.upd_weps_i));
+    put("upd_weps_i2", hex(state.upd_weps_i2));
     put("$AHеAМ", hex(state.respawn.grenade_refill_calls));
     put("flakes_total", hex(state.flakes_total));
     put(
@@ -1145,6 +1143,8 @@ fn lighting_entry(entry: &Value, state: &mut State, level: &mut Level) -> Replay
     state.grenades_total = entry_number(entry, "grenades_total")?;
     state.grenades_port_total = entry_number(entry, "grenades_port_total")?;
     state.grenades_sh_total = entry_number(entry, "grenades_sh_total")?;
+    state.upd_weps_i = entry_number(entry, "upd_weps_i")?;
+    state.upd_weps_i2 = entry_number(entry, "upd_weps_i2")?;
     state.flakes_total = entry_number(entry, "flakes_total")?;
     state.flakes.vtr_i2 = entry_number(entry, "vtr_i2")?;
     state.respawn.grenade_refill_calls = entry_number(entry, "$AHеAМ")?;

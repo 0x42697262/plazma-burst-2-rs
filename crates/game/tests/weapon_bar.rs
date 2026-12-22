@@ -36,6 +36,8 @@ fn world_with(guns: Vec<Gun>) -> World {
 /// In single player the bar counts the frag grenades the local player
 /// holds, at most six, into `grenades_total` (frame2.js:5013–5027); a
 /// grenade held by another character or for a vehicle is not counted.
+/// The loop variables are globals: the grenade loop leaves `upd_weps_i2`
+/// at `gunstotal`, and the last icon loop (5080) `upd_weps_i` at 6.
 #[test]
 fn single_player_recounts_the_frag_grenades() {
     let mut vehicle_grenade = grenade(0.0);
@@ -58,6 +60,8 @@ fn single_player_recounts_the_frag_grenades() {
     let mut events = Events::default();
     assert_eq!(update_weps(&mut state, &mut world, &mut events), Some(()));
     assert_eq!(state.grenades_total, 6.0);
+    assert_eq!(state.upd_weps_i, 6.0);
+    assert_eq!(state.upd_weps_i2, 10.0);
     assert_eq!(events.0, vec![Event::UpdateWeps]);
     assert_eq!(world.mens.first().map(|me| me.hea), Some(150.0));
 }

@@ -11,7 +11,9 @@ use crate::whole_frame::values::{
 use pb2_game::atom::{AtomPosition, Barrel, Projectile, Vehicle};
 use pb2_game::atom_hash::AtomHashCell;
 use pb2_game::atom_life::PositionCorrection;
-use pb2_game::contact::{LevelEnd, Player, State};
+use pb2_game::contact::{Events, LevelEnd, Player, State};
+use pb2_game::gun_drop::IgnoredGunPick;
+use pb2_game::heal::KeptHealth;
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::InterpolationSample;
 use pb2_game::map_load::character::CharacterRecord;
@@ -675,6 +677,54 @@ fn with_records(dumped: Value, records: &[CharacterRecord]) -> ReplayResult<Valu
     Ok(Value::Array(characters))
 }
 
+/// The psi blade clips of a character's arms, `arm1.lower.psi` and
+/// `arm2.lower.psi`, whose `visible` [`Player::arm1_psi_visible`] and
+/// [`Player::arm2_psi_visible`] hold.
+const PSI_PATHS: [[&str; 3]; 2] = [["arm1", "lower", "psi"], ["arm2", "lower", "psi"]];
+
+/// The recorded psi blade clip of a character at `path`, if recorded.
+fn psi_clip<'data>(recorded: &'data Value, path: &[&str; 3]) -> Option<&'data Value> {
+    path.iter().try_fold(recorded, |found, key| found.get(*key))
+}
+
+/// Load the psi blades' visibility of a character.
+fn load_psi(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
+    let [first, second] = PSI_PATHS;
+    if let Some(clip) = psi_clip(recorded, &first) {
+        character.arm1_psi_visible = flag(field(clip, "visible")?)?;
+    }
+    if let Some(clip) = psi_clip(recorded, &second) {
+        character.arm2_psi_visible = flag(field(clip, "visible")?)?;
+    }
+    Ok(())
+}
+
+/// The dumped characters with their psi blades' visibility.
+fn with_psi(mut dumped: Value, characters: &[Player]) -> Value {
+    let Some(elements) = dumped.as_array_mut() else {
+        return dumped;
+    };
+    for (element, character) in elements.iter_mut().zip(characters) {
+        let [first, second] = PSI_PATHS;
+        for (path, shown) in [
+            (first, character.arm1_psi_visible),
+            (second, character.arm2_psi_visible),
+        ] {
+            let clip = path
+                .iter()
+                .try_fold(&mut *element, |found, key| found.get_mut(*key))
+                .and_then(Value::as_object_mut);
+            if let Some(clip) = clip {
+                clip.insert("visible".to_owned(), json!(shown));
+                if clip.contains_key("_visible") {
+                    clip.insert("_visible".to_owned(), json!(shown));
+                }
+            }
+        }
+    }
+    dumped
+}
+
 /// Load a global that is a list of objects or a clip this crate keeps;
 /// `false` for any other.
 pub(crate) fn load_object_global(
@@ -687,6 +737,10 @@ pub(crate) fn load_object_global(
     match key {
         "mens" => {
             world.mens = load_elements(value, player_slot)?;
+            for (character, recorded) in world.mens.iter_mut().zip(value.as_array().ok_or("mens")?)
+            {
+                load_psi(character, recorded)?;
+            }
             game.level.characters = list(value, character_record)?;
         }
         "guns" => world.guns = load_elements(value, gun_slot)?,
@@ -789,6 +843,32 @@ pub(crate) fn load_object_global(
                 other => return Err(format!("level_end_force {other}").into()),
             };
         }
+        "temp_keep_dmg_belows" => {
+            game.state.temp_keep_dmg_belows = list(value, |entry| {
+                let character =
+                    crate::whole_frame::subjects::position_in(input, "mens", field(entry, "mc")?)
+                        .ok_or("temp_keep_dmg_belows: mc is no element of mens")?;
+                Ok(KeptHealth {
+                    character: f64::from(u32::try_from(character)?),
+                    timer: number(field(entry, "timer")?)?,
+                    hea: number(field(entry, "hea")?)?,
+                    min_hp: number(field(entry, "min_hp")?)?,
+                    dying: flag(field(entry, "dying")?)?,
+                })
+            })?;
+        }
+        "temp_ignore_gun_pick" => {
+            game.state.temp_ignore_gun_pick = list(value, |entry| {
+                let gun =
+                    crate::whole_frame::subjects::position_in(input, "guns", field(entry, "mc")?)
+                        .ok_or("temp_ignore_gun_pick: mc is no element of guns")?;
+                Ok(IgnoredGunPick {
+                    gun,
+                    timer: number(field(entry, "timer")?)?,
+                })
+            })?;
+        }
+        "ef" => game.state.ef = list(value, crate::whole_frame::effects::load_clip)?,
         "mc" => {
             return Ok(crate::whole_frame::subjects::load_mc(
                 &mut game.state,
@@ -844,14 +924,17 @@ pub(crate) fn dump_object_global(
     key: &str,
     before: &Value,
     after: &Value,
-    _input: &Map<String, Value>,
+    events: &Events,
 ) -> ReplayResult<Option<Value>> {
     let world = &mut game.world;
     Ok(Some(match key {
-        "mens" => with_records(
-            dump_elements(&mut world.mens, before, after, player_slot)?,
-            &game.level.characters,
-        )?,
+        "mens" => with_psi(
+            with_records(
+                dump_elements(&mut world.mens, before, after, player_slot)?,
+                &game.level.characters,
+            )?,
+            &world.mens,
+        ),
         "guns" => dump_elements(&mut world.guns, before, after, gun_slot)?,
         "vehicles" => dump_elements(&mut world.vehicles, before, after, vehicle_slot)?,
         "puls" => dump_optional_elements(&mut world.puls, before, after, projectile_slot)?,
@@ -1028,6 +1111,29 @@ pub(crate) fn dump_object_global(
             LevelEnd::Restart => "restart",
             LevelEnd::Credits => "credits",
         }),
+        "temp_keep_dmg_belows" => Value::Array(
+            game.state
+                .temp_keep_dmg_belows
+                .iter()
+                .map(|entry| {
+                    json!({
+                        "mc": Value::Null,
+                        "timer": hex(entry.timer),
+                        "hea": hex(entry.hea),
+                        "min_hp": hex(entry.min_hp),
+                        "dying": entry.dying,
+                    })
+                })
+                .collect(),
+        ),
+        "temp_ignore_gun_pick" => Value::Array(
+            game.state
+                .temp_ignore_gun_pick
+                .iter()
+                .map(|entry| json!({"mc": Value::Null, "timer": hex(entry.timer)}))
+                .collect(),
+        ),
+        "ef" => crate::whole_frame::effects::dump_clips(&game.state.ef, before, after, events)?,
         "myCursor" => cursor_json(&game.state, before)?,
         crate::whole_frame::chat::CHAT_CLIP => {
             crate::whole_frame::chat::dump_chat(&game.state, before)?

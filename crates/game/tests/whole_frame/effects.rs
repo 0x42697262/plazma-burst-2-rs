@@ -1,0 +1,177 @@
+//! The effect slots `ef` of the whole frame: each slot is `null` or a
+//! clip, loaded into [`EffectClip`] with the numbers `effect` sets and the
+//! effect loop reads, and dumped back over the recorded clip. A slot the
+//! frame fills anew ([`Event::Effect`]) takes the properties this crate
+//! does not model from the clip recorded after the frame, any other from
+//! the clip recorded before it.
+
+use crate::whole_frame::values::{ReplayResult, field, flag, hex, number};
+use pb2_game::contact::{Event, Events};
+use pb2_game::effect::{EffectClass, EffectClip};
+use serde_json::{Map, Value};
+
+/// The class of an effect clip by its kind (frame2.js:6146–6597).
+fn effect_class(kind: f64) -> ReplayResult<EffectClass> {
+    let classes = [
+        EffectClass::Blood,
+        EffectClass::Spark,
+        EffectClass::Bubble,
+        EffectClass::Splash,
+        EffectClass::FireExplosion,
+        EffectClass::Rail,
+        EffectClass::RailTarget,
+        EffectClass::FireSpark,
+        EffectClass::Metal,
+        EffectClass::Metal,
+        EffectClass::BloodSprite,
+        EffectClass::BfgExplosion,
+        EffectClass::BfgExplosion,
+        EffectClass::Cinetic,
+        EffectClass::Teleport,
+        EffectClass::UnderwaterExplosion,
+        EffectClass::PlasmaExplosion,
+        EffectClass::Rail2,
+        EffectClass::PlasmaBarExplosion,
+        EffectClass::AltBlood,
+        EffectClass::SpawnText,
+        EffectClass::Rail3,
+        EffectClass::Rail4,
+        EffectClass::Rail5,
+        EffectClass::Rail6,
+    ];
+    let position = pb2_game::atom::slot(kind).ok_or("effect kind")?;
+    Ok(*classes.get(position).ok_or("effect kind")?)
+}
+
+/// Properties of a recorded clip this loader does not read yet: a color
+/// transform, a spawn text's text clip, and the child `expl`. A clip that
+/// has one fails to load rather than lose it.
+const NOT_LOADED: [&str; 3] = ["transform", "msgtext", "expl"];
+
+/// An optional number property of a recorded clip.
+fn clip_number(recorded: &Value, key: &str) -> ReplayResult<Option<f64>> {
+    recorded.get(key).map(number).transpose()
+}
+
+/// A recorded effect slot: `null`, or a clip.
+pub(crate) fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
+    if recorded.is_null() {
+        return Ok(None);
+    }
+    for key in NOT_LOADED {
+        if recorded.get(key).is_some() {
+            return Err(format!("effect clip property {key} is not loaded yet").into());
+        }
+    }
+    let kind = number(field(recorded, "$1еp1А")?)?;
+    Ok(Some(EffectClip {
+        class: effect_class(kind)?,
+        typ: number(field(recorded, "typ")?)?,
+        float_frame: clip_number(recorded, "float_frame")?,
+        rotation: number(field(recorded, "rotation")?)?,
+        scale_x: number(field(recorded, "scale_x")?)?,
+        scale_y: number(field(recorded, "scale_y")?)?,
+        alpha: number(field(recorded, "alpha")?)?,
+        blending: clip_number(recorded, "blending")?.unwrap_or(NORMAL_BLENDING),
+        tint: None,
+        start: None,
+        framespeed: clip_number(recorded, "framespeed")?,
+        life: number(field(recorded, "life")?)?,
+        position_horizontal: number(field(recorded, "position_horizontal")?)?,
+        position_vertical: number(field(recorded, "position_vertical")?)?,
+        kind,
+        frame_rate: number(field(recorded, "$OеМIo")?)?,
+        tox: clip_number(recorded, "tox")?,
+        toy: clip_number(recorded, "toy")?,
+        toang: clip_number(recorded, "toang")?,
+        total_frames: clip_number(recorded, "total_frames")?,
+        attached: clip_number(recorded, "attached")?,
+        text: None,
+        text_alpha: 1.0,
+        visible: flag(field(recorded, "visible")?)?,
+        current_frame: number(field(recorded, "current_frame")?)?,
+        has_expl: false,
+    }))
+}
+
+/// `Blending.NORMAL` (game/scripts/flash.js:545), a clip's blend mode
+/// when the sampler records none.
+const NORMAL_BLENDING: f64 = 1.0;
+
+/// The modeled properties of a clip by recorded name; `None` for a
+/// property `effect` leaves `undefined`.
+fn modeled(clip: &EffectClip) -> Vec<(&'static str, Option<Value>)> {
+    let optional = |value: Option<f64>| value.map(hex);
+    vec![
+        ("$1еp1А", Some(hex(clip.kind))),
+        ("typ", Some(hex(clip.typ))),
+        ("float_frame", optional(clip.float_frame)),
+        ("rotation", Some(hex(clip.rotation))),
+        ("scale_x", Some(hex(clip.scale_x))),
+        ("scale_y", Some(hex(clip.scale_y))),
+        ("alpha", Some(hex(clip.alpha))),
+        ("framespeed", optional(clip.framespeed)),
+        ("life", Some(hex(clip.life))),
+        ("position_horizontal", Some(hex(clip.position_horizontal))),
+        ("position_vertical", Some(hex(clip.position_vertical))),
+        ("$OеМIo", Some(hex(clip.frame_rate))),
+        ("tox", optional(clip.tox)),
+        ("toy", optional(clip.toy)),
+        ("toang", optional(clip.toang)),
+        ("total_frames", optional(clip.total_frames)),
+        ("attached", optional(clip.attached)),
+        ("visible", Some(Value::Bool(clip.visible))),
+        ("_visible", Some(Value::Bool(clip.visible))),
+        ("current_frame", Some(hex(clip.current_frame))),
+    ]
+}
+
+/// A clip after the frame: its modeled properties over `base`, the
+/// recorded clip its other properties come from.
+fn clip_json(clip: &EffectClip, base: Option<&Value>) -> Value {
+    let mut fields = base
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_else(Map::new);
+    for (key, value) in modeled(clip) {
+        match value {
+            Some(found) => {
+                fields.insert(key.to_owned(), found);
+            }
+            None if key == "total_frames" => {}
+            None => {
+                fields.remove(key);
+            }
+        }
+    }
+    Value::Object(fields)
+}
+
+/// The slots `ef` after the frame.
+pub(crate) fn dump_clips(
+    slots: &[Option<EffectClip>],
+    before: &Value,
+    after: &Value,
+    events: &Events,
+) -> ReplayResult<Value> {
+    let before = before.as_array().ok_or("ef before")?;
+    let after = after.as_array().ok_or("ef after")?;
+    let mut dumped = Vec::new();
+    for (position, found) in slots.iter().enumerate() {
+        let Some(clip) = found else {
+            dumped.push(Value::Null);
+            continue;
+        };
+        let is_new = events.0.iter().any(|event| match event {
+            Event::Effect(index, _) => pb2_game::atom::slot(*index) == Some(position),
+            _ => false,
+        });
+        let base = if is_new {
+            after.get(position)
+        } else {
+            before.get(position)
+        };
+        dumped.push(clip_json(clip, base));
+    }
+    Ok(Value::Array(dumped))
+}

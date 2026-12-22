@@ -10,6 +10,7 @@
 
 mod chat;
 pub(crate) mod display;
+pub(crate) mod effects;
 mod globals;
 pub(crate) mod locate;
 mod objects;
@@ -18,7 +19,7 @@ pub(crate) mod subjects;
 mod values;
 
 use pb2_game::atom::World;
-use pb2_game::contact::State;
+use pb2_game::contact::{Events, State};
 use pb2_game::map_load::level::Level;
 use serde_json::{Map, Value};
 
@@ -87,6 +88,7 @@ pub(crate) fn dump(
     game: &mut Game,
     input: &Map<String, Value>,
     expected: &Map<String, Value>,
+    events: &Events,
 ) -> ReplayResult<Map<String, Value>> {
     let mut actual = Map::new();
     for (key, before) in input {
@@ -94,7 +96,7 @@ pub(crate) fn dump(
             continue;
         }
         let after = expected.get(key).unwrap_or(before);
-        let dumped = globals::dump_global(game, key, before, after, input)
+        let dumped = globals::dump_global(game, key, before, after, events)
             .map_err(|error| format!("global {key}: {error}"))?;
         actual.insert(key.clone(), dumped.unwrap_or_else(|| before.clone()));
     }

@@ -27,7 +27,23 @@
       ],
       "manual": [
         {
-          "what": "The desktop app runs on crates/game and crates/sim is removed",
+          "what": "The map loader runs every test map and campaign levels c0a, c6a, c17a, c24a and c40a bit for bit (replay_load_map, 41 maps)",
+          "done": true
+        },
+        {
+          "what": "A CI check fails on any original line inside a translated function that is neither cited nor declared incomplete",
+          "done": true
+        },
+        {
+          "what": "The whole tick replays bit for bit on every captured scene (replay_on_enter_frame, not ignored)",
+          "done": false
+        },
+        {
+          "what": "The desktop app runs a map on crates/game, with the original's input handlers",
+          "done": false
+        },
+        {
+          "what": "crates/sim is removed",
           "done": false
         }
       ]
@@ -35,10 +51,31 @@
     {
       "name": "Campaign maps",
       "goal": "Doors, regions and triggers run, so a campaign level can be finished.",
-      "functions": ["actions.js:47"],
+      "functions": [
+        "actions.js:47"
+      ],
       "manual": [
         {
           "what": "A campaign level is played to its end on crates/game",
+          "done": false
+        }
+      ]
+    },
+    {
+      "name": "Recorded play",
+      "goal": "Players' replay-grade recordings run in the original and in crates/game with the same result every tick.",
+      "functions": [],
+      "manual": [
+        {
+          "what": "Recordings hold inputs, clock reads, the random seed and received messages per frame",
+          "done": true
+        },
+        {
+          "what": "The oracle replays a recording and matches its recorded positions",
+          "done": false
+        },
+        {
+          "what": "crates/game matches the oracle on every frame of the recordings",
           "done": false
         }
       ]

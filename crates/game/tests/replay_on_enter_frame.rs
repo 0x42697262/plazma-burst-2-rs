@@ -103,12 +103,18 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
             "on_enter_frame returned None in {callee}"
         )));
     }
+    if std::env::var("PB2_EVENTS").is_ok() {
+        for event in &events.0 {
+            let text = format!("{event:?}");
+            eprintln!("EVENT {}", text.chars().take(600).collect::<String>());
+        }
+    }
     let left = game.state.draws.len();
     let mut wanted = expected.clone();
     wanted.retain(|key, _| !whole_frame::FRAME_LOCALS.contains(&key.as_str()));
     let wanted = Value::Object(wanted);
-    let mut actual = Value::Object(whole_frame::dump(&mut game, input, expected)?);
-    whole_frame::display::apply_display(&events, &mut actual, &wanted);
+    let mut actual = Value::Object(whole_frame::dump(&mut game, input, expected, &events)?);
+    whole_frame::display::apply_display(&events, input, &mut actual, &wanted);
     whole_frame::sound::apply_sounds(&events, input, &mut actual, &wanted)?;
     whole_frame::subjects::apply_subjects(&game.state, &mut actual);
     let mut found = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN);
@@ -124,20 +130,25 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
 /// Every complete sample that runs no trigger and shows no projectile
 /// passes.
 ///
-/// Ignored while 37 of 95 samples fail. The loader does not yet model
-/// the effects `ef` and `nextef`, a barrel in the global `mc`, the guns
-/// inside `temp_ignore_gun_pick` and `temp_keep_dmg_belows`, and
-/// `update_weps` keeps its loop variables `upd_weps_i` and `upd_weps_i2`
-/// local where frame2.js:4955–4958 writes the globals. The floor and
-/// walk samples pass.
+/// `PB2_ONLY=<label end>` replays only the samples whose label ends so;
+/// `PB2_EVENTS=1` prints each replayed sample's events.
+///
+/// Ignored while 10 of 95 samples fail: a projectile's position is not
+/// recorded (fire#7, fire#11, bot#3), the clips a shot adds to `game` and
+/// `graphics_3d_front` send no event (fire#3, fire#6, fire#9), and the
+/// hint and visibility samples of bot#4 and death#5, #11 and #12 are not
+/// traced yet.
 #[test]
-#[ignore = "37 of 95 samples fail: ef, nextef, a barrel in mc and the temp lists are not loaded; upd_weps_i2 is local"]
+#[ignore = "10 of 95 samples fail: unrecorded projectile positions, shot clips without events, hints"]
 fn replay_on_enter_frame() -> ReplayResult<()> {
     let mut passed = 0_usize;
     let mut skipped: BTreeMap<&str, usize> = BTreeMap::new();
     let mut failures = Vec::new();
     for sample in samples()? {
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
+        if std::env::var("PB2_ONLY").is_ok_and(|only| !label.ends_with(&only)) {
+            continue;
+        }
         match replay_sample(&sample) {
             Ok(Outcome::Passed) => passed += 1,
             Ok(Outcome::Skipped(reason)) => *skipped.entry(reason).or_default() += 1,
