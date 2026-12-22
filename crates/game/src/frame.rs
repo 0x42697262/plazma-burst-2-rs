@@ -146,7 +146,8 @@ pub struct FrameInput {
 ///   [`crate::explosion::physics_explosion_no_sprite`]);
 /// - in the thrown grenade ([`crate::held_grenade::update_held_grenade`]),
 ///   an `arm_nade` that is not a number;
-/// - the rest of the frame after `get_fps`, 41607–42074;
+/// - the tooltips while the cursor aims, 41699–41884, and the rest of
+///   the frame after them, 41890–42074;
 /// - `handle_respawn_and_level_end` (`$АрH0рс`, 42163–43096), called at
 ///   42083.
 ///
@@ -247,8 +248,9 @@ pub fn take_pressed_buttons(state: &mut State) {
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38393–38394
 ///
 /// # Incomplete
-/// The lines after the `if(system_non_stop)` block, frame2.js:
-/// 41607–42074, are not translated: this returns `None` there.
+/// The tooltips while the cursor aims, frame2.js:41699–41884, and the
+/// lines after them, 41890–42074, are not translated: this returns `None`
+/// there.
 fn run_frame(
     state: &mut State,
     world: &mut World,
@@ -273,8 +275,10 @@ fn run_frame(
         crate::hud::update_bars(state, world, locals)?;
         crate::held_grenade::update_held_grenade(state, world, events)?;
         crate::frame_end::end_world_step(state, world, clock)?;
-        return None;
     }
+    crate::frame_tail::show_my_player(state, world)?;
+    crate::frame_tail::measure_simulation(state, clock);
+    crate::crosshair::update_crosshair(state, world)?;
     None
 }
 

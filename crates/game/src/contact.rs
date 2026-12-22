@@ -1778,6 +1778,12 @@ pub struct State {
     pub shnades: Vec<Shnade>,
     /// The red screen edges `stage["pb"+n]`.
     pub screen_edges: crate::screen_edges::ScreenEdges,
+    /// The cursor clip `myCursor` and its crosshair lines.
+    pub crosshair: crate::crosshair::Crosshair,
+    /// Flash `TOOLTIPS`, a setting: `true` where it is declared
+    /// (frame2.js:4066), set from the settings menu (frame18.js:678–679);
+    /// a [`State::default`] has it `false`.
+    pub tooltips: bool,
 }
 
 /// A shield grenade's fields that an explosion reads.

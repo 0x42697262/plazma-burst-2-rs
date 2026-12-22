@@ -562,6 +562,12 @@ fn load(
         *slot = optional(value)?;
         return Ok(true);
     }
+    if key == "$eMpсp" {
+        let alpha = number(field(value, "alpha")?)?;
+        replayed.state.whitness_alpha = alpha;
+        replayed.state.whitness_visible = alpha != 0.0;
+        return Ok(true);
+    }
     if key == "$AH0cоI" {
         replayed.locals.allow_reload = match value.as_bool() {
             Some(found) => Some(found),
@@ -699,6 +705,11 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
     }
     if let Some(slot) = local_slot(&mut replayed.locals, key) {
         return Ok(Some(optional_json(*slot)));
+    }
+    if key == "$eMpсp" {
+        let mut fields = object(recorded)?.clone();
+        fields.insert("alpha".to_owned(), hex(replayed.state.whitness_alpha));
+        return Ok(Some(Value::Object(fields)));
     }
     if key == "$AH0cоI" {
         return Ok(Some(
@@ -1838,5 +1849,35 @@ fn replay_end_world_step() -> ReplayResult<()> {
     })?;
     assert!(count > 0, "no samples");
     eprintln!("replay_end_world_step: {count} samples");
+    Ok(())
+}
+
+/// The local player of multiplayer (frame2.js:41607–41624); the captures
+/// are single player, so the block only reads `mp_mode`.
+#[test]
+fn replay_show_my_player() -> ReplayResult<()> {
+    let count = replay(41607, &[], |replayed, _, _| {
+        pb2_game::frame_tail::show_my_player(&replayed.state, &mut replayed.world)
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_show_my_player: {count} samples");
+    Ok(())
+}
+
+/// The simulation timer and the white flash (frame2.js:41628–41650). The
+/// sampler records the flash's `alpha` but not its `visible` accessor:
+/// every write that makes the opacity other than 0 shows it (frame2.js:
+/// 16259–16260, 22336–22337, 27419–27481, 29868–29872, 30821–30827) and
+/// only the fade hides it, with the opacity 0 (41646–41647), so a flash
+/// is taken as shown where its opacity is not 0; a shown flash at 0 ends
+/// the block at 0 as a hidden one does.
+#[test]
+fn replay_measure_simulation() -> ReplayResult<()> {
+    let count = replay(41628, &[], |replayed, clock, _| {
+        pb2_game::frame_tail::measure_simulation(&mut replayed.state, &mut || clock());
+        Some(())
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_measure_simulation: {count} samples");
     Ok(())
 }
