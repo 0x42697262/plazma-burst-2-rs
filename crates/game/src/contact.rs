@@ -55,6 +55,32 @@ impl Default for Hit {
     }
 }
 
+/// A step of `spawn_player_immediately` (frame2.js:24126–24272) that
+/// only the display carries out; [`crate::spawn::spawn_player_immediately`]
+/// makes the writes the simulation reads.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum SpawnStep {
+    /// `gotoAndStop(3)` then `gotoAndStop(2)` of the clip of a character
+    /// that was not spawned (frame2.js:24136–24137).
+    Frames,
+    /// The health bar's info text: hidden without `info` or with
+    /// `SHOW_EXP_BAR` 1, else `info`'s text at alpha 0.75 for the local
+    /// player and 0.5 for others (frame2.js:24140–24147).
+    InfoText,
+    /// `update_team_color` (`$ОTсcО`, frame2.js:24108–24124), which sets
+    /// `nick_color` (read only by the health bar's text color), and the
+    /// nick shown in the health bar (24162).
+    Nick,
+    /// `update_player_color_sp` (`$0cТeо`, frame2.js:2654) with this skin:
+    /// the part clips' filters.
+    Skin(f64),
+    /// `update_player_color_mp` (`$1loHе`, frame2.js:2786) when the
+    /// palette is set, and the model frames of the legs, arms, toe, body
+    /// and head clips, of the unbroken ones for the breakable parts
+    /// (frame2.js:24215–24265).
+    Models,
+}
+
 /// A list of lines of a character's voice (frame2.js:4183–4363).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VoiceList {
@@ -195,9 +221,12 @@ pub enum Event {
     HurtBarrel(f64, bool, bool),
     /// Atom index and missing projectile owner from the reported message.
     ThrowOnce(f64, f64),
-    /// Player index whose character `spawn_player_immediately`
-    /// (frame2.js:24126–24272, owed) places now.
-    SpawnPlayerImmediately(f64),
+    /// Character index and a display step of
+    /// [`crate::spawn::spawn_player_immediately`].
+    SpawnDisplay(f64, SpawnStep),
+    /// `gui.visible` of this character index (frame2.js:24168, 24175,
+    /// 24183, 24195, 24198); display only.
+    GuiVisible(f64, bool),
     /// Player index and health added by regeneration, for
     /// `include_regen_in_hp_limit` (frame2.js:2325–2333, owed).
     IncludeRegenInHpLimit(f64, f64),
@@ -394,9 +423,6 @@ impl Events {
     pub(crate) fn throw_once(&mut self, atom: f64, owner: f64) {
         self.0.push(Event::ThrowOnce(atom, owner));
     }
-    pub(crate) fn spawn_player_immediately(&mut self, player_index: f64) {
-        self.0.push(Event::SpawnPlayerImmediately(player_index));
-    }
     pub(crate) fn include_regen_in_hp_limit(&mut self, player_index: f64, health: f64) {
         self.0
             .push(Event::IncludeRegenInHpLimit(player_index, health));
@@ -545,6 +571,10 @@ pub struct Player {
     pub brk_body: bool,
     /// Waiting for `spawn_player_immediately`.
     pub notspawned: bool,
+    /// `$еТр1O`: the entry stands for a player without a character in the
+    /// player list (set at frame2.js:8247); `false` for a character
+    /// (7536). `spawn_player_immediately` leaves such an entry alone.
+    pub list_only: bool,
     /// Health as the local game last confirmed it.
     pub real_hea: f64,
     /// A network position update is still being applied. Set `false` by
@@ -1222,6 +1252,10 @@ pub struct State {
     pub mp_app: bool,
     /// Names are hidden, `anonymous_mode`.
     pub anonymous_mode: bool,
+    /// The Plazma Burst 2 game itself rather than another game on its
+    /// engine, `plazma_game` (`$HAАсА`); `true` at frame2.js:2359, `false`
+    /// at 11997.
+    pub plazma_game: bool,
     /// The server lets clients kill, `mp_allow_client_side_kills`.
     pub mp_allow_client_side_kills: bool,
     /// `$ММ.$eA0рc.$сеOcН`: `None` while `$ММ.$eA0рc` is `null`

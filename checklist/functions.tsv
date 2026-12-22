@@ -755,7 +755,7 @@ game/scripts/frame2.js	23593	0	23597	$TTМсcН	morph_with_time_scale	names/map.
 game/scripts/frame2.js	23599	0	23606	limit	limit	names/map.jsonl automatic					
 game/scripts/frame2.js	23609	0	24107	Collision	collision	names/map.jsonl automatic	crates/game/src/contact.rs::collision		replay_collision (2288 snapshots, 4 through hurt or turn_bone)		
 game/scripts/frame2.js	24108	0	24125	$ОTсcО	update_team_color	names/map.jsonl automatic					
-game/scripts/frame2.js	24126	0	24272	$AOеоО	spawn_player_immediately	names/map.jsonl automatic					
+game/scripts/frame2.js	24126	0	24272	$AOеоО	spawn_player_immediately	names/map.jsonl automatic	crates/game/src/spawn.rs::spawn_player_immediately				
 game/scripts/frame2.js	24281	0	24928	$pllсTc	phys_hit	names/map.jsonl automatic	crates/game/src/phys_hit.rs::phys_hit		replay_phys_hit (808 snapshots)		
 game/scripts/frame2.js	25006	0	25009	$pМ1Аe	clear_atom_interpolation	names/map.jsonl manual	crates/game/src/interpolation.rs::clear_atom_interpolation				
 game/scripts/frame2.js	25011	0	25052	$plA0оo	interpolated_atom_position	names/map.jsonl manual	crates/game/src/interpolation.rs::interpolated_atom_position		replay_interpolated_atom_position (2620 snapshots)		
@@ -881,7 +881,7 @@ game/scripts/frame2.js	44480	1	44517
 game/scripts/frame2.js	44484	12	44515								
 game/scripts/frame2.js	44530	0	44541	$ОOAlАT	maybe_info_update_for	names/map.jsonl automatic					
 game/scripts/frame2.js	44537	11	44539								
-game/scripts/frame2.js	44542	0	44675	$Т0оорA	check_if_player_info_update_needed	names/map.jsonl automatic					
+game/scripts/frame2.js	44542	0	44675	$Т0оорA	check_if_player_info_update_needed	names/map.jsonl automatic	crates/game/src/spawn.rs::check_if_player_info_update_needed				branch only: every statement after the unconditional return at frame2.js:44545 (44547-44674) never runs
 game/scripts/frame2.js	44632	0	44641	$IOlсеc							
 game/scripts/frame2.js	44637	11	44640								
 game/scripts/frame2.js	44643	0	44673	$pcрМHe							

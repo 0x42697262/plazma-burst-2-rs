@@ -1,0 +1,164 @@
+//! The spawn of a character that waited for it: it is marked spawned,
+//! its skin chosen for the single-player heroes, and its gun and psi
+//! blades redrawn; its clip frames, names, colors and part models go to
+//! the display.
+use crate::atom::{World, slot};
+use crate::contact::{Event, Events, SpawnStep, State};
+use crate::weapon::{changed_gun, redraw_psi};
+
+/// Debug text of the disabled `check_if_player_info_update_needed`.
+///
+/// Original: `$рoМe1`, game/_strings.js
+const PLAYER_INFO_CHECK_DISABLED: &str = "CheckIfPlayerInfoUpdateNeeded has been disabled";
+
+/// `i3` while the character has no single-player skin.
+///
+/// Original: literal in `$AOеоО`, game/scripts/frame2.js:24204–24204
+const NO_SKIN: f64 = -1.0;
+
+/// `char` of the hero with the first skin.
+///
+/// Original: literal in `$AOеоО`, game/scripts/frame2.js:24205–24205
+const FIRST_SKIN_CHARACTER: f64 = 1.0;
+
+/// The first skin.
+///
+/// Original: literal in `$AOеоО`, game/scripts/frame2.js:24206–24206
+const FIRST_SKIN: f64 = 0.0;
+
+/// `char` of the hero with the second skin.
+///
+/// Original: literal in `$AOеоО`, game/scripts/frame2.js:24207–24207
+const SECOND_SKIN_CHARACTER: f64 = 3.0;
+
+/// The second skin.
+///
+/// Original: literal in `$AOеоО`, game/scripts/frame2.js:24208–24208
+const SECOND_SKIN: f64 = 1.0;
+
+/// `check_if_player_info_update_needed`: it logs once (`traceOnce`, a
+/// debug output) that it is disabled and returns.
+///
+/// Original: `$Т0оорA`, game/scripts/frame2.js:44542–44675
+///
+/// # Quirk
+/// Every statement after the unconditional `return` at frame2.js:44545
+/// (44547–44674, the health bar's info text) never runs.
+fn check_if_player_info_update_needed(events: &mut Events) {
+    events.debug_trace(PLAYER_INFO_CHECK_DISABLED);
+}
+
+/// Spawn character `index` now (the original receives the character).
+/// The list entry of a player without a character (`list_only`) is left
+/// alone. `None` where the original reads a missing character: the
+/// character itself, or the local player's in single player.
+///
+/// The display receives, in source order: the clip's frames 3 then 2
+/// when it was not spawned (frame2.js:24136–24137), the info text
+/// (24140–24147), the team color `update_team_color` (`$ОTсcО`,
+/// 24108–24124, which writes only the display's `nick_color`) and the
+/// nick (24159–24162), the health bar's visibility (24165–24202), the
+/// single-player skin `update_player_color_sp` (`$0cТeо`, 2654) and the
+/// palette and part models (24215–24265). The local `s` (24161) is read by
+/// nothing.
+///
+/// Original: `$AOеоО`, game/scripts/frame2.js:24126–24272
+/// Flash: `SpawnPlayerImmediately`, `flash/pb2_re34_fla/MainTimeline.as:22322`
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    reason = "Keep the original exact comparisons and nested tests"
+)]
+pub fn spawn_player_immediately(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+) -> Option<()> {
+    let character = world.mens.get(slot(index)?)?;
+    if character.list_only {
+        return Some(());
+    }
+    if character.notspawned {
+        events.push(Event::SpawnDisplay(index, SpawnStep::Frames));
+    }
+    events.push(Event::SpawnDisplay(index, SpawnStep::InfoText));
+    if state.mp_mode {
+        if character.idd == state.mp_myid {
+            check_if_player_info_update_needed(events);
+        }
+    }
+    let character = world.mens.get_mut(slot(index)?)?;
+    character.notspawned = false;
+    events.push(Event::SpawnDisplay(index, SpawnStep::Nick));
+    let character = world.mens.get(slot(index)?)?;
+    let is_alive = character.hea > 0.0;
+    if state.mp_mode {
+        let is_local = character.idd == state.mp_myid;
+        show_multiplayer_gui(
+            state,
+            events,
+            (index, character.isplayer, is_local),
+            is_alive,
+        );
+    } else {
+        let local_team = world.mens.get(slot(state.mp_myid)?)?.team;
+        if character.team != local_team || !state.plazma_game {
+            events.push(Event::GuiVisible(index, false));
+        } else {
+            show_gui(events, index, is_alive);
+        }
+        state.i3 = NO_SKIN;
+        if character.char == FIRST_SKIN_CHARACTER {
+            state.i3 = FIRST_SKIN;
+        }
+        if character.char == SECOND_SKIN_CHARACTER {
+            state.i3 = SECOND_SKIN;
+        }
+        if state.i3 != NO_SKIN {
+            events.push(Event::SpawnDisplay(index, SpawnStep::Skin(state.i3)));
+        }
+    }
+    events.push(Event::SpawnDisplay(index, SpawnStep::Models));
+    let idd = world.mens.get(slot(index)?)?.idd;
+    changed_gun(state, world, events, idd)?;
+    let idd = world.mens.get(slot(index)?)?.idd;
+    redraw_psi(state, world, events, idd)
+}
+
+/// The health bar in multiplayer, frame2.js:24167–24188: hidden for a
+/// bot, shown for a player, in anonymous mode only for the local one.
+/// `subject` is the character index, its `isplayer` and whether it is the
+/// local player.
+#[expect(
+    clippy::unnecessary_semicolon,
+    reason = "Keep the original nested test"
+)]
+fn show_multiplayer_gui(
+    state: &State,
+    events: &mut Events,
+    subject: (f64, bool, bool),
+    is_alive: bool,
+) {
+    let (index, isplayer, is_local) = subject;
+    if !isplayer {
+        events.push(Event::GuiVisible(index, false));
+    } else if state.anonymous_mode {
+        if is_local {
+            show_gui(events, index, is_alive);
+        };
+    } else {
+        show_gui(events, index, is_alive);
+    }
+}
+
+/// `gui.visible=true`, then `gui.alpha=1` while the character lives,
+/// frame2.js:24175–24178 and the same lines at 24183–24186 and
+/// 24198–24201.
+fn show_gui(events: &mut Events, index: f64, is_alive: bool) {
+    if is_alive {
+        events.push(Event::ShowGui(index));
+    } else {
+        events.push(Event::GuiVisible(index, true));
+    }
+}

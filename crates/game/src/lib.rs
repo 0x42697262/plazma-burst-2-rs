@@ -147,3 +147,6 @@ pub mod corpse;
 
 #[cfg(feature = "physics")]
 pub mod appearance;
+
+#[cfg(feature = "physics")]
+pub mod spawn;

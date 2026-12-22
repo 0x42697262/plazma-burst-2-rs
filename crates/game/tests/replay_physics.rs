@@ -1258,10 +1258,7 @@ fn replay_physics() -> ReplayResult<()> {
             let kind = name.split('(').next().unwrap_or_default().to_owned();
             if matches!(
                 event,
-                Event::IncBadge(..)
-                    | Event::Say(..)
-                    | Event::HurtNopain(..)
-                    | Event::SpawnPlayerImmediately(..)
+                Event::IncBadge(..) | Event::Say(..) | Event::HurtNopain(..)
             ) {
                 *owed.entry(kind).or_default() += 1;
             }
@@ -1466,8 +1463,8 @@ fn without_voice(globals: &Value) -> Value {
 }
 
 /// Hurt draws the index of its pain line from the tick's queue at
-/// frame2.js:16875, so every call of a tick must be sampled. `say`,
-/// `make_dying`, `hurt_nopain` and `spawn_player_immediately` are owed.
+/// frame2.js:16875, so every call of a tick must be sampled. `say` and
+/// `hurt_nopain` are owed.
 /// Hurt makes no atom itself (no `create_point` call in frame2.js:16730–
 /// 16952); a call after which the atom arrays are longer reached an owed
 /// callee that makes them on a death, `effect` (6101, called at 16939) or

@@ -199,6 +199,7 @@ fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
         ("hmax", Slot::Number(&mut player.hmax)),
         ("brk_body", Slot::Flag(&mut player.brk_body)),
         ("notspawned", Slot::Flag(&mut player.notspawned)),
+        ("list_only", Slot::Flag(&mut player.list_only)),
         ("real_hea", Slot::Number(&mut player.real_hea)),
         ("mp_controlled", Slot::Flag(&mut player.mp_controlled)),
         ("mp_x", Slot::Number(&mut player.mp_x)),
@@ -449,11 +450,11 @@ fn compare(label: &str, path: &str, expected: &Value, actual: &Value) {
     }
 }
 
-/// Properties of a character only `spawn_player_immediately`
-/// (frame2.js:24126–24272, not translated) writes among the callees the
-/// samples record: its colors, joints, models and names. A replay in
-/// which the original spawned a character fails on them.
-const SPAWN_ASIDE: [&str; 33] = [
+/// Properties of a character the samples record that are no field of
+/// [`Player`]: its blood colors, joints, models, names and display data,
+/// which the block's callees read or write through events or not at
+/// all. A replay in which a callee changed one fails on it.
+const SPAWN_ASIDE: [&str; 32] = [
     "blood_red",
     "blood_green",
     "blood_blue",
@@ -465,7 +466,6 @@ const SPAWN_ASIDE: [&str; 33] = [
     "ch_body_ang2",
     "ch_body",
     "ch_spine",
-    "$еТр1O",
     "info",
     "palette",
     "mdl_leg1_upper",
@@ -1802,6 +1802,7 @@ fn fire_flags(state: &mut State) -> Vec<(&'static str, &mut bool)> {
         ("nextpulf", &mut state.nextpulf),
         ("mp_app", &mut state.mp_app),
         ("anonymous_mode", &mut state.anonymous_mode),
+        ("plazma_game", &mut state.plazma_game),
         (
             "mp_allow_client_side_kills",
             &mut state.mp_allow_client_side_kills,
@@ -1926,7 +1927,7 @@ const FIRE_UNCHANGED: [&str; 18] = [
 /// stats, and `spawn_player_immediately`'s joints and atom hash (24126).
 /// A replay requires them unchanged, so a sample in which the original
 /// ran one of those fails on them.
-const CALLEE_UNCHANGED: [&str; 42] = [
+const CALLEE_UNCHANGED: [&str; 41] = [
     "BEEP_ON_DEATH",
     "darkness",
     "BEEP_ON_LOW_HEALTH",
@@ -1955,7 +1956,6 @@ const CALLEE_UNCHANGED: [&str; 42] = [
     "max_channels",
     "nextef",
     "nonmute",
-    "plazma_game",
     "psychoblood_mode",
     "s_channel",
     "screen_effects",

@@ -6,7 +6,7 @@ Each obfuscated identifier of `game/scripts/frame2.js` and the Rust name it gets
 name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks HTML5-only code.
 "In Rust" lists doc comments that cite the identifier as `Original:`.
 
-1205 identifiers.
+1206 identifiers.
 
 ## Functions (202)
 
@@ -18,7 +18,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$0pHАс` | `connect` | Connect | frame2.js:7128 | MainTimeline.as:9650 | automatic | — |
 | `$0АO0o` | `trace_line_f_nopushers` | TraceLineF_nopushers | frame2.js:18935 | MainTimeline.as:17399 | automatic | crates/game/src/trace.rs:291 |
 | `$0АeT0М` | `explosion_sound_barrel` | ExplosionSoundBarrel | frame2.js:17464 | MainTimeline.as:16757 | automatic | — |
-| `$0Мpеol` | `player_logic` | PlayerLogic | frame2.js:33269 | MainTimeline.as:29656 | automatic | crates/game/src/player_logic.rs:191 |
+| `$0Мpеol` | `player_logic` | PlayerLogic | frame2.js:33269 | MainTimeline.as:29656 | automatic | crates/game/src/player_logic.rs:192 |
 | `$0Н0Тl` | `wake_up_atom` | WakeUpAtom | frame2.js:7065 | MainTimeline.as:9593 | automatic | crates/game/src/atom_life.rs:53 |
 | `$0Оо1р` | `on_enter_frame_alt` | onEnterFrame_alt | frame2.js:1054 | MainTimeline.as:5681 | automatic | — |
 | `$0ТсTо` | `create_point` | CreatePoint | frame2.js:6990 | MainTimeline.as:9528 | manual | crates/game/src/projectile.rs:72 |
@@ -34,7 +34,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$AH01cр` | `user_says` | UserSays | frame2.js:10476 | MainTimeline.as:12228 | automatic | — |
 | `$AMТНI` | `add_badge` | addBadge | frame2.js:1253 | MainTimeline.as:5788 | automatic | — |
 | `$AOIoTO` | `check_cross_simple` | CheckCrossSimple | frame2.js:19551 | MainTimeline.as:18002 | automatic | crates/game/src/trace.rs:32 |
-| `$AOеоО` | `spawn_player_immediately` | SpawnPlayerImmediately | frame2.js:24126 | MainTimeline.as:22322 | automatic | — |
+| `$AOеоО` | `spawn_player_immediately` | SpawnPlayerImmediately | frame2.js:24126 | MainTimeline.as:22322 | automatic | crates/game/src/spawn.rs:65 |
 | `$AeМHI` | `update_framerate` | UpdateFramerate | frame2.js:1073 | MainTimeline.as:5698 | automatic | — |
 | `$AА1Нl` | `mov2` | mov2 | frame2.js:28113 | MainTimeline.as:25706 | automatic | — |
 | `$AАoIр` | `hurt_barrel` | HurtBarrel | frame2.js:17546 | MainTimeline.as:16858 | automatic | — |
@@ -158,7 +158,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$ОМсIp` | `damage_sound_logic` | DamageSoundLogic | frame2.js:4453 | MainTimeline.as:7996 | automatic | — |
 | `$ОНAMр` | `gc_time` | GCTime | frame2.js:358 | MainTimeline.as:5275 | automatic | — |
 | `$Т0leo` | `atom_hash_key` | — | frame2.js:6912 | — | manual | crates/game/src/atom_hash.rs:103 |
-| `$Т0оорA` | `check_if_player_info_update_needed` | CheckIfPlayerInfoUpdateNeeded | frame2.js:44542 | MainTimeline.as:39282 | automatic | — |
+| `$Т0оорA` | `check_if_player_info_update_needed` | CheckIfPlayerInfoUpdateNeeded | frame2.js:44542 | MainTimeline.as:39282 | automatic | crates/game/src/spawn.rs:42 |
 | `$ТTTTH` | `set_player_scale` | SetPlayerScale | frame2.js:7210 | MainTimeline.as:9716 | automatic | — |
 | `$Тo1MM` | `manage_game_timer` | ManageGameTimer | frame2.js:1067 | MainTimeline.as:5693 | automatic | — |
 | `$ТА01р1` | `record_atom_interpolation` | — | frame2.js:25773 | — | manual | crates/game/src/interpolation.rs:154 |
@@ -177,7 +177,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$оAAАМТ` | `make_happy` | MakeHappy | frame2.js:16695 | MainTimeline.as:16404 | automatic | crates/game/src/alert.rs:51 |
 | `$оHеTоc` | `exp_handle_tasks` | ExpHandleTasks | frame2.js:44214 | MainTimeline.as:39054 | automatic | — |
 | `$оlleА` | `add_item_to_hero1` | AddItemToHero1 | frame2.js:2497 | MainTimeline.as:7062 | automatic | — |
-| `$оo1pO` | `hurt` | Hurt | frame2.js:16730 | MainTimeline.as:16421 | automatic | crates/game/src/hurt.rs:95 |
+| `$оo1pO` | `hurt` | Hurt | frame2.js:16730 | MainTimeline.as:16421 | automatic | crates/game/src/hurt.rs:96 |
 | `$оp0Нc` | `play_sound` | PlaySound | frame2.js:3652 | MainTimeline.as:7826 | automatic | — |
 | `$оеIТМ` | `dialog_say` | DialogSay | frame2.js:43718 | MainTimeline.as:38661 | automatic | — |
 | `$орOeТ` | `damage_report` | DamageReport | frame2.js:4387 | MainTimeline.as:7967 | automatic | — |
@@ -208,7 +208,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$ср1О0` | `r2` | r2 | frame2.js:28191 | MainTimeline.as:25778 | automatic | — |
 | `$ссссol` | `sync_projectile_create` | — | frame2.js:31576 | — | manual | crates/game/src/projectile.rs:310 |
 | `ChatNewMsg` | `chat_new_msg` | ChatNewMsg | frame2.js:19774 | MainTimeline.as:18273 | automatic | — |
-| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1350 |
+| `Collision` | `collision` | Collision | frame2.js:23609 | MainTimeline.as:21919 | automatic | crates/game/src/contact.rs:1384 |
 | `decode` | `decode` | decode | frame2.js:1158 | MainTimeline.as:5707 | automatic | — |
 | `lib` | `lib` | lib | frame2.js:4370 | MainTimeline.as:7946 | automatic | — |
 | `limit` | `limit` | limit | frame2.js:23599 | MainTimeline.as:21906 | automatic | crates/game/src/physics.rs:5 |
@@ -750,7 +750,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `x3` | `x3` | x3 | frame2.js:4814 | MainTimeline.as:2485 | automatic | — |
 | `x4` | `x4` | x4 | frame2.js:4814 | MainTimeline.as:2489 | automatic | — |
 
-## Properties (473)
+## Properties (474)
 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
@@ -1014,6 +1014,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$еНTIpe` | `csolver_maxy` | csolver_maxy | — | — | automatic | — |
 | `$еОТТT` | `toe` | toe | — | — | automatic | — |
 | `$еТеAO` | `brk_body` | brk_body | — | — | automatic | — |
+| `$еТр1O` | `list_only` | — | — | — | manual | — |
 | `$ееоАН` | `side` | side | — | — | automatic | — |
 | `$еоOOА` | `tary` | tary | — | — | automatic | — |
 | `$о1еlО` | `ch_leg1_damp` | ch_leg1_damp | — | — | automatic | — |

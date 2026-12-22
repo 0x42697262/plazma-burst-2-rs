@@ -24,6 +24,7 @@ use crate::motion::update_motion;
 use crate::physics::{dist2_d, get_lite_phys, math_abs, vector_dist2_d};
 use crate::region::{Region, Trigger, UseTarget};
 use crate::script_value::{ScriptValue, read, write};
+use crate::spawn::spawn_player_immediately;
 use crate::stability::update_stability;
 use crate::standing::update_standing;
 use crate::surroundings::update_surroundings;
@@ -873,7 +874,7 @@ fn activate(
         character.real_hea = character.hea;
     }
     if character.notspawned {
-        events.spawn_player_immediately(index);
+        spawn_player_immediately(state, world, events, index)?;
     }
     if state.mp_mode {
         verify_atoms(state, world, CHECKPOINT_BEFORE)?;

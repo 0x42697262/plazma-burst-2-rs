@@ -3,6 +3,7 @@
 use crate::atom::{Atoms, World, slot};
 use crate::contact::{Events, Player, State, VoiceList};
 use crate::heal::make_dying;
+use crate::spawn::spawn_player_immediately;
 use pb2_js_number::js_floor;
 
 /// Strength of a hit when the caller passes none.
@@ -89,8 +90,8 @@ fn jolt(state: &State, atoms: &mut Atoms, player: &Player, power: f64) -> Option
 /// throw on a missing character or write outside the atom arrays, or where
 /// a random draw is missing.
 ///
-/// `say`, `spawn_player_immediately`, `effect` and `hurt_nopain` are not
-/// translated; they are emitted as events in call order.
+/// `say`, `effect` and `hurt_nopain` are not translated; they are emitted
+/// as events in call order.
 ///
 /// Original: `$оo1pO`, game/scripts/frame2.js:16730–16952
 /// Flash: `Hurt`, `flash/pb2_re34_fla/MainTimeline.as:16421`
@@ -121,8 +122,9 @@ pub fn hurt(
     let player = world.mens.get_mut(index)?;
     player.regentim = 0.0;
     if player.notspawned {
-        events.spawn_player_immediately(player_index);
+        spawn_player_immediately(state, world, events, player_index)?;
     }
+    let player = world.mens.get_mut(index)?;
     player.last_contact = 0.0;
     if player.hea > 0.0 {
         if player.is_ghost {

@@ -590,10 +590,7 @@ fn replay_collision() -> ReplayResult<()> {
                 continue;
             }
             assert!(
-                matches!(
-                    event,
-                    Event::HurtNopain(..) | Event::SpawnPlayerImmediately(..)
-                ),
+                matches!(event, Event::HurtNopain(..)),
                 "{label} lacks boundary evidence for {event:?}"
             );
             *owed.entry(kind).or_default() += 1;
