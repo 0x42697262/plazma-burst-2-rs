@@ -810,7 +810,7 @@ game/scripts/frame2.js	33002	0	33267	$роIсАА	effects_logic	names/map.jsonl 
 game/scripts/frame2.js	33269	0	37846	$0Мpеol	player_logic	names/map.jsonl automatic			replay_player_logic (1081 snapshots; skipped: 43 with draws the trace does not attribute, 102 without a clock; the untranslated trigger runner is reached by none)		branch only: if(false) extrapolation at frame2.js:33481-33497, translated as extrapolate_network_position; catch blocks at 35276-35282 and 35310-35316 guard code that cannot throw; fire_pending ($pо1НО) at 35427-35432 is only ever set false; the mp offset reset at 36376-36377 never runs, because its wall test traces from mc.b_p2, which no character has (undefined, NaN bounds); the empty test if(u<70){} at 37097-37100 and if(!key_kinetic) cinetic_target=-1 at 37234-37235, which runs only inside if(key_kinetic&&...) at 37088 with nothing between clearing key_kinetic; the else of if(mc.io) at 37498, since io is cleared within the function only after it (37784, 37824) and only the trigger runner could clear it before; every line translated (33276-37845) but the trigger runner $pАTIТ (actions.js:47-6504) it calls at 33818, 35405 and 35540, where player_logic returns None
 game/scripts/frame2.js	33423	0	33436	rotate			crates/game/src/player_logic.rs::rotate				
 game/scripts/frame2.js	37847	0	37858	$OcОAp							
-game/scripts/frame2.js	37883	0	37894	$pcМТlс							
+game/scripts/frame2.js	37883	0	37894	$pcМТlс	var_hash	names/map.jsonl manual					
 game/scripts/frame2.js	37895	0	37911	$1МOpАс	var_un_hash	names/map.jsonl automatic					
 game/scripts/frame2.js	37914	0	37958	$eeОMеО							
 game/scripts/frame2.js	37917	0	37944	c							
@@ -820,7 +820,7 @@ game/scripts/frame2.js	37959	0	37967	$MеOHОe
 game/scripts/frame2.js	37968	0	37995	$cАрlHc	var_change_check	names/map.jsonl automatic					
 game/scripts/frame2.js	37996	0	37999	$TIМope	var_change_cache	names/map.jsonl automatic					
 game/scripts/frame2.js	38010	0	38123	$pМоcT	var_change_prevent_start	names/map.jsonl automatic					
-game/scripts/frame2.js	38124	0	38141	$O0рo1I							
+game/scripts/frame2.js	38124	0	38141	$O0рo1I	gun_checksum	names/map.jsonl manual					
 game/scripts/frame2.js	38142	0	38254	$oеeес	var_change_prevent_end	names/map.jsonl automatic					
 game/scripts/frame2.js	38255	0	38259	$TpоМНp							
 game/scripts/frame2.js	38276	0	42104	$cHIIH	on_enter_frame	names/map.jsonl automatic					

@@ -1131,6 +1131,12 @@ pub struct Player {
     /// 200 at creation (frame2.js:7546), set by triggers
     /// (actions.js:3597, 6070).
     pub antigravity_radius: f64,
+    /// The character's login, the property `login` (`$AHop`); `None` for
+    /// `undefined`.
+    pub login: Option<String>,
+    /// The character's name, the property `nickname` (`$оIpl`); `None`
+    /// for `undefined`.
+    pub nickname: Option<String>,
 }
 
 /// The shot position and angle the server sent for a remote player,
@@ -1994,6 +2000,35 @@ pub struct State {
     /// named `naive_hit_confirmation` (frame2.js:12070–12072); read by
     /// `is_bullet_here_possible` (32195).
     pub naive_hit_confirmation: bool,
+    /// The anti-tamper copies `vc_cache` (`$pс1oМ`, frame2.js:8560), one
+    /// hash per protected value (see
+    /// [`crate::var_change_cache::store_protected_values`]).
+    pub vc_cache: Vec<crate::var_change_cache::CachedValue>,
+    /// The salt of the text hashes, `$TolHМA` (Flash `vs_salt`): a digit
+    /// drawn when the script loads (frame2.js:8565).
+    pub vs_salt: f64,
+    /// Scale and position of the `game` clip's parent, `game.parent`.
+    pub game_parent: crate::var_change_cache::ClipPlacement,
+    /// `KINETIC_MODULE_ENABLED` (`$lесlА`).
+    pub kinetic_module_enabled: bool,
+    /// `mp_let_alive_players_hear_dead` (`$0cT11`).
+    pub mp_let_alive_players_hear_dead: bool,
+    /// `mp_allow_leaderboard_details` (`$lеIIр`).
+    pub mp_allow_leaderboard_details: bool,
+    /// `GUEST_ACCESS` (`$есeA`).
+    pub guest_access: bool,
+    /// The login of the saved account, `def_login` (`$Oeо0`).
+    pub def_login: String,
+    /// The multiplayer room's name, `MP_room_name` (`$I0Iср`).
+    pub mp_room_name: String,
+    /// The multiplayer map's name, `MP_map_name` (`$OМMО`).
+    pub mp_map_name: String,
+    /// The debug switch of the menus, `$lIТI11` (game/scripts/main.js:6,
+    /// ui.js:117).
+    pub main_debug_mode: bool,
+    /// `match_details` of the multiplayer session (`$ММ[$OpНpp]`) is
+    /// set: then [`State::netcode`] is its `netcode`.
+    pub match_details_present: bool,
 }
 
 /// One entry of [`State::possible_bullet_data`]: `{x, y, currentFrame,

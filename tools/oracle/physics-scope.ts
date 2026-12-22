@@ -155,10 +155,34 @@ const scopes = {
    * The whole game loop for `replay_on_enter_frame`: onEnterFrame (38276)
    * records the globals and properties of every function it calls,
    * directly or through them (closureRoots), so one sample holds all a
-   * frame reads. A first capture of the floor scene closed the browser
-   * after 40 minutes (target/scenes-frame-whole-probe.log).
+   * frame reads; the respawn scope samples handle_respawn_and_level_end
+   * (42163), damage_sound_logic (4453) and update_gravitator_vol (43213).
+   *
+   * The closure names about 700 properties, among them the display tree's
+   * `parent` and `children`: read on every clip, they lead from one clip to
+   * every clip, drawing and bitmap of the stage, and a sample of the floor
+   * scene closed Chrome after 40 minutes. On a display object (MovieClip,
+   * flash.js:552) the sampler skips `displaySkipped`: the tree, the
+   * drawing (`graphics` with its `draw_operations` and `bounds`, the
+   * bitmaps), the transforms and filters, the blending and the end
+   * callback. The simulation reads none of them: frame2.js reads `parent`
+   * and `children` only to add or remove clips (6738, 17014–17026,
+   * 32996–32999) and in the multiplayer checks (38081–38084, 38212–38215),
+   * `graphics` and `bounds` to draw and to place text and effect clips
+   * (6518, 6525, 19792, 37543), and `blending` to draw (6393, 7581–7589).
+   * A plain object keeps every key, such as an attachment's `parent` and
+   * `child` (12978–12991). A sample reaching more than `limit` objects
+   * fails the capture instead.
    */
   whole: {
+    displaySkipped: ["parent", "children", "graphics", "draw_operations", "bounds", "bitmap",
+      "bitmapData", "bitmap_data", "contentLoaderInfo", "transform", "colorTransform", "matrix",
+      "filters", "soundTransform", "blending", "_onEndReached", "onEndReached"],
+    limit: 200000,
+    // The anti-tamper stores read the scale and position of the game
+    // clip's parent (frame2.js:38212–38215), which displaySkipped leaves
+    // out: the frame records that clip as a global of its own.
+    extraGlobals: { 38276: ["game.parent"] },
     roots: [38276],
     closureRoots: [38276],
     extraProperties: {
@@ -333,7 +357,7 @@ export function scopeName() {
 /** Resolve direct calls to top-level declarations, excluding same-named methods. */
 export function physicsScope() {
   const { roots: lines, follows, blocks, rootCallees = {}, extraProperties = {}, closureRoots = [],
-    extraGlobals = {} } = scopes[scopeName()];
+    displaySkipped = [], limit = Infinity, extraGlobals = {} } = scopes[scopeName()];
   const roots = new Set(lines);
   const inventory = new Map();
   for (const line of readFileSync("inventory/functions.jsonl", "utf8").trim().split("\n")) {
@@ -439,7 +463,7 @@ export function physicsScope() {
       name, offset: statement.start, owner: row.owner, line: row.line, end: row.end,
       entry: statements[0]?.loc.start, last: statements.at(-1)?.loc.start,
       computed: found.computed, returns: found.returns, properties: found.properties,
-      globals: found.globals,
+      globals: found.globals, displaySkipped, limit,
     });
   }
   const byLine = new Map([...declarations.values()].map(found => [found.statement.loc.start.line, found]));
@@ -467,6 +491,7 @@ export function physicsScope() {
       line: first, end: exits.at(-1).loc.start.line, block: true,
       entry: entry.loc.start, exits: exits.map(exit => exit.loc.start), returns: [],
       computed: [...computed], properties: [...properties], globals: [...globals],
+      displaySkipped, limit,
     });
   }
   return plans;

@@ -124,9 +124,8 @@ pub struct FrameInput {
 /// # Incomplete
 /// Not translated, so this returns `None` where the original runs them:
 /// - the anti-tamper checks of multiplayer, frame2.js:38031–38122 (in
-///   [`var_change_prevent_start`]), the stack test of its getter,
-///   16725–16726, and its stores, 38160–38253 (in
-///   [`var_change_prevent_end`]);
+///   [`var_change_prevent_start`]), and the stack test of its getter,
+///   16725–16726;
 /// - the lag display of multiplayer, 38354–38389;
 /// - in `door_logic` ([`crate::door_logic::door_logic`]), a door's
 ///   trigger and, for a level with attachments, their resolution after
@@ -197,7 +196,7 @@ pub fn on_enter_frame(
         &mut date_now,
     )?;
     release_pressed_buttons(state);
-    var_change_prevent_end(state, world, events)
+    var_change_prevent_end(state, world, level, events)
 }
 
 /// The start of the anti-tamper check: only while a level plays, in
@@ -577,19 +576,18 @@ fn release_pressed_buttons(state: &mut State) {
 }
 
 /// The end of the anti-tamper check: the arrays' snapshot is refreshed
-/// (`$oIeeol`, game/scripts/libs/tools.js:140–155, an event), then only
-/// while a level plays and not right after the values were stored.
+/// (`$oIeeol`, game/scripts/libs/tools.js:140–155, an event), then, only
+/// while a level plays and not right after the values were stored, the
+/// protected values are hashed into `vc_cache`
+/// ([`crate::var_change_cache::store_protected_values`]).
 ///
 /// Original: `$oеeес`, game/scripts/frame2.js:38142–38159
 /// Original: end of `$oеeес`, game/scripts/frame2.js:38254–38254
 /// Flash: `VarChangePreventEnd`
-///
-/// # Incomplete
-/// The stores of 47 values, frame2.js:38160–38254, are not translated:
-/// where they run this returns `None`.
 pub(crate) fn var_change_prevent_end(
-    state: &State,
+    state: &mut State,
     world: &World,
+    level: &Level,
     events: &mut Events,
 ) -> Option<()> {
     events.push(Event::TamperSnapshot);
@@ -599,5 +597,5 @@ pub(crate) fn var_change_prevent_end(
     if state.vc_fresh {
         return Some(());
     }
-    None
+    crate::var_change_cache::store_protected_values(state, world, level)
 }

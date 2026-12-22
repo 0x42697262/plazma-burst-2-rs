@@ -93,7 +93,7 @@ pub fn start_level_after_loading(
 ) -> Option<()> {
     crate::frame::var_change_prevent_start(state, world)?;
     crate::main_timeline::go_to_and_stop(state, world, level, events, FrameLabel::Gaming, clock)?;
-    crate::frame::var_change_prevent_end(state, world, events)
+    crate::frame::var_change_prevent_end(state, world, level, events)
 }
 
 /// `HUD.CreateMissionFailedScreen()`: the screen is built, then shown.
