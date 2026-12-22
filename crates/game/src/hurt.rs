@@ -3,6 +3,7 @@
 use crate::atom::{Atoms, World, slot};
 use crate::contact::{Events, Player, State, VoiceList};
 use crate::heal::make_dying;
+use crate::limb_break::hurt_nopain;
 use crate::spawn::spawn_player_immediately;
 use pb2_js_number::js_floor;
 
@@ -90,8 +91,8 @@ fn jolt(state: &State, atoms: &mut Atoms, player: &Player, power: f64) -> Option
 /// throw on a missing character or write outside the atom arrays, or where
 /// a random draw is missing.
 ///
-/// `say`, `effect` and `hurt_nopain` are not translated; they are emitted
-/// as events in call order.
+/// `say` and `effect` are not translated; they are emitted as events in
+/// call order.
 ///
 /// Original: `$оo1pO`, game/scripts/frame2.js:16730–16952
 /// Flash: `Hurt`, `flash/pb2_re34_fla/MainTimeline.as:16421`
@@ -157,7 +158,7 @@ pub fn hurt(
     {
         make_dying(state, world, events, player_index, date_now)?;
     }
-    events.hurt_nopain(player_index);
+    hurt_nopain(state, world, events, player_index, date_now)?;
     let player = world.mens.get_mut(index)?;
     if player.dying {
         player.stability = DYING_STABILITY;

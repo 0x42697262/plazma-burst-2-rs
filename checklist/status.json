@@ -228,5 +228,18 @@
   "frame2.js:44542:0": {
     "translated": "crates/game/src/spawn.rs::check_if_player_info_update_needed",
     "dead_candidate": "branch only: every statement after the unconditional return at frame2.js:44545 (44547-44674) never runs"
+  },
+  "frame2.js:16273:0": {
+    "translated": "crates/game/src/limb_break.rs::hurt_nopain",
+    "function_checked": "replay_hurt_nopain (12 snapshots)"
+  },
+  "frame2.js:7128:0": {
+    "translated": "crates/game/src/constraint.rs::connect",
+    "function_checked": "replay_connect (6 snapshots)",
+    "dead_candidate": "branch only: the search for a removed slot (frame2.js:7131-7134) runs while cr_i4 differs from chtotal, which it equals at the start, so its body never runs"
+  },
+  "frame2.js:44146:0": {
+    "translated": "crates/game/src/limb_break.rs::exp_task",
+    "dead_candidate": "branch only: every statement after the unconditional return at frame2.js:44149 (44153-44212) never runs"
   }
 }

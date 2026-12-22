@@ -141,8 +141,10 @@ function pushCalls(inputs, outputs, tick) {
     last: holeSample(group, outputs.get(25779)[last].output)};
 }
 
-// Physics, the constraint solver and the HTML5 atom helpers.
-const physicsLines = new Set([25063, 25835, 6900, 6912, 6924, 25011, 25773, 25779, 4649, 16730]);
+// Physics, the constraint solver, the HTML5 atom helpers, hurt and the
+// callees of hurt that the physics captures sample: hurt_nopain and connect.
+const physicsLines = new Set([25063, 25835, 6900, 6912, 6924, 25011, 25773, 25779, 4649, 16730,
+  16273, 7128]);
 
 // Draws inside physics: phys_hit's sites and the pain line of hurt, frame2.js:16875.
 // The game loop calls physics before player_logic (frame2.js:38462–38489), so a pain
@@ -364,7 +366,8 @@ for (const directory of [...fixtures, ...local.complete]) {
     const traced = staticGlobals(inputs, 19660, ["i3"]);
     const ticks = group.pairs.map(pair => pair.tick);
     const draws = line === 25063 ? physicsDraws(directory)
-      : line === 16730 ? siteDraws(directory, [16875]) : null;
+      : line === 16730 ? siteDraws(directory, [16875])
+        : line === 16273 ? siteDraws(directory, [...randomSites(16273, 16655), 16688]) : null;
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);

@@ -150,3 +150,6 @@ pub mod appearance;
 
 #[cfg(feature = "physics")]
 pub mod spawn;
+
+#[cfg(feature = "physics")]
+pub mod limb_break;

@@ -3,9 +3,11 @@ use crate::atom::{World, element, slot};
 use crate::atom_life::{SleepTimer, dispose_atom, wake_up_atom};
 use crate::contact::State;
 use crate::physics::{dist2_d, get_lite_phys, math_abs};
+use crate::projectile::put;
 use crate::script_value::{ScriptValue, read, read_optional, write};
 use crate::trace::trace_point_no_ragdolls;
 use alloc::vec::Vec;
+use pb2_js_number::{parse_float_of_number, parse_int_of_number};
 
 /// Most solver passes in one tick.
 ///
@@ -16,6 +18,123 @@ const MAX_STRESS_PASSES: f64 = 4.0;
 ///
 /// Original: literal in `$АIрIОе`, game/scripts/frame2.js:25848–25848
 pub const ALWAYS_ACTIVE: f64 = 1000.0;
+
+/// `-1` for a rest length or a stiffness that is not given.
+///
+/// Original: literal in `$0pHАс`, game/scripts/frame2.js:7146–7146
+pub const NOT_GIVEN: f64 = -1.0;
+
+/// Stiffness of a constraint made without one.
+///
+/// Original: literal in `$0pHАс`, game/scripts/frame2.js:7152–7152
+const DEFAULT_STIFFNESS: f64 = 1.0;
+
+/// `chio` value of a removed constraint.
+///
+/// Original: literal in `$0pHАс`, game/scripts/frame2.js:7133–7133
+const REMOVED: f64 = -1.0;
+
+/// The parameters of `connect` after the two atoms.
+#[derive(Debug, Clone, Copy)]
+pub struct Link {
+    /// Kind, `type`: 0 both ways, 1 pushes apart only, 2 pulls together
+    /// only.
+    pub kind: f64,
+    /// Rest length, or [`NOT_GIVEN`] for the atoms' distance.
+    pub length: f64,
+    /// Stiffness, or [`NOT_GIVEN`] for 1.
+    pub stiffness: f64,
+}
+
+/// Make a constraint from atom `first` to atom `second`; returns its
+/// index. The globals `cr_i4` and `i5` are the slot and the loop
+/// variable. `None` where the original reads a missing atom or constraint.
+///
+/// Original: `$0pHАс`, game/scripts/frame2.js:7128–7190
+/// Flash: `Connect`, `flash/pb2_re34_fla/MainTimeline.as:9650`
+///
+/// # Quirk
+/// The search for a removed slot runs while `cr_i4` differs from
+/// `chtotal`, which it equals when the search starts: the loop body never
+/// runs and every constraint is added at the end.
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    clippy::if_not_else,
+    reason = "Keep the original exact comparisons, nested tests and branch order"
+)]
+pub fn connect(
+    state: &mut State,
+    world: &mut World,
+    first: f64,
+    second: f64,
+    link: Link,
+) -> Option<f64> {
+    state.cr_i4 = world.chains.chtotal;
+    state.i5 = 0.0;
+    while state.i5 < world.chains.chtotal && state.cr_i4 != world.chains.chtotal {
+        if read(&world.chains.chio, state.i5).loosely_equals_number(REMOVED) {
+            if element(&world.chains.ch_p, state.i5)? == REMOVED
+                || element(&world.chains.ch_c, state.i5)? == REMOVED
+            {
+                state.cr_i4 = state.i5;
+            }
+        }
+        state.i5 += 1.0;
+    }
+    let made = slot(state.cr_i4)?;
+    let chains = &mut world.chains;
+    put(&mut chains.ch_p, made, f64::NAN, parse_int_of_number(first))?;
+    put(
+        &mut chains.ch_c,
+        made,
+        f64::NAN,
+        parse_int_of_number(second),
+    )?;
+    if link.length != NOT_GIVEN {
+        put(
+            &mut chains.chdef,
+            made,
+            f64::NAN,
+            parse_float_of_number(link.length),
+        )?;
+    } else {
+        let distance = dist2_d(
+            element(&world.atoms.ax, first)?,
+            element(&world.atoms.ay, first)?,
+            element(&world.atoms.ax, second)?,
+            element(&world.atoms.ay, second)?,
+        );
+        put(
+            &mut world.chains.chdef,
+            made,
+            f64::NAN,
+            parse_float_of_number(distance),
+        )?;
+    }
+    let chains = &mut world.chains;
+    if link.stiffness == NOT_GIVEN {
+        put(&mut chains.chdamp, made, f64::NAN, DEFAULT_STIFFNESS)?;
+    } else {
+        put(
+            &mut chains.chdamp,
+            made,
+            f64::NAN,
+            parse_float_of_number(link.stiffness),
+        )?;
+    }
+    put(
+        &mut chains.chtypa,
+        made,
+        f64::NAN,
+        parse_int_of_number(link.kind),
+    )?;
+    write(&mut chains.chio, state.cr_i4, ScriptValue::Boolean(true))?;
+    if state.cr_i4 == chains.chtotal {
+        chains.chtotal += 1.0;
+    }
+    Some(state.cr_i4)
+}
 
 /// Constraint globals, indexed by constraint.
 #[derive(Debug, Default, Clone, PartialEq)]

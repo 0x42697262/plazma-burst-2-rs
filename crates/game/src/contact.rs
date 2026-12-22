@@ -202,6 +202,56 @@ pub enum Sound {
     /// The third psi blade swing `s_psi3` (`$MсТНсI`), Flash
     /// `sou_blade_swing3` (MainTimeline.as:43201).
     Psi3,
+    /// Sound class `metal_gib`, game/scripts/sounds.js:70.
+    MetalGib,
+    /// Sound class `blood_leg_arm`, game/scripts/sounds.js:286.
+    BloodLegArm,
+    /// Sound class `blood_body`, game/scripts/sounds.js:284.
+    BloodBody,
+    /// Sound class `blood_body2`, game/scripts/sounds.js:285.
+    BloodBody2,
+    /// Sound class `blood_head`, game/scripts/sounds.js:282.
+    BloodHead,
+    /// Sound class `blood_head2`, game/scripts/sounds.js:283.
+    BloodHead2,
+}
+
+/// A display change of `hurt_nopain` (frame2.js:16273–16655) to the part
+/// clips of a broken or mended limb: filters (`restore_limb_color`,
+/// `$TlАcо`), frames, visibility and blood color transforms. Only the
+/// display reads them; [`crate::limb_break::hurt_nopain`] makes the
+/// writes the simulation reads.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LimbChange {
+    /// Broken legs: the middle parts' filters restored, the lower parts
+    /// hidden, the middle parts at frame 30 in the blood color
+    /// (frame2.js:16293–16303).
+    LegsBroken,
+    /// Mended legs: the lower parts shown, the middle parts' color reset
+    /// (frame2.js:16348–16352).
+    LegsMended,
+    /// Broken arms: the lower parts' filters restored and at frame 20
+    /// (frame2.js:16386–16390).
+    ArmsBroken,
+    /// The broken arms' lower parts in the blood color
+    /// (frame2.js:16405–16406).
+    ArmsBlood,
+    /// Mended arms: the lower parts' color reset (frame2.js:16446–16447).
+    ArmsMended,
+    /// Broken body: the body's filters restored, the toe's blood shown,
+    /// the body at frame 5 (frame2.js:16476, 16484–16485).
+    BodyBroken,
+    /// The broken body and the toe's blood in the blood color
+    /// (frame2.js:16507–16508).
+    BodyBlood,
+    /// Mended body: the toe's blood hidden, the body's color reset
+    /// (frame2.js:16555–16557).
+    BodyMended,
+    /// Broken head: its filters restored, frame 10 in the blood color
+    /// (frame2.js:16583–16586).
+    HeadBroken,
+    /// Mended head: its color reset (frame2.js:16616).
+    HeadMended,
 }
 
 /// Calls crossing the simulation boundary, in source order.
@@ -224,6 +274,9 @@ pub enum Event {
     /// Character index and a display step of
     /// [`crate::spawn::spawn_player_immediately`].
     SpawnDisplay(f64, SpawnStep),
+    /// Character index and a display change of
+    /// [`crate::limb_break::hurt_nopain`].
+    LimbDisplay(f64, LimbChange),
     /// `gui.visible` of this character index (frame2.js:24168, 24175,
     /// 24183, 24195, 24198); display only.
     GuiVisible(f64, bool),
@@ -235,9 +288,6 @@ pub enum Event {
     /// in the last 500 ms; it writes only its own time stamp `$pсНoТ`,
     /// which nothing else reads.
     Say(f64, VoiceList, f64),
-    /// Character index, for `hurt_nopain` (frame2.js:16273, owed), which
-    /// breaks limbs whose health ran out.
-    HurtNopain(f64),
     /// Debug output `trace("mp_x, mp_y glitch:", u, v, "[" + i + "]")`:
     /// both corrections and the player index.
     NetworkPositionGlitch(f64, f64, f64),
@@ -436,9 +486,6 @@ impl Events {
     }
     pub(crate) fn hunt_out_of_range(&mut self, hunt: f64) {
         self.0.push(Event::HuntOutOfRange(hunt));
-    }
-    pub(crate) fn hurt_nopain(&mut self, player_index: f64) {
-        self.0.push(Event::HurtNopain(player_index));
     }
     pub(crate) fn send_exec_trigger(&mut self, target: UseTarget, region: f64) {
         self.0.push(Event::SendExecTrigger(target, region));
@@ -658,6 +705,35 @@ pub struct Player {
     pub brk_arms: bool,
     /// A leg is cut off.
     pub brk_legs: bool,
+    /// Constraint of the first leg's length, `ch_leg1_max`: 31 times the
+    /// scale while whole, 20 times broken (frame2.js:16320, 16358).
+    pub ch_leg1_max: f64,
+    /// Constraint of the second leg's length, `ch_leg2_max`.
+    pub ch_leg2_max: f64,
+    /// Constraint that stiffens the first leg, `ch_leg1_damp`; removed
+    /// while the legs are broken (frame2.js:16323).
+    pub ch_leg1_damp: f64,
+    /// Constraint that stiffens the second leg, `ch_leg2_damp`.
+    pub ch_leg2_damp: f64,
+    /// First constraint of the body's angle, `ch_body_ang1`.
+    pub ch_body_ang1: f64,
+    /// Second constraint of the body's angle, `ch_body_ang2`.
+    pub ch_body_ang2: f64,
+    /// Constraint from the toe to the body, `ch_body`.
+    pub ch_body: f64,
+    /// Constraint of the spine, `ch_spine`.
+    pub ch_spine: f64,
+    /// Constraint from the toe to the lower half of a broken body,
+    /// `ch_brk1`; the spine while whole (frame2.js:16503, 16552).
+    pub ch_brk1: f64,
+    /// Constraint from the body to its upper half, `ch_brk2`.
+    pub ch_brk2: f64,
+    /// Red factor of the blood color, `blood_red`; read by the display.
+    pub blood_red: f64,
+    /// Green factor of the blood color, `blood_green`.
+    pub blood_green: f64,
+    /// Blue factor of the blood color, `blood_blue`.
+    pub blood_blue: f64,
     /// Ticks since death; a bot reviving the character resets it.
     pub deadtim: f64,
     /// Ticks a bot keeps aiming at its hunted enemy after losing sight.
@@ -1178,6 +1254,23 @@ pub struct State {
     /// Opacity of the death screen, which the main loop reads to end a
     /// level (frame2.js:42199).
     pub darkness_alpha: f64,
+    /// Limbs may break, `limb_breaking_allowed` (`$oАlоO`); `true` at
+    /// frame2.js:10506 and 10530, set by a trigger action
+    /// (game/scripts/actions.js:5205).
+    pub limb_breaking_allowed: bool,
+    /// A teammate's broken limb fails the level, `strict_mode`.
+    pub strict_mode: bool,
+    /// Middle of the toe and the body when a body breaks, `hurt_x4`
+    /// (`$МlHММ`, frame2.js:16489); `undefined` until then.
+    pub hurt_x4: f64,
+    /// Vertical middle of the toe and the body, `hurt_y4` (`$1еAIH`).
+    pub hurt_y4: f64,
+    /// Mean horizontal speed of the toe and the body, `hurt_xx2`
+    /// (`$lMIеТ`).
+    pub hurt_xx2: f64,
+    /// Mean vertical speed of the toe and the body, `hurt_yy2`
+    /// (`$MO1pе`).
+    pub hurt_yy2: f64,
     /// Hints are shown: the global `HINTS` (frame2.js:4067).
     pub hints: bool,
     /// Deaths counted for the death report, `-1` once one was not sent.

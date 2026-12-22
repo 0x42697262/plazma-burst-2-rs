@@ -189,6 +189,24 @@ fn player(value: &Value) -> ReplayResult<Player> {
         ("last_contact", &mut player.last_contact),
         ("voice_quiet_until", &mut player.voice_quiet_until),
         ("regentim", &mut player.regentim),
+        ("scale", &mut player.scale),
+        ("lastshotby", &mut player.lastshotby),
+        ("char", &mut player.char),
+        ("b_brk1", &mut player.b_brk1),
+        ("b_brk2", &mut player.b_brk2),
+        ("ch_leg1_max", &mut player.ch_leg1_max),
+        ("ch_leg2_max", &mut player.ch_leg2_max),
+        ("ch_leg1_damp", &mut player.ch_leg1_damp),
+        ("ch_leg2_damp", &mut player.ch_leg2_damp),
+        ("ch_body_ang1", &mut player.ch_body_ang1),
+        ("ch_body_ang2", &mut player.ch_body_ang2),
+        ("ch_body", &mut player.ch_body),
+        ("ch_spine", &mut player.ch_spine),
+        ("ch_brk1", &mut player.ch_brk1),
+        ("ch_brk2", &mut player.ch_brk2),
+        ("blood_red", &mut player.blood_red),
+        ("blood_green", &mut player.blood_green),
+        ("blood_blue", &mut player.blood_blue),
     ] {
         set_if(value, key, target)?;
     }
@@ -200,6 +218,10 @@ fn player(value: &Value) -> ReplayResult<Player> {
         ("notspawned", &mut player.notspawned),
         ("is_ghost", &mut player.is_ghost),
         ("inwater", &mut player.inwater),
+        ("brk_legs", &mut player.brk_legs),
+        ("brk_arms", &mut player.brk_arms),
+        ("brk_body", &mut player.brk_body),
+        ("brk_head", &mut player.brk_head),
     ] {
         set_flag_if(value, key, target)?;
     }
@@ -226,7 +248,7 @@ fn player_json(player: &Player) -> Value {
         Hit::Number(number) => hex(*number),
         Hit::Name(name) => json!(name),
     };
-    json!({
+    let mut body = json!({
         "stability": hex(player.stability), "b_leg1": hex(player.b_leg1),
         "b_leg2": hex(player.b_leg2), "hp_legs": hex(player.hp_legs),
         "b_body": hex(player.b_body), "b_toe": hex(player.b_toe),
@@ -245,7 +267,23 @@ fn player_json(player: &Player) -> Value {
         "voice_quiet_until": hex(player.voice_quiet_until),
         "regentim": hex(player.regentim), "notspawned": player.notspawned,
         "is_ghost": player.is_ghost, "inwater": player.inwater,
-    })
+    });
+    let limbs = json!({
+        "scale": hex(player.scale), "lastshotby": hex(player.lastshotby),
+        "char": hex(player.char), "b_brk1": hex(player.b_brk1), "b_brk2": hex(player.b_brk2),
+        "ch_leg1_max": hex(player.ch_leg1_max), "ch_leg2_max": hex(player.ch_leg2_max),
+        "ch_leg1_damp": hex(player.ch_leg1_damp), "ch_leg2_damp": hex(player.ch_leg2_damp),
+        "ch_body_ang1": hex(player.ch_body_ang1), "ch_body_ang2": hex(player.ch_body_ang2),
+        "ch_body": hex(player.ch_body), "ch_spine": hex(player.ch_spine),
+        "ch_brk1": hex(player.ch_brk1), "ch_brk2": hex(player.ch_brk2),
+        "blood_red": hex(player.blood_red), "blood_green": hex(player.blood_green),
+        "blood_blue": hex(player.blood_blue), "brk_legs": player.brk_legs,
+        "brk_arms": player.brk_arms, "brk_body": player.brk_body, "brk_head": player.brk_head,
+    });
+    if let (Some(fields), Value::Object(more)) = (body.as_object_mut(), limbs) {
+        fields.extend(more);
+    }
+    body
 }
 
 fn cell(value: &Value) -> ReplayResult<AtomHashCell> {
@@ -427,6 +465,11 @@ fn flags<'state>(
         ("pro_bots", &mut state.pro_bots),
         ("nextpulf", &mut state.nextpulf),
         ("phys_got_stress", &mut world.chains.phys_got_stress),
+        ("limb_breaking_allowed", &mut state.limb_breaking_allowed),
+        ("casual_mode", &mut state.casual_mode),
+        ("mp_app", &mut state.mp_app),
+        ("strict_mode", &mut state.strict_mode),
+        ("hints", &mut state.hints),
     ]
 }
 
@@ -1256,10 +1299,7 @@ fn replay_physics() -> ReplayResult<()> {
         for event in &events.0 {
             let name = format!("{event:?}");
             let kind = name.split('(').next().unwrap_or_default().to_owned();
-            if matches!(
-                event,
-                Event::IncBadge(..) | Event::Say(..) | Event::HurtNopain(..)
-            ) {
+            if matches!(event, Event::IncBadge(..) | Event::Say(..)) {
                 *owed.entry(kind).or_default() += 1;
             }
         }
@@ -1561,5 +1601,174 @@ fn replay_hurt() -> ReplayResult<()> {
     eprintln!(
         "replay_hurt: {count} samples, {breaks} owed to a callee that made atoms, owed events {owed:?}"
     );
+    Ok(())
+}
+
+/// Globals of the `hurt_nopain` samples kept as recorded: the sounds it
+/// plays (`metal_gib`, `blood_leg_arm`, `blood_body`, `blood_body2`,
+/// `blood_head`, `blood_head2`), the two experience tasks and the
+/// darkness clip, whose `visible` the samples do not record.
+const NOPAIN_ASIDE: [&str; 9] = [
+    "$HMcоМA",
+    "$еАlIHO",
+    "$ерIlTc",
+    "$eec1Ое",
+    "$1oIМTе",
+    "$ННТ0р0",
+    "$lТeо0H",
+    "$lAHНIH",
+    "darkness",
+];
+
+/// Properties of a character the `hurt_nopain` samples record that are
+/// clips (its legs, arms, body, head, toe and color transform) or its
+/// nick, which only the display and `exp_task`'s unused argument read.
+const NOPAIN_CLIPS: [&str; 9] = [
+    "leg1",
+    "leg2",
+    "arm1",
+    "arm2",
+    "body",
+    "head",
+    "toe",
+    "transform",
+    "nickname",
+];
+
+/// The middle points of a broken body, which start `undefined`.
+fn hurt_points(state: &mut State) -> [(&'static str, &mut f64); 4] {
+    [
+        ("hurt_x4", &mut state.hurt_x4),
+        ("hurt_y4", &mut state.hurt_y4),
+        ("hurt_xx2", &mut state.hurt_xx2),
+        ("hurt_yy2", &mut state.hurt_yy2),
+    ]
+}
+
+/// `hurt_nopain` in the authored bot and death scenes and the movement
+/// scenes: bodies split into halves joined by two new atoms and two
+/// constraints. Its draws are the tick's draws at its sites and at
+/// `make_dying`'s (16688), in sample order. The samples do not record
+/// `chtotal` or `atotal`, which `connect` and `create_point` read:
+/// `connect` adds every constraint at the end (frame2.js:7131), so
+/// `chtotal` is the length of `chdef` (the `connect` samples agree), and
+/// `atotal` is the length of `ax`. `flow_at` stays an event.
+#[test]
+fn replay_hurt_nopain() -> ReplayResult<()> {
+    let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
+    let mut count = 0_usize;
+    let mut splits = 0_usize;
+    let mut events_seen = BTreeMap::<String, usize>::new();
+    for sample in samples(16273)? {
+        let label = label(&sample)?;
+        assert!(
+            flag(field(&sample, "complete")?)?,
+            "{label} belongs to a partly sampled run; its draws cannot be placed"
+        );
+        let key = (
+            text(&sample, "directory")?.to_owned(),
+            field(&sample, "tick")?.as_u64().ok_or("missing tick")?,
+        );
+        let draws = field(&sample, "draws")?;
+        let recorded_draws = if draws.is_null() {
+            VecDeque::new()
+        } else {
+            list(draws, number)?.into()
+        };
+        let queue = queues.entry(key).or_insert(recorded_draws);
+        let mut state = State::default();
+        let mut world = World::default();
+        world.atom_hash.atom_hash_cell_size = ATOM_HASH_CELL_SIZE;
+        let input = globals(&sample, "input")?;
+        load(input, &mut state, &mut world)?;
+        for (name, target) in hurt_points(&mut state) {
+            if let Some(value) = input.get(name)
+                && !is_undefined(value)
+            {
+                *target = number(value)?;
+            }
+        }
+        world.chains.chtotal = f64::from(u32::try_from(world.chains.chdef.len())?);
+        state.atotal = f64::from(u32::try_from(world.atoms.ax.len())?);
+        let atoms_before = world.atoms.ax.len();
+        state.draws = std::mem::take(queue);
+        let mut events = Events::default();
+        let result = pb2_game::limb_break::hurt_nopain(
+            &mut state,
+            &mut world,
+            &mut events,
+            argument(&sample, "input", 0)?,
+            number(field(&sample, "clock")?)?,
+        );
+        *queue = std::mem::take(&mut state.draws);
+        result.ok_or_else(|| format!("{label} missing character, atom or random draw"))?;
+        if world.atoms.ax.len() > atoms_before {
+            splits += 1;
+        }
+        for event in &events.0 {
+            let name = format!("{event:?}");
+            let kind = name.split('(').next().unwrap_or_default().to_owned();
+            *events_seen.entry(kind).or_default() += 1;
+        }
+        let output = globals(&sample, "output")?;
+        let mut produced = produce(&mut state, &mut world)?;
+        for (name, value) in hurt_points(&mut state) {
+            produced.insert(name.to_owned(), hex(*value));
+        }
+        for name in NOPAIN_ASIDE {
+            if let Some(value) = output.get(name) {
+                assert_eq!(input.get(name), Some(value), "{label} {name} changed");
+                produced.insert(name.to_owned(), value.clone());
+            }
+        }
+        let mens = produced
+            .get_mut("mens")
+            .and_then(Value::as_array_mut)
+            .ok_or("missing mens")?;
+        let recorded = field(input, "mens")?.as_array().ok_or("missing mens")?;
+        for (player, before) in mens.iter_mut().zip(recorded) {
+            let fields = player.as_object_mut().ok_or("missing character")?;
+            for name in NOPAIN_CLIPS {
+                if let Some(value) = before.get(name) {
+                    fields.insert(name.to_owned(), value.clone());
+                }
+            }
+        }
+        compare_globals(&label, input, output, &produced, &BTreeSet::new())?;
+        count += 1;
+    }
+    for ((directory, tick), queue) in &queues {
+        assert!(
+            queue.is_empty(),
+            "{directory} tick {tick} left draws {queue:?}"
+        );
+    }
+    assert!(count > 0, "no hurt_nopain snapshots");
+    eprintln!("replay_hurt_nopain: {count} samples, {splits} split bodies, events {events_seen:?}");
+    Ok(())
+}
+
+/// `connect` of the halves of the bodies `hurt_nopain` splits in the
+/// authored scenes.
+#[test]
+fn replay_connect() -> ReplayResult<()> {
+    let count = replay(7128, |sample, label, state, world| {
+        let link = pb2_game::constraint::Link {
+            kind: argument(sample, "input", 2)?,
+            length: argument(sample, "input", 3)?,
+            stiffness: argument(sample, "input", 4)?,
+        };
+        let returned = pb2_game::constraint::connect(
+            state,
+            world,
+            argument(sample, "input", 0)?,
+            argument(sample, "input", 1)?,
+            link,
+        )
+        .ok_or_else(|| format!("{label} missing atom or constraint"))?;
+        compare(label, "return", field(sample, "returned")?, &hex(returned))
+    })?;
+    assert!(count > 0, "no connect snapshots");
+    eprintln!("replay_connect: {count} samples");
     Ok(())
 }

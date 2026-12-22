@@ -199,6 +199,19 @@ fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
         ("hmax", Slot::Number(&mut player.hmax)),
         ("brk_body", Slot::Flag(&mut player.brk_body)),
         ("notspawned", Slot::Flag(&mut player.notspawned)),
+        ("blood_red", Slot::Number(&mut player.blood_red)),
+        ("blood_green", Slot::Number(&mut player.blood_green)),
+        ("blood_blue", Slot::Number(&mut player.blood_blue)),
+        ("ch_leg1_max", Slot::Number(&mut player.ch_leg1_max)),
+        ("ch_leg2_max", Slot::Number(&mut player.ch_leg2_max)),
+        ("ch_leg1_damp", Slot::Number(&mut player.ch_leg1_damp)),
+        ("ch_leg2_damp", Slot::Number(&mut player.ch_leg2_damp)),
+        ("ch_body_ang1", Slot::Number(&mut player.ch_body_ang1)),
+        ("ch_body_ang2", Slot::Number(&mut player.ch_body_ang2)),
+        ("ch_body", Slot::Number(&mut player.ch_body)),
+        ("ch_spine", Slot::Number(&mut player.ch_spine)),
+        ("ch_brk1", Slot::Number(&mut player.ch_brk1)),
+        ("ch_brk2", Slot::Number(&mut player.ch_brk2)),
         ("list_only", Slot::Flag(&mut player.list_only)),
         ("real_hea", Slot::Number(&mut player.real_hea)),
         ("mp_controlled", Slot::Flag(&mut player.mp_controlled)),
@@ -454,18 +467,7 @@ fn compare(label: &str, path: &str, expected: &Value, actual: &Value) {
 /// [`Player`]: its blood colors, joints, models, names and display data,
 /// which the block's callees read or write through events or not at
 /// all. A replay in which a callee changed one fails on it.
-const SPAWN_ASIDE: [&str; 32] = [
-    "blood_red",
-    "blood_green",
-    "blood_blue",
-    "ch_leg1_max",
-    "ch_leg2_max",
-    "ch_leg1_damp",
-    "ch_leg2_damp",
-    "ch_body_ang1",
-    "ch_body_ang2",
-    "ch_body",
-    "ch_spine",
+const SPAWN_ASIDE: [&str; 21] = [
     "info",
     "palette",
     "mdl_leg1_upper",
@@ -492,16 +494,13 @@ const SPAWN_ASIDE: [&str; 32] = [
 /// Properties of a character that are no plain field of [`Player`]: its
 /// part clips (the arms' psi blades are read apart), its voice lists, its
 /// death trigger, its clip frame and display data, its methods, what only its spawn
-/// writes ([`SPAWN_ASIDE`]), the time stamp of `say` (`last_say_sound`,
-/// frame2.js:6823, which only `say` reads) and the chain of a broken body
-/// (`ch_brk1` and `ch_brk2`, written only by `hurt_nopain`, owed).
+/// writes ([`SPAWN_ASIDE`]) and the time stamp of `say` (`last_say_sound`,
+/// frame2.js:6823, which only `say` reads).
 fn is_kept_aside(key: &str, value: &Value) -> bool {
     matches!(
         key,
         "voice"
             | "last_say_sound"
-            | "ch_brk1"
-            | "ch_brk2"
             | "ondeath"
             | "current_frame"
             | "effects"
@@ -1701,6 +1700,10 @@ fn fire_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
         ("owner_range", &mut state.owner_range),
         ("alert_i5", &mut state.alert_i5),
         ("alert_tes", &mut state.alert_tes),
+        ("hurt_x4", &mut state.hurt_x4),
+        ("hurt_y4", &mut state.hurt_y4),
+        ("hurt_xx2", &mut state.hurt_xx2),
+        ("hurt_yy2", &mut state.hurt_yy2),
         ("screen_x", &mut state.screen_x),
         ("atotal", &mut state.atotal),
         ("cr_i4", &mut state.cr_i4),
@@ -1815,6 +1818,8 @@ fn fire_flags(state: &mut State) -> Vec<(&'static str, &mut bool)> {
         ("open_top", &mut state.open_top),
         ("casual_mode", &mut state.casual_mode),
         ("violence", &mut state.violence),
+        ("limb_breaking_allowed", &mut state.limb_breaking_allowed),
+        ("strict_mode", &mut state.strict_mode),
         ("ok", &mut state.ok),
         ("ok2", &mut state.ok2),
         ("ok3", &mut state.ok3),
@@ -1855,6 +1860,9 @@ fn fire_arrays<'world>(
         ("atom_hash_keys", &mut world.atom_hash.atom_hash_keys),
         ("ch_p", &mut world.chains.ch_p),
         ("ch_c", &mut world.chains.ch_c),
+        ("chdef", &mut world.chains.chdef),
+        ("chdamp", &mut world.chains.chdamp),
+        ("chtypa", &mut world.chains.chtypa),
         ("boxx", &mut state.spatial.boxx),
         ("boxy", &mut state.spatial.boxy),
         ("boxw", &mut state.spatial.boxw),
@@ -1924,10 +1932,11 @@ const FIRE_UNCHANGED: [&str; 18] = [
 /// emits as events or has not translated, which the samples of the
 /// blocks from 36015 on record: `hurt_my_player`'s screen edges and
 /// beeps (frame2.js:15581), the death screen, `effect`'s slots (6101), `inc_badge`'s
-/// stats, and `spawn_player_immediately`'s joints and atom hash (24126).
+/// stats, and the atom hash of the `create_point` that `hurt_nopain` calls
+/// (6990).
 /// A replay requires them unchanged, so a sample in which the original
 /// ran one of those fails on them.
-const CALLEE_UNCHANGED: [&str; 41] = [
+const CALLEE_UNCHANGED: [&str; 37] = [
     "BEEP_ON_DEATH",
     "darkness",
     "BEEP_ON_LOW_HEALTH",
@@ -1938,9 +1947,6 @@ const CALLEE_UNCHANGED: [&str; 41] = [
     "badge_stat",
     "badge_stat_max",
     "badges_enabled",
-    "chdamp",
-    "chdef",
-    "chtypa",
     "dist_to_face",
     "ef",
     "ef_xx",
@@ -1966,7 +1972,6 @@ const CALLEE_UNCHANGED: [&str; 41] = [
     "spawn_text_for",
     "stage",
     "str",
-    "strict_mode",
     "vol",
     "vol3d",
 ];

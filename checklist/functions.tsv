@@ -608,7 +608,7 @@ game/scripts/frame2.js	6990	0	7064	$0ТсTо	create_point	names/map.jsonl manual
 game/scripts/frame2.js	7065	0	7080	$0Н0Тl	wake_up_atom	names/map.jsonl automatic	crates/game/src/atom_life.rs::wake_up_atom		replay_wake_up_atom (6200 snapshots)		
 game/scripts/frame2.js	7081	0	7088	$рНсоО	force_atom_sleep	names/map.jsonl automatic	crates/game/src/atom_life.rs::force_atom_sleep		replay_force_atom_sleep (116 snapshots)		
 game/scripts/frame2.js	7089	0	7126	$oОI10	dispose_atom	names/map.jsonl automatic	crates/game/src/atom_life.rs::dispose_atom				branch only: disposing_atom (frame2.js:7115, 7123) is written and never read
-game/scripts/frame2.js	7128	0	7190	$0pHАс	connect	names/map.jsonl automatic					
+game/scripts/frame2.js	7128	0	7190	$0pHАс	connect	names/map.jsonl automatic	crates/game/src/constraint.rs::connect		replay_connect (6 snapshots)		branch only: the search for a removed slot (frame2.js:7131-7134) runs while cr_i4 differs from chtotal, which it equals at the start, so its body never runs
 game/scripts/frame2.js	7191	0	7209	$loсАТ	re_connect	names/map.jsonl automatic					
 game/scripts/frame2.js	7210	0	7257	$ТTTTH	set_player_scale	names/map.jsonl automatic					
 game/scripts/frame2.js	7259	0	7262	$MОTHА	random_element	names/map.jsonl manual	crates/game/src/physics.rs::random_element				
@@ -682,7 +682,7 @@ game/scripts/frame2.js	15581	0	15708	$1ОHоОА	hurt_my_player	names/map.jsonl 
 game/scripts/frame2.js	15710	0	15817	$Hерoоe	alerted	names/map.jsonl automatic	crates/game/src/alert.rs::alerted				
 game/scripts/frame2.js	15818	0	15838	$НТсclT							
 game/scripts/frame2.js	15839	0	16271	$MрHMрI							
-game/scripts/frame2.js	16273	0	16655	$IHcоТ	hurt_nopain	names/map.jsonl automatic					
+game/scripts/frame2.js	16273	0	16655	$IHcоТ	hurt_nopain	names/map.jsonl automatic	crates/game/src/limb_break.rs::hurt_nopain		replay_hurt_nopain (12 snapshots)		
 game/scripts/frame2.js	16656	0	16694	$Нес1p	make_dying	names/map.jsonl automatic	crates/game/src/heal.rs::make_dying		replay_make_dying (2 snapshots)		
 game/scripts/frame2.js	16695	0	16721	$оAAАМТ	make_happy	names/map.jsonl automatic	crates/game/src/alert.rs::make_happy				
 game/scripts/frame2.js	16722	32	16729								
@@ -863,7 +863,7 @@ game/scripts/frame2.js	43937	0	43940	$1HH1оH
 game/scripts/frame2.js	43955	20	44119								
 game/scripts/frame2.js	44133	0	44136	$рMo1oH	give_potential_exp_source_value	names/map.jsonl automatic					
 game/scripts/frame2.js	44137	0	44145	$еТ11Мl	player_can_give_exp	names/map.jsonl automatic					
-game/scripts/frame2.js	44146	0	44213	$ОpOc0	exp_task	names/map.jsonl automatic					
+game/scripts/frame2.js	44146	0	44213	$ОpOc0	exp_task	names/map.jsonl automatic	crates/game/src/limb_break.rs::exp_task				branch only: every statement after the unconditional return at frame2.js:44149 (44153-44212) never runs
 game/scripts/frame2.js	44172	20	44192								
 game/scripts/frame2.js	44214	0	44449	$оHеTоc	exp_handle_tasks	names/map.jsonl automatic					
 game/scripts/frame2.js	44267	0	44277	$IOlсеc							

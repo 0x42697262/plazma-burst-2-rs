@@ -172,14 +172,7 @@ fn a_spent_effect_hurts_and_is_removed() {
         ScriptValue::Boolean(true),
         &mut effect_index,
     );
-    assert_eq!(
-        events.0,
-        vec![
-            Event::HurtNopain(0.0),
-            Event::HurtNopain(0.0),
-            Event::GuiFrame(0.0, 2.0),
-        ]
-    );
+    assert_eq!(events.0, vec![Event::GuiFrame(0.0, 2.0)]);
     assert_eq!(effect_index, ScriptValue::Number(1.0));
     let mover = &world.mens[0];
     assert_eq!(mover.hea, 99.0);

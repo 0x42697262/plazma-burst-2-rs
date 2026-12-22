@@ -589,10 +589,6 @@ fn replay_collision() -> ReplayResult<()> {
                 *external.entry(kind).or_default() += 1;
                 continue;
             }
-            assert!(
-                matches!(event, Event::HurtNopain(..)),
-                "{label} lacks boundary evidence for {event:?}"
-            );
             *owed.entry(kind).or_default() += 1;
         }
         let values = field(output, "globals")?;
@@ -1378,7 +1374,7 @@ fn replay_phys_hit() -> ReplayResult<()> {
         if !unreplayed.is_empty() {
             for event in unreplayed {
                 assert!(
-                    matches!(event, Event::HurtNopain(..) | Event::HurtMyPlayer(..)),
+                    matches!(event, Event::HurtMyPlayer(..)),
                     "{label} lacks boundary evidence for {event:?}"
                 );
                 let name = format!("{event:?}");
