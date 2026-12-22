@@ -40,8 +40,10 @@ const LOUD_DEFLECTION: (f64, f64) = (4.0, 8.0);
 const SPEED_TOLERANCE: f64 = 1.01;
 
 /// A projectile that crosses into a shield this step, from outside at
-/// `lx, ly` to inside at `nx, ny`, meets it. `None` where the original
-/// throws.
+/// `lx, ly` to inside at `nx, ny`, meets it. The loop variable is the
+/// function's `var i2`, which leaves `shnades_total` for the vehicle
+/// block of a launched grenade (see [`crate::bullet_logic`]). `None`
+/// where the original throws.
 ///
 /// Original: block in `$еНcОсI`, game/scripts/frame2.js:28907–29112
 #[expect(
@@ -53,14 +55,16 @@ pub(crate) fn meet_shields(
     world: &mut World,
     events: &mut Events,
     pass: &mut Pass,
+    i2: &mut f64,
 ) -> Option<()> {
     let index = pass.index;
     state.xx = projectile(world, index)?.nx;
     state.yy = projectile(world, index)?.ny;
     state.xx2 = projectile(world, index)?.flight.lx.to_number();
     state.yy2 = projectile(world, index)?.flight.ly.to_number();
-    let mut shield_index = 0.0;
-    while shield_index < state.shnades_total {
+    *i2 = 0.0;
+    while *i2 < state.shnades_total {
+        let shield_index = *i2;
         let shield = state.shnades.get(slot(shield_index)?)?.clone();
         if shield.io {
             let center_horizontal = shield.position_horizontal;
@@ -84,7 +88,7 @@ pub(crate) fn meet_shields(
                 }
             }
         }
-        shield_index += 1.0;
+        *i2 += 1.0;
     }
     Some(())
 }

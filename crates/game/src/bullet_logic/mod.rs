@@ -122,7 +122,9 @@ fn runs_again(state: &State, world: &World, index: f64) -> Option<bool> {
 
 /// One pass of the inner loop's body, by block in source order. `i2` is
 /// the function's `var i2` (frame2.js:28561), which the vehicle block reads
-/// before it writes it (29628), so it flows from block to block. The
+/// before it writes it (29628) where `i4` is not `mp_myid`: it holds what
+/// the water loop (29589) or, for a launched grenade, the shields loop
+/// (28916) left, so those blocks share it. The
 /// body is frame2.js:28441–30996; each callee cites its block.
 fn run_pass(
     state: &mut State,
@@ -141,7 +143,7 @@ fn run_pass(
     motion::water_drag(state, world, &mut pass)?;
     motion::step(state, world, events, &mut pass)?;
     stuck::follow_atom(state, world, events, &mut pass)?;
-    shields::meet_shields(state, world, events, &mut pass)?;
+    shields::meet_shields(state, world, events, &mut pass, i2)?;
     if walls::cross_walls(state, world, level, &mut pass)? {
         wall_hit::prepare_wall_hit(world, &mut pass)?;
         water::water_entry(state, world, events, &mut pass, i2)?;

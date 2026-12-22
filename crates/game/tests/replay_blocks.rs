@@ -2627,6 +2627,7 @@ fn replay_bullet_logic() -> ReplayResult<()> {
         replayed.owed
     );
     assert!(replayed.failures.is_empty(), "bullet_logic samples failed");
+    assert!(replayed.count > 0, "no bullet_logic samples");
     Ok(())
 }
 
