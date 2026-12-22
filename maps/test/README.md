@@ -83,6 +83,7 @@ pusher counters (`parsed.extra` in the manifest). Walls are the corridor's.
 | fire_rl | blade, 42 ticks | As fire, `gun_rl` | Rockets (class 1) |
 | fire_plasma | blade, 42 ticks | As fire, `gun_plasmagun` | Plasma (class 5) |
 | fire_heal | blade, 30 ticks | As fire, `gun_defibrillator`, enemy of team 1 at (30,-80) | The defibrillator shocks the enemy: heal_gun_applied 5222–5411 |
+| flare | walk, 2 s | Corridor, player at (0,-80), lamps with a flare at (200,-150), on screen, and (3000,-300), off it | The flare loop of the game loop 41202–41264, captured with `PB2_SCOPE=frame PB2_PLAYER_SCENES=flare` into `target/scenes-frame-flare` |
 
 The bot kills the player on the fourth tick at 20 and 30 Hz, and the game
 leaves the gameplay label at tick 35 at 20 Hz, so the bot sequence records

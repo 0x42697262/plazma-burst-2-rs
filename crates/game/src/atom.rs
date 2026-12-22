@@ -306,6 +306,8 @@ pub struct World {
     pub mens: Vec<Player>,
     /// Barrels by barrel index.
     pub barrels: Vec<Barrel>,
+    /// The lens flares.
+    pub flares: crate::flare::Flares,
     /// Vehicles by vehicle index.
     pub vehicles: Vec<Vehicle>,
     /// Projectile slots; empty slots hold `null` in the original.

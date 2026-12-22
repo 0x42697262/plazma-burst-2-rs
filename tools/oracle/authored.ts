@@ -40,6 +40,7 @@ export const maps = [
   "fire_rl",
   "fire_plasma",
   "fire_heal",
+  "flare",
 ];
 
 /**
@@ -48,7 +49,8 @@ export const maps = [
  * gunstotal, barrelstotal, watertotal and pushstotal, declared at
  * frame2.js:4712,4717,4720,4716,4718 (MainTimeline.as:12648–12699,
  * 12900–12937,13250–13346,13583–13745). An enemy is a player that is not
- * the local one.
+ * the local one. A lamp with a flare makes one flare (frame2.js:12201–12238,
+ * 12887–12902), counted by flarestotal, declared at 4526.
  */
 const counters = {
   enemy: "$eсАeA",
@@ -56,6 +58,7 @@ const counters = {
   barrel: "$ТeeAo",
   water: "$оTolТ",
   pushf: "$АТlHО",
+  lamp: "$IАccH",
 };
 const elements = ["box", "player", ...Object.keys(counters)];
 

@@ -64,6 +64,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         barrel_break) scene_run barrel_break barrel_break blade 42 ;;
         fire | fire_shotgun | fire_gl | fire_rl | fire_plasma) scene_run "$scene" "$scene" blade 42 ;;
         fire_heal) scene_run fire_heal fire_heal blade 30 ;;
+        flare) scene_run flare flare walk "$duration" ;;
         *) exit 2 ;;
     esac
 done

@@ -88,6 +88,7 @@ pub fn update_barrels(
             state.mc_vehicle = None;
             state.mc_gun = None;
             state.mc_barrel = Some(barrel_slot);
+            state.mc_flare = None;
             if world.barrels.get(barrel_slot)?.hea > 0.0 {
                 follow_intact(state, world, events, index, frame_time)?;
             } else {

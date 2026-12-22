@@ -531,6 +531,16 @@ pub enum Event {
     /// and the three take an interpolation sample at this time
     /// (frame2.js:38740–38745); display only.
     PlaceLayers(f64, f64, f64),
+    /// `SetMCInterpolationData(time)` of the five ghosts of this flare
+    /// index (frame2.js:41242–41246); display only.
+    FlareInterpolation(f64, f64),
+    /// `SetMCInterpolationData(time)` of each clip a trigger asked to
+    /// interpolate, then the set emptied (frame2.js:41266–41270); display
+    /// only.
+    InterpolateTriggerClips(f64),
+    /// `$0oоАlc(gspeed)` (frame2.js:17036–17052): the clip copies fade and
+    /// are removed at no opacity; display only.
+    FadeClipCopies(f64),
     /// Surface link `surf_lnk[i]` placed at its door's position and
     /// sampled at this time (frame2.js:38749–38751): index, position,
     /// time; display only.
@@ -1725,6 +1735,9 @@ pub struct State {
     /// (frame2.js:41124) with [`State::mc`], [`State::mc_vehicle`] and
     /// [`State::mc_gun`] `None`.
     pub mc_barrel: Option<usize>,
+    /// Flare the global `mc` names, set by the flare loop (frame2.js:41204)
+    /// with the other `mc` fields `None`.
+    pub mc_flare: Option<usize>,
     /// Loop variable `n2` of the barrel loop and `hurt_barrel`
     /// (frame2.js:41161, 17623).
     pub n2: f64,

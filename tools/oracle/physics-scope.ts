@@ -96,8 +96,8 @@ const scopes = {
    * render bounds, time shift and overlay (38395, before 38460), the camera
    * (38504, before 38655), the view (38655, before 38754), the vehicle loop
    * (38754, before 40525), the gun loop (40525, before 41073), the timers
-   * (41073, before 41110), the barrels (41110, before 41202) and the
-   * thrown grenade (41362, before 41527). hurt_barrel (17546) and
+   * (41073, before 41110), the barrels (41110, before 41202), the flares
+   * (41202, before 41266) and the thrown grenade (41362, before 41527). hurt_barrel (17546) and
    * physics_explosion_no_sprite (17097) also record the globals of
    * their callees (rootCallees).
    */
@@ -110,7 +110,8 @@ const scopes = {
     blocks: [[38282, [38300]], [38300, [38393]], [38395, [38460]],
       [38504, [38655], [5415, 23593]], [38655, [38754], [6896]],
       [38754, [40525], vehicleCallees], [40525, [41073], gunCallees], [41073, [41110]],
-      [41110, [41202], [6896, 7089, ...barrelCallees]], [41362, [41527], [32052, 17783, 18935, 7065]]],
+      [41110, [41202], [6896, 7089, ...barrelCallees]], [41202, [41266]],
+      [41362, [41527], [32052, 17783, 18935, 7065]]],
   },
   physics: {
     roots: [6912, 6924, 23599, 23609, 24281, 25006, 25011, 25063, 25773, 25779, 25835],

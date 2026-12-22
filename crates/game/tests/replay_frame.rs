@@ -14,6 +14,7 @@
 
 use pb2_game::atom::{AtomPosition, Barrel, BarrelClip, Vehicle, World};
 use pb2_game::contact::{Event, Events, Player, State, Subject};
+use pb2_game::flare::Flare;
 use pb2_game::frame::{FrameInput, FrameLocals};
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::InterpolationSample;
@@ -315,6 +316,60 @@ fn dump_objects<Item>(
     Ok(Value::Array(dumped))
 }
 
+/// Names of a flare's ghosts `f2` to `f6`.
+const FLARE_GHOSTS: [&str; pb2_game::flare::GHOSTS] = ["f2", "f3", "f4", "f5", "f6"];
+
+/// A recorded flare: its position, opacity and its ghosts' positions.
+/// The sampler does not record `visible`; a flare starts visible
+/// (frame2.js:12891), and one off screen hides in its first tick.
+fn flare(recorded: &Value) -> ReplayResult<Flare> {
+    let mut found = Flare {
+        position_horizontal: number(field(recorded, "position_horizontal")?)?,
+        position_vertical: number(field(recorded, "position_vertical")?)?,
+        alpha: number(field(recorded, "alpha")?)?,
+        ..Flare::default()
+    };
+    if let Some(visible) = recorded.get("visible") {
+        found.visible = flag(visible)?;
+    }
+    for (ghost, name) in found.ghosts.iter_mut().zip(FLARE_GHOSTS) {
+        let fields = field(recorded, name)?;
+        ghost.position_horizontal = number(field(fields, "position_horizontal")?)?;
+        ghost.position_vertical = number(field(fields, "position_vertical")?)?;
+        if let Some(visible) = fields.get("visible") {
+            ghost.visible = flag(visible)?;
+        }
+    }
+    Ok(found)
+}
+
+/// The recorded fields of a flare with the modeled ones replaced.
+fn flare_json(found: &Flare, before: &Value) -> ReplayResult<Value> {
+    let mut fields = object(before)?.clone();
+    fields.insert(
+        "position_horizontal".to_owned(),
+        hex(found.position_horizontal),
+    );
+    fields.insert("position_vertical".to_owned(), hex(found.position_vertical));
+    fields.insert("alpha".to_owned(), hex(found.alpha));
+    if fields.contains_key("visible") {
+        fields.insert("visible".to_owned(), json!(found.visible));
+    }
+    for (ghost, name) in found.ghosts.iter().zip(FLARE_GHOSTS) {
+        let mut ghost_fields = object(field(before, name)?)?.clone();
+        ghost_fields.insert(
+            "position_horizontal".to_owned(),
+            hex(ghost.position_horizontal),
+        );
+        ghost_fields.insert("position_vertical".to_owned(), hex(ghost.position_vertical));
+        if ghost_fields.contains_key("visible") {
+            ghost_fields.insert("visible".to_owned(), json!(ghost.visible));
+        }
+        fields.insert(name.to_owned(), Value::Object(ghost_fields));
+    }
+    Ok(Value::Object(fields))
+}
+
 /// The modeled globals of the state, by recorded name.
 fn state_slot<'target>(state: &'target mut State, key: &str) -> Option<Slot<'target>> {
     Some(match key {
@@ -551,6 +606,16 @@ fn load(
                 .collect::<ReplayResult<_>>()?;
         }
         "n2" => replayed.state.n2 = optional(value)?.unwrap_or(f64::NAN),
+        "flarestotal" => replayed.world.flares.flarestotal = number(value)?,
+        "flare_power" => replayed.world.flares.flare_power = numbers(value)?,
+        "flare" => {
+            replayed.world.flares.flare = value
+                .as_array()
+                .ok_or("flare")?
+                .iter()
+                .map(flare)
+                .collect::<ReplayResult<_>>()?;
+        }
         "guns" => replayed.world.guns = load_objects(value, gun_slot)?,
         "doors" => replayed.state.doors = load_objects(value, door_slot)?,
         "vehicles" => {
@@ -698,6 +763,18 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
                 .collect::<ReplayResult<_>>()?,
         ),
         "n2" => optional_json(Some(replayed.state.n2).filter(|found| !found.is_nan())),
+        "flarestotal" => hex(replayed.world.flares.flarestotal),
+        "flare_power" => hexes(&replayed.world.flares.flare_power),
+        "flare" => Value::Array(
+            replayed
+                .world
+                .flares
+                .flare
+                .iter()
+                .zip(recorded.as_array().ok_or("flare")?)
+                .map(|(found, before)| flare_json(found, before))
+                .collect::<ReplayResult<_>>()?,
+        ),
         "guns" => dump_objects(recorded, &mut replayed.world.guns, gun_slot)?,
         "doors" => dump_objects(recorded, &mut replayed.state.doors, door_slot)?,
         "vehicles" => {
@@ -1066,12 +1143,16 @@ fn replay(
                 (None, None, Some(gun)) => {
                     actual.get("guns").and_then(|list| list.get(gun)).cloned()
                 }
-                (None, None, None) => match replayed.state.mc_barrel {
-                    Some(found) => actual
+                (None, None, None) => match (replayed.state.mc_barrel, replayed.state.mc_flare) {
+                    (Some(found), _) => actual
                         .get("barrels")
                         .and_then(|list| list.get(found))
                         .cloned(),
-                    None => input.get("mc").cloned(),
+                    (None, Some(found)) => actual
+                        .get("flare")
+                        .and_then(|list| list.get(found))
+                        .cloned(),
+                    (None, None) => input.get("mc").cloned(),
                 },
             };
             actual.insert(
@@ -1628,6 +1709,26 @@ const BARREL_CALLEE_GLOBALS: [&str; 188] = [
     "ef_xx",
     "ef_yy",
 ];
+
+/// The flare loop (frame2.js:41202–41264) in target/scenes-frame-flare
+/// (maps/test/flare.xml): one flare on screen and one off it, with the
+/// recorded clock as the frame's time stamp.
+#[test]
+fn replay_flares() -> ReplayResult<()> {
+    let count = replay(41202, &[], |replayed, clock, _| {
+        let time = clock();
+        pb2_game::flare::update_flares(
+            &mut replayed.state,
+            &mut replayed.world,
+            &mut replayed.events,
+            &mut replayed.locals,
+            time,
+        )
+    })?;
+    assert!(count > 0, "no samples");
+    eprintln!("replay_flares: {count} samples");
+    Ok(())
+}
 
 /// The barrel loop (frame2.js:41110–41200) with the recorded clock as
 /// the frame's time stamp.

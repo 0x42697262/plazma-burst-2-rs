@@ -201,3 +201,6 @@ pub mod last_shot_by_gun;
 
 #[cfg(feature = "physics")]
 pub mod hurt_feedback;
+
+#[cfg(feature = "physics")]
+pub mod flare;

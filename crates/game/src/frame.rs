@@ -141,7 +141,8 @@ pub struct FrameInput {
 /// - in the barrel loop ([`crate::barrel_loop::update_barrels`]), what
 ///   the explosion of a breaking barrel reaches untranslated (see
 ///   [`crate::explosion::physics_explosion_no_sprite`]);
-/// - the rest of the frame after the barrel loop, 41201–42074;
+/// - the rest of the frame after the flares and the interpolation record
+///   ([`crate::flare`]), 41275–42074;
 /// - `handle_respawn_and_level_end` (`$АрH0рс`, 42163–43096), called at
 ///   42083.
 ///
@@ -242,9 +243,9 @@ pub fn take_pressed_buttons(state: &mut State) {
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38393–38394
 ///
 /// # Incomplete
-/// The rest of the `if(system_non_stop)` block after the barrel loop,
-/// frame2.js:41201–41606, and the lines after it, 41607–42074, are not
-/// translated: this returns `None` there.
+/// The rest of the `if(system_non_stop)` block after the interpolation
+/// record, frame2.js:41275–41606, and the lines after it, 41607–42074,
+/// are not translated: this returns `None` there.
 fn run_frame(
     state: &mut State,
     world: &mut World,
@@ -264,6 +265,8 @@ fn run_frame(
         crate::gun_loop::update_guns(state, world, events, locals, frame_time, clock)?;
         crate::timer_loop::update_timers(state, world, events, locals)?;
         crate::barrel_loop::update_barrels(state, world, events, locals, frame_time)?;
+        crate::flare::update_flares(state, world, events, locals, frame_time)?;
+        crate::flare::record_interpolation(state, world, events, frame_time)?;
         return None;
     }
     None
