@@ -42,7 +42,15 @@ Translated: 15343 of 15606 original lines (98.3%).
 | `effects_logic` | `$роIсАА` frame2.js:33002–33267 | 266 | 100.0% | ⏳ translated, not checked |
 | `think_of_flakes` | `$cMcМT` frame2.js:5848–5981 | 134 | 100.0% | ⏳ translated, not checked |
 
-- ❌ The desktop app runs on crates/game and crates/sim is removed
+- ✅ The map loader runs every test map and campaign levels c0a, c6a, c17a, c24a and c40a bit for bit (replay_load_map, 41 maps)
+
+- ❌ A CI check fails on any original line inside a translated function that is neither cited nor declared incomplete
+
+- ❌ The whole tick replays bit for bit on every captured scene (replay_on_enter_frame, not ignored)
+
+- ❌ The desktop app runs a map on crates/game, with the original's input handlers
+
+- ❌ crates/sim is removed
 
 ### ❌ Campaign maps
 
@@ -55,6 +63,16 @@ Translated: 0 of 6458 original lines (0.0%).
 | `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 0.0% | ❌ not started |
 
 - ❌ A campaign level is played to its end on crates/game
+
+### ⏳ Recorded play
+
+Players' replay-grade recordings run in the original and in crates/game with the same result every tick.
+
+- ✅ Recordings hold inputs, clock reads, the random seed and received messages per frame
+
+- ❌ The oracle replays a recording and matches its recorded positions
+
+- ❌ crates/game matches the oracle on every frame of the recordings
 
 ## By file
 

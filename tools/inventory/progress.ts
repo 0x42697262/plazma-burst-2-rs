@@ -153,18 +153,18 @@ function milestoneSection(
     );
   }
   const manualDone = milestone.manual.every((item) => item.done);
+  const manualStarted = milestone.manual.some((item) => item.done);
   let status = NOT_STARTED;
   if (allChecked && manualDone) status = DONE;
-  else if (translated > 0) status = PARTIAL;
-  output.push(
-    "### " + status + " " + milestone.name,
-    "",
-    milestone.goal,
-    "",
-    "Translated: " + translated + " of " + total + " original lines (" + percent(translated, total) + ").",
-    "",
-    ...table,
-  );
+  else if (translated > 0 || manualStarted) status = PARTIAL;
+  output.push("### " + status + " " + milestone.name, "", milestone.goal);
+  if (milestone.functions.length > 0)
+    output.push(
+      "",
+      "Translated: " + translated + " of " + total + " original lines (" + percent(translated, total) + ").",
+      "",
+      ...table,
+    );
   for (const item of milestone.manual) {
     let mark = NOT_STARTED;
     if (item.done) mark = DONE;
