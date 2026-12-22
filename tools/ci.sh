@@ -8,6 +8,7 @@ if test -f game/scripts/frame2.js && test -f flash/pb2_re34_fla/MainTimeline.as;
     node tools/naming/propose.ts
 fi
 node tools/naming/document.ts
+node tools/inventory/progress.ts
 node tools/inventory/check.ts
 checklist_file=$(mktemp)
 trap 'rm -f "$checklist_file"' EXIT

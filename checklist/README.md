@@ -41,3 +41,10 @@ the TSV from the committed inventory snapshot when those trees are unavailable.
 After a deliberate update, use `node tools/inventory/generate.ts --write`
 to refresh that snapshot and `node tools/inventory/checklist.ts --write`
 to refresh the TSV. Review both diffs together.
+
+## Milestones and progress
+
+`milestones.json` lists, per milestone, the checklist rows (`<script>:<start line>`) it needs
+and any manual items. `node tools/inventory/progress.ts --write` turns it, this checklist and
+the Rust `Original:` citations into [docs/progress.md](../docs/progress.md), and records the
+game's script lengths in `script-lines.json` so the page can be checked without `game/`.

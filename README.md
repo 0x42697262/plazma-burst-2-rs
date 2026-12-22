@@ -3,6 +3,10 @@
 The goal is to match Plazma Burst 2 physics tick for tick from one
 codebase for desktop browsers, Windows, macOS, Linux, Android and iOS.
 
+The game is translated one original function at a time and each translation is checked
+against the running original. See [docs/progress.md](docs/progress.md) for how far it is,
+and [AGENTS.md](AGENTS.md) for the method.
+
 ## Build and run on desktop
 
 Run from the workspace root with an absolute path to the local HTML5

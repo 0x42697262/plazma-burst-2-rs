@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "milestones": [
+    {
+      "name": "Physics core",
+      "goal": "Atoms, constraints, collisions, water and pushers match the original bit for bit.",
+      "functions": [
+        "frame2.js:23609",
+        "frame2.js:24281",
+        "frame2.js:25063",
+        "frame2.js:25835"
+      ],
+      "manual": []
+    },
+    {
+      "name": "Playable on translated code",
+      "goal": "The desktop app runs a test map on crates/game: the player loop, the tick handler, the map loader and the per-tick systems it calls.",
+      "functions": [
+        "frame2.js:33269",
+        "frame2.js:38276",
+        "frame2.js:10515",
+        "frame2.js:28390",
+        "frame2.js:28196",
+        "frame2.js:18019",
+        "frame2.js:33002",
+        "frame2.js:5848"
+      ],
+      "manual": [
+        {
+          "what": "The desktop app runs on crates/game and crates/sim is removed",
+          "done": false
+        }
+      ]
+    },
+    {
+      "name": "Campaign maps",
+      "goal": "Doors, regions and triggers run, so a campaign level can be finished.",
+      "functions": ["actions.js:47"],
+      "manual": [
+        {
+          "what": "A campaign level is played to its end on crates/game",
+          "done": false
+        }
+      ]
+    }
+  ]
+}

@@ -10,7 +10,9 @@ import { MAP, compareText, readRows, validateMap, type NameRow } from "#naming/p
  */
 const OUTPUT = "docs/names.md";
 const RUST_ROOTS = ["crates", "apps"];
-const ORIGINAL = /Original: `?([^`,\s]+)`?,/gu;
+const ORIGINAL = /Original: ([^\n]*?)game\/scripts\//gu;
+const QUOTED = /`([^`]+)`/gu;
+const FIRST_WORD = /^([^\s,]+)/u;
 const SECTIONS: [NameRow["kind"], string][] = [
   ["function", "Functions"],
   ["global", "Globals"],
@@ -28,6 +30,15 @@ function rustFiles(directory: string): string[] {
   return files;
 }
 
+/** Names a citation refers to: its backticked names, or else its first word. */
+function citedNames(prefix: string) {
+  const quoted = [...prefix.matchAll(QUOTED)].map((match) => match[1]);
+  if (quoted.length) return quoted;
+  const first = prefix.match(FIRST_WORD);
+  if (first) return [first[1]];
+  return [];
+}
+
 function translatedLocations() {
   const locations = new Map<string, string[]>();
   for (const root of RUST_ROOTS) {
@@ -36,9 +47,11 @@ function translatedLocations() {
         .split("\n")
         .forEach((line, index) => {
           for (const match of line.matchAll(ORIGINAL)) {
-            const list = locations.get(match[1]) ?? [];
-            list.push(file + ":" + (index + 1));
-            locations.set(match[1], list);
+            for (const name of citedNames(match[1])) {
+              const list = locations.get(name) ?? [];
+              list.push(file + ":" + (index + 1));
+              locations.set(name, list);
+            }
           }
         });
     }
