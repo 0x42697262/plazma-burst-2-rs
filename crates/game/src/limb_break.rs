@@ -314,12 +314,15 @@ pub fn hurt_nopain(
                                 if hurt.dead {
                                     events.push(Event::LastError(TEAMMATE_DIED));
                                     if state.hints {
-                                        events.push(Event::SetHint(HINT_TEAMMATE_DIED));
+                                        crate::level_variables::set_hint(state, HINT_TEAMMATE_DIED);
                                     };
                                 } else {
                                     events.push(Event::LastError(TEAMMATE_INJURED));
                                     if state.hints {
-                                        events.push(Event::SetHint(HINT_TEAMMATE_INJURED));
+                                        crate::level_variables::set_hint(
+                                            state,
+                                            HINT_TEAMMATE_INJURED,
+                                        );
                                     }
                                 }
                             }

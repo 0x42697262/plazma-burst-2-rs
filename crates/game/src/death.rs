@@ -3,6 +3,7 @@
 //! death report, the badges and the death trigger.
 use crate::atom::{World, element, slot};
 use crate::contact::{Event, Events, LevelEnd, Player, State, VoiceList};
+use crate::level_variables::set_hint;
 use crate::physics::dist2_d;
 use crate::projectile::{projectile_mut, spawn_held_grenade};
 use crate::script_value::ScriptValue;
@@ -265,7 +266,7 @@ fn switch_to_teammate(
             state.level_end_force = LevelEnd::Failed;
             events.push(Event::LastError(YOUR_TEAM_IS_DEAD));
             if state.hints {
-                events.push(Event::SetHint(HINT_TEAM_IS_DEAD));
+                set_hint(state, HINT_TEAM_IS_DEAD);
             }
         }
     }
@@ -304,12 +305,12 @@ fn fail_level(state: &mut State, world: &World, events: &mut Events) -> Option<(
         if shooter == state.mp_myid || shooter == -1.0 {
             events.push(Event::LastError(BAD_LUCK));
             if state.hints {
-                events.push(Event::SetHint(HINT_BAD_LUCK));
+                set_hint(state, HINT_BAD_LUCK);
             }
         } else {
             events.push(Event::LastError(YOU_ARE_DEAD));
             if state.hints {
-                events.push(Event::SetHint(HINT_YOU_ARE_DEAD));
+                set_hint(state, HINT_YOU_ARE_DEAD);
             }
         }
     }

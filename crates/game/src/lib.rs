@@ -254,6 +254,9 @@ pub mod bullet_logic;
 pub mod hint;
 
 #[cfg(feature = "physics")]
+pub mod level_variables;
+
+#[cfg(feature = "physics")]
 pub mod gravitator_sound;
 
 #[cfg(feature = "physics")]

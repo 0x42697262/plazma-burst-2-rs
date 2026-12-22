@@ -83,7 +83,7 @@ pub(crate) fn begin(state: &mut State, level: &mut Level) {
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:10561–10632
 pub(crate) fn start(
-    state: &State,
+    state: &mut State,
     level: &mut Level,
     input: &LoadInput,
     events: &mut Vec<MapEvent>,
@@ -95,7 +95,7 @@ pub(crate) fn start(
     stop_address::note("L-map 1");
     stop_address::set(&mut level.stop_address, 1001.0);
     level.show_frag_messages = true;
-    level.level_variables = Vec::new();
+    state.level_variables = Vec::new();
     level.dm_slots_on_spawn = Vec::new();
     level.dm_max_guns_on_spawn = 3.0;
     level.user_says_trigger = -1.0;

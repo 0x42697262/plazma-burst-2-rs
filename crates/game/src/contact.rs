@@ -453,9 +453,6 @@ pub enum Event {
     /// `LAST_ERROR` (`$Т1рcН`) set to this text; read only by the alert
     /// screen (frame18.js:1764) and error reports (frame2.js:14449–14494).
     LastError(&'static str),
-    /// `set_hint` (frame2.js:43641) with this text; it writes only the
-    /// hint text `$ТH0pp`.
-    SetHint(&'static str),
     /// `MP_custom_events+=";dd|"+i+...` (frame2.js:35320–35334): the
     /// player index and position and speed of each of its ten atoms, which
     /// the message formats with `r2` (frame2.js:28191).
@@ -1382,6 +1379,10 @@ pub struct State {
     pub grenades_port_total: f64,
     /// Shield grenades the local player carries, `grenades_sh_total`.
     pub grenades_sh_total: f64,
+    /// The level's variables `level_variables` (`$ррAН`, frame2.js:14880),
+    /// emptied by the map loader (10572) and read by
+    /// [`crate::level_variables::set_hint`].
+    pub level_variables: Vec<crate::level_variables::LevelVariable>,
     /// Loop variable of the weapon bar, the global `upd_weps_i`
     /// (`$НIеMe`, declared without a value at frame2.js:4114):
     /// [`crate::weapon_bar::update_weps`] and the bar's setup

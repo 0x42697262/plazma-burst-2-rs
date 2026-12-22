@@ -150,8 +150,11 @@ fn a_single_player_death_fails_the_level_after_two_draws() {
             Event::SayAlways(0.0, VoiceList::Death, 2.0),
             Event::ClearViewInterpolation,
             Event::LastError("BAD LUCK, YOU DIED."),
-            Event::SetHint("Try not to kill yourself."),
         ]
+    );
+    assert_eq!(
+        state.hint.current_hint, "Try not to kill yourself.",
+        "set_hint (frame2.js:43641) writes current_hint"
     );
     assert!(state.draws.is_empty());
     assert_eq!(state.game_horizontal, (0.25 * PI * 2.0).sin() * 200.0);
@@ -232,13 +235,8 @@ fn casual_rules_without_a_teammate_fail_the_team() {
     state.casual_mode = true;
     state.draws = [0.5].into();
     let (_, events) = run(&mut state, &mut world, 0.0);
-    assert_eq!(
-        events,
-        vec![
-            Event::LastError("YOUR TEAM IS DEAD."),
-            Event::SetHint("Your team is dead."),
-        ]
-    );
+    assert_eq!(events, vec![Event::LastError("YOUR TEAM IS DEAD.")]);
+    assert_eq!(state.hint.current_hint, "Your team is dead.");
     assert_eq!(state.game_vertical, PI.cos() * 200.0);
 }
 

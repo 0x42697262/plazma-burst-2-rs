@@ -435,8 +435,6 @@ pub struct Level {
     pub music_colddown: f64,
     /// `show_frag_messages`.
     pub show_frag_messages: bool,
-    /// `level_variables`: a new empty object; its keys.
-    pub level_variables: Vec<String>,
     /// `dm_slots_on_spawn`.
     pub dm_slots_on_spawn: Vec<f64>,
     /// `dm_max_guns_on_spawn`.
