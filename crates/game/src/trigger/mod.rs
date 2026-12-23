@@ -32,6 +32,7 @@ pub mod events;
 
 mod case_lines;
 mod characters;
+mod decors;
 mod doors;
 mod messages;
 mod pushers;
@@ -141,7 +142,7 @@ impl Runner {
 /// Translated: the runner (actions.js:47–138, 6450–6504) and the cases
 /// [`run_action`] lists. The other cases stop with
 /// [`TriggerEvent::Stopped`] at their first line: actions.js:244–384,
-/// 406–498, 573–653, 697–714, 975–1108, 1140–1214, 1293–1316, 1354–1387,
+/// 406–498, 573–653, 697–714, 975–1108, 1293–1316, 1354–1387,
 /// 1401–2267 and 2272–6449.
 pub fn exec_trigger(game: &mut Game, target: &UseTarget) -> Option<bool> {
     let is_gaming =
@@ -346,6 +347,7 @@ fn run_action(game: &mut Game, runner: &mut Runner, action: Action, kind: f64) -
         29 => characters::hunt_in_region(game, action),
         32 => characters::set_bot_action(game, action),
         33 => characters::set_team(game, action),
+        34 => decors::set_decor_model(game, action),
         35 => pushers::set_push_horizontal(game, action),
         36 => pushers::set_push_vertical(game, action),
         37 => pushers::set_push_stability(game, action),

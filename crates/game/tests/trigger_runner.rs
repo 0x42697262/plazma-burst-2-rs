@@ -6,6 +6,7 @@
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, State};
 use pb2_game::main_timeline::FrameLabel;
+use pb2_game::map_load::decor::DecorRecord;
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Region, Timer, Trigger, UseTarget};
 use pb2_game::trigger::events::TriggerEvent;
@@ -191,10 +192,69 @@ fn unknown_and_untranslated_types() {
         .filter(|event| matches!(event, Event::Trigger(TriggerEvent::UnknownAction(_))))
         .count();
     assert_eq!(traced, 1);
-    let mut game = game_with(vec![record(&[(34.0, number(0.0), text("a"))])]);
+    let mut game = game_with(vec![record(&[(30.0, number(0.0), text("a"))])]);
     let (ran, events) = run(&mut game, 0.0);
     assert_eq!(ran, None);
-    assert_eq!(pb2_game::trigger::stop_of(&events), Some((Some(34), 1140)));
+    assert_eq!(pb2_game::trigger::stop_of(&events), Some((Some(30), 975)));
+}
+
+/// Case 34: a decoration goes to a frame label it has and hides its
+/// bitmap; a model `c<id>` shows custom image `id` on the bitmap once,
+/// and an id no custom image has throws into the runner's `catch`. A
+/// decoration that does not exist throws too.
+#[test]
+fn a_decoration_changes_its_model() {
+    let stone = DecorRecord {
+        label: "stone".to_owned(),
+        ..DecorRecord::default()
+    };
+    let mut game = game_with(vec![record(&[(34.0, text("0"), text("stone2"))])]);
+    game.2.decors = vec![stone.clone()];
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert_eq!(
+        game.2.decors.first().map(|decor| decor.label.as_str()),
+        Some("stone2")
+    );
+    assert!(events.0.contains(&Event::Trigger(TriggerEvent::DecorFrame(
+        0.0,
+        "stone2".to_owned()
+    ))));
+    let mut game = game_with(vec![record(&[
+        (34.0, number(0.0), text("c7")),
+        (34.0, number(0.0), text("c7")),
+    ])]);
+    game.2.decors = vec![stone.clone()];
+    game.2.custom_images = vec![7.0];
+    let (_, events) = run(&mut game, 0.0);
+    let decor = game.2.decors.first().cloned().unwrap_or_default();
+    assert!(decor.bitmap_visible);
+    assert_eq!(decor.bitmap_image, Some(7.0));
+    assert_eq!(decor.label, "stone");
+    let shown = events
+        .0
+        .iter()
+        .filter(|event| matches!(event, Event::Trigger(TriggerEvent::DecorBitmap(..))))
+        .count();
+    assert_eq!(shown, 1);
+    let mut game = game_with(vec![record(&[(34.0, number(0.0), text("c8"))])]);
+    game.2.decors = vec![stone];
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert!(
+        events
+            .0
+            .iter()
+            .any(|event| matches!(event, Event::Trigger(TriggerEvent::ActionError(_, _, 1184))))
+    );
+    let mut game = game_with(vec![record(&[(34.0, number(3.0), text("stone"))])]);
+    let (_, events) = run(&mut game, 0.0);
+    assert!(
+        events
+            .0
+            .iter()
+            .any(|event| matches!(event, Event::Trigger(TriggerEvent::ActionError(_, _, 1145))))
+    );
 }
 
 /// Case 43: the text `"0"` clears the hint; with hints on, a text with a

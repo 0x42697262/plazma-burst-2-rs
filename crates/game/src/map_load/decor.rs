@@ -67,6 +67,10 @@ pub struct DecorRecord {
     /// (`hakase`) copies (spritesheets.js:1095–1099); `None` while
     /// `undefined`.
     pub moved_position: Option<(f64, f64)>,
+    /// `custom_bitmap.userData.$MHIАl`: the custom image a trigger put
+    /// on the bitmap (actions.js:1176, 1196); `None` while `userData` is
+    /// `null` (the loader leaves it so) or holds no image.
+    pub bitmap_image: Option<f64>,
 }
 
 /// Frames whose frame logic defines `on_move`: the ray frames through
@@ -210,7 +214,7 @@ const BACK_MODELS: [&str; 26] = [
 /// The first character of a custom image's model, `c`.
 ///
 /// Original: literal in `$pOрс`, game/scripts/frame2.js:11697–11697
-const CUSTOM_PREFIX: char = 'c';
+pub(crate) const CUSTOM_PREFIX: char = 'c';
 
 /// The label a decoration showing a custom image goes to.
 ///
@@ -333,7 +337,7 @@ pub(crate) fn add_decor(
 
 /// The frame a label names, frame 1 first; `None` for a label the clip
 /// does not have.
-fn frame_of(label: &str) -> Option<usize> {
+pub(crate) fn frame_of(label: &str) -> Option<usize> {
     DECOR_LABELS
         .iter()
         .position(|known| *known == label)
@@ -344,7 +348,7 @@ fn frame_of(label: &str) -> Option<usize> {
 /// (spritesheets.js:859–863) and by the loader (frame2.js:11825–11826):
 /// frame 76's copies the position; the others move display sprites,
 /// which [`MapEvent::DecorMoved`] reports.
-fn move_decor(record: &mut DecorRecord, frame: Option<usize>) {
+pub(crate) fn move_decor(record: &mut DecorRecord, frame: Option<usize>) {
     if frame == Some(COPYING_FRAME) {
         record.moved_position = Some((record.position_horizontal, record.position_vertical));
     }

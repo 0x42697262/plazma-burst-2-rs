@@ -57,4 +57,14 @@ pub enum TriggerEvent {
     /// `$TОIAM(name)` (frame2.js:43689–43716): the voice line of this
     /// sound name, with `nonmute`.
     Voice(String),
+    /// `decors[index].gotoAndStop(label)` (actions.js:1159): the
+    /// decoration's clip shows this frame.
+    DecorFrame(f64, String),
+    /// The bitmap of decoration `index` takes the custom image of this id
+    /// once it is loaded (actions.js:1186–1201).
+    DecorBitmap(f64, f64),
+    /// `SpriteSheets.$сOАMe(decors[index])` (actions.js:1208,
+    /// spritesheets.js:435–455): the cached occlusion radius of the clip,
+    /// its parents and its children is cleared.
+    DecorShapes(f64),
 }
