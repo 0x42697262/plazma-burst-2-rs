@@ -5,3 +5,5 @@
 /node_modules/
 /flash
 /inventory/recordings/pb2ml/*.pb2ml
+/inventory/recordings/pb2ml/*.zip
+/inventory/recordings/pb2ml/maps/
