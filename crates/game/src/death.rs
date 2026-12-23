@@ -70,13 +70,14 @@ pub fn update_death(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     index: f64,
     date_now: f64,
 ) -> Option<()> {
     let mover = character(state, world)?;
     if mover.real_hea <= 0.0 {
         if !mover.dead {
-            die(state, world, level, events, index, date_now)?;
+            die(state, world, level, events, clock, index, date_now)?;
         }
     }
     Some(())
@@ -92,6 +93,7 @@ fn die(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     index: f64,
     date_now: f64,
 ) -> Option<()> {
@@ -126,7 +128,7 @@ fn die(
     mover.stability = -2.0;
     mover.arm1_psi_visible = false;
     mover.arm2_psi_visible = false;
-    run_death_trigger(state, world, level, events, index)
+    run_death_trigger(state, world, level, events, clock, index)
 }
 
 /// The death line, and on the April build three grenades around the
@@ -446,6 +448,7 @@ fn run_death_trigger(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     index: f64,
 ) -> Option<()> {
     let mover = character(state, world)?;
@@ -459,6 +462,7 @@ fn run_death_trigger(
                     world,
                     level,
                     events,
+                    clock: crate::trigger::Clock(clock),
                 },
                 &mover.ondeath,
             )?;

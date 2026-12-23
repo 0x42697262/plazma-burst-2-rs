@@ -126,6 +126,7 @@ impl Session {
                 &mut game.level,
                 &mut events,
                 code,
+                &mut date_now,
             )
         };
         if handled.is_none() {

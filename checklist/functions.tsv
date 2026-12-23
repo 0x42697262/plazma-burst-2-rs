@@ -4,7 +4,7 @@ game/scripts/actions.js	16	13	19	$о1cрI
 game/scripts/actions.js	20	13	23	Number							
 game/scripts/actions.js	25	13	35	$eАеА0			crates/game/src/trigger/target.rs::TargetValue::parse_integer				
 game/scripts/actions.js	37	13	45	$lcAОТ			crates/game/src/trigger/mod.rs::may_set_health				
-game/scripts/actions.js	47	0	6504	$pАTIТ			crates/game/src/trigger/mod.rs::exec_trigger		replay_trigger_runner (8 samples of c41a and c40a played with no input, every global and draw bitwise: cases 0, 25, 26, 28 with the copied character's draws, 32, and 42 with dialog_say's chat lines and text); the other translated cases have no capture		
+game/scripts/actions.js	47	0	6504	$pАTIТ			crates/game/src/trigger/mod.rs::exec_trigger		replay_trigger_runner (8 samples of c41a and c40a played with no input, every global and draw bitwise: cases 0, 25, 26, 28 with the copied character's draws, 32, and 42 with dialog_say's chat lines and text); cases 7, 41 and 47 are pinned on hand-built triggers (trigger_runner); the other translated cases have no capture		
 game/scripts/actions.js	74	11	77	$pАTIТ			crates/game/src/trigger/mod.rs::Runner::push				
 game/scripts/actions.js	1198	0	1203								
 game/scripts/actions.js	2714	39	2720								
@@ -482,8 +482,8 @@ game/scripts/frame2.js	1174	0	1185	encode
 game/scripts/frame2.js	1190	0	1215	$HT1lН	censored	names/map.jsonl automatic	crates/game/src/censor.rs::censored				
 game/scripts/frame2.js	1216	0	1219	$0eoТO							
 game/scripts/frame2.js	1230	0	1252	$оTpТо							
-game/scripts/frame2.js	1253	0	1261	$AMТНI	add_badge	names/map.jsonl automatic					
-game/scripts/frame2.js	1262	0	1283	$роHlс	inc_badge	names/map.jsonl automatic					
+game/scripts/frame2.js	1253	0	1261	$AMТНI	add_badge	names/map.jsonl automatic	crates/game/src/badge.rs::Badges::add_badge				
+game/scripts/frame2.js	1262	0	1283	$роHlс	inc_badge	names/map.jsonl automatic	crates/game/src/badge.rs::inc_badge		trigger_runner a_level_completes and the_game_is_beaten (hand-built triggers): a badge counted, reached at the clock's time and said in the chat		
 game/scripts/frame2.js	1349	0	1368	$еHOоI							
 game/scripts/frame2.js	1370	0	1392	$oIo1Н	mp_s_connect_handler	names/map.jsonl automatic					
 game/scripts/frame2.js	1389	11	1389								
@@ -512,8 +512,8 @@ game/scripts/frame2.js	2325	0	2333	$НoТcН	include_regen_in_hp_limit	names/map
 game/scripts/frame2.js	2335	0	2340	$OIТеМ	allow_extra_bullet_class_sync	names/map.jsonl automatic					
 game/scripts/frame2.js	2444	0	2447								
 game/scripts/frame2.js	2448	0	2450								
-game/scripts/frame2.js	2497	0	2503	$оlleА	add_item_to_hero1	names/map.jsonl automatic					
-game/scripts/frame2.js	2504	0	2510	$OОМHН	add_item_to_hero2	names/map.jsonl automatic					
+game/scripts/frame2.js	2497	0	2503	$оlleА	add_item_to_hero1	names/map.jsonl automatic	crates/game/src/campaign.rs::add_item_to_hero1				
+game/scripts/frame2.js	2504	0	2510	$OОМHН	add_item_to_hero2	names/map.jsonl automatic	crates/game/src/campaign.rs::add_item_to_hero2				
 game/scripts/frame2.js	2511	0	2517	$OpАеM	add_item_to_hero3	names/map.jsonl automatic					
 game/scripts/frame2.js	2518	0	2524	$oIH1H	add_item_to_hero4	names/map.jsonl automatic					
 game/scripts/frame2.js	2648	0	2652	$TlАcо	restore_limb_color	names/map.jsonl automatic					
@@ -722,7 +722,7 @@ game/scripts/frame2.js	18935	0	19040	$0АO0o	trace_line_f_nopushers	names/map.js
 game/scripts/frame2.js	19042	0	19151	$МIMlMО	trace_line_f	names/map.jsonl automatic	crates/game/src/line_trace.rs::trace_line_f				
 game/scripts/frame2.js	19154	0	19241	$OM1МеА	trace_line_no_doors	names/map.jsonl automatic	crates/game/src/trace_no_doors.rs::trace_line_no_doors		replay_load_map (four corner traces per box of the 36 test maps and c24a, through load_map)		
 game/scripts/frame2.js	19245	0	19447	$АОlTО1	trace_ally_line	names/map.jsonl automatic	crates/game/src/line_trace.rs::trace_ally_line				
-game/scripts/frame2.js	19449	0	19466	$cOToA	update_cur_gun	names/map.jsonl automatic					
+game/scripts/frame2.js	19449	0	19466	$cOToA	update_cur_gun	names/map.jsonl automatic	crates/game/src/campaign.rs::update_cur_gun				
 game/scripts/frame2.js	19468	0	19503	$ААHМpc							
 game/scripts/frame2.js	19505	0	19550	$TОpе0р	check_cross	names/map.jsonl automatic	crates/game/src/trace.rs::check_cross				
 game/scripts/frame2.js	19551	0	19569	$AOIoTO	check_cross_simple	names/map.jsonl automatic	crates/game/src/trace.rs::check_cross_simple		replay_check_cross_simple (202 snapshots)		
@@ -854,7 +854,7 @@ game/scripts/frame2.js	43586	8	43599
 game/scripts/frame2.js	43601	8	43615								
 game/scripts/frame2.js	43641	0	43644	$TНoIА	set_hint	names/map.jsonl automatic					
 game/scripts/frame2.js	43646	0	43688	$рITАM	replace_with_variables	names/map.jsonl automatic					
-game/scripts/frame2.js	43689	0	43716	$TОIAM							
+game/scripts/frame2.js	43689	0	43716	$TОIAM			crates/game/src/trigger/messages.rs::dialog_talk				
 game/scripts/frame2.js	43718	0	43767	$оеIТМ	dialog_say	names/map.jsonl automatic	crates/game/src/trigger/messages.rs::dialog_say		replay_trigger_runner (2 samples of c40a: case 42's chat line, counters and text bitwise)		
 game/scripts/frame2.js	43769	0	43777	$eНеlе	reset_vol	names/map.jsonl automatic	crates/game/src/main_timeline/screens.rs::reset_vol				
 game/scripts/frame2.js	43862	0	44121	$НМoОАM	exp_changed	names/map.jsonl automatic					

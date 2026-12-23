@@ -158,11 +158,12 @@ pub(crate) fn cross_walls(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     pass: &mut Pass,
 ) -> Option<bool> {
     if projectile(world, pass.index)?.cclass != LAUNCHED_GRENADE {
         cross_boxes(state, world, pass)?;
-        doors::cross_doors(state, world, level, events, pass)?;
+        doors::cross_doors(state, world, level, events, clock, pass)?;
         return Some(true);
     }
     Some(false)

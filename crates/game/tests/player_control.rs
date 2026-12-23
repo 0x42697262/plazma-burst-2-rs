@@ -105,7 +105,7 @@ fn keys_and_mouse_set_movement_and_aim() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -136,7 +136,7 @@ fn the_movement_keys_are_ignored_in_match_state_two() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -158,7 +158,7 @@ fn a_new_shot_is_announced_and_skips_the_draw() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -178,7 +178,7 @@ fn a_new_shot_is_announced_and_skips_the_draw() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -207,7 +207,7 @@ fn an_enemy_near_the_aim_becomes_the_hunt_with_an_alert() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -241,7 +241,7 @@ fn a_dead_hunt_is_dropped_with_a_cheer() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -271,7 +271,7 @@ fn a_hunt_out_of_range_is_reported() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())

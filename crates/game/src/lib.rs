@@ -263,6 +263,12 @@ pub mod chat_message;
 pub mod censor;
 
 #[cfg(feature = "physics")]
+pub mod badge;
+
+#[cfg(feature = "physics")]
+pub mod campaign;
+
+#[cfg(feature = "physics")]
 pub mod flakes;
 
 #[cfg(feature = "physics")]

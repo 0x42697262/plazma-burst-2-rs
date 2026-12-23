@@ -65,7 +65,14 @@ fn a_far_door_steps_toward_its_target_and_wakes_near_atoms() {
     world.atoms.atim = vec![ScriptValue::Number(7.0), ScriptValue::Number(7.0)];
     let mut events = Events::default();
     assert_eq!(
-        door_logic(&mut state, &mut world, &mut level, &mut events, TIME),
+        door_logic(
+            &mut state,
+            &mut world,
+            &mut level,
+            &mut events,
+            &|| 0.0,
+            TIME
+        ),
         Some(())
     );
     assert_eq!(state.xx2, js_sqrt(30.0 * 30.0 + 40.0 * 40.0));
@@ -120,7 +127,14 @@ fn a_near_door_stops_on_its_target_with_its_sound() {
     }];
     let mut events = Events::default();
     assert_eq!(
-        door_logic(&mut state, &mut world, &mut level, &mut events, TIME),
+        door_logic(
+            &mut state,
+            &mut world,
+            &mut level,
+            &mut events,
+            &|| 0.0,
+            TIME
+        ),
         Some(())
     );
     let door = &state.doors[0];
@@ -146,7 +160,14 @@ fn a_muted_or_hidden_door_stops_silently() {
     level.doors[0].vis = false;
     let mut events = Events::default();
     assert_eq!(
-        door_logic(&mut state, &mut world, &mut level, &mut events, TIME),
+        door_logic(
+            &mut state,
+            &mut world,
+            &mut level,
+            &mut events,
+            &|| 0.0,
+            TIME
+        ),
         Some(())
     );
     assert!(events.0.is_empty());
@@ -185,7 +206,14 @@ fn a_trigger_under_a_stopped_door_runs() {
     }];
     let mut events = Events::default();
     assert_eq!(
-        door_logic(&mut state, &mut world, &mut level, &mut events, TIME),
+        door_logic(
+            &mut state,
+            &mut world,
+            &mut level,
+            &mut events,
+            &|| 0.0,
+            TIME
+        ),
         Some(())
     );
     assert_eq!(level.doors[0].maxspeed, 7.5);
@@ -218,7 +246,14 @@ fn a_missing_trigger_is_reported() {
     }];
     let mut events = Events::default();
     assert_eq!(
-        door_logic(&mut state, &mut world, &mut level, &mut events, TIME),
+        door_logic(
+            &mut state,
+            &mut world,
+            &mut level,
+            &mut events,
+            &|| 0.0,
+            TIME
+        ),
         Some(())
     );
     assert!(
@@ -241,12 +276,26 @@ fn attachments_of_a_moving_door_are_not_translated() {
     }];
     let mut events = Events::default();
     assert_eq!(
-        door_logic(&mut state, &mut world, &mut level, &mut events, TIME),
+        door_logic(
+            &mut state,
+            &mut world,
+            &mut level,
+            &mut events,
+            &|| 0.0,
+            TIME
+        ),
         None
     );
     state.doors[0].moving = false;
     assert_eq!(
-        door_logic(&mut state, &mut world, &mut level, &mut events, TIME),
+        door_logic(
+            &mut state,
+            &mut world,
+            &mut level,
+            &mut events,
+            &|| 0.0,
+            TIME
+        ),
         Some(())
     );
 }

@@ -1640,6 +1640,7 @@ fn replay_timers() -> ReplayResult<()> {
             &mut replayed.world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut replayed.events,
+            &|| 0.0,
             &mut replayed.locals,
         )
     })?;

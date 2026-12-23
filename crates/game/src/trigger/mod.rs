@@ -34,12 +34,15 @@ mod case_lines;
 mod characters;
 mod decors;
 mod doors;
+mod level_end;
 mod messages;
 mod pushers;
 mod settings;
 mod spawn;
 mod switches;
 mod target;
+
+pub(crate) use crate::trigger::messages::dialog_say;
 
 /// The globals an action reads and writes.
 #[derive(Debug)]
@@ -52,6 +55,27 @@ pub struct Game<'call> {
     pub level: &'call mut Level,
     /// Calls across the simulation boundary.
     pub events: &'call mut Events,
+    /// `getTimer()`, which an action reads where it asks the time.
+    pub clock: Clock<'call>,
+}
+
+/// The game's clock, `getTimer()`, in milliseconds.
+pub struct Clock<'call>(pub &'call dyn Fn() -> f64);
+
+impl core::fmt::Debug for Clock<'_> {
+    fn fmt(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        formatter.write_str("Clock")
+    }
+}
+
+/// Run `body` with `clock` as one shared `getTimer()`, which the trigger
+/// runner reads through [`Clock`].
+pub(crate) fn shared_clock<Output>(
+    clock: &mut (impl FnMut() -> f64 + ?Sized),
+    body: impl FnOnce(&dyn Fn() -> f64) -> Output,
+) -> Output {
+    let shared = core::cell::RefCell::new(clock);
+    body(&|| (shared.borrow_mut())())
 }
 
 /// The action being run: `triggers[a]` and its position `$рМHо`.
@@ -313,8 +337,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// 14, 23, 29, 32, 33, 48 ([`crate::trigger::characters`]); 5, 39, 40, 45
 /// ([`crate::trigger::settings`]); 19, 20, 21, 22, 25, 26, 27, 44, 46
 /// 99 ([`crate::trigger::switches`]); 35, 36, 37, 38
-/// ([`crate::trigger::pushers`]); 9, 42, 43
+/// ([`crate::trigger::pushers`]); 9, 41, 42, 43
 /// ([`crate::trigger::messages`]); 28, 53 ([`crate::trigger::spawn`]);
+/// 7, 47 ([`crate::trigger::level_end`]);
 /// 8, 17, the conversions alone.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:137–138 and 6450–6456
@@ -332,6 +357,7 @@ fn run_action(game: &mut Game, runner: &mut Runner, action: Action, kind: f64) -
         5 => settings::set_gravity(game, action),
         6 => characters::damage_in_region(game, action),
         8 | 17 => switches::convert_targets(game, action, case),
+        7 => level_end::complete_level(game, action),
         9 => messages::fail_mission(game, action),
         14 => characters::teleport(game, action),
         18 => doors::center_region(game, action),
@@ -354,11 +380,13 @@ fn run_action(game: &mut Game, runner: &mut Runner, action: Action, kind: f64) -
         38 => pushers::set_push_damage(game, action),
         39 => settings::set_frame_rate(game, action),
         40 => settings::set_casual_mode(game, action),
+        41 => messages::talk(game, action),
         42 => messages::say(game, action),
         43 => messages::hint(game, action),
         44 => switches::restart_timer(game, action),
         45 => settings::set_auto_revive(game, action),
         46 => switches::set_timer_calls(game, action),
+        47 => level_end::beat_game(game),
         48 => characters::scale_health(game, action),
         99 => switches::call_trigger(game, runner, action),
         _ => untranslated(game, case, kind),

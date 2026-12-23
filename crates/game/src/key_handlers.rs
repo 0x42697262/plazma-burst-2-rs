@@ -92,7 +92,9 @@ pub fn key_down(
         .map(|(_, trigger)| *trigger);
     if !start.mp_chat_input {
         if let Some(trigger) = bound {
-            run_bound_trigger(state, world, level, events, trigger)?;
+            crate::trigger::shared_clock(clock, |now| {
+                run_bound_trigger(state, world, level, events, now, trigger)
+            })?;
         }
     }
     if code == 65 || code == 37 {
@@ -533,6 +535,7 @@ fn run_bound_trigger(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     trigger: f64,
 ) -> Option<()> {
     crate::trigger::exec_trigger(
@@ -541,6 +544,7 @@ fn run_bound_trigger(
             world,
             level,
             events,
+            clock: crate::trigger::Clock(clock),
         },
         &crate::region::UseTarget::Index(trigger),
     )?;
@@ -561,6 +565,7 @@ pub fn key_up(
     level: &mut Level,
     events: &mut Events,
     code: u32,
+    clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     let is_gaming = crate::main_timeline::FrameLabel::from_frame(state.main_timeline_frame)
         == Some(crate::main_timeline::FrameLabel::Gaming);
@@ -575,7 +580,9 @@ pub fn key_up(
         .map(|(_, trigger)| *trigger);
     if !start.mp_chat_input {
         if let Some(trigger) = bound {
-            run_bound_trigger(state, world, level, events, trigger)?;
+            crate::trigger::shared_clock(clock, |now| {
+                run_bound_trigger(state, world, level, events, now, trigger)
+            })?;
         }
     }
     if code == 65 || code == 37 {

@@ -124,7 +124,7 @@ fn run(state: &mut State, world: &mut World, date_now: f64) -> (Option<()>, Vec<
         world,
         &mut pb2_game::map_load::level::Level::default(),
         &mut events,
-        date_now,
+        &|| date_now,
         date_now,
     );
     (result, without_appearance(events.0))

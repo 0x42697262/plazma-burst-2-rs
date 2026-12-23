@@ -1021,6 +1021,7 @@ fn replay_update_death() -> ReplayResult<()> {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
+            &|| date_now,
             player_index,
             date_now,
         );
@@ -2430,6 +2431,7 @@ fn replay_update_fire() -> ReplayResult<()> {
             world,
             &mut pb2_game::map_load::level::Level::default(),
             events,
+            &|| now,
             index,
             now,
         )
@@ -3707,7 +3709,7 @@ fn replay_world_sample(
                 &mut world,
                 &mut pb2_game::map_load::level::Level::default(),
                 &mut events,
-                date_now,
+                &|| date_now,
                 tick_time,
             )
         }

@@ -332,6 +332,7 @@ fn a_remote_shot_with_a_fresh_correction_throws() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
+            &|| 1500.0,
             0.0,
             1500.0
         ),

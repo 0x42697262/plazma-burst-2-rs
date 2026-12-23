@@ -262,6 +262,7 @@ fn timers_count_down_their_calls() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
+            &|| 0.0,
             &mut locals,
         )
         .is_some()
@@ -277,6 +278,7 @@ fn timers_count_down_their_calls() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
+            &|| 0.0,
             &mut locals,
         )
         .is_some()
@@ -301,6 +303,7 @@ fn timers_count_down_their_calls() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
+            &|| 0.0,
             &mut locals,
         )
         .is_some()

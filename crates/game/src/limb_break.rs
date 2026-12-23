@@ -235,7 +235,7 @@ const TEAM_IS_NOT_A_CHARACTER: bool = true;
 /// # Quirk
 /// Every statement after the unconditional `return` at frame2.js:44149
 /// (44153–44212) never runs.
-fn exp_task(events: &mut Events, _task: f64) {
+pub(crate) fn exp_task(events: &mut Events, _task: f64) {
     events.debug_trace(EXP_TASKS_DISABLED);
 }
 

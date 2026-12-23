@@ -200,9 +200,10 @@ pub fn player_logic(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
     tick_time: f64,
 ) -> Option<()> {
+    let date_now = clock();
     let mut frame = Frame::new();
     frame.player_index = 0.0;
     while frame.player_index < state.playerstotal {
@@ -212,6 +213,7 @@ pub fn player_logic(
                 world,
                 level,
                 events,
+                clock,
                 &mut frame,
                 (date_now, tick_time),
             )?;
@@ -229,12 +231,13 @@ fn update_player(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     frame: &mut Frame,
     clocks: (f64, f64),
 ) -> Option<()> {
     regenerate(state, world, events, frame)?;
     if is_in_view(state, world, frame)? {
-        update_visible_player(state, world, level, events, frame, clocks)
+        update_visible_player(state, world, level, events, clock, frame, clocks)
     } else {
         hide_player(world, frame)
     }
@@ -397,6 +400,7 @@ fn update_visible_player(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     frame: &mut Frame,
     clocks: (f64, f64),
 ) -> Option<()> {
@@ -409,7 +413,7 @@ fn update_visible_player(
         verify_atoms(state, world, CHECKPOINT_AFTER)?;
     }
     if character(state, world)?.hea > 0.0 {
-        use_regions(state, world, level, events, frame)?;
+        use_regions(state, world, level, events, clock, frame)?;
         if frame.player_index == state.mp_myid && !state.mp_half_bot {
             if !state.mp_spectator {
                 control_local_player(state, world, events)?;
@@ -428,12 +432,28 @@ fn update_visible_player(
     if state.mp_mode {
         verify_atoms(state, world, CHECKPOINT_CONTROLLED)?;
     }
-    update_death(state, world, level, events, frame.player_index, date_now)?;
+    update_death(
+        state,
+        world,
+        level,
+        events,
+        clock,
+        frame.player_index,
+        date_now,
+    )?;
     if state.mp_mode {
         verify_atoms(state, world, CHECKPOINT_AFTER_DEATH)?;
     }
     if prepare_shot(state, world, events, frame.player_index, date_now)? {
-        update_fire(state, world, level, events, frame.player_index, date_now)?;
+        update_fire(
+            state,
+            world,
+            level,
+            events,
+            clock,
+            frame.player_index,
+            date_now,
+        )?;
     }
     update_surroundings(
         state,
@@ -669,6 +689,7 @@ fn use_regions(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     frame: &Frame,
 ) -> Option<()> {
     state.i2 = 0.0;
@@ -676,7 +697,7 @@ fn use_regions(
         let place = region(world, state.i2)?;
         let mover = character(state, world)?;
         if place.use_on != 0.0 && is_inside(mover, place) && is_region_used(state, world, frame)? {
-            use_region(state, world, level, events, frame)?;
+            use_region(state, world, level, events, clock, frame)?;
         }
         state.i2 += 1.0;
     }
@@ -778,6 +799,7 @@ fn use_region(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     frame: &Frame,
 ) -> Option<()> {
     if region(world, state.i2)?.use_on == 7.0 {
@@ -817,7 +839,7 @@ fn use_region(
             {
                 events.send_exec_trigger(place.use_target.clone(), state.i2);
             }
-            start_target(state, world, level, events, frame, &place)?;
+            start_target(state, world, level, events, clock, frame, &place)?;
             if is_button {
                 if place.has_button {
                     let button_frame = if trigger(world, &place.use_target)?.is_callable() {
@@ -848,6 +870,7 @@ fn start_target(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     frame: &Frame,
     place: &Region,
 ) -> Option<()> {
@@ -875,6 +898,7 @@ fn start_target(
             world,
             level,
             events,
+            clock: crate::trigger::Clock(clock),
         },
         &target,
     )?;

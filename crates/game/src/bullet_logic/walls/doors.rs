@@ -54,6 +54,7 @@ pub(crate) fn cross_doors(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     pass: &mut Pass,
 ) -> Option<()> {
     let mut door_index = 0.0;
@@ -67,7 +68,7 @@ pub(crate) fn cross_doors(
                 if js_min(start_horizontal, end_horizontal) <= left + width {
                     if js_max(start_vertical, end_vertical) >= top {
                         if js_min(start_vertical, end_vertical) <= top + height {
-                            cross_door_sides(state, world, level, events, pass, door_index)?;
+                            cross_door_sides(state, world, level, events, clock, pass, door_index)?;
                         }
                     }
                 }
@@ -106,6 +107,7 @@ fn cross_door_sides(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     pass: &mut Pass,
     door_index: f64,
 ) -> Option<()> {
@@ -142,7 +144,9 @@ fn cross_door_sides(
                             if top + CROSSING_TOLERANCE + height >= crossing_vertical {
                                 if pass.side != INSIDE {
                                     if is_nearer(state, world, pass)? {
-                                        hit_door(state, world, level, events, pass, door_index)?;
+                                        hit_door(
+                                            state, world, level, events, clock, pass, door_index,
+                                        )?;
                                     }
                                 }
                             }
@@ -168,6 +172,7 @@ fn hit_door(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     pass: &mut Pass,
     door_index: f64,
 ) -> Option<()> {
@@ -186,6 +191,7 @@ fn hit_door(
                     world,
                     level,
                     events,
+                    clock: crate::trigger::Clock(clock),
                 },
                 &UseTarget::Index(onshot),
             )?;

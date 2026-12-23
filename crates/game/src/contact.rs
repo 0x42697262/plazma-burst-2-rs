@@ -122,6 +122,10 @@ pub enum Sound {
     BodyFall,
     /// Sound class `chat` (`$AAHoАc`), game/scripts/sounds.js:8.
     Chat,
+    /// Sound class `badge_earned` (`$cМосТ`), game/scripts/sounds.js:9.
+    BadgeEarned,
+    /// Sound class `mission_done` (`$eIрoс`), game/scripts/sounds.js:11.
+    MissionDone,
     /// Sound class `hint_appear` (`$ТТе0HТ`), game/scripts/sounds.js:19.
     HintAppear,
     /// Sound class `hint_disappear` (`$HoНAрI`), sounds.js:20.
@@ -578,6 +582,11 @@ pub enum Event {
     ChatBox(f64, alloc::string::String, f64),
     /// `trace(text)`: debug output.
     Trace(alloc::string::String),
+    /// `save_game()` (`$IеOАT`, frame2.js:3434–3598): every saved
+    /// setting is written to the browser's storage. It writes no global
+    /// the simulation reads unless the storage fails, where it sets
+    /// `last_error` and shows a screen.
+    SaveGame,
     /// `$сМTОс0(mens[i])` (frame2.js:16955–17035) of this character
     /// index: a copy of its clip stays behind and fades; display only.
     CopyCharacterClip(f64),
@@ -1336,6 +1345,10 @@ pub struct State {
     pub pres_bottom: bool,
     /// Some side was pressed against.
     pub pres_ok: bool,
+    /// The badge globals (frame2.js:1287–1325).
+    pub badges: crate::badge::Badges,
+    /// The campaign globals (frame2.js:1289, 2371–2397, 2485–2486).
+    pub campaign: crate::campaign::Campaign,
     /// The setting `censoreship` (`$OOсlM`, Flash `CENSORESHIP`): the chat
     /// hides [`State::bad_words`]; `false` where it is declared
     /// (frame2.js:2414), set by the menu (frame18.js:887–888).

@@ -54,6 +54,11 @@ pub enum TriggerEvent {
     /// `$TОIAM(name)` (frame2.js:43689–43716): the voice line of this
     /// sound name, with `nonmute`.
     Voice(String),
+    /// `$OcОAp(regions[index], state)` (frame2.js:37847–37857): the
+    /// button clip of this region index restarts its animation in this
+    /// state, at frame 1 for state 1 and 31 otherwise; only the button
+    /// animation (frame2.js:28274–28305), a display step, reads it.
+    RegionButton(f64, f64),
     /// `decors[index].gotoAndStop(label)` (actions.js:1159): the
     /// decoration's clip shows this frame.
     DecorFrame(f64, String),

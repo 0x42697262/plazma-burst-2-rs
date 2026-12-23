@@ -185,7 +185,9 @@ fn update_gun(
         think_now(script, gun_mut(world, index)?, events, speed);
     }
     if !gun(world, index)?.ready {
-        reload(state, world, level, events, locals, index)?;
+        crate::trigger::shared_clock(clock, |now| {
+            reload(state, world, level, events, now, locals, index)
+        })?;
     }
     let current = gun(world, index)?;
     if current.ready {
@@ -236,6 +238,7 @@ fn reload(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     locals: &mut FrameLocals,
     index: f64,
 ) -> Option<()> {
@@ -276,6 +279,7 @@ fn reload(
                                 world,
                                 level,
                                 events,
+                                clock: crate::trigger::Clock(clock),
                             },
                             &onreload,
                         )?;

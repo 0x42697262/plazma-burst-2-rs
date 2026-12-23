@@ -93,6 +93,7 @@ pub fn update_fire(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     player_index: f64,
     date_now: f64,
 ) -> Option<()> {
@@ -100,7 +101,7 @@ pub fn update_fire(
     if mover.act_fire && mover.wep_pause <= 0.0 {
         let is_unarmed = mover.curwea == NO_GUN;
         if !is_unarmed {
-            fire_gun(state, world, level, events, player_index, date_now)?;
+            fire_gun(state, world, level, events, clock, player_index, date_now)?;
         }
         let mover = character(state, world)?;
         if is_unarmed && mover.incar == -1.0 {
@@ -146,6 +147,7 @@ fn fire_gun(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     player_index: f64,
     date_now: f64,
 ) -> Option<()> {
@@ -173,6 +175,7 @@ fn fire_gun(
                             world,
                             level,
                             events,
+                            clock,
                             (player_index, weapon),
                             date_now,
                         )?;
@@ -199,6 +202,7 @@ fn shoot(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     owners: (f64, usize),
     date_now: f64,
 ) -> Option<()> {
@@ -223,6 +227,7 @@ fn shoot(
                     world,
                     level,
                     events,
+                    clock: crate::trigger::Clock(clock),
                 },
                 &onshot,
             )?;

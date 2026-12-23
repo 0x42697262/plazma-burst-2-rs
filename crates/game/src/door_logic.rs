@@ -98,6 +98,7 @@ pub fn door_logic(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     time: f64,
 ) -> Option<()> {
     let mut index = 0.0;
@@ -146,6 +147,7 @@ pub fn door_logic(
                                                     world,
                                                     level,
                                                     events,
+                                                    clock: crate::trigger::Clock(clock),
                                                 },
                                                 &target,
                                             )?;

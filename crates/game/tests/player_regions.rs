@@ -126,7 +126,7 @@ fn a_region_starts_its_timer() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -157,7 +157,7 @@ fn missing_timer_throws_while_e_is_undefined() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         None
@@ -178,7 +178,7 @@ fn feet_must_be_41_units_inside() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -208,7 +208,7 @@ fn a_button_needs_the_use_key_and_sounds_and_shows_its_state() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -228,7 +228,7 @@ fn a_button_needs_the_use_key_and_sounds_and_shows_its_state() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -265,7 +265,7 @@ fn an_unresolved_target_throws_at_its_trigger() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         None
@@ -287,7 +287,7 @@ fn a_disabled_trigger_runs_nothing() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -315,7 +315,7 @@ fn rule_seven_counts_the_team_inside() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -339,7 +339,7 @@ fn rule_seven_counts_the_team_inside() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())

@@ -116,6 +116,7 @@ fn apply(game: &mut Game, input: Input, clock: &mut impl FnMut() -> f64) -> Resu
                 &mut game.level,
                 &mut events,
                 code,
+                clock,
             )
             .ok_or_else(|| key_stop(&events, code))
         }

@@ -118,9 +118,18 @@ fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32
             if pb2_game::frame::update_atom_path_cache(state, world, clock()).is_none() {
                 return ("update_atom_path_cache", 18019);
             }
-            if pb2_game::door_logic::door_logic(state, world, level, &mut events, frame_time)
-                .is_none()
-            {
+            let doors = {
+                let shared_clock = RefCell::new(&mut *clock);
+                pb2_game::door_logic::door_logic(
+                    state,
+                    world,
+                    level,
+                    &mut events,
+                    &|| (shared_clock.borrow_mut())(),
+                    frame_time,
+                )
+            };
+            if doors.is_none() {
                 return ("door_logic", 28196);
             }
             if pb2_game::bullet_logic::bullet_logic(
@@ -135,17 +144,18 @@ fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32
             {
                 return ("bullet_logic", 28390);
             }
-            let now = clock();
-            if pb2_game::player_logic::player_logic(
-                state,
-                world,
-                level,
-                &mut events,
-                now,
-                frame_time,
-            )
-            .is_none()
-            {
+            let players = {
+                let shared_clock = RefCell::new(&mut *clock);
+                pb2_game::player_logic::player_logic(
+                    state,
+                    world,
+                    level,
+                    &mut events,
+                    &|| (shared_clock.borrow_mut())(),
+                    frame_time,
+                )
+            };
+            if players.is_none() {
                 return ("player_logic", 33269);
             }
             if pb2_game::flakes::think_of_flakes(state, &world.water).is_none() {
@@ -230,7 +240,18 @@ fn locate_systems(
     {
         return Some(("update_guns", 40525));
     }
-    if pb2_game::timer_loop::update_timers(state, world, level, &mut events, locals).is_none() {
+    let timers = {
+        let shared_clock = RefCell::new(&mut *clock);
+        pb2_game::timer_loop::update_timers(
+            state,
+            world,
+            level,
+            &mut events,
+            &|| (shared_clock.borrow_mut())(),
+            locals,
+        )
+    };
+    if timers.is_none() {
         return Some(("update_timers", 41073));
     }
     if pb2_game::barrel_loop::update_barrels(state, world, &mut events, locals, frame_time)

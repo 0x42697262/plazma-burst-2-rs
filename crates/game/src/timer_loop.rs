@@ -33,6 +33,7 @@ pub fn update_timers(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
+    clock: &dyn Fn() -> f64,
     locals: &mut FrameLocals,
 ) -> Option<()> {
     if state.debug_mode {
@@ -65,6 +66,7 @@ pub fn update_timers(
                                 world,
                                 level,
                                 events,
+                                clock: crate::trigger::Clock(clock),
                             },
                             &target,
                         )?;

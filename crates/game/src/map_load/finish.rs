@@ -126,7 +126,9 @@ pub(crate) fn start_level(
         if state.mp_mode {
             apply_match(state, world, input)?;
         }
-        run_start_triggers(state, world, level, events)?;
+        crate::trigger::shared_clock(date_now, |now| {
+            run_start_triggers(state, world, level, events, now)
+        })?;
         stop_address::set(&mut level.stop_address, 20.0);
         stop_address::note("L-map 20");
         events.push(MapEvent::Simulation(Event::GcTime));
@@ -237,6 +239,7 @@ fn run_start_triggers(
     world: &mut World,
     level: &mut Level,
     events: &mut Vec<MapEvent>,
+    clock: &dyn Fn() -> f64,
 ) -> Result<(), LoadError> {
     let mut index = 0.0;
     while index < level.triggerstotal {
@@ -251,6 +254,7 @@ fn run_start_triggers(
                     world,
                     level,
                     events: &mut fired,
+                    clock: crate::trigger::Clock(clock),
                 },
                 &crate::region::UseTarget::Index(index),
             );

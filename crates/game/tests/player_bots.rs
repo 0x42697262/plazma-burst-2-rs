@@ -98,7 +98,7 @@ fn a_bot_spots_an_enemy_ahead_and_jumps_a_gap() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -131,7 +131,7 @@ fn a_turret_is_not_controlled() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -157,7 +157,7 @@ fn a_missing_draw_stops_the_bot() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         None
@@ -191,7 +191,7 @@ fn a_bot_jumps_a_bullet_and_hunts_the_shooter() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())

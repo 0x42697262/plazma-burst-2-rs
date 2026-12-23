@@ -38,13 +38,27 @@ pub(crate) fn first_none(game: &mut Game, input: FrameInput, clock_value: f64) -
         if pb2_game::frame::update_atom_path_cache(state, world, clock()).is_none() {
             return "update_atom_path_cache";
         }
-        if pb2_game::door_logic::door_logic(state, world, level, &mut events, frame_time).is_none()
+        if pb2_game::door_logic::door_logic(
+            state,
+            world,
+            level,
+            &mut events,
+            &|| clock_value,
+            frame_time,
+        )
+        .is_none()
         {
             return "door_logic";
         }
-        let now = clock();
-        if pb2_game::player_logic::player_logic(state, world, level, &mut events, now, frame_time)
-            .is_none()
+        if pb2_game::player_logic::player_logic(
+            state,
+            world,
+            level,
+            &mut events,
+            &|| clock_value,
+            frame_time,
+        )
+        .is_none()
         {
             return "player_logic";
         }
@@ -88,8 +102,15 @@ pub(crate) fn first_none(game: &mut Game, input: FrameInput, clock_value: f64) -
         {
             return "update_guns";
         }
-        if pb2_game::timer_loop::update_timers(state, world, level, &mut events, &mut locals)
-            .is_none()
+        if pb2_game::timer_loop::update_timers(
+            state,
+            world,
+            level,
+            &mut events,
+            &|| clock_value,
+            &mut locals,
+        )
+        .is_none()
         {
             return "update_timers";
         }

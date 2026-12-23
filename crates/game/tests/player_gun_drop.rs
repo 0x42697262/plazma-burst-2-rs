@@ -104,7 +104,7 @@ fn the_drop_key_throws_the_gun_along_the_aim() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            2500.0,
+            &|| 2500.0,
             2500.0
         ),
         Some(())
@@ -164,7 +164,7 @@ fn cut_arms_drop_the_gun_without_a_throw() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -193,7 +193,7 @@ fn an_unknown_mc2_throws_before_the_drop() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         None
@@ -216,7 +216,7 @@ fn a_teammate_in_mc2_needs_the_gun_to_be_held_by_the_local_player() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            0.0,
+            &|| 0.0,
             0.0
         ),
         Some(())
@@ -237,7 +237,7 @@ fn the_sword_recovers_and_an_announced_shot_fires() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            2000.0,
+            &|| 2000.0,
             2000.0
         ),
         Some(())
@@ -253,7 +253,7 @@ fn the_sword_recovers_and_an_announced_shot_fires() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            2200.0,
+            &|| 2200.0,
             2200.0
         ),
         Some(())

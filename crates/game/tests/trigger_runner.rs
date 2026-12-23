@@ -4,13 +4,13 @@
 //! reads them (game/scripts/actions.js). No capture records the runner;
 //! these pin the statements read from the source.
 use pb2_game::atom::World;
-use pb2_game::contact::{Event, Events, State};
+use pb2_game::contact::{Event, Events, LevelEnd, Sound, State};
 use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::decor::DecorRecord;
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Region, Timer, Trigger, UseTarget};
 use pb2_game::trigger::events::TriggerEvent;
-use pb2_game::trigger::{Game, exec_trigger};
+use pb2_game::trigger::{Clock, Game, exec_trigger};
 
 /// A number target.
 fn number(value: f64) -> ActionTarget {
@@ -75,6 +75,7 @@ fn run(game: &mut (State, World, Level), index: f64) -> (Option<bool>, Events) {
             world,
             level,
             events: &mut events,
+            clock: Clock(&|| 0.0),
         },
         &UseTarget::Index(index),
     );
@@ -269,4 +270,149 @@ fn a_hint_takes_the_level_variables() {
     game.0.hint.current_hint = "old".to_owned();
     run(&mut game, 0.0);
     assert_eq!(game.0.hint.current_hint, "");
+}
+
+/// Run trigger `index` with the clock at `time`.
+fn run_at(game: &mut (State, World, Level), index: f64, time: f64) -> (Option<bool>, Events) {
+    let (state, world, level) = game;
+    let mut events = Events::default();
+    let ran = exec_trigger(
+        &mut Game {
+            state,
+            world,
+            level,
+            events: &mut events,
+            clock: Clock(&|| time),
+        },
+        &UseTarget::Index(index),
+    );
+    (ran, events)
+}
+
+/// A campaign level that goes on, with the statistics of a level played:
+/// 10 shots, 50 damage taken, `eliminated` kills, 2 headshots and 200
+/// damage made.
+fn level_in_play(eliminated: f64, kind: f64) -> (State, World, Level) {
+    let mut game = game_with(vec![record(&[(kind, number(1.0), text("c5a"))])]);
+    let state = &mut game.0;
+    state.level_end_force = LevelEnd::Continue;
+    state.campaign.cmpg_this_level = 3.0;
+    state.campaign.levels_passed = 3.0;
+    state.campaign.award = true;
+    state.fun_spent_bullets = 10.0;
+    state.fun_damage_taken = 50.0;
+    state.fun_eliminated = eliminated;
+    state.fun_headshots_made = 2.0;
+    state.fun_damage_made = 200.0;
+    state.sound_mix.nonmute = true;
+    state.main_timeline.level_start.badges_enabled = true;
+    game
+}
+
+/// Case 7 (actions.js:244–384): the level is passed and gives
+/// `ceil((kills*8+headshots)+(made/taken)*80)` money, 354 here; the next
+/// level is chosen, the level completes and the death screen starts to
+/// fade in. Without a kill the badge "Pass a mission without kills" is
+/// reached at the clock's time and said in the chat, 300 more is given
+/// and the money stops at 500.
+#[test]
+fn a_level_completes() {
+    let mut game = level_in_play(4.0, 7.0);
+    let (ran, events) = run_at(&mut game, 0.0, 1234.0);
+    assert_eq!(ran, Some(true));
+    let state = &game.0;
+    assert_eq!(state.campaign.levels_passed.to_bits(), 4.0_f64.to_bits());
+    assert_eq!(state.campaign.level_pointer.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(state.campaign.cmpg_this_level.to_bits(), 4.0_f64.to_bits());
+    assert_eq!(state.campaign.cmpg_money.to_bits(), 354.0_f64.to_bits());
+    assert_eq!(state.level_end_force, LevelEnd::Complete);
+    assert!(state.darkness_visible);
+    assert_eq!(state.darkness_alpha.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(state.frame_rate.mp_fps.to_bits(), 1.0_f64.to_bits());
+    assert!(events.0.contains(&Event::SaveGame));
+    assert!(events.0.contains(&Event::PlaySoundFull(Sound::MissionDone)));
+    assert_eq!(state.respawn.last_badge.to_bits(), 0.0_f64.to_bits());
+
+    let mut game = level_in_play(0.0, 7.0);
+    let (ran, events) = run_at(&mut game, 0.0, 1234.0);
+    assert_eq!(ran, Some(true));
+    let state = &game.0;
+    assert_eq!(state.campaign.cmpg_money.to_bits(), 500.0_f64.to_bits());
+    assert_eq!(
+        state.badges.badge_stat.get(10).map(|count| count.to_bits()),
+        Some(1.0_f64.to_bits())
+    );
+    assert_eq!(state.badges.badge_reached.get(10), Some(&true));
+    assert_eq!(state.respawn.last_badge.to_bits(), 1234.0_f64.to_bits());
+    let said = events.0.iter().any(|event| {
+        matches!(event, Event::ChatLineText(_, text)
+            if text.contains("Achievement unlocked ''Pass a mission without kills''"))
+    });
+    assert!(said);
+
+    let mut game = level_in_play(4.0, 7.0);
+    game.0.level_end_force = LevelEnd::Failed;
+    run_at(&mut game, 0.0, 1234.0);
+    assert_eq!(game.0.campaign.levels_passed.to_bits(), 3.0_f64.to_bits());
+}
+
+/// Case 47 (actions.js:1354–1384): the game is beaten: the credits come,
+/// the badges of beating it above Easy and of every level count, and the
+/// level is passed with 10000 money.
+#[test]
+fn the_game_is_beaten() {
+    let mut game = level_in_play(4.0, 47.0);
+    let (ran, events) = run_at(&mut game, 0.0, 99.0);
+    assert_eq!(ran, Some(true));
+    let state = &game.0;
+    assert_eq!(state.level_end_force, LevelEnd::Credits);
+    assert!(state.campaign.game_beaten);
+    assert_eq!(state.badges.badge_reached.get(13), Some(&true));
+    assert_eq!(state.badges.badge_reached.get(11), Some(&true));
+    assert_eq!(state.badges.badge_reached.get(14), Some(&false));
+    assert_eq!(state.campaign.levels_passed.to_bits(), 4.0_f64.to_bits());
+    assert_eq!(state.campaign.cmpg_money.to_bits(), 10000.0_f64.to_bits());
+    assert_eq!(state.campaign.cmpg_this_level.to_bits(), 4.0_f64.to_bits());
+    assert_eq!(state.respawn.last_badge.to_bits(), 99.0_f64.to_bits());
+    assert!(events.0.contains(&Event::SaveGame));
+}
+
+/// Case 41 (actions.js:1293–1316): the voice line plays; on level 41 the
+/// line `t_switch2` lights the switch region nearest the local player,
+/// and without a switch region it throws into the runner's `catch`.
+#[test]
+fn a_voice_lights_the_nearest_switch() {
+    let mut game = game_with(vec![record(&[(41.0, text("t_switch2"), number(0.0))])]);
+    game.0.sound_mix.nonmute = true;
+    game.0.campaign.cmpg_this_level = 40.0;
+    game.0.playerstotal = 1.0;
+    game.1.mens = vec![pb2_game::contact::Player::default()];
+    game.1.regions = [500.0, 100.0, -50.0]
+        .iter()
+        .map(|horizontal| Region {
+            position_horizontal: *horizontal,
+            use_on: 1.0,
+            ..Region::default()
+        })
+        .collect();
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert!(
+        events
+            .0
+            .contains(&Event::Trigger(TriggerEvent::Voice("t_switch2".to_owned())))
+    );
+    assert!(
+        events
+            .0
+            .contains(&Event::Trigger(TriggerEvent::RegionButton(2.0, 3.0)))
+    );
+    game.1.regions.clear();
+    let (_, events) = run(&mut game, 0.0);
+    assert!(
+        !events
+            .0
+            .iter()
+            .any(|event| matches!(event, Event::Trigger(TriggerEvent::RegionButton(..))))
+    );
 }

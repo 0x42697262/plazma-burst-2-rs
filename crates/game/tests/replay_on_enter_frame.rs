@@ -322,12 +322,14 @@ fn replay_trigger_sample(sample: &Value) -> ReplayResult<Outcome> {
         _ => UseTarget::Index(number(first)?),
     };
     let mut events = Events::default();
+    let clock_value = number(field(sample, "clock")?)?;
     let returned = pb2_game::trigger::exec_trigger(
         &mut pb2_game::trigger::Game {
             state: &mut game.state,
             world: &mut game.world,
             level: &mut game.level,
             events: &mut events,
+            clock: pb2_game::trigger::Clock(&|| clock_value),
         },
         &target,
     );
