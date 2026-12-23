@@ -456,7 +456,7 @@
     "function_checked": "replay_load_map (37 maps at frame2.js:13145: surf_lnk, surf_lnk_to and i7, through load_map)"
   },
   "frame2.js:38276:0": {
-    "function_checked": "replay_on_enter_frame (93 whole-frame samples of 8 scenes, every global and draw bitwise, none excluded)"
+    "function_checked": "replay_on_enter_frame (120 whole-frame samples of 10 scenes, every global and draw bitwise, none excluded)"
   },
   "frame18.js:11:0": {
     "translated": "crates/game/src/main_timeline/start_game/mod.rs::start_game"
@@ -475,5 +475,11 @@
   },
   "frame2.js:33002:0": {
     "function_checked": "replay_on_enter_frame (93 whole-frame samples with live blood, blood sprite and spark clips, their totalFrames checked against the sprite sheets); V8 coverage of the 7 target/frame-whole/20-full captures: 59 of 135 lines ran, the frame step and end release (33010-33030), blood drop flight (33052-33076) and sprite drops stopping and fading on boxes (33193-33223) (tools/oracle/function-coverage.ts frame2.js 33002 33267)"
+  },
+  "frame2.js:28196:0": {
+    "function_checked": "replay_on_enter_frame (11 whole-frame samples of the door scene, maps/test/door.xml: the door steps, wakes and pushes the barrel and the player, stops with its sound and tests the region of use rule 5; both copies of the door checked to agree); V8 coverage of target/frame-whole-door-snow/20-full/door: 39 of 40 lines ran, all but the trigger call 28238, which needs a region with a trigger and the untranslated trigger runner $pАTIТ (tools/oracle/function-coverage.ts frame2.js 28196 28272)"
+  },
+  "frame2.js:5848:0": {
+    "function_checked": "replay_on_enter_frame (16 whole-frame samples of the snow scene, maps/test/snow.xml: 300 flakes falling, wrapping and fading while the player falls and walks); V8 coverage of target/frame-whole-door-snow/20-full/snow: 57 of 58 lines ran, all but 5898, a flake brought back to the top that lands under a box (tools/oracle/function-coverage.ts frame2.js 5848 5981)"
   }
 }
