@@ -128,10 +128,11 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     Ok(Outcome::Failed(found.join("\n    ")))
 }
 
-/// Every complete sample passes bit for bit: 93 samples of
+/// Every complete sample passes bit for bit: 120 samples of
 /// `target/frame-whole-probe` (floor), `target/frame-whole` (barrel,
-/// death, floor, gun, walk) and `target/frame-whole-tracked` (bot,
-/// fire), which replaces the bot and fire captures of
+/// death, floor, gun, walk), `target/frame-whole-door-snow` (door,
+/// snow: a moving door and 300 flakes) and `target/frame-whole-tracked`
+/// (bot, fire), which replaces the bot and fire captures of
 /// `target/frame-whole`: those were sampled before the sampler read the
 /// projectiles' tracked `x`, `y`, `nx` and `ny` (replay-values.ts prints
 /// each superseded capture). No sample is excluded; a skipped one is

@@ -616,7 +616,10 @@ const getterLines = new Set([40525]);
 // scene recaptured into target/frame-whole-tracked replaces its older
 // capture (supersededWhole).
 const trackedWholeRoot = "target/frame-whole-tracked";
-const localRoots = wholeFrame ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot]
+// The door and snow scenes (maps/test/README.md), captured later into
+// target/frame-whole-door-snow, run door_logic and think_of_flakes.
+const localRoots = wholeFrame
+  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow"]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]
   : wholeLines.has(line) ? ["target/scenes-frame-whole"]

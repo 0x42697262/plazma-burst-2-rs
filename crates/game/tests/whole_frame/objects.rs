@@ -1,5 +1,5 @@
 //! The lists of objects of the whole frame: characters, guns, vehicles,
-//! projectiles, barrels and doors, each element's modeled properties by
+//! and projectiles, each element's modeled properties by
 //! recorded name, and the clips and other objects this crate keeps in its
 //! state.
 
@@ -8,7 +8,7 @@ use crate::whole_frame::values::{
     ReplayResult, Slot, dump_slot_over, field, flag, hex, is_undefined, list, load_slot, number,
     object, script_json, script_value,
 };
-use pb2_game::atom::{AtomPosition, Barrel, Projectile, Vehicle};
+use pb2_game::atom::{AtomPosition, Projectile, Vehicle};
 use pb2_game::atom_hash::AtomHashCell;
 use pb2_game::atom_life::PositionCorrection;
 use pb2_game::contact::{Events, LevelEnd, Player, State, StrValue};
@@ -17,7 +17,6 @@ use pb2_game::heal::KeptHealth;
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::InterpolationSample;
 use pb2_game::map_load::character::CharacterRecord;
-use pb2_game::spatial::Door;
 use pb2_game::var_change_cache::{CachedValue, ClipPlacement};
 use serde_json::{Map, Value, json};
 
@@ -303,46 +302,6 @@ fn projectile_slot<'target>(bullet: &'target mut Projectile, key: &str) -> Optio
     })
 }
 
-/// The modeled properties of a barrel.
-fn barrel_slot<'target>(barrel: &'target mut Barrel, key: &str) -> Option<Slot<'target>> {
-    Some(match key {
-        "visible" => Slot::Flag(&mut barrel.visible),
-        "master" => Slot::Number(&mut barrel.master),
-        "rotation" => Slot::Number(&mut barrel.rotation),
-        "ch_cross2" => Slot::Number(&mut barrel.ch_cross2),
-        "b_left_top" => Slot::Number(&mut barrel.b_left_top),
-        "b_left_bottom" => Slot::Number(&mut barrel.b_left_bottom),
-        "b_right_bottom" => Slot::Number(&mut barrel.b_right_bottom),
-        "b_right_top" => Slot::Number(&mut barrel.b_right_top),
-        "b_left1" => Slot::Number(&mut barrel.b_left1),
-        "b_right1" => Slot::Number(&mut barrel.b_right1),
-        "b_left2" => Slot::Number(&mut barrel.b_left2),
-        "b_right2" => Slot::Number(&mut barrel.b_right2),
-        "ch_left" => Slot::Number(&mut barrel.ch_left),
-        "ch_right" => Slot::Number(&mut barrel.ch_right),
-        "ch_cross1" => Slot::Number(&mut barrel.ch_cross1),
-        "dist" => Slot::Number(&mut barrel.dist),
-        "hea" => Slot::Number(&mut barrel.hea),
-        "position_horizontal" => Slot::Number(&mut barrel.position_horizontal),
-        "position_vertical" => Slot::Number(&mut barrel.position_vertical),
-        _ => return None,
-    })
-}
-
-/// The modeled properties of a door.
-fn door_slot<'target>(door: &'target mut Door, key: &str) -> Option<Slot<'target>> {
-    Some(match key {
-        "w" => Slot::Number(&mut door.width),
-        "h" => Slot::Number(&mut door.height),
-        "moving" => Slot::Flag(&mut door.moving),
-        "position_horizontal" => Slot::Number(&mut door.position_horizontal),
-        "position_vertical" => Slot::Number(&mut door.position_vertical),
-        "tox" => Slot::Number(&mut door.tox),
-        "toy" => Slot::Number(&mut door.toy),
-        _ => return None,
-    })
-}
-
 /// An element's modeled properties loaded from its recorded object.
 fn load_element<Item: Default>(recorded: &Value, modeled: Modeled<Item>) -> ReplayResult<Item> {
     let mut item = Item::default();
@@ -394,12 +353,15 @@ fn dump_element<Item>(
 }
 
 /// A list of objects loaded element by element.
-fn load_elements<Item: Default>(value: &Value, modeled: Modeled<Item>) -> ReplayResult<Vec<Item>> {
+pub(crate) fn load_elements<Item: Default>(
+    value: &Value,
+    modeled: Modeled<Item>,
+) -> ReplayResult<Vec<Item>> {
     list(value, |element| load_element(element, modeled))
 }
 
 /// A list after the frame, element by element.
-fn dump_elements<Item>(
+pub(crate) fn dump_elements<Item>(
     items: &mut [Item],
     before: &Value,
     after: &Value,
@@ -777,8 +739,10 @@ pub(crate) fn load_object_global(
         }
         "vehicles" => world.vehicles = load_elements(value, vehicle_slot)?,
         "puls" => world.puls = load_optional_elements(value, projectile_slot)?,
-        "barrels" => world.barrels = load_elements(value, barrel_slot)?,
-        "doors" => game.state.doors = load_elements(value, door_slot)?,
+        "barrels" => crate::whole_frame::barrels::load_barrels(world, value)?,
+        "doors" => crate::whole_frame::doors::load_doors(game, value)?,
+        "regions" => crate::whole_frame::doors::load_regions(game, value)?,
+        "flakes" => crate::whole_frame::flakes::load_flakes(game, value)?,
         "custom_songs" => {
             if !value.as_array().ok_or("custom_songs")?.is_empty() {
                 return Err("recorded custom songs are not loaded yet".into());
@@ -980,8 +944,10 @@ pub(crate) fn dump_object_global(
         "guns" => dump_elements(&mut world.guns, before, after, gun_slot)?,
         "vehicles" => dump_elements(&mut world.vehicles, before, after, vehicle_slot)?,
         "puls" => dump_optional_elements(&mut world.puls, before, after, projectile_slot)?,
-        "barrels" => dump_elements(&mut world.barrels, before, after, barrel_slot)?,
-        "doors" => dump_elements(&mut game.state.doors, before, after, door_slot)?,
+        "barrels" => crate::whole_frame::barrels::dump_barrels(world, before, after)?,
+        "doors" => crate::whole_frame::doors::dump_doors(game, before, after)?,
+        "regions" => crate::whole_frame::doors::dump_regions(game, before, after)?,
+        "flakes" => crate::whole_frame::flakes::dump_flakes(game, before, after)?,
         "vc_cache" => Value::Array(
             game.state
                 .vc_cache

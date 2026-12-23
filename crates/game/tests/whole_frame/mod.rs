@@ -8,10 +8,13 @@
 //! model keeps its recorded value, so a change the original makes to it
 //! fails the comparison.
 
+mod barrels;
 mod bullet;
 mod chat;
 pub(crate) mod display;
+mod doors;
 pub(crate) mod effects;
+mod flakes;
 mod globals;
 pub(crate) mod locate;
 mod objects;

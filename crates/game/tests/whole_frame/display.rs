@@ -28,8 +28,10 @@ const CHARACTER_PARTS: [&str; 11] = [
 /// Take the expected value of every display field an event of the frame
 /// writes: the layers' position from [`Event::PlaceLayers`], a clip's
 /// `interpolation_data` whose newest sample has the time of an
-/// interpolation event, a character's parts after its redraw, a
-/// vehicle's visibility from [`Event::VehicleVisible`], `LAST_ERROR`
+/// interpolation event, a surface link's position from
+/// [`Event::PlaceSurfaceLink`], a character's parts after its redraw, a
+/// vehicle's visibility from [`Event::VehicleVisible`], a barrel's
+/// frame from [`Event::BarrelFrame`], `LAST_ERROR`
 /// (`last_error`) from [`Event::LastError`] and the layers' child counts
 /// ([`count_children`]).
 pub(crate) fn apply_display(
@@ -62,6 +64,11 @@ pub(crate) fn apply_display(
                 redrawn.push(character);
             }
             Event::AnimateSkin(character, _) => redrawn.push(character),
+            Event::PlaceSurfaceLink(link, horizontal, vertical, time) => {
+                times.push(time);
+                place_surface_link(actual, link, horizontal, vertical);
+            }
+            Event::BarrelFrame(barrel, frame, _) => show_barrel_frame(actual, barrel, frame),
             Event::VehicleVisible(vehicle, shown) => show_vehicle(actual, vehicle, shown),
             Event::LastError(text) => {
                 if let Some(fields) = actual.as_object_mut() {
@@ -110,6 +117,40 @@ fn show_vehicle(actual: &mut Value, vehicle: f64, shown: bool) {
             fields.insert(key.to_owned(), Value::Bool(shown));
         }
     }
+}
+
+/// `barrels[i].gotoAndPlay(frame)` or `gotoAndStop(frame)`: the clip's
+/// `currentFrame` becomes the frame within 1 and `totalFrames`
+/// (game/scripts/flash.js:993–1015).
+fn show_barrel_frame(actual: &mut Value, barrel: f64, frame: f64) {
+    let fields = pb2_game::atom::slot(barrel)
+        .and_then(|position| actual.get_mut("barrels")?.get_mut(position))
+        .and_then(Value::as_object_mut);
+    let Some(fields) = fields else {
+        return;
+    };
+    let total = fields
+        .get("total_frames")
+        .and_then(Value::as_str)
+        .and_then(|text| u64::from_str_radix(text, 16).ok())
+        .map(f64::from_bits);
+    let Some(total) = total else {
+        return;
+    };
+    let shown = frame.min(total).max(1.0);
+    fields.insert("current_frame".to_owned(), hex(shown));
+}
+
+/// `surf_lnk[i].x` and `.y` at its door's position (frame2.js:38749–38750).
+fn place_surface_link(actual: &mut Value, link: f64, horizontal: f64, vertical: f64) {
+    let fields = pb2_game::atom::slot(link)
+        .and_then(|position| actual.get_mut("surf_lnk")?.get_mut(position))
+        .and_then(Value::as_object_mut);
+    let Some(fields) = fields else {
+        return;
+    };
+    fields.insert("position_horizontal".to_owned(), hex(horizontal));
+    fields.insert("position_vertical".to_owned(), hex(vertical));
 }
 
 /// The bits of an index as a number.
