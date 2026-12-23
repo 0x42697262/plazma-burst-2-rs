@@ -3,6 +3,12 @@ import assert from "node:assert/strict";
 import {
   EVENT_TAG,
   FIELD,
+  INPUT_TAG,
+  START_KIND,
+  TARGET,
+  type InputEntry,
+  type StartState,
+  type StreamEntry,
   PREAMBLE_FRAME,
   ROLE,
   STOCK,
@@ -132,7 +138,7 @@ function parts(): RecordingParts {
 
 test("a written recording reads back", () => {
   const recording = readRecording(writeRecording(parts()));
-  assert.equal(recording.version, 2);
+  assert.equal(recording.version, 3);
   assert.equal(recording.header?.mapId, "c2a");
   assert.deepEqual(recording.replay?.firstRandoms, [0.25, 0.5]);
   assert.deepEqual(recording.strings, ["gun_rifle"]);
@@ -174,7 +180,7 @@ test("a cut last chunk and unknown chunks are left out", () => {
   assert.equal(recording.truncated, true);
   assert.equal(recording.frames.length, 2);
   assert.throws(() => readRecording(new TextEncoder().encode("PB2MX\u0002")), /Not a/u);
-  assert.throws(() => readRecording(Uint8Array.from([80, 66, 50, 77, 76, 3])), /format 3/u);
+  assert.throws(() => readRecording(Uint8Array.from([80, 66, 50, 77, 76, 4])), /format 4/u);
 });
 
 test("the plan splits the stream by frame and counts the random calls", () => {
@@ -328,4 +334,118 @@ test("a replay names the page state the recording does not hold", () => {
   assert.match(missing[1] ?? "", /--save fresh/u);
   assert.deepEqual(missingPageState({ difficulty: "normal", save: "fresh" }), []);
   assert.match(missingPageState({ difficulty: "brutal", save: {} })[0] ?? "", /unknown difficulty/u);
+});
+
+/** A START chunk as the version 3 recorder writes it. */
+const startOf = (fields: Partial<StartState> = {}): StartState => ({
+  kind: START_KIND.levelStart,
+  pageFrame: 4047,
+  randomCalls: 42,
+  dateReads: 3,
+  performanceReads: 2,
+  streamBytes: 30,
+  difficulty: 2,
+  multiplayer: false,
+  mapHash: Uint8Array.from({ length: 32 }, (_, index) => index),
+  mapBytes: 10702,
+  gameSettings: '{"LOW_HPS":false,"fpsChoice":2,"lowPhysics":true}',
+  view: { innerWidth: 1836, innerHeight: 1046, pixelRatio: 1.25, canvasWidth: 1836, canvasHeight: 918, canvasLeft: 0, canvasTop: 64, canvasScale: 1 },
+  pointerLock: TARGET.none,
+  gamePointerX: 424.69873366013076,
+  gamePointerY: 219.68103213507626,
+  storage: [
+    { name: "plazma_burst2", flags: 1, bytes: 30, text: '{"plays":3,"first_login_proof":"x"}' },
+    { name: "pb2dev_kv", flags: 2, bytes: 4635, text: "" },
+  ],
+  ...fields,
+});
+
+const input = (fields: Partial<InputEntry> & { tag: number }): StreamEntry => ({
+  kind: "input",
+  input: { flags: 0, target: TARGET.body, ...fields },
+});
+
+/** Every kind of version 3 input entry, with whole, float32 and double coordinates. */
+const v3Inputs = (): StreamEntry[] => [
+  input({ tag: INPUT_TAG.view, target: TARGET.window, innerWidth: 1836, innerHeight: 1046, pixelRatio: 1.25, clientWidth: 1836, clientHeight: 1046, scrollX: 0, scrollY: 0 }),
+  input({ tag: INPUT_TAG.keyDown, code: "KeyD", key: "d", keyCode: 68, which: 68, location: 0, repeat: false, composing: false }),
+  input({ tag: INPUT_TAG.keyUp, flags: 1 | 32, code: "KeyF", key: "F", keyCode: 70, which: 70, location: 1, repeat: true, composing: false }),
+  input({ tag: INPUT_TAG.pointerMove, button: -1, buttons: 0, clientX: 1069, clientY: 486, pageX: 1069, pageY: 486, movementX: 0, movementY: 0 }),
+  input({ tag: INPUT_TAG.pointerMove, button: -1, buttons: 1, clientX: 1069.5999755859375, clientY: 486.20001220703125, pageX: 1069.5999755859375, pageY: 486.20001220703125, movementX: 0.6, movementY: -1 }),
+  input({ tag: INPUT_TAG.mouseDown, target: TARGET.canvas, button: 2, buttons: 2, clientX: 0.1 + 0.2, clientY: 3, pageX: 10.5, pageY: 3, movementX: 0, movementY: 0 }),
+  input({ tag: INPUT_TAG.wheel, button: 0, buttons: 0, clientX: 4, clientY: 5, pageX: 4, pageY: 5, movementX: 0, movementY: 0, deltaMode: 0, deltaX: 0, deltaY: -100, deltaZ: 0 }),
+  input({ tag: INPUT_TAG.blur, target: TARGET.window }),
+  input({ tag: INPUT_TAG.visibility, target: TARGET.document, state: 1 }),
+  input({ tag: INPUT_TAG.pointerLock, target: TARGET.document, lockTarget: TARGET.none }),
+  input({ tag: INPUT_TAG.input, target: TARGET.textField, flags: 64, value: "" }),
+  { kind: "input", input: { tag: INPUT_TAG.gamePointer, flags: 0, target: TARGET.none, x: 424.69873366013076, y: 219.68103213507626 } },
+  { kind: "input", input: { tag: INPUT_TAG.gamePointer, flags: 0, target: TARGET.none, x: 424.69873366013076, y: 300 } },
+];
+
+/** The two-frame recording as version 3: inputs, repeated and coarse clock values, START and the REPLAY additions. */
+function partsV3(): RecordingParts {
+  const written = parts();
+  if (written.replay)
+    written.replay = {
+      ...written.replay,
+      stock: 1 << STOCK.binds,
+      features: "console_core,movelog",
+      capabilities: "movelog.record,movelog.replay",
+      settingOwners: "",
+      binds: "shift+f=tp",
+    };
+  const preamble = written.chunks[0];
+  if (preamble?.kind === "stream")
+    preamble.entries.push(
+      { kind: "performance", value: 1234.5000000000002 },
+      { kind: "performance", value: 1234.5000000000002 },
+      { kind: "performance", value: 1234.5000000000002 },
+      { kind: "performance", value: 1250.0000000000005 },
+      ...v3Inputs(),
+    );
+  written.chunks.splice(1, 0, { kind: "start", start: startOf() });
+  return written;
+}
+
+test("version 3 reads back: inputs, clock forms, START and the REPLAY additions", () => {
+  const recording = readRecording(writeRecording(partsV3()));
+  assert.equal(recording.version, 3);
+  assert.deepEqual(recording.start, startOf());
+  assert.equal(recording.replay?.binds, "shift+f=tp");
+  assert.equal(recording.replay?.capabilities, "movelog.record,movelog.replay");
+  const entries = recording.streams[0]?.entries ?? [];
+  assert.deepEqual(entries.slice(6, 10), [
+    { kind: "performance", value: 1234.5000000000002 },
+    { kind: "performance", value: 1234.5000000000002 },
+    { kind: "performance", value: 1234.5000000000002 },
+    { kind: "performance", value: 1250.0000000000005 },
+  ]);
+  assert.deepEqual(entries.slice(10), v3Inputs());
+  assert.deepEqual(readRecording(writeRecording(recordingParts(recording))).start, recording.start);
+  assert.deepEqual(readRecording(writeRecording(recordingParts(recording))).streams, recording.streams);
+  const old = parts();
+  old.version = 2;
+  const version2 = readRecording(writeRecording(old));
+  assert.equal(version2.version, 2);
+  assert.equal(version2.start, null);
+  assert.equal(version2.replay?.features, undefined);
+  assert.throws(() => writeRecording({ ...partsV3(), version: 2 }), /version 3/u);
+});
+
+test("version 3 stores coarse and repeated clock values compactly", () => {
+  const unit = 2 ** -42;
+  const coarse = Array.from({ length: 100 }, (_, index): StreamEntry => ({ kind: "performance", value: (10001 + index) / 10 + unit * (index % 3) }));
+  assert.ok(coarse.some((entry) => entry.kind === "performance" && Math.round(entry.value * 1000) / 1000 !== entry.value));
+  const size = (version: number) => {
+    const written = parts();
+    written.version = version;
+    const preamble = written.chunks[0];
+    if (preamble?.kind === "stream") preamble.entries = coarse;
+    return writeRecording(written).length;
+  };
+  assert.ok(size(3) + 300 < size(2), size(3) + " against " + size(2));
+  const written = parts();
+  const preamble = written.chunks[0];
+  if (preamble?.kind === "stream") preamble.entries = coarse;
+  assert.deepEqual(readRecording(writeRecording(written)).streams[0]?.entries, coarse);
 });

@@ -1,13 +1,25 @@
 /**
- * Reader and writer of a `.pb2ml` replay recording, format version 2: a
- * player's game recorded frame by frame with the random seed, every clock
- * read, random call, received message and console command of the page.
+ * Reader and writer of a `.pb2ml` replay recording, format versions 1 to
+ * 3: a player's game recorded frame by frame with the random seed, every
+ * clock read, random call, received message and console command of the
+ * page, and in version 3 every input event the page received and the
+ * state at the recording's start.
  *
  * The file is little-endian: the magic `PB2ML`, a version byte, then
  * chunks of `[type u8, length u32, payload]`. A chunk of an unknown type is
  * skipped by its length; a last chunk cut short ends the file. The chunk
- * types are HEADER 1, STRING 2, PLAYER 3, FRAME 4, EVENT 5, REPLAY 6 and
- * STREAM 7. Version 1 files have no REPLAY or STREAM chunk.
+ * types are HEADER 1, STRING 2, PLAYER 3, FRAME 4, EVENT 5, REPLAY 6,
+ * STREAM 7 and START 8. Version 1 files have no REPLAY or STREAM chunk;
+ * version 2 files have no START chunk, no input entries and a shorter
+ * REPLAY chunk.
+ *
+ * Version 3 adds to the stream: tagged entries (kind 7) whose tag 0 is a
+ * console command and every other tag an input event (key, pointer, mouse
+ * button, wheel, focus, visibility, pointer lock, view size, the game's
+ * pointer, text input); `performance.now` values in 100 µs steps with
+ * float noise, and runs of a repeated `performance.now` value. Input
+ * numbers are "exact": a varint head, then a whole change from a base, a
+ * float32 bit-pattern change from a base, or an f64.
  *
  * The writer exists for tests and for recordings the oracle makes of its
  * own runs; it writes every record as a keyframe-free change list the
@@ -15,7 +27,7 @@
  */
 
 export const MAGIC = "PB2ML";
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 3;
 const MAGIC_BYTES = 5;
 const FILE_START_BYTES = MAGIC_BYTES + 1;
 const CHUNK_HEAD_BYTES = 5;
@@ -28,6 +40,7 @@ export const CHUNK = Object.freeze({
   event: 5,
   replay: 6,
   stream: 7,
+  start: 8,
 });
 
 /** Record field bits of the change mask. */
@@ -60,7 +73,7 @@ export const EVENT_TAG = Object.freeze({
   command: 8,
 });
 export const ROLE = Object.freeze({ player: 0, spectator: 1, singleplayer: 2 });
-export const STOCK = Object.freeze({ hooks: 0, mods: 1, settings: 2, taskGuard: 3 });
+export const STOCK = Object.freeze({ hooks: 0, mods: 1, settings: 2, taskGuard: 3, binds: 4 });
 export const FRAME_FLAG = Object.freeze({ lowPhysics: 0 });
 export const STREAM_KIND = Object.freeze({
   sameDate: 0,
@@ -70,8 +83,73 @@ export const STREAM_KIND = Object.freeze({
   toolRandom: 4,
   message: 5,
   performanceMicros: 6,
-  command: 7,
+  tagged: 7,
 });
+/** The tags of tagged stream entries: 0 a console command, every other an input event (version 3). */
+export const INPUT_TAG = Object.freeze({
+  command: 0,
+  keyDown: 1,
+  keyUp: 2,
+  pointerMove: 3,
+  mouseDown: 4,
+  mouseUp: 5,
+  click: 6,
+  contextMenu: 7,
+  wheel: 8,
+  focus: 9,
+  blur: 10,
+  visibility: 11,
+  pointerLock: 12,
+  view: 13,
+  gamePointer: 14,
+  mouseOver: 15,
+  mouseOut: 16,
+  input: 17,
+});
+/** The DOM event type of each input tag. View entries come from `load` and `resize`. */
+export const INPUT_EVENT_TYPE: Readonly<Record<number, string>> = Object.freeze({
+  [INPUT_TAG.keyDown]: "keydown",
+  [INPUT_TAG.keyUp]: "keyup",
+  [INPUT_TAG.pointerMove]: "pointermove",
+  [INPUT_TAG.mouseDown]: "mousedown",
+  [INPUT_TAG.mouseUp]: "mouseup",
+  [INPUT_TAG.click]: "click",
+  [INPUT_TAG.contextMenu]: "contextmenu",
+  [INPUT_TAG.wheel]: "wheel",
+  [INPUT_TAG.focus]: "focus",
+  [INPUT_TAG.blur]: "blur",
+  [INPUT_TAG.visibility]: "visibilitychange",
+  [INPUT_TAG.pointerLock]: "pointerlockchange",
+  [INPUT_TAG.view]: "resize",
+  [INPUT_TAG.mouseOver]: "mouseover",
+  [INPUT_TAG.mouseOut]: "mouseout",
+  [INPUT_TAG.input]: "input",
+});
+/** Bits of an input entry's flags byte. */
+export const INPUT_FLAG = Object.freeze({ shift: 0, ctrl: 1, alt: 2, meta: 3, synthetic: 4, appTook: 5, redacted: 6 });
+/** An input entry's target kinds. */
+export const TARGET = Object.freeze({ window: 0, document: 1, body: 2, canvas: 3, textField: 4, element: 5, app: 6, none: 7 });
+/** START kinds: the recording began at a level start, or in the middle of a level. */
+export const START_KIND = Object.freeze({ levelStart: 0, midLevel: 1 });
+/** START difficulties, 0 when the recorder could not tell. */
+export const DIFFICULTY = Object.freeze({ unknown: 0, easy: 1, normal: 2, hard: 3, impossible: 4 });
+/** Bits of a START storage item's flags. */
+export const STORAGE_FLAG = Object.freeze({ redacted: 0, notStored: 1 });
+const PERFORMANCE_FORM = Object.freeze({ raw: 0, coarse: 1, repeatOffset: 1 });
+const COARSE_STEPS_PER_MS = 10;
+const NUMBER_FORM = Object.freeze({ whole: 0, single: 1, double: 3 });
+const NUMBER_FORM_STEP = 2;
+const NUMBER_FORM_SINGLE_STEP = 4;
+const EXACT_WHOLE_MAX = 2 ** 50;
+const DOUBLE_MANTISSA_BITS = 52;
+const DOUBLE_EXPONENT_SHIFT = 4;
+const DOUBLE_EXPONENT_MASK = 0x7ff;
+const DOUBLE_EXPONENT_BIAS = 1023;
+const KEY_LOCATION_MASK = 0b11;
+const KEY_EVENT_BIT = Object.freeze({ repeat: 2, composing: 3 });
+const MOUSE_BIT = Object.freeze({ page: 0, movement: 1 });
+const SHA256_BYTES = 32;
+const VIEW_NUMBERS = 7;
 /** The frame number of the stream from page load to the recording's start. */
 export const PREAMBLE_FRAME = 0xffffffff;
 const STREAM_RESTART_BIT = 0;
@@ -115,6 +193,94 @@ export type ReplayHeader = {
   complete: boolean;
   stock: number;
   settings: string;
+  /** Version 3: the features that were on, ids joined by `,`; empty before. */
+  features?: string;
+  /** Version 3: the capabilities that were on, ids joined by `,`. */
+  capabilities?: string;
+  /** Version 3: `key=owner` for each setting, joined by `; `. */
+  settingOwners?: string;
+  /** Version 3: the console key binds, `key=command` joined by `; `. */
+  binds?: string;
+};
+
+/** The view at a START: the window, pixel ratio and the game canvas's size, offset and scale. */
+export type StartView = {
+  innerWidth: number;
+  innerHeight: number;
+  pixelRatio: number;
+  canvasWidth: number;
+  canvasHeight: number;
+  canvasLeft: number;
+  canvasTop: number;
+  canvasScale: number;
+};
+
+/** A `localStorage` item at a START; `text` is empty when not kept (flag bit 1). */
+export type StoredItem = { name: string; flags: number; bytes: number; text: string };
+
+/** The START chunk (version 3): the state at the recording's first frame. */
+export type StartState = {
+  kind: number;
+  pageFrame: number;
+  randomCalls: number;
+  dateReads: number;
+  performanceReads: number;
+  streamBytes: number;
+  difficulty: number;
+  multiplayer: boolean;
+  mapHash: Uint8Array;
+  mapBytes: number;
+  /** JSON of the game's settings globals, keys sorted. */
+  gameSettings: string;
+  view: StartView;
+  pointerLock: number;
+  gamePointerX: number;
+  gamePointerY: number;
+  storage: StoredItem[];
+};
+
+/**
+ * An input event of the stream (version 3), as the page received it. The
+ * fields present depend on the tag: keys carry `code` to `composing`,
+ * mouse events `button` to `movementY` (a wheel also the deltas), a
+ * view its sizes, the game pointer `x` and `y` only (its `flags` and
+ * `target` are 0).
+ */
+export type InputEntry = {
+  tag: number;
+  flags: number;
+  target: number;
+  code?: string;
+  key?: string;
+  keyCode?: number;
+  which?: number;
+  location?: number;
+  repeat?: boolean;
+  composing?: boolean;
+  button?: number;
+  buttons?: number;
+  clientX?: number;
+  clientY?: number;
+  pageX?: number;
+  pageY?: number;
+  movementX?: number;
+  movementY?: number;
+  deltaMode?: number;
+  deltaX?: number;
+  deltaY?: number;
+  deltaZ?: number;
+  state?: number;
+  lockTarget?: number;
+  innerWidth?: number;
+  innerHeight?: number;
+  pixelRatio?: number;
+  clientWidth?: number;
+  clientHeight?: number;
+  scrollX?: number;
+  scrollY?: number;
+  value?: string;
+  x?: number;
+  y?: number;
 };
 
 /**
@@ -158,7 +324,8 @@ export type StreamEntry =
   | { kind: "random"; count: number }
   | { kind: "toolRandom"; count: number }
   | { kind: "message"; connection: number; text: string }
-  | { kind: "command"; text: string };
+  | { kind: "command"; text: string }
+  | { kind: "input"; input: InputEntry };
 
 /**
  * A STREAM chunk. `afterSample` is true for a chunk that comes after its
@@ -185,6 +352,8 @@ export type Recording = {
   frames: Frame[];
   events: RecordedEvent[];
   streams: StreamChunk[];
+  /** The START chunk (version 3), or null. */
+  start: StartState | null;
   /** A last chunk was cut short and left out. */
   truncated: boolean;
 };
@@ -259,6 +428,23 @@ class Reader {
   string() {
     return new TextDecoder("utf-8", { fatal: true }).decode(this.bytes(this.u16()));
   }
+  /** Version 3 `text`: a varint byte length, then UTF-8. */
+  text() {
+    return new TextDecoder().decode(this.bytes(this.varint()));
+  }
+  /** Version 3 `long string`: a u32 byte length, then UTF-8. */
+  longString() {
+    return new TextDecoder().decode(this.bytes(this.u32()));
+  }
+  /** Version 3 `exact`: a double read back bit for bit, as a change from `base`. */
+  exact(base = 0) {
+    const head = this.varint();
+    if (head % NUMBER_FORM_STEP === NUMBER_FORM.whole) return base + unzigzag(head / NUMBER_FORM_STEP);
+    if (head % NUMBER_FORM_SINGLE_STEP === NUMBER_FORM.single)
+      return singleOf(singleBits(base) + unzigzag((head - NUMBER_FORM.single) / NUMBER_FORM_SINGLE_STEP));
+    if (head === NUMBER_FORM.double) return this.f64();
+    throw Error("Unknown number form " + head);
+  }
   varint() {
     let value = 0;
     let scale = 1;
@@ -281,6 +467,39 @@ export const zigzag = (value: number) => {
   return -value * 2 - 1;
 };
 
+const singleView = new DataView(new ArrayBuffer(4));
+function singleBits(value: number) {
+  singleView.setFloat32(0, value);
+  return singleView.getUint32(0);
+}
+function singleOf(bits: number) {
+  singleView.setUint32(0, bits >>> 0);
+  return singleView.getFloat32(0);
+}
+const isSingle = (value: number) => Object.is(Math.fround(value), value);
+
+const exponentView = new DataView(new ArrayBuffer(8));
+/** The unit in the last place of `value`: 2^(exponent − 52). */
+function ulpOf(value: number) {
+  exponentView.setFloat64(0, value);
+  const exponent = ((exponentView.getUint16(0) >>> DOUBLE_EXPONENT_SHIFT) & DOUBLE_EXPONENT_MASK) - DOUBLE_EXPONENT_BIAS;
+  return 2 ** (exponent - DOUBLE_MANTISSA_BITS);
+}
+const coarseValueOf = (tenths: number, steps: number) => {
+  const coarse = tenths / COARSE_STEPS_PER_MS;
+  return coarse + steps * ulpOf(coarse);
+};
+/** A `performance.now` value as 100 µs steps plus float noise, or null when it is not one. */
+function coarseFormOf(value: number) {
+  const tenths = Math.round(value * COARSE_STEPS_PER_MS);
+  const coarse = tenths / COARSE_STEPS_PER_MS;
+  if (!Number.isSafeInteger(tenths) || coarse === 0) return null;
+  const unit = ulpOf(coarse);
+  const steps = (value - coarse) / unit;
+  if (Number.isSafeInteger(steps) && coarse + steps * unit === value) return { tenths, steps };
+  return null;
+}
+
 function readHeader(reader: Reader): Header {
   return {
     gameBuild: reader.string(),
@@ -295,12 +514,12 @@ function readHeader(reader: Reader): Header {
   };
 }
 
-function readReplay(reader: Reader): ReplayHeader {
+function readReplay(reader: Reader, version: number): ReplayHeader {
   const seed = reader.u32();
   const count = reader.u8();
   const firstRandoms: number[] = [];
   for (let index = 0; index < count; index++) firstRandoms.push(reader.f64());
-  return {
+  const replay: ReplayHeader = {
     seed,
     firstRandoms,
     randomCallsBefore: reader.f64(),
@@ -308,10 +527,180 @@ function readReplay(reader: Reader): ReplayHeader {
     stock: reader.u8(),
     settings: reader.string(),
   };
+  if (version < 3) return replay;
+  return {
+    ...replay,
+    features: reader.longString(),
+    capabilities: reader.longString(),
+    settingOwners: reader.longString(),
+    binds: reader.longString(),
+  };
 }
 
-/** The last `Date.now` and `performance.now` (in µs) values of the stream. */
-type StreamState = { lastDate: number; lastMicros: number };
+function readStart(reader: Reader): StartState {
+  const kind = reader.u8();
+  const pageFrame = reader.u32();
+  const randomCalls = reader.f64();
+  const dateReads = reader.f64();
+  const performanceReads = reader.f64();
+  const streamBytes = reader.f64();
+  const difficulty = reader.u8();
+  const multiplayer = reader.u8() === 1;
+  const mapHash = reader.bytes(SHA256_BYTES);
+  const mapBytes = reader.u32();
+  const gameSettings = reader.longString();
+  const view: StartView = {
+    innerWidth: reader.f64(),
+    innerHeight: reader.f64(),
+    pixelRatio: reader.f64(),
+    canvasWidth: reader.f64(),
+    canvasHeight: reader.f64(),
+    canvasLeft: reader.f64(),
+    canvasTop: reader.f64(),
+    canvasScale: reader.f64(),
+  };
+  const pointerLock = reader.u8();
+  const gamePointerX = reader.f64();
+  const gamePointerY = reader.f64();
+  const count = reader.u16();
+  const storage: StoredItem[] = [];
+  for (let index = 0; index < count; index++)
+    storage.push({ name: reader.string(), flags: reader.u8(), bytes: reader.u32(), text: reader.longString() });
+  return {
+    kind,
+    pageFrame,
+    randomCalls,
+    dateReads,
+    performanceReads,
+    streamBytes,
+    difficulty,
+    multiplayer,
+    mapHash,
+    mapBytes,
+    gameSettings,
+    view,
+    pointerLock,
+    gamePointerX,
+    gamePointerY,
+    storage,
+  };
+}
+
+/**
+ * What the stream entries are coded against: the last `Date.now` value,
+ * the last `performance.now` value in µs, in tenths and as read, the last
+ * mouse event's client position and the last game pointer.
+ */
+type StreamState = {
+  lastDate: number;
+  lastMicros: number;
+  lastTenths: number;
+  lastPerformance: number | null;
+  lastClientX: number;
+  lastClientY: number;
+  lastGameX: number;
+  lastGameY: number;
+};
+
+const freshStreamState = (): StreamState => ({
+  lastDate: 0,
+  lastMicros: 0,
+  lastTenths: 0,
+  lastPerformance: null,
+  lastClientX: 0,
+  lastClientY: 0,
+  lastGameX: 0,
+  lastGameY: 0,
+});
+
+const MOUSE_TAGS: number[] = [
+  INPUT_TAG.pointerMove,
+  INPUT_TAG.mouseDown,
+  INPUT_TAG.mouseUp,
+  INPUT_TAG.click,
+  INPUT_TAG.contextMenu,
+  INPUT_TAG.mouseOver,
+  INPUT_TAG.mouseOut,
+];
+
+function readMouse(reader: Reader, state: StreamState) {
+  const bits = reader.u8();
+  const button = unzigzag(reader.varint());
+  const buttons = reader.u8();
+  const clientX = reader.exact(state.lastClientX);
+  const clientY = reader.exact(state.lastClientY);
+  let pageX = clientX;
+  let pageY = clientY;
+  if (hasBit(bits, MOUSE_BIT.page)) {
+    pageX = reader.exact(clientX);
+    pageY = reader.exact(clientY);
+  }
+  let movementX = 0;
+  let movementY = 0;
+  if (hasBit(bits, MOUSE_BIT.movement)) {
+    movementX = reader.exact();
+    movementY = reader.exact();
+  }
+  state.lastClientX = clientX;
+  state.lastClientY = clientY;
+  return { button, buttons, clientX, clientY, pageX, pageY, movementX, movementY };
+}
+
+function readInput(reader: Reader, state: StreamState, tag: number): InputEntry {
+  if (tag === INPUT_TAG.gamePointer) {
+    state.lastGameX = reader.exact(state.lastGameX);
+    state.lastGameY = reader.exact(state.lastGameY);
+    return { tag, flags: 0, target: TARGET.none, x: state.lastGameX, y: state.lastGameY };
+  }
+  const base = { tag, flags: reader.u8(), target: reader.u8() };
+  if (tag === INPUT_TAG.keyDown || tag === INPUT_TAG.keyUp) {
+    const bits = reader.u8();
+    const keyCode = reader.varint();
+    const which = reader.varint();
+    const code = reader.text();
+    const key = reader.text();
+    return {
+      ...base,
+      code,
+      key,
+      keyCode,
+      which,
+      location: bits & KEY_LOCATION_MASK,
+      repeat: hasBit(bits, KEY_EVENT_BIT.repeat),
+      composing: hasBit(bits, KEY_EVENT_BIT.composing),
+    };
+  }
+  if (tag === INPUT_TAG.wheel) {
+    const mouse = readMouse(reader, state);
+    const deltaMode = reader.u8();
+    return { ...base, ...mouse, deltaMode, deltaX: reader.exact(), deltaY: reader.exact(), deltaZ: reader.exact() };
+  }
+  if (tag === INPUT_TAG.visibility) return { ...base, state: reader.u8() };
+  if (tag === INPUT_TAG.pointerLock) return { ...base, lockTarget: reader.u8() };
+  if (tag === INPUT_TAG.view) {
+    const numbers = Array.from({ length: VIEW_NUMBERS }, () => reader.exact());
+    const [innerWidth, innerHeight, pixelRatio, clientWidth, clientHeight, scrollX, scrollY] = numbers;
+    return { ...base, innerWidth, innerHeight, pixelRatio, clientWidth, clientHeight, scrollX, scrollY };
+  }
+  if (tag === INPUT_TAG.input) return { ...base, value: reader.text() };
+  if (tag === INPUT_TAG.focus || tag === INPUT_TAG.blur) return base;
+  if (MOUSE_TAGS.includes(tag)) return { ...base, ...readMouse(reader, state) };
+  throw Error("Unknown input tag " + tag);
+}
+
+function readPerformance(reader: Reader, state: StreamState, form: number, entries: StreamEntry[]) {
+  if (form === PERFORMANCE_FORM.raw) {
+    state.lastPerformance = reader.f64();
+    entries.push({ kind: "performance", value: state.lastPerformance });
+  } else if (form === PERFORMANCE_FORM.coarse) {
+    state.lastTenths += unzigzag(reader.varint());
+    state.lastPerformance = coarseValueOf(state.lastTenths, unzigzag(reader.varint()));
+    entries.push({ kind: "performance", value: state.lastPerformance });
+  } else {
+    const value = state.lastPerformance ?? 0;
+    for (let index = 0; index < form - PERFORMANCE_FORM.repeatOffset; index++) entries.push({ kind: "performance", value });
+  }
+}
 
 function readStreamEntries(reader: Reader, state: StreamState): StreamEntry[] {
   const entries: StreamEntry[] = [];
@@ -327,10 +716,11 @@ function readStreamEntries(reader: Reader, state: StreamState): StreamEntry[] {
       state.lastDate += unzigzag(value);
       entries.push({ kind: "date", value: state.lastDate });
     } else if (kind === STREAM_KIND.performance) {
-      entries.push({ kind: "performance", value: reader.f64() });
+      readPerformance(reader, state, value, entries);
     } else if (kind === STREAM_KIND.performanceMicros) {
       state.lastMicros += unzigzag(value);
-      entries.push({ kind: "performance", value: state.lastMicros / MICROSECONDS_PER_MS });
+      state.lastPerformance = state.lastMicros / MICROSECONDS_PER_MS;
+      entries.push({ kind: "performance", value: state.lastPerformance });
     } else if (kind === STREAM_KIND.random) {
       entries.push({ kind: "random", count: value });
     } else if (kind === STREAM_KIND.toolRandom) {
@@ -338,9 +728,10 @@ function readStreamEntries(reader: Reader, state: StreamState): StreamEntry[] {
     } else if (kind === STREAM_KIND.message) {
       const text = new TextDecoder().decode(reader.bytes(reader.varint()));
       entries.push({ kind: "message", connection: value, text });
+    } else if (value === INPUT_TAG.command) {
+      entries.push({ kind: "command", text: reader.text() });
     } else {
-      const text = new TextDecoder().decode(reader.bytes(reader.varint()));
-      entries.push({ kind: "command", text });
+      entries.push({ kind: "input", input: readInput(reader, state, value) });
     }
   }
   return entries;
@@ -390,7 +781,7 @@ export function readRecording(bytes: Uint8Array): Recording {
   if (bytes.length < FILE_START_BYTES || magic !== MAGIC) throw Error("Not a .pb2ml recording");
   const version = bytes[MAGIC_BYTES] ?? 0;
   if (version < 1 || version > FORMAT_VERSION)
-    throw Error("Recording format " + version + "; this reader reads 1 and 2");
+    throw Error("Recording format " + version + "; this reader reads 1 to 3");
   const recording: Recording = {
     version,
     header: null,
@@ -400,10 +791,11 @@ export function readRecording(bytes: Uint8Array): Recording {
     frames: [],
     events: [],
     streams: [],
+    start: null,
     truncated: false,
   };
   const slots = new Map<number, Sample>();
-  const streamState: StreamState = { lastDate: 0, lastMicros: 0 };
+  const streamState = freshStreamState();
   let offset = FILE_START_BYTES;
   while (offset < bytes.length) {
     if (offset + CHUNK_HEAD_BYTES > bytes.length) {
@@ -456,14 +848,12 @@ function readChunk(
     recording.events.push(event);
     if (event.tag === EVENT_TAG.playerLeft && event.slot !== undefined) slots.delete(event.slot);
   }
-  else if (type === CHUNK.replay) recording.replay = readReplay(reader);
+  else if (type === CHUNK.replay) recording.replay = readReplay(reader, recording.version);
+  else if (type === CHUNK.start) recording.start = readStart(reader);
   else if (type === CHUNK.stream) {
     const frame = reader.u32();
     const restart = hasBit(reader.u8(), STREAM_RESTART_BIT);
-    if (restart) {
-      streamState.lastDate = 0;
-      streamState.lastMicros = 0;
-    }
+    if (restart) Object.assign(streamState, freshStreamState());
     const entries = readStreamEntries(reader, streamState);
     const sampled = recording.frames.at(-1);
     const afterSample = sampled !== undefined && sampled.frame >= frame && frame !== PREAMBLE_FRAME;
@@ -485,7 +875,7 @@ function readChunk(
     for (let index = 0; index < count; index++) target.records.push(readRecord(reader, slots));
     target.slots = new Map([...slots].map(([slot, sample]) => [slot, { ...sample }]));
   }
-  if (reader.left !== 0 && type !== CHUNK.stream && type >= CHUNK.header && type <= CHUNK.stream)
+  if (reader.left !== 0 && type !== CHUNK.stream && type >= CHUNK.header && type <= CHUNK.start)
     throw Error(reader.left + " bytes left over");
 }
 
@@ -534,6 +924,23 @@ class Writer {
     const encoded = new TextEncoder().encode(text);
     return this.u16(encoded.length).bytes(encoded);
   }
+  text(value: string) {
+    const encoded = new TextEncoder().encode(value);
+    return this.varint(encoded.length).bytes(encoded);
+  }
+  longString(value: string) {
+    const encoded = new TextEncoder().encode(value);
+    return this.u32(encoded.length).bytes(encoded);
+  }
+  exact(value: number, base = 0) {
+    const change = value - base;
+    const isWhole =
+      Number.isSafeInteger(change) && Math.abs(change) <= EXACT_WHOLE_MAX && base + change === value && !Object.is(value, -0);
+    if (isWhole) return this.varint(zigzag(change) * NUMBER_FORM_STEP + NUMBER_FORM.whole);
+    if (isSingle(value) && isSingle(base))
+      return this.varint(zigzag(singleBits(value) - singleBits(base)) * NUMBER_FORM_SINGLE_STEP + NUMBER_FORM.single);
+    return this.varint(NUMBER_FORM.double).f64(value);
+  }
   varint(value: number) {
     let rest = value;
     while (rest >= VARINT_BASE) {
@@ -558,9 +965,12 @@ export type WrittenFrame = { frame: number; time: number; step: number; fps: num
 
 /** The parts of a recording to write, in file order. */
 export type RecordingParts = {
+  /** The format version to write, 3 when left out. Version 2 has no START, inputs or v3 REPLAY fields. */
+  version?: number;
   header: Header;
   replay?: ReplayHeader;
   chunks: (
+    | { kind: "start"; start: StartState }
     | { kind: "string"; index: number; text: string }
     | { kind: "player"; slot: number; loginHash: Uint8Array; team: number; isLocal: boolean }
     | { kind: "frame"; frame: WrittenFrame }
@@ -569,7 +979,74 @@ export type RecordingParts = {
   )[];
 };
 
-function writeStreamEntries(writer: Writer, entries: StreamEntry[], state: StreamState) {
+function writeMouse(writer: Writer, state: StreamState, input: InputEntry) {
+  const clientX = input.clientX ?? 0;
+  const clientY = input.clientY ?? 0;
+  const pageX = input.pageX ?? clientX;
+  const pageY = input.pageY ?? clientY;
+  const movementX = input.movementX ?? 0;
+  const movementY = input.movementY ?? 0;
+  const pageDiffers = !Object.is(pageX, clientX) || !Object.is(pageY, clientY);
+  const moved = !Object.is(movementX, 0) || !Object.is(movementY, 0);
+  writer
+    .u8(Number(pageDiffers) << MOUSE_BIT.page | (Number(moved) << MOUSE_BIT.movement))
+    .varint(zigzag(input.button ?? 0))
+    .u8(input.buttons ?? 0);
+  writer.exact(clientX, state.lastClientX).exact(clientY, state.lastClientY);
+  if (pageDiffers) writer.exact(pageX, clientX).exact(pageY, clientY);
+  if (moved) writer.exact(movementX).exact(movementY);
+  state.lastClientX = clientX;
+  state.lastClientY = clientY;
+}
+
+function writeInput(writer: Writer, state: StreamState, input: InputEntry) {
+  if (input.tag === INPUT_TAG.gamePointer) {
+    writer.exact(input.x ?? 0, state.lastGameX).exact(input.y ?? 0, state.lastGameY);
+    state.lastGameX = input.x ?? 0;
+    state.lastGameY = input.y ?? 0;
+    return;
+  }
+  writer.u8(input.flags).u8(input.target);
+  if (input.tag === INPUT_TAG.keyDown || input.tag === INPUT_TAG.keyUp) {
+    const bits =
+      ((input.location ?? 0) & KEY_LOCATION_MASK) |
+      (Number(input.repeat === true) << KEY_EVENT_BIT.repeat) |
+      (Number(input.composing === true) << KEY_EVENT_BIT.composing);
+    writer.u8(bits).varint(input.keyCode ?? 0).varint(input.which ?? 0).text(input.code ?? "").text(input.key ?? "");
+  } else if (input.tag === INPUT_TAG.wheel) {
+    writeMouse(writer, state, input);
+    writer.u8(input.deltaMode ?? 0).exact(input.deltaX ?? 0).exact(input.deltaY ?? 0).exact(input.deltaZ ?? 0);
+  } else if (input.tag === INPUT_TAG.visibility) writer.u8(input.state ?? 0);
+  else if (input.tag === INPUT_TAG.pointerLock) writer.u8(input.lockTarget ?? TARGET.none);
+  else if (input.tag === INPUT_TAG.view)
+    for (const value of [input.innerWidth, input.innerHeight, input.pixelRatio, input.clientWidth, input.clientHeight, input.scrollX, input.scrollY])
+      writer.exact(value ?? 0);
+  else if (input.tag === INPUT_TAG.input) writer.text(input.value ?? "");
+  else if (MOUSE_TAGS.includes(input.tag)) writeMouse(writer, state, input);
+}
+
+function writeStart(start: StartState) {
+  const writer = new Writer()
+    .u8(start.kind)
+    .u32(start.pageFrame)
+    .f64(start.randomCalls)
+    .f64(start.dateReads)
+    .f64(start.performanceReads)
+    .f64(start.streamBytes)
+    .u8(start.difficulty)
+    .u8(Number(start.multiplayer))
+    .bytes(start.mapHash.subarray(0, SHA256_BYTES))
+    .u32(start.mapBytes)
+    .longString(start.gameSettings);
+  const view = start.view;
+  for (const value of [view.innerWidth, view.innerHeight, view.pixelRatio, view.canvasWidth, view.canvasHeight, view.canvasLeft, view.canvasTop, view.canvasScale])
+    writer.f64(value);
+  writer.u8(start.pointerLock).f64(start.gamePointerX).f64(start.gamePointerY).u16(start.storage.length);
+  for (const item of start.storage) writer.string(item.name).u8(item.flags).u32(item.bytes).longString(item.text);
+  return chunk(CHUNK.start, writer.done());
+}
+
+function writeStreamEntries(writer: Writer, entries: StreamEntry[], state: StreamState, version: number) {
   const head = (kind: number, value: number) => {
     if (value <= STREAM_SMALL_MAX) writer.u8(kind | (value << STREAM_KIND_BITS));
     else writer.u8(kind | (STREAM_VALUE_FOLLOWS << STREAM_KIND_BITS)).varint(value);
@@ -583,30 +1060,42 @@ function writeStreamEntries(writer: Writer, entries: StreamEntry[], state: Strea
       }
     } else if (entry.kind === "performance") {
       const micros = Math.round(entry.value * MICROSECONDS_PER_MS);
-      if (Number.isSafeInteger(micros) && micros / MICROSECONDS_PER_MS === entry.value) {
+      const coarse = coarseFormOf(entry.value);
+      const isRepeat = version >= 3 && state.lastPerformance !== null && Object.is(entry.value, state.lastPerformance);
+      if (isRepeat) head(STREAM_KIND.performance, PERFORMANCE_FORM.repeatOffset + 1);
+      else if (Number.isSafeInteger(micros) && micros / MICROSECONDS_PER_MS === entry.value && !Object.is(entry.value, -0)) {
         head(STREAM_KIND.performanceMicros, zigzag(micros - state.lastMicros));
         state.lastMicros = micros;
+      } else if (version >= 3 && coarse) {
+        head(STREAM_KIND.performance, PERFORMANCE_FORM.coarse);
+        writer.varint(zigzag(coarse.tenths - state.lastTenths)).varint(zigzag(coarse.steps));
+        state.lastTenths = coarse.tenths;
       } else {
-        head(STREAM_KIND.performance, 0);
+        head(STREAM_KIND.performance, PERFORMANCE_FORM.raw);
         writer.f64(entry.value);
       }
+      state.lastPerformance = entry.value;
     } else if (entry.kind === "random") head(STREAM_KIND.random, entry.count);
     else if (entry.kind === "toolRandom") head(STREAM_KIND.toolRandom, entry.count);
     else if (entry.kind === "message") {
       const encoded = new TextEncoder().encode(entry.text);
       head(STREAM_KIND.message, entry.connection);
       writer.varint(encoded.length).bytes(encoded);
+    } else if (entry.kind === "command") {
+      head(STREAM_KIND.tagged, INPUT_TAG.command);
+      writer.text(entry.text);
     } else {
-      const encoded = new TextEncoder().encode(entry.text);
-      head(STREAM_KIND.command, 0);
-      writer.varint(encoded.length).bytes(encoded);
+      if (version < 3) throw Error("Input entries need format version 3");
+      head(STREAM_KIND.tagged, entry.input.tag);
+      writeInput(writer, state, entry.input);
     }
   }
 }
 
-/** Write a version 2 recording. */
+/** Write a recording, version 3 unless `parts.version` says otherwise. */
 export function writeRecording(parts: RecordingParts): Uint8Array {
-  const pieces: Uint8Array[] = [new Writer().bytes(new TextEncoder().encode(MAGIC)).u8(FORMAT_VERSION).done()];
+  const version = parts.version ?? FORMAT_VERSION;
+  const pieces: Uint8Array[] = [new Writer().bytes(new TextEncoder().encode(MAGIC)).u8(version).done()];
   const header = parts.header;
   pieces.push(
     chunk(
@@ -629,12 +1118,21 @@ export function writeRecording(parts: RecordingParts): Uint8Array {
     const writer = new Writer().u32(replay.seed).u8(replay.firstRandoms.length);
     for (const value of replay.firstRandoms) writer.f64(value);
     writer.f64(replay.randomCallsBefore).u8(Number(replay.complete)).u8(replay.stock).string(replay.settings);
+    if (version >= 3)
+      writer
+        .longString(replay.features ?? "")
+        .longString(replay.capabilities ?? "")
+        .longString(replay.settingOwners ?? "")
+        .longString(replay.binds ?? "");
     pieces.push(chunk(CHUNK.replay, writer.done()));
   }
-  const streamState: StreamState = { lastDate: 0, lastMicros: 0 };
+  const streamState = freshStreamState();
   for (const part of parts.chunks) {
     const writer = new Writer();
-    if (part.kind === "string") pieces.push(chunk(CHUNK.string, writer.u16(part.index).string(part.text).done()));
+    if (part.kind === "start") {
+      if (version < 3) throw Error("A START chunk needs format version 3");
+      pieces.push(writeStart(part.start));
+    } else if (part.kind === "string") pieces.push(chunk(CHUNK.string, writer.u16(part.index).string(part.text).done()));
     else if (part.kind === "player")
       pieces.push(
         chunk(
@@ -648,12 +1146,9 @@ export function writeRecording(parts: RecordingParts): Uint8Array {
       if (part.event.label !== undefined) writer.string(part.event.label);
       pieces.push(chunk(CHUNK.event, writer.done()));
     } else if (part.kind === "stream") {
-      if (part.restart) {
-        streamState.lastDate = 0;
-        streamState.lastMicros = 0;
-      }
+      if (part.restart) Object.assign(streamState, freshStreamState());
       writer.u32(part.frame).u8(Number(part.restart) << STREAM_RESTART_BIT);
-      writeStreamEntries(writer, part.entries, streamState);
+      writeStreamEntries(writer, part.entries, streamState, version);
       pieces.push(chunk(CHUNK.stream, writer.done()));
     } else {
       const frame = part.frame;
@@ -689,12 +1184,13 @@ export const emptySample = (): Sample => ({ ...EMPTY_SAMPLE });
  */
 export function recordingParts(recording: Recording): RecordingParts {
   if (!recording.header) throw Error("No HEADER chunk");
-  const parts: RecordingParts = { header: { ...recording.header }, chunks: [] };
+  const parts: RecordingParts = { version: recording.version, header: { ...recording.header }, chunks: [] };
   if (recording.replay) parts.replay = { ...recording.replay, firstRandoms: [...recording.replay.firstRandoms] };
   const firstFrame = recording.frames[0]?.frame ?? Infinity;
   const isEarly = (frame: number) => frame === PREAMBLE_FRAME || frame < firstFrame;
   for (const stream of recording.streams)
     if (isEarly(stream.frame)) parts.chunks.push({ kind: "stream", ...stream, entries: [...stream.entries] });
+  if (recording.start) parts.chunks.push({ kind: "start", start: recording.start });
   for (const [index, text] of recording.strings.entries()) parts.chunks.push({ kind: "string", index, text });
   for (const frame of recording.frames) {
     for (const player of recording.players)
