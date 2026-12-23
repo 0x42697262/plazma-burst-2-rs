@@ -38,7 +38,8 @@ pub fn alerted(
         if character.hunt == -1.0 {
             if character.voice_enemy_spotted_lines > 0.0 {
                 let line = js_floor(state.random()? * character.voice_enemy_spotted_lines);
-                events.say(index_value(index)?, VoiceList::EnemySpotted, line);
+                let at = (character.position_horizontal, character.position_vertical);
+                events.say(index_value(index)?, VoiceList::EnemySpotted, line, at);
             }
         }
     }
@@ -67,7 +68,8 @@ pub fn make_happy(
                     || state.random()? < chance.to_number();
                 if is_cheering {
                     let line = js_floor(state.random()? * character.voice_enemy_down_lines);
-                    events.say(index_value(index)?, VoiceList::EnemyDown, line);
+                    let at = (character.position_horizontal, character.position_vertical);
+                    events.say(index_value(index)?, VoiceList::EnemyDown, line, at);
                 }
             }
         }

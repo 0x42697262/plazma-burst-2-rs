@@ -401,11 +401,13 @@ pub enum Event {
     /// Player index and health added by regeneration, for
     /// `include_regen_in_hp_limit` (frame2.js:2325–2333, owed).
     IncludeRegenInHpLimit(f64, f64),
-    /// Character index, the voice list and the index into it, for `say`
-    /// (frame2.js:6811), which plays the line unless the character spoke
-    /// in the last 500 ms; it writes only its own time stamp `$pсНoТ`,
-    /// which nothing else reads.
-    Say(f64, VoiceList, f64),
+    /// Character index, the voice list, the index into it and the
+    /// character's `x` and `y` when it speaks, for `say` (frame2.js:6811),
+    /// which plays the line unless the character spoke in the last 500 ms;
+    /// it writes its own time stamp `$pсНoТ`, which nothing else reads,
+    /// and the volumes `smod` and `smod2` from that place (6859–6860),
+    /// which only sound code reads.
+    Say(f64, VoiceList, f64, (f64, f64)),
     /// Debug output `trace("mp_x, mp_y glitch:", u, v, "[" + i + "]")`:
     /// both corrections and the player index.
     NetworkPositionGlitch(f64, f64, f64),
@@ -439,8 +441,8 @@ pub enum Event {
     RedrawClipScales(f64),
     /// `say` with its third argument `true` (frame2.js:6811): the line
     /// plays even if the character spoke in the last 500 ms. Character
-    /// index, voice list and line.
-    SayAlways(f64, VoiceList, f64),
+    /// index, voice list, line and the character's `x` and `y`.
+    SayAlways(f64, VoiceList, f64, (f64, f64)),
     /// `play_sound_full` (frame2.js:3723): a sound heard everywhere.
     PlaySoundFull(Sound),
     /// Network message `RELIABLE_PROJECTILE_CREATE` from `$ссссol`
@@ -767,8 +769,8 @@ impl Events {
         self.0
             .push(Event::IncludeRegenInHpLimit(player_index, health));
     }
-    pub(crate) fn say(&mut self, player_index: f64, list: VoiceList, line: f64) {
-        self.0.push(Event::Say(player_index, list, line));
+    pub(crate) fn say(&mut self, player_index: f64, list: VoiceList, line: f64, at: (f64, f64)) {
+        self.0.push(Event::Say(player_index, list, line, at));
     }
     pub(crate) fn announce_shot(&mut self, player_index: f64, horizontal: f64, vertical: f64) {
         self.0

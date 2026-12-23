@@ -152,7 +152,7 @@ fn a_teammate_with_broken_legs_is_revived_dying() {
     assert_eq!(revived.voice_quiet_until, 564.0);
     assert_eq!(
         events.0.first(),
-        Some(&Event::SayAlways(1.0, VoiceList::Dying, 2.0))
+        Some(&Event::SayAlways(1.0, VoiceList::Dying, 2.0, (0.0, 0.0)))
     );
 }
 

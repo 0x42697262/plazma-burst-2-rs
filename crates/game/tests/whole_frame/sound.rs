@@ -13,6 +13,8 @@
 //! ([`Event::PlaySoundFull`], `play_sound_full`, frame2.js:3723–3760) takes
 //! the next channel too, with sound on and `game` visible or the main
 //! timeline away from its `gaming` label, and leaves the volumes alone.
+//! A door's stop sound ([`Event::DoorStopSound`]) plays as a positioned
+//! sound and keeps its channel on the door.
 
 use crate::whole_frame::values::{ReplayResult, field, hex, number};
 use pb2_game::contact::{Event, Events};
@@ -45,6 +47,7 @@ pub(crate) fn apply_sounds(
         matches!(
             event,
             Event::PlaySound(..)
+                | Event::DoorStopSound(..)
                 | Event::PlaySoundFull(_)
                 | Event::PlayGunSound(..)
                 | Event::Say(..)
@@ -81,6 +84,7 @@ pub(crate) fn apply_sounds(
     };
     let (center_horizontal, center_vertical) = SCREEN_CENTER;
     let mut said = Vec::new();
+    let mut stopped_doors = Vec::new();
     let first_channel = channel;
     for event in &events.0 {
         let (horizontal, vertical) = match *event {
@@ -103,6 +107,14 @@ pub(crate) fn apply_sounds(
                 }
                 (horizontal, vertical)
             }
+            Event::DoorStopSound(door, horizontal, vertical) if is_positioned_heard => {
+                channel += 1.0;
+                if channel >= limit {
+                    channel = 0.0;
+                }
+                stopped_doors.push(door);
+                (horizontal, vertical)
+            }
             Event::PlaySoundFull(_) if is_full_heard => {
                 channel += 1.0;
                 if channel >= limit {
@@ -118,12 +130,12 @@ pub(crate) fn apply_sounds(
                 beep = Some(true);
                 continue;
             }
-            Event::Say(speaker, _, _) | Event::SayAlways(speaker, _, _) => {
+            Event::Say(speaker, _, _, at) | Event::SayAlways(speaker, _, _, at) => {
                 let is_always = matches!(event, Event::SayAlways(..));
-                let Some(position) = speak(actual, speaker, clock, is_always, &mut said) else {
+                if !speak(actual, speaker, clock, is_always, &mut said) {
                     continue;
-                };
-                position
+                }
+                at
             }
             _ => continue,
         };
@@ -158,6 +170,9 @@ pub(crate) fn apply_sounds(
         }
         None => {}
     }
+    for door in stopped_doors {
+        attach_door_sound(fields, expected, door);
+    }
     for speaker in said {
         let wanted = expected
             .get("mens")
@@ -175,6 +190,30 @@ pub(crate) fn apply_sounds(
     Ok(())
 }
 
+/// The door's `attached_sound` (`$cОMeT`), the channel `play_sound`
+/// keeps on the object it is given (frame2.js:3686–3710): sound only, so
+/// it takes its expected value.
+fn attach_door_sound(fields: &mut Map<String, Value>, expected: &Value, door: f64) {
+    let Some(position) = pb2_game::atom::slot(door) else {
+        return;
+    };
+    let wanted = expected
+        .get("doors")
+        .and_then(|doors| doors.get(position))
+        .and_then(|recorded| recorded.get(ATTACHED_SOUND))
+        .cloned();
+    let produced = fields
+        .get_mut("doors")
+        .and_then(|doors| doors.get_mut(position))
+        .and_then(Value::as_object_mut);
+    if let (Some(produced), Some(wanted)) = (produced, wanted) {
+        produced.insert(ATTACHED_SOUND.to_owned(), wanted);
+    }
+}
+
+/// The property `play_sound` keeps its channel in, `$cОMeT`.
+const ATTACHED_SOUND: &str = "attached_sound";
+
 /// The voice channel property of a character, `$1OА0o`.
 const VOICE_CHANNEL: &str = "voice_channel";
 
@@ -187,29 +226,35 @@ const QUIET_AFTER_LINE: f64 = 500.0;
 /// `say(mens[speaker], line, always)` (frame2.js:6811–6878): unless
 /// `always`, a line within 500 ms of the last is dropped; otherwise the
 /// character's `last_say_sound` becomes `clock`, its voice channel plays
-/// and its position sets the volumes. Returns that position, or `None`
-/// for a dropped line.
+/// and the place the event carries sets the volumes. Returns whether the
+/// line plays.
 fn speak(
     actual: &mut Value,
     speaker: f64,
     clock: f64,
     is_always: bool,
     said: &mut Vec<usize>,
-) -> Option<(f64, f64)> {
-    let position = pb2_game::atom::slot(speaker)?;
-    let character = actual.get_mut("mens")?.get_mut(position)?.as_object_mut()?;
+) -> bool {
+    let Some(position) = pb2_game::atom::slot(speaker) else {
+        return false;
+    };
+    let character = actual
+        .get_mut("mens")
+        .and_then(|characters| characters.get_mut(position))
+        .and_then(Value::as_object_mut);
+    let Some(character) = character else {
+        return false;
+    };
     let last = character
         .get(LAST_SAY_SOUND)
         .and_then(|value| number(value).ok())
         .unwrap_or(0.0);
     if !is_always && clock <= last + QUIET_AFTER_LINE {
-        return None;
+        return false;
     }
     character.insert(LAST_SAY_SOUND.to_owned(), hex(clock));
     said.push(position);
-    let horizontal = number(character.get("position_horizontal")?).ok()?;
-    let vertical = number(character.get("position_vertical")?).ok()?;
-    Some((horizontal, vertical))
+    true
 }
 
 /// The recorded global `key`.

@@ -132,7 +132,8 @@ pub fn hurt(
         if date_now > player.voice_quiet_until {
             if player.voice_hurt_lines > 0.0 {
                 let line = js_floor(state.random()? * player.voice_hurt_lines);
-                events.say(player_index, VoiceList::Hurt, line);
+                let at = (player.position_horizontal, player.position_vertical);
+                events.say(player_index, VoiceList::Hurt, line, at);
             }
         }
         let player = world.mens.get(index)?;
