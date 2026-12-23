@@ -3,7 +3,8 @@
  * aliases. With `inherited`, a property an object does not own is read from
  * the first prototype that holds it as data, and a clip's `visible` from the
  * field its getter returns. `clock` is `Date.now()` at the pause: virtual time stands still while
- * a task runs, so it is the value the sampled call reads.
+ * a task runs, so it is the value the sampled call reads. In a replay it is
+ * the last `Date.now` value the stream served.
  *
  * `displaySkipped` lists keys not read on a display object (an instance of
  * flash.js's MovieClip, game/scripts/flash.js:552): the display tree
@@ -79,5 +80,8 @@ export function sampleValues(args, globals, properties, inherited = false, displ
     }
     return ["ref", index];
   }
-  return { args: args.map(encode), globals: globals.map(encode), objects, clock: Date.now() };
+  // A replay or recording (replay-page.ts) wraps Date.now; its
+  // observerClock reads the clock without moving the stream.
+  const clock = Date.now.observerClock ?? Date.now;
+  return { args: args.map(encode), globals: globals.map(encode), objects, clock: clock() };
 }

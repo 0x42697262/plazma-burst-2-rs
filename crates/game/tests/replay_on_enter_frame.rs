@@ -160,6 +160,10 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
 /// projectiles' tracked `x`, `y`, `nx` and `ny` (replay-values.ts prints
 /// each superseded capture), and the campaign levels c2a and c1a played
 /// with no input, 24 ticks each, in `target/campaign-whole2`: 12 more.
+/// The whole frame sampled while replaying a `.pb2ml` recording
+/// (`tools/oracle/replay-recording.ts --samples`) into
+/// `target/recorded-play/<name>` is read too: 8 samples of an oracle-made
+/// walk on the corridor map in `target/recorded-play/self-walk-2`.
 /// No sample is excluded; a skipped one is counted and printed with its
 /// reason, and a sample at an open gap ([`OPEN_GAPS`]) must fail there.
 ///

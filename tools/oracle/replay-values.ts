@@ -637,10 +637,13 @@ const getterLines = new Set([40525]);
 const trackedWholeRoot = "target/frame-whole-tracked";
 // The door and snow scenes (maps/test/README.md), captured later into
 // target/frame-whole-door-snow, run door_logic and think_of_flakes.
+// Recorded play: the whole frame sampled while replaying a .pb2ml
+// recording (replay-recording.ts --samples) into target/recorded-play/<name>.
+const recordedPlayRoot = "target/recorded-play";
 const localRoots = triggerRunner ? triggerRoots
   : wholeFrame
   ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow",
-    ...campaignWholeRoots]
+    ...campaignWholeRoots, recordedPlayRoot]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]
   : wholeLines.has(line) ? ["target/scenes-frame-whole"]

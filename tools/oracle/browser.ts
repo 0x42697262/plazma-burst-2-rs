@@ -19,7 +19,7 @@ const types = new Map(
     ".json": "application/json",
   }),
 );
-export async function launch(controlFrames = false) {
+export async function launch(controlFrames = false, seed = captureSeed) {
   const executablePath = process.env.PB2_CHROMIUM;
   if (!executablePath) throw Error("Set PB2_CHROMIUM");
   const args = ["--enable-unsafe-swiftshader"];
@@ -27,7 +27,7 @@ export async function launch(controlFrames = false) {
     args.push(
       "--run-all-compositor-stages-before-draw",
       "--enable-begin-frame-control",
-      "--js-flags=--random-seed=" + captureSeed,
+      "--js-flags=--random-seed=" + seed,
     );
   const browser = await chromium.launch({
     executablePath,

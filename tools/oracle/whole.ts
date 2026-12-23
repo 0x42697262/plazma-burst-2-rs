@@ -11,10 +11,33 @@ import { checkNames, identifier } from "#oracle/names";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { build } from "#oracle/source";
 import { setTimeout } from "node:timers/promises";
+import { readRecording, writeRecording } from "#oracle/recording";
+import { rejectionsOf, replayPlan } from "#oracle/recording-check";
+import { installReplay, installTap, pageEntries } from "#oracle/replay-page";
+import { ReplayStop, recordingHooks, replayHooks } from "#oracle/replay-drive";
 
 import type { Request } from "playwright-core";
 
 const map = process.argv[7] && (await authored(process.argv[7]));
+/**
+ * PB2_REPLAY=<file.pb2ml> replays a recording instead of a scene: Chrome
+ * starts with its seed, the page reads its clock and random stream from
+ * page load (replay-page.ts), and the recorded frames are driven and
+ * compared (replay-drive.ts). PB2_RECORD_PB2ML=1 writes the run as such a
+ * recording, `recording.pb2ml`, beside the trace. Use
+ * tools/oracle/replay-recording.ts, which picks the arguments.
+ */
+const replayFile = process.env.PB2_REPLAY;
+const recordingWanted = process.env.PB2_RECORD_PB2ML === "1";
+let replay;
+if (replayFile) {
+  const recording = readRecording(new Uint8Array(await readFile(replayFile)));
+  const reasons = rejectionsOf(recording, build);
+  if (reasons.length) throw Error("Recording refused:\n" + reasons.join("\n"));
+  replay = { recording, plan: replayPlan(recording) };
+  if (!map || replay.plan.mapId !== map.name) throw Error("Replay the recording's map " + replay.plan.mapId);
+}
+if (replay && recordingWanted) throw Error("Record or replay, not both");
 const campaign = map && map.boxes.length === 0;
 /**
  * PB2_CAMPAIGN_PLAY=1 plays a campaign level and records its trace instead
@@ -54,7 +77,7 @@ if (
   !rate ||
   !Number.isInteger(count) ||
   count < 1 ||
-  count > (campaignPlay ? CAMPAIGN_TICK_LIMIT : 180)
+  count > (campaignPlay || process.env.PB2_REPLAY ? CAMPAIGN_TICK_LIMIT : 180)
 )
   throw Error("Invalid settings");
 let complete = false;
@@ -71,7 +94,7 @@ if (map) actions.splice(-2, 1, "500,475", "400,295", "map", "300,335");
 if (!output) throw Error("Supply new output directory");
 await checkNames();
 await mkdir(output);
-const browser = await launch(Boolean(map));
+const browser = await launch(Boolean(map), replay?.plan.seed ?? captureSeed);
 const { server, origin } = await serve();
 const blocked: string[] = [];
 const errors: string[] = [];
@@ -113,6 +136,8 @@ try {
       );
   });
   const session = await context.newCDPSession(page);
+  if (replay) await installReplay(page, origin, pageEntries([...replay.plan.preamble, ...replay.plan.frames.flatMap((frame) => frame.entries)]));
+  if (recordingWanted) await installTap(page, origin);
   await observe(page);
   await beginCoverage(session);
   let policy: "pauseIfNetworkFetchesPending" | "advance" =
@@ -135,7 +160,7 @@ try {
     }
     await delay(1000);
     for (let frame = 0; frame < 10; frame++) await delay(40);
-    anchor = await checkBootAnchor(page);
+    if (!replay) anchor = await checkBootAnchor(page);
   } else {
     await page.goto(origin, { timeout: 30000, waitUntil: "domcontentloaded" });
     await delay(5000);
@@ -262,12 +287,45 @@ try {
     await writeFile(output + "/static.json", JSON.stringify({
       name: map.name, hash: map.hash, ...readLoad(),
     }), {flag: "wx"});
+  } else if (replay) {
+    let snapshots;
+    if (process.env.PB2_SNAPSHOTS === "1") snapshots = await captureWindows(session, output);
+    else if (process.env.PB2_SNAPSHOTS === "scan") snapshots = await scanWindows(session, output);
+    const hooks = replayHooks(page, session, replay.plan, replay.recording.header?.presentFields ?? 0, snapshots);
+    let trace;
+    try {
+      await hooks.start();
+      trace = await record(page, session, count, rate, lite, scene, parsed, readLoad?.(), hooks);
+    } catch (error) {
+      if (error instanceof ReplayStop) trace = undefined;
+      else if (error instanceof Error && /tick|dispatch|Clock stalled/iu.test(error.message))
+        hooks.result.dispatchError = error.message;
+      else throw error;
+    }
+    await snapshots?.finish();
+    const result = hooks.result;
+    await writeFile(output + "/replay.json", JSON.stringify({ file: replayFile, ...result }, null, 2) + "\n", { flag: "wx" });
+    console.log(JSON.stringify(result));
+    if (trace)
+      await writeFile(output + "/" + scene + ".pb2trace", JSON.stringify(trace) + "\n", { flag: "wx" });
+    const finished =
+      result.firstRandomsMatch &&
+      !result.divergence &&
+      !result.streamMismatch &&
+      !result.dispatchError &&
+      result.frames === replay.plan.frames.length - 1;
+    if (!finished) process.exitCode = 1;
   } else {
     let snapshots;
     if (process.env.PB2_SNAPSHOTS === "1" && map)
       snapshots = await captureWindows(session, output);
     else if (process.env.PB2_SNAPSHOTS === "scan" && map)
       snapshots = await scanWindows(session, output);
+    const recorder =
+      recordingWanted && map
+        ? recordingHooks(page, { build, mapId: map.name, seed: captureSeed, rate: rates[rate - 1], lowPhysics: lite })
+        : undefined;
+    if (recorder && snapshots) throw Error("Record without snapshots");
     const trace = await record(
       page,
       session,
@@ -277,9 +335,11 @@ try {
       scene,
       parsed,
       readLoad?.(),
-      snapshots,
+      snapshots ?? recorder,
     );
     await snapshots?.finish();
+    if (recorder)
+      await writeFile(output + "/recording.pb2ml", writeRecording(await recorder.finish()), { flag: "wx" });
     if (map) {
       const hashes = projection(trace);
       const reference = process.argv[8];

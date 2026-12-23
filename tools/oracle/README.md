@@ -47,7 +47,7 @@ reads it, so the real game plays on. The observer's tick count,
 and then continues from the game's dispatch log `$оОOрpp`, which keeps
 `[t2, dt]` of every dispatch for one second (main.js:105–110). Reject a
 missing or skipped count, and a read more than a second after the last.
-Never extend or reset the counter. The only method wrapped is Math.random. The
+Never extend or reset the counter. The only method wrapped is Math.random, except while recording or replaying a `.pb2ml` file (below). The
 wrapper calls the original once, keeps its result and immediate stack frame,
 and returns the unchanged value. A bounded queue lives on the wrapper.
 No game functions or global bindings are installed by the observer.
@@ -205,6 +205,48 @@ virtual time to advance. Stepping until a dispatch lands exactly on its
 deadline does not either: the deadline fraction drifts with rounding and never
 reaches a whole millisecond.
 
+
+### Replaying a recording
+
+`tools/oracle/replay-recording.ts` replays a `.pb2ml` replay recording
+(format version 2: a player's frames with the V8 random seed, every clock
+read and random call from page load, the received messages and the console
+commands). `recording.ts` reads and writes the format;
+`recording-check.ts` lists why a recording is refused, plans its frames and
+compares them; [inventory/recordings/pb2ml](../../inventory/recordings/pb2ml/README.md)
+says what to put there and how to run it.
+
+Chrome starts with the recording's seed (`--js-flags=--random-seed=<n>`)
+and its first 20 random values must match the recording's. The page then
+reads its clock and random sequence from the recording (replay-page.ts):
+every `Date.now` and `performance.now` call of the page returns the next
+recorded value, every `Math.random` call takes one of the next recorded
+run, and the recorder's own random calls are drawn and dropped in place.
+These wrappers are installed before the observer's, and a call counts as
+the page's when its stack holds a frame of the served origin. The first
+read the stream does not have stops the replay there. The observer reaches
+the level by its usual path with the recording's FPS and physics quality,
+then `record` (trace.ts) runs one tick per recorded frame, holding the
+local player's recorded keys (`replay-drive.ts`), and every recorded slot
+is compared in the recording's units: position in 1/8 px, then velocity,
+state, health, body control and crouch. `--samples` repeats the replay
+with the whole-frame sampler; the samples' clock is the last `Date.now`
+value served.
+
+`PB2_RECORD_PB2ML=1 node tools/oracle/whole.ts <dir> <rate> <quality>
+<count> <scene> <map>` writes the oracle's own run as `recording.pb2ml`
+(keys from the game's key flags, no gun, the oracle's seed). A walk on
+the corridor map, 46 frames at 30 FPS (target/pb2ml-self-walk-1),
+replays with every frame and the whole stream matched
+(target/pb2ml-replay3-self-walk-1-recording); changing one recorded
+position, shifting the clock of the later frames by a second, or the seed
+stops it at frame 10 (position), frame 10 (a `Date.now` read where the
+recording has `Math.random`) and the seed check
+(target/pb2ml-replay3-tampered-*). Its 8 whole-frame samples
+(target/recorded-play/self-walk-2) pass replay_on_enter_frame. A player's
+recording reaches the level by another menu path than the observer's, so
+its stream can stop matching before the first frame; no such recording
+has been replayed yet.
 
 To inspect existing batches without starting Chrome, run
 `node tools/oracle/differences.ts "$PWD/target/pair/first" "$PWD/target/pair/second"`.

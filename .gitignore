@@ -4,3 +4,4 @@
 
 /node_modules/
 /flash
+/inventory/recordings/pb2ml/*.pb2ml
