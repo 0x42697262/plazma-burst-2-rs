@@ -176,7 +176,7 @@ export type TapFrame = {
 };
 
 /** The obfuscated names the page reads characters through (names/map.jsonl, names.json). */
-function characterNames() {
+export function characterNames() {
   const rows = readFileSync("names/map.jsonl", "utf8")
     .trim()
     .split("\n")

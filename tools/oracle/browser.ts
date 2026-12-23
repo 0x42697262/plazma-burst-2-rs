@@ -19,7 +19,12 @@ const types = new Map(
     ".json": "application/json",
   }),
 );
-export async function launch(controlFrames = false, seed = captureSeed) {
+/**
+ * Start Chrome. `controlFrames` adds begin-frame control and the V8 random
+ * seed; `seedOnly` gives the seed alone, for a page whose frames the
+ * browser produces itself.
+ */
+export async function launch(controlFrames = false, seed = captureSeed, seedOnly = false) {
   const executablePath = process.env.PB2_CHROMIUM;
   if (!executablePath) throw Error("Set PB2_CHROMIUM");
   const args = ["--enable-unsafe-swiftshader"];
@@ -29,6 +34,7 @@ export async function launch(controlFrames = false, seed = captureSeed) {
       "--enable-begin-frame-control",
       "--js-flags=--random-seed=" + seed,
     );
+  else if (seedOnly) args.push("--js-flags=--random-seed=" + seed);
   const browser = await chromium.launch({
     executablePath,
     timeout: 30000,
@@ -40,7 +46,13 @@ export async function launch(controlFrames = false, seed = captureSeed) {
   }
   return browser;
 }
-export async function serve() {
+/**
+ * Serve the pinned game files over loopback HTTPS. `folder` is a path the
+ * files are served under (`/h5/`, as the game's own site serves them:
+ * main.js:946 and frame2.js:27723 read whether the page's address holds
+ * `/h5/`); by default they are served at the root.
+ */
+export async function serve(folder = "/") {
   await verify(resolve("game"));
   const server = createServer(
     {
@@ -50,7 +62,8 @@ export async function serve() {
     async (request, response) => {
       try {
         const url = new URL(request.url ?? "/", "http://localhost");
-        const name = decodeURIComponent(url.pathname.slice(1)) || "index.html";
+        if (!url.pathname.startsWith(folder)) throw Error("Outside the folder");
+        const name = decodeURIComponent(url.pathname.slice(folder.length)) || "index.html";
         if (!files.has(name)) throw Error("Unknown asset");
         const bytes = await readFile("game/" + name);
         if (digest(bytes) !== files.get(name)) throw Error("Changed asset");

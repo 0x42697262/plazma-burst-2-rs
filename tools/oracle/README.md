@@ -385,6 +385,53 @@ step to 1/1000). A `.pb2ml` holds no exact game doubles, so "all frames match" i
 exact to that rounding, never bit for bit. The clock values and random
 values the replay serves are the recorded ones bit for bit.
 
+### Replaying from page load
+
+`tools/oracle/replay-load.ts` replays a version 3 recording from its
+first stream entry instead of from its first level frame, so the menus,
+the level's loading and its first ticks compute the frame-time averages
+(frame2.js:5535–5550) themselves:
+
+```sh
+node tools/oracle/replay-load.ts inventory/recordings/pb2ml/<file>.pb2ml "$PWD/target/<new dir>"
+```
+
+load-page.ts serves every page read in order from page load and keeps
+the page's timers and animation frames, which the driver runs on the
+recorded clock; input events are given at their place in the stream;
+fetches wait until nothing else can make the next read. It writes
+`<dir>/replay.json`: the stop, the last reads with their sites
+(`PB2_LOAD_TRACE=<n>` keeps more) and the held requests. Two facts it
+needed:
+
+- The page must be served under `/h5/`, as the game's site serves it:
+  frame2.js:27723 adds 30 stage listeners (one random value each) only
+  when the address holds `/h5/`, and the players' streams have those 30
+  values.
+- 103 recorded input events lie between two clock reads of one task
+  (50 of them between main.js:381 and 830, one render). The page gives
+  such an event where the stream has it, nested in the reading task, and
+  counts them (`nestedInputs`).
+
+Results (target/pb2ml-v6):
+
+| Recording | Result |
+|---|---|
+| 2026-12-23_13-42-03_c1a | page load, library, menus, Campaign, difficulty: 21,199 of 78,207 entries before frame 0 (374 input events, 769 animation frames, 414 timers), then the first c1a load (the same map text as START, SHA-256 60e464df…) stops: the recording has 74 clock reads between the map loop's start (frame2.js:10694) and the first barrel's 20 random values, the replay 63, all frame2.js:10699, one per element 0–62 |
+| 2026-12-23_13-43-45_c7a | same page: its first 595,073 entries are the c1a file's whole stream, so it stops at the same entry |
+| 2026-12-23_15-52-24_c7a | stops at entry 22: after the library and main.js:1229 the replay builds the main menu at once (Menu.js:93, 31 random values), the recording runs a game loop dispatch (about 160 clock reads, the integrity scan of main.js:954–1033) first |
+
+Neither stop can be placed from the stream: it holds the order of the
+reads but not which task or code made them. For an exact replay from
+page load the recorder has to add, for each task that reads: what started
+it (an animation frame, a timer with its delay, a fetch or image that
+arrived with its address, an event), as a stream entry before its first
+read; the arrival of every fetch, image and sound; and the game save as
+it was at page load (START holds it at the level start). Alternatively
+it stores the five averages at START (`$I00le`, `$ll1lА`, `$cAATе`,
+`$MсОТ0`, `$lАТАH`), which the replay would then have to set: the first
+way keeps the replay from setting game state.
+
 To inspect existing batches without starting Chrome, run
 `node tools/oracle/differences.ts "$PWD/target/pair/first" "$PWD/target/pair/second"`.
 The command compares matching relative paths and raw bytes. For a mismatch
