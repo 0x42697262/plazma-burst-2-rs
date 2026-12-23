@@ -87,6 +87,27 @@ export const scripts: Record<string, Script> = {
     if (index === 20 || index === 40) input.press = ["P"];
     return input;
   },
+  /**
+   * Every input a version 3 recording adds (grenade map): aim around,
+   * pick up with E, fire, the right button, X, Z, C and V, walking in
+   * between; the pointer moves in fractions of a stage unit.
+   */
+  inputs: (index) => {
+    const input = idleInput();
+    input.pointer = circle(index, 150.37, 47);
+    if (step(index, 8, 22)) input.keys = ["D"];
+    if (step(index, 24, 30)) input.keys = ["E"];
+    if (step(index, 32, 36)) input.keys = ["D"];
+    if (step(index, 38, 44)) input.keys = ["E"];
+    input.button = step(index, 48, 60) || step(index, 120, 126);
+    input.rightButton = step(index, 62, 70);
+    if (step(index, 72, 80)) input.keys = ["X"];
+    if (index === 84 || index === 100) input.keys = ["Z"];
+    if (step(index, 88, 96)) input.keys = ["C", "A"];
+    if (step(index, 104, 108)) input.keys = ["V"];
+    if (step(index, 110, 118)) input.keys = ["A", "W"];
+    return input;
+  },
   /** A campaign start: walk, jump, aim and fire. */
   campaign: (index) => {
     const input = idleInput();

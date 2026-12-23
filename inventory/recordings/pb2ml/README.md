@@ -1,7 +1,7 @@
 # Replay recordings (`.pb2ml`)
 
-Put players' `.pb2ml` replay recordings (format version 2) here, one file
-each. They are not committed: `.gitignore` leaves out every `*.pb2ml` of
+Put players' `.pb2ml` replay recordings (format version 3, or 2) here, one
+file each. They are not committed: `.gitignore` leaves out every `*.pb2ml` of
 this folder, because a recording is a person's play.
 
 ## What a recording must be
@@ -16,13 +16,17 @@ prints every reason and stops:
   `tools/oracle/build.json` (`v1769098419`).
 - It is the stock game: no hooks, no mods, and no console command run
   while recording except the recorder's own (`movelog`), `help` and `pos`.
-  Console settings changed from their defaults are accepted with
-  `--settings-inert` when every feature that reads them was off.
+  Console settings changed from their defaults are accepted when every
+  feature that reads them was off: version 3 files say so (the REPLAY
+  chunk's setting owners and features), version 2 files need
+  `--settings-inert`.
 - It is singleplayer (a received message cannot be replayed yet), with a
-  local character, one FPS and physics quality throughout, no level
-  restart (`--from-restart` starts at the last one), and its end event.
-  A pause is replayed with `--pause-key P` (the default) or
-  `--pause-key Escape`: press the same key when recording.
+  local character, no level restart (`--from-restart` starts at the last
+  one), and its end event. Version 3: pauses and FPS or physics changes
+  made in the game's menus replay from the recorded events, and the
+  pointer must not be locked. Version 2: one FPS and physics quality
+  throughout, and a pause is replayed with `--pause-key P` (the default)
+  or `--pause-key Escape`: press the same key when recording.
 - Its map is a campaign level (`c0a` to `c41a`) or a test map of
   `maps/test/`.
 - It starts with the level: the replay compares from the recording's
@@ -30,8 +34,33 @@ prints every reason and stops:
   recorder before entering the level (`movelog start --replay --keep`);
   a recording started in the middle of a level diverges at frame 0.
 
-The recording does not hold the difficulty or the game save, so the
-replay asks for them: `--difficulty impossible|hard|normal|easy` and
+## Making a version 3 recording that replays
+
+A version 3 recording holds the game save, difficulty, settings, window
+and every input event, so the replay needs no flags. Record it this way:
+
+1. Start the app (or reload the game page) so the page has played no
+   level yet: the game's frame-time averages (frame2.js:5548–5550) carry
+   over from every level played before in the same page, and the START
+   chunk does not hold them.
+2. In the main menu, open the console and run `movelog start --replay`
+   (the recorder waits for the level start). Close the console.
+3. Choose the level and the difficulty, and play. Pausing, the Esc menu
+   and the FPS and physics settings are fine; console commands other
+   than `movelog`, `help` and `pos` are not.
+4. Do not lock the pointer (the `LOCK_CURSOR` setting off): a headless
+   page cannot lock it.
+5. Finish or leave the level; the recording ends when the level does.
+   Keep the window size the same while playing.
+
+Features whose settings are listed in the file must be off, except the
+recorder's own: the replay prints the settings whose feature was off and
+refuses the others.
+
+## Version 2
+
+A version 2 recording does not hold the difficulty or the game save, so
+the replay asks for them: `--difficulty impossible|hard|normal|easy` and
 `--save fresh` (a new profile with the campaign progress the level needs)
 or `--save <file.json>` with the text of the recording browser's
 `localStorage` item `plazma_burst2`. The menus the player went through do
@@ -45,10 +74,12 @@ With the oracle set up as in [tools/oracle/README.md](../../../tools/oracle/READ
 repository root, into a new absolute directory:
 
 ```sh
-node tools/oracle/replay-recording.ts inventory/recordings/pb2ml/<file>.pb2ml "$PWD/target/recorded-play/<name>" --difficulty normal --save fresh
+node tools/oracle/replay-recording.ts inventory/recordings/pb2ml/<file>.pb2ml "$PWD/target/recorded-play/<name>"
 ```
 
-It runs a probe to the level's first frame (`<directory>/probe`), then
+(add `--difficulty normal --save fresh` for a version 2 file).
+
+It runs probes to the level's first frame (`<directory>/probe1` …), then
 the replay, prints the result and writes `<directory>/replay/replay.json`:
 whether the first 20 random values matched the seed, how many frames
 matched, and the first divergent frame, slot and field, the first read the

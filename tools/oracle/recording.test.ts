@@ -20,6 +20,9 @@ import {
   type Sample,
 } from "#oracle/recording";
 import {
+  difficultyOf,
+  inputAtStart,
+  settingOwnershipOf,
   divergenceAt,
   inputsOf,
   missingPageState,
@@ -29,6 +32,9 @@ import {
   type CharacterReading,
 } from "#oracle/recording-check";
 
+import { pageParts } from "#oracle/replay-page";
+import { inputSpecOf } from "#oracle/replay-drive";
+
 const BUILD = "v1769098419";
 const EVERY_FIELD = 0b11_1111_1111;
 
@@ -37,6 +43,7 @@ const sample = (fields: Partial<Sample>): Sample => ({ ...emptySample(), ...fiel
 /** A synthetic singleplayer replay recording of two frames of slot 0. */
 function parts(): RecordingParts {
   return {
+    version: 2,
     header: {
       gameBuild: BUILD,
       mapId: "c2a",
@@ -138,7 +145,7 @@ function parts(): RecordingParts {
 
 test("a written recording reads back", () => {
   const recording = readRecording(writeRecording(parts()));
-  assert.equal(recording.version, 3);
+  assert.equal(recording.version, 2);
   assert.equal(recording.header?.mapId, "c2a");
   assert.deepEqual(recording.replay?.firstRandoms, [0.25, 0.5]);
   assert.deepEqual(recording.strings, ["gun_rifle"]);
@@ -403,6 +410,7 @@ function partsV3(): RecordingParts {
       { kind: "performance", value: 1250.0000000000005 },
       ...v3Inputs(),
     );
+  written.version = 3;
   written.chunks.splice(1, 0, { kind: "start", start: startOf() });
   return written;
 }
@@ -424,7 +432,6 @@ test("version 3 reads back: inputs, clock forms, START and the REPLAY additions"
   assert.deepEqual(readRecording(writeRecording(recordingParts(recording))).start, recording.start);
   assert.deepEqual(readRecording(writeRecording(recordingParts(recording))).streams, recording.streams);
   const old = parts();
-  old.version = 2;
   const version2 = readRecording(writeRecording(old));
   assert.equal(version2.version, 2);
   assert.equal(version2.start, null);
@@ -448,4 +455,75 @@ test("version 3 stores coarse and repeated clock values compactly", () => {
   const preamble = written.chunks[0];
   if (preamble?.kind === "stream") preamble.entries = coarse;
   assert.deepEqual(readRecording(writeRecording(written)).streams[0]?.entries, coarse);
+});
+
+test("version 3 recordings are judged by their START and setting owners", () => {
+  const v3 = partsV3();
+  if (v3.replay) {
+    v3.replay.stock |= 1 << STOCK.settings;
+    v3.replay.settings = "fly=sweep; movelog_auto=true; zoom_lock=on";
+    v3.replay.settingOwners = "fly=movement.fly; movelog_auto=movelog.record; zoom_lock=camera";
+    v3.replay.features = "camera,console_core,movelog";
+  }
+  const recording = readRecording(writeRecording(v3));
+  assert.deepEqual(settingOwnershipOf(recording), {
+    inert: ["fly=movement.fly"],
+    recorder: ["movelog_auto=movelog.record"],
+    active: ["zoom_lock=camera"],
+  });
+  const reasons = rejectionsOf(recording, BUILD);
+  assert.deepEqual(reasons, ["Console setting zoom_lock=camera belonged to a feature that was on, so it may have changed the game"]);
+  const midLevel = partsV3();
+  const startChunk = midLevel.chunks.find((chunk) => chunk.kind === "start");
+  if (startChunk?.kind === "start") startChunk.start = startOf({ kind: START_KIND.midLevel, pointerLock: TARGET.canvas });
+  const midReasons = rejectionsOf(readRecording(writeRecording(midLevel)), BUILD).join("\n");
+  assert.match(midReasons, /middle of a level/u);
+  assert.match(midReasons, /pointer was locked/u);
+  const fpsChange = partsV3();
+  const second = fpsChange.chunks.find((chunk) => chunk.kind === "frame" && chunk.frame.frame === 1);
+  if (second?.kind === "frame") second.frame.fps = 60;
+  assert.deepEqual(rejectionsOf(readRecording(writeRecording(fpsChange)), BUILD), []);
+});
+
+test("the difficulty comes from START, else from the save's switches", () => {
+  assert.deepEqual(difficultyOf(startOf()), { name: "normal", from: "START" });
+  const save = (fields: Record<string, boolean>) =>
+    startOf({ difficulty: 0, storage: [{ name: "plazma_burst2", flags: 1, bytes: 1, text: JSON.stringify(fields) }] });
+  assert.equal(difficultyOf(save({ LOW_HPS: false, easy_mode: false, pro_bots: false }))?.name, "normal");
+  assert.equal(difficultyOf(save({ LOW_HPS: true, easy_mode: false, pro_bots: true }))?.name, "impossible");
+  assert.equal(difficultyOf(save({ LOW_HPS: false, easy_mode: true, pro_bots: false }))?.name, "easy");
+  assert.equal(difficultyOf(save({ LOW_HPS: false, easy_mode: false, pro_bots: true }))?.name, "hard");
+  assert.equal(difficultyOf(startOf({ difficulty: 0, storage: [] })), null);
+});
+
+test("the replay gives the page the events that reached the game, at their place in the stream", () => {
+  const entries: StreamEntry[] = [{ kind: "date", value: 5 }, ...v3Inputs(), { kind: "date", value: 6 }];
+  const { served, inputs } = pageParts(entries);
+  assert.equal(served.length, entries.length);
+  assert.deepEqual(
+    inputs.map(({ at, input }) => [at, input.tag]),
+    [
+      [2, INPUT_TAG.keyDown],
+      [4, INPUT_TAG.pointerMove],
+      [5, INPUT_TAG.pointerMove],
+      [6, INPUT_TAG.mouseDown],
+      [7, INPUT_TAG.wheel],
+      [8, INPUT_TAG.blur],
+    ],
+  );
+  assert.deepEqual(served[3], [4, 0]);
+  const key = inputSpecOf(2, inputs[0]?.input as InputEntry);
+  assert.equal(key?.constructor, "KeyboardEvent");
+  assert.deepEqual(key?.define, { keyCode: 68, which: 68 });
+  const move = inputSpecOf(5, inputs[2]?.input as InputEntry);
+  assert.equal(move?.constructor, "PointerEvent");
+  assert.equal(move?.define.pageX, 1069.5999755859375);
+  assert.equal(move?.define.movementX, 0.6);
+  const right = inputSpecOf(6, inputs[3]?.input as InputEntry);
+  assert.equal(right?.init.button, 2);
+  assert.equal(right?.define.clientX, 0.1 + 0.2);
+  assert.equal(right?.define.pageX, 10.5);
+  const atStart = inputAtStart(entries);
+  assert.deepEqual(atStart.keys.map((input) => input.code), ["KeyD"]);
+  assert.equal(atStart.pointer?.clientX, 1069.5999755859375);
 });

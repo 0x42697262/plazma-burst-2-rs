@@ -1,8 +1,8 @@
 import type { Page } from "playwright-core";
 import { readFileSync } from "node:fs";
 import { identifier } from "#oracle/names";
-import type { StreamEntry } from "#oracle/recording";
-import type { CharacterReading } from "#oracle/recording-check";
+import { INPUT_EVENT_TYPE, INPUT_TAG, type InputEntry, type StreamEntry } from "#oracle/recording";
+import { reachedGame, type CharacterReading } from "#oracle/recording-check";
 
 /**
  * The page side of recording and replaying a `.pb2ml` stream.
@@ -54,11 +54,29 @@ import type { CharacterReading } from "#oracle/recording-check";
  * call the C reads are checked against the end of the chunk, kind by kind,
  * and the random count against the recorded one; a different count stops
  * the replay, a different C clock value is counted.
+ *
+ * Version 3 input events. The tap notes every input event the page gets,
+ * first, in the capture phase on the window, as the recorder does, and the
+ * START state at the level's first frame. The replay's `dispatch` gives
+ * the page a frame's recorded events between two dispatches, each as a DOM
+ * event built with the native constructors kept at load (flash.js defines
+ * its own `MouseEvent`, `KeyboardEvent` and `Event`), with the recorded
+ * coordinates, buttons and key codes, on the element of the recorded kind
+ * (the body, the canvas, the element under the pointer, the window); the
+ * game's handlers of each event get the reads recorded after it, served
+ * strictly. Events the app kept from the game, events the page made itself
+ * (the game's own `click()` calls) and events on the app's UI are left to
+ * the page or skipped.
  */
 
-/** A stream entry as the page holds it: `[kind, value]`. */
+/**
+ * A stream entry as the page holds it: `[kind, value]`. An input event
+ * (version 3) is a marker `[4, 1]` when the replay gives it to the page and
+ * `[4, 0]` when it does not (the game's own `click()` calls, events the app
+ * kept, the game pointer check).
+ */
 type PageEntry = [number, number];
-const PAGE_KIND = { date: 0, performance: 1, random: 2, toolRandom: 3 };
+const PAGE_KIND = { date: 0, performance: 1, random: 2, toolRandom: 3, input: 4 };
 
 /** The dispatch call `stage.runEvents(Event.ENTER_FRAME,{})`, main.js:100. */
 const DISPATCH_LINE = 100;
@@ -71,18 +89,70 @@ const FRAME_RATES = [0, 20, 30, 60];
 /** Random values drawn at page load beyond the recording's own, for the oracle's own menu path. */
 const POOL_MARGIN = 1_000_000;
 
+/**
+ * The input events the replay gives the page. Not given: visibility (the
+ * page's `visibilityState` cannot follow it), pointer lock (refused),
+ * view sizes (set through the window size), text input (no text field in
+ * a level) and the game pointer (a check).
+ */
+const DISPATCHED_TAGS: number[] = [
+  INPUT_TAG.keyDown,
+  INPUT_TAG.keyUp,
+  INPUT_TAG.pointerMove,
+  INPUT_TAG.mouseDown,
+  INPUT_TAG.mouseUp,
+  INPUT_TAG.click,
+  INPUT_TAG.contextMenu,
+  INPUT_TAG.wheel,
+  INPUT_TAG.focus,
+  INPUT_TAG.blur,
+  INPUT_TAG.mouseOver,
+  INPUT_TAG.mouseOut,
+];
+
 /** The stream entries the page serves. Messages and commands are not served. */
 export function pageEntries(entries: StreamEntry[]): PageEntry[] {
+  return pageParts(entries).served;
+}
+
+/**
+ * The served entries and, for each input event the replay gives the page,
+ * its position among them: the page serves the reads after that position
+ * to the game's handlers of the event.
+ */
+export function pageParts(entries: StreamEntry[]) {
   const served: PageEntry[] = [];
+  const inputs: { at: number; input: InputEntry }[] = [];
   for (const entry of entries) {
     if (entry.kind === "date") served.push([PAGE_KIND.date, entry.value]);
     else if (entry.kind === "performance") served.push([PAGE_KIND.performance, entry.value]);
     else if (entry.kind === "random") served.push([PAGE_KIND.random, entry.count]);
     else if (entry.kind === "toolRandom") served.push([PAGE_KIND.toolRandom, entry.count]);
     else if (entry.kind === "message") throw Error("Received messages cannot be replayed yet");
+    else if (entry.kind === "input") {
+      const given = reachedGame(entry.input) && DISPATCHED_TAGS.includes(entry.input.tag);
+      if (given) inputs.push({ at: served.length, input: entry.input });
+      served.push([PAGE_KIND.input, Number(given)]);
+    }
   }
-  return served;
+  return { served, inputs };
 }
+
+/**
+ * An input event as the page builds it: the DOM event's constructor, type
+ * and init dictionary, and the recorded values of fields an init
+ * dictionary cannot set (`keyCode`, `which`) or that the event could
+ * compute otherwise (`pageX` …), defined on the event when they differ.
+ */
+export type InputSpec = {
+  at: number;
+  tag: number;
+  target: number;
+  constructor: "KeyboardEvent" | "PointerEvent" | "MouseEvent" | "WheelEvent" | "FocusEvent";
+  type: string;
+  init: Record<string, unknown>;
+  define: Record<string, number>;
+};
 
 /** One chunk as the replay page serves it. */
 export type PageChunk = {
@@ -171,7 +241,19 @@ type PageSetup = {
   firstChunks: PageChunk[];
   /** Replay: the number of recorded frames; past the last the page runs on its own clock. */
   frameCount: number;
+  /** Tap: the input tag of each DOM event type it notes, as the version 3 recorder does. */
+  inputTags: Record<string, number>;
+  /** Tap: the START keys of the game's settings by the global holding each. */
+  settingGlobals: Record<string, string>;
+  /** Tap: the global holding the level's map text, and the save's `localStorage` item. */
+  mapTextGlobal: string;
+  saveItem: string;
+  /** Tap: the globals of the difficulty switches (Difficulty.js:84–160). */
+  difficultyGlobals: { easy: string; hard: string };
 };
+
+/** One event `dispatch` could not give as recorded. */
+type DispatchProblem = { frame: number; at: number; tag: number; problem: string };
 
 /**
  * Everything the page runs, in one function so it serializes as one init
@@ -182,6 +264,8 @@ function pageRuntime(setup: PageSetup) {
   const nativeDate = Date.now.bind(Date);
   const nativePerformance = performance.now.bind(performance);
   const nativeRandom = Math.random;
+  /** The DOM event constructors, kept before flash.js defines its own `MouseEvent`, `KeyboardEvent` and `Event`. */
+  const domEvents = { KeyboardEvent, PointerEvent, MouseEvent, WheelEvent, FocusEvent };
   const pageSite = setup.origin + "/";
   const dispatchSite = setup.origin + "/scripts/main.js:" + setup.dispatchLine + ":";
   const stackDepth = 400;
@@ -262,17 +346,24 @@ function pageRuntime(setup: PageSetup) {
     };
     const tapped = function now() {
       const value = nativeDate();
-      if (!inHook && where().isPage) entries.push([0, value]);
+      if (!inHook && where().isPage) {
+        entries.push([0, value]);
+        counts.date++;
+      }
       return value;
     };
     performance.now = function now() {
       const value = nativePerformance();
-      if (!inHook && where().isPage) entries.push([1, value]);
+      if (!inHook && where().isPage) {
+        entries.push([1, value]);
+        counts.performance++;
+      }
       return value;
     };
     Math.random = function random() {
       const value = nativeRandom();
       if (firstRandoms.length < 20) firstRandoms.push(value);
+      counts.random++;
       if (!inHook && where().isPage) run(2);
       else run(3);
       return value;
@@ -282,10 +373,126 @@ function pageRuntime(setup: PageSetup) {
       entries = [];
       return taken;
     };
+    const counts = { date: 0, performance: 0, random: 0 };
+    const inputs: Record<string, unknown>[] = [];
+    const noteInput = (input: Record<string, unknown>) => {
+      entries.push([5, inputs.length]);
+      inputs.push(input);
+    };
+    const targetKind = (target: unknown) => {
+      if (target === null || target === undefined) return 7;
+      if (target === window) return 0;
+      if (target === document) return 1;
+      if (target === document.body) return 2;
+      const element = target as { tagName?: string; isContentEditable?: boolean };
+      if (element.tagName === "CANVAS") return 3;
+      if (element.isContentEditable || element.tagName === "INPUT" || element.tagName === "TEXTAREA") return 4;
+      return 5;
+    };
+    const viewInput = (event: Event | null) => ({
+      tag: setup.inputTags.resize,
+      flags: event && !event.isTrusted ? 16 : 0,
+      target: event ? targetKind(event.target) : 7,
+      innerWidth,
+      innerHeight,
+      pixelRatio: devicePixelRatio,
+      clientWidth: document.body?.clientWidth ?? 0,
+      clientHeight: document.body?.clientHeight ?? 0,
+      scrollX,
+      scrollY,
+    });
+    /** Note an input event the way the version 3 recorder does: first, in the capture phase on the window. */
+    const noted = (event: Event) => {
+      const tag = setup.inputTags[event.type];
+      if (tag === undefined) return;
+      if (tag === setup.inputTags.resize) return noteInput(viewInput(event));
+      const any = event as unknown as Record<string, unknown>;
+      const flags =
+        Number(any.shiftKey === true) | (Number(any.ctrlKey === true) << 1) | (Number(any.altKey === true) << 2) |
+        (Number(any.metaKey === true) << 3) | (Number(!event.isTrusted) << 4);
+      const base = { tag, flags, target: targetKind(event.target) };
+      if (event.type === "keydown" || event.type === "keyup") {
+        const key = event as KeyboardEvent;
+        return noteInput({ ...base, code: key.code, key: key.key, keyCode: key.keyCode, which: key.which, location: key.location, repeat: key.repeat, composing: key.isComposing });
+      }
+      if (event.type === "focus" || event.type === "blur") return noteInput(base);
+      if (event.type === "visibilitychange") return noteInput({ ...base, state: document.visibilityState === "visible" ? 0 : 1 });
+      if (event.type === "pointerlockchange") return noteInput({ ...base, lockTarget: targetKind(document.pointerLockElement) });
+      if (event.type === "input") return noteInput({ ...base, value: String((event.target as { value?: unknown }).value ?? "") });
+      const mouse = event as MouseEvent;
+      const position = {
+        ...base,
+        button: mouse.button,
+        buttons: mouse.buttons,
+        clientX: mouse.clientX,
+        clientY: mouse.clientY,
+        pageX: mouse.pageX,
+        pageY: mouse.pageY,
+        movementX: mouse.movementX,
+        movementY: mouse.movementY,
+      };
+      if (event.type === "wheel") {
+        const wheel = event as WheelEvent;
+        return noteInput({ ...position, deltaMode: wheel.deltaMode, deltaX: wheel.deltaX, deltaY: wheel.deltaY, deltaZ: wheel.deltaZ });
+      }
+      return noteInput(position);
+    };
+    for (const type of Object.keys(setup.inputTags)) {
+      const source = type === "visibilitychange" || type === "pointerlockchange" ? document : window;
+      source.addEventListener(type, noted, { capture: true, passive: true });
+    }
+    noteInput(viewInput(null));
+    let lastPointer: [unknown, unknown] | null = null;
+    const startOf = () => {
+      const canvas = global.game_canvas as HTMLCanvasElement;
+      const settings: Record<string, unknown> = {};
+      for (const key of Object.keys(setup.settingGlobals).sort()) {
+        const value = global[setup.settingGlobals[key] ?? key];
+        if (value !== undefined && typeof value !== "function") settings[key] = value;
+      }
+      const easy = global[setup.difficultyGlobals.easy];
+      const hard = global[setup.difficultyGlobals.hard];
+      let difficulty = 0;
+      if (global.LOW_HPS === true) difficulty = 4;
+      else if (easy === true) difficulty = 1;
+      else if (hard === true) difficulty = 3;
+      else if (easy === false && hard === false) difficulty = 2;
+      const transform = /scale\(([^,)]+)/u.exec(canvas.style.transform)?.[1];
+      const save = localStorage.getItem(setup.saveItem);
+      return {
+        kind: 0,
+        pageFrame: hooks,
+        randomCalls: counts.random,
+        dateReads: counts.date,
+        performanceReads: counts.performance,
+        streamBytes: 0,
+        difficulty,
+        multiplayer: global[setup.settingGlobals.mp ?? "mp"] === true,
+        mapText: String(global[setup.mapTextGlobal] ?? ""),
+        gameSettings: JSON.stringify(settings),
+        view: {
+          innerWidth,
+          innerHeight,
+          pixelRatio: devicePixelRatio,
+          canvasWidth: canvas.width,
+          canvasHeight: canvas.height,
+          canvasLeft: parseFloat(canvas.style.left) || 0,
+          canvasTop: parseFloat(canvas.style.top) || 0,
+          canvasScale: Number(transform ?? 0),
+        },
+        pointerLock: targetKind(document.pointerLockElement),
+        gamePointerX: Number(global.mouseX),
+        gamePointerY: Number(global.mouseY),
+        storage: save === null ? [] : [{ name: setup.saveItem, flags: 0, bytes: new TextEncoder().encode(save).length, text: save }],
+      };
+    };
+    let hooks = 0;
+    let start: unknown = null;
     const recorder = { open: false, closed: false, frame: -1, preamble: [] as [number, number][], frames: [] as unknown[] };
     const hook = () => {
       inHook = true;
       try {
+        hooks++;
         const label = stageLabel();
         const inLevel = label === setup.levelLabel;
         if (recorder.open && !inLevel && label !== setup.loadingLabel) {
@@ -294,10 +501,18 @@ function pageRuntime(setup: PageSetup) {
         }
         if (!recorder.open && !recorder.closed && inLevel) {
           recorder.open = true;
+          start = startOf();
           recorder.preamble = cut();
         }
         if (!recorder.open) return;
         recorder.frame++;
+        const pointer: [unknown, unknown] = [global.mouseX, global.mouseY];
+        const isCheckFrame = recorder.frame % 60 === 0;
+        const changed = !lastPointer || !Object.is(lastPointer[0], pointer[0]) || !Object.is(lastPointer[1], pointer[1]);
+        if (isCheckFrame && changed && typeof pointer[0] === "number" && typeof pointer[1] === "number") {
+          lastPointer = pointer;
+          noteInput({ tag: setup.inputTags.gamePointer, flags: 0, target: 7, x: pointer[0], y: pointer[1] });
+        }
         const chunk = cut();
         const written = inLevel && global.system_non_stop !== false;
         const characters = written ? readCharacters() : { local: -1, readings: [] };
@@ -315,6 +530,8 @@ function pageRuntime(setup: PageSetup) {
         take: () => recorder.frames.splice(0),
         rest: cut,
         firstRandoms: () => [...firstRandoms],
+        inputs: () => inputs,
+        start: () => start,
       },
     });
     return;
@@ -322,7 +539,7 @@ function pageRuntime(setup: PageSetup) {
 
   const pool = new Float64Array(setup.poolSize);
   for (let index = 0; index < pool.length; index++) pool[index] = nativeRandom();
-  const names4 = ["Date.now", "performance.now", "Math.random", "the recorder's Math.random"];
+  const names4 = ["Date.now", "performance.now", "Math.random", "the recorder's Math.random", "an input event"];
   const chunks = new Map<number, PageChunk & { randomBefore: number[] }>();
   const feed = (frame: number, chunk: PageChunk) => {
     const randomBefore: number[] = [];
@@ -361,8 +578,16 @@ function pageRuntime(setup: PageSetup) {
   let approximated = 0;
   let checkedClock = 0;
   let cReads: [number, number][] = [];
+  let inputMode = false;
+  let browserEvents = 0;
+  const problems: DispatchProblem[] = [];
   const last = [0, 0];
   const snapshots: unknown[] = [];
+  const intervalNow = () => {
+    const fps = setup.frameRates[Number(global[names.rate])];
+    if (fps) return Math.ceil(1000 / fps);
+    return setup.interval;
+  };
   const stop = (entry: number, expected: string, read: string) => {
     if (!mismatch) mismatch = { frame, entry, expected, read, site: siteOf() };
     stopped = true;
@@ -391,6 +616,14 @@ function pageRuntime(setup: PageSetup) {
         index = (chunk.randomBefore[cursor] ?? index) + entry[1];
         cursor++;
         used = 0;
+        continue;
+      }
+      if (entry[0] === 4) {
+        if (inputMode && entry[1] === 1) {
+          stop(cursor, "the next input event", names4[kind] ?? "");
+          return free(kind);
+        }
+        cursor++;
         continue;
       }
       if (entry[0] !== kind) {
@@ -423,7 +656,7 @@ function pageRuntime(setup: PageSetup) {
     else {
       if (armed) {
         armed = false;
-        dispatchClock = Math.max(chunk?.lastDate ?? 0, dispatchClock + setup.interval);
+        dispatchClock = Math.max(chunk?.lastDate ?? 0, dispatchClock + intervalNow());
       }
       value = dispatchClock;
     }
@@ -443,6 +676,7 @@ function pageRuntime(setup: PageSetup) {
       return last[kind] ?? 0;
     }
     if (!anchored || stopped) return free(kind);
+    if (inputMode) return strict(kind);
     if (inDispatch) {
       if (part === "A") return strict(kind);
       if (part === "B") {
@@ -468,7 +702,7 @@ function pageRuntime(setup: PageSetup) {
     const expanded: [number, number][] = [];
     for (let at = chunk.entries.length - 1; at >= partAEnd && expanded.length < cReads.length; at--) {
       const entry = chunk.entries[at] as PageEntry;
-      if (entry[0] === 3) continue;
+      if (entry[0] === 3 || entry[0] === 4) continue;
       if (entry[0] === 2) for (let count = 0; count < entry[1]; count++) expanded.push([2, 0]);
       else expanded.push(entry);
     }
@@ -503,7 +737,7 @@ function pageRuntime(setup: PageSetup) {
         last[0] = setup.dateAtAnchor;
         frame = 0;
       } else if (!stopped && frame < setup.frameCount) finishChunk();
-      snapshots.push({ frame, label: stageLabel(), ...readCharacters() });
+      snapshots.push({ frame, label: stageLabel(), pointer: [global.mouseX, global.mouseY], ...readCharacters() });
       chunks.delete(frame - 1);
       index = chunks.get(frame)?.randomsAtEnd ?? setup.randomsAtAnchor;
       frame++;
@@ -516,6 +750,91 @@ function pageRuntime(setup: PageSetup) {
       inHook = false;
     }
   };
+  const targetOf = (spec: InputSpec) => {
+    const body = document.body;
+    const canvas = global.game_canvas as Element | undefined;
+    const isMouse = spec.constructor !== "KeyboardEvent" && spec.constructor !== "FocusEvent";
+    const hit = isMouse ? document.elementFromPoint(Number(spec.init.clientX), Number(spec.init.clientY)) : document.activeElement;
+    if (spec.target === 0) return window;
+    if (spec.target === 1) return document;
+    if (spec.target === 2) return body;
+    if (spec.target === 3) return hit?.tagName === "CANVAS" ? hit : (canvas ?? null);
+    if (spec.target === 4) return hit && (hit.tagName === "INPUT" || hit.tagName === "TEXTAREA") ? hit : null;
+    if (hit && (hit === body || hit.tagName === "CANVAS"))
+      problems.push({ frame, at: spec.at, tag: spec.tag, problem: "another element was recorded; " + hit.tagName + " is there" });
+    return hit;
+  };
+  /**
+   * A trusted pointer move lists itself among its coalesced events, which
+   * the main menu's panel reads (Menu.js:178–203, with `offsetX`); a
+   * synthetic one lists none unless given them, so the replay gives one
+   * copy whose offsets are measured from the target's box.
+   */
+  const coalescedOf = (spec: InputSpec, target: EventTarget, init: Record<string, unknown>) => {
+    const copy = new domEvents.PointerEvent(spec.type, init);
+    let offset = [Number(init.clientX), Number(init.clientY)];
+    if (target instanceof HTMLElement) {
+      const box = target.getBoundingClientRect();
+      const scaleX = box.width / (target.offsetWidth || box.width || 1);
+      const scaleY = box.height / (target.offsetHeight || box.height || 1);
+      offset = [(Number(init.clientX) - box.left) / scaleX, (Number(init.clientY) - box.top) / scaleY];
+    }
+    Object.defineProperty(copy, "offsetX", { value: offset[0] });
+    Object.defineProperty(copy, "offsetY", { value: offset[1] });
+    return [copy];
+  };
+  const makeEvent = (spec: InputSpec, target: EventTarget) => {
+    const init = { ...spec.init, view: window };
+    if (spec.constructor === "KeyboardEvent") return new domEvents.KeyboardEvent(spec.type, init);
+    if (spec.constructor === "PointerEvent")
+      return new domEvents.PointerEvent(spec.type, { ...init, coalescedEvents: coalescedOf(spec, target, init) });
+    if (spec.constructor === "WheelEvent") return new domEvents.WheelEvent(spec.type, init);
+    if (spec.constructor === "FocusEvent") return new domEvents.FocusEvent(spec.type, init);
+    return new domEvents.MouseEvent(spec.type, init);
+  };
+  /**
+   * Give the page the input events recorded between two dispatches, in
+   * order. The game's handlers of each get the reads recorded after it.
+   */
+  const dispatch = (specs: InputSpec[]) => {
+    if (stopped) return;
+    const servesReads = anchored;
+    if (servesReads && part === "A") {
+      part = "B";
+      partAEnd = cursor;
+    }
+    const savedCursor = cursor;
+    const savedUsed = used;
+    for (const spec of specs) {
+      if (stopped) break;
+      const target = targetOf(spec);
+      if (!target) {
+        problems.push({ frame, at: spec.at, tag: spec.tag, problem: "no element of target kind " + spec.target });
+        continue;
+      }
+      const event = makeEvent(spec, target);
+      for (const [name, value] of Object.entries(spec.define))
+        if (!Object.is((event as unknown as Record<string, unknown>)[name], value)) Object.defineProperty(event, name, { value });
+      cursor = spec.at + 1;
+      used = 0;
+      inputMode = servesReads;
+      try {
+        target.dispatchEvent(event);
+      } finally {
+        inputMode = false;
+      }
+    }
+    cursor = savedCursor;
+    used = savedUsed;
+  };
+  for (const type of ["pointermove", "mousemove", "mousedown", "mouseup", "click", "keydown", "keyup", "wheel"])
+    window.addEventListener(
+      type,
+      (event) => {
+        if (anchored && event.isTrusted) browserEvents++;
+      },
+      { capture: true },
+    );
   const replayed = function now() {
     return serve(0) as number;
   };
@@ -537,7 +856,21 @@ function pageRuntime(setup: PageSetup) {
         index = value;
       },
       take: () => snapshots.splice(0),
-      status: () => ({ anchored, anchor, index, hooks, frame, stopped, mismatch, approximated, checkedClock }),
+      dispatch,
+      problems: () => problems.splice(0),
+      status: () => ({
+        anchored,
+        anchor,
+        index,
+        hooks,
+        frame,
+        stopped,
+        mismatch,
+        approximated,
+        checkedClock,
+        browserEvents,
+        interval: intervalNow(),
+      }),
       firstRandoms: () => Array.from(pool.subarray(0, 20)),
     },
   });
@@ -558,6 +891,11 @@ function setupOf(origin: string, mode: "tap" | "replay"): PageSetup {
     interval: 0,
     firstChunks: [],
     frameCount: 0,
+    inputTags: {},
+    settingGlobals: {},
+    mapTextGlobal: "",
+    saveItem: "",
+    difficultyGlobals: { easy: "", hard: "" },
   };
 }
 
@@ -565,8 +903,26 @@ async function addRuntime(page: Page, setup: PageSetup) {
   await page.addInitScript({ content: "(" + pageRuntime.toString() + ")(" + JSON.stringify(setup) + ");" });
 }
 
-export async function installTap(page: Page, origin: string) {
-  await addRuntime(page, setupOf(origin, "tap"));
+/** The DOM event types the version 3 recorder notes, by tag; `load` and `resize` both note the view. */
+function inputTagsOf() {
+  const tags: Record<string, number> = {};
+  for (const [tag, type] of Object.entries(INPUT_EVENT_TYPE)) tags[type] = Number(tag);
+  tags.load = INPUT_TAG.view;
+  tags.gamePointer = INPUT_TAG.gamePointer;
+  return tags;
+}
+
+/**
+ * Record like the version 3 recorder: the stream with every input event
+ * the page gets and, at the level's first frame, the START state.
+ * `settingGlobals` names the global of each START settings key.
+ */
+export async function installTap(
+  page: Page,
+  origin: string,
+  start: { settingGlobals: Record<string, string>; mapTextGlobal: string; saveItem: string; difficultyGlobals: { easy: string; hard: string } },
+) {
+  await addRuntime(page, { ...setupOf(origin, "tap"), inputTags: inputTagsOf(), ...start });
 }
 
 export async function installReplay(

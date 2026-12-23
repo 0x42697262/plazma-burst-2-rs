@@ -7,9 +7,15 @@
  * own units.
  */
 import {
+  DIFFICULTY,
   EVENT_TAG,
   FIELD,
   FRAME_FLAG,
+  INPUT_FLAG,
+  INPUT_TAG,
+  START_KIND,
+  STORAGE_FLAG,
+  TARGET,
   KEY,
   NO_GUN,
   PREAMBLE_FRAME,
@@ -19,10 +25,14 @@ import {
   hasBit,
   type Frame,
   type Recording,
+  type InputEntry,
   type Sample,
+  type StartState,
   type StreamEntry,
 } from "#oracle/recording";
 
+/** The `localStorage` item the game keeps its save in (frame1.js:457, flash.js:4047–4060). */
+export const SAVE_ITEM = "plazma_burst2";
 /** The FPS settings the game offers (the frame's `fps` field). */
 export const FRAME_RATES = [20, 30, 60];
 /** Console commands that only print, and the recorder's own: a recording may hold them. */
@@ -76,6 +86,48 @@ export function startFrameOf(recording: Recording, allowances: ReplayAllowances 
   return restarts.at(-1)?.frame ?? first;
 }
 
+/** The recorder's own feature: its settings choose when it records and change nothing the game reads. */
+export const RECORDER_FEATURE = "movelog";
+
+/**
+ * The console settings of a version 3 recording by who owned them
+ * (REPLAY `setting owners`): `inert` when the owning capability or feature
+ * was off, so nothing read them; `recorder` when the recorder's own
+ * feature owned them; `active` otherwise. An owner with a dot is a
+ * capability, on when listed in `capabilities`; one without is a feature.
+ */
+export function settingOwnershipOf(recording: Recording) {
+  const replay = recording.replay;
+  const features = new Set((replay?.features ?? "").split(",").filter(Boolean));
+  const capabilities = new Set((replay?.capabilities ?? "").split(",").filter(Boolean));
+  const owners = new Map(
+    (replay?.settingOwners ?? "")
+      .split("; ")
+      .filter(Boolean)
+      .map((pair) => [pair.slice(0, pair.indexOf("=")), pair.slice(pair.indexOf("=") + 1)] as const),
+  );
+  const result = { inert: [] as string[], recorder: [] as string[], active: [] as string[] };
+  for (const key of settingKeysOf(recording)) {
+    const owner = owners.get(key) ?? "";
+    const feature = owner.split(".")[0] ?? "";
+    let isOn = features.has(owner);
+    if (owner.includes(".")) isOn = capabilities.has(owner);
+    if (!owner) result.active.push(key + " (no owner)");
+    else if (!isOn) result.inert.push(key + "=" + owner);
+    else if (feature === RECORDER_FEATURE) result.recorder.push(key + "=" + owner);
+    else result.active.push(key + "=" + owner);
+  }
+  return result;
+}
+
+/** Every input entry of the stream with the frame of its chunk, in order. */
+export function inputsOfRecording(recording: Recording) {
+  const inputs: { frame: number; input: InputEntry }[] = [];
+  for (const stream of recording.streams)
+    for (const entry of stream.entries) if (entry.kind === "input") inputs.push({ frame: stream.frame, input: entry.input });
+  return inputs;
+}
+
 /** The console settings a recording lists, by key. */
 export const settingKeysOf = (recording: Recording) =>
   (recording.replay?.settings ?? "")
@@ -100,7 +152,22 @@ export function rejectionsOf(recording: Recording, build: string, allowances: Re
     reasons.push("Recorded on game build " + header.gameBuild + "; the oracle serves " + build);
   if (hasBit(replay.stock, STOCK.hooks)) reasons.push("Hooks were on: a hook may change the game's scripts");
   if (hasBit(replay.stock, STOCK.mods)) reasons.push("Mods were on: a mod may replace the game's files");
-  if (hasBit(replay.stock, STOCK.settings) && !allowances.settingsInert)
+  const start = recording.start;
+  const isV3 = recording.version >= 3;
+  if (isV3) {
+    if (!start) reasons.push("Version 3 recording without a START chunk");
+    else if (start.kind !== START_KIND.levelStart)
+      reasons.push("START says the recording began in the middle of a level (--now): there is no level start to replay from");
+    if (start?.multiplayer) reasons.push("START says multiplayer: replaying received messages is not supported yet");
+    if (start && !start.storage.some((item) => item.name === SAVE_ITEM && !hasBit(item.flags, STORAGE_FLAG.notStored)))
+      reasons.push("START holds no game save (" + SAVE_ITEM + ")");
+    for (const key of settingOwnershipOf(recording).active)
+      reasons.push("Console setting " + key + " belonged to a feature that was on, so it may have changed the game");
+    const locked = (start?.pointerLock ?? TARGET.none) !== TARGET.none ||
+      inputsOfRecording(recording).some(({ input }) => input.tag === INPUT_TAG.pointerLock && input.lockTarget !== TARGET.none);
+    if (locked) reasons.push("The pointer was locked: the replay page cannot lock it, so the game would read the pointer another way");
+  }
+  if (!isV3 && hasBit(replay.stock, STOCK.settings) && !allowances.settingsInert)
     reasons.push(
       "Console settings differ from their defaults: " +
         (settingKeysOf(recording).join(", ") || "(not listed)") +
@@ -115,14 +182,14 @@ export function rejectionsOf(recording: Recording, build: string, allowances: Re
   if (header.role !== ROLE.singleplayer)
     reasons.push("Role " + header.role + ": replaying received messages (multiplayer) is not supported yet");
   if (header.localSlot < 0) reasons.push("No local character");
-  const start = startFrameOf(recording, allowances);
-  const frames = recording.frames.filter((frame) => frame.frame >= start);
+  const startFrame = startFrameOf(recording, allowances);
+  const frames = recording.frames.filter((frame) => frame.frame >= startFrame);
   if (frames.length === 0) reasons.push("No FRAME chunk");
   if (allowances.fromRestart && !recording.events.some((event) => event.tag === EVENT_TAG.roundRestart))
     reasons.push("--from-restart: the level never restarted");
-  const restarted = recording.events.some((event) => event.tag === EVENT_TAG.roundRestart && event.frame === start);
+  const restarted = recording.events.some((event) => event.tag === EVENT_TAG.roundRestart && event.frame === startFrame);
   const startReads = recording.streams
-    .filter((stream) => stream.frame === start && !stream.afterSample)
+    .filter((stream) => stream.frame === startFrame && !stream.afterSample)
     .flatMap((stream) => stream.entries)
     .filter(isPageRead).length;
   if (frames.length && !restarted && startReads > 0)
@@ -134,12 +201,12 @@ export function rejectionsOf(recording: Recording, build: string, allowances: Re
   for (let index = 1; index < frames.length; index++) {
     const previous = frames[index - 1];
     const current = frames[index];
-    if (current.fps !== previous.fps || current.flags !== previous.flags)
+    if (!isV3 && (current.fps !== previous.fps || current.flags !== previous.flags))
       reasons.push("FPS or physics quality changed at frame " + current.frame);
   }
   const first = frames[0];
   if (first && !FRAME_RATES.includes(first.fps)) reasons.push("Unknown FPS " + first.fps);
-  const laterRestart = recording.events.find((event) => event.tag === EVENT_TAG.roundRestart && event.frame > start);
+  const laterRestart = recording.events.find((event) => event.tag === EVENT_TAG.roundRestart && event.frame > startFrame);
   if (laterRestart)
     reasons.push("The level restarted at frame " + laterRestart.frame + " (--from-restart replays from the last restart)");
   const end = recording.events.some((event) => event.tag === EVENT_TAG.end);
@@ -177,6 +244,10 @@ export type PlannedFrame = {
 };
 
 export type ReplayPlan = {
+  /** The file's format version: 3 replays the recorded input events and START. */
+  version: number;
+  /** The START chunk of a version 3 recording. */
+  start: StartState | null;
   seed: number;
   firstRandoms: number[];
   build: string;
@@ -266,6 +337,8 @@ export function replayPlan(recording: Recording, allowances: ReplayAllowances = 
   });
   const firstPlanned = frames[0];
   return {
+    version: recording.version,
+    start: recording.start,
     seed: replay.seed,
     firstRandoms: replay.firstRandoms,
     build: header.gameBuild,
@@ -477,3 +550,81 @@ export const RECORDER_ADDITIONS = [
   "the keys the recording cannot infer: Z, PageUp and PageDown (slow motion), C (kinetic), E (pick up), V (drop), Q, Alt, Ctrl and the right button",
   "the mouse position (it stores the aim rounded to whole pixels, so the replay places the cursor to within half a pixel)",
 ];
+
+/**
+ * The difficulty a version 3 recording was played on, by button name: the
+ * START field, or when it is 0 (the recorder lacked the names) the save's
+ * switches the difficulty buttons set (Difficulty.js:84–160: Impossible
+ * sets LOW_HPS, Easy `easy_mode`, Hard `pro_bots`; frame2.js:2993–2995 keep
+ * them in the save as `easy_mode`, `pro_bots`, `LOW_HPS`), in the order the
+ * difficulty screen names them (Difficulty.js:84). Null when neither says.
+ */
+export function difficultyOf(start: StartState): { name: string; from: string } | null {
+  const byCode: Record<number, string> = {
+    [DIFFICULTY.easy]: "easy",
+    [DIFFICULTY.normal]: "normal",
+    [DIFFICULTY.hard]: "hard",
+    [DIFFICULTY.impossible]: "impossible",
+  };
+  const named = byCode[start.difficulty];
+  if (named) return { name: named, from: "START" };
+  const save = saveOf(start);
+  if (!save) return null;
+  const switches = [save.LOW_HPS, save.easy_mode, save.pro_bots];
+  if (!switches.every((value) => typeof value === "boolean")) return null;
+  if (save.LOW_HPS) return { name: "impossible", from: "the save's LOW_HPS" };
+  if (save.easy_mode) return { name: "easy", from: "the save's easy_mode" };
+  if (save.pro_bots) return { name: "hard", from: "the save's pro_bots" };
+  return { name: "normal", from: "the save's LOW_HPS, easy_mode and pro_bots, all false" };
+}
+
+/** The save text of a START, or null. */
+export function saveTextOf(start: StartState) {
+  const item = start.storage.find((stored) => stored.name === SAVE_ITEM && !hasBit(stored.flags, STORAGE_FLAG.notStored));
+  return item?.text ?? null;
+}
+
+function saveOf(start: StartState): Record<string, unknown> | null {
+  const text = saveTextOf(start);
+  if (text === null) return null;
+  try {
+    const parsed = JSON.parse(text) as unknown;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/**
+ * Whether the page gave an input event to the game: not one the app kept
+ * from it, not one the page made itself (`isTrusted` false: the game's own
+ * `click()` calls make those again in the replay), not one aimed at the
+ * app's own UI, and not the game pointer check.
+ */
+export function reachedGame(input: InputEntry) {
+  if (input.tag === INPUT_TAG.gamePointer || input.tag === INPUT_TAG.command) return false;
+  if (hasBit(input.flags, INPUT_FLAG.appTook) || hasBit(input.flags, INPUT_FLAG.synthetic)) return false;
+  return input.target !== TARGET.app && input.target !== TARGET.none;
+}
+
+/**
+ * The input state the game holds at the recording's first frame, from the
+ * input events before it: the keys still down (a key down with no key up
+ * after it, by `code`) and the last pointer move. The replay reaches the
+ * level by its own menu path, then gives the page these events.
+ */
+export function inputAtStart(entries: StreamEntry[]) {
+  const down = new Map<string, InputEntry>();
+  let pointer: InputEntry | null = null;
+  let buttons = 0;
+  for (const entry of entries) {
+    if (entry.kind !== "input" || !reachedGame(entry.input)) continue;
+    const input = entry.input;
+    if (input.tag === INPUT_TAG.keyDown) down.set(input.code ?? "", input);
+    else if (input.tag === INPUT_TAG.keyUp) down.delete(input.code ?? "");
+    if (input.tag === INPUT_TAG.pointerMove) pointer = input;
+    if (input.buttons !== undefined) buttons = input.buttons;
+  }
+  return { keys: [...down.values()], pointer, buttons };
+}

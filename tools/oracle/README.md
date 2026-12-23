@@ -209,7 +209,7 @@ reaches a whole millisecond.
 ### Replaying a recording
 
 `tools/oracle/replay-recording.ts` replays a `.pb2ml` replay recording
-(format version 2: a player's frames with the V8 random seed, every clock
+(format versions 1 to 3: a player's frames with the V8 random seed, every clock
 read and random call from page load, the received messages and the console
 commands). `recording.ts` reads and writes the format;
 `recording-check.ts` lists why a recording is refused, plans its frames and
@@ -314,6 +314,50 @@ rep-c1a-dbg1). A campaign level needs a save that has been played
 (`plays` ≥ 1, frame2.js:3103–3112 reset any other save to the defaults)
 and its level unlocked (`lvls_passed`); `--save fresh` writes those. G sets
 `key_grenade` (frame2.js:27399), which nothing reads.
+
+**Version 3.** A version 3 recording holds every input event the page got
+(keys, pointer moves with exact coordinates, buttons, wheel, focus, view
+sizes) in the stream, the game pointer every 60 frames, and a START chunk:
+the game save, difficulty, the game's settings globals, the window and
+canvas, the map text's SHA-256. pb2ml-play.ts `record` writes version 3.
+The replay needs no `--difficulty` or `--save`: it opens the page at the
+recorded window size with the recorded save in `localStorage`, reaches the
+level with page events through the game's own menus (the difficulty from
+START, else from the save's `LOW_HPS`, `easy_mode` and `pro_bots`,
+frame2.js:2993–2995), gives the page the keys and pointer of the stream
+before the level, checks the START state at the first level frame, and
+then gives the page each frame's recorded events before its dispatch
+(replay-page.ts `dispatch`), serving the reads recorded after each event to
+its handlers. `--save fresh` uses the oracle's own profile and CDP menu
+path instead, for recordings the oracle made. Console settings are
+accepted when the REPLAY chunk's owners show their feature was off, or
+when they are the recorder's own (`movelog_*`); FPS changes and pauses are
+accepted because the recorded events make them.
+
+Results (target/pb2ml-v5):
+
+| Recording | Frames | Result |
+|---|---|---|
+| oracle, `inputs` script on c1a (aim, fire, E, right button, X, Z, C, V, walk, jump), `--save fresh` | 140 | all frames match; 172 input events given, 3 game pointer checks |
+| oracle, `inputs` script on the grenade test map, `--save fresh` | 140 | all frames match; 172 input events given, 3 game pointer checks |
+| player, 2026-12-23_13-43-45_c7a (30 FPS LOW, Normal from the save) | 2,511 | START matches (settings, window, canvas, pointer, map hash, random count); frame 1 vertical velocity 0.52 recorded, 0.25 replayed |
+| player, 2026-12-23_13-42-03_c1a (FPS 30, 20, 60, 30; three pauses) | 2,588 | START matches; frame 1 vertical position −177 px recorded, −178 px replayed |
+
+The players' recordings diverge on the first tick because of state the
+START chunk does not hold: the local physics step `$I00le` (GSPEED2) and
+the other bodies' `$ll1lА` (GSPEED) are running averages of the frame time
+(frame2.js:5548–5550) that are never reset at a level start, so they carry
+over from every level played earlier in the same page. Both files were
+recorded after other levels in that page: their first frames say step
+1.032 and 1.016, where a page that has played no level has about 0.5. A
+recording replays from START only when its level is the first one played
+since the page loaded, or once the recorder stores those averages.
+
+With the recorded save the replay reaches the level with page events
+(CDP clicks stall on a menu the page opened with no name prompt), and on
+the oracle-made recordings the page stopped getting animation frames a
+few frames into the level on that path; the `--save fresh` CDP path does
+not. Not explained yet.
 
 To inspect existing batches without starting Chrome, run
 `node tools/oracle/differences.ts "$PWD/target/pair/first" "$PWD/target/pair/second"`.
