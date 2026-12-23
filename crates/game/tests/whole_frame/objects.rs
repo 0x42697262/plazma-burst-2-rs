@@ -206,7 +206,7 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
         "recoil_multiplier" => Slot::Number(&mut gun.recoil_multiplier),
         "projectile_scale" => Slot::Number(&mut gun.projectile_scale),
         "stat_bullets" => Slot::Number(&mut gun.stat_bullets),
-        "_visible" => Slot::Flag(&mut gun.clip.visible),
+        "visible" | "_visible" => Slot::Flag(&mut gun.clip.visible),
         "fire_tim" => Slot::Number(&mut gun.clip.fire_tim),
         "position_horizontal" => Slot::Number(&mut gun.position_horizontal),
         "position_vertical" => Slot::Number(&mut gun.position_vertical),
@@ -742,6 +742,12 @@ pub(crate) fn load_object_global(
         "barrels" => crate::whole_frame::barrels::load_barrels(world, value)?,
         "doors" => crate::whole_frame::doors::load_doors(game, value)?,
         "regions" => crate::whole_frame::doors::load_regions(game, value)?,
+        "triggers" => crate::whole_frame::triggers::load_triggers(game, value)?,
+        "flare" => crate::whole_frame::flares::load_flares(game, value)?,
+        "bgx" | "bgy" | "bgw" | "bgh" => {
+            crate::whole_frame::backgrounds::load_column(game, key, value)?;
+        }
+        "timers" => crate::whole_frame::triggers::load_timers(game, value)?,
         "flakes" => crate::whole_frame::flakes::load_flakes(game, value)?,
         "custom_songs" => {
             if !value.as_array().ok_or("custom_songs")?.is_empty() {
@@ -946,7 +952,13 @@ pub(crate) fn dump_object_global(
         "puls" => dump_optional_elements(&mut world.puls, before, after, projectile_slot)?,
         "barrels" => crate::whole_frame::barrels::dump_barrels(world, before, after)?,
         "doors" => crate::whole_frame::doors::dump_doors(game, before, after)?,
-        "regions" => crate::whole_frame::doors::dump_regions(game, before, after)?,
+        "regions" => crate::whole_frame::doors::dump_regions(game, before, after, events)?,
+        "triggers" => crate::whole_frame::triggers::dump_triggers(game, before, after)?,
+        "flare" => crate::whole_frame::flares::dump_flares(game, before, after)?,
+        "bgx" | "bgy" | "bgw" | "bgh" => {
+            crate::whole_frame::backgrounds::dump_column(game, key).ok_or("a background column")?
+        }
+        "timers" => crate::whole_frame::triggers::dump_timers(game, before, after)?,
         "flakes" => crate::whole_frame::flakes::dump_flakes(game, before, after)?,
         "vc_cache" => Value::Array(
             game.state

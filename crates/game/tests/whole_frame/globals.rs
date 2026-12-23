@@ -354,6 +354,9 @@ fn scalar_slots<'game>(
         "cur_music_volume" => vec![Slot::Number(&mut level.cur_music_volume)],
         "music_volume" => vec![Slot::Number(&mut state.sound_mix.music_volume)],
         "wind_base" => vec![Slot::Number(&mut state.sound_mix.wind_base)],
+        crate::whole_frame::backgrounds::BACKGROUNDS_TOTAL => {
+            vec![Slot::Number(&mut level.backgrounds_total)]
+        }
         "fx_volume" => vec![Slot::Number(&mut state.sound_mix.fx_volume)],
         "hit_frags_timer" => vec![Slot::Number(&mut state.hit_sound.hit_frags_timer)],
         "hit_frags" => vec![Slot::Numbers(&mut state.hit_sound.hit_frags)],

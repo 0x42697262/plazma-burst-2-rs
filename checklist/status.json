@@ -456,7 +456,7 @@
     "function_checked": "replay_load_map (37 maps at frame2.js:13145: surf_lnk, surf_lnk_to and i7, through load_map)"
   },
   "frame2.js:38276:0": {
-    "function_checked": "replay_on_enter_frame (120 whole-frame samples of 10 scenes, every global and draw bitwise, none excluded)"
+    "function_checked": "replay_on_enter_frame (130 whole-frame samples, every global and draw bitwise: 120 of 10 scenes of the test maps and 10 of the campaign levels c2a and c1a played with no input; 2 more of c1a fail at the open gap of the untranslated leg and arm poses, frame2.js:20401–20521, which write trans and minus_trans)"
   },
   "frame18.js:11:0": {
     "translated": "crates/game/src/main_timeline/start_game/mod.rs::start_game"
@@ -483,7 +483,8 @@
     "function_checked": "replay_on_enter_frame (16 whole-frame samples of the snow scene, maps/test/snow.xml: 300 flakes falling, wrapping and fading while the player falls and walks); V8 coverage of target/frame-whole-door-snow/20-full/snow: 57 of 58 lines ran, all but 5898, a flake brought back to the top that lands under a box (tools/oracle/function-coverage.ts frame2.js 5848 5981)"
   },
   "actions.js:47:0": {
-    "translated": "crates/game/src/trigger/mod.rs::exec_trigger"
+    "translated": "crates/game/src/trigger/mod.rs::exec_trigger",
+    "function_checked": "replay_trigger_runner (6 samples of c41a and c40a played with no input, every global and draw bitwise: cases 0, 25, 26, 28 with the copied character's draws, and 32; 2 more of c40a fail at the open gap of case 42's dialog_say, an event); the other translated cases have no capture"
   },
   "actions.js:74:11": {
     "translated": "crates/game/src/trigger/mod.rs::Runner::push"

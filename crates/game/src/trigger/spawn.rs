@@ -57,6 +57,17 @@ const TELEPORT_EFFECT: f64 = 14.0;
 /// Original: literal in `$pАTIТ`, game/scripts/actions.js:853–853
 const TARGET_DISTANCE: f64 = 100.0;
 
+/// The copy is a new `player` clip (actions.js:752), which starts shown
+/// (game/scripts/flash.js:666).
+///
+/// Original: `MovieClip`, game/scripts/flash.js:666–666
+const NEW_CLIP_VISIBLE: bool = true;
+
+/// A new clip's opacity (game/scripts/flash.js:695).
+///
+/// Original: `MovieClip`, game/scripts/flash.js:695–695
+const NEW_CLIP_ALPHA: f64 = 1.0;
+
 /// `parseFloat(number)`: the number through its text.
 fn parse_number(number: f64) -> f64 {
     parse_float(&number_to_string(number))
@@ -172,6 +183,8 @@ pub(crate) fn copy_character(game: &mut Game, action: Action, kind: f64) -> Resu
     let copy = Player {
         position_horizontal: parse_number(horizontal),
         position_vertical: parse_number(vertical),
+        visible: NEW_CLIP_VISIBLE,
+        alpha: NEW_CLIP_ALPHA,
         ..Player::default()
     };
     make_copy(game, copy, &source, &source_record)?;

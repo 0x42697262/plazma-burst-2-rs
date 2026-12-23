@@ -6,6 +6,7 @@
 use pb2_game::contact::{Event, Events};
 use pb2_game::effect::EffectClass;
 use pb2_game::projectile::ClipLayer;
+use pb2_game::trigger::events::TriggerEvent;
 use serde_json::{Map, Value};
 
 /// The parts of a character's clip that the redraw (`RedrawCharacter`)
@@ -380,6 +381,7 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
                     change(layer, -1);
                 }
             }
+            Event::Trigger(TriggerEvent::NewCharacterClip) => change(Layer::Game, 1),
             _ => {}
         }
     }

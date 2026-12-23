@@ -8,6 +8,7 @@
 //! model keeps its recorded value, so a change the original makes to it
 //! fails the comparison.
 
+mod backgrounds;
 mod barrels;
 mod bullet;
 mod chat;
@@ -15,11 +16,13 @@ pub(crate) mod display;
 mod doors;
 pub(crate) mod effects;
 mod flakes;
+mod flares;
 mod globals;
 pub(crate) mod locate;
 mod objects;
 pub(crate) mod sound;
 pub(crate) mod subjects;
+mod triggers;
 mod values;
 
 use pb2_game::atom::World;
@@ -27,7 +30,7 @@ use pb2_game::contact::{Events, State};
 use pb2_game::map_load::level::Level;
 use serde_json::{Map, Value};
 
-pub(crate) use values::{ReplayResult, field, flag, number, object};
+pub(crate) use values::{ReplayResult, field, flag, is_number, number, object};
 
 /// One sample's game state.
 #[derive(Debug, Default)]
@@ -104,8 +107,34 @@ pub(crate) fn dump(
             .map_err(|error| format!("global {key}: {error}"))?;
         actual.insert(key.clone(), dumped.unwrap_or_else(|| before.clone()));
     }
+    share_global_object(&mut actual);
     Ok(actual)
 }
+
+/// The global object's properties that are also recorded as globals are
+/// the same values: `globalThis.guns` is `guns`. Each such property takes
+/// the global's value after the frame. Since the whole frame's scope
+/// follows the trigger runner (actions.js:47), whose callees name
+/// `globalThis.<name>`, the global object records lists such as `guns`.
+fn share_global_object(actual: &mut Map<String, Value>) {
+    for holder in GLOBAL_OBJECTS {
+        let Some(Value::Object(global)) = actual.get(holder).cloned() else {
+            continue;
+        };
+        let mut shared = global;
+        for (name, value) in &mut shared {
+            if let Some(found) = actual.get(name) {
+                found.clone_into(value);
+            }
+        }
+        actual.insert(holder.to_owned(), Value::Object(shared));
+    }
+}
+
+/// The recorded objects whose properties are the globals: the global
+/// object, and `root`, the main timeline, on which the game sets its
+/// globals too.
+const GLOBAL_OBJECTS: [&str; 2] = ["globalThis", "root"];
 
 /// The paths at which `actual` differs from `expected`, at most `limit`.
 pub(crate) fn differences(expected: &Value, actual: &Value, limit: usize) -> Vec<String> {

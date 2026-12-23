@@ -13,12 +13,14 @@
 //! ([`Event::PlaySoundFull`], `play_sound_full`, frame2.js:3723–3760) takes
 //! the next channel too, with sound on and `game` visible or the main
 //! timeline away from its `gaming` label, and leaves the volumes alone.
-//! A door's stop sound ([`Event::DoorStopSound`]) plays as a positioned
+//! A door's stop sound ([`Event::DoorStopSound`]), and its start sound
+//! when a trigger moves it (`TriggerEvent::DoorStartSound`), plays as a positioned
 //! sound and keeps its channel on the door.
 
 use crate::whole_frame::values::{ReplayResult, field, hex, number};
 use pb2_game::contact::{Event, Events};
 use pb2_game::hurt_feedback::HpBeep;
+use pb2_game::trigger::events::TriggerEvent;
 use serde_json::{Map, Value};
 
 /// The screen's center, horizontal and vertical, and each ear's offset
@@ -48,6 +50,7 @@ pub(crate) fn apply_sounds(
             event,
             Event::PlaySound(..)
                 | Event::DoorStopSound(..)
+                | Event::Trigger(TriggerEvent::DoorStartSound(..))
                 | Event::PlaySoundFull(_)
                 | Event::PlayGunSound(..)
                 | Event::Say(..)
@@ -107,7 +110,10 @@ pub(crate) fn apply_sounds(
                 }
                 (horizontal, vertical)
             }
-            Event::DoorStopSound(door, horizontal, vertical) if is_positioned_heard => {
+            Event::DoorStopSound(door, horizontal, vertical)
+            | Event::Trigger(TriggerEvent::DoorStartSound(door, horizontal, vertical))
+                if is_positioned_heard =>
+            {
                 channel += 1.0;
                 if channel >= limit {
                     channel = 0.0;

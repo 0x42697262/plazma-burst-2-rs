@@ -8,11 +8,12 @@
 
 use crate::whole_frame::Game;
 use crate::whole_frame::objects::{dump_elements, load_elements};
-use crate::whole_frame::values::{ReplayResult, Slot, is_undefined};
-use pb2_game::map_load::level::{DoorClip, RegionRecord};
+use crate::whole_frame::values::{ReplayResult, Slot, field, hex, is_undefined, number};
+use pb2_game::contact::{Event, Events};
+use pb2_game::map_load::level::{DoorClip, RegionRecord, SwitchClip};
 use pb2_game::region::Region;
 use pb2_game::spatial::Door;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 /// One door: its trace numbers and its clip.
 #[derive(Debug, Default)]
@@ -139,31 +140,132 @@ fn region_slot<'target>(region: &'target mut Region, key: &str) -> Option<Slot<'
     })
 }
 
-/// The recorded regions. A region's switch clip `mc` (frame2.js:11210–11230)
-/// is not loaded yet: a region that has one is an error.
+/// `$plс1Ac`: the state the switch clip's redraw received.
+const SWITCH_STATE: &str = "$plс1Ac";
+
+/// A region's recorded switch clip `mc` (frame2.js:11210–11230), whose
+/// library symbol follows the region's `use_on` at the load: 1, 9 or 10.
+fn load_switch(region: &Value) -> ReplayResult<Option<SwitchClip>> {
+    let Some(clip) = region
+        .get("mc")
+        .filter(|clip| !clip.is_null() && !is_undefined(clip))
+    else {
+        return Ok(None);
+    };
+    Ok(Some(SwitchClip {
+        use_on: number(field(region, "use_on")?)?,
+        position_horizontal: number(field(clip, "position_horizontal")?)?,
+        position_vertical: number(field(clip, "position_vertical")?)?,
+        float_frame: number(field(clip, "float_frame")?)?,
+        switch_state: number(field(clip, SWITCH_STATE)?)?,
+        frame: number(field(clip, "current_frame")?)?,
+    }))
+}
+
+/// The recorded regions, with their switch clips.
 pub(crate) fn load_regions(game: &mut Game, value: &Value) -> ReplayResult<()> {
     let recorded = value.as_array().ok_or("regions")?;
-    for region in recorded {
-        let has_switch = region
-            .get("mc")
-            .is_some_and(|clip| !clip.is_null() && !is_undefined(clip));
-        if has_switch {
-            return Err("a region's switch clip is not loaded yet".into());
-        }
+    let switches = recorded
+        .iter()
+        .map(load_switch)
+        .collect::<ReplayResult<Vec<_>>>()?;
+    let mut regions = load_elements(value, region_slot)?;
+    for (region, switch) in regions.iter_mut().zip(&switches) {
+        region.has_button = switch.is_some();
     }
-    let regions = load_elements(value, region_slot)?;
     game.level.regions = regions
         .iter()
-        .map(|region| RegionRecord {
+        .zip(switches)
+        .map(|(region, switch)| RegionRecord {
             use_target: region.use_target.clone(),
-            switch: None,
+            switch,
         })
         .collect();
     game.world.regions = regions;
     Ok(())
 }
 
-/// The regions after the frame.
-pub(crate) fn dump_regions(game: &mut Game, before: &Value, after: &Value) -> ReplayResult<Value> {
-    dump_elements(&mut game.world.regions, before, after, region_slot)
+/// The regions after the frame, each switch clip's modeled fields read
+/// back from [`Level::regions`], then the frame's button animation
+/// ([`Event::AnimateRegionButton`]) applied to the recorded clips.
+pub(crate) fn dump_regions(
+    game: &mut Game,
+    before: &Value,
+    after: &Value,
+    events: &Events,
+) -> ReplayResult<Value> {
+    let mut dumped = dump_elements(&mut game.world.regions, before, after, region_slot)?;
+    let regions = dumped.as_array_mut().ok_or("regions")?;
+    for (region, record) in regions.iter_mut().zip(&game.level.regions) {
+        let Some(switch) = &record.switch else {
+            continue;
+        };
+        let Some(clip) = region.get_mut("mc").and_then(Value::as_object_mut) else {
+            continue;
+        };
+        clip.insert(
+            "position_horizontal".to_owned(),
+            hex(switch.position_horizontal),
+        );
+        clip.insert(
+            "position_vertical".to_owned(),
+            hex(switch.position_vertical),
+        );
+        clip.insert("float_frame".to_owned(), hex(switch.float_frame));
+        clip.insert(SWITCH_STATE.to_owned(), hex(switch.switch_state));
+        clip.insert("current_frame".to_owned(), hex(switch.frame));
+    }
+    for event in &events.0 {
+        if let Event::AnimateRegionButton(index, speed) = event {
+            let at = pb2_game::atom::slot(*index).ok_or("a button index")?;
+            let clip = regions
+                .get_mut(at)
+                .and_then(|region| region.get_mut("mc"))
+                .and_then(Value::as_object_mut)
+                .ok_or("an animated button without a clip")?;
+            animate_button(clip, *speed)?;
+        }
+    }
+    Ok(dumped)
+}
+
+/// Frames a pressed button's clip loops through.
+const PRESSED_FRAMES: f64 = 30.0;
+
+/// Frames a released button's clip plays before it stops.
+const RELEASED_FRAMES: f64 = 40.0;
+
+/// One step of a button clip's animation, as the display applies
+/// [`Event::AnimateRegionButton`]: the fraction advances by the speed;
+/// past one, the clip goes to its next frame, which wraps after 30 for a
+/// pressed button and stops after 40 for a released one, where the clip's
+/// last occlusion test showed it.
+///
+/// Original: `$оll0рА`, game/scripts/frame2.js:28281–28302
+#[expect(clippy::float_cmp, reason = "The original compares exactly")]
+fn animate_button(clip: &mut Map<String, Value>, speed: f64) -> ReplayResult<()> {
+    let mut fraction = number(clip.get("float_frame").ok_or("float_frame")?)?;
+    fraction += speed;
+    clip.insert("float_frame".to_owned(), hex(fraction));
+    if fraction <= 1.0 {
+        return Ok(());
+    }
+    clip.insert("float_frame".to_owned(), hex(fraction - 1.0));
+    let current = number(clip.get("current_frame").ok_or("current_frame")?)?;
+    let mut next = current + 1.0;
+    let state = number(clip.get(SWITCH_STATE).ok_or(SWITCH_STATE)?)?;
+    if state == 1.0 {
+        if next > PRESSED_FRAMES {
+            next = 1.0;
+        }
+    } else if next > RELEASED_FRAMES {
+        return Ok(());
+    }
+    let is_shown = clip
+        .get("last_occlusion_result")
+        .is_some_and(|shown| shown == &Value::Bool(true));
+    if is_shown && current != next {
+        clip.insert("current_frame".to_owned(), hex(next));
+    }
+    Ok(())
 }

@@ -15,7 +15,7 @@ fn barrel_slot<'target>(barrel: &'target mut Barrel, key: &str) -> Option<Slot<'
     let [left2, right2, cross3, cross4, mid1, mid2] = &mut barrel.broken_chains;
     let [g0, g1, g2, g3, g4, g5, g6, g7, g8, g9] = &mut barrel.debris_atoms;
     Some(match key {
-        "visible" => Slot::Flag(&mut barrel.visible),
+        "visible" | "_visible" => Slot::Flag(&mut barrel.visible),
         "master" => Slot::Number(&mut barrel.master),
         "rotation" => Slot::Number(&mut barrel.rotation),
         "ch_cross2" => Slot::Number(&mut barrel.ch_cross2),
