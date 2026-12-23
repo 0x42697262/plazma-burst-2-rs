@@ -449,7 +449,7 @@ pub(crate) fn has_frame_label(label: &str) -> bool {
 /// `$оeoce(text)`: the entities `&lt;`, `&gt;` and `&quot;` replaced.
 ///
 /// Original: `$оeoce`, game/scripts/libs/tools.js:554–563
-fn decoded_text(text: &str) -> String {
+pub(crate) fn decoded_text(text: &str) -> String {
     let mut decoded = String::from(text);
     for (entity, character) in TEXT_ENTITIES {
         decoded = decoded.split(entity).collect::<Vec<_>>().join(character);

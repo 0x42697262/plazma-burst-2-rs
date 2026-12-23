@@ -64,18 +64,14 @@ pub(crate) fn fail_mission(game: &mut Game, action: Action) -> Result<(), Stop> 
     Ok(())
 }
 
-/// `$оeoce(str)`: a value as text, with `&lt;`, `&gt;` and `&quot;`
-/// turned back into `<`, `>` and `"`.
+/// `$оeoce(str)` of a target: its first statement makes the value text
+/// (`str+""`), then [`crate::map_load::decor::decoded_text`] turns the
+/// entities back.
 ///
-/// Original: `$оeoce`, game/scripts/libs/tools.js:554–563
+/// Original: `$оeoce`, game/scripts/libs/tools.js:556–557
 fn unescape(value: &TargetValue, line: u32) -> Result<String, Stop> {
     let text = value.to_text().ok_or(Stop::Untranslated(line))?;
-    let text = text.split("&lt;").collect::<alloc::vec::Vec<_>>().join("<");
-    let text = text.split("&gt;").collect::<alloc::vec::Vec<_>>().join(">");
-    Ok(text
-        .split("&quot;")
-        .collect::<alloc::vec::Vec<_>>()
-        .join("\""))
+    Ok(crate::map_load::decor::decoded_text(&text))
 }
 
 /// Case 42: the dialog line A, spoken in color B.

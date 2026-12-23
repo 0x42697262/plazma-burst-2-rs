@@ -2935,7 +2935,7 @@ game/scripts/libs/tools.js	427	0	519	$НOpТAp
 game/scripts/libs/tools.js	521	0	533	$l01MНН							
 game/scripts/libs/tools.js	535	0	542	$ееlНoА							
 game/scripts/libs/tools.js	544	0	553	$ОOAAM							
-game/scripts/libs/tools.js	554	0	563	$оeoce			crates/game/src/trigger/messages.rs::unescape				
+game/scripts/libs/tools.js	554	0	563	$оeoce			crates/game/src/map_load/decor.rs::decoded_text				
 game/scripts/libs/xml.js	10	11	140	constructor			crates/game/src/map_xml/mod.rs::read_xml		replay_map_xml (every element of the 36 test maps and c24a, key by key)		
 game/scripts/libs/xml.js	105	8	105	$оIlО							
 game/scripts/libs/xml.js	106	11	119	attributes							

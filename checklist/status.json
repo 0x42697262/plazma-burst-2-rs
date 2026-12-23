@@ -498,7 +498,7 @@
     "translated": "crates/game/src/trigger/mod.rs::may_set_health"
   },
   "libs/tools.js:554:0": {
-    "translated": "crates/game/src/trigger/messages.rs::unescape"
+    "translated": "crates/game/src/map_load/decor.rs::decoded_text"
   },
   "frame2.js:7210:0": {
     "translated": "crates/game/src/character_scale.rs::set_player_scale"
