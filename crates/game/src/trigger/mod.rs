@@ -37,6 +37,7 @@ mod doors;
 mod level_end;
 mod messages;
 mod pushers;
+mod region_teleport;
 mod settings;
 mod spawn;
 mod switches;
@@ -166,7 +167,7 @@ impl Runner {
 /// Translated: the runner (actions.js:47–138, 6450–6504) and the cases
 /// [`run_action`] lists. The other cases stop with
 /// [`TriggerEvent::Stopped`] at their first line: actions.js:244–384,
-/// 406–498, 573–653, 697–714, 975–1108, 1293–1316, 1354–1387,
+/// 406–498, 573–653, 697–714, 1293–1316, 1354–1387,
 /// 1401–2267 and 2272–6449.
 pub fn exec_trigger(game: &mut Game, target: &UseTarget) -> Option<bool> {
     let is_gaming =
@@ -339,7 +340,8 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// 99 ([`crate::trigger::switches`]); 35, 36, 37, 38
 /// ([`crate::trigger::pushers`]); 9, 41, 42, 43
 /// ([`crate::trigger::messages`]); 28, 53 ([`crate::trigger::spawn`]);
-/// 7, 47 ([`crate::trigger::level_end`]);
+/// 7, 47 ([`crate::trigger::level_end`]); 30, 31
+/// ([`crate::trigger::region_teleport`]);
 /// 8, 17, the conversions alone.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:137–138 and 6450–6456
@@ -371,6 +373,8 @@ fn run_action(game: &mut Game, runner: &mut Runner, action: Action, kind: f64) -
         27 => switches::set_timer_delay(game, action),
         28 | 53 => spawn::copy_character(game, action, kind),
         29 => characters::hunt_in_region(game, action),
+        30 => region_teleport::move_characters(game, action),
+        31 => region_teleport::mirror_characters(game, action),
         32 => characters::set_bot_action(game, action),
         33 => characters::set_team(game, action),
         34 => decors::set_decor_model(game, action),

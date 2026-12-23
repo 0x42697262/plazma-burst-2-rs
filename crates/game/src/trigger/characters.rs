@@ -44,7 +44,7 @@ fn character_mut<'world>(
 }
 
 /// `mens[index]` of a loop over the characters.
-fn looped<'world>(
+pub(crate) fn looped<'world>(
     state: &State,
     mens: &'world mut [Player],
     line: u32,
@@ -55,7 +55,7 @@ fn looped<'world>(
 }
 
 /// `regions[v]`, copied.
-fn region(game: &Game, value: &TargetValue, line: u32) -> Result<Region, Stop> {
+pub(crate) fn region(game: &Game, value: &TargetValue, line: u32) -> Result<Region, Stop> {
     value
         .slot()
         .and_then(|at| game.world.regions.get(at))
@@ -64,7 +64,7 @@ fn region(game: &Game, value: &TargetValue, line: u32) -> Result<Region, Stop> {
 }
 
 /// The four strict tests of a point inside a region.
-fn is_inside(horizontal: f64, vertical: f64, place: &Region) -> bool {
+pub(crate) fn is_inside(horizontal: f64, vertical: f64, place: &Region) -> bool {
     horizontal > place.position_horizontal
         && horizontal < place.position_horizontal + place.width
         && vertical > place.position_vertical

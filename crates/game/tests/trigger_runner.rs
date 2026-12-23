@@ -193,10 +193,10 @@ fn unknown_and_untranslated_types() {
         .filter(|event| matches!(event, Event::Trigger(TriggerEvent::UnknownAction(_))))
         .count();
     assert_eq!(traced, 1);
-    let mut game = game_with(vec![record(&[(30.0, number(0.0), text("a"))])]);
+    let mut game = game_with(vec![record(&[(49.0, number(0.0), text("a"))])]);
     let (ran, events) = run(&mut game, 0.0);
     assert_eq!(ran, None);
-    assert_eq!(pb2_game::trigger::stop_of(&events), Some((Some(30), 975)));
+    assert_eq!(pb2_game::trigger::stop_of(&events), Some((Some(49), 1401)));
 }
 
 /// Case 34: a decoration goes to a frame label it has and hides its
@@ -415,4 +415,131 @@ fn a_voice_lights_the_nearest_switch() {
             .iter()
             .any(|event| matches!(event, Event::Trigger(TriggerEvent::RegionButton(..))))
     );
+}
+
+/// A level with region 0 at (0, 0) and region 1 at (1000, 500), both
+/// `size` wide and high, and character 0 standing at (50, 60) with its toe
+/// atom 0 at (52, 90) and a second atom 1 owned by nobody.
+fn regions_with_character(kind: f64, size: (f64, f64)) -> (State, World, Level) {
+    let mut game = game_with(vec![record(&[(kind, text("0"), text("1"))])]);
+    let (state, world, _) = &mut game;
+    state.playerstotal = 1.0;
+    state.atotal = 2.0;
+    state.mp_myid = 0.0;
+    state.game_scale = 1.0;
+    for (horizontal, vertical, width, height) in
+        [(0.0, 0.0, 100.0, 100.0), (1000.0, 500.0, size.0, size.1)]
+    {
+        world.regions.push(Region {
+            position_horizontal: horizontal,
+            position_vertical: vertical,
+            width,
+            height,
+            ..Region::default()
+        });
+    }
+    world.mens.push(pb2_game::contact::Player {
+        io: true,
+        hea: 100.0,
+        idd: 0.0,
+        b_toe: 0.0,
+        position_horizontal: 50.0,
+        position_vertical: 60.0,
+        tox: 3.0,
+        side: 1.0,
+        holding_vehicle: -1.0,
+        incar: -1.0,
+        ..pb2_game::contact::Player::default()
+    });
+    world.atoms.ax = vec![52.0, 7.0];
+    world.atoms.ay = vec![90.0, 8.0];
+    world.atoms.lax = vec![52.0, 7.0];
+    world.atoms.lay = vec![90.0, 8.0];
+    world.atoms.atox = vec![2.0, 1.0];
+    world.atoms.aof = vec![0.0, 5.0];
+    world.atom_interpolation_samples = vec![Some(Vec::new()), Some(Vec::new())];
+    game
+}
+
+/// Two numbers: a position, or `tox` and `side`.
+type Pair = (f64, f64);
+
+/// Character 0's position, `tox` and `side`, and atom 0's position and
+/// horizontal speed; NaN where one is missing.
+fn moved_character(world: &World) -> (Pair, Pair, Pair, f64) {
+    let atom = |list: &[f64]| list.first().copied().unwrap_or(f64::NAN);
+    let place = (atom(&world.atoms.ax), atom(&world.atoms.ay));
+    let speed = atom(&world.atoms.atox);
+    match world.mens.first() {
+        Some(moved) => (
+            (moved.position_horizontal, moved.position_vertical),
+            (moved.tox, moved.side),
+            place,
+            speed,
+        ),
+        None => ((f64::NAN, f64::NAN), (f64::NAN, f64::NAN), place, speed),
+    }
+}
+
+/// Case 30 (actions.js:975–1042): the character inside region A moves its
+/// toe to the center of region B, its atom with it, the view follows the
+/// local player, and the targets become numbers. With regions of the same
+/// size it keeps its place in them.
+#[test]
+fn characters_move_to_another_region() {
+    let mut game = regions_with_character(30.0, (200.0, 100.0));
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    let (state, world, level) = &game;
+    assert_eq!(
+        moved_character(world),
+        ((1098.0, 520.0), (3.0, 1.0), (1100.0, 550.0), 2.0)
+    );
+    assert_eq!(world.atoms.ax.get(1..), Some([7.0].as_slice()));
+    assert_eq!(world.atom_interpolation_samples.first(), Some(&None));
+    assert_eq!(
+        (state.game_horizontal, state.game_vertical),
+        (-1048.0, -460.0)
+    );
+    assert!(events.0.contains(&Event::ClearViewInterpolation));
+    assert_eq!((state.action_loop_index, state.i4), (1.0, 2.0));
+    let targets = level.triggers.first().map(|record| {
+        (
+            record.actions_target_a.first().cloned(),
+            record.actions_target_b.first().cloned(),
+        )
+    });
+    assert_eq!(targets, Some((Some(number(0.0)), Some(number(1.0)))));
+
+    let mut game = regions_with_character(30.0, (100.0, 100.0));
+    let (ran, _) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert_eq!(moved_character(&game.1).0, (1050.0, 560.0));
+}
+
+/// Case 31 (actions.js:1043–1108): always to the center of region B, with
+/// the character's `tox`, `side` and its atoms' horizontal speed mirrored.
+/// A region B that does not exist throws into the runner's `catch`.
+#[test]
+fn characters_move_mirrored() {
+    let mut game = regions_with_character(31.0, (100.0, 100.0));
+    let (ran, _) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert_eq!(
+        moved_character(&game.1),
+        ((1048.0, 520.0), (-3.0, -1.0), (1050.0, 550.0), -2.0)
+    );
+    assert_eq!(game.1.atoms.atox.get(1..), Some([1.0].as_slice()));
+
+    let mut game = regions_with_character(31.0, (100.0, 100.0));
+    game.1.regions.pop();
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert!(
+        events
+            .0
+            .iter()
+            .any(|event| matches!(event, Event::Trigger(TriggerEvent::ActionError(_, _, 1064))))
+    );
+    assert_eq!(moved_character(&game.1).0, (50.0, 60.0));
 }

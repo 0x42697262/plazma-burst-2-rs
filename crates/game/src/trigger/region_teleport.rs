@@ -1,0 +1,267 @@
+//! Actions that move every living character inside one region to
+//! another: case 30 keeps their speed and facing, case 31 mirrors them.
+//! The loop over the characters uses the global `$Осрcр`
+//! ([`crate::contact::State::action_loop_index`]), the loop over the
+//! atoms the global `i4`, the offset the globals `u` and `v`
+//! ([`crate::contact::State::horizontal_contact`],
+//! [`crate::contact::State::vertical_contact`]); the moved character
+//! `$Т0TpA` is a local of the case.
+use crate::atom::{element, slot};
+use crate::contact::{Event, Player};
+use crate::region::Region;
+use crate::trigger::characters::{is_inside, looped, region};
+use crate::trigger::target::{Side, TargetValue, parse_integer};
+use crate::trigger::{Action, Game, Stop};
+
+/// Height above the character's position of the teleport effect.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1031–1031
+const EFFECT_HEIGHT: f64 = 41.0;
+
+/// `$1cМоо.$АMHоA`, the effect kind `eff_teleport`.
+///
+/// Original: `$1cМоо`, game/scripts/frame2.js:6068–6068
+const TELEPORT_EFFECT: f64 = 14.0;
+
+/// `death_cam` when no character is followed.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1007–1007
+const NO_DEATH_CAM: f64 = -1.0;
+
+/// How a case treats the moved character and its atoms.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Turn {
+    /// Case 30: regions of equal size keep the character's place in
+    /// them; speed and facing are kept.
+    Keep,
+    /// Case 31: the character always lands at the center, its atoms'
+    /// horizontal speed, its own `tox` and its `side` change sign.
+    Mirror,
+}
+
+/// The lines of one case where the same statement stands.
+#[derive(Debug, Clone, Copy)]
+struct Lines {
+    /// The two target conversions.
+    targets: (u32, u32),
+    /// `$0Ме1А[$Осрcр].io`.
+    alive: u32,
+    /// The first test against region A.
+    inside: u32,
+    /// The offset to the center of region B.
+    offset: u32,
+    /// The test of the atom's owner, which reads `guns`.
+    owner: u32,
+    /// The atom writes.
+    atom: u32,
+    /// The first effect.
+    first_effect: u32,
+    /// The second effect.
+    second_effect: u32,
+    /// `$Т0TpA.$ОНMIА()`.
+    release: u32,
+}
+
+/// Case 30: each living character inside region A moves so that its toe
+/// lands at the center of region B, or, when both regions have the same
+/// size, by the offset between them; its atoms and the atoms of the guns
+/// it holds go with it, a teleport effect shows where it was and where it
+/// is, and it lets go of what it holds.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:975–1042
+pub(crate) fn move_characters(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let lines = Lines {
+        targets: (977, 978),
+        alive: 981,
+        inside: 982,
+        offset: 996,
+        owner: 1018,
+        atom: 1020,
+        first_effect: 1031,
+        second_effect: 1036,
+        release: 1038,
+    };
+    move_region(game, action, Turn::Keep, lines)
+}
+
+/// Case 31: as case 30, but always to the center of region B, mirrored:
+/// the horizontal speed of the atoms, the character's `tox` and its
+/// `side` change sign.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1043–1108
+pub(crate) fn mirror_characters(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let lines = Lines {
+        targets: (1045, 1046),
+        alive: 1049,
+        inside: 1050,
+        offset: 1064,
+        owner: 1079,
+        atom: 1081,
+        first_effect: 1094,
+        second_effect: 1102,
+        release: 1104,
+    };
+    move_region(game, action, Turn::Mirror, lines)
+}
+
+/// The body both cases share, statement by statement.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:975–1108
+fn move_region(game: &mut Game, action: Action, turn: Turn, lines: Lines) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, lines.targets.0)?;
+    let second = parse_integer(game.level, action, Side::Second, lines.targets.1)?;
+    game.state.action_loop_index = 0.0;
+    while game.state.action_loop_index < game.state.playerstotal {
+        let current = looped(game.state, &mut game.world.mens, lines.alive)?.clone();
+        if current.io {
+            let from = region(game, &first, lines.inside)?;
+            let is_in_from = is_inside(
+                current.position_horizontal,
+                current.position_vertical,
+                &from,
+            );
+            if is_in_from && current.hea > 0.0 {
+                move_character(game, &second, &from, turn, lines)?;
+            }
+        }
+        game.state.action_loop_index += 1.0;
+    }
+    Ok(())
+}
+
+/// The character `mens[$Осрcр]`, alive inside region A, moves to region
+/// B with what it owns.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:987–1038 and 1055–1104
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    reason = "Keep the original comparisons and nested tests"
+)]
+fn move_character(
+    game: &mut Game,
+    to_target: &TargetValue,
+    from: &Region,
+    turn: Turn,
+    lines: Lines,
+) -> Result<(), Stop> {
+    let moved = looped(game.state, &mut game.world.mens, lines.offset)?.clone();
+    let toe_horizontal = element(&game.world.atoms.ax, moved.b_toe).unwrap_or(f64::NAN);
+    let to = region(game, to_target, lines.offset)?;
+    game.state.horizontal_contact = toe_horizontal - (to.position_horizontal + to.width / 2.0);
+    let toe_vertical = element(&game.world.atoms.ay, moved.b_toe).unwrap_or(f64::NAN);
+    game.state.vertical_contact = toe_vertical - (to.position_vertical + to.height / 2.0);
+    if turn == Turn::Keep {
+        if from.width == to.width {
+            if from.height == to.height {
+                game.state.horizontal_contact = from.position_horizontal - to.position_horizontal;
+                game.state.vertical_contact = from.position_vertical - to.position_vertical;
+            }
+        }
+    }
+    if game.state.action_loop_index == game.state.mp_myid {
+        if game.state.death_cam != NO_DEATH_CAM || !game.state.mp_spectator {
+            game.state.game_horizontal += game.state.horizontal_contact;
+            game.state.game_vertical += game.state.vertical_contact;
+            game.events.push(Event::ClearViewInterpolation);
+        }
+    }
+    move_atoms(game, &moved, turn, lines)?;
+    let at = slot(game.state.action_loop_index).ok_or(Stop::Thrown(lines.first_effect))?;
+    show_teleport(game, at, lines.first_effect)?;
+    let (horizontal, vertical) = (game.state.horizontal_contact, game.state.vertical_contact);
+    let target = game
+        .world
+        .mens
+        .get_mut(at)
+        .ok_or(Stop::Thrown(lines.first_effect))?;
+    target.position_horizontal -= horizontal;
+    target.position_vertical -= vertical;
+    if turn == Turn::Mirror {
+        target.tox = -target.tox;
+        target.side = -target.side;
+    }
+    show_teleport(game, at, lines.second_effect)?;
+    crate::bullet_logic::fuse::teleport::release_holds(game.world, game.level, at)
+        .ok_or(Stop::Thrown(lines.release))
+}
+
+/// Each atom of the character, or of a gun it holds, moves back by `u`
+/// and `v` (its last position too under light physics), in case 31 its
+/// horizontal speed changes sign, and its interpolation is dropped.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1016–1030 and 1077–1093
+fn move_atoms(game: &mut Game, moved: &Player, turn: Turn, lines: Lines) -> Result<(), Stop> {
+    game.state.i4 = 0.0;
+    while game.state.i4 < game.state.atotal {
+        if is_carried(game, moved, lines.owner)? {
+            let at = slot(game.state.i4).ok_or(Stop::Untranslated(lines.atom))?;
+            let (horizontal, vertical) =
+                (game.state.horizontal_contact, game.state.vertical_contact);
+            let atoms = &mut game.world.atoms;
+            *atoms.ax.get_mut(at).ok_or(Stop::Untranslated(lines.atom))? -= horizontal;
+            *atoms.ay.get_mut(at).ok_or(Stop::Untranslated(lines.atom))? -= vertical;
+            if crate::physics::get_lite_phys(game.state.lite_phys) {
+                *atoms
+                    .lax
+                    .get_mut(at)
+                    .ok_or(Stop::Untranslated(lines.atom))? -= horizontal;
+                *atoms
+                    .lay
+                    .get_mut(at)
+                    .ok_or(Stop::Untranslated(lines.atom))? -= vertical;
+            }
+            if turn == Turn::Mirror {
+                let speed = atoms
+                    .atox
+                    .get_mut(at)
+                    .ok_or(Stop::Untranslated(lines.atom))?;
+                *speed = -*speed;
+            }
+            crate::interpolation::clear_atom_interpolation(game.world, game.state.i4)
+                .ok_or(Stop::Untranslated(lines.atom))?;
+        }
+        game.state.i4 += 1.0;
+    }
+    Ok(())
+}
+
+/// Whether atom `i4` belongs to the character or to a gun it holds.
+/// Thrown where an owner in the gun range names no gun.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1017–1018 and 1078–1079
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+fn is_carried(game: &Game, moved: &Player, line: u32) -> Result<bool, Stop> {
+    let owner = element(&game.world.atoms.aof, game.state.i4).unwrap_or(f64::NAN);
+    if owner == moved.idd {
+        return Ok(true);
+    }
+    let base = game.state.owner_base_guns;
+    if owner >= base && owner < base + game.state.owner_range {
+        let gun = slot(owner - base)
+            .and_then(|at| game.world.guns.get(at))
+            .ok_or(Stop::Thrown(line))?;
+        return Ok(gun.picken_by == moved.idd);
+    }
+    Ok(false)
+}
+
+/// `$р00Ap(T.x,T.y-41,$1cМоо.$АMHоA,0,0)`. A callee that stops ends the
+/// translation at `line`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1031–1031
+fn show_teleport(game: &mut Game, at: usize, line: u32) -> Result<(), Stop> {
+    let moved = game.world.mens.get(at).ok_or(Stop::Thrown(line))?;
+    let (horizontal, vertical) = (moved.position_horizontal, moved.position_vertical);
+    crate::effect::effect(
+        game.state,
+        game.world,
+        game.events,
+        horizontal,
+        vertical - EFFECT_HEIGHT,
+        TELEPORT_EFFECT,
+        0.0,
+        0.0,
+    )
+    .ok_or(Stop::Untranslated(line))
+}
