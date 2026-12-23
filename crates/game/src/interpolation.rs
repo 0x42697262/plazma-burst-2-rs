@@ -33,7 +33,7 @@ pub struct InterpolationSample {
 }
 
 /// Point written by [`interpolated_atom_position`].
-#[derive(Debug, Default, Clone, PartialEq)]
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct Point {
     /// Horizontal position.
     pub position_horizontal: f64,

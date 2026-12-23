@@ -140,6 +140,9 @@ pub mod stability;
 pub mod character_redraw;
 
 #[cfg(feature = "physics")]
+pub mod limb_bone;
+
+#[cfg(feature = "physics")]
 pub mod effect;
 
 #[cfg(feature = "physics")]
@@ -252,6 +255,12 @@ pub mod vehicle_kinds;
 
 #[cfg(feature = "physics")]
 pub mod chat;
+
+#[cfg(feature = "physics")]
+pub mod chat_message;
+
+#[cfg(feature = "physics")]
+pub mod censor;
 
 #[cfg(feature = "physics")]
 pub mod flakes;

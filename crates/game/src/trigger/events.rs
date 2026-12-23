@@ -36,9 +36,6 @@ pub enum TriggerEvent {
     /// `play_sound(t_door1_start, x+w/2, y+h/2, door)` for this door
     /// (actions.js:155–161).
     DoorStartSound(f64, f64, f64),
-    /// `dialog_say` (frame2.js:43718–43767): the chat line it shows and
-    /// its sound, with `nonmute`.
-    Dialog(String),
     /// `$ММ.Event(…, onshot, "", "")` (frame2.js:35543–35552): the local
     /// player's gun ran this `onshot` trigger in a match.
     SendGunTrigger(UseTarget),

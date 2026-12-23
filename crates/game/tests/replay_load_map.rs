@@ -1951,7 +1951,7 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
     let mut list = Vec::new();
     for (index, (player, record)) in world.mens.iter().zip(&level.characters).enumerate() {
         let function = json!(["function"]);
-        let models = &record.models;
+        let models = &player.models;
         let mut pairs = vec![
             ("x", hex(player.position_horizontal)),
             ("y", hex(player.position_vertical)),

@@ -105,7 +105,10 @@ fn without_appearance(events: Vec<Event>) -> Vec<Event> {
         .filter(|event| {
             !matches!(
                 event,
-                Event::RedrawCharacter(..) | Event::UpdateHealthBar(..) | Event::AnimateSkin(..)
+                Event::RedrawCharacter(..)
+                    | Event::LimbBones(..)
+                    | Event::UpdateHealthBar(..)
+                    | Event::AnimateSkin(..)
             )
         })
         .collect()

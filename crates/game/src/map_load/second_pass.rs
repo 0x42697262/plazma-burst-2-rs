@@ -357,8 +357,9 @@ fn add_character(
     if state.mp_myid == player.idd && !state.mp_spectator {
         local_character(state, world, level, input, attributes, at)?;
     }
-    let (player, record) = character_at(world, level, at, 12409)?;
-    record.models.head = character_value(player);
+    let (player, _) = character_at(world, level, at, 12409)?;
+    let head_model = character_value(player);
+    player.models.head = head_model;
     let number = character_value(player).to_number();
     if number >= 40.0 && number <= 48.0 {
         set_character_value(player, CharacterValue::number(1.0));
@@ -367,18 +368,18 @@ fn add_character(
         set_character_value(player, CharacterValue::number(3.0));
     }
     let model = character_value(player);
-    record.models.leg1_upper = model.clone();
-    record.models.leg1_middle = model.clone();
-    record.models.leg1_lower = model.clone();
-    record.models.leg2_upper = model.clone();
-    record.models.leg2_middle = model.clone();
-    record.models.leg2_lower = model.clone();
-    record.models.arm1_upper = model.clone();
-    record.models.arm1_lower = model.clone();
-    record.models.arm2_upper = model.clone();
-    record.models.arm2_lower = model.clone();
-    record.models.toe = model.clone();
-    record.models.body = model;
+    player.models.leg1_upper = model.clone();
+    player.models.leg1_middle = model.clone();
+    player.models.leg1_lower = model.clone();
+    player.models.leg2_upper = model.clone();
+    player.models.leg2_middle = model.clone();
+    player.models.leg2_lower = model.clone();
+    player.models.arm1_upper = model.clone();
+    player.models.arm1_lower = model.clone();
+    player.models.arm2_upper = model.clone();
+    player.models.arm2_lower = model.clone();
+    player.models.toe = model.clone();
+    player.models.body = model;
     if name == "player" {
         if state.mp_myid == player.idd {
             state.game_horizontal = -player.position_horizontal + state.hscreen_x;

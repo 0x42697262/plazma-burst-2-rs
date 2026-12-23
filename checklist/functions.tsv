@@ -4,7 +4,7 @@ game/scripts/actions.js	16	13	19	$о1cрI
 game/scripts/actions.js	20	13	23	Number							
 game/scripts/actions.js	25	13	35	$eАеА0			crates/game/src/trigger/target.rs::TargetValue::parse_integer				
 game/scripts/actions.js	37	13	45	$lcAОТ			crates/game/src/trigger/mod.rs::may_set_health				
-game/scripts/actions.js	47	0	6504	$pАTIТ			crates/game/src/trigger/mod.rs::exec_trigger		replay_trigger_runner (6 samples of c41a and c40a played with no input, every global and draw bitwise: cases 0, 25, 26, 28 with the copied character's draws, and 32; 2 more of c40a fail at the open gap of case 42's dialog_say, an event); the other translated cases have no capture		
+game/scripts/actions.js	47	0	6504	$pАTIТ			crates/game/src/trigger/mod.rs::exec_trigger		replay_trigger_runner (8 samples of c41a and c40a played with no input, every global and draw bitwise: cases 0, 25, 26, 28 with the copied character's draws, 32, and 42 with dialog_say's chat lines and text); the other translated cases have no capture		
 game/scripts/actions.js	74	11	77	$pАTIТ			crates/game/src/trigger/mod.rs::Runner::push				
 game/scripts/actions.js	1198	0	1203								
 game/scripts/actions.js	2714	39	2720								
@@ -477,9 +477,9 @@ game/scripts/frame2.js	1043	0	1052	$ooloе	unlag_fps	names/map.jsonl automatic
 game/scripts/frame2.js	1054	0	1065	$0Оо1р	on_enter_frame_alt	names/map.jsonl automatic					
 game/scripts/frame2.js	1067	0	1070	$Тo1MM	manage_game_timer	names/map.jsonl automatic					
 game/scripts/frame2.js	1073	0	1076	$AeМHI	update_framerate	names/map.jsonl automatic					
-game/scripts/frame2.js	1158	0	1173	decode	decode	names/map.jsonl automatic					
+game/scripts/frame2.js	1158	0	1173	decode	decode	names/map.jsonl automatic	crates/game/src/censor.rs::decode				
 game/scripts/frame2.js	1174	0	1185	encode							
-game/scripts/frame2.js	1190	0	1215	$HT1lН	censored	names/map.jsonl automatic					
+game/scripts/frame2.js	1190	0	1215	$HT1lН	censored	names/map.jsonl automatic	crates/game/src/censor.rs::censored				
 game/scripts/frame2.js	1216	0	1219	$0eoТO							
 game/scripts/frame2.js	1230	0	1252	$оTpТо							
 game/scripts/frame2.js	1253	0	1261	$AMТНI	add_badge	names/map.jsonl automatic					
@@ -732,7 +732,7 @@ game/scripts/frame2.js	19636	0	19647	$ТНOМНI	trace_point_only_boxes	names/ma
 game/scripts/frame2.js	19660	0	19678	$0oеcН	trace_point_no_ragdolls	names/map.jsonl automatic	crates/game/src/trace.rs::trace_point_no_ragdolls		replay_trace_point_no_ragdolls (453 snapshots)		
 game/scripts/frame2.js	19680	0	19738	$о1eНp	redraw_psi	names/map.jsonl automatic	crates/game/src/weapon.rs::redraw_psi		replay_redraw_psi (24 snapshots)		
 game/scripts/frame2.js	19739	0	19755	$o0MIс	changed_gun	names/map.jsonl automatic	crates/game/src/weapon.rs::changed_gun		replay_changed_gun (24 snapshots)		
-game/scripts/frame2.js	19774	0	19842	ChatNewMsg	chat_new_msg	names/map.jsonl automatic					
+game/scripts/frame2.js	19774	0	19842	ChatNewMsg	chat_new_msg	names/map.jsonl automatic	crates/game/src/chat_message.rs::chat_new_message		replay_trigger_runner (2 samples of c40a through dialog_say: the chat lines, chat_i2, chat_i3 and the line's text bitwise)		
 game/scripts/frame2.js	19803	11	19809								
 game/scripts/frame2.js	19956	0	20005	$TO1eH	goto_map	names/map.jsonl automatic					
 game/scripts/frame2.js	20006	0	20041	$cНcAсс	goto_map_failed	names/map.jsonl automatic					
@@ -742,8 +742,8 @@ game/scripts/frame2.js	20068	0	20091	$ОTТрcI	use_loaded_map_data	names/map.js
 game/scripts/frame2.js	20095	0	20098	$e1ММTо	mp_attribute	names/map.jsonl automatic					
 game/scripts/frame2.js	20103	0	20399	$1T1рA	mp_get	names/map.jsonl automatic					
 game/scripts/frame2.js	20401	0	20414	$THIeА	net_code_error	names/map.jsonl automatic					
-game/scripts/frame2.js	20418	0	20443	$МOocM	arm_bone	names/map.jsonl automatic					
-game/scripts/frame2.js	20444	0	20530	$с0сеО	leg_bone	names/map.jsonl automatic					
+game/scripts/frame2.js	20418	0	20443	$МOocM	arm_bone	names/map.jsonl automatic	crates/game/src/limb_bone.rs::arm_bone		replay_on_enter_frame (12 samples of c2a and c1a: trans, minus_trans and the arm clips bitwise)		
+game/scripts/frame2.js	20444	0	20530	$с0сеО	leg_bone	names/map.jsonl automatic	crates/game/src/limb_bone.rs::leg_bone		replay_on_enter_frame (12 samples of c2a and c1a: the leg clips bitwise)		
 game/scripts/frame2.js	20532	0	20566	$HAoТAl			crates/game/src/map_load/prologue.rs::reset_blood_overlays				
 game/scripts/frame2.js	20604	0	20641	$loHTсT							
 game/scripts/frame2.js	20642	0	20679	$oOMIAА							
@@ -823,7 +823,7 @@ game/scripts/frame2.js	38010	0	38123	$pМоcT	var_change_prevent_start	names/map
 game/scripts/frame2.js	38124	0	38141	$O0рo1I	gun_checksum	names/map.jsonl manual					
 game/scripts/frame2.js	38142	0	38254	$oеeес	var_change_prevent_end	names/map.jsonl automatic					
 game/scripts/frame2.js	38255	0	38259	$TpоМНp							
-game/scripts/frame2.js	38276	0	42104	$cHIIH	on_enter_frame	names/map.jsonl automatic			replay_on_enter_frame (130 whole-frame samples, every global and draw bitwise: 120 of 10 scenes of the test maps and 10 of the campaign levels c2a and c1a played with no input; 2 more of c1a fail at the open gap of the untranslated leg and arm poses, frame2.js:20401–20521, which write trans and minus_trans)		
+game/scripts/frame2.js	38276	0	42104	$cHIIH	on_enter_frame	names/map.jsonl automatic			replay_on_enter_frame (132 whole-frame samples, every global and draw bitwise: 120 of 10 scenes of the test maps and 12 of the campaign levels c2a and c1a played with no input, with the leg and arm bones' trans, minus_trans and limb clips)		
 game/scripts/frame2.js	42106	41	42141								
 game/scripts/frame2.js	42144	0	42151	$рOcT0o							
 game/scripts/frame2.js	42152	0	42161	$ТMО1e							
@@ -855,7 +855,7 @@ game/scripts/frame2.js	43601	8	43615
 game/scripts/frame2.js	43641	0	43644	$TНoIА	set_hint	names/map.jsonl automatic					
 game/scripts/frame2.js	43646	0	43688	$рITАM	replace_with_variables	names/map.jsonl automatic					
 game/scripts/frame2.js	43689	0	43716	$TОIAM							
-game/scripts/frame2.js	43718	0	43767	$оеIТМ	dialog_say	names/map.jsonl automatic	crates/game/src/trigger/messages.rs::dialog_say				
+game/scripts/frame2.js	43718	0	43767	$оеIТМ	dialog_say	names/map.jsonl automatic	crates/game/src/trigger/messages.rs::dialog_say		replay_trigger_runner (2 samples of c40a: case 42's chat line, counters and text bitwise)		
 game/scripts/frame2.js	43769	0	43777	$eНеlе	reset_vol	names/map.jsonl automatic	crates/game/src/main_timeline/screens.rs::reset_vol				
 game/scripts/frame2.js	43862	0	44121	$НМoОАM	exp_changed	names/map.jsonl automatic					
 game/scripts/frame2.js	43927	0	43936	$ОоpOoO							

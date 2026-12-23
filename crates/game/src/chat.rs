@@ -5,6 +5,7 @@
 //! `chat_i`.
 use crate::contact::{State, js_max, js_min};
 use crate::frame::FrameLocals;
+use alloc::vec::Vec;
 
 /// Lines of the chat clip, `item0` to `item10`.
 ///
@@ -78,6 +79,26 @@ pub struct Chat {
     /// The setting `display_chat` (`$HАМММ`): 2 where it is declared
     /// (frame2.js:2416), saved with the settings (2988).
     pub display_chat: f64,
+    /// `chat_i2` (`$HlеОI`): the highest line of `ChatNewMsg`, 0 where it
+    /// is declared (frame2.js:4856).
+    pub chat_i2: f64,
+    /// `chat_i3` (`$рТеео`): the lowest line of `ChatNewMsg`, 0 where it
+    /// is declared (frame2.js:4857).
+    pub chat_i3: f64,
+    /// `chat_xx` (`$pосОА`): how far `ChatNewMsg` moved the lines up, 0
+    /// where it is declared (frame2.js:4858).
+    pub chat_xx: f64,
+    /// `$МTМpсI`: `ChatNewMsg` traces each text; `false` where it is
+    /// declared (frame2.js:19773) and never set.
+    pub is_traced: bool,
+    /// `globalThis.$pОеlО` is missing or removed (frame2.js:19788): the
+    /// game scene makes it (GameScene.js:599) before a level runs.
+    pub is_clip_removed: bool,
+    /// `$сOсMe` (frame2.js:9): the boxes on the stage that show the chat
+    /// without the clip.
+    pub chat_boxes: Vec<crate::chat_message::ChatBox>,
+    /// The number the next box of [`Chat::chat_boxes`] is named by.
+    pub chat_box_serial: f64,
 }
 
 impl Default for Chat {
@@ -86,6 +107,13 @@ impl Default for Chat {
             lines: [ChatLine::default(); CHAT_LINES],
             chat_i: 0.0,
             display_chat: DISPLAY_CHAT,
+            chat_i2: 0.0,
+            chat_i3: 0.0,
+            chat_xx: 0.0,
+            is_traced: false,
+            is_clip_removed: false,
+            chat_boxes: Vec::new(),
+            chat_box_serial: 0.0,
         }
     }
 }

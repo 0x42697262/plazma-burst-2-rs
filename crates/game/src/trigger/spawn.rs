@@ -302,7 +302,6 @@ fn make_copy(
         .get_mut(at)
         .ok_or(Stop::Untranslated(849))?;
     record.palette.clone_from(&source_record.palette);
-    record.models = source_record.models.clone();
     let copy = game.world.mens.get_mut(at).ok_or(Stop::Untranslated(851))?;
     copy.side = parse_number(source.side);
     copy.tarx = copy.position_horizontal + copy.side * TARGET_DISTANCE;
@@ -311,6 +310,7 @@ fn make_copy(
     copy.incar = parse_number(-1.0);
     copy.char = source.char;
     copy.char_value.clone_from(&source.char_value);
+    copy.models = source.models.clone();
     copy.arm1_psi_visible = source.arm1_psi_visible;
     copy.arm2_psi_visible = source.arm2_psi_visible;
     copy.blood_red = source.blood_red;

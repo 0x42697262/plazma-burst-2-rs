@@ -57,28 +57,7 @@ enum Outcome {
 /// each must still fail with a difference at the given path, and is
 /// counted as skipped with its reason; one that passes or fails
 /// elsewhere fails the test, so a fix or a new difference shows.
-const OPEN_GAPS: [(&str, &str, &str); 4] = [
-    (
-        "campaign-whole2/20-full/c1a#1",
-        ".minus_trans:",
-        "the leg and arm poses $THIeА and $МOocM (frame2.js:20401–20521), which redraw_character does not call, write trans and minus_trans",
-    ),
-    (
-        "campaign-whole2/20-full/c1a#2",
-        ".minus_trans:",
-        "the leg and arm poses $THIeА and $МOocM (frame2.js:20401–20521), which redraw_character does not call, write trans and minus_trans",
-    ),
-    (
-        "campaign-trigger4/20-full/c40a#1",
-        ".$pОеlО.item0",
-        "case 42 shows its line through dialog_say (frame2.js:43718–43767), an event, not the chat lines and counters it writes",
-    ),
-    (
-        "campaign-trigger4/20-full/c40a#3",
-        ".$pОеlО.item2",
-        "case 42 shows its line through dialog_say (frame2.js:43718–43767), an event, not the chat lines and counters it writes",
-    ),
-];
+const OPEN_GAPS: [(&str, &str, &str); 0] = [];
 
 /// A sample's outcome against [`OPEN_GAPS`].
 fn open_gap(label: &str, outcome: ReplayResult<Outcome>) -> ReplayResult<Outcome> {
@@ -182,7 +161,7 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
 /// each superseded capture), and the campaign levels c2a and c1a played
 /// with no input, 24 ticks each, in `target/campaign-whole2`: 12 more.
 /// No sample is excluded; a skipped one is counted and printed with its
-/// reason, and two samples of c1a fail at an open gap ([`OPEN_GAPS`]).
+/// reason, and a sample at an open gap ([`OPEN_GAPS`]) must fail there.
 ///
 /// `PB2_ONLY=<label end>` replays only the samples whose label ends so;
 /// `PB2_EVENTS=1` prints each replayed sample's events.
@@ -387,9 +366,9 @@ fn replay_trigger_sample(sample: &Value) -> ReplayResult<Outcome> {
 /// (actions.js:47–6504) passes bit for bit: the captures of
 /// `target/campaign-trigger4` (`PB2_SCOPE=trigger`, c41a and c40a played
 /// with no input for 60 ticks): the cases 0, 25, 26, 28 and 32 with the
-/// draws of the copied character. No sample is excluded; a skipped one is
-/// counted and printed with its reason, and two samples of c40a fail at an
-/// open gap ([`OPEN_GAPS`]).
+/// draws of the copied character, and 42 with the chat line `dialog_say`
+/// shows. No sample is excluded; a skipped one is counted and printed with
+/// its reason, and a sample at an open gap ([`OPEN_GAPS`]) must fail there.
 ///
 /// `PB2_ONLY=<label end>` replays only the samples whose label ends so.
 #[test]

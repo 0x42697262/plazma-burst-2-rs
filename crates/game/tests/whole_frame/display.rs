@@ -5,6 +5,7 @@
 
 use pb2_game::contact::{Event, Events};
 use pb2_game::effect::EffectClass;
+use pb2_game::limb_bone::{LimbBones, Placement};
 use pb2_game::projectile::ClipLayer;
 use pb2_game::trigger::events::TriggerEvent;
 use serde_json::{Map, Value};
@@ -71,6 +72,7 @@ pub(crate) fn apply_display(
             }
             Event::BarrelFrame(barrel, frame, _) => show_barrel_frame(actual, barrel, frame),
             Event::VehicleVisible(vehicle, shown) => show_vehicle(actual, vehicle, shown),
+            Event::ChatLineText(line, ref text) => show_chat_text(actual, line, text),
             Event::LastError(text) => {
                 if let Some(fields) = actual.as_object_mut() {
                     fields.insert("last_error".to_owned(), Value::String(text.to_owned()));
@@ -101,6 +103,80 @@ pub(crate) fn apply_display(
                 fields.insert(part.to_owned(), found.clone());
             }
         }
+    }
+    for event in &events.0 {
+        if let Event::LimbBones(character, bones) = event {
+            bend_limbs(characters, *character, bones);
+        }
+    }
+}
+
+/// `$pОеlО.item<line>.txt.htmlText=text` (frame2.js:19832), recorded as
+/// `_htmlText` under the clip, `globalThis` and `root`.
+fn show_chat_text(actual: &mut Value, line: f64, text: &str) {
+    let Some(slot) = pb2_game::atom::slot(line) else {
+        return;
+    };
+    let item = format!("item{slot}");
+    let clip = crate::whole_frame::chat::CHAT_CLIP;
+    for path in [vec![clip], vec!["globalThis", clip], vec!["root", clip]] {
+        let field = path
+            .iter()
+            .try_fold(&mut *actual, |found, key| found.get_mut(*key))
+            .and_then(|found| found.get_mut(&item))
+            .and_then(|found| found.get_mut("txt"))
+            .and_then(Value::as_object_mut);
+        if let Some(fields) = field {
+            fields.insert("_htmlText".to_owned(), Value::String(text.to_owned()));
+        }
+    }
+}
+
+/// Write the clips a redraw's leg and arm bones placed
+/// ([`Event::LimbBones`]) over the recorded ones, so they are compared.
+fn bend_limbs(characters: &mut [Value], character: f64, bones: &LimbBones) {
+    let Some(fields) = pb2_game::atom::slot(character)
+        .and_then(|slot| characters.get_mut(slot))
+        .and_then(Value::as_object_mut)
+    else {
+        return;
+    };
+    for (limb, bone) in ["leg1", "leg2"].into_iter().zip(&bones.legs) {
+        place_clip(fields, limb, "lower", bone.lower);
+        place_clip(fields, limb, "middle", bone.middle);
+        turn_clip(fields, limb, "upper", bone.upper_rotation);
+    }
+    for (limb, bone) in ["arm1", "arm2"].into_iter().zip(&bones.arms) {
+        place_clip(fields, limb, "lower", bone.lower);
+        turn_clip(fields, limb, "upper", bone.upper_rotation);
+    }
+}
+
+/// The recorded clip `limb.part` of a character, if recorded.
+fn limb_clip<'data>(
+    fields: &'data mut Map<String, Value>,
+    limb: &str,
+    part: &str,
+) -> Option<&'data mut Map<String, Value>> {
+    fields
+        .get_mut(limb)
+        .and_then(|clip| clip.get_mut(part))
+        .and_then(Value::as_object_mut)
+}
+
+/// `limb.part.x`, `y` and `rotation` from a bone.
+fn place_clip(fields: &mut Map<String, Value>, limb: &str, part: &str, placement: Placement) {
+    if let Some(clip) = limb_clip(fields, limb, part) {
+        clip.insert("position_horizontal".to_owned(), hex(placement.horizontal));
+        clip.insert("position_vertical".to_owned(), hex(placement.vertical));
+        clip.insert("rotation".to_owned(), hex(placement.rotation));
+    }
+}
+
+/// `limb.part.rotation` from a bone.
+fn turn_clip(fields: &mut Map<String, Value>, limb: &str, part: &str, rotation: f64) {
+    if let Some(clip) = limb_clip(fields, limb, part) {
+        clip.insert("rotation".to_owned(), hex(rotation));
     }
 }
 

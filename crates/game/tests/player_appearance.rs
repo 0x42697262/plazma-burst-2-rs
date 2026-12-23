@@ -124,7 +124,7 @@ fn run(state: &mut State, world: &mut World, player_index: f64) -> (Option<()>, 
 
 /// A character the view test hid wakes its toe and body, is redrawn at
 /// the tick's time with `xx` the angle from body to toe, shows its health
-/// bar and skin, and is made visible.
+/// bar and skin, and is made visible; its limbs are bent first.
 #[test]
 fn a_hidden_character_wakes_and_is_redrawn() {
     let mut player = character(0, 0.0);
@@ -145,8 +145,10 @@ fn a_hidden_character_wakes_and_is_redrawn() {
     );
     assert_eq!(world.atoms.atim[2], ScriptValue::Number(5.0));
     assert_eq!(state.xx, js_atan2(3.0, 30.0));
+    assert!(matches!(events.0.first(), Some(Event::LimbBones(0.0, _))));
+    assert_eq!(state.minus_trans.map(|minus| 1.0 - minus), state.trans);
     assert_eq!(
-        events.0,
+        events.0[1..],
         vec![
             Event::RedrawCharacter(0.0, TICK_TIME),
             Event::UpdateHealthBar(0.0, 100.0, 100.0, 100.0, 1.0),

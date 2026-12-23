@@ -554,9 +554,9 @@ fn set_builtin_character(
         if !target.state.mp_mode {
             if is_marine {
                 let [head_model, _] = &input.skin_model;
-                target.record()?.models.head = head_model.clone();
+                target.player()?.models.head = head_model.clone();
                 if head_model.to_number() >= FULL_SKIN_MODEL {
-                    let models = &mut target.record()?.models;
+                    let models = &mut target.player()?.models;
                     models.body = head_model.clone();
                     models.leg1_upper = head_model.clone();
                     models.leg1_middle = head_model.clone();
@@ -620,9 +620,9 @@ fn set_builtin_character(
         target.blood(RED_BLOOD)?;
         if !target.state.mp_mode && !target.state.force_custom_map && character == 3.0 {
             let [_, proxy_head] = &input.skin_model;
-            target.record()?.models.head = proxy_head.clone();
+            target.player()?.models.head = proxy_head.clone();
         }
-        if target.record()?.models.head.strict_number() == Some(HELMETLESS_HEAD) {
+        if target.player()?.models.head.strict_number() == Some(HELMETLESS_HEAD) {
             target.voice("proxy_helmetless", 9420)?;
         }
         if !target.state.mp_mode {

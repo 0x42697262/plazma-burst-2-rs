@@ -203,8 +203,6 @@ pub struct CharacterRecord {
     pub ch_body_ang4b: f64,
     /// `ch_body_ang5` (`$ToрlI`).
     pub ch_body_ang5: f64,
-    /// The part models.
-    pub models: PartModels,
     /// `startx` (`$Тссес`): the element's `x`.
     pub startx: f64,
     /// `starty` (`$I0IНA`): the element's `y`.

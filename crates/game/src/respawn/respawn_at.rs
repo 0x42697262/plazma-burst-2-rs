@@ -67,7 +67,11 @@ pub fn respawn_at(
     let (horizontal, vertical) = if let Some(found) = point {
         found
     } else {
-        events.push(Event::ChatMessage(crate::respawn::text::NO_RESPAWN_POINTS));
+        crate::chat_message::chat_new_message(
+            state,
+            events,
+            crate::respawn::text::NO_RESPAWN_POINTS,
+        )?;
         (0.0, 0.0)
     };
     level.frame_guard = false;

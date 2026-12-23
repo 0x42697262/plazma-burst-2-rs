@@ -5,8 +5,8 @@
 
 use crate::whole_frame::Game;
 use crate::whole_frame::values::{
-    ReplayResult, Slot, dump_slot_over, field, flag, hex, is_undefined, list, load_slot, number,
-    object, script_json, script_value,
+    ReplayResult, Slot, dump_slot_over, field, flag, hex, is_number, is_undefined, list, load_slot,
+    number, object, script_json, script_value,
 };
 use pb2_game::atom::{AtomPosition, Projectile, Vehicle};
 use pb2_game::atom_hash::AtomHashCell;
@@ -16,7 +16,7 @@ use pb2_game::gun_drop::IgnoredGunPick;
 use pb2_game::heal::KeptHealth;
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::InterpolationSample;
-use pb2_game::map_load::character::CharacterRecord;
+use pb2_game::map_load::character::{CharacterRecord, CharacterValue};
 use pb2_game::var_change_cache::{CachedValue, ClipPlacement};
 use serde_json::{Map, Value, json};
 
@@ -649,6 +649,44 @@ fn psi_clip<'data>(recorded: &'data Value, path: &[&str; 3]) -> Option<&'data Va
     path.iter().try_fold(recorded, |found, key| found.get(*key))
 }
 
+/// A recorded part model: a number, a text or another value.
+fn character_value(recorded: &Value) -> ReplayResult<CharacterValue> {
+    if is_number(recorded) {
+        return Ok(CharacterValue::number(number(recorded)?));
+    }
+    if let Some(text) = recorded.as_str() {
+        return Ok(CharacterValue::Text(text.to_owned()));
+    }
+    Ok(CharacterValue::Script(script_value(recorded)?))
+}
+
+/// The part models `mdl_leg1_upper` to `mdl_head` of a character, where
+/// recorded.
+fn load_models(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
+    let models = &mut character.models;
+    let parts = [
+        ("mdl_leg1_upper", &mut models.leg1_upper),
+        ("mdl_leg1_middle", &mut models.leg1_middle),
+        ("mdl_leg1_lower", &mut models.leg1_lower),
+        ("mdl_leg2_upper", &mut models.leg2_upper),
+        ("mdl_leg2_middle", &mut models.leg2_middle),
+        ("mdl_leg2_lower", &mut models.leg2_lower),
+        ("mdl_arm1_upper", &mut models.arm1_upper),
+        ("mdl_arm1_lower", &mut models.arm1_lower),
+        ("mdl_arm2_upper", &mut models.arm2_upper),
+        ("mdl_arm2_lower", &mut models.arm2_lower),
+        ("mdl_toe", &mut models.toe),
+        ("mdl_body", &mut models.body),
+        ("mdl_head", &mut models.head),
+    ];
+    for (key, model) in parts {
+        if let Some(found) = recorded.get(key) {
+            *model = character_value(found)?;
+        }
+    }
+    Ok(())
+}
+
 /// The number of lines of each list of a character's voice `voice`
 /// (frame2.js:4183–4363), and its `enemy_down_sp_chance`.
 fn load_voice(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
@@ -726,6 +764,7 @@ pub(crate) fn load_object_global(
             {
                 load_psi(character, recorded)?;
                 load_voice(character, recorded)?;
+                load_models(character, recorded)?;
             }
             game.level.characters = list(value, character_record)?;
         }

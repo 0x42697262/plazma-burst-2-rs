@@ -246,9 +246,9 @@ pub(crate) fn create_player(
     make_body(state, world, level, at)?;
     events.push(MapEvent::CharacterFrame(index));
     let (player, record) = character_at(world, level, at)?;
-    record.models = PartModels::all(&CharacterValue::number(1.0));
+    player.models = PartModels::all(&CharacterValue::number(1.0));
     player.armored = 1.0;
-    record.models = PartModels::all(&CharacterValue::number(1.0));
+    player.models = PartModels::all(&CharacterValue::number(1.0));
     record.position_sent_at = 0.0;
     record.health_report_pending = false;
     if player.hea <= 0.0 {

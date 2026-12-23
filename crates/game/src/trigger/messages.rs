@@ -1,6 +1,6 @@
 //! Actions that end the mission as failed and show text: a dialog line in
 //! the chat and the hint.
-use crate::contact::{Event, LevelEnd, StrValue};
+use crate::contact::{Event, LevelEnd, Sound, StrValue};
 use crate::level_variables::{replace_with_variables, set_hint};
 use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::{Side, TargetValue, read};
@@ -82,17 +82,17 @@ pub(crate) fn say(game: &mut Game, action: Action) -> Result<(), Stop> {
     let text = unescape(&first, 1318)?;
     let second = read(game.level, action, Side::Second, 1318)?;
     let color = second.to_text().ok_or(Stop::Untranslated(1318))?;
-    dialog_say(game, &text, color);
-    Ok(())
+    dialog_say(game, &text, color).ok_or(Stop::Thrown(1318))
 }
 
 /// Show text `said` in the chat in color `color`: the colors `"0"` to
-/// `"4"` name a speaker and a color; the global `str` keeps the line.
-/// The chat line and its sound are [`TriggerEvent::Dialog`].
+/// `"4"` name a speaker and a color; the global `str` keeps the line,
+/// which [`crate::chat_message::chat_new_message`] shows. `None` where the
+/// original throws.
 ///
 /// Original: `$оеIТМ`, game/scripts/frame2.js:43718–43767
 /// Flash: `DialogSay`
-fn dialog_say(game: &mut Game, said: &str, color: String) {
+fn dialog_say(game: &mut Game, said: &str, color: String) -> Option<()> {
     let mut color = color;
     let mut speaker = String::new();
     game.state.str_value = Some(StrValue::Text(String::new()));
@@ -111,8 +111,10 @@ fn dialog_say(game: &mut Game, said: &str, color: String) {
     };
     game.state.str_value = Some(StrValue::Text(line.clone()));
     if game.state.sound_mix.nonmute {
-        game.events.push(Event::Trigger(TriggerEvent::Dialog(line)));
+        crate::chat_message::chat_new_message(game.state, game.events, &line)?;
+        game.events.push(Event::PlaySoundFull(Sound::Chat));
     }
+    Some(())
 }
 
 /// The speaker of color code `code`, 0 to 4.

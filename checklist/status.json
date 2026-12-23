@@ -456,7 +456,7 @@
     "function_checked": "replay_load_map (37 maps at frame2.js:13145: surf_lnk, surf_lnk_to and i7, through load_map)"
   },
   "frame2.js:38276:0": {
-    "function_checked": "replay_on_enter_frame (130 whole-frame samples, every global and draw bitwise: 120 of 10 scenes of the test maps and 10 of the campaign levels c2a and c1a played with no input; 2 more of c1a fail at the open gap of the untranslated leg and arm poses, frame2.js:20401–20521, which write trans and minus_trans)"
+    "function_checked": "replay_on_enter_frame (132 whole-frame samples, every global and draw bitwise: 120 of 10 scenes of the test maps and 12 of the campaign levels c2a and c1a played with no input, with the leg and arm bones' trans, minus_trans and limb clips)"
   },
   "frame18.js:11:0": {
     "translated": "crates/game/src/main_timeline/start_game/mod.rs::start_game"
@@ -484,13 +484,14 @@
   },
   "actions.js:47:0": {
     "translated": "crates/game/src/trigger/mod.rs::exec_trigger",
-    "function_checked": "replay_trigger_runner (6 samples of c41a and c40a played with no input, every global and draw bitwise: cases 0, 25, 26, 28 with the copied character's draws, and 32; 2 more of c40a fail at the open gap of case 42's dialog_say, an event); the other translated cases have no capture"
+    "function_checked": "replay_trigger_runner (8 samples of c41a and c40a played with no input, every global and draw bitwise: cases 0, 25, 26, 28 with the copied character's draws, 32, and 42 with dialog_say's chat lines and text); the other translated cases have no capture"
   },
   "actions.js:74:11": {
     "translated": "crates/game/src/trigger/mod.rs::Runner::push"
   },
   "frame2.js:43718:0": {
-    "translated": "crates/game/src/trigger/messages.rs::dialog_say"
+    "translated": "crates/game/src/trigger/messages.rs::dialog_say",
+    "function_checked": "replay_trigger_runner (2 samples of c40a: case 42's chat line, counters and text bitwise)"
   },
   "actions.js:25:13": {
     "translated": "crates/game/src/trigger/target.rs::TargetValue::parse_integer"
@@ -503,5 +504,23 @@
   },
   "frame2.js:7210:0": {
     "translated": "crates/game/src/character_scale.rs::set_player_scale"
+  },
+  "frame2.js:19774:0": {
+    "translated": "crates/game/src/chat_message.rs::chat_new_message",
+    "function_checked": "replay_trigger_runner (2 samples of c40a through dialog_say: the chat lines, chat_i2, chat_i3 and the line's text bitwise)"
+  },
+  "frame2.js:1190:0": {
+    "translated": "crates/game/src/censor.rs::censored"
+  },
+  "frame2.js:1158:0": {
+    "translated": "crates/game/src/censor.rs::decode"
+  },
+  "frame2.js:20418:0": {
+    "translated": "crates/game/src/limb_bone.rs::arm_bone",
+    "function_checked": "replay_on_enter_frame (12 samples of c2a and c1a: trans, minus_trans and the arm clips bitwise)"
+  },
+  "frame2.js:20444:0": {
+    "translated": "crates/game/src/limb_bone.rs::leg_bone",
+    "function_checked": "replay_on_enter_frame (12 samples of c2a and c1a: the leg clips bitwise)"
   }
 }

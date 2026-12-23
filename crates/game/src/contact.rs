@@ -120,6 +120,8 @@ pub enum LevelEnd {
 pub enum Sound {
     /// Impact against a wall or floor.
     BodyFall,
+    /// Sound class `chat` (`$AAHoАc`), game/scripts/sounds.js:8.
+    Chat,
     /// Sound class `hint_appear` (`$ТТе0HТ`), game/scripts/sounds.js:19.
     HintAppear,
     /// Sound class `hint_disappear` (`$HoНAрI`), sounds.js:20.
@@ -526,6 +528,10 @@ pub enum Event {
     /// [`crate::character_redraw::redraw_character`] makes the writes the
     /// simulation reads (the samples' times and `xx`) before it sends this.
     RedrawCharacter(f64, f64),
+    /// The leg and arm bones (frame2.js:20418–20530) the redraw of this
+    /// character index bent (frame2.js:7932–7960): the clips they place.
+    /// Display only; [`crate::limb_bone`] writes the globals.
+    LimbBones(f64, crate::limb_bone::LimbBones),
     /// `if(mc.gui.currentFrame!==frame) mc.gui.gotoAndStop(frame)`
     /// (frame2.js:36931–36932): the health bar of this character index
     /// shows frame 1, or 2 while a damage over time effect runs. Only
@@ -562,8 +568,16 @@ pub enum Event {
     /// `ExternalInterface.call(text)` (frame2.js:43011): a call to the
     /// page; nothing in the game reads its result.
     CallPage(&'static str),
-    /// `ChatNewMsg(text)` (frame2.js:42818): a line in the chat.
-    ChatMessage(&'static str),
+    /// `chat.item<line>.txt.htmlText=text` (frame2.js:19832): display
+    /// only.
+    ChatLineText(f64, alloc::string::String),
+    /// The box on the stage that `ChatNewMsg` shows without the chat clip
+    /// (frame2.js:19790–19809): its number, its text, and the time in
+    /// milliseconds after which the host calls
+    /// [`crate::chat_message::remove_chat_box`].
+    ChatBox(f64, alloc::string::String, f64),
+    /// `trace(text)`: debug output.
+    Trace(alloc::string::String),
     /// `$сМTОс0(mens[i])` (frame2.js:16955–17035) of this character
     /// index: a copy of its clip stays behind and fades; display only.
     CopyCharacterClip(f64),
@@ -893,6 +907,9 @@ pub struct Player {
     /// `undefined` (see [`crate::map_load::character::CharacterValue`]).
     /// While it is set, [`Player::char`] is not read.
     pub char_value: Option<crate::map_load::character::CharacterValue>,
+    /// The part models `mdl_leg1_upper` to `mdl_head` (frame2.js:7841–7858);
+    /// the redraw reads `mdl_leg1_upper` (frame2.js:7940).
+    pub models: crate::map_load::character::PartModels,
     /// `incar` when it holds text: the `#` name of a vehicle as the map
     /// gives it (frame2.js:12301–12303), which a multiplayer player
     /// keeps when `put_in_car` returns early (14745). While it is set,
@@ -1319,6 +1336,27 @@ pub struct State {
     pub pres_bottom: bool,
     /// Some side was pressed against.
     pub pres_ok: bool,
+    /// The setting `censoreship` (`$OOсlM`, Flash `CENSORESHIP`): the chat
+    /// hides [`State::bad_words`]; `false` where it is declared
+    /// (frame2.js:2414), set by the menu (frame18.js:887–888).
+    pub censoreship: bool,
+    /// The global `bad_words` (`$оpeМH`, frame2.js:1224–1225).
+    pub bad_words: crate::censor::BadWords,
+    /// The global `c_i` (`$ссМcМ`, frame2.js:1187): the filter's word.
+    pub c_i: Option<f64>,
+    /// The global `c_i2` (`$c0cHH`, frame2.js:1188): where the filter
+    /// found its word, -1 for nowhere.
+    pub c_i2: Option<f64>,
+    /// The global `c_str` (`$ТОоНc`, frame2.js:1186): the filtered text
+    /// in lower case.
+    pub c_str: Option<alloc::string::String>,
+    /// The global `trans` (`$еlIpcO`, frame2.js:20415): the share of the
+    /// limb's bend part a leg or arm bone last reached; `None` while
+    /// `undefined`, before the first bone.
+    pub trans: Option<f64>,
+    /// The global `minus_trans` (`$el0eOc`, frame2.js:20416): one minus
+    /// [`State::trans`].
+    pub minus_trans: Option<f64>,
     /// The global `xx` (frame2.js:4725): an impact speed, a trace step
     /// factor, or the toe correction length of `PlayerLogic` (33520).
     pub xx: f64,
