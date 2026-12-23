@@ -80,7 +80,7 @@ pub fn spawn_guns(
             let chosen = *candidates.get(slot(js_floor(state.random()? * length))?)?;
             place_gun(world, chosen, point)?;
             held += 1.0;
-            crate::gun_pickup::finish_reload(world, events, chosen)?;
+            crate::gun_pickup::finish_reload(state, world, events, chosen)?;
             if let Some(holder) = holder {
                 let idd = world.mens.get(slot(holder)?)?.idd;
                 crate::gun_pickup::pick_up_gun(

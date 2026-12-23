@@ -7,7 +7,7 @@ use std::fmt;
 /// Where the level start or a tick stopped.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Stop {
-    /// The random draw queue ran out before the level start.
+    /// The random draw queue ran out before the level start or in a tick.
     Draws,
     /// The level start `StartGame` stopped.
     Start(StartError),

@@ -244,6 +244,12 @@ pub enum Sound {
     Beam5RechargeB,
     /// Sound class `rl_reload`, game/scripts/sounds.js:344.
     RlReload,
+    /// Sound class `reload` (`$сеАcMе`), game/scripts/sounds.js:343.
+    Reload,
+    /// Sound class `wea_real_shotgun_r` (`$0АМoHl`), game/scripts/sounds.js:327.
+    WeaRealShotgunR,
+    /// Sound class `test_sound` (`$MpMOН`), game/scripts/sounds.js:17.
+    TestSound,
     /// Sound class `glass1`, game/scripts/sounds.js:77.
     Glass1,
     /// Sound class `glass2`, game/scripts/sounds.js:78.

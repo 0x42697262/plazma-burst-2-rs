@@ -47,6 +47,9 @@ pub(crate) fn tick(
     if finished.is_some() {
         return Ok(events);
     }
+    if game.state.draws.is_empty() {
+        return Err(Stop::Draws);
+    }
     let (callee, line) = locate(before, input, &read);
     Err(Stop::Frame {
         callee,

@@ -6,8 +6,10 @@
 //! tests; the game itself only pops the queue.
 use pb2_game::contact::State;
 
-/// Values kept in the queue before each tick and the level start.
-const QUEUE: usize = 4096;
+/// Values kept in the queue before each tick and the level start: a
+/// barrel chain on `maps/test/barrel_break.xml` draws more than 4,096 in
+/// one tick.
+const QUEUE: usize = 65536;
 
 /// The exponent bits of 1.0: a state word shifted into the mantissa
 /// reads as a number in [1, 2).

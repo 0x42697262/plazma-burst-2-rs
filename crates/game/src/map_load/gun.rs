@@ -465,7 +465,7 @@ fn make_class_clip(
 ///
 /// Original: `$еАеО1`, game/scripts/frame2.js:8852–9086
 fn set_up_clip(
-    state: &State,
+    state: &mut State,
     world: &mut World,
     level: &mut Level,
     at: usize,

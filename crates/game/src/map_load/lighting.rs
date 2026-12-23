@@ -34,9 +34,11 @@ pub struct Lighting {
     pub flakes_letitsnow: bool,
     /// `lightmap_ma` (`$НcсрТО`); `None` while it is `undefined`.
     pub lightmap_ma: Option<LightmapMatrix>,
-    /// `bg_cast` (`$cОpOО`) was set to `null` (13947). The first pass's
-    /// write of `bg_cast[i]` (11068) would then throw on a later load; the
-    /// translated first pass does not read this flag.
+    /// `bg_cast` (`$cОpOО`) was set to `null` (13947), until `StartGame`
+    /// makes it a new array (frame18.js:172). The first pass's write of
+    /// `bg_cast[i]` (11068) would throw while it is `null`; the translated
+    /// first pass does not read this flag, as `StartGame` always runs
+    /// before it.
     pub bg_cast_released: bool,
     /// `$lAрНрH` holds a bitmap: the light map being drawn.
     pub light_bitmap: bool,

@@ -109,6 +109,9 @@ pub enum ScreenEvent {
     /// (MissionFailed.js:89–147) are attached; their handlers run on
     /// later clicks, inputs not translated here.
     MissionFailedRetryButtons,
+    /// `play_sound_full(s_info_act)` (`$Аоео0($АААеI)`, frame2.js:3723),
+    /// the click of a screen's button; it writes only the sound globals.
+    InfoActSound,
     /// `cap.text` takes the tip of this index among the twenty texts of
     /// MissionFailed.js:162–201 when the index is one of 0 to 19; display
     /// only. The index itself is the global `i`, kept in

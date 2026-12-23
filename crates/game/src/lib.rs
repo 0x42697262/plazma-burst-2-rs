@@ -176,6 +176,9 @@ pub mod vehicle;
 pub mod gun_frame;
 
 #[cfg(feature = "physics")]
+mod gun_frame_script;
+
+#[cfg(feature = "physics")]
 pub mod gun_loop;
 
 #[cfg(feature = "physics")]

@@ -7,10 +7,14 @@
 //! ([`schedule::Schedule`]) with the clock and the random draws supplied
 //! here, and keys and the mouse go through the original's handlers
 //! ([`pb2_game::key_handlers`], with the key codes of [`input`]). Where a tick returns `None`, the game stops and the window
-//! shows the original line it reached ([`tick`]).
+//! shows the original line it reached ([`tick`]). The window draws no
+//! mission failed screen: a click on it is a click on its retry button
+//! ([`pb2_game::main_timeline::screens::retry_mission`]).
 mod draw;
 mod draws;
 mod input;
+#[cfg(test)]
+mod long_run;
 mod schedule;
 mod start;
 mod stop;
@@ -125,6 +129,24 @@ impl Session {
         let Some(game) = &mut self.game else {
             return;
         };
+        let is_failed =
+            pb2_game::main_timeline::FrameLabel::from_frame(game.state.main_timeline_frame)
+                == Some(pb2_game::main_timeline::FrameLabel::Main);
+        if pressed && is_failed {
+            let mut events = Events::default();
+            let retried = pb2_game::main_timeline::screens::retry_mission(
+                &mut game.state,
+                &mut game.world,
+                &mut game.level,
+                &mut events,
+                &mut date_now,
+            );
+            match retried {
+                Some(()) => game.take_timeouts(date_now()),
+                None => self.stop = Some(Stop::FrameChange),
+            }
+            return;
+        }
         if pressed {
             pb2_game::key_handlers::mouse_down(&mut game.state);
         } else {

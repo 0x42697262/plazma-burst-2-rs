@@ -22,9 +22,7 @@
 //! `riflestatus` and `ray` child clips some scripts add and
 //! `gun_invisgun`'s `graphics.clear()` are recorded on
 //! [`GunRecord`] and not drawn. A class with no arm stops at
-//! frame2.js:9039 with [`LoadError::Untranslated`]; so does a class whose
-//! frame 2 script is untranslated
-//! ([`crate::gun_frame::UNTRANSLATED_FRAME_SCRIPTS`]).
+//! frame2.js:9039 with [`LoadError::Untranslated`].
 #![expect(clippy::float_cmp, reason = "The original scripts compare exactly")]
 use crate::atom::World;
 use crate::contact::{Events, State};
@@ -46,11 +44,10 @@ const MADE_FRAME: f64 = 2.0;
 ///
 /// # Errors
 /// [`LoadError::Untranslated`] at frame2.js:9039 for a class whose script
-/// is not translated, or whose frame 2 script is not
-/// ([`crate::gun_frame::UNTRANSLATED_FRAME_SCRIPTS`]);
-/// [`LoadError::Unrepresentable`] where the gun is missing.
+/// is not translated; [`LoadError::Thrown`] there where its frame 2
+/// script throws; [`LoadError::Unrepresentable`] where the gun is missing.
 pub(crate) fn onmade(
-    state: &State,
+    state: &mut State,
     world: &mut World,
     level: &mut Level,
     at: usize,
@@ -358,7 +355,7 @@ pub(crate) fn onmade(
         _ => return Err(LoadError::Untranslated(ONMADE_LINE)),
     }
     create_gun();
-    goto_and_stop(world, events, at, MADE_FRAME).ok_or(LoadError::Untranslated(ONMADE_LINE))
+    goto_and_stop(state, world, events, at, MADE_FRAME).ok_or(LoadError::Thrown(ONMADE_LINE))
 }
 
 /// `create_gun(gun)`, which every `onmade` script calls: its body is

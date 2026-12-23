@@ -23,13 +23,19 @@ test("gun_script.rs translates every ThinkNow script of guns.js", { skip: !hasSo
   assert.deepEqual(cited, scripts.map(entry => [entry.gun, entry.line, entry.end]));
 });
 
-test("gun_frame.rs lists every frame script of guns.js", { skip: !hasSource }, () => {
-  const rust = readFileSync("crates/game/src/gun_frame.rs", "utf8");
-  const listed = [...rust.matchAll(/^ {4}\("([^"]+)", (\d+)\),$/gm)].map(match => match[1] + " " + match[2]);
-  const looped = [...rust.matchAll(/Original: `looped` of `([^`]+)`, game\/scripts\/guns\.js:(\d+)–/g)]
+test("gun_frame_script.rs translates every frame script of guns.js", { skip: !hasSource }, () => {
+  const rust = readFileSync("crates/game/src/gun_frame_script.rs", "utf8");
+  const table = rust.slice(rust.indexOf("const SCRIPTS"), rust.indexOf("];", rust.indexOf("const SCRIPTS")));
+  const listed = [...table.matchAll(/\(\s*"([^"]+)",\s*(\d+),\s*\w+,?\s*\)/g)].map(match => match[1] + " " + match[2]);
+  const cited = [...rust.matchAll(/Original: frame (\d+) of `([^`]+)`, game\/scripts\/guns\.js:(\d+)–/g)]
+    .map(match => match[2] + " " + match[1] + " " + match[3]);
+  const looped = [...readFileSync("crates/game/src/gun_frame.rs", "utf8")
+    .matchAll(/Original: `looped` of `([^`]+)`, game\/scripts\/guns\.js:(\d+)–/g)]
     .map(match => match[1] + " looped " + match[2]);
   const scripts = frameScripts();
-  assert.deepEqual(listed, scripts.filter(entry => entry.frame !== "looped").map(entry => entry.gun + " " + entry.frame));
+  const framed = scripts.filter(entry => entry.frame !== "looped");
+  assert.deepEqual(listed, framed.map(entry => entry.gun + " " + entry.frame));
+  assert.deepEqual(cited, framed.map(entry => entry.gun + " " + entry.frame + " " + entry.line));
   assert.deepEqual(looped, scripts.filter(entry => entry.frame === "looped").map(entry => entry.gun + " looped " + entry.line));
 });
 

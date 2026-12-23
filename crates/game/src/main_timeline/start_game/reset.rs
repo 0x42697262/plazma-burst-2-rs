@@ -127,7 +127,9 @@ pub(crate) fn reset_names(state: &mut State, level: &mut Level, events: &mut Eve
 /// Every list of the last map's objects is emptied, the projectile slots
 /// are made anew and the lamps are forgotten. A list this crate keeps as
 /// two lists, the simulation's in [`World`] and the loader's in
-/// [`Level`], empties both.
+/// [`Level`], empties both. `bg_cast` is a new array (frame18.js:172), no
+/// longer the `null` the last map's light map left
+/// ([`crate::map_load::lighting::Lighting::bg_cast_released`]).
 ///
 /// Original: block in `StartGame`, game/scripts/frame18.js:158–235
 ///
@@ -152,6 +154,7 @@ pub(crate) fn empty_lists(
     level.backgrounds.clear();
     level.backgrounds.clear();
     level.backgrounds.clear();
+    level.lighting.bg_cast_released = false;
     let pushers = &mut world.pushers;
     pushers.pushx.clear();
     pushers.pushy.clear();

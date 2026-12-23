@@ -187,7 +187,7 @@ fn update_gun(
     let current = gun(world, index)?;
     if current.ready {
         if current.current_frame != READY_FRAME {
-            goto_and_stop(world, events, gun_slot, READY_FRAME)?;
+            goto_and_stop(state, world, events, gun_slot, READY_FRAME)?;
             gun_mut(world, index)?.floatframe = READY_FRAME;
         }
     }
@@ -270,7 +270,7 @@ fn reload(
                 }
             }
         }
-        finish_reload(world, events, index)?;
+        finish_reload(state, world, events, index)?;
     } else if current.current_frame < js_floor(current.floatframe) {
         let mut skips = 0.0;
         loop {
@@ -279,12 +279,12 @@ fn reload(
             if !goes_on {
                 break;
             }
-            next_frame(world, events, gun_slot)?;
+            next_frame(state, world, events, gun_slot)?;
             skips += 1.0;
         }
     } else {
         let frame = js_floor(current.floatframe);
-        set_mc_frame(world, events, gun_slot, frame)?;
+        set_mc_frame(state, world, events, gun_slot, frame)?;
     }
     Some(())
 }

@@ -106,3 +106,30 @@ fn schedule_follows_the_page() {
     assert!(!schedule.poll(START + 10.0));
     assert!(schedule.poll(START + STEP));
 }
+
+/// Campaign level 25 and every test map run the scripted input
+/// ([`crate::desktop::game::long_run`]) for 2,000 ticks with no stop; a
+/// stop fails with its map, tick, callee and line.
+#[test]
+fn every_map_runs_long() -> Result<(), String> {
+    use crate::desktop::game::long_run::{Outcome, maps, run};
+    let mut stops = Vec::new();
+    for path in maps() {
+        let text = std::fs::read_to_string(&path).map_err(|error| error.to_string())?;
+        match run(text) {
+            Outcome::Finished {
+                frames,
+                effects,
+                retries,
+            } => eprintln!(
+                "{}: {frames} frames, {effects} effects, {retries} retries",
+                path.display()
+            ),
+            Outcome::Stopped(tick_index, stop) => {
+                stops.push(format!("{} at tick {tick_index}: {stop}", path.display()));
+            }
+        }
+    }
+    assert!(stops.is_empty(), "{}", stops.join("\n"));
+    Ok(())
+}

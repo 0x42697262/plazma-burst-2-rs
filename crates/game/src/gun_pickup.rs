@@ -373,13 +373,18 @@ pub fn place_from_atoms(state: &State, world: &mut World, index: f64, time: f64)
 /// `looped` script runs.
 ///
 /// Original: `$0TlIcM` of `$еАеО1`, game/scripts/frame2.js:9077–9085
-pub fn finish_reload(world: &mut World, events: &mut Events, index: f64) -> Option<()> {
+pub fn finish_reload(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+) -> Option<()> {
     let gun_slot = slot(index)?;
     let reloaded = gun_mut(world, index)?;
     reloaded.floatframe = READY_FRAME;
     reloaded.ready = true;
-    goto_and_stop(world, events, gun_slot, READY_FRAME)?;
-    end_reached(world, events, gun_slot)
+    goto_and_stop(state, world, events, gun_slot, READY_FRAME)?;
+    end_reached(state, world, events, gun_slot)
 }
 
 /// Whether the multiplayer reload of an unheld gun applies to the game

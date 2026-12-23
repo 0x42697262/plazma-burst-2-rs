@@ -146,6 +146,25 @@ pub fn show_mission_failed(
     Some(())
 }
 
+/// A click on the mission failed screen's retry button: the click sound,
+/// the cursor plays its loading frame (`myCursor.gotoAndPlay`,
+/// ui.js:530–534) and the stage goes to `loading`, whose frame change
+/// starts the level again. `None` where the frame change does.
+///
+/// Original: anonymous function in `$HI1еoI`, game/scripts/screens/MissionFailed.js:89–96
+pub fn retry_mission(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    clock: &mut impl FnMut() -> f64,
+) -> Option<()> {
+    events.push(Event::Screen(ScreenEvent::InfoActSound));
+    cursor_go_to_and_stop(state, events, CursorFrame::Loading);
+    state.crosshair.is_playing = true;
+    crate::main_timeline::go_to_and_stop(state, world, level, events, FrameLabel::Loading, clock)
+}
+
 /// `HUD.CreateCreditsScreen()`: the credits are built, then the volumes
 /// reset and the looping sounds are mixed. `None` where
 /// `update_gravitator_vol` returns `None`.

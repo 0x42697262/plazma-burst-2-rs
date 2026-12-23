@@ -73,33 +73,82 @@ fn finish_reload_runs_the_looped_script() {
     let mut world = World::default();
     world.guns = vec![gun("gun_m4a1")];
     let mut events = Events::default();
-    assert!(finish_reload(&mut world, &mut events, 0.0).is_some());
+    let mut state = State::default();
+    assert!(finish_reload(&mut state, &mut world, &mut events, 0.0).is_some());
     let reloaded = &world.guns[0];
     assert!(reloaded.ready);
     assert_eq!(reloaded.floatframe, 2.0);
     assert_eq!(reloaded.current_frame, 2.0);
     assert_eq!((reloaded.xpos1, reloaded.xpos2), (0.4, 1.0));
     world.guns = vec![gun("gun_sniper")];
-    assert!(end_reached(&mut world, &mut events, 0).is_some());
+    assert!(end_reached(&mut state, &mut world, &mut events, 0).is_some());
     assert_eq!(events.0, [Event::RifleStatusVisible(0.0, true)]);
 }
 
-/// A clip that enters a frame with an untranslated script returns
-/// `None`; `nextFrame` past the end wraps to frame 1; `gotoAndStop`
-/// clamps to the clip's frames.
+/// Entering frame 8 of `gun_glock` runs its script (guns.js:886–904):
+/// in the level, an empty magazine sends it to frame 14 to reload;
+/// `nextFrame` past the end wraps to frame 1; `gotoAndStop` clamps to
+/// the clip's frames.
 #[test]
 fn frame_changes_follow_the_movie_clip() {
     let mut world = World::default();
     world.guns = vec![gun("gun_glock")];
+    world.guns[0].total_frames = 30.0;
+    world.guns[0].clip.curbullets = 1.0;
+    world.guns[0].clip.maxbullets = 10.0;
     let mut events = Events::default();
+    let mut state = State::default();
+    state.main_timeline_frame = pb2_game::main_timeline::FrameLabel::Gaming.frame();
     world.guns[0].current_frame = 7.0;
-    assert!(next_frame(&mut world, &mut events, 0).is_none());
+    assert!(next_frame(&mut state, &mut world, &mut events, 0).is_some());
+    assert_eq!(world.guns[0].clip.curbullets, 0.0);
+    assert_eq!(
+        (world.guns[0].current_frame, world.guns[0].floatframe),
+        (14.0, 14.0)
+    );
     world.guns = vec![gun("gun_pistol")];
     world.guns[0].current_frame = 30.0;
-    assert!(next_frame(&mut world, &mut events, 0).is_some());
+    assert!(next_frame(&mut state, &mut world, &mut events, 0).is_some());
     assert_eq!(world.guns[0].current_frame, 1.0);
-    assert!(goto_and_stop(&mut world, &mut events, 0, 40.0).is_some());
+    assert!(goto_and_stop(&mut state, &mut world, &mut events, 0, 40.0).is_some());
     assert_eq!(world.guns[0].current_frame, 30.0);
+}
+
+/// Frame 25 of `gun_rl` (guns.js:1831–1861): in the level, a launcher
+/// nobody holds goes back to frame 23; a held one is loaded and plays
+/// `rl_reload`. Frame 14 of `gun_gl` (guns.js:443–447) makes the gun
+/// ready at frame 2 outside multiplayer.
+#[test]
+fn rocket_and_grenade_launcher_scripts_run() {
+    let mut world = World::default();
+    world.guns = vec![gun("gun_rl")];
+    world.guns[0].current_frame = 24.0;
+    let mut events = Events::default();
+    let mut state = State::default();
+    state.main_timeline_frame = pb2_game::main_timeline::FrameLabel::Gaming.frame();
+    assert!(next_frame(&mut state, &mut world, &mut events, 0).is_some());
+    assert_eq!(
+        (world.guns[0].current_frame, world.guns[0].floatframe),
+        (23.0, 23.0)
+    );
+    assert_eq!((world.guns[0].xpos1, world.guns[0].xpos2), (0.6, 1.0));
+    world.mens = vec![Player {
+        curwea: 0.0,
+        ..Player::default()
+    }];
+    world.guns[0].picken_by = 0.0;
+    world.guns[0].idd = 0.0;
+    world.guns[0].xpos2 = 0.0;
+    world.guns[0].current_frame = 24.0;
+    assert!(next_frame(&mut state, &mut world, &mut events, 0).is_some());
+    assert_eq!(world.guns[0].current_frame, 25.0);
+    assert_eq!((world.guns[0].xpos1, world.guns[0].xpos2), (0.6, 1.0));
+    assert_eq!(events.0, [Event::PlaySound(Sound::RlReload, 0.0, 0.0)]);
+    world.guns = vec![gun("gun_gl")];
+    world.guns[0].current_frame = 13.0;
+    assert!(next_frame(&mut state, &mut world, &mut events, 0).is_some());
+    assert!(world.guns[0].ready);
+    assert_eq!(world.guns[0].current_frame, 2.0);
 }
 
 /// `$oОHМp` (frame2.js:8269–8295) takes the gun out of use and disposes of

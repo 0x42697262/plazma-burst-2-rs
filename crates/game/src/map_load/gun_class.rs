@@ -571,6 +571,18 @@ pub(crate) const CLASS_FRAMES: [(&str, f64); 100] = [
     ("boom5_revolver", 13.0),
 ];
 
+/// The class `make_gun_by_class` makes the clip of a gun of `model`
+/// from: the class of the first test that names it; `None` for a model
+/// no test names, whose constructor returns `null` (frame2.js:8578).
+///
+/// Original: block in `$еАеО1`, game/scripts/frame2.js:8580–8849
+pub(crate) fn class_of(model: &str) -> Option<&'static str> {
+    CLASS_TESTS
+        .iter()
+        .find(|(models, _, _)| models.contains(&model))
+        .map(|(_, class, _)| *class)
+}
+
 /// The frame count of `class`'s clip.
 ///
 /// # Errors
