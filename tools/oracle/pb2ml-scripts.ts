@@ -80,6 +80,13 @@ export const scripts: Record<string, Script> = {
     if (step(index, 15, 30)) input.keys = ["C", "D"];
     return input;
   },
+  /** Walk, pause with P for 20 frames while still holding D, walk on. */
+  pause: (index) => {
+    const input = idleInput();
+    if (step(index, 5, 60)) input.keys = ["D"];
+    if (index === 20 || index === 40) input.press = ["P"];
+    return input;
+  },
   /** A campaign start: walk, jump, aim and fire. */
   campaign: (index) => {
     const input = idleInput();

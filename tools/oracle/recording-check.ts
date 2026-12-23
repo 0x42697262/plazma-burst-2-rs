@@ -50,11 +50,47 @@ export function commandsOf(recording: Recording) {
   return lines;
 }
 
+/** What the caller states about the recording that the file does not say. */
+export type ReplayAllowances = {
+  /**
+   * The console settings are inert: every feature that reads them was
+   * off. The recorder app applies a console setting only through the frame
+   * hooks, overrides, ticks and start of its feature, and registers those
+   * only for features that are on when the page loads; its kernel reads
+   * settings only to print them, for its own hotkeys and for its pager. A
+   * setting changed by a command would leave the command in the stream.
+   */
+  settingsInert?: boolean;
+  /**
+   * Replay from the last level restart instead of the first frame: a
+   * restart starts the level again, as the oracle's own menu path does.
+   */
+  fromRestart?: boolean;
+};
+
+/** The frame a replay starts at: the first frame, or with `fromRestart` the last restart. */
+export function startFrameOf(recording: Recording, allowances: ReplayAllowances = {}) {
+  const first = recording.frames[0]?.frame ?? 0;
+  if (!allowances.fromRestart) return first;
+  const restarts = recording.events.filter((event) => event.tag === EVENT_TAG.roundRestart);
+  return restarts.at(-1)?.frame ?? first;
+}
+
+/** The console settings a recording lists, by key. */
+export const settingKeysOf = (recording: Recording) =>
+  (recording.replay?.settings ?? "")
+    .split("; ")
+    .map((pair) => pair.split("=")[0] ?? "")
+    .filter((key) => key !== "");
+
 /**
  * Why the oracle cannot replay this recording; empty when it can. `build`
- * is the game build the oracle serves.
+ * is the game build the oracle serves. A gap is accepted: the recorder
+ * counts every dispatch and writes its stream chunk whether the level runs
+ * or not, and writes no FRAME while the game is paused (`system_non_stop`
+ * false), so a gap with no restart chunk is a pause whose stream is whole.
  */
-export function rejectionsOf(recording: Recording, build: string): string[] {
+export function rejectionsOf(recording: Recording, build: string, allowances: ReplayAllowances = {}): string[] {
   const reasons: string[] = [];
   const header = recording.header;
   const replay = recording.replay;
@@ -64,8 +100,12 @@ export function rejectionsOf(recording: Recording, build: string): string[] {
     reasons.push("Recorded on game build " + header.gameBuild + "; the oracle serves " + build);
   if (hasBit(replay.stock, STOCK.hooks)) reasons.push("Hooks were on: a hook may change the game's scripts");
   if (hasBit(replay.stock, STOCK.mods)) reasons.push("Mods were on: a mod may replace the game's files");
-  if (hasBit(replay.stock, STOCK.settings))
-    reasons.push("Console settings differ from their defaults: " + (replay.settings || "(not listed)"));
+  if (hasBit(replay.stock, STOCK.settings) && !allowances.settingsInert)
+    reasons.push(
+      "Console settings differ from their defaults: " +
+        (settingKeysOf(recording).join(", ") || "(not listed)") +
+        ". They change the game only through features that were on; pass --settings-inert if every feature that reads them was off",
+    );
   for (const { frame, line } of commandsOf(recording))
     if (!READ_ONLY_COMMANDS.includes(commandName(line)))
       reasons.push("Command at frame " + frame + " may change the game: " + line);
@@ -75,20 +115,33 @@ export function rejectionsOf(recording: Recording, build: string): string[] {
   if (header.role !== ROLE.singleplayer)
     reasons.push("Role " + header.role + ": replaying received messages (multiplayer) is not supported yet");
   if (header.localSlot < 0) reasons.push("No local character");
-  const frames = recording.frames;
+  const start = startFrameOf(recording, allowances);
+  const frames = recording.frames.filter((frame) => frame.frame >= start);
   if (frames.length === 0) reasons.push("No FRAME chunk");
+  if (allowances.fromRestart && !recording.events.some((event) => event.tag === EVENT_TAG.roundRestart))
+    reasons.push("--from-restart: the level never restarted");
+  const restarted = recording.events.some((event) => event.tag === EVENT_TAG.roundRestart && event.frame === start);
+  const startReads = recording.streams
+    .filter((stream) => stream.frame === start && !stream.afterSample)
+    .flatMap((stream) => stream.entries)
+    .filter(isPageRead).length;
+  if (frames.length && !restarted && startReads > 0)
+    reasons.push(
+      "The recording started in the middle of a level: its first frame's stream holds " + startReads +
+        " reads, so it was opened between dispatches by a command, not by an armed recorder at the level's first frame." +
+        " Arm it before entering the level (movelog start --replay --keep)",
+    );
   for (let index = 1; index < frames.length; index++) {
     const previous = frames[index - 1];
     const current = frames[index];
-    if (current.frame !== previous.frame + 1)
-      reasons.push("Gap: frames " + (previous.frame + 1) + " to " + (current.frame - 1) + " are not in the file");
     if (current.fps !== previous.fps || current.flags !== previous.flags)
       reasons.push("FPS or physics quality changed at frame " + current.frame);
   }
   const first = frames[0];
   if (first && !FRAME_RATES.includes(first.fps)) reasons.push("Unknown FPS " + first.fps);
-  if (recording.events.some((event) => event.tag === EVENT_TAG.roundRestart))
-    reasons.push("The level restarted during the recording");
+  const laterRestart = recording.events.find((event) => event.tag === EVENT_TAG.roundRestart && event.frame > start);
+  if (laterRestart)
+    reasons.push("The level restarted at frame " + laterRestart.frame + " (--from-restart replays from the last restart)");
   const end = recording.events.some((event) => event.tag === EVENT_TAG.end);
   if (!end || recording.truncated) reasons.push("The recording was cut short (no end event)");
   return reasons;
@@ -117,6 +170,8 @@ export type PlannedFrame = {
   lastPerformance: number | null;
   /** The local bodies' physics step × 1000 (`GSPEED2`). */
   step: number;
+  /** False for a frame of a pause: its stream is there, its FRAME is not. */
+  written: boolean;
   /** Every recorded slot's state at the frame. */
   slots: Map<number, Sample>;
 };
@@ -157,21 +212,22 @@ function trailingToolRandomsOf(entries: StreamEntry[]) {
 }
 
 /** The plan of a recording `rejectionsOf` accepts. */
-export function replayPlan(recording: Recording): ReplayPlan {
+export function replayPlan(recording: Recording, allowances: ReplayAllowances = {}): ReplayPlan {
   const header = recording.header;
   const replay = recording.replay;
-  const first: Frame | undefined = recording.frames[0];
+  const start = startFrameOf(recording, allowances);
+  const first: Frame | undefined = recording.frames.find((frame) => frame.frame >= start);
   if (!header || !replay || !first) throw Error("Not a replayable recording");
   const preamble: StreamEntry[] = [];
   const byFrame = new Map<number, StreamEntry[]>();
   for (const stream of recording.streams) {
     if (stream.afterSample) continue;
     if (stream.frame === PREAMBLE_FRAME || stream.frame < first.frame) {
-      preamble.push(...stream.entries);
+      for (const entry of stream.entries) preamble.push(entry);
       continue;
     }
     const entries = byFrame.get(stream.frame) ?? [];
-    entries.push(...stream.entries);
+    for (const entry of stream.entries) entries.push(entry);
     byFrame.set(stream.frame, entries);
   }
   let randoms = replay.randomCallsBefore + randomsIn(preamble, "random") + randomsIn(preamble, "toolRandom");
@@ -184,14 +240,18 @@ export function replayPlan(recording: Recording): ReplayPlan {
     }
   };
   follow(preamble);
-  const frames = recording.frames.map((frame) => {
-    const entries = byFrame.get(frame.frame) ?? [];
+  const last = recording.frames.at(-1) ?? first;
+  const written = new Map(recording.frames.filter((frame) => frame.frame >= first.frame).map((frame) => [frame.frame, frame]));
+  const numbers = Array.from({ length: last.frame - first.frame + 1 }, (_, offset) => first.frame + offset);
+  const frames = numbers.map((number) => {
+    const frame = written.get(number);
+    const entries = byFrame.get(number) ?? [];
     const gameRandoms = randomsIn(entries, "random");
     const toolRandoms = randomsIn(entries, "toolRandom");
     randoms += gameRandoms + toolRandoms;
     follow(entries);
     return {
-      frame: frame.frame,
+      frame: number,
       entries,
       gameRandoms,
       toolRandoms,
@@ -199,8 +259,9 @@ export function replayPlan(recording: Recording): ReplayPlan {
       trailingToolRandoms: trailingToolRandomsOf(entries),
       lastDate,
       lastPerformance,
-      step: frame.step,
-      slots: frame.slots,
+      step: frame?.step ?? 0,
+      written: frame !== undefined,
+      slots: frame?.slots ?? new Map<number, Sample>(),
     };
   });
   const firstPlanned = frames[0];

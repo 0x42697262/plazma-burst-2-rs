@@ -82,6 +82,7 @@ export function pointerForAim(
 
 /** The key code of a key name: letters, digits and the named keys of input.ts. */
 function keyEvent(key: string) {
+  if (key === "Escape") return { key, code: key, windowsVirtualKeyCode: 27 };
   if (/^\d$/u.test(key)) return { key, code: "Digit" + key, windowsVirtualKeyCode: key.charCodeAt(0) };
   return { key: key.toLowerCase(), code: "Key" + key, windowsVirtualKeyCode: key.charCodeAt(0) };
 }
@@ -151,13 +152,16 @@ export async function weaponKey(page: Page, model: string | null) {
 
 /**
  * The input that replays the step to frame `index + 1`: the keys, button
- * and aim the local slot shows there, and the weapon key when frame
+ * and aim the local slot shows there (through a pause, those of the first
+ * frame after it, which shows what the paused ticks read), and the weapon key when frame
  * `index`'s gun is not the one in hand (a weapon key acts at once, so its
  * gun shows in the frame sampled in the same dispatch).
  */
 export async function replayInput(page: Page, plan: ReplayPlan, index: number, held: string | null) {
   const input = idleInput();
-  const next = plan.frames[index + 1]?.slots.get(plan.localSlot);
+  let ahead = index + 1;
+  while (plan.frames[ahead] && !plan.frames[ahead]?.written) ahead++;
+  const next = plan.frames[ahead]?.slots.get(plan.localSlot);
   if (next) {
     const wanted = inputsOf(next);
     input.keys = wanted.keys;

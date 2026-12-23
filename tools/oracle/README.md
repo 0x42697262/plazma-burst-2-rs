@@ -276,7 +276,36 @@ through a detour menu path (`--path detour`: other clicks, 9.1 s later,
 | X while standing and walking | limp, 70 | match to frame 7; frame 8 vertical velocity |
 | Z, PageUp, PageDown | slow, 60 | match to frame 5; frame 6 (Z at frame 4 is not stored) |
 | C held while walking | kinetic, 60 | all frames match |
+| walk, pause with P for 20 frames holding D, walk on | corridor, 70 | all frames match, the paused frames' stream included |
 | walk, jump, aim, fire through Campaign, level 2, Normal | c1a, 150 | match to frame 146; frame 148 stream (a random call where the recording read the clock) |
+
+**Pauses, settings, restarts.** The recorder counts every dispatch and
+writes its stream chunk whether the level runs or not; it writes no FRAME
+while `system_non_stop` is false. A gap with no restart chunk is therefore
+a pause whose stream is whole: the replay serves and checks it, and
+presses `--pause-key` (P by default, frame2.js:27360–27380) before the
+dispatch of the gap's first frame and again before the first frame after
+it, holding through the pause the keys of the first frame after it (they
+show what the paused ticks read). The pause key is not recorded; Escape (26230–26250), a lost focus
+(28120–28140) and the HUD menu button (GameScene.js:185–205) pause too.
+Console settings are refused unless `--settings-inert` states that every
+feature reading them was off: the recorder app applies a setting only
+through the frame hooks, overrides, ticks and start of its feature, which
+it registers only for features on at load, and its kernel reads settings
+only to print them, for its own hotkeys and for its pager; the file does
+not say which features were on. A recording whose first frame's stream
+holds reads was opened between dispatches by a command, in the middle of
+a level, and is refused. `--from-restart` starts at the last level
+restart instead.
+
+Players' recordings (inventory/recordings/pb2ml, 30 FPS LOW, Normal and a
+fresh save assumed):
+
+| Recording | Result |
+|---|---|
+| 2026-12-23_11-32-39_c0a | refused: opened mid-level (23 reads in frame 0's chunk); replayed anyway, frame 0 x is −5008.9 px against the spawn's −5020 |
+| 2026-12-23_11-38-31_c1a | refused: opened mid-level (1.6 M reads and 184,539 random calls before frame 0, the BFG in hand) |
+| 2026-12-23_11-37-36_c1a | refused from frame 0 (opened mid-level); with `--from-restart`, frame 1445 (the retry) matches all 18 characters, frame 1447 stops: the player's tick reads no clock at the camera where a fresh start reads one (frame2.js:38644; the death camera of 38535–38549 with no target reads none), so a retry keeps state a fresh start does not have |
 
 The aim, X and c1a divergences come from the whole-pixel aim: replaying
 the same three recordings with the script's exact pointer matches every

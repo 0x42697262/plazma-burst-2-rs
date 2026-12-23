@@ -223,7 +223,8 @@ test("recordings that changed the game are rejected", () => {
   assert.match(reasons[0] ?? "", /build v1; the oracle serves v1769098419/u);
   assert.match(reasons.join("\n"), /Hooks/u);
   assert.match(reasons.join("\n"), /Mods/u);
-  assert.match(reasons.join("\n"), /fly_sweep_ragdoll=0\.5/u);
+  assert.match(reasons.join("\n"), /settings differ from their defaults: fly_sweep_ragdoll\. .*--settings-inert/u);
+  assert.equal(rejectionsOf(readRecording(writeRecording(changed)), BUILD, { settingsInert: true }).length, 4);
   assert.match(reasons.join("\n"), /frame 2 may change the game: give gun_bfg/u);
   const multiplayer = parts();
   multiplayer.header.role = ROLE.player;
@@ -285,6 +286,39 @@ test("aim, the local keys and the gun model are compared", () => {
   assert.equal(compare({ moveHorizontal: -1 })?.field, "keys");
   assert.equal(divergenceAt(second, [reading({ moveHorizontal: -1 })], EVERY_FIELD, plan.strings, 3), null);
   assert.deepEqual(compare({ gunModel: null }), { frame: 1, slot: 0, field: "gun", expected: "gun_rifle", actual: null });
+});
+
+test("pauses, mid-level starts, restarts and departed slots", () => {
+  const paused = parts();
+  const frameOne = paused.chunks.findIndex((chunk) => chunk.kind === "frame" && chunk.frame.frame === 1);
+  const moved = paused.chunks[frameOne];
+  if (moved?.kind === "frame") moved.frame.frame = 3;
+  paused.chunks.splice(frameOne, 0, { kind: "stream", frame: 2, restart: false, entries: [{ kind: "random", count: 2 }] });
+  const pausedRecording = readRecording(writeRecording(paused));
+  assert.deepEqual(rejectionsOf(pausedRecording, BUILD), []);
+  const plan = replayPlan(pausedRecording);
+  assert.deepEqual(plan.frames.map((frame) => [frame.frame, frame.written]), [[0, true], [1, false], [2, false], [3, true]]);
+  assert.equal(plan.frames[2]?.randomsAtEnd, 47);
+
+  const midLevel = parts();
+  midLevel.chunks.splice(3, 0, { kind: "stream", frame: 0, restart: false, entries: [{ kind: "date", value: 1_800_000_006_401 }] });
+  assert.match(rejectionsOf(readRecording(writeRecording(midLevel)), BUILD)[0] ?? "", /middle of a level/u);
+
+  const restarted = parts();
+  restarted.chunks.splice(-1, 0, { kind: "event", event: { frame: 1, tag: EVENT_TAG.roundRestart } });
+  const restartedRecording = readRecording(writeRecording(restarted));
+  assert.match(rejectionsOf(restartedRecording, BUILD)[0] ?? "", /restarted at frame 1/u);
+  assert.deepEqual(rejectionsOf(restartedRecording, BUILD, { fromRestart: true }), []);
+  const fromRestart = replayPlan(restartedRecording, { fromRestart: true });
+  assert.equal(fromRestart.frames[0]?.frame, 1);
+  assert.equal(fromRestart.randomsBeforeFirstFrame, 45);
+
+  const departed = parts();
+  departed.chunks.splice(-2, 0, { kind: "event", event: { frame: 1, tag: EVENT_TAG.playerLeft, slot: 0 } });
+  departed.chunks.splice(-2, 0, { kind: "frame", frame: { frame: 2, time: 66, step: 1000, fps: 30, flags: 0, records: [] } });
+  const departedRecording = readRecording(writeRecording(departed));
+  assert.equal(departedRecording.frames[1]?.slots.has(0), true);
+  assert.equal(departedRecording.frames[2]?.slots.has(0), false);
 });
 
 test("a replay names the page state the recording does not hold", () => {

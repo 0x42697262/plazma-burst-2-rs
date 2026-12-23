@@ -2,7 +2,8 @@
  * Replay a `.pb2ml` recording in the original game and compare its frames.
  *
  * Usage: `node tools/oracle/replay-recording.ts <file.pb2ml> <new absolute
- * directory> --difficulty <name> --save fresh|<file.json> [--samples]`
+ * directory> --difficulty <name> --save fresh|<file.json> [--settings-inert]
+ * [--from-restart] [--pause-key P|Escape] [--samples]`
  *
  * Prints why a recording is refused (another game build than the oracle's
  * pinned one, hooks, mods, changed settings, a command that is not
@@ -31,7 +32,7 @@ import { build } from "#oracle/source";
 const [file, directory, ...flags] = process.argv.slice(2);
 const usage = () => {
   console.error(
-    "Usage: node tools/oracle/replay-recording.ts <file.pb2ml> <new absolute directory> --difficulty <name> --save fresh|<file.json> [--samples]",
+    "Usage: node tools/oracle/replay-recording.ts <file.pb2ml> <new absolute directory> --difficulty <name> --save fresh|<file.json> [--settings-inert] [--from-restart] [--pause-key P|Escape] [--samples]",
   );
   process.exit(2);
 };
@@ -52,12 +53,13 @@ if (existsSync(versionFile)) {
   }
 }
 const recording = readRecording(new Uint8Array(readFileSync(file as string)));
-const reasons = rejectionsOf(recording, build);
+const allowances = { settingsInert: passed.includes("--settings-inert"), fromRestart: passed.includes("--from-restart") };
+const reasons = rejectionsOf(recording, build, allowances);
 if (reasons.length) {
   console.error("Refused " + file + ":\n- " + reasons.join("\n- "));
   process.exit(2);
 }
-const plan = replayPlan(recording);
+const plan = replayPlan(recording, allowances);
 mkdirSync(directory as string);
 const run = (name: string, extra: string[], environment: Record<string, string> = {}) =>
   spawnSync("timeout", ["7200", "node", "tools/oracle/pb2ml-play.ts", "replay", file as string, directory + "/" + name, ...passed, ...extra], {

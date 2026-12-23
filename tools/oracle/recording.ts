@@ -451,7 +451,11 @@ function readChunk(
     };
     slots.delete(player.slot);
     recording.players.push(player);
-  } else if (type === CHUNK.event) recording.events.push(readEvent(reader));
+  } else if (type === CHUNK.event) {
+    const event = readEvent(reader);
+    recording.events.push(event);
+    if (event.tag === EVENT_TAG.playerLeft && event.slot !== undefined) slots.delete(event.slot);
+  }
   else if (type === CHUNK.replay) recording.replay = readReplay(reader);
   else if (type === CHUNK.stream) {
     const frame = reader.u32();

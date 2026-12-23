@@ -14,12 +14,15 @@ prints every reason and stops:
   random calls from page load (not cut at its start, no lost entries).
 - It was recorded on the game build the oracle pins,
   `tools/oracle/build.json` (`v1769098419`).
-- It is the stock game: no hooks, no mods, no console setting changed
-  from its default, and no console command run while recording except the
-  recorder's own (`movelog`), `help` and `pos`.
+- It is the stock game: no hooks, no mods, and no console command run
+  while recording except the recorder's own (`movelog`), `help` and `pos`.
+  Console settings changed from their defaults are accepted with
+  `--settings-inert` when every feature that reads them was off.
 - It is singleplayer (a received message cannot be replayed yet), with a
-  local character, one FPS and physics quality throughout, no gap, no
-  level restart, and its end event.
+  local character, one FPS and physics quality throughout, no level
+  restart (`--from-restart` starts at the last one), and its end event.
+  A pause is replayed with `--pause-key P` (the default) or
+  `--pause-key Escape`: press the same key when recording.
 - Its map is a campaign level (`c0a` to `c41a`) or a test map of
   `maps/test/`.
 - It starts with the level: the replay compares from the recording's

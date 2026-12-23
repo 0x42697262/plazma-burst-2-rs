@@ -3,7 +3,7 @@
  * original game.
  *
  *     node tools/oracle/pb2ml-play.ts record <new dir> <map> <fps> <full|lite> <frames> <script> [--path standard|detour] [--difficulty <name>]
- *     node tools/oracle/pb2ml-play.ts replay <file.pb2ml> <new dir> --difficulty <name> --save fresh|<file.json> [--probe] [--random-index <n>] [--time-shift <ms>]
+ *     node tools/oracle/pb2ml-play.ts replay <file.pb2ml> <new dir> --difficulty <name> --save fresh|<file.json> [--settings-inert] [--from-restart] [--pause-key P|Escape] [--probe] [--random-index <n>] [--time-shift <ms>]
  *
  * Both reach the level through the menus with CDP clicks on virtual time:
  * a campaign level (`c<n>a`) through Campaign, its level button and the
@@ -17,7 +17,13 @@
  *
  * `replay` serves the recording from its first level frame
  * (replay-page.ts), drives each frame's recorded input (replay-drive.ts)
- * and compares every recorded slot at the recorder's listener. `--probe`
+ * and compares every recorded slot at the recorder's listener. A pause (a
+ * gap in the frames) is replayed by pressing `--pause-key` (P by default,
+ * frame2.js:27360–27380; Escape opens the menu, 26230–26250) before the
+ * dispatch of its first frame and again before the first frame after it;
+ * its stream is served and checked like any other. `--from-restart`
+ * starts at the recording's last level restart instead of its first frame.
+ * `--probe`
  * stops at the first level frame and writes `probe.json`: the random
  * count at the last menu click and at the level's first frame, and the
  * oracle's clock there. replay-recording.ts runs the probe first, then
@@ -40,6 +46,7 @@ import {
   missingPageState,
   rejectionsOf,
   replayPlan,
+  settingKeysOf,
   type CharacterReading,
   type PageState,
 } from "#oracle/recording-check";
@@ -85,7 +92,7 @@ const usage = () => {
     "Usage: node tools/oracle/pb2ml-play.ts record <dir> <map> <fps> <full|lite> <frames> <" +
       Object.keys(scripts).join("|") +
       "> [--path standard|detour] [--difficulty <name>]\n" +
-      "       node tools/oracle/pb2ml-play.ts replay <file.pb2ml> <dir> --difficulty <name> --save fresh|<file.json> [--probe] [--random-index <n>] [--time-shift <ms>]",
+      "       node tools/oracle/pb2ml-play.ts replay <file.pb2ml> <dir> --difficulty <name> --save fresh|<file.json> [--settings-inert] [--from-restart] [--pause-key P|Escape] [--probe] [--random-index <n>] [--time-shift <ms>]",
   );
   process.exit(2);
 };
@@ -111,12 +118,16 @@ if (mode === "replay") {
   const [file, output] = positional;
   if (!file || !output) usage();
   const recording = readRecording(new Uint8Array(await readFile(file as string)));
-  const reasons = rejectionsOf(recording, build);
+  const allowances = { settingsInert: options["settings-inert"] === true, fromRestart: options["from-restart"] === true };
+  const reasons = rejectionsOf(recording, build, allowances);
   if (reasons.length) {
     console.error("Refused " + file + ":\n- " + reasons.join("\n- "));
     process.exit(2);
   }
-  const plan = replayPlan(recording);
+  const plan = replayPlan(recording, allowances);
+  const ignored = settingKeysOf(recording);
+  if (ignored.length)
+    console.log("Ignored console settings, stated inert (--settings-inert): " + ignored.join(", "));
   const state: PageState = { difficulty: null, save: null };
   if (typeof options.difficulty === "string") state.difficulty = options.difficulty;
   if (options.save === "fresh") state.save = "fresh";
@@ -356,6 +367,7 @@ try {
         outcome.dispatchError = "Expected the listener of frame " + index + ", got " + JSON.stringify(snapshot?.frame ?? null);
         return false;
       }
+      if (!planned.written) return true;
       const divergence = divergenceAt(planned, snapshot.readings, presentFields, plan.strings, plan.localSlot);
       if (divergence) {
         outcome.divergence = divergence;
@@ -381,7 +393,10 @@ try {
             ({ frame, chunk }) => (Date.now as unknown as { replay: { feed(frame: number, chunk: unknown): void } }).replay.feed(frame, chunk),
             { frame: index + 1, chunk },
           );
-        const pending = await applyInput(session, page, input, await replayInput(page, plan, index, heldModel(latest)));
+        const wanted = await replayInput(page, plan, index, heldModel(latest));
+        if (plan.frames[index]?.written !== plan.frames[index - 1]?.written)
+          wanted.press.push(typeof options["pause-key"] === "string" ? options["pause-key"] : "P");
+        const pending = await applyInput(session, page, input, wanted);
         await snapshots?.beforeTick?.(index - 1);
         await page.evaluate(() => (Date.now as unknown as { replay: { arm(): void } }).replay.arm());
         await advance(session, interval, "advance", true, Boolean(sampling));

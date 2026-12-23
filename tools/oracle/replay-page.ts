@@ -339,7 +339,17 @@ function pageRuntime(setup: PageSetup) {
   let anchored = false;
   let anchor: { index: number; nativeTime: number; hook: number } | null = null;
   let stopped = false;
-  let mismatch: { frame: number; entry: number; expected: string; read: string } | null = null;
+  let mismatch: { frame: number; entry: number; expected: string; read: string; site: string } | null = null;
+  const siteOf = () => {
+    const saved = Error.stackTraceLimit;
+    Error.stackTraceLimit = stackDepth;
+    const lines = (new Error().stack ?? "").split("\n").filter((line) => line.includes(pageSite + "scripts/"));
+    Error.stackTraceLimit = saved;
+    return lines
+      .slice(0, 3)
+      .map((line) => line.slice(line.indexOf(pageSite + "scripts/") + pageSite.length).replace(/\)$/u, ""))
+      .join(" < ");
+  };
   let frame = 0;
   let cursor = 0;
   let used = 0;
@@ -354,7 +364,7 @@ function pageRuntime(setup: PageSetup) {
   const last = [0, 0];
   const snapshots: unknown[] = [];
   const stop = (entry: number, expected: string, read: string) => {
-    if (!mismatch) mismatch = { frame, entry, expected, read };
+    if (!mismatch) mismatch = { frame, entry, expected, read, site: siteOf() };
     stopped = true;
   };
   const free = (kind: number) => {
