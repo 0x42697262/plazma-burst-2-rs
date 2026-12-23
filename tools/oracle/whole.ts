@@ -319,7 +319,7 @@ try {
       { flag: "wx" },
     );
   }
-  await finishCoverage(session,origin,output);
+  await finishCoverage(session, origin, output, process.env.PB2_SNAPSHOTS === "scan");
   complete = true;
 } catch (error) {
   if (!(error instanceof BootAnchorMismatch)) throw error;

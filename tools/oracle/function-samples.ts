@@ -7,10 +7,11 @@ import { gzipSync } from "node:zlib";
 
 const capacity = 200;
 /**
- * Lines whose samples also record the Math.random count and, at the exit,
- * the draws since the entry (recordDraws): bullet_logic (frame2.js:28390).
+ * Keys whose samples also record the Math.random count and, at the exit,
+ * the draws since the entry (recordDraws): bullet_logic (frame2.js:28390)
+ * and the trigger runner (actions.js:47).
  */
-const drawRecorded = new Set([28390]);
+const drawRecorded = new Set<number | string>([28390, "actions.js:47"]);
 
 /** Keep the first invocation and a deterministic reservoir over subsequent calls. */
 export function sampleSlot(ordinal: number) {
@@ -45,15 +46,34 @@ async function readReturn(session: CDPSession, remote, plan) {
  * label table is built; an unbuilt table, which the getter would build,
  * fails the sample.
  */
-const accessorGlobals = {
-  currentFrameLabel: `(() => {
+const frameLabel = `(() => {
     const own = key => Object.getOwnPropertyDescriptor(stage, key);
     const labels = own("frame_to_label")?.value;
     const frame = own("currentFrame");
     if (!labels || !frame || !("value" in frame)) throw Error("Unreadable currentFrameLabel");
     return labels[frame.value];
-  })()`,
-};
+  })()`;
+/**
+ * `currentLabel` is a getter of the page too (flash.js:3566), returning
+ * `stage.currentLabel`, which returns `currentFrameLabel` (968–970): the
+ * same data. The trigger runner reads it first (actions.js:66).
+ */
+const accessorGlobals = { currentFrameLabel: frameLabel, currentLabel: frameLabel };
+
+/**
+ * A computed key named by a variable that no statement has assigned yet,
+ * such as the loop counter `$еТМ0O` of actions.js:4896, an implicit global:
+ * reading it throws. Such a key reads as undefined and is left out.
+ */
+function guardedKey(key: string) {
+  if (key.startsWith("\"")) return key;
+  return `(typeof ${key} === "undefined" ? undefined : ${key})`;
+}
+
+/** The URL pattern of a game script for a breakpoint. */
+function scriptPattern(file: string) {
+  return "/scripts/" + file.replace(".", "[.]");
+}
 
 /** Keep return breakpoints active and pair recursive invocations by stack depth. */
 export async function watchFunctions(session: CDPSession, output: string) {
@@ -65,15 +85,16 @@ export async function watchFunctions(session: CDPSession, output: string) {
   // The player scope also reads data a clip inherits and a clip's visible
   // field (sample-values.ts); the physics scope keeps its own properties.
   // The whole frame runs PlayerLogic, so it reads them too.
-  const inherited = ["player", "whole"].includes(scopeName());
+  // The trigger runner's samples load into the same whole-frame state.
+  const inherited = ["player", "whole", "trigger"].includes(scopeName());
   // A block may start where another ends: one breakpoint serves both.
   const located = new Map<string, string>();
   async function stopAt(line: number, column: number, plan, entry: boolean) {
-    const where = line + ":" + column;
+    const where = plan.file + ":" + line + ":" + column;
     let breakpointId = located.get(where);
     if (!breakpointId) {
       const point = await session.send("Debugger.setBreakpointByUrl", {
-        urlRegex: "/scripts/frame2[.]js", lineNumber: line - 1, columnNumber: column,
+        urlRegex: scriptPattern(plan.file), lineNumber: line - 1, columnNumber: column,
       });
       if (point.locations.length !== 1) throw Error("Missing breakpoint at " + where);
       // V8 moves a breakpoint to the next location it can break at.
@@ -99,11 +120,11 @@ export async function watchFunctions(session: CDPSession, output: string) {
       continue;
     }
     const point = await session.send("Debugger.setBreakpointByUrl", {
-      urlRegex: "/scripts/frame2[.]js",
+      urlRegex: scriptPattern(plan.file),
       lineNumber: plan.entry.line - 1,
       columnNumber: plan.entry.column,
     });
-    if (point.locations.length !== 1) throw Error("Missing entry " + plan.line);
+    if (point.locations.length !== 1) throw Error("Missing entry " + plan.key);
     active.set(point.breakpointId, [{ plan, entry: true }]);
     const start = point.locations[0];
     const { locations } = await session.send("Debugger.getPossibleBreakpoints", {
@@ -112,6 +133,23 @@ export async function watchFunctions(session: CDPSession, output: string) {
     });
     const lines = new Set([plan.last, ...plan.returns].map(site => site.line - 1));
     let exits = 0;
+    // V8 lists at most 1000 locations, which ends the search of a long
+    // function early: the trigger runner (actions.js:47–6504) has its two
+    // returns at 6499 and 6503, past that end, and its closing brace holds
+    // no return location. Outside frame2.js, whose captures keep the
+    // search above, the return locations of each return line are read
+    // one line at a time.
+    if (plan.file !== "frame2.js" && locations.length >= 1000) {
+      locations.length = 0;
+      for (const line of lines) {
+        const found = await session.send("Debugger.getPossibleBreakpoints", {
+          start: { scriptId: start.scriptId, lineNumber: line, columnNumber: 0 },
+          end: { scriptId: start.scriptId, lineNumber: line + 1, columnNumber: 0 },
+        });
+        locations.push(...found.locations.filter(location => location.type === "return"));
+      }
+      lines.clear();
+    }
     for (const location of locations) {
       if (location.type !== "return" && !lines.delete(location.lineNumber)) continue;
       if (location.lineNumber === start.lineNumber &&
@@ -132,7 +170,7 @@ export async function watchFunctions(session: CDPSession, output: string) {
   function discardPending(depth: number | string) {
     const unfinished = pending.get(depth);
     if (!unfinished) return;
-    samples.get(unfinished.plan.line).incomplete++;
+    samples.get(unfinished.plan.key).incomplete++;
     pending.delete(depth);
   }
 
@@ -161,9 +199,9 @@ export async function watchFunctions(session: CDPSession, output: string) {
     if (plan.block && !entry && pending.get(depth)?.plan !== plan) return;
     const finished = plan.block ? !entry : Boolean(frame.returnValue);
     if (entry) {
-      if (!samples.has(plan.line))
-        samples.set(plan.line, { count: 0, incomplete: 0, globals: plan.globals, pairs: [] });
-      const group = samples.get(plan.line);
+      if (!samples.has(plan.key))
+        samples.set(plan.key, { count: 0, incomplete: 0, globals: plan.globals, pairs: [] });
+      const group = samples.get(plan.key);
       const ordinal = ++group.count;
       // A new entry at this depth proves that the former frame has unwound.
       if (plan.block) discardPending(depth);
@@ -176,7 +214,7 @@ export async function watchFunctions(session: CDPSession, output: string) {
     if (current?.plan !== plan) throw Error("Missing entry at " + plan.line);
     if (finished) pending.delete(depth);
     if (current.slot === undefined || (!entry && !finished)) return;
-    const keys = [...plan.properties.map(key => JSON.stringify(key)), ...plan.computed];
+    const keys = [...plan.properties.map(key => JSON.stringify(key)), ...plan.computed.map(guardedKey)];
     const globals = plan.globals.map(name => accessorGlobals[name] ??
       `(() => { if (typeof ${name} === "undefined") return undefined; return ${name}; })()`);
     const result = await session.send("Debugger.evaluateOnCallFrame", {
@@ -209,13 +247,13 @@ export async function watchFunctions(session: CDPSession, output: string) {
         (result.exceptionDetails.exception?.description ?? result.exceptionDetails.text).slice(0, 300) +
         "; unreadable globals " + JSON.stringify(unreadable));
     }
-    if (drawRecorded.has(plan.line)) await recordDraws(frame, result.result.value, entry ? null : current.input);
+    if (drawRecorded.has(plan.key)) await recordDraws(frame, result.result.value, entry ? null : current.input);
     if (entry) current.input = result.result.value;
     if (finished) {
       let returned = sampleValues([undefined], [], []);
       if (!plan.block) returned = await readReturn(session, frame.returnValue, plan);
       const { ordinal, input, slot } = current;
-      samples.get(plan.line).pairs[slot] = {
+      samples.get(plan.key).pairs[slot] = {
         ordinal, tick, input, output: result.result.value, returned,
         returnLine: frame.location.lineNumber + 1,
       };

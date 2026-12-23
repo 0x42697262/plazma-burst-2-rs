@@ -118,6 +118,30 @@ runs of c2a, 180 ticks at 20 FPS, wrote byte-identical traces
 (target/campaign-play-repeat). The game's counter (main.js:114–131)
 expires after 210 ticks, which bounds one trace.
 
+### Sampling the trigger runner
+
+The sampler sets breakpoints in any game script. A root outside
+frame2.js is named `<script>:<line>` (physics-scope.ts `sampleKey`); the
+trigger runner `exec_trigger` is `actions.js:47`. `PB2_SCOPE=trigger`
+samples it alone, `PB2_SCOPE=whole` with the game loop. Its samples hold
+the globals of every function it calls, the properties the game loop's
+callees name (the whole frame's loader reads them), the clock and the
+draws taken during the call. A scan marks every tick that calls the
+runner, so each one is sampled. V8 lists at most 1000 break locations
+for one function: the runner's two returns are found line by line.
+
+```sh
+PB2_SCOPE=trigger PB2_PLAYER_SCENES="c41a c40a" PB2_CAMPAIGN_TICKS=60 \
+  sh tools/oracle/player-capture.sh "$PWD/target/campaign-trigger4" 20 full
+PB2_SCOPE=whole PB2_PLAYER_SCENES=c2a PB2_CAMPAIGN_TICKS=24 \
+  sh tools/oracle/player-capture.sh "$PWD/target/campaign-whole2" 20 full
+```
+
+At rest for 180 ticks, only c31a, c34a, c37a, c40a and c41a call the
+runner (target/campaign-survey). One runner sample of c41a takes about
+two minutes; a capture that passes its hour is stopped. A whole-frame
+sample of c41a closed Chrome (target/campaign-whole).
+
 ### Startup repeatability
 
 The final menu click temporarily switches to unrestricted virtual time. The authored

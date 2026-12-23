@@ -5,13 +5,19 @@ import { physicsScope } from "#oracle/physics-scope";
 import { watchFunctions } from "#oracle/function-samples";
 import type { CDPSession } from "playwright-core";
 
-/** A discovery pass drains V8 counters once per tick, before the sampling replay. */
+/**
+ * A discovery pass drains V8 counters once per tick, before the sampling
+ * replay: the branches of the sampled functions, in every script that
+ * holds one (frame2.js, and actions.js for the trigger runner).
+ */
 export async function scanWindows(session: CDPSession, output: string) {
-  const owners = new Map(physicsScope().map(plan => [plan.offset, plan.owner]));
+  const plans = physicsScope();
+  const owners = new Map(plans.map(plan => [plan.file + ":" + plan.offset, plan.owner]));
+  const files = new Set(plans.map(plan => plan.file));
   const branches = new Map();
   for (const line of readFileSync("inventory/branches.jsonl", "utf8").trim().split("\n")) {
     const row = JSON.parse(line);
-    if (row.file !== "frame2.js") continue;
+    if (!files.has(row.file)) continue;
     if (!branches.has(row.owner)) branches.set(row.owner, []);
     branches.get(row.owner).push(row);
   }
@@ -23,12 +29,17 @@ export async function scanWindows(session: CDPSession, output: string) {
       const hits = new Set();
       const { result } = await session.send("Profiler.takePreciseCoverage");
       for (const script of result) {
-        if (!script.url.includes("/scripts/frame2.js")) continue;
+        const file = [...files].find(name => script.url.endsWith("/scripts/" + name));
+        if (!file) continue;
         for (const fn of script.functions) {
           if (!fn.isBlockCoverage) continue;
-          const owner = owners.get(fn.ranges[0].startOffset);
+          const owner = owners.get(file + ":" + fn.ranges[0].startOffset);
           for (const row of branches.get(owner) ?? [])
             if (executions(fn.ranges, row.offset)) hits.add(row.id);
+          // A tick that calls a root outside frame2.js, such as the
+          // trigger runner, is always new: every such tick is sampled.
+          if (owner && file !== "frame2.js" && fn.ranges[0].count > 0)
+            hits.add("calls " + owner + " in tick " + ticks.length);
         }
       }
       ticks.push([...hits]);

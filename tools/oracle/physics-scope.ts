@@ -183,10 +183,16 @@ const scopes = {
     // clip's parent (frame2.js:38212–38215), which displaySkipped leaves
     // out: the frame records that clip as a global of its own.
     extraGlobals: { 38276: ["game.parent"] },
-    roots: [38276],
-    closureRoots: [38276],
+    roots: [38276, "actions.js:47"],
+    closureRoots: [38276, "actions.js:47"],
+    scripts: ["actions.js"],
+    // The runner's samples load into the whole frame's state, whose loader
+    // reads the properties the frame's callees name: record them too.
+    propertiesOf: { "actions.js:47": [38276] },
     extraProperties: {
       38276: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties],
+      "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
+        ...debrisProperties, "atoms"],
     },
     follows: [],
     blocks: [],
@@ -200,6 +206,31 @@ const scopes = {
   respawn: {
     roots: [42163, 4453, 43213],
     extraProperties: { 42163: displayFields, 43213: [...displayFields, ...soundTransformFields] },
+    follows: [],
+    blocks: [],
+  },
+  /**
+   * The trigger runner exec_trigger (actions.js:47) alone, with the
+   * globals of every function it calls (closureRoots), for
+   * `replay_trigger_runner`. The whole scope samples it too.
+   */
+  trigger: {
+    displaySkipped: ["parent", "children", "graphics", "draw_operations", "bounds", "bitmap",
+      "bitmapData", "bitmap_data", "contentLoaderInfo", "transform", "colorTransform", "matrix",
+      "filters", "soundTransform", "blending", "_onEndReached", "onEndReached"],
+    limit: 200000,
+    roots: ["actions.js:47"],
+    closureRoots: ["actions.js:47"],
+    scripts: ["actions.js"],
+    propertiesOf: { "actions.js:47": [38276] },
+    // What the whole frame's loader reads besides (whole_frame in the
+    // game crate's tests): the cursor, the chat lines, the clips' fields
+    // behind their getters and the barrels' debris, and the atoms of the
+    // shared empty atom hash cell.
+    extraProperties: {
+      "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
+        ...debrisProperties, "atoms"],
+    },
     follows: [],
     blocks: [],
   },
@@ -251,6 +282,15 @@ scopes.frame.rootCallees[28390] = bulletCallees;
 scopes.frame.extraGlobals = { 28390: ["$НАоoO", "$МA1Alр"] };
 scopes.frame.extraProperties[28390] = ["$Аp0ре0", "$0ТТHеl", "$сelMеH", "$T1c1lT", "$0AАеeA",
   "$HсIclM", "time", "scale", ...displayFields];
+
+/**
+ * The key a root and its samples go by: the line for frame2.js, whose
+ * captures and replays name lines alone, else `<script>:<line>`.
+ */
+export function sampleKey(file: string, line: number): number | string {
+  if (file === "frame2.js") return line;
+  return file + ":" + line;
+}
 
 /** The outermost statement of a function body that starts at a line. */
 function statementAt(body, line: number) {
@@ -357,31 +397,42 @@ export function scopeName() {
 /** Resolve direct calls to top-level declarations, excluding same-named methods. */
 export function physicsScope() {
   const { roots: lines, follows, blocks, rootCallees = {}, extraProperties = {}, closureRoots = [],
-    displaySkipped = [], limit = Infinity, extraGlobals = {} } = scopes[scopeName()];
+    displaySkipped = [], limit = Infinity, extraGlobals = {}, scripts = [],
+    propertiesOf = {} } = scopes[scopeName()];
   const roots = new Set(lines);
+  const files = ["frame2.js", ...scripts];
   const inventory = new Map();
   for (const line of readFileSync("inventory/functions.jsonl", "utf8").trim().split("\n")) {
     const row = JSON.parse(line);
-    if (row.file === "frame2.js") inventory.set(row.owner, row);
+    if (files.includes(row.file)) inventory.set(row.owner, row);
   }
-  const program = parse(readFileSync("game/scripts/frame2.js", "utf8"), {
-    ecmaVersion: "latest", locations: true, allowReturnOutsideFunction: true,
-  });
   const declarations = new Map();
   const selected = new Set<string>();
-  const functions = [...program.body];
-  ancestor(program, {
-    FunctionDeclaration(node, ancestors) {
-      if (ancestors.length > 2 && roots.has(node.loc.start.line)) functions.push(node);
-    },
-  });
-  for (const statement of functions) {
-    if (statement.type !== "FunctionDeclaration") continue;
-    const { line, column } = statement.loc!.start;
-    const row = inventory.get(`frame2.js:${line}:${column}`);
-    if (!row) throw Error("Missing inventory entry at " + line);
-    declarations.set(statement.id.name, { statement, row });
-    if (roots.has(line)) selected.add(statement.id.name);
+  for (const file of files) {
+    const program = parse(readFileSync("game/scripts/" + file, "utf8"), {
+      ecmaVersion: "latest", locations: true, allowReturnOutsideFunction: true,
+    });
+    const functions = [...program.body];
+    ancestor(program, {
+      FunctionDeclaration(node, ancestors) {
+        if (ancestors.length > 2 && roots.has(sampleKey(file, node.loc.start.line))) functions.push(node);
+        // A script that wraps its declarations in a block, as actions.js
+        // does (actions.js:11), declares them outside any function.
+        const outside = ancestors.slice(1, -1).every(item => item.type === "BlockStatement");
+        if (file !== "frame2.js" && ancestors.length > 2 && outside) functions.push(node);
+      },
+    });
+    for (const statement of functions) {
+      if (statement.type !== "FunctionDeclaration") continue;
+      const { line, column } = statement.loc!.start;
+      const row = inventory.get(`${file}:${line}:${column}`);
+      if (!row) throw Error("Missing inventory entry at " + file + ":" + line);
+      if (declarations.has(statement.id.name) && declarations.get(statement.id.name).statement === statement) continue;
+      if (file !== "frame2.js" && declarations.has(statement.id.name))
+        throw Error("Declared twice: " + statement.id.name);
+      declarations.set(statement.id.name, { statement, row, file });
+      if (roots.has(sampleKey(file, line))) selected.add(statement.id.name);
+    }
   }
   if (selected.size !== roots.size) throw Error("Missing physics declarations");
   const plans = [];
@@ -442,33 +493,47 @@ export function physicsScope() {
       }, { ...base });
     }
     reached.delete(statement);
-    return [...reached].map(found => found.loc.start.line);
+    return [...reached];
   }
   for (const name of selected) {
     const { statement, row } = declarations.get(name);
     const found = functionReferences(statement);
-    const callees = closureRoots.includes(row.line) ? closure(statement) : rootCallees[row.line] ?? [];
-    for (const line of callees) {
-      const callee = [...declarations.values()].find(item => item.statement.loc.start.line === line);
-      if (!callee) throw Error("No declaration at " + line);
-      const more = functionReferences(callee.statement);
+    const key = sampleKey(row.file, row.line);
+    const callees = closureRoots.includes(key) ? closure(statement)
+      : (rootCallees[row.line] ?? []).map(line => {
+        const callee = [...declarations.values()].find(item => item.file === "frame2.js" &&
+          item.statement.loc.start.line === line);
+        if (!callee) throw Error("No declaration at " + line);
+        return callee.statement;
+      });
+    for (const calleeStatement of callees) {
+      const more = functionReferences(calleeStatement);
       found.globals = [...new Set([...found.globals, ...more.globals])];
       found.properties = [...new Set([...found.properties, ...more.properties])];
       found.computed = [...new Set([...found.computed, ...more.computed])];
     }
-    found.properties = [...new Set([...found.properties, ...(extraProperties[row.line] ?? [])])];
-    found.globals = [...new Set([...found.globals, ...(extraGlobals[row.line] ?? [])])];
+    found.properties = [...new Set([...found.properties, ...(extraProperties[key] ?? [])])];
+    found.globals = [...new Set([...found.globals, ...(extraGlobals[key] ?? [])])];
+    for (const line of propertiesOf[key] ?? []) {
+      const other = [...declarations.values()].find(item => item.file === "frame2.js" &&
+        item.statement.loc.start.line === line);
+      if (!other) throw Error("No declaration at " + line);
+      for (const reached of [other.statement, ...closure(other.statement)])
+        found.properties = [...new Set([...found.properties, ...functionReferences(reached).properties])];
+    }
     const statements = statement.body.body;
     plans.push({
       name, offset: statement.start, owner: row.owner, line: row.line, end: row.end,
+      file: row.file, key,
       entry: statements[0]?.loc.start, last: statements.at(-1)?.loc.start,
       computed: found.computed, returns: found.returns, properties: found.properties,
       globals: found.globals, displaySkipped, limit,
     });
   }
-  const byLine = new Map([...declarations.values()].map(found => [found.statement.loc.start.line, found]));
+  const byLine = new Map([...declarations.values()].filter(found => found.file === "frame2.js")
+    .map(found => [found.statement.loc.start.line, found]));
   for (const [first, after, callees = []] of blocks) {
-    const enclosing = plans.find(plan => plan.line <= first && first <= plan.end);
+    const enclosing = plans.find(plan => plan.file === "frame2.js" && plan.line <= first && first <= plan.end);
     if (!enclosing) throw Error("No sampled function around " + first);
     const { statement } = declarations.get(enclosing.name);
     const entry = statementAt(statement.body, first);
@@ -488,7 +553,7 @@ export function physicsScope() {
     }
     plans.push({
       name: enclosing.name, offset: enclosing.offset, owner: enclosing.owner,
-      line: first, end: exits.at(-1).loc.start.line, block: true,
+      line: first, end: exits.at(-1).loc.start.line, block: true, file: "frame2.js", key: first,
       entry: entry.loc.start, exits: exits.map(exit => exit.loc.start), returns: [],
       computed: [...computed], properties: [...properties], globals: [...globals],
       displaySkipped, limit,

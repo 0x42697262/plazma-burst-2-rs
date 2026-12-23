@@ -23,10 +23,18 @@ export async function beginCoverage(session: CDPSession) {
     detailed: true,
   });
 }
+/**
+ * Write the block coverage since the last reset. A scan (windows.ts)
+ * drains the counters after every tick, so its coverage holds only what
+ * ran after the last tick and may name no game script: `drained` accepts
+ * that. A campaign level at rest runs no frame2.js code between its last
+ * tick and the end of the capture.
+ */
 export async function finishCoverage(
   session: CDPSession,
   origin: string,
   output: string,
+  drained = false,
 ) {
   const { result } = await request(session, "Profiler.takePreciseCoverage");
   await request(session, "Profiler.stopPreciseCoverage");
@@ -38,7 +46,7 @@ export async function finishCoverage(
     if (/\.min\.js$|easeljs-NEXT|localforage/.test(file)) continue;
     scripts.push({ file, functions: script.functions });
   }
-  if (!scripts.some((script) => script.file === "frame2.js"))
+  if (!drained && !scripts.some((script) => script.file === "frame2.js"))
     throw Error("No game coverage");
   await writeFile(
     output + "/coverage.json.gz",

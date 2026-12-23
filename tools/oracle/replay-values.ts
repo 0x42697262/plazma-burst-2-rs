@@ -590,7 +590,26 @@ const respawnLines = new Set([42163, 4453, 43213]);
 // Lines whose replays read text globals, such as level_end_force
 // (frame2.js:42173), which the other replays leave out.
 const stringLines = new Set([42163, 43213]);
-const line = Number(process.argv[2]);
+// A line of frame2.js, or `<script>:<line>` for a root of another script:
+// the trigger runner is `actions.js:47` (physics-scope.ts sampleKey).
+let line: number | string = process.argv[2];
+if (/^\d+$/.test(line)) line = Number(line);
+// "actions.js:47" reads the trigger runner exec_trigger from the campaign
+// captures of PB2_SCOPE=trigger into target/campaign-trigger4 (60 ticks a
+// level: sampling 180 ticks of c41a passed the capture's hour): each sample
+// records every global the runner and its callees name, with the
+// properties the whole frame's callees name too (physics-scope.ts
+// propertiesOf), the clock and the draws taken during the call
+// (function-samples.ts recordDraws). target/campaign-trigger and
+// target/campaign-trigger2 were sampled before the scope read the clips'
+// visible field and before it read those properties; the runner samples
+// of target/campaign-whole too. target/campaign-trigger3 timed out.
+const triggerRunner = line === "actions.js:47";
+// The whole frame of campaign levels played with no input
+// (PB2_CAMPAIGN_PLAY=1): c2a and c1a, 24 ticks each, in target/campaign-whole2.
+// target/campaign-whole stopped when Chrome closed while sampling c41a.
+const campaignWholeRoots = ["target/campaign-whole2"];
+const triggerRoots = ["target/campaign-trigger4"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";
@@ -618,8 +637,10 @@ const getterLines = new Set([40525]);
 const trackedWholeRoot = "target/frame-whole-tracked";
 // The door and snow scenes (maps/test/README.md), captured later into
 // target/frame-whole-door-snow, run door_logic and think_of_flakes.
-const localRoots = wholeFrame
-  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow"]
+const localRoots = triggerRunner ? triggerRoots
+  : wholeFrame
+  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow",
+    ...campaignWholeRoots]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]
   : wholeLines.has(line) ? ["target/scenes-frame-whole"]
@@ -634,7 +655,7 @@ const localRoots = wholeFrame
   : playerLines.has(line) && !fromPhysics ? playerRoots
     : ["target/physics-values", "target/scenes-physics"];
 // Committed fixtures are always read; player fixtures hold only player lines.
-const fixtures = wholeFrame ? [] : globSync(join(fixtureRoot, "*/inputs.bin.gz")).map(path => dirname(path))
+const fixtures = wholeFrame || triggerRunner ? [] : globSync(join(fixtureRoot, "*/inputs.bin.gz")).map(path => dirname(path))
   .filter(directory => (playerLines.has(line) && !fromPhysics) === directory.includes("/player-")).sort();
 // Local captures may still be written by a running matrix: only finished ones are read.
 const gathered = localRoots.map(root => valueCaptures(root)).reduce((all, found) =>
@@ -692,6 +713,20 @@ for (const directory of [...fixtures, ...local.complete]) {
         lite, world: traced && grid && {...traced, ...grid}, calls,
         draws: draws?.[tick] ?? null, draw_sites: sites?.[tick], clock: callClock(inputs, pair),
         input: holeSample(group, pair.input), output: holeSample(group, result.output),
+        returned: decodeHoles(result.returned, result.returned.args[0])}));
+    }
+    continue;
+  }
+  if (triggerRunner) {
+    for (const [index, pair] of group.pairs.entries()) {
+      const result = outputs[index];
+      assert.equal(pair.ordinal, result.ordinal);
+      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+        complete: group.count === group.pairs.length && !group.incomplete,
+        draws: result.output.draws?.map(draw => hexOf(draw.value)) ?? null,
+        draw_sites: result.output.draws?.map(draw => draw.site) ?? null,
+        clock: callClock(inputs, pair),
+        input: wholeSample(group, pair.input), output: wholeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));
     }
     continue;

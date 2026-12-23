@@ -139,3 +139,25 @@ test("the whole scope skips the display tree of clips and bounds a sample", asyn
     delete process.env.PB2_SCOPE;
   }
 });
+
+test("the trigger runner of actions.js is a root with the globals of its callees", async () => {
+  const { physicsScope } = await import("#oracle/physics-scope");
+  try {
+    for (const scope of ["trigger", "whole"]) {
+      process.env.PB2_SCOPE = scope;
+      const plans = physicsScope();
+      const runner = plans.find(found => found.key === "actions.js:47");
+      assert.equal(runner.file, "actions.js");
+      assert.equal(runner.name, "$pАTIТ");
+      // The triggers ($eННА, frame2.js:4697) and the door clips the
+      // first case moves ($АAHОе, actions.js:152) are read by the runner;
+      // the character list ($0Ме1А) only by the callees, such as the
+      // character redraw $о1eНp (frame2.js:19680) of case 312.
+      for (const name of ["$eННА", "$АAHОе", "$0Ме1А"]) assert.ok(runner.globals.includes(name), name);
+    }
+    const frame = physicsScope().find(found => found.key === 38276);
+    assert.ok(frame.globals.includes("$eННА"));
+  } finally {
+    delete process.env.PB2_SCOPE;
+  }
+});
