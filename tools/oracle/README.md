@@ -276,10 +276,14 @@ through a detour menu path (`--path detour`: other clicks, 9.1 s later,
 | X while standing and walking | limp, 70 | match to frame 7; frame 8 vertical velocity |
 | Z, PageUp, PageDown | slow, 60 | match to frame 5; frame 6 (Z at frame 4 is not stored) |
 | C held while walking | kinetic, 60 | all frames match |
+| walk, jump, aim, fire through Campaign, level 2, Normal | c1a, 150 | match to frame 146; frame 148 stream (a random call where the recording read the clock) |
 
-The aim and X divergences come from the whole-pixel aim: replaying the
-same two recordings with the script's exact pointer matches every frame
-(target/pb2ml-v4/rep-aimfire-detour-dbg1, rep-limp-dbg1). G sets
+The aim, X and c1a divergences come from the whole-pixel aim: replaying
+the same three recordings with the script's exact pointer matches every
+frame (target/pb2ml-v4/rep-aimfire-detour-dbg1, rep-limp-dbg1,
+rep-c1a-dbg1). A campaign level needs a save that has been played
+(`plays` ≥ 1, frame2.js:3103–3112 reset any other save to the defaults)
+and its level unlocked (`lvls_passed`); `--save fresh` writes those. G sets
 `key_grenade` (frame2.js:27399), which nothing reads.
 
 To inspect existing batches without starting Chrome, run

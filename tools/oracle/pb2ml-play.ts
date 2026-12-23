@@ -163,7 +163,7 @@ if (mode === "replay") {
 if (!setup.rate || !DIFFICULTIES.includes(setup.difficulty)) usage();
 const campaignLevel = /^c(\d+)a$/u.exec(setup.mapId);
 const level = campaignLevel ? Number(campaignLevel[1]) : -1;
-if (level >= 0) setup.save = { lvls_passed: level, LEVEL_POINTER: level, ...setup.save };
+if (level >= 0) setup.save = { plays: 1, lvls_passed: level, LEVEL_POINTER: level, ...setup.save };
 const map = campaignLevel ? null : await authored(setup.mapId);
 const interval = Math.ceil(1000 / (RATES[setup.rate - 1] ?? 60));
 
