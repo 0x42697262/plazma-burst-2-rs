@@ -247,6 +247,8 @@ pub fn shoot_bullet(
     bullet.position_horizontal = tracked(horizontal)?;
     bullet.position_vertical = tracked(vertical)?;
     bullet.attached = -1.0;
+    events.push(Event::HideProjectileClip(index));
+    let bullet = projectile_mut(world, index)?;
     bullet.thisis = weapon_data.idd;
     bullet.cclass = weapon_data.stat_class;
     bullet.nx = tracked(body.0)?;

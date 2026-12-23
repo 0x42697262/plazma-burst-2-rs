@@ -466,6 +466,11 @@ pub enum Event {
         crate::projectile::ClipLayer,
         crate::projectile::ChildPlace,
     ),
+    /// `puls[i].alpha=0` (frame2.js:31756): a shot's new projectile clip
+    /// starts hidden until its first step shows it
+    /// ([`crate::bullet_logic::events::BulletEvent::ShowClip`]); display
+    /// only.
+    HideProjectileClip(f64),
     /// `puls[i].parent.removeChild(puls[i])` (frame2.js:6738): the clip of
     /// this projectile slot leaves its layer; display only.
     RemoveProjectileClip(f64),

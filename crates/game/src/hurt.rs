@@ -1,7 +1,7 @@
 //! Pain reaction of a character: the voice line, the jolt of its limbs by
 //! the region last hit, and the hand-over to dying.
 use crate::atom::{Atoms, World, slot};
-use crate::contact::{Events, Player, State, VoiceList};
+use crate::contact::{Event, Events, Player, State, VoiceList};
 use crate::effect::{BUBBLE_EFFECT, effect};
 use crate::heal::make_dying;
 use crate::limb_break::hurt_nopain;
@@ -133,7 +133,7 @@ pub fn hurt(
             if player.voice_hurt_lines > 0.0 {
                 let line = js_floor(state.random()? * player.voice_hurt_lines);
                 let at = (player.position_horizontal, player.position_vertical);
-                events.say(player_index, VoiceList::Hurt, line, at);
+                events.push(Event::SayAlways(player_index, VoiceList::Hurt, line, at));
             }
         }
         let player = world.mens.get(index)?;
