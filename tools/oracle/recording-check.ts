@@ -10,7 +10,10 @@ import {
   EVENT_TAG,
   FIELD,
   FRAME_FLAG,
+  KEY,
+  NO_GUN,
   PREAMBLE_FRAME,
+  PRESENT,
   ROLE,
   STOCK,
   hasBit,
@@ -94,12 +97,26 @@ export function rejectionsOf(recording: Recording, build: string): string[] {
 /** One recorded frame as the replay drives it. */
 export type PlannedFrame = {
   frame: number;
-  /** The stream entries since the previous frame, in order. */
+  /**
+   * The stream entries since the previous frame's sample, in order: the
+   * rest of the previous dispatch (its tick), the reads between dispatches,
+   * then this dispatch up to the recorder's ENTER_FRAME listener.
+   */
   entries: StreamEntry[];
   /** The game's own random calls in `entries`. */
   gameRandoms: number;
   /** The recorder's random calls in `entries`, which move the sequence on. */
   toolRandoms: number;
+  /** Random calls from page load to the end of `entries`, game and recorder. */
+  randomsAtEnd: number;
+  /** The recorder's random calls after the last page read of `entries`. */
+  trailingToolRandoms: number;
+  /** The last `Date.now` value of the stream up to the end of `entries`. */
+  lastDate: number;
+  /** The last `performance.now` value up to the end of `entries`, or null before the first. */
+  lastPerformance: number | null;
+  /** The local bodies' physics step × 1000 (`GSPEED2`). */
+  step: number;
   /** Every recorded slot's state at the frame. */
   slots: Map<number, Sample>;
 };
@@ -112,15 +129,32 @@ export type ReplayPlan = {
   localSlot: number;
   fps: number;
   lowPhysics: boolean;
+  /** The recording's gun model names, by STRING index. */
+  strings: string[];
   /** Entries from page load to the start of the recording. */
   preamble: StreamEntry[];
-  /** Random calls from page load to the first frame, game and recorder. */
+  /** Random calls from page load to the first frame's sample, game and recorder. */
   randomsBeforeFirstFrame: number;
+  /** The last `Date.now` value before the first frame's sample. */
+  dateBeforeFirstFrame: number;
   frames: PlannedFrame[];
 };
 
 const randomsIn = (entries: StreamEntry[], kind: "random" | "toolRandom") =>
   entries.reduce((total, entry) => (entry.kind === kind ? total + entry.count : total), 0);
+
+const isPageRead = (entry: StreamEntry) =>
+  entry.kind === "date" || entry.kind === "performance" || entry.kind === "random";
+
+function trailingToolRandomsOf(entries: StreamEntry[]) {
+  let total = 0;
+  for (let index = entries.length - 1; index >= 0; index--) {
+    const entry = entries[index];
+    if (!entry || isPageRead(entry)) break;
+    if (entry.kind === "toolRandom") total += entry.count;
+  }
+  return total;
+}
 
 /** The plan of a recording `rejectionsOf` accepts. */
 export function replayPlan(recording: Recording): ReplayPlan {
@@ -131,6 +165,7 @@ export function replayPlan(recording: Recording): ReplayPlan {
   const preamble: StreamEntry[] = [];
   const byFrame = new Map<number, StreamEntry[]>();
   for (const stream of recording.streams) {
+    if (stream.afterSample) continue;
     if (stream.frame === PREAMBLE_FRAME || stream.frame < first.frame) {
       preamble.push(...stream.entries);
       continue;
@@ -139,17 +174,36 @@ export function replayPlan(recording: Recording): ReplayPlan {
     entries.push(...stream.entries);
     byFrame.set(stream.frame, entries);
   }
+  let randoms = replay.randomCallsBefore + randomsIn(preamble, "random") + randomsIn(preamble, "toolRandom");
+  let lastDate = 0;
+  let lastPerformance: number | null = null;
+  const follow = (entries: StreamEntry[]) => {
+    for (const entry of entries) {
+      if (entry.kind === "date") lastDate = entry.value;
+      else if (entry.kind === "performance") lastPerformance = entry.value;
+    }
+  };
+  follow(preamble);
   const frames = recording.frames.map((frame) => {
     const entries = byFrame.get(frame.frame) ?? [];
+    const gameRandoms = randomsIn(entries, "random");
+    const toolRandoms = randomsIn(entries, "toolRandom");
+    randoms += gameRandoms + toolRandoms;
+    follow(entries);
     return {
       frame: frame.frame,
       entries,
-      gameRandoms: randomsIn(entries, "random"),
-      toolRandoms: randomsIn(entries, "toolRandom"),
+      gameRandoms,
+      toolRandoms,
+      randomsAtEnd: randoms,
+      trailingToolRandoms: trailingToolRandomsOf(entries),
+      lastDate,
+      lastPerformance,
+      step: frame.step,
       slots: frame.slots,
     };
   });
-  const firstEntries = frames[0]?.entries ?? [];
+  const firstPlanned = frames[0];
   return {
     seed: replay.seed,
     firstRandoms: replay.firstRandoms,
@@ -158,18 +212,15 @@ export function replayPlan(recording: Recording): ReplayPlan {
     localSlot: header.localSlot,
     fps: first.fps,
     lowPhysics: hasBit(first.flags, FRAME_FLAG.lowPhysics),
+    strings: recording.strings,
     preamble,
-    randomsBeforeFirstFrame:
-      replay.randomCallsBefore +
-      randomsIn(preamble, "random") +
-      randomsIn(preamble, "toolRandom") +
-      randomsIn(firstEntries, "random") +
-      randomsIn(firstEntries, "toolRandom"),
+    randomsBeforeFirstFrame: firstPlanned?.randomsAtEnd ?? 0,
+    dateBeforeFirstFrame: firstPlanned?.lastDate ?? 0,
     frames,
   };
 }
 
-/** A character as the oracle reads it from the page, in game units. */
+/** A character as the page reads it at the recorder's listener, in game units. */
 export type CharacterReading = {
   slot: number;
   horizontal: number;
@@ -178,9 +229,13 @@ export type CharacterReading = {
   velocityVertical: number;
   aimHorizontal: number;
   aimVertical: number;
+  /** `act_movex`: −1 left, 1 right. */
   moveHorizontal: number;
+  /** `act_movey`: −1 up, 1 down. */
   moveVertical: number;
+  /** `act_fire`. */
   firing: boolean;
+  /** The character's `key_fall`. */
   limp: boolean;
   dead: boolean;
   dying: boolean;
@@ -190,6 +245,8 @@ export type CharacterReading = {
   hp: number;
   maxHp: number;
   stability: number;
+  /** The model of the gun in hand, or null for none. */
+  gunModel: string | null;
 };
 
 const clamp = (value: number, [low, high]: number[]) => {
@@ -201,8 +258,8 @@ const flag = (isOn: boolean, bit: number) => {
   return 0;
 };
 
-/** A reading in the recording's units, as the recorder writes it. The gun is left out. */
-export function sampleOf(reading: CharacterReading): Omit<Sample, "gun"> {
+/** A reading in the recording's units, as the recorder writes it. The gun is a model name. */
+export function sampleOf(reading: CharacterReading): Omit<Sample, "gun"> & { gun: string | null } {
   const isDead = reading.dead || !(reading.hp > 0);
   let hp = 0;
   if (reading.maxHp > 0) hp = clamp((reading.hp / reading.maxHp) * HP_PERCENT, U8);
@@ -214,12 +271,12 @@ export function sampleOf(reading: CharacterReading): Omit<Sample, "gun"> {
     aimHorizontal: clamp(reading.aimHorizontal - reading.horizontal, I16),
     aimVertical: clamp(reading.aimVertical - reading.vertical, I16),
     keys:
-      flag(reading.moveHorizontal < 0, 0) |
-      flag(reading.moveHorizontal > 0, 1) |
-      flag(reading.moveVertical < 0, 2) |
-      flag(reading.moveVertical > 0, 3) |
-      flag(reading.firing, 4) |
-      flag(reading.limp, 5),
+      flag(reading.moveHorizontal < 0, KEY.left) |
+      flag(reading.moveHorizontal > 0, KEY.right) |
+      flag(reading.moveVertical < 0, KEY.up) |
+      flag(reading.moveVertical > 0, KEY.down) |
+      flag(reading.firing, KEY.fire) |
+      flag(reading.limp, KEY.limp),
     state:
       flag(isDead, 0) |
       flag(reading.dying, 1) |
@@ -227,13 +284,14 @@ export function sampleOf(reading: CharacterReading): Omit<Sample, "gun"> {
       flag(reading.crouch > CROUCHING_FROM, 3) |
       flag(reading.vehicle !== -1, 4),
     hp,
+    gun: reading.gunModel,
     control: clamp(reading.stability * CONTROL_SCALE, I16),
     crouch: clamp(reading.crouch * CROUCH_SCALE, U8),
   };
 }
 
-/** The fields compared, positions first; each needs its present-field bit. */
-const COMPARED: { field: keyof Omit<Sample, "gun">; bit: number }[] = [
+/** The numeric fields compared, positions first; each needs its present-field bit. */
+const COMPARED: { field: Exclude<keyof Sample, "gun">; bit: number }[] = [
   { field: "horizontal", bit: FIELD.position },
   { field: "vertical", bit: FIELD.position },
   { field: "velocityHorizontal", bit: FIELD.velocity },
@@ -242,50 +300,119 @@ const COMPARED: { field: keyof Omit<Sample, "gun">; bit: number }[] = [
   { field: "hp", bit: FIELD.hp },
   { field: "control", bit: FIELD.control },
   { field: "crouch", bit: FIELD.crouch },
+  { field: "aimHorizontal", bit: FIELD.aim },
+  { field: "aimVertical", bit: FIELD.aim },
+  { field: "keys", bit: FIELD.keys },
 ];
 
 export type Divergence = {
   frame: number;
   slot: number;
   field: string;
-  expected: number | null;
-  actual: number | null;
+  expected: number | string | null;
+  actual: number | string | null;
 };
+
+/** The key bits a recording can hold: fire and limp need their present bits. */
+export function keyMaskOf(presentFields: number) {
+  let mask = (1 << KEY.left) | (1 << KEY.right) | (1 << KEY.up) | (1 << KEY.down);
+  if (hasBit(presentFields, PRESENT.fireKey)) mask |= 1 << KEY.fire;
+  if (hasBit(presentFields, PRESENT.limpKey)) mask |= 1 << KEY.limp;
+  return mask;
+}
+
+/** The model name of a recorded gun field. */
+export function gunModelOf(strings: string[], gun: number) {
+  if (gun === NO_GUN) return null;
+  return strings[gun] ?? "string " + gun;
+}
 
 /**
  * The first field of a recorded slot that differs from the oracle's
  * reading at `frame`, or `null`. Fields the recording never wrote, or
  * whose present-field bit is 0, are skipped. A recorded slot the oracle
- * has no character for diverges on the field `slot`.
+ * has no character for diverges on the field `slot`. Keys are compared
+ * only for the local slot: for the others the recording holds what their
+ * state messages carried.
  */
 export function divergenceAt(
   planned: PlannedFrame,
   readings: CharacterReading[],
   presentFields: number,
+  strings: string[],
+  localSlot = -1,
 ): Divergence | null {
+  const keyMask = keyMaskOf(presentFields);
   for (const [slot, expected] of [...planned.slots].sort(([left], [right]) => left - right)) {
     const reading = readings.find((candidate) => candidate.slot === slot);
     if (!reading) return { frame: planned.frame, slot, field: "slot", expected: slot, actual: null };
     const actual = sampleOf(reading);
     for (const { field, bit } of COMPARED) {
       if (!hasBit(presentFields, bit)) continue;
-      const recorded = expected[field];
+      if (field === "keys" && slot !== localSlot) continue;
+      let recorded = expected[field];
       if (recorded === null) continue;
-      if (recorded !== actual[field])
-        return { frame: planned.frame, slot, field, expected: recorded, actual: actual[field] };
+      let found = actual[field];
+      if (field === "keys" && found !== null) {
+        recorded &= keyMask;
+        found &= keyMask;
+      }
+      if (recorded !== found) return { frame: planned.frame, slot, field, expected: recorded, actual: found };
+    }
+    if (hasBit(presentFields, FIELD.gun) && expected.gun !== null) {
+      const model = gunModelOf(strings, expected.gun);
+      if (model !== actual.gun) return { frame: planned.frame, slot, field: "gun", expected: model, actual: actual.gun };
     }
   }
   return null;
 }
 
-/** The keys a recorded local sample holds, as the observer's key names. */
-export function heldKeys(sample: Sample) {
+/** The input a recorded local sample asks the replay to hold, as the observer's key names. */
+export function inputsOf(sample: Sample) {
   const keys = sample.keys ?? 0;
   const held: string[] = [];
-  if (hasBit(keys, 0)) held.push("A");
-  if (hasBit(keys, 1)) held.push("D");
-  if (hasBit(keys, 2)) held.push("W");
-  if (hasBit(keys, 3)) held.push("S");
-  if (hasBit(keys, 5)) held.push("X");
-  return { keys: held, firing: hasBit(keys, 4) };
+  if (hasBit(keys, KEY.left)) held.push("A");
+  if (hasBit(keys, KEY.right)) held.push("D");
+  if (hasBit(keys, KEY.up)) held.push("W");
+  if (hasBit(keys, KEY.down)) held.push("S");
+  if (hasBit(keys, KEY.limp)) held.push("X");
+  return { keys: held, firing: hasBit(keys, KEY.fire) };
 }
+
+/** The difficulty buttons of the difficulty screen (Difficulty.js:36–39), by name. */
+export const DIFFICULTIES = ["impossible", "hard", "normal", "easy"];
+
+/**
+ * What the menus write that the level reads, which a format 2 recording
+ * does not hold: the difficulty (Difficulty.js:76–160 sets `LOW_HPS` and
+ * two more switches), and the game save (`localStorage` `plazma_burst2`,
+ * read through frame2.js:2859–2905: `CAMPAIGN_ABILITY`, `armorA`,
+ * `curA`, `curB`, the skins and the campaign progress `lvls_passed` that
+ * decides which level buttons work). The map, FPS and physics quality are
+ * in the recording.
+ */
+export type PageState = { difficulty: string | null; save: "fresh" | Record<string, unknown> | null };
+
+/** Why the replay cannot set up the page the recording started in; empty when it can. */
+export function missingPageState(state: PageState): string[] {
+  const missing: string[] = [];
+  if (state.difficulty === null)
+    missing.push(
+      "the difficulty: pass --difficulty " + DIFFICULTIES.join("|") + " (the recording does not store it)",
+    );
+  else if (!DIFFICULTIES.includes(state.difficulty)) missing.push("an unknown difficulty " + state.difficulty);
+  if (state.save === null)
+    missing.push(
+      "the game save (equipment, campaign ability, skins, progress): pass --save fresh, or --save <file.json> " +
+        "holding the recording browser's localStorage item plazma_burst2 (the recording does not store it)",
+    );
+  return missing;
+}
+
+/** What the recorder would have to add for a replay to need no flags. */
+export const RECORDER_ADDITIONS = [
+  "the difficulty chosen for the level (LOW_HPS and its two companion switches)",
+  "the game save at the level's start (localStorage plazma_burst2)",
+  "the keys the recording cannot infer: Z, PageUp and PageDown (slow motion), C (kinetic), E (pick up), V (drop), Q, Alt, Ctrl and the right button",
+  "the mouse position (it stores the aim rounded to whole pixels, so the replay places the cursor to within half a pixel)",
+];

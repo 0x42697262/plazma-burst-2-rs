@@ -1,113 +1,212 @@
 import type { CDPSession, Page } from "playwright-core";
-import { readFileSync } from "node:fs";
 import { identifier } from "#oracle/names";
 import { transition } from "#oracle/input";
 import {
   EVENT_TAG,
   FIELD,
+  NO_GUN,
+  PRESENT,
   ROLE,
   emptySample,
   type RecordingParts,
   type StreamEntry,
-  type WrittenFrame,
 } from "#oracle/recording";
-import {
-  divergenceAt,
-  heldKeys,
-  sampleOf,
-  type CharacterReading,
-  type Divergence,
-  type ReplayPlan,
-} from "#oracle/recording-check";
+import { inputsOf, sampleOf, type CharacterReading, type ReplayPlan } from "#oracle/recording-check";
+import { pageEntries, type PageChunk, type TapFrame } from "#oracle/replay-page";
 
 /**
- * Recording the oracle's own run as a `.pb2ml` file (`recordingHooks`) and
- * driving a recording frame by frame (`replayFrames`). Both read the
- * characters through `readCharacters`, in the recording's units
- * (recording-check.ts `sampleOf`).
+ * The Node side of recording and replaying `.pb2ml` files: the input a
+ * frame asks for and how it reaches the page, and the recording the tap's
+ * frames make.
+ *
+ * Input goes through the page events the game handles: CDP key events
+ * (main.js:1375 `onkeydown`, 1478 `onkeyup`), left button presses
+ * (1482, 1540) and pointer moves (1340–1366 store the page position;
+ * `$HpcIAA`, 1297–1331, turns it into the stage's `mouseX` and `mouseY`
+ * when the next dispatch starts). The tick copies the pointer into
+ * `mouse_x` (frame2.js:38330–38334) and aims the local character at
+ * `(mouse_x − game.x) / game_scale` (frame2.js:33879–33880).
  */
 
-/** The Rust names of the character properties read, from names/map.jsonl. */
-const PROPERTIES = ["io", "hea", "hmax", "dead", "dying", "stability", "tarx", "tary", "tox", "toy", "sit", "stand", "incar"];
+/** One frame's input: held keys, the left button, the pointer in stage units, and keys pressed once. */
+export type FrameInput = {
+  keys: string[];
+  button: boolean;
+  pointer: [number, number] | null;
+  press: string[];
+};
 
-function propertyIdentifiers() {
-  const rows = readFileSync("names/map.jsonl", "utf8")
-    .trim()
-    .split("\n")
-    .map((line) => JSON.parse(line) as { kind: string; obfuscated: string; rust: string });
-  const found: Record<string, string> = {};
-  for (const name of PROPERTIES) {
-    const row = rows.find((candidate) => candidate.kind === "property" && candidate.rust === name);
-    if (!row) throw Error("No property " + name + " in names/map.jsonl");
-    found[name] = row.obfuscated;
-  }
-  return found;
+export const idleInput = (): FrameInput => ({ keys: [], button: false, pointer: null, press: [] });
+
+/** What the page holds of the input so far. */
+export type InputState = { keys: string[]; button: boolean; page: [number, number] };
+
+export const startInput = (): InputState => ({ keys: [], button: false, page: [400, 300] });
+
+/** The stage's pointer bounds (main.js:1311–1319). */
+const STAGE_WIDTH = 800;
+const STAGE_HEIGHT = 400;
+
+/** The canvas placement of main.js:871–877: the left and top offsets, the canvas width and its scale. */
+const CANVAS = "[$TpplАТ, $HlсMАТ, game_canvas.width, $pHсOТc]";
+
+async function stageToPage(page: Page, [horizontal, vertical]: [number, number]): Promise<[number, number]> {
+  const [left, top, width, scale] = await page.evaluate<[number, number, number, number]>(CANVAS);
+  const factor = (width * scale) / STAGE_WIDTH;
+  return [horizontal * factor + left, vertical * factor + top];
 }
 
-/** Every character with `io`, by slot, and the local slot. */
-export async function readCharacters(page: Page): Promise<{ local: number; readings: CharacterReading[] }> {
-  const names = {
-    ...propertyIdentifiers(),
-    mens: identifier("mens"),
-    local: identifier("MP_myid"),
-    total: identifier("playerstotal"),
-    horizontal: identifier("positionHorizontal"),
-    vertical: identifier("positionVertical"),
-    keyLeft: identifier("key_left"),
-    keyRight: identifier("key_right"),
-    keyUp: identifier("key_up"),
-    keyDown: identifier("key_down"),
-  };
-  return page.evaluate((names) => {
-    const global = globalThis as unknown as Record<string, unknown>;
-    const key = (name: string) => {
-      const token = names[name as keyof typeof names];
-      const value = global[token];
-      if (typeof value === "string") return value;
-      return token;
-    };
-    const list = global[names.mens] as Record<string, unknown>[];
-    const local = global[names.local] as number;
-    const total = global[names.total] as number;
-    const readings = [];
-    for (let slot = 0; slot < total; slot++) {
-      const character = list[slot];
-      if (!character || !character[key("io")]) continue;
-      const number = (name: string) => character[key(name)] as number;
-      const isLocal = slot === local;
-      let moveHorizontal = 0;
-      let moveVertical = 0;
-      if (isLocal) {
-        moveHorizontal = Number(Boolean(global[names.keyRight])) - Number(Boolean(global[names.keyLeft]));
-        moveVertical = Number(Boolean(global[names.keyDown])) - Number(Boolean(global[names.keyUp]));
-      }
-      readings.push({
-        slot,
-        horizontal: number("horizontal"),
-        vertical: number("vertical"),
-        velocityHorizontal: number("tox"),
-        velocityVertical: number("toy"),
-        aimHorizontal: number("tarx"),
-        aimVertical: number("tary"),
-        moveHorizontal,
-        moveVertical,
-        firing: false,
-        limp: false,
-        dead: character[key("dead")] === true,
-        dying: character[key("dying")] === true,
-        onGround: character[key("stand")] === true,
-        crouch: number("sit"),
-        vehicle: number("incar"),
-        hp: number("hea"),
-        maxHp: number("hmax"),
-        stability: number("stability"),
-      });
+/** The camera and zoom the next tick aims with: `game.x`, `game.y` and `game_scale`. */
+export async function camera(page: Page) {
+  const expression =
+    "[game[" + identifier("positionHorizontal") + "], game[" + identifier("positionVertical") + "], $оМMОО]";
+  const [horizontal, vertical, scale] = await page.evaluate<[number, number, number]>(expression);
+  return { horizontal, vertical, scale };
+}
+
+/**
+ * The stage pointer that makes the local character aim at the recorded
+ * aim of a frame: the aim point is the recorded position (1/8 px) plus the
+ * recorded aim (whole px), so the replay is within half a pixel of it.
+ */
+export function pointerForAim(
+  view: { horizontal: number; vertical: number; scale: number },
+  position: [number, number],
+  aim: [number, number],
+): [number, number] {
+  const target = [position[0] / 8 + aim[0], position[1] / 8 + aim[1]];
+  const horizontal = Math.min(STAGE_WIDTH, Math.max(0, (target[0] ?? 0) * view.scale + view.horizontal));
+  const vertical = Math.min(STAGE_HEIGHT, Math.max(0, (target[1] ?? 0) * view.scale + view.vertical));
+  return [horizontal, vertical];
+}
+
+/** The key code of a key name: letters, digits and the named keys of input.ts. */
+function keyEvent(key: string) {
+  if (/^\d$/u.test(key)) return { key, code: "Digit" + key, windowsVirtualKeyCode: key.charCodeAt(0) };
+  return { key: key.toLowerCase(), code: "Key" + key, windowsVirtualKeyCode: key.charCodeAt(0) };
+}
+
+/**
+ * Send one frame's input: pointer, held keys, keys pressed once, then the
+ * button. Mouse events finish only once virtual time moves, so they are
+ * returned unawaited; await them after the next advance.
+ */
+export async function applyInput(session: CDPSession, page: Page, state: InputState, input: FrameInput) {
+  const pending: Promise<unknown>[] = [];
+  const buttons = Number(state.button);
+  if (input.pointer) {
+    const target = await stageToPage(page, input.pointer);
+    if (target[0] !== state.page[0] || target[1] !== state.page[1]) {
+      pending.push(session.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: target[0], y: target[1], buttons }));
+      state.page = target;
     }
-    return { local, readings };
-  }, names);
+  }
+  await transition(session, state.keys, input.keys);
+  state.keys = [...input.keys];
+  for (const key of input.press) {
+    await session.send("Input.dispatchKeyEvent", { type: "keyDown", ...keyEvent(key) });
+    await session.send("Input.dispatchKeyEvent", { type: "keyUp", ...keyEvent(key) });
+  }
+  if (input.button !== state.button) {
+    let type: "mousePressed" | "mouseReleased" = "mouseReleased";
+    if (input.button) type = "mousePressed";
+    pending.push(session.send("Input.dispatchMouseEvent", {
+      type,
+      x: state.page[0],
+      y: state.page[1],
+      button: "left",
+      buttons: Number(input.button),
+      clickCount: 1,
+    }));
+    state.button = input.button;
+  }
+  return pending;
 }
 
-/** The record fields the oracle writes: every field but the gun. */
+/**
+ * The digit key that puts `model` in the local character's hand, as the
+ * weapon keys of frame2.js:27558–27584 do: 0 for no gun, else the slot
+ * (`wep`) of a gun the character carries with that model. Null when no
+ * carried gun has it.
+ */
+export async function weaponKey(page: Page, model: string | null) {
+  if (model === null) return "0";
+  const slot = await page.evaluate(
+    ({ model, guns, players, local, wep }) => {
+      const global = globalThis as unknown as Record<string, unknown>;
+      const list = global[guns] as Record<string, unknown>[];
+      const me = global[local] as number;
+      void players;
+      for (const gun of list) {
+        if (!gun || !gun.io || gun.picken_by !== me || gun.model !== model) continue;
+        return gun[wep] as number;
+      }
+      return null;
+    },
+    { model, guns: "$ОpMрс", players: identifier("mens"), local: identifier("MP_myid"), wep: "$cppее" },
+  );
+  if (slot === null || slot < 1 || slot > 9) return null;
+  return String(slot);
+}
+
+/**
+ * The input that replays the step to frame `index + 1`: the keys, button
+ * and aim the local slot shows there, and the weapon key when frame
+ * `index`'s gun is not the one in hand (a weapon key acts at once, so its
+ * gun shows in the frame sampled in the same dispatch).
+ */
+export async function replayInput(page: Page, plan: ReplayPlan, index: number, held: string | null) {
+  const input = idleInput();
+  const next = plan.frames[index + 1]?.slots.get(plan.localSlot);
+  if (next) {
+    const wanted = inputsOf(next);
+    input.keys = wanted.keys;
+    input.button = wanted.firing;
+    if (
+      next.horizontal !== null &&
+      next.vertical !== null &&
+      next.aimHorizontal !== null &&
+      next.aimVertical !== null
+    )
+      input.pointer = pointerForAim(
+        await camera(page),
+        [next.horizontal, next.vertical],
+        [next.aimHorizontal, next.aimVertical],
+      );
+  }
+  const now = plan.frames[index]?.slots.get(plan.localSlot);
+  if (now && now.gun !== null) {
+    let model = null;
+    if (now.gun !== NO_GUN) model = plan.strings[now.gun] ?? null;
+    if (model !== held) {
+      const key = await weaponKey(page, model);
+      if (key) input.press.push(key);
+    }
+  }
+  return input;
+}
+
+/** The chunks the replay page serves, one per recorded frame. */
+export function pageChunks(plan: ReplayPlan): PageChunk[] {
+  return plan.frames.map((frame) => ({
+    entries: pageEntries(frame.entries),
+    randomsAtEnd: frame.randomsAtEnd,
+    trailingToolRandoms: frame.trailingToolRandoms,
+    lastDate: frame.lastDate,
+    lastPerformance: frame.lastPerformance,
+  }));
+}
+
+function streamOf(entries: [number, number][]): StreamEntry[] {
+  return entries.map(([kind, value]) => {
+    if (kind === 0) return { kind: "date", value };
+    if (kind === 1) return { kind: "performance", value };
+    if (kind === 2) return { kind: "random", count: value };
+    return { kind: "toolRandom", count: value };
+  });
+}
+
+/** Every record field and every present part, as the recorder writes them in singleplayer. */
 export const ORACLE_PRESENT_FIELDS =
   (1 << FIELD.position) |
   (1 << FIELD.delta) |
@@ -116,26 +215,28 @@ export const ORACLE_PRESENT_FIELDS =
   (1 << FIELD.keys) |
   (1 << FIELD.state) |
   (1 << FIELD.hp) |
+  (1 << FIELD.gun) |
   (1 << FIELD.control) |
-  (1 << FIELD.crouch);
-const RECORDED_MASK = ORACLE_PRESENT_FIELDS & ~(1 << FIELD.delta);
-
-function pageStream(cut: [number, number][]): StreamEntry[] {
-  return cut.map(([kind, value]) => {
-    if (kind === 0) return { kind: "date", value };
-    if (kind === 1) return { kind: "performance", value };
-    if (kind === 2) return { kind: "random", count: value };
-    return { kind: "toolRandom", count: value };
-  });
-}
+  (1 << FIELD.crouch) |
+  (1 << PRESENT.fireKey) |
+  (1 << PRESENT.limpKey) |
+  (1 << PRESENT.onGround);
+const RECORDED_MASK = ORACLE_PRESENT_FIELDS & ~(1 << FIELD.delta) & ((1 << PRESENT.fireKey) - 1);
+const STEP_SCALE = 1000;
+const U16_MAX = 0xffff;
 
 /**
- * Hooks for `record` (trace.ts) that write the run as a recording: the
- * stream from page load to the first frame, then one FRAME with every
- * character as a full record and the stream since the last one, after
- * each tick.
+ * The recording the tap's frames make, as the recorder writes it: the
+ * stream from page load to the first frame, then per frame its stream
+ * chunk and a full record of every character.
  */
-export function recordingHooks(page: Page, options: { build: string; mapId: string; seed: number; rate: number; lowPhysics: boolean }) {
+export function recordingOf(
+  options: { build: string; mapId: string; seed: number; firstRandoms: number[] },
+  preamble: [number, number][],
+  frames: TapFrame[],
+  rest: [number, number][],
+): RecordingParts {
+  const first = frames.find((frame) => frame.written);
   const parts: RecordingParts = {
     header: {
       gameBuild: options.build,
@@ -144,151 +245,53 @@ export function recordingHooks(page: Page, options: { build: string; mapId: stri
       role: ROLE.singleplayer,
       ranked: false,
       startTime: 0,
-      localSlot: -1,
+      localSlot: first?.local ?? -1,
       filter: "all",
       presentFields: ORACLE_PRESENT_FIELDS,
     },
-    chunks: [],
+    replay: { seed: options.seed, firstRandoms: options.firstRandoms, randomCallsBefore: 0, complete: true, stock: 0, settings: "" },
+    chunks: [{ kind: "stream", frame: 0xffffffff, restart: false, entries: streamOf(preamble) }],
   };
-  let frame = 0;
-  const cut = () => page.evaluate(() => (Date.now as unknown as { tap: { cut(): [number, number][] } }).tap.cut());
-  const writeFrame = async (number: number) => {
-    const { local, readings } = await readCharacters(page);
-    parts.header.localSlot = local;
-    const written: WrittenFrame = {
-      frame: number,
-      time: 0,
-      step: 0,
-      fps: options.rate,
-      flags: Number(options.lowPhysics),
-      records: readings.map((reading) => ({
-        slot: reading.slot,
-        mask: RECORDED_MASK,
-        sample: { ...emptySample(), ...sampleOf(reading), gun: null },
-      })),
-    };
-    if (number === 0)
-      for (const reading of readings)
-        parts.chunks.push({ kind: "player", slot: reading.slot, loginHash: new Uint8Array(8), team: 0, isLocal: reading.slot === local });
-    parts.chunks.push({ kind: "frame", frame: written });
-  };
-  return {
-    async beforeTick(index: number) {
-      if (index !== 0 || frame !== 0) return;
-      parts.chunks.push({ kind: "stream", frame: 0xffffffff, restart: false, entries: pageStream(await cut()) });
-      await writeFrame(0);
-    },
-    async afterTick() {
-      frame++;
-      parts.chunks.push({ kind: "stream", frame, restart: false, entries: pageStream(await cut()) });
-      await writeFrame(frame);
-    },
-    async finish() {
-      const firstRandoms = await page.evaluate(() =>
-        (Date.now as unknown as { tap: { firstRandoms(): number[] } }).tap.firstRandoms(),
-      );
-      parts.replay = { seed: options.seed, firstRandoms, randomCallsBefore: 0, complete: true, stock: 0, settings: "" };
-      parts.chunks.push({ kind: "event", event: { frame, tag: EVENT_TAG.end } });
-      return parts;
-    },
-  };
-}
-
-type ReplayStatus = {
-  cursor: number;
-  served: number;
-  total: number;
-  mismatch: { entry: number; expected: string; read: string } | null;
-  firstRandoms: number[];
-};
-
-const replayStatus = (page: Page) =>
-  page.evaluate(() => {
-    const control = (Date.now as unknown as { replay: { status(): object; firstRandoms(): number[] } }).replay;
-    return { ...control.status(), firstRandoms: control.firstRandoms() } as ReplayStatus;
-  });
-
-export type ReplayResult = {
-  frames: number;
-  firstRandomsMatch: boolean;
-  divergence: Divergence | null;
-  streamMismatch: (ReplayStatus["mismatch"] & { frame: number }) | null;
-  dispatchError: string | null;
-  /** Recorded stream entries the page never read. */
-  unread: number;
-};
-
-/** Thrown by the replay hooks to end `record` at the first difference. */
-export class ReplayStop extends Error {}
-
-/**
- * Hooks for `record` (trace.ts) that drive a recording: `start` checks the
- * first 20 random values against the seed's and the first frame; before
- * each tick the local player's recorded keys of the next frame are held
- * (and the left button while it fired); after each tick the stream must
- * hold every read so far and every recorded slot must match. The first
- * difference throws [`ReplayStop`]; `result` then says where.
- */
-export function replayHooks(
-  page: Page,
-  session: CDPSession,
-  plan: ReplayPlan,
-  presentFields: number,
-  snapshots?: { beforeTick?(index: number): Promise<void>; afterTick?(): Promise<void> },
-) {
-  const result: ReplayResult = {
-    frames: 0,
-    firstRandomsMatch: false,
-    divergence: null,
-    streamMismatch: null,
-    dispatchError: null,
-    unread: 0,
-  };
-  let held: string[] = [];
-  let firing = false;
-  let tick = 0;
-  const checkStream = async (frame: number) => {
-    const status = await replayStatus(page);
-    if (status.mismatch) {
-      result.streamMismatch = { ...status.mismatch, frame };
-      throw new ReplayStop("Stream");
+  const strings = new Map<string, number>();
+  const players = new Set<number>();
+  let lastFrame = 0;
+  for (const frame of frames) {
+    lastFrame = frame.frame;
+    if (frame.entries.length)
+      parts.chunks.push({ kind: "stream", frame: frame.frame, restart: false, entries: streamOf(frame.entries) });
+    if (!frame.written) continue;
+    for (const reading of frame.readings) {
+      if (players.has(reading.slot)) continue;
+      players.add(reading.slot);
+      parts.chunks.push({ kind: "player", slot: reading.slot, loginHash: new Uint8Array(8), team: 0, isLocal: reading.slot === frame.local });
     }
-    result.unread = status.total - status.cursor;
-  };
-  const compare = async (index: number) => {
-    const planned = plan.frames[index];
-    if (!planned) throw new ReplayStop("No frame " + index);
-    await checkStream(planned.frame);
-    result.divergence = divergenceAt(planned, (await readCharacters(page)).readings, presentFields);
-    if (result.divergence) throw new ReplayStop("Divergence");
-  };
-  return {
-    result,
-    async start() {
-      const status = await replayStatus(page);
-      const length = Math.min(status.firstRandoms.length, plan.firstRandoms.length);
-      result.firstRandomsMatch =
-        length > 0 && status.firstRandoms.slice(0, length).every((value, index) => Object.is(value, plan.firstRandoms[index]));
-      if (!result.firstRandomsMatch) throw new ReplayStop("Seed");
-      await compare(0);
-    },
-    async beforeTick(index: number) {
-      await snapshots?.beforeTick?.(index);
-      const next = heldKeys(plan.frames[index + 1]?.slots.get(plan.localSlot) ?? emptySample());
-      await transition(session, held, next.keys);
-      held = next.keys;
-      if (next.firing !== firing) {
-        let type: "mousePressed" | "mouseReleased" = "mouseReleased";
-        if (next.firing) type = "mousePressed";
-        await session.send("Input.dispatchMouseEvent", { type, x: 400, y: 300, button: "left", clickCount: 1 });
-        firing = next.firing;
+    const gunOf = (model: string | null) => {
+      if (model === null) return NO_GUN;
+      let index = strings.get(model);
+      if (index === undefined) {
+        index = strings.size;
+        strings.set(model, index);
+        parts.chunks.push({ kind: "string", index, text: model });
       }
-    },
-    async afterTick() {
-      await snapshots?.afterTick?.();
-      tick++;
-      await compare(tick);
-      result.frames++;
-    },
-  };
+      return index;
+    };
+    parts.chunks.push({
+      kind: "frame",
+      frame: {
+        frame: frame.frame,
+        time: 0,
+        step: Math.min(U16_MAX, Math.round(frame.step * STEP_SCALE)),
+        fps: frame.fps,
+        flags: Number(frame.lite),
+        records: frame.readings.map((reading: CharacterReading) => ({
+          slot: reading.slot,
+          mask: RECORDED_MASK,
+          sample: { ...emptySample(), ...sampleOf(reading), gun: gunOf(reading.gunModel) },
+        })),
+      },
+    });
+  }
+  if (rest.length) parts.chunks.push({ kind: "stream", frame: lastFrame, restart: false, entries: streamOf(rest) });
+  parts.chunks.push({ kind: "event", event: { frame: lastFrame, tag: EVENT_TAG.end } });
+  return parts;
 }

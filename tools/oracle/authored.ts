@@ -49,6 +49,7 @@ export const maps = [
   "guns_upg3",
   "door",
   "snow",
+  "grenade",
 ];
 
 /**

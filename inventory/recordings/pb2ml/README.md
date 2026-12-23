@@ -22,6 +22,18 @@ prints every reason and stops:
   level restart, and its end event.
 - Its map is a campaign level (`c0a` to `c41a`) or a test map of
   `maps/test/`.
+- It starts with the level: the replay compares from the recording's
+  first frame, so the state there must be the level's start. Arm the
+  recorder before entering the level (`movelog start --replay --keep`);
+  a recording started in the middle of a level diverges at frame 0.
+
+The recording does not hold the difficulty or the game save, so the
+replay asks for them: `--difficulty impossible|hard|normal|easy` and
+`--save fresh` (a new profile with the campaign progress the level needs)
+or `--save <file.json>` with the text of the recording browser's
+`localStorage` item `plazma_burst2`. The menus the player went through do
+not matter: the replay reaches the level by its own path and lines up the
+random sequence and the clock at the level's start.
 
 ## Replaying one
 
@@ -30,13 +42,14 @@ With the oracle set up as in [tools/oracle/README.md](../../../tools/oracle/READ
 repository root, into a new absolute directory:
 
 ```sh
-node tools/oracle/replay-recording.ts inventory/recordings/pb2ml/<file>.pb2ml "$PWD/target/recorded-play/<name>"
+node tools/oracle/replay-recording.ts inventory/recordings/pb2ml/<file>.pb2ml "$PWD/target/recorded-play/<name>" --difficulty normal --save fresh
 ```
 
-It prints the result and writes `<directory>/replay/replay.json`: whether
-the first 20 random values matched the seed, how many frames matched, and
-the first divergent frame, slot and field, the first read the stream did
-not have, or the tick that dispatched wrongly. Exit status 0 means every
+It runs a probe to the level's first frame (`<directory>/probe`), then
+the replay, prints the result and writes `<directory>/replay/replay.json`:
+whether the first 20 random values matched the seed, how many frames
+matched, and the first divergent frame, slot and field, the first read the
+stream did not have, or the dispatch that went wrong. Exit status 0 means every
 frame matched.
 
 Add `--samples` to sample the whole frame during the replay as well

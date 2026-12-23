@@ -45,6 +45,10 @@ export const FIELD = Object.freeze({
 });
 
 export const KEY = Object.freeze({ left: 0, right: 1, up: 2, down: 3, fire: 4, limp: 5 });
+/** Header present-field bits past the record fields: which parts of a field could be read. */
+export const PRESENT = Object.freeze({ fireKey: 10, limpKey: 11, onGround: 12 });
+/** The gun field of a character holding no gun. */
+export const NO_GUN = 0xffff;
 export const EVENT_TAG = Object.freeze({
   roundRestart: 1,
   death: 2,
@@ -156,7 +160,12 @@ export type StreamEntry =
   | { kind: "message"; connection: number; text: string }
   | { kind: "command"; text: string };
 
-export type StreamChunk = { frame: number; restart: boolean; entries: StreamEntry[] };
+/**
+ * A STREAM chunk. `afterSample` is true for a chunk that comes after its
+ * frame's FRAME chunk: the reads after the last sample, written when the
+ * recording stops.
+ */
+export type StreamChunk = { frame: number; restart: boolean; entries: StreamEntry[]; afterSample?: boolean };
 
 export type PlayerChunk = {
   slot: number;
@@ -451,7 +460,10 @@ function readChunk(
       streamState.lastDate = 0;
       streamState.lastMicros = 0;
     }
-    recording.streams.push({ frame, restart, entries: readStreamEntries(reader, streamState) });
+    const entries = readStreamEntries(reader, streamState);
+    const sampled = recording.frames.at(-1);
+    const afterSample = sampled !== undefined && sampled.frame >= frame && frame !== PREAMBLE_FRAME;
+    recording.streams.push({ frame, restart, entries, ...(afterSample ? { afterSample } : {}) });
   } else if (type === CHUNK.frame) {
     const frame = reader.u32();
     const time = reader.u32();
@@ -685,8 +697,8 @@ export function recordingParts(recording: Recording): RecordingParts {
       if (player.afterFrame === frame.frame - 1 || (player.afterFrame === -1 && frame === recording.frames[0]))
         parts.chunks.push({ kind: "player", ...player });
     for (const stream of recording.streams)
-      if (stream.frame === frame.frame && !isEarly(stream.frame))
-        parts.chunks.push({ kind: "stream", ...stream, entries: [...stream.entries] });
+      if (stream.frame === frame.frame && !isEarly(stream.frame) && !stream.afterSample)
+        parts.chunks.push({ kind: "stream", frame: stream.frame, restart: stream.restart, entries: [...stream.entries] });
     parts.chunks.push({
       kind: "frame",
       frame: {
@@ -698,6 +710,9 @@ export function recordingParts(recording: Recording): RecordingParts {
         }),
       },
     });
+    for (const stream of recording.streams)
+      if (stream.frame === frame.frame && stream.afterSample)
+        parts.chunks.push({ kind: "stream", frame: stream.frame, restart: stream.restart, entries: [...stream.entries] });
     for (const event of recording.events) if (event.frame === frame.frame) parts.chunks.push({ kind: "event", event });
   }
   return parts;

@@ -214,39 +214,73 @@ read and random call from page load, the received messages and the console
 commands). `recording.ts` reads and writes the format;
 `recording-check.ts` lists why a recording is refused, plans its frames and
 compares them; [inventory/recordings/pb2ml](../../inventory/recordings/pb2ml/README.md)
-says what to put there and how to run it.
+says what to put there and how to run it. `pb2ml-play.ts` does one run:
+`record` makes a recording with a scripted input (`pb2ml-scripts.ts`),
+`replay` replays one.
 
-Chrome starts with the recording's seed (`--js-flags=--random-seed=<n>`)
-and its first 20 random values must match the recording's. The page then
-reads its clock and random sequence from the recording (replay-page.ts):
-every `Date.now` and `performance.now` call of the page returns the next
-recorded value, every `Math.random` call takes one of the next recorded
-run, and the recorder's own random calls are drawn and dropped in place.
-These wrappers are installed before the observer's, and a call counts as
-the page's when its stack holds a frame of the served origin. The first
-read the stream does not have stops the replay there. The observer reaches
-the level by its usual path with the recording's FPS and physics quality,
-then `record` (trace.ts) runs one tick per recorded frame, holding the
-local player's recorded keys (`replay-drive.ts`), and every recorded slot
-is compared in the recording's units: position in 1/8 px, then velocity,
-state, health, body control and crouch. `--samples` repeats the replay
-with the whole-frame sampler; the samples' clock is the last `Date.now`
-value served.
+**What a recording stores per frame.** The recorder runs from a stage
+ENTER_FRAME listener it adds once the game has loaded. The tick
+(`onEnterFrame`) is added to the stage only when a level starts
+(frame2.js:1022–1050 through flash.js:3571), so in every dispatch
+(main.js:96–100) the recorder samples *before* the tick: frame N holds the
+state after the previous dispatch's tick, and the stream chunk of frame N
+the reads from the previous listener call to this one. For the local
+character it stores, after that tick: `act_movex` and `act_movey` as left,
+right, up and down (A, D, W or Space, S), `act_fire` (left button) and the
+character's `key_fall` (X); the aim `tarx − x`, `tary − y` rounded to
+whole pixels; and the gun in hand by model name. It stores no mouse
+position, wheel, focus, right button, Z, PageUp, PageDown, C, E, V, Q,
+Alt or Ctrl (`RECORDER_ADDITIONS` in recording-check.ts).
 
-`PB2_RECORD_PB2ML=1 node tools/oracle/whole.ts <dir> <rate> <quality>
-<count> <scene> <map>` writes the oracle's own run as `recording.pb2ml`
-(keys from the game's key flags, no gun, the oracle's seed). A walk on
-the corridor map, 46 frames at 30 FPS (target/pb2ml-self-walk-1),
-replays with every frame and the whole stream matched
-(target/pb2ml-replay3-self-walk-1-recording); changing one recorded
-position, shifting the clock of the later frames by a second, or the seed
-stops it at frame 10 (position), frame 10 (a `Date.now` read where the
-recording has `Math.random`) and the seed check
-(target/pb2ml-replay3-tampered-*). Its 8 whole-frame samples
-(target/recorded-play/self-walk-2) pass replay_on_enter_frame. A player's
-recording reaches the level by another menu path than the observer's, so
-its stream can stop matching before the first frame; no such recording
-has been replayed yet.
+**How each is replayed** (replay-drive.ts), before the dispatch whose tick
+frame N+1 shows: CDP key events for the movement keys and X, a left button
+press or release at the pointer, and a pointer move to the stage point
+`(position + aim) × game_scale + game.x` (frame2.js:33879; main.js
+1340–1366 and 1297–1331 turn the page position into `mouseX`). A weapon
+key 0–9 is pressed before the dispatch that samples frame N when its gun
+is not the one in hand (frame2.js:27558–27584 switch at once). The
+comparison covers position, velocity, state, health, body control,
+crouch, aim, the local keys and the gun model.
+
+**Clock and random sequence.** replay-page.ts adds the same listener and
+splits each chunk into the rest of the previous dispatch (A), the reads
+between dispatches (B) and the start of this dispatch (C), by whether a
+read's stack holds the dispatch call main.js:100. A is served read by
+read from the recording; B gets a clock that makes exactly one dispatch
+per replayed frame; C gets the chunk's last recorded clock value and is
+checked against the chunk's end; the random count is checked at every
+listener call. `Math.random` returns the seed's sequence from a pool
+drawn at page load, at the recorded count.
+
+**Any menu path.** The replay reaches the level by the oracle's own menus
+(campaign: Campaign, the level button, the difficulty; a test map: Custom
+map with its id) and starts comparing at the recording's first level
+frame. replay-recording.ts first runs a probe to that frame, which
+counts the random values the level start draws after the last click and
+reads the clock there; the replay then moves the random sequence at the
+last click to the recording's count minus that number and shifts virtual
+time onto the recording's clock. The difficulty and the game save
+(`localStorage` `plazma_burst2`: equipment, ability, skins, progress) are
+not in a recording: `--difficulty` and `--save fresh|<file.json>` give
+them, and the replay stops naming them when they are missing.
+
+Results (target/pb2ml-v4), each recording made by `pb2ml-play.ts record`
+through a detour menu path (`--path detour`: other clicks, 9.1 s later,
+31 more random values) and replayed through the standard one:
+
+| Recording | Map, frames | Result |
+|---|---|---|
+| walk (standard path) | corridor, 60 | all frames match |
+| aim and fire | fire, 90 | match to frame 82; frame 83 x off by 1/8 px |
+| pistol pick-up, weapon keys 1 and 2, fire, G | grenade, 100 | all frames match |
+| X while standing and walking | limp, 70 | match to frame 7; frame 8 vertical velocity |
+| Z, PageUp, PageDown | slow, 60 | match to frame 5; frame 6 (Z at frame 4 is not stored) |
+| C held while walking | kinetic, 60 | all frames match |
+
+The aim and X divergences come from the whole-pixel aim: replaying the
+same two recordings with the script's exact pointer matches every frame
+(target/pb2ml-v4/rep-aimfire-detour-dbg1, rep-limp-dbg1). G sets
+`key_grenade` (frame2.js:27399), which nothing reads.
 
 To inspect existing batches without starting Chrome, run
 `node tools/oracle/differences.ts "$PWD/target/pair/first" "$PWD/target/pair/second"`.

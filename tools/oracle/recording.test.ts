@@ -13,7 +13,15 @@ import {
   type RecordingParts,
   type Sample,
 } from "#oracle/recording";
-import { divergenceAt, heldKeys, rejectionsOf, replayPlan, sampleOf, type CharacterReading } from "#oracle/recording-check";
+import {
+  divergenceAt,
+  inputsOf,
+  missingPageState,
+  rejectionsOf,
+  replayPlan,
+  sampleOf,
+  type CharacterReading,
+} from "#oracle/recording-check";
 
 const BUILD = "v1769098419";
 const EVERY_FIELD = 0b11_1111_1111;
@@ -178,7 +186,28 @@ test("the plan splits the stream by frame and counts the random calls", () => {
   assert.equal(plan.randomsBeforeFirstFrame, 42);
   assert.equal(plan.frames[1]?.gameRandoms, 3);
   assert.equal(plan.frames[1]?.toolRandoms, 0);
-  assert.deepEqual(heldKeys(plan.frames[1]?.slots.get(0) ?? emptySample()), { keys: ["D"], firing: false });
+  assert.equal(plan.frames[0]?.randomsAtEnd, 42);
+  assert.equal(plan.frames[1]?.randomsAtEnd, 45);
+  assert.equal(plan.frames[1]?.lastDate, 1_800_000_006_433);
+  assert.equal(plan.frames[1]?.lastPerformance, 0.1 + 0.2);
+  assert.equal(plan.dateBeforeFirstFrame, 1_800_000_006_400);
+  assert.deepEqual(plan.strings, ["gun_rifle"]);
+  assert.deepEqual(inputsOf(plan.frames[1]?.slots.get(0) ?? emptySample()), { keys: ["D"], firing: false });
+});
+
+test("reads after the last sample are not part of its frame", () => {
+  const stopped = parts();
+  stopped.chunks.splice(-1, 0, {
+    kind: "stream",
+    frame: 1,
+    restart: false,
+    entries: [{ kind: "random", count: 5 }, { kind: "toolRandom", count: 1 }],
+  });
+  const recording = readRecording(writeRecording(stopped));
+  assert.equal(recording.streams.at(-1)?.afterSample, true);
+  const plan = replayPlan(recording);
+  assert.equal(plan.frames[1]?.randomsAtEnd, 45);
+  assert.deepEqual(readRecording(writeRecording(recordingParts(recording))).streams, recording.streams);
 });
 
 test("recordings that changed the game are rejected", () => {
@@ -224,6 +253,7 @@ const reading = (fields: Partial<CharacterReading>): CharacterReading => ({
   hp: 100,
   maxHp: 100,
   stability: 1,
+  gunModel: "gun_rifle",
   ...fields,
 });
 
@@ -232,14 +262,36 @@ test("the first divergent frame and field are reported", () => {
   const second = plan.frames[1];
   assert.ok(second);
   assert.equal(sampleOf(reading({})).horizontal, 820);
-  assert.equal(divergenceAt(second, [reading({})], EVERY_FIELD), null);
-  assert.deepEqual(divergenceAt(second, [reading({ vertical: -200 })], EVERY_FIELD), {
+  assert.equal(divergenceAt(second, [reading({})], EVERY_FIELD, plan.strings), null);
+  assert.deepEqual(divergenceAt(second, [reading({ vertical: -200 })], EVERY_FIELD, plan.strings), {
     frame: 1,
     slot: 0,
     field: "vertical",
     expected: -1603,
     actual: -1600,
   });
-  assert.equal(divergenceAt(second, [reading({ velocityVertical: 0 })], EVERY_FIELD & ~(1 << FIELD.velocity)), null);
-  assert.equal(divergenceAt(second, [], EVERY_FIELD)?.field, "slot");
+  assert.equal(divergenceAt(second, [reading({ velocityVertical: 0 })], EVERY_FIELD & ~(1 << FIELD.velocity), plan.strings), null);
+  assert.equal(divergenceAt(second, [], EVERY_FIELD, plan.strings)?.field, "slot");
+});
+
+test("aim, the local keys and the gun model are compared", () => {
+  const plan = replayPlan(readRecording(writeRecording(parts())));
+  const second = plan.frames[1];
+  assert.ok(second);
+  const compare = (fields: Partial<CharacterReading>) => divergenceAt(second, [reading(fields)], EVERY_FIELD, plan.strings, 0);
+  assert.equal(compare({}), null);
+  assert.deepEqual(compare({ aimHorizontal: 203.1 }), { frame: 1, slot: 0, field: "aimHorizontal", expected: 100, actual: 101 });
+  assert.equal(compare({ aimHorizontal: 202.9 }), null);
+  assert.equal(compare({ moveHorizontal: -1 })?.field, "keys");
+  assert.equal(divergenceAt(second, [reading({ moveHorizontal: -1 })], EVERY_FIELD, plan.strings, 3), null);
+  assert.deepEqual(compare({ gunModel: null }), { frame: 1, slot: 0, field: "gun", expected: "gun_rifle", actual: null });
+});
+
+test("a replay names the page state the recording does not hold", () => {
+  const missing = missingPageState({ difficulty: null, save: null });
+  assert.equal(missing.length, 2);
+  assert.match(missing[0] ?? "", /--difficulty impossible\|hard\|normal\|easy/u);
+  assert.match(missing[1] ?? "", /--save fresh/u);
+  assert.deepEqual(missingPageState({ difficulty: "normal", save: "fresh" }), []);
+  assert.match(missingPageState({ difficulty: "brutal", save: {} })[0] ?? "", /unknown difficulty/u);
 });
