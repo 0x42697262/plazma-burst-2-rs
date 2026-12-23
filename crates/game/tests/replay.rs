@@ -642,10 +642,7 @@ fn replay_collision() -> ReplayResult<()> {
             }
             let name = format!("{event:?}");
             let kind = name.split('(').next().unwrap_or_default().to_owned();
-            if matches!(
-                event,
-                Event::HurtMyPlayer(..) | Event::IncBadge(..) | Event::Say(..)
-            ) {
+            if matches!(event, Event::HurtMyPlayer(..) | Event::Say(..)) {
                 *external.entry(kind).or_default() += 1;
                 continue;
             }

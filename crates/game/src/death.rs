@@ -122,7 +122,7 @@ fn die(
     if mover.is_ghost {
         mover.alpha = 1.0;
     }
-    count_kill(state, world, events)?;
+    count_kill(state, world, events, clock)?;
     let mover = character_mut(state, world)?;
     mover.dying = true;
     mover.stability = -2.0;
@@ -401,31 +401,36 @@ fn report_death(
     clippy::collapsible_if,
     reason = "Keep the original comparisons and nested tests"
 )]
-fn count_kill(state: &mut State, world: &World, events: &mut Events) -> Option<()> {
+fn count_kill(
+    state: &mut State,
+    world: &World,
+    events: &mut Events,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
     let mover = character(state, world)?;
     if mover.hmax > 0.0 {
         let me = player(world, state.mp_myid)?;
         if mover.team != me.team {
             state.fun_eliminated += 1.0;
             if mover.lastshotby == state.mp_myid {
-                events.inc_badge(0.0);
+                crate::badge::inc_badge(state, events, clock, 0.0)?;
                 if state.pro_bots {
-                    events.inc_badge(19.0);
+                    crate::badge::inc_badge(state, events, clock, 19.0)?;
                 }
                 if mover.lastshotbygun.loosely_equals_number(SWORDS) {
-                    events.inc_badge(1.0);
+                    crate::badge::inc_badge(state, events, clock, 1.0)?;
                     if mover.char == 12.0 {
-                        events.inc_badge(18.0);
+                        crate::badge::inc_badge(state, events, clock, 18.0)?;
                     }
                 }
                 if me.dead {
-                    events.inc_badge(3.0);
+                    crate::badge::inc_badge(state, events, clock, 3.0)?;
                 } else if me.dying {
-                    events.inc_badge(4.0);
+                    crate::badge::inc_badge(state, events, clock, 4.0)?;
                 }
                 if !me.dead {
                     if me.stability <= 0.0 {
-                        events.inc_badge(5.0);
+                        crate::badge::inc_badge(state, events, clock, 5.0)?;
                     }
                 }
             }

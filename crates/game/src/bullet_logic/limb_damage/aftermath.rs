@@ -154,10 +154,14 @@ pub(crate) fn after_hit(
                 if hit.owner == state.mp_myid {
                     if hit.thisis == SWORDS {
                         if found.dying {
-                            events.inc_badge(SWORD_KILL_BADGE);
+                            crate::trigger::shared_clock(clock, |now| {
+                                crate::badge::inc_badge(state, events, now, SWORD_KILL_BADGE)
+                            })?;
                         };
                     } else if hit.part == HEAD {
-                        events.inc_badge(HEADSHOT_KILL_BADGE);
+                        crate::trigger::shared_clock(clock, |now| {
+                            crate::badge::inc_badge(state, events, now, HEADSHOT_KILL_BADGE)
+                        })?;
                     }
                 }
             }

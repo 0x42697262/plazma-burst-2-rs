@@ -250,6 +250,10 @@ fn casual_rules_without_a_teammate_fail_the_team() {
     assert_eq!(state.game_vertical, PI.cos() * 200.0);
 }
 
+/// The kill counts badges 0, 19, 1, 18, 4 and 5 through `inc_badge`
+/// (frame2.js:1262–1283): badge 4 ("when you are dying", one count) is
+/// reached at the clock's time and said in the chat; each count saves the
+/// game.
 #[test]
 fn a_sword_kill_of_an_enemy_awards_its_badges() {
     let mut players = vec![character(0, 1.0, true), character(1, 2.0, false)];
@@ -264,25 +268,27 @@ fn a_sword_kill_of_an_enemy_awards_its_badges() {
     let mut world = world(players);
     let mut state = state(2.0);
     state.pro_bots = true;
+    state.main_timeline.level_start.badges_enabled = true;
     state.draws = [0.5].into();
-    let (result, events) = run(&mut state, &mut world, 0.0);
+    let (result, events) = run(&mut state, &mut world, 1234.0);
     assert_eq!(result, Some(()));
     assert_eq!(state.fun_eliminated, 1.0);
-    let badges: Vec<&Event> = events
+    let counted: Vec<Option<f64>> = [0, 19, 1, 18, 4, 5, 3]
         .iter()
-        .filter(|event| matches!(event, Event::IncBadge(_)))
+        .map(|id| state.badges.badge_stat.get(*id).copied())
         .collect();
     assert_eq!(
-        badges,
-        vec![
-            &Event::IncBadge(0.0),
-            &Event::IncBadge(19.0),
-            &Event::IncBadge(1.0),
-            &Event::IncBadge(18.0),
-            &Event::IncBadge(4.0),
-            &Event::IncBadge(5.0),
-        ]
+        counted,
+        [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0].map(Some).to_vec()
     );
+    assert_eq!(state.badges.badge_reached.get(4), Some(&true));
+    assert_eq!(Some(state.respawn.last_badge), Some(1234.0));
+    let saves = events
+        .iter()
+        .filter(|event| matches!(event, Event::SaveGame))
+        .count();
+    assert_eq!(saves, 6);
+    assert!(events.contains(&Event::PlaySoundFull(Sound::BadgeEarned)));
 }
 
 #[test]

@@ -39,6 +39,7 @@ pub(crate) fn report_hit(
     world: &mut World,
     events: &mut Events,
     index: f64,
+    clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     if state.ok {
         if vehicle(state, world)?.master != -1.0 {
@@ -63,7 +64,14 @@ pub(crate) fn report_hit(
                     if !vehicle(state, world)?.dead {
                         if vehicle(state, world)?.hea <= 0.0 {
                             if projectile(world, index)?.thisis == SWORDS {
-                                events.inc_badge(REFLECTED_VEHICLE_BADGE);
+                                crate::trigger::shared_clock(clock, |now| {
+                                    crate::badge::inc_badge(
+                                        state,
+                                        events,
+                                        now,
+                                        REFLECTED_VEHICLE_BADGE,
+                                    )
+                                })?;
                             }
                         }
                     }

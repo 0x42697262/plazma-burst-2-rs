@@ -350,8 +350,6 @@ pub enum Event {
     HurtMyPlayer(f64, f64, f64),
     /// A beep of the low health warning (frame2.js:15664–15696).
     HpBeep(crate::hurt_feedback::HpBeep),
-    /// Achievement identifier.
-    IncBadge(f64),
     /// Slot index and new clip of [`crate::effect::effect`]: `ef[nextef]`
     /// added to `game` or `graphics_3d_front` by its class, with what
     /// `effect` set on it.
@@ -783,9 +781,6 @@ pub struct Events(pub Vec<Event>);
 impl Events {
     pub(crate) fn play_sound(&mut self, sound: Sound, horizontal: f64, vertical: f64) {
         self.0.push(Event::PlaySound(sound, horizontal, vertical));
-    }
-    pub(crate) fn inc_badge(&mut self, badge: f64) {
-        self.0.push(Event::IncBadge(badge));
     }
     pub(crate) fn throw_once(&mut self, atom: f64, owner: f64) {
         self.0.push(Event::ThrowOnce(atom, owner));
@@ -2246,7 +2241,8 @@ pub struct Contact {
 /// Resolve the contact of the character in slot `character` of `mens`,
 /// the original's `mc`, with one box; `contact.player_index` is the
 /// original's `i`, which every caller passes as `mc.idd`
-/// (frame2.js:36071–36286). `date_now` is passed to [`hurt`]. Missing
+/// (frame2.js:36071–36286). `date_now` is passed to [`hurt`], and is the
+/// `getTimer()` of [`crate::badge::inc_badge`] at the wall jump. Missing
 /// characters, atoms, geometry or random draws return `None`.
 ///
 /// Original: Collision, game/scripts/frame2.js:23609–24107
@@ -2564,7 +2560,7 @@ pub fn collision(
                                     player.toy,
                                 );
                                 if contact.player_index == state.mp_myid {
-                                    events.inc_badge(20.0);
+                                    crate::badge::inc_badge(state, events, &|| date_now, 20.0)?;
                                 }
                                 let leg = player.b_leg1;
                                 let target = (

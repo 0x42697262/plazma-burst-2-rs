@@ -139,7 +139,7 @@ fn run_pass(
     start::start_pass(state, world, events, &mut pass, clock)?;
     clash::rail_clash(state, world, events, &mut pass)?;
     clash::grenades::hit_grenades(state, world, events, &mut pass)?;
-    reflect::reflect_projectiles(state, world, level, events, &mut pass)?;
+    reflect::reflect_projectiles(state, world, level, events, &mut pass, clock)?;
     motion::water_drag(state, world, &mut pass)?;
     motion::step(state, world, events, &mut pass)?;
     stuck::follow_atom(state, world, events, &mut pass)?;

@@ -1150,7 +1150,9 @@ fn is_body_on_foot(world: &World, material: f64, owner: f64) -> Option<bool> {
 
 /// Crush a character pressed from two opposite sides: lose balance, then
 /// lose health once crushed long enough; ease off otherwise,
-/// frame2.js:25673–25730.
+/// frame2.js:25673–25730. A crushed enemy counts badge 8 through
+/// [`crate::badge::inc_badge`], whose `getTimer()` is the page's one clock,
+/// read once for the tick as `date_now`.
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -1224,7 +1226,7 @@ fn crush(
                             }
                             let team = world.mens.get(player_index)?.team;
                             if team != world.mens.get(slot(state.mp_myid)?)?.team {
-                                events.inc_badge(8.0);
+                                crate::badge::inc_badge(state, events, &|| date_now, 8.0)?;
                             }
                         } else {
                             if player.pressure == 0.0 {

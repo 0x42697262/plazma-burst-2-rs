@@ -82,6 +82,7 @@ pub(crate) fn reflect_projectiles(
     level: &mut Level,
     events: &mut Events,
     pass: &mut Pass,
+    clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     let index = pass.index;
     if projectile(world, index)?.cclass == SWORD {
@@ -105,7 +106,7 @@ pub(crate) fn reflect_projectiles(
                                     if target.current_frame == GRENADE_FRAME {
                                         projectile_mut(world, other)?.dead = true;
                                     } else {
-                                        turn_back(state, world, events, pass, other)?;
+                                        turn_back(state, world, events, pass, other, clock)?;
                                     }
                                 }
                             }
@@ -134,6 +135,7 @@ fn turn_back(
     events: &mut Events,
     pass: &mut Pass,
     other: f64,
+    clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     let index = pass.index;
     let reflector = projectile(world, index)?;
@@ -212,7 +214,9 @@ fn turn_back(
         }
     }
     if projectile(world, index)?.master == state.mp_myid {
-        events.inc_badge(REFLECT_BADGE);
+        crate::trigger::shared_clock(clock, |now| {
+            crate::badge::inc_badge(state, events, now, REFLECT_BADGE)
+        })?;
     }
     Some(())
 }

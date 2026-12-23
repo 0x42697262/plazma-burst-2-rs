@@ -483,7 +483,7 @@ game/scripts/frame2.js	1190	0	1215	$HT1lН	censored	names/map.jsonl automatic	cr
 game/scripts/frame2.js	1216	0	1219	$0eoТO							
 game/scripts/frame2.js	1230	0	1252	$оTpТо							
 game/scripts/frame2.js	1253	0	1261	$AMТНI	add_badge	names/map.jsonl automatic	crates/game/src/badge.rs::Badges::add_badge				
-game/scripts/frame2.js	1262	0	1283	$роHlс	inc_badge	names/map.jsonl automatic	crates/game/src/badge.rs::inc_badge		trigger_runner a_level_completes and the_game_is_beaten (hand-built triggers): a badge counted, reached at the clock's time and said in the chat		
+game/scripts/frame2.js	1262	0	1283	$роHlс	inc_badge	names/map.jsonl automatic	crates/game/src/badge.rs::inc_badge		trigger_runner a_level_completes and the_game_is_beaten (hand-built triggers): a badge counted, reached at the clock's time and said in the chat; player_death a_sword_kill_of_an_enemy_awards_its_badges (hand-built kill): six badges counted in order, one reached at the clock's time, each saving the game		
 game/scripts/frame2.js	1349	0	1368	$еHOоI							
 game/scripts/frame2.js	1370	0	1392	$oIo1Н	mp_s_connect_handler	names/map.jsonl automatic					
 game/scripts/frame2.js	1389	11	1389								

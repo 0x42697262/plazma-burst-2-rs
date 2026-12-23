@@ -1359,7 +1359,7 @@ fn replay_physics() -> ReplayResult<()> {
         for event in &events.0 {
             let name = format!("{event:?}");
             let kind = name.split('(').next().unwrap_or_default().to_owned();
-            if matches!(event, Event::IncBadge(..) | Event::Say(..)) {
+            if matches!(event, Event::Say(..)) {
                 *owed.entry(kind).or_default() += 1;
             }
         }

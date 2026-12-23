@@ -100,7 +100,7 @@ Scripts with the most translated lines first; the rest are not started.
 | `?` | `$pАTIТ` actions.js:47–6504 | replay_trigger_runner (8 samples of c41a and c40a played with no input, every global and draw bitwise: cases 0, 25, 26, 28 with the copied character's draws, 32, and 42 with dialog_say's chat lines and text); cases 7, 30, 31, 41 and 47 are pinned on hand-built triggers (trigger_runner; no capture reaches case 30: its regions in c8a, c14a, c20a, c36a, c37a and c39a need the player to walk into them); the other translated cases have no capture |
 | `get_lite_phys` | `$IТoHT` frame2.js:336–345 | replay_get_lite_phys (63 snapshots) |
 | `int` | `$Нecрl` frame2.js:703–719 | replay_load_map (28 maps at frame2.js:12664, the char attribute of each character) |
-| `inc_badge` | `$роHlс` frame2.js:1262–1283 | trigger_runner a_level_completes and the_game_is_beaten (hand-built triggers): a badge counted, reached at the clock's time and said in the chat |
+| `inc_badge` | `$роHlс` frame2.js:1262–1283 | trigger_runner a_level_completes and the_game_is_beaten (hand-built triggers): a badge counted, reached at the clock's time and said in the chat; player_death a_sword_kill_of_an_enemy_awards_its_badges (hand-built kill): six badges counted in order, one reached at the clock's time, each saving the game |
 | `ignore_gun_pick_temp_can_i` | `$pНОoM` frame2.js:2207–2220 | gun_callees::a_dropped_gun_waits_a_second (hand-built; no captured scene picks up a dropped gun) |
 | `dist3_dm` | `$0р1AH` frame2.js:3642–3645 | replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), the screen shake |
 | `set_atom_original_position` | `$Нер1с` frame2.js:4641–4648 | replay_update_fire (grenade launcher shots) |

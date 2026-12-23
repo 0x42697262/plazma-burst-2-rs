@@ -528,7 +528,7 @@
   },
   "frame2.js:1262:0": {
     "translated": "crates/game/src/badge.rs::inc_badge",
-    "function_checked": "trigger_runner a_level_completes and the_game_is_beaten (hand-built triggers): a badge counted, reached at the clock's time and said in the chat"
+    "function_checked": "trigger_runner a_level_completes and the_game_is_beaten (hand-built triggers): a badge counted, reached at the clock's time and said in the chat; player_death a_sword_kill_of_an_enemy_awards_its_badges (hand-built kill): six badges counted in order, one reached at the clock's time, each saving the game"
   },
   "frame2.js:2497:0": {
     "translated": "crates/game/src/campaign.rs::add_item_to_hero1"

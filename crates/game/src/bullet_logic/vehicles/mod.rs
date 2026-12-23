@@ -130,7 +130,7 @@ fn hit_vehicle(
         if kind == DRONE || kind == CORVETTE {
             hull::hit_flier(state, world, events, index, i2, clock)?;
         }
-        report::report_hit(state, world, events, index)?;
+        report::report_hit(state, world, events, index, clock)?;
     }
     Some(())
 }

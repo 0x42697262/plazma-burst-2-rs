@@ -300,7 +300,7 @@ pub fn hurt_nopain(
         if state.violence || state.casual_mode || state.mp_mode {
             break_legs(state, world, events, index, date_now)?;
             break_arms(state, world, events, index, date_now)?;
-            break_body(state, world, events, index)?;
+            break_body(state, world, events, index, date_now)?;
             break_head(state, world, events, index)?;
             if state.strict_mode {
                 let local_team = character(world, state.mp_myid)?.team;
@@ -591,13 +591,21 @@ fn split_sound(
     Some(())
 }
 
-/// The body, frame2.js:16452–16561.
+/// The body, frame2.js:16452–16561. An enemy split in two counts badge 15
+/// through [`crate::badge::inc_badge`], whose `getTimer()` is the page's one
+/// clock, read once for the tick as `date_now`.
 #[expect(
     clippy::float_cmp,
     clippy::manual_midpoint,
     reason = "Keep the original exact comparison and halved sums"
 )]
-fn break_body(state: &mut State, world: &mut World, events: &mut Events, index: f64) -> Option<()> {
+fn break_body(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+    date_now: f64,
+) -> Option<()> {
     let hurt = character(world, index)?;
     if hurt.hp_body <= 0.0 {
         if !hurt.brk_body {
@@ -611,7 +619,7 @@ fn break_body(state: &mut State, world: &mut World, events: &mut Events, index: 
             )?;
             let local_team = character(world, state.mp_myid)?.team;
             if character(world, index)?.team != local_team {
-                events.inc_badge(SPLIT_BADGE);
+                crate::badge::inc_badge(state, events, &|| date_now, SPLIT_BADGE)?;
             }
             let hurt = character(world, index)?.clone();
             if state.violence || state.mp_mode {
