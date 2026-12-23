@@ -85,6 +85,8 @@ pusher counters (`parsed.extra` in the manifest). Walls are the corridor's.
 | bullet_rail | blade, 42 ticks | As fire, `gun_railgun` | Rails (class 2), which run many passes of bullet_logic's inner loop a tick (frame2.js:28411–28440) and hit the floor |
 | bullet_water | blade, 42 ticks | As fire, water (-760,-40,1520,40) over the floor | Bullets entering water (29588–29615) and slowed in it (28690–28710) before they hit the floor |
 | guns_upg0 to guns_upg3 | LoadMap only | Corridor, player at (0,-80), one `gun` of each of the 100 classes of `make_gun_by_class` (frame2.js:8578–8849) in its table order, 15 units apart from x -740, at upgrade 0 to 3 | Every class's `onmade` script (guns.js) and both branches of each upgrade test; sampled with `PB2_LOAD_MAP_CHECKPOINTS=12664 sh tools/oracle/load-map-capture.sh "$PWD/target/load-map-guns" guns_upg0 guns_upg1 guns_upg2 guns_upg3`, committed as fixtures for `replay_load_map` |
+| door | entry, 40 ticks | Corridor, player at (0,-80), `bar_blue` barrel at (120,-13), door (240,-120,20,120) with `moving="true"`, target (-60,-120) and `maxspeed` 20, and a region of use rule 5 with `use_target="-1"` on the target | The door moves on its own from load (frame2.js:11150), wakes and pushes the barrel, which breaks, and the player, then stops on the region with its sound: door_logic 28196–28272 except the trigger call 28238 |
+| snow | walk, 2 s | Corridor with a ledge (200,-200,200,40), player at (0,-400), `<inf mark="snow">` (force_snow, frame2.js:12051–12054) | 300 flakes (gen_flakes 5764–5847) moved by think_of_flakes 5848–5981 while the player falls and walks right, then left |
 
 The bot kills the player on the fourth tick at 20 and 30 Hz, and the game
 leaves the gameplay label at tick 35 at 20 Hz, so the bot sequence records
@@ -98,6 +100,12 @@ ticks. Capture them with
 bullet_logic (28390) is sampled with `PB2_SCOPE=frame` into `target/scenes-frame-bullet`
 for the fire, bot, gun and barrel_break scenes, and into `target/scenes-frame-bullet-maps`
 for bullet_rail and bullet_water.
+The door and snow scenes are sampled with `PB2_SCOPE=whole
+PB2_PLAYER_SCENES="door snow"` into `target/frame-whole-door-snow` for
+`replay_on_enter_frame`. No other map moves a door or makes snow: a door
+starts moving only by its `moving` attribute or a trigger action
+(actions.js:153), and snow falls only with the `snow` mark, because the
+month the loader reads is `undefined` (frame2.js:13382).
 The block of the map's bounds and pushers (35915–36008) was sampled
 later, into `target/scenes-world`, with
 `PB2_PLAYER_SCENES="pool bot death fire walk limp"`; the pool's pusher
