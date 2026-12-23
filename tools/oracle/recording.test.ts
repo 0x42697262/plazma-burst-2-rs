@@ -187,7 +187,7 @@ test("a cut last chunk and unknown chunks are left out", () => {
   assert.equal(recording.truncated, true);
   assert.equal(recording.frames.length, 2);
   assert.throws(() => readRecording(new TextEncoder().encode("PB2MX\u0002")), /Not a/u);
-  assert.throws(() => readRecording(Uint8Array.from([80, 66, 50, 77, 76, 4])), /format 4/u);
+  assert.throws(() => readRecording(Uint8Array.from([80, 66, 50, 77, 76, 5])), /format 5/u);
 });
 
 test("the plan splits the stream by frame and counts the random calls", () => {
@@ -526,4 +526,33 @@ test("the replay gives the page the events that reached the game, at their place
   const atStart = inputAtStart(entries);
   assert.deepEqual(atStart.keys.map((input) => input.code), ["KeyD"]);
   assert.equal(atStart.pointer?.clientX, 1069.5999755859375);
+});
+
+test("version 4 task markers are read past and kept as task entries; PAGE is skipped", () => {
+  const bytes = writeRecording(partsV3());
+  const tagged = (tag: number) => 7 | (tag << 3);
+  const text = (value: string) => [value.length, ...new TextEncoder().encode(value)];
+  const arrival = [...new Uint8Array(new Float64Array([12.5]).buffer)];
+  const payload = [
+    5, 0, 0, 0, 0,
+    tagged(18), 2,
+    tagged(19), 4, 16,
+    tagged(21),
+    tagged(22), 3, ...text("scripts/main.js"),
+    tagged(23), 4, 0, ...text("flash_export/guns.png"), 9, ...arrival, ...text(""), 64, 32,
+    tagged(24), 9, 0, ...text("success"), 3, 11,
+    3 | (2 << 3),
+  ];
+  const stream = [7, payload.length, 0, 0, 0, ...payload];
+  const page = [9, 3, 0, 0, 0, 1, 2, 3];
+  const joined = new Uint8Array([...bytes, ...page, ...stream]);
+  joined[5] = 4;
+  const recording = readRecording(joined);
+  assert.equal(recording.version, 4);
+  const entries = recording.streams.at(-1)?.entries ?? [];
+  assert.deepEqual(
+    entries.map((entry) => entry.kind),
+    ["task", "task", "task", "task", "task", "task", "random"],
+  );
+  assert.deepEqual(entries.at(-1), { kind: "random", count: 2 });
 });

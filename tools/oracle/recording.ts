@@ -28,6 +28,12 @@
 
 export const MAGIC = "PB2ML";
 export const FORMAT_VERSION = 3;
+/**
+ * The newest version read. Version 4 adds task markers to the stream and
+ * the PAGE chunk (the state at page load); the reader keeps the markers as
+ * `task` entries and skips PAGE.
+ */
+const READ_VERSION = 4;
 const MAGIC_BYTES = 5;
 const FILE_START_BYTES = MAGIC_BYTES + 1;
 const CHUNK_HEAD_BYTES = 5;
@@ -325,7 +331,8 @@ export type StreamEntry =
   | { kind: "toolRandom"; count: number }
   | { kind: "message"; connection: number; text: string }
   | { kind: "command"; text: string }
-  | { kind: "input"; input: InputEntry };
+  | { kind: "input"; input: InputEntry }
+  | { kind: "task"; tag: number };
 
 /**
  * A STREAM chunk. `afterSample` is true for a chunk that comes after its
@@ -702,6 +709,56 @@ function readPerformance(reader: Reader, state: StreamState, form: number, entri
   }
 }
 
+/** The task markers of a version 4 stream, by tag. */
+export const TASK_TAG = Object.freeze({
+  animationFrame: 18,
+  timeout: 19,
+  interval: 20,
+  continuation: 21,
+  script: 22,
+  resource: 23,
+  event: 24,
+});
+/** A resource marker's `what` of an image that loaded, which carries its size. */
+const RESOURCE_IMAGE_LOADED = 4;
+/** An event marker's target kind of an IndexedDB request, whose `success` carries its result. */
+const EVENT_TARGET_DATABASE_REQUEST = 9;
+
+/**
+ * Read past one task marker (version 4): which task runs next. The replay
+ * of an input script needs none of its fields; they are read only to reach
+ * the next entry.
+ */
+function readTaskMarker(reader: Reader, tag: number) {
+  if (tag === TASK_TAG.animationFrame) reader.varint();
+  else if (tag === TASK_TAG.timeout || tag === TASK_TAG.interval) {
+    reader.varint();
+    reader.varint();
+  } else if (tag === TASK_TAG.script) {
+    reader.varint();
+    reader.text();
+  } else if (tag === TASK_TAG.resource) {
+    const what = reader.u8();
+    reader.u8();
+    reader.text();
+    reader.varint();
+    reader.f64();
+    reader.text();
+    if (what === RESOURCE_IMAGE_LOADED) {
+      reader.varint();
+      reader.varint();
+    }
+  } else if (tag === TASK_TAG.event) {
+    const target = reader.u8();
+    reader.u8();
+    const type = reader.text();
+    if (target === EVENT_TARGET_DATABASE_REQUEST && type === "success") {
+      reader.u8();
+      reader.varint();
+    }
+  }
+}
+
 function readStreamEntries(reader: Reader, state: StreamState): StreamEntry[] {
   const entries: StreamEntry[] = [];
   while (reader.left > 0) {
@@ -730,6 +787,9 @@ function readStreamEntries(reader: Reader, state: StreamState): StreamEntry[] {
       entries.push({ kind: "message", connection: value, text });
     } else if (value === INPUT_TAG.command) {
       entries.push({ kind: "command", text: reader.text() });
+    } else if (value >= TASK_TAG.animationFrame && value <= TASK_TAG.event) {
+      readTaskMarker(reader, value);
+      entries.push({ kind: "task", tag: value });
     } else {
       entries.push({ kind: "input", input: readInput(reader, state, value) });
     }
@@ -780,8 +840,8 @@ export function readRecording(bytes: Uint8Array): Recording {
   const magic = new TextDecoder().decode(bytes.subarray(0, MAGIC_BYTES));
   if (bytes.length < FILE_START_BYTES || magic !== MAGIC) throw Error("Not a .pb2ml recording");
   const version = bytes[MAGIC_BYTES] ?? 0;
-  if (version < 1 || version > FORMAT_VERSION)
-    throw Error("Recording format " + version + "; this reader reads 1 to 3");
+  if (version < 1 || version > READ_VERSION)
+    throw Error("Recording format " + version + "; this reader reads 1 to " + READ_VERSION);
   const recording: Recording = {
     version,
     header: null,
