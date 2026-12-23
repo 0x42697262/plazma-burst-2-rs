@@ -150,13 +150,19 @@ fn target_summand(target: &UseTarget) -> Summand {
 }
 
 /// The checksum of gun `index`: the sum of its triggers, multipliers,
-/// index, command, power, frame and holder, or 0 for no gun.
+/// index, command, power, frame and holder, or 0 for no gun. The plain
+/// object a taken grenade leaves ([`crate::integration::Gun::is_plain_object`])
+/// is a gun too, whose ten properties read `undefined`: `undefined +
+/// undefined` is NaN, and adding `undefined` to NaN keeps it.
 ///
 /// Original: `$O0рo1I`, game/scripts/frame2.js:38124–38141
 fn gun_checksum(world: &World, index: f64) -> Option<Summand> {
     let Some(gun) = world.guns.get(slot(index)?) else {
         return Some(Summand::Number(0.0));
     };
+    if gun.is_plain_object {
+        return Some(Summand::Number(f64::NAN));
+    }
     let mut sum = target_summand(&gun.onshot);
     for summand in [
         target_summand(&gun.clip.onreload),

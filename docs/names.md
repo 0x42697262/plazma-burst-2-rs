@@ -64,7 +64,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$MО1ОНA` | `create_gun` | create_gun | frame2.js:8568 | MainTimeline.as:9985 | manual | crates/game/src/map_load/gun_onmade.rs:364 |
 | `$MОTHА` | `random_element` | — | frame2.js:7259 | — | manual | crates/game/src/physics.rs:92 |
 | `$MрТ1o` | `say` | Say | frame2.js:6811 | MainTimeline.as:9467 | automatic | — |
-| `$O0рo1I` | `gun_checksum` | — | frame2.js:38124 | — | manual | crates/game/src/var_change_cache.rs:155 |
+| `$O0рo1I` | `gun_checksum` | — | frame2.js:38124 | — | manual | crates/game/src/var_change_cache.rs:158 |
 | `$O11cоc` | `door_logic` | DoorLogic | frame2.js:28196 | MainTimeline.as:25783 | automatic | crates/game/src/door_logic.rs:22, crates/game/src/door_logic.rs:27, crates/game/src/door_logic.rs:32, crates/game/src/door_logic.rs:80 |
 | `$OIТеМ` | `allow_extra_bullet_class_sync` | AllowExtraBulletClassSync | frame2.js:2335 | MainTimeline.as:7043 | automatic | crates/game/src/bullet_logic/characters/sync.rs:14, crates/game/src/bullet_logic/characters/sync.rs:30 |
 | `$OM1МеА` | `trace_line_no_doors` | TraceLine_no_doors | frame2.js:19154 | MainTimeline.as:17606 | automatic | crates/game/src/trace_no_doors.rs:9, crates/game/src/trace_no_doors.rs:18 |
@@ -114,7 +114,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$oОI10` | `dispose_atom` | DisposeAtom | frame2.js:7089 | MainTimeline.as:9613 | automatic | crates/game/src/atom_life.rs:11, crates/game/src/atom_life.rs:16, crates/game/src/atom_life.rs:129 |
 | `$oТeрA` | `get_player_should_be_dying` | GetPlayerShouldBeDying | frame2.js:2306 | MainTimeline.as:7013 | automatic | — |
 | `$oе1AеН` | `check_cross_simple_opti` | CheckCrossSimpleOpti | frame2.js:19570 | MainTimeline.as:18035 | automatic | crates/game/src/trace.rs:153 |
-| `$oеeес` | `var_change_prevent_end` | VarChangePreventEnd | frame2.js:38142 | MainTimeline.as:34048 | automatic | crates/game/src/frame.rs:590, crates/game/src/frame.rs:591, crates/game/src/var_change_cache.rs:193 |
+| `$oеeес` | `var_change_prevent_end` | VarChangePreventEnd | frame2.js:38142 | MainTimeline.as:34048 | automatic | crates/game/src/frame.rs:590, crates/game/src/frame.rs:591, crates/game/src/var_change_cache.rs:199 |
 | `$pTсHO` | `cet` | cet | frame2.js:309 | MainTimeline.as:5225 | automatic | crates/game/src/map_load/gun_class.rs:361 |
 | `$pcМТlс` | `var_hash` | VarHash | frame2.js:37883 | MainTimeline.as:33870 | manual | crates/game/src/var_change_cache.rs:17, crates/game/src/var_change_cache.rs:22, crates/game/src/var_change_cache.rs:74 |
 | `$plA0оo` | `interpolated_atom_position` | — | frame2.js:25011 | — | manual | crates/game/src/interpolation.rs:69 |
