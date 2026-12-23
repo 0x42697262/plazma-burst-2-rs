@@ -440,7 +440,7 @@ try {
   const sampling = process.env.PB2_SNAPSHOTS;
   if (sampling) await beginCoverage(session);
   let policy: "pauseIfNetworkFetchesPending" | "advance" = "pauseIfNetworkFetchesPending";
-  const delay = (budget: number) => advance(session, budget, policy, true, Boolean(sampling));
+  const delay = (budget: number) => advance(session, budget, policy, true, Boolean(sampling), setup.keepSettings);
   await session.send("Emulation.setVirtualTimePolicy", {
     policy: "pause",
     initialVirtualTime: (VIRTUAL_START + setup.timeShift) / 1000,
@@ -699,7 +699,7 @@ try {
         }
         await snapshots?.beforeTick?.(index - 1);
         await page.evaluate(() => (Date.now as unknown as { replay: { arm(): void } }).replay.arm());
-        await advance(session, frameInterval, "advance", true, Boolean(sampling));
+        await advance(session, frameInterval, "advance", true, Boolean(sampling), setup.keepSettings);
         await Promise.all(pending);
         await snapshots?.afterTick?.();
         const now = await status();

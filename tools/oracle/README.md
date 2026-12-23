@@ -360,10 +360,30 @@ needs `$I00le`, `$ll1lА`, `$cAATе`, `$MсОТ0` and `$lАТАH`, or the replay
 must serve the stream from the last menu click on.
 
 With the recorded save the replay reaches the level with page events
-(CDP clicks stall on a menu the page opened with no name prompt), and on
-the oracle-made recordings the page stopped getting animation frames a
-few frames into the level on that path; the `--save fresh` CDP path does
-not. Not explained yet.
+(CDP clicks stall on a menu the page opened with no name prompt). On that
+path the page used to stop getting animation frames a few frames into the
+level ("Frame 2: 0 dispatches in one interval", target/pb2ml-v5/rep-inputs-2):
+`HeadlessExperimental.beginFrame` with `noDisplayUpdates` stops starting
+main frames once the page draws new content (the main menu of a played
+save: 10 animation frames asked for, 8 run, then none), and the game loop
+runs in animation frames (main.js:1278–1295). The recorded-save path now
+begins its frames with display updates (sample.ts `advance`,
+`displayUpdates`); the `--save fresh` path is unchanged. Results
+(target/pb2ml-v6): the oracle's `inputs` recording on the grenade test
+map, replayed with its recorded save, matches all 140 frames; the one on
+c1a matches frame 1 and diverges at frame 2 (vertical −1417/8 px recorded,
+−1413/8 replayed), because this path reaches the level on another clock
+history and the step average differs (START step 500 recorded, 585
+replayed).
+
+**Precision.** A frame matches when every recorded field equals the
+replay's value converted to the recording's unit and rounded as the
+recorder rounds it (recording-check.ts `sampleOf`, `divergenceAt`):
+position to 1/8 px, velocity to 1/100 px per step, aim to whole pixels,
+HP to whole percent, body control and crouch to 1/100 (and the START
+step to 1/1000). A `.pb2ml` holds no exact game doubles, so "all frames match" is
+exact to that rounding, never bit for bit. The clock values and random
+values the replay serves are the recorded ones bit for bit.
 
 To inspect existing batches without starting Chrome, run
 `node tools/oracle/differences.ts "$PWD/target/pair/first" "$PWD/target/pair/second"`.

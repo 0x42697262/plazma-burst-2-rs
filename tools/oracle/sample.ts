@@ -193,12 +193,21 @@ export async function checkBootAnchor(page: Page) {
   return anchor;
 }
 
+/**
+ * Give virtual time a budget, then begin one frame when `controlFrames`.
+ * `displayUpdates` draws that frame: with `noDisplayUpdates` the
+ * compositor stops starting main frames once a page draws new content
+ * (the main menu a played save opens: 10 animation frames asked for, 8
+ * run, then none; target/pb2ml-v6), so the game loop, which runs in
+ * animation frames (main.js:1278–1295), stops.
+ */
 export async function advance(
   session: CDPSession,
   budget: number,
   policy: "advance" | "pauseIfNetworkFetchesPending" = "advance",
   controlFrames = false,
   snapshots = false,
+  displayUpdates = false,
 ) {
   let timeout = 60000;
   if (policy === "pauseIfNetworkFetchesPending" && budget === 5000)
@@ -224,6 +233,6 @@ export async function advance(
   await finished;
   if (controlFrames)
     await session.send("HeadlessExperimental.beginFrame", {
-      noDisplayUpdates: true,
+      noDisplayUpdates: !displayUpdates,
     });
 }
