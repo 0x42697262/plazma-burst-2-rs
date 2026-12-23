@@ -73,6 +73,7 @@ pub(crate) fn apply_display(
             }
             Event::BarrelFrame(barrel, frame, _) => show_barrel_frame(actual, barrel, frame),
             Event::VehicleVisible(vehicle, shown) => show_vehicle(actual, vehicle, shown),
+            Event::VehicleRotation(vehicle, rotation) => turn_vehicle(actual, vehicle, rotation),
             Event::HideProjectileClip(bullet) => set_projectile_alpha(actual, bullet, 0.0),
             Event::Bullet(BulletEvent::HideFlare(flare)) => hide_flare(actual, flare),
             Event::PlaceCapsuleCaps(vehicle, ref caps) => place_caps(actual, vehicle, caps),
@@ -329,6 +330,18 @@ fn hide_flare(actual: &mut Value, flare: f64) {
         && fields.contains_key("scale_x")
     {
         fields.insert("scale_x".to_owned(), hex(0.0));
+    }
+}
+
+/// `vehicles[i].rotation` (frame2.js:39509, 39682).
+fn turn_vehicle(actual: &mut Value, vehicle: f64, rotation: f64) {
+    let fields = pb2_game::atom::slot(vehicle)
+        .and_then(|position| actual.get_mut("vehicles")?.get_mut(position))
+        .and_then(Value::as_object_mut);
+    if let Some(fields) = fields
+        && fields.contains_key("rotation")
+    {
+        fields.insert("rotation".to_owned(), hex(rotation));
     }
 }
 
@@ -610,7 +623,7 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
                 }
             }
             Event::Trigger(TriggerEvent::NewCharacterClip) => change(Layer::Game, 1),
-            Event::RemoveCharacterClip(_) => change(Layer::Game, -1),
+            Event::RemoveCharacterClip(_) | Event::RemoveGunClip(_) => change(Layer::Game, -1),
             _ => {}
         }
     }

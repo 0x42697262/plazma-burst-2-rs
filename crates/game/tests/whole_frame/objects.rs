@@ -335,6 +335,14 @@ fn projectile_slot<'target>(bullet: &'target mut Projectile, key: &str) -> Optio
     })
 }
 
+/// The `new Object()` with only `io` that a taken grenade leaves in its
+/// gun's slot (frame2.js:41400–41401).
+fn is_plain_gun(recorded: &Value) -> bool {
+    recorded
+        .as_object()
+        .is_some_and(|fields| fields.len() == 1 && fields.contains_key("io"))
+}
+
 /// The vehicles' `nick` (`$оIpl`), which the map loader keeps in the
 /// level's vehicle records and the cursor's tooltip names
 /// (frame2.js:41736): a record per recorded vehicle while each holds a
@@ -825,6 +833,7 @@ pub(crate) fn load_object_global(
                 gun.has_sound = recorded
                     .get("sou")
                     .is_some_and(|sound| !sound.is_null() && !is_undefined(sound));
+                gun.is_plain_object = is_plain_gun(recorded);
             }
         }
         "vehicles" => {
@@ -1045,10 +1054,20 @@ pub(crate) fn dump_object_global(
             )?,
             &world.mens,
         ),
-        "guns" => dump_elements(&mut world.guns, before, after, gun_slot)?,
+        "guns" => {
+            let mut dumped = dump_elements(&mut world.guns, before, after, gun_slot)?;
+            if let Some(elements) = dumped.as_array_mut() {
+                for (gun, element) in world.guns.iter().zip(elements.iter_mut()) {
+                    if gun.is_plain_object {
+                        *element = json!({"io": gun.io});
+                    }
+                }
+            }
+            dumped
+        }
         "vehicles" => {
             let mut dumped = dump_elements(&mut world.vehicles, before, after, vehicle_slot)?;
-            crate::whole_frame::box_debris::dump_box_debris(world, &mut dumped)?;
+            crate::whole_frame::box_debris::dump_box_debris(world, &mut dumped, after)?;
             dumped
         }
         "puls" => {
