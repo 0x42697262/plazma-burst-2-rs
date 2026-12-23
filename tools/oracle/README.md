@@ -96,6 +96,28 @@ directory argument to generate the table without starting Chrome.
 Keep observations under target. This checks the loader, excluding story
 selection, difficulty overrides and progression.
 
+### Playing a campaign level
+
+`PB2_CAMPAIGN_PLAY=1` plays the level instead of reading the inventory:
+
+```sh
+PB2_CAMPAIGN_PLAY=1 node tools/oracle/whole.ts "$PWD/target/c2a-first" 20 full 180 entry c2a
+PB2_CAMPAIGN_PLAY=1 node tools/oracle/whole.ts "$PWD/target/c2a-second" 20 full 180 entry c2a "$PWD/target/c2a-first/entry.pb2trace"
+```
+
+The ticks use the authored-map clock: whole dispatch budgets, each
+followed by a compositor frame. Before this the campaign trace went
+through the real-time c0a path, with 1 to 6 ms budgets and no
+`beginFrame`. Chrome runs with begin-frame control for every map, so
+no animation callback ran, the timer that catches up a late loop had
+been put off to 1000 ms (main.js:1262–1288), and the counter never moved:
+"Clock stalled". A campaign boundary holds only the counter, pointer,
+draw count and clock (boundary.ts `inspectCampaign`); campaign levels
+hold every vehicle kind, which the test-map boundary refuses. Two
+runs of c2a, 180 ticks at 20 FPS, wrote byte-identical traces
+(target/campaign-play-repeat). The game's counter (main.js:114–131)
+expires after 210 ticks, which bounds one trace.
+
 ### Startup repeatability
 
 The final menu click temporarily switches to unrestricted virtual time. The authored

@@ -16,6 +16,20 @@ import type { Request } from "playwright-core";
 
 const map = process.argv[7] && (await authored(process.argv[7]));
 const campaign = map && map.boxes.length === 0;
+/**
+ * PB2_CAMPAIGN_PLAY=1 plays a campaign level and records its trace instead
+ * of the static inventory. Its ticks go through the authored-map clock
+ * (`record` with a map): whole dispatch budgets, each followed by a
+ * compositor frame. Without the map, `record` used the 1 to 6 ms budgets
+ * of the old real-time c0a capture and never called beginFrame; Chrome,
+ * started with --enable-begin-frame-control for every map, then draws no
+ * frame and runs no animation callback. The game loop runs from
+ * requestAnimationFrame (main.js:1278–1292) and from a timer when it is
+ * 75 ms late (1262–1275), which the last animation callback put off to
+ * 1000 ms (1288): virtual time passed the logic deadline by more than
+ * 100 ms and no dispatch ran (target/campaign-clock-probe).
+ */
+const campaignPlay = Boolean(campaign) && process.env.PB2_CAMPAIGN_PLAY === "1";
 let served = false;
 let parsed;
 let repeatability;
@@ -122,7 +136,11 @@ try {
   let readLoad;
   // PB2_LOAD_MAP samples LoadMap itself (load-map.ts) and records no trace.
   const loadMap = map && process.env.PB2_LOAD_MAP === "1" ? await watchLoadMap(session, output) : null;
-  if (map && !loadMap) readLoad = await watchLoad(session, campaign);
+  if (map && !loadMap) {
+    let reader: "test" | "inventory" | "play" = "test";
+    if (campaign) reader = campaignPlay ? "play" : "inventory";
+    readLoad = await watchLoad(session, reader);
+  }
   await resetCoverage(session);
   for (const item of actions) {
     const [horizontal, vertical] = item.split(",").map(Number);
@@ -209,6 +227,7 @@ try {
   if (map) {
     if (!served) throw Error("No test map request");
     if (!campaign) parsed = await verifyParsed(page, map);
+    if (campaignPlay) parsed = { name: map.name, hash: map.hash, campaign: true };
   }
   if (map && process.env.PB2_SCREENSHOT) {
     const dispatches = 61;
@@ -232,7 +251,7 @@ try {
     await writeFile(output + "/original.png", Buffer.from(frame.screenshotData, "base64"), { flag: "wx" });
   } else if (loadMap) {
     await loadMap.finish();
-  } else if (campaign && map && readLoad) {
+  } else if (campaign && map && readLoad && !campaignPlay) {
     await writeFile(output + "/static.json", JSON.stringify({
       name: map.name, hash: map.hash, ...readLoad(),
     }), {flag: "wx"});

@@ -89,15 +89,41 @@ function inspect({ fields, atoms, links }: typeof parameters) {
     },
   };
 }
+/**
+ * The dispatch boundary of a campaign level: the counter, the pointer and
+ * the draw count that the trace projection checks. A campaign level holds
+ * vehicles of every kind and hundreds of atoms, which `inspect` refuses or
+ * copies at length; the whole-frame samples record the world instead.
+ */
+function inspectCampaign() {
+  const view = new DataView(new ArrayBuffer(8));
+  function scalar(value: unknown) {
+    if (typeof value === "number") {
+      view.setFloat64(0, value);
+      return view.getBigUint64(0).toString(16).padStart(16, "0");
+    }
+    if (typeof value === "boolean" || value === null) return value;
+    if (value === undefined) return "absent";
+    throw Error("Unexpected slot type " + typeof value);
+  }
+  return {
+    counter: $e1lOco[2],
+    pointer: [$еT0рTр, $оTО10T, game[$eТоM], game[$рHОМ], $оМMОО].map(scalar),
+    drawCounter: Math.random.count(),
+    clock: [$lАТАH, $MсОТ0, $HсOМe, $ll1lА, $I00le, $cAATе, $MАTOc].map(scalar),
+  };
+}
 const parameters = { fields, atoms, links };
-export async function boundary(page: Page) {
+export async function boundary(page: Page, campaign = false) {
+  if (campaign) return page.evaluate(inspectCampaign);
   return page.evaluate(inspect, parameters);
 }
 
 /** Read the loaded map at the first statement of frame2.js:38276–38280.
  * Only the local observer and its static field table supply the expression.
  */
-export async function watchLoad(session: CDPSession, campaign = false) {
+export async function watchLoad(session: CDPSession, campaign: "test" | "inventory" | "play" = "test") {
+  const reader = { test: inspect, inventory, play: inspectCampaign }[campaign];
   await session.send("Debugger.enable");
   const handlerLine = 38280;
   const point = await session.send("Debugger.setBreakpointByUrl", {
@@ -115,7 +141,7 @@ export async function watchLoad(session: CDPSession, campaign = false) {
       const result = await session.send("Debugger.evaluateOnCallFrame", {
         callFrameId: event.callFrames[0].callFrameId,
         expression:
-          "(" + (campaign ? inventory : inspect).toString() + ")(" + JSON.stringify(parameters) + ")",
+          "(" + reader.toString() + ")(" + JSON.stringify(parameters) + ")",
         returnByValue: true,
       });
       if (result.exceptionDetails || result.result.value?.counter !== 0)
