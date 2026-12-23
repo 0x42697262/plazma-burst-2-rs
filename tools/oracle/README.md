@@ -342,16 +342,22 @@ Results (target/pb2ml-v5):
 | oracle, `inputs` script on the grenade test map, `--save fresh` | 140 | all frames match; 172 input events given, 3 game pointer checks |
 | player, 2026-12-23_13-43-45_c7a (30 FPS LOW, Normal from the save) | 2,511 | START matches (settings, window, canvas, pointer, map hash, random count); frame 1 vertical velocity 0.52 recorded, 0.25 replayed |
 | player, 2026-12-23_13-42-03_c1a (FPS 30, 20, 60, 30; three pauses) | 2,588 | START matches; frame 1 vertical position −177 px recorded, −178 px replayed |
+| player, 2026-12-23_15-52-24_c7a (fresh app, first level of the page) | 2,556 | START matches; frame 1 vertical velocity 0.08 recorded, 0.25 replayed |
 
 The players' recordings diverge on the first tick because of state the
-START chunk does not hold: the local physics step `$I00le` (GSPEED2) and
-the other bodies' `$ll1lА` (GSPEED) are running averages of the frame time
-(frame2.js:5548–5550) that are never reset at a level start, so they carry
-over from every level played earlier in the same page. Both files were
-recorded after other levels in that page: their first frames say step
-1.032 and 1.016, where a page that has played no level has about 0.5. A
-recording replays from START only when its level is the first one played
-since the page loaded, or once the recorder stores those averages.
+START chunk does not hold: the local physics step `$I00le` (GSPEED2), the
+other bodies' `$ll1lА` (GSPEED) and `$cAATе` are running averages of the
+frame time (frame2.js:5535–5550: `$MсОТ0` and `$lАТАH` hold the last two
+`getTimer` reads) that are never reset at a level start. The first two
+files were recorded after other levels in the same page (step 1.032 and
+1.016 at frame 0). The third was the page's first level and still differs:
+step 0.163 recorded, 0.615 replayed, because the level start runs the
+average on ticks before the recorder's first frame, on clock reads that lie
+before frame 0, which the replay does not serve. The oracle's own
+recordings match only at the recording's precision (step 0.5 recorded,
+0.405 or 0.585 replayed at frame 0). For an exact start the START chunk
+needs `$I00le`, `$ll1lА`, `$cAATе`, `$MсОТ0` and `$lАТАH`, or the replay
+must serve the stream from the last menu click on.
 
 With the recorded save the replay reaches the level with page events
 (CDP clicks stall on a menu the page opened with no name prompt), and on

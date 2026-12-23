@@ -40,9 +40,12 @@ A version 3 recording holds the game save, difficulty, settings, window
 and every input event, so the replay needs no flags. Record it this way:
 
 1. Start the app (or reload the game page) so the page has played no
-   level yet: the game's frame-time averages (frame2.js:5548–5550) carry
+   level yet: the game's frame-time averages (frame2.js:5535–5550) carry
    over from every level played before in the same page, and the START
-   chunk does not hold them.
+   chunk does not hold them. Even so a player's recording diverges on the
+   first tick today (tools/oracle/README.md, "Version 3"): the level start
+   updates those averages before the recorder's first frame. The recorder
+   has to store them in START first.
 2. In the main menu, open the console and run `movelog start --replay`
    (the recorder waits for the level start). Close the console.
 3. Choose the level and the difficulty, and play. Pausing, the Esc menu
