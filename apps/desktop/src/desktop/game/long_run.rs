@@ -220,3 +220,14 @@ pub(crate) fn maps() -> Vec<PathBuf> {
     found.extend(tests);
     found
 }
+
+/// Every campaign level, `c0a` to `c41a`, by path.
+pub(crate) fn campaign_maps() -> Vec<PathBuf> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../maps/campaign");
+    (0..CAMPAIGN_LEVELS)
+        .map(|level| root.join(format!("c{level}a.map")))
+        .collect()
+}
+
+/// The campaign's levels (frame2.js:2369).
+const CAMPAIGN_LEVELS: u32 = 42;

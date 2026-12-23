@@ -134,3 +134,32 @@ fn every_map_runs_long() -> Result<(), String> {
     assert!(stops.is_empty(), "{}", stops.join("\n"));
     Ok(())
 }
+
+/// Every campaign level runs the scripted input
+/// ([`crate::desktop::game::long_run`]) for 2,000 ticks; prints each
+/// level's first stop, or its frames. A report, not a check: run with
+/// `cargo test -p pb2_desktop campaign_maps_run_long -- --ignored
+/// --nocapture`.
+#[test]
+#[ignore = "a report of the campaign's first stops, about three minutes"]
+fn campaign_maps_run_long() -> Result<(), String> {
+    use crate::desktop::game::long_run::{Outcome, campaign_maps, run};
+    for path in campaign_maps() {
+        let text = std::fs::read_to_string(&path).map_err(|error| error.to_string())?;
+        let name = path
+            .file_stem()
+            .map(|stem| stem.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        match run(text) {
+            Outcome::Finished {
+                frames,
+                effects,
+                retries,
+            } => eprintln!("{name}: {frames} frames, {effects} effects, {retries} retries"),
+            Outcome::Stopped(tick_index, stop) => {
+                eprintln!("{name}: tick {tick_index}: {stop}");
+            }
+        }
+    }
+    Ok(())
+}

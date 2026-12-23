@@ -140,7 +140,7 @@ impl Runner {
 /// Translated: the runner (actions.js:47–138, 6450–6504) and the cases
 /// [`run_action`] lists. The other cases stop with
 /// [`TriggerEvent::Stopped`] at their first line: actions.js:244–384,
-/// 406–653, 697–714, 741–941, 975–1108, 1140–1214, 1293–1316, 1354–1387,
+/// 406–498, 573–653, 697–714, 741–941, 975–1108, 1140–1214, 1293–1316, 1354–1387,
 /// 1401–2267 and 2272–6449.
 pub fn exec_trigger(game: &mut Game, target: &UseTarget) -> Option<bool> {
     let is_gaming =
@@ -308,7 +308,7 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// of a child module; the `default` traces an unknown type once.
 ///
 /// Translated cases: 0, 1, 2, 18 ([`crate::trigger::doors`]); 3, 4, 6,
-/// 23, 29, 32, 33, 48 ([`crate::trigger::characters`]); 5, 39, 40, 45
+/// 14, 23, 29, 32, 33, 48 ([`crate::trigger::characters`]); 5, 39, 40, 45
 /// ([`crate::trigger::settings`]); 19, 20, 21, 22, 25, 26, 27, 44, 46
 /// 99 ([`crate::trigger::switches`]); 35, 36, 37, 38
 /// ([`crate::trigger::pushers`]); 9, 42, 43
@@ -330,6 +330,7 @@ fn run_action(game: &mut Game, runner: &mut Runner, action: Action, kind: f64) -
         6 => characters::damage_in_region(game, action),
         8 | 17 => switches::convert_targets(game, action, case),
         9 => messages::fail_mission(game, action),
+        14 => characters::teleport(game, action),
         18 => doors::center_region(game, action),
         19 => switches::disable_trigger(game, action),
         20 => switches::enable_trigger(game, action),

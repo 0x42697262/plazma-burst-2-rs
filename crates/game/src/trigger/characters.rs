@@ -1,7 +1,7 @@
 //! Actions on characters and vehicles: health, damage in a region,
 //! hunting, bot actions and teams.
 use crate::atom::{element, slot};
-use crate::contact::{Event, Hit, Player, State};
+use crate::contact::{Event, Hit, Player, State, Subject};
 use crate::last_shot_by_gun::LastShotByGun;
 use crate::region::Region;
 use crate::trigger::target::{Side, TargetValue, parse_integer};
@@ -286,6 +286,119 @@ pub(crate) fn scale_health(game: &mut Game, action: Action) -> Result<(), Stop> 
     if !target.dead {
         target.hea *= second.to_number() / 100.0;
         target.hmax *= second.to_number() / 100.0;
+    }
+    Ok(())
+}
+
+/// `death_cam` when no character is followed.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:538–538
+const NO_DEATH_CAM: f64 = -1.0;
+
+/// The height of a fallen character's toe above where it lands.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:530–530
+const TOE_HEIGHT: f64 = 40.0;
+
+/// The share of its speed and stability a teleported character keeps in
+/// single player.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:559–568
+const KEPT: f64 = 0.9;
+
+/// The share of 1 a teleported character's speed and stability take in
+/// single player.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:566–568
+const EASED: f64 = 0.1;
+
+/// Case 14: character A, alive, moves to the middle of region B (in
+/// single player standing on it: its crouch height is added), with every
+/// atom it owns, by the globals `u` and `v`; the local player's camera
+/// follows. In single player its speed and stability ease toward 1. The
+/// global `mcc` holds it and `i4` is the atom loop's index.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:499–572
+#[expect(clippy::float_cmp, reason = "The original compares exactly")]
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub(crate) fn teleport(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let is_single_player = !game.state.mp_mode && !game.state.force_custom_map;
+    let first = parse_integer(game.level, action, Side::First, 504)?;
+    let second = parse_integer(game.level, action, Side::Second, 505)?;
+    if !character(game, &first, 508)?.io {
+        return Ok(());
+    }
+    let at = first.slot().ok_or(Stop::Thrown(511))?;
+    game.state.mcc = Some(Subject::Character(at));
+    let moved = character(game, &first, 512)?;
+    if moved.hea > 0.0 {
+        let place = region(game, &second, 514)?;
+        let target_horizontal = place.position_horizontal + place.width / 2.0;
+        let mut target_vertical = place.position_vertical + place.height / 2.0;
+        if is_single_player {
+            target_vertical += 0.0 + moved.sit * game.state.sitmax * moved.scale;
+        }
+        if moved.stability > 0.0 {
+            game.state.horizontal_contact = target_horizontal - moved.position_horizontal;
+            game.state.vertical_contact = target_vertical - moved.position_vertical;
+        } else {
+            let toe_horizontal = element(&game.world.atoms.ax, moved.b_toe).unwrap_or(f64::NAN);
+            let toe_vertical = element(&game.world.atoms.ay, moved.b_toe).unwrap_or(f64::NAN);
+            game.state.horizontal_contact = target_horizontal - toe_horizontal;
+            game.state.vertical_contact = target_vertical - TOE_HEIGHT * moved.scale - toe_vertical;
+        }
+        let target = character_mut(game, &first, 533)?;
+        target.position_horizontal = target_horizontal;
+        target.position_vertical = target_vertical;
+        if first.to_number() == game.state.mp_myid {
+            if game.state.death_cam != NO_DEATH_CAM || !game.state.mp_spectator {
+                game.state.game_horizontal += game.state.horizontal_contact;
+                game.state.game_vertical += game.state.vertical_contact;
+                game.events.push(Event::ClearViewInterpolation);
+            }
+        }
+        move_owned_atoms(game, first.to_number(), is_single_player)?;
+        if is_single_player {
+            let target = character_mut(game, &first, 566)?;
+            target.tox = target.tox * KEPT + 1.0 * EASED;
+            target.toy = target.toy * KEPT + 1.0 * EASED;
+            target.stability = target.stability * KEPT + 1.0 * EASED;
+        }
+    }
+    Ok(())
+}
+
+/// Each atom whose owner is `owner` moves by `u` and `v`, its last
+/// position too; in single player its speed keeps 0.9. The loop index is
+/// the global `i4`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:548–562
+#[expect(
+    clippy::float_cmp,
+    reason = "The original compares loosely, as numbers"
+)]
+fn move_owned_atoms(game: &mut Game, owner: f64, is_single_player: bool) -> Result<(), Stop> {
+    let (horizontal, vertical) = (game.state.horizontal_contact, game.state.vertical_contact);
+    game.state.i4 = 0.0;
+    while game.state.i4 < game.state.atotal {
+        let atom = game.state.i4;
+        if element(&game.world.atoms.aof, atom).unwrap_or(f64::NAN) == owner {
+            let at = slot(atom).ok_or(Stop::Untranslated(551))?;
+            let atoms = &mut game.world.atoms;
+            for (list, offset) in [
+                (&mut atoms.ax, horizontal),
+                (&mut atoms.ay, vertical),
+                (&mut atoms.lax, horizontal),
+                (&mut atoms.lay, vertical),
+            ] {
+                *list.get_mut(at).ok_or(Stop::Untranslated(551))? += offset;
+            }
+            if is_single_player {
+                *atoms.atox.get_mut(at).ok_or(Stop::Untranslated(559))? *= KEPT;
+                *atoms.atoy.get_mut(at).ok_or(Stop::Untranslated(560))? *= KEPT;
+            }
+        }
+        game.state.i4 += 1.0;
     }
     Ok(())
 }
