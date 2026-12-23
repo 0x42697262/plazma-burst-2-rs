@@ -35,6 +35,13 @@ let parsed;
 let repeatability;
 let anchor;
 const BOOT_RETRY_STATUS = 75;
+/**
+ * The longest campaign trace: 30 minutes at 20 FPS. Traces of the test
+ * maps keep their 180 ticks; campaign play counts past the 210 ticks of
+ * the game's performance counter (see `Math.random.dispatches` in
+ * sample.ts).
+ */
+const CAMPAIGN_TICK_LIMIT = 36000;
 const scene = process.argv[6] ?? "entry";
 if (!scenarios.includes(scene)) throw Error("Unknown scene");
 const output = process.argv[2];
@@ -47,7 +54,7 @@ if (
   !rate ||
   !Number.isInteger(count) ||
   count < 1 ||
-  count > 180
+  count > (campaignPlay ? CAMPAIGN_TICK_LIMIT : 180)
 )
   throw Error("Invalid settings");
 let complete = false;
@@ -205,7 +212,7 @@ try {
   if (map && !campaign) policy = "pauseIfNetworkFetchesPending";
   const ready = ({ players, local, vehicle, standing, scene }) => {
     const player = globalThis[players]?.[globalThis[local]];
-    if (currentLabel !== "gaming" || !player || !$e1lOco?.[2]) return false;
+    if (currentLabel !== "gaming" || !player || !Math.random.dispatches()) return false;
     if (scene === "entry") return true;
     return player[vehicle] === -1 && (scene === "fall" || player[standing]);
   };
@@ -235,7 +242,7 @@ try {
     for (let index = 1; index <= dispatches; index++) {
       if (index > 1) await delay(Math.ceil(1000 / rates[rate - 1]));
       const current = await page.evaluate(
-        (delta) => ({ tick: $e1lOco[2], elapsed: globalThis[delta] }),
+        (delta) => ({ tick: Math.random.dispatches(), elapsed: globalThis[delta] }),
         identifier("fps_delta"),
       );
       if (current.tick !== index || !Number.isInteger(current.elapsed))
@@ -245,7 +252,7 @@ try {
     const frame = await session.send("HeadlessExperimental.beginFrame", {
       screenshot: { format: "png" },
     });
-    if (await page.evaluate(() => $e1lOco[2]) !== dispatches)
+    if (await page.evaluate(() => Math.random.dispatches()) !== dispatches)
       throw Error("Screenshot advanced logic");
     await writeFile(output + "/elapsed.txt", elapsed.join("\n"), { flag: "wx" });
     await writeFile(output + "/original.png", Buffer.from(frame.screenshotData, "base64"), { flag: "wx" });

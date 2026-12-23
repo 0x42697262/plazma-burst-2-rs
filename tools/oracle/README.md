@@ -38,9 +38,16 @@ local name, choose settings, then level 1 on Normal. Startup uses real time.
 After capsule exit, fall starts immediately and the other movement sequences
 wait for contact. The entry probe starts in the capsule. CDP virtual time
 then advances in small budgets. Record measured milliseconds separately.
-The game's own counter (main.js:100,114–131) increments after ENTER_FRAME
-and expires after roughly 210 ticks. Reject a missing or skipped counter.
-Never extend the counter. The only method wrapped is Math.random. The
+The game's own counter `$e1lOco[2]` (main.js:100,114–131) increments
+after ENTER_FRAME. It measures frame times for a performance report:
+once it and the render count (main.js:850–856) pass 210, the game sends
+the report and sets the counter to null (main.js:122–135); nothing else
+reads it, so the real game plays on. The observer's tick count,
+`Math.random.dispatches()` (sample.ts), is that counter while it exists
+and then continues from the game's dispatch log `$оОOрpp`, which keeps
+`[t2, dt]` of every dispatch for one second (main.js:105–110). Reject a
+missing or skipped count, and a read more than a second after the last.
+Never extend or reset the counter. The only method wrapped is Math.random. The
 wrapper calls the original once, keeps its result and immediate stack frame,
 and returns the unchanged value. A bounded queue lives on the wrapper.
 No game functions or global bindings are installed by the observer.
@@ -115,8 +122,11 @@ been put off to 1000 ms (main.js:1262–1288), and the counter never moved:
 draw count and clock (boundary.ts `inspectCampaign`); campaign levels
 hold every vehicle kind, which the test-map boundary refuses. Two
 runs of c2a, 180 ticks at 20 FPS, wrote byte-identical traces
-(target/campaign-play-repeat). The game's counter (main.js:114–131)
-expires after 210 ticks, which bounds one trace.
+(target/campaign-play-repeat). Past the game's 210-tick
+counter the count continues from the dispatch log: two runs of c2a, 400
+ticks, wrote byte-identical traces whose first 180 ticks equal the
+earlier 180-tick ones (target/c2a-long-first, target/c2a-long-second).
+A campaign trace may hold up to 36000 ticks.
 
 ### Sampling the trigger runner
 

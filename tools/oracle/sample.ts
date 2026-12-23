@@ -43,6 +43,7 @@ export async function observe(page: Page) {
     const records: { value: number; stack: string }[] = [];
     const limit = 200000;
     let drawCounter = 0;
+    let tally: { counter: number; last: number; seen: number } | undefined;
     Math.random = Object.assign(
       function random() {
         const value = original();
@@ -70,6 +71,37 @@ export async function observe(page: Page) {
             throw Error("Random observation overflow");
           return records.splice(0);
         },
+        /**
+         * The logic dispatches of the level so far. The game's counter
+         * `$e1lOco[2]` (main.js:114–131) counts them for a performance
+         * report and is set to null once 210 logic and 210 render frames
+         * are counted (main.js:122–135); nothing else reads it. While it
+         * exists it is the count. After, every dispatch still logs
+         * `[t2, dt]` in `$оОOрpp` and sets `$срlАop` to t2 (main.js:105–110),
+         * keeping one second, and the entries newer than the last read
+         * continue the count. A read must come within that second.
+         */
+        dispatches() {
+          const log: [number, number][] = $оОOрpp;
+          const last: number = $срlАop;
+          const atLast = log.filter(([time]) => time === last).length;
+          if ($e1lOco) {
+            tally = { counter: $e1lOco[2], last, seen: atLast };
+            return tally.counter;
+          }
+          if (!tally) return undefined;
+          if (currentLabel !== "gaming" || !system_non_stop)
+            throw Error("Dispatch count outside play");
+          const previous = tally.last;
+          const kept = log.filter(([time]) => time === previous).length;
+          if (log.length === 0 || log[0][0] > previous)
+            throw Error("Dispatch log lost");
+          const added =
+            log.filter(([time]) => time > previous).length +
+            Math.max(0, kept - tally.seen);
+          tally = { counter: tally.counter + added, last, seen: atLast };
+          return tally.counter;
+        },
       },
     );
   });
@@ -80,7 +112,7 @@ export async function readState(page: Page) {
     ({ keys, atoms }) => {
       const get = (name: string) => globalThis[keys[name]];
       const player = get("mens")[get("MP_myid")];
-      const counter = $e1lOco?.[2];
+      const counter = Math.random.dispatches();
       if (currentLabel !== "gaming" || !player || !Number.isInteger(counter))
         throw Error(
           "No game tick counter " +

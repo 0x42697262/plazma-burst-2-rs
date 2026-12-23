@@ -60,7 +60,7 @@ function inspect({ fields, atoms, links }: typeof parameters) {
     );
   }
   return {
-    counter: $e1lOco[2],
+    counter: Math.random.dispatches(),
     pointer: [$еT0рTр, $оTО10T, game[$eТоM], game[$рHОМ], $оМMОО].map(scalar),
     drawCounter: Math.random.count(),
     player: scalars(player),
@@ -107,7 +107,7 @@ function inspectCampaign() {
     throw Error("Unexpected slot type " + typeof value);
   }
   return {
-    counter: $e1lOco[2],
+    counter: Math.random.dispatches(),
     pointer: [$еT0рTр, $оTО10T, game[$eТоM], game[$рHОМ], $оМMОО].map(scalar),
     drawCounter: Math.random.count(),
     clock: [$lАТАH, $MсОТ0, $HсOМe, $ll1lА, $I00le, $cAATе, $MАTOc].map(scalar),
@@ -172,7 +172,7 @@ function inventory({ fields }: typeof parameters) {
   const parsed = new $сАеMО($MTep + root.$НМcрТр + $TOАТ);
   const kinds = parsed.children().map((element) => element.$1leНАo);
   return {
-    counter: $e1lOco[2],
+    counter: Math.random.dispatches(),
     kinds,
     spawn: [player.x, player.y, player.tox, player.toy],
     boxes: Array.from({ length: $T0МММ }, (unused, index) => [
