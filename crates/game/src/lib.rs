@@ -203,6 +203,9 @@ pub mod wave_damage;
 pub mod trigger;
 
 #[cfg(feature = "physics")]
+pub mod character_scale;
+
+#[cfg(feature = "physics")]
 pub mod flow;
 
 #[cfg(feature = "physics")]

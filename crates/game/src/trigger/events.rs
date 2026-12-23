@@ -46,6 +46,14 @@ pub enum TriggerEvent {
     /// local player's projectile ran this door `onshot` trigger in a
     /// match, with this power times 100.
     SendDoorTrigger(f64, f64),
+    /// `trace(text)` (actions.js:805, 813): debug output.
+    DebugText(&'static str),
+    /// `game.addChildAt(new player,game.numChildren)` and `no_mouse` of
+    /// it (actions.js:752–753): the clip of a copied character.
+    NewCharacterClip,
+    /// `copy.gui.txt1.text=source.gui.txt1.text` (actions.js:839): the
+    /// copy at this player index shows the label of this one.
+    CopyLabel(f64, f64),
     /// `$TОIAM(name)` (frame2.js:43689–43716): the voice line of this
     /// sound name, with `nonmute`.
     Voice(String),

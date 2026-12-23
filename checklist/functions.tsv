@@ -610,7 +610,7 @@ game/scripts/frame2.js	7081	0	7088	$рНсоО	force_atom_sleep	names/map.jsonl 
 game/scripts/frame2.js	7089	0	7126	$oОI10	dispose_atom	names/map.jsonl automatic	crates/game/src/atom_life.rs::dispose_atom				branch only: disposing_atom (frame2.js:7115, 7123) is written and never read
 game/scripts/frame2.js	7128	0	7190	$0pHАс	connect	names/map.jsonl automatic	crates/game/src/constraint.rs::connect		replay_connect (6 snapshots)		branch only: the search for a removed slot (frame2.js:7131-7134) runs while cr_i4 differs from chtotal, which it equals at the start, so its body never runs
 game/scripts/frame2.js	7191	0	7209	$loсАТ	re_connect	names/map.jsonl automatic	crates/game/src/reconnect.rs::re_connect		replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), 48 constraints joined anew		
-game/scripts/frame2.js	7210	0	7257	$ТTTTH	set_player_scale	names/map.jsonl automatic					
+game/scripts/frame2.js	7210	0	7257	$ТTTTH	set_player_scale	names/map.jsonl automatic	crates/game/src/character_scale.rs::set_player_scale				
 game/scripts/frame2.js	7259	0	7262	$MОTHА	random_element	names/map.jsonl manual	crates/game/src/physics.rs::random_element				
 game/scripts/frame2.js	7283	0	8238	$cНе0I	create_player	names/map.jsonl manual	crates/game/src/map_load/create_player.rs::create_player		replay_load_map (28 maps at frame2.js:12664: every character property, atom and constraint, through load_map)		branch only: the health accessor in the else of if(1) (frame2.js:7324-7351), the io accessor under if(false) (7630-7650) and TrackNaNProperty under $p1TоА (7704-7710), a let never set true
 game/scripts/frame2.js	7328	0	7331								

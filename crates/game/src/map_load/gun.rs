@@ -97,7 +97,7 @@ pub struct GunRecord {
 /// The object `params` of `make_gun_by_class`: the properties it reads,
 /// `None` for one that is `undefined`.
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct GunParams {
+pub struct GunParams {
     /// `x`.
     pub position_horizontal: f64,
     /// `y`.
