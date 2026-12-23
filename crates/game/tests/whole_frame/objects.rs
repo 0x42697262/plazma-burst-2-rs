@@ -27,7 +27,7 @@ type Modeled<Item> = for<'target> fn(&'target mut Item, &str) -> Option<Slot<'ta
 #[expect(clippy::too_many_lines, reason = "One arm per property")]
 fn player_slot<'target>(player: &'target mut Player, key: &str) -> Option<Slot<'target>> {
     Some(match key {
-        "visible" => Slot::Flag(&mut player.visible),
+        "visible" | "_visible" => Slot::Flag(&mut player.visible),
         "dead" => Slot::Flag(&mut player.dead),
         "alpha" => Slot::Number(&mut player.alpha),
         "b_toe" => Slot::Number(&mut player.b_toe),
@@ -258,6 +258,35 @@ fn vehicle_slot<'target>(vehicle: &'target mut Vehicle, key: &str) -> Option<Slo
         "hea" => Slot::Number(&mut vehicle.hea),
         "position_horizontal" => Slot::Number(&mut vehicle.position_horizontal),
         "position_vertical" => Slot::Number(&mut vehicle.position_vertical),
+        "b_lt" => Slot::MaybeNumber(&mut vehicle.corners[0]),
+        "b_rt" => Slot::MaybeNumber(&mut vehicle.corners[1]),
+        "b_lb" => Slot::MaybeNumber(&mut vehicle.corners[2]),
+        "b_rb" => Slot::MaybeNumber(&mut vehicle.corners[3]),
+        "b_lt2" => Slot::Number(&mut vehicle.corners2[0]),
+        "b_rt2" => Slot::Number(&mut vehicle.corners2[1]),
+        "b_lb2" => Slot::Number(&mut vehicle.corners2[2]),
+        "b_rb2" => Slot::Number(&mut vehicle.corners2[3]),
+        "ch_t0" => Slot::Number(&mut vehicle.ch_t[0]),
+        "ch_t1" => Slot::Number(&mut vehicle.ch_t[1]),
+        "ch_t2" => Slot::Number(&mut vehicle.ch_t[2]),
+        "ch_t3" => Slot::Number(&mut vehicle.ch_t[3]),
+        "ch_t4" => Slot::Number(&mut vehicle.ch_t[4]),
+        "ch_t5" => Slot::Number(&mut vehicle.ch_t[5]),
+        "ch_t6" => Slot::Number(&mut vehicle.ch_t[6]),
+        "ch_t7" => Slot::Number(&mut vehicle.ch_t[7]),
+        "ch_cross" => Slot::Number(&mut vehicle.ch_cross),
+        "ch_leg1upper" => Slot::Number(&mut vehicle.ch_legs[0]),
+        "ch_leg1lower" => Slot::Number(&mut vehicle.ch_legs[1]),
+        "ch_leg2upper" => Slot::Number(&mut vehicle.ch_legs[2]),
+        "ch_leg2lower" => Slot::Number(&mut vehicle.ch_legs[3]),
+        "b_c0" => Slot::Number(&mut vehicle.rope_atoms[0]),
+        "b_c4" => Slot::Number(&mut vehicle.rope_atoms[1]),
+        "b_c5" => Slot::Number(&mut vehicle.rope_atoms[2]),
+        "b_c6" => Slot::Number(&mut vehicle.rope_atoms[3]),
+        "b_c7" => Slot::Number(&mut vehicle.rope_atoms[4]),
+        "b_c8" => Slot::Number(&mut vehicle.rope_atoms[5]),
+        "b_c9" => Slot::Number(&mut vehicle.rope_atoms[6]),
+        "$ОI0eOО" => Slot::Number(&mut vehicle.grab_position),
         _ => return None,
     })
 }
@@ -265,7 +294,7 @@ fn vehicle_slot<'target>(vehicle: &'target mut Vehicle, key: &str) -> Option<Slo
 /// The modeled properties of a projectile.
 fn projectile_slot<'target>(bullet: &'target mut Projectile, key: &str) -> Option<Slot<'target>> {
     Some(match key {
-        "visible" => Slot::Flag(&mut bullet.visible),
+        "visible" | "_visible" => Slot::Flag(&mut bullet.visible),
         "dead" => Slot::Flag(&mut bullet.dead),
         "master" => Slot::Number(&mut bullet.master),
         "rotation" => Slot::Number(&mut bullet.rotation),
@@ -298,8 +327,30 @@ fn projectile_slot<'target>(bullet: &'target mut Projectile, key: &str) -> Optio
         "source" => Slot::Number(&mut bullet.thisis),
         "spx" => Slot::Number(&mut bullet.spx),
         "spy" => Slot::Number(&mut bullet.spy),
+        "lx" => Slot::Script(&mut bullet.flight.lx),
+        "ly" => Slot::Script(&mut bullet.flight.ly),
+        "$0ТТHеl" => Slot::Number(&mut bullet.ignore_checked_horizontal),
+        "$сelMеH" => Slot::Number(&mut bullet.ignore_checked_vertical),
         _ => return None,
     })
+}
+
+/// The vehicles' `nick` (`$оIpl`), which the map loader keeps in the
+/// level's vehicle records and the cursor's tooltip names
+/// (frame2.js:41736): a record per recorded vehicle while each holds a
+/// text, else none, as before the loader ran.
+fn vehicle_names(value: &Value) -> ReplayResult<Vec<pb2_game::map_load::level::VehicleRecord>> {
+    let mut records = Vec::new();
+    for recorded in value.as_array().ok_or("vehicles")? {
+        let Some(nickname) = recorded.get("nickname").and_then(Value::as_str) else {
+            return Ok(Vec::new());
+        };
+        records.push(pb2_game::map_load::level::VehicleRecord {
+            nickname: nickname.to_owned(),
+            ..pb2_game::map_load::level::VehicleRecord::default()
+        });
+    }
+    Ok(records)
 }
 
 /// An element's modeled properties loaded from its recorded object.
@@ -776,8 +827,16 @@ pub(crate) fn load_object_global(
                     .is_some_and(|sound| !sound.is_null() && !is_undefined(sound));
             }
         }
-        "vehicles" => world.vehicles = load_elements(value, vehicle_slot)?,
-        "puls" => world.puls = load_optional_elements(value, projectile_slot)?,
+        "vehicles" => {
+            world.vehicles = load_elements(value, vehicle_slot)?;
+            crate::whole_frame::riders::load_riders(world, value)?;
+            crate::whole_frame::box_debris::load_box_debris(world, value)?;
+            game.level.vehicles = vehicle_names(value)?;
+        }
+        "puls" => {
+            world.puls = load_optional_elements(value, projectile_slot)?;
+            crate::whole_frame::ignored::load_ignored(&mut world.puls, value)?;
+        }
         "barrels" => crate::whole_frame::barrels::load_barrels(world, value)?,
         "doors" => crate::whole_frame::doors::load_doors(game, value)?,
         "regions" => crate::whole_frame::doors::load_regions(game, value)?,
@@ -987,8 +1046,17 @@ pub(crate) fn dump_object_global(
             &world.mens,
         ),
         "guns" => dump_elements(&mut world.guns, before, after, gun_slot)?,
-        "vehicles" => dump_elements(&mut world.vehicles, before, after, vehicle_slot)?,
-        "puls" => dump_optional_elements(&mut world.puls, before, after, projectile_slot)?,
+        "vehicles" => {
+            let mut dumped = dump_elements(&mut world.vehicles, before, after, vehicle_slot)?;
+            crate::whole_frame::box_debris::dump_box_debris(world, &mut dumped)?;
+            dumped
+        }
+        "puls" => {
+            let mut dumped =
+                dump_optional_elements(&mut world.puls, before, after, projectile_slot)?;
+            crate::whole_frame::ignored::dump_ignored(&world.puls, &mut dumped, after);
+            dumped
+        }
         "barrels" => crate::whole_frame::barrels::dump_barrels(world, before, after)?,
         "doors" => crate::whole_frame::doors::dump_doors(game, before, after)?,
         "regions" => crate::whole_frame::doors::dump_regions(game, before, after, events)?,

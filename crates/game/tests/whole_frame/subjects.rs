@@ -2,8 +2,8 @@
 //! of `mens`, `guns`, `barrels` or `vehicles`, which the sample records
 //! as a copy of that element. The element is found by its recorded
 //! copy before the frame; after it, the global is the dump of the element
-//! [`State::mc`] or [`State::mc2`] names. `globalThis.mc` is the
-//! same object. The entries of `temp_keep_dmg_belows` and
+//! [`State::mc`] or [`State::mc2`] names. `globalThis.mc` and `root.mc`
+//! are the same object. The entries of `temp_keep_dmg_belows` and
 //! `temp_ignore_gun_pick` hold a character or a gun in `mc` the same way.
 
 use pb2_game::contact::{State, Subject};
@@ -13,6 +13,10 @@ use serde_json::{Map, Value};
 /// The lists a subject can be an element of, with the recorded name of
 /// each.
 const LISTS: [&str; 4] = ["mens", "guns", "barrels", "vehicles"];
+
+/// The lens flares' list, `flare` (`$Alcсe`), whose loop leaves `mc` at
+/// its last flare (frame2.js:41204).
+const FLARES: &str = "flare";
 
 /// The element of `input` whose recorded copy is `value`.
 fn find_subject(input: &Map<String, Value>, value: &Value) -> Option<Subject> {
@@ -48,7 +52,10 @@ pub(crate) fn load_mc(state: &mut State, input: &Map<String, Value>, value: &Val
         Some(Subject::Gun(position)) => ClipRef::Gun(position),
         Some(Subject::Vehicle(position)) => ClipRef::Vehicle(position),
         Some(Subject::Barrel(position)) => ClipRef::Barrel(position),
-        None => return false,
+        None => match position_in(input, FLARES, value) {
+            Some(position) => ClipRef::Flare(position),
+            None => return false,
+        },
     };
     true
 }
@@ -77,10 +84,15 @@ pub(crate) fn apply_subjects(state: &State, actual: &mut Value) {
         return;
     };
     let mc = match state.mc {
-        ClipRef::Character(position) => Some(Subject::Character(position)),
-        ClipRef::Gun(position) => Some(Subject::Gun(position)),
-        ClipRef::Vehicle(position) => Some(Subject::Vehicle(position)),
-        ClipRef::Barrel(position) => Some(Subject::Barrel(position)),
+        ClipRef::Character(position) => element_of(fields, Subject::Character(position)),
+        ClipRef::Gun(position) => element_of(fields, Subject::Gun(position)),
+        ClipRef::Vehicle(position) => element_of(fields, Subject::Vehicle(position)),
+        ClipRef::Barrel(position) => element_of(fields, Subject::Barrel(position)),
+        ClipRef::Flare(position) => fields
+            .get(FLARES)
+            .and_then(Value::as_array)
+            .and_then(|flares| flares.get(position))
+            .cloned(),
         ClipRef::Undefined
         | ClipRef::Null
         | ClipRef::Door(_)
@@ -88,19 +100,20 @@ pub(crate) fn apply_subjects(state: &State, actual: &mut Value) {
         | ClipRef::BackgroundSprite(_)
         | ClipRef::Region(_)
         | ClipRef::WaterClip(_)
-        | ClipRef::Decor(_)
-        | ClipRef::Flare(_) => None,
+        | ClipRef::Decor(_) => None,
     };
-    if let Some(element) = mc.and_then(|subject| element_of(fields, subject)) {
+    if let Some(element) = mc {
         if fields.contains_key("mc") {
             fields.insert("mc".to_owned(), element.clone());
         }
-        let global = fields
-            .get_mut("globalThis")
-            .and_then(Value::as_object_mut)
-            .filter(|global| global.contains_key("mc"));
-        if let Some(global) = global {
-            global.insert("mc".to_owned(), element);
+        for holder in ["globalThis", "root"] {
+            let global = fields
+                .get_mut(holder)
+                .and_then(Value::as_object_mut)
+                .filter(|global| global.contains_key("mc"));
+            if let Some(global) = global {
+                global.insert("mc".to_owned(), element.clone());
+            }
         }
     }
     let mc2 = state

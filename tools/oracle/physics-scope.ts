@@ -190,7 +190,13 @@ const scopes = {
     // reads the properties the frame's callees name: record them too.
     propertiesOf: { "actions.js:47": [38276] },
     extraProperties: {
-      38276: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties],
+      // The SoundTransform fields: the master volume `vol` scales the
+      // gravitator's hum (frame2.js:43260–43263), which a played save
+      // can set to 0 (since the input-script captures).
+      // The kind and target index of a projectile's ignored targets
+      // (frame2.js:31528), which the closures $AМ1clр and $сOо01Т name.
+      38276: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties, ...soundTransformFields,
+        "$T1c1lT", "$0AАеeA"],
       "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
         ...debrisProperties, "atoms"],
     },

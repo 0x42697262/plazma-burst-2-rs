@@ -3,6 +3,7 @@
 //! writes it, and it is checked against that event where the event
 //! carries the value.
 
+use pb2_game::bullet_logic::events::BulletEvent;
 use pb2_game::contact::{Event, Events};
 use pb2_game::effect::EffectClass;
 use pb2_game::limb_bone::{LimbBones, Placement};
@@ -72,6 +73,17 @@ pub(crate) fn apply_display(
             }
             Event::BarrelFrame(barrel, frame, _) => show_barrel_frame(actual, barrel, frame),
             Event::VehicleVisible(vehicle, shown) => show_vehicle(actual, vehicle, shown),
+            Event::HideProjectileClip(bullet) => set_projectile_alpha(actual, bullet, 0.0),
+            Event::Bullet(BulletEvent::HideFlare(flare)) => hide_flare(actual, flare),
+            Event::PlaceCapsuleCaps(vehicle, ref caps) => place_caps(actual, vehicle, caps),
+            Event::UpdateWeps => take_expected(actual, expected, WEAPON_BAR),
+            Event::UpdateVehicleHealthBar(vehicle, health, most, gspeed) => {
+                update_vehicle_health_bar(actual, vehicle, (health, most), gspeed);
+            }
+            Event::VehicleHealthShown(shown) => show_vehicle_health(actual, shown),
+            Event::Bullet(BulletEvent::ShowClip(bullet)) => {
+                set_projectile_alpha(actual, bullet, 1.0);
+            }
             Event::ChatLineText(line, ref text) => show_chat_text(actual, line, text),
             Event::LastError(text) => {
                 if let Some(fields) = actual.as_object_mut() {
@@ -177,6 +189,146 @@ fn place_clip(fields: &mut Map<String, Value>, limb: &str, part: &str, placement
 fn turn_clip(fields: &mut Map<String, Value>, limb: &str, part: &str, rotation: f64) {
     if let Some(clip) = limb_clip(fields, limb, part) {
         clip.insert("rotation".to_owned(), hex(rotation));
+    }
+}
+
+/// `puls[i].alpha` of a projectile's clip: 0 when a shot makes it
+/// (frame2.js:31756), 1 at its first step (28749–28750).
+fn set_projectile_alpha(actual: &mut Value, bullet: f64, alpha: f64) {
+    let fields = pb2_game::atom::slot(bullet)
+        .and_then(|position| actual.get_mut("puls")?.get_mut(position))
+        .and_then(Value::as_object_mut);
+    if let Some(fields) = fields
+        && fields.contains_key("alpha")
+    {
+        fields.insert("alpha".to_owned(), hex(alpha));
+    }
+}
+
+/// The weapon bar `$e1eoО`, which the display part of `update_weps`
+/// redraws (frame2.js:4953–5125): its clips, their frames and texts, and
+/// its height (5121–5124); display only, so it takes its recorded value.
+const WEAPON_BAR: &str = "$e1eoО";
+
+/// The recorded value after the frame of a display global the frame's
+/// event redraws.
+fn take_expected(actual: &mut Value, expected: &Value, key: &str) {
+    let wanted = expected.get(key).cloned();
+    if let (Some(fields), Some(wanted)) = (actual.as_object_mut(), wanted) {
+        fields.insert(key.to_owned(), wanted);
+    }
+}
+
+/// The bar's place above its vehicle, and the fade of an empty bar per
+/// `gspeed` (frame2.js:40476–40495).
+const VEHICLE_BAR: (f64, f64, f64) = (0.0, -150.0, 0.1);
+
+/// A vehicle's health bar `gui` (frame2.js:40476–40495): while shown it
+/// sits above the vehicle and its fill `h.scaleX` is the share of health;
+/// at no health it empties and fades by 0.1 times `gspeed`, then hides.
+fn update_vehicle_health_bar(
+    actual: &mut Value,
+    vehicle: f64,
+    (health, most): (f64, f64),
+    gspeed: f64,
+) {
+    let bar = pb2_game::atom::slot(vehicle)
+        .and_then(|position| {
+            actual
+                .get_mut("vehicles")?
+                .get_mut(position)?
+                .get_mut("gui")
+        })
+        .and_then(Value::as_object_mut);
+    let Some(bar) = bar else {
+        return;
+    };
+    if bar.get("visible").and_then(Value::as_bool) != Some(true) {
+        return;
+    }
+    let (horizontal, vertical, fade) = VEHICLE_BAR;
+    for (key, value) in [
+        ("position_horizontal", horizontal),
+        ("position_vertical", vertical),
+    ] {
+        if bar.contains_key(key) {
+            bar.insert(key.to_owned(), hex(value));
+        }
+    }
+    let alpha = bar
+        .get("alpha")
+        .and_then(Value::as_str)
+        .and_then(|text| u64::from_str_radix(text, 16).ok())
+        .map(f64::from_bits);
+    let fill = if health > 0.0 {
+        Some(health / most)
+    } else {
+        match alpha {
+            Some(alpha) if alpha > 0.0 => {
+                bar.insert("alpha".to_owned(), hex(alpha - fade * gspeed));
+                Some(0.0)
+            }
+            _ => {
+                for key in ["visible", "_visible"] {
+                    if bar.contains_key(key) {
+                        bar.insert(key.to_owned(), Value::Bool(false));
+                    }
+                }
+                None
+            }
+        }
+    };
+    if let Some(fill) = fill
+        && let Some(filled) = bar.get_mut("h").and_then(Value::as_object_mut)
+        && filled.contains_key("scale_x")
+    {
+        filled.insert("scale_x".to_owned(), hex(fill));
+    }
+}
+
+/// `vehhp.visible` (frame2.js:14769, 14800), recorded as `visible` and
+/// `_visible`.
+fn show_vehicle_health(actual: &mut Value, shown: bool) {
+    let Some(fields) = actual.get_mut("vehhp").and_then(Value::as_object_mut) else {
+        return;
+    };
+    for key in ["visible", "_visible"] {
+        if fields.contains_key(key) {
+            fields.insert(key.to_owned(), Value::Bool(shown));
+        }
+    }
+}
+
+/// The capsule's cap clips, in the order [`Event::PlaceCapsuleCaps`]
+/// gives them (frame2.js:39477–39495).
+const CAPSULE_CAPS: [&str; 4] = ["cap_b", "cap_t", "cap_l", "cap_r"];
+
+/// The capsule's caps placed and turned (frame2.js:39477–39495).
+fn place_caps(actual: &mut Value, vehicle: f64, caps: &[[f64; 3]; 4]) {
+    let fields = pb2_game::atom::slot(vehicle)
+        .and_then(|position| actual.get_mut("vehicles")?.get_mut(position))
+        .and_then(Value::as_object_mut);
+    let Some(fields) = fields else {
+        return;
+    };
+    for (name, [horizontal, vertical, rotation]) in CAPSULE_CAPS.iter().zip(caps) {
+        if let Some(clip) = fields.get_mut(*name).and_then(Value::as_object_mut) {
+            clip.insert("position_horizontal".to_owned(), hex(*horizontal));
+            clip.insert("position_vertical".to_owned(), hex(*vertical));
+            clip.insert("rotation".to_owned(), hex(*rotation));
+        }
+    }
+}
+
+/// `flare[i].scaleX=0` (frame2.js:10241): a broken lamp's flare.
+fn hide_flare(actual: &mut Value, flare: f64) {
+    let fields = pb2_game::atom::slot(flare)
+        .and_then(|position| actual.get_mut("flare")?.get_mut(position))
+        .and_then(Value::as_object_mut);
+    if let Some(fields) = fields
+        && fields.contains_key("scale_x")
+    {
+        fields.insert("scale_x".to_owned(), hex(0.0));
     }
 }
 
@@ -458,6 +610,7 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
                 }
             }
             Event::Trigger(TriggerEvent::NewCharacterClip) => change(Layer::Game, 1),
+            Event::RemoveCharacterClip(_) => change(Layer::Game, -1),
             _ => {}
         }
     }

@@ -10,6 +10,7 @@
 
 mod backgrounds;
 mod barrels;
+mod box_debris;
 mod bullet;
 mod chat;
 pub(crate) mod display;
@@ -18,8 +19,11 @@ pub(crate) mod effects;
 mod flakes;
 mod flares;
 mod globals;
+mod ignored;
 pub(crate) mod locate;
+pub(crate) mod mix;
 mod objects;
+pub(crate) mod riders;
 pub(crate) mod sound;
 pub(crate) mod subjects;
 mod triggers;

@@ -5,8 +5,9 @@
 
 use crate::whole_frame::Game;
 use crate::whole_frame::bullet;
+use crate::whole_frame::mix;
 use crate::whole_frame::objects;
-use crate::whole_frame::values::{ReplayResult, Slot, dump_slot_over, load_slot};
+use crate::whole_frame::values::{ReplayResult, Slot, dump_slot_over, field, load_slot, number};
 use pb2_game::atom::World;
 use pb2_game::contact::{Events, State};
 use pb2_game::map_load::level::Level;
@@ -66,6 +67,7 @@ fn scalar_slots<'game>(
         "gspeed2" => vec![Slot::Number(&mut state.gspeed2)],
         "lite_phys_tim" => vec![Slot::Flag(&mut state.lite_phys_tim)],
         "lock_camera_intensity" => vec![Slot::Number(&mut state.lock_camera_intensity)],
+        "a_int" => vec![Slot::Number(&mut state.a_int)],
         "xx2" => vec![Slot::Number(&mut state.xx2)],
         "yy2" => vec![Slot::Number(&mut state.yy2)],
         "xx" => vec![Slot::Number(&mut state.xx)],
@@ -132,6 +134,9 @@ fn scalar_slots<'game>(
         "grenades_sh_total" => vec![Slot::Number(&mut state.grenades_sh_total)],
         "upd_weps_i" => vec![Slot::Number(&mut state.upd_weps_i)],
         "fun_damage_taken" => vec![Slot::Number(&mut state.fun_damage_taken)],
+        "fun_damage_made" => vec![Slot::Number(&mut state.fun_damage_made)],
+        "$р0ТoI" => vec![Slot::Number(&mut state.fun_headshots_made)],
+        "$poTMc" => vec![Slot::Number(&mut state.fun_nice_bullets)],
         "i7" => vec![Slot::Number(&mut state.i7)],
         "upd_weps_i2" => vec![Slot::Number(&mut state.upd_weps_i2)],
         "$MOcеМ" => vec![Slot::Number(&mut state.maxef)],
@@ -367,6 +372,8 @@ fn scalar_slots<'game>(
         "CAMPAIGN_ABILITY" => vec![Slot::Number(&mut state.frame_rate.campaign_ability)],
         "sp_unlimit_framerate" => vec![Slot::Flag(&mut state.frame_rate.sp_unlimit_framerate)],
         "grav_working" => vec![Slot::Flag(&mut state.sound_mix.grav_working)],
+        "$popТо" => vec![Slot::Flag(&mut state.sound_mix.no_wind)],
+        "$0HНTI" => vec![Slot::MaybeNumber(&mut state.sound_mix.main_song_started)],
         "mus_working" => vec![Slot::Flag(&mut state.sound_mix.mus_working)],
         "am_wind_working" => vec![Slot::Flag(&mut state.sound_mix.am_wind_working)],
         "am_base_working" => vec![Slot::Flag(&mut state.sound_mix.am_base_working)],
@@ -461,7 +468,7 @@ pub(crate) fn load_global(
         }
         return Ok(true);
     }
-    if key == GLOBAL_THIS {
+    if key == GLOBAL_THIS || key == ROOT {
         load_global_this(game, value, input)?;
     }
     if key == PB2_BULLET {
@@ -472,11 +479,43 @@ pub(crate) fn load_global(
         bullet::load_vector(vector, value)?;
         return Ok(true);
     }
+    if key == GRAVITATOR_DECORS {
+        game.state.sound_mix.gravitator_decors = gravitator_decors(value)?;
+        return Ok(true);
+    }
+    if mix::load_mix_global(game, key, value)? {
+        return Ok(true);
+    }
     objects::load_object_global(game, key, value, input)
+}
+
+/// The gravitator decorations `$ТeНMl` (frame2.js:43212), a Set of clips
+/// whose places [`pb2_game::gravitator_sound::update_gravitator_vol`]
+/// mixes the hum from, writing `smod` and `smod2` for each (43237–43238).
+pub(crate) const GRAVITATOR_DECORS: &str = "$ТeНMl";
+
+/// The places of the recorded gravitator decorations, in the Set's order.
+pub(crate) fn gravitator_decors(value: &Value) -> ReplayResult<Vec<(f64, f64)>> {
+    field(value, "values")?
+        .as_array()
+        .ok_or(GRAVITATOR_DECORS)?
+        .iter()
+        .map(|decor| {
+            Ok((
+                number(field(decor, "position_horizontal")?)?,
+                number(field(decor, "position_vertical")?)?,
+            ))
+        })
+        .collect()
 }
 
 /// The global object `pb2_bullet` (`$TeMpeI`).
 const PB2_BULLET: &str = "pb2_bullet";
+
+/// The main timeline `root`, on which the game sets globals too, as on
+/// the global object: the trigger runner's callees name `root.<name>`,
+/// such as the bullet's scratch vectors `A` and `B`.
+const ROOT: &str = "root";
 
 /// The global object, whose properties are the globals a script creates
 /// by assigning them (`a`, `b`, `dx`): the sampler records them on it
@@ -573,8 +612,11 @@ pub(crate) fn dump_global(
     if let Some(vector) = bullet::vector_slot(&mut game.state.bullet_logic, key) {
         return Ok(Some(bullet::dump_vector(*vector, before)?));
     }
+    if let Some(mixed) = mix::dump_mix_global(game, key, before)? {
+        return Ok(Some(mixed));
+    }
     let dumped = objects::dump_object_global(game, key, before, after, events)?;
-    if key == GLOBAL_THIS {
+    if key == GLOBAL_THIS || key == ROOT {
         let base = dumped.unwrap_or_else(|| before.clone());
         return Ok(Some(dump_global_this(game, &base, after)?));
     }

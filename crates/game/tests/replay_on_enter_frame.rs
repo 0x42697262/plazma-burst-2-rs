@@ -140,7 +140,9 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     let mut actual = Value::Object(whole_frame::dump(&mut game, input, expected, &events)?);
     whole_frame::display::apply_display(&events, input, &mut actual, &wanted);
     whole_frame::sound::apply_sounds(&events, input, &mut actual, &wanted, clock_value)?;
+    whole_frame::mix::apply_loop_sounds(&events, input, &mut actual, &wanted)?;
     whole_frame::subjects::apply_subjects(&game.state, &mut actual);
+    whole_frame::riders::apply_riders(&game.world, &mut actual);
     let mut found = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN);
     if left > 0 {
         found.push(format!("{left} draws left"));
@@ -404,5 +406,158 @@ fn replay_trigger_runner() -> ReplayResult<()> {
     );
     assert!(failures.is_empty(), "trigger runner samples failed");
     assert!(passed > 0, "no trigger runner samples");
+    Ok(())
+}
+
+/// The heap `replay-values.ts` gets for the input-script segments: one
+/// segment of 100 whole-frame samples of a campaign level deserializes to
+/// several GB, more than Node's default heap.
+const SCRIPT_HEAP: &str = "--max-old-space-size=16384";
+
+/// Most failed ticks listed per recording, one line each.
+const FAILED_TICKS_SHOWN: usize = 30;
+
+/// What became of the samples of one recording played as an input script.
+#[derive(Debug, Default)]
+struct ScriptTally {
+    passed: usize,
+    skipped: usize,
+    /// Every failed tick with its differences, by tick.
+    failed: BTreeMap<u64, String>,
+}
+
+/// The recording a sample of an input-script run belongs to: the
+/// directory under the root, before `/samples/`.
+fn script_of(label: &str) -> String {
+    label
+        .split("/samples/")
+        .next()
+        .unwrap_or(label)
+        .rsplit('/')
+        .next()
+        .unwrap_or(label)
+        .to_owned()
+}
+
+/// Replay one line of `replay-values.ts 38276 input-script`: its label,
+/// tick and outcome, errors as text so a worker thread can send them.
+fn replay_script_line(row: &str) -> (String, u64, Result<Outcome, String>) {
+    let parsed: Result<Value, String> =
+        serde_json::from_str(row).map_err(|error| error.to_string());
+    let sample = match parsed {
+        Ok(sample) => sample,
+        Err(error) => return (String::from("?"), 0, Err(error)),
+    };
+    let label = sample
+        .get("label")
+        .and_then(Value::as_str)
+        .unwrap_or("?")
+        .to_owned();
+    let tick = sample.get("tick").and_then(Value::as_u64).unwrap_or(0);
+    let outcome = replay_sample(&sample).map_err(|error| error.to_string());
+    (label, tick, outcome)
+}
+
+/// Every tick of the players' recordings played as input scripts in the
+/// original (`tools/oracle/input-script-capture.sh`, whole-frame samples
+/// of every tick under `target/input-script/<recording>/samples/`) replays
+/// bit for bit, as [`replay_on_enter_frame`] replays its scenes. Prints per
+/// recording the ticks that match and the first that does not.
+///
+/// Ignored by default: the captures are local and large (one sample of a
+/// campaign level is about 4 MB of JSON). Run with `--ignored`;
+/// `PB2_INPUT_SCRIPT_ROOT` reads another root, `PB2_ONLY=<label end>` one
+/// sample.
+#[test]
+#[ignore = "reads the input-script captures under target/input-script; run with --ignored"]
+fn replay_input_scripts() -> ReplayResult<()> {
+    let mut child = Command::new("node")
+        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+        .arg(SCRIPT_HEAP)
+        .arg("tools/oracle/replay-values.ts")
+        .arg("38276")
+        .arg("input-script")
+        .stdout(std::process::Stdio::piped())
+        .spawn()?;
+    let stdout = child.stdout.take().ok_or("no output of replay-values.ts")?;
+    let lines = std::sync::Mutex::new(std::io::BufRead::lines(std::io::BufReader::new(stdout)));
+    let workers = std::thread::available_parallelism().map_or(1, usize::from);
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::scope(|scope| {
+        for _ in 0..workers {
+            let sender = sender.clone();
+            let lines = &lines;
+            scope.spawn(move || {
+                loop {
+                    let next = lines.lock().ok().and_then(|mut guard| guard.next());
+                    let Some(Ok(row)) = next else { break };
+                    if std::env::var("PB2_ONLY").is_ok_and(|only| {
+                        !row.split("\"label\":\"")
+                            .nth(1)
+                            .and_then(|rest| rest.split('"').next())
+                            .is_some_and(|label| label.ends_with(&only))
+                    }) {
+                        continue;
+                    }
+                    if sender.send(replay_script_line(&row)).is_err() {
+                        break;
+                    }
+                }
+            });
+        }
+    });
+    drop(sender);
+    assert!(child.wait()?.success(), "replay-values.ts failed");
+    let mut tallies: BTreeMap<String, ScriptTally> = BTreeMap::new();
+    for (label, tick, outcome) in receiver {
+        let tally = tallies.entry(script_of(&label)).or_default();
+        match outcome {
+            Ok(Outcome::Passed) => tally.passed += 1,
+            Ok(Outcome::Skipped(reason)) => {
+                tally.skipped += 1;
+                eprintln!("replay_input_scripts skipped {label}: {reason}");
+            }
+            Ok(Outcome::Failed(reason)) => {
+                tally.failed.insert(tick, format!("{label}:\n    {reason}"));
+            }
+            Err(error) => {
+                tally.failed.insert(tick, format!("{label}: {error}"));
+            }
+        }
+    }
+    for (script, tally) in &tallies {
+        for (tick, reason) in tally.failed.iter().take(FAILED_TICKS_SHOWN) {
+            let first_line = reason.lines().nth(1).unwrap_or(reason).trim();
+            eprintln!("replay_input_scripts {script} tick {tick}: {first_line}");
+        }
+        let mut paths: BTreeMap<&str, (usize, u64)> = BTreeMap::new();
+        for (tick, reason) in &tally.failed {
+            let first_line = reason.lines().nth(1).unwrap_or(reason).trim();
+            let path = first_line.split(':').next().unwrap_or(first_line);
+            let entry = paths.entry(path).or_insert((0, *tick));
+            entry.0 += 1;
+        }
+        for (path, (count, first)) in &paths {
+            eprintln!(
+                "replay_input_scripts {script} first difference {path}: {count} ticks from tick {first}"
+            );
+        }
+        let first = tally
+            .failed
+            .first_key_value()
+            .map_or(String::from("none"), |(tick, reason)| {
+                format!("tick {tick}: {reason}")
+            });
+        eprintln!(
+            "replay_input_scripts {script}: {} passed, {} failed, {} skipped; first failure {first}",
+            tally.passed,
+            tally.failed.len(),
+            tally.skipped
+        );
+    }
+    let failed: usize = tallies.values().map(|tally| tally.failed.len()).sum();
+    let passed: usize = tallies.values().map(|tally| tally.passed).sum();
+    assert_eq!(failed, 0, "input-script samples failed");
+    assert!(passed > 0, "no input-script samples");
     Ok(())
 }

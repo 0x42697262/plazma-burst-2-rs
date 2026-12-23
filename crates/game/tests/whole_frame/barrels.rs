@@ -68,7 +68,7 @@ fn parts(barrel: &mut Barrel) -> Vec<(String, &mut BarrelClip)> {
 }
 
 /// A recorded part clip.
-fn load_part(clip: &mut BarrelClip, recorded: &Value) -> ReplayResult<()> {
+pub(crate) fn load_part(clip: &mut BarrelClip, recorded: &Value) -> ReplayResult<()> {
     clip.position_horizontal = number(crate::whole_frame::field(recorded, "position_horizontal")?)?;
     clip.position_vertical = number(crate::whole_frame::field(recorded, "position_vertical")?)?;
     clip.rotation = number(crate::whole_frame::field(recorded, "rotation")?)?;
@@ -78,7 +78,7 @@ fn load_part(clip: &mut BarrelClip, recorded: &Value) -> ReplayResult<()> {
 }
 
 /// A part clip after the frame over its recorded object.
-fn dump_part(clip: &BarrelClip, recorded: &Map<String, Value>) -> Value {
+pub(crate) fn dump_part(clip: &BarrelClip, recorded: &Map<String, Value>) -> Value {
     let mut fields = recorded.clone();
     fields.insert(
         "position_horizontal".to_owned(),
