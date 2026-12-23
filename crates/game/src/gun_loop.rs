@@ -15,7 +15,7 @@ use crate::gun_pickup::{
 use crate::gun_script::think_now;
 use crate::integration::Gun;
 use crate::line_trace::trace_line;
-use crate::map_load::level::ClipRef;
+use crate::map_load::level::{ClipRef, Level};
 use crate::physics::dist2_d;
 use crate::script_value::{ScriptValue, read, write};
 use crate::trace::check_cross_simple_opti;
@@ -130,9 +130,8 @@ fn gun_speed(state: &State, holder: f64) -> f64 {
 /// - Where a multiplayer app would make an unheld gun anew
 ///   (frame2.js:40549–40550), `$еАеО1` (8574–9134) is not translated: this
 ///   returns `None`.
-/// - The trigger runner `$pАTIТ` (game/scripts/actions.js:47–6504) of a
-///   gun's `onreload` (40570) is not translated: where it would run this
-///   returns `None`.
+/// - Where the trigger runner [`crate::trigger::exec_trigger`] stops in a
+///   gun's `onreload` (40570): this returns `None`.
 /// - A gun hung on the body (`attachment` 4, 40715) passes the character
 ///   object as the atom whose speed it takes, so `atox` and `atoy` of its
 ///   atom become `undefined`, which the number arrays of this crate cannot
@@ -141,6 +140,7 @@ fn gun_speed(state: &State, holder: f64) -> f64 {
 pub fn update_guns(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     locals: &mut FrameLocals,
     frame_time: f64,
@@ -150,7 +150,9 @@ pub fn update_guns(
     locals.loop_index = Some(index);
     while index < state.gunstotal {
         if gun(world, index)?.io {
-            update_gun(state, world, events, locals, index, frame_time, clock)?;
+            update_gun(
+                state, world, level, events, locals, index, frame_time, clock,
+            )?;
         }
         index += 1.0;
         locals.loop_index = Some(index);
@@ -169,6 +171,7 @@ pub fn update_guns(
 fn update_gun(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     locals: &mut FrameLocals,
     index: f64,
@@ -182,7 +185,7 @@ fn update_gun(
         think_now(script, gun_mut(world, index)?, events, speed);
     }
     if !gun(world, index)?.ready {
-        reload(state, world, events, locals, index)?;
+        reload(state, world, level, events, locals, index)?;
     }
     let current = gun(world, index)?;
     if current.ready {
@@ -231,6 +234,7 @@ fn update_gun(
 fn reload(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     locals: &mut FrameLocals,
     index: f64,
@@ -265,7 +269,23 @@ fn reload(
                     let holder = current.picken_by;
                     state.trigger_player_initiator = holder;
                     if holder == state.mp_myid || !character(world, holder)?.isplayer {
-                        return None;
+                        let onreload = current.clip.onreload.clone();
+                        let ran = crate::trigger::exec_trigger(
+                            &mut crate::trigger::Game {
+                                state,
+                                world,
+                                level,
+                                events,
+                            },
+                            &onreload,
+                        )?;
+                        if ran {
+                            if holder == state.mp_myid && state.mp_mode {
+                                events.push(Event::Trigger(
+                                    crate::trigger::events::TriggerEvent::SendGunTrigger(onreload),
+                                ));
+                            }
+                        }
                     }
                 }
             }

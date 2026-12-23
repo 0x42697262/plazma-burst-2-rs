@@ -50,6 +50,9 @@ pub(crate) fn tick(
     if game.state.draws.is_empty() {
         return Err(Stop::Draws);
     }
+    if let Some((case, line)) = pb2_game::trigger::stop_of(&events) {
+        return Err(Stop::Trigger(case, line));
+    }
     let (callee, line) = locate(before, input, &read);
     Err(Stop::Frame {
         callee,
@@ -133,8 +136,15 @@ fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32
                 return ("bullet_logic", 28390);
             }
             let now = clock();
-            if pb2_game::player_logic::player_logic(state, world, &mut events, now, frame_time)
-                .is_none()
+            if pb2_game::player_logic::player_logic(
+                state,
+                world,
+                level,
+                &mut events,
+                now,
+                frame_time,
+            )
+            .is_none()
             {
                 return ("player_logic", 33269);
             }
@@ -197,7 +207,12 @@ fn locate_systems(
     frame_time: f64,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<(&'static str, u32)> {
-    let Game { state, world, .. } = game;
+    let Game {
+        state,
+        world,
+        level,
+        ..
+    } = game;
     let mut events = Events::default();
     if pb2_game::camera::update_camera(state, world, &mut events, locals, clock).is_none() {
         return Some(("update_camera", 38504));
@@ -210,12 +225,12 @@ fn locate_systems(
     {
         return Some(("update_vehicles", 38754));
     }
-    if pb2_game::gun_loop::update_guns(state, world, &mut events, locals, frame_time, clock)
+    if pb2_game::gun_loop::update_guns(state, world, level, &mut events, locals, frame_time, clock)
         .is_none()
     {
         return Some(("update_guns", 40525));
     }
-    if pb2_game::timer_loop::update_timers(state, world, &mut events, locals).is_none() {
+    if pb2_game::timer_loop::update_timers(state, world, level, &mut events, locals).is_none() {
         return Some(("update_timers", 41073));
     }
     if pb2_game::barrel_loop::update_barrels(state, world, &mut events, locals, frame_time)

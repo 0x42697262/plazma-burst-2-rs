@@ -118,7 +118,14 @@ fn a_region_starts_its_timer() {
     let mut state = state(1.0);
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert_eq!(
@@ -142,7 +149,14 @@ fn missing_timer_throws_while_e_is_undefined() {
     let mut state = state(1.0);
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         None
     );
 }
@@ -156,7 +170,14 @@ fn feet_must_be_41_units_inside() {
     let mut state = state(1.0);
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert_eq!(
@@ -179,7 +200,14 @@ fn a_button_needs_the_use_key_and_sounds_and_shows_its_state() {
     let mut state = state(1.0);
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert_eq!(
@@ -192,7 +220,14 @@ fn a_button_needs_the_use_key_and_sounds_and_shows_its_state() {
     state.key_pick = true;
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert!(!state.key_pick);
@@ -222,21 +257,40 @@ fn an_unresolved_target_throws_at_its_trigger() {
     state.key_pick = true;
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         None
     );
 }
 
+/// A region of rule 4 runs its trigger; a disabled trigger runs no
+/// action and keeps its calls.
 #[test]
-fn a_trigger_is_not_run_yet() {
+fn a_disabled_trigger_runs_nothing() {
     let mut world = world(1, region(4.0, false));
     world.triggers = vec![Some(Trigger::default())];
     let mut state = state(1.0);
+    state.main_timeline_frame = pb2_game::main_timeline::FrameLabel::Gaming.frame();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
-        None
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
+        Some(())
     );
+    assert_eq!(world.triggers, vec![Some(Trigger::default())]);
+    assert_eq!(state.trigger_player_initiator.to_bits(), 0.0_f64.to_bits());
 }
 
 /// The teammate is a turret (`botaction` 4), so the bot control
@@ -253,7 +307,14 @@ fn rule_seven_counts_the_team_inside() {
     let mut state = state(2.0);
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert!(!state.ok2);
@@ -270,7 +331,14 @@ fn rule_seven_counts_the_team_inside() {
     }
     world.timers = vec![Some(Timer::default())];
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert!(!state.ok2);

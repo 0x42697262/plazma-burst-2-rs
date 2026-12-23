@@ -85,6 +85,14 @@ pub(crate) enum Outcome {
     Stopped(u32, Stop),
 }
 
+/// Where a key handler stopped: in a trigger it ran, or in the handler.
+fn key_stop(events: &Events, code: u32) -> Stop {
+    match pb2_game::trigger::stop_of(events) {
+        Some((case, line)) => Stop::Trigger(case, line),
+        None => Stop::KeyHandler(code),
+    }
+}
+
 /// Apply one scripted input through the original's handlers.
 fn apply(game: &mut Game, input: Input, clock: &mut impl FnMut() -> f64) -> Result<(), Stop> {
     match input {
@@ -93,14 +101,23 @@ fn apply(game: &mut Game, input: Input, clock: &mut impl FnMut() -> f64) -> Resu
             pb2_game::key_handlers::key_down(
                 &mut game.state,
                 &mut game.world,
+                &mut game.level,
                 &mut events,
                 code,
                 clock,
             )
-            .ok_or(Stop::KeyHandler(code))
+            .ok_or_else(|| key_stop(&events, code))
         }
         Input::Up(code) => {
-            pb2_game::key_handlers::key_up(&mut game.state, code).ok_or(Stop::KeyHandler(code))
+            let mut events = Events::default();
+            pb2_game::key_handlers::key_up(
+                &mut game.state,
+                &mut game.world,
+                &mut game.level,
+                &mut events,
+                code,
+            )
+            .ok_or_else(|| key_stop(&events, code))
         }
         Input::Press => {
             pb2_game::key_handlers::mouse_down(&mut game.state);

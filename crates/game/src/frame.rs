@@ -285,8 +285,8 @@ fn run_frame(
         crate::camera::update_camera(state, world, events, locals, clock)?;
         crate::camera::update_view(state, world, events, locals, frame_time)?;
         crate::vehicle::update_vehicles(state, world, events, locals, frame_time, clock)?;
-        crate::gun_loop::update_guns(state, world, events, locals, frame_time, clock)?;
-        crate::timer_loop::update_timers(state, world, events, locals)?;
+        crate::gun_loop::update_guns(state, world, level, events, locals, frame_time, clock)?;
+        crate::timer_loop::update_timers(state, world, level, events, locals)?;
         crate::barrel_loop::update_barrels(state, world, events, locals, frame_time)?;
         crate::flare::update_flares(state, world, events, locals, frame_time)?;
         crate::flare::record_interpolation(state, world, events, frame_time)?;
@@ -389,7 +389,7 @@ fn step_world(
     crate::door_logic::door_logic(state, world, level, events, frame_time)?;
     animate_region_buttons(state, world, events)?;
     crate::bullet_logic::bullet_logic(state, world, level, events, frame_time, clock)?;
-    player_logic(state, world, events, clock(), frame_time)?;
+    player_logic(state, world, level, events, clock(), frame_time)?;
     crate::flakes::think_of_flakes(state, &world.water)?;
     crate::effects_logic::effects_logic(state, world, events, frame_time)
 }

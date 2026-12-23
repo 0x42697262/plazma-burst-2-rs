@@ -6,7 +6,7 @@
 use crate::atom::{World, index_value};
 use crate::bullet_logic::kinds::LAUNCHED_GRENADE;
 use crate::bullet_logic::pass::Pass;
-use crate::contact::{State, js_max, js_min};
+use crate::contact::{Events, State, js_max, js_min};
 use crate::map_load::level::Level;
 use crate::physics::dist2_d;
 use crate::projectile::{projectile, projectile_mut};
@@ -147,8 +147,8 @@ pub(crate) fn faces_speed(world: &World, index: f64, side: f64) -> Option<bool> 
 /// it, then the doors. Returns whether it is not a launched grenade: the
 /// block this test opens runs on to frame2.js:29615, so the caller runs
 /// the wall hit set up (29359–29365) and the next block inside it only
-/// when this returns `true`. `None` where the original throws, or at a
-/// door's `onshot` trigger, which is not translated (see
+/// when this returns `true`. `None` where the original throws, or where
+/// a door's `onshot` trigger stops the trigger runner (see
 /// [`doors::cross_doors`]).
 ///
 /// Original: block in `$еНcОсI`, game/scripts/frame2.js:29116–29123
@@ -156,12 +156,13 @@ pub(crate) fn faces_speed(world: &World, index: f64, side: f64) -> Option<bool> 
 pub(crate) fn cross_walls(
     state: &mut State,
     world: &mut World,
-    level: &Level,
+    level: &mut Level,
+    events: &mut Events,
     pass: &mut Pass,
 ) -> Option<bool> {
     if projectile(world, pass.index)?.cclass != LAUNCHED_GRENADE {
         cross_boxes(state, world, pass)?;
-        doors::cross_doors(state, world, level, pass)?;
+        doors::cross_doors(state, world, level, events, pass)?;
         return Some(true);
     }
     Some(false)

@@ -9,10 +9,12 @@ use crate::bullet_logic::walls::{
     BOTTOM_SIDE, CROSSING_TOLERANCE, INSIDE, LEFT_SIDE, NO_SIDE, RIGHT_SIDE, SIDE_COUNT, TOP_SIDE,
     cross_edge, faces_speed, is_nearer, is_within_step, step,
 };
-use crate::contact::{State, js_max, js_min};
+use crate::contact::{Event, Events, State, js_max, js_min};
 use crate::map_load::level::Level;
 use crate::projectile::{projectile, projectile_mut};
+use crate::region::UseTarget;
 use crate::script_value::ScriptValue;
+use crate::trigger::events::TriggerEvent;
 
 /// `onshot` of a door without a trigger.
 ///
@@ -41,14 +43,8 @@ fn rectangle(state: &State, index: f64) -> Option<(f64, f64, f64, f64)> {
 /// the step crosses becomes the hit if it is the nearest; with no hit
 /// yet, a step starting inside the door hits it there.
 ///
-/// # Incomplete
-///
-/// `$pАTIТ` (`exec_trigger`, game/scripts/actions.js:47) is not
-/// translated: where a door with an `onshot` trigger is hit (29312) this
-/// sets `trigger_player_initiator` and `trigger_projectile_power`
-/// (29310–29311) and returns `None`. Not translated: the trigger's run
-/// (29312) and the `RELIABLE_EXEC_TRIGGER` message the local player's
-/// projectile sends when it ran (29313–29327).
+/// A door with an `onshot` trigger runs it with the trigger runner
+/// [`crate::trigger::exec_trigger`] (29312); `None` where that stops.
 ///
 /// Original: block in `$еНcОсI`, game/scripts/frame2.js:29232–29356
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
@@ -56,7 +52,8 @@ fn rectangle(state: &State, index: f64) -> Option<(f64, f64, f64, f64)> {
 pub(crate) fn cross_doors(
     state: &mut State,
     world: &mut World,
-    level: &Level,
+    level: &mut Level,
+    events: &mut Events,
     pass: &mut Pass,
 ) -> Option<()> {
     let mut door_index = 0.0;
@@ -70,7 +67,7 @@ pub(crate) fn cross_doors(
                 if js_min(start_horizontal, end_horizontal) <= left + width {
                     if js_max(start_vertical, end_vertical) >= top {
                         if js_min(start_vertical, end_vertical) <= top + height {
-                            cross_door_sides(state, world, level, pass, door_index)?;
+                            cross_door_sides(state, world, level, events, pass, door_index)?;
                         }
                     }
                 }
@@ -102,12 +99,13 @@ pub(crate) fn cross_doors(
 /// The sides of door `door_index` facing the speed, the global `i3` from
 /// 0 to 3: each sets the edge `x3, y3` to `x4, y4`, and a crossing within
 /// the step and the door becomes the hit when it is the nearest; the
-/// door's `onshot` trigger then runs, which is not translated.
+/// door's `onshot` trigger then runs.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn cross_door_sides(
     state: &mut State,
     world: &mut World,
-    level: &Level,
+    level: &mut Level,
+    events: &mut Events,
     pass: &mut Pass,
     door_index: f64,
 ) -> Option<()> {
@@ -144,7 +142,7 @@ fn cross_door_sides(
                             if top + CROSSING_TOLERANCE + height >= crossing_vertical {
                                 if pass.side != INSIDE {
                                     if is_nearer(state, world, pass)? {
-                                        hit_door(state, world, level, pass, door_index)?;
+                                        hit_door(state, world, level, events, pass, door_index)?;
                                     }
                                 }
                             }
@@ -160,14 +158,16 @@ fn cross_door_sides(
 
 /// The crossing becomes the hit, remembering the door; a door with an
 /// `onshot` trigger hit by the local player's projectile, or by any in
-/// single player, runs it: `None` there, as `exec_trigger` is not
-/// translated.
+/// single player, runs it; when it ran, the local player's projectile in
+/// a match sends `RELIABLE_EXEC_TRIGGER` with the trigger and its power
+/// times 100 (29313–29327), [`TriggerEvent::SendDoorTrigger`].
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn hit_door(
     state: &mut State,
     world: &mut World,
-    level: &Level,
+    level: &mut Level,
+    events: &mut Events,
     pass: &mut Pass,
     door_index: f64,
 ) -> Option<()> {
@@ -179,7 +179,24 @@ fn hit_door(
         if projectile(world, pass.index)?.master == state.mp_myid || !state.mp_mode {
             state.trigger_player_initiator = state.mp_myid;
             state.trigger_projectile_power = projectile(world, pass.index)?.power;
-            return None;
+            let onshot = level.doors.get(slot(door_index)?)?.onshot;
+            let ran = crate::trigger::exec_trigger(
+                &mut crate::trigger::Game {
+                    state,
+                    world,
+                    level,
+                    events,
+                },
+                &UseTarget::Index(onshot),
+            )?;
+            if ran {
+                if projectile(world, pass.index)?.master == state.mp_myid {
+                    if state.mp_mode {
+                        let power = projectile(world, pass.index)?.power * 100.0;
+                        events.push(Event::Trigger(TriggerEvent::SendDoorTrigger(onshot, power)));
+                    }
+                }
+            }
         }
     }
     Some(())

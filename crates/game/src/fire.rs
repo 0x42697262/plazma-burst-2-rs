@@ -6,6 +6,7 @@ use crate::atom::{World, element, slot};
 use crate::contact::{Event, Events, Player, Sound, State, Subject, js_max, js_min};
 use crate::death::SWORDS;
 use crate::heal::heal_gun_applied;
+use crate::map_load::level::Level;
 use crate::physics::{dist2_d, get_lite_phys};
 use crate::projectile::go_to_and_stop;
 use crate::projectile::{
@@ -77,15 +78,11 @@ fn atom_speed(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 }
 
 /// The fire block for `mc`, player `player_index`. `date_now` is
-/// `getTimer()`. `None` where the original throws, and where it would run
-/// a gun's `onshot` trigger.
+/// `getTimer()`. `None` where the original throws, and where the trigger
+/// runner [`crate::trigger::exec_trigger`] stops in a gun's `onshot`
+/// trigger (frame2.js:35540).
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:35510–35911
-///
-/// # Incomplete
-/// The trigger executor `$pАTIТ` (game/scripts/actions.js:47–6504) is not
-/// translated: where a gun with an `onshot` trigger would run it
-/// (frame2.js:35540), this returns `None`.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -94,6 +91,7 @@ fn atom_speed(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 pub fn update_fire(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     player_index: f64,
     date_now: f64,
@@ -102,7 +100,7 @@ pub fn update_fire(
     if mover.act_fire && mover.wep_pause <= 0.0 {
         let is_unarmed = mover.curwea == NO_GUN;
         if !is_unarmed {
-            fire_gun(state, world, events, player_index, date_now)?;
+            fire_gun(state, world, level, events, player_index, date_now)?;
         }
         let mover = character(state, world)?;
         if is_unarmed && mover.incar == -1.0 {
@@ -146,6 +144,7 @@ fn is_simulated_here(state: &State, mover: &Player) -> bool {
 fn fire_gun(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     player_index: f64,
     date_now: f64,
@@ -169,7 +168,14 @@ fn fire_gun(
                     let is_usable = gun.stat_class != DEFIBRILLATOR
                         || (gun.stat_class == DEFIBRILLATOR && holder_lives);
                     if is_usable {
-                        shoot(state, world, events, (player_index, weapon), date_now)?;
+                        shoot(
+                            state,
+                            world,
+                            level,
+                            events,
+                            (player_index, weapon),
+                            date_now,
+                        )?;
                     }
                 }
             }
@@ -191,6 +197,7 @@ fn fire_gun(
 fn shoot(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     owners: (f64, usize),
     date_now: f64,
@@ -209,7 +216,23 @@ fn shoot(
     if world.guns.get(weapon)?.onshot.is_not_strictly_minus_one() {
         state.trigger_player_initiator = player_index;
         if player_index == state.mp_myid || !character(state, world)?.isplayer {
-            return None;
+            let onshot = world.guns.get(weapon)?.onshot.clone();
+            let ran = crate::trigger::exec_trigger(
+                &mut crate::trigger::Game {
+                    state,
+                    world,
+                    level,
+                    events,
+                },
+                &onshot,
+            )?;
+            if ran {
+                if player_index == state.mp_myid && state.mp_mode {
+                    events.push(Event::Trigger(
+                        crate::trigger::events::TriggerEvent::SendGunTrigger(onshot),
+                    ));
+                }
+            }
         }
     }
     let gun = world.guns.get(weapon)?;

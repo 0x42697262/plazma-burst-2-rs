@@ -4,9 +4,8 @@
 //! block of the original, each citing its line range. Locals the original
 //! declares with `var` anywhere in the function live in [`Frame`], because
 //! they keep their values from one player to the next. Every line of the
-//! function is translated; only the trigger runner `$pАTIТ`
-//! (game/scripts/actions.js:47–6504) it calls is not, see
-//! [`player_logic`].
+//! function is translated; the trigger runner it calls is
+//! [`crate::trigger::exec_trigger`].
 use crate::alert::{alerted, make_happy};
 use crate::antigravity::Separation;
 use crate::appearance::update_appearance;
@@ -20,7 +19,7 @@ use crate::fire::update_fire;
 use crate::gun_drop::prepare_shot;
 use crate::health_effects::update_health_effects;
 use crate::limb_pose::update_limb_poses;
-use crate::map_load::level::ClipRef;
+use crate::map_load::level::{ClipRef, Level};
 use crate::motion::update_motion;
 use crate::physics::{dist2_d, get_lite_phys, math_abs, vector_dist2_d};
 use crate::region::{Region, Trigger, UseTarget};
@@ -190,19 +189,16 @@ fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
 /// which is `Date.now()` (flash.js:3625); `tick_time` is the function's
 /// argument `$оIeHeТ`, the `Date.now()` its caller took at the start of
 /// the frame (frame2.js:38302) and passes on (38489), which only the
-/// character redraw reads (37495).
-///
-/// # Incomplete
-/// Only the trigger runner `$pАTIТ` (game/scripts/actions.js:47–6504) is
-/// not translated. Where the original runs it, from a region
-/// (frame2.js:33818), a death (35405) or a gun's `onshot` (35540), this
-/// returns `None`.
+/// character redraw reads (37495). `None` also where the trigger runner
+/// [`crate::trigger::exec_trigger`], run from a region (frame2.js:33818),
+/// a death (35405) or a gun's `onshot` (35540), stops.
 ///
 /// Original: `$0Мpеol`, game/scripts/frame2.js:33269–37846
 /// Flash: `PlayerLogic`, `flash/pb2_re34_fla/MainTimeline.as:29656`
 pub fn player_logic(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     date_now: f64,
     tick_time: f64,
@@ -211,7 +207,14 @@ pub fn player_logic(
     frame.player_index = 0.0;
     while frame.player_index < state.playerstotal {
         if player(world, frame.player_index)?.io {
-            update_player(state, world, events, &mut frame, (date_now, tick_time))?;
+            update_player(
+                state,
+                world,
+                level,
+                events,
+                &mut frame,
+                (date_now, tick_time),
+            )?;
         }
         frame.player_index += 1.0;
     }
@@ -224,13 +227,14 @@ pub fn player_logic(
 fn update_player(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     frame: &mut Frame,
     clocks: (f64, f64),
 ) -> Option<()> {
     regenerate(state, world, events, frame)?;
     if is_in_view(state, world, frame)? {
-        update_visible_player(state, world, events, frame, clocks)
+        update_visible_player(state, world, level, events, frame, clocks)
     } else {
         hide_player(world, frame)
     }
@@ -387,15 +391,11 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
 /// appearance. `clocks` holds `getTimer()` and `PlayerLogic`'s argument.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
-///
-/// # Incomplete
-/// The trigger runner `$pАTIТ` (game/scripts/actions.js:47–6504) is not
-/// translated: a region (frame2.js:33818), a death (35405) or a gun's
-/// `onshot` (35540) that would run it returns `None`.
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
 fn update_visible_player(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     frame: &mut Frame,
     clocks: (f64, f64),
@@ -409,7 +409,7 @@ fn update_visible_player(
         verify_atoms(state, world, CHECKPOINT_AFTER)?;
     }
     if character(state, world)?.hea > 0.0 {
-        use_regions(state, world, events, frame)?;
+        use_regions(state, world, level, events, frame)?;
         if frame.player_index == state.mp_myid && !state.mp_half_bot {
             if !state.mp_spectator {
                 control_local_player(state, world, events)?;
@@ -428,12 +428,12 @@ fn update_visible_player(
     if state.mp_mode {
         verify_atoms(state, world, CHECKPOINT_CONTROLLED)?;
     }
-    update_death(state, world, events, frame.player_index, date_now)?;
+    update_death(state, world, level, events, frame.player_index, date_now)?;
     if state.mp_mode {
         verify_atoms(state, world, CHECKPOINT_AFTER_DEATH)?;
     }
     if prepare_shot(state, world, events, frame.player_index, date_now)? {
-        update_fire(state, world, events, frame.player_index, date_now)?;
+        update_fire(state, world, level, events, frame.player_index, date_now)?;
     }
     update_surroundings(
         state,
@@ -667,6 +667,7 @@ fn is_inside(character: &Player, region: &Region) -> bool {
 fn use_regions(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     frame: &Frame,
 ) -> Option<()> {
@@ -675,7 +676,7 @@ fn use_regions(
         let place = region(world, state.i2)?;
         let mover = character(state, world)?;
         if place.use_on != 0.0 && is_inside(mover, place) && is_region_used(state, world, frame)? {
-            use_region(state, world, events, frame)?;
+            use_region(state, world, level, events, frame)?;
         }
         state.i2 += 1.0;
     }
@@ -766,11 +767,6 @@ fn count_team_in_region(state: &mut State, world: &World) -> Option<()> {
 /// tell the server, start the timer or the trigger, and show the button.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33749–33838
-///
-/// # Incomplete
-/// The trigger executor `$pАTIТ` (game/scripts/actions.js:47–6504) is not
-/// translated: where the original runs it (frame2.js:33818) this returns
-/// `None`, so no tick that starts a trigger from a region passes.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -780,6 +776,7 @@ fn count_team_in_region(state: &mut State, world: &World) -> Option<()> {
 fn use_region(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     frame: &Frame,
 ) -> Option<()> {
@@ -820,7 +817,7 @@ fn use_region(
             {
                 events.send_exec_trigger(place.use_target.clone(), state.i2);
             }
-            start_target(state, world, events, frame, &place)?;
+            start_target(state, world, level, events, frame, &place)?;
             if is_button {
                 if place.has_button {
                     let button_frame = if trigger(world, &place.use_target)?.is_callable() {
@@ -849,6 +846,7 @@ fn use_region(
 fn start_target(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     frame: &Frame,
     place: &Region,
@@ -870,7 +868,17 @@ fn start_target(
         }
         return Some(());
     }
-    None
+    let target = place.use_target.clone();
+    crate::trigger::exec_trigger(
+        &mut crate::trigger::Game {
+            state,
+            world,
+            level,
+            events,
+        },
+        &target,
+    )?;
+    Some(())
 }
 
 /// Mark the player active, keep its confirmed health, spawn it when due

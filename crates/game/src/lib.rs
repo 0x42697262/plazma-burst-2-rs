@@ -200,6 +200,9 @@ pub mod explosion;
 pub mod wave_damage;
 
 #[cfg(feature = "physics")]
+pub mod trigger;
+
+#[cfg(feature = "physics")]
 pub mod flow;
 
 #[cfg(feature = "physics")]

@@ -336,6 +336,8 @@ pub enum LimbChange {
 pub enum Event {
     /// Sound, horizontal position and vertical position.
     PlaySound(Sound, f64, f64),
+    /// A call of the trigger runner (game/scripts/actions.js).
+    Trigger(crate::trigger::events::TriggerEvent),
     /// A hit of `hurt_my_player` (frame2.js:15584–15649): horizontal and
     /// vertical direction and damage, for the display; the edges it fades
     /// in are [`State::screen_edges`].
@@ -1509,6 +1511,15 @@ pub struct State {
     pub key_pick: bool,
     /// Player index of the character that started the running trigger.
     pub trigger_player_initiator: f64,
+    /// `$Осрcр` (frame2.js:4851): the loop index of the trigger actions
+    /// that visit every character (actions.js:203, 947, 980).
+    pub action_loop_index: f64,
+    /// `$cpОlТ` (frame2.js:4851): the loop index of a completed level's
+    /// characters (actions.js:252).
+    pub action_player_loop: f64,
+    /// `$НOoАO` (actions.js:7): the action types the trigger runner
+    /// traced as unknown, in the order it met them.
+    pub unknown_trigger_actions: Vec<f64>,
     /// Global counter `i4`.
     pub i4: f64,
     /// The local player is driven by the bot logic.

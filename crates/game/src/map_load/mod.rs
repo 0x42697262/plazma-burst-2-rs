@@ -56,12 +56,6 @@ use crate::map_load::level::Level;
 use crate::map_xml::XmlError;
 use alloc::vec::Vec;
 
-/// Line of the first statement of `LoadMap` whose callee is not
-/// translated: the call of the trigger runner `$pАTIТ`
-/// (game/scripts/actions.js:47–6504) for a trigger that runs at the
-/// start (frame2.js:14437).
-pub const UNTRANSLATED_FROM: u32 = 14437;
-
 /// A statement of `LoadMap`'s `try` block at which [`load_map_to`]
 /// returns: the places where the observer samples the original
 /// (tools/oracle/load-map.ts).
@@ -105,6 +99,10 @@ pub enum LoadError {
     Xml(XmlError),
     /// The original reaches this line, which is not translated yet.
     Untranslated(u32),
+    /// A trigger that runs at the start (frame2.js:14437) reached an
+    /// action the trigger runner does not translate: the action's case
+    /// label and its line of game/scripts/actions.js.
+    Trigger(Option<u32>, u32),
     /// The original writes a value at this line that this crate's types
     /// cannot hold, such as an array element at an index that is not an
     /// integer.
@@ -196,8 +194,9 @@ pub struct LoadInput {
 ///   class: the original then writes the element's properties on
 ///   whatever object the global `mc` holds, so one object would sit in
 ///   two of this crate's lists;
-/// - a trigger that runs at the start (frame2.js:14437): the trigger
-///   runner `$pАTIТ` (game/scripts/actions.js:47–6504);
+/// - a trigger that runs at the start (frame2.js:14437) and reaches an
+///   action [`crate::trigger::exec_trigger`] does not translate
+///   ([`LoadError::Trigger`]);
 /// - in multiplayer, the network messages queued while loading
 ///   (14365–14366), which the message handler `$c0рlc`
 ///   (libs/flash.js:1864) handles.

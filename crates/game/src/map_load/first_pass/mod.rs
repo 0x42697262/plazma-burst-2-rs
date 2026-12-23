@@ -642,10 +642,8 @@ fn add_trigger(
     let enabledd = attributes.is("enabled", "true");
     let maxcalls = attributes.int("maxcalls");
     let mut record = TriggerRecord {
-        enabledd,
         execute: attributes.is("execute", "true"),
         s_enabledd: enabledd,
-        maxcalls,
         start_maxcalls: maxcalls,
         uid: attributes.get("uid"),
         ..TriggerRecord::default()

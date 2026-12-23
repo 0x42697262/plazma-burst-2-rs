@@ -1619,6 +1619,7 @@ fn replay_guns() -> ReplayResult<()> {
         pb2_game::gun_loop::update_guns(
             &mut replayed.state,
             &mut replayed.world,
+            &mut pb2_game::map_load::level::Level::default(),
             &mut replayed.events,
             &mut replayed.locals,
             time,
@@ -1637,6 +1638,7 @@ fn replay_timers() -> ReplayResult<()> {
         pb2_game::timer_loop::update_timers(
             &mut replayed.state,
             &mut replayed.world,
+            &mut pb2_game::map_load::level::Level::default(),
             &mut replayed.events,
             &mut replayed.locals,
         )

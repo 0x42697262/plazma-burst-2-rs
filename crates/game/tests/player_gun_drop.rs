@@ -99,7 +99,14 @@ fn the_drop_key_throws_the_gun_along_the_aim() {
     let mut state = state();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 2500.0, 2500.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            2500.0,
+            2500.0
+        ),
         Some(())
     );
     let atoms = &world.atoms;
@@ -152,7 +159,14 @@ fn cut_arms_drop_the_gun_without_a_throw() {
     state.key_grab = false;
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert_eq!(world.atoms.atox[8], 8.0);
@@ -174,7 +188,14 @@ fn an_unknown_mc2_throws_before_the_drop() {
     state.mc2 = None;
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         None
     );
 }
@@ -190,7 +211,14 @@ fn a_teammate_in_mc2_needs_the_gun_to_be_held_by_the_local_player() {
     state.draws = [].into();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert_eq!(world.mens[0].curwea, 0.0);
@@ -204,7 +232,14 @@ fn the_sword_recovers_and_an_announced_shot_fires() {
     state.key_grab = false;
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 2000.0, 2000.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            2000.0,
+            2000.0
+        ),
         Some(())
     );
     assert_eq!(world.mens[0].sword_spam_strength, 1.0);
@@ -213,7 +248,14 @@ fn the_sword_recovers_and_an_announced_shot_fires() {
     state.mp_mode = true;
     state.mc2 = None;
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 2200.0, 2200.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            2200.0,
+            2200.0
+        ),
         Some(())
     );
     assert_eq!(world.mens[0].sword_spam_strength, 0.5 + 1.0 * 0.3);

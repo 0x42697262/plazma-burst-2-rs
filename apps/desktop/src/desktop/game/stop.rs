@@ -18,6 +18,9 @@ pub(crate) enum Stop {
     Timeout,
     /// The key handler of this key code returned `None`.
     KeyHandler(u32),
+    /// The trigger runner stopped at an action it does not translate: the
+    /// action's case label and its line of game/scripts/actions.js.
+    Trigger(Option<u32>, u32),
     /// `onEnterFrame` returned `None` in this callee, whose original starts
     /// at this line of this script.
     Frame {
@@ -48,6 +51,14 @@ impl fmt::Display for Stop {
             }
             Self::Start(StartError::Load(LoadError::Thrown(line))) => {
                 write!(formatter, "stopped at frame2.js:{line} (LoadMap threw)")
+            }
+            Self::Start(StartError::Load(LoadError::Trigger(case, line)))
+            | Self::Trigger(case, line) => {
+                let label = case.map_or_else(|| String::from("?"), |case| case.to_string());
+                write!(
+                    formatter,
+                    "stopped at actions.js:{line} (trigger action {label})"
+                )
             }
             Self::Start(StartError::Load(LoadError::Xml(_))) => {
                 write!(formatter, "stopped: unreadable map text")

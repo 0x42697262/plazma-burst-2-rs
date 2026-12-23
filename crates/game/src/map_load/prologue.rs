@@ -32,7 +32,7 @@ const WRAPPER: (&str, &str) = ("<r>", "</r>");
 /// holding `at <anonymous>:`), is a dead candidate here.
 ///
 /// Original: `$oITOo`, game/scripts/libs/tools.js:117–126
-fn open_protected_arrays(level: &mut Level) {
+pub(crate) fn open_protected_arrays(level: &mut Level) {
     if !level.protected_arrays_open {
         level.protected_arrays_open = true;
     }

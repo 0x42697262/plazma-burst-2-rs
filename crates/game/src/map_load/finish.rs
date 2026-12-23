@@ -12,7 +12,7 @@ use crate::map_load::level::Level;
 use crate::map_load::lighting::LightEvent;
 use crate::map_load::snow::gen_flakes;
 use crate::map_load::stop_address;
-use crate::map_load::{LoadError, LoadInput, UNTRANSLATED_FROM};
+use crate::map_load::{LoadError, LoadInput};
 use crate::script_text::{trim, utf16_length};
 use crate::script_value::ScriptValue;
 use crate::weapon_bar::update_weps;
@@ -126,7 +126,7 @@ pub(crate) fn start_level(
         if state.mp_mode {
             apply_match(state, world, input)?;
         }
-        run_start_triggers(level)?;
+        run_start_triggers(state, world, level, events)?;
         stop_address::set(&mut level.stop_address, 20.0);
         stop_address::note("L-map 20");
         events.push(MapEvent::Simulation(Event::GcTime));
@@ -228,18 +228,40 @@ fn apply_match(state: &mut State, world: &mut World, input: &LoadInput) -> Resul
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where a trigger below `triggerstotal` does not
-/// exist; [`LoadError::Untranslated`] where one runs, as the trigger
-/// runner `$pАTIТ` (game/scripts/actions.js:47–6504) is not translated.
+/// exist, or where the runner's `catch` throws; [`LoadError::Trigger`]
+/// where the runner reaches an action it does not translate.
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:14434–14438
-fn run_start_triggers(level: &Level) -> Result<(), LoadError> {
+fn run_start_triggers(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Vec<MapEvent>,
+) -> Result<(), LoadError> {
     let mut index = 0.0;
     while index < level.triggerstotal {
         let trigger = slot(index)
             .and_then(|at| level.triggers.get(at))
             .ok_or(LoadError::Thrown(14436))?;
         if trigger.execute {
-            return Err(LoadError::Untranslated(UNTRANSLATED_FROM));
+            let mut fired = Events::default();
+            let ran = crate::trigger::exec_trigger(
+                &mut crate::trigger::Game {
+                    state,
+                    world,
+                    level,
+                    events: &mut fired,
+                },
+                &crate::region::UseTarget::Index(index),
+            );
+            let stop = crate::trigger::stop_of(&fired);
+            events.extend(fired.0.into_iter().map(MapEvent::Simulation));
+            if ran.is_none() {
+                return Err(match stop {
+                    Some((kind, line)) => LoadError::Trigger(kind, line),
+                    None => LoadError::Thrown(14437),
+                });
+            }
         }
         index += 1.0;
     }

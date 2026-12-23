@@ -2,10 +2,10 @@ source_file	start_line	start_column	end_line	original_name	rust_name	named	trans
 game/scripts/actions.js	12	13	15	$НpНoс							
 game/scripts/actions.js	16	13	19	$о1cрI							
 game/scripts/actions.js	20	13	23	Number							
-game/scripts/actions.js	25	13	35	$eАеА0							
-game/scripts/actions.js	37	13	45	$lcAОТ							
-game/scripts/actions.js	47	0	6504	$pАTIТ							
-game/scripts/actions.js	74	11	77	$pАTIТ							
+game/scripts/actions.js	25	13	35	$eАеА0			crates/game/src/trigger/target.rs::TargetValue::parse_integer				
+game/scripts/actions.js	37	13	45	$lcAОТ			crates/game/src/trigger/mod.rs::may_set_health				
+game/scripts/actions.js	47	0	6504	$pАTIТ			crates/game/src/trigger/mod.rs::exec_trigger				
+game/scripts/actions.js	74	11	77	$pАTIТ			crates/game/src/trigger/mod.rs::Runner::push				
 game/scripts/actions.js	1198	0	1203								
 game/scripts/actions.js	2714	39	2720								
 game/scripts/actions.js	2722	58	2725								
@@ -855,7 +855,7 @@ game/scripts/frame2.js	43601	8	43615
 game/scripts/frame2.js	43641	0	43644	$TНoIА	set_hint	names/map.jsonl automatic					
 game/scripts/frame2.js	43646	0	43688	$рITАM	replace_with_variables	names/map.jsonl automatic					
 game/scripts/frame2.js	43689	0	43716	$TОIAM							
-game/scripts/frame2.js	43718	0	43767	$оеIТМ	dialog_say	names/map.jsonl automatic					
+game/scripts/frame2.js	43718	0	43767	$оеIТМ	dialog_say	names/map.jsonl automatic	crates/game/src/trigger/messages.rs::dialog_say				
 game/scripts/frame2.js	43769	0	43777	$eНеlе	reset_vol	names/map.jsonl automatic	crates/game/src/main_timeline/screens.rs::reset_vol				
 game/scripts/frame2.js	43862	0	44121	$НМoОАM	exp_changed	names/map.jsonl automatic					
 game/scripts/frame2.js	43927	0	43936	$ОоpOoO							
@@ -2935,7 +2935,7 @@ game/scripts/libs/tools.js	427	0	519	$НOpТAp
 game/scripts/libs/tools.js	521	0	533	$l01MНН							
 game/scripts/libs/tools.js	535	0	542	$ееlНoА							
 game/scripts/libs/tools.js	544	0	553	$ОOAAM							
-game/scripts/libs/tools.js	554	0	563	$оeoce							
+game/scripts/libs/tools.js	554	0	563	$оeoce			crates/game/src/trigger/messages.rs::unescape				
 game/scripts/libs/xml.js	10	11	140	constructor			crates/game/src/map_xml/mod.rs::read_xml		replay_map_xml (every element of the 36 test maps and c24a, key by key)		
 game/scripts/libs/xml.js	105	8	105	$оIlО							
 game/scripts/libs/xml.js	106	11	119	attributes							

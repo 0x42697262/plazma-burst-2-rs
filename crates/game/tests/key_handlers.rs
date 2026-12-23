@@ -61,9 +61,16 @@ fn curwea(game: &(State, World, Level)) -> Option<f64> {
 
 /// Press `code` with the clock at `time`.
 fn press(game: &mut (State, World, Level), code: u32, time: f64) -> Option<()> {
-    let (state, world, _) = game;
+    let (state, world, level) = game;
     let mut events = Events::default();
-    key_down(state, world, &mut events, code, &mut || time)
+    key_down(state, world, level, &mut events, code, &mut || time)
+}
+
+/// Release `code`.
+fn release(game: &mut (State, World, Level), code: u32) -> Option<()> {
+    let (state, world, level) = game;
+    let mut events = Events::default();
+    key_up(state, world, level, &mut events, code)
 }
 
 /// A and Left share the movement flag and a release of either clears it,
@@ -73,13 +80,13 @@ fn keys_write_the_original_globals() {
     let mut game = level();
     assert!(press(&mut game, 65, 0.0).is_some());
     assert!(press(&mut game, 37, 0.0).is_some());
-    assert!(key_up(&mut game.0, 65).is_some());
+    assert!(release(&mut game, 65).is_some());
     assert!(!game.0.key_left);
     assert!(press(&mut game, 32, 0.0).is_some());
     assert!(game.0.key_up && game.0.key_up_pending);
     assert!(press(&mut game, 88, 0.0).is_some());
     assert!(game.0.key_fall);
-    assert!(key_up(&mut game.0, 88).is_some());
+    assert!(release(&mut game, 88).is_some());
     assert!(!game.0.key_fall);
 }
 
@@ -129,14 +136,38 @@ fn p_pauses_and_resumes() {
     assert_eq!(game.0.fps_now, 25.0);
 }
 
-/// A key bound to a trigger reaches the trigger runner, not translated.
+/// A key bound to a trigger runs it: here action 19 switches trigger 0
+/// itself off, and its one call is used.
 #[test]
-fn a_trigger_bind_stops() {
+fn a_trigger_bind_runs_the_trigger() {
     let mut game = level();
+    game.0.main_timeline_frame = pb2_game::main_timeline::FrameLabel::Gaming.frame();
     game.0
         .main_timeline
         .level_start
         .trigger_to_key_binds_down
         .push((70.0, 0.0));
-    assert_eq!(press(&mut game, 70, 0.0), None);
+    game.1.triggers = vec![Some(pb2_game::region::Trigger {
+        enabledd: true,
+        maxcalls: 1.0,
+    })];
+    game.2.triggers = vec![pb2_game::map_load::level::TriggerRecord {
+        actions_total: 1.0,
+        actions_target_a: vec![pb2_game::map_load::level::ActionTarget::Decoded(
+            pb2_game::region::UseTarget::Index(0.0),
+        )],
+        actions_target_b: vec![pb2_game::map_load::level::ActionTarget::Decoded(
+            pb2_game::region::UseTarget::Index(-1.0),
+        )],
+        actions_type: vec![19.0],
+        ..pb2_game::map_load::level::TriggerRecord::default()
+    }];
+    assert_eq!(press(&mut game, 70, 0.0), Some(()));
+    assert_eq!(
+        game.1.triggers.first().cloned().flatten(),
+        Some(pb2_game::region::Trigger {
+            enabledd: false,
+            maxcalls: 0.0,
+        })
+    );
 }

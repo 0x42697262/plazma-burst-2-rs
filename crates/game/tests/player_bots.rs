@@ -93,7 +93,14 @@ fn a_bot_spots_an_enemy_ahead_and_jumps_a_gap() {
     state.draws = [0.5, 0.0, 0.0, 0.0, 0.5, 0.5].into();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     let bot = second(&world);
@@ -119,7 +126,14 @@ fn a_turret_is_not_controlled() {
     state.draws = [0.5].into();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert!(state.draws.is_empty());
@@ -138,7 +152,14 @@ fn a_missing_draw_stops_the_bot() {
     state.draws = [0.5].into();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         None
     );
 }
@@ -165,7 +186,14 @@ fn a_bot_jumps_a_bullet_and_hunts_the_shooter() {
     state.draws = [0.5, 0.0, 0.0].into();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     let bot = second(&world);

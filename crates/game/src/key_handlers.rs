@@ -10,13 +10,13 @@
 //! screens or run before a level: the anti-tamper calls at each
 //! handler's start and end (`$pМоcT`, `$oеeес`), the chat, the menu keys
 //! and the sounds the slow motion keys play. Each handler returns `None`
-//! where the original reaches code not translated yet: a trigger the key
-//! is bound to (the trigger runner `$pАTIТ`, actions.js:47–6504) and the
-//! grenade keys of a multiplayer match.
+//! where the original reaches code not translated yet: an action of a
+//! trigger the key is bound to that [`crate::trigger::exec_trigger`] does
+//! not translate, and the grenade keys of a multiplayer match.
 use crate::atom::{World, element, slot};
 use crate::contact::{Event, Events, LevelEnd, Player, State};
 use crate::main_timeline::events::ScreenEvent;
-use crate::map_load::level::ClipRef;
+use crate::map_load::level::{ClipRef, Level};
 use crate::physics::dist2_d;
 use crate::script_value::string_to_number;
 use alloc::string::String;
@@ -75,20 +75,25 @@ const NO_WEAPON_KEYS: [u32; 3] = [167, 192, 0];
 /// Original: block in `$M10eAо`, game/scripts/frame2.js:27396–27403
 /// Original: block in `$M10eAо`, game/scripts/frame2.js:27487–27488
 #[expect(clippy::float_cmp, reason = "A property key matches exactly")]
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn key_down(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     code: u32,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     let start = &state.main_timeline.level_start;
-    let is_bound = start
+    let bound = start
         .trigger_to_key_binds_down
         .iter()
-        .any(|(key, _)| *key == f64::from(code));
-    if !start.mp_chat_input && is_bound {
-        return None;
+        .find(|(key, _)| *key == f64::from(code))
+        .map(|(_, trigger)| *trigger);
+    if !start.mp_chat_input {
+        if let Some(trigger) = bound {
+            run_bound_trigger(state, world, level, events, trigger)?;
+        }
     }
     if code == 65 || code == 37 {
         state.key_left = true;
@@ -519,26 +524,59 @@ fn on_foot(character: &Player) -> bool {
     incar == -1.0
 }
 
-/// A key went up, while a level plays. `None` where the key is bound to a
-/// trigger, whose runner is not translated.
+/// `exec_trigger(trigger_to_key_binds[keyCode])`: the trigger a key is
+/// bound to runs. The key-down handler first clears its locals `$ТTсННI`
+/// and `$AlО0o1` (frame2.js:26355–26356), which only open the chat, a
+/// screen this handler leaves out.
+fn run_bound_trigger(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    trigger: f64,
+) -> Option<()> {
+    crate::trigger::exec_trigger(
+        &mut crate::trigger::Game {
+            state,
+            world,
+            level,
+            events,
+        },
+        &crate::region::UseTarget::Index(trigger),
+    )?;
+    Some(())
+}
+
+/// A key went up, while a level plays. `None` where the trigger the key
+/// is bound to stops the trigger runner.
 ///
 /// Original: block in `k_up`, game/scripts/frame2.js:27786–27791
 /// Original: block in `k_up`, game/scripts/frame2.js:27793–27815
 /// Original: block in `k_up`, game/scripts/frame2.js:27825–27833
 #[expect(clippy::float_cmp, reason = "A property key matches exactly")]
-pub fn key_up(state: &mut State, code: u32) -> Option<()> {
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub fn key_up(
+    state: &mut State,
+    world: &mut World,
+    level: &mut Level,
+    events: &mut Events,
+    code: u32,
+) -> Option<()> {
     let is_gaming = crate::main_timeline::FrameLabel::from_frame(state.main_timeline_frame)
         == Some(crate::main_timeline::FrameLabel::Gaming);
     if !is_gaming {
         return Some(());
     }
     let start = &state.main_timeline.level_start;
-    let is_bound = start
+    let bound = start
         .trigger_to_key_binds_up
         .iter()
-        .any(|(key, _)| *key == f64::from(code));
-    if !start.mp_chat_input && is_bound {
-        return None;
+        .find(|(key, _)| *key == f64::from(code))
+        .map(|(_, trigger)| *trigger);
+    if !start.mp_chat_input {
+        if let Some(trigger) = bound {
+            run_bound_trigger(state, world, level, events, trigger)?;
+        }
     }
     if code == 65 || code == 37 {
         state.key_left = false;

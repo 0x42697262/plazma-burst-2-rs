@@ -13,12 +13,15 @@
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, State};
 use pb2_game::door_logic::door_logic;
+use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::level::{
-    Attachment, AttachmentChild, AttachmentResolved, ClipRef, DoorClip, Level, MapText,
+    ActionTarget, Attachment, AttachmentChild, AttachmentResolved, ClipRef, DoorClip, Level,
+    MapText, TriggerRecord,
 };
-use pb2_game::region::{Region, UseTarget};
+use pb2_game::region::{Region, Trigger, UseTarget};
 use pb2_game::script_value::ScriptValue;
 use pb2_game::spatial::Door;
+use pb2_game::trigger::events::TriggerEvent;
 use pb2_js_number::js_sqrt;
 
 /// The frame's time stamp.
@@ -150,9 +153,57 @@ fn a_muted_or_hidden_door_stops_silently() {
     assert!(!state.doors[0].moving);
 }
 
+/// A region of use rule 5 under the stopped door runs its trigger: here
+/// action 1 sets the door's speed from the text "7.5", converted and
+/// written back, and the trigger's one call is used.
 #[test]
-fn a_trigger_under_a_stopped_door_is_not_translated() {
+fn a_trigger_under_a_stopped_door_runs() {
     let (mut state, mut world, mut level) = moving_door();
+    state.main_timeline_frame = FrameLabel::Gaming.frame();
+    state.doors[0].position_horizontal = 30.0;
+    state.doors[0].position_vertical = 40.0;
+    state.regionstotal = 1.0;
+    world.regions = vec![Region {
+        position_horizontal: 30.0,
+        position_vertical: 40.0,
+        width: 20.0,
+        height: 40.0,
+        use_on: 5.0,
+        use_target: UseTarget::Index(0.0),
+        ..Region::default()
+    }];
+    world.triggers = vec![Some(Trigger {
+        enabledd: true,
+        maxcalls: 1.0,
+    })];
+    level.triggers = vec![TriggerRecord {
+        actions_total: 1.0,
+        actions_target_a: vec![ActionTarget::Decoded(UseTarget::Index(0.0))],
+        actions_target_b: vec![ActionTarget::Decoded(UseTarget::Name("7.5".to_owned()))],
+        actions_type: vec![1.0],
+        ..TriggerRecord::default()
+    }];
+    let mut events = Events::default();
+    assert_eq!(
+        door_logic(&mut state, &mut world, &mut level, &mut events, TIME),
+        Some(())
+    );
+    assert_eq!(level.doors[0].maxspeed, 7.5);
+    assert_eq!(
+        level.triggers[0].actions_target_b,
+        vec![ActionTarget::Decoded(UseTarget::Index(7.5))]
+    );
+    assert_eq!(
+        world.triggers[0].as_ref().map(|found| found.maxcalls),
+        Some(0.0)
+    );
+}
+
+/// A trigger that does not exist is reported and skipped.
+#[test]
+fn a_missing_trigger_is_reported() {
+    let (mut state, mut world, mut level) = moving_door();
+    state.main_timeline_frame = FrameLabel::Gaming.frame();
     state.doors[0].position_horizontal = 30.0;
     state.doors[0].position_vertical = 40.0;
     state.regionstotal = 1.0;
@@ -168,7 +219,12 @@ fn a_trigger_under_a_stopped_door_is_not_translated() {
     let mut events = Events::default();
     assert_eq!(
         door_logic(&mut state, &mut world, &mut level, &mut events, TIME),
-        None
+        Some(())
+    );
+    assert!(
+        events
+            .0
+            .contains(&Event::Trigger(TriggerEvent::TriggerNotFound))
     );
 }
 

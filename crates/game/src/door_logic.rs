@@ -73,15 +73,15 @@ fn write(state: &mut State, level: &mut Level, at: usize, field: DoorField, valu
 /// Move each moving door toward its target. `time` is the frame's
 /// `Date.now()` the attachments' interpolation samples take. `None` where
 /// the original throws (a door, region or atom is missing) or reaches code
-/// not translated.
+/// not translated, such as an action the trigger runner
+/// [`crate::trigger::exec_trigger`] (called at 28238 for a region of use
+/// rule 5 under a stopped door) does not translate.
 ///
 /// Original: `$O11cоc`, game/scripts/frame2.js:28196–28272
 /// Flash: `DoorLogic`
 ///
 /// # Incomplete
-/// Not translated, so this returns `None` where the original runs them:
-/// - `exec_trigger` (`$pАTIТ`), called at frame2.js:28238 for a region of
-///   use rule 5 under a stopped door;
+/// Not translated, so this returns `None` where the original runs it:
 /// - the resolution of the attachments after loading (12957–12991),
 ///   which gives the attachment routine
 ///   ([`crate::bullet_logic::attachments::move_attachments`], called at
@@ -139,7 +139,16 @@ pub fn door_logic(
                                 if stopped.width == region.width {
                                     if stopped.height == region.height {
                                         if region.use_target.is_not_strictly_minus_one() {
-                                            return None;
+                                            let target = region.use_target.clone();
+                                            crate::trigger::exec_trigger(
+                                                &mut crate::trigger::Game {
+                                                    state,
+                                                    world,
+                                                    level,
+                                                    events,
+                                                },
+                                                &target,
+                                            )?;
                                         }
                                     }
                                 }

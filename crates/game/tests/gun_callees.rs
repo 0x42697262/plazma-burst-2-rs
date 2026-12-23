@@ -239,7 +239,7 @@ fn a_dropped_gun_waits_a_second() {
 
 /// The timer loop (frame2.js:41073–41108) counts `gspeed` ticks, uses a
 /// call after the delay and stops at the last; a timer with a trigger
-/// stops the frame, as the trigger runner is not translated.
+/// runs it: trigger 3 does not exist, which the runner reports.
 #[test]
 fn timers_count_down_their_calls() {
     let mut world = World::default();
@@ -256,13 +256,31 @@ fn timers_count_down_their_calls() {
     };
     let mut events = Events::default();
     let mut locals = FrameLocals::default();
-    assert!(update_timers(&mut state, &mut world, &mut events, &mut locals).is_some());
+    assert!(
+        update_timers(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            &mut locals,
+        )
+        .is_some()
+    );
     let counted = world.timers[0].clone().unwrap_or_default();
     assert_eq!(
         (counted.ticknew, counted.maxcalls, counted.enabledd),
         (0.75, 1.0, true)
     );
-    assert!(update_timers(&mut state, &mut world, &mut events, &mut locals).is_some());
+    assert!(
+        update_timers(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            &mut locals,
+        )
+        .is_some()
+    );
     let called = world.timers[0].clone().unwrap_or_default();
     assert_eq!(
         (called.ticknew, called.maxcalls, called.enabledd),
@@ -276,5 +294,18 @@ fn timers_count_down_their_calls() {
         actions_target: UseTarget::Index(3.0),
         ..Timer::default()
     })];
-    assert!(update_timers(&mut state, &mut world, &mut events, &mut locals).is_none());
+    state.main_timeline_frame = pb2_game::main_timeline::FrameLabel::Gaming.frame();
+    assert!(
+        update_timers(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            &mut locals,
+        )
+        .is_some()
+    );
+    assert!(events.0.contains(&pb2_game::contact::Event::Trigger(
+        pb2_game::trigger::events::TriggerEvent::TriggerNotFound
+    )));
 }

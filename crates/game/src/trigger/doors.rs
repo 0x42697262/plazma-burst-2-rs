@@ -1,0 +1,122 @@
+//! Actions that move doors and regions.
+//!
+//! A door is one object of the original kept in two copies (see
+//! [`crate::door_logic`]): `moving` is written to both, the target and
+//! speed live in the clip only.
+use crate::contact::Event;
+use crate::region::Region;
+use crate::trigger::events::TriggerEvent;
+use crate::trigger::target::{Side, TargetValue, parse_integer, parse_number};
+use crate::trigger::{Action, Game, Stop};
+
+/// `regions[v]`, copied.
+fn region(game: &Game, value: &TargetValue, line: u32) -> Result<Region, Stop> {
+    value
+        .slot()
+        .and_then(|at| game.world.regions.get(at))
+        .cloned()
+        .ok_or(Stop::Thrown(line))
+}
+
+/// `regions[v]`.
+fn region_mut<'world>(
+    game: &'world mut Game,
+    value: &TargetValue,
+    line: u32,
+) -> Result<&'world mut Region, Stop> {
+    value
+        .slot()
+        .and_then(|at| game.world.regions.get_mut(at))
+        .ok_or(Stop::Thrown(line))
+}
+
+/// The slot of `doors[v]`, where both copies exist.
+fn door(game: &Game, value: &TargetValue, line: u32) -> Result<usize, Stop> {
+    let at = value.slot().ok_or(Stop::Thrown(line))?;
+    game.state.doors.get(at).ok_or(Stop::Thrown(line))?;
+    game.level.doors.get(at).ok_or(Stop::Thrown(line))?;
+    Ok(at)
+}
+
+/// Case 0: door A moves to region B's corner, with its start sound.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:139–163
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub(crate) fn move_door(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 142)?;
+    let second = parse_integer(game.level, action, Side::Second, 143)?;
+    let at = door(game, &first, 151)?;
+    let target = region(game, &second, 151)?;
+    let clip = game.level.doors.get_mut(at).ok_or(Stop::Thrown(151))?;
+    clip.tarx = target.position_horizontal;
+    clip.tary = target.position_vertical;
+    clip.moving = true;
+    game.state
+        .doors
+        .get_mut(at)
+        .ok_or(Stop::Thrown(153))?
+        .moving = true;
+    let clip = game.level.doors.get(at).ok_or(Stop::Thrown(155))?;
+    if clip.playsounds {
+        if clip.vis {
+            let moved = game.state.doors.get(at).ok_or(Stop::Thrown(159))?;
+            let horizontal = moved.position_horizontal + moved.width / 2.0;
+            let vertical = moved.position_vertical + moved.height / 2.0;
+            game.events
+                .push(Event::Trigger(TriggerEvent::DoorStartSound(
+                    first.to_number(),
+                    horizontal,
+                    vertical,
+                )));
+        }
+    }
+    Ok(())
+}
+
+/// Case 1: door A moves at B per tick.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:164–169
+pub(crate) fn set_door_speed(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 165)?;
+    let speed = parse_number(game.level, action, Side::Second, 166)?;
+    let at = door(game, &first, 168)?;
+    game.level
+        .doors
+        .get_mut(at)
+        .ok_or(Stop::Thrown(168))?
+        .maxspeed = speed;
+    Ok(())
+}
+
+/// Case 2: region A moves to region B's corner.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:170–176
+pub(crate) fn move_region(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 171)?;
+    let second = parse_integer(game.level, action, Side::Second, 172)?;
+    region_mut(game, &first, 174)?;
+    let target = region(game, &second, 174)?;
+    region_mut(game, &first, 174)?.position_horizontal = target.position_horizontal;
+    let target = region(game, &second, 175)?;
+    region_mut(game, &first, 175)?.position_vertical = target.position_vertical;
+    Ok(())
+}
+
+/// Case 18: region A moves so that its corner is region B's middle plus
+/// half of A's own size.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:660–666
+pub(crate) fn center_region(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 661)?;
+    let second = parse_integer(game.level, action, Side::Second, 662)?;
+    region_mut(game, &first, 664)?;
+    let target = region(game, &second, 664)?;
+    let moved = region(game, &first, 664)?;
+    region_mut(game, &first, 664)?.position_horizontal =
+        target.position_horizontal + target.width / 2.0 + moved.width / 2.0;
+    let target = region(game, &second, 665)?;
+    let moved = region(game, &first, 665)?;
+    region_mut(game, &first, 665)?.position_vertical =
+        target.position_vertical + target.height / 2.0 + moved.height / 2.0;
+    Ok(())
+}

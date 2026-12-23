@@ -1,0 +1,430 @@
+//! The trigger runner `exec_trigger` of game/scripts/actions.js: a stack
+//! of `[trigger, action position]` pairs, run from the top, one action
+//! per step. An action that calls another trigger pushes it with the
+//! runner's inner `exec_trigger`, so the called trigger runs to its end
+//! before the caller's next action. Each action is one case of a
+//! `switch` on its type; [`run_action`] is that `switch`, and its arms
+//! are the functions of the child modules, grouped by what they change.
+//!
+//! A trigger lives in two places: its switches `enabledd` and `maxcalls`
+//! in [`crate::region::Trigger`] (`World::triggers`), its actions in
+//! [`crate::map_load::level::TriggerRecord`] (`Level::triggers`).
+//!
+//! The module's other declarations: `$АТII1`, the time each action type
+//! took (actions.js:3–4), which only the profile it fills reads and is not
+//! kept; `$pOMol`, the depth the error message names, never changed from 0
+//! (actions.js:6); `$НOoАO`, the unknown types already traced
+//! (actions.js:7), [`crate::contact::State::unknown_trigger_actions`];
+//! `$oepМ1` (actions.js:9), [`crate::map_load::level::Level::trigger_pair`];
+//! `$НpНoс`, `$о1cрI` and `Number` (actions.js:12–23), the `Math.floor`,
+//! `Math.max(0,Math.floor(v))` and `parseFloat` the later cases use.
+use crate::atom::World;
+use crate::contact::{Event, Events, State};
+use crate::main_timeline::FrameLabel;
+use crate::map_load::level::Level;
+use crate::region::UseTarget;
+use crate::trigger::events::TriggerEvent;
+use crate::trigger::target::Side;
+use alloc::string::String;
+use alloc::vec::Vec;
+
+pub mod events;
+
+mod case_lines;
+mod characters;
+mod doors;
+mod messages;
+mod pushers;
+mod settings;
+mod switches;
+mod target;
+
+/// The globals an action reads and writes.
+#[derive(Debug)]
+pub struct Game<'call> {
+    /// The simulation globals.
+    pub state: &'call mut State,
+    /// Atoms, characters, regions, triggers and timers.
+    pub world: &'call mut World,
+    /// What the loader keeps besides: door clips, trigger actions.
+    pub level: &'call mut Level,
+    /// Calls across the simulation boundary.
+    pub events: &'call mut Events,
+}
+
+/// The action being run: `triggers[a]` and its position `$рМHо`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Action {
+    /// The trigger's slot.
+    pub(crate) trigger: usize,
+    /// The position of the action in the trigger.
+    pub(crate) position: usize,
+}
+
+/// Where an action ends before its last statement.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Stop {
+    /// The original throws at this line of actions.js, and the runner's
+    /// `catch` takes it.
+    Thrown(u32),
+    /// The translation ends at this line of actions.js: the case, or a
+    /// callee that returned `None` there, is not translated or throws
+    /// where no `catch` of the runner can be followed.
+    Untranslated(u32),
+}
+
+/// The deepest the stack grows before an action throws.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:83–83
+const STACK_LIMIT: usize = 2048;
+
+/// `maxcalls` of a trigger that runs any number of times.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:112–112
+const UNLIMITED_CALLS: f64 = -1.0;
+
+/// The local `a` before the loop reads the stack.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:71–71
+const START_TRIGGER: f64 = -48.0;
+
+/// The local `$рМHо` before the loop reads the stack.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:72–72
+const START_POSITION: f64 = -55.0;
+
+/// One element of the stack `$оoTсO`: `[trigger, position]`.
+#[derive(Debug, Clone, PartialEq)]
+struct Entry {
+    /// `ptr[0]`.
+    trigger: UseTarget,
+    /// `ptr[1]`.
+    position: f64,
+}
+
+/// The stack and the runner's locals `a` and `$рМHо`.
+#[derive(Debug)]
+pub(crate) struct Runner {
+    /// `$оoTсO`.
+    stack: Vec<Entry>,
+    /// `a`.
+    trigger: UseTarget,
+    /// `$рМHо`.
+    position: f64,
+}
+
+impl Runner {
+    /// The runner's inner `exec_trigger`, which actions call: push
+    /// `[target, 0]`.
+    ///
+    /// Original: `$pАTIТ`, game/scripts/actions.js:74–77
+    pub(crate) fn push(&mut self, target: UseTarget) {
+        self.stack.push(Entry {
+            trigger: target,
+            position: 0.0,
+        });
+    }
+}
+
+/// Run trigger `target` and the triggers its actions call. `Some(false)`
+/// where the stage is not on its `gaming` label, `Some(true)` after the
+/// runner; `None` where it stops (see [`Stop::Untranslated`]), after a
+/// [`TriggerEvent::Stopped`] event, or where its `catch` throws.
+///
+/// The second parameter, `$e1o1А`, is read by nothing and not kept.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:47–78 and 6494–6504
+/// Flash: `EXEC_TRIGGER`, `flash/pb2_re34_fla/MainTimeline.as:31494`
+///
+/// # Incomplete
+/// Translated: the runner (actions.js:47–138, 6450–6504) and the cases
+/// [`run_action`] lists. The other cases stop with
+/// [`TriggerEvent::Stopped`] at their first line: actions.js:244–384,
+/// 406–653, 697–714, 741–941, 975–1108, 1140–1214, 1293–1316, 1354–1387,
+/// 1401–2267 and 2272–6449.
+pub fn exec_trigger(game: &mut Game, target: &UseTarget) -> Option<bool> {
+    let is_gaming =
+        FrameLabel::from_frame(game.state.main_timeline_frame) == Some(FrameLabel::Gaming);
+    if !is_gaming {
+        return Some(false);
+    }
+    let mut runner = Runner {
+        stack: Vec::from([Entry {
+            trigger: target.clone(),
+            position: 0.0,
+        }]),
+        trigger: UseTarget::Index(START_TRIGGER),
+        position: START_POSITION,
+    };
+    while !runner.stack.is_empty() {
+        match step(game, &mut runner) {
+            Ok(()) => {}
+            Err(Stop::Thrown(line)) => catch(game, &mut runner, line)?,
+            Err(Stop::Untranslated(line)) => {
+                let kind = action_kind(game.level, &runner).and_then(case_number);
+                game.events
+                    .push(Event::Trigger(TriggerEvent::Stopped(kind, line)));
+                return None;
+            }
+        }
+    }
+    crate::map_load::prologue::open_protected_arrays(game.level);
+    Some(true)
+}
+
+/// The action type and line of the [`TriggerEvent::Stopped`] event among
+/// `events`: where a run of [`exec_trigger`] that returned `None` stopped.
+#[must_use]
+pub fn stop_of(events: &Events) -> Option<(Option<u32>, u32)> {
+    events.0.iter().rev().find_map(|event| match event {
+        Event::Trigger(TriggerEvent::Stopped(kind, line)) => Some((*kind, *line)),
+        _ => None,
+    })
+}
+
+/// The type of the action at the runner's position, for the stop event.
+fn action_kind(level: &Level, runner: &Runner) -> Option<f64> {
+    let trigger = level.triggers.get(runner.trigger.slot()?)?;
+    trigger
+        .actions_type
+        .get(crate::atom::slot(runner.position)?)
+        .copied()
+}
+
+/// The `catch`: report the error with the trigger's `uid` and the action's
+/// number, then drop the top of the stack. `None` where `triggers[a]` does
+/// not exist, so that reading its `uid` throws out of the runner.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:6486–6493
+fn catch(game: &mut Game, runner: &mut Runner, line: u32) -> Option<()> {
+    let at = runner.trigger.slot()?;
+    game.world.triggers.get(at)?.as_ref()?;
+    let uid = match &game.level.triggers.get(at)?.uid {
+        crate::map_load::level::MapText::Text(text) => text.clone(),
+        crate::map_load::level::MapText::Undefined => String::from("undefined"),
+        crate::map_load::level::MapText::Method => return None,
+    };
+    game.events.push(Event::Trigger(TriggerEvent::ActionError(
+        uid,
+        runner.position + 1.0,
+        line,
+    )));
+    runner.stack.pop();
+    Some(())
+}
+
+/// One pass of the loop's `try`: the top of the stack runs its next
+/// action, or ends.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:79–138 and 6450–6485
+fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
+    if runner.stack.len() > STACK_LIMIT {
+        return Err(Stop::Thrown(86));
+    }
+    let top = runner.stack.len().checked_sub(1).ok_or(Stop::Thrown(89))?;
+    let entry = runner.stack.get(top).ok_or(Stop::Thrown(89))?.clone();
+    runner.trigger = entry.trigger;
+    runner.position = entry.position;
+    let found = runner
+        .trigger
+        .slot()
+        .and_then(|at| game.world.triggers.get(at))
+        .and_then(Option::as_ref)
+        .cloned();
+    let Some(switches) = found else {
+        game.events
+            .push(Event::Trigger(TriggerEvent::TriggerNotFound));
+        runner.stack.pop();
+        return Ok(());
+    };
+    let at = runner.trigger.slot().ok_or(Stop::Thrown(107))?;
+    if runner.position == 0.0 {
+        if game.state.debug_mode {
+            game.events.push(Event::Trigger(TriggerEvent::DebugCall(
+                runner.trigger.clone(),
+            )));
+        }
+        if switches.enabledd && (switches.maxcalls == UNLIMITED_CALLS || switches.maxcalls > 0.0) {
+        } else {
+            runner.stack.pop();
+            return Ok(());
+        }
+    }
+    let actions_total = game
+        .level
+        .triggers
+        .get(at)
+        .ok_or(Stop::Thrown(124))?
+        .actions_total;
+    if runner.position < actions_total {
+        let action = Action {
+            trigger: at,
+            position: crate::atom::slot(runner.position).ok_or(Stop::Thrown(126))?,
+        };
+        let targets = (
+            target::read(game.level, action, Side::First, 126)?,
+            target::read(game.level, action, Side::Second, 127)?,
+        );
+        let kind = game
+            .level
+            .triggers
+            .get(at)
+            .ok_or(Stop::Thrown(135))?
+            .actions_type
+            .get(action.position)
+            .copied()
+            .unwrap_or(f64::NAN);
+        if game.state.debug_mode {
+            game.events.push(Event::Trigger(TriggerEvent::DebugAction(
+                runner.position,
+                kind,
+                targets.0.to_text().unwrap_or_default(),
+                targets.1.to_text().unwrap_or_default(),
+            )));
+        }
+        run_action(game, runner, action, kind)?;
+        let entry = runner.stack.get_mut(top).ok_or(Stop::Thrown(6459))?;
+        entry.trigger = runner.trigger.clone();
+        entry.position = runner.position;
+        runner.position += 1.0;
+        let entry = runner.stack.get_mut(top).ok_or(Stop::Thrown(6473))?;
+        entry.position = runner.position;
+    } else {
+        let switches = game
+            .world
+            .triggers
+            .get_mut(at)
+            .and_then(Option::as_mut)
+            .ok_or(Stop::Thrown(6477))?;
+        if switches.maxcalls != UNLIMITED_CALLS {
+            switches.maxcalls -= 1.0;
+        }
+        runner.stack.pop();
+    }
+    Ok(())
+}
+
+/// The `switch` on the action type: each translated case is a function
+/// of a child module; the `default` traces an unknown type once.
+///
+/// Translated cases: 0, 1, 2, 18 ([`crate::trigger::doors`]); 3, 4, 6,
+/// 23, 29, 32, 33, 48 ([`crate::trigger::characters`]); 5, 39, 40, 45
+/// ([`crate::trigger::settings`]); 19, 20, 21, 22, 25, 26, 27, 44, 46
+/// 99 ([`crate::trigger::switches`]); 35, 36, 37, 38
+/// ([`crate::trigger::pushers`]); 9, 42, 43
+/// ([`crate::trigger::messages`]); 8, 17, the conversions alone.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:137–138 and 6450–6456
+fn run_action(game: &mut Game, runner: &mut Runner, action: Action, kind: f64) -> Result<(), Stop> {
+    let Some(case) = case_number(kind) else {
+        unknown(game, kind);
+        return Ok(());
+    };
+    match case {
+        0 => doors::move_door(game, action),
+        1 => doors::set_door_speed(game, action),
+        2 => doors::move_region(game, action),
+        3 => characters::scale_vehicle_health(game, action),
+        4 => characters::set_health_percent(game, action),
+        5 => settings::set_gravity(game, action),
+        6 => characters::damage_in_region(game, action),
+        8 | 17 => switches::convert_targets(game, action, case),
+        9 => messages::fail_mission(game, action),
+        18 => doors::center_region(game, action),
+        19 => switches::disable_trigger(game, action),
+        20 => switches::enable_trigger(game, action),
+        21 => switches::stop_trigger(game, action),
+        22 => switches::set_trigger_calls(game, action),
+        23 => characters::set_health(game, action),
+        25 => switches::start_timer(game, action),
+        26 => switches::stop_timer(game, action),
+        27 => switches::set_timer_delay(game, action),
+        29 => characters::hunt_in_region(game, action),
+        32 => characters::set_bot_action(game, action),
+        33 => characters::set_team(game, action),
+        35 => pushers::set_push_horizontal(game, action),
+        36 => pushers::set_push_vertical(game, action),
+        37 => pushers::set_push_stability(game, action),
+        38 => pushers::set_push_damage(game, action),
+        39 => settings::set_frame_rate(game, action),
+        40 => settings::set_casual_mode(game, action),
+        42 => messages::say(game, action),
+        43 => messages::hint(game, action),
+        44 => switches::restart_timer(game, action),
+        45 => settings::set_auto_revive(game, action),
+        46 => switches::set_timer_calls(game, action),
+        48 => characters::scale_health(game, action),
+        99 => switches::call_trigger(game, runner, action),
+        _ => untranslated(game, case, kind),
+    }
+}
+
+/// The case label a type matches, `None` where no label of the `switch`
+/// (0 to 559) equals it.
+fn case_number(kind: f64) -> Option<u32> {
+    let whole = crate::atom::slot(kind)?;
+    let number = u32::try_from(whole).ok()?;
+    if number > LAST_CASE {
+        return None;
+    }
+    Some(number)
+}
+
+/// The highest case label of the `switch`.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:6389–6389
+const LAST_CASE: u32 = 559;
+
+/// A case not translated stops at its first line; a label no case has
+/// runs the `default`.
+fn untranslated(game: &mut Game, case: u32, kind: f64) -> Result<(), Stop> {
+    if let Some(line) = first_line(case) {
+        return Err(Stop::Untranslated(line));
+    }
+    unknown(game, kind);
+    Ok(())
+}
+
+/// The first line of the case of an untranslated type: the line the
+/// runner stops at. `None` where no case has the label, so the
+/// `default` runs.
+fn first_line(case: u32) -> Option<u32> {
+    crate::trigger::case_lines::CASE_LINES
+        .iter()
+        .find(|(label, _)| *label == case)
+        .map(|(_, line)| *line)
+}
+
+/// The `default`: trace the type the first time it is seen.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:6450–6456
+fn unknown(game: &mut Game, kind: f64) {
+    let is_known = game
+        .state
+        .unknown_trigger_actions
+        .iter()
+        .any(|seen| seen.to_bits() == kind.to_bits() || (seen.is_nan() && kind.is_nan()));
+    if !is_known {
+        game.state.unknown_trigger_actions.push(kind);
+        game.events
+            .push(Event::Trigger(TriggerEvent::UnknownAction(kind)));
+    }
+}
+
+/// `$lcAОТ`: whether triggers may set a character's health; not in a
+/// match whose details force the players' health.
+///
+/// # Errors
+/// [`Stop::Untranslated`] at `line` in a match with details, whose
+/// `force_player_health` the state does not hold.
+///
+/// Original: `$lcAОТ`, game/scripts/actions.js:37–45
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub(crate) fn may_set_health(state: &State, line: u32) -> Result<bool, Stop> {
+    if state.mp_mode {
+        if state.match_details_present {
+            return Err(Stop::Untranslated(line));
+        }
+    }
+    Ok(true)
+}

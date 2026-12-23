@@ -97,7 +97,14 @@ fn keys_and_mouse_set_movement_and_aim() {
     state.draws = [0.5].into();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     let me = first(&world);
@@ -121,7 +128,14 @@ fn the_movement_keys_are_ignored_in_match_state_two() {
     state.draws = [0.5].into();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert_eq!(first(&world).act_movey.to_bits(), 0.0_f64.to_bits());
@@ -136,7 +150,14 @@ fn a_new_shot_is_announced_and_skips_the_draw() {
     state.mouse_y = 20.0;
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert!(first(&world).act_fire);
@@ -149,7 +170,14 @@ fn a_new_shot_is_announced_and_skips_the_draw() {
     );
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert_eq!(
@@ -171,7 +199,14 @@ fn an_enemy_near_the_aim_becomes_the_hunt_with_an_alert() {
     state.draws = [0.7].into();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert_eq!(first(&world).hunt.to_bits(), 1.0_f64.to_bits());
@@ -198,7 +233,14 @@ fn a_dead_hunt_is_dropped_with_a_cheer() {
     state.draws = [0.9].into();
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert_eq!(first(&world).hunt.to_bits(), (-1.0_f64).to_bits());
@@ -221,7 +263,14 @@ fn a_hunt_out_of_range_is_reported() {
     state.mp_mode = true;
     let mut events = Events::default();
     assert_eq!(
-        player_logic(&mut state, &mut world, &mut events, 0.0, 0.0),
+        player_logic(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            0.0
+        ),
         Some(())
     );
     assert_eq!(

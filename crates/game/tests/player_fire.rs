@@ -327,7 +327,14 @@ fn a_remote_shot_with_a_fresh_correction_throws() {
     state.draws = [0.5].into();
     let mut events = Events::default();
     assert_eq!(
-        pb2_game::fire::update_fire(&mut state, &mut world, &mut events, 0.0, 1500.0),
+        pb2_game::fire::update_fire(
+            &mut state,
+            &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
+            &mut events,
+            0.0,
+            1500.0
+        ),
         None
     );
 }

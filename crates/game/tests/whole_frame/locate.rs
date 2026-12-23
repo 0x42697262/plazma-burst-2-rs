@@ -43,7 +43,7 @@ pub(crate) fn first_none(game: &mut Game, input: FrameInput, clock_value: f64) -
             return "door_logic";
         }
         let now = clock();
-        if pb2_game::player_logic::player_logic(state, world, &mut events, now, frame_time)
+        if pb2_game::player_logic::player_logic(state, world, level, &mut events, now, frame_time)
             .is_none()
         {
             return "player_logic";
@@ -78,6 +78,7 @@ pub(crate) fn first_none(game: &mut Game, input: FrameInput, clock_value: f64) -
         if pb2_game::gun_loop::update_guns(
             state,
             world,
+            level,
             &mut events,
             &mut locals,
             frame_time,
@@ -87,7 +88,9 @@ pub(crate) fn first_none(game: &mut Game, input: FrameInput, clock_value: f64) -
         {
             return "update_guns";
         }
-        if pb2_game::timer_loop::update_timers(state, world, &mut events, &mut locals).is_none() {
+        if pb2_game::timer_loop::update_timers(state, world, level, &mut events, &mut locals)
+            .is_none()
+        {
             return "update_timers";
         }
         if pb2_game::barrel_loop::update_barrels(state, world, &mut events, &mut locals, frame_time)

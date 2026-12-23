@@ -262,17 +262,14 @@ pub enum ActionTarget {
     Decoded(UseTarget),
 }
 
-/// A trigger as the loader makes it (frame2.js:11265–11295).
+/// A trigger as the loader makes it (frame2.js:11265–11295), besides
+/// `enabledd` and `maxcalls`, which are [`crate::region::Trigger`].
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct TriggerRecord {
-    /// `enabledd`.
-    pub enabledd: bool,
     /// `$1lTcТе`: run once when the map starts (14434–14438).
     pub execute: bool,
     /// `s_enabledd`: the starting `enabledd`.
     pub s_enabledd: bool,
-    /// `maxcalls`.
-    pub maxcalls: f64,
     /// `$оpMМ0`: the starting `maxcalls`.
     pub start_maxcalls: f64,
     /// `actions_total`.

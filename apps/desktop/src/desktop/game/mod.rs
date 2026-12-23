@@ -113,12 +113,20 @@ impl Session {
             pb2_game::key_handlers::key_down(
                 &mut game.state,
                 &mut game.world,
+                &mut game.level,
                 &mut events,
                 code,
                 &mut date_now,
             )
         } else {
-            pb2_game::key_handlers::key_up(&mut game.state, code)
+            let mut events = Events::default();
+            pb2_game::key_handlers::key_up(
+                &mut game.state,
+                &mut game.world,
+                &mut game.level,
+                &mut events,
+                code,
+            )
         };
         if handled.is_none() {
             self.stop = Some(Stop::KeyHandler(code));

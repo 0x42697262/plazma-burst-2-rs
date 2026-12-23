@@ -1019,6 +1019,7 @@ fn replay_update_death() -> ReplayResult<()> {
         let result = pb2_game::death::update_death(
             &mut state,
             &mut world,
+            &mut pb2_game::map_load::level::Level::default(),
             &mut events,
             player_index,
             date_now,
@@ -2424,7 +2425,14 @@ fn box_index(value: &Value) -> ReplayResult<usize> {
 #[test]
 fn replay_update_fire() -> ReplayResult<()> {
     let replayed = replay_world_block(35510, |state, world, events, index, now, _| {
-        pb2_game::fire::update_fire(state, world, events, index, now)
+        pb2_game::fire::update_fire(
+            state,
+            world,
+            &mut pb2_game::map_load::level::Level::default(),
+            events,
+            index,
+            now,
+        )
     })?;
     assert!(replayed.count > 0, "no fire block snapshots");
     assert!(replayed.shots > 0, "no snapshot fires");
@@ -3697,6 +3705,7 @@ fn replay_world_sample(
             pb2_game::player_logic::player_logic(
                 &mut state,
                 &mut world,
+                &mut pb2_game::map_load::level::Level::default(),
                 &mut events,
                 date_now,
                 tick_time,

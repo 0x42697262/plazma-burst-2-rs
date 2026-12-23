@@ -914,12 +914,14 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
             level
                 .triggers
                 .iter()
-                .map(|trigger| {
+                .zip(&world.triggers)
+                .map(|(trigger, switches)| {
+                    let switches = switches.clone().unwrap_or_default();
                     build_object(vec![
-                        ("enabledd", json!(trigger.enabledd)),
+                        ("enabledd", json!(switches.enabledd)),
                         ("$1lTcТе", json!(trigger.execute)),
                         ("s_enabledd", json!(trigger.s_enabledd)),
-                        ("maxcalls", hex(trigger.maxcalls)),
+                        ("maxcalls", hex(switches.maxcalls)),
                         ("$оpMМ0", hex(trigger.start_maxcalls)),
                         ("actions_total", hex(trigger.actions_total)),
                         (

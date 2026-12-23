@@ -1,0 +1,52 @@
+//! What the trigger runner and its actions hand to the display, the sound
+//! and the log; none of it is read back by the simulation.
+use crate::region::UseTarget;
+use alloc::string::String;
+
+/// One call of the trigger runner across the simulation boundary.
+#[derive(Debug, Clone, PartialEq)]
+pub enum TriggerEvent {
+    /// `spawn_level_logic_error_if_needed` (frame2.js:14840–14851) for a
+    /// trigger that does not exist (actions.js:101): the log line and,
+    /// with `enable_level_logic_errors`, the chat line.
+    TriggerNotFound,
+    /// The runner's `catch` (actions.js:6486–6493): `ReportCaughtError`
+    /// and `spawn_level_logic_error_if_needed` with
+    /// `"Trigger "+uid+", Action #"+(position+1)`, here the trigger's
+    /// `uid` text, the action number and the line of actions.js that
+    /// threw.
+    ActionError(String, f64, u32),
+    /// `trace("Trigger "+a+" call")` with `debug_mode` (actions.js:110).
+    DebugCall(UseTarget),
+    /// `trace(" - action "+position+": "+type, …)` with `debug_mode`
+    /// (actions.js:130): the position, the type and both targets as text
+    /// (the locals `$ОIo1o` and `$сp0pН`, actions.js:126–127).
+    DebugAction(f64, f64, String, String),
+    /// `last_error` takes this text (actions.js:397), which the mission
+    /// failed screen shows.
+    LastError(String),
+    /// `$ММ.$рОеAо()` (actions.js:402): the match connection closes.
+    Disconnect,
+    /// `trace("unknown command: "+type)`, once per type
+    /// (actions.js:6451–6455).
+    UnknownAction(f64),
+    /// The runner stopped where its translation ends: the case label of
+    /// the action and the line of actions.js.
+    Stopped(Option<u32>, u32),
+    /// `play_sound(t_door1_start, x+w/2, y+h/2, door)` for this door
+    /// (actions.js:155–161).
+    DoorStartSound(f64, f64, f64),
+    /// `dialog_say` (frame2.js:43718–43767): the chat line it shows and
+    /// its sound, with `nonmute`.
+    Dialog(String),
+    /// `$ММ.Event(…, onshot, "", "")` (frame2.js:35543–35552): the local
+    /// player's gun ran this `onshot` trigger in a match.
+    SendGunTrigger(UseTarget),
+    /// `$ММ.Event(…, onshot, "", power*100)` (frame2.js:29313–29327): the
+    /// local player's projectile ran this door `onshot` trigger in a
+    /// match, with this power times 100.
+    SendDoorTrigger(f64, f64),
+    /// `$TОIAM(name)` (frame2.js:43689–43716): the voice line of this
+    /// sound name, with `nonmute`.
+    Voice(String),
+}

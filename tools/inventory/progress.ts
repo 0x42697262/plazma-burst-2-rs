@@ -127,7 +127,8 @@ function covered(lines: Map<string, Set<number>>, row: ChecklistRow) {
 
 function rowStatus(row: ChecklistRow, coveredLines: number) {
   if (row.checked) return DONE + " checked";
-  if (row.translated || coveredLines === row.end - row.start + 1) return PARTIAL + " translated, not checked";
+  const isWhole = coveredLines === row.end - row.start + 1;
+  if (isWhole || (row.translated && coveredLines === 0)) return PARTIAL + " translated, not checked";
   if (coveredLines > 0) return PARTIAL + " partly translated";
   return NOT_STARTED + " not started";
 }

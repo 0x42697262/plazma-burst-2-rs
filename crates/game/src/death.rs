@@ -4,6 +4,7 @@
 use crate::atom::{World, element, slot};
 use crate::contact::{Event, Events, LevelEnd, Player, State, VoiceList};
 use crate::level_variables::set_hint;
+use crate::map_load::level::Level;
 use crate::physics::dist2_d;
 use crate::projectile::{projectile_mut, spawn_held_grenade};
 use crate::script_value::ScriptValue;
@@ -59,18 +60,15 @@ fn player(world: &World, index: f64) -> Option<&Player> {
 
 /// Kill `mc` (player `index`) when its confirmed health ran out and it is
 /// not dead yet. `date_now` is `getTimer()`. `None` where the original
-/// throws, and where it would run the death trigger.
+/// throws, and where the trigger runner [`crate::trigger::exec_trigger`]
+/// stops in the death trigger `ondeath` (frame2.js:35405).
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:35007–35411
-///
-/// # Incomplete
-/// The trigger runner `$pАTIТ` (game/scripts/actions.js:47–6504) is not
-/// translated: a death that runs `ondeath` (frame2.js:35405) returns
-/// `None` after writing the initiator and the killer.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn update_death(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     index: f64,
     date_now: f64,
@@ -78,7 +76,7 @@ pub fn update_death(
     let mover = character(state, world)?;
     if mover.real_hea <= 0.0 {
         if !mover.dead {
-            die(state, world, events, index, date_now)?;
+            die(state, world, level, events, index, date_now)?;
         }
     }
     Some(())
@@ -92,6 +90,7 @@ pub fn update_death(
 fn die(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     index: f64,
     date_now: f64,
@@ -127,7 +126,7 @@ fn die(
     mover.stability = -2.0;
     mover.arm1_psi_visible = false;
     mover.arm2_psi_visible = false;
-    run_death_trigger(state, world, events, index)
+    run_death_trigger(state, world, level, events, index)
 }
 
 /// The death line, and on the April build three grenades around the
@@ -444,7 +443,8 @@ fn count_kill(state: &mut State, world: &World, events: &mut Events) -> Option<(
 )]
 fn run_death_trigger(
     state: &mut State,
-    world: &World,
+    world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     index: f64,
 ) -> Option<()> {
@@ -453,9 +453,18 @@ fn run_death_trigger(
         if !mover.isplayer || (index == state.mp_myid && !state.mp_spectator) || !state.mp_mode {
             state.trigger_player_initiator = index;
             state.trigger_player_killer = mover.lastshotby;
-            return None;
+            crate::trigger::exec_trigger(
+                &mut crate::trigger::Game {
+                    state,
+                    world,
+                    level,
+                    events,
+                },
+                &mover.ondeath,
+            )?;
         }
     }
+    let mover = character(state, world)?;
     if !mover.isplayer && state.mp_mode {
         events.push(Event::ReportBotHealth(index));
     }

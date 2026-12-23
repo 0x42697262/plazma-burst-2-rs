@@ -481,5 +481,23 @@
   },
   "frame2.js:5848:0": {
     "function_checked": "replay_on_enter_frame (16 whole-frame samples of the snow scene, maps/test/snow.xml: 300 flakes falling, wrapping and fading while the player falls and walks); V8 coverage of target/frame-whole-door-snow/20-full/snow: 57 of 58 lines ran, all but 5898, a flake brought back to the top that lands under a box (tools/oracle/function-coverage.ts frame2.js 5848 5981)"
+  },
+  "actions.js:47:0": {
+    "translated": "crates/game/src/trigger/mod.rs::exec_trigger"
+  },
+  "actions.js:74:11": {
+    "translated": "crates/game/src/trigger/mod.rs::Runner::push"
+  },
+  "frame2.js:43718:0": {
+    "translated": "crates/game/src/trigger/messages.rs::dialog_say"
+  },
+  "actions.js:25:13": {
+    "translated": "crates/game/src/trigger/target.rs::TargetValue::parse_integer"
+  },
+  "actions.js:37:13": {
+    "translated": "crates/game/src/trigger/mod.rs::may_set_health"
+  },
+  "libs/tools.js:554:0": {
+    "translated": "crates/game/src/trigger/messages.rs::unescape"
   }
 }

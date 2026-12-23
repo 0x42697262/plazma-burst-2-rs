@@ -144,7 +144,7 @@ fn run_pass(
     motion::step(state, world, events, &mut pass)?;
     stuck::follow_atom(state, world, events, &mut pass)?;
     shields::meet_shields(state, world, events, &mut pass, i2)?;
-    if walls::cross_walls(state, world, level, &mut pass)? {
+    if walls::cross_walls(state, world, level, events, &mut pass)? {
         wall_hit::prepare_wall_hit(world, &mut pass)?;
         water::water_entry(state, world, events, &mut pass, i2)?;
     }

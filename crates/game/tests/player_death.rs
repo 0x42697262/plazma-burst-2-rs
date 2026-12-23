@@ -119,7 +119,14 @@ fn state(players: f64) -> State {
 
 fn run(state: &mut State, world: &mut World, date_now: f64) -> (Option<()>, Vec<Event>) {
     let mut events = Events::default();
-    let result = player_logic(state, world, &mut events, date_now, date_now);
+    let result = player_logic(
+        state,
+        world,
+        &mut pb2_game::map_load::level::Level::default(),
+        &mut events,
+        date_now,
+        date_now,
+    );
     (result, without_appearance(events.0))
 }
 
@@ -276,7 +283,7 @@ fn a_sword_kill_of_an_enemy_awards_its_badges() {
 }
 
 #[test]
-fn a_death_trigger_is_not_run_yet() {
+fn a_death_trigger_runs() {
     let mut players = vec![character(0, 1.0, true)];
     players[0].ondeath = UseTarget::Index(2.0);
     players[0].lastshotby = 4.0;
@@ -284,8 +291,12 @@ fn a_death_trigger_is_not_run_yet() {
     let mut world = world(players);
     let mut state = state(1.0);
     state.draws = [0.5].into();
-    let (result, _) = run(&mut state, &mut world, 0.0);
-    assert_eq!(result, None);
+    state.main_timeline_frame = pb2_game::main_timeline::FrameLabel::Gaming.frame();
+    let (result, events) = run(&mut state, &mut world, 0.0);
+    assert_eq!(result, Some(()));
+    assert!(events.contains(&pb2_game::contact::Event::Trigger(
+        pb2_game::trigger::events::TriggerEvent::TriggerNotFound
+    )));
     assert_eq!(state.trigger_player_initiator, 0.0);
     assert_eq!(state.trigger_player_killer, 4.0);
     assert!(world.mens[0].dying);

@@ -4,6 +4,7 @@
 use crate::atom::World;
 use crate::contact::{Event, Events, State};
 use crate::frame::FrameLocals;
+use crate::map_load::level::Level;
 
 /// `""`, the text the debug mode traces before the timers.
 ///
@@ -22,17 +23,15 @@ const UNLIMITED_CALLS: f64 = -1.0;
 
 /// Run each timer; the loop variable is the frame's local `i`. `None`
 /// where a timer slot is `undefined`, whose properties the original reads,
-/// or where a timer's trigger would run.
+/// or where the trigger runner [`crate::trigger::exec_trigger`], which a
+/// timer calls at 41104, stops.
 ///
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:41073–41108
-///
-/// # Incomplete
-/// The trigger runner `$pАTIТ` (game/scripts/actions.js:47–6504) that a
-/// timer calls at 41104 is not translated: this returns `None` there.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn update_timers(
     state: &mut State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     locals: &mut FrameLocals,
 ) -> Option<()> {
@@ -59,7 +58,16 @@ pub fn update_timers(
                         }
                     }
                     if timer.actions_target.is_not_strictly_minus_one() {
-                        return None;
+                        let target = timer.actions_target.clone();
+                        crate::trigger::exec_trigger(
+                            &mut crate::trigger::Game {
+                                state,
+                                world,
+                                level,
+                                events,
+                            },
+                            &target,
+                        )?;
                     }
                 }
             }
