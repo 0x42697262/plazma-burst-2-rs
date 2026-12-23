@@ -247,6 +247,7 @@ fn break_barrel(
 ) -> Option<()> {
     let index = slot(barrel)?;
     events.push(Event::BarrelFrame(barrel, BROKEN_FRAME, true));
+    show_broken_parts(world, index)?;
     world.barrels.get_mut(index)?.rotation = 0.0;
     let owner = state.owner_base_barrels + barrel;
     split_barrel(state, world, index, owner)?;
@@ -269,6 +270,24 @@ fn break_barrel(
     show_explosion(state, world, events, index)?;
     let (horizontal, vertical) = position(world, index)?;
     explosion_sound_barrel(state, events, &world.water, horizontal, vertical)
+}
+
+/// The script of the barrel clip's frame 5, which `gotoAndPlay(5)` runs
+/// through the clip's frame change before `hurt_barrel` goes on: the
+/// clip's drawing is cleared, a display write sent with
+/// [`Event::BarrelFrame`], and the ten debris clips and both halves are
+/// shown. The barrel loop moves only the debris that shows
+/// (frame2.js:41162).
+///
+/// Original: frame script 5 in `AssembleBarrelMovieClip`, game/scripts/spritesheets.js:1842–1852
+fn show_broken_parts(world: &mut World, index: usize) -> Option<()> {
+    let found = world.barrels.get_mut(index)?;
+    for piece in &mut found.debris {
+        piece.visible = true;
+    }
+    found.b1.visible = true;
+    found.b2.visible = true;
+    Some(())
 }
 
 /// The four atoms of the halves and their constraints.
