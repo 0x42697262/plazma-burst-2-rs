@@ -432,6 +432,63 @@ it stores the five averages at START (`$I00le`, `$ll1lА`, `$cAATе`,
 `$MсОТ0`, `$lАТАH`), which the replay would then have to set: the first
 way keeps the replay from setting game state.
 
+### Recordings as input scripts
+
+An exact replay of a player's recording is blocked (above), so
+`tools/oracle/input-script.ts` uses a recording as an input script
+instead: the oracle starts the recorded level its own deterministic way
+(the pinned seed `captureSeed`, virtual time from navigation, a pinned boot
+anchor; Campaign, the level button and the difficulty through its own
+menus, with the save, difficulty and window of START, or for version 2 a
+fresh save with the level unlocked, Normal and the recorded FPS and
+physics), then gives the recording's input at the same level frame numbers:
+version 3 and 4 the recorded input events of each frame, version 2 the
+keys, button, X, weapon key and aim of each written frame (the aim at the
+recorded offset from the oracle's own character). Its run does not retrace
+the player's: the reference is the oracle's own run. A boot that opens a
+played save runs at the save's frame rate and anchors elsewhere: at 30 FPS
+the deadline bits `427a3185c690efb7` (7 of 8 boots). It stops at the local
+character's death, the level's end (`level_end_force` "complete"), the
+recording's end or `--ticks` (3000).
+
+```sh
+sh tools/oracle/input-script-capture.sh inventory/recordings/pb2ml/<file>.pb2ml "$PWD/target/input-script/<name>" 100
+cargo test -p pb2_game --all-features --test replay_on_enter_frame replay_input_scripts -- --ignored --nocapture
+```
+
+The script plays the recording twice (`runs/first`, `runs/second`) and
+compares the traces byte for byte, then samples the whole frame on every
+tick, 100 ticks per browser (`samples/<first>-<end>`), each run checked
+tick by tick against `runs/first` (`--reference`): the dispatch's draws,
+clock, label and local character. Samples are read without debug-evaluate's
+side effect check (`PB2_SIDE_EFFECT_CHECK=0`, 0.2 s instead of 20 s a
+sample of c7a); `sample-values.ts` asks each object only for the listed keys
+it has (150 s to 20 s with the check). A segment of 100 samples of a
+campaign level is about 38 MB compressed and needs a 16 GB Node heap to
+read. `replay_input_scripts` streams `replay-values.ts 38276 input-script`
+and prints per recording the ticks that match and the first difference of
+each path.
+
+Results (target/input-script, December 23):
+
+| Recording | Oracle run | Rust, ticks matching | First differences left |
+|---|---|---|---|
+| 2026-12-23_15-52-24_c7a (v3) | 476 ticks, death | 471 of 476 | a removed corpse's atom ids (`undefined` in the original, NaN in crates/game, frame2.js:37800–37809), tick 237; `game.num_children`, tick 447 |
+| 2026-12-23_13-43-45_c7a (v3) | 393 ticks, death | 393 of 393 | none |
+| 2026-12-23_13-42-03_c1a (v3) | 835 ticks, death | 123 of 835 | `vc_cache[107]` (gun 25, an `item_grenade` picked up at tick 123: NaN in the original, a number in crates/game) from tick 124; `game.num_children`, tick 123 |
+| 2026-12-23_18-24-15_c7a (v4) | 383 ticks, death | 379 of 383 | removed corpses' atom ids |
+| 2026-12-23_11-38-31_c1a (v2) | 286 ticks, death | 286 of 286 | none |
+| 2026-12-23_11-32-39_c0a (v2) | 931 ticks, death | 880 of 931 | gun box (`vehicles[1].rotation`, tick 454; `b_c`, tick 595), the capsule's name color (tick 38), the hit flash `$eMpсp` (tick 913) |
+
+Every run died before the level's end. Both unsampled runs of each
+recording were byte-identical; one sampled segment (c1a 11-38, ticks
+200–286) differed from its reference at tick 210, the dispatch 10 ms later
+(the game's performance report, main.js:120–133, goes out at tick 210),
+and matched on a second run. V8 coverage of `player_logic`
+(frame2.js:33269–37846) over all captures: 1,161 of 2,392 lines before,
+1,464 with the six runs (1,312 in the six alone); `physics` 291 → 293 of
+330, `phys_hit` 281 → 311 of 341, `collision` 171 → 175 of 197.
+
 To inspect existing batches without starting Chrome, run
 `node tools/oracle/differences.ts "$PWD/target/pair/first" "$PWD/target/pair/second"`.
 The command compares matching relative paths and raw bytes. For a mismatch

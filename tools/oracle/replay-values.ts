@@ -1,4 +1,4 @@
-import { globSync, readFileSync } from "node:fs";
+import { globSync, readFileSync, writeSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { parse } from "acorn";
@@ -8,6 +8,23 @@ import assert from "node:assert/strict";
 import { valueCaptures } from "#oracle/captures";
 import { blockCallees } from "#oracle/physics-scope";
 import { playerLogicDraws } from "#oracle/player-draws";
+
+// One sample line, written synchronously: a reader on a pipe takes the
+// whole frame's samples (megabytes each) slower than they are made, and
+// console.log queued them until the process ended with the output cut at
+// the pipe's 128 KB (the input-script segments).
+function emit(text: string) {
+  const bytes = Buffer.from(text + "\n");
+  let written = 0;
+  while (written < bytes.length) {
+    try {
+      written += writeSync(1, bytes, written);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EAGAIN") throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1);
+    }
+  }
+}
 
 function load(path: string) {
   return deserialize(gunzipSync(readFileSync(path)));
@@ -617,7 +634,13 @@ const fromPhysics = process.argv[3] === "physics";
 // replay_on_enter_frame only, target/frame-whole-probe and target/frame-whole,
 // whose samples hold the globals of every callee and whose draws are every
 // draw of frame2.js in the tick (wholeFrameDraws).
-const wholeFrame = process.argv[3] === "whole";
+// "input-script" reads the whole frame too, from the runs of players'
+// recordings played as input scripts (input-script-capture.sh) only:
+// every tick of each sampled segment under <root>/<recording>/samples,
+// where the root is target/input-script or PB2_INPUT_SCRIPT_ROOT.
+const inputScript = process.argv[3] === "input-script";
+const inputScriptRoot = process.env.PB2_INPUT_SCRIPT_ROOT ?? "target/input-script";
+const wholeFrame = process.argv[3] === "whole" || inputScript;
 const fixtureRoot = "crates/game/tests/fixtures";
 // The movement scenes and the scenes with characters, guns and physical
 // elements (maps/test/README.md) are captured into separate roots; the
@@ -641,6 +664,7 @@ const trackedWholeRoot = "target/frame-whole-tracked";
 // recording (replay-recording.ts --samples) into target/recorded-play/<name>.
 const recordedPlayRoot = "target/recorded-play";
 const localRoots = triggerRunner ? triggerRoots
+  : inputScript ? [inputScriptRoot]
   : wholeFrame
   ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow",
     ...campaignWholeRoots, recordedPlayRoot]
@@ -661,8 +685,12 @@ const localRoots = triggerRunner ? triggerRoots
 const fixtures = wholeFrame || triggerRunner ? [] : globSync(join(fixtureRoot, "*/inputs.bin.gz")).map(path => dirname(path))
   .filter(directory => (playerLines.has(line) && !fromPhysics) === directory.includes("/player-")).sort();
 // Local captures may still be written by a running matrix: only finished ones are read.
-const gathered = localRoots.map(root => valueCaptures(root)).reduce((all, found) =>
+const allGathered = localRoots.map(root => valueCaptures(root)).reduce((all, found) =>
   ({complete: [...all.complete, ...found.complete], incomplete: [...all.incomplete, ...found.incomplete]}));
+// The unsampled runs of an input script hold no values: only its samples are read.
+const isSampledSegment = directory => !inputScript || directory.includes("/samples/");
+const gathered = {complete: allGathered.complete.filter(isSampledSegment),
+  incomplete: allGathered.incomplete.filter(isSampledSegment)};
 const tracked = gathered.complete.filter(directory => directory.startsWith(trackedWholeRoot + "/"))
   .map(directory => directory.slice(trackedWholeRoot.length));
 function supersededWhole(directory) {
@@ -740,7 +768,7 @@ for (const directory of [...fixtures, ...local.complete]) {
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
-      console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
+      emit(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete, lite,
         draws: draws?.[pair.tick]?.map(([draw]) => draw) ?? null,
         draw_sites: draws?.[pair.tick]?.map(([, site]) => site) ?? null,

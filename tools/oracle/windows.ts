@@ -62,18 +62,36 @@ export function selectWindows(ticks: string[][]) {
   return selected;
 }
 
+/**
+ * `PB2_SAMPLE_RANGE=<first>-<end>`: sample every tick from `first` to
+ * before `end` and no other, instead of a window plan (input-script.ts).
+ */
+export function sampleRange() {
+  const text = process.env.PB2_SAMPLE_RANGE;
+  if (!text) return null;
+  const match = /^(\d+)-(\d+)$/u.exec(text);
+  if (!match) throw Error("PB2_SAMPLE_RANGE is <first>-<end>");
+  const first = Number(match[1]);
+  const end = Number(match[2]);
+  if (end <= first) throw Error("PB2_SAMPLE_RANGE ends before it starts");
+  return { first, end };
+}
+
 export async function captureWindows(session: CDPSession, output: string) {
   const path = process.env.PB2_WINDOW_PLAN;
   let ticks = [];
   if (path) ticks = JSON.parse(readFileSync(path, "utf8"));
   const selected = selectWindows(ticks);
+  const range = sampleRange();
+  const isSampled = (index: number) =>
+    range ? index >= range.first && index < range.end : index % 20 < 2 || selected.has(index);
   let active = false;
   await session.send("Debugger.setBreakpointsActive", { active });
   const sampler = await watchFunctions(session, output);
   return {
     async beforeTick(index: number) {
       sampler.tick(index);
-      const enabled = index % 20 < 2 || selected.has(index);
+      const enabled = isSampled(index);
       if (enabled === active) return;
       active = enabled;
       await session.send("Debugger.setBreakpointsActive", { active });

@@ -19,7 +19,37 @@ export function sampleValues(args, globals, properties, inherited = false, displ
   const seen = new Map();
   const numbers = new Float64Array(1);
   const words = new Uint32Array(numbers.buffer);
-  const displayKeys = properties.filter(key => !displaySkipped.includes(key));
+  // Debug-evaluate checks every operation for side effects, which makes a
+  // descriptor lookup per listed key per object take minutes on a campaign
+  // level (150 s for one whole frame of c7a): an object is asked only for
+  // the listed keys it or its prototypes have, in the listed order, which
+  // gives the same fields.
+  const positions = new Map();
+  for (const [position, key] of properties.entries()) {
+    const name = String(key);
+    if (!positions.has(name)) positions.set(name, []);
+    positions.get(name).push(position);
+  }
+  const prototypeNames = new Map();
+  function namesOf(value) {
+    const names = new Set(Object.getOwnPropertyNames(value));
+    for (let owner = Object.getPrototypeOf(value); inherited && owner &&
+      owner !== Object.prototype; owner = Object.getPrototypeOf(owner)) {
+      if (!prototypeNames.has(owner)) prototypeNames.set(owner, Object.getOwnPropertyNames(owner));
+      for (const name of prototypeNames.get(owner)) names.add(name);
+    }
+    return names;
+  }
+  const skipped = new Set(displaySkipped);
+  function listedKeys(value, isDisplay) {
+    const found = [];
+    for (const name of namesOf(value))
+      for (const position of positions.get(name) ?? []) found.push(position);
+    found.sort((left, right) => left - right);
+    const keys = found.map(position => properties[position]);
+    if (!isDisplay) return keys;
+    return keys.filter(key => !skipped.has(key));
+  }
   function encode(value) {
     if (value === undefined) return ["undefined"];
     if (value === null) return null;
@@ -44,17 +74,16 @@ export function sampleValues(args, globals, properties, inherited = false, displ
     // A Set, such as the gravitator decorations $ТeНMl (frame2.js:43212),
     // in insertion order.
     if (value instanceof Set) record.values = [...value].map(encode);
-    let keys = properties;
-    if (displaySkipped.length && typeof MovieClip === "function" && value instanceof MovieClip)
-      keys = displayKeys;
+    const isDisplay = displaySkipped.length > 0 && typeof MovieClip === "function" && value instanceof MovieClip;
+    let keys;
+    if (Array.isArray(value) || ArrayBuffer.isView(value)) {
+      record.length = value.length;
+      keys = Object.keys(value);
+    } else keys = listedKeys(value, isDisplay);
     // The window answers an index with its frames through an indexed
     // getter, which debug-evaluate refuses as a possible side effect.
     if (displaySkipped.length && value === globalThis)
       keys = keys.filter(key => !/^[0-9]+$/.test(String(key)));
-    if (Array.isArray(value) || ArrayBuffer.isView(value)) {
-      record.length = value.length;
-      keys = Object.keys(value);
-    }
     for (const key of keys) {
       let descriptor = Object.getOwnPropertyDescriptor(value, key);
       // A clip that never set a property reads the prototype's data value.

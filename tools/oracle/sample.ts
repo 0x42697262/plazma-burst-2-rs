@@ -181,14 +181,16 @@ function bits(value: number) {
  * exact deadline carries both the anchor and the rounding of every step. Host
  * load during page start can move the first call; such a boot would shift every
  * later dispatch against the oracle clock. Nothing has been recorded yet, so
- * the caller may start a fresh browser.
+ * the caller may start a fresh browser. A boot that opens a played save
+ * runs at the save's frame rate and has its own anchor: the caller gives
+ * its deadline bits.
  */
-export async function checkBootAnchor(page: Page) {
+export async function checkBootAnchor(page: Page, deadlineBits = BOOT_DEADLINE_BITS) {
   const [clock, deadline] = await page.evaluate<[number, number]>(
     "[Date.now(), " + identifier("logicDeadline") + "]",
   );
   const anchor = { clock, deadline: bits(deadline) };
-  if (clock !== BOOT_CLOCK || anchor.deadline !== BOOT_DEADLINE_BITS)
+  if (clock !== BOOT_CLOCK || anchor.deadline !== deadlineBits)
     throw new BootAnchorMismatch("Boot anchor " + JSON.stringify(anchor));
   return anchor;
 }

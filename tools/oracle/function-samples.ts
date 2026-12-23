@@ -13,6 +13,18 @@ const capacity = 200;
  */
 const drawRecorded = new Set<number | string>([28390, "actions.js:47"]);
 
+/**
+ * `PB2_SIDE_EFFECT_CHECK=0` reads a sample without debug-evaluate's side
+ * effect check, which makes one whole frame of a campaign level take 20 s
+ * instead of 2. sampleValues reads data descriptors and calls only the two
+ * getters it names, whose closures return a kept value; the game's proxies
+ * (libs/tools.js:3–39, 4548–4551 of frame2.js) trap only get, with
+ * Reflect.get. input-script.ts compares every tick of a run sampled this
+ * way with an unsampled run of the same input, so a sample that changed
+ * the game would show there.
+ */
+const sideEffectCheck = process.env.PB2_SIDE_EFFECT_CHECK !== "0";
+
 /** Keep the first invocation and a deterministic reservoir over subsequent calls. */
 export function sampleSlot(ordinal: number) {
   if (ordinal <= capacity) return ordinal - 1;
@@ -218,7 +230,7 @@ export async function watchFunctions(session: CDPSession, output: string) {
     const globals = plan.globals.map(name => accessorGlobals[name] ??
       `(() => { if (typeof ${name} === "undefined") return undefined; return ${name}; })()`);
     const result = await session.send("Debugger.evaluateOnCallFrame", {
-      callFrameId: frame.callFrameId, throwOnSideEffect: true,
+      callFrameId: frame.callFrameId, throwOnSideEffect: sideEffectCheck,
       expression: `(${sampleValues.toString()})([...arguments],[${globals.join(",")}],[${keys.join(",")}].filter(key => typeof key === "string" || typeof key === "number"),${inherited},${JSON.stringify(plan.displaySkipped)},${plan.limit})`,
       returnByValue: true, timeout: plan.limit === Infinity ? 3000 : 60000,
     });

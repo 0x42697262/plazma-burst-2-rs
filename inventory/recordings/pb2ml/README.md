@@ -95,3 +95,13 @@ Add `--samples` to sample the whole frame during the replay as well
 (`<directory>/scan`, then `<directory>/samples`). Under
 `target/recorded-play/`, `cargo test -p pb2_game --all-features --test
 replay_on_enter_frame` then checks the translated game on those frames.
+
+## As an input script
+
+`tools/oracle/input-script-capture.sh` plays a recording (version 2 to 4)
+as an input script: the oracle starts the level its own deterministic way
+and gives the recorded input at the same level frames, then samples every
+tick for `replay_input_scripts`. See tools/oracle/README.md, "Recordings
+as input scripts". Version 4 files are read; their task markers are kept
+as `task` entries and the PAGE chunk is skipped.
+
