@@ -71,6 +71,8 @@ export const maps = [
   "kinds",
   "spread",
   "jump_nan",
+  "nan_moves",
+  "stranded",
 ];
 
 /**

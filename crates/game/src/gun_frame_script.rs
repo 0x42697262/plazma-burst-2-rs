@@ -140,13 +140,21 @@ fn ready_again(
 }
 
 /// The sound `sound` at the gun's clip.
-fn sound_at(world: &World, events: &mut Events, gun: usize, sound: Sound) -> Option<()> {
+fn sound_at(
+    state: &mut State,
+    world: &World,
+    events: &mut Events,
+    gun: usize,
+    sound: Sound,
+) -> Option<()> {
     let current = world.guns.get(gun)?;
-    events.play_sound(
+    crate::positioned_sound::play_sound(
+        state,
+        events,
         sound,
         current.position_horizontal,
         current.position_vertical,
-    );
+    )?;
     Some(())
 }
 
@@ -499,7 +507,7 @@ fn rocket_load(
             go_back(state, world, events, gun, frame)?;
         } else {
             rocket_loaded(world, gun)?;
-            sound_at(world, events, gun, Sound::RlReload)?;
+            sound_at(state, world, events, gun, Sound::RlReload)?;
         }
     }
     Some(())
@@ -575,7 +583,7 @@ fn gun_railgun_18(
     gun: usize,
 ) -> Option<()> {
     if is_gaming(state) {
-        sound_at(world, events, gun, Sound::Reload)?;
+        sound_at(state, world, events, gun, Sound::Reload)?;
         pump_back(world, gun)?;
     }
     Some(())
@@ -604,7 +612,7 @@ fn shotgun_pump(
         if is_not_in_hand(world, gun)? {
             go_back(state, world, events, gun, frame)?;
         } else {
-            sound_at(world, events, gun, Sound::WeaRealShotgunR)?;
+            sound_at(state, world, events, gun, Sound::WeaRealShotgunR)?;
         }
         pump_back(world, gun)?;
     }
@@ -845,7 +853,7 @@ fn gun_vehgun_30(
     gun: usize,
 ) -> Option<()> {
     gun_mut(world, gun)?.shots_left = REFILLS.2;
-    sound_at(world, events, gun, Sound::TestSound)?;
+    sound_at(state, world, events, gun, Sound::TestSound)?;
     ready_again(state, world, events, gun)
 }
 

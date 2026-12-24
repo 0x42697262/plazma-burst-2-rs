@@ -291,7 +291,12 @@ pub(crate) fn complete_level(game: &mut Game, action: Action) -> Result<(), Stop
                 game.state.campaign.cmpg_this_level += 1.0;
                 game.state.level_end_force = LevelEnd::Complete;
                 fade_out(game);
-                game.events.push(Event::PlaySoundFull(Sound::MissionDone));
+                crate::positioned_sound::play_sound_full(
+                    game.state,
+                    game.events,
+                    Sound::MissionDone,
+                )
+                .ok_or(Stop::Thrown(380))?;
             }
         }
     }

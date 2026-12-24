@@ -337,20 +337,30 @@ pub fn hurt_nopain(
 
 /// The sound of a broken leg or arm at `atom`: metal for a robot at its
 /// toe, else blood at `atom`.
-fn limb_sound(world: &World, events: &mut Events, index: f64, atom: impl ElementKey) -> Option<()> {
+fn limb_sound(
+    state: &mut State,
+    world: &World,
+    events: &mut Events,
+    index: f64,
+    atom: impl ElementKey,
+) -> Option<()> {
     let hurt = character(world, index)?;
     if hurt.armored == ROBOT {
-        events.play_sound(
+        crate::positioned_sound::play_sound(
+            state,
+            events,
             Sound::MetalGib,
             at(&world.atoms.ax, hurt.b_toe)?,
             at(&world.atoms.ay, hurt.b_toe)?,
-        );
+        )?;
     } else {
-        events.play_sound(
+        crate::positioned_sound::play_sound(
+            state,
+            events,
             Sound::BloodLegArm,
             at(&world.atoms.ax, atom)?,
             at(&world.atoms.ay, atom)?,
-        );
+        )?;
     }
     Some(())
 }
@@ -422,7 +432,7 @@ fn break_legs(
     let hurt = character(world, index)?;
     if hurt.hp_legs <= 0.0 {
         if !hurt.brk_legs {
-            limb_sound(world, events, index, hurt.b_toe)?;
+            limb_sound(state, world, events, index, hurt.b_toe)?;
             character_mut(world, index)?.brk_legs = true;
             if state.violence {
                 events.push(Event::LimbDisplay(index, LimbChange::LegsBroken));
@@ -511,7 +521,7 @@ fn break_arms(
     let hurt = character(world, index)?;
     if hurt.hp_arms <= 0.0 {
         if !hurt.brk_arms {
-            limb_sound(world, events, index, hurt.b_body)?;
+            limb_sound(state, world, events, index, hurt.b_body)?;
             character_mut(world, index)?.brk_arms = true;
             if state.violence {
                 events.push(Event::LimbDisplay(index, LimbChange::ArmsBroken));
@@ -578,19 +588,33 @@ fn split_sound(
 ) -> Option<()> {
     let hurt = character(world, index)?;
     if hurt.armored == ROBOT {
-        events.play_sound(
+        crate::positioned_sound::play_sound(
+            state,
+            events,
             Sound::MetalGib,
             at(&world.atoms.ax, hurt.b_toe)?,
             at(&world.atoms.ay, hurt.b_toe)?,
-        );
+        )?;
     } else {
         let (first, second) = sounds;
         let body_horizontal = at(&world.atoms.ax, hurt.b_body)?;
         let body_vertical = at(&world.atoms.ay, hurt.b_body)?;
         if state.random()? > FIRST_SOUND_CHANCE {
-            events.play_sound(first, body_horizontal, body_vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                first,
+                body_horizontal,
+                body_vertical,
+            )?;
         } else {
-            events.play_sound(second, body_horizontal, body_vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                second,
+                body_horizontal,
+                body_vertical,
+            )?;
         }
     }
     Some(())

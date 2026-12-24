@@ -719,9 +719,8 @@ fn blood_tint(state: &State, world: &World) -> Option<[f64; 3]> {
 /// `first` and `second` (a size, an angle or a speed). `None` where the
 /// original throws: kind 12, a kind without a clip shown on screen, a
 /// missing character for the blood color or the spawn text, the teleport
-/// sound at a point whose ear volumes are not finite
-/// ([`crate::positioned_sound::play_sound_throws`], after
-/// [`Event::SoundThrew`]), or a missing draw.
+/// sound where `play_sound` throws
+/// ([`crate::positioned_sound::place_sound`]), or a missing draw.
 ///
 /// Original: `$р00Ap`, game/scripts/frame2.js:6101–6672
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
@@ -806,7 +805,7 @@ pub fn effect(
             }
         }
         p_alert(state, world, horizontal, vertical)?;
-        events.play_sound(Sound::FailShot, horizontal, vertical);
+        crate::positioned_sound::play_sound(state, events, Sound::FailShot, horizontal, vertical)?;
     } else if kind == BUBBLE_EFFECT {
         if state.ok2 {
             place(state, EffectClass::Bubble)?;
@@ -827,11 +826,29 @@ pub fn effect(
             clip(state)?.scale_y = 1.0 + math_abs(second) * state.random()? * SPLASH_HEIGHT;
         }
         if state.random()? < FIRST_SPLASH_CHANCE {
-            events.play_sound(Sound::WaterSplash1, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::WaterSplash1,
+                horizontal,
+                vertical,
+            )?;
         } else if state.random()? < HALF {
-            events.play_sound(Sound::WaterSplash2, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::WaterSplash2,
+                horizontal,
+                vertical,
+            )?;
         } else {
-            events.play_sound(Sound::WaterSplash3, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::WaterSplash3,
+                horizontal,
+                vertical,
+            )?;
         }
     } else if kind == FIRE_EXPLOSION_EFFECT {
         if state.ok2 {
@@ -900,11 +917,13 @@ pub fn effect(
             clip(state)?.typ = PLAYING;
         }
         if first == 0.0 {
-            if crate::positioned_sound::play_sound_throws(state, horizontal, vertical) {
-                events.0.push(Event::SoundThrew(horizontal, vertical));
-                return None;
-            }
-            events.play_sound(Sound::TeleportSpawn, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::TeleportSpawn,
+                horizontal,
+                vertical,
+            )?;
         }
     } else if kind == UNDERWATER_EXPLOSION_EFFECT {
         if state.ok2 {

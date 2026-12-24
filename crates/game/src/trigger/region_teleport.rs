@@ -299,7 +299,7 @@ fn is_carried(game: &Game, moved: &Player, line: u32) -> Result<bool, Stop> {
 
 /// `$р00Ap(T.x,T.y-41,$1cМоо.$АMHоA,0,0)`. The teleport effect stops
 /// only where the original throws (a slot without its clip, or its sound
-/// at a NaN place, [`crate::positioned_sound::play_sound_throws`]), so
+/// where `play_sound` throws, [`crate::positioned_sound::place_sound`]), so
 /// it throws at `line`.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:1031–1031

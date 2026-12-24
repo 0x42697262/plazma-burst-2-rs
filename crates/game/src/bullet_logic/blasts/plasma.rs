@@ -122,19 +122,23 @@ pub(crate) fn explode_plasma(
         }
         let ball = projectile(world, pass.index)?;
         if is_bfg(ball.current_frame) {
-            events.play_sound(
+            crate::positioned_sound::play_sound(
+                state,
+                events,
                 Sound::ExplodeBfg,
                 ball.position_horizontal,
                 ball.position_vertical,
-            );
+            )?;
         }
         let ball = projectile(world, pass.index)?;
         if is_plasma(ball.current_frame) {
-            events.play_sound(
+            crate::positioned_sound::play_sound(
+                state,
+                events,
                 Sound::PlasmaExplosion,
                 ball.position_horizontal,
                 ball.position_vertical,
-            );
+            )?;
         }
     } else {
         if projectile(world, pass.index)?.current_frame == big_bfg {

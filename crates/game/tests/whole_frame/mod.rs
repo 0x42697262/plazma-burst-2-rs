@@ -99,7 +99,23 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
     }
     crate::whole_frame::objects::settle_gun_owners(&mut game.world);
     crate::whole_frame::screens::settle_frame_change(&mut game.state);
+    game.state.sound_mix.stranded_callback =
+        crate::whole_frame::sound::is_stranded(input).unwrap_or(false);
+    game.world.atom_hash.keys_hold_doubles = holds_doubles(input.get("atom_hash_keys"));
     Ok(kept)
+}
+
+/// Whether a recorded array holds a number V8 cannot keep as a small
+/// integer ([`pb2_game::atom_hash::is_small_integer`]), so that it keeps
+/// the array as one of doubles; an array that held one before and holds
+/// only small integers now is not told apart.
+fn holds_doubles(list: Option<&Value>) -> bool {
+    list.and_then(Value::as_array).is_some_and(|items| {
+        items.iter().any(|item| {
+            crate::whole_frame::values::is_number(item)
+                && number(item).is_ok_and(|value| !pb2_game::atom_hash::is_small_integer(value))
+        })
+    })
 }
 
 /// The globals after the frame: each loaded one read back from the game

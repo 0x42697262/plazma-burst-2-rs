@@ -76,28 +76,53 @@ pub(crate) fn walk(state: &mut State, world: &mut World, events: &mut Events) ->
     clippy::float_cmp,
     reason = "The original compares the step number exactly"
 )]
-fn play_step(state: &State, world: &World, events: &mut Events) -> Option<()> {
+fn play_step(state: &mut State, world: &World, events: &mut Events) -> Option<()> {
     let mover = character(state, world)?;
     let (horizontal, vertical) = (mover.position_horizontal, mover.position_vertical);
-    if mover.armored == ROBOT {
+    let is_robot = mover.armored == ROBOT;
+    if is_robot {
         if state.i3 == 0.0 {
-            events.play_sound(Sound::RoboStep1, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::RoboStep1,
+                horizontal,
+                vertical,
+            )?;
         } else if state.i3 == 1.0 {
-            events.play_sound(Sound::RoboStep2, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::RoboStep2,
+                horizontal,
+                vertical,
+            )?;
         } else if state.i3 == 2.0 {
-            events.play_sound(Sound::RoboStep3, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::RoboStep3,
+                horizontal,
+                vertical,
+            )?;
         } else if state.i3 == 3.0 {
-            events.play_sound(Sound::RoboStep4, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::RoboStep4,
+                horizontal,
+                vertical,
+            )?;
         }
     } else {
         if state.i3 == 0.0 {
-            events.play_sound(Sound::Step1, horizontal, vertical);
+            crate::positioned_sound::play_sound(state, events, Sound::Step1, horizontal, vertical)?;
         } else if state.i3 == 1.0 {
-            events.play_sound(Sound::Step2, horizontal, vertical);
+            crate::positioned_sound::play_sound(state, events, Sound::Step2, horizontal, vertical)?;
         } else if state.i3 == 2.0 {
-            events.play_sound(Sound::Step3, horizontal, vertical);
+            crate::positioned_sound::play_sound(state, events, Sound::Step3, horizontal, vertical)?;
         } else if state.i3 == 3.0 {
-            events.play_sound(Sound::Step4, horizontal, vertical);
+            crate::positioned_sound::play_sound(state, events, Sound::Step4, horizontal, vertical)?;
         }
     }
     Some(())

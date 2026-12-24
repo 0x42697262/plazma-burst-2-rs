@@ -1,13 +1,15 @@
 //! Hand-built checks of the NaN bits V8 keeps where the trigger runner
 //! stores into an array of doubles ([`ElementStoreSites`]) and of where
 //! `play_sound` throws on a sound at a NaN place
-//! ([`play_sound_throws`]); the nans test map replays both
+//! ([`place_sound`]); the nans test map replays both
 //! (target/custom-trigger26, `replay_trigger_runner`).
 #![cfg(feature = "physics")]
 
 use pb2_game::contact::State;
+use pb2_game::contact::{Event, Events, Sound};
 use pb2_game::double_elements::ElementStoreSites;
-use pb2_game::positioned_sound::play_sound_throws;
+use pb2_game::positioned_sound::{Listing, place_sound, play_sound_full};
+use pb2_game::thrown::catch;
 
 /// `Infinity+-Infinity` on x64: the default NaN.
 const COMPUTED_NAN: u64 = 0xFFF8_0000_0000_0000;
@@ -50,23 +52,77 @@ fn a_handler_silences_a_signaling_nan() {
     assert_eq!(element.to_bits(), 0xFFFE_FFFF_FFF6_FFFF);
 }
 
-/// With sound on and the game shown, a NaN place throws and a finite or
-/// infinite one does not; with sound off or the game hidden nothing
-/// throws.
-#[test]
-fn a_sound_at_a_nan_place_throws() {
+/// A state with sound on and the game shown at scale 1.
+fn heard() -> State {
     let mut state = State::default();
     state.sound_mix.nonmute = true;
     state.main_timeline.game_visible = true;
     state.game_scale = 1.0;
     state.dist_to_face = 600.0;
-    assert!(play_sound_throws(&state, f64::NAN, 0.0));
-    assert!(play_sound_throws(&state, 0.0, f64::NAN));
-    assert!(!play_sound_throws(&state, 300.0, -80.0));
-    assert!(!play_sound_throws(&state, f64::INFINITY, -80.0));
+    state
+}
+
+/// With sound on and the game shown, a NaN place throws and strands the
+/// channel; a finite or infinite one does not; with sound off or the
+/// game hidden nothing throws.
+#[test]
+fn a_sound_at_a_nan_place_throws() {
+    let mut events = Events::default();
+    for (horizontal, vertical) in [(300.0, -80.0), (f64::INFINITY, -80.0)] {
+        let mut state = heard();
+        assert!(
+            place_sound(
+                &mut state,
+                &mut events,
+                horizontal,
+                vertical,
+                Listing::Listed
+            )
+            .is_some()
+        );
+        assert!(!state.sound_mix.stranded_callback);
+    }
+    for (horizontal, vertical) in [(f64::NAN, 0.0), (0.0, f64::NAN)] {
+        let mut state = heard();
+        assert!(
+            place_sound(
+                &mut state,
+                &mut events,
+                horizontal,
+                vertical,
+                Listing::Listed
+            )
+            .is_none()
+        );
+        assert!(state.sound_mix.stranded_callback);
+        assert!(catch(&mut state).is_some());
+    }
+    let mut state = heard();
     state.sound_mix.nonmute = false;
-    assert!(!play_sound_throws(&state, f64::NAN, 0.0));
-    state.sound_mix.nonmute = true;
+    assert!(place_sound(&mut state, &mut events, f64::NAN, 0.0, Listing::Listed).is_some());
+    let mut state = heard();
     state.main_timeline.game_visible = false;
-    assert!(!play_sound_throws(&state, f64::NAN, 0.0));
+    assert!(place_sound(&mut state, &mut events, f64::NAN, 0.0, Listing::Listed).is_some());
+}
+
+/// After a sound strands the channel, a sound at a finite place and a
+/// sound heard everywhere throw too; a name the library lacks throws at
+/// a NaN place without stranding it.
+#[test]
+fn every_sound_after_a_stranded_channel_throws() {
+    let mut events = Events::default();
+    let mut state = heard();
+    assert!(place_sound(&mut state, &mut events, f64::NAN, 0.0, Listing::Listed).is_none());
+    assert!(place_sound(&mut state, &mut events, 300.0, -80.0, Listing::Listed).is_none());
+    assert_eq!(
+        events.0.last(),
+        Some(&Event::SoundOnStrandedChannel(300.0, -80.0))
+    );
+    assert!(play_sound_full(&mut state, &mut events, Sound::Chat).is_none());
+    assert_eq!(events.0.last(), Some(&Event::FullSoundOnStrandedChannel));
+    let mut state = heard();
+    assert!(place_sound(&mut state, &mut events, f64::NAN, 0.0, Listing::Unlisted).is_none());
+    assert!(!state.sound_mix.stranded_callback);
+    assert!(place_sound(&mut state, &mut events, 300.0, -80.0, Listing::Listed).is_some());
+    assert!(play_sound_full(&mut state, &mut events, Sound::Chat).is_some());
 }

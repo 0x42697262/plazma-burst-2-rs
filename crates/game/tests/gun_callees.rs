@@ -43,8 +43,10 @@ fn think_now_refills_after_the_cooldown() {
     rifle.clip.fire_tim = 0.5;
     rifle.shots_left = 3.0;
     let mut events = Events::default();
+    let mut state = pb2_game::contact::State::default();
     think_now(
         ThinkNowScript::LazyrainAlienLaserRifle,
+        &mut state,
         &mut rifle,
         &mut events,
         0.75,
@@ -53,6 +55,7 @@ fn think_now_refills_after_the_cooldown() {
     assert_eq!(rifle.shots_left, 3.0);
     think_now(
         ThinkNowScript::LazyrainAlienLaserRifle,
+        &mut state,
         &mut rifle,
         &mut events,
         0.75,
@@ -62,7 +65,13 @@ fn think_now_refills_after_the_cooldown() {
         events.0,
         [Event::PlaySound(Sound::Beam1RechargeB, 0.0, 0.0)]
     );
-    think_now(ThinkNowScript::GunOicw, &mut rifle, &mut events, 0.75);
+    think_now(
+        ThinkNowScript::GunOicw,
+        &mut state,
+        &mut rifle,
+        &mut events,
+        0.75,
+    );
     assert_eq!(rifle.shots_left, 60.0);
 }
 

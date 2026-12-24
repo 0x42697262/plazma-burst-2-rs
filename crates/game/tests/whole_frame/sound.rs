@@ -19,7 +19,9 @@
 //! the next channel too, with sound on and `game` visible or the main
 //! timeline away from its `gaming` label, and leaves the volumes alone.
 //! A sound that threw on its ear volumes ([`Event::SoundThrew`]) set
-//! them and takes no channel.
+//! them and takes no channel; one on a slot a throw stranded its callback
+//! in ([`Event::SoundOnStrandedChannel`],
+//! [`Event::FullSoundOnStrandedChannel`]) sets only the master volume.
 //! A door's stop sound ([`Event::DoorStopSound`]), and its start sound
 //! when a trigger moves it (`TriggerEvent::DoorStartSound`), plays as a positioned
 //! sound and keeps its channel on the door.
@@ -58,6 +60,8 @@ pub(crate) fn apply_sounds(
             event,
             Event::PlaySound(..)
                 | Event::SoundThrew(..)
+                | Event::SoundOnStrandedChannel(..)
+                | Event::FullSoundOnStrandedChannel
                 | Event::PlayVehicleSound(..)
                 | Event::DoorStopSound(..)
                 | Event::Trigger(TriggerEvent::DoorStartSound(..) | TriggerEvent::NamedSound(..))
@@ -130,8 +134,17 @@ pub(crate) fn apply_sounds(
                 }
                 (horizontal, vertical)
             }
-            Event::SoundThrew(horizontal, vertical) if is_positioned_heard => {
+            Event::SoundThrew(horizontal, vertical, _) if is_positioned_heard => {
+                channel_mixes.push((channel, ChannelMix::Positioned));
                 (horizontal, vertical)
+            }
+            Event::SoundOnStrandedChannel(horizontal, vertical) if is_positioned_heard => {
+                channel_mixes.push((channel, ChannelMix::Volume));
+                (horizontal, vertical)
+            }
+            Event::FullSoundOnStrandedChannel if is_full_heard => {
+                channel_mixes.push((channel, ChannelMix::Volume));
+                continue;
             }
             Event::Trigger(TriggerEvent::NamedSound(_, horizontal, vertical))
                 if is_positioned_heard =>
@@ -207,7 +220,8 @@ pub(crate) fn apply_sounds(
         fields.insert("smod".to_owned(), hex(right));
         fields.insert("smod2".to_owned(), hex(left));
     }
-    let is_channel_played = channel.to_bits() != first_channel.to_bits();
+    let is_channel_played =
+        channel.to_bits() != first_channel.to_bits() || !channel_mixes.is_empty();
     let channels = expected.get("s_channel").filter(|_| is_channel_played);
     if let Some(channels) = channels {
         fields.insert("s_channel".to_owned(), channels.clone());
@@ -223,7 +237,7 @@ pub(crate) fn apply_sounds(
         }
         None => {}
     }
-    mix_channels(fields, input, &channel_mixes)?;
+    mix_channels(fields, input, expected, &channel_mixes)?;
     for door in stopped_doors {
         attach_door_sound(fields, expected, door);
     }
@@ -332,6 +346,10 @@ enum ChannelMix {
     /// A sound heard everywhere (`play_sound_full`, 3723–3741): the master
     /// volume and the plain mix.
     Full,
+    /// A sound that threw when it wrote the master volume into a slot a
+    /// throw stranded its callback in (3667, 3735): the master volume
+    /// only.
+    Volume,
 }
 
 /// The transforms of `vol3d` the frame's sounds wrote, when the capture
@@ -340,6 +358,7 @@ enum ChannelMix {
 fn mix_channels(
     fields: &mut Map<String, Value>,
     input: &Map<String, Value>,
+    expected: &Value,
     channel_mixes: &[(f64, ChannelMix)],
 ) -> ReplayResult<()> {
     let Some(master) = input.get("vol").and_then(|vol| vol.get("_volume")) else {
@@ -347,13 +366,24 @@ fn mix_channels(
     };
     let master = number(master)?;
     for (channel, mix) in channel_mixes {
+        let Some(position) = pb2_game::atom::slot(*channel) else {
+            continue;
+        };
+        take_callbacks(fields, expected, position);
         let (left_to_left, right_to_right) = match *mix {
             ChannelMix::Placed((left_ear, right_ear)) => (right_ear, left_ear),
             ChannelMix::Full => (1.0, 1.0),
             ChannelMix::Positioned => continue,
-        };
-        let Some(position) = pb2_game::atom::slot(*channel) else {
-            continue;
+            ChannelMix::Volume => {
+                let target = fields
+                    .get_mut("vol3d")
+                    .and_then(|channels| channels.get_mut(position))
+                    .and_then(Value::as_object_mut);
+                if let Some(target) = target {
+                    target.insert("_volume".to_owned(), hex(master));
+                }
+                continue;
+            }
         };
         let target = fields
             .get_mut("vol3d")
@@ -370,6 +400,80 @@ fn mix_channels(
     }
     follow_door_channels(fields, input, channel_mixes);
     Ok(())
+}
+
+/// The update callbacks of the transform `vol3d[slot]`
+/// (`_proxied_update_callback`, flash.js:3645–3653), where the capture
+/// records them: a sound on the slot stops the slot's channel, whose
+/// disposal removes its callback, and its play adds one (libs/audio.js:
+/// 225–234, 278), which stays when the play throws. They are the audio
+/// player's, sound only, so they take their expected value; whether the
+/// slot holds a stranded one is [`is_stranded`], which the crate models.
+fn take_callbacks(fields: &mut Map<String, Value>, expected: &Value, slot: usize) {
+    let wanted = expected
+        .get("vol3d")
+        .and_then(|channels| channels.get(slot))
+        .and_then(|transform| transform.get(CALLBACKS))
+        .cloned();
+    let target = fields
+        .get_mut("vol3d")
+        .and_then(|channels| channels.get_mut(slot))
+        .and_then(Value::as_object_mut);
+    if let (Some(wanted), Some(target)) = (wanted, target) {
+        target.insert(CALLBACKS.to_owned(), wanted);
+    }
+}
+
+/// The field of a `SoundTransform` that holds its update callbacks.
+const CALLBACKS: &str = "_proxied_update_callback";
+
+/// The fields of a `SoundTransform` its update callback gives the gains.
+const GAIN_FIELDS: [&str; 3] = ["_volume", "_leftToLeft", "_rightToRight"];
+
+/// Whether the transform of the slot `last_channel` of `globals` holds an
+/// update callback with a volume that is not finite: a play threw there
+/// and left its callback (libs/audio.js:225–234), so every later change
+/// of the transform throws
+/// ([`pb2_game::gravitator_sound::SoundMix::stranded_callback`]). A play
+/// adds its callback after it writes the volumes, so a callback beside a
+/// volume that is not finite is that play's, and a name the library lacks
+/// adds none. `None` where the capture does not record the transform's
+/// callbacks.
+pub(crate) fn is_stranded(globals: &Map<String, Value>) -> Option<bool> {
+    let transform = globals
+        .get("last_channel")
+        .and_then(|channel| number(channel).ok())
+        .and_then(pb2_game::atom::slot)
+        .and_then(|slot| globals.get("vol3d")?.get(slot))?;
+    let has_callback = !transform
+        .get(CALLBACKS)?
+        .get("values")
+        .and_then(Value::as_array)?
+        .is_empty();
+    let is_volume_lost = GAIN_FIELDS.iter().any(|name| {
+        transform
+            .get(*name)
+            .and_then(|value| number(value).ok())
+            .is_some_and(|value| !value.is_finite())
+    });
+    Some(has_callback && is_volume_lost)
+}
+
+/// How the crate's stranded slot differs from the one the frame's
+/// recorded globals after it show ([`is_stranded`]), if it does and the
+/// capture records it.
+pub(crate) fn stranded_difference(
+    state: &pb2_game::contact::State,
+    expected: &Map<String, Value>,
+) -> Option<String> {
+    let wanted = is_stranded(expected)?;
+    let produced = state.sound_mix.stranded_callback;
+    if wanted == produced {
+        return None;
+    }
+    Some(format!(
+        "stranded callback at last_channel: expected {wanted}, actual {produced}"
+    ))
 }
 
 /// A sound played on a channel slot stops the channel the slot held

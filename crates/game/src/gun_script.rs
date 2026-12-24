@@ -4,7 +4,7 @@
 //! into functions; one Rust function here stands for one such script,
 //! read from the text, never run. `tools/oracle/gun-scripts.ts` parses
 //! guns.js and checks that this list names every class that defines one.
-use crate::contact::{Events, Sound};
+use crate::contact::{Events, Sound, State};
 use crate::integration::Gun;
 
 /// A gun class whose first frame defines `CanShoot` (`$lOMO1I`). A gun
@@ -104,21 +104,29 @@ const FOCUS_BEAM_SHOTS: f64 = 20.0;
 
 /// Run the `ThinkNow` script of the gun's class on the gun with the tick
 /// speed `speed`: once `fire_tim` runs out the shots are refilled, some
-/// classes with a sound at the gun.
-pub fn think_now(script: ThinkNowScript, gun: &mut Gun, events: &mut Events, speed: f64) {
+/// classes with a sound at the gun. `None` where that sound throws
+/// ([`crate::positioned_sound::place_sound`]).
+pub fn think_now(
+    script: ThinkNowScript,
+    state: &mut State,
+    gun: &mut Gun,
+    events: &mut Events,
+    speed: f64,
+) -> Option<()> {
     match script {
         ThinkNowScript::GunOicw => think_now_gun_oicw(gun, speed),
         ThinkNowScript::LazyrainAlienLaserRifle => {
-            think_now_lazyrain_alien_laser_rifle(gun, events, speed);
+            think_now_lazyrain_alien_laser_rifle(state, gun, events, speed)?;
         }
         ThinkNowScript::LazyrainAlienLaserRifle2 => {
-            think_now_lazyrain_alien_laser_rifle2(gun, events, speed);
+            think_now_lazyrain_alien_laser_rifle2(state, gun, events, speed)?;
         }
         ThinkNowScript::RoxxarRifle => think_now_roxxar_rifle(gun, speed),
         ThinkNowScript::IncompetenceCr30 => think_now_incompetence_cr30(gun, speed),
-        ThinkNowScript::Darkstar1OwoRl => think_now_darkstar_1_owo_rl(gun, events, speed),
-        ThinkNowScript::DitzyFocusBeam => think_now_ditzy_focus_beam(gun, events, speed),
+        ThinkNowScript::Darkstar1OwoRl => think_now_darkstar_1_owo_rl(state, gun, events, speed)?,
+        ThinkNowScript::DitzyFocusBeam => think_now_ditzy_focus_beam(state, gun, events, speed)?,
     }
+    Some(())
 }
 
 /// Refill two shots once the cooldown is over.
@@ -135,33 +143,49 @@ fn think_now_gun_oicw(gun: &mut Gun, speed: f64) {
 /// Refill 60 shots with a recharge sound once the cooldown is over.
 ///
 /// Original: `$clО0Aр` of `lazyrain_alien_laser_rifle`, game/scripts/guns.js:3493–3507
-fn think_now_lazyrain_alien_laser_rifle(gun: &mut Gun, events: &mut Events, speed: f64) {
+fn think_now_lazyrain_alien_laser_rifle(
+    state: &mut State,
+    gun: &mut Gun,
+    events: &mut Events,
+    speed: f64,
+) -> Option<()> {
     if gun.clip.fire_tim > 0.0 {
         gun.clip.fire_tim -= speed;
     } else if gun.shots_left < LASER_SHOTS {
         gun.shots_left = LASER_SHOTS;
-        events.play_sound(
+        crate::positioned_sound::play_sound(
+            state,
+            events,
             Sound::Beam1RechargeB,
             gun.position_horizontal,
             gun.position_vertical,
-        );
+        )?;
     }
+    Some(())
 }
 
 /// Refill 60 shots with a recharge sound once the cooldown is over.
 ///
 /// Original: `$clО0Aр` of `lazyrain_alien_laser_rifle2`, game/scripts/guns.js:3593–3607
-fn think_now_lazyrain_alien_laser_rifle2(gun: &mut Gun, events: &mut Events, speed: f64) {
+fn think_now_lazyrain_alien_laser_rifle2(
+    state: &mut State,
+    gun: &mut Gun,
+    events: &mut Events,
+    speed: f64,
+) -> Option<()> {
     if gun.clip.fire_tim > 0.0 {
         gun.clip.fire_tim -= speed;
     } else if gun.shots_left < LASER_SHOTS {
         gun.shots_left = LASER_SHOTS;
-        events.play_sound(
+        crate::positioned_sound::play_sound(
+            state,
+            events,
             Sound::Beam1RechargeB,
             gun.position_horizontal,
             gun.position_vertical,
-        );
+        )?;
     }
+    Some(())
 }
 
 /// Refill two shots once the cooldown is over.
@@ -189,31 +213,47 @@ fn think_now_incompetence_cr30(gun: &mut Gun, speed: f64) {
 /// Refill four rockets with a reload sound once the cooldown is over.
 ///
 /// Original: `$clО0Aр` of `darkstar_1_owo_rl`, game/scripts/guns.js:5349–5363
-fn think_now_darkstar_1_owo_rl(gun: &mut Gun, events: &mut Events, speed: f64) {
+fn think_now_darkstar_1_owo_rl(
+    state: &mut State,
+    gun: &mut Gun,
+    events: &mut Events,
+    speed: f64,
+) -> Option<()> {
     if gun.clip.fire_tim > 0.0 {
         gun.clip.fire_tim -= speed;
     } else if gun.shots_left < OWO_ROCKETS {
         gun.shots_left = OWO_ROCKETS;
-        events.play_sound(
+        crate::positioned_sound::play_sound(
+            state,
+            events,
             Sound::RlReload,
             gun.position_horizontal,
             gun.position_vertical,
-        );
+        )?;
     }
+    Some(())
 }
 
 /// Refill 20 shots with a recharge sound once the cooldown is over.
 ///
 /// Original: `$clО0Aр` of `ditzy_focus_beam`, game/scripts/guns.js:6298–6312
-fn think_now_ditzy_focus_beam(gun: &mut Gun, events: &mut Events, speed: f64) {
+fn think_now_ditzy_focus_beam(
+    state: &mut State,
+    gun: &mut Gun,
+    events: &mut Events,
+    speed: f64,
+) -> Option<()> {
     if gun.clip.fire_tim > 0.0 {
         gun.clip.fire_tim -= speed;
     } else if gun.shots_left < FOCUS_BEAM_SHOTS {
         gun.shots_left = FOCUS_BEAM_SHOTS;
-        events.play_sound(
+        crate::positioned_sound::play_sound(
+            state,
+            events,
             Sound::Beam5RechargeB,
             gun.position_horizontal,
             gun.position_vertical,
-        );
+        )?;
     }
+    Some(())
 }

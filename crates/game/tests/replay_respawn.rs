@@ -129,7 +129,7 @@ fn replay_damage_sound_logic() -> ReplayResult<()> {
             with_sounds += 1;
         }
         let mut events = Events::default();
-        pb2_game::hit_sound::damage_sound_logic(&mut state, &mut events, gspeed);
+        assert!(pb2_game::hit_sound::damage_sound_logic(&mut state, &mut events, gspeed).is_some());
         let sounds = &state.hit_sound;
         let mut actual = Map::new();
         for (key, value) in input {

@@ -289,6 +289,13 @@ fn shoot(
     let gun = world.guns.get(weapon)?;
     if gun.has_sound {
         let (horizontal, vertical) = (gun.position_horizontal, gun.position_vertical);
+        crate::positioned_sound::place_sound(
+            state,
+            events,
+            horizontal,
+            vertical,
+            crate::positioned_sound::Listing::Listed,
+        )?;
         events.push(Event::PlayGunSound(
             crate::atom::index_value(weapon)?,
             horizontal,
@@ -626,21 +633,39 @@ fn boost(state: &mut State, world: &mut World) -> Option<()> {
 fn swing_sound(state: &mut State, events: &mut Events, position: (f64, f64)) -> Option<()> {
     let (horizontal, vertical) = position;
     if state.last_psi == 1.0 {
-        events.play_sound(Sound::Psi1, horizontal, vertical - 50.0);
+        crate::positioned_sound::play_sound(
+            state,
+            events,
+            Sound::Psi1,
+            horizontal,
+            vertical - 50.0,
+        )?;
         if state.random()? > 0.5 {
             state.last_psi = 2.0;
         } else {
             state.last_psi = 3.0;
         }
     } else if state.last_psi == 2.0 {
-        events.play_sound(Sound::Psi2, horizontal, vertical - 50.0);
+        crate::positioned_sound::play_sound(
+            state,
+            events,
+            Sound::Psi2,
+            horizontal,
+            vertical - 50.0,
+        )?;
         if state.random()? > 0.5 {
             state.last_psi = 1.0;
         } else {
             state.last_psi = 3.0;
         }
     } else {
-        events.play_sound(Sound::Psi3, horizontal, vertical - 50.0);
+        crate::positioned_sound::play_sound(
+            state,
+            events,
+            Sound::Psi3,
+            horizontal,
+            vertical - 50.0,
+        )?;
         if state.random()? > 0.5 {
             state.last_psi = 1.0;
         } else {

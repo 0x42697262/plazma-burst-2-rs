@@ -398,3 +398,27 @@ pub const LIBRARY_SOUNDS: [&str; 380] = [
 pub fn is_library_sound(name: &str) -> bool {
     LIBRARY_SOUNDS.contains(&name)
 }
+
+/// The properties of `Object.prototype` (ECMAScript 2025, 20.1.3, and
+/// Annex B.2.2): `library_sounds[name]` reads one of them for these names,
+/// which is no sound object.
+const PROTOTYPE_MEMBERS: [&str; 12] = [
+    "constructor",
+    "hasOwnProperty",
+    "isPrototypeOf",
+    "propertyIsEnumerable",
+    "toLocaleString",
+    "toString",
+    "valueOf",
+    "__proto__",
+    "__defineGetter__",
+    "__defineSetter__",
+    "__lookupGetter__",
+    "__lookupSetter__",
+];
+
+/// Whether `library_sounds[name]` reads a member of `Object.prototype`.
+#[must_use]
+pub fn is_prototype_member(name: &str) -> bool {
+    PROTOTYPE_MEMBERS.contains(&name)
+}

@@ -135,6 +135,15 @@ const displayFields = ["_visible", "_htmlText"];
  */
 const soundTransformFields = ["_volume", "_leftToLeft", "_leftToRight", "_rightToLeft", "_rightToRight"];
 
+/**
+ * The update callbacks a SoundTransform calls when a field changes
+ * (flash.js:3645–3653): a sound's play adds one and its disposal removes
+ * it (libs/audio.js:232, 278). A play whose ear volume is not finite
+ * throws in it and leaves it there (audio.js:225–234), and every later
+ * change of the transform throws again (frame2.js:3667, 3735).
+ */
+const soundCallbackFields = ["_proxied_update_callback"];
+
 const scopes = {
   /**
    * The game loop onEnterFrame (frame2.js:38276) with its small callees
@@ -218,9 +227,10 @@ const scopes = {
       // The kind and target index of a projectile's ignored targets
       // (frame2.js:31528), which the closures $AМ1clр and $сOо01Т name.
       38276: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties, ...soundTransformFields,
-        "$T1c1lT", "$0AАеeA"],
+        ...soundCallbackFields, "$T1c1lT", "$0AАеeA"],
       "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
-        ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms"],
+        ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms",
+        ...soundTransformFields, ...soundCallbackFields],
     },
     // The level's variables, as the trigger scope reads them (since
     // target/frame-whole-gravitator2).
@@ -260,7 +270,8 @@ const scopes = {
     // shared empty atom hash cell.
     extraProperties: {
       "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
-        ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms"],
+        ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms",
+        ...soundTransformFields, ...soundCallbackFields],
     },
     // The level's variables `$ррAН` (frame2.js:10572, 14880) are named by
     // the map: every own key is read (function-samples.ts `ownKeys`).

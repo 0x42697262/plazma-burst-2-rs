@@ -1,4 +1,4 @@
 {
   "translated": "crates/game/src/atom_hash.rs::AtomHash::atom_hash_cell",
-  "function_checked": "replay_atom_hash_cell (2647 snapshots)"
+  "function_checked": "replay_atom_hash_cell (2647 snapshots); a NaN key re-read from atom_hash_keys after its canonical store (replay_on_enter_frame, nan_moves in target/frame-whole-nan-sounds)"
 }

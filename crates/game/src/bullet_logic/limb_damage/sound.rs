@@ -24,25 +24,46 @@ pub(crate) enum HitSound {
 }
 
 /// `sim_hit_sound`: the sound of a hit at `position` on a character with
-/// armor `armored`, metal for metal armor.
+/// armor `armored`, metal for metal armor. `None` where `play_sound`
+/// throws ([`crate::positioned_sound::place_sound`]).
 ///
 /// Original: `$НIТОT`, game/scripts/frame2.js:6880–6894
 pub(crate) fn sim_hit_sound(
+    state: &mut crate::contact::State,
     events: &mut Events,
     armored: f64,
     position: (f64, f64),
     kind: HitSound,
-) {
+) -> Option<()> {
     let (horizontal, vertical) = position;
     if kind != HitSound::Silent {
         if armored == METAL_ARMOR {
-            events.play_sound(Sound::MetalHit, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::MetalHit,
+                horizontal,
+                vertical,
+            )?;
         } else if kind == HitSound::Sword {
-            events.play_sound(Sound::BloodHitSword, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::BloodHitSword,
+                horizontal,
+                vertical,
+            )?;
         } else {
-            events.play_sound(Sound::BloodHit, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::BloodHit,
+                horizontal,
+                vertical,
+            )?;
         }
     }
+    Some(())
 }
 
 /// `mc.$pHсоH()`: a timer sends this bot's health to the server 200 ms

@@ -344,10 +344,18 @@ pub enum Event {
     PlaySound(Sound, f64, f64),
     /// A sound at this position whose ear volumes `play_sound` set and
     /// then threw on, as they are not finite or the library has no such
-    /// sound ([`crate::positioned_sound::play_sound_throws`],
-    /// [`crate::positioned_sound::play_named_sound_throws`]): the channel
-    /// does not move on.
-    SoundThrew(f64, f64),
+    /// sound ([`crate::positioned_sound::place_sound`]): the channel does
+    /// not move on.
+    SoundThrew(f64, f64, crate::positioned_sound::SoundThrow),
+    /// A `play_sound` at this position on the slot a sound's throw left
+    /// its update callback in: it stopped the slot's channel, set `smod`
+    /// and `smod2` and threw when it wrote the master volume
+    /// (frame2.js:3667, [`crate::positioned_sound::place_sound`]); the
+    /// channel does not move on.
+    SoundOnStrandedChannel(f64, f64),
+    /// A `play_sound_full` on that slot: it stopped the slot's channel and
+    /// threw when it wrote the master volume (frame2.js:3735).
+    FullSoundOnStrandedChannel,
     /// A call of the trigger runner (game/scripts/actions.js).
     Trigger(crate::trigger::events::TriggerEvent),
     /// A hit of `hurt_my_player` (frame2.js:15584–15649): horizontal and
@@ -2481,11 +2489,13 @@ pub fn collision(
                             * state.global_fall_sensitivity_mult
                             > 17.0
                         {
-                            events.play_sound(
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
                                 Sound::BodyFall,
                                 player.position_horizontal,
                                 player.position_vertical,
-                            );
+                            )?;
                             if !state.mp_mode
                                 || state.mp_myid == contact.player_index && !state.mp_spectator
                                 || !player.isplayer
@@ -2699,11 +2709,13 @@ pub fn collision(
                             * state.global_fall_sensitivity_mult
                             > 17.0
                         {
-                            events.play_sound(
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
                                 Sound::BodyFall,
                                 player.position_horizontal,
                                 player.position_vertical,
-                            );
+                            )?;
                             if !state.mp_mode
                                 || state.mp_myid == contact.player_index && !state.mp_spectator
                                 || !player.isplayer

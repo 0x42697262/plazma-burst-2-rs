@@ -332,16 +332,16 @@ fn a_new_hint_swaps_the_text() {
     state.hint.visible = true;
     state.hint.alpha = ScriptValue::Boolean(true);
     state.hint.current_hint = "Jump".to_owned();
-    update_hint(&mut state, &mut events);
+    assert!(update_hint(&mut state, &mut events).is_some());
     assert_eq!(state.hint.alpha, ScriptValue::Number(1.0 - 0.1));
     assert_eq!(events.0, vec![Event::PlaySoundFull(Sound::HintDisappear)]);
     assert_eq!(state.hint.pitimer, 0.1);
     assert_eq!(state.hint.text_alpha, 0.8);
     state.hint.visible = false;
-    update_hint(&mut state, &mut events);
+    assert!(update_hint(&mut state, &mut events).is_some());
     assert_eq!(state.hint.shown_hint, "Jump");
     assert_eq!(state.hint.text.as_deref(), Some("Jump"));
-    update_hint(&mut state, &mut events);
+    assert!(update_hint(&mut state, &mut events).is_some());
     assert!(state.hint.visible);
     assert_eq!(state.hint.alpha, ScriptValue::Number(0.0));
     assert_eq!(
@@ -467,7 +467,7 @@ fn hit_sounds_play_by_damage() {
     queue_frag(&mut state, 4.0);
     assert_eq!(state.hit_sound.hit_frags, vec![4.0]);
     let mut events = Events::default();
-    damage_sound_logic(&mut state, &mut events, 1.0);
+    assert!(damage_sound_logic(&mut state, &mut events, 1.0).is_some());
     assert_eq!(
         events.0,
         vec![
@@ -477,7 +477,7 @@ fn hit_sounds_play_by_damage() {
     );
     assert_eq!(state.hit_sound.hit_frame_damage, 0.0);
     assert_eq!(state.hit_sound.hit_frags_timer, 15.0);
-    damage_sound_logic(&mut state, &mut events, 1.0);
+    assert!(damage_sound_logic(&mut state, &mut events, 1.0).is_some());
     assert_eq!(state.hit_sound.hit_frags_timer, 14.0);
 }
 

@@ -55,7 +55,7 @@ pub fn close_frame(
 ) -> Option<()> {
     crate::gravitator_sound::update_gravitator_vol(state, world, level, events, clock)?;
     let gspeed = state.gspeed;
-    crate::hit_sound::damage_sound_logic(state, events, gspeed);
+    crate::hit_sound::damage_sound_logic(state, events, gspeed)?;
     if state.debug_mode {
         events.push(Event::PlaceDebugScreen(
             state.game_horizontal,

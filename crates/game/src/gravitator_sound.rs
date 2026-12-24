@@ -156,6 +156,14 @@ pub struct SoundMix {
     /// A sound's `play` returns a channel: the page's sound system, an
     /// input.
     pub sound_plays: bool,
+    /// The transform of the slot `last_channel`, `vol3d[last_channel]`,
+    /// holds the update callback of a sound whose volume was not finite,
+    /// with that volume (libs/audio.js:225–234): every later change of
+    /// the transform throws, so every later `play_sound` and
+    /// `play_sound_full` throws on it (frame2.js:3667, 3735) and
+    /// `last_channel` never moves on ([`crate::positioned_sound`]). Not an
+    /// original global: the state of the object `vol3d[last_channel]`.
+    pub stranded_callback: bool,
     /// `grav_working` (`$l0ТрОр`), `true` where it is declared (43104).
     pub grav_working: bool,
     /// `mus_working` (`$1leppр`), `true` (43105).
@@ -215,6 +223,7 @@ impl Default for SoundMix {
         Self {
             nonmute: true,
             sound_plays: true,
+            stranded_callback: false,
             grav_working: true,
             mus_working: true,
             am_base_working: true,

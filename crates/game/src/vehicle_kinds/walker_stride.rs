@@ -326,6 +326,13 @@ fn step_forward(
     let position = (walker.position_horizontal, walker.position_vertical);
     let half_turn = core::f64::consts::PI;
     if walker.jump_state > half_turn {
+        crate::positioned_sound::place_sound(
+            state,
+            events,
+            position.0,
+            position.1,
+            crate::positioned_sound::Listing::Listed,
+        )?;
         events.push(Event::PlayVehicleSound(
             VehicleSound::WalkerPhase1,
             position.0,
@@ -334,6 +341,13 @@ fn step_forward(
         walker.jump_state -= half_turn;
     }
     if walker.jump_state < -half_turn {
+        crate::positioned_sound::place_sound(
+            state,
+            events,
+            position.0,
+            position.1,
+            crate::positioned_sound::Listing::Listed,
+        )?;
         events.push(Event::PlayVehicleSound(
             VehicleSound::WalkerPhase1,
             position.0,
@@ -343,6 +357,13 @@ fn step_forward(
     }
     walker.jump_state2 += state.xx2 * gspeed;
     if walker.jump_state2 > half_turn {
+        crate::positioned_sound::place_sound(
+            state,
+            events,
+            position.0,
+            position.1,
+            crate::positioned_sound::Listing::Listed,
+        )?;
         events.push(Event::PlayVehicleSound(
             VehicleSound::WalkerPhase2,
             position.0,
@@ -351,6 +372,13 @@ fn step_forward(
         walker.jump_state2 -= half_turn;
     }
     if walker.jump_state2 < -half_turn {
+        crate::positioned_sound::place_sound(
+            state,
+            events,
+            position.0,
+            position.1,
+            crate::positioned_sound::Listing::Listed,
+        )?;
         events.push(Event::PlayVehicleSound(
             VehicleSound::WalkerPhase2,
             position.0,

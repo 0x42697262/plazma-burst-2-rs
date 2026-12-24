@@ -192,8 +192,8 @@ pub fn inc_badge(
     if *count >= maximum {
         *count = maximum;
         *badges.badge_reached.get_mut(index)? = true;
-        events.push(Event::PlaySoundFull(Sound::BadgeEarned));
-        let title = badges.badge_title.get(index)?.clone();
+        crate::positioned_sound::play_sound_full(state, events, Sound::BadgeEarned)?;
+        let title = state.badges.badge_title.get(index)?.clone();
         let (before, after, color) = REACHED_LINE;
         let line = alloc::format!("{before}{title}{after}");
         crate::trigger::dialog_say(state, events, &line, String::from(color))?;

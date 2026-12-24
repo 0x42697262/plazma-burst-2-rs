@@ -128,7 +128,13 @@ pub(crate) fn hit_shield(
             } else {
                 Sound::ShnadeHitLow
             };
-            events.play_sound(sound, bullet.position_horizontal, bullet.position_vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                sound,
+                bullet.position_horizontal,
+                bullet.position_vertical,
+            )?;
         }
         projectile_mut(world, index)?.power -= power;
     }

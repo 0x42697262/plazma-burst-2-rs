@@ -253,7 +253,7 @@ fn switch_to_teammate(
         state.mp_myid = better_index;
         state.gspeed = 0.01;
         events.push(Event::ShowNewActive);
-        events.push(Event::PlaySoundFull(crate::contact::Sound::TeamSwitch));
+        crate::positioned_sound::play_sound_full(state, events, crate::contact::Sound::TeamSwitch)?;
         world.mens.get_mut(slot(better_index)?)?.isplayer = true;
         world.mens.get_mut(slot(index)?)?.isplayer = false;
         crate::weapon_bar::update_weps(state, world, events)?;

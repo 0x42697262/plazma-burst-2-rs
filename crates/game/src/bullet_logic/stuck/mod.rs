@@ -117,7 +117,7 @@ pub(crate) fn follow_atom(
         projectile_mut(world, index)?.position_vertical = tracked(vertical)?;
         if projectile(world, index)?.current_frame != SKIPPED_FRAME {
             if projectile(world, index)?.cclass == HAND_GRENADE {
-                arm(world, events, index)?;
+                arm(state, world, events, index)?;
                 if projectile(world, index)?.nadekind == GRENADE_KINDS.2 {
                     if projectile(world, index)?.life > OPEN_LIFE {
                         if projectile(world, index)?.hasexploded {
@@ -140,18 +140,39 @@ pub(crate) fn follow_atom(
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
 )]
-fn arm(world: &mut World, events: &mut Events, index: f64) -> Option<()> {
+fn arm(state: &mut State, world: &mut World, events: &mut Events, index: f64) -> Option<()> {
     if projectile(world, index)?.life > ARM_LIFE {
         if projectile(world, index)?.notbliped {
             projectile_mut(world, index)?.notbliped = false;
             if projectile(world, index)?.nadekind == GRENADE_KINDS.0 {
-                arm_with(world, events, index, ARMED_FRAMES.0, Sound::GrenadeAct)?;
+                arm_with(
+                    state,
+                    world,
+                    events,
+                    index,
+                    ARMED_FRAMES.0,
+                    Sound::GrenadeAct,
+                )?;
             }
             if projectile(world, index)?.nadekind == GRENADE_KINDS.1 {
-                arm_with(world, events, index, ARMED_FRAMES.1, Sound::PortnadeAct2)?;
+                arm_with(
+                    state,
+                    world,
+                    events,
+                    index,
+                    ARMED_FRAMES.1,
+                    Sound::PortnadeAct2,
+                )?;
             }
             if projectile(world, index)?.nadekind == GRENADE_KINDS.2 {
-                arm_with(world, events, index, ARMED_FRAMES.2, Sound::ShnadeAct)?;
+                arm_with(
+                    state,
+                    world,
+                    events,
+                    index,
+                    ARMED_FRAMES.2,
+                    Sound::ShnadeAct,
+                )?;
             }
         }
     }
@@ -160,6 +181,7 @@ fn arm(world: &mut World, events: &mut Events, index: f64) -> Option<()> {
 
 /// `gotoAndStop(frame)` and the sound at the grenade.
 fn arm_with(
+    state: &mut State,
     world: &mut World,
     events: &mut Events,
     index: f64,
@@ -168,7 +190,13 @@ fn arm_with(
 ) -> Option<()> {
     go_to_and_stop(projectile_mut(world, index)?, frame)?;
     let bullet = projectile(world, index)?;
-    events.play_sound(sound, bullet.position_horizontal, bullet.position_vertical);
+    crate::positioned_sound::play_sound(
+        state,
+        events,
+        sound,
+        bullet.position_horizontal,
+        bullet.position_vertical,
+    )?;
     Some(())
 }
 
@@ -252,11 +280,13 @@ fn open_shield(
 ) -> Option<()> {
     let bullet = projectile_mut(world, index)?;
     bullet.hasexploded = true;
-    events.play_sound(
+    crate::positioned_sound::play_sound(
+        state,
+        events,
         Sound::ShnadeExplode,
         bullet.position_horizontal,
         bullet.position_vertical,
-    );
+    )?;
     go_to_and_stop(bullet, OPEN_FRAME)?;
     bullet.flight.outer_ring_alpha = 0.0;
     bullet.flight.inner_ring_alpha = 0.0;

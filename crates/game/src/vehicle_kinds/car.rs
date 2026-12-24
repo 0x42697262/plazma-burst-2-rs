@@ -176,6 +176,13 @@ fn wreck(
     car.dead = true;
     car.current_frame = WRECK_FRAME;
     events.push(Event::VehicleFrame(index, WRECK_FRAME));
+    crate::positioned_sound::place_sound(
+        state,
+        events,
+        car.position_horizontal,
+        car.position_vertical,
+        crate::positioned_sound::Listing::Listed,
+    )?;
     events.push(Event::PlayVehicleSound(
         VehicleSound::SteelHard,
         car.position_horizontal,

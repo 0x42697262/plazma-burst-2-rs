@@ -40,11 +40,13 @@ pub(crate) fn teleport(
     pass: &Pass,
 ) -> Option<()> {
     let grenade = projectile(world, pass.index)?;
-    events.play_sound(
+    crate::positioned_sound::play_sound(
+        state,
+        events,
         Sound::PortnadeExplode,
         grenade.position_horizontal,
         grenade.position_vertical,
-    );
+    )?;
     let thrower = slot(grenade.master)?;
     world.mens.get(thrower)?;
     state.mcc = Some(Subject::Character(thrower));

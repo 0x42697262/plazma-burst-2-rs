@@ -146,9 +146,9 @@ fn push_gun(
     let flown = projectile(world, index)?;
     let (horizontal, vertical) = (flown.position_horizontal, flown.position_vertical);
     if flown.power < 1.0 {
-        events.play_sound(Sound::Wea1, horizontal, vertical);
+        crate::positioned_sound::play_sound(state, events, Sound::Wea1, horizontal, vertical)?;
     } else {
-        events.play_sound(Sound::Wea2, horizontal, vertical);
+        crate::positioned_sound::play_sound(state, events, Sound::Wea2, horizontal, vertical)?;
     }
     let (front, rear) = {
         let lying = world.guns.get(gun)?;

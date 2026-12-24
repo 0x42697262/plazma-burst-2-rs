@@ -820,7 +820,13 @@ fn use_region(
                     } else {
                         Sound::TSwitchDenied
                     };
-                    events.play_sound(sound, center_horizontal, center_vertical);
+                    crate::positioned_sound::play_sound(
+                        state,
+                        events,
+                        sound,
+                        center_horizontal,
+                        center_vertical,
+                    )?;
                 }
                 state.key_pick = false;
             }

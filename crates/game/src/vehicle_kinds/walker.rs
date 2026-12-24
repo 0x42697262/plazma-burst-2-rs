@@ -207,6 +207,13 @@ fn die(
     walker.deadtim = 0.0;
     events.push(Event::WalkerLegsSide(index, walker.side));
     events.push(Event::VehicleBodyScale(index, walker.side));
+    crate::positioned_sound::place_sound(
+        state,
+        events,
+        walker.position_horizontal,
+        walker.position_vertical,
+        crate::positioned_sound::Listing::Listed,
+    )?;
     events.push(Event::PlayVehicleSound(
         VehicleSound::WalkerDie,
         walker.position_horizontal,

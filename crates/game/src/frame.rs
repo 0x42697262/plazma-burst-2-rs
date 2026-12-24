@@ -314,7 +314,7 @@ fn run_frame(
         crate::tooltip::update_tooltip(state, world, level, locals)?;
     }
     crate::chat::update_chat(state, locals)?;
-    crate::hint::update_hint(state, events);
+    crate::hint::update_hint(state, events)?;
     crate::frame_close::close_frame(state, world, level, events, clock)?;
     Some(FrameEnd::Finished)
 }

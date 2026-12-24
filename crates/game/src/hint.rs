@@ -1,7 +1,7 @@
 //! The hint bar `$Oc0TT` (frame2.js:41983–42026): a new hint `current_hint`
 //! fades the bar out, swaps its text and fades it in with a sound; while
 //! shown, its text pulses with the global `pitimer`.
-use crate::contact::{Event, Events, Sound, State};
+use crate::contact::{Events, Sound, State};
 use crate::script_value::ScriptValue;
 use alloc::string::String;
 use core::f64::consts::PI;
@@ -72,20 +72,22 @@ impl Default for Hint {
     }
 }
 
-/// Fade the bar toward the current hint and pulse its text.
+/// Fade the bar toward the current hint and pulse its text. `None` where
+/// its sound throws ([`crate::positioned_sound::play_sound_full`]).
 ///
 /// The empty branch for no hint (41985–41987) goes straight to the
 /// pulse, the statement after the `if`.
 ///
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:41983–42019
-pub fn update_hint(state: &mut State, events: &mut Events) {
-    let hint = &mut state.hint;
+pub fn update_hint(state: &mut State, events: &mut Events) -> Option<()> {
     let (faded_in, faded_out) = OPACITY;
-    if hint.shown_hint == hint.current_hint {
-        let is_empty = hint.current_hint == NO_HINT;
+    if state.hint.shown_hint == state.hint.current_hint {
+        let is_empty = state.hint.current_hint == NO_HINT;
         if is_empty {
-            return pulse_text(hint);
+            pulse_text(&mut state.hint);
+            return Some(());
         }
+        let hint = &mut state.hint;
         if hint.visible {
             if hint.alpha.to_number() < faded_in {
                 hint.alpha = ScriptValue::Number(hint.alpha.to_number() + FADE_STEP);
@@ -93,22 +95,25 @@ pub fn update_hint(state: &mut State, events: &mut Events) {
         } else {
             hint.visible = true;
             hint.alpha = ScriptValue::Number(faded_out);
-            events.push(Event::PlaySoundFull(Sound::HintAppear));
+            crate::positioned_sound::play_sound_full(state, events, Sound::HintAppear)?;
         }
-    } else if hint.visible {
-        if hint.alpha.to_number() >= faded_in {
-            events.push(Event::PlaySoundFull(Sound::HintDisappear));
+    } else if state.hint.visible {
+        if state.hint.alpha.to_number() >= faded_in {
+            crate::positioned_sound::play_sound_full(state, events, Sound::HintDisappear)?;
         }
+        let hint = &mut state.hint;
         if hint.alpha.to_number() > faded_out {
             hint.alpha = ScriptValue::Number(hint.alpha.to_number() - FADE_STEP);
         } else {
             hint.visible = false;
         }
     } else {
+        let hint = &mut state.hint;
         hint.shown_hint.clone_from(&hint.current_hint);
         hint.text = Some(hint.current_hint.clone());
     }
-    pulse_text(hint);
+    pulse_text(&mut state.hint);
+    Some(())
 }
 
 /// The shown bar's text pulses.

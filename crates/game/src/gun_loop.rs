@@ -182,7 +182,7 @@ fn update_gun(
     let current = gun(world, index)?;
     if let Some(script) = current.clip.think_now {
         let speed = gun_speed(state, current.picken_by) * current.speed_multiplier;
-        think_now(script, gun_mut(world, index)?, events, speed);
+        think_now(script, state, gun_mut(world, index)?, events, speed)?;
     }
     if !gun(world, index)?.ready {
         crate::trigger::shared_clock(clock, |now| {

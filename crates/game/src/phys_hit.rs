@@ -282,23 +282,71 @@ pub fn phys_hit(
                         == 2.0
                     {
                         if state.i3 == 0.0 {
-                            events.play_sound(Sound::RoboStep1, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::RoboStep1,
+                                horizontal,
+                                vertical,
+                            )?;
                         } else if state.i3 == 1.0 {
-                            events.play_sound(Sound::RoboStep2, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::RoboStep2,
+                                horizontal,
+                                vertical,
+                            )?;
                         } else if state.i3 == 2.0 {
-                            events.play_sound(Sound::RoboStep3, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::RoboStep3,
+                                horizontal,
+                                vertical,
+                            )?;
                         } else if state.i3 == 3.0 {
-                            events.play_sound(Sound::RoboStep4, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::RoboStep4,
+                                horizontal,
+                                vertical,
+                            )?;
                         }
                     } else {
                         if state.i3 == 0.0 {
-                            events.play_sound(Sound::Step1, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::Step1,
+                                horizontal,
+                                vertical,
+                            )?;
                         } else if state.i3 == 1.0 {
-                            events.play_sound(Sound::Step2, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::Step2,
+                                horizontal,
+                                vertical,
+                            )?;
                         } else if state.i3 == 2.0 {
-                            events.play_sound(Sound::Step3, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::Step3,
+                                horizontal,
+                                vertical,
+                            )?;
                         } else if state.i3 == 3.0 {
-                            events.play_sound(Sound::Step4, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::Step4,
+                                horizontal,
+                                vertical,
+                            )?;
                         }
                     };
                 }
@@ -315,26 +363,74 @@ pub fn phys_hit(
                     == 2.0
                 {
                     if state.xx > state.yy + 2.0 {
-                        events.play_sound(Sound::MetalHor, horizontal, vertical);
+                        crate::positioned_sound::play_sound(
+                            state,
+                            events,
+                            Sound::MetalHor,
+                            horizontal,
+                            vertical,
+                        )?;
                     } else if state.yy > 4.0 {
                         if state.yy < 6.0 {
-                            events.play_sound(Sound::MetalVer1, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::MetalVer1,
+                                horizontal,
+                                vertical,
+                            )?;
                         } else if state.yy < 8.0 {
-                            events.play_sound(Sound::MetalVer2, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::MetalVer2,
+                                horizontal,
+                                vertical,
+                            )?;
                         } else {
-                            events.play_sound(Sound::MetalVer3, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::MetalVer3,
+                                horizontal,
+                                vertical,
+                            )?;
                         }
                     }
                 } else {
                     if state.xx > state.yy + 2.0 {
-                        events.play_sound(Sound::Body0, horizontal, vertical);
+                        crate::positioned_sound::play_sound(
+                            state,
+                            events,
+                            Sound::Body0,
+                            horizontal,
+                            vertical,
+                        )?;
                     } else if state.yy > 4.0 {
                         if state.yy < 6.0 {
-                            events.play_sound(Sound::Body1, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::Body1,
+                                horizontal,
+                                vertical,
+                            )?;
                         } else if state.yy < 8.0 {
-                            events.play_sound(Sound::Body2, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::Body2,
+                                horizontal,
+                                vertical,
+                            )?;
                         } else {
-                            events.play_sound(Sound::Body3, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::Body3,
+                                horizontal,
+                                vertical,
+                            )?;
                         }
                     }
                 };
@@ -346,9 +442,21 @@ pub fn phys_hit(
                     let horizontal = value(&world.atoms.ax, atom)?;
                     let vertical = value(&world.atoms.ay, atom)?;
                     if state.yy < 6.0 {
-                        events.play_sound(Sound::Wea1, horizontal, vertical);
+                        crate::positioned_sound::play_sound(
+                            state,
+                            events,
+                            Sound::Wea1,
+                            horizontal,
+                            vertical,
+                        )?;
                     } else {
-                        events.play_sound(Sound::Wea2, horizontal, vertical);
+                        crate::positioned_sound::play_sound(
+                            state,
+                            events,
+                            Sound::Wea2,
+                            horizontal,
+                            vertical,
+                        )?;
                     }
                 }
             }
@@ -391,7 +499,13 @@ pub fn phys_hit(
                     if value(&world.atoms.amat, atom)? == 5.0 {
                         let horizontal = value(&world.atoms.ax, atom)?;
                         let vertical = value(&world.atoms.ay, atom)?;
-                        events.play_sound(Sound::SteelHor, horizontal, vertical);
+                        crate::positioned_sound::play_sound(
+                            state,
+                            events,
+                            Sound::SteelHor,
+                            horizontal,
+                            vertical,
+                        )?;
                         effect(
                             state,
                             world,
@@ -408,23 +522,59 @@ pub fn phys_hit(
                     let vertical = value(&world.atoms.ay, atom)?;
                     if value(&world.atoms.amat, atom)? == 5.0 {
                         if state.yy < 6.0 {
-                            events.play_sound(Sound::SteelLow, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::SteelLow,
+                                horizontal,
+                                vertical,
+                            )?;
                         } else if state.yy < 14.0 {
-                            events.play_sound(Sound::SteelMed, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::SteelMed,
+                                horizontal,
+                                vertical,
+                            )?;
                         } else {
-                            events.play_sound(Sound::SteelHard, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::SteelHard,
+                                horizontal,
+                                vertical,
+                            )?;
                         }
                     } else if value(&world.atoms.amat, atom)? == 6.0 {
                         if state.yy > 8.0 && value(&world.atoms.atoy, atom)? > 0.0 {
-                            events.play_sound(Sound::WalkerStep, horizontal, vertical);
+                            crate::positioned_sound::play_sound(
+                                state,
+                                events,
+                                Sound::WalkerStep,
+                                horizontal,
+                                vertical,
+                            )?;
                             *world.atoms.atoy.get_mut(atom)? = 1.0;
                         }
                     } else {
                         if state.yy > 11.0 {
                             if state.random()? > 0.5 {
-                                events.play_sound(Sound::CapsuleHit1, horizontal, vertical);
+                                crate::positioned_sound::play_sound(
+                                    state,
+                                    events,
+                                    Sound::CapsuleHit1,
+                                    horizontal,
+                                    vertical,
+                                )?;
                             } else {
-                                events.play_sound(Sound::CapsuleHit2, horizontal, vertical);
+                                crate::positioned_sound::play_sound(
+                                    state,
+                                    events,
+                                    Sound::CapsuleHit2,
+                                    horizontal,
+                                    vertical,
+                                )?;
                             }
                         }
                     };
@@ -506,9 +656,21 @@ pub fn phys_hit(
                 if value(&world.atoms.aof, atom)? != -1.0
                     && projectile_frame(&world.puls, value(&world.atoms.aof, atom)?, state)? == 52.0
                 {
-                    events.play_sound(Sound::GrenadeWet, horizontal, vertical);
+                    crate::positioned_sound::play_sound(
+                        state,
+                        events,
+                        Sound::GrenadeWet,
+                        horizontal,
+                        vertical,
+                    )?;
                 } else {
-                    events.play_sound(Sound::Grenade, horizontal, vertical);
+                    crate::positioned_sound::play_sound(
+                        state,
+                        events,
+                        Sound::Grenade,
+                        horizontal,
+                        vertical,
+                    )?;
                 }
             }
             if value(&world.atoms.aof, atom)? != -1.0 {
@@ -553,14 +715,38 @@ pub fn phys_hit(
                 let horizontal = value(&world.atoms.ax, atom)?;
                 let vertical = value(&world.atoms.ay, atom)?;
                 if state.xx > state.yy + 2.0 {
-                    events.play_sound(Sound::BoxHor, horizontal, vertical);
+                    crate::positioned_sound::play_sound(
+                        state,
+                        events,
+                        Sound::BoxHor,
+                        horizontal,
+                        vertical,
+                    )?;
                 } else if state.yy > 3.0 {
                     if state.yy < 6.0 {
-                        events.play_sound(Sound::BoxVer1, horizontal, vertical);
+                        crate::positioned_sound::play_sound(
+                            state,
+                            events,
+                            Sound::BoxVer1,
+                            horizontal,
+                            vertical,
+                        )?;
                     } else if state.yy < 12.0 {
-                        events.play_sound(Sound::BoxVer2, horizontal, vertical);
+                        crate::positioned_sound::play_sound(
+                            state,
+                            events,
+                            Sound::BoxVer2,
+                            horizontal,
+                            vertical,
+                        )?;
                     } else {
-                        events.play_sound(Sound::BoxVer3, horizontal, vertical);
+                        crate::positioned_sound::play_sound(
+                            state,
+                            events,
+                            Sound::BoxVer3,
+                            horizontal,
+                            vertical,
+                        )?;
                     }
                 }
                 if state.yy > 12.0 {
@@ -572,11 +758,13 @@ pub fn phys_hit(
             }
         } else if value(&world.atoms.amat, atom)? == 10.0 {
             if state.yy > 5.0 {
-                events.play_sound(
+                crate::positioned_sound::play_sound(
+                    state,
+                    events,
                     Sound::RoboBugHit,
                     value(&world.atoms.ax, atom)?,
                     value(&world.atoms.ay, atom)?,
-                );
+                )?;
             }
         }
         if value(&world.atoms.amat, atom)? == 1.0 || value(&world.atoms.amat, atom)? == 0.0 {
@@ -584,11 +772,13 @@ pub fn phys_hit(
             let player = world.mens.get_mut(slot(owner)?)?;
             if player.stability < 0.0 || player.hea <= 0.0 {
                 if state.yy * state.global_fall_sensitivity_mult > 18.0 {
-                    events.play_sound(
+                    crate::positioned_sound::play_sound(
+                        state,
+                        events,
                         Sound::BodyFall,
                         value(&world.atoms.ax, atom)?,
                         value(&world.atoms.ay, atom)?,
-                    );
+                    )?;
                     if !state.mp_mode
                         || (state.mp_myid == owner && !state.mp_spectator)
                         || !player.isplayer

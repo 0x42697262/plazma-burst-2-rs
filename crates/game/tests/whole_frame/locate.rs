@@ -162,7 +162,9 @@ pub(crate) fn first_none(game: &mut Game, input: FrameInput, clock_value: f64) -
     if pb2_game::chat::update_chat(state, &mut locals).is_none() {
         return "update_chat";
     }
-    pb2_game::hint::update_hint(state, &mut events);
+    if pb2_game::hint::update_hint(state, &mut events).is_none() {
+        return "update_hint";
+    }
     if pb2_game::frame_close::close_frame(state, world, level, &mut events, clock).is_none() {
         return "close_frame";
     }

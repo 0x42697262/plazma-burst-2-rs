@@ -20,10 +20,17 @@
 //! of actions.js:1020 moves reads back canonical, the next seven keep
 //! `fff8000000000000` (target/custom-trigger26).
 //!
+//! The cache is the page's: a site that stored in an earlier tick keeps
+//! the bits of its first NaN (the second teleport of the `nan_moves` test
+//! map, target/frame-whole-nan-sounds). The game loop's stores into these
+//! arrays run every tick from the level's first, so a NaN that reaches
+//! them, from a NaN position, keeps its bits (`nan_moves`); where a NaN
+//! enters an array of small integers (the atom hash keys,
+//! [`crate::atom_hash::AtomHash::held_key`]) or adds a property (an atom's
+//! new interpolation sample, [`crate::interpolation`]), V8's runtime
+//! writes the canonical NaN.
+//!
 //! # Not modeled
-//! - The game loop's stores into these arrays, which run every tick: a
-//!   NaN reaches them only from a NaN position (a teleport into a region
-//!   whose middle is NaN), after the level's first ticks warmed them.
 //! - An array that is not of doubles when the store runs: the atom
 //!   arrays are made empty (`[]`, frame2.js:4537) and hold small
 //!   integers until their first fraction; a store into such an array
@@ -48,8 +55,9 @@ const QUIET_BIT: u64 = 0x0008_0000_0000_0000;
 /// game/scripts/actions.js, that stored into an array of doubles. Not an
 /// original global: V8 keeps each site's inline cache in the runner's
 /// feedback vector for the whole page, so a level start does not empty
-/// it. The samples record no cache, so a replay starts each sample with
-/// none.
+/// it. The samples record no cache: a replay gives each sample the
+/// caches the samples before it in the same capture left, as a capture
+/// samples every call of the runner in its page.
 ///
 /// Original: V8 `KeyedStoreIC::Store` and `IC::SetCache`, src/ic/ic.cc
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

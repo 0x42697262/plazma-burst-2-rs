@@ -382,6 +382,13 @@ fn destroy(
     } else {
         VehicleSound::CorvettDie
     };
+    crate::positioned_sound::place_sound(
+        state,
+        events,
+        flier.position_horizontal,
+        flier.position_vertical,
+        crate::positioned_sound::Listing::Listed,
+    )?;
     events.push(Event::PlayVehicleSound(
         sound,
         flier.position_horizontal,

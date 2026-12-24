@@ -181,11 +181,13 @@ fn push_gun_box(
         )?;
     }
     let flown = projectile(world, index)?;
-    events.play_sound(
+    crate::positioned_sound::play_sound(
+        state,
+        events,
         Sound::BoxVer3,
         flown.position_horizontal,
         flown.position_vertical,
-    );
+    )?;
     Some(())
 }
 
@@ -308,17 +310,31 @@ fn push_flier(
         let flown = projectile(world, index)?;
         let (horizontal, vertical) = (flown.position_horizontal, flown.position_vertical);
         if state.random()? > SOUND_CHOICE {
-            events.play_sound(Sound::CapsuleHit1, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::CapsuleHit1,
+                horizontal,
+                vertical,
+            )?;
         } else {
-            events.play_sound(Sound::CapsuleHit2, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::CapsuleHit2,
+                horizontal,
+                vertical,
+            )?;
         }
     } else {
         let flown = projectile(world, index)?;
-        events.play_sound(
+        crate::positioned_sound::play_sound(
+            state,
+            events,
             Sound::MetalHit,
             flown.position_horizontal,
             flown.position_vertical,
-        );
+        )?;
     }
     Some(())
 }

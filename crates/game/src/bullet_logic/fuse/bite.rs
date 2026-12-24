@@ -83,7 +83,7 @@ pub(crate) fn bite(
         bitten.lastshotbygun = LastShotByGun::Number(thisis);
         bitten.whenlastshot = clock();
         bitten.hea -= BITE_DAMAGE * power;
-        events.play_sound(Sound::BloodHit, horizontal, vertical);
+        crate::positioned_sound::play_sound(state, events, Sound::BloodHit, horizontal, vertical)?;
         state.effcolor = Some(target);
         flow_at(
             state,

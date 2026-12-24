@@ -117,7 +117,7 @@ pub(crate) fn dialog_say(
     state.str_value = Some(StrValue::Text(line.clone()));
     if state.sound_mix.nonmute {
         crate::chat_message::chat_new_message(state, events, &line)?;
-        events.push(Event::PlaySoundFull(Sound::Chat));
+        crate::positioned_sound::play_sound_full(state, events, Sound::Chat)?;
     }
     Some(())
 }

@@ -147,10 +147,12 @@ pub fn create_point(
         element(&world.atoms.ax, state.cr_i4)?,
         element(&world.atoms.ay, state.cr_i4)?,
     );
-    put_number(&mut world.atom_hash.atom_hash_keys, point, key)?;
+    let held = world.atom_hash.held_key(key);
+    put_number(&mut world.atom_hash.atom_hash_keys, point, held)?;
+    let stored = element(&world.atom_hash.atom_hash_keys, state.cr_i4)?;
     world
         .atom_hash
-        .atom_hash_cell(key, state.cr_i4, state.fps_last)?;
+        .atom_hash_cell(stored, state.cr_i4, state.fps_last)?;
     let atoms = &mut world.atoms;
     write(&mut atoms.aio, state.cr_i4, ScriptValue::Boolean(true))?;
     put_number(&mut atoms.amat, point, parse_int_of_number(shape.material))?;
@@ -494,11 +496,13 @@ pub(crate) fn spawn_held_grenade(
     let mover = world.mens.get(slot(holder)?)?.clone();
     let turn = mover.ang + PI;
     projectile_mut(world, index)?.lag = 0.0;
-    events.play_sound(
+    crate::positioned_sound::play_sound(
+        state,
+        events,
         Sound::NadeThrow,
         mover.position_horizontal,
         mover.position_vertical - 50.0,
-    );
+    )?;
     let atoms = &world.atoms;
     let arm_horizontal = element(&atoms.ax, mover.b_arm2)?;
     let arm_vertical = element(&atoms.ay, mover.b_arm2)?;

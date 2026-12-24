@@ -148,11 +148,13 @@ fn deflect_grenade(
         js_sin(normal_angle) * speed * js_cos(incidence) * MIRROR;
     if speed > LOUD_DEFLECTION.0 {
         let bullet = projectile(world, index)?;
-        events.play_sound(
+        crate::positioned_sound::play_sound(
+            state,
+            events,
             Sound::ShnadeHitLow,
             bullet.position_horizontal,
             bullet.position_vertical,
-        );
+        )?;
         projectile_mut(world, state.i3)?.losthea += LOUD_DEFLECTION.1;
     }
     let bullet = projectile(world, index)?;

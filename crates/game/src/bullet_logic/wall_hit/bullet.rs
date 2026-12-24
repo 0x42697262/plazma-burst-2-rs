@@ -102,7 +102,7 @@ pub(crate) fn hit_bullet(
     let grazes = state.yy < state.xx / GRAZE_RATIO
         || projectile(world, pass.index)?.current_frame == BOUNCING_FRAME;
     if grazes && pass.side != INSIDE {
-        ricochet(world, events, pass)
+        ricochet(state, world, events, pass)
     } else {
         go_through(state, world, events, pass)
     }
@@ -110,7 +110,7 @@ pub(crate) fn hit_bullet(
 
 /// The bullet's speed into the wall turns back, then it bounces on with
 /// part of its power from one unit off the hit point, or vanishes.
-fn ricochet(world: &mut World, events: &mut Events, pass: &Pass) -> Option<()> {
+fn ricochet(state: &mut State, world: &mut World, events: &mut Events, pass: &Pass) -> Option<()> {
     let bullet = projectile_mut(world, pass.index)?;
     if pass.side == TOP_SIDE {
         bullet.spy = -math_abs(bullet.spy);
@@ -133,11 +133,13 @@ fn ricochet(world: &mut World, events: &mut Events, pass: &Pass) -> Option<()> {
             projectile_mut(world, pass.index)?.visible = false;
         } else {
             let bullet = projectile(world, pass.index)?;
-            events.play_sound(
+            crate::positioned_sound::play_sound(
+                state,
+                events,
                 Sound::BounceBullet,
                 bullet.position_horizontal,
                 bullet.position_vertical,
-            );
+            )?;
             step_off(world, pass)?;
         }
     } else {

@@ -75,9 +75,21 @@ pub(crate) fn shot_light(
         let horizontal = number_at(&state.lamps_x, lamp);
         let vertical = number_at(&state.lamps_y, lamp);
         if state.random()? > SOUND_CHOICE {
-            events.play_sound(Sound::Glass1, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::Glass1,
+                horizontal,
+                vertical,
+            )?;
         } else {
-            events.play_sound(Sound::Glass2, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::Glass2,
+                horizontal,
+                vertical,
+            )?;
         }
         turn_off_lamp(state, world, events, lamp, clock)?;
     }

@@ -225,11 +225,23 @@ pub(crate) fn apply_limb_damage_to_player(
     if hit.is_applied {
         let armored = world.mens.get(character)?.armored;
         if hit.cclass == crate::bullet_logic::kinds::SWORD {
-            sound::sim_hit_sound(events, armored, hit.position, sound::HitSound::Sword);
+            sound::sim_hit_sound(state, events, armored, hit.position, sound::HitSound::Sword)?;
         } else if hit.frame == sound::SILENT_FRAMES.0 || hit.frame == sound::SILENT_FRAMES.1 {
-            sound::sim_hit_sound(events, armored, hit.position, sound::HitSound::Silent);
+            sound::sim_hit_sound(
+                state,
+                events,
+                armored,
+                hit.position,
+                sound::HitSound::Silent,
+            )?;
         } else {
-            sound::sim_hit_sound(events, armored, hit.position, sound::HitSound::Bullet);
+            sound::sim_hit_sound(
+                state,
+                events,
+                armored,
+                hit.position,
+                sound::HitSound::Bullet,
+            )?;
         }
     }
     let mut damage = hit.power;

@@ -314,8 +314,12 @@ pub fn physics(
                     None => CellRef::SharedEmpty,
                 };
                 world.atom_hash.delete(cell, index)?;
-                *world.atom_hash.atom_hash_keys.get_mut(atom)? = key;
-                world.atom_hash.atom_hash_cell(key, index, state.fps_last)?;
+                let held = world.atom_hash.held_key(key);
+                *world.atom_hash.atom_hash_keys.get_mut(atom)? = held;
+                let stored = element(&world.atom_hash.atom_hash_keys, index)?;
+                world
+                    .atom_hash
+                    .atom_hash_cell(stored, index, state.fps_last)?;
             }
         }
         let is_skipped_tick = get_lite_phys(state.lite_phys) && state.lite_phys_from == 0.0;

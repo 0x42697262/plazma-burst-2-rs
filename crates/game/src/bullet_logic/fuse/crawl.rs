@@ -148,7 +148,13 @@ fn leap(state: &mut State, world: &mut World, events: &mut Events, pass: &Pass) 
                 (target_horizontal - horizontal) / state.xx * speed * horizontal_share;
             *world.atoms.atoy.get_mut(slot(attached)?)? =
                 (target_vertical - vertical) / state.xx * speed * vertical_share - lift;
-            events.play_sound(Sound::RoboBugJump, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::RoboBugJump,
+                horizontal,
+                vertical,
+            )?;
         }
     } else {
         *world.atoms.atox.get_mut(slot(attached)?)? *= AIR_DRAG;

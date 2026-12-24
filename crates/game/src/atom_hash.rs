@@ -48,8 +48,35 @@ pub struct AtomHash {
     pub emptied_atom_hash_cells: Vec<usize>,
     /// Key per atom.
     pub atom_hash_keys: Vec<f64>,
+    /// V8 keeps `atom_hash_keys` as an array of doubles, not of small
+    /// integers ([`AtomHash::held_key`]). Not an original global: the
+    /// array's elements kind, which decides the bits of a NaN stored there.
+    pub keys_hold_doubles: bool,
     /// Atoms of `shared_empty_atom_hash_cell`; never filled.
     pub shared_empty_atom_hash_cell: Vec<f64>,
+}
+
+/// The NaN V8's runtime writes into an array of doubles.
+///
+/// Original: V8 `FixedDoubleArray::set`, src/objects/fixed-primitive-array-inl.h:187–193
+const CANONICAL_NAN: u64 = 0x7FF8_0000_0000_0000;
+
+/// The smallest and largest small integer V8 keeps untagged with pointer
+/// compression, 31 bits.
+///
+/// Original: V8 `kSmiMinValue`, `kSmiMaxValue`, include/v8-internal.h (31-bit Smis)
+const SMALL_INTEGER_RANGE: (f64, f64) = (-1_073_741_824.0, 1_073_741_823.0);
+
+/// Whether V8 holds `value` as a small integer: an integer in the 31-bit
+/// range other than negative zero.
+#[must_use]
+#[expect(clippy::float_cmp, reason = "An integer equals its floor exactly")]
+pub fn is_small_integer(value: f64) -> bool {
+    let (lowest, highest) = SMALL_INTEGER_RANGE;
+    value == pb2_js_number::js_floor(value)
+        && value >= lowest
+        && value <= highest
+        && !(value == 0.0 && value.is_sign_negative())
 }
 
 /// `Map` key equality: NaN equals NaN and zero equals negative zero.
@@ -96,6 +123,23 @@ impl AtomHash {
             CellRef::SharedEmpty => Some(&self.shared_empty_atom_hash_cell),
             CellRef::Cell(index) => self.cells.get(index).map(|found| found.atoms.as_slice()),
         }
+    }
+
+    /// The number `atom_hash_keys[atom]=key` leaves there. The array
+    /// starts empty and takes integer keys, which V8 keeps as small
+    /// integers; the first key that is not one makes its runtime turn the
+    /// array into one of doubles, which writes a NaN as the canonical one
+    /// (`smallIntegerArray` of tools/oracle/nan-stores.ts); then the
+    /// store keeps a NaN's bits (target/frame-whole-nan-sounds, `nan_moves`).
+    pub fn held_key(&mut self, key: f64) -> f64 {
+        if self.keys_hold_doubles || is_small_integer(key) {
+            return key;
+        }
+        self.keys_hold_doubles = true;
+        if key.is_nan() {
+            return f64::from_bits(CANONICAL_NAN);
+        }
+        key
     }
 
     /// Key of the cell containing a point: row times 10000 plus column.

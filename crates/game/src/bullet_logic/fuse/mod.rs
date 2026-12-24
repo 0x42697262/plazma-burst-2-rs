@@ -247,18 +247,22 @@ fn splash(state: &mut State, world: &mut World, events: &mut Events, pass: &Pass
     }
     if state.random()? > SPLASH_SOUND_CHANCE {
         let grenade = projectile(world, pass.index)?;
-        events.play_sound(
+        crate::positioned_sound::play_sound(
+            state,
+            events,
             Sound::BloodHead,
             grenade.position_horizontal,
             grenade.position_vertical,
-        );
+        )?;
     } else {
         let grenade = projectile(world, pass.index)?;
-        events.play_sound(
+        crate::positioned_sound::play_sound(
+            state,
+            events,
             Sound::BloodHead2,
             grenade.position_horizontal,
             grenade.position_vertical,
-        );
+        )?;
     }
     Some(())
 }

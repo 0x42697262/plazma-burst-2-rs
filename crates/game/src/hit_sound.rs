@@ -60,10 +60,11 @@ pub fn queue_frag(state: &mut State, target: f64) {
     }
 }
 
-/// Play the frame's hit sound and the next frag sound.
+/// Play the frame's hit sound and the next frag sound. `None` where the
+/// hit sound throws ([`crate::positioned_sound::play_sound_full`]).
 ///
 /// Original: `$ОМсIp`, game/scripts/frame2.js:4453–4491
-pub fn damage_sound_logic(state: &mut State, events: &mut Events, gspeed: f64) {
+pub fn damage_sound_logic(state: &mut State, events: &mut Events, gspeed: f64) -> Option<()> {
     let sounds = &mut state.hit_sound;
     if sounds.hit_sounds > 0.0 {
         sounds.cleared = true;
@@ -76,14 +77,16 @@ pub fn damage_sound_logic(state: &mut State, events: &mut Events, gspeed: f64) {
         }
         if sounds.hit_frame_damage > 0.0 {
             let (loudest, middle) = DAMAGE_STEPS;
-            if sounds.hit_frame_damage >= loudest {
-                events.push(Event::PlaySoundFull(Sound::HitDamage3));
-            } else if sounds.hit_frame_damage >= middle {
-                events.push(Event::PlaySoundFull(Sound::HitDamage2));
+            let damage = sounds.hit_frame_damage;
+            if damage >= loudest {
+                crate::positioned_sound::play_sound_full(state, events, Sound::HitDamage3)?;
+            } else if damage >= middle {
+                crate::positioned_sound::play_sound_full(state, events, Sound::HitDamage2)?;
             } else {
-                events.push(Event::PlaySoundFull(Sound::HitDamage));
+                crate::positioned_sound::play_sound_full(state, events, Sound::HitDamage)?;
             }
-            sounds.hit_frame_damage = 0.0;
+            state.hit_sound.hit_frame_damage = 0.0;
         }
     }
+    Some(())
 }

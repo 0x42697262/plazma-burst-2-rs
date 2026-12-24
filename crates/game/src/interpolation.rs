@@ -21,6 +21,25 @@ pub const MAX_INTERPOLATION_MORPH: f64 = 2.0;
 /// Original: literal in `$АIcОоТ`, game/scripts/frame2.js:25787–25787
 const SUPPORTED_SAMPLES: usize = 2;
 
+/// The NaN V8's runtime writes into a property it adds as a double, the
+/// factory's `nan_value`.
+///
+/// Original: V8 `JSObject::TryFastAddDataProperty`, src/objects/js-objects.cc:3736–3741
+const CANONICAL_NAN: u64 = 0x7FF8_0000_0000_0000;
+
+/// A number as the object literal `{x:…,y:…,t:…}` of
+/// [`push_atom_interpolation_sample`] holds it: the literal adds each
+/// property, and V8 adds a NaN as the canonical one, whatever its bits
+/// (tools/oracle/nan-stores.ts: `newProperty` and
+/// `newPropertyAtSiteThatRan`); an atom a teleport moved to a NaN place
+/// and whose samples it cleared shows it (target/frame-whole-nans).
+fn added_property(value: f64) -> f64 {
+    if value.is_nan() {
+        return f64::from_bits(CANONICAL_NAN);
+    }
+    value
+}
+
 /// One recorded position.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct InterpolationSample {
@@ -111,7 +130,9 @@ pub fn interpolated_atom_position(
 
 /// Record an atom's current position as its newest sample, shifting the
 /// older one out. `None` where the original would throw or read a missing
-/// position.
+/// position. A new sample is an object literal, which holds a NaN as the
+/// canonical one ([`added_property`]); a store into a sample kept from an
+/// earlier tick keeps a NaN's bits.
 ///
 /// Original: `$АIcОоТ`, game/scripts/frame2.js:25779–25809
 pub fn push_atom_interpolation_sample(world: &mut World, atom: f64, time: f64) -> Option<()> {
@@ -136,9 +157,9 @@ pub fn push_atom_interpolation_sample(world: &mut World, atom: f64, time: f64) -
         data.insert(
             0,
             InterpolationSample {
-                position_horizontal: horizontal?,
-                position_vertical: vertical?,
-                time,
+                position_horizontal: added_property(horizontal?),
+                position_vertical: added_property(vertical?),
+                time: added_property(time),
             },
         );
         if data.len() > MAX_INTERPOLATION_SAMPLES {

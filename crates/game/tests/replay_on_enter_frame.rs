@@ -82,8 +82,35 @@ fn open_gap(label: &str, outcome: ReplayResult<Outcome>) -> ReplayResult<Outcome
 /// Most differences listed for one failed sample.
 const DIFFERENCES_SHOWN: usize = 400;
 
+/// The inline caches of V8 a page keeps from tick to tick: the trigger
+/// runner's keyed store sites into the atom arrays
+/// ([`pb2_game::double_elements::ElementStoreSites`]) and into the level
+/// variables ([`pb2_game::level_variables::StoreCaches`]). A capture's
+/// samples are its page's ticks in order, every tick that calls the
+/// runner, so each sample starts with what the samples before it in the
+/// same capture left; the first starts with none.
+#[derive(Debug, Default, Clone)]
+struct PageCaches {
+    element_store_sites: pb2_game::double_elements::ElementStoreSites,
+    variable_store_caches: pb2_game::level_variables::StoreCaches,
+}
+
+impl PageCaches {
+    /// Give `state` the caches.
+    fn lend(&self, state: &mut pb2_game::contact::State) {
+        state.element_store_sites = self.element_store_sites.clone();
+        state.variable_store_caches = self.variable_store_caches.clone();
+    }
+
+    /// Keep the caches `state` left.
+    fn keep(&mut self, state: &pb2_game::contact::State) {
+        self.element_store_sites = state.element_store_sites.clone();
+        self.variable_store_caches = state.variable_store_caches.clone();
+    }
+}
+
 /// Replay one sample.
-fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
+fn replay_sample(sample: &Value, caches: &mut PageCaches) -> ReplayResult<Outcome> {
     if !flag(field(sample, "complete")?)? {
         return Ok(Outcome::Skipped("incomplete"));
     }
@@ -91,6 +118,7 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     let expected = object(field(field(sample, "output")?, "globals")?)?;
     let mut game = Game::default();
     whole_frame::load(&mut game, input)?;
+    caches.lend(&mut game.state);
     whole_frame::hud::load_trail(&mut game.state, input)?;
     let draws = field(sample, "draws")?;
     if draws.is_null() {
@@ -118,6 +146,7 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
         FrameInput { stage_mouse },
         &mut || clock.read(),
     );
+    caches.keep(&game.state);
     if finished.is_none() {
         let mut again = Game::default();
         whole_frame::load(&mut again, input)?;
@@ -153,6 +182,10 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     whole_frame::riders::apply_riders(&game.world, &mut actual);
     log_action_errors(&events, &mut actual, &wanted)?;
     let mut found = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN);
+    found.extend(whole_frame::sound::stranded_difference(
+        &game.state,
+        expected,
+    ));
     if left > 0 {
         found.push(format!("{left} draws left"));
     }
@@ -258,6 +291,7 @@ impl RecordedClock {
 /// `PB2_EVENTS=1` prints each replayed sample's events.
 #[test]
 fn replay_on_enter_frame() -> ReplayResult<()> {
+    let mut by_directory: BTreeMap<String, PageCaches> = BTreeMap::new();
     let mut passed = 0_usize;
     let mut skipped: BTreeMap<&str, usize> = BTreeMap::new();
     let mut failures = Vec::new();
@@ -266,7 +300,11 @@ fn replay_on_enter_frame() -> ReplayResult<()> {
         if std::env::var("PB2_ONLY").is_ok_and(|only| !label.ends_with(&only)) {
             continue;
         }
-        let outcome = replay_sample(&sample);
+        let directory = field(&sample, "directory")?
+            .as_str()
+            .ok_or("directory")?
+            .to_owned();
+        let outcome = replay_sample(&sample, by_directory.entry(directory).or_default());
         match open_gap(&label, outcome) {
             Ok(Outcome::Passed) => passed += 1,
             Ok(Outcome::Skipped(reason)) => *skipped.entry(reason).or_default() += 1,
@@ -383,7 +421,7 @@ fn main_timeline_frame(label: &Value) -> ReplayResult<f64> {
 /// and its callees name, run [`pb2_game::trigger::exec_trigger`] on the
 /// recorded trigger with the recorded draws, and compare its return,
 /// every global and every draw by bits.
-fn replay_trigger_sample(sample: &Value) -> ReplayResult<Outcome> {
+fn replay_trigger_sample(sample: &Value, caches: &mut PageCaches) -> ReplayResult<Outcome> {
     if !flag(field(sample, "complete")?)? {
         return Ok(Outcome::Skipped("incomplete"));
     }
@@ -399,6 +437,7 @@ fn replay_trigger_sample(sample: &Value) -> ReplayResult<Outcome> {
     }
     let mut game = Game::default();
     whole_frame::load(&mut game, &input)?;
+    caches.lend(&mut game.state);
     if let Some(global_mc) = input.get("globalThis").and_then(|found| found.get("mc")) {
         whole_frame::subjects::load_mc(&mut game.state, &input, global_mc);
     }
@@ -432,6 +471,7 @@ fn replay_trigger_sample(sample: &Value) -> ReplayResult<Outcome> {
         },
         &target,
     );
+    caches.keep(&game.state);
     let Some(returned) = returned else {
         let stop = pb2_game::trigger::stop_of(&events);
         return Ok(Outcome::Failed(format!(
@@ -449,6 +489,10 @@ fn replay_trigger_sample(sample: &Value) -> ReplayResult<Outcome> {
     whole_frame::subjects::apply_subjects(&game.state, &mut actual);
     log_action_errors(&events, &mut actual, &wanted)?;
     let mut found = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN);
+    found.extend(whole_frame::sound::stranded_difference(
+        &game.state,
+        &expected,
+    ));
     if field(sample, "returned")? != &Value::Bool(returned) {
         found.push(format!(
             "returned {returned}, expected {}",
@@ -534,6 +578,7 @@ fn log_action_errors(events: &Events, actual: &mut Value, wanted: &Value) -> Rep
 /// `PB2_ONLY=<label end>` replays only the samples whose label ends so.
 #[test]
 fn replay_trigger_runner() -> ReplayResult<()> {
+    let mut by_directory: BTreeMap<String, PageCaches> = BTreeMap::new();
     let mut passed = 0_usize;
     let mut skipped: BTreeMap<&str, usize> = BTreeMap::new();
     let mut failures = Vec::new();
@@ -542,7 +587,11 @@ fn replay_trigger_runner() -> ReplayResult<()> {
         if std::env::var("PB2_ONLY").is_ok_and(|only| !label.ends_with(&only)) {
             continue;
         }
-        let outcome = replay_trigger_sample(&sample);
+        let directory = field(&sample, "directory")?
+            .as_str()
+            .ok_or("directory")?
+            .to_owned();
+        let outcome = replay_trigger_sample(&sample, by_directory.entry(directory).or_default());
         match open_gap(&label, outcome) {
             Ok(Outcome::Passed) => passed += 1,
             Ok(Outcome::Skipped(reason)) => *skipped.entry(reason).or_default() += 1,
@@ -610,7 +659,8 @@ fn replay_script_line(row: &str) -> (String, u64, Result<Outcome, String>) {
         .unwrap_or("?")
         .to_owned();
     let tick = sample.get("tick").and_then(Value::as_u64).unwrap_or(0);
-    let outcome = replay_sample(&sample).map_err(|error| error.to_string());
+    let outcome =
+        replay_sample(&sample, &mut PageCaches::default()).map_err(|error| error.to_string());
     (label, tick, outcome)
 }
 

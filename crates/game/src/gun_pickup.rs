@@ -201,11 +201,13 @@ pub fn pick_up_gun(
         if !state.firstframe {
             if with_sound {
                 let picked = gun(world, index)?;
-                events.play_sound(
+                crate::positioned_sound::play_sound(
+                    state,
+                    events,
                     Sound::WeaPickup,
                     picked.position_horizontal,
                     picked.position_vertical,
-                );
+                )?;
             }
         }
     }

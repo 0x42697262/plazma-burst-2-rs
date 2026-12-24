@@ -65,11 +65,13 @@ pub(crate) fn explode_shield(
 ) -> Option<()> {
     let position = shield_slot(key)?;
     let shield = state.shnades.get(position)?;
-    events.play_sound(
+    crate::positioned_sound::play_sound(
+        state,
+        events,
         Sound::ShnadeOffline,
         shield.position_horizontal,
         shield.position_vertical,
-    );
+    )?;
     let shield = state.shnades.get(position)?;
     let horizontal = shield.position_horizontal;
     let vertical = shield.position_vertical;

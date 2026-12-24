@@ -117,6 +117,13 @@ pub fn door_logic(
             if state.xx2 <= state.yy2 + STOP_MARGIN {
                 if clip.playsounds {
                     if clip.vis {
+                        crate::positioned_sound::place_sound(
+                            state,
+                            events,
+                            current.position_horizontal + current.width / 2.0,
+                            current.position_vertical + current.height / 2.0,
+                            crate::positioned_sound::Listing::Listed,
+                        )?;
                         events.push(Event::DoorStopSound(
                             index,
                             current.position_horizontal + current.width / 2.0,

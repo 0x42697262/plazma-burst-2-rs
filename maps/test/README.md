@@ -88,6 +88,8 @@ pusher counters (`parsed.extra` in the manifest). Walls are the corridor's.
 | door | entry, 40 ticks | Corridor, player at (0,-80), `bar_blue` barrel at (120,-13), door (240,-120,20,120) with `moving="true"`, target (-60,-120) and `maxspeed` 20, and a region of use rule 5 with `use_target="-1"` on the target | The door moves on its own from load (frame2.js:11150), wakes and pushes the barrel, which breaks, and the player, then stops on the region with its sound: door_logic 28196–28272 except the trigger call 28238 |
 | snow | walk, 2 s | Corridor with a ledge (200,-200,200,40), player at (0,-400), `<inf mark="snow">` (force_snow, frame2.js:12051–12054) | 300 flakes (gen_flakes 5764–5847) moved by think_of_flakes 5848–5981 while the player falls and walks right, then left |
 | jump_nan | jump_nan, 40 ticks after settling | Corridor, player at (0,-80) with character 0 and no gun; trigger 1 runs case 297 on the player with `abc`, once (timer `maxcalls` 1) | The NaN jump (36777–36797), the blade swing (35739–35901), physics throwing at an atom whose place is NaN (25563–25574) into the game loop's `catch` (42075–42079) on every later tick |
+| nan_moves | entry, 8 ticks | As nans without the second and third enemy; `#region*3` at (-550,-150); trigger 1 counts the ticks and calls trigger 2, then 3 (timer `maxcalls` 3) | Case 30 moves the enemy from `#region*1` to `#region*3` (its atoms' store site at actions.js:1020 stores a number first), then into the NaN middle of `#region*2`: every atom keeps the bits `fff8000000000000`; the teleport sound at the NaN place strands the channel; then physics throws at the enemy's first atom (10407) on every tick, after the atom hash stored its NaN key (25132) |
+| stranded | blade, 42 ticks | As fire, with `#region*1` at x `Infinity` with w `-Infinity` and trigger 1 playing case 284 `t_switch1` there once on the load tick | The sound at the NaN place strands the channel (libs/audio.js:225–234); then every sound throws when it writes the master volume (frame2.js:3667, 3735): the blade's swing, the steps, the hits and the pickup into the game loop's `catch`, and the badge's sound in its timer, a page error |
 
 The bot kills the player on the fourth tick at 20 and 30 Hz, and the game
 leaves the gameplay label at tick 35 at 20 Hz, so the bot sequence records
@@ -125,7 +127,12 @@ stands still. It is sampled on every tick with
 `PB2_SCOPE=whole PB2_PLAYER_SCENES=jump_nan PB2_SAMPLE_RANGE=0-56` into
 `target/frame-whole-jump-nan` for `replay_on_enter_frame`;
 `PB2_EXCEPTIONS=1` lists the throws (target/jump-nan-probe2: 29, all at
-frame2.js:25574:33 from 38466).
+frame2.js:25574:33 from 38466). The nans map is sampled the same way into
+`target/frame-whole-nans` (10 ticks), and the nan_moves and stranded maps
+into `target/frame-whole-nan-sounds` (stranded with `PB2_PAGE_ERRORS=record`:
+the badge timer's sound throws outside the game loop, target/stranded-probe1
+lists 33 throws). These captures record the sound transforms' update
+callbacks (physics-scope.ts `soundCallbackFields`).
 Capture both snapshot scopes into new directories with
 `PB2_PLAYER_SCENES="bot death gun pool barrel" sh tools/oracle/player-capture.sh "$PWD/target/scenes-player"`
 and the same with `PB2_SCOPE=physics` into `target/scenes-physics`.

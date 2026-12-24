@@ -158,9 +158,21 @@ pub fn hurt_barrel(
         ));
         let (horizontal, vertical) = position(world, index)?;
         if state.random()? > HALF {
-            events.play_sound(Sound::Glass1, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::Glass1,
+                horizontal,
+                vertical,
+            )?;
         } else {
-            events.play_sound(Sound::Glass2, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::Glass2,
+                horizontal,
+                vertical,
+            )?;
         }
         Some(())
     }
@@ -523,12 +535,30 @@ pub fn explosion_sound_barrel(
     }
     if state.xx == 0.0 {
         if state.random()? > HALF {
-            events.play_sound(Sound::Barrel, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::Barrel,
+                horizontal,
+                vertical,
+            )?;
         } else {
-            events.play_sound(Sound::Barrel2, horizontal, vertical);
+            crate::positioned_sound::play_sound(
+                state,
+                events,
+                Sound::Barrel2,
+                horizontal,
+                vertical,
+            )?;
         }
     } else {
-        events.play_sound(Sound::ExplodeUnderwater, horizontal, vertical);
+        crate::positioned_sound::play_sound(
+            state,
+            events,
+            Sound::ExplodeUnderwater,
+            horizontal,
+            vertical,
+        )?;
     }
     Some(())
 }

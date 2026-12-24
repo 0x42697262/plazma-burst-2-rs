@@ -327,7 +327,9 @@ fn locate_tail(
     if pb2_game::chat::update_chat(state, locals).is_none() {
         return Some(("update_chat", 41890));
     }
-    pb2_game::hint::update_hint(state, &mut events);
+    if pb2_game::hint::update_hint(state, &mut events).is_none() {
+        return Some(("update_hint", 41983));
+    }
     if pb2_game::frame_close::close_frame(state, world, level, &mut events, clock).is_none() {
         return Some(("close_frame", 42028));
     }
