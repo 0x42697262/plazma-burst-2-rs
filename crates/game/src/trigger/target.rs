@@ -6,7 +6,7 @@ use crate::atom::slot;
 use crate::map_load::level::{ActionTarget, Level, MapText};
 use crate::number_text::number_to_string;
 use crate::region::UseTarget;
-use crate::script_text::{parse_float, parse_int};
+use crate::script_text::{parse_float, parse_int_decimal};
 use crate::script_value::string_to_number;
 use crate::trigger::{Action, Stop};
 use alloc::string::String;
@@ -50,14 +50,15 @@ impl TargetValue {
         }
     }
 
-    /// `$eАеА0(v)`: a text becomes `parseInt(v,10)`, or 0 where that is
-    /// NaN; any other value is returned as it is.
+    /// `$eАеА0(v)`: a text becomes `parseInt(v,10)`
+    /// ([`parse_int_decimal`]: `0x10` reads as 0), or 0 where that is NaN;
+    /// any other value is returned as it is.
     ///
     /// Original: `$eАеА0`, game/scripts/actions.js:25–35
     pub(crate) fn parse_integer(self) -> Self {
         match self {
             Self::Text(text) => {
-                let number = parse_int(&text);
+                let number = parse_int_decimal(&text);
                 if number.is_nan() {
                     return Self::Number(0.0);
                 }

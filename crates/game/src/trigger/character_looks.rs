@@ -169,6 +169,51 @@ pub(crate) fn set_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
+/// The text case 90 turns a color's `#` into before it reads the color.
+///
+/// Original: `$TlAp` and `$pе1M`, game/_strings.js
+const COLOR_PREFIXES: (&str, &str) = ("#", "0x");
+
+/// The masks and shifts of a color's red, green and blue bytes.
+///
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:2139–2141
+const COLOR_BYTES: [(i32, u32); 3] = [(0x00FF_0000, 16), (0x0000_FF00, 8), (0x0000_00FF, 0)];
+
+/// The largest byte, which a blood color's channel is a share of.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2154–2156
+const BYTE_MAX: f64 = 255.0;
+
+/// The blood color channels' scale.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2154–2156
+const BLOOD_SCALE: f64 = 2.0;
+
+/// Case 90: character A bleeds the color B, `""+B` written back: its
+/// first `#` becomes `0x` and the text is read by `$eАеА0`, a decimal
+/// `parseInt` (so `#ff0000` and `0xff0000` read as 0, and 0 where it
+/// reads no digits); each byte of the number, an int32, gives a channel
+/// `byte/255*2`. The bytes are `var` locals of the runner. A character
+/// that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2133–2158
+pub(crate) fn set_blood_color(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2134)?;
+    let text = to_text_written(game, action, 2135)?;
+    let (hash, hexadecimal) = COLOR_PREFIXES;
+    let parsed = TargetValue::Text(text.replacen(hash, hexadecimal, 1)).parse_integer();
+    let color = pb2_js_number::to_int32(parsed.to_number());
+    let [red, green, blue] = COLOR_BYTES.map(|(mask, shift)| f64::from((color & mask) >> shift));
+    let target = first
+        .slot()
+        .and_then(|at| game.world.mens.get_mut(at))
+        .ok_or(Stop::Thrown(2154))?;
+    target.blood_red = red / BYTE_MAX * BLOOD_SCALE;
+    target.blood_green = green / BYTE_MAX * BLOOD_SCALE;
+    target.blood_blue = blue / BYTE_MAX * BLOOD_SCALE;
+    Ok(())
+}
+
 /// The number `set_player_scale` goes on with for the variable value
 /// `value`: a number as it is, 0.001 for any other value below 0.001
 /// (`scale<0.001`, frame2.js:7216–7217, `ToNumber` of its text); `None`

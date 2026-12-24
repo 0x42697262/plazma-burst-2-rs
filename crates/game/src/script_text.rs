@@ -171,6 +171,33 @@ pub fn parse_int(text: &str) -> f64 {
     magnitude
 }
 
+/// `parseInt(text, 10)`: as [`parse_int`], with no hexadecimal prefix,
+/// so `0x10` reads as 0.
+#[must_use]
+pub fn parse_int_decimal(text: &str) -> f64 {
+    let trimmed = text.trim_start_matches(is_string_space);
+    let bytes = trimmed.as_bytes();
+    let is_negative = bytes.first() == Some(&b'-');
+    let sign = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
+    let rest = bytes.get(sign..).unwrap_or_default();
+    let length = rest
+        .iter()
+        .take_while(|byte| char::from(**byte).is_digit(DECIMAL))
+        .count();
+    let digits = rest.get(..length).unwrap_or_default();
+    if digits.is_empty() {
+        return f64::NAN;
+    }
+    let magnitude = core::str::from_utf8(digits)
+        .ok()
+        .and_then(|literal| f64::from_str(literal).ok())
+        .unwrap_or(f64::NAN);
+    if is_negative {
+        return -magnitude;
+    }
+    magnitude
+}
+
 /// `parseInt(text, 16)`: as [`parse_int`], with every digit read as
 /// hexadecimal, after an optional `0x` or `0X`.
 #[must_use]

@@ -427,7 +427,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// (the settings' module); 94 (the characters' module); 221 (the
 /// characters' looks); 253 (the decorations' looks); 272 (the models'
 /// module); 284 ([`crate::trigger::sounds`]); 559 (the region teleports'
-/// module); 8, 17, the conversions alone.
+/// module); 90 (the characters' looks); 91 to 93 (the characters'
+/// module); 273 and 274 (the models' module); 8, 17, the conversions
+/// alone.
 ///
 /// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
 /// two targets as they were before the `switch` (actions.js:126–127),
@@ -509,6 +511,9 @@ fn run_action(
         84 => region_moves::move_down(game, action),
         85 | 86 => doors::set_door_sounds(game, action, case),
         87 => region_moves::center_on_aim(game, action),
+        90 => character_looks::set_blood_color(game, action),
+        91 | 92 => characters::set_walk(game, action, case),
+        93 => characters::set_fire(game, action),
         94 => characters::aim_into_region(game, action),
         95 | 96 => sight::skip_by_sight(game, runner, action, kind),
         99 => switches::call_trigger(game, runner, action),
@@ -575,6 +580,7 @@ fn run_action(
         260 => guns::set_sound(game, action),
         267 => character_looks::set_decor_width(game, action),
         272 => models::set_voice(game, action),
+        273 | 274 => models::set_ghost(game, action, case),
         284 => sounds::play_named_sound(game, action),
         294 => variables::copy_named_variable(game, action),
         298 => decor_looks::set_opacity(game, targets),

@@ -3,6 +3,7 @@
 #![cfg(feature = "physics")]
 
 use pb2_game::contact::Hit;
+use pb2_game::script_text::{parse_int, parse_int_decimal};
 use pb2_game::script_value::{ScriptValue, TypeOf, string_to_number};
 
 const UNDEFINED: ScriptValue = ScriptValue::Undefined;
@@ -128,4 +129,18 @@ fn string_conversion_follows_string_to_number() {
     ] {
         assert!(string_to_number(text).is_nan(), "{text:?}");
     }
+}
+
+/// `parseInt(text, 10)` reads no hexadecimal prefix, as `parseInt(text)`
+/// does: `0x10` is 0 and 16; a sign and white space go first.
+#[test]
+fn a_decimal_parse_int_reads_no_hexadecimal_prefix() {
+    assert_eq!(parse_int_decimal("0x10").to_bits(), 0.0_f64.to_bits());
+    assert_eq!(parse_int("0x10").to_bits(), 16.0_f64.to_bits());
+    assert_eq!(
+        parse_int_decimal("  -12px").to_bits(),
+        (-12.0_f64).to_bits()
+    );
+    assert_eq!(parse_int_decimal("-0x5").to_bits(), (-0.0_f64).to_bits());
+    assert!(parse_int_decimal("#ff0000").is_nan());
 }

@@ -144,6 +144,7 @@ which reads every own key of the level's variables (physics-scope.ts
 | nans | entry, 10 ticks | Corridor, the player and the enemy of models, a second enemy at (-300,-80) and a third at (-500,-80) with `hea` and `hmax` `Infinity`; `#region*1` around the first enemy, `#region*2` at x `Infinity` with w `-Infinity` (its middle `Infinity+-Infinity/2` is NaN), `#region*3` around the second; trigger 1 counts the ticks and calls triggers 2 to 5 one a tick (timer `maxcalls` 5) | Case 48 with 0 on the third enemy (`Infinity*0`, x64's NaN `fff8000000000000`, into `hea` and `hmax` at their sites' first stores), then with 50; case 30 moves the first enemy into `#region*2`: its atoms' `ax` from actions.js:1020, the first at the site's first store, its `x`, and the teleport sound at the NaN place, which throws (`AudioParam`), caught by the runner; trigger 5 never runs, as every later sound throws (`positioned_sound.rs`) |
 | traits | entry, 14 ticks | As models, with two regions, a `hakase` decoration (an `on_move`) and a `stone`; trigger 1 counts the ticks and calls triggers 2 to 10 one a tick (timer `maxcalls` 10) | Case 75 (`45.5`); 94 on the enemy and the player (two draws each); 253 on the `hakase` and to `abc` (NaN) on the stone; 272 to `android`, `toString` (inherited, so `mute`), `marine` and `5`; 221 from a number and from the text `0.0001`, which becomes 0.001; 559 on the enemy by the variable `1` and on the player by `0.7` (the view follows); then the throws: 94 into region 7 (before its draw), 221 on character 7, 559 by a variable that does not exist (`Math.floor(undefined)`, NaN) and 253 on decoration 9 |
 | sounds | entry, 10 ticks | Corridor, the player, `#region*1` and `#region*2` at x `Infinity` with w `-Infinity`; trigger 1 counts the ticks and calls triggers 2 to 6 one a tick (timer `maxcalls` 6) | Case 284 with `t_switch1` and `am_wind` (two channels), then `no_such_sound` and `toString`, which the library does not hold and which throw in `play_sound`, region 9, which throws first, and the NaN middle of `#region*2`, which throws at the audio player's gain |
+| controls | entry, 10 ticks | As models; trigger 1 counts the ticks and calls triggers 2 to 9, one a tick and the last three on one tick (timer `maxcalls` 7) | Case 90 with `#ff0000` (a decimal `parseInt` reads 0), `16711935` and `abc`, later `-1` (every byte 255); 91 and 92 with `5`, `-2`, `-1` and `abc`; 93 with 1 and 2, later 0; 273 on the enemy and on `0x1`, which `$eАеА0`'s decimal `parseInt` makes the player (0); 274; then 90, 274 and 91 on character 7, which throw |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -178,7 +179,8 @@ the targets, which `decode_uid` makes -1: no `undefined` reaches an action;
 where trigger 5's first teleport sound threw on the NaN volumes trigger 4's
 left in the channel's transform), the traits map into
 `target/custom-trigger29` (`target/custom-trigger28` ran its four throws in
-one tick), the sounds map into `target/custom-trigger30`. Where a computed
+one tick), the sounds map into `target/custom-trigger30`, the controls map into
+`target/custom-trigger31`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

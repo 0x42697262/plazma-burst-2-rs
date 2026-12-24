@@ -162,6 +162,38 @@ pub(crate) fn set_palette(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
+/// The opacity case 274 gives a character it makes solid again.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3650–3650
+const SOLID: f64 = 1.0;
+
+/// Cases 273 and 274: character A becomes a ghost (`is_ghost`), or
+/// solid again at full opacity. A is converted and written back; a
+/// character that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3623–3661
+pub(crate) fn set_ghost(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+    let lines = if case == GHOST {
+        (3625, 3630)
+    } else {
+        (3644, 3649)
+    };
+    let first = parse_integer(game.level, action, Side::First, lines.0)?;
+    let target = character_mut(game, &first, lines.1)?;
+    if case == GHOST {
+        target.is_ghost = true;
+    } else {
+        target.is_ghost = false;
+        target.alpha = SOLID;
+    }
+    Ok(())
+}
+
+/// The case that makes a ghost; 274 makes a character solid.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3623–3623
+const GHOST: u32 = 273;
+
 /// The voice a character takes in case 272 where `voices` has no own
 /// key B, `voices.mute`.
 ///

@@ -274,6 +274,71 @@ pub(crate) fn set_team(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
+/// The direction a positive, negative or zero target gives case 91's
+/// `act_movex` and case 92's `act_movey`: `B>0?1:B<0?-1:0`.
+///
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:2173–2175
+const DIRECTIONS: (f64, f64, f64) = (1.0, -1.0, 0.0);
+
+/// `B>0?1:B<0?-1:0` of a target, compared as a number.
+fn direction(value: &TargetValue) -> f64 {
+    let (forward, backward, still) = DIRECTIONS;
+    let number = value.to_number();
+    if number > 0.0 {
+        return forward;
+    }
+    if number < 0.0 {
+        return backward;
+    }
+    still
+}
+
+/// Cases 91 and 92: character A walks right (B above 0), left (below
+/// 0) or not (`act_movex`), or up and down (`act_movey`), as its input
+/// would ask; a character that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2160–2193
+pub(crate) fn set_walk(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+    let lines = if case == HORIZONTAL_WALK {
+        (2161, 2162, 2172)
+    } else {
+        (2178, 2179, 2189)
+    };
+    let first = parse_integer(game.level, action, Side::First, lines.0)?;
+    let second = parse_integer(game.level, action, Side::Second, lines.1)?;
+    let target = character_mut(game, &first, lines.2)?;
+    let walk = direction(&second);
+    if case == HORIZONTAL_WALK {
+        target.act_movex = walk;
+    } else {
+        target.act_movey = walk;
+    }
+    Ok(())
+}
+
+/// The case that sets `act_movex`; 92 sets `act_movey`.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2160–2160
+const HORIZONTAL_WALK: u32 = 91;
+
+/// The target that makes case 93's character fire, `B===1`.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2203–2203
+const FIRING: f64 = 1.0;
+
+/// Case 93: character A holds its fire button (`act_fire`) where B is
+/// strictly the number 1, as its input would; a character that does not
+/// exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2194–2204
+pub(crate) fn set_fire(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2195)?;
+    let second = parse_integer(game.level, action, Side::Second, 2196)?;
+    let is_firing = matches!(second, TargetValue::Number(number) if number == FIRING);
+    character_mut(game, &first, 2203)?.act_fire = is_firing;
+    Ok(())
+}
+
 /// Case 94: character A aims at a random point of region B, `tarx` and
 /// `tary` each from one draw. A region that does not exist throws before
 /// the draw, a character after it.
