@@ -2135,6 +2135,11 @@ pub struct State {
     /// The global `mcc` (`$Т0TpА`, frame2.js:1005): the character a
     /// teleport grenade moves (frame2.js:30875); `None` until set.
     pub mcc: Option<Subject>,
+    /// `$1еоHA` (frame2.js:38274), the Set of clips the frame loop
+    /// interpolates with the atoms and then empties (41266–41270): the
+    /// decorations case 300 follows a gun with (actions.js:3941), by
+    /// index, in the order they were added, each once.
+    pub interpolated_decors: Vec<f64>,
     /// Loop variable `a_int` (`$АeМАН`, frame2.js:1003) of the flare loops
     /// of `$О1ОOA` and `$TTОpс` (frame2.js:10236, 10253, 15888).
     pub a_int: f64,

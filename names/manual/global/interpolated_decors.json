@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$1еоHA",
+  "rust": "interpolated_decors",
+  "flash": null,
+  "script_line": 38274,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: frame2.js:38274 let $1еоHA=new Set(); actions.js:3941 case 300 adds the decoration it places on a gun; frame2.js:41266-41270 the game loop calls SetMCInterpolationData on each and clears the set"
+}

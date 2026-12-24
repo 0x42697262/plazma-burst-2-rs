@@ -29,6 +29,10 @@ use alloc::vec::Vec;
 
 /// What the loader writes on a decoration clip, `decors[index]`.
 #[derive(Debug, Clone, PartialEq, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "One field per property of the original clip"
+)]
 pub struct DecorRecord {
     /// `$pHOpeH`: 0 behind the map, 1 in front of it, 2 in front of the
     /// characters (`graphics_3d_front`).
@@ -57,8 +61,21 @@ pub struct DecorRecord {
     /// The frame label `gotoAndStop` went to: the model, or `null` for a
     /// custom image.
     pub label: String,
-    /// `txt.text` of a text decoration, decoded.
+    /// `txt.text` of a text decoration, decoded: `_text` behind the
+    /// accessor (flash.js:1967–1979), `None` while `undefined`.
     pub text: Option<String>,
+    /// The clip has a text field `txt`: the frame logic of the frames in
+    /// [`TEXT_FRAMES`] makes a new one each time the clip goes to one of
+    /// them, and the property stays after the clip leaves it
+    /// (spritesheets.js:837–845, 1023–1052).
+    pub has_text_field: bool,
+    /// `txt.textColor`, the text field's `color` (flash.js:1935, 1949–1961).
+    pub text_color: String,
+    /// `alpha`, 1 for a new clip (flash.js:695).
+    pub alpha: f64,
+    /// `visible`, the clip's `_visible` behind the accessor (flash.js:622–639),
+    /// true for a new clip.
+    pub visible: bool,
     /// `on_move` (`$ОIрpА`) is a function, which the frame logic of
     /// [`ON_MOVE_FRAMES`] defines; otherwise `null`, which the logic sets
     /// before every frame change (game/scripts/spritesheets.js:839).
@@ -71,6 +88,32 @@ pub struct DecorRecord {
     /// on the bitmap (actions.js:1176, 1196); `None` while `userData` is
     /// `null` (the loader leaves it so) or holds no image.
     pub bitmap_image: Option<f64>,
+}
+
+/// Frames whose frame logic makes a text field `txt` (`text`, `text2`
+/// and `text3`).
+///
+/// Original: block in `AssembleDecorMovieClip`, game/scripts/spritesheets.js:1023–1052
+pub const TEXT_FRAMES: [usize; 3] = [41, 42, 43];
+
+/// The color of a new text field.
+///
+/// Original: literal in `TextField`, game/scripts/flash.js:1935–1935
+pub const TEXT_FIELD_COLOR: &str = "#ffffff";
+
+/// A clip's `alpha` when it is made.
+///
+/// Original: literal in `MovieClip`, game/scripts/flash.js:695–695
+pub const NEW_CLIP_ALPHA: f64 = 1.0;
+
+/// The frame logic of `frame`, where it is a text frame, made a new text
+/// field: its text `undefined` and its color white.
+pub(crate) fn make_text_field(record: &mut DecorRecord, frame: Option<usize>) {
+    if frame.is_some_and(|number| TEXT_FRAMES.contains(&number)) {
+        record.has_text_field = true;
+        record.text = None;
+        record.text_color = String::from(TEXT_FIELD_COLOR);
+    }
 }
 
 /// Frames whose frame logic defines `on_move`: the ray frames through
@@ -265,6 +308,8 @@ pub(crate) fn add_decor(
     let mut record = DecorRecord {
         depth,
         custom_image,
+        alpha: NEW_CLIP_ALPHA,
+        visible: true,
         ..DecorRecord::default()
     };
     if attributes.has("u") {
@@ -294,6 +339,7 @@ pub(crate) fn add_decor(
         label: record.label.clone(),
     });
     let frame = frame_of(&record.label);
+    make_text_field(&mut record, frame);
     record.on_move = frame.is_some_and(|number| ON_MOVE_FRAMES.contains(&number));
     if record.on_move {
         move_decor(&mut record, frame);

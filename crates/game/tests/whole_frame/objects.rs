@@ -167,6 +167,7 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
     Some(match key {
         "alpha" => Slot::Number(&mut gun.clip.alpha),
         "scale_y" => Slot::Number(&mut gun.clip.scale_y),
+        "scale_x" => Slot::Number(&mut gun.clip.scale_x),
         "$eТAeр" => Slot::Number(&mut gun.clip.atom_horizontal),
         "$IHAOp" => Slot::Number(&mut gun.clip.atom_vertical),
         "$оАH1e" => Slot::Number(&mut gun.clip.atom_rotation),
@@ -1123,6 +1124,7 @@ pub(crate) fn load_object_global(
         "regions" => crate::whole_frame::doors::load_regions(game, value)?,
         "triggers" => crate::whole_frame::triggers::load_triggers(game, value)?,
         "flare" => crate::whole_frame::flares::load_flares(game, value)?,
+        "decors" => crate::whole_frame::decors::load_decors(game, value)?,
         "bgx" | "bgy" | "bgw" | "bgh" => {
             crate::whole_frame::backgrounds::load_column(game, key, value)?;
         }
@@ -1377,6 +1379,7 @@ pub(crate) fn dump_object_global(
         "regions" => crate::whole_frame::doors::dump_regions(game, before, after, events)?,
         "triggers" => crate::whole_frame::triggers::dump_triggers(game, before, after)?,
         "flare" => crate::whole_frame::flares::dump_flares(game, before, after)?,
+        "decors" => crate::whole_frame::decors::dump_decors(game, before, after)?,
         "bgx" | "bgy" | "bgw" | "bgh" => {
             crate::whole_frame::backgrounds::dump_column(game, key).ok_or("a background column")?
         }

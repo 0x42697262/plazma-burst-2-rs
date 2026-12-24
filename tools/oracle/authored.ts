@@ -56,6 +56,7 @@ export const maps = [
   "positions",
   "gun_moves",
   "revive",
+  "decors",
 ];
 
 /**
@@ -70,7 +71,8 @@ export const maps = [
  * 4707 (frame2.js:11122–11264). An `inf` element is a map setting
  * (11949–12199), such as the `snow` mark (12051–12054); it has no counter.
  * A trigger and a timer are counted by triggerstotal and timerstotal,
- * declared at 4708 and 4709 (11265–11322).
+ * declared at 4708 and 4709 (11265–11322). A decoration is counted by
+ * decorstotal, declared at 4721 (11683–11848).
  */
 const counters = {
   enemy: "$eсАeA",
@@ -83,6 +85,7 @@ const counters = {
   region: "$pТОHH",
   trigger: "$орeМo",
   timer: "$p0lIе",
+  decor: "$OОоНo",
 };
 const elements = ["box", "player", "inf", ...Object.keys(counters)];
 

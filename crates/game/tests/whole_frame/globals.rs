@@ -497,6 +497,11 @@ pub(crate) fn load_global(
         bullet::load_vector(vector, value)?;
         return Ok(true);
     }
+    if key == crate::whole_frame::decors::INTERPOLATED_DECORS {
+        game.state.interpolated_decors =
+            crate::whole_frame::decors::interpolated_decors(input, value)?;
+        return Ok(true);
+    }
     if key == GRAVITATOR_DECORS {
         game.state.sound_mix.gravitator_decors = gravitator_decors(value)?;
         return Ok(true);

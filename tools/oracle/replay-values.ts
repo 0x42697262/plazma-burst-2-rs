@@ -669,8 +669,9 @@ const campaignWholeRoots = ["target/campaign-whole2"];
 // the properties map into custom-trigger5, the positions map into
 // custom-trigger6, the gun_moves map into custom-trigger8 (custom-trigger7
 // was sampled before the scope read the characters' weapon slots), the
-// revive map into custom-trigger9.
-const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9"];
+// revive map into custom-trigger9, the decors map into custom-trigger12
+// (custom-trigger10 was sampled before the scope read a TextField's _text, custom-trigger11 before the map held a gun in a left hand).
+const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";

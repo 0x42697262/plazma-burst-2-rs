@@ -31,6 +31,7 @@ pub mod events;
 
 mod case_lines;
 mod characters;
+mod decor_looks;
 mod decors;
 mod doors;
 mod gun_moves;
@@ -407,7 +408,8 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// 80, 83, 84, 87, 259, 323, 353 ([`crate::trigger::region_moves`]); 82,
 /// 85, 86 ([`crate::trigger::doors`]); 15, 78
 /// ([`crate::trigger::gun_moves`]); 260, 301, 302 (the guns' module); 59
-/// ([`crate::trigger::revive`]);
+/// ([`crate::trigger::revive`]); 231 to 234, 298 to 300, 345
+/// ([`crate::trigger::decor_looks`]);
 /// 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
@@ -526,8 +528,15 @@ fn run_action(
         181 => variables::set_killer(game, action),
         184 | 185 => variables::set_character_name(game, action, case),
         259 => region_moves::center_on_character_aim(game, action),
+        231 => decor_looks::set_text(game, action),
+        232 => decor_looks::set_color(game, action),
+        233 => decor_looks::set_scale(game, action),
+        234 => decor_looks::set_scale_from_variable(game, action),
         260 => guns::set_sound(game, action),
         294 => variables::copy_named_variable(game, action),
+        298 => decor_looks::set_opacity(game, targets),
+        299 => decor_looks::set_opacity_from_variable(game, targets),
+        300 => decor_looks::follow_gun(game, action),
         301 => guns::set_projectile_scale(game, action),
         302 => guns::set_projectile_scale_from_variable(game, action),
         303 => guns::set_front_reach(game, action),
@@ -538,6 +547,7 @@ fn run_action(
         321 | 322 => models::set_gun_drops(game, action, case),
         323 => region_moves::center_on_gun(game, action),
         342 => variables::set_named_variable(game, targets),
+        345 => decor_looks::move_to_region(game, targets),
         353 => region_moves::center_on_toe(game, targets),
         361 => variables::skip_if_texts_equal(game, runner, targets),
         362 => variables::go_to_trigger_in_variable(game, runner, targets),

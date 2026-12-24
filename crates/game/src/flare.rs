@@ -165,21 +165,23 @@ fn is_on_screen(state: &State, flare: &Flare) -> bool {
         && flare.position_vertical < (-state.game_vertical + state.screen_y) / scale
 }
 
-/// The clips triggers asked to interpolate (`$1еоHA`, filled at
-/// actions.js:3941) take the frame's time stamp and the set is emptied,
-/// a display step ([`Event::InterpolateTriggerClips`]); then the atoms'
-/// interpolation samples are recorded, and the fading clip copies of
-/// `$0oоАlc` (17036–17052) fade by `gspeed`, a display step
+/// The clips triggers asked to interpolate
+/// ([`State::interpolated_decors`], filled at actions.js:3941) take the
+/// frame's time stamp, a display step
+/// ([`Event::InterpolateTriggerClips`]), and the set is emptied; then the
+/// atoms' interpolation samples are recorded, and the fading clip copies
+/// of `$0oоАlc` (17036–17052) fade by `gspeed`, a display step
 /// ([`Event::FadeClipCopies`]).
 ///
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:41266–41274
 pub fn record_interpolation(
-    state: &State,
+    state: &mut State,
     world: &mut World,
     events: &mut Events,
     frame_time: f64,
 ) -> Option<()> {
     events.push(Event::InterpolateTriggerClips(frame_time));
+    state.interpolated_decors.clear();
     record_atom_interpolation(state, world, frame_time)?;
     events.push(Event::FadeClipCopies(state.gspeed));
     Some(())

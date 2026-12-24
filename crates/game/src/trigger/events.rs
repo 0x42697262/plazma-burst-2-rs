@@ -78,4 +78,14 @@ pub enum TriggerEvent {
     /// the local player, dead before case 59 gave it health, tells the
     /// match it is back at this position with this health; network only.
     SendResurrect(f64, f64, f64),
+    /// `decors[index].on_move()` (actions.js:3269, 3280, 3893, 3910,
+    /// 3939): the decoration's sprites in other layers follow its place,
+    /// scale and turn; display only, beyond the position frame 76 copies
+    /// ([`crate::map_load::decor::DecorRecord::moved_position`]).
+    DecorOnMove(f64),
+    /// The tint case 232 gives decoration `index` and each of its
+    /// children: `transform.colorTransform` with these red, green and
+    /// blue multipliers and `_use_color_transform` (actions.js:3233–3243);
+    /// display only.
+    DecorTint(f64, f64, f64, f64),
 }

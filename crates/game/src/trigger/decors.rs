@@ -1,7 +1,8 @@
 //! Actions that change a decoration.
 use crate::contact::Event;
 use crate::map_load::decor::{
-    CUSTOM_PREFIX, DECOR_LABELS, ON_MOVE_FRAMES, frame_of, has_frame_label, move_decor,
+    CUSTOM_PREFIX, DECOR_LABELS, ON_MOVE_FRAMES, frame_of, has_frame_label, make_text_field,
+    move_decor,
 };
 use crate::script_text::{after_first_unit, starts_with_unit, utf16_length};
 use crate::trigger::events::TriggerEvent;
@@ -69,6 +70,7 @@ pub(crate) fn set_decor_model(game: &mut Game, action: Action) -> Result<(), Sto
         let record = game.level.decors.get_mut(at).ok_or(Stop::Thrown(1159))?;
         record.label.clone_from(&key);
         let frame = frame_of(&key);
+        make_text_field(record, frame);
         record.on_move = frame.is_some_and(|number| ON_MOVE_FRAMES.contains(&number));
         if record.on_move {
             move_decor(record, frame);

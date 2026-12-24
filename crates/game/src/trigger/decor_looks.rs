@@ -1,0 +1,318 @@
+//! Actions that change how a decoration looks: its text and text color,
+//! its tint, scale and opacity, and its place, on a region or on a gun.
+//! Each reads the decoration into a `let` of the case, `$Т0TpA`, which
+//! shadows the global `mcc` and leaves it alone; a decoration that does
+//! not exist throws where its first property is written.
+use crate::contact::Event;
+use crate::level_variables::{VariableValue, read_variable, replace_with_variables};
+use crate::map_load::decor::{DecorRecord, decoded_text, frame_of, move_decor};
+use crate::script_text::utf16_length;
+use crate::trigger::events::TriggerEvent;
+use crate::trigger::target::{Side, TargetValue, parse_integer, read};
+use crate::trigger::{Action, Game, Stop};
+use alloc::string::String;
+
+/// The length of a color text `#rrggbb` that case 232 reads.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3226–3226
+const COLOR_LENGTH: usize = 7;
+
+/// The masks and shifts of a color's red, green and blue bytes.
+///
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:3229–3231
+const CHANNELS: [(i32, u32); 3] = [(0x00FF_0000, 16), (0x0000_FF00, 8), (0x0000_00FF, 0)];
+
+/// A channel's byte over this is its multiplier; case 232 doubles it, so
+/// a byte of half of it leaves the channel as it is.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3233–3233
+const CHANNEL_FULL: f64 = 255.0;
+
+/// How much case 232 brightens: the multiplier is the byte over
+/// [`CHANNEL_FULL`] times this, and the text's color byte the byte times
+/// this.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3233–3256
+const BRIGHTEN: f64 = 2.0;
+
+/// The prefix of a text color, `$TlAp`.
+///
+/// Original: `$TlAp`, game/scripts/actions.js:3256–3256
+const COLOR_PREFIX: &str = "#";
+
+/// `$НpНoс(v)`: `Math.floor(v)`, the number a decoration's index is read
+/// as by cases 298, 299 and 345.
+fn floored(value: &TargetValue) -> f64 {
+    pb2_js_number::js_floor(value.to_number())
+}
+
+/// `decors[index]`, the decoration a case writes; it throws at `line`
+/// where there is none.
+fn decor_mut<'world>(
+    game: &'world mut Game,
+    index: f64,
+    line: u32,
+) -> Result<&'world mut DecorRecord, Stop> {
+    crate::atom::slot(index)
+        .and_then(|at| game.level.decors.get_mut(at))
+        .ok_or(Stop::Thrown(line))
+}
+
+/// `if(mc.on_move) mc.on_move()`: the decoration's frame logic follows
+/// its place, scale and turn ([`move_decor`]), and its sprites follow it
+/// ([`TriggerEvent::DecorOnMove`]).
+fn run_on_move(game: &mut Game, index: f64, line: u32) -> Result<(), Stop> {
+    let record = decor_mut(game, index, line)?;
+    if record.on_move {
+        let frame = frame_of(&record.label);
+        move_decor(record, frame);
+        game.events
+            .push(Event::Trigger(TriggerEvent::DecorOnMove(index)));
+    }
+    Ok(())
+}
+
+/// `level_variables[name]`; a name inherited from `Object.prototype`
+/// stops at `line`.
+fn variable(game: &Game, name: &TargetValue, line: u32) -> Result<VariableValue, Stop> {
+    let key = name.to_text().ok_or(Stop::Untranslated(line))?;
+    read_variable(&game.state.level_variables, &key).ok_or(Stop::Untranslated(line))
+}
+
+/// Case 231: decoration A shows text B with the level's variables
+/// written in and its entities turned back, `$оeoce`. A is converted and
+/// not written back; a decoration with no text field throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3213–3219
+pub(crate) fn set_text(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, 3215)?
+        .parse_integer()
+        .to_number();
+    let second = read(game.level, action, Side::Second, 3217)?;
+    let has_field = decor_mut(game, index, 3217)?.has_text_field;
+    if !has_field {
+        return Err(Stop::Thrown(3217));
+    }
+    let raw = second.to_text().ok_or(Stop::Untranslated(3217))?;
+    let replaced = replace_with_variables(&game.state.level_variables, &raw);
+    let text = decoded_text(&replaced);
+    decor_mut(game, index, 3217)?.text = Some(text);
+    Ok(())
+}
+
+/// `$eеоA1(n)`: the channel as two lowercase hexadecimal digits, between
+/// 0 and 255.
+///
+/// Original: `$eеоA1`, game/scripts/actions.js:3247–3254
+fn hex_byte(value: f64) -> String {
+    let clamped = crate::contact::js_min(CHANNEL_FULL, crate::contact::js_max(0.0, value));
+    let digits = alloc::format!("{:x}", pb2_js_number::to_int32(clamped));
+    if utf16_length(&digits) < 2 {
+        let mut padded = String::from("0");
+        padded.push_str(&digits);
+        return padded;
+    }
+    digits
+}
+
+/// Case 232: decoration A and its children are tinted with color B, a
+/// text `#rrggbb`: each channel multiplied by twice its byte over 255; a
+/// text field takes the color of the doubled bytes. Any other B does
+/// nothing; `undefined` throws when its length is read. `$OcНAM`,
+/// `$HОТOo`, `r`, `g` and `b` are `var` locals of the runner. The tint,
+/// `transform.colorTransform` and `_use_color_transform` of the clip and
+/// of each child, is display: [`TriggerEvent::DecorTint`].
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3221–3260
+pub(crate) fn set_color(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, 3223)?
+        .parse_integer()
+        .to_number();
+    let color = read(game.level, action, Side::Second, 3225)?;
+    let text = match &color {
+        TargetValue::Text(text) => text.clone(),
+        TargetValue::Number(_) => return Ok(()),
+        TargetValue::Undefined => return Err(Stop::Thrown(3226)),
+        TargetValue::Method => return Err(Stop::Untranslated(3226)),
+    };
+    if utf16_length(&text) == COLOR_LENGTH {
+        let digits = crate::script_text::after_first_unit(&text);
+        let parsed = crate::script_text::parse_int_hexadecimal(&digits);
+        let value = if parsed.is_nan() {
+            0.0
+        } else {
+            parsed
+        };
+        let bits = pb2_js_number::to_int32(value);
+        let [red, green, blue] = CHANNELS.map(|(mask, shift)| (bits & mask) >> shift);
+        let multipliers = [red, green, blue].map(|byte| f64::from(byte) / CHANNEL_FULL * BRIGHTEN);
+        decor_mut(game, index, 3235)?;
+        game.events.push(Event::Trigger(TriggerEvent::DecorTint(
+            index,
+            multipliers[0],
+            multipliers[1],
+            multipliers[2],
+        )));
+        let record = decor_mut(game, index, 3245)?;
+        if record.has_text_field {
+            let mut shown = String::from(COLOR_PREFIX);
+            for byte in [red, green, blue] {
+                shown.push_str(&hex_byte(f64::from(byte) * BRIGHTEN));
+            }
+            record.text_color = shown;
+        }
+    }
+    Ok(())
+}
+
+/// `mc.scaleX=mc.scaleY=value` of decoration `index`, then its
+/// `on_move`.
+fn scale(game: &mut Game, index: f64, value: f64, line: u32) -> Result<(), Stop> {
+    let record = decor_mut(game, index, line)?;
+    record.scale_y = value;
+    record.scale_x = value;
+    run_on_move(game, index, line + 2)
+}
+
+/// Case 233: decoration A is scaled by `parseFloat(B)` both ways. A is
+/// converted and not written back.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3262–3271
+pub(crate) fn set_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, 3264)?
+        .parse_integer()
+        .to_number();
+    let value = read(game.level, action, Side::Second, 3266)?.parse_float();
+    decor_mut(game, index, 3266)?;
+    scale(game, index, value, 3266)
+}
+
+/// Case 234: decoration A is scaled both ways by variable B as it is; a
+/// variable that is not a number, which a scale cannot hold here, stops.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3273–3282
+pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, 3275)?
+        .parse_integer()
+        .to_number();
+    let name = read(game.level, action, Side::Second, 3277)?;
+    let value = variable(game, &name, 3277)?;
+    decor_mut(game, index, 3277)?;
+    let number = match value {
+        VariableValue::Number(number) => number,
+        VariableValue::Undefined | VariableValue::Text(_) => {
+            return Err(Stop::Untranslated(3277));
+        }
+    };
+    scale(game, index, number, 3277)
+}
+
+/// `mc.alpha=value; mc.visible=mc.alpha<=0?false:true`, then its
+/// `on_move`.
+fn fade(game: &mut Game, index: f64, value: f64, line: u32) -> Result<(), Stop> {
+    let record = decor_mut(game, index, line)?;
+    record.alpha = value;
+    let is_hidden = record.alpha <= 0.0;
+    record.visible = !is_hidden;
+    run_on_move(game, index, line + 2)
+}
+
+/// Case 298: decoration `Math.floor(A)` takes opacity `parseFloat(B)`
+/// (the runner's `Number`) and is hidden at none. A and B are the values
+/// the runner read before the `switch`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3880–3896
+pub(crate) fn set_opacity(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = floored(first);
+    decor_mut(game, index, 3889)?;
+    fade(game, index, second.parse_float(), 3889)
+}
+
+/// Case 299: as case 298, with the opacity `parseFloat` of variable B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3897–3914
+pub(crate) fn set_opacity_from_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = floored(first);
+    let value = variable(game, second, 3906)?.parse_float();
+    decor_mut(game, index, 3906)?;
+    fade(game, index, value, 3906)
+}
+
+/// Case 300: decoration A takes gun B's place and turn, and turns its
+/// scales to the gun's sides; the frame loop interpolates it with the
+/// atoms: it joins the set [`crate::contact::State::interpolated_decors`]
+/// unless it is in it (frame2.js:38274 and 41266–41270). B is converted
+/// and written back.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3915–3943
+pub(crate) fn follow_gun(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, 3917)?
+        .parse_integer()
+        .to_number();
+    let second = parse_integer(game.level, action, Side::Second, 3918)?;
+    let gun = second
+        .slot()
+        .and_then(|at| game.world.guns.get(at))
+        .ok_or(Stop::Thrown(3924))?;
+    let place = (
+        gun.clip.atom_horizontal,
+        gun.clip.atom_vertical,
+        gun.clip.atom_rotation,
+    );
+    let sides = (gun.clip.scale_x, gun.clip.scale_y);
+    let record = decor_mut(game, index, 3924)?;
+    record.position_horizontal = place.0;
+    record.position_vertical = place.1;
+    record.rotation = place.2;
+    let scale_x = side_of(sides.0, record.scale_x);
+    record.scale_x = scale_x;
+    let scale_y = side_of(sides.1, record.scale_y);
+    record.scale_y = scale_y;
+    run_on_move(game, index, 3938)?;
+    let is_listed = game
+        .state
+        .interpolated_decors
+        .iter()
+        .any(|listed| listed.to_bits() == index.to_bits());
+    if !is_listed {
+        game.state.interpolated_decors.push(index);
+    }
+    Ok(())
+}
+
+/// `gun.scaleX>0 ? Math.abs(scale) : -Math.abs(scale)` (actions.js:3928–3936).
+fn side_of(gun_scale: f64, scale: f64) -> f64 {
+    if gun_scale > 0.0 {
+        scale.abs()
+    } else {
+        -scale.abs()
+    }
+}
+
+/// Case 345: decoration `Math.floor(A)` goes to the corner of region
+/// `Math.floor(B)`. A and B are the values the runner read before the
+/// `switch`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4342–4345
+pub(crate) fn move_to_region(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = floored(first);
+    let region = crate::atom::slot(floored(second))
+        .and_then(|at| game.world.regions.get(at))
+        .ok_or(Stop::Thrown(4343))?;
+    let corner = (region.position_horizontal, region.position_vertical);
+    decor_mut(game, index, 4343)?.position_horizontal = corner.0;
+    decor_mut(game, index, 4344)?.position_vertical = corner.1;
+    Ok(())
+}

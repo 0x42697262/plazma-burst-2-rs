@@ -13,6 +13,7 @@ mod barrels;
 mod box_debris;
 mod bullet;
 mod chat;
+mod decors;
 pub(crate) mod display;
 mod doors;
 pub(crate) mod effects;
@@ -118,6 +119,7 @@ pub(crate) fn dump(
             .map_err(|error| format!("global {key}: {error}"))?;
         actual.insert(key.clone(), dumped.unwrap_or_else(|| before.clone()));
     }
+    crate::whole_frame::decors::dump_interpolated_decors(game, &mut actual);
     share_global_object(&mut actual);
     Ok(actual)
 }

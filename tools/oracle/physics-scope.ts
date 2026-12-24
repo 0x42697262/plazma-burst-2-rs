@@ -96,6 +96,12 @@ const debrisProperties = ["visible", ...[...Array(10).keys()].flatMap(piece => [
 const weaponSlotProperties = [...Array(10).keys()].map(slot => "_slot" + slot);
 
 /**
+ * The text a TextField holds behind its `text` accessor (flash.js:1967–1979),
+ * which a decoration's text action sets (actions.js:3217).
+ */
+const textFieldProperties = ["_text"];
+
+/**
  * The cursor object `myCursor` (game/scripts/ui.js:424–553) answers
  * `currentFrame`, `x` and `y` through getters: record the data behind
  * them, its frame `$1opOMН` and its clip `_sprite`.
@@ -206,7 +212,7 @@ const scopes = {
       38276: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties, ...soundTransformFields,
         "$T1c1lT", "$0AАеeA"],
       "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
-        ...debrisProperties, ...weaponSlotProperties, "atoms"],
+        ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, "atoms"],
     },
     follows: [],
     blocks: [],
@@ -243,7 +249,7 @@ const scopes = {
     // shared empty atom hash cell.
     extraProperties: {
       "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
-        ...debrisProperties, ...weaponSlotProperties, "atoms"],
+        ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, "atoms"],
     },
     // The level's variables `$ррAН` (frame2.js:10572, 14880) are named by
     // the map: every own key is read (function-samples.ts `ownKeys`).
