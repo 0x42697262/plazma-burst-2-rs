@@ -1,0 +1,179 @@
+//! Actions on a character's name, size and a gun's push, a decoration's
+//! width and a door's surface link color.
+use crate::contact::Event;
+use crate::script_text::utf16_length;
+use crate::trigger::events::TriggerEvent;
+use crate::trigger::target::{Side, TargetValue, parse_integer, parse_number, read, write};
+use crate::trigger::{Action, Game, Stop};
+use alloc::string::String;
+
+/// The first unit of a color `TextField.is6DigitHexCode` accepts.
+///
+/// Original: literal in `TextField.is6DigitHexCode`, game/scripts/flash.js:1881–1881
+const COLOR_PREFIX: char = '#';
+
+/// The length of a color `TextField.is6DigitHexCode` accepts.
+///
+/// Original: literal in `TextField.is6DigitHexCode`, game/scripts/flash.js:1886–1886
+const COLOR_LENGTH: usize = 7;
+
+/// `target=""+target`, written back, then the text. A method stops at
+/// `line`.
+fn to_text_written(game: &mut Game, action: Action, line: u32) -> Result<String, Stop> {
+    let value = read(game.level, action, Side::Second, line)?;
+    let text = value.to_text().ok_or(Stop::Untranslated(line))?;
+    write(
+        game.level,
+        action,
+        Side::Second,
+        TargetValue::Text(text.clone()),
+        line,
+    )?;
+    Ok(text)
+}
+
+/// `TextField.is6DigitHexCode(text)`: `#` and six hexadecimal digits.
+///
+/// Original: `TextField.is6DigitHexCode`, game/scripts/flash.js:1873–1899
+fn is_six_digit_hex_code(text: &str) -> bool {
+    if !crate::script_text::starts_with_unit(text, COLOR_PREFIX) {
+        return false;
+    }
+    if utf16_length(text) != COLOR_LENGTH {
+        return false;
+    }
+    text.chars().skip(1).all(|unit| unit.is_ascii_hexdigit())
+}
+
+/// Case 52: character A is named B, unless it is a player in a match;
+/// its label shows its name ([`TriggerEvent::NickLabel`]).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1442–1450
+pub(crate) fn set_nickname(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 1443)?;
+    let name = to_text_written(game, action, 1444)?;
+    let at = first.slot();
+    let may_rename = !game.state.mp_mode || {
+        let character = at
+            .and_then(|index| game.world.mens.get(index))
+            .ok_or(Stop::Thrown(1446))?;
+        !character.isplayer
+    };
+    if may_rename {
+        let record = at
+            .and_then(|index| game.level.characters.get_mut(index))
+            .ok_or(Stop::Thrown(1447))?;
+        record.nickname = name;
+    }
+    let record = at
+        .and_then(|index| game.level.characters.get(index))
+        .ok_or(Stop::Thrown(1449))?;
+    let shown = record.nickname.clone();
+    game.events.push(Event::Trigger(TriggerEvent::NickLabel(
+        first.to_number(),
+        shown,
+    )));
+    Ok(())
+}
+
+/// Case 71: the surface link that follows door A shows color B where B
+/// is a color `#rrggbb`: the first operation of its drawing takes it
+/// ([`TriggerEvent::SurfaceLinkColor`]). `$MеpНl` and `$AсоoН` are
+/// locals of the case.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1873–1896
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    reason = "Keep the original strict comparison and nested tests"
+)]
+pub(crate) fn color_surface_link(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 1875)?;
+    let color = to_text_written(game, action, 1876)?;
+    let mut found = None;
+    let mut link = 0;
+    while link < game.level.surf_lnk.len() {
+        let follows = game.state.surf_lnk_to.get(link).copied();
+        let is_followed = match (&first, follows) {
+            (TargetValue::Number(door), Some(followed)) => followed == *door,
+            (_, None)
+            | (TargetValue::Undefined | TargetValue::Text(_) | TargetValue::Method, Some(_)) => {
+                false
+            }
+        };
+        if is_followed {
+            found = Some(link);
+            break;
+        }
+        link += 1;
+    }
+    if let Some(link) = found {
+        if is_six_digit_hex_code(&color) {
+            let index = crate::atom::index_value(link).ok_or(Stop::Untranslated(1891))?;
+            game.events
+                .push(Event::Trigger(TriggerEvent::SurfaceLinkColor(index, color)));
+        }
+    }
+    Ok(())
+}
+
+/// Case 218: gun A's projectiles push B times as hard. The gun goes to
+/// the global `mcc`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3058–3065
+pub(crate) fn set_knockback(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 3059)?;
+    let push = parse_number(game.level, action, Side::Second, 3060)?;
+    crate::trigger::gun_moves::hold_in_mcc(game, &first);
+    first
+        .slot()
+        .and_then(|at| game.world.guns.get_mut(at))
+        .ok_or(Stop::Thrown(3064))?
+        .knockback_multiplier = push;
+    Ok(())
+}
+
+/// Case 220: character A takes scale B (`set_player_scale`). A character
+/// that does not exist throws in it, unless a multiplayer app leaves it
+/// first (frame2.js:7212–7214).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3074–3081
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub(crate) fn set_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 3076)?;
+    let scale = parse_number(game.level, action, Side::Second, 3077)?;
+    let at = first
+        .slot()
+        .filter(|index| game.world.mens.get(*index).is_some());
+    if let Some(index) = at {
+        crate::character_scale::set_player_scale(
+            game.state,
+            game.world,
+            game.level,
+            game.events,
+            index,
+            scale,
+        )
+        .ok_or(Stop::Untranslated(3079))?;
+    } else {
+        if game.state.mp_mode {
+            if game.state.mp_app {
+                return Ok(());
+            }
+        }
+        return Err(Stop::Thrown(3079));
+    }
+    Ok(())
+}
+
+/// Case 267: decoration A is stretched to `parseFloat(B)` across, then
+/// its `on_move` runs. A is converted and not written back.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3541–3550
+pub(crate) fn set_decor_width(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, 3543)?
+        .parse_integer()
+        .to_number();
+    let width = read(game.level, action, Side::Second, 3545)?.parse_float();
+    crate::trigger::decor_looks::stretch(game, index, width)
+}

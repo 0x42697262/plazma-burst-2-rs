@@ -13,7 +13,8 @@
 //! A sound reads `game_scale` and the game clip's position when it plays:
 //! the frame's [`Event::ScaleLayers`] and [`Event::PlaceLayers`] set them
 //! (frame2.js:38725, 38740), and the local player's death shake
-//! ([`Event::ShakeView`], 35196–35200 and 35216–35220) moves them. A sound heard everywhere
+//! ([`Event::ShakeView`], 35196–35200 and 35216–35220) and a teleport
+//! ([`Event::MoveView`]) move them. A sound heard everywhere
 //! ([`Event::PlaySoundFull`], `play_sound_full`, frame2.js:3723–3760) takes
 //! the next channel too, with sound on and `game` visible or the main
 //! timeline away from its `gaming` label, and leaves the volumes alone.
@@ -108,7 +109,8 @@ pub(crate) fn apply_sounds(
                 continue;
             }
             Event::PlaceLayers(placed_horizontal, placed_vertical, _)
-            | Event::ShakeView(placed_horizontal, placed_vertical) => {
+            | Event::ShakeView(placed_horizontal, placed_vertical)
+            | Event::MoveView(placed_horizontal, placed_vertical) => {
                 game_horizontal = placed_horizontal;
                 game_vertical = placed_vertical;
                 continue;

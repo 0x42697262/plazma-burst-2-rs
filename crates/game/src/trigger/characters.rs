@@ -358,6 +358,8 @@ pub(crate) fn teleport(game: &mut Game, action: Action) -> Result<(), Stop> {
             if game.state.death_cam != NO_DEATH_CAM || !game.state.mp_spectator {
                 game.state.game_horizontal += game.state.horizontal_contact;
                 game.state.game_vertical += game.state.vertical_contact;
+                let view = (game.state.game_horizontal, game.state.game_vertical);
+                game.events.push(Event::MoveView(view.0, view.1));
                 game.events.push(Event::ClearViewInterpolation);
             }
         }

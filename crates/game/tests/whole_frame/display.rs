@@ -34,7 +34,8 @@ const CHARACTER_PARTS: [&str; 11] = [
 /// `interpolation_data` whose newest sample has the time of an
 /// interpolation event, a surface link's position from
 /// [`Event::PlaceSurfaceLink`], a character's parts after its redraw or
-/// the skin and part models a spawn shows ([`Event::SpawnDisplay`]), a
+/// the skin and part models a spawn shows ([`Event::SpawnDisplay`]) or
+/// the scales `redraw_psi` sets ([`Event::RedrawClipScales`]), a
 /// vehicle's visibility from [`Event::VehicleVisible`], a barrel's
 /// frame from [`Event::BarrelFrame`], a removed clip from
 /// [`Event::RemoveCharacterClip`] and [`Event::RemoveGunClip`], `LAST_ERROR`
@@ -70,6 +71,7 @@ pub(crate) fn apply_display(
                 redrawn.push(character);
             }
             Event::AnimateSkin(character, _)
+            | Event::RedrawClipScales(character)
             | Event::SpawnDisplay(character, SpawnStep::Models | SpawnStep::Skin(_)) => {
                 redrawn.push(character);
             }
@@ -95,6 +97,10 @@ pub(crate) fn apply_display(
                 set_projectile_alpha(actual, bullet, 1.0);
             }
             Event::ChatLineText(line, ref text) => show_chat_text(actual, line, text),
+            Event::ClearViewInterpolation => clear_view_interpolation(actual),
+            Event::Trigger(TriggerEvent::NickLabel(character, ref text)) => {
+                show_nick(actual, character, text);
+            }
             Event::LastError(text) => {
                 if let Some(fields) = actual.as_object_mut() {
                     fields.insert("last_error".to_owned(), Value::String(text.to_owned()));
@@ -130,6 +136,39 @@ pub(crate) fn apply_display(
         if let Event::LimbBones(character, bones) = event {
             bend_limbs(characters, *character, bones);
         }
+    }
+}
+
+/// `clearMCInterpolationData()` of `game`, `graphics_3d` and
+/// `graphics_3d_front` (frame2.js:35221–35223, actions.js:1838–1840):
+/// their interpolation samples are dropped.
+fn clear_view_interpolation(actual: &mut Value) {
+    for layer in ["game", "graphics_3d", "graphics_3d_front"] {
+        let clip = actual.get_mut(layer).and_then(Value::as_object_mut);
+        if let Some(clip) = clip
+            && clip.contains_key("interpolation_data")
+        {
+            clip.insert("interpolation_data".to_owned(), Value::Array(Vec::new()));
+        }
+    }
+}
+
+/// `mens[character].gui.txt1.text=text` (actions.js:1449), recorded as
+/// `_text` under the label, where the sample holds it.
+fn show_nick(actual: &mut Value, character: f64, text: &str) {
+    let Some(slot) = pb2_game::atom::slot(character) else {
+        return;
+    };
+    let label = actual
+        .get_mut("mens")
+        .and_then(|list| list.get_mut(slot))
+        .and_then(|found| found.get_mut("gui"))
+        .and_then(|gui| gui.get_mut("txt1"))
+        .and_then(Value::as_object_mut);
+    if let Some(label) = label
+        && label.contains_key("_text")
+    {
+        label.insert("_text".to_owned(), Value::String(text.to_owned()));
     }
 }
 

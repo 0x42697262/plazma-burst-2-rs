@@ -93,4 +93,11 @@ pub enum TriggerEvent {
     /// sends the value of the level variable of this name, as this kind
     /// (`r`, `d`, `x`, `n` or `l`); network only.
     SyncVariable(&'static str, String, crate::level_variables::VariableValue),
+    /// `mens[index].gui.txt1.text=nick` (actions.js:1449): the label
+    /// above the character shows this name; display only.
+    NickLabel(f64, String),
+    /// `surf_lnk[index].graphics.draw_operations[0][1][0]=color`
+    /// (actions.js:1891): the surface link is drawn in this color;
+    /// display only.
+    SurfaceLinkColor(f64, String),
 }

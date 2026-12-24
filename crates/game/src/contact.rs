@@ -483,6 +483,12 @@ pub enum Event {
     /// (frame2.js:35219–35220): the view moves there, and a sound placed
     /// after it in the frame reads this position.
     ShakeView(f64, f64),
+    /// `game.x` and `game.y` after a teleport moved the local player's
+    /// view by `u` and `v` (actions.js:540–541, 1009–1010, 1070–1071,
+    /// 1836–1837; frame2.js:30888–30889): the view moves
+    /// there, and a sound placed after it in the frame reads this
+    /// position; display only.
+    MoveView(f64, f64),
     /// `LAST_ERROR` (`$Т1рcН`) set to this text; read only by the alert
     /// screen (frame18.js:1764) and error reports (frame2.js:14449–14494).
     LastError(&'static str),

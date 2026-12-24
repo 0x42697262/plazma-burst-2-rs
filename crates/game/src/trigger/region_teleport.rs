@@ -1,5 +1,6 @@
 //! Actions that move every living character inside one region to
-//! another: case 30 keeps their speed and facing, case 31 mirrors them.
+//! another: case 30 keeps their speed and facing, case 31 mirrors them;
+//! cases 70 and 279 move the character that started the trigger.
 //! The loop over the characters uses the global `$Осрcр`
 //! ([`crate::contact::State::action_loop_index`]), the loop over the
 //! atoms the global `i4`, the offset the globals `u` and `v`
@@ -165,6 +166,8 @@ fn move_character(
         if game.state.death_cam != NO_DEATH_CAM || !game.state.mp_spectator {
             game.state.game_horizontal += game.state.horizontal_contact;
             game.state.game_vertical += game.state.vertical_contact;
+            let view = (game.state.game_horizontal, game.state.game_vertical);
+            game.events.push(Event::MoveView(view.0, view.1));
             game.events.push(Event::ClearViewInterpolation);
         }
     }
@@ -267,4 +270,106 @@ fn show_teleport(game: &mut Game, at: usize, line: u32) -> Result<(), Stop> {
         0.0,
     )
     .ok_or(Stop::Untranslated(line))
+}
+
+/// The lines of cases 70 and 279, for [`move_atoms`] and
+/// [`show_teleport`].
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1798–1871
+const INITIATOR_LINES: Lines = Lines {
+    targets: (1801, 1802),
+    alive: 1806,
+    inside: 1826,
+    offset: 1823,
+    owner: 1845,
+    atom: 1847,
+    first_effect: 1860,
+    second_effect: 1866,
+    release: 1868,
+};
+
+/// The action type of the two that shows the teleport effects.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1859–1859
+const SHOWN_TELEPORT: f64 = 70.0;
+
+/// Cases 70 and 279: the character that started the trigger, alive, moves
+/// so that its toe lands at the center of region B, or by the offset
+/// between regions A and B where they have the same size, with its atoms
+/// and its guns' atoms, as in case 30; case 70 shows the teleport effects
+/// where it was and where it is. The character's index goes to the
+/// global `$Осрcр`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1798–1822 and 1869–1871
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub(crate) fn move_initiator(game: &mut Game, action: Action, kind: f64) -> Result<(), Stop> {
+    let lines = INITIATOR_LINES;
+    let first = parse_integer(game.level, action, Side::First, lines.targets.0)?;
+    let second = parse_integer(game.level, action, Side::Second, lines.targets.1)?;
+    game.state.action_loop_index = game.state.trigger_player_initiator;
+    let moved = looped(game.state, &mut game.world.mens, lines.alive)?.clone();
+    if moved.io {
+        if moved.hea > 0.0 {
+            move_alive_initiator(game, (&first, &second), &moved, kind)?;
+        }
+    }
+    Ok(())
+}
+
+/// The living character that started the trigger moves (actions.js:1823–1868).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1823–1868
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    reason = "Keep the original comparisons and nested tests"
+)]
+fn move_alive_initiator(
+    game: &mut Game,
+    (first, second): (&TargetValue, &TargetValue),
+    moved: &Player,
+    kind: f64,
+) -> Result<(), Stop> {
+    let lines = INITIATOR_LINES;
+    let toe_horizontal =
+        element(&game.world.atoms.ax, moved.b_toe).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+    let to = region(game, second, lines.offset)?;
+    game.state.horizontal_contact = toe_horizontal - (to.position_horizontal + to.width / 2.0);
+    let toe_vertical =
+        element(&game.world.atoms.ay, moved.b_toe).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+    game.state.vertical_contact = toe_vertical - (to.position_vertical + to.height / 2.0);
+    let from = region(game, first, lines.inside)?;
+    if from.width == to.width {
+        if from.height == to.height {
+            game.state.horizontal_contact = from.position_horizontal - to.position_horizontal;
+            game.state.vertical_contact = from.position_vertical - to.position_vertical;
+        }
+    }
+    if game.state.action_loop_index == game.state.mp_myid {
+        if game.state.death_cam != NO_DEATH_CAM || !game.state.mp_spectator {
+            game.state.game_horizontal += game.state.horizontal_contact;
+            game.state.game_vertical += game.state.vertical_contact;
+            let view = (game.state.game_horizontal, game.state.game_vertical);
+            game.events.push(Event::MoveView(view.0, view.1));
+            game.events.push(Event::ClearViewInterpolation);
+        }
+    }
+    move_atoms(game, moved, Turn::Keep, lines)?;
+    let at = slot(game.state.action_loop_index).ok_or(Stop::Thrown(lines.first_effect))?;
+    if kind == SHOWN_TELEPORT {
+        show_teleport(game, at, lines.first_effect)?;
+    }
+    let (horizontal, vertical) = (game.state.horizontal_contact, game.state.vertical_contact);
+    let target = game
+        .world
+        .mens
+        .get_mut(at)
+        .ok_or(Stop::Thrown(lines.first_effect + 2))?;
+    target.position_horizontal -= horizontal;
+    target.position_vertical -= vertical;
+    if kind == SHOWN_TELEPORT {
+        show_teleport(game, at, lines.second_effect)?;
+    }
+    crate::bullet_logic::fuse::teleport::release_holds(game.world, game.level, at)
+        .ok_or(Stop::Thrown(lines.release))
 }

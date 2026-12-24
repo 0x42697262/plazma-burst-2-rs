@@ -96,6 +96,14 @@ const debrisProperties = ["visible", ...[...Array(10).keys()].flatMap(piece => [
 const weaponSlotProperties = [...Array(10).keys()].map(slot => "_slot" + slot);
 
 /**
+ * The constraint ids of a character that only set_player_scale reads
+ * among the trigger runner's callees (frame2.js:7225–7242: ch_leg1_min to
+ * ch_body_ang5), which a character's scale action rescales (actions.js:3079).
+ */
+const characterConstraintProperties = ["$рeOоо", "$AТеОо", "$сН0АА", "$Ooс01", "$1HоAA", "$leOе0",
+  "$НА1eО", "$Н10op", "$сMepо", "$MсoTO", "$1I0el", "$ToрlI"];
+
+/**
  * The text a TextField holds behind its `text` accessor (flash.js:1967–1979),
  * which a decoration's text action sets (actions.js:3217).
  */
@@ -212,7 +220,7 @@ const scopes = {
       38276: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties, ...soundTransformFields,
         "$T1c1lT", "$0AАеeA"],
       "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
-        ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, "atoms"],
+        ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms"],
     },
     follows: [],
     blocks: [],
@@ -249,7 +257,7 @@ const scopes = {
     // shared empty atom hash cell.
     extraProperties: {
       "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
-        ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, "atoms"],
+        ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms"],
     },
     // The level's variables `$ррAН` (frame2.js:10572, 14880) are named by
     // the map: every own key is read (function-samples.ts `ownKeys`).

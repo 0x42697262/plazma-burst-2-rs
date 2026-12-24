@@ -174,6 +174,12 @@ fn scale(game: &mut Game, index: f64, value: f64, line: u32) -> Result<(), Stop>
     run_on_move(game, index, line + 2)
 }
 
+/// `mc.scaleX=width`, then its `on_move` (case 267, actions.js:3545–3548).
+pub(crate) fn stretch(game: &mut Game, index: f64, width: f64) -> Result<(), Stop> {
+    decor_mut(game, index, 3545)?.scale_x = width;
+    run_on_move(game, index, 3547)
+}
+
 /// Case 233: decoration A is scaled by `parseFloat(B)` both ways. A is
 /// converted and not written back.
 ///

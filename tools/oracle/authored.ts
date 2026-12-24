@@ -58,6 +58,7 @@ export const maps = [
   "revive",
   "decors",
   "values",
+  "looks",
 ];
 
 /**

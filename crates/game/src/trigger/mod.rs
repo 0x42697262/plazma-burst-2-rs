@@ -30,6 +30,7 @@ use alloc::vec::Vec;
 pub mod events;
 
 mod case_lines;
+mod character_looks;
 mod characters;
 mod decor_looks;
 mod decors;
@@ -413,7 +414,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::revive`]); 231 to 234, 298 to 300, 345
 /// ([`crate::trigger::decor_looks`]); 152, 153, 156, 178, 348
 /// ([`crate::trigger::variable_values`]); 24, 223 to 227, 351
-/// ([`crate::trigger::var_sync`]);
+/// ([`crate::trigger::var_sync`]); 52, 71, 218, 220, 267
+/// ([`crate::trigger::character_looks`]); 70 and 279
+/// ([`crate::trigger::region_teleport`]);
 /// 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
@@ -476,12 +479,15 @@ fn run_action(
         46 => switches::set_timer_calls(game, action),
         47 => level_end::beat_game(game),
         48 => characters::scale_health(game, action),
+        52 => character_looks::set_nickname(game, action),
         58 => models::set_character(game, action),
         59 => revive::set_health_and_maximum(game, action),
         62 => guns::set_bullet_count(game, action),
         63 => guns::set_spread(game, action),
         64 => guns::set_power(game, action),
         65 => guns::make_plain(game, action),
+        70 | 279 => region_teleport::move_initiator(game, action, kind),
+        71 => character_looks::color_surface_link(game, action),
         78 => gun_moves::set_slot(game, action),
         80 => region_moves::center_on_character(game, action),
         81 => guns::set_shot_trigger(game, action),
@@ -537,12 +543,15 @@ fn run_action(
         181 => variables::set_killer(game, action),
         184 | 185 => variables::set_character_name(game, action, case),
         259 => region_moves::center_on_character_aim(game, action),
+        218 => character_looks::set_knockback(game, action),
+        220 => character_looks::set_scale(game, action),
         223..=227 => var_sync::sync_variable(game, action, case),
         231 => decor_looks::set_text(game, action),
         232 => decor_looks::set_color(game, action),
         233 => decor_looks::set_scale(game, action),
         234 => decor_looks::set_scale_from_variable(game, action),
         260 => guns::set_sound(game, action),
+        267 => character_looks::set_decor_width(game, action),
         294 => variables::copy_named_variable(game, action),
         298 => decor_looks::set_opacity(game, targets),
         299 => decor_looks::set_opacity_from_variable(game, targets),

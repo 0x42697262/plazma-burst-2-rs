@@ -740,12 +740,37 @@ fn character_record(element: &Value) -> ReplayResult<CharacterRecord> {
         })?,
         None => Vec::new(),
     };
-    Ok(CharacterRecord {
+    let mut record = CharacterRecord {
         login_name: recorded_text("login")?,
         nickname: recorded_text("nickname")?,
         palette,
         ..CharacterRecord::default()
-    })
+    };
+    for (key, kept) in record_constraints(&mut record) {
+        if let Some(recorded) = element.get(key) {
+            *kept = number(recorded)?;
+        }
+    }
+    Ok(record)
+}
+
+/// The constraint ids a [`CharacterRecord`] holds, by the names the
+/// samples give them (recorded since target/custom-trigger17).
+fn record_constraints(record: &mut CharacterRecord) -> [(&'static str, &mut f64); 12] {
+    [
+        ("ch_leg1_min", &mut record.ch_leg1_min),
+        ("ch_leg2_min", &mut record.ch_leg2_min),
+        ("ch_arm1_max", &mut record.ch_arm1_max),
+        ("ch_arm2_max", &mut record.ch_arm2_max),
+        ("ch_arm1_min", &mut record.ch_arm1_min),
+        ("ch_arm2_min", &mut record.ch_arm2_min),
+        ("ch_shoulder", &mut record.ch_shoulder),
+        ("ch_head", &mut record.ch_head),
+        ("ch_body_ang3", &mut record.ch_body_ang3),
+        ("ch_body_ang4", &mut record.ch_body_ang4),
+        ("ch_body_ang4b", &mut record.ch_body_ang4b),
+        ("ch_body_ang5", &mut record.ch_body_ang5),
+    ]
 }
 
 /// The dumped characters with the login and name of their records.

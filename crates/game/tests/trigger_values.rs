@@ -84,3 +84,16 @@ fn missing_regions_and_characters_throw() {
     assert_eq!(thrown_line(24.0, strength, region.clone()), Some(702));
     assert_eq!(thrown_line(351.0, name, region), Some(4380));
 }
+
+/// Case 220 on a character that does not exist throws in
+/// `set_player_scale`, where it reads the character's scale; case 70
+/// throws where it reads the character that started the trigger, here
+/// none (-1).
+#[test]
+fn missing_characters_throw_in_scale_and_teleport() {
+    let character = ActionTarget::Decoded(UseTarget::Index(3.0));
+    let scale = ActionTarget::Text(MapText::Text("1.5".to_owned()));
+    let region = ActionTarget::Decoded(UseTarget::Index(0.0));
+    assert_eq!(thrown_line(220.0, character, scale), Some(3079));
+    assert_eq!(thrown_line(70.0, region.clone(), region), Some(1806));
+}

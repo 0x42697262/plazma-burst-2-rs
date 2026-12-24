@@ -61,6 +61,7 @@ pub(crate) fn teleport(
         if master == state.mp_myid {
             state.game_horizontal += state.horizontal_contact;
             state.game_vertical += state.vertical_contact;
+            events.push(Event::MoveView(state.game_horizontal, state.game_vertical));
             events.push(Event::ClearViewInterpolation);
         }
         state.i4 = 0.0;

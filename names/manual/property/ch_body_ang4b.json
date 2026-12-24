@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$1I0el",
+  "rust": "ch_body_ang4b",
+  "flash": "ch_body_ang4b",
+  "script_line": 7241,
+  "flash_line": 9744,
+  "source": "manual",
+  "evidence": "frame2.js:7223-7242 set_player_scale scales chdef of twenty constraint ids in the order of MainTimeline.as:9725-9744 SetPlayerScale; frame2.js:7241 chdef[mc.$1I0el] stands where MainTimeline.as:9744 has chdef[param1.ch_body_ang4b], between the automatically named ch_leg1_max, ch_leg2_max, ch_leg1_damp, ch_leg2_damp, ch_body, ch_spine, ch_body_ang1 and ch_body_ang2"
+}
