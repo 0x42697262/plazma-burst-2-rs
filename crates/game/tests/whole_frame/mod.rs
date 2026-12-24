@@ -25,6 +25,7 @@ pub(crate) mod locate;
 pub(crate) mod mix;
 mod objects;
 pub(crate) mod riders;
+pub(crate) mod screens;
 pub(crate) mod sound;
 pub(crate) mod subjects;
 mod triggers;
@@ -94,6 +95,7 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
     if !errors.is_empty() {
         return Err(errors.join("\n    ").into());
     }
+    crate::whole_frame::screens::settle_frame_change(&mut game.state);
     Ok(kept)
 }
 

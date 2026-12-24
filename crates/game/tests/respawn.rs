@@ -164,8 +164,9 @@ fn a_dark_restart_goes_to_the_loading_screen() {
 }
 
 /// An exit in single player stops the talker, clears the time spent and
-/// leaves for the campaign, whose screen is not translated; the page call
-/// is never made.
+/// leaves for the campaign, whose screen then hides its score panel, as
+/// the time spent is under 3 ticks (screens/Campaign.js:567–568), and
+/// saves the game (1074); the page call is never made.
 #[test]
 fn a_dark_exit_goes_to_the_campaign() {
     let (mut state, mut world, mut level) = shown(1.0);
@@ -173,18 +174,23 @@ fn a_dark_exit_goes_to_the_campaign() {
     state.respawn.has_talkerch = true;
     state.fun_time_spend = 1234.0;
     let (result, events) = run(&mut state, &mut world, &mut level, 0.0);
-    assert_eq!(result, None);
+    assert_eq!(result, Some(()));
     assert_eq!(state.fun_time_spend, 0.0);
     assert_eq!(state.main_timeline_frame, MainFrame::Campaign.frame());
     assert_eq!(
-        events.0,
-        [
-            Event::StopTalker,
-            Event::LastError(""),
-            Event::Screen(ScreenEvent::LayersVisible(false)),
-        ]
+        events.0.get(..4),
+        Some(
+            &[
+                Event::StopTalker,
+                Event::LastError(""),
+                Event::Screen(ScreenEvent::LayersVisible(false)),
+                Event::Screen(ScreenEvent::CreateCampaignScreen),
+            ][..]
+        )
     );
-    assert_eq!(state.respawn.respawn_logic_last_addr, 15.0);
+    assert_eq!(events.0.last(), Some(&Event::SaveGame));
+    assert_eq!(state.main_timeline.camp_score_shown, Some(false));
+    assert_eq!(state.respawn.respawn_logic_last_addr, 16.0);
 }
 
 /// A completed level darkens fast once its last badge is 8 seconds old,

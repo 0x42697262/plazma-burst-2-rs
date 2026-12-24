@@ -2,7 +2,8 @@
 //! `stage._onFrameChanged` (game/scripts/flash.js:3423–3559) for the
 //! labels a level end reaches, of `StopGame` (frame18.js:1775–1794) and
 //! its callees, the loading screen (frame17.js:2–46), the mission failed
-//! screen (screens/MissionFailed.js:7–332), the credits
+//! screen (screens/MissionFailed.js:7–332), the campaign screen
+//! (screens/Campaign.js:43–156, 165–537, 543–1075), the credits
 //! (screens/Credits.js:181–503), `ResetVol` (frame2.js:43769–43777) and
 //! the cursor's `gotoAndStop` (ui.js:501–528). No capture reaches a level
 //! end, so each expected value is the original's code written out.
@@ -14,7 +15,8 @@
 )]
 
 use pb2_game::atom::World;
-use pb2_game::contact::{Event, Events, State};
+use pb2_game::contact::{Event, Events, State, StrValue};
+use pb2_game::main_timeline::campaign_screen::{LevelButton, LevelColors};
 use pb2_game::main_timeline::events::ScreenEvent;
 use pb2_game::main_timeline::screens::{
     CursorFrame, cursor_go_to_and_stop, reset_vol, start_level_after_loading,
@@ -24,9 +26,11 @@ use pb2_game::main_timeline::{
     FrameLabel, PageTimeout, PageTimeoutCall, PreviousLabel, StageListeners, go_to_and_stop,
     on_frame_changed,
 };
+use pb2_game::map_load::character::CharacterValue;
 use pb2_game::map_load::level::Level;
 use pb2_game::map_load::song::CustomSong;
 use pb2_game::region::UseTarget;
+use pb2_game::script_value::ScriptValue;
 
 /// Every listener of a level, as `StartGame` and `StartGameTimer` leave
 /// them (frame18.js:1740–1748, frame2.js:1030, 1040).
@@ -115,8 +119,12 @@ fn assert_stopped(state: &State) {
 }
 
 /// `currentFrameLabel` inverts the label table; frame 19 has no label.
+/// Each label's text is its key there (flash.js:3384–3409).
 #[test]
 fn the_label_of_a_frame() {
+    assert_eq!(FrameLabel::Campaign.name(), "campaign");
+    assert_eq!(FrameLabel::MultiplayerLobby.name(), "MPLobby");
+    assert_eq!(FrameLabel::SecondEquipment.name(), "eq2");
     assert_eq!(FrameLabel::from_frame(18.0), Some(FrameLabel::Gaming));
     assert_eq!(
         FrameLabel::from_frame(25.0),
@@ -347,18 +355,226 @@ fn the_first_frame_change_runs_no_stop_game() {
     assert_eq!(state.main_timeline.listeners, ALL_LISTENERS);
 }
 
-/// The campaign's screen is not translated: the game stops, then the
-/// frame change returns `None` with the lock still held.
+/// The events of the campaign screen that are not level buttons.
+fn without_level_buttons(events: &Events) -> Vec<&Event> {
+    events
+        .0
+        .iter()
+        .filter(|event| !matches!(event, Event::Screen(ScreenEvent::CampaignLevelButton(_))))
+        .collect()
+}
+
+/// The level button of index `level` among the events.
+fn level_button(events: &Events, level: f64) -> Option<LevelButton> {
+    events.0.iter().find_map(|event| match event {
+        Event::Screen(ScreenEvent::CampaignLevelButton(button)) if button.level == level => {
+            Some(*button)
+        }
+        _ => None,
+    })
+}
+
+/// A campaign completion after 30 levels passed: the game stops, the 42
+/// level buttons are made in rows of 21 (Campaign.js:298–303), both heroes'
+/// panels show (430–431) with the first hero's model 52 wrapped to 40, the
+/// second's 59 to 61 (67–79) and the head colors 9 and -1 to 0 and 8
+/// (116–119), then the score of a level of 3032.1 ticks shows:
+/// `Math.ceil(3032.1/30)=102`, so `str` is `"0:01:42"` (573–585); the
+/// accuracy `Math.round(7/28*1000)/10=25` (597); the money
+/// `Math.ceil((16*8+1)+(1252/347.4)*80)=418` (612), awarded, so the game is
+/// saved (625) and saved again at the end (1074).
 #[test]
-fn the_campaign_screen_is_not_translated() {
+fn a_campaign_completion_shows_the_score() {
     let mut state = playing();
-    let (result, _) = go(&mut state, FrameLabel::Campaign);
-    assert_eq!(result, None);
+    state.campaign.levels_passed = 30.0;
+    state.campaign.cmpg_this_level = 8.0;
+    state.campaign.cmpg_money = 100.0;
+    state.campaign.award = true;
+    state.main_timeline.load_input.nickname = String::from("Hero");
+    state.main_timeline.load_input.skin_model =
+        vec![CharacterValue::number(52.0), CharacterValue::number(59.0)];
+    state.main_timeline.skin_color_head = vec![ScriptValue::Number(9.0), ScriptValue::Number(-1.0)];
+    state.fun_time_spend = 3032.1;
+    state.fun_eliminated = 16.0;
+    state.fun_headshots_made = 1.0;
+    state.fun_damage_taken = 347.4;
+    state.fun_damage_made = 1252.0;
+    state.fun_spent_bullets = 28.0;
+    state.fun_nice_bullets = 7.0;
+    state.is_fire_held = true;
+    state.mp_mode = true;
+    let (result, events) = go(&mut state, FrameLabel::Campaign);
+    assert_eq!(result, Some(()));
+    let buttons = events
+        .0
+        .iter()
+        .filter(|event| matches!(event, Event::Screen(ScreenEvent::CampaignLevelButton(_))))
+        .count();
+    assert_eq!(buttons, 42);
+    assert_eq!(
+        level_button(&events, 21.0),
+        Some(LevelButton {
+            level: 21.0,
+            colors: LevelColors::Blue,
+            is_open: true,
+            horizontal: 0.0,
+            vertical: 35.0,
+            alpha: 1.0,
+        })
+    );
+    assert_eq!(
+        level_button(&events, 41.0),
+        Some(LevelButton {
+            level: 41.0,
+            colors: LevelColors::Green,
+            is_open: false,
+            horizontal: 700.0,
+            vertical: 35.0,
+            alpha: 0.5 - 6.0 * 0.1,
+        })
+    );
+    let mut expected = vec![Event::Screen(ScreenEvent::LayersVisible(false))];
+    expected.extend(stop_game_events());
+    expected.extend([
+        Event::Screen(ScreenEvent::CreateCampaignScreen),
+        Event::Screen(ScreenEvent::CampaignTexts),
+        Event::Screen(ScreenEvent::CampaignHeroPanel(0.0)),
+        Event::Screen(ScreenEvent::CampaignHeroFrames {
+            hero: 0.0,
+            head: CharacterValue::number(40.0),
+            body: CharacterValue::number(1.0),
+        }),
+        Event::Screen(ScreenEvent::CampaignHeroFilters {
+            hero: 0.0,
+            head: ScriptValue::Number(0.0),
+            body: ScriptValue::Undefined,
+            arms: ScriptValue::Undefined,
+            legs: ScriptValue::Undefined,
+        }),
+        Event::Screen(ScreenEvent::CampaignHeroPanel(1.0)),
+        Event::Screen(ScreenEvent::CampaignHeroFrames {
+            hero: 1.0,
+            head: CharacterValue::number(61.0),
+            body: CharacterValue::number(3.0),
+        }),
+        Event::Screen(ScreenEvent::CampaignHeroFilters {
+            hero: 1.0,
+            head: ScriptValue::Number(8.0),
+            body: ScriptValue::Undefined,
+            arms: ScriptValue::Undefined,
+            legs: ScriptValue::Undefined,
+        }),
+        Event::Screen(ScreenEvent::CampaignButtons),
+        Event::Screen(ScreenEvent::CreateCampaignScore),
+        Event::Screen(ScreenEvent::HideLevelTitle),
+        Event::Screen(ScreenEvent::RewindLevelTitle),
+        Event::Screen(ScreenEvent::StageScaleShowAll),
+        Event::Screen(ScreenEvent::StageAlignDefault),
+        Event::Screen(ScreenEvent::StageQualityHigh),
+        Event::Screen(ScreenEvent::StageFocus),
+        Event::SaveGame,
+        Event::Screen(ScreenEvent::CampaignScoreText(String::from(
+            "0:01:42\n\n16\n\n1\n\n347\n\n1252\n\n28\n\n25 %\n\n$418 ",
+        ))),
+        Event::Screen(ScreenEvent::CampaignScoreCaption(8.0)),
+        Event::Screen(ScreenEvent::CampaignHeroName(0.0, String::from("Hero"))),
+        Event::Screen(ScreenEvent::CampaignHeroName(1.0, String::from("PROXY"))),
+        Event::Screen(ScreenEvent::CampaignMoneyText(100.0)),
+        Event::Screen(ScreenEvent::CampaignScoreButtons),
+        Event::SaveGame,
+    ]);
+    assert_eq!(
+        without_level_buttons(&events),
+        expected.iter().collect::<Vec<_>>()
+    );
     assert_stopped(&state);
-    assert!(state.main_timeline.frame_change_locked);
+    assert_eq!(
+        state.main_timeline.load_input.skin_model,
+        vec![CharacterValue::number(40.0), CharacterValue::number(61.0)]
+    );
+    assert_eq!(
+        state.main_timeline.skin_color_head,
+        vec![ScriptValue::Number(0.0), ScriptValue::Number(8.0)]
+    );
+    assert_eq!(state.xx, 102.0);
+    assert_eq!(
+        state.str_value,
+        Some(StrValue::Text(String::from("0:01:42")))
+    );
+    assert_eq!(state.i4, 418.0);
+    assert!(!state.campaign.award);
+    assert!(state.main_timeline.has_char1);
+    assert_eq!(state.main_timeline.camp_score_shown, Some(true));
+    assert!(!state.is_fire_held);
+    assert!(!state.mp_mode);
+    assert_eq!(
+        state.main_timeline.load_input.match_settings,
+        "singleplayer-custom-map"
+    );
+    assert!(!state.darkness_visible);
     assert_eq!(
         state.main_timeline.previous_frame_label,
-        PreviousLabel::Label(FrameLabel::Gaming)
+        PreviousLabel::Label(FrameLabel::Campaign)
+    );
+}
+
+/// A level of under 3 ticks hides the score panel (Campaign.js:567–568)
+/// and leaves `xx`, `str` and `i4`; with 5 levels passed only the first
+/// hero shows, level 7 is locked at half opacity and level 12 fades by
+/// one step (296). A level already finished gives no money: shots and
+/// damage taken still become 1 (605–609).
+#[test]
+fn a_short_level_hides_the_score() {
+    let mut state = playing();
+    state.campaign.levels_passed = 5.0;
+    state.fun_time_spend = 2.0;
+    state.xx = 7.0;
+    state.i4 = 3.0;
+    let (result, events) = go(&mut state, FrameLabel::Campaign);
+    assert_eq!(result, Some(()));
+    assert_eq!(
+        level_button(&events, 5.0).map(|button| button.alpha),
+        Some(1.0)
+    );
+    assert_eq!(
+        level_button(&events, 6.0).map(|button| button.alpha),
+        Some(0.5)
+    );
+    assert_eq!(
+        level_button(&events, 11.0).map(|button| button.alpha),
+        Some(0.5 - 0.1)
+    );
+    let panels = events
+        .0
+        .iter()
+        .filter(|event| matches!(event, Event::Screen(ScreenEvent::CampaignHeroPanel(_))))
+        .count();
+    assert_eq!(panels, 1);
+    assert!(
+        !events
+            .0
+            .iter()
+            .any(|event| matches!(event, Event::Screen(ScreenEvent::CampaignScoreText(_))))
+    );
+    assert_eq!(state.main_timeline.camp_score_shown, Some(false));
+    assert!(!state.main_timeline.has_char1);
+    assert_eq!(state.xx, 7.0);
+    assert_eq!(state.i4, 3.0);
+    assert_eq!(state.fun_spent_bullets, 0.0);
+
+    let mut finished = playing();
+    finished.fun_time_spend = 90.0;
+    let (result, events) = go(&mut finished, FrameLabel::Campaign);
+    assert_eq!(result, Some(()));
+    assert_eq!(finished.i4, 0.0);
+    assert_eq!(finished.fun_spent_bullets, 1.0);
+    assert_eq!(finished.fun_damage_taken, 1.0);
+    assert!(
+        events
+            .0
+            .contains(&Event::Screen(ScreenEvent::CampaignScoreText(
+                String::from("0:00:03\n\n0\n\n0\n\n0\n\n0\n\n0\n\n0 %\n\n$0 (finished before)")
+            )))
     );
 }
 

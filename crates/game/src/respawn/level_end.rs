@@ -79,7 +79,6 @@ const EXTERNAL_INTERFACE_AVAILABLE: bool = false;
 ///
 /// # Incomplete
 /// A `gotoAndStop` returns `None` where [`goto_and_stop`] does: for the
-/// campaign (an exit or a completion in single player) and the
 /// multiplayer lobby (an exit in multiplayer).
 pub fn end_level(
     state: &mut State,
@@ -168,9 +167,8 @@ fn call_page(events: &mut Events) {
 /// Original: `MovieClip.gotoAndStop`, game/scripts/flash.js:993–1007
 ///
 /// # Incomplete
-/// The frame change returns `None` on entering `campaign` and `MPLobby`,
-/// whose screens `HUD.CreateCampaignScreen` (screens/Campaign.js:165–537)
-/// and `HUD.CreateMPLobbyScreen` (screens/MPLobby.js:675–831) are not
+/// The frame change returns `None` on entering `MPLobby`, whose screen
+/// `HUD.CreateMPLobbyScreen` (screens/MPLobby.js:675–831) is not
 /// translated; see [`crate::main_timeline::on_frame_changed`].
 pub fn goto_and_stop(
     state: &mut State,

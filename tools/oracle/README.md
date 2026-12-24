@@ -561,13 +561,20 @@ PB2_INPUT_SCRIPT_ROOT=target/<root> cargo test -p pb2_game --all-features --test
 
 Result (target/pb2ml-v8/c7a-samples: four runs, ticks 0–800, 800–1600,
 1600–2400 and 2400–3033, about 20 minutes each side by side, 1.4 GB;
-every run matched all 3,033 frames): 3,032 of 3,033 ticks match bit for
-bit in crates/game, every global, draw and clock read, through the
-level's completion (case 7 at tick 3022) and its fade. The last tick,
-3032, is the level's end: `handle_respawn_and_level_end` leaves for the
-campaign screen, whose `HUD.CreateCampaignScreen`
-(screens/Campaign.js:165–537) is not translated, and returns `None`.
-What the runs found:
+every run matched all 3,033 frames): all 3,033 ticks match bit for bit
+in crates/game, every global, draw and clock read, through the level's
+completion (case 7 at tick 3022), its fade and the level's end at tick
+3032, where `handle_respawn_and_level_end` stops the game and the frame
+change to `campaign` builds the campaign screen
+(`HUD.CreateCampaignScreen` and its `$HI1еoI`,
+screens/Campaign.js:165–537 and 543–1075: the score, `xx`, `str`, `i4`,
+the darkness, the modes and the fire button). The samples record neither
+`stage.props.__previousFrame` and `____previousFrameLabel` (the harness
+takes the recorded frame and its label, which every frame change leaves
+there, flash.js:3550–3551) nor which HUD clips have a parent: a clip
+`HUD.$сОplp` lists (GameScene.js:869–906) is checked as removed with
+its children where the sample shows it removed, and the stage's child
+count takes the recorded value in that tick. What the runs found:
 
 - Translation errors: the clock was read once and passed down where the
   original reads it later or more often. physics, player_logic, hurt

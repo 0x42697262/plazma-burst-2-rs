@@ -57,7 +57,7 @@
       "manual": [
         {
           "what": "A campaign level is played to its end on crates/game",
-          "done": false
+          "done": true
         }
       ]
     },
@@ -76,7 +76,7 @@
         },
         {
           "what": "crates/game matches the oracle on every frame of the recordings",
-          "done": false
+          "done": true
         }
       ]
     }

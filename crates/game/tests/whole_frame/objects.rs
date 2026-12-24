@@ -939,6 +939,9 @@ pub(crate) fn load_object_global(
             world.atom_hash.shared_empty_atom_hash_cell = list(field(value, "atoms")?, number)?;
         }
         "game" => {
+            if let Some(shown) = value.get("visible") {
+                game.state.main_timeline.game_visible = flag(shown)?;
+            }
             game.state.game_horizontal = number(field(value, "position_horizontal")?)?;
             game.state.game_vertical = number(field(value, "position_vertical")?)?;
             game.state.game_clip_scale = (
@@ -1106,7 +1109,8 @@ pub(crate) fn dump_object_global(
         ),
         "game.parent" => {
             let placement = game.state.game_parent;
-            let mut fields = object(before)?.clone();
+            let staged = crate::whole_frame::screens::with_current_frame(&game.state, before);
+            let mut fields = object(&staged)?.clone();
             fields.insert("scale_x".to_owned(), hex(placement.scale_x));
             fields.insert("scale_y".to_owned(), hex(placement.scale_y));
             fields.insert(

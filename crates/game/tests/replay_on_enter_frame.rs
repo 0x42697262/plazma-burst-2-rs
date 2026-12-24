@@ -141,6 +141,7 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     let wanted = Value::Object(wanted);
     let mut actual = Value::Object(whole_frame::dump(&mut game, input, expected, &events)?);
     whole_frame::display::apply_display(&events, input, &mut actual, &wanted);
+    whole_frame::screens::apply_screens(&events, &game.state, &mut actual, &wanted);
     whole_frame::hud::apply_trail(&game.state, &mut actual);
     whole_frame::sound::apply_sounds(&events, input, &mut actual, &wanted)?;
     whole_frame::mix::apply_loop_sounds(&events, input, &mut actual, &wanted)?;
@@ -389,6 +390,7 @@ fn replay_trigger_sample(sample: &Value) -> ReplayResult<Outcome> {
     whole_frame::load(&mut game, &input)?;
     game.state.main_timeline_frame =
         main_timeline_frame(input.get("currentLabel").ok_or("missing currentLabel")?)?;
+    whole_frame::screens::settle_frame_change(&mut game.state);
     game.state.draws = draws
         .as_array()
         .ok_or("draws")?
@@ -428,6 +430,7 @@ fn replay_trigger_sample(sample: &Value) -> ReplayResult<Outcome> {
     let wanted = Value::Object(wanted);
     let mut actual = Value::Object(whole_frame::dump(&mut game, &input, &expected, &events)?);
     whole_frame::display::apply_display(&events, &input, &mut actual, &wanted);
+    whole_frame::screens::apply_screens(&events, &game.state, &mut actual, &wanted);
     whole_frame::sound::apply_sounds(&events, &input, &mut actual, &wanted)?;
     whole_frame::subjects::apply_subjects(&game.state, &mut actual);
     let mut found = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN);

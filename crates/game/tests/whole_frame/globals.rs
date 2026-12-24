@@ -204,6 +204,13 @@ fn scalar_slots<'game>(
         "levels_passed" => vec![Slot::Number(&mut state.campaign.levels_passed)],
         "$lсосТ" => vec![Slot::Number(&mut state.campaign.cmpg_this_level)],
         "$0eосA" => vec![Slot::Flag(&mut state.campaign.award)],
+        "$М1оAО" => vec![Slot::Text(
+            &mut state.main_timeline.load_input.match_settings,
+        )],
+        "skin_color_head" => vec![Slot::Scripts(&mut state.main_timeline.skin_color_head)],
+        "skin_color_body" => vec![Slot::Scripts(&mut state.main_timeline.skin_color_body)],
+        "skin_color_arms" => vec![Slot::Scripts(&mut state.main_timeline.skin_color_arms)],
+        "skin_color_legs" => vec![Slot::Scripts(&mut state.main_timeline.skin_color_legs)],
         "LEVEL_POINTER" => vec![Slot::Number(&mut state.campaign.level_pointer)],
         "$cррсО" | "cmpg_money" => vec![Slot::Number(&mut state.campaign.cmpg_money)],
         "$MоTl0" => vec![Slot::Flag(&mut state.campaign.game_beaten)],
@@ -505,6 +512,9 @@ pub(crate) fn load_global(
     if mix::load_mix_global(game, key, value)? {
         return Ok(true);
     }
+    if crate::whole_frame::screens::load_screen_global(game, key, value)? {
+        return Ok(true);
+    }
     objects::load_object_global(game, key, value, input)
 }
 
@@ -693,6 +703,9 @@ pub(crate) fn dump_global(
     }
     if let Some(mixed) = mix::dump_mix_global(game, key, before)? {
         return Ok(Some(mixed));
+    }
+    if let Some(screen) = crate::whole_frame::screens::dump_screen_global(game, key, before)? {
+        return Ok(Some(screen));
     }
     let dumped = objects::dump_object_global(game, key, before, after, events)?;
     if key == GLOBAL_THIS || key == ROOT {

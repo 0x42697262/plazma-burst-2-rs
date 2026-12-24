@@ -6,7 +6,7 @@ Each obfuscated identifier of `game/scripts/frame2.js` and the Rust name it gets
 name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks HTML5-only code.
 "In Rust" lists doc comments that cite the identifier as `Original:`.
 
-1259 identifiers.
+1260 identifiers.
 
 ## Functions (220)
 
@@ -137,7 +137,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$АТ0Тe` | `send_projectile_remove` | — | frame2.js:31611 | — | manual | crates/game/src/projectile.rs:219 |
 | `$Аоео0` | `play_sound_full` | PlaySound_full | frame2.js:3723 | MainTimeline.as:7883 | automatic | crates/game/src/map_load/finish.rs:301 |
 | `$АрAсT0` | `register_possible_bullet` | RegisterPossibleBullet | frame2.js:31543 | MainTimeline.as:28587 | automatic | crates/game/src/bullet_logic/register.rs:11, crates/game/src/bullet_logic/register.rs:16, crates/game/src/bullet_logic/register.rs:29 |
-| `$АрH0рс` | `handle_respawn_and_level_end` | HandleRespawnAndLevelEnd | frame2.js:42163 | MainTimeline.as:37758 | automatic | crates/game/src/respawn/level_end.rs:78, crates/game/src/respawn/level_end.rs:157, crates/game/src/respawn/mod.rs:28, crates/game/src/respawn/mod.rs:34, crates/game/src/respawn/mod.rs:40, crates/game/src/respawn/mod.rs:46, crates/game/src/respawn/mod.rs:52, crates/game/src/respawn/mod.rs:57, crates/game/src/respawn/mod.rs:62, crates/game/src/respawn/mod.rs:67, crates/game/src/respawn/mod.rs:72, crates/game/src/respawn/mod.rs:161, crates/game/src/respawn/mod.rs:204, crates/game/src/respawn/mod.rs:283, crates/game/src/respawn/mod.rs:297, crates/game/src/respawn/mod.rs:327, crates/game/src/respawn/search.rs:18, crates/game/src/respawn/search.rs:23, crates/game/src/respawn/search.rs:29, crates/game/src/respawn/search.rs:34, crates/game/src/respawn/search.rs:39, crates/game/src/respawn/search.rs:45, crates/game/src/respawn/search.rs:50, crates/game/src/respawn/search.rs:55, crates/game/src/respawn/search.rs:61, crates/game/src/respawn/search.rs:75, crates/game/src/respawn/search.rs:125, crates/game/src/respawn/search.rs:167, crates/game/src/respawn/search.rs:223, crates/game/src/respawn/search.rs:281 |
+| `$АрH0рс` | `handle_respawn_and_level_end` | HandleRespawnAndLevelEnd | frame2.js:42163 | MainTimeline.as:37758 | automatic | crates/game/src/respawn/level_end.rs:78, crates/game/src/respawn/level_end.rs:156, crates/game/src/respawn/mod.rs:28, crates/game/src/respawn/mod.rs:34, crates/game/src/respawn/mod.rs:40, crates/game/src/respawn/mod.rs:46, crates/game/src/respawn/mod.rs:52, crates/game/src/respawn/mod.rs:57, crates/game/src/respawn/mod.rs:62, crates/game/src/respawn/mod.rs:67, crates/game/src/respawn/mod.rs:72, crates/game/src/respawn/mod.rs:161, crates/game/src/respawn/mod.rs:204, crates/game/src/respawn/mod.rs:283, crates/game/src/respawn/mod.rs:297, crates/game/src/respawn/mod.rs:327, crates/game/src/respawn/search.rs:18, crates/game/src/respawn/search.rs:23, crates/game/src/respawn/search.rs:29, crates/game/src/respawn/search.rs:34, crates/game/src/respawn/search.rs:39, crates/game/src/respawn/search.rs:45, crates/game/src/respawn/search.rs:50, crates/game/src/respawn/search.rs:55, crates/game/src/respawn/search.rs:61, crates/game/src/respawn/search.rs:75, crates/game/src/respawn/search.rs:125, crates/game/src/respawn/search.rs:167, crates/game/src/respawn/search.rs:223, crates/game/src/respawn/search.rs:281 |
 | `$МAсAT` | `m_release` | m_release | frame2.js:28108 | MainTimeline.as:25701 | automatic | — |
 | `$МIMlMО` | `trace_line_f` | TraceLineF | frame2.js:19042 | MainTimeline.as:17499 | automatic | crates/game/src/line_trace.rs:213 |
 | `$МOocM` | `arm_bone` | ArmBone | frame2.js:20418 | MainTimeline.as:18793 | automatic | crates/game/src/limb_bone.rs:52, crates/game/src/limb_bone.rs:59, crates/game/src/limb_bone.rs:66, crates/game/src/limb_bone.rs:176 |
@@ -230,10 +230,10 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `decode` | `decode` | decode | frame2.js:1158 | MainTimeline.as:5707 | automatic | crates/game/src/censor.rs:46 |
 | `lib` | `lib` | lib | frame2.js:4370 | MainTimeline.as:7946 | automatic | — |
 | `limit` | `limit` | limit | frame2.js:23599 | MainTimeline.as:21906 | automatic | crates/game/src/physics.rs:5 |
-| `mouseMoveHandler` | `mouse_move_handler` | mouseMoveHandler | frame2.js:3808 | MainTimeline.as:7941 | automatic | crates/game/src/key_handlers.rs:641, crates/game/src/main_timeline/mod.rs:504 |
+| `mouseMoveHandler` | `mouse_move_handler` | mouseMoveHandler | frame2.js:3808 | MainTimeline.as:7941 | automatic | crates/game/src/key_handlers.rs:641, crates/game/src/main_timeline/mod.rs:566 |
 | `replace` | `replace` | replace | frame2.js:3633 | MainTimeline.as:7812 | automatic | — |
 
-## Globals (548)
+## Globals (549)
 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
@@ -259,7 +259,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$0lМpcр` | `exp_type_death_in_approved` | EXP_TYPE_DEATH_IN_APPROVED | frame2.js:43784 | MainTimeline.as:2909 | automatic | — |
 | `$0oIoН` | `mp_last_clear_shot_time` | MP_last_clear_shot_time | frame2.js:31850 | MainTimeline.as:31749 | manual | — |
 | `$0pТНМ` | `meat_mode` | MEAT_MODE | frame2.js:2362 | MainTimeline.as:1137 | manual | — |
-| `$0АIcc` | `proxy_name` | PROXY_NAME | frame2.js:2396 | MainTimeline.as:1187 | automatic | crates/game/src/map_load/char_props.rs:207, crates/game/src/trigger/messages.rs:29 |
+| `$0АIcc` | `proxy_name` | PROXY_NAME | frame2.js:2396 | MainTimeline.as:1187 | automatic | crates/game/src/main_timeline/campaign_screen.rs:130, crates/game/src/map_load/char_props.rs:207, crates/game/src/trigger/messages.rs:29 |
 | `$0АТсHl` | `tnds` | tnds | frame2.js:10496 | MainTimeline.as:2693 | automatic | — |
 | `$0МMOM` | `nextsh_i2` | nextsh_i2 | frame2.js:6792 | MainTimeline.as:2629 | automatic | — |
 | `$0Ме1А` | `mens` | mens | frame2.js:4691 | MainTimeline.as:2353 | automatic | — |
@@ -454,6 +454,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$cАpОр` | `mp_gamestate` | MP_gamestate | frame2.js:4053 | — | manual | — |
 | `$cАеМcI` | `array3` | array3 | frame2.js:20598 | MainTimeline.as:2793 | automatic | — |
 | `$cМ00oA` | `atom_near_boxes` | — | frame2.js:24998 | — | manual | — |
+| `$cМТpТо` | `camp_score` | camp_score | — | MainTimeline.as:44704 | manual | — |
 | `$cНOОМ` | `mp_get_done_str` | MP_get_done_STR | frame2.js:20592 | MainTimeline.as:2783 | automatic | — |
 | `$cОpOО` | `bg_cast` | bg_cast | frame2.js:4509 | MainTimeline.as:2239 | automatic | — |
 | `$cТ1сc` | `enemy_sender_lowestping` | ENEMY_SENDER_lowestping | frame2.js:1127 | MainTimeline.as:953 | automatic | — |
@@ -732,7 +733,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$сIМрO` | `trigger_to_key_binds_up` | trigger_to_key_binds_up | frame2.js:10489 | MainTimeline.as:2683 | automatic | — |
 | `$сIоTТ` | `lite_phys` | LITE_PHYS | frame2.js:2407 | MainTimeline.as:1199 | automatic | — |
 | `$сMelН` | `doorstotal` | doorstotal | frame2.js:4710 | MainTimeline.as:2377 | automatic | — |
-| `$сclpO` | `levels_total` | LEVELS_TOTAL | frame2.js:2369 | MainTimeline.as:1145 | automatic | — |
+| `$сclpO` | `levels_total` | LEVELS_TOTAL | frame2.js:2369 | MainTimeline.as:1145 | automatic | crates/game/src/main_timeline/campaign_screen.rs:23 |
 | `$сeIHОA` | `array2` | array2 | frame2.js:20597 | MainTimeline.as:2791 | automatic | — |
 | `$сlIоO` | `energy_max` | energy_max | frame2.js:4754 | MainTimeline.as:2467 | automatic | — |
 | `$сlН1pe` | `near_box_bsp_top` | NearBoxBSP_top | frame2.js:10296 | MainTimeline.as:2665 | automatic | — |

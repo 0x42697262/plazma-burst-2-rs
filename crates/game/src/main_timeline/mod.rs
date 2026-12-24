@@ -10,6 +10,7 @@ use crate::main_timeline::events::ScreenEvent;
 use crate::map_load::level::Level;
 use alloc::vec::Vec;
 
+pub mod campaign_screen;
 pub mod events;
 pub mod game_scene;
 pub mod level_start;
@@ -141,6 +142,42 @@ impl FrameLabel {
             Self::MultiplayerLobby => 25.0,
             Self::MultiplayerCreateMatch => 26.0,
             Self::AbsolutelyNothing => 100.0,
+        }
+    }
+
+    /// The label's text, the key of `frame_to_label`, which
+    /// `stage.currentFrameLabel` returns.
+    ///
+    /// Original: `frame_to_label`, game/scripts/flash.js:3384–3409
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Startup => "startup",
+            Self::Intro => "intro",
+            Self::NamePrompt => "name_prompt",
+            Self::Menu => "menu",
+            Self::Main => "main",
+            Self::Campaign => "campaign",
+            Self::Equipment => "eq",
+            Self::SecondEquipment => "eq2",
+            Self::Credits => "credits",
+            Self::NoLoginForm => "nologinform",
+            Self::LoginForm => "loginform",
+            Self::Controls => "controls",
+            Self::Options => "options",
+            Self::MultiplayerRoot => "mp_root",
+            Self::Channel => "channel",
+            Self::Room => "room",
+            Self::Loading => "loading",
+            Self::Gaming => "gaming",
+            Self::Difficulty => "difch",
+            Self::Custom => "custom",
+            Self::Achievements => "achiv",
+            Self::Ads => "ads",
+            Self::ExportProgress => "export_progress",
+            Self::MultiplayerLobby => "MPLobby",
+            Self::MultiplayerCreateMatch => "MPCreateMatch",
+            Self::AbsolutelyNothing => "absolutely_nothing",
         }
     }
 
@@ -283,6 +320,25 @@ pub struct MainTimeline {
     /// The globals `LoadMap` reads that no other field holds, which the
     /// level start passes it.
     pub load_input: crate::map_load::LoadInput,
+    /// `globalThis.$cМТpТо.visible`, the campaign screen's score panel
+    /// (Flash `camp_score`), which the keys Escape, Space, Enter and R read
+    /// (game/scripts/main.js:1415, 1440): `None` while the global is
+    /// `undefined`, before the first campaign screen
+    /// (screens/Campaign.js:472).
+    pub camp_score_shown: Option<bool>,
+    /// `globalThis.char1` exists: the second hero's name text, made by the
+    /// first campaign screen built with 30 levels passed
+    /// (screens/Campaign.js:364, 430) and read at Campaign.js:710.
+    pub has_char1: bool,
+    /// `skin_color_head` (frame2.js:2476): the heroes' head colors, an
+    /// index of `clrs` each, from the save (2902).
+    pub skin_color_head: Vec<crate::script_value::ScriptValue>,
+    /// `skin_color_body` (frame2.js:2477).
+    pub skin_color_body: Vec<crate::script_value::ScriptValue>,
+    /// `skin_color_arms` (frame2.js:2478).
+    pub skin_color_arms: Vec<crate::script_value::ScriptValue>,
+    /// `skin_color_legs` (frame2.js:2479).
+    pub skin_color_legs: Vec<crate::script_value::ScriptValue>,
 }
 
 impl Default for MainTimeline {
@@ -301,6 +357,12 @@ impl Default for MainTimeline {
             page_timeouts: Vec::new(),
             level_start: crate::main_timeline::level_start::LevelStart::default(),
             load_input: crate::map_load::LoadInput::default(),
+            camp_score_shown: None,
+            has_char1: false,
+            skin_color_head: Vec::new(),
+            skin_color_body: Vec::new(),
+            skin_color_arms: Vec::new(),
+            skin_color_legs: Vec::new(),
         }
     }
 }
@@ -343,8 +405,6 @@ pub fn go_to_and_stop(
 /// - on entering `startup`, `onFrame1` (flash.js:3435);
 /// - on entering `gaming`, the parts of `StartGame` (frame18.js:11–1773)
 ///   [`crate::main_timeline::start_game::start_game`] does not translate;
-/// - on entering `campaign`, `HUD.CreateCampaignScreen`
-///   (screens/Campaign.js:165–537);
 /// - on entering `difch`, `custom`, `eq`, `eq2`, `achiv`, `name_prompt`,
 ///   `menu`, `options`, `MPLobby` or `MPCreateMatch`, its
 ///   `HUD.Create…Screen` or `HUD.CreateSettings`;
@@ -391,7 +451,9 @@ pub fn on_frame_changed(
             events.push(Event::Screen(ScreenEvent::DisposeLoadingScreen));
         }
         if current == Some(FrameLabel::Campaign) {
-            return None;
+            crate::main_timeline::campaign_screen::create_campaign_screen(
+                state, world, level, events, clock,
+            )?;
         }
         if previous == PreviousLabel::Label(FrameLabel::Campaign) {
             events.push(Event::Screen(ScreenEvent::DisposeCampaignScreen));

@@ -5,7 +5,7 @@
 
 /// One screen event of the frame change, in the order the original
 /// performs it; it travels inside [`crate::contact::Event::Screen`].
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum ScreenEvent {
     /// `graphics_3d_front.visible` and `graphics_3d.visible` take this
     /// value (game/scripts/flash.js:3432). Only the renderer reads them;
@@ -208,4 +208,80 @@ pub enum ScreenEvent {
     /// `myCursor.txt.visible` takes this value (game/scripts/ui.js:525),
     /// the cursor's text; display only.
     CursorTextVisible(bool),
+    /// The start of `HUD.CreateCampaignScreen()`
+    /// (game/scripts/screens/Campaign.js:167–194): the backdrop is added
+    /// to the stage above the fade clip `$A1Hpe`, with the title, the text
+    /// "CHOOSE LEVEL:" and the clip of the level buttons. The backdrop is
+    /// the screen's own `mc`, which only `HUD.DisposeCampaignScreen`
+    /// reads.
+    CreateCampaignScreen,
+    /// One level button of the campaign screen (Campaign.js:209–303): its
+    /// colors, whether it opens the level (its click action, which runs on
+    /// a later click), its additive blending, its place in the list and its
+    /// opacity. It writes only the screen's clips.
+    CampaignLevelButton(crate::main_timeline::campaign_screen::LevelButton),
+    /// The texts "CHARACTERS:" and "CREDITS: " and the money text
+    /// `globalThis.$рITO0с` (Campaign.js:307–328), whose text
+    /// [`ScreenEvent::CampaignMoneyText`] sets later; display only.
+    CampaignTexts,
+    /// The panel of this hero (`$eАeрe1`, Campaign.js:334–424): the hero's
+    /// skin clip `globalThis.skin<hero>` with its parts placed, its name
+    /// text `globalThis.char<hero>`, the arrows that change its model and
+    /// colors and its equipment button, whose actions run on later
+    /// clicks. Only the screen's own code reads these globals.
+    CampaignHeroPanel(f64),
+    /// The hero's skin takes its frames (`$еeеАAp`, Campaign.js:84–112):
+    /// the clip frame 1, the head the model, the body and limbs the second
+    /// value; display only.
+    CampaignHeroFrames {
+        /// The hero, 0 or 1.
+        hero: f64,
+        /// `$рHоеН[hero]`, the head's frame.
+        head: crate::map_load::character::CharacterValue,
+        /// `i2`, the frame of the body and the limbs.
+        body: crate::map_load::character::CharacterValue,
+    },
+    /// The hero's skin parts take the color filters `clrs[index]` of
+    /// the head, the body, the arms and the legs (`$еeеАAp`,
+    /// Campaign.js:137–151); display only.
+    CampaignHeroFilters {
+        /// The hero, 0 or 1.
+        hero: f64,
+        /// `skin_color_head[hero]`.
+        head: crate::script_value::ScriptValue,
+        /// `skin_color_body[hero]`.
+        body: crate::script_value::ScriptValue,
+        /// `skin_color_arms[hero]`.
+        arms: crate::script_value::ScriptValue,
+        /// `skin_color_legs[hero]`.
+        legs: crate::script_value::ScriptValue,
+    },
+    /// The buttons Cancel (`globalThis.$MOрНHc`, which a key clicks,
+    /// game/scripts/main.js:1418), Custom Map, Next Level and
+    /// Achievements (Campaign.js:433–467), whose actions run on later
+    /// clicks; display only.
+    CampaignButtons,
+    /// The score panel `globalThis.$cМТpТо` with its caption, the names of
+    /// the eight measures, the text of their values and the buttons
+    /// Continue, Back to Main menu, Level Editor and Multiplayer
+    /// (Campaign.js:472–528). Whether it shows is
+    /// [`crate::main_timeline::MainTimeline::camp_score_shown`].
+    CreateCampaignScore,
+    /// `$cМТpТо.$OIO0АТ.htmlText` (Campaign.js:629): the values of the
+    /// score panel; display only.
+    CampaignScoreText(alloc::string::String),
+    /// `$cМТpТо.$MН1Mp.text` (Campaign.js:631): "CONGRATULATIONS! MISSION
+    /// ", the level played ([`crate::campaign::Campaign::cmpg_this_level`],
+    /// carried) and " COMPLETE"; display only.
+    CampaignScoreCaption(f64),
+    /// `char<hero>.text` (Campaign.js:708, 711): the hero's name; display
+    /// only.
+    CampaignHeroName(f64, alloc::string::String),
+    /// `$рITO0с.text` (Campaign.js:878): "$ " and the money
+    /// ([`crate::campaign::Campaign::cmpg_money`], carried); display only.
+    CampaignMoneyText(f64),
+    /// The mouse listeners of the score panel's four buttons
+    /// (Campaign.js:888–1047) are attached; their handlers run on later
+    /// clicks, inputs not translated here.
+    CampaignScoreButtons,
 }

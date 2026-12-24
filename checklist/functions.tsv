@@ -3022,12 +3022,12 @@ game/scripts/screens/Achievements.js	258	42	263
 game/scripts/screens/Achievements.js	265	47	268								
 game/scripts/screens/Achievements.js	270	47	273								
 game/scripts/screens/Campaign.js	9	0	42	$HcATМН							
-game/scripts/screens/Campaign.js	43	0	156	$еeеАAp							
+game/scripts/screens/Campaign.js	43	0	156	$еeеАAp			crates/game/src/main_timeline/campaign_screen.rs::update_skin				
 game/scripts/screens/Campaign.js	157	0	163	$oсОАрp							
-game/scripts/screens/Campaign.js	165	25	537	CreateCampaignScreen							
+game/scripts/screens/Campaign.js	165	25	537	CreateCampaignScreen			crates/game/src/main_timeline/campaign_screen.rs::create_campaign_screen				
 game/scripts/screens/Campaign.js	265	68	278								
-game/scripts/screens/Campaign.js	332	0	426	$eАeрe1							
-game/scripts/screens/Campaign.js	338	0	343	$MсрТMT							
+game/scripts/screens/Campaign.js	332	0	426	$eАeрe1			crates/game/src/main_timeline/campaign_screen.rs::add_hero_panel				
+game/scripts/screens/Campaign.js	338	0	343	$MсрТMT			crates/game/src/main_timeline/campaign_screen.rs::add_hero_panel				
 game/scripts/screens/Campaign.js	399	109	399	action							
 game/scripts/screens/Campaign.js	400	109	400	action							
 game/scripts/screens/Campaign.js	413	137	422	action							
@@ -3036,7 +3036,7 @@ game/scripts/screens/Campaign.js	443	125	451	action
 game/scripts/screens/Campaign.js	452	125	458	action							
 game/scripts/screens/Campaign.js	459	125	467	action							
 game/scripts/screens/Campaign.js	538	26	541	DisposeCampaignScreen							
-game/scripts/screens/Campaign.js	543	8	1075	$HI1еoI							
+game/scripts/screens/Campaign.js	543	8	1075	$HI1еoI			crates/game/src/main_timeline/campaign_screen.rs::show_campaign				
 game/scripts/screens/Campaign.js	888	50	893								
 game/scripts/screens/Campaign.js	894	55	895								
 game/scripts/screens/Campaign.js	897	55	898								

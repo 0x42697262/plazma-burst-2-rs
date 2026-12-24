@@ -541,5 +541,20 @@
   },
   "frame2.js:43689:0": {
     "translated": "crates/game/src/trigger/messages.rs::dialog_talk"
+  },
+  "screens/Campaign.js:43:0": {
+    "translated": "crates/game/src/main_timeline/campaign_screen.rs::update_skin"
+  },
+  "screens/Campaign.js:165:25": {
+    "translated": "crates/game/src/main_timeline/campaign_screen.rs::create_campaign_screen"
+  },
+  "screens/Campaign.js:332:0": {
+    "translated": "crates/game/src/main_timeline/campaign_screen.rs::add_hero_panel"
+  },
+  "screens/Campaign.js:338:0": {
+    "translated": "crates/game/src/main_timeline/campaign_screen.rs::add_hero_panel"
+  },
+  "screens/Campaign.js:543:8": {
+    "translated": "crates/game/src/main_timeline/campaign_screen.rs::show_campaign"
   }
 }
