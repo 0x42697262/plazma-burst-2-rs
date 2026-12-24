@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/gun_pickup.rs::set_picken_by",
+  "function_checked": "gun_callees::picken_by_moves_the_ownership (hand-built; the setter's closure is not recorded)"
+}

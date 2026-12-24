@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/atom_life.rs::dispose_atom",
+  "dead_candidate": "branch only: disposing_atom (frame2.js:7115, 7123) is written and never read"
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$MсТНсI",
+  "rust": "s_psi3",
+  "flash": "s_psi3",
+  "script_line": 35832,
+  "flash_line": 32036,
+  "source": "manual",
+  "evidence": "frame2.js:35832 play_sound($MсТНсI,...) in the last branch matches MainTimeline.as:32036 this.PlaySound(this.s_psi3,...)"
+}

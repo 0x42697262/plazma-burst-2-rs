@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$орcMА",
+  "rust": "pushstab",
+  "flash": "pushstab",
+  "script_line": 35967,
+  "flash_line": 32156,
+  "source": "manual",
+  "evidence": "frame2.js:35967 mc.stability-=$орcMА[i2]*0.01*thispulspeed matches MainTimeline.as:32156 this.mc.stability -= this.pushstab[this.i2] * 0.01 * this.thispulspeed"
+}

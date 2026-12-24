@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/alert.rs::p_alert",
+  "function_checked": "replay_update_fire (22 shots), replay_p_alert (34 snapshots)"
+}

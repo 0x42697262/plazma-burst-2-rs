@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$Мe00о",
+  "rust": "fun_eliminated",
+  "flash": "FUN_ELEMINATED",
+  "script_line": 43636,
+  "flash_line": 31449,
+  "source": "manual",
+  "evidence": "frame2.js:35359-35362 if(mc.hmax>0) if(mc.team!=mens[mp_myid].team) $Мe00о++ matches MainTimeline.as:31447-31449 ++this.FUN_ELEMINATED"
+}

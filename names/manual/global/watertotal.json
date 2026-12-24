@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$оTolТ",
+  "rust": "watertotal",
+  "flash": "watertotal",
+  "script_line": 4716,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "Water count: indexes new water() at frame2.js:11098; bounds the water loop at 25461 as Flash `this.i2 < this.watertotal && !this.ok` at MainTimeline.as:23273"
+}

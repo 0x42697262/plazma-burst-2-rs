@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$0pТНМ",
+  "rust": "meat_mode",
+  "flash": "MEAT_MODE",
+  "script_line": 2362,
+  "flash_line": 1137,
+  "source": "manual",
+  "evidence": "frame2.js:37761 if((!super_computer&&!hq)||$0pТНМ||mp_mode) mc.deadtim+=gspeed matches MainTimeline.as:33747-33749 if(!SUPER_COMPUTER&&!HQ||MEAT_MODE||MP_mode) this.mc.deadtim+=GSPEED"
+}

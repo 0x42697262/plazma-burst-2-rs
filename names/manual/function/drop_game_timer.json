@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$coОlp",
+  "rust": "drop_game_timer",
+  "flash": "DropGameTimer",
+  "script_line": 1007,
+  "flash_line": 5635,
+  "source": "manual",
+  "evidence": "frame2.js:1011-1026 stop each custom_songs channel, clear custom_songs, remove the ENTER_FRAME listener $cHIIH and the RIGHT_MOUSE_DOWN listener, as Flash DropGameTimer at MainTimeline.as:5635-5657 (whose MP_spectator reset and gametim clearInterval the HTML5 build drops); its pair $НОHAM at 1028-1041 adds both back as StartGameTimer at 5659-5668"
+}

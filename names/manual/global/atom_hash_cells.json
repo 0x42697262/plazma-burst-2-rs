@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$OOHНН",
+  "rust": "atom_hash_cells",
+  "flash": "",
+  "script_line": 6910,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: Map from hash key to cell, read at frame2.js:6926 and written at 6970"
+}

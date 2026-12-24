@@ -2,6 +2,7 @@ import { existsSync, globSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { deserialize } from "node:v8";
+import { readManual } from "#naming/manual";
 
 /**
  * Prints one JSON line per LoadMap capture (load-map.ts) for the Rust
@@ -22,11 +23,11 @@ import { deserialize } from "node:v8";
  * first sample's globals, `--xml` prints only the map text and elements.
  */
 const names = new Map<string, string>();
-for (const file of ["names/map.jsonl", "names/manual.jsonl"]) {
-  if (!existsSync(file)) continue;
-  for (const row of readFileSync(file, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)))
-    if (!names.has(row.obfuscated)) names.set(row.obfuscated, row.rust);
-}
+const mapRows = existsSync("names/map.jsonl")
+  ? readFileSync("names/map.jsonl", "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line))
+  : [];
+for (const row of [...mapRows, ...readManual()])
+  if (!names.has(row.obfuscated)) names.set(row.obfuscated, row.rust);
 
 function bits(value) {
   const [, low, high] = value;

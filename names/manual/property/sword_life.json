@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$AolОо",
+  "rust": "sword_life",
+  "flash": "sword_life",
+  "script_line": 35873,
+  "flash_line": 32073,
+  "source": "manual",
+  "evidence": "frame2.js:35873-35874 if(mc.$AolОо!==-1) puls[pulscur].maxbulletlife=mc.$AolОо matches MainTimeline.as:32073-32075 this.mens[i].sword_life"
+}

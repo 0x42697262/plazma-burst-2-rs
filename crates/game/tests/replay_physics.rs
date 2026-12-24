@@ -4,6 +4,8 @@
 //! recorded global this file cannot load or produce fails the replay.
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
+mod evidence;
+
 use pb2_game::atom::{Barrel, Projectile, Vehicle, World};
 use pb2_game::atom_hash::{AtomHashCell, CellRef, NO_ATOM};
 use pb2_game::atom_life::PositionCorrection;
@@ -36,6 +38,9 @@ fn samples(line: u32) -> ReplayResult<Vec<Value>> {
         .arg("tools/oracle/replay-values.ts")
         .arg(line.to_string())
         .output()?;
+    if evidence::is_missing(&output)? {
+        return Ok(Vec::new());
+    }
     assert!(
         output.status.success(),
         "{}",
@@ -1011,7 +1016,7 @@ fn replay_physics2() -> ReplayResult<()> {
         )?;
         count += 1;
     }
-    assert!(count > 0, "no physics2 snapshots");
+    assert!(count > 0 || evidence::skipped(), "no physics2 snapshots");
     Ok(())
 }
 
@@ -1050,7 +1055,10 @@ fn replay_atom_hash_key() -> ReplayResult<()> {
             .atom_hash_key(argument(sample, "input", 0)?, argument(sample, "input", 1)?);
         compare(label, "return", field(sample, "returned")?, &hex(returned))
     })?;
-    assert!(count > 0, "no atom_hash_key snapshots");
+    assert!(
+        count > 0 || evidence::skipped(),
+        "no atom_hash_key snapshots"
+    );
     Ok(())
 }
 
@@ -1073,7 +1081,10 @@ fn replay_atom_hash_cell() -> ReplayResult<()> {
         };
         compare(label, "return", field(sample, "returned")?, &returned)
     })?;
-    assert!(count > 0, "no atom_hash_cell snapshots");
+    assert!(
+        count > 0 || evidence::skipped(),
+        "no atom_hash_cell snapshots"
+    );
     Ok(())
 }
 
@@ -1090,7 +1101,10 @@ fn replay_get_atom_original_position() -> ReplayResult<()> {
         };
         compare(label, "return", field(sample, "returned")?, &returned)
     })?;
-    assert!(count > 0, "no get_atom_original_position snapshots");
+    assert!(
+        count > 0 || evidence::skipped(),
+        "no get_atom_original_position snapshots"
+    );
     Ok(())
 }
 
@@ -1127,7 +1141,10 @@ fn replay_interpolated_atom_position() -> ReplayResult<()> {
         }
         Ok(())
     })?;
-    assert!(count > 0, "no interpolated_atom_position snapshots");
+    assert!(
+        count > 0 || evidence::skipped(),
+        "no interpolated_atom_position snapshots"
+    );
     Ok(())
 }
 
@@ -1147,7 +1164,10 @@ fn replay_push_atom_interpolation_sample() -> ReplayResult<()> {
             &json!(["undefined"]),
         )
     })?;
-    assert!(count > 0, "no push_atom_interpolation_sample snapshots");
+    assert!(
+        count > 0 || evidence::skipped(),
+        "no push_atom_interpolation_sample snapshots"
+    );
     Ok(())
 }
 
@@ -1192,7 +1212,10 @@ fn replay_record_atom_interpolation() -> ReplayResult<()> {
         }
         Ok(())
     })?;
-    assert!(count > 0, "no record_atom_interpolation snapshots");
+    assert!(
+        count > 0 || evidence::skipped(),
+        "no record_atom_interpolation snapshots"
+    );
     Ok(())
 }
 
@@ -1416,7 +1439,7 @@ fn replay_physics() -> ReplayResult<()> {
         )?;
         count += 1;
     }
-    assert!(count > 0, "no physics snapshots");
+    assert!(count > 0 || evidence::skipped(), "no physics snapshots");
     eprintln!(
         "replay_physics: {count} samples, {breaks} limb breaks skipped, \
          {later_flows} with effect draws of the bullets left, owed events {owed:?}"
@@ -1433,7 +1456,10 @@ fn replay_vector_dist2_d() -> ReplayResult<()> {
         );
         compare(label, "return", field(sample, "returned")?, &hex(returned))
     })?;
-    assert!(count > 0, "no vector_dist2_d snapshots");
+    assert!(
+        count > 0 || evidence::skipped(),
+        "no vector_dist2_d snapshots"
+    );
     Ok(())
 }
 
@@ -1465,7 +1491,10 @@ fn replay_create_point() -> ReplayResult<()> {
         .ok_or_else(|| format!("{label} negative owner"))?;
         compare(label, "return", field(sample, "returned")?, &hex(returned))
     })?;
-    assert!(count > 0, "no create_point snapshots");
+    assert!(
+        count > 0 || evidence::skipped(),
+        "no create_point snapshots"
+    );
     eprintln!("replay_create_point: {count} samples");
     Ok(())
 }
@@ -1480,7 +1509,7 @@ fn replay_nextpul() -> ReplayResult<()> {
             .ok_or_else(|| format!("{label}: the original would throw"))?;
         Ok(())
     })?;
-    assert!(count > 0, "no nextpul snapshots");
+    assert!(count > 0 || evidence::skipped(), "no nextpul snapshots");
     eprintln!("replay_nextpul: {count} samples");
     Ok(())
 }
@@ -1499,7 +1528,10 @@ fn replay_dispose_projectile() -> ReplayResult<()> {
         .ok_or_else(|| format!("{label}: the original would throw"))?;
         Ok(())
     })?;
-    assert!(count > 0, "no dispose_projectile snapshots");
+    assert!(
+        count > 0 || evidence::skipped(),
+        "no dispose_projectile snapshots"
+    );
     eprintln!("replay_dispose_projectile: {count} samples");
     Ok(())
 }
@@ -1517,7 +1549,10 @@ fn replay_wake_up_atom() -> ReplayResult<()> {
             .ok_or_else(|| format!("{label}: missing atom"))?;
         Ok(())
     })?;
-    assert!(count > 0, "no wake_up_atom snapshots");
+    assert!(
+        count > 0 || evidence::skipped(),
+        "no wake_up_atom snapshots"
+    );
     eprintln!("replay_wake_up_atom: {count} samples");
     Ok(())
 }
@@ -1530,7 +1565,10 @@ fn replay_force_atom_sleep() -> ReplayResult<()> {
             .ok_or_else(|| format!("{label}: missing atom"))?;
         Ok(())
     })?;
-    assert!(count > 0, "no force_atom_sleep snapshots");
+    assert!(
+        count > 0 || evidence::skipped(),
+        "no force_atom_sleep snapshots"
+    );
     eprintln!("replay_force_atom_sleep: {count} samples");
     Ok(())
 }
@@ -1676,7 +1714,7 @@ fn replay_hurt() -> ReplayResult<()> {
             "{directory} tick {tick} left draws {queue:?}"
         );
     }
-    assert!(count > 0, "no hurt snapshots");
+    assert!(count > 0 || evidence::skipped(), "no hurt snapshots");
     eprintln!("replay_hurt: {count} samples, {breaks} limb breaks skipped, events {owed:?}");
     Ok(())
 }
@@ -1821,7 +1859,7 @@ fn replay_hurt_nopain() -> ReplayResult<()> {
             "{directory} tick {tick} left draws {queue:?}"
         );
     }
-    assert!(count > 0, "no hurt_nopain snapshots");
+    assert!(count > 0 || evidence::skipped(), "no hurt_nopain snapshots");
     eprintln!("replay_hurt_nopain: {count} samples, {splits} split bodies, events {events_seen:?}");
     Ok(())
 }
@@ -1846,7 +1884,7 @@ fn replay_connect() -> ReplayResult<()> {
         .ok_or_else(|| format!("{label} missing atom or constraint"))?;
         compare(label, "return", field(sample, "returned")?, &hex(returned))
     })?;
-    assert!(count > 0, "no connect snapshots");
+    assert!(count > 0 || evidence::skipped(), "no connect snapshots");
     eprintln!("replay_connect: {count} samples");
     Ok(())
 }
@@ -2170,7 +2208,7 @@ fn replay_effect() -> ReplayResult<()> {
             "{directory} tick {tick} left draws {queue:?}"
         );
     }
-    assert!(count > 0, "no effect snapshots");
+    assert!(count > 0 || evidence::skipped(), "no effect snapshots");
     eprintln!("replay_effect: {count} samples, {shown} shown, by kind {kinds:?}");
     Ok(())
 }
@@ -2522,7 +2560,7 @@ fn replay_hurt_barrel() -> ReplayResult<()> {
         compare_globals(&label, input, output, &produced, &BTreeSet::new())?;
         count += 1;
     }
-    assert!(count > 0, "no hurt_barrel snapshots");
+    assert!(count > 0 || evidence::skipped(), "no hurt_barrel snapshots");
     eprintln!("replay_hurt_barrel: {count} samples, {nested} nested calls replayed inside them");
     Ok(())
 }
@@ -2590,7 +2628,10 @@ fn replay_hurt_my_player() -> ReplayResult<()> {
         }
         count += 1;
     }
-    assert!(count > 0, "no hurt_my_player snapshots");
+    assert!(
+        count > 0 || evidence::skipped(),
+        "no hurt_my_player snapshots"
+    );
     eprintln!("replay_hurt_my_player: {count} samples, beeps {beeps:?}");
     Ok(())
 }

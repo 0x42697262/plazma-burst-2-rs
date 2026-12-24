@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$еeH1T",
+  "rust": "owner_base_barrels",
+  "flash": "",
+  "script_line": 4564,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only owner id base: barrels[aof-$еeH1T] at frame2.js:17315 and creation offset at 15135"
+}

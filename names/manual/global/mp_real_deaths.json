@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$рpТcо",
+  "rust": "mp_real_deaths",
+  "flash": "MP_real_deaths",
+  "script_line": 1106,
+  "flash_line": 31422,
+  "source": "manual",
+  "evidence": "frame2.js:35318 if($рpТcо===mp_enc_deaths-1&&!mp_favor_the_shooter) matches MainTimeline.as:31422 if(this.MP_real_deaths == this.MP_enc_deaths - 1 && !this.MP_favor_the_shooter)"
+}

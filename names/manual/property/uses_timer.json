@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$АMToHH",
+  "rust": "uses_timer",
+  "flash": "uses_timer",
+  "script_line": null,
+  "flash_line": 12757,
+  "source": "manual",
+  "evidence": "frame2.js:11193 sets it from b[\"#uses_timer\"] (_strings.js $еоceo) equal to \"true\" or \"1\", as MainTimeline.as:12757 sets this.regions[...].uses_timer = b[\"#uses_timer\"] == \"true\"; frame2.js:33804 then starts timers[use_target] instead of a trigger"
+}

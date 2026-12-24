@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$OМoMА",
+  "rust": "redraw_character",
+  "flash": "",
+  "script_line": 7891,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only method of a character: places the gui, legs, arms, body and head clips at the interpolated atom positions (frame2.js:7891-8119), the drawing Flash PlayerLogic does inline after the notseen wake-up (MainTimeline.as:33514)"
+}

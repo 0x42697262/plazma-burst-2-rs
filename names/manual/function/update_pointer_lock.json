@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$MМc1Т",
+  "rust": "update_pointer_lock",
+  "flash": "",
+  "script_line": 5497,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: requests document.body.requestPointerLock while currentLabel is gaming with no menu, log panel or settings screen and LOCK_CURSOR set, else document.exitPointerLock (frame2.js:5497-5510)"
+}

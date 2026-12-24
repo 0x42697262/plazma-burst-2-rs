@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$МAIO0",
+  "rust": "owner_base_players",
+  "flash": "",
+  "script_line": 4562,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only owner id base: player atoms are created with owner $МAIO0+playerstotal at frame2.js:7785–7789"
+}

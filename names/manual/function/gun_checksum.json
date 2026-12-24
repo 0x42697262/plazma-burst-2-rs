@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$O0рo1I",
+  "rust": "gun_checksum",
+  "flash": null,
+  "script_line": 38124,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "frame2.js:38124-38141 returns the sum of guns[i]'s onshot, onreload, multipliers, idd, command, stat_power, floatframe and picken_by, or 0 without a gun; VarChangePreventEnd stores it per gun at 38252-38253 (HTML5 only)"
+}

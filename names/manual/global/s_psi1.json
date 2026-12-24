@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$leTOIМ",
+  "rust": "s_psi1",
+  "flash": "s_psi1",
+  "script_line": 35815,
+  "flash_line": 32012,
+  "source": "manual",
+  "evidence": "frame2.js:35815 play_sound($leTOIМ,...) under last_psi==1 matches MainTimeline.as:32012 this.PlaySound(this.s_psi1,...)"
+}

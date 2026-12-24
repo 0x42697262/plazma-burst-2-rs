@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$cTоpeо",
+  "rust": "pick_up_gun",
+  "flash": "",
+  "script_line": 15018,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: frame2.js:15018-15125 sets mc.picken_by=i2 after the tests the Flash gun loop runs inline (MainTimeline.as:36360-36440: same mp_gamestate, slot, key_grab and six-grenade tests, s_wea_pickup sound, CalcWepPriority choice); called from the gun loop at 40874"
+}

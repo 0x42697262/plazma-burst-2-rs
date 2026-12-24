@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/physics.rs::vector_dist2_d",
+  "function_checked": "replay_vector_dist2_d (2172 snapshots)"
+}

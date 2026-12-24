@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$ААНoHА",
+  "rust": "blood_effect_timer",
+  "flash": "",
+  "script_line": 25004,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5 global for a Physics countdown: decreased by GSPEED at frame2.js:25067, reset to 2 at 25071–25075, and when it expires Physics spawns blood and splash effects at 25545–25555"
+}

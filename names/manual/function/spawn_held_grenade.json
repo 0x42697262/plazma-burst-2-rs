@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$1МHНTM",
+  "rust": "spawn_held_grenade",
+  "flash": null,
+  "script_line": 32052,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: frame2.js:32052-32147 makes a projectile of kind -nadekind at the holder's b_arm2 with a new atom (create_point) and stores that atom in the holder's arm_nade at 32130; frame2.js:35137 calls it with nadekind 1 for the dying local player"
+}

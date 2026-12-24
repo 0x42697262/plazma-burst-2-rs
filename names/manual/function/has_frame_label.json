@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$1НО1c",
+  "rust": "has_frame_label",
+  "flash": null,
+  "script_line": 10444,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "frame2.js:10446 returns typeof clip.label_to_frame[label]===\"number\", the test flash.js:998 makes before going to a labeled frame; frame2.js:11804 throws 'Decoration ... does not exist' when it is false"
+}

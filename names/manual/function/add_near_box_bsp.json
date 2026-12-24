@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$0cоAHo",
+  "rust": "add_near_box_bsp",
+  "flash": "addNearBoxBSP",
+  "script_line": 10299,
+  "flash_line": 12112,
+  "source": "manual",
+  "evidence": "frame2.js:10313-10342 push box index $0НсHTc into near_box_bsp[column][row] for the floor/ceil cell range of boxx, boxy, boxw, boxh around near_box_bsp_left/top over near_box_bsp_stepsize, as MainTimeline.as:12112-12137 addNearBoxBSP; the HTML5 version widens by 100 units and uses no margin cells"
+}

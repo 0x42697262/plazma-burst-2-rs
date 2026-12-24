@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/map_load/lamp.rs::trace_bg",
+  "function_checked": "replay_load_map (c24a: 4 lamps at frame2.js:12664, i3 included, through load_map)"
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$А0opМА",
+  "rust": "zpos",
+  "flash": "zpos",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "frame2.js:40685 mc.X*mc2.side where MainTimeline.as:36224 reads this.mc.zpos*this.mc2.side"
+}

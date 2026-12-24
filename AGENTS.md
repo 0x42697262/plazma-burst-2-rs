@@ -30,8 +30,16 @@
   statement shapes, identifiers pair inside statements of equal shape. Rows are accepted
   automatically only with at least two agreeing votes and an 80% share.
 - Add names the alignment cannot give (HTML5-only code, single-letter Flash names, split
-  votes) to `names/manual.jsonl`, each with evidence: the lines that show what it is.
-  Leave a name out rather than guess. Locals are named in the Rust function itself.
+  votes) to `names/manual/<kind>/<Rust name>.json`, one file per name, each with evidence:
+  the lines that show what it is. Leave a name out rather than guess. Locals are named in
+  the Rust function itself.
+- Checklist evidence lives in one file per function under `checklist/status/`
+  ([checklist/README.md](checklist/README.md)), and the modules of `crates/game/src/lib.rs`
+  are sorted by name, so parallel work on different functions touches different lines.
+  `node tools/inventory/split.ts --write` restores that layout (CI checks it) and splits a
+  legacy `checklist/status.json` or `names/manual.jsonl` that a merge brings back.
+  `sh tools/regenerate.sh` regenerates every generated file; after a merge conflict in
+  one, take either side and run it.
 - `node tools/naming/document.ts --write` regenerates `docs/names.md`;
   `node tools/inventory/checklist.ts --write` copies function names into the checklist.
 - `node tools/naming/show.ts <frame2.js line>` prints one original function with the
@@ -60,7 +68,10 @@
   explicit branches, bounded outbound calls and `node --test`.
 - Commit only when asked. Make one commit per logical change with a plain
   message and no co-author trailers. Leave remotes alone unless instructed.
-- Run `sh tools/ci.sh` for workspace verification and the checklist comparison.
+- Run `sh tools/ci.sh` for workspace verification and the checklist comparison. Without
+  `game/`, `flash/` or local captures it skips what needs them and lists the skipped
+  replays; the committed fixtures still run. `sh tools/setup.sh` sets up a new checkout and
+  [CONTRIBUTING.md](CONTRIBUTING.md) is the short guide for new contributors.
   With the pinned source trees available, `node tools/inventory/generate.ts`
   checks the inventory snapshot against source. Use
   `cargo doc --workspace --document-private-items --open` for crate documentation.

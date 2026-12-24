@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$O0ео0",
+  "rust": "shared_empty_atom_hash_cell",
+  "flash": "",
+  "script_line": 6920,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: returned for a missing cell when no atom is added (frame2.js:6976–6979); delete is a no-op"
+}

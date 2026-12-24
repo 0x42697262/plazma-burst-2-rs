@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$МсTОlT",
+  "rust": "apply_wave_damage_to_player_atom",
+  "flash": "ApplyWaveDamageToPlayerAtom",
+  "script_line": 31080,
+  "flash_line": 28364,
+  "source": "manual",
+  "evidence": "frame2.js:17270 calls X(by,mens[aof[i]],global_atom_id_toplayer_local_atom_id(i,...),ax[i]-x,ay[i]-y,xx,...) where MainTimeline.as:16627 calls ApplyWaveDamageToPlayerAtom with the same arguments in PhysicsExplosionNoSprite"
+}

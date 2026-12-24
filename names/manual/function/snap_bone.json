@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$ММеOlI",
+  "rust": "snap_bone",
+  "flash": "",
+  "script_line": 17868,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: frame2.js:17868-17881 sets ax/ay of an atom to x1,y1, copies atox/atoy of a second atom and shifts lax/lay by the move; the gun loop calls it at 40685-40715 where MainTimeline.as:36235 calls TurnBone2"
+}

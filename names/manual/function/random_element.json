@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$MОTHА",
+  "rust": "random_element",
+  "flash": null,
+  "script_line": 7259,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: frame2.js:7259-7262 returns arr[Math.floor(arr.length*Math.random())]; called with the atom-name list $HeMpс at frame2.js:34729"
+}

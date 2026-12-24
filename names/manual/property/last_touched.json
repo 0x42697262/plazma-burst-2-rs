@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$AOТТ0",
+  "rust": "last_touched",
+  "flash": "",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: cell timestamp set to the getTimer value at frame2.js:6939 and 6983, compared with now-300 at 25557"
+}

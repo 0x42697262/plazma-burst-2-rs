@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$IТpAо",
+  "rust": "cost",
+  "flash": "cost",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "guns.js:802 this.$IТpAо=750 after this.$OMоlН=0 in gun_pistol2's onmade, as flash/gun_pistol2.as:58 this.cost = 750 after this.stat_cursor = 0"
+}

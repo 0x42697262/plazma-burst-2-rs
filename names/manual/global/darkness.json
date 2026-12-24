@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$Hl1AА",
+  "rust": "darkness",
+  "flash": "darkness",
+  "script_line": 35193,
+  "flash_line": 31316,
+  "source": "manual",
+  "evidence": "frame2.js:35193 and 35213 $Hl1AА.visible=true and 35341 $Hl1AА.alpha=0 match MainTimeline.as:31316, 31340 this.darkness.visible = true and 31431 this.darkness.alpha = 0"
+}

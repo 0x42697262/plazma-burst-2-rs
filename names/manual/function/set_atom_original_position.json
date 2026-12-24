@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$Нер1с",
+  "rust": "set_atom_original_position",
+  "flash": "SetAtomOriginalPosition",
+  "script_line": 4641,
+  "flash_line": 31863,
+  "source": "manual",
+  "evidence": "frame2.js:32027 $Нер1с(attached,ax[b_body],ay[b_body]) matches MainTimeline.as:31863 this.SetAtomOriginalPosition(attached,ax[b_body],ay[b_body]); its list is read by get_atom_original_position (frame2.js:4649)"
+}

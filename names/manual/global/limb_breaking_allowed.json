@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$oАlоO",
+  "rust": "limb_breaking_allowed",
+  "flash": "limb_breaking_allowed",
+  "script_line": 10506,
+  "flash_line": 749,
+  "source": "manual",
+  "evidence": "frame2.js:16275 if($oАlоO) opens hurt_nopain as if(this.limb_breaking_allowed) opens Hurt_nopain at MainTimeline.as:16091; frame2.js:10530 $oАlоO=true matches MainTimeline.as:12336 this.limb_breaking_allowed = true"
+}

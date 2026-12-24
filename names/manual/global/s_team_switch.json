@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$clpOA",
+  "rust": "s_team_switch",
+  "flash": "s_team_switch",
+  "script_line": 35183,
+  "flash_line": 31309,
+  "source": "manual",
+  "evidence": "frame2.js:35183 play_sound_full($clpOA) matches MainTimeline.as:31309 this.PlaySound_full(this.s_team_switch)"
+}

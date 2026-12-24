@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/trigger/messages.rs::dialog_say",
+  "function_checked": "replay_trigger_runner (2 samples of c40a: case 42's chat line, counters and text bitwise)"
+}

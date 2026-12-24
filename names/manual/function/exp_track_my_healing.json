@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$НoIеТ",
+  "rust": "exp_track_my_healing",
+  "flash": "ExpTrackMyHealing",
+  "script_line": 44460,
+  "flash_line": 8385,
+  "source": "manual",
+  "evidence": "frame2.js:5238 $НoIеТ(mens[i3]) matches MainTimeline.as:8385 this.ExpTrackMyHealing(this.mens[param1]); both push to exp_heal_tracked_players"
+}

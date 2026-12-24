@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/interpolation.rs::record_atom_interpolation",
+  "function_checked": "replay_record_atom_interpolation (263 snapshots)"
+}

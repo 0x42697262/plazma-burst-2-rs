@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$0еeAАM",
+  "rust": "fire_tim",
+  "flash": "fire_tim",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "guns.js:610-611 counts this.X down by the speed in the class script where flash/darkstar_1_owo_rl.as:78-80 counts this.fire_tim down in ThinkNow"
+}

@@ -1,6 +1,16 @@
 {
   "build": "v1769098419",
   "flash": "45b6744bb0f9d3ffae792938515449b6bd9080c97b9e688d1da7bb0304ac6490",
+  "challenges": {
+    "index.html": {
+      "ray": "a52a7b6cbbf937b5",
+      "time": "MTc5MzM2Mzk1OQ=="
+    },
+    "flash_export/just_sounds_and_bitmaps.html": {
+      "ray": "a52a7bb60cb737b5",
+      "time": "MTc5MzM2Mzk3MQ=="
+    }
+  },
   "files": {
     "_strings.js": "ab40d1366c9bcee6db82b277cf4d674e204aea2272e4f9b3002e95742a96b264",
     "audio_overrides/am_base.ogg": "eda370cbb2c08775221df44ee3cdfba74e7a00966e97f05686ea98f80a4ca3d0",

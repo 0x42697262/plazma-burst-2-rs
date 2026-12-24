@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$OOHрМ",
+  "rust": "nextpuli",
+  "flash": "nextpuli",
+  "script_line": 6750,
+  "flash_line": 9412,
+  "source": "manual",
+  "evidence": "nextpul frame2.js:6750 for($OOHрМ=0;$OOHрМ<=pulsmax;...) matches MainTimeline.as:9412-9413 this.nextpuli = 0; while(this.nextpuli <= this.pulsmax)"
+}

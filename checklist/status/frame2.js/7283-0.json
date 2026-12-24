@@ -1,0 +1,5 @@
+{
+  "translated": "crates/game/src/map_load/create_player.rs::create_player",
+  "function_checked": "replay_load_map (28 maps at frame2.js:12664: every character property, atom and constraint, through load_map)",
+  "dead_candidate": "branch only: the health accessor in the else of if(1) (frame2.js:7324-7351), the io accessor under if(false) (7630-7650) and TrackNaNProperty under $p1TоА (7704-7710), a let never set true"
+}

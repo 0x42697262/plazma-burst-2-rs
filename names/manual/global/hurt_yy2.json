@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$MO1pе",
+  "rust": "hurt_yy2",
+  "flash": "hurt_yy2",
+  "script_line": 16492,
+  "flash_line": 16266,
+  "source": "manual",
+  "evidence": "frame2.js:16492 $MO1pе=(atoy[mens[n].b_toe]+atoy[mens[n].b_body])/2 matches MainTimeline.as:16266 this.hurt_yy2 = (this.atoy[...b_toe] + this.atoy[...b_body]) / 2"
+}

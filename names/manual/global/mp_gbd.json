@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$0IОее",
+  "rust": "mp_gbd",
+  "flash": "MP_gbd",
+  "script_line": 35269,
+  "flash_line": 31397,
+  "source": "manual",
+  "evidence": "frame2.js:35269 $0IОее=mc.curwea matches MainTimeline.as:31397 this.MP_gbd = this.mc.curwea"
+}

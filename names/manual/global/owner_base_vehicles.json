@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$0рМOН",
+  "rust": "owner_base_vehicles",
+  "flash": "",
+  "script_line": 4565,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only owner id base: vehicles[aof-$0рМOН] at frame2.js:17326 and creation offset at 15181"
+}

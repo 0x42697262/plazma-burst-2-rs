@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$Т0leo",
+  "rust": "atom_hash_key",
+  "flash": "",
+  "script_line": 6912,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: returns y*10000+x of the 200-unit cell (frame2.js:6912–6919)"
+}

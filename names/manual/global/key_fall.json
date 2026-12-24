@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$Oeoо0",
+  "rust": "key_fall",
+  "flash": "key_fall",
+  "script_line": 4745,
+  "flash_line": 2455,
+  "source": "manual",
+  "evidence": "X down at frame2.js:27402–27403 and up at 27806–27807, Flash 25072–25074; confirmed by Chrome recordings (limp scene)"
+}

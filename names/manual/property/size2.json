@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$р0еТIТ",
+  "rust": "size2",
+  "flash": "size2",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "guns.js:831 this.$р0еТIТ=4 in gun_pistol2's onmade, as flash/gun_pistol2.as:86 this.size2 = 4; frame2.js:9126 passes it as the radius of the atom at len2"
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$lIOo0о",
+  "rust": "pressed_grenade_kind",
+  "flash": "",
+  "script_line": 26077,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: declared -1 at frame2.js:26077; the grenade keys set it to 1, 2 and 3 at 27226, 27258 and 27282, and the throw takes it as the grenade kind from netcode 3 at 41376"
+}

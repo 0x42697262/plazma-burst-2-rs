@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$lIТI11",
+  "rust": "main_debug_mode",
+  "flash": null,
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "main.js:6 var $lIТI11=false; ui.js:117 'Debug mode':()=>{$lIТI11=!$lIТI11;} toggles it from the menu; main.js:349, 481 and 1512 test it (HTML5 only)"
+}

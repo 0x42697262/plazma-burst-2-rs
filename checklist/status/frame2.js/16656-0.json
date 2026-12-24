@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/heal.rs::make_dying",
+  "function_checked": "replay_make_dying (2 snapshots)"
+}

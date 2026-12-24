@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$cpОlТ",
+  "rust": "action_player_loop",
+  "flash": null,
+  "script_line": 4851,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "declared at frame2.js:4851; actions.js:252 for($cpОlТ=0;$cpОlТ<playerstotal;$cpОlТ++) over the characters whose guns a completed level keeps"
+}

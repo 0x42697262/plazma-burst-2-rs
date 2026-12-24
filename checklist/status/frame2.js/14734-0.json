@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/map_load/first_pass.rs::add_trigger_action",
+  "function_checked": "replay_load_map (c24a: 2 trigger actions, through load_map)"
+}

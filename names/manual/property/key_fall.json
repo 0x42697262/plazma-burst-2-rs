@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$ОeНIpo",
+  "rust": "key_fall",
+  "flash": null,
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "frame2.js:37376 mc.$ОeНIpo=key_fall for the local player, 37382 if(mc.$ОeНIpo) throws the character down, which MainTimeline.as:33406 does on i==MP_myid&&key_fall; 37431 if(!mc.$ОeНIpo) matches MainTimeline.as:33447 !key_fall; false at creation (frame2.js:7749)"
+}

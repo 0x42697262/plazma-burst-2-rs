@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/map_load/second_pass.rs::int",
+  "function_checked": "replay_load_map (28 maps at frame2.js:12664, the char attribute of each character)"
+}

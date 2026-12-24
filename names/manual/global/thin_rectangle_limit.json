@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$pTcАер",
+  "rust": "thin_rectangle_limit",
+  "flash": "",
+  "script_line": 18934,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only constant 60*1*0.816 declared at frame2.js:18934 beside TraceLineF_nopushers; with its fifth argument set, rectangles at most this wide or high are skipped at 18972–18974"
+}

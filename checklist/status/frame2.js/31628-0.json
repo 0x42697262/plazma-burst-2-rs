@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/shot.rs::is_fast_firing",
+  "function_checked": "replay_update_fire (22 shots)"
+}

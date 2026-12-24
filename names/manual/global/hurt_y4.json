@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$1еAIH",
+  "rust": "hurt_y4",
+  "flash": "hurt_y4",
+  "script_line": 16490,
+  "flash_line": 16264,
+  "source": "manual",
+  "evidence": "frame2.js:16490 $1еAIH=(ay[mens[n].b_toe]+ay[mens[n].b_body])/2 matches MainTimeline.as:16264 this.hurt_y4 = (this.ay[...b_toe] + this.ay[...b_body]) / 2"
+}

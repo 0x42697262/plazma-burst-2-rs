@@ -1,0 +1,5 @@
+{
+  "translated": "crates/game/src/interpolation.rs::push_atom_interpolation_sample",
+  "function_checked": "replay_push_atom_interpolation_sample (1616 snapshots)",
+  "dead_candidate": "branch only: throw at frame2.js:25787–25788 needs MAX_INTERPOLATION_SAMPLES !== 2; the constant is 2 at flash.js:60"
+}

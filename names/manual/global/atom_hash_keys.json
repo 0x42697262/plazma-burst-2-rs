@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$TOMTO",
+  "rust": "atom_hash_keys",
+  "flash": "",
+  "script_line": 4632,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: hash key per atom, set at creation frame2.js:7027"
+}

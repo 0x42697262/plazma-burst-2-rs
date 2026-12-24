@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$lMIеТ",
+  "rust": "hurt_xx2",
+  "flash": "hurt_xx2",
+  "script_line": 16491,
+  "flash_line": 16265,
+  "source": "manual",
+  "evidence": "frame2.js:16491 $lMIеТ=(atox[mens[n].b_toe]+atox[mens[n].b_body])/2 matches MainTimeline.as:16265 this.hurt_xx2 = (this.atox[...b_toe] + this.atox[...b_body]) / 2"
+}

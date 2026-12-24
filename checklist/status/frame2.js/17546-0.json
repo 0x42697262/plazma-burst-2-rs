@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/barrel.rs::hurt_barrel",
+  "function_checked": "replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks)"
+}

@@ -24,7 +24,7 @@ const CHECKLIST = "checklist/functions.tsv";
 const MILESTONES = "checklist/milestones.json";
 const LENGTHS = "checklist/script-lines.json";
 const SCRIPTS = "game/scripts";
-const BUNDLED_LIBRARY = /\.min\.js$|easeljs-NEXT|localforage/u;
+export const BUNDLED_LIBRARY = /\.min\.js$|easeljs-NEXT|localforage/u;
 const RUST_ROOT = "crates/game/src";
 const PERCENT_DIGITS = 1;
 const PERCENT = 100;
@@ -61,7 +61,7 @@ function rustFiles(directory: string): string[] {
 }
 
 /** Original lines cited by Rust doc comments, per game script. */
-function citedLines() {
+export function citedLines() {
   const lines = new Map<string, Set<number>>();
   for (const file of rustFiles(RUST_ROOT)) {
     for (const block of docBlocks(readFileSync(file, "utf8"))) {

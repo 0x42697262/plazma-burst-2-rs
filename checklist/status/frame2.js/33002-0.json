@@ -1,0 +1,3 @@
+{
+  "function_checked": "replay_on_enter_frame (93 whole-frame samples with live blood, blood sprite and spark clips, their totalFrames checked against the sprite sheets); V8 coverage of the 7 target/frame-whole/20-full captures: 59 of 135 lines ran, the frame step and end release (33010-33030), blood drop flight (33052-33076) and sprite drops stopping and fading on boxes (33193-33223) (tools/oracle/function-coverage.ts frame2.js 33002 33267)"
+}

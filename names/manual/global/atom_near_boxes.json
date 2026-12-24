@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$cМ00oA",
+  "rust": "atom_near_boxes",
+  "flash": "",
+  "script_line": 24998,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: box list of get_near_box_bsp_at for the current atom at frame2.js:25563, iterated at 25574 and 25641"
+}

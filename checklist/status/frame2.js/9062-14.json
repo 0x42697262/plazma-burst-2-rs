@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/gun_pickup.rs::place_from_atoms",
+  "function_checked": "replay_guns (81 snapshots of the gun loop)"
+}

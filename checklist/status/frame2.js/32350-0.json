@@ -1,0 +1,3 @@
+{
+  "dead_candidate": "branch only: if(v<0) throw at 32526-32527, v is at least 0.01 there; the retry through $ТMО1e at 32403-32413, since is_bullet_here_possible returns true outside multiplayer; it returns None there, as crate::respawn has no timeout for it"
+}

@@ -5,7 +5,8 @@ codebase for desktop browsers, Windows, macOS, Linux, Android and iOS.
 
 The game is translated one original function at a time and each translation is checked
 against the running original. See [docs/progress.md](docs/progress.md) for how far it is,
-and [AGENTS.md](AGENTS.md) for the method.
+and [AGENTS.md](AGENTS.md) for the method. New here? `sh tools/setup.sh` sets up a
+checkout, and [CONTRIBUTING.md](CONTRIBUTING.md) walks through translating one function.
 
 ## Build and run on desktop
 

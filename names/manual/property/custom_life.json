@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$еe0Мо",
+  "rust": "custom_life",
+  "flash": "custom_life",
+  "script_line": 32031,
+  "flash_line": 31869,
+  "source": "manual",
+  "evidence": "frame2.js:32031-32032 if(mc2.$еe0Мо!=-1) maxbulletlife*=mc2.$еe0Мо matches MainTimeline.as:31869-31871 custom_life"
+}

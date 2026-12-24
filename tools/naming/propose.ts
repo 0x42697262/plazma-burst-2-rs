@@ -1,13 +1,14 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { collectVotes, pairFunctions, type FunctionPair, type Vote } from "#naming/align";
+import { readManual } from "#naming/manual";
 import { rustName } from "#naming/rust";
 import { FLASH_PATH, SCRIPT, SCRIPT_PATH, flashSource, scriptSource } from "#naming/sources";
 
 /**
  * Generate the names map. Every row maps one obfuscated HTML5 identifier to a
  * Rust name, with the Flash name and the evidence for it. Rows come from the
- * structural alignment (automatic) or from `names/manual.jsonl` (reviewed by
- * hand). `names/proposals.jsonl` keeps every automatic candidate, accepted or
+ * structural alignment (automatic) or from `names/manual/` (reviewed by
+ * hand, one file per name: `#naming/manual`). `names/proposals.jsonl` keeps every automatic candidate, accepted or
  * not, so rejected ones can be reviewed.
  *
  * Run with `--write` to regenerate both files, without it to compare.
@@ -32,7 +33,6 @@ interface Proposal extends NameRow {
 
 export const PROPOSALS = "names/proposals.jsonl";
 export const MAP = "names/map.jsonl";
-export const MANUAL = "names/manual.jsonl";
 const MINIMUM_VOTES = 2;
 const MINIMUM_SHARE = 0.8;
 const PAIR_ACCEPTANCE = 0.7;
@@ -286,7 +286,7 @@ export function propose() {
   rejectUnnamed(proposals);
   rejectCollisions(proposals);
   proposals.sort(byKindAndName);
-  const manual = readRows<NameRow>(MANUAL);
+  const manual = readManual();
   const manualKeys = new Set(manual.map((row) => row.kind + "\t" + row.obfuscated));
   const automatic = proposals
     .filter((proposal) => proposal.accepted)

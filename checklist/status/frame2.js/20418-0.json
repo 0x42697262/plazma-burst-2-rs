@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/limb_bone.rs::arm_bone",
+  "function_checked": "replay_on_enter_frame (12 samples of c2a and c1a: trans, minus_trans and the arm clips bitwise)"
+}

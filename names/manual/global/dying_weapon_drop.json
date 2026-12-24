@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$АеlAН",
+  "rust": "dying_weapon_drop",
+  "flash": "",
+  "script_line": 16,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: declared true at frame2.js:16 and cleared at 12080 by the map flag no_dying_weapon_drop; 40746 lets a dying bot drop its gun only while it holds"
+}

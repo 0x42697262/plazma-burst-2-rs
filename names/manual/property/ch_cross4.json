@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$1еОeАН",
+  "rust": "ch_cross4",
+  "flash": "ch_cross4",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "frame2.js:17617 barrels[n].X=connect(...) in hurt_barrel where MainTimeline.as:16880 sets barrels[param1].ch_cross4=this.Connect(...) in HurtBarrel, the same atoms and lengths"
+}

@@ -1,0 +1,5 @@
+{
+  "translated": "crates/game/src/constraint.rs::connect",
+  "function_checked": "replay_connect (6 snapshots)",
+  "dead_candidate": "branch only: the search for a removed slot (frame2.js:7131-7134) runs while cr_i4 differs from chtotal, which it equals at the start, so its body never runs"
+}

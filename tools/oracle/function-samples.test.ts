@@ -1,8 +1,11 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { sampleSlot } from "#oracle/function-samples";
 import { sampleValues } from "#oracle/sample-values";
+
+/** The scopes are read from game/scripts, which a fresh clone and CI lack. */
+const hasSource = existsSync("game/scripts/frame2.js") && existsSync("game/scripts/actions.js");
 
 test("numeric payloads and missing elements survive graph capture", () => {
   const buffer = new ArrayBuffer(8);
@@ -56,7 +59,7 @@ test("windows include late first hits and skip repeated branches", async () => {
   assert.deepEqual([...selectWindows(ticks)], [0, 1, 7, 20, 21]);
 });
 
-test("collision includes write-only globals in both snapshots", async () => {
+test("collision includes write-only globals in both snapshots", { skip: !hasSource }, async () => {
   const { physicsScope } = await import("#oracle/physics-scope");
   const collision = physicsScope().find(plan => plan.line === 23609);
   assert.ok(collision.globals.includes("$pНАMA"));
@@ -65,7 +68,7 @@ test("collision includes write-only globals in both snapshots", async () => {
   assert.ok(!collision.globals.includes("cx"));
 });
 
-test("blocks of PlayerLogic read only what comes before their first exit", async () => {
+test("blocks of PlayerLogic read only what comes before their first exit", { skip: !hasSource }, async () => {
   const { physicsScope } = await import("#oracle/physics-scope");
   process.env.PB2_SCOPE = "player";
   try {
@@ -114,7 +117,7 @@ test("a TrackNaNProperty accessor reads the value its closure keeps", () => {
     [{ fields: [["x", ["bits", 0, 0x40100000]]] }]);
 });
 
-test("the whole scope skips the display tree of clips and bounds a sample", async () => {
+test("the whole scope skips the display tree of clips and bounds a sample", { skip: !hasSource }, async () => {
   const { physicsScope } = await import("#oracle/physics-scope");
   class MovieClip { parent = null; children = []; x = 1; }
   globalThis.MovieClip = MovieClip;
@@ -140,7 +143,7 @@ test("the whole scope skips the display tree of clips and bounds a sample", asyn
   }
 });
 
-test("the trigger runner of actions.js is a root with the globals of its callees", async () => {
+test("the trigger runner of actions.js is a root with the globals of its callees", { skip: !hasSource }, async () => {
   const { physicsScope } = await import("#oracle/physics-scope");
   try {
     for (const scope of ["trigger", "whole"]) {

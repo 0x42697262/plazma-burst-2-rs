@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$еТOTс",
+  "rust": "disposing_atom",
+  "flash": "",
+  "script_line": 4554,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only flag set true before and false after the aio/aof writes of DisposeAtom at frame2.js:7115–7123; no reads"
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$МHlОо",
+  "rust": "stat_averange_add",
+  "flash": "stat_averange_add",
+  "script_line": 35558,
+  "flash_line": 31591,
+  "source": "manual",
+  "evidence": "frame2.js:35558 mc2.av+=mc2.$МHlОо matches MainTimeline.as:31591 this.mc2.av += this.mc2.stat_averange_add"
+}

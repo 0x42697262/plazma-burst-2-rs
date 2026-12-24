@@ -24,6 +24,11 @@ node tools/oracle/compare.ts target/phase-a target/repeat-a > target/comparison.
 For an offline install add `--from "$PB2_GAME"` to fetch_game. Only the
 559 pinned files are copied. A pre-existing game must verify. The Flash
 timeline is checked before linking. Outputs must be new directories.
+Cloudflare gives every download of `index.html` and
+`flash_export/just_sounds_and_bitmaps.html` a challenge script with a ray id
+and time of its own; fetch_game puts back the ones `build.json` keeps
+(`challenges`), and the page must then match its pinned hash.
+`sh tools/setup.sh` runs all of the setup above.
 
 ## What the full page measures
 

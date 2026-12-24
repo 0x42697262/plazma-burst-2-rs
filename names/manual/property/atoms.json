@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$рcoАО",
+  "rust": "atoms",
+  "flash": "",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: atom index list of a spatial hash cell (frame2.js:6923, 6934, 6943)"
+}

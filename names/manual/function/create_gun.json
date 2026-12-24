@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$MО1ОНA",
+  "rust": "create_gun",
+  "flash": "create_gun",
+  "script_line": 8568,
+  "flash_line": 9985,
+  "source": "manual",
+  "evidence": "guns.js:835 MovieClip(root).$MО1ОНA(this) before this.gotoAndStop(2) at the end of gun_pistol2's onmade, as flash/gun_pistol2.as:88 MovieClip(root).create_gun(this); both bodies are empty (frame2.js:8568-8572, MainTimeline.as:9985-9987)"
+}

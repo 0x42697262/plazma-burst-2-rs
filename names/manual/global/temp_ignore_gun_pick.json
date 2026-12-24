@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$1pTМc",
+  "rust": "temp_ignore_gun_pick",
+  "flash": "temp_ignore_gun_pick",
+  "script_line": 2192,
+  "flash_line": 6911,
+  "source": "manual",
+  "evidence": "the list $OOcoA and $pНОoM search at frame2.js:2195-2215 is the list IgnoreGunPickTemp and IgnoreGunPickTempCanI search at MainTimeline.as:6911-6937, this.temp_ignore_gun_pick"
+}

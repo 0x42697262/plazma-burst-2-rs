@@ -1,0 +1,4 @@
+{
+  "function_checked": "replay_bullet_logic (35 samples of the fire and fire_gl scenes, every global bitwise); V8 coverage of those two captures: 193 of 1365 lines ran, the bullet flight, wall hits and grenades (tools/oracle/function-coverage.ts frame2.js 28390 31026)",
+  "dead_candidate": "branch only: at 28495 rx is set undefined before 28525, so the dist2_d test at 28526-28527 never runs, and $сI0рp!=-2 at 28524 is always true; if(homing_speed<1) at 30243-30244 after Math.max(25,...); the empty else at 30128-30132; the door side test if(i3==3) at 29269, as i3 runs 0-3; the vehicle loops compare i4 with mp_myid instead of 0 (29628, 29671); every line translated (28390-31026) but exec_trigger $pАTIТ (actions.js:47) at 29312, where bullet_logic returns None"
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$ТА01р1",
+  "rust": "record_atom_interpolation",
+  "flash": "",
+  "script_line": 25773,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: records interpolation samples for every atom after physics (frame2.js:25773–25830)"
+}

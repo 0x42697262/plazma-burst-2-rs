@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/wave_damage.rs::global_atom_id_toplayer_local_atom_id",
+  "function_checked": "replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks)"
+}

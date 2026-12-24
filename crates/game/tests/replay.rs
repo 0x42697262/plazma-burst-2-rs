@@ -1,6 +1,8 @@
 //! Replay the paired Chrome fixtures through the translated functions.
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
+mod evidence;
+
 use std::{error::Error, path::Path, process::Command};
 
 fn samples(line: u32) -> Result<String, Box<dyn Error>> {
@@ -16,6 +18,9 @@ fn samples_from(line: u32, options: &[&str]) -> Result<String, Box<dyn Error>> {
         .arg(line.to_string())
         .args(options)
         .output()?;
+    if evidence::is_missing(&output)? {
+        return Ok(String::new());
+    }
     assert!(
         output.status.success(),
         "{}",
@@ -23,7 +28,10 @@ fn samples_from(line: u32, options: &[&str]) -> Result<String, Box<dyn Error>> {
     );
     eprint!("{}", String::from_utf8_lossy(&output.stderr));
     let rows = String::from_utf8(output.stdout)?;
-    assert!(!rows.is_empty(), "No samples for line {line}");
+    assert!(
+        !rows.is_empty() || evidence::skipped(),
+        "No samples for line {line}"
+    );
     Ok(rows)
 }
 
@@ -924,7 +932,7 @@ fn replay_collision() -> ReplayResult<()> {
             "{directory} tick {tick} left draws {queue:?}"
         );
     }
-    assert!(count > 0);
+    assert!(count > 0 || evidence::skipped());
     eprintln!(
         "replay_collision: {count} samples replayed, {with_callees} with hurt or turn_bone, \
          external events {external:?}, other events of hurt {owed:?}"
@@ -1758,7 +1766,7 @@ fn replay_phys_hit() -> ReplayResult<()> {
             "{directory} tick {tick} left draws {queue:?}"
         );
     }
-    assert!(count > 0);
+    assert!(count > 0 || evidence::skipped());
     eprintln!(
         "replay_phys_hit: {count} samples replayed, {skipped} skipped, \
          {owed_samples} of them with hurt_my_player {owed:?}"

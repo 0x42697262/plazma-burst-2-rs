@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$0ТсTо",
+  "rust": "create_point",
+  "flash": "CreatePoint",
+  "script_line": 6990,
+  "flash_line": 9528,
+  "source": "manual",
+  "evidence": "frame2.js:6990-7064 fills ax, ay, lax, lay, atox, atoy, aio, amat, arad, around, aof, ablood, aactive, atim, ainwater, ainwater_shape at the first aio===-1 slot or atotal, with the same chain loop and water loop, as MainTimeline.as:9528-9590 CreatePoint does in the same order"
+}

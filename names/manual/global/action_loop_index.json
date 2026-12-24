@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$Осрcр",
+  "rust": "action_loop_index",
+  "flash": null,
+  "script_line": 4851,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "declared at frame2.js:4851 and read nowhere else in frame2.js; actions.js:203 for($Осрcр=0;$Осрcр<playerstotal;$Осрcр++) and 947, 980: the loop index of the trigger actions that visit every character"
+}

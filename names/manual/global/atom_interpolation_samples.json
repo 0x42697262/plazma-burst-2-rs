@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$AрMсA",
+  "rust": "atom_interpolation_samples",
+  "flash": "",
+  "script_line": 4535,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: per-atom list of the last two positions with times, filled at frame2.js:25779–25802 and read at 25017–25039"
+}

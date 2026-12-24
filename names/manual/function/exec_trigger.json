@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$pАTIТ",
+  "rust": "exec_trigger",
+  "flash": "EXEC_TRIGGER",
+  "script_line": null,
+  "flash_line": 31494,
+  "source": "manual",
+  "evidence": "frame2.js:35400-35405 TRIGGER_PLAYER_INITIATOR=i; TRIGGER_PLAYER_KILLER=mc.lastshotby; $pАTIТ(mc.ondeath) matches MainTimeline.as:31490-31494 ending this.EXEC_TRIGGER(this.mc.ondeath)"
+}
