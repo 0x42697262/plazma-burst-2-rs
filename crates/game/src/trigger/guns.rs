@@ -1,10 +1,11 @@
 //! Actions that set a gun's properties: its bullets, spread, power,
-//! reload and recoil multipliers, hand reach, attachment and shot
-//! trigger. A gun that does not exist throws where its property is
-//! written.
-use crate::contact::Subject;
+//! reload and recoil multipliers, hand reach, attachment, shot trigger,
+//! firing sound and projectile scale. A gun that does not exist throws
+//! where its property is written.
+use crate::contact::{Event, Subject};
 use crate::integration::Gun;
 use crate::level_variables::{VariableValue, read_variable};
+use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::{Side, TargetValue, parse_integer, parse_number, read};
 use crate::trigger::{Action, Game, Stop};
 
@@ -22,6 +23,11 @@ const PLAIN_CLASS: f64 = 0.0;
 ///
 /// Original: literal in `$pАTIТ`, game/scripts/actions.js:1720–1720
 const HALF_TURN_DEGREES: f64 = 180.0;
+
+/// The sound name case 260 reads as no sound.
+///
+/// Original: literal in `$oАTТ`, game/scripts/actions.js:3492–3492
+const NO_SOUND: &str = "null";
 
 /// `guns[v]`.
 fn gun_mut<'world>(
@@ -215,5 +221,61 @@ pub(crate) fn set_attachment(game: &mut Game, action: Action) -> Result<(), Stop
     let second = read(game.level, action, Side::Second, 3966)?.parse_integer();
     let attachment = second.to_held_number(3966)?;
     gun_mut(game, &first, 3966)?.clip.attachment = attachment;
+    Ok(())
+}
+
+/// Case 260: gun A fires with no sound where B is the text `null`, else
+/// with the sound named B, `DefineSoundSource(B)`. A is converted and not
+/// written back. The simulation reads only whether the gun has a sound
+/// ([`crate::integration::Gun::has_sound`]); the name goes to the sound
+/// as [`TriggerEvent::GunSound`].
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3490–3507
+pub(crate) fn set_sound(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let second = read(game.level, action, Side::Second, 3492)?;
+    let is_silent = matches!(&second, TargetValue::Text(text) if text == NO_SOUND);
+    if is_silent {
+        let first = read(game.level, action, Side::First, 3494)?.parse_integer();
+        gun_mut(game, &first, 3494)?.has_sound = false;
+        game.events.push(Event::Trigger(TriggerEvent::GunSound(
+            first.to_number(),
+            None,
+        )));
+    } else {
+        let first = read(game.level, action, Side::First, 3504)?.parse_integer();
+        gun_mut(game, &first, 3504)?;
+        let name = second.to_text().ok_or(Stop::Untranslated(3504))?;
+        gun_mut(game, &first, 3504)?.has_sound = true;
+        game.events.push(Event::Trigger(TriggerEvent::GunSound(
+            first.to_number(),
+            Some(name),
+        )));
+    }
+    Ok(())
+}
+
+/// Case 301: gun A's projectiles are drawn `parseFloat(B)` times as
+/// large. A is converted and not written back.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3944–3948
+pub(crate) fn set_projectile_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = read(game.level, action, Side::First, 3946)?.parse_integer();
+    let scale = read(game.level, action, Side::Second, 3946)?.parse_float();
+    gun_mut(game, &first, 3946)?.projectile_scale = scale;
+    Ok(())
+}
+
+/// Case 302: gun A's projectiles are drawn `parseFloat` of variable B
+/// times as large.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3949–3953
+pub(crate) fn set_projectile_scale_from_variable(
+    game: &mut Game,
+    action: Action,
+) -> Result<(), Stop> {
+    let first = read(game.level, action, Side::First, 3951)?.parse_integer();
+    let name = read(game.level, action, Side::Second, 3951)?;
+    let scale = variable(game, &name, 3951)?.parse_float();
+    gun_mut(game, &first, 3951)?.projectile_scale = scale;
     Ok(())
 }

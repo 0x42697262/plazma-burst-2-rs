@@ -69,4 +69,13 @@ pub enum TriggerEvent {
     /// spritesheets.js:435–455): the cached occlusion radius of the clip,
     /// its parents and its children is cleared.
     DecorShapes(f64),
+    /// `guns[index].sou` becomes `null` (`None`) or
+    /// `DefineSoundSource(name)` (actions.js:3494, 3504): the sound this
+    /// gun plays when it fires, which the simulation reads only as
+    /// [`crate::integration::Gun::has_sound`].
+    GunSound(f64, Option<String>),
+    /// `$ММ.Event(RELIABLE_RESSURECT, x, y, health)` (actions.js:1603):
+    /// the local player, dead before case 59 gave it health, tells the
+    /// match it is back at this position with this health; network only.
+    SendResurrect(f64, f64, f64),
 }

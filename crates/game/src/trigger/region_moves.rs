@@ -70,6 +70,24 @@ pub(crate) fn center_on_character(game: &mut Game, action: Action) -> Result<(),
     Ok(())
 }
 
+/// Case 259: region A's middle goes to where character B aims, which
+/// the global `action_loop_index` holds.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3479–3488
+pub(crate) fn center_on_character_aim(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 3480)?;
+    let second = parse_integer(game.level, action, Side::Second, 3481)?;
+    game.state.action_loop_index = second.to_held_number(3483)?;
+    region_mut(game, &first, 3485)?;
+    let horizontal = looped_point(game, Point::AimHorizontal, 3485)?;
+    let (width, _) = region_size(game, &first, 3485)?;
+    region_mut(game, &first, 3485)?.position_horizontal = horizontal - width / 2.0;
+    let vertical = looped_point(game, Point::AimVertical, 3486)?;
+    let (_, height) = region_size(game, &first, 3486)?;
+    region_mut(game, &first, 3486)?.position_vertical = vertical - height / 2.0;
+    Ok(())
+}
+
 /// Case 83: region A moves B to the right.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:2083–2088

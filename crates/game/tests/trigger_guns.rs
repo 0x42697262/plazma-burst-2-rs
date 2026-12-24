@@ -1,0 +1,87 @@
+//! The gun actions of the trigger runner (game/scripts/actions.js) on
+//! hand-built triggers, for the throws no authored map reaches: a gun or
+//! region that does not exist. The rest is replayed from the `gun_moves`
+//! test map (maps/test/README.md).
+use pb2_game::atom::World;
+use pb2_game::contact::{Event, Events, State};
+use pb2_game::main_timeline::FrameLabel;
+use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
+use pb2_game::region::{Trigger, UseTarget};
+use pb2_game::trigger::events::TriggerEvent;
+use pb2_game::trigger::{Clock, Game, exec_trigger};
+
+/// `performance.now()` reads given to one run.
+const STANDING_READS: usize = 64;
+
+/// Run a trigger of one action `(type, A, B)` in a level with no gun and
+/// no region; the line its action threw at, if it threw.
+fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<u32> {
+    let mut state = State {
+        main_timeline_frame: FrameLabel::Gaming.frame(),
+        performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
+        ..State::default()
+    };
+    let mut world = World {
+        triggers: vec![Some(Trigger {
+            enabledd: true,
+            maxcalls: -1.0,
+        })],
+        ..World::default()
+    };
+    let mut level = Level {
+        triggers: vec![TriggerRecord {
+            actions_total: 1.0,
+            actions_type: vec![kind],
+            actions_target_a: vec![first],
+            actions_target_b: vec![second],
+            uid: MapText::Text("#t".to_owned()),
+            ..TriggerRecord::default()
+        }],
+        ..Level::default()
+    };
+    let mut events = Events::default();
+    let ran = exec_trigger(
+        &mut Game {
+            state: &mut state,
+            world: &mut world,
+            level: &mut level,
+            events: &mut events,
+            clock: Clock(&|| 0.0),
+        },
+        &UseTarget::Index(0.0),
+    );
+    assert_eq!(ran, Some(true));
+    events.0.iter().find_map(|event| match event {
+        Event::Trigger(TriggerEvent::ActionError(_, _, line)) => Some(*line),
+        _ => None,
+    })
+}
+
+/// A missing gun throws where its first property is read or written:
+/// `picken_by` in case 15, `wep` in case 78, `sou` in case 260 on either
+/// branch, `projectile_scale` in cases 301 and 302.
+#[test]
+fn missing_guns_throw() {
+    let gun = ActionTarget::Decoded(UseTarget::Index(2.0));
+    let region = ActionTarget::Decoded(UseTarget::Index(0.0));
+    let silent = ActionTarget::Text(MapText::Text("null".to_owned()));
+    let sound = ActionTarget::Text(MapText::Text("sfx".to_owned()));
+    let undefined = ActionTarget::Text(MapText::Undefined);
+    assert_eq!(thrown_line(15.0, gun.clone(), region.clone()), Some(578));
+    assert_eq!(thrown_line(78.0, gun.clone(), region), Some(2024));
+    assert_eq!(thrown_line(260.0, gun.clone(), silent), Some(3494));
+    assert_eq!(thrown_line(260.0, gun.clone(), sound), Some(3504));
+    assert_eq!(
+        thrown_line(301.0, gun.clone(), undefined.clone()),
+        Some(3946)
+    );
+    assert_eq!(thrown_line(302.0, gun, undefined), Some(3951));
+}
+
+/// A missing region throws in case 259 where its position is written.
+#[test]
+fn missing_regions_throw() {
+    let region = ActionTarget::Decoded(UseTarget::Index(1.0));
+    let character = ActionTarget::Decoded(UseTarget::Index(0.0));
+    assert_eq!(thrown_line(259.0, region, character), Some(3485));
+}

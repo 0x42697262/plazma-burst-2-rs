@@ -54,6 +54,8 @@ export const maps = [
   "models",
   "properties",
   "positions",
+  "gun_moves",
+  "revive",
 ];
 
 /**

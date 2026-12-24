@@ -416,6 +416,28 @@ fn dump_element<Item>(
     Value::Object(fields)
 }
 
+/// A gun's `sou` after the frame: `null` where it has no sound; where it
+/// has one but the frame began with none, the `DefineSoundSource` object
+/// a trigger gave it (flash.js:87–118), as the sampler records it: its
+/// `play` method and its `custom_volume` 1; else as recorded before.
+fn dump_gun_sound(has_sound: bool, element: &mut Value) {
+    let Some(fields) = element.as_object_mut() else {
+        return;
+    };
+    let was_sounding = fields
+        .get("sou")
+        .is_some_and(|sound| !sound.is_null() && !is_undefined(sound));
+    if has_sound == was_sounding {
+        return;
+    }
+    let sound = if has_sound {
+        json!({"play": ["function"], "custom_volume": crate::whole_frame::values::hex(1.0)})
+    } else {
+        Value::Null
+    };
+    fields.insert(String::from("sou"), sound);
+}
+
 /// A list of objects loaded element by element.
 pub(crate) fn load_elements<Item: Default>(
     value: &Value,
@@ -918,6 +940,87 @@ fn load_psi(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
     Ok(())
 }
 
+/// `$ММ.$pTcHМ`, no gun in a weapon slot and no owner slot
+/// (game/scripts/libs/flash.js:251).
+const NO_GUN: f64 = -1.0;
+
+/// The property of weapon slot `position` of a character, `_slot0` to
+/// `_slot9` (frame2.js:7476).
+fn weapon_slot_key(position: usize) -> String {
+    format!("_slot{position}")
+}
+
+/// The weapon slots a character owns guns in, where the sample records
+/// them (the trigger runner's samples since target/custom-trigger8):
+/// `-1` is no gun.
+fn load_weapon_slots(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
+    for (position, kept) in character.weapon_slots.iter_mut().enumerate() {
+        let Some(value) = recorded.get(weapon_slot_key(position)) else {
+            continue;
+        };
+        *kept = slot_gun(number(value)?);
+    }
+    Ok(())
+}
+
+/// The gun a weapon slot holds: `None` for `-1`.
+fn slot_gun(idd: f64) -> Option<f64> {
+    if idd == NO_GUN {
+        None
+    } else {
+        Some(idd)
+    }
+}
+
+/// The dumped characters with their weapon slots, where recorded.
+fn with_weapon_slots(mut dumped: Value, characters: &[Player]) -> Value {
+    let Some(elements) = dumped.as_array_mut() else {
+        return dumped;
+    };
+    for (element, character) in elements.iter_mut().zip(characters) {
+        let Some(fields) = element.as_object_mut() else {
+            continue;
+        };
+        for (position, kept) in character.weapon_slots.iter().enumerate() {
+            let key = weapon_slot_key(position);
+            if fields.contains_key(&key) {
+                let idd = kept.unwrap_or(NO_GUN);
+                fields.insert(key, hex(idd));
+            }
+        }
+    }
+    dumped
+}
+
+/// The owner and owner slot of each gun's `picken_by` setter, locals of
+/// its closure (frame2.js:8859–8861) that no sample records: the
+/// character whose weapon slot holds the gun's `idd`, as the setter
+/// alone writes a gun's `idd` there and clears it when the owner is
+/// cleared (frame2.js:8884–8926). Samples without the weapon slots keep
+/// no owner.
+pub(crate) fn settle_gun_owners(world: &mut pb2_game::atom::World) {
+    for gun in &mut world.guns {
+        let found = world
+            .mens
+            .iter()
+            .enumerate()
+            .find_map(|(character, player)| {
+                player
+                    .weapon_slots
+                    .iter()
+                    .position(|kept| *kept == Some(gun.idd))
+                    .map(|position| (character, position))
+            });
+        if let Some((character, position)) = found {
+            gun.clip.owner = Some(character);
+            gun.clip.owner_slot = f64::from(u32::try_from(position).unwrap_or_default());
+        } else {
+            gun.clip.owner = None;
+            gun.clip.owner_slot = NO_GUN;
+        }
+    }
+}
+
 /// The dumped characters with their psi blades' visibility.
 fn with_psi(mut dumped: Value, characters: &[Player]) -> Value {
     let Some(elements) = dumped.as_array_mut() else {
@@ -933,16 +1036,47 @@ fn with_psi(mut dumped: Value, characters: &[Player]) -> Value {
                 .iter()
                 .try_fold(&mut *element, |found, key| found.get_mut(*key))
                 .and_then(Value::as_object_mut);
-            if let Some(clip) = clip {
-                clip.insert("visible".to_owned(), json!(shown));
-                if clip.contains_key("_visible") {
-                    clip.insert("_visible".to_owned(), json!(shown));
-                }
-            }
+            show_clip(clip, shown);
+        }
+        let [first_part, second_part] = PART_PSI_POSITIONS;
+        for ((lower, blade), shown) in [
+            (first_part, character.arm1_psi_visible),
+            (second_part, character.arm2_psi_visible),
+        ] {
+            let parts = element.get_mut(SKIN_PARTS).and_then(Value::as_array_mut);
+            let Some(parts) = parts else {
+                continue;
+            };
+            let child = parts
+                .get_mut(lower)
+                .and_then(|part| part.get_mut("psi"))
+                .and_then(Value::as_object_mut);
+            show_clip(child, shown);
+            show_clip(parts.get_mut(blade).and_then(Value::as_object_mut), shown);
         }
     }
     dumped
 }
+
+/// A recorded clip's `visible`, and `_visible` behind it where recorded.
+fn show_clip(clip: Option<&mut Map<String, Value>>, shown: bool) {
+    if let Some(clip) = clip {
+        clip.insert("visible".to_owned(), json!(shown));
+        if clip.contains_key("_visible") {
+            clip.insert("_visible".to_owned(), json!(shown));
+        }
+    }
+}
+
+/// The list of a character's skin parts, `$еТMТН`.
+const SKIN_PARTS: &str = "$еТMТН";
+
+/// The psi blades of [`PSI_PATHS`] as the skin parts list records them
+/// again, in the order the character's clip pushes its parts
+/// (spritesheets.js:1521–1564, `$M1Аeee` at 1329): the position of the
+/// arm's `lower` clip, whose child `psi` is the blade, and of the blade;
+/// arm2's parts come first (1 and 2), arm1's last (14 and 15).
+const PART_PSI_POSITIONS: [(usize, usize); 2] = [(14, 15), (1, 2)];
 
 /// Load a global that is a list of objects or a clip this crate keeps;
 /// `false` for any other.
@@ -958,6 +1092,7 @@ pub(crate) fn load_object_global(
             world.mens = load_elements(value, player_slot)?;
             for (character, recorded) in world.mens.iter_mut().zip(value.as_array().ok_or("mens")?)
             {
+                load_weapon_slots(character, recorded)?;
                 load_psi(character, recorded)?;
                 load_voice(character, recorded)?;
                 load_models(character, recorded)?;
@@ -1196,26 +1331,31 @@ pub(crate) fn dump_object_global(
 ) -> ReplayResult<Option<Value>> {
     let world = &mut game.world;
     Ok(Some(match key {
-        "mens" => with_voices(
-            with_models(
-                with_psi(
-                    with_records(
-                        dump_elements(&mut world.mens, before, after, player_slot)?,
-                        &game.level.characters,
-                    )?,
+        "mens" => with_weapon_slots(
+            with_voices(
+                with_models(
+                    with_psi(
+                        with_records(
+                            dump_elements(&mut world.mens, before, after, player_slot)?,
+                            &game.level.characters,
+                        )?,
+                        &world.mens,
+                    ),
                     &world.mens,
                 ),
                 &world.mens,
-            ),
+                after,
+            )?,
             &world.mens,
-            after,
-        )?,
+        ),
         "guns" => {
             let mut dumped = dump_elements(&mut world.guns, before, after, gun_slot)?;
             if let Some(elements) = dumped.as_array_mut() {
                 for (gun, element) in world.guns.iter().zip(elements.iter_mut()) {
                     if gun.is_plain_object {
                         *element = json!({"io": gun.io});
+                    } else {
+                        dump_gun_sound(gun.has_sound, element);
                     }
                 }
             }

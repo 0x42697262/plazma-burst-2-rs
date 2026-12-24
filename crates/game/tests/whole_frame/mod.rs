@@ -95,6 +95,7 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
     if !errors.is_empty() {
         return Err(errors.join("\n    ").into());
     }
+    crate::whole_frame::objects::settle_gun_owners(&mut game.world);
     crate::whole_frame::screens::settle_frame_change(&mut game.state);
     Ok(kept)
 }

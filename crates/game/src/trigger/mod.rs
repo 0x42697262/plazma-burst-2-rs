@@ -33,6 +33,7 @@ mod case_lines;
 mod characters;
 mod decors;
 mod doors;
+mod gun_moves;
 mod guns;
 mod level_end;
 mod messages;
@@ -40,6 +41,7 @@ mod models;
 mod pushers;
 mod region_moves;
 mod region_teleport;
+mod revive;
 mod settings;
 mod spawn;
 mod switches;
@@ -402,8 +404,10 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::variables`]); 118 to 122, 184, 185 (the same);
 /// 58, 164 to 167, 318, 319, 321, 322, 374 ([`crate::trigger::models`]);
 /// 62 to 65, 81, 170 to 173, 175, 303 to 305 ([`crate::trigger::guns`]);
-/// 80, 83, 84, 87, 323, 353 ([`crate::trigger::region_moves`]); 82, 85,
-/// 86 ([`crate::trigger::doors`]);
+/// 80, 83, 84, 87, 259, 323, 353 ([`crate::trigger::region_moves`]); 82,
+/// 85, 86 ([`crate::trigger::doors`]); 15, 78
+/// ([`crate::trigger::gun_moves`]); 260, 301, 302 (the guns' module); 59
+/// ([`crate::trigger::revive`]);
 /// 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
@@ -434,6 +438,7 @@ fn run_action(
         7 => level_end::complete_level(game, action),
         9 => messages::fail_mission(game, action),
         14 => characters::teleport(game, action),
+        15 => gun_moves::move_to_region(game, action),
         18 => doors::center_region(game, action),
         19 => switches::disable_trigger(game, action),
         20 => switches::enable_trigger(game, action),
@@ -465,10 +470,12 @@ fn run_action(
         47 => level_end::beat_game(game),
         48 => characters::scale_health(game, action),
         58 => models::set_character(game, action),
+        59 => revive::set_health_and_maximum(game, action),
         62 => guns::set_bullet_count(game, action),
         63 => guns::set_spread(game, action),
         64 => guns::set_power(game, action),
         65 => guns::make_plain(game, action),
+        78 => gun_moves::set_slot(game, action),
         80 => region_moves::center_on_character(game, action),
         81 => guns::set_shot_trigger(game, action),
         82 => doors::set_shot_trigger(game, action),
@@ -518,7 +525,11 @@ fn run_action(
         180 => variables::set_initiator(game, action),
         181 => variables::set_killer(game, action),
         184 | 185 => variables::set_character_name(game, action, case),
+        259 => region_moves::center_on_character_aim(game, action),
+        260 => guns::set_sound(game, action),
         294 => variables::copy_named_variable(game, action),
+        301 => guns::set_projectile_scale(game, action),
+        302 => guns::set_projectile_scale_from_variable(game, action),
         303 => guns::set_front_reach(game, action),
         304 => guns::set_back_reach(game, action),
         305 => guns::set_attachment(game, action),

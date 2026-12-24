@@ -88,6 +88,14 @@ const barrelCallees = [17546, 17934, 6990, 7191, 7128, 17097, 31080, 31028, 3105
 const debrisProperties = ["visible", ...[...Array(10).keys()].flatMap(piece => ["g" + piece, "b_g" + piece])];
 
 /**
+ * The weapon slots of a character, "_slot" plus the slot number 0 to 9
+ * (frame2.js:7471–7476), named only by a computed key: the gun's
+ * `picken_by` setter keeps its owner there (8884–8926), which the
+ * trigger runner's gun actions reach (actions.js:583, 2035, 2042).
+ */
+const weaponSlotProperties = [...Array(10).keys()].map(slot => "_slot" + slot);
+
+/**
  * The cursor object `myCursor` (game/scripts/ui.js:424–553) answers
  * `currentFrame`, `x` and `y` through getters: record the data behind
  * them, its frame `$1opOMН` and its clip `_sprite`.
@@ -198,7 +206,7 @@ const scopes = {
       38276: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties, ...soundTransformFields,
         "$T1c1lT", "$0AАеeA"],
       "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
-        ...debrisProperties, "atoms"],
+        ...debrisProperties, ...weaponSlotProperties, "atoms"],
     },
     follows: [],
     blocks: [],
@@ -235,7 +243,7 @@ const scopes = {
     // shared empty atom hash cell.
     extraProperties: {
       "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
-        ...debrisProperties, "atoms"],
+        ...debrisProperties, ...weaponSlotProperties, "atoms"],
     },
     // The level's variables `$ррAН` (frame2.js:10572, 14880) are named by
     // the map: every own key is read (function-samples.ts `ownKeys`).
