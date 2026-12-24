@@ -5,7 +5,7 @@
 //! is replayed from the `variables` test map (maps/test/README.md).
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, State};
-use pb2_game::level_variables::{LevelVariable, VariableValue};
+use pb2_game::level_variables::{LevelVariable, LevelVariables, VariableValue};
 use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Trigger, UseTarget};
@@ -34,7 +34,10 @@ fn run(
     let mut state = State {
         main_timeline_frame: FrameLabel::Gaming.frame(),
         performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
-        level_variables: variables,
+        level_variables: LevelVariables {
+            properties: variables,
+            ..LevelVariables::default()
+        },
         ..State::default()
     };
     let mut world = World {
@@ -69,7 +72,7 @@ fn run(
         },
         &UseTarget::Index(0.0),
     );
-    (ran, events, state.level_variables)
+    (ran, events, state.level_variables.properties)
 }
 
 /// `__proto__` takes no number or text (its setter ignores them), a name
@@ -92,11 +95,10 @@ fn inherited_names() {
     );
     assert_eq!(ran, Some(true));
     assert_eq!(
-        variables.last(),
-        Some(&LevelVariable {
-            name: "a".to_owned(),
-            value: VariableValue::Text("x".to_owned()),
-        })
+        variables
+            .last()
+            .map(|variable| (variable.name.as_str(), &variable.value)),
+        Some(("a", &VariableValue::Text("x".to_owned())))
     );
 }
 
@@ -188,6 +190,7 @@ fn a_character_not_in_the_match_is_empty() {
     assert_eq!(
         state
             .level_variables
+            .properties
             .iter()
             .map(|variable| (variable.name.as_str(), variable.value.clone()))
             .collect::<Vec<_>>(),

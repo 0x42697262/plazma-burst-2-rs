@@ -95,7 +95,7 @@ pub(crate) fn start(
     stop_address::note("L-map 1");
     stop_address::set(&mut level.stop_address, 1001.0);
     level.show_frag_messages = true;
-    state.level_variables = Vec::new();
+    state.level_variables = crate::level_variables::LevelVariables::default();
     level.dm_slots_on_spawn = Vec::new();
     level.dm_max_guns_on_spawn = 3.0;
     level.user_says_trigger = -1.0;

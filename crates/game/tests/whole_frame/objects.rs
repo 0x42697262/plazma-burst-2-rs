@@ -16,7 +16,7 @@ use pb2_game::gun_drop::IgnoredGunPick;
 use pb2_game::heal::KeptHealth;
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::InterpolationSample;
-use pb2_game::level_variables::{LevelVariable, VariableValue};
+use pb2_game::level_variables::{LevelVariables, VariableValue};
 use pb2_game::map_load::character::{CharacterRecord, CharacterValue};
 use pb2_game::var_change_cache::{CachedValue, ClipPlacement};
 use serde_json::{Map, Value, json};
@@ -1163,15 +1163,12 @@ pub(crate) fn load_object_global(
         }
         "vc_cache" => game.state.vc_cache = list(value, cached_value)?,
         "level_variables" => {
-            game.state.level_variables = object(value)?
-                .iter()
-                .map(|(name, recorded)| {
-                    Ok(LevelVariable {
-                        name: name.clone(),
-                        value: variable_value(recorded)?,
-                    })
-                })
-                .collect::<ReplayResult<_>>()?;
+            game.state.level_variables = LevelVariables::loaded(
+                object(value)?
+                    .iter()
+                    .map(|(name, recorded)| Ok((name.clone(), variable_value(recorded)?)))
+                    .collect::<ReplayResult<_>>()?,
+            );
         }
         "game.parent" => {
             game.state.game_parent = ClipPlacement {
@@ -1439,6 +1436,7 @@ pub(crate) fn dump_object_global(
         "level_variables" => Value::Object(
             game.state
                 .level_variables
+                .properties
                 .iter()
                 .map(|variable| (variable.name.clone(), variable_json(&variable.value)))
                 .collect(),

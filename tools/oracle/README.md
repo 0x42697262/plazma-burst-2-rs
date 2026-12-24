@@ -667,7 +667,12 @@ Results (target/input-script, December 23):
 | 2026-12-23_11-32-39_c0a (v2) | 931 ticks, death | 931 of 931 | none |
 
 Numbers are compared bit for bit, NaNs included: `Number(undefined)` is
-V8's `fff6fffffff6ffff` in this browser (tools/oracle/nan-bits.ts). A door's
+V8's `fff6fffffff6ffff` in this browser (tools/oracle/nan-bits.ts). V8's
+runtime writes a NaN it stores into a field kept as a double, or into an
+array of doubles, as the canonical `7ff8000000000000`, while its store
+handlers keep the bits: tools/oracle/nan-stores.ts cites the V8 sources
+and measures each store the game makes; crates/game models it for the
+level variables (`level_variables.rs`). A door's
 channel shares its transform with a `vol3d` slot; replay-values.ts gives the
 whole-frame samples that slot (`door_sound_slots`) from the sample's object
 identities.

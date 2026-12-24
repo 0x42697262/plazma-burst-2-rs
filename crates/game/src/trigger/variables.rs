@@ -68,7 +68,7 @@ pub(crate) fn set_first(
 ) -> Result<(), Stop> {
     let target = read(game.level, action, Side::First, line)?;
     let name = name_of(&target, line)?;
-    write_variable(&mut game.state.level_variables, name, value);
+    write_variable(game.state, line, name, value);
     Ok(())
 }
 
@@ -527,7 +527,7 @@ pub(crate) fn set_named_variable(
 ) -> Result<(), Stop> {
     let name = variable_of(game, &targets.0, 4300)?.to_text();
     let value = variable_of(game, &targets.1, 4300)?;
-    write_variable(&mut game.state.level_variables, name, value);
+    write_variable(game.state, 4300, name, value);
     Ok(())
 }
 

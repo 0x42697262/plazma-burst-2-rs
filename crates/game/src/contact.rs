@@ -1498,7 +1498,11 @@ pub struct State {
     /// The level's variables `level_variables` (`$ррAН`, frame2.js:14880),
     /// emptied by the map loader (10572) and read by
     /// [`crate::level_variables::set_hint`].
-    pub level_variables: Vec<crate::level_variables::LevelVariable>,
+    pub level_variables: crate::level_variables::LevelVariables,
+    /// What the trigger runner's stores into [`State::level_variables`]
+    /// have cached, which decides whether V8 keeps a NaN's bits there;
+    /// kept for the whole page.
+    pub variable_store_caches: crate::level_variables::StoreCaches,
     /// Loop variable of the weapon bar, the global `upd_weps_i`
     /// (`$НIеMe`, declared without a value at frame2.js:4114):
     /// [`crate::weapon_bar::update_weps`] and the bar's setup

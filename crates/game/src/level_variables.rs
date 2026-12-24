@@ -4,17 +4,33 @@
 //! through `replace_with_variables`, which writes each variable's value
 //! in place of its name.
 //!
+//! # NaN bits
+//! A script cannot tell NaNs apart, but the samples read every number's
+//! bits, so this module keeps what V8 keeps. V8's runtime writes a NaN
+//! that it stores into a field it keeps as a double as the canonical
+//! `7ff8000000000000`; its store handlers keep the bits
+//! (tools/oracle/nan-stores.ts cites the V8 sources and measures each
+//! case). [`write_variable`] follows the object's storage, each
+//! property's field ([`Field`]) while the object has fast properties, and
+//! what each store site has cached
+//! ([`crate::contact::State::variable_store_caches`]).
+//!
 //! # Not modeled
-//! A NaN an action stores keeps the bits it was computed with. V8 keeps
-//! them in a property whose field takes any value (`-"abc"`, `fff8…`, in
-//! a variable that held a text: `v_negtext`, target/custom-trigger3), but
-//! a field V8 keeps as a double, such as a new variable's first number,
-//! reads back as the canonical NaN `7ff8000000000000`: `1-undefined`
-//! stored in a new variable by case 153 (target/custom-trigger13,
-//! `values#1`; the same for `+`, `-`, `*` and negation in a probe of the
-//! pinned browser), where this crate keeps `fffefffffff6ffff`. Which
-//! fields are doubles follows the hidden classes' field representations,
-//! shared by every object built the same way, which no sample records.
+//! - The transitions an earlier object of the page left: the root map of
+//!   `{}` is shared by every empty object literal, so a later level that
+//!   adds the same names in the same order, or a game object that added
+//!   a name first, finds a transition whose field may already hold any
+//!   value, and a store handler may add the property and keep a NaN's
+//!   bits (a transitioning store only silences it,
+//!   src/ic/accessor-assembler.cc:1956–1962). [`write_variable`] takes
+//!   every new property as the first of its map, and every map of a new
+//!   level's object but that of `{}` as new to the store sites' caches.
+//! - A number V8 holds in a heap number though it is a small integer (a
+//!   load from a field kept as a double gives one): [`Representation::of`]
+//!   takes every small integer as a small integer.
+//! - The first action of the page, which runs before the runner has its
+//!   feedback vector: V8's generic store takes it, and a site's first
+//!   store there is no miss.
 use crate::contact::State;
 use crate::number_text::number_to_string;
 use crate::script_text::parse_float;
@@ -144,8 +160,12 @@ impl VariableValue {
 /// `Object.prototype` (a function, or the prototype itself), which no
 /// [`VariableValue`] holds.
 #[must_use]
-pub fn read_variable(variables: &[LevelVariable], name: &str) -> Option<VariableValue> {
-    if let Some(found) = variables.iter().find(|variable| variable.name == name) {
+pub fn read_variable(variables: &LevelVariables, name: &str) -> Option<VariableValue> {
+    if let Some(found) = variables
+        .properties
+        .iter()
+        .find(|variable| variable.name == name)
+    {
         return Some(found.value.clone());
     }
     if INHERITED_NAMES.contains(&name) {
@@ -154,18 +174,391 @@ pub fn read_variable(variables: &[LevelVariable], name: &str) -> Option<Variable
     Some(VariableValue::Undefined)
 }
 
-/// `level_variables[name]=value`: an own property keeps its place in the
-/// order of properties, a new one comes last; `__proto__` is left alone.
-pub fn write_variable(variables: &mut Vec<LevelVariable>, name: String, value: VariableValue) {
+/// The NaN V8's runtime writes into a field it keeps as a double, the
+/// factory's `nan_value`.
+///
+/// Original: V8 `LookupIterator::WriteDataValue`, src/objects/lookup.cc:1198–1203
+const CANONICAL_NAN: u64 = 0x7FF8_0000_0000_0000;
+
+/// `level_variables[name]=value` by the keyed store at `site`, the line of
+/// game/scripts/actions.js that stores: an own property keeps its place
+/// in the order of properties, a new one comes last; `__proto__` is left
+/// alone. A NaN keeps its bits unless V8's runtime stores it into a field
+/// it keeps as a double ([`Field::store`]): where the property is new,
+/// where the field was written once or must change its representation,
+/// or where the site's cache misses ([`StoreCaches::look_up`]). An array
+/// index names an element, which V8 keeps as any value, and a dictionary
+/// keeps any value too.
+pub fn write_variable(state: &mut State, site: u32, name: String, value: VariableValue) {
     if name == PROTOTYPE_NAME {
         return;
     }
-    if let Some(found) = variables.iter_mut().find(|variable| variable.name == name) {
-        found.value = value;
+    let is_element = array_index(&name).is_some();
+    let key = if is_element {
+        None
+    } else {
+        Some(name.clone())
+    };
+    let is_hit = state
+        .variable_store_caches
+        .look_up(site, key, state.level_variables.map);
+    let variables = &mut state.level_variables;
+    let fields = variables
+        .properties
+        .iter()
+        .filter(|variable| variable.field.is_some())
+        .count();
+    if let Some(found) = variables
+        .properties
+        .iter_mut()
+        .find(|variable| variable.name == name)
+    {
+        let Some(field) = found.field.as_mut() else {
+            found.value = value;
+            return;
+        };
+        let (held, is_deprecated) = field.store(value, is_hit);
+        found.value = held;
+        if is_deprecated {
+            variables.map = state.variable_store_caches.new_map();
+        }
         return;
     }
-    variables.push(LevelVariable { name, value });
+    if is_element {
+        variables.properties.push(LevelVariable {
+            name,
+            value,
+            field: None,
+        });
+        return;
+    }
+    if !variables.is_dictionary && too_many_fast_properties(fields) {
+        variables.is_dictionary = true;
+        variables.map = state.variable_store_caches.new_map();
+        for property in &mut variables.properties {
+            property.field = None;
+        }
+    }
+    if variables.is_dictionary {
+        variables.properties.push(LevelVariable {
+            name,
+            value,
+            field: None,
+        });
+        return;
+    }
+    let representation = Representation::of(&value);
+    let value = representation.hold(value);
+    variables.properties.push(LevelVariable {
+        name,
+        value,
+        field: Some(Field {
+            representation,
+            constness: Constness::Const,
+        }),
+    });
+    variables.map = state.variable_store_caches.new_map();
 }
+
+/// The most maps a store site's cache holds for one name.
+///
+/// Original: V8 `kMaxPolymorphicMapCount`, src/ic/ic.h
+const MOST_CACHED_MAPS: usize = 4;
+
+/// What one keyed store site of the trigger runner has cached: the name
+/// and the maps of the variables object its handlers take, or, once it
+/// saw another name or more maps, any (megamorphic: V8's generic store
+/// takes a field the object has, src/ic/keyed-store-generic.cc:939–993).
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum SiteCache {
+    /// One name (`None` for an element), up to [`MOST_CACHED_MAPS`] maps.
+    Named(Option<String>, Vec<u64>),
+    /// Any name and map.
+    Megamorphic,
+}
+
+/// The caches of the trigger runner's keyed stores into the variables,
+/// by line of game/scripts/actions.js, and the maps the variables object
+/// went through. Not an original global: V8 keeps them in the runner's
+/// feedback vector for the whole page, so a level start does not empty
+/// them. A store whose site's cache does not hold the object's map and
+/// the name runs in the runtime (tools/oracle/nan-stores.ts, `sites`:
+/// `firstRunOfSite`, `otherName` and `otherMap` give the canonical NaN,
+/// `sameNameAndMap` keeps the bits). The samples record no cache, so a
+/// replay starts each sample with none.
+///
+/// Original: V8 `IC::SetCache` and `IC::UpdatePolymorphicIC`, src/ic/ic.cc
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct StoreCaches {
+    /// The cache of each site that ran.
+    sites: alloc::collections::BTreeMap<u32, SiteCache>,
+    /// The last map number given; the map of `{}` is 0.
+    last_map: u64,
+}
+
+impl StoreCaches {
+    /// A map the variables object takes: a property added, a field
+    /// moved from small integers to doubles (the old map deprecated,
+    /// src/objects/property-details.h:141–155) or the object made a
+    /// dictionary.
+    fn new_map(&mut self) -> u64 {
+        self.last_map = self.last_map.wrapping_add(1);
+        self.last_map
+    }
+
+    /// Whether the site's cache takes a store of `key` into an object of
+    /// `map` (a handler, or the generic store), and the cache after it: a
+    /// site that misses caches the map for the name, or goes megamorphic
+    /// for another name or a fifth map.
+    fn look_up(&mut self, site: u32, key: Option<String>, map: u64) -> bool {
+        let cache = self.sites.get_mut(&site);
+        let Some(cache) = cache else {
+            self.sites
+                .insert(site, SiteCache::Named(key, Vec::from([map])));
+            return false;
+        };
+        let SiteCache::Named(cached, maps) = cache else {
+            return true;
+        };
+        if *cached != key {
+            *cache = SiteCache::Megamorphic;
+            return false;
+        }
+        if maps.contains(&map) {
+            return true;
+        }
+        if maps.len() < MOST_CACHED_MAPS {
+            maps.push(map);
+        } else {
+            *cache = SiteCache::Megamorphic;
+        }
+        false
+    }
+}
+
+/// The fields `{}` keeps in the object itself; more go to its property
+/// array.
+///
+/// Original: V8 `JSObject::kInitialGlobalObjectUnusedPropertiesCount`, src/objects/js-objects.h:970
+const IN_OBJECT_FIELDS: usize = 4;
+
+/// The fields a full property array grows by.
+///
+/// Original: V8 `JSObject::kFieldsAdded`, src/objects/js-objects.h
+const FIELDS_ADDED: usize = 3;
+
+/// The fields a keyed store may keep in the property array before the
+/// object becomes a dictionary, `--fast-properties-soft-limit`.
+///
+/// Original: V8 `v8_flags.fast_properties_soft_limit`, src/objects/map-inl.h:323–324
+const FAST_PROPERTIES_SOFT_LIMIT: usize = 12;
+
+/// A keyed store that adds a property to an object with `fields` fields
+/// makes it a dictionary: its property array is full and holds more
+/// fields than the soft limit (19 fields, tools/oracle/nan-stores.ts
+/// `fastAfter`).
+///
+/// Original: V8 `Map::TooManyFastProperties`, src/objects/map-inl.h:319–328
+fn too_many_fast_properties(fields: usize) -> bool {
+    let Some(external) = fields.checked_sub(IN_OBJECT_FIELDS) else {
+        return false;
+    };
+    let is_full = external % FIELDS_ADDED == 0;
+    let limit = FAST_PROPERTIES_SOFT_LIMIT.max(IN_OBJECT_FIELDS);
+    is_full && external > limit
+}
+
+/// How V8 keeps a field's values.
+///
+/// Original: V8 `Representation`, src/objects/property-details.h
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Representation {
+    /// Small integers only.
+    Smi,
+    /// Numbers, in a box of their own: a NaN the runtime writes there is
+    /// canonical.
+    Double,
+    /// Any value that is no small integer.
+    HeapObject,
+    /// Any value.
+    Tagged,
+}
+
+/// The largest small integer: V8 with pointer compression keeps 31 bits.
+///
+/// Original: V8 `Smi::kMaxValue` (31-bit Smis), src/objects/smi.h
+const SMI_MAXIMUM: f64 = 1_073_741_823.0;
+
+/// The smallest small integer.
+///
+/// Original: V8 `Smi::kMinValue` (31-bit Smis), src/objects/smi.h
+const SMI_MINIMUM: f64 = -1_073_741_824.0;
+
+impl Representation {
+    /// The representation a field takes for its first value: a small
+    /// integer is a Smi, any other number a heap number kept as a double,
+    /// a text or `undefined` a heap object.
+    ///
+    /// Original: V8 `Object::OptimalRepresentation`, src/objects/objects-inl.h:678–699
+    #[must_use]
+    pub fn of(value: &VariableValue) -> Self {
+        match value {
+            VariableValue::Number(number) if is_small_integer(*number) => Self::Smi,
+            VariableValue::Number(_) => Self::Double,
+            VariableValue::Undefined | VariableValue::Text(_) => Self::HeapObject,
+        }
+    }
+
+    /// The representation after the field takes `value`: the same where
+    /// it holds the value (`FitsRepresentation`, a double field holding
+    /// any number), else the more general one.
+    ///
+    /// Original: V8 `Object::FitsRepresentation`, src/objects/objects-inl.h:718–731,
+    /// and `Representation::generalize`, src/objects/property-details.h
+    fn generalize(self, value: &VariableValue) -> Self {
+        let needed = Self::of(value);
+        match (self, needed) {
+            (Self::Smi, Self::Smi) => Self::Smi,
+            (Self::Smi | Self::Double, Self::Double) | (Self::Double, Self::Smi) => Self::Double,
+            (Self::HeapObject, Self::HeapObject | Self::Double) => Self::HeapObject,
+            (Self::Smi | Self::Double, Self::HeapObject | Self::Tagged)
+            | (Self::HeapObject, Self::Smi | Self::Tagged)
+            | (Self::Tagged, Self::Smi | Self::Double | Self::HeapObject | Self::Tagged) => {
+                Self::Tagged
+            }
+        }
+    }
+
+    /// The value as V8's runtime writes it into a field of this
+    /// representation: a NaN in a double field is the canonical one.
+    fn hold(self, value: VariableValue) -> VariableValue {
+        let is_nan = matches!(value, VariableValue::Number(number) if number.is_nan());
+        if self == Self::Double && is_nan {
+            return VariableValue::Number(f64::from_bits(CANONICAL_NAN));
+        }
+        value
+    }
+}
+
+/// The number is a small integer: whole, not `-0`, within 31 bits.
+#[expect(clippy::float_cmp, reason = "V8 compares the value exactly")]
+fn is_small_integer(number: f64) -> bool {
+    let is_whole = f64::from(pb2_js_number::to_int32(number)) == number;
+    let is_negative_zero = number == 0.0 && number.is_sign_negative();
+    is_whole && !is_negative_zero && (SMI_MINIMUM..=SMI_MAXIMUM).contains(&number)
+}
+
+/// Whether a field was written only by the store that added it.
+///
+/// Original: V8 `PropertyConstness`, src/objects/property-details.h
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Constness {
+    /// Written once: every handler leaves the next store to the runtime
+    /// (src/ic/accessor-assembler.cc:1964, 2028, 2037).
+    Const,
+    /// Written more than once.
+    Mutable,
+}
+
+/// The field V8 keeps a property of the variables object in while the
+/// object has fast properties.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Field {
+    /// What the field holds.
+    pub representation: Representation,
+    /// Whether it was written once.
+    pub constness: Constness,
+}
+
+impl Field {
+    /// The field as a store whose history is unknown leaves it: the
+    /// representation of its value, written more than once. The samples
+    /// record no field, so the replays load each property so.
+    #[must_use]
+    pub fn loaded(value: &VariableValue) -> Self {
+        Self {
+            representation: Representation::of(value),
+            constness: Constness::Mutable,
+        }
+    }
+
+    /// Store `value` into the field: what it holds, and whether the
+    /// object takes a new map (small integers become doubles). The store
+    /// runs in V8's runtime where the site's cache missed (`is_hit`
+    /// false), where the field was written once (every handler leaves a
+    /// constant field to the runtime) or where its representation must
+    /// change; the runtime writes a NaN into a double field as the
+    /// canonical one. Any store leaves the field mutable
+    /// (`LookupIterator::CanStayConst`, src/objects/lookup.cc:1043–1071).
+    ///
+    /// Original: V8 `LookupIterator::PrepareForDataProperty` and
+    /// `WriteDataValue`, src/objects/lookup.cc:476–489 and 1182–1207
+    fn store(&mut self, value: VariableValue, is_hit: bool) -> (VariableValue, bool) {
+        let representation = self.representation.generalize(&value);
+        let is_deprecated =
+            self.representation == Representation::Smi && representation == Representation::Double;
+        let is_runtime =
+            !is_hit || self.constness == Constness::Const || representation != self.representation;
+        self.representation = representation;
+        self.constness = Constness::Mutable;
+        if is_runtime {
+            return (representation.hold(value), is_deprecated);
+        }
+        (value, is_deprecated)
+    }
+}
+
+/// The level's variables `$ррAН` and how V8 keeps them: an object made by
+/// `{}` at each level start (frame2.js:10572), with fast properties until
+/// a keyed store adds its 20th.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct LevelVariables {
+    /// The own properties, in the order they were added.
+    pub properties: Vec<LevelVariable>,
+    /// The object keeps its properties in a dictionary, which keeps any
+    /// value as it is.
+    pub is_dictionary: bool,
+    /// The number of the object's map ([`StoreCaches`]); 0, the map of
+    /// `{}`, for a new object.
+    pub map: u64,
+}
+
+impl LevelVariables {
+    /// The variables as a sample records them: each property's field
+    /// [`Field::loaded`], an array index an element, and a dictionary from
+    /// the 20th property on (properties are never deleted).
+    #[must_use]
+    pub fn loaded(properties: Vec<(String, VariableValue)>) -> Self {
+        let fields = properties
+            .iter()
+            .filter(|(name, _)| array_index(name).is_none())
+            .count();
+        let is_dictionary = fields > MOST_FAST_FIELDS;
+        let properties = properties
+            .into_iter()
+            .map(|(name, value)| {
+                let is_field = !is_dictionary && array_index(&name).is_none();
+                let field = if is_field {
+                    Some(Field::loaded(&value))
+                } else {
+                    None
+                };
+                LevelVariable { name, value, field }
+            })
+            .collect();
+        Self {
+            properties,
+            is_dictionary,
+            map: 0,
+        }
+    }
+}
+
+/// The most fields the object keeps before a keyed store makes it a
+/// dictionary ([`too_many_fast_properties`]).
+///
+/// Original: V8 `Map::TooManyFastProperties`, src/objects/map-inl.h:319–328
+const MOST_FAST_FIELDS: usize = 19;
 
 /// One property of `level_variables`, in the order it was added.
 #[derive(Debug, Clone, PartialEq)]
@@ -174,6 +567,9 @@ pub struct LevelVariable {
     pub name: String,
     /// The property value.
     pub value: VariableValue,
+    /// The field V8 keeps it in; `None` for an element (an array index
+    /// name) or a property of a dictionary, which keep any value.
+    pub field: Option<Field>,
 }
 
 /// Largest array index plus one, `2^32-1`: a property name that is the
@@ -198,7 +594,8 @@ fn array_index(name: &str) -> Option<u64> {
 /// The variables in the order `for(var key in level_variables)` visits
 /// them: array indices ascending, then the other names in the order they
 /// were added (ECMA-262 `OrdinaryOwnPropertyKeys`).
-fn enumeration_order(variables: &[LevelVariable]) -> Vec<&LevelVariable> {
+fn enumeration_order(variables: &LevelVariables) -> Vec<&LevelVariable> {
+    let variables = &variables.properties;
     let mut indexed: Vec<(u64, &LevelVariable)> = variables
         .iter()
         .filter_map(|variable| array_index(&variable.name).map(|index| (index, variable)))
@@ -254,7 +651,7 @@ fn split_join(text: &str, separator: &str, replacement: &str) -> String {
 /// listed twice; the second replacement finds nothing left to replace
 /// unless a value holds the name.
 #[must_use]
-pub fn replace_with_variables(variables: &[LevelVariable], text: &str) -> String {
+pub fn replace_with_variables(variables: &LevelVariables, text: &str) -> String {
     let mut text = String::from(text);
     let mut found: Vec<&LevelVariable> = Vec::new();
     for variable in enumeration_order(variables) {

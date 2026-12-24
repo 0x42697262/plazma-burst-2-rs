@@ -37,11 +37,7 @@ pub(crate) fn append_variable(game: &mut Game, action: Action) -> Result<(), Sto
     let added = variable(game, &other_name, 2596)?;
     let mut joined = current.to_text();
     joined.push_str(&added.to_text());
-    crate::level_variables::write_variable(
-        &mut game.state.level_variables,
-        key_name,
-        VariableValue::Text(joined),
-    );
+    crate::level_variables::write_variable(game.state, 2596, key_name, VariableValue::Text(joined));
     Ok(())
 }
 
@@ -118,10 +114,6 @@ pub(crate) fn set_clock(
 ) -> Result<(), Stop> {
     let name = name_of(&targets.0, 4371)?;
     let now = (game.clock.0)();
-    crate::level_variables::write_variable(
-        &mut game.state.level_variables,
-        name,
-        VariableValue::Number(now),
-    );
+    crate::level_variables::write_variable(game.state, 4371, name, VariableValue::Number(now));
     Ok(())
 }

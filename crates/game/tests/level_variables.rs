@@ -6,20 +6,23 @@
 #![cfg(feature = "physics")]
 
 use pb2_game::contact::State;
-use pb2_game::level_variables::{LevelVariable, VariableValue, replace_with_variables, set_hint};
+use pb2_game::level_variables::{
+    LevelVariables, VariableValue, read_variable, replace_with_variables, set_hint, write_variable,
+};
 
-fn variable(name: &str, value: VariableValue) -> LevelVariable {
-    LevelVariable {
-        name: name.to_owned(),
-        value,
-    }
+fn variable(name: &str, value: VariableValue) -> (String, VariableValue) {
+    (name.to_owned(), value)
+}
+
+fn variables<const COUNT: usize>(listed: [(String, VariableValue); COUNT]) -> LevelVariables {
+    LevelVariables::loaded(Vec::from(listed))
 }
 
 /// With no variables the text is kept.
 #[test]
 fn no_variables_keep_the_text() {
     assert_eq!(
-        replace_with_variables(&[], "Try not to kill yourself."),
+        replace_with_variables(&LevelVariables::default(), "Try not to kill yourself."),
         "Try not to kill yourself."
     );
 }
@@ -28,10 +31,10 @@ fn no_variables_keep_the_text() {
 /// number is written as `String(number)` gives it.
 #[test]
 fn longer_names_go_first() {
-    let variables = [
+    let variables = variables([
         variable("_a", VariableValue::Text("short".to_owned())),
         variable("_ab", VariableValue::Number(1.5)),
-    ];
+    ]);
     assert_eq!(
         replace_with_variables(&variables, "x _ab _a"),
         "x 1.5 short"
@@ -42,11 +45,11 @@ fn longer_names_go_first() {
 /// "2" though added before it, and "1" (shorter) last of the three.
 #[test]
 fn array_indices_are_visited_first() {
-    let variables = [
+    let variables = variables([
         variable("10", VariableValue::Text("ten".to_owned())),
         variable("2", VariableValue::Text("two".to_owned())),
         variable("1", VariableValue::Text("one".to_owned())),
-    ];
+    ]);
     assert_eq!(replace_with_variables(&variables, "10 2 1"), "ten two one");
 }
 
@@ -55,7 +58,7 @@ fn array_indices_are_visited_first() {
 /// for `$рITАM({"":"-"}, "abc")` run in Node.
 #[test]
 fn an_empty_name_joins_between_characters_twice() {
-    let variables = [variable("", VariableValue::Text("-".to_owned()))];
+    let variables = variables([variable("", VariableValue::Text("-".to_owned()))]);
     assert_eq!(replace_with_variables(&variables, "abc"), "a---b---c");
 }
 
@@ -63,9 +66,115 @@ fn an_empty_name_joins_between_characters_twice() {
 #[test]
 fn set_hint_writes_current_hint() {
     let mut state = State {
-        level_variables: vec![variable("_n", VariableValue::Number(3.0))],
+        level_variables: variables([variable("_n", VariableValue::Number(3.0))]),
         ..State::default()
     };
     set_hint(&mut state, "Wave _n");
     assert_eq!(state.hint.current_hint, "Wave 3");
+}
+
+/// `1-undefined`, the NaN V8 computes (tools/oracle/nan-bits.ts).
+const COMPUTED_NAN: u64 = 0xFFFE_FFFF_FFF6_FFFF;
+
+/// The NaN V8's runtime writes into a double field.
+const CANONICAL_NAN: u64 = 0x7FF8_0000_0000_0000;
+
+fn computed_nan() -> VariableValue {
+    VariableValue::Number(f64::from_bits(COMPUTED_NAN))
+}
+
+fn bits_of(state: &State, name: &str) -> Option<u64> {
+    match read_variable(&state.level_variables, name) {
+        Some(VariableValue::Number(number)) => Some(number.to_bits()),
+        _ => None,
+    }
+}
+
+/// A NaN that adds a property, overwrites a field written once or a small
+/// integer field reads back canonical; in a text field, an element or a
+/// dictionary it keeps its bits (tools/oracle/nan-stores.ts).
+#[test]
+fn the_runtime_writes_a_canonical_nan_into_a_double_field() {
+    let mut state = State::default();
+    write_variable(&mut state, 1, "added".to_owned(), computed_nan());
+    assert_eq!(bits_of(&state, "added"), Some(CANONICAL_NAN));
+    write_variable(
+        &mut state,
+        2,
+        "constant".to_owned(),
+        VariableValue::Number(1.5),
+    );
+    write_variable(&mut state, 2, "constant".to_owned(), computed_nan());
+    assert_eq!(bits_of(&state, "constant"), Some(CANONICAL_NAN));
+    write_variable(
+        &mut state,
+        3,
+        "small".to_owned(),
+        VariableValue::Number(1.0),
+    );
+    write_variable(&mut state, 3, "small".to_owned(), computed_nan());
+    assert_eq!(bits_of(&state, "small"), Some(CANONICAL_NAN));
+    write_variable(
+        &mut state,
+        4,
+        "text".to_owned(),
+        VariableValue::Text("abc".to_owned()),
+    );
+    write_variable(&mut state, 4, "text".to_owned(), computed_nan());
+    assert_eq!(bits_of(&state, "text"), Some(COMPUTED_NAN));
+    write_variable(&mut state, 5, "5".to_owned(), computed_nan());
+    assert_eq!(bits_of(&state, "5"), Some(COMPUTED_NAN));
+}
+
+/// A field written twice keeps a NaN's bits where the site's cache holds
+/// the object's map and the name, and where the site is megamorphic; a
+/// site that runs for the first time or has another name cached misses.
+#[test]
+fn a_mutable_double_field_follows_the_store_site_cache() {
+    let mut state = State::default();
+    write_variable(
+        &mut state,
+        1,
+        "field".to_owned(),
+        VariableValue::Number(1.5),
+    );
+    write_variable(
+        &mut state,
+        1,
+        "field".to_owned(),
+        VariableValue::Number(2.5),
+    );
+    write_variable(&mut state, 1, "field".to_owned(), computed_nan());
+    assert_eq!(bits_of(&state, "field"), Some(COMPUTED_NAN));
+    write_variable(&mut state, 2, "field".to_owned(), computed_nan());
+    assert_eq!(bits_of(&state, "field"), Some(CANONICAL_NAN));
+    write_variable(
+        &mut state,
+        3,
+        "other".to_owned(),
+        VariableValue::Number(1.0),
+    );
+    write_variable(&mut state, 3, "field".to_owned(), computed_nan());
+    assert_eq!(bits_of(&state, "field"), Some(CANONICAL_NAN));
+    write_variable(&mut state, 3, "field".to_owned(), computed_nan());
+    assert_eq!(bits_of(&state, "field"), Some(COMPUTED_NAN));
+}
+
+/// The 20th property a keyed store adds makes the object a dictionary,
+/// which keeps a NaN's bits.
+#[test]
+fn the_twentieth_property_makes_a_dictionary() {
+    let mut state = State::default();
+    for index in 0..19 {
+        write_variable(
+            &mut state,
+            1,
+            format!("p{index}"),
+            VariableValue::Number(0.5),
+        );
+    }
+    assert!(!state.level_variables.is_dictionary);
+    write_variable(&mut state, 1, "p19".to_owned(), computed_nan());
+    assert!(state.level_variables.is_dictionary);
+    assert_eq!(bits_of(&state, "p19"), Some(COMPUTED_NAN));
 }
