@@ -214,6 +214,20 @@ pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result
     scale(game, index, number, 3277)
 }
 
+/// Case 253: decoration A turns to `parseFloat(B)` degrees, then its
+/// `on_move` runs. Neither target is written back; a decoration that does
+/// not exist throws at the turn.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3399–3408
+pub(crate) fn set_turn(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, 3401)?
+        .parse_integer()
+        .to_number();
+    let turn = read(game.level, action, Side::Second, 3403)?.parse_float();
+    decor_mut(game, index, 3403)?.rotation = turn;
+    run_on_move(game, index, 3405)
+}
+
 /// `mc.alpha=value; mc.visible=mc.alpha<=0?false:true`, then its
 /// `on_move`.
 fn fade(game: &mut Game, index: f64, value: f64, line: u32) -> Result<(), Stop> {

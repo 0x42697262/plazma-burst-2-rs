@@ -343,10 +343,11 @@ pub enum Event {
     /// Sound, horizontal position and vertical position.
     PlaySound(Sound, f64, f64),
     /// A sound at this position whose ear volumes `play_sound` set and
-    /// then threw on, as they are not finite
-    /// ([`crate::positioned_sound::play_sound_throws`]): the channel does
-    /// not move on.
-    SoundThrew(Sound, f64, f64),
+    /// then threw on, as they are not finite or the library has no such
+    /// sound ([`crate::positioned_sound::play_sound_throws`],
+    /// [`crate::positioned_sound::play_named_sound_throws`]): the channel
+    /// does not move on.
+    SoundThrew(f64, f64),
     /// A call of the trigger runner (game/scripts/actions.js).
     Trigger(crate::trigger::events::TriggerEvent),
     /// A hit of `hurt_my_player` (frame2.js:15584–15649): horizontal and

@@ -47,6 +47,7 @@ mod region_teleport;
 mod revive;
 mod settings;
 mod sight;
+mod sounds;
 mod spawn;
 mod switches;
 mod target;
@@ -422,8 +423,11 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::region_teleport`]); 149 to 151, 349, 350, 352 and
 /// 354 ([`crate::trigger::variable_arrays`]); 10 and 141
 /// ([`crate::trigger::character_hits`]); 51 (the settings' module); 95
-/// and 96 ([`crate::trigger::sight`]); 168 (the models' module);
-/// 8, 17, the conversions alone.
+/// and 96 ([`crate::trigger::sight`]); 168 (the models' module); 75
+/// (the settings' module); 94 (the characters' module); 221 (the
+/// characters' looks); 253 (the decorations' looks); 272 (the models'
+/// module); 284 ([`crate::trigger::sounds`]); 559 (the region teleports'
+/// module); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
 /// two targets as they were before the `switch` (actions.js:126–127),
@@ -496,6 +500,7 @@ fn run_action(
         65 => guns::make_plain(game, action),
         70 | 279 => region_teleport::move_initiator(game, action, kind),
         71 => character_looks::color_surface_link(game, action),
+        75 => settings::set_bullet_life(game, action),
         78 => gun_moves::set_slot(game, action),
         80 => region_moves::center_on_character(game, action),
         81 => guns::set_shot_trigger(game, action),
@@ -504,6 +509,7 @@ fn run_action(
         84 => region_moves::move_down(game, action),
         85 | 86 => doors::set_door_sounds(game, action, case),
         87 => region_moves::center_on_aim(game, action),
+        94 => characters::aim_into_region(game, action),
         95 | 96 => sight::skip_by_sight(game, runner, action, kind),
         99 => switches::call_trigger(game, runner, action),
         100 => variables::set_variable(game, action),
@@ -559,13 +565,17 @@ fn run_action(
         259 => region_moves::center_on_character_aim(game, action),
         218 => character_looks::set_knockback(game, action),
         220 => character_looks::set_scale(game, action),
+        221 => character_looks::set_scale_from_variable(game, action),
         223..=227 => var_sync::sync_variable(game, action, case),
         231 => decor_looks::set_text(game, action),
         232 => decor_looks::set_color(game, action),
         233 => decor_looks::set_scale(game, action),
         234 => decor_looks::set_scale_from_variable(game, action),
+        253 => decor_looks::set_turn(game, action),
         260 => guns::set_sound(game, action),
         267 => character_looks::set_decor_width(game, action),
+        272 => models::set_voice(game, action),
+        284 => sounds::play_named_sound(game, action),
         294 => variables::copy_named_variable(game, action),
         298 => decor_looks::set_opacity(game, targets),
         299 => decor_looks::set_opacity_from_variable(game, targets),
@@ -597,6 +607,7 @@ fn run_action(
         364 => variables::skip_if_greater(game, runner, targets),
         365 => variables::skip_if_less(game, runner, targets),
         374 => models::set_stability(game, targets),
+        559 => region_teleport::move_by_variable(game, targets),
         _ => untranslated(game, case, kind),
     }
 }

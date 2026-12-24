@@ -1,9 +1,12 @@
 //! Actions on a character's name, size and a gun's push, a decoration's
 //! width and a door's surface link color.
+use crate::character_scale::SMALLEST_SCALE;
 use crate::contact::Event;
+use crate::level_variables::{ScriptArray, VariableValue};
 use crate::script_text::utf16_length;
 use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::{Side, TargetValue, parse_integer, parse_number, read, write};
+use crate::trigger::variables::variable_at;
 use crate::trigger::{Action, Game, Stop};
 use alloc::string::String;
 
@@ -162,6 +165,67 @@ pub(crate) fn set_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
             }
         }
         return Err(Stop::Thrown(3079));
+    }
+    Ok(())
+}
+
+/// The number `set_player_scale` goes on with for the variable value
+/// `value`: a number as it is, 0.001 for any other value below 0.001
+/// (`scale<0.001`, frame2.js:7216–7217, `ToNumber` of its text); `None`
+/// for any other value, which it would keep as the character's `scale`.
+fn held_scale(value: &VariableValue, arrays: &[ScriptArray]) -> Option<f64> {
+    if let VariableValue::Number(number) = value {
+        return Some(*number);
+    }
+    if value.to_number(arrays) < SMALLEST_SCALE {
+        return Some(SMALLEST_SCALE);
+    }
+    None
+}
+
+/// Case 221: character A takes the scale variable B holds
+/// (`set_player_scale`, as case 220). A value that is not a number and
+/// not below 0.001 would be stored as the character's `scale`
+/// (frame2.js:7221), which holds only numbers here, and stops; before it
+/// a multiplayer app leaves, and a character that does not exist throws
+/// where its scale is read (7219).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3082–3089
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 3084)?;
+    let value = variable_at(game, action, Side::Second, 3085)?;
+    let at = first
+        .slot()
+        .filter(|index| game.world.mens.get(*index).is_some());
+    let Some(scale) = held_scale(&value, &game.state.level_variables.arrays) else {
+        if game.state.mp_mode {
+            if game.state.mp_app {
+                return Ok(());
+            }
+        }
+        if at.is_none() {
+            return Err(Stop::Thrown(3087));
+        }
+        return Err(Stop::Untranslated(3087));
+    };
+    if let Some(index) = at {
+        crate::character_scale::set_player_scale(
+            game.state,
+            game.world,
+            game.level,
+            game.events,
+            index,
+            scale,
+        )
+        .ok_or(Stop::Untranslated(3087))?;
+    } else {
+        if game.state.mp_mode {
+            if game.state.mp_app {
+                return Ok(());
+            }
+        }
+        return Err(Stop::Thrown(3087));
     }
     Ok(())
 }

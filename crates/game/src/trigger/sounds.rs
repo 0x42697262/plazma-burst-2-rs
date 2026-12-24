@@ -1,0 +1,33 @@
+//! The action that plays a sound the map names.
+use crate::contact::Event;
+use crate::positioned_sound::play_named_sound_throws;
+use crate::trigger::characters::region;
+use crate::trigger::events::TriggerEvent;
+use crate::trigger::target::{Side, parse_integer, read};
+use crate::trigger::{Action, Game, Stop};
+
+/// Case 284: the sound named A plays at the middle of region B,
+/// `play_sound(DefineSoundSource(A), …)` ([`TriggerEvent::NamedSound`]);
+/// B is converted and written back. A region that does not exist throws
+/// first; with sound on and the game shown, a sound the library does not
+/// hold or a place that is not a number throws in `play_sound`
+/// ([`play_named_sound_throws`]). `DefineSoundSource` only makes an
+/// object (flash.js:87–124), so the `catch` (3777–3779) never runs and
+/// the sound `$орIo0` the local starts with (3768) is never played.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3763–3788
+pub(crate) fn play_named_sound(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let second = parse_integer(game.level, action, Side::Second, 3766)?;
+    let name = read(game.level, action, Side::First, 3775)?.to_text();
+    let place = region(game, &second, 3783)?;
+    let horizontal = place.position_horizontal + place.width / 2.0;
+    let vertical = place.position_vertical + place.height / 2.0;
+    if play_named_sound_throws(game.state, name.as_deref(), horizontal, vertical) {
+        game.events.push(Event::SoundThrew(horizontal, vertical));
+        return Err(Stop::Thrown(3782));
+    }
+    game.events.push(Event::Trigger(TriggerEvent::NamedSound(
+        name, horizontal, vertical,
+    )));
+    Ok(())
+}

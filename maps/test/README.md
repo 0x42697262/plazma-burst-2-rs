@@ -142,6 +142,8 @@ which reads every own key of the level's variables (physics-scope.ts
 | hits | entry, 10 ticks | As models with two regions, `#region*1` around the enemy; trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Case 51 to 50, `abc` (NaN: 1), 0.5 (0.01 at least), 5000 (15 at most) and 120 percent; 10 in the enemy's region and in an empty one; 141 on the enemy's head (`Hurt` with its voices); 10 and 141 on `#region*9` and `#player*9`, which `$eАеА0` turns into region and character 0; 23 kills the enemy, then 10 tests its toe and 141 takes `abc` (NaN) |
 | sight | entry, 10 ticks | As models with three regions: `#region*1` and `#region*2` in the corridor, `#region*3` inside the right wall; trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Cases 96 and 95 between regions that see each other and between one and the wall's region (the rest of the trigger skipped or run, `trace_line_f_nopushers` and `trace_point_no_ragdolls`); 168 on the enemy (`abc`, an empty fourth entry) and the player (`12345`), and on `#player*2`, which `Math.floor` makes NaN, which throws |
 | nans | entry, 10 ticks | Corridor, the player and the enemy of models, a second enemy at (-300,-80) and a third at (-500,-80) with `hea` and `hmax` `Infinity`; `#region*1` around the first enemy, `#region*2` at x `Infinity` with w `-Infinity` (its middle `Infinity+-Infinity/2` is NaN), `#region*3` around the second; trigger 1 counts the ticks and calls triggers 2 to 5 one a tick (timer `maxcalls` 5) | Case 48 with 0 on the third enemy (`Infinity*0`, x64's NaN `fff8000000000000`, into `hea` and `hmax` at their sites' first stores), then with 50; case 30 moves the first enemy into `#region*2`: its atoms' `ax` from actions.js:1020, the first at the site's first store, its `x`, and the teleport sound at the NaN place, which throws (`AudioParam`), caught by the runner; trigger 5 never runs, as every later sound throws (`positioned_sound.rs`) |
+| traits | entry, 14 ticks | As models, with two regions, a `hakase` decoration (an `on_move`) and a `stone`; trigger 1 counts the ticks and calls triggers 2 to 10 one a tick (timer `maxcalls` 10) | Case 75 (`45.5`); 94 on the enemy and the player (two draws each); 253 on the `hakase` and to `abc` (NaN) on the stone; 272 to `android`, `toString` (inherited, so `mute`), `marine` and `5`; 221 from a number and from the text `0.0001`, which becomes 0.001; 559 on the enemy by the variable `1` and on the player by `0.7` (the view follows); then the throws: 94 into region 7 (before its draw), 221 on character 7, 559 by a variable that does not exist (`Math.floor(undefined)`, NaN) and 253 on decoration 9 |
+| sounds | entry, 10 ticks | Corridor, the player, `#region*1` and `#region*2` at x `Infinity` with w `-Infinity`; trigger 1 counts the ticks and calls triggers 2 to 6 one a tick (timer `maxcalls` 6) | Case 284 with `t_switch1` and `am_wind` (two channels), then `no_such_sound` and `toString`, which the library does not hold and which throw in `play_sound`, region 9, which throws first, and the NaN middle of `#region*2`, which throws at the audio player's gain |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -174,7 +176,12 @@ level variables' keys). The hits map is sampled into `target/custom-trigger23`, 
 the targets, which `decode_uid` makes -1: no `undefined` reaches an action;
 `target/custom-trigger27` from one that ran triggers 4 and 5 in one tick,
 where trigger 5's first teleport sound threw on the NaN volumes trigger 4's
-left in the channel's transform). A
+left in the channel's transform), the traits map into
+`target/custom-trigger29` (`target/custom-trigger28` ran its four throws in
+one tick), the sounds map into `target/custom-trigger30`. Where a computed
+key of the runner is NaN (`action_loop_index` after case 559 by a missing
+variable), the sampler reads the global object at it, the global `NaN`,
+which the replay adds (`read_nan_key`). A
 decoration's tint (`colorTransform`), which the
 sampler does not record, is display: the replay checks the text color it
 gives a text field. A line the runner's `catch`

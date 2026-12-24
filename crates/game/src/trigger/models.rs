@@ -162,6 +162,46 @@ pub(crate) fn set_palette(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
+/// The voice a character takes in case 272 where `voices` has no own
+/// key B, `voices.mute`.
+///
+/// Original: `$AАеI`, game/_strings.js
+const MUTE_VOICE: &str = "mute";
+
+/// Case 272: character A speaks with voice B where `voices` has B as an
+/// own key (`hasOwnProperty`, the 22 voices of frame2.js:4183–4363), else
+/// with `mute`. B is written back as it is; a method's source text names
+/// no voice. A character that does not exist throws at the write.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3601–3622
+pub(crate) fn set_voice(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 3603)?;
+    let second = read(game.level, action, Side::Second, 3604)?;
+    write(game.level, action, Side::Second, second.clone(), 3604)?;
+    let own = second
+        .to_text()
+        .and_then(|key| crate::map_load::voices::voice(&key));
+    let (entry, line) = match own {
+        Some(entry) => (entry, 3609),
+        None => (
+            crate::map_load::voices::voice(MUTE_VOICE).ok_or(Stop::Untranslated(3611))?,
+            3611,
+        ),
+    };
+    let at = first
+        .slot()
+        .filter(|index| game.world.mens.get(*index).is_some())
+        .ok_or(Stop::Thrown(line))?;
+    let player = game.world.mens.get_mut(at).ok_or(Stop::Thrown(line))?;
+    let record = game
+        .level
+        .characters
+        .get_mut(at)
+        .ok_or(Stop::Untranslated(line))?;
+    crate::map_load::voices::assign_voice(player, record, entry.name)
+        .ok_or(Stop::Untranslated(line))
+}
+
 /// Case 164: character A's head becomes model `int(B)`, and it spawns at
 /// once.
 ///

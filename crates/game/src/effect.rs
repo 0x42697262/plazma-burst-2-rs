@@ -901,11 +901,7 @@ pub fn effect(
         }
         if first == 0.0 {
             if crate::positioned_sound::play_sound_throws(state, horizontal, vertical) {
-                events.0.push(Event::SoundThrew(
-                    Sound::TeleportSpawn,
-                    horizontal,
-                    vertical,
-                ));
+                events.0.push(Event::SoundThrew(horizontal, vertical));
                 return None;
             }
             events.play_sound(Sound::TeleportSpawn, horizontal, vertical);

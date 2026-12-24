@@ -7,7 +7,7 @@ use crate::map_load::level::Level;
 /// The smallest scale a character takes.
 ///
 /// Original: literal in `$ТTTTH`, game/scripts/frame2.js:7216–7217
-const SMALLEST_SCALE: f64 = 0.001;
+pub(crate) const SMALLEST_SCALE: f64 = 0.001;
 
 /// `list[index]*=ratio`; `None` where `index` names no element, which
 /// would set a property of the array.

@@ -274,6 +274,25 @@ pub(crate) fn set_team(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
+/// Case 94: character A aims at a random point of region B, `tarx` and
+/// `tary` each from one draw. A region that does not exist throws before
+/// the draw, a character after it.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2205–2212
+pub(crate) fn aim_into_region(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2206)?;
+    let second = parse_integer(game.level, action, Side::Second, 2207)?;
+    let place = region(game, &second, 2210)?;
+    let draw = game.state.random().ok_or(Stop::Untranslated(2210))?;
+    let horizontal = place.position_horizontal + place.width * draw;
+    character_mut(game, &first, 2210)?.tarx = horizontal;
+    let place = region(game, &second, 2211)?;
+    let draw = game.state.random().ok_or(Stop::Untranslated(2211))?;
+    let vertical = place.position_vertical + place.height * draw;
+    character_mut(game, &first, 2211)?.tary = vertical;
+    Ok(())
+}
+
 /// Case 48: character A's health and maximum health are scaled by B
 /// percent, unless it is dead or the match forces the health.
 ///

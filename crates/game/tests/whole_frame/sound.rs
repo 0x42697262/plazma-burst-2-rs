@@ -60,7 +60,7 @@ pub(crate) fn apply_sounds(
                 | Event::SoundThrew(..)
                 | Event::PlayVehicleSound(..)
                 | Event::DoorStopSound(..)
-                | Event::Trigger(TriggerEvent::DoorStartSound(..))
+                | Event::Trigger(TriggerEvent::DoorStartSound(..) | TriggerEvent::NamedSound(..))
                 | Event::PlaySoundFull(_)
                 | Event::PlayGunSound(..)
                 | Event::Say(..)
@@ -130,7 +130,17 @@ pub(crate) fn apply_sounds(
                 }
                 (horizontal, vertical)
             }
-            Event::SoundThrew(_, horizontal, vertical) if is_positioned_heard => {
+            Event::SoundThrew(horizontal, vertical) if is_positioned_heard => {
+                (horizontal, vertical)
+            }
+            Event::Trigger(TriggerEvent::NamedSound(_, horizontal, vertical))
+                if is_positioned_heard =>
+            {
+                channel_mixes.push((channel, ChannelMix::Positioned));
+                channel += 1.0;
+                if channel >= limit {
+                    channel = 0.0;
+                }
                 (horizontal, vertical)
             }
             Event::DoorStopSound(door, horizontal, vertical)

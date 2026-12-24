@@ -8,11 +8,12 @@
 //! [`crate::contact::State::vertical_contact`]); the moved character
 //! `$Т0TpA` is a local of the case.
 use crate::atom::{element, slot};
-use crate::contact::{Event, Player};
+use crate::contact::{Event, Player, Subject};
 use crate::region::Region;
 use crate::trigger::characters::{is_inside, looped, region};
 use crate::trigger::target::{Side, TargetValue, parse_integer};
 use crate::trigger::{Action, Game, Stop};
+use pb2_js_number::js_floor;
 
 /// Height above the character's position of the teleport effect.
 ///
@@ -424,4 +425,148 @@ fn move_alive_initiator(
     }
     crate::bullet_logic::fuse::teleport::release_holds(game.world, game.level, at)
         .ok_or(Stop::Thrown(lines.release))
+}
+
+/// The lines of case 559's keyed stores into the atom arrays.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:6410–6415
+const VARIABLE_ATOM_SITES: AtomSites = AtomSites {
+    horizontal: 6410,
+    vertical: 6411,
+    last_horizontal: 6414,
+    last_vertical: 6415,
+    speed: None,
+};
+
+/// The vehicle kinds whose driver case 559 takes away.
+///
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:6429–6429
+const RIDDEN_KINDS: (f64, f64) = (5.0, 6.0);
+
+/// `master` of a vehicle nobody drives.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:6431–6431
+const NO_MASTER: f64 = -1.0;
+
+/// `incar` of a character on foot.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:6437–6437
+const ON_FOOT: f64 = -1.0;
+
+/// Case 559: the character whose index is `Math.floor` of variable A, if
+/// alive, moves so that its toe lands at the middle of region
+/// `Math.floor(B)`, with its own atoms (not its guns'), and the view with
+/// it where it is the local player; the vehicles of kinds 5 and 6 it
+/// drives lose their driver, and one it sits in makes it call `$eeМНl`,
+/// which no script defines, and throw. A and B are the runner's locals,
+/// floored in place; the index goes to the global `$Осрcр` and the
+/// character to `mcc`. A character or region that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:6389–6443
+pub(crate) fn move_by_variable(
+    game: &mut Game,
+    (first, second): &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let name = crate::trigger::variables::name_of(first, 6390)?;
+    let value = crate::trigger::variables::variable(game, &name, 6390)?;
+    let index = js_floor(value.to_number(&game.state.level_variables.arrays));
+    let to = TargetValue::Number(js_floor(second.to_number()));
+    game.state.action_loop_index = index;
+    let at = slot(index)
+        .filter(|at| game.world.mens.get(*at).is_some())
+        .ok_or(Stop::Thrown(6393))?;
+    let moved = game.world.mens.get(at).ok_or(Stop::Thrown(6393))?.clone();
+    if moved.io {
+        game.state.mcc = Some(Subject::Character(at));
+        if moved.hea > 0.0 {
+            move_alive_by_variable(game, at, &moved, &to)?;
+        }
+    }
+    Ok(())
+}
+
+/// The living character of case 559 moves (actions.js:6398–6440).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:6398–6440
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    clippy::nonminimal_bool,
+    reason = "Keep the original comparisons, nested tests and condition"
+)]
+fn move_alive_by_variable(
+    game: &mut Game,
+    at: usize,
+    moved: &Player,
+    to: &TargetValue,
+) -> Result<(), Stop> {
+    let toe_horizontal =
+        element(&game.world.atoms.ax, moved.b_toe).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+    let place = region(game, to, 6398)?;
+    game.state.horizontal_contact =
+        toe_horizontal - (place.position_horizontal + place.width / 2.0);
+    let toe_vertical =
+        element(&game.world.atoms.ay, moved.b_toe).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+    let place = region(game, to, 6399)?;
+    game.state.vertical_contact = toe_vertical - (place.position_vertical + place.height / 2.0);
+    let index = game.state.action_loop_index;
+    let is_local = index == game.state.mp_myid;
+    let is_followed = is_local && !game.state.mp_spectator
+        || game.state.mp_spectator && game.state.death_cam >= 0.0 && is_local;
+    if is_followed {
+        game.state.game_horizontal += game.state.horizontal_contact;
+        game.state.game_vertical += game.state.vertical_contact;
+        let view = (game.state.game_horizontal, game.state.game_vertical);
+        game.events.push(Event::MoveView(view.0, view.1));
+    }
+    let sites = VARIABLE_ATOM_SITES;
+    game.state.i4 = 0.0;
+    while game.state.i4 < game.state.atotal {
+        let owner = element(&game.world.atoms.aof, game.state.i4)
+            .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+        if owner == moved.idd {
+            let atom = slot(game.state.i4).ok_or(Stop::Untranslated(sites.horizontal))?;
+            let (horizontal, vertical) =
+                (game.state.horizontal_contact, game.state.vertical_contact);
+            let stores = &mut game.state.element_store_sites;
+            let atoms = &mut game.world.atoms;
+            subtract(stores, sites.horizontal, &mut atoms.ax, atom, horizontal)?;
+            subtract(stores, sites.vertical, &mut atoms.ay, atom, vertical)?;
+            if crate::physics::get_lite_phys(game.state.lite_phys) {
+                subtract(
+                    stores,
+                    sites.last_horizontal,
+                    &mut atoms.lax,
+                    atom,
+                    horizontal,
+                )?;
+                subtract(stores, sites.last_vertical, &mut atoms.lay, atom, vertical)?;
+            }
+        }
+        game.state.i4 += 1.0;
+    }
+    let (horizontal, vertical) = (game.state.horizontal_contact, game.state.vertical_contact);
+    let target = game.world.mens.get_mut(at).ok_or(Stop::Thrown(6420))?;
+    target.position_horizontal -= horizontal;
+    target.position_vertical -= vertical;
+    let (first_kind, second_kind) = RIDDEN_KINDS;
+    game.state.i4 = 0.0;
+    while game.state.i4 < game.state.vehiclestotal {
+        let vehicle = slot(game.state.i4)
+            .and_then(|index| game.world.vehicles.get_mut(index))
+            .ok_or(Stop::Thrown(6425))?;
+        if vehicle.io {
+            if vehicle.master == moved.idd {
+                if vehicle.typ == first_kind || vehicle.typ == second_kind {
+                    vehicle.master = NO_MASTER;
+                }
+            }
+        }
+        game.state.i4 += 1.0;
+    }
+    let incar = game.world.mens.get(at).ok_or(Stop::Thrown(6437))?.incar;
+    if incar != ON_FOOT {
+        return Err(Stop::Thrown(6439));
+    }
+    Ok(())
 }

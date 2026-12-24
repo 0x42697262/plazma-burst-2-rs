@@ -96,6 +96,11 @@ pub enum TriggerEvent {
     /// `mens[index].gui.txt1.text=nick` (actions.js:1449): the label
     /// above the character shows this name; display only.
     NickLabel(f64, String),
+    /// `play_sound(DefineSoundSource(name), x, y)` (actions.js:3782): the
+    /// library's sound of this name plays at this place, on the next
+    /// channel; `None` for a name that is no text, which only a sound
+    /// nobody hears leaves without a throw.
+    NamedSound(Option<String>, f64, f64),
     /// `update_player_color_mp(mens[index], true)` (`$1loHе`,
     /// frame2.js:2786–2843, called at actions.js:2702): the part clips of
     /// the character take the filters of its palette; display only.

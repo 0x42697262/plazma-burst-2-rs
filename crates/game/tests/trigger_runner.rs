@@ -548,3 +548,71 @@ fn characters_move_mirrored() {
     );
     assert_eq!(moved_character(&game.1).0, (50.0, 60.0));
 }
+
+/// Case 559 (actions.js:6389–6443): the character whose index variable
+/// `v` holds moves to the middle of region `Math.floor(1.5)`, its own
+/// atoms with it (not atom 1, another owner's), the view with it as the
+/// local player; the vehicles of kinds 5 and 6 it drives lose it, one of
+/// kind 1 keeps it. In a vehicle it calls `$eeМНl`, which no script
+/// defines, and throws into the runner's `catch` after the move.
+#[test]
+fn a_character_moves_by_variable() {
+    let mut game = regions_with_character(559.0, (100.0, 100.0));
+    if let Some(trigger) = game.2.triggers.first_mut() {
+        trigger.actions_target_a = vec![text("v")];
+        trigger.actions_target_b = vec![number(1.5)];
+    }
+    game.0.level_variables = pb2_game::level_variables::LevelVariables::loaded(vec![(
+        "v".to_owned(),
+        pb2_game::level_variables::VariableValue::Number(0.25),
+    )]);
+    game.0.vehiclestotal = 3.0;
+    for kind in [5.0, 6.0, 1.0] {
+        game.1.vehicles.push(pb2_game::atom::Vehicle {
+            io: true,
+            typ: kind,
+            master: 0.0,
+            ..pb2_game::atom::Vehicle::default()
+        });
+    }
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert_eq!(moved_character(&game.1).0, (1048.0, 520.0));
+    assert_eq!(game.1.atoms.ax, vec![1050.0, 7.0]);
+    assert_eq!(game.0.game_horizontal.to_bits(), (-998.0_f64).to_bits());
+    let masters: Vec<f64> = game
+        .1
+        .vehicles
+        .iter()
+        .map(|vehicle| vehicle.master)
+        .collect();
+    assert_eq!(masters, vec![-1.0, -1.0, 0.0]);
+    assert!(
+        !events
+            .0
+            .iter()
+            .any(|event| matches!(event, Event::Trigger(TriggerEvent::ActionError(..))))
+    );
+
+    let mut game = regions_with_character(559.0, (100.0, 100.0));
+    if let Some(trigger) = game.2.triggers.first_mut() {
+        trigger.actions_target_a = vec![text("v")];
+        trigger.actions_target_b = vec![number(1.0)];
+    }
+    game.0.level_variables = pb2_game::level_variables::LevelVariables::loaded(vec![(
+        "v".to_owned(),
+        pb2_game::level_variables::VariableValue::Number(0.0),
+    )]);
+    if let Some(character) = game.1.mens.first_mut() {
+        character.incar = 2.0;
+    }
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert!(
+        events
+            .0
+            .iter()
+            .any(|event| matches!(event, Event::Trigger(TriggerEvent::ActionError(_, _, 6439))))
+    );
+    assert_eq!(moved_character(&game.1).0, (1048.0, 520.0));
+}

@@ -124,7 +124,44 @@ pub(crate) fn dump(
     crate::whole_frame::decors::apply_decor_frames(game, input, &mut actual)?;
     globals::dump_gravitator_decors(game, &mut actual);
     share_global_object(&mut actual);
+    read_nan_key(&mut actual);
     Ok(actual)
+}
+
+/// The key the sampler gives a NaN number when it writes a sample, as
+/// `JSON.stringify` does.
+const NAN_KEY: &str = "null";
+
+/// The global `action_loop_index` (`$Осрcр`), a computed key of the
+/// trigger runner.
+const LOOP_INDEX: &str = "action_loop_index";
+
+/// The NaN V8 gives the global `NaN`.
+const GLOBAL_NAN: u64 = 0x7FF8_0000_0000_0000;
+
+/// The sampler reads every object it records at each computed key its
+/// function names (tools/oracle/function-samples.ts, `plan.computed`),
+/// and keeps the keys the object has: where a key such as
+/// `action_loop_index` (`mens[$Осрcр]`, actions.js:6393) is NaN, the global
+/// object has the key, its constant `NaN`. Each global object takes it
+/// then; an `undefined` key reads `undefined`, which it leaves out.
+fn read_nan_key(actual: &mut Map<String, Value>) {
+    let is_nan = actual
+        .get(LOOP_INDEX)
+        .filter(|value| crate::whole_frame::values::is_number(value))
+        .and_then(|value| crate::whole_frame::values::number(value).ok())
+        .is_some_and(f64::is_nan);
+    if !is_nan {
+        return;
+    }
+    for holder in GLOBAL_OBJECTS {
+        if let Some(Value::Object(global)) = actual.get_mut(holder) {
+            global.insert(
+                NAN_KEY.to_owned(),
+                Value::String(format!("{GLOBAL_NAN:016x}")),
+            );
+        }
+    }
 }
 
 /// The global object's properties that are also recorded as globals are

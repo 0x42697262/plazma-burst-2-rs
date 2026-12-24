@@ -257,6 +257,9 @@ pub mod script_value;
 pub mod shot;
 
 #[cfg(feature = "physics")]
+pub mod sound_library;
+
+#[cfg(feature = "physics")]
 pub mod spatial;
 
 #[cfg(feature = "physics")]

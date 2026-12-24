@@ -58,6 +58,41 @@ pub fn play_sound_throws(state: &State, horizontal: f64, vertical: f64) -> bool 
     if !state.main_timeline.game_visible {
         return false;
     }
+    !are_volumes_finite(state, horizontal, vertical)
+}
+
+/// Whether `play_sound` of `DefineSoundSource(name)`, a sound a trigger
+/// names, at `horizontal`, `vertical` throws: as
+/// [`play_sound_throws`], and where the library holds no sound `name`
+/// ([`crate::sound_library::is_library_sound`]; `None` for a name that
+/// is no text): `JSAudio.StartSoundPlayback` throws for a key it lacks,
+/// and a key `Object.prototype` gives is no sound object and throws at
+/// its `_play`.
+///
+/// Original: block in `$оp0Нc`, game/scripts/frame2.js:3654–3684
+/// Original: `JSAudio.StartSoundPlayback`, game/scripts/libs/audio.js:195–213
+#[must_use]
+pub fn play_named_sound_throws(
+    state: &State,
+    name: Option<&str>,
+    horizontal: f64,
+    vertical: f64,
+) -> bool {
+    if !state.sound_mix.nonmute {
+        return false;
+    }
+    if !state.main_timeline.game_visible {
+        return false;
+    }
+    let is_listed = name.is_some_and(crate::sound_library::is_library_sound);
+    !are_volumes_finite(state, horizontal, vertical) || !is_listed
+}
+
+/// Whether the volume `vol.volume` and the ear volumes `smod2` and `smod`
+/// `play_sound` gives a sound at `horizontal`, `vertical` are finite.
+///
+/// Original: block in `$оp0Нc`, game/scripts/frame2.js:3662–3684
+fn are_volumes_finite(state: &State, horizontal: f64, vertical: f64) -> bool {
     let right = state.dist_to_face
         / dist3_dm(
             horizontal * state.game_scale + state.game_horizontal - SCREEN_MIDDLE - EAR_OFFSET,
@@ -70,5 +105,5 @@ pub fn play_sound_throws(state: &State, horizontal: f64, vertical: f64) -> bool 
             vertical * state.game_scale + state.game_vertical - EAR_HEIGHT,
             state.dist_to_face,
         );
-    !state.sound_mix.master_volume.is_finite() || !left.is_finite() || !right.is_finite()
+    state.sound_mix.master_volume.is_finite() && left.is_finite() && right.is_finite()
 }

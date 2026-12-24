@@ -1,5 +1,5 @@
-//! Actions that set level-wide values: gravity, the zoom, the frame
-//! rate, the casual mode and automatic revival.
+//! Actions that set level-wide values: gravity, the bullets' life, the
+//! zoom, the frame rate, the casual mode and automatic revival.
 use crate::trigger::target::{Side, parse_number, read};
 use crate::trigger::{Action, Game, Stop};
 
@@ -15,6 +15,17 @@ const DEFAULT_FPS: f64 = 30.0;
 pub(crate) fn set_gravity(game: &mut Game, action: Action) -> Result<(), Stop> {
     let gravity = parse_number(game.level, action, Side::First, 194)?;
     game.state.gravity = gravity;
+    Ok(())
+}
+
+/// Case 75: bullets fired from now on live A ticks, `maxbulletlife`; A
+/// is converted and written back, and the global reads it back.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1984–1987
+pub(crate) fn set_bullet_life(game: &mut Game, action: Action) -> Result<(), Stop> {
+    parse_number(game.level, action, Side::First, 1985)?;
+    let life = read(game.level, action, Side::First, 1986)?.to_held_number(1986)?;
+    game.state.maxbulletlife = life;
     Ok(())
 }
 

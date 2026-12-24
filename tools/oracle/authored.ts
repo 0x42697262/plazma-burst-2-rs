@@ -64,6 +64,8 @@ export const maps = [
   "hits",
   "sight",
   "nans",
+  "traits",
+  "sounds",
 ];
 
 /**
