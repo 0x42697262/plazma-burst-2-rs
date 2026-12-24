@@ -15,9 +15,10 @@ use core::str::FromStr;
 /// `Float64Array`, so the translation keeps them. Measured with
 /// `tools/oracle/nan-bits.ts` (`Number(undefined)` `fff6fffffff6ffff`, the
 /// sum of ten `undefined` properties `fffefffffff6ffff`); `vc_cache[107]`
-/// of c1a 13-42-03 holds the latter from tick 123. A NaN stored into an
-/// array of doubles reads back as `0x7FF8_0000_0000_0000` there, which
-/// this crate's `Vec<f64>` does not repeat.
+/// of c1a 13-42-03 holds the latter from tick 123, as a store handler
+/// keeps a NaN's bits in an array of doubles; V8's runtime writes the
+/// canonical `0x7FF8_0000_0000_0000` there instead, at a store site's
+/// first store ([`crate::double_elements`]).
 pub const UNDEFINED_NUMBER: f64 = f64::from_bits(0xFFF6_FFFF_FFF6_FFFF);
 
 /// One JavaScript value that is `undefined`, `null`, a boolean or a number.

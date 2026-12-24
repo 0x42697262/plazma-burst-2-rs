@@ -23,11 +23,20 @@ pub(crate) fn hold_in_mcc(game: &mut Game, value: &TargetValue) {
         .map(Subject::Gun);
 }
 
-/// `atom_list[atom]=value` of a gun atom; an atom id that is not an array
-/// index names a property the arrays do not model, and stops at `line`.
-fn put_atom(list: &mut [f64], atom: Option<f64>, value: f64, line: u32) -> Result<(), Stop> {
+/// `atom_list[atom]=value` of a gun atom by the keyed store at `line`
+/// ([`crate::double_elements::ElementStoreSites`]); an atom id that is
+/// not an array index names a property the arrays do not model, and
+/// stops at `line`.
+fn put_atom(
+    stores: &mut crate::double_elements::ElementStoreSites,
+    list: &mut [f64],
+    atom: Option<f64>,
+    value: f64,
+    line: u32,
+) -> Result<(), Stop> {
     let at = atom.and_then(slot).ok_or(Stop::Untranslated(line))?;
-    *list.get_mut(at).ok_or(Stop::Untranslated(line))? = value;
+    let element = list.get_mut(at).ok_or(Stop::Untranslated(line))?;
+    stores.store(line, element, value);
     Ok(())
 }
 
@@ -62,9 +71,10 @@ fn place_atom(
         GunAtom::Front => gun.b_p1,
         GunAtom::Rear => gun.b_p2,
     };
+    let stores = &mut game.state.element_store_sites;
     let atoms = &mut game.world.atoms;
-    put_atom(&mut atoms.atox, atom, 0.0, first_line)?;
-    put_atom(&mut atoms.atoy, atom, 0.0, first_line + 1)?;
+    put_atom(stores, &mut atoms.atox, atom, 0.0, first_line)?;
+    put_atom(stores, &mut atoms.atoy, atom, 0.0, first_line + 1)?;
     let woken = atom.ok_or(Stop::Untranslated(wake_line))?;
     wake_up_atom(game.world, woken, SleepTimer::Reset).ok_or(Stop::Untranslated(wake_line))?;
     let gun = game.world.guns.get(at).ok_or(Stop::Thrown(place_line))?;
@@ -73,13 +83,14 @@ fn place_atom(
         GunAtom::Rear => gun.position_horizontal + ATOM_SPREAD,
     };
     let vertical = gun.position_vertical;
+    let stores = &mut game.state.element_store_sites;
     let atoms = &mut game.world.atoms;
-    put_atom(&mut atoms.ax, atom, horizontal, place_line)?;
-    put_atom(&mut atoms.ay, atom, vertical, place_line + 1)?;
+    put_atom(stores, &mut atoms.ax, atom, horizontal, place_line)?;
+    put_atom(stores, &mut atoms.ay, atom, vertical, place_line + 1)?;
     let moved = atom_at(&atoms.ax, atom, place_line + 3)?;
-    put_atom(&mut atoms.lax, atom, moved, place_line + 3)?;
+    put_atom(stores, &mut atoms.lax, atom, moved, place_line + 3)?;
     let moved = atom_at(&atoms.ay, atom, place_line + 4)?;
-    put_atom(&mut atoms.lay, atom, moved, place_line + 4)?;
+    put_atom(stores, &mut atoms.lay, atom, moved, place_line + 4)?;
     Ok(())
 }
 

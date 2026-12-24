@@ -41,7 +41,15 @@
  * script makes; Chrome starts with `--allow-natives-syntax` for it, which
  * no capture uses. Each site has a source text of its own: closures of one
  * text share their feedback. A double field written twice keeps a NaN's bits
- * unless the store is the site's first (`firstRunOfSite`).
+ * unless the store is the site's first (`firstRunOfSite`). An array of
+ * doubles takes the canonical NaN at a site's first store and keeps the
+ * bits at its next (`doubleArraySecondRunOfSite`), whatever the first
+ * stored (`doubleArrayDefaultNaNAfterNumber`: `Infinity*0` and
+ * `Infinity-Infinity` give x64's default NaN `fff8000000000000`,
+ * `defaultNaN`); a property of an object that became a dictionary keeps
+ * them at a site's first store (`dictionaryFieldDefaultNaN`), as the
+ * characters' `hea`, `hmax` and `x` do in the game
+ * (target/custom-trigger26).
  */
 import { chromium } from "playwright-core";
 import { launch, version } from "#oracle/browser";
@@ -70,6 +78,9 @@ try {
     { const store = newSite(); const object = twice(); const other = twice(); other.more = 1; store(other, "field", 3.5); store(object, "field", makeNaN()); found.otherMap = bits(object.field); }
     { const store = newSite(); const object = {}; store(object, "first", 1); store(object, "added", makeNaN()); found.newPropertyAtSiteThatRan = bits(object.added); }
     { const store = newSite(); const array = [1.5, 2.5]; store(array, 0, makeNaN()); found.doubleArrayFirstRunOfSite = bits(array[0]); }
+    { const store = newSite(); const array = [1.5, 2.5]; store(array, 0, makeNaN()); store(array, 1, makeNaN()); found.doubleArraySecondRunOfSite = bits(array[1]); }
+    { const store = newSite(); const array = [1.5, 2.5]; store(array, 0, 3.5); store(array, 1, Infinity - Infinity * Math.max(1, array.length)); found.doubleArrayDefaultNaNAfterNumber = bits(array[1]); }
+    { const store = newSite(); const object = { hea: 1.5, other: 2.5 }; const many = {}; for (let index = 0; index < 40; index++) store(many, "p" + index, index + 0.5); store(many, "hea", 1.5); store(many, "hea", 2.5); store(many, "hea", Infinity * (array => array.length - 1)([0])); found.dictionaryFieldDefaultNaN = bits(many.hea); found.defaultNaN = bits(Infinity * (array => array.length - 1)([0])); }
     return found;
   })()`);
   console.log(JSON.stringify({ sites: found }, null, 1));

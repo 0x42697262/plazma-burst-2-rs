@@ -81,6 +81,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         gravitator) scene_run gravitator gravitator entry 8 ;;
         hits) scene_run hits hits entry 10 ;;
         sight) scene_run sight sight entry 10 ;;
+        nans) scene_run nans nans entry 10 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

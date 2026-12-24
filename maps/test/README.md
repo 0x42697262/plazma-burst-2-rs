@@ -141,6 +141,7 @@ which reads every own key of the level's variables (physics-scope.ts
 | gravitator | entry, 8 ticks, sampled with `PB2_SCOPE=whole` | Corridor, player at (0,-80), a region, an `antigravity` decoration `#decor*1` at (150,-150) and a `stone` `#decor*2`; trigger 1 counts the ticks and calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Case 345 moves the gravitator to the region, and the hum's stereo mix of `update_gravitator_vol` (frame2.js:43219–43275) follows it in the same tick; case 34 turns the stone into `antigravity`, which joins the set `$ТeНMl` (spritesheets.js:808–832), then the first into `stone`, which leaves it: the frame logic's rays, `on_move` and the forgotten occlusion radius |
 | hits | entry, 10 ticks | As models with two regions, `#region*1` around the enemy; trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Case 51 to 50, `abc` (NaN: 1), 0.5 (0.01 at least), 5000 (15 at most) and 120 percent; 10 in the enemy's region and in an empty one; 141 on the enemy's head (`Hurt` with its voices); 10 and 141 on `#region*9` and `#player*9`, which `$eАеА0` turns into region and character 0; 23 kills the enemy, then 10 tests its toe and 141 takes `abc` (NaN) |
 | sight | entry, 10 ticks | As models with three regions: `#region*1` and `#region*2` in the corridor, `#region*3` inside the right wall; trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Cases 96 and 95 between regions that see each other and between one and the wall's region (the rest of the trigger skipped or run, `trace_line_f_nopushers` and `trace_point_no_ragdolls`); 168 on the enemy (`abc`, an empty fourth entry) and the player (`12345`), and on `#player*2`, which `Math.floor` makes NaN, which throws |
+| nans | entry, 10 ticks | Corridor, the player and the enemy of models, a second enemy at (-300,-80) and a third at (-500,-80) with `hea` and `hmax` `Infinity`; `#region*1` around the first enemy, `#region*2` at x `Infinity` with w `-Infinity` (its middle `Infinity+-Infinity/2` is NaN), `#region*3` around the second; trigger 1 counts the ticks and calls triggers 2 to 5 one a tick (timer `maxcalls` 5) | Case 48 with 0 on the third enemy (`Infinity*0`, x64's NaN `fff8000000000000`, into `hea` and `hmax` at their sites' first stores), then with 50; case 30 moves the first enemy into `#region*2`: its atoms' `ax` from actions.js:1020, the first at the site's first store, its `x`, and the teleport sound at the NaN place, which throws (`AudioParam`), caught by the runner; trigger 5 never runs, as every later sound throws (`positioned_sound.rs`) |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -168,7 +169,12 @@ gravitator map is sampled with the whole frame's scope into
 `target/frame-whole-gravitator2` for `replay_on_enter_frame`
 (`target/frame-whole-gravitator` was sampled before that scope read the
 level variables' keys). The hits map is sampled into `target/custom-trigger23`, the sight map into
-`target/custom-trigger24`. A
+`target/custom-trigger24`, the nans map into `target/custom-trigger26`
+(`target/custom-trigger25` was sampled from a first version that left out
+the targets, which `decode_uid` makes -1: no `undefined` reaches an action;
+`target/custom-trigger27` from one that ran triggers 4 and 5 in one tick,
+where trigger 5's first teleport sound threw on the NaN volumes trigger 4's
+left in the channel's transform). A
 decoration's tint (`colorTransform`), which the
 sampler does not record, is display: the replay checks the text color it
 gives a text field. A line the runner's `catch`

@@ -195,6 +195,7 @@ fn move_owned_atoms(game: &mut Game, index: f64) -> Result<(), Stop> {
     game.state.i4 = 0.0;
     while game.state.i4 < game.state.atotal {
         let atom = slot(game.state.i4).ok_or(Stop::Untranslated(4392))?;
+        let stores = &mut game.state.element_store_sites;
         let atoms = &mut game.world.atoms;
         let owner = atoms
             .aof
@@ -202,10 +203,16 @@ fn move_owned_atoms(game: &mut Game, index: f64) -> Result<(), Stop> {
             .copied()
             .ok_or(Stop::Untranslated(4392))?;
         if owner == index {
-            *atoms.ax.get_mut(atom).ok_or(Stop::Untranslated(4393))? += offset_horizontal;
-            *atoms.ay.get_mut(atom).ok_or(Stop::Untranslated(4394))? += offset_vertical;
-            *atoms.lax.get_mut(atom).ok_or(Stop::Untranslated(4395))? += offset_horizontal;
-            *atoms.lay.get_mut(atom).ok_or(Stop::Untranslated(4396))? += offset_vertical;
+            for (list, offset, line) in [
+                (&mut atoms.ax, offset_horizontal, 4393),
+                (&mut atoms.ay, offset_vertical, 4394),
+                (&mut atoms.lax, offset_horizontal, 4395),
+                (&mut atoms.lay, offset_vertical, 4396),
+            ] {
+                let element = list.get_mut(atom).ok_or(Stop::Untranslated(line))?;
+                let moved = *element + offset;
+                stores.store(line, element, moved);
+            }
         }
         game.state.i4 += 1.0;
     }

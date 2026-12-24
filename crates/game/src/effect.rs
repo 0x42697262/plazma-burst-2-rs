@@ -718,8 +718,10 @@ fn blood_tint(state: &State, world: &World) -> Option<[f64; 3]> {
 /// Show effect `kind` at a point with the two kind-specific arguments
 /// `first` and `second` (a size, an angle or a speed). `None` where the
 /// original throws: kind 12, a kind without a clip shown on screen, a
-/// missing character for the blood color or the spawn text, or a missing
-/// draw.
+/// missing character for the blood color or the spawn text, the teleport
+/// sound at a point whose ear volumes are not finite
+/// ([`crate::positioned_sound::play_sound_throws`], after
+/// [`Event::SoundThrew`]), or a missing draw.
 ///
 /// Original: `$р00Ap`, game/scripts/frame2.js:6101–6672
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
@@ -898,6 +900,14 @@ pub fn effect(
             clip(state)?.typ = PLAYING;
         }
         if first == 0.0 {
+            if crate::positioned_sound::play_sound_throws(state, horizontal, vertical) {
+                events.0.push(Event::SoundThrew(
+                    Sound::TeleportSpawn,
+                    horizontal,
+                    vertical,
+                ));
+                return None;
+            }
             events.play_sound(Sound::TeleportSpawn, horizontal, vertical);
         }
     } else if kind == UNDERWATER_EXPLOSION_EFFECT {

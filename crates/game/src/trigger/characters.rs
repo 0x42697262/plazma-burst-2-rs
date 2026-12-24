@@ -392,18 +392,24 @@ fn move_owned_atoms(game: &mut Game, owner: f64, is_single_player: bool) -> Resu
             == owner
         {
             let at = slot(atom).ok_or(Stop::Untranslated(551))?;
+            let stores = &mut game.state.element_store_sites;
             let atoms = &mut game.world.atoms;
-            for (list, offset) in [
-                (&mut atoms.ax, horizontal),
-                (&mut atoms.ay, vertical),
-                (&mut atoms.lax, horizontal),
-                (&mut atoms.lay, vertical),
+            for (list, offset, line) in [
+                (&mut atoms.ax, horizontal, 551),
+                (&mut atoms.ay, vertical, 552),
+                (&mut atoms.lax, horizontal, 554),
+                (&mut atoms.lay, vertical, 555),
             ] {
-                *list.get_mut(at).ok_or(Stop::Untranslated(551))? += offset;
+                let element = list.get_mut(at).ok_or(Stop::Untranslated(line))?;
+                let moved = *element + offset;
+                stores.store(line, element, moved);
             }
             if is_single_player {
-                *atoms.atox.get_mut(at).ok_or(Stop::Untranslated(559))? *= KEPT;
-                *atoms.atoy.get_mut(at).ok_or(Stop::Untranslated(560))? *= KEPT;
+                for (list, line) in [(&mut atoms.atox, 559), (&mut atoms.atoy, 560)] {
+                    let element = list.get_mut(at).ok_or(Stop::Untranslated(line))?;
+                    let slowed = *element * KEPT;
+                    stores.store(line, element, slowed);
+                }
             }
         }
         game.state.i4 += 1.0;

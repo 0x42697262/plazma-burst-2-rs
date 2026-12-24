@@ -342,6 +342,11 @@ pub enum LimbChange {
 pub enum Event {
     /// Sound, horizontal position and vertical position.
     PlaySound(Sound, f64, f64),
+    /// A sound at this position whose ear volumes `play_sound` set and
+    /// then threw on, as they are not finite
+    /// ([`crate::positioned_sound::play_sound_throws`]): the channel does
+    /// not move on.
+    SoundThrew(Sound, f64, f64),
     /// A call of the trigger runner (game/scripts/actions.js).
     Trigger(crate::trigger::events::TriggerEvent),
     /// A hit of `hurt_my_player` (frame2.js:15584–15649): horizontal and
@@ -1503,6 +1508,10 @@ pub struct State {
     /// have cached, which decides whether V8 keeps a NaN's bits there;
     /// kept for the whole page.
     pub variable_store_caches: crate::level_variables::StoreCaches,
+    /// The trigger runner's keyed store sites that stored into the atom
+    /// arrays, which decides whether V8 keeps a NaN's bits there; kept
+    /// for the whole page.
+    pub element_store_sites: crate::double_elements::ElementStoreSites,
     /// Loop variable of the weapon bar, the global `upd_weps_i`
     /// (`$НIеMe`, declared without a value at frame2.js:4114):
     /// [`crate::weapon_bar::update_weps`] and the bar's setup

@@ -86,6 +86,9 @@ pub mod death;
 pub mod door_logic;
 
 #[cfg(feature = "physics")]
+pub mod double_elements;
+
+#[cfg(feature = "physics")]
 pub mod dying_pose;
 
 #[cfg(feature = "physics")]
@@ -226,6 +229,9 @@ pub mod player_logic;
 
 #[cfg(feature = "physics")]
 pub mod player_push;
+
+#[cfg(feature = "physics")]
+pub mod positioned_sound;
 
 #[cfg(feature = "physics")]
 pub mod projectile;

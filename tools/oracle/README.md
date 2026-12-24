@@ -672,7 +672,12 @@ runtime writes a NaN it stores into a field kept as a double, or into an
 array of doubles, as the canonical `7ff8000000000000`, while its store
 handlers keep the bits: tools/oracle/nan-stores.ts cites the V8 sources
 and measures each store the game makes; crates/game models it for the
-level variables (`level_variables.rs`). A door's
+level variables (`level_variables.rs`) and for the trigger runner's
+stores into the atom arrays (`double_elements.rs`: a site's first store
+writes the canonical NaN, its next keep the bits). The characters' fields
+keep the bits even at a site's first store, and a sound at a NaN place
+throws in the audio player (`positioned_sound.rs`); the nans test map
+shows each (maps/test/README.md). A door's
 channel shares its transform with a `vol3d` slot; replay-values.ts gives the
 whole-frame samples that slot (`door_sound_slots`) from the sample's object
 identities, and the level variables that hold one array

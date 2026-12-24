@@ -53,14 +53,31 @@ struct Lines {
     offset: u32,
     /// The test of the atom's owner, which reads `guns`.
     owner: u32,
-    /// The atom writes.
-    atom: u32,
+    /// The atom writes `ax`, `ay`, `lax`, `lay` and, in case 31, `atox`:
+    /// each a keyed store site of its own
+    /// ([`crate::double_elements::ElementStoreSites`]).
+    atom: AtomSites,
     /// The first effect.
     first_effect: u32,
     /// The second effect.
     second_effect: u32,
     /// `$Т0TpA.$ОНMIА()`.
     release: u32,
+}
+
+/// The lines of a case's keyed stores into the atom arrays.
+#[derive(Debug, Clone, Copy)]
+struct AtomSites {
+    /// `ax[i4]-=u`.
+    horizontal: u32,
+    /// `ay[i4]-=v`.
+    vertical: u32,
+    /// `lax[i4]-=u`, under light physics.
+    last_horizontal: u32,
+    /// `lay[i4]-=v`, under light physics.
+    last_vertical: u32,
+    /// `atox[i4]=-atox[i4]`, case 31's alone.
+    speed: Option<u32>,
 }
 
 /// Case 30: each living character inside region A moves so that its toe
@@ -77,7 +94,13 @@ pub(crate) fn move_characters(game: &mut Game, action: Action) -> Result<(), Sto
         inside: 982,
         offset: 996,
         owner: 1018,
-        atom: 1020,
+        atom: AtomSites {
+            horizontal: 1020,
+            vertical: 1021,
+            last_horizontal: 1025,
+            last_vertical: 1026,
+            speed: None,
+        },
         first_effect: 1031,
         second_effect: 1036,
         release: 1038,
@@ -97,7 +120,13 @@ pub(crate) fn mirror_characters(game: &mut Game, action: Action) -> Result<(), S
         inside: 1050,
         offset: 1064,
         owner: 1079,
-        atom: 1081,
+        atom: AtomSites {
+            horizontal: 1081,
+            vertical: 1082,
+            last_horizontal: 1086,
+            last_vertical: 1087,
+            speed: Some(1090),
+        },
         first_effect: 1094,
         second_effect: 1102,
         release: 1104,
@@ -197,37 +226,52 @@ fn move_character(
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:1016–1030 and 1077–1093
 fn move_atoms(game: &mut Game, moved: &Player, turn: Turn, lines: Lines) -> Result<(), Stop> {
+    let sites = lines.atom;
     game.state.i4 = 0.0;
     while game.state.i4 < game.state.atotal {
         if is_carried(game, moved, lines.owner)? {
-            let at = slot(game.state.i4).ok_or(Stop::Untranslated(lines.atom))?;
+            let at = slot(game.state.i4).ok_or(Stop::Untranslated(sites.horizontal))?;
             let (horizontal, vertical) =
                 (game.state.horizontal_contact, game.state.vertical_contact);
+            let stores = &mut game.state.element_store_sites;
             let atoms = &mut game.world.atoms;
-            *atoms.ax.get_mut(at).ok_or(Stop::Untranslated(lines.atom))? -= horizontal;
-            *atoms.ay.get_mut(at).ok_or(Stop::Untranslated(lines.atom))? -= vertical;
+            subtract(stores, sites.horizontal, &mut atoms.ax, at, horizontal)?;
+            subtract(stores, sites.vertical, &mut atoms.ay, at, vertical)?;
             if crate::physics::get_lite_phys(game.state.lite_phys) {
-                *atoms
-                    .lax
-                    .get_mut(at)
-                    .ok_or(Stop::Untranslated(lines.atom))? -= horizontal;
-                *atoms
-                    .lay
-                    .get_mut(at)
-                    .ok_or(Stop::Untranslated(lines.atom))? -= vertical;
+                subtract(
+                    stores,
+                    sites.last_horizontal,
+                    &mut atoms.lax,
+                    at,
+                    horizontal,
+                )?;
+                subtract(stores, sites.last_vertical, &mut atoms.lay, at, vertical)?;
             }
             if turn == Turn::Mirror {
-                let speed = atoms
-                    .atox
-                    .get_mut(at)
-                    .ok_or(Stop::Untranslated(lines.atom))?;
-                *speed = -*speed;
+                let site = sites.speed.ok_or(Stop::Untranslated(sites.horizontal))?;
+                let speed = atoms.atox.get_mut(at).ok_or(Stop::Untranslated(site))?;
+                let turned = -*speed;
+                stores.store(site, speed, turned);
             }
             crate::interpolation::clear_atom_interpolation(game.world, game.state.i4)
-                .ok_or(Stop::Untranslated(lines.atom))?;
+                .ok_or(Stop::Untranslated(sites.horizontal))?;
         }
         game.state.i4 += 1.0;
     }
+    Ok(())
+}
+
+/// `list[at]-=offset` by the keyed store at `site`.
+fn subtract(
+    stores: &mut crate::double_elements::ElementStoreSites,
+    site: u32,
+    list: &mut [f64],
+    at: usize,
+    offset: f64,
+) -> Result<(), Stop> {
+    let element = list.get_mut(at).ok_or(Stop::Untranslated(site))?;
+    let moved = *element - offset;
+    stores.store(site, element, moved);
     Ok(())
 }
 
@@ -252,8 +296,10 @@ fn is_carried(game: &Game, moved: &Player, line: u32) -> Result<bool, Stop> {
     Ok(false)
 }
 
-/// `$р00Ap(T.x,T.y-41,$1cМоо.$АMHоA,0,0)`. A callee that stops ends the
-/// translation at `line`.
+/// `$р00Ap(T.x,T.y-41,$1cМоо.$АMHоA,0,0)`. The teleport effect stops
+/// only where the original throws (a slot without its clip, or its sound
+/// at a NaN place, [`crate::positioned_sound::play_sound_throws`]), so
+/// it throws at `line`.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:1031–1031
 fn show_teleport(game: &mut Game, at: usize, line: u32) -> Result<(), Stop> {
@@ -269,7 +315,7 @@ fn show_teleport(game: &mut Game, at: usize, line: u32) -> Result<(), Stop> {
         0.0,
         0.0,
     )
-    .ok_or(Stop::Untranslated(line))
+    .ok_or(Stop::Thrown(line))
 }
 
 /// The lines of cases 70 and 279, for [`move_atoms`] and
@@ -282,7 +328,13 @@ const INITIATOR_LINES: Lines = Lines {
     inside: 1826,
     offset: 1823,
     owner: 1845,
-    atom: 1847,
+    atom: AtomSites {
+        horizontal: 1847,
+        vertical: 1848,
+        last_horizontal: 1852,
+        last_vertical: 1853,
+        speed: None,
+    },
     first_effect: 1860,
     second_effect: 1866,
     release: 1868,

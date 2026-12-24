@@ -18,6 +18,8 @@
 //! ([`Event::PlaySoundFull`], `play_sound_full`, frame2.js:3723–3760) takes
 //! the next channel too, with sound on and `game` visible or the main
 //! timeline away from its `gaming` label, and leaves the volumes alone.
+//! A sound that threw on its ear volumes ([`Event::SoundThrew`]) set
+//! them and takes no channel.
 //! A door's stop sound ([`Event::DoorStopSound`]), and its start sound
 //! when a trigger moves it (`TriggerEvent::DoorStartSound`), plays as a positioned
 //! sound and keeps its channel on the door.
@@ -55,6 +57,7 @@ pub(crate) fn apply_sounds(
         matches!(
             event,
             Event::PlaySound(..)
+                | Event::SoundThrew(..)
                 | Event::PlayVehicleSound(..)
                 | Event::DoorStopSound(..)
                 | Event::Trigger(TriggerEvent::DoorStartSound(..))
@@ -125,6 +128,9 @@ pub(crate) fn apply_sounds(
                 if channel >= limit {
                     channel = 0.0;
                 }
+                (horizontal, vertical)
+            }
+            Event::SoundThrew(_, horizontal, vertical) if is_positioned_heard => {
                 (horizontal, vertical)
             }
             Event::DoorStopSound(door, horizontal, vertical)

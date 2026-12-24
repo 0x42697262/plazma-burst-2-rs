@@ -701,8 +701,11 @@ const campaignWholeRoots = ["target/campaign-whole2"];
 // scope read the constraint ids only set_player_scale names), the arrays
 // map into custom-trigger22 (custom-trigger20 and 21 before its last
 // actions), the hits map into custom-trigger23, the sight map into
-// custom-trigger24.
-const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24"];
+// custom-trigger24, the nans map into custom-trigger26 (custom-trigger25
+// was sampled from its first version, whose missing targets decode_uid
+// made -1; custom-trigger27 from one that ran triggers 4 and 5 in one tick,
+// where the second sound threw on the first one's NaN volumes).
+const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";
