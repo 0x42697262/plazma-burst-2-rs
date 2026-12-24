@@ -11,6 +11,7 @@ import { held } from "#oracle/input";
 import { valueCaptures } from "#oracle/captures";
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { inventoryRandomSites, sourceRandomSites } from "#oracle/random-sites";
+import { pinChallenge } from "#oracle/source";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -190,4 +191,13 @@ test("the inventory's random sites stand in for frame2.js without game/", { skip
   const lines = readFileSync("game/scripts/frame2.js", "utf8").split("\n").length;
   assert.deepEqual(inventoryRandomSites(1, lines), sourceRandomSites(1, lines));
   assert.deepEqual(inventoryRandomSites(6101, 6672), sourceRandomSites(6101, 6672));
+});
+
+test("a downloaded page gets back the challenge ray and time it was pinned with", () => {
+  const page = (ray: string, time: string) => Buffer.from("<p>é</p><script>window.__CF$cv$params={r:'" + ray +
+    "',t:'" + time + "'};var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=" + ray + "';</script>", "utf8");
+  const pinned = pinChallenge("index.html", page("a6efc2935dd64e8b", "MTc5ODExNjkyMw=="));
+  assert.deepEqual(pinned, page("a52a7b6cbbf937b5", "MTc5MzM2Mzk1OQ=="));
+  const script = Buffer.from("window.__CF$cv$params={r:'a6efc2935dd64e8b',t:'MTc5ODExNjkyMw=='}");
+  assert.equal(pinChallenge("scripts/main.js", script), script);
 });

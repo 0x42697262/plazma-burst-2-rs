@@ -9,7 +9,7 @@ import {
 } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { build, checkFlash, digest, files, verify } from "#oracle/source";
+import { build, checkFlash, digest, files, pinChallenge, verify } from "#oracle/source";
 
 const { values } = parseArgs({
   options: { from: { type: "string" }, flash: { type: "string" } },
@@ -35,7 +35,7 @@ async function obtain(name: string) {
     { signal: AbortSignal.timeout(timeout), redirect: "error" },
   );
   if (!response.ok) throw Error(name + " " + response.status);
-  return Buffer.from(await response.arrayBuffer());
+  return pinChallenge(name, Buffer.from(await response.arrayBuffer()));
 }
 
 if (!(await present(destination))) {
