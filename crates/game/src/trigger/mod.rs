@@ -428,8 +428,12 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// characters' looks); 253 (the decorations' looks); 272 (the models'
 /// module); 284 ([`crate::trigger::sounds`]); 559 (the region teleports'
 /// module); 90 (the characters' looks); 91 to 93 (the characters'
-/// module); 273 and 274 (the models' module); 8, 17, the conversions
-/// alone.
+/// module); 273, 274 and 297 (the models' module); 126 (the var sync
+/// module); 127, 295 and 326 (the variables' module); 332 and 333 (the
+/// variable values' module); 61 and 72 (the characters' module); 76, 77
+/// and 238 (the guns' module); 88 and 89 (the models' module); 69, 237,
+/// 444 and 486 (the guns' module); 252 (the decorations' looks); 314 and
+/// 315 (the variable values' module); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
 /// two targets as they were before the `switch` (actions.js:126–127),
@@ -496,13 +500,17 @@ fn run_action(
         52 => character_looks::set_nickname(game, action),
         58 => models::set_character(game, action),
         59 => revive::set_health_and_maximum(game, action),
+        61 => characters::scale_speed(game, action),
         62 => guns::set_bullet_count(game, action),
         63 => guns::set_spread(game, action),
         64 => guns::set_power(game, action),
         65 => guns::make_plain(game, action),
+        69 => guns::make_rocket(game, action),
         70 | 279 => region_teleport::move_initiator(game, action, kind),
         71 => character_looks::color_surface_link(game, action),
+        72 => characters::scale_speed_in_region(game, action),
         75 => settings::set_bullet_life(game, action),
+        76 | 77 => guns::set_for_vehicles(game, action, case),
         78 => gun_moves::set_slot(game, action),
         80 => region_moves::center_on_character(game, action),
         81 => guns::set_shot_trigger(game, action),
@@ -511,6 +519,8 @@ fn run_action(
         84 => region_moves::move_down(game, action),
         85 | 86 => doors::set_door_sounds(game, action, case),
         87 => region_moves::center_on_aim(game, action),
+        88 => models::set_mobility(game, action),
+        89 => models::set_armor(game, action),
         90 => character_looks::set_blood_color(game, action),
         91 | 92 => characters::set_walk(game, action, case),
         93 => characters::set_fire(game, action),
@@ -541,6 +551,8 @@ fn run_action(
         123 => variables::skip_unless_text_equals(game, runner, action),
         124 => variables::remainder_number(game, action),
         125 => variables::copy_variable(game, action),
+        126 => var_sync::explode_by_variable(game, action),
+        127 => variables::remainder_variable(game, action),
         131 => variables::divide_number(game, action),
         132 => variables::divide_variable(game, action),
         137 => variables::set_my_id(game, action),
@@ -576,6 +588,9 @@ fn run_action(
         232 => decor_looks::set_color(game, action),
         233 => decor_looks::set_scale(game, action),
         234 => decor_looks::set_scale_from_variable(game, action),
+        237 => guns::set_largest_spread(game, action),
+        238 => guns::set_added_spread(game, action),
+        252 => decor_looks::set_turn_from_variable(game, action),
         253 => decor_looks::set_turn(game, action),
         260 => guns::set_sound(game, action),
         267 => character_looks::set_decor_width(game, action),
@@ -583,6 +598,8 @@ fn run_action(
         273 | 274 => models::set_ghost(game, action, case),
         284 => sounds::play_named_sound(game, action),
         294 => variables::copy_named_variable(game, action),
+        295 | 326 => variables::set_replaced_text(game, action, case),
+        297 => models::set_jump_scale(game, action),
         298 => decor_looks::set_opacity(game, targets),
         299 => decor_looks::set_opacity_from_variable(game, targets),
         300 => decor_looks::follow_gun(game, action),
@@ -612,7 +629,11 @@ fn run_action(
         }
         364 => variables::skip_if_greater(game, runner, targets),
         365 => variables::skip_if_less(game, runner, targets),
+        314 => variable_values::set_dying(game, action),
+        315 => variable_values::set_initiator_dying(game, action),
+        332 | 333 => variable_values::set_gun_held(game, action, case),
         374 => models::set_stability(game, targets),
+        444 | 486 => guns::set_custom_flight(game, targets, case),
         559 => region_teleport::move_by_variable(game, targets),
         _ => untranslated(game, case, kind),
     }

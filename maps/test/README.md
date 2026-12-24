@@ -145,6 +145,9 @@ which reads every own key of the level's variables (physics-scope.ts
 | traits | entry, 14 ticks | As models, with two regions, a `hakase` decoration (an `on_move`) and a `stone`; trigger 1 counts the ticks and calls triggers 2 to 10 one a tick (timer `maxcalls` 10) | Case 75 (`45.5`); 94 on the enemy and the player (two draws each); 253 on the `hakase` and to `abc` (NaN) on the stone; 272 to `android`, `toString` (inherited, so `mute`), `marine` and `5`; 221 from a number and from the text `0.0001`, which becomes 0.001; 559 on the enemy by the variable `1` and on the player by `0.7` (the view follows); then the throws: 94 into region 7 (before its draw), 221 on character 7, 559 by a variable that does not exist (`Math.floor(undefined)`, NaN) and 253 on decoration 9 |
 | sounds | entry, 10 ticks | Corridor, the player, `#region*1` and `#region*2` at x `Infinity` with w `-Infinity`; trigger 1 counts the ticks and calls triggers 2 to 6 one a tick (timer `maxcalls` 6) | Case 284 with `t_switch1` and `am_wind` (two channels), then `no_such_sound` and `toString`, which the library does not hold and which throw in `play_sound`, region 9, which throws first, and the NaN middle of `#region*2`, which throws at the audio player's gain |
 | controls | entry, 10 ticks | As models; trigger 1 counts the ticks and calls triggers 2 to 9, one a tick and the last three on one tick (timer `maxcalls` 7) | Case 90 with `#ff0000` (a decimal `parseInt` reads 0), `16711935` and `abc`, later `-1` (every byte 255); 91 and 92 with `5`, `-2`, `-1` and `abc`; 93 with 1 and 2, later 0; 273 on the enemy and on `0x1`, which `$eАеА0`'s decimal `parseInt` makes the player (0); 274; then 90, 274 and 91 on character 7, which throw |
+| held | entry, 10 ticks | As models, with `gun_pistol` `#gun*1` on the enemy, which takes it in hand, `gun_shotgun` `#gun*2` on the player, `gun_rifle` `#gun*3` on the floor, `#region*1` away from everyone and `#region*2` around the player; trigger 1 counts the ticks and calls triggers 2 to 8 one a tick, the last two on one tick (timer `maxcalls` 7) | Case 126 of strength 3 and -2 (no sound); 127 (17 modulo 5, and `abc`); 295 and 326 with variables written in, and 295 of the number 12; 297 to 1.5 and `2px` (2), 61 on the enemy, 72 in `#region*2` and in the empty `#region*1`; 332 and 333 on a gun in hand, one held, one on the floor; then 332 on gun 9 and 297 on character 7, which throw |
+| kinds | entry, 10 ticks | As models, with `gun_pistol` `#gun*1` on the enemy and `gun_rifle` `#gun*2` on the floor; trigger 1 counts the ticks and calls triggers 2 to 8 (timer `maxcalls` 6) | Cases 77 on the enemy's gun (its setter lets go) and the floor's; 77 again, then 76 on both; 88 to 0.25 and `abc`, 89 to 1 and `abc` (0); 238 to 2.5 and `x`; then 76, 88 and 238 on things that do not exist, which throw |
+| spread | entry, 10 ticks | As models, with `gun_pistol` `#gun*1` and `gun_rifle` `#gun*2` on the floor and a `hakase` decoration; trigger 1 counts the ticks and calls triggers 2 to 8 (timer `maxcalls` 6) | Case 69; 237 to 3.5 and `abc`; 444 and 486 from variables, one that does not exist (NaN); 314 on the enemy and 315 with no initiator; 252 to a variable's 45; then 444 on `abc`, 314 on character 9 and 252 on decoration 9, which throw |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -180,7 +183,12 @@ where trigger 5's first teleport sound threw on the NaN volumes trigger 4's
 left in the channel's transform), the traits map into
 `target/custom-trigger29` (`target/custom-trigger28` ran its four throws in
 one tick), the sounds map into `target/custom-trigger30`, the controls map into
-`target/custom-trigger31`. Where a computed
+`target/custom-trigger31`, the held map into `target/custom-trigger35`
+(`target/custom-trigger32` before it held cases 61 and 72 and gave the
+pistol to the enemy, `target/custom-trigger33` while it gave the player
+the jump scale `abc`: the NaN jump stops the translated `player_logic` at
+tick 159 of the long run, frame2.js:33269), the kinds map into
+`target/custom-trigger34`, the spread map into `target/custom-trigger36`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

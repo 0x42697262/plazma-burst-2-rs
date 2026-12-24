@@ -85,6 +85,9 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         traits) scene_run traits traits entry 14 ;;
         sounds) scene_run sounds sounds entry 10 ;;
         controls) scene_run controls controls entry 10 ;;
+        held) scene_run held held entry 10 ;;
+        kinds) scene_run kinds kinds entry 10 ;;
+        spread) scene_run spread spread entry 10 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

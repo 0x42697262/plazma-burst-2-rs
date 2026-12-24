@@ -129,6 +129,40 @@ pub(crate) fn explode_in_region(game: &mut Game, action: Action) -> Result<(), S
     Ok(())
 }
 
+/// Case 126: as case 24, of the strength `parseFloat` of variable A, the
+/// runner's `var` local `$МecHM`; B is converted and written back.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2431–2448
+pub(crate) fn explode_by_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let strength = crate::trigger::variables::variable_at(game, action, Side::First, 2432)?
+        .parse_float(&game.state.level_variables.arrays);
+    let second = parse_integer(game.level, action, Side::Second, 2433)?;
+    let center = region_middle(game, &second, 2436)?;
+    let (size, push, damage) = BLAST_PER_STRENGTH;
+    let blast = (
+        (strength * size).abs(),
+        strength * push,
+        js_max(0.0, strength * damage),
+    );
+    physics_explosion(
+        game.state,
+        game.world,
+        game.events,
+        center,
+        blast,
+        NOBODY,
+        LEVEL_SOURCE,
+        game.clock.0,
+    )
+    .ok_or(Stop::Untranslated(2436))?;
+    if strength >= 0.0 {
+        let (horizontal, vertical) = region_middle(game, &second, 2445)?;
+        explosion_sound(game.state, game.world, game.events, horizontal, vertical)
+            .ok_or(Stop::Untranslated(2445))?;
+    }
+    Ok(())
+}
+
 /// `parseFloat` of a number: its text read back, the runner's `Number`.
 fn number_text_float(value: f64) -> f64 {
     crate::script_text::parse_float(&crate::number_text::number_to_string(value))

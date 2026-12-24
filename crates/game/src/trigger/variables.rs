@@ -54,7 +54,11 @@ pub(crate) fn variable_at(
 
 /// `level_variables[v]` for a value `v` the runner read before the
 /// `switch` (`$ОIo1o` or `$сp0pН`).
-fn variable_of(game: &Game, target: &TargetValue, line: u32) -> Result<VariableValue, Stop> {
+pub(crate) fn variable_of(
+    game: &Game,
+    target: &TargetValue,
+    line: u32,
+) -> Result<VariableValue, Stop> {
     let name = name_of(target, line)?;
     variable(game, &name, line)
 }
@@ -370,6 +374,44 @@ pub(crate) fn remainder_number(game: &mut Game, action: Action) -> Result<(), St
     let remainder = current.parse_float(&game.state.level_variables.arrays) % second.parse_float();
     set_first(game, action, VariableValue::Number(remainder), 2424)
 }
+
+/// Case 127: variable A becomes `parseFloat` of itself modulo `parseFloat`
+/// of variable B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2450–2452
+pub(crate) fn remainder_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let current = variable_at(game, action, Side::First, 2451)?;
+    let divisor = variable_at(game, action, Side::Second, 2451)?;
+    let arrays = &game.state.level_variables.arrays;
+    let remainder = current.parse_float(arrays) % divisor.parse_float(arrays);
+    set_first(game, action, VariableValue::Number(remainder), 2451)
+}
+
+/// Cases 295 and 326: variable A becomes the text B with each level
+/// variable's value written in place of its name
+/// (`replace_with_variables`, which reads a number as its text). A method
+/// stops at the line.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3859–3863 and 4171–4175
+pub(crate) fn set_replaced_text(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+    let line = if case == REPLACED_TEXT {
+        3861
+    } else {
+        4173
+    };
+    let text = read(game.level, action, Side::Second, line)?
+        .to_text()
+        .ok_or(Stop::Untranslated(line))?;
+    let replaced =
+        crate::level_variables::replace_with_variables(&game.state.level_variables, &text);
+    set_first(game, action, VariableValue::Text(replaced), line)
+}
+
+/// The first of the two cases with the body of case 295; 326 is the
+/// other.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3859–3859
+const REPLACED_TEXT: u32 = 295;
 
 /// Case 125: variable A takes the value of variable B.
 ///

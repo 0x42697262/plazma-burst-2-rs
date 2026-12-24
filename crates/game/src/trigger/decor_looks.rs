@@ -214,6 +214,29 @@ pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result
     scale(game, index, number, 3277)
 }
 
+/// Case 252: decoration A turns to the value of variable B as it is, then
+/// its `on_move` runs; a variable that is not a number (`undefined`, a
+/// text or an array), which a turn cannot hold here, stops. A is
+/// converted and not written back.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3389–3398
+pub(crate) fn set_turn_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, 3391)?
+        .parse_integer()
+        .to_number();
+    let name = read(game.level, action, Side::Second, 3393)?;
+    let value = variable(game, &name, 3393)?;
+    decor_mut(game, index, 3393)?;
+    let turn = match value {
+        VariableValue::Number(number) => number,
+        VariableValue::Undefined | VariableValue::Text(_) | VariableValue::Array(_) => {
+            return Err(Stop::Untranslated(3393));
+        }
+    };
+    decor_mut(game, index, 3393)?.rotation = turn;
+    run_on_move(game, index, 3395)
+}
+
 /// Case 253: decoration A turns to `parseFloat(B)` degrees, then its
 /// `on_move` runs. Neither target is written back; a decoration that does
 /// not exist throws at the turn.

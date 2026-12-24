@@ -106,6 +106,75 @@ pub(crate) fn make_plain(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
+/// The projectile frame case 69 gives, a rocket.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1793–1793
+const ROCKET_BULLETS: f64 = 7.0;
+
+/// The class case 69 gives, rockets.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1794–1794
+const ROCKET_CLASS: f64 = 1.0;
+
+/// Case 69: gun A fires rockets of class 1. B is converted and not read;
+/// the gun is a `let` local; a gun that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1785–1797
+pub(crate) fn make_rocket(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 1787)?;
+    parse_number(game.level, action, Side::Second, 1788)?;
+    let gun = gun_mut(game, &first, 1793)?;
+    gun.stat_bullets = ROCKET_BULLETS;
+    gun.stat_class = ROCKET_CLASS;
+    Ok(())
+}
+
+/// Case 237: gun A's largest spread `stat_averange_max` becomes
+/// `parseFloat(B)`, the runner's `var` local `accuracy`; A is converted
+/// and written back, B is not; a gun that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3297–3306
+pub(crate) fn set_largest_spread(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 3299)?;
+    let accuracy = read(game.level, action, Side::Second, 3300)?.parse_float();
+    gun_mut(game, &first, 3304)?.clip.stat_averange_max = accuracy;
+    Ok(())
+}
+
+/// Cases 444 and 486: gun A's projectiles live (444, `custom_life`) or
+/// fly (486, `custom_speed`) `parseFloat` of variable B times as long or
+/// fast. A and B are the values the runner read before the `switch`, A
+/// not converted, so a text that is not an index names no gun and
+/// throws; case 444 reaches the guns through `this`, the global object.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4979–4981 and 5340–5342
+pub(crate) fn set_custom_flight(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+    case: u32,
+) -> Result<(), Stop> {
+    let line = if case == CUSTOM_LIFE {
+        4980
+    } else {
+        5341
+    };
+    let (first, second) = targets;
+    let value = crate::trigger::variables::variable_of(game, second, line)?
+        .parse_float(&game.state.level_variables.arrays);
+    let gun = gun_mut(game, first, line)?;
+    if case == CUSTOM_LIFE {
+        gun.custom_life = value;
+    } else {
+        gun.custom_speed = value;
+    }
+    Ok(())
+}
+
+/// The case that sets `custom_life`; 486 sets `custom_speed`.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:4979–4979
+const CUSTOM_LIFE: u32 = 444;
+
 /// Case 81: a shot of gun A calls trigger B.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:2071–2076
@@ -125,6 +194,55 @@ pub(crate) fn set_speed_multiplier(game: &mut Game, action: Action) -> Result<()
     let first = parse_integer(game.level, action, Side::First, 2779)?;
     let multiplier = parse_number(game.level, action, Side::Second, 2780)?;
     gun_mut(game, &first, 2784)?.speed_multiplier = multiplier;
+    Ok(())
+}
+
+/// Cases 76 and 77: gun A becomes a gun for people (76) or for vehicles
+/// (77), `forcars`; a gun that changes kind is first let go,
+/// `picken_by=-1`, through its setter
+/// ([`crate::gun_pickup::set_picken_by`]). A is converted and written
+/// back; the gun is a `let` local; a gun that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1988–2017
+pub(crate) fn set_for_vehicles(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+    let is_for_vehicles = case == FOR_VEHICLES;
+    let lines = if is_for_vehicles {
+        (2005, 2010, 2012, 2015)
+    } else {
+        (1990, 1995, 1997, 2000)
+    };
+    let first = parse_integer(game.level, action, Side::First, lines.0)?;
+    let forcars = gun_mut(game, &first, lines.1)?.forcars;
+    if forcars != is_for_vehicles {
+        let at = first.slot().ok_or(Stop::Thrown(lines.2))?;
+        crate::gun_pickup::set_picken_by(
+            game.state,
+            game.world,
+            game.events,
+            at,
+            crate::gun_pickup::NOBODY,
+        )
+        .ok_or(Stop::Untranslated(lines.2))?;
+    }
+    gun_mut(game, &first, lines.3)?.forcars = is_for_vehicles;
+    Ok(())
+}
+
+/// The case that makes a gun one for vehicles; 76 makes it one for
+/// people.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2003–2003
+const FOR_VEHICLES: u32 = 77;
+
+/// Case 238: gun A's added spread `stat_averange_add` becomes
+/// `parseFloat(B)`, the runner's `var` local `accuracy`; A is converted
+/// and written back, B is not; a gun that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3307–3316
+pub(crate) fn set_added_spread(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 3309)?;
+    let accuracy = read(game.level, action, Side::Second, 3310)?.parse_float();
+    gun_mut(game, &first, 3314)?.stat_averange_add = accuracy;
     Ok(())
 }
 

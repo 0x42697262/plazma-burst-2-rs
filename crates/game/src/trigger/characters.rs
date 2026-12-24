@@ -339,6 +339,97 @@ pub(crate) fn set_fire(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
+/// Case 61: character A, in play, moves `parseFloat(B)` times as fast:
+/// its `tox` and `toy`, and the speeds of the atoms it owns (`aof==A`,
+/// compared loosely). Both targets are converted and written back; a
+/// character that does not exist throws. The loop index is the global
+/// `i4`; the stores into the atom arrays are keyed stores of their own
+/// ([`crate::double_elements::ElementStoreSites`]).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1656–1689
+#[expect(clippy::float_cmp, reason = "The original compares loosely")]
+pub(crate) fn scale_speed(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 1658)?;
+    let factor = crate::trigger::target::parse_number(game.level, action, Side::Second, 1659)?;
+    let target = character_mut(game, &first, 1662)?;
+    if !target.io {
+        return Ok(());
+    }
+    target.tox *= factor;
+    target.toy *= factor;
+    let owner = first.to_number();
+    game.state.i4 = 0.0;
+    while game.state.i4 < game.state.atotal {
+        let owns = crate::atom::element(&game.world.atoms.aof, game.state.i4)
+            .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
+            == owner;
+        if owns {
+            scale_atom_speed(game, factor, (1683, 1684))?;
+        }
+        game.state.i4 += 1.0;
+    }
+    Ok(())
+}
+
+/// `atox[i4]*=factor` and `atoy[i4]*=factor` by the keyed stores at
+/// `sites`.
+fn scale_atom_speed(game: &mut Game, factor: f64, sites: (u32, u32)) -> Result<(), Stop> {
+    let at = crate::atom::slot(game.state.i4).ok_or(Stop::Untranslated(sites.0))?;
+    let stores = &mut game.state.element_store_sites;
+    let atoms = &mut game.world.atoms;
+    for (list, site) in [(&mut atoms.atox, sites.0), (&mut atoms.atoy, sites.1)] {
+        let element = list.get_mut(at).ok_or(Stop::Untranslated(site))?;
+        let scaled = *element * factor;
+        stores.store(site, element, scaled);
+    }
+    Ok(())
+}
+
+/// Case 72: every character in play inside region A moves `parseFloat(B)`
+/// times as fast, as case 61 does to one: the speeds of the atoms it owns
+/// (`aof==idd`), then its `tox` and `toy`. Both targets are converted and
+/// written back; the factor is the `let` local `u`. The loop index is the
+/// global `$Осрcр`, the character goes to the global `mcc`; a region
+/// that does not exist throws at the first character in play.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1915–1972
+#[expect(clippy::float_cmp, reason = "The original compares loosely")]
+pub(crate) fn scale_speed_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 1917)?;
+    let factor = crate::trigger::target::parse_number(game.level, action, Side::Second, 1918)?;
+    game.state.action_loop_index = 0.0;
+    while game.state.action_loop_index < game.state.playerstotal {
+        let current = looped(game.state, &mut game.world.mens, 1923)?.clone();
+        if current.io {
+            let place = region(game, &first, 1924)?;
+            if is_inside(
+                current.position_horizontal,
+                current.position_vertical,
+                &place,
+            ) {
+                let at = crate::atom::slot(game.state.action_loop_index)
+                    .ok_or(Stop::Untranslated(1929))?;
+                game.state.mcc = Some(crate::contact::Subject::Character(at));
+                game.state.i4 = 0.0;
+                while game.state.i4 < game.state.atotal {
+                    let owns = crate::atom::element(&game.world.atoms.aof, game.state.i4)
+                        .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
+                        == current.idd;
+                    if owns {
+                        scale_atom_speed(game, factor, (1956, 1957))?;
+                    }
+                    game.state.i4 += 1.0;
+                }
+                let moved = looped(game.state, &mut game.world.mens, 1967)?;
+                moved.tox *= factor;
+                moved.toy *= factor;
+            }
+        }
+        game.state.action_loop_index += 1.0;
+    }
+    Ok(())
+}
+
 /// Case 94: character A aims at a random point of region B, `tarx` and
 /// `tary` each from one draw. A region that does not exist throws before
 /// the draw, a character after it.

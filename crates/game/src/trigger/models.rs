@@ -162,6 +162,44 @@ pub(crate) fn set_palette(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
+/// Case 88: character A moves with mobility `parseFloat(B)`; both are
+/// converted and written back, and a character that does not exist
+/// throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2117–2124
+pub(crate) fn set_mobility(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2118)?;
+    let mobility = crate::trigger::target::parse_number(game.level, action, Side::Second, 2119)?;
+    character_mut(game, &first, 2122)?.mobility = mobility;
+    Ok(())
+}
+
+/// Case 89: character A's armor `armored` becomes `$eАеА0(B)`; both are
+/// converted and written back. A value that is not a number, which the
+/// field cannot hold, stops; a character that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2125–2132
+pub(crate) fn set_armor(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2126)?;
+    let second = parse_integer(game.level, action, Side::Second, 2127)?;
+    character_mut(game, &first, 2130)?;
+    let armor = second.to_held_number(2130)?;
+    character_mut(game, &first, 2130)?.armored = armor;
+    Ok(())
+}
+
+/// Case 297: character A jumps `parseFloat(B)` times as high
+/// (`jump_scale`); both are converted and written back, and a character
+/// that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3869–3878
+pub(crate) fn set_jump_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 3871)?;
+    let scale = crate::trigger::target::parse_number(game.level, action, Side::Second, 3872)?;
+    character_mut(game, &first, 3876)?.jump_scale = scale;
+    Ok(())
+}
+
 /// The opacity case 274 gives a character it makes solid again.
 ///
 /// Original: literal in `$pАTIТ`, game/scripts/actions.js:3650–3650

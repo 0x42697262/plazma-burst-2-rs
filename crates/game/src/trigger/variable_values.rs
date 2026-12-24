@@ -3,7 +3,7 @@
 //! that names the trigger a chat line runs.
 use crate::level_variables::VariableValue;
 use crate::number_text::number_to_string;
-use crate::trigger::target::{Side, read};
+use crate::trigger::target::{Side, parse_integer, read, write};
 use crate::trigger::variables::{name_of, set_first, variable, variable_at};
 use crate::trigger::{Action, Game, Stop};
 use alloc::string::String;
@@ -100,6 +100,101 @@ pub(crate) fn list_held_guns(game: &mut Game, action: Action) -> Result<(), Stop
     }
     set_first(game, action, VariableValue::Text(listed), 2853)
 }
+
+/// `picken_by` of a gun nobody holds.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:4224–4224
+const NOBODY: f64 = -1.0;
+
+/// Case 314: variable A becomes 1 where character `$eАеА0(B)` is dying,
+/// else 0; B is not written back, and a character that does not exist
+/// throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4052–4056
+pub(crate) fn set_dying(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let second = read(game.level, action, Side::Second, 4054)?.parse_integer();
+    let dying = second
+        .slot()
+        .and_then(|at| game.world.mens.get(at))
+        .ok_or(Stop::Thrown(4054))?
+        .dying;
+    let (no, yes) = ANSWERS;
+    let answer = if dying {
+        yes
+    } else {
+        no
+    };
+    set_first(game, action, VariableValue::Number(answer), 4054)
+}
+
+/// Case 315: variable A becomes 0 where no character started the trigger,
+/// else 1 where the one that did is dying, else 0.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4057–4064
+pub(crate) fn set_initiator_dying(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let (no, yes) = ANSWERS;
+    let initiator = game.state.trigger_player_initiator;
+    if initiator == NOBODY {
+        return set_first(game, action, VariableValue::Number(no), 4060);
+    }
+    let dying = crate::atom::slot(initiator)
+        .and_then(|at| game.world.mens.get(at))
+        .ok_or(Stop::Thrown(4062))?
+        .dying;
+    let answer = if dying {
+        yes
+    } else {
+        no
+    };
+    set_first(game, action, VariableValue::Number(answer), 4062)
+}
+
+/// The values cases 332 and 333 give: 0 for no, 1 for yes.
+///
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:4225–4238
+const ANSWERS: (f64, f64) = (0.0, 1.0);
+
+/// Cases 332 and 333: variable A becomes 1 where gun B is in its
+/// holder's hand (332, its holder's `curwea` is the gun's `idd`) or is
+/// held at all (333), else 0. A is written back as it is, B converted;
+/// a gun, or a holder 332 reads, that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4219–4240
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+pub(crate) fn set_gun_held(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+    let is_in_hand_case = case == IN_HAND;
+    let lines = if is_in_hand_case {
+        (4221, 4222, 4224, 4225, 4227)
+    } else {
+        (4232, 4233, 4235, 4236, 4238)
+    };
+    let first = read(game.level, action, Side::First, lines.0)?;
+    write(game.level, action, Side::First, first, lines.0)?;
+    let second = parse_integer(game.level, action, Side::Second, lines.1)?;
+    let gun = second
+        .slot()
+        .and_then(|at| game.world.guns.get(at))
+        .ok_or(Stop::Thrown(lines.2))?;
+    let (holder, idd) = (gun.picken_by, gun.idd);
+    let mut is_free = holder == NOBODY;
+    if is_in_hand_case && !is_free {
+        let held = crate::atom::slot(holder)
+            .and_then(|at| game.world.mens.get(at))
+            .ok_or(Stop::Thrown(lines.2))?;
+        is_free = held.curwea != idd;
+    }
+    let (no, yes) = ANSWERS;
+    if is_free {
+        return set_first(game, action, VariableValue::Number(no), lines.3);
+    }
+    set_first(game, action, VariableValue::Number(yes), lines.4)
+}
+
+/// The case that asks whether the gun is in hand; 333 asks whether it is
+/// held.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:4219–4219
+const IN_HAND: u32 = 332;
 
 /// Case 348: variable A takes `getTimer()`. A is the value the runner
 /// read before the `switch`.
