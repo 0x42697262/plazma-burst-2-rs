@@ -39,7 +39,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 /// A value a trigger action stores in a level variable: `undefined`, a
-/// number or a text (game/scripts/actions.js).
+/// number, a text or an array (game/scripts/actions.js).
 #[derive(Debug, Clone, PartialEq)]
 pub enum VariableValue {
     /// `undefined`: what a variable that does not exist, or a target that
@@ -49,6 +49,40 @@ pub enum VariableValue {
     Number(f64),
     /// A text.
     Text(String),
+    /// An array, held by reference: every variable holding the same
+    /// [`ArrayId`] holds one array, as a copy of a variable (case 125)
+    /// copies the reference.
+    Array(ArrayId),
+}
+
+/// An array of [`LevelVariables::arrays`], by its place there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ArrayId(pub usize);
+
+/// A JavaScript array the trigger actions make: `split` gives texts
+/// (case 349), `new Array()` an empty one (354), and `push` adds a text
+/// (352); no action puts any other value into one, and none leaves a
+/// hole.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ScriptArray {
+    /// The elements, from index 0.
+    pub elements: Vec<String>,
+}
+
+/// The separator `Array.prototype.join` puts between elements when it
+/// is given none, which `String(array)` uses.
+///
+/// Original: ECMA-262 `Array.prototype.join`, step 3
+const ELEMENT_SEPARATOR: &str = ",";
+
+/// `String(array)`: `array.join()`, the elements' texts separated by
+/// `","`. An [`ArrayId`] the arrays do not hold gives the empty text,
+/// which no array of a [`LevelVariables`] can be.
+fn array_text(arrays: &[ScriptArray], id: ArrayId) -> String {
+    arrays
+        .get(id.0)
+        .map(|array| array.elements.join(ELEMENT_SEPARATOR))
+        .unwrap_or_default()
 }
 
 /// The separator `join` takes for `undefined`.
@@ -85,46 +119,51 @@ const PROTOTYPE_NAME: &str = "__proto__";
 impl VariableValue {
     /// The value as `join` writes it between parts: `String(value)`, and
     /// `","` for `undefined`.
-    fn to_separator(&self) -> String {
+    fn to_separator(&self, arrays: &[ScriptArray]) -> String {
         match self {
             Self::Undefined => String::from(DEFAULT_SEPARATOR),
-            Self::Number(found) => number_to_string(*found),
-            Self::Text(found) => found.clone(),
+            Self::Number(_) | Self::Text(_) | Self::Array(_) => self.to_text(arrays),
         }
     }
 
-    /// `String(value)`, which `""+value` gives too.
+    /// `String(value)`, which `""+value` gives too; an array is
+    /// `array.join()`.
     #[must_use]
-    pub fn to_text(&self) -> String {
+    pub fn to_text(&self, arrays: &[ScriptArray]) -> String {
         match self {
             Self::Undefined => String::from("undefined"),
             Self::Number(found) => number_to_string(*found),
             Self::Text(found) => found.clone(),
+            Self::Array(id) => array_text(arrays, *id),
         }
     }
 
     /// `parseFloat(value)`: the value as text, then its leading number.
     #[must_use]
-    pub fn parse_float(&self) -> f64 {
+    pub fn parse_float(&self, arrays: &[ScriptArray]) -> f64 {
         match self {
             Self::Undefined => f64::NAN,
             Self::Number(found) => parse_float(&number_to_string(*found)),
             Self::Text(found) => parse_float(found),
+            Self::Array(id) => parse_float(&array_text(arrays, *id)),
         }
     }
 
     /// The number arithmetic reads, `Number(value)`: `undefined` is the
-    /// pinned V8's NaN [`crate::script_value::UNDEFINED_NUMBER`].
+    /// pinned V8's NaN [`crate::script_value::UNDEFINED_NUMBER`], an
+    /// array the number of its text (`ToPrimitive` calls its `toString`).
     #[must_use]
-    pub fn to_number(&self) -> f64 {
+    pub fn to_number(&self, arrays: &[ScriptArray]) -> f64 {
         match self {
             Self::Undefined => crate::script_value::UNDEFINED_NUMBER,
             Self::Number(found) => *found,
             Self::Text(found) => string_to_number(found),
+            Self::Array(id) => string_to_number(&array_text(arrays, *id)),
         }
     }
 
-    /// `value===other`: the same type and value, a NaN equal to nothing.
+    /// `value===other`: the same type and value, a NaN equal to nothing,
+    /// an array equal to itself only.
     #[must_use]
     #[expect(clippy::float_cmp, reason = "The original compares exactly")]
     pub fn strictly_equals(&self, other: &Self) -> bool {
@@ -132,22 +171,24 @@ impl VariableValue {
             (Self::Undefined, Self::Undefined) => true,
             (Self::Number(first), Self::Number(second)) => first == second,
             (Self::Text(first), Self::Text(second)) => first == second,
+            (Self::Array(first), Self::Array(second)) => first == second,
             (
-                Self::Undefined | Self::Number(_) | Self::Text(_),
-                Self::Undefined | Self::Number(_) | Self::Text(_),
+                Self::Undefined | Self::Number(_) | Self::Text(_) | Self::Array(_),
+                Self::Undefined | Self::Number(_) | Self::Text(_) | Self::Array(_),
             ) => false,
         }
     }
 
-    /// `value+number`: a text takes the number's text at its end,
-    /// `undefined` gives NaN.
+    /// `value+number`: a text takes the number's text at its end, an
+    /// array its text first (`ToPrimitive` gives a text), `undefined`
+    /// gives NaN.
     #[must_use]
-    pub fn plus_number(&self, number: f64) -> Self {
+    pub fn plus_number(&self, number: f64, arrays: &[ScriptArray]) -> Self {
         match self {
             Self::Undefined => Self::Number(crate::script_value::UNDEFINED_NUMBER + number),
             Self::Number(found) => Self::Number(*found + number),
-            Self::Text(found) => {
-                let mut joined = found.clone();
+            Self::Text(_) | Self::Array(_) => {
+                let mut joined = self.to_text(arrays);
                 joined.push_str(&number_to_string(number));
                 Self::Text(joined)
             }
@@ -405,7 +446,9 @@ impl Representation {
         match value {
             VariableValue::Number(number) if is_small_integer(*number) => Self::Smi,
             VariableValue::Number(_) => Self::Double,
-            VariableValue::Undefined | VariableValue::Text(_) => Self::HeapObject,
+            VariableValue::Undefined | VariableValue::Text(_) | VariableValue::Array(_) => {
+                Self::HeapObject
+            }
         }
     }
 
@@ -521,6 +564,19 @@ pub struct LevelVariables {
     /// The number of the object's map ([`StoreCaches`]); 0, the map of
     /// `{}`, for a new object.
     pub map: u64,
+    /// The arrays the variables hold or held, by [`ArrayId`]: an array
+    /// stays here while the level runs, as no variable's array can be
+    /// told from a freed one, and goes with the object at the next level
+    /// start (frame2.js:10572).
+    pub arrays: Vec<ScriptArray>,
+}
+
+impl LevelVariables {
+    /// A new array of `elements`, which no variable holds yet.
+    pub fn new_array(&mut self, elements: Vec<String>) -> ArrayId {
+        self.arrays.push(ScriptArray { elements });
+        ArrayId(self.arrays.len().saturating_sub(1))
+    }
 }
 
 impl LevelVariables {
@@ -550,6 +606,7 @@ impl LevelVariables {
             properties,
             is_dictionary,
             map: 0,
+            arrays: Vec::new(),
         }
     }
 }
@@ -677,7 +734,11 @@ pub fn replace_with_variables(variables: &LevelVariables, text: &str) -> String 
         }
     }
     for variable in found {
-        text = split_join(&text, &variable.name, &variable.value.to_separator());
+        text = split_join(
+            &text,
+            &variable.name,
+            &variable.value.to_separator(&variables.arrays),
+        );
     }
     text
 }

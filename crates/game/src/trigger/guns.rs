@@ -49,11 +49,14 @@ fn variable(game: &Game, name: &TargetValue, line: u32) -> Result<VariableValue,
 }
 
 /// The number a numeric property of a gun takes from a variable; a gun
-/// property cannot hold `undefined` or a text, which stop at `line`.
+/// property cannot hold `undefined`, a text or an array, which stop at
+/// `line`.
 fn held_number(value: &VariableValue, line: u32) -> Result<f64, Stop> {
     match value {
         VariableValue::Number(number) => Ok(*number),
-        VariableValue::Undefined | VariableValue::Text(_) => Err(Stop::Untranslated(line)),
+        VariableValue::Undefined | VariableValue::Text(_) | VariableValue::Array(_) => {
+            Err(Stop::Untranslated(line))
+        }
     }
 }
 
@@ -275,7 +278,7 @@ pub(crate) fn set_projectile_scale_from_variable(
 ) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, 3951)?.parse_integer();
     let name = read(game.level, action, Side::Second, 3951)?;
-    let scale = variable(game, &name, 3951)?.parse_float();
+    let scale = variable(game, &name, 3951)?.parse_float(&game.state.level_variables.arrays);
     gun_mut(game, &first, 3951)?.projectile_scale = scale;
     Ok(())
 }

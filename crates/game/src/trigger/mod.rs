@@ -50,6 +50,7 @@ mod switches;
 mod target;
 mod translated;
 mod var_sync;
+mod variable_arrays;
 mod variable_values;
 mod variables;
 
@@ -416,7 +417,8 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::variable_values`]); 24, 223 to 227, 351
 /// ([`crate::trigger::var_sync`]); 52, 71, 218, 220, 267
 /// ([`crate::trigger::character_looks`]); 70 and 279
-/// ([`crate::trigger::region_teleport`]);
+/// ([`crate::trigger::region_teleport`]); 149 to 151, 349, 350, 352 and
+/// 354 ([`crate::trigger::variable_arrays`]);
 /// 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
@@ -524,6 +526,9 @@ fn run_action(
         131 => variables::divide_number(game, action),
         132 => variables::divide_variable(game, action),
         137 => variables::set_my_id(game, action),
+        149 => variable_arrays::find_target(game, action),
+        150 => variable_arrays::find_variable(game, action),
+        151 => variable_arrays::set_length(game, action),
         152 => variable_values::append_variable(game, action),
         153 => variable_values::subtract_from_one(game, action),
         154 => variables::negate_variable(game, action),
@@ -568,8 +573,12 @@ fn run_action(
         342 => variables::set_named_variable(game, targets),
         345 => decor_looks::move_to_region(game, targets),
         348 => variable_values::set_clock(game, targets),
+        349 => variable_arrays::split_variable(game, targets),
+        350 => variable_arrays::take_element(game, targets),
         351 => var_sync::move_to_region_by_variable(game, targets),
+        352 => variable_arrays::push_text(game, targets),
         353 => region_moves::center_on_toe(game, targets),
+        354 => variable_arrays::make_array(game, targets),
         361 => variables::skip_if_texts_equal(game, runner, targets),
         362 => variables::go_to_trigger_in_variable(game, runner, targets),
         363 => {

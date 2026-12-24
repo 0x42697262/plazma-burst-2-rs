@@ -35,8 +35,8 @@ pub(crate) fn append_variable(game: &mut Game, action: Action) -> Result<(), Sto
     let current = variable(game, &key_name, 2596)?;
     let other_name = name_of(&other, 2596)?;
     let added = variable(game, &other_name, 2596)?;
-    let mut joined = current.to_text();
-    joined.push_str(&added.to_text());
+    let mut joined = current.to_text(&game.state.level_variables.arrays);
+    joined.push_str(&added.to_text(&game.state.level_variables.arrays));
     crate::level_variables::write_variable(game.state, 2596, key_name, VariableValue::Text(joined));
     Ok(())
 }
@@ -46,7 +46,7 @@ pub(crate) fn append_variable(game: &mut Game, action: Action) -> Result<(), Sto
 /// Original: `$pАTIТ`, game/scripts/actions.js:2599–2602
 pub(crate) fn subtract_from_one(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2601)?;
-    let value = VariableValue::Number(ONE - current.to_number());
+    let value = VariableValue::Number(ONE - current.to_number(&game.state.level_variables.arrays));
     set_first(game, action, value, 2601)
 }
 

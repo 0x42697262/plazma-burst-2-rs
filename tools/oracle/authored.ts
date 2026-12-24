@@ -59,6 +59,7 @@ export const maps = [
   "decors",
   "values",
   "looks",
+  "arrays",
 ];
 
 /**

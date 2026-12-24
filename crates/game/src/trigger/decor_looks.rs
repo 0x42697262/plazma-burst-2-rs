@@ -194,7 +194,8 @@ pub(crate) fn set_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
 }
 
 /// Case 234: decoration A is scaled both ways by variable B as it is; a
-/// variable that is not a number, which a scale cannot hold here, stops.
+/// variable that is not a number (`undefined`, a text or an array), which
+/// a scale cannot hold here, stops.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3273–3282
 pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
@@ -206,7 +207,7 @@ pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result
     decor_mut(game, index, 3277)?;
     let number = match value {
         VariableValue::Number(number) => number,
-        VariableValue::Undefined | VariableValue::Text(_) => {
+        VariableValue::Undefined | VariableValue::Text(_) | VariableValue::Array(_) => {
             return Err(Stop::Untranslated(3277));
         }
     };
@@ -247,7 +248,7 @@ pub(crate) fn set_opacity_from_variable(
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let index = floored(first);
-    let value = variable(game, second, 3906)?.parse_float();
+    let value = variable(game, second, 3906)?.parse_float(&game.state.level_variables.arrays);
     decor_mut(game, index, 3906)?;
     fade(game, index, value, 3906)
 }

@@ -146,6 +146,25 @@ function doorSoundSlots(group, graph) {
   return slots;
 }
 
+// The level variables that hold one object: a variable holds an array by
+// reference, and a copy of it (case 125, actions.js:2428) holds the same
+// one. Decoding copies every object, which drops that identity; this
+// names, for each variable of level_variables holding an object, the
+// first name in text order of the variables holding the same object.
+function variableAliases(group, graph) {
+  const slot = group.globals.findIndex(key => (names.get(key) ?? key) === "level_variables");
+  const value = slot < 0 ? undefined : graph.globals[slot];
+  if (!Array.isArray(value) || value[0] !== "ref") return undefined;
+  const holders = graph.objects[value[1]].fields
+    .filter(([, child]) => Array.isArray(child) && child[0] === "ref");
+  const aliases = {};
+  for (const [key, child] of holders) {
+    const same = holders.filter(([, other]) => other[1] === child[1]).map(([name]) => name).sort();
+    aliases[key] = same[0];
+  }
+  return aliases;
+}
+
 // A sample of the whole frame keeps the globals that hold text, such as
 // the names the anti-tamper stores encode (frame2.js:38226–38247).
 function wholeSample(group, graph) {
@@ -155,6 +174,8 @@ function wholeSample(group, graph) {
       !(Array.isArray(value) && value[0] === "function")));
   const slots = doorSoundSlots(group, graph);
   if (slots) globals.door_sound_slots = slots;
+  const aliases = variableAliases(group, graph);
+  if (aliases) globals.level_variable_aliases = aliases;
   return {globals, args: graph.args.map(value => decodeHoles(graph, value))};
 }
 
@@ -677,8 +698,10 @@ const campaignWholeRoots = ["target/campaign-whole2"];
 // custom-trigger14 was stopped, custom-trigger15 was sampled before trigger
 // 8 and custom-trigger18 before its megamorphic store), the
 // looks map into custom-trigger17 (custom-trigger16 was sampled before the
-// scope read the constraint ids only set_player_scale names).
-const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19"];
+// scope read the constraint ids only set_player_scale names), the arrays
+// map into custom-trigger22 (custom-trigger20 and 21 before its last
+// actions).
+const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";

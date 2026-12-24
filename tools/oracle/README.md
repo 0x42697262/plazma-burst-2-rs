@@ -675,7 +675,8 @@ and measures each store the game makes; crates/game models it for the
 level variables (`level_variables.rs`). A door's
 channel shares its transform with a `vol3d` slot; replay-values.ts gives the
 whole-frame samples that slot (`door_sound_slots`) from the sample's object
-identities.
+identities, and the level variables that hold one array
+(`level_variable_aliases`).
 
 Every run died before the level's end. Both unsampled runs of each
 recording were byte-identical; one sampled segment (c1a 11-38, ticks

@@ -97,3 +97,50 @@ fn missing_characters_throw_in_scale_and_teleport() {
     assert_eq!(thrown_line(220.0, character, scale), Some(3079));
     assert_eq!(thrown_line(70.0, region.clone(), region), Some(1806));
 }
+
+/// In a match, a var sync of a variable holding an array stops at the
+/// send (actions.js:3117): the event holds no array. No authored map is
+/// played in a match.
+#[test]
+fn an_array_is_not_sent() {
+    let mut state = State {
+        main_timeline_frame: FrameLabel::Gaming.frame(),
+        performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
+        mp_mode: true,
+        ..State::default()
+    };
+    let mut world = World {
+        triggers: vec![Some(Trigger {
+            enabledd: true,
+            maxcalls: -1.0,
+        })],
+        ..World::default()
+    };
+    let name = ActionTarget::Text(MapText::Text("v_a".to_owned()));
+    let zero = ActionTarget::Decoded(UseTarget::Index(0.0));
+    let mut level = Level {
+        allow_var_sync: true,
+        triggers: vec![TriggerRecord {
+            actions_total: 2.0,
+            actions_type: vec![354.0, 223.0],
+            actions_target_a: vec![name.clone(), name],
+            actions_target_b: vec![zero.clone(), zero],
+            uid: MapText::Text("#t".to_owned()),
+            ..TriggerRecord::default()
+        }],
+        ..Level::default()
+    };
+    let mut events = Events::default();
+    let ran = exec_trigger(
+        &mut Game {
+            state: &mut state,
+            world: &mut world,
+            level: &mut level,
+            events: &mut events,
+            clock: Clock(&|| 0.0),
+        },
+        &UseTarget::Index(0.0),
+    );
+    assert_eq!(ran, None);
+    assert_eq!(pb2_game::trigger::stop_of(&events), Some((Some(223), 3117)));
+}

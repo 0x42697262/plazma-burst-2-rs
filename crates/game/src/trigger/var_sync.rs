@@ -47,7 +47,8 @@ const BLAST_PER_STRENGTH: (f64, f64, f64) = (5.0, 0.6, 10.0);
 /// Cases 223 to 227: the match is told variable A's value as the kind of
 /// value of the case; a name or value of more than 2048 characters
 /// throws, and so does a map without the `var_sync` mark. Only in a
-/// match is the value sent ([`TriggerEvent::SyncVariable`]).
+/// match is the value sent ([`TriggerEvent::SyncVariable`]); an array,
+/// whose encoding in the message the event does not hold, stops there.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3107–3191
 pub(crate) fn sync_variable(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
@@ -63,11 +64,14 @@ pub(crate) fn sync_variable(game: &mut Game, action: Action, case: u32) -> Resul
     }
     let value = read_variable(&game.state.level_variables, &name)
         .ok_or(Stop::Untranslated(first_line + 4))?;
-    if utf16_length(&value.to_text()) > SYNC_LIMIT {
+    if utf16_length(&value.to_text(&game.state.level_variables.arrays)) > SYNC_LIMIT {
         return Err(Stop::Thrown(first_line + 5));
     }
     if game.level.allow_var_sync {
         if game.state.mp_mode {
+            if matches!(value, VariableValue::Array(_)) {
+                return Err(Stop::Untranslated(first_line + 10));
+            }
             game.events.push(Event::Trigger(TriggerEvent::SyncVariable(
                 kind, name, value,
             )));
@@ -151,7 +155,7 @@ pub(crate) fn move_to_region_by_variable(
     let name = first.to_text().ok_or(Stop::Untranslated(4380))?;
     let held: VariableValue =
         read_variable(&game.state.level_variables, &name).ok_or(Stop::Untranslated(4380))?;
-    let index = js_floor(held.to_number());
+    let index = js_floor(held.to_number(&game.state.level_variables.arrays));
     let at = slot(index)
         .filter(|at| game.world.mens.get(*at).is_some())
         .ok_or(Stop::Thrown(4380))?;

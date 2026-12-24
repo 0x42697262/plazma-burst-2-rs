@@ -16,7 +16,6 @@ use pb2_game::gun_drop::IgnoredGunPick;
 use pb2_game::heal::KeptHealth;
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::InterpolationSample;
-use pb2_game::level_variables::{LevelVariables, VariableValue};
 use pb2_game::map_load::character::{CharacterRecord, CharacterValue};
 use pb2_game::var_change_cache::{CachedValue, ClipPlacement};
 use serde_json::{Map, Value, json};
@@ -505,33 +504,6 @@ fn dump_optional_elements<Item>(
         });
     }
     Ok(Value::Array(dumped))
-}
-
-/// An element of `vc_cache`: a number or a text.
-/// A recorded level variable: `undefined`, a number or a text.
-///
-/// # Quirk
-/// A text of 16 hexadecimal digits reads as the number those bits
-/// encode, the sample's format for numbers; no test map names one.
-fn variable_value(value: &Value) -> ReplayResult<VariableValue> {
-    if is_undefined(value) {
-        return Ok(VariableValue::Undefined);
-    }
-    if is_number(value) {
-        return Ok(VariableValue::Number(number(value)?));
-    }
-    let text = value
-        .as_str()
-        .ok_or_else(|| format!("a level variable holds {value}"))?;
-    Ok(VariableValue::Text(text.to_owned()))
-}
-
-fn variable_json(value: &VariableValue) -> Value {
-    match value {
-        VariableValue::Undefined => json!(["undefined"]),
-        VariableValue::Number(found) => hex(*found),
-        VariableValue::Text(found) => json!(found),
-    }
 }
 
 fn cached_value(value: &Value) -> ReplayResult<CachedValue> {
@@ -1163,13 +1135,12 @@ pub(crate) fn load_object_global(
         }
         "vc_cache" => game.state.vc_cache = list(value, cached_value)?,
         "level_variables" => {
-            game.state.level_variables = LevelVariables::loaded(
-                object(value)?
-                    .iter()
-                    .map(|(name, recorded)| Ok((name.clone(), variable_value(recorded)?)))
-                    .collect::<ReplayResult<_>>()?,
-            );
+            game.state.level_variables = crate::whole_frame::variables::load(
+                value,
+                input.get(crate::whole_frame::variables::ALIASES),
+            )?;
         }
+        crate::whole_frame::variables::ALIASES => {}
         "game.parent" => {
             game.state.game_parent = ClipPlacement {
                 scale_x: number(field(value, "scale_x")?)?,
@@ -1433,14 +1404,10 @@ pub(crate) fn dump_object_global(
             );
             Value::Object(fields)
         }
-        "level_variables" => Value::Object(
-            game.state
-                .level_variables
-                .properties
-                .iter()
-                .map(|variable| (variable.name.clone(), variable_json(&variable.value)))
-                .collect(),
-        ),
+        "level_variables" => crate::whole_frame::variables::dump(&game.state.level_variables),
+        crate::whole_frame::variables::ALIASES => {
+            crate::whole_frame::variables::dump_aliases(&game.state.level_variables)
+        }
         "custom_songs" => {
             let recorded = before.as_array().ok_or("custom_songs")?;
             if recorded.len() != game.level.custom_songs.len() {

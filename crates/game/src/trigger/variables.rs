@@ -112,7 +112,7 @@ pub(crate) fn set_variable_once(game: &mut Game, action: Action) -> Result<(), S
 pub(crate) fn add_number(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2283)?;
     let second = read(game.level, action, Side::Second, 2283)?;
-    let sum = current.parse_float() + second.parse_float();
+    let sum = current.parse_float(&game.state.level_variables.arrays) + second.parse_float();
     set_first(game, action, VariableValue::Number(sum), 2283)
 }
 
@@ -122,7 +122,7 @@ pub(crate) fn add_number(game: &mut Game, action: Action) -> Result<(), Stop> {
 pub(crate) fn multiply_number(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2287)?;
     let second = read(game.level, action, Side::Second, 2287)?;
-    let product = current.to_number() * second.parse_float();
+    let product = current.to_number(&game.state.level_variables.arrays) * second.parse_float();
     set_first(game, action, VariableValue::Number(product), 2287)
 }
 
@@ -132,8 +132,9 @@ pub(crate) fn multiply_number(game: &mut Game, action: Action) -> Result<(), Sto
 /// Original: `$pАTIТ`, game/scripts/actions.js:2290–2293
 pub(crate) fn add_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2291)?;
-    let added = variable_at(game, action, Side::Second, 2291)?.parse_float();
-    let sum = current.plus_number(added);
+    let added = variable_at(game, action, Side::Second, 2291)?
+        .parse_float(&game.state.level_variables.arrays);
+    let sum = current.plus_number(added, &game.state.level_variables.arrays);
     set_first(game, action, sum, 2291)
 }
 
@@ -142,8 +143,9 @@ pub(crate) fn add_variable(game: &mut Game, action: Action) -> Result<(), Stop> 
 /// Original: `$pАTIТ`, game/scripts/actions.js:2294–2297
 pub(crate) fn multiply_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2295)?;
-    let factor = variable_at(game, action, Side::Second, 2295)?.parse_float();
-    let product = current.to_number() * factor;
+    let factor = variable_at(game, action, Side::Second, 2295)?
+        .parse_float(&game.state.level_variables.arrays);
+    let product = current.to_number(&game.state.level_variables.arrays) * factor;
     set_first(game, action, VariableValue::Number(product), 2295)
 }
 
@@ -172,7 +174,7 @@ pub(crate) fn set_random_integer(game: &mut Game, action: Action) -> Result<(), 
 /// Original: `$pАTIТ`, game/scripts/actions.js:2306–2309
 pub(crate) fn round_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2307)?;
-    let value = js_round(current.to_number());
+    let value = js_round(current.to_number(&game.state.level_variables.arrays));
     set_first(game, action, VariableValue::Number(value), 2307)
 }
 
@@ -181,7 +183,7 @@ pub(crate) fn round_variable(game: &mut Game, action: Action) -> Result<(), Stop
 /// Original: `$pАTIТ`, game/scripts/actions.js:2310–2313
 pub(crate) fn floor_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2311)?;
-    let value = js_floor(current.to_number());
+    let value = js_floor(current.to_number(&game.state.level_variables.arrays));
     set_first(game, action, VariableValue::Number(value), 2311)
 }
 
@@ -194,8 +196,10 @@ pub(crate) fn continue_if_greater(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = variable_at(game, action, Side::First, 2315)?.parse_float();
-    let second = variable_at(game, action, Side::Second, 2315)?.parse_float();
+    let first = variable_at(game, action, Side::First, 2315)?
+        .parse_float(&game.state.level_variables.arrays);
+    let second = variable_at(game, action, Side::Second, 2315)?
+        .parse_float(&game.state.level_variables.arrays);
     if first > second {
     } else {
         skip_rest(game, action, runner, 2320)?;
@@ -212,8 +216,10 @@ pub(crate) fn continue_if_less(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = variable_at(game, action, Side::First, 2324)?.parse_float();
-    let second = variable_at(game, action, Side::Second, 2324)?.parse_float();
+    let first = variable_at(game, action, Side::First, 2324)?
+        .parse_float(&game.state.level_variables.arrays);
+    let second = variable_at(game, action, Side::Second, 2324)?
+        .parse_float(&game.state.level_variables.arrays);
     if first < second {
     } else {
         skip_rest(game, action, runner, 2329)?;
@@ -267,7 +273,8 @@ pub(crate) fn continue_if_greater_than_value(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = variable_at(game, action, Side::First, 2351)?.parse_float();
+    let first = variable_at(game, action, Side::First, 2351)?
+        .parse_float(&game.state.level_variables.arrays);
     let second = read(game.level, action, Side::Second, 2351)?.parse_float();
     if first > second {
     } else {
@@ -285,7 +292,8 @@ pub(crate) fn continue_if_less_than_value(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = variable_at(game, action, Side::First, 2360)?.parse_float();
+    let first = variable_at(game, action, Side::First, 2360)?
+        .parse_float(&game.state.level_variables.arrays);
     let second = read(game.level, action, Side::Second, 2360)?.parse_float();
     if first < second {
     } else {
@@ -342,7 +350,8 @@ pub(crate) fn skip_unless_text_equals(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = variable_at(game, action, Side::First, 2415)?.to_text();
+    let first =
+        variable_at(game, action, Side::First, 2415)?.to_text(&game.state.level_variables.arrays);
     let target = read(game.level, action, Side::Second, 2415)?;
     let second = target.to_text().ok_or(Stop::Untranslated(2415))?;
     if first == second {
@@ -358,7 +367,7 @@ pub(crate) fn skip_unless_text_equals(
 pub(crate) fn remainder_number(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2424)?;
     let second = read(game.level, action, Side::Second, 2424)?;
-    let remainder = current.parse_float() % second.parse_float();
+    let remainder = current.parse_float(&game.state.level_variables.arrays) % second.parse_float();
     set_first(game, action, VariableValue::Number(remainder), 2424)
 }
 
@@ -380,8 +389,8 @@ pub(crate) fn skip_if_texts_equal(
     runner: &mut Runner,
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
-    let first = variable_of(game, &targets.0, 4454)?.to_text();
-    let second = variable_of(game, &targets.1, 4454)?.to_text();
+    let first = variable_of(game, &targets.0, 4454)?.to_text(&game.state.level_variables.arrays);
+    let second = variable_of(game, &targets.1, 4454)?.to_text(&game.state.level_variables.arrays);
     if first == second {
         runner.position += 1.0;
     }
@@ -399,7 +408,9 @@ pub(crate) fn go_to_trigger_in_variable(
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
     let value = variable_of(game, &targets.0, 4458)?;
-    runner.trigger = UseTarget::Index(js_floor(value.to_number()));
+    runner.trigger = UseTarget::Index(js_floor(
+        value.to_number(&game.state.level_variables.arrays),
+    ));
     runner.position = GO_TO_START;
     Ok(())
 }
@@ -422,8 +433,10 @@ pub(crate) fn skip_if_greater(
     runner: &mut Runner,
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
-    let first = variable_of(game, &targets.0, 4466)?.parse_float();
-    let second = variable_of(game, &targets.1, 4466)?.parse_float();
+    let first =
+        variable_of(game, &targets.0, 4466)?.parse_float(&game.state.level_variables.arrays);
+    let second =
+        variable_of(game, &targets.1, 4466)?.parse_float(&game.state.level_variables.arrays);
     if first > second {
         runner.position += 1.0;
     }
@@ -439,8 +452,10 @@ pub(crate) fn skip_if_less(
     runner: &mut Runner,
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
-    let first = variable_of(game, &targets.0, 4470)?.parse_float();
-    let second = variable_of(game, &targets.1, 4470)?.parse_float();
+    let first =
+        variable_of(game, &targets.0, 4470)?.parse_float(&game.state.level_variables.arrays);
+    let second =
+        variable_of(game, &targets.1, 4470)?.parse_float(&game.state.level_variables.arrays);
     if first < second {
         runner.position += 1.0;
     }
@@ -453,7 +468,7 @@ pub(crate) fn skip_if_less(
 pub(crate) fn divide_number(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2482)?;
     let second = read(game.level, action, Side::Second, 2482)?;
-    let quotient = current.to_number() / second.parse_float();
+    let quotient = current.to_number(&game.state.level_variables.arrays) / second.parse_float();
     set_first(game, action, VariableValue::Number(quotient), 2482)
 }
 
@@ -462,8 +477,9 @@ pub(crate) fn divide_number(game: &mut Game, action: Action) -> Result<(), Stop>
 /// Original: `$pАTIТ`, game/scripts/actions.js:2484–2486
 pub(crate) fn divide_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2485)?;
-    let divisor = variable_at(game, action, Side::Second, 2485)?.parse_float();
-    let quotient = current.to_number() / divisor;
+    let divisor = variable_at(game, action, Side::Second, 2485)?
+        .parse_float(&game.state.level_variables.arrays);
+    let quotient = current.to_number(&game.state.level_variables.arrays) / divisor;
     set_first(game, action, VariableValue::Number(quotient), 2485)
 }
 
@@ -480,7 +496,7 @@ pub(crate) fn set_my_id(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// Original: `$pАTIТ`, game/scripts/actions.js:2604–2607
 pub(crate) fn negate_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2606)?;
-    let value = VariableValue::Number(-current.to_number());
+    let value = VariableValue::Number(-current.to_number(&game.state.level_variables.arrays));
     set_first(game, action, value, 2606)
 }
 
@@ -512,7 +528,8 @@ pub(crate) fn set_killer(game: &mut Game, action: Action) -> Result<(), Stop> {
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3854–3858
 pub(crate) fn copy_named_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let name = variable_at(game, action, Side::Second, 3856)?.to_text();
+    let name =
+        variable_at(game, action, Side::Second, 3856)?.to_text(&game.state.level_variables.arrays);
     let value = variable(game, &name, 3856)?;
     set_first(game, action, value, 3856)
 }
@@ -525,7 +542,7 @@ pub(crate) fn set_named_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
-    let name = variable_of(game, &targets.0, 4300)?.to_text();
+    let name = variable_of(game, &targets.0, 4300)?.to_text(&game.state.level_variables.arrays);
     let value = variable_of(game, &targets.1, 4300)?;
     write_variable(game.state, 4300, name, value);
     Ok(())
@@ -629,7 +646,8 @@ pub(crate) fn move_region_to_variable(
         (2402, 2403)
     };
     let first = parse_integer(game.level, action, Side::First, lines.0)?;
-    let coordinate = variable_at(game, action, Side::Second, lines.1)?.parse_float();
+    let coordinate = variable_at(game, action, Side::Second, lines.1)?
+        .parse_float(&game.state.level_variables.arrays);
     let found = region_of(game, &first, lines.1)?;
     if case == REGION_LEFT_SET_CASE {
         found.position_horizontal = coordinate;

@@ -31,6 +31,7 @@ pub(crate) mod sound;
 pub(crate) mod subjects;
 mod triggers;
 mod values;
+mod variables;
 
 use pb2_game::atom::World;
 use pb2_game::contact::{Events, State};
