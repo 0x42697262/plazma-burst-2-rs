@@ -536,6 +536,58 @@ recording (and its performance report) to the end of the recording; all
 clock after the last tick's dispatch (main.js:102), is past the
 recording's end. The run takes 6 minutes.
 
+**The whole frame of every tick.** replay-load.ts writes `replay.pb2trace`:
+per recorded frame `t`, the reads the game loop made in the dispatch
+after frame `t`'s listener call (tick `t`), every read served while
+onEnterFrame (frame2.js:38276–42104) was on the stack: the draws with
+their sites (as input-script.ts writes them), and the `Date.now` and
+`performance.now` reads with their sites, in order. With
+`PB2_SCOPE=whole PB2_SNAPSHOTS=1` it samples the whole frame of every
+tick (or of `PB2_SAMPLE_RANGE`) into `<dir>/samples/<first>-<end>`,
+`PB2_SEGMENT` ticks (100) a segment, each with the trace and a manifest
+that says it is complete when the replay matched every frame of it; each
+pause reads its tick from the page. `replay_input_scripts`
+(`PB2_INPUT_SCRIPT_ROOT=<root>`) reads them as the input-script
+captures, and replays each tick with the recorded clock reads in order:
+the player's clock moves while a tick runs, so each read takes the next
+value and the number of reads is compared, as is each
+`performance.now` read of the trigger runner's profile.
+
+```sh
+PB2_SCOPE=whole PB2_SNAPSHOTS=1 PB2_SIDE_EFFECT_CHECK=0 PB2_SAMPLE_RANGE=0-800 \
+  node --max-old-space-size=8000 tools/oracle/replay-load.ts inventory/recordings/pb2ml/<file>.pb2ml "$PWD/target/<new dir>"
+PB2_INPUT_SCRIPT_ROOT=target/<root> cargo test -p pb2_game --all-features --test replay_on_enter_frame replay_input_scripts -- --ignored --nocapture
+```
+
+Result (target/pb2ml-v8/c7a-samples: four runs, ticks 0–800, 800–1600,
+1600–2400 and 2400–3033, about 20 minutes each side by side, 1.4 GB;
+every run matched all 3,033 frames): 3,032 of 3,033 ticks match bit for
+bit in crates/game, every global, draw and clock read, through the
+level's completion (case 7 at tick 3022) and its fade. The last tick,
+3032, is the level's end: `handle_respawn_and_level_end` leaves for the
+campaign screen, whose `HUD.CreateCampaignScreen`
+(screens/Campaign.js:165–537) is not translated, and returns `None`.
+What the runs found:
+
+- Translation errors: the clock was read once and passed down where the
+  original reads it later or more often. physics, player_logic, hurt
+  (16873), make_dying (16689), heal_gun_applied (5396, 7891),
+  apply_lowered_hp (2233, 2250), the explosions and barrels, and the
+  vehicles' wrecks read `getTimer()` where the original does; `say`'s
+  read (6813) was missing, and apply_wave_damage_to_player_atom's first
+  try (31114–31115); the barrel loop passed the frame's time stamp as
+  the clock. The trigger runner keeps its profile `$АТII1` (actions.js:3–4,
+  133, 6462–6468), read from `performance.now`, which the caller supplies
+  as it supplies the draws.
+- Harness gaps in the whole-frame loader: `curA` and `curB` (the gun the
+  hero takes at a level's first frame), the water names, the action
+  loops' indexes and the heroes' inventories were not loaded; the health
+  box's trailing `x` property appears at its first write; a region's
+  button restarts on `$OcОAp` (37847–37858) and a clip whose frame
+  changes forgets its occlusion radius (spritesheets.js:435–455); a sound
+  played on a channel slot stops a door's channel still in it (3652–3653,
+  3728–3729).
+
 ### Recordings as input scripts
 
 Before version 5 an exact replay of a player's recording was blocked

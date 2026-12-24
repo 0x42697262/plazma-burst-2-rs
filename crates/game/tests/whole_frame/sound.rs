@@ -352,6 +352,21 @@ fn mix_channels(
     Ok(())
 }
 
+/// A sound played on a channel slot stops the channel the slot held
+/// (`$oрАТA[$1oсАM].stop()`, frame2.js:3652–3653 and 3728–3729): a door's
+/// channel still in that slot is disposed of, `isPlaying` false
+/// (libs/audio.js:266–273, 295–301).
+fn stop_door_channel(fields: &mut Map<String, Value>, door: usize) {
+    let sound = fields
+        .get_mut("doors")
+        .and_then(|list| list.get_mut(door))
+        .and_then(|found| found.get_mut("attached_sound"))
+        .and_then(Value::as_object_mut);
+    if let Some(sound) = sound {
+        sound.insert("isPlaying".to_owned(), Value::Bool(false));
+    }
+}
+
 /// The fields of a `SoundTransform` a channel shares with `vol3d`.
 const TRANSFORM_FIELDS: [&str; 5] = [
     "_volume",
@@ -388,6 +403,10 @@ fn follow_door_channels(
     let Some(doors) = input.get("doors").and_then(Value::as_array) else {
         return;
     };
+    let played: Vec<usize> = channel_mixes
+        .iter()
+        .filter_map(|(channel, _)| pb2_game::atom::slot(*channel))
+        .collect();
     let written: Vec<usize> = channel_mixes
         .iter()
         .filter(|(_, mix)| !matches!(mix, ChannelMix::Positioned))
@@ -418,6 +437,9 @@ fn follow_door_channels(
             (None, [only]) => *only,
             (None, _) => continue,
         };
+        if played.contains(&channel) {
+            stop_door_channel(fields, door);
+        }
         if !written.contains(&channel) {
             continue;
         }

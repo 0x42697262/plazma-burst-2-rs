@@ -1340,6 +1340,13 @@ pub struct State {
     pub spatial: SpatialIndex,
     /// Draws supplied by the caller in original consumption order.
     pub draws: VecDeque<f64>,
+    /// The values `performance.now()` returns, supplied by the caller in
+    /// original read order, as the draws are: only the trigger runner's
+    /// profile reads them (game/scripts/actions.js:133, 6464).
+    pub performance_reads: VecDeque<f64>,
+    /// The time each action type took, the profile the trigger runner
+    /// fills (`$АТII1`).
+    pub action_times: crate::trigger::ActionTimes,
     /// Left side was pressed against. `pres_*` are declared without a
     /// value (frame2.js:1221) and `undefined` before the first physics
     /// tick; physics assigns `false` (25559, 25561) before every read
@@ -2205,6 +2212,11 @@ pub struct Shnade {
 impl State {
     pub(crate) fn random(&mut self) -> Option<f64> {
         self.draws.pop_front()
+    }
+    /// The next `performance.now()` value, `None` when the caller supplied
+    /// none.
+    pub(crate) fn performance_now(&mut self) -> Option<f64> {
+        self.performance_reads.pop_front()
     }
 }
 

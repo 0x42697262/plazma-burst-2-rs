@@ -314,6 +314,12 @@ function wholeFrameClocks(directory) {
   return observed(directory, observation => observation.ticks.map(tick => tick.expected.clocks ?? null));
 }
 
+// The tick's performance.now reads, in order, where the trace holds them
+// (replay-load.ts); only the trigger runner's profile reads them.
+function wholeFramePerformance(directory) {
+  return observed(directory, observation => observation.ticks.map(tick => tick.expected.performance ?? null));
+}
+
 // Lines of frame2.js from first to last that call Math.random.
 function randomSites(first, last) {
   return readFileSync("game/scripts/frame2.js", "utf8").split("\n").slice(first - 1, last)
@@ -802,6 +808,7 @@ for (const directory of [...fixtures, ...local.complete]) {
     const lite = /\d+-lite(\/|$)/.test(directory);
     const draws = wholeFrameDraws(directory);
     const clocks = wholeFrameClocks(directory);
+    const performances = wholeFramePerformance(directory);
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
@@ -810,6 +817,7 @@ for (const directory of [...fixtures, ...local.complete]) {
         draws: draws?.[pair.tick]?.map(([draw]) => draw) ?? null,
         draw_sites: draws?.[pair.tick]?.map(([, site]) => site) ?? null,
         clocks: clocks?.[pair.tick] ?? null,
+        performance: performances?.[pair.tick] ?? null,
         clock: callClock(inputs, pair),
         input: wholeSample(group, pair.input), output: wholeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));

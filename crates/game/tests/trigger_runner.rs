@@ -37,11 +37,16 @@ fn record(actions: &[(f64, ActionTarget, ActionTarget)]) -> TriggerRecord {
     }
 }
 
+/// `performance.now()` reads given to a test, a clock that stands still:
+/// the runner's profile adds nothing.
+const STANDING_READS: usize = 64;
+
 /// A level on its `gaming` label with these triggers, all enabled with
 /// unlimited calls.
 fn game_with(triggers: Vec<TriggerRecord>) -> (State, World, Level) {
     let mut state = State {
         main_timeline_frame: FrameLabel::Gaming.frame(),
+        performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
         ..State::default()
     };
     state.timerstotal = 1.0;

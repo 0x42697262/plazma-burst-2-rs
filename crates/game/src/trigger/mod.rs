@@ -11,8 +11,7 @@
 //! [`crate::map_load::level::TriggerRecord`] (`Level::triggers`).
 //!
 //! The module's other declarations: `$АТII1`, the time each action type
-//! took (actions.js:3–4), which only the profile it fills reads and is not
-//! kept; `$pOMol`, the depth the error message names, never changed from 0
+//! took (actions.js:3–4), [`ActionTimes`]; `$pOMol`, the depth the error message names, never changed from 0
 //! (actions.js:6); `$НOoАO`, the unknown types already traced
 //! (actions.js:7), [`crate::contact::State::unknown_trigger_actions`];
 //! `$oepМ1` (actions.js:9), [`crate::map_load::level::Level::trigger_pair`];
@@ -62,6 +61,19 @@ pub struct Game<'call> {
 
 /// The game's clock, `getTimer()`, in milliseconds.
 pub struct Clock<'call>(pub &'call dyn Fn() -> f64);
+
+/// `$АТII1`, the milliseconds each action type took, summed by type: the
+/// array the runner adds to after each action whose `performance.now()`
+/// moved (actions.js:6462–6468), holes `undefined`. `null` where it is
+/// declared (actions.js:3), an empty array from the next line on (4).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ActionTimes(pub Option<Vec<crate::script_value::ScriptValue>>);
+
+impl Default for ActionTimes {
+    fn default() -> Self {
+        Self(Some(Vec::new()))
+    }
+}
 
 impl core::fmt::Debug for Clock<'_> {
     fn fmt(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
@@ -199,6 +211,37 @@ pub fn exec_trigger(game: &mut Game, target: &UseTarget) -> Option<bool> {
     Some(true)
 }
 
+/// `$АТII1 ? performance.now() : 0` (actions.js:133, 6464). A read the
+/// caller supplied no value for stops at `line`.
+fn profile_clock(state: &mut State, line: u32) -> Result<f64, Stop> {
+    if state.action_times.0.is_some() {
+        state.performance_now().ok_or(Stop::Untranslated(line))
+    } else {
+        Ok(0.0)
+    }
+}
+
+/// `$АТII1[type]=($АТII1[type]||0)+took` (actions.js:6467). A type that
+/// is not an array index names a property of the array, which is not
+/// modeled, and stops there.
+fn add_action_time(times: &mut ActionTimes, kind: f64, took: f64) -> Result<(), Stop> {
+    let Some(list) = times.0.as_mut() else {
+        return Ok(());
+    };
+    let index = crate::atom::slot(kind).ok_or(Stop::Untranslated(6467))?;
+    if list.len() <= index {
+        list.resize(index + 1, crate::script_value::ScriptValue::Undefined);
+    }
+    let kept = list.get_mut(index).ok_or(Stop::Untranslated(6467))?;
+    let before = if kept.is_truthy() {
+        kept.to_number()
+    } else {
+        0.0
+    };
+    *kept = crate::script_value::ScriptValue::Number(before + took);
+    Ok(())
+}
+
 /// The action type and line of the [`TriggerEvent::Stopped`] event among
 /// `events`: where a run of [`exec_trigger`] that returned `None` stopped.
 #[must_use]
@@ -309,10 +352,17 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
                 targets.1.to_text().unwrap_or_default(),
             )));
         }
+        let started = profile_clock(game.state, 133)?;
         run_action(game, runner, action, kind)?;
         let entry = runner.stack.get_mut(top).ok_or(Stop::Thrown(6459))?;
         entry.trigger = runner.trigger.clone();
         entry.position = runner.position;
+        if game.state.action_times.0.is_some() {
+            let ended = profile_clock(game.state, 6464)?;
+            if ended > started {
+                add_action_time(&mut game.state.action_times, kind, ended - started)?;
+            }
+        }
         runner.position += 1.0;
         let entry = runner.stack.get_mut(top).ok_or(Stop::Thrown(6473))?;
         entry.position = runner.position;

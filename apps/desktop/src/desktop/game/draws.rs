@@ -57,11 +57,26 @@ impl Draws {
         f64::from_bits((self.first >> 12) | ONE_BITS) - 1.0
     }
 
-    /// Top the game's queue up to [`QUEUE`] values.
+    /// Top the game's queue up to [`QUEUE`] values, and its
+    /// `performance.now()` reads up to [`PERFORMANCE_QUEUE`].
     pub(crate) fn fill(&mut self, state: &mut State) {
         while state.draws.len() < QUEUE {
             let value = self.next();
             state.draws.push_back(value);
         }
+        stand_performance(state);
+    }
+}
+
+/// `performance.now()` reads kept in the queue: the trigger runner reads
+/// two per action (game/scripts/actions.js:133, 6464).
+const PERFORMANCE_QUEUE: usize = 4096;
+
+/// The `performance.now()` the window gives: a clock that stands still,
+/// so the trigger runner's profile of action times, which only the
+/// original's profiler reads, stays as it is.
+fn stand_performance(state: &mut State) {
+    while state.performance_reads.len() < PERFORMANCE_QUEUE {
+        state.performance_reads.push_back(0.0);
     }
 }

@@ -27,10 +27,17 @@ use pb2_js_number::js_sqrt;
 /// The frame's time stamp.
 const TIME: f64 = 1234.0;
 
+/// `performance.now()` reads given to a test, a clock that stands still:
+/// the trigger runner's profile adds nothing.
+const STANDING_READS: usize = 64;
+
 /// One moving 20 by 40 door at (0, 0) bound for (30, 40) at speed 5,
 /// with sound, and `GSPEED` 1.
 fn moving_door() -> (State, World, Level) {
-    let mut state = State::default();
+    let mut state = State {
+        performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
+        ..State::default()
+    };
     state.gspeed = 1.0;
     state.doorstotal = 1.0;
     state.doors = vec![Door {

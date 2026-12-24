@@ -7,10 +7,15 @@ use crate::whole_frame::Game;
 use crate::whole_frame::bullet;
 use crate::whole_frame::mix;
 use crate::whole_frame::objects;
-use crate::whole_frame::values::{ReplayResult, Slot, dump_slot_over, field, load_slot, number};
+use crate::whole_frame::values::{
+    ReplayResult, Slot, dump_slot_over, field, hex, list, load_slot, number, script_json,
+    script_value,
+};
 use pb2_game::atom::World;
+use pb2_game::campaign::InventoryItem;
 use pb2_game::contact::{Events, State};
 use pb2_game::map_load::level::Level;
+use pb2_game::trigger::ActionTimes;
 use serde_json::{Map, Value};
 
 /// The places of a plain global, by the name `replay-values.ts` gives it:
@@ -371,6 +376,8 @@ fn scalar_slots<'game>(
         "mxnds3" => vec![Slot::Number(&mut level.mxnds3)],
         "auto_pick_new_weps" => vec![Slot::Flag(&mut state.auto_pick_new_weps)],
         "curA" => vec![Slot::Text(&mut state.cur_a)],
+        "action_loop_index" => vec![Slot::Number(&mut state.action_loop_index)],
+        "action_player_loop" => vec![Slot::Number(&mut state.action_player_loop)],
         "curB" => vec![Slot::Text(&mut state.cur_b)],
         "fps_delta" => vec![Slot::Number(&mut state.frame_rate.fps_delta)],
         "CAMPAIGN_ABILITY" => vec![Slot::Number(&mut state.frame_rate.campaign_ability)],
@@ -487,10 +494,72 @@ pub(crate) fn load_global(
         game.state.sound_mix.gravitator_decors = gravitator_decors(value)?;
         return Ok(true);
     }
+    if key == ACTION_TIMES {
+        game.state.action_times = action_times(value)?;
+        return Ok(true);
+    }
+    if let Some(inventory) = inventory_of(&mut game.state, key) {
+        *inventory = load_inventory(value)?;
+        return Ok(true);
+    }
     if mix::load_mix_global(game, key, value)? {
         return Ok(true);
     }
     objects::load_object_global(game, key, value, input)
+}
+
+/// The trigger runner's profile `$АТII1` (actions.js:3–4,
+/// [`pb2_game::trigger::ActionTimes`]).
+pub(crate) const ACTION_TIMES: &str = "$АТII1";
+
+/// The guns a hero keeps, `inventory_a` and `inventory_b` (frame2.js:2485–2486).
+fn inventory_of<'state>(
+    state: &'state mut State,
+    key: &str,
+) -> Option<&'state mut Vec<InventoryItem>> {
+    match key {
+        "inventory_a" => Some(&mut state.campaign.inventory_a),
+        "inventory_b" => Some(&mut state.campaign.inventory_b),
+        _ => None,
+    }
+}
+
+/// A recorded inventory: an array of `{mdl, upg}`.
+fn load_inventory(value: &Value) -> ReplayResult<Vec<InventoryItem>> {
+    list(value, |item| {
+        Ok(InventoryItem {
+            model: field(item, "mdl")?
+                .as_str()
+                .ok_or("an item's mdl is not text")?
+                .to_owned(),
+            upg: number(field(item, "upg")?)?,
+        })
+    })
+}
+
+/// An inventory after the frame, as the sample records it.
+fn dump_inventory(inventory: &[InventoryItem]) -> Value {
+    Value::Array(
+        inventory
+            .iter()
+            .map(|item| serde_json::json!({"mdl": item.model, "upg": hex(item.upg)}))
+            .collect(),
+    )
+}
+
+/// The recorded profile: `null`, or an array whose holes read `undefined`.
+fn action_times(value: &Value) -> ReplayResult<ActionTimes> {
+    if value.is_null() {
+        return Ok(ActionTimes(None));
+    }
+    Ok(ActionTimes(Some(list(value, script_value)?)))
+}
+
+/// The profile after the frame, as the sample records it.
+fn dump_action_times(times: &ActionTimes) -> Value {
+    times.0.as_ref().map_or(Value::Null, |list| {
+        Value::Array(list.iter().copied().map(script_json).collect())
+    })
 }
 
 /// The gravitator decorations `$ТeНMl` (frame2.js:43212), a Set of clips
@@ -605,6 +674,12 @@ pub(crate) fn dump_global(
             .collect();
         let changed = copies.iter().find(|copy| *copy != before);
         return Ok(changed.or(copies.first()).cloned());
+    }
+    if key == ACTION_TIMES {
+        return Ok(Some(dump_action_times(&game.state.action_times)));
+    }
+    if let Some(inventory) = inventory_of(&mut game.state, key) {
+        return Ok(Some(dump_inventory(inventory)));
     }
     if key == PB2_BULLET {
         return Ok(Some(bullet::dump_pb2_bullet(

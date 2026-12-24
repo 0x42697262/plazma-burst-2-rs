@@ -72,7 +72,7 @@
         },
         {
           "what": "The oracle replays a recording and matches its recorded positions",
-          "done": false
+          "done": true
         },
         {
           "what": "crates/game matches the oracle on every frame of the recordings",

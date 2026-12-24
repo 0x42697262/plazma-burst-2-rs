@@ -100,6 +100,7 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
         .collect::<ReplayResult<_>>()?;
     let clock_value = number(field(sample, "clock")?)?;
     let mut clock = RecordedClock::from_sample(sample, clock_value)?;
+    game.state.performance_reads = performance_reads(sample)?;
     let stage_mouse = (
         input.get("mouseX").map(number).transpose()?.unwrap_or(0.0),
         input.get("mouseY").map(number).transpose()?.unwrap_or(0.0),
@@ -156,6 +157,23 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
         return Ok(Outcome::Passed);
     }
     Ok(Outcome::Failed(found.join("\n    ")))
+}
+
+/// Reads of `performance.now()` a sample without its list stands for:
+/// more than any tick of the captures makes.
+const STANDING_READS: usize = 4096;
+
+/// The `performance.now()` values the frame reads: the recorded reads of
+/// its tick in order where the sample lists them (a replay from page
+/// load), else a clock that stands still, as virtual time does while a
+/// tick runs, the sample's `clock` read again and again: the trigger
+/// runner's profile (actions.js:6465) adds only where the clock moved.
+fn performance_reads(sample: &Value) -> ReplayResult<std::collections::VecDeque<f64>> {
+    if let Some(Value::Array(list)) = sample.get("performance") {
+        return list.iter().map(number).collect();
+    }
+    let standing = number(field(sample, "clock")?)?;
+    Ok(std::iter::repeat_n(standing, STANDING_READS).collect())
 }
 
 /// The clock the frame reads, `Date.now()` and `getTimer()`. A sample of
@@ -387,6 +405,7 @@ fn replay_trigger_sample(sample: &Value) -> ReplayResult<Outcome> {
     };
     let mut events = Events::default();
     let clock_value = number(field(sample, "clock")?)?;
+    game.state.performance_reads = performance_reads(sample)?;
     let returned = pb2_game::trigger::exec_trigger(
         &mut pb2_game::trigger::Game {
             state: &mut game.state,

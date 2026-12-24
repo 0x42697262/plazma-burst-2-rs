@@ -70,7 +70,7 @@ Players' replay-grade recordings run in the original and in crates/game with the
 
 - ✅ Recordings hold inputs, clock reads, the random seed and received messages per frame
 
-- ❌ The oracle replays a recording and matches its recorded positions
+- ✅ The oracle replays a recording and matches its recorded positions
 
 - ❌ crates/game matches the oracle on every frame of the recordings
 

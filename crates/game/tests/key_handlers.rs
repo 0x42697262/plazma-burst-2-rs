@@ -13,6 +13,10 @@ use pb2_game::key_handlers::{key_down, key_up};
 use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::level::Level;
 
+/// `performance.now()` reads given to a test, a clock that stands still:
+/// the trigger runner's profile adds nothing.
+const STANDING_READS: usize = 64;
+
 /// A level that plays: the local player 0 owns gun 0, of weapon slot 2.
 fn level() -> (State, World, Level) {
     let mut state = State {
@@ -22,6 +26,7 @@ fn level() -> (State, World, Level) {
         weapon_slot_order: vec![0.0],
         last_gun_b4_psi: -1.0,
         gunstotal: 1.0,
+        performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
         ..State::default()
     };
     state.held_grenade.mini_scenario_cur = -1.0;
