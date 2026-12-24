@@ -21,7 +21,7 @@ const GO_TO_START: f64 = -1.0;
 
 /// The property name a target gives, `ToPropertyKey(v)`: its text. A
 /// method, whose source text is not kept, stops at `line`.
-fn name_of(target: &TargetValue, line: u32) -> Result<String, Stop> {
+pub(crate) fn name_of(target: &TargetValue, line: u32) -> Result<String, Stop> {
     target.to_text().ok_or(Stop::Untranslated(line))
 }
 
@@ -36,12 +36,17 @@ fn value_of(target: &TargetValue, line: u32) -> Result<VariableValue, Stop> {
 }
 
 /// `level_variables[name]`, stopping at `line` on an inherited name.
-fn variable(game: &Game, name: &str, line: u32) -> Result<VariableValue, Stop> {
+pub(crate) fn variable(game: &Game, name: &str, line: u32) -> Result<VariableValue, Stop> {
     read_variable(&game.state.level_variables, name).ok_or(Stop::Untranslated(line))
 }
 
 /// `level_variables[v]` for the target `v` on `side` of the action.
-fn variable_at(game: &Game, action: Action, side: Side, line: u32) -> Result<VariableValue, Stop> {
+pub(crate) fn variable_at(
+    game: &Game,
+    action: Action,
+    side: Side,
+    line: u32,
+) -> Result<VariableValue, Stop> {
     let target = read(game.level, action, side, line)?;
     let name = name_of(&target, line)?;
     variable(game, &name, line)
@@ -55,7 +60,12 @@ fn variable_of(game: &Game, target: &TargetValue, line: u32) -> Result<VariableV
 }
 
 /// `level_variables[A]=value`, A the action's first target.
-fn set_first(game: &mut Game, action: Action, value: VariableValue, line: u32) -> Result<(), Stop> {
+pub(crate) fn set_first(
+    game: &mut Game,
+    action: Action,
+    value: VariableValue,
+    line: u32,
+) -> Result<(), Stop> {
     let target = read(game.level, action, Side::First, line)?;
     let name = name_of(&target, line)?;
     write_variable(&mut game.state.level_variables, name, value);

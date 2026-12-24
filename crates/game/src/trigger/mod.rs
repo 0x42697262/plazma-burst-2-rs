@@ -48,6 +48,8 @@ mod spawn;
 mod switches;
 mod target;
 mod translated;
+mod var_sync;
+mod variable_values;
 mod variables;
 
 pub(crate) use crate::trigger::messages::dialog_say;
@@ -409,7 +411,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// 85, 86 ([`crate::trigger::doors`]); 15, 78
 /// ([`crate::trigger::gun_moves`]); 260, 301, 302 (the guns' module); 59
 /// ([`crate::trigger::revive`]); 231 to 234, 298 to 300, 345
-/// ([`crate::trigger::decor_looks`]);
+/// ([`crate::trigger::decor_looks`]); 152, 153, 156, 178, 348
+/// ([`crate::trigger::variable_values`]); 24, 223 to 227, 351
+/// ([`crate::trigger::var_sync`]);
 /// 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
@@ -447,6 +451,7 @@ fn run_action(
         21 => switches::stop_trigger(game, action),
         22 => switches::set_trigger_calls(game, action),
         23 => characters::set_health(game, action),
+        24 => var_sync::explode_in_region(game, action),
         25 => switches::start_timer(game, action),
         26 => switches::stop_timer(game, action),
         27 => switches::set_timer_delay(game, action),
@@ -513,8 +518,11 @@ fn run_action(
         131 => variables::divide_number(game, action),
         132 => variables::divide_variable(game, action),
         137 => variables::set_my_id(game, action),
+        152 => variable_values::append_variable(game, action),
+        153 => variable_values::subtract_from_one(game, action),
         154 => variables::negate_variable(game, action),
         155 => variables::set_game_speed(game, action),
+        156 => variable_values::set_chat_trigger(game, action),
         164 => models::set_head_model(game, action),
         165 => models::set_body_model(game, action),
         166 => models::set_arm_models(game, action),
@@ -524,10 +532,12 @@ fn run_action(
         172 => guns::set_recoil_multiplier(game, action),
         173 => guns::set_recoil_multiplier_from_variable(game, action),
         175 => guns::set_projectile(game, action),
+        178 => variable_values::list_held_guns(game, action),
         180 => variables::set_initiator(game, action),
         181 => variables::set_killer(game, action),
         184 | 185 => variables::set_character_name(game, action, case),
         259 => region_moves::center_on_character_aim(game, action),
+        223..=227 => var_sync::sync_variable(game, action, case),
         231 => decor_looks::set_text(game, action),
         232 => decor_looks::set_color(game, action),
         233 => decor_looks::set_scale(game, action),
@@ -548,6 +558,8 @@ fn run_action(
         323 => region_moves::center_on_gun(game, action),
         342 => variables::set_named_variable(game, targets),
         345 => decor_looks::move_to_region(game, targets),
+        348 => variable_values::set_clock(game, targets),
+        351 => var_sync::move_to_region_by_variable(game, targets),
         353 => region_moves::center_on_toe(game, targets),
         361 => variables::skip_if_texts_equal(game, runner, targets),
         362 => variables::go_to_trigger_in_variable(game, runner, targets),

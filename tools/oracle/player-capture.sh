@@ -75,6 +75,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         gun_moves) scene_run gun_moves gun_moves entry 10 ;;
         revive) scene_run revive revive entry 10 ;;
         decors) scene_run decors decors entry 10 ;;
+        values) scene_run values values entry 10 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

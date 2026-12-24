@@ -1,0 +1,86 @@
+//! The variable, explosion and var sync actions of the trigger runner
+//! (game/scripts/actions.js) on hand-built triggers, for the throws no
+//! authored map reaches: a map without the `var_sync` mark, a name too
+//! long to send, a region or character that does not exist. The rest is
+//! replayed from the `values` test map (maps/test/README.md).
+use pb2_game::atom::World;
+use pb2_game::contact::{Event, Events, State};
+use pb2_game::main_timeline::FrameLabel;
+use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
+use pb2_game::region::{Trigger, UseTarget};
+use pb2_game::trigger::events::TriggerEvent;
+use pb2_game::trigger::{Clock, Game, exec_trigger};
+
+/// `performance.now()` reads given to one run.
+const STANDING_READS: usize = 64;
+
+/// Run a trigger of one action `(type, A, B)` in a level with no
+/// character, gun or region and no `var_sync` mark; the line its action
+/// threw at, if it threw.
+fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<u32> {
+    let mut state = State {
+        main_timeline_frame: FrameLabel::Gaming.frame(),
+        performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
+        ..State::default()
+    };
+    let mut world = World {
+        triggers: vec![Some(Trigger {
+            enabledd: true,
+            maxcalls: -1.0,
+        })],
+        ..World::default()
+    };
+    let mut level = Level {
+        triggers: vec![TriggerRecord {
+            actions_total: 1.0,
+            actions_type: vec![kind],
+            actions_target_a: vec![first],
+            actions_target_b: vec![second],
+            uid: MapText::Text("#t".to_owned()),
+            ..TriggerRecord::default()
+        }],
+        ..Level::default()
+    };
+    let mut events = Events::default();
+    let ran = exec_trigger(
+        &mut Game {
+            state: &mut state,
+            world: &mut world,
+            level: &mut level,
+            events: &mut events,
+            clock: Clock(&|| 0.0),
+        },
+        &UseTarget::Index(0.0),
+    );
+    assert_eq!(ran, Some(true));
+    events.0.iter().find_map(|event| match event {
+        Event::Trigger(TriggerEvent::ActionError(_, _, line)) => Some(*line),
+        _ => None,
+    })
+}
+
+/// Each var sync case throws without the `var_sync` mark, at its own
+/// line; a name of more than 2048 characters throws first.
+#[test]
+fn var_sync_needs_its_mark() {
+    let name = ActionTarget::Text(MapText::Text("v_a".to_owned()));
+    let zero = ActionTarget::Decoded(UseTarget::Index(0.0));
+    assert_eq!(thrown_line(223.0, name.clone(), zero.clone()), Some(3121));
+    assert_eq!(thrown_line(224.0, name.clone(), zero.clone()), Some(3138));
+    assert_eq!(thrown_line(225.0, name.clone(), zero.clone()), Some(3155));
+    assert_eq!(thrown_line(226.0, name.clone(), zero.clone()), Some(3172));
+    assert_eq!(thrown_line(227.0, name, zero.clone()), Some(3189));
+    let long = ActionTarget::Text(MapText::Text("v".repeat(2049)));
+    assert_eq!(thrown_line(223.0, long, zero), Some(3110));
+}
+
+/// An explosion in a missing region throws where its middle is read; a
+/// character index that no character has throws in case 351.
+#[test]
+fn missing_regions_and_characters_throw() {
+    let strength = ActionTarget::Decoded(UseTarget::Index(3.0));
+    let region = ActionTarget::Decoded(UseTarget::Index(0.0));
+    let name = ActionTarget::Text(MapText::Text("v_who".to_owned()));
+    assert_eq!(thrown_line(24.0, strength, region.clone()), Some(702));
+    assert_eq!(thrown_line(351.0, name, region), Some(4380));
+}

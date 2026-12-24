@@ -3,6 +3,18 @@
 //! trigger actions fill (game/scripts/actions.js). `set_hint` puts a text
 //! through `replace_with_variables`, which writes each variable's value
 //! in place of its name.
+//!
+//! # Not modeled
+//! A NaN an action stores keeps the bits it was computed with. V8 keeps
+//! them in a property whose field takes any value (`-"abc"`, `fff8…`, in
+//! a variable that held a text: `v_negtext`, target/custom-trigger3), but
+//! a field V8 keeps as a double, such as a new variable's first number,
+//! reads back as the canonical NaN `7ff8000000000000`: `1-undefined`
+//! stored in a new variable by case 153 (target/custom-trigger13,
+//! `values#1`; the same for `+`, `-`, `*` and negation in a probe of the
+//! pinned browser), where this crate keeps `fffefffffff6ffff`. Which
+//! fields are doubles follows the hidden classes' field representations,
+//! shared by every object built the same way, which no sample records.
 use crate::contact::State;
 use crate::number_text::number_to_string;
 use crate::script_text::parse_float;

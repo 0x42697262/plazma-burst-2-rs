@@ -455,6 +455,7 @@ fn scalar_slots<'game>(
         "phys_got_stress" => vec![Slot::Flag(&mut world.chains.phys_got_stress)],
         "triggerstotal" => vec![Slot::Number(&mut level.triggerstotal)],
         "user_says_trigger" => vec![Slot::Number(&mut level.user_says_trigger)],
+        "allow_var_sync" => vec![Slot::Flag(&mut level.allow_var_sync)],
         "weapon_penetration_factor" => vec![Slot::Number(&mut state.weapon_penetration_factor)],
         "kinetic_module_enabled" => vec![Slot::Flag(&mut state.kinetic_module_enabled)],
         "mp_let_alive_players_hear_dead" => {

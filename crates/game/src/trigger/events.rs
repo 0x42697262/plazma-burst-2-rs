@@ -88,4 +88,9 @@ pub enum TriggerEvent {
     /// blue multipliers and `_use_color_transform` (actions.js:3233–3243);
     /// display only.
     DecorTint(f64, f64, f64, f64),
+    /// `$ММ.Event(RELIABLE_VAR_SYNC, kind, name, value)` (actions.js:3117,
+    /// 3134, 3151, 3168, 3185): in a match, a map with the `var_sync` mark
+    /// sends the value of the level variable of this name, as this kind
+    /// (`r`, `d`, `x`, `n` or `l`); network only.
+    SyncVariable(&'static str, String, crate::level_variables::VariableValue),
 }

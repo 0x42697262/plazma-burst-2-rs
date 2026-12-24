@@ -135,6 +135,7 @@ which reads every own key of the level's variables (physics-scope.ts
 | gun_moves | entry, 10 ticks | As models, with `gun_pistol` `#gun*1` on the player at (0,-80), which it picks up on the load tick, `gun_shotgun` `#gun*2` at (-300,-10), `gun_rifle` `#gun*3` on the enemy, which picks it up, and two regions; trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Case 78 on the player's gun (the `picken_by` setter lets go and takes it back, `update_weps`), on a gun on the floor and to the slot it has; 260 to `null` and to a named sound, 301, 302 from a variable, 259 on the player's aim; 15 on the player's gun, which it picks up again on the next tick, and on the floor's gun; 78 on the enemy's gun, which is in its hand (`changed_gun`), then 15 on `#gun*9`, a uid no gun has, which `$eАеА0` turns into gun 0 (`parseInt` gives NaN, actions.js:29–32); 15 on the enemy's gun |
 | revive | entry, 10 ticks | As models; trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Case 59 on the living enemy (150), case 23 kills it, 59 brings it back (80.5), 23 kills the player, 59 brings it back (120: `RELIABLE_RESSURECT` and a respawn counted), then 59 to 0 and to `abc` (NaN), and on character -1, whose report reads the undeclared global `e` and throws (actions.js:1610) |
 | decors | entry, 10 ticks | Corridor, player at (0,-80), an enemy facing left with `gun_rifle` `#gun*2` in its hand at (300,-80), `gun_pistol` `#gun*1` at (-300,-10), a region and four decorations: `text` (`Hello`), `stone`, `hakase` (an `on_move` that copies its place) and `ray_floor` (an `on_move` that moves its ray); trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Case 231 on the text (a variable written in, `&lt;ok&gt;` turned back), 232 on the text (its color), on the stone and with a text of length 5; 233 and 234 (from a variable); 298 to 0.5 and to 0 (hidden), 299 from a variable; 345 onto the region; 300 onto the floor's gun, onto the enemy's gun (its scaleY below 0) and onto the floor's gun again (the Set `$1еоHA` keeps it once); 231 on the stone, which has no text field, throws |
+| values | entry, 10 ticks | As models, with the map's `var_sync` mark, `gun_pistol` on the player and `gun_rifle` (upgrade 2) on the enemy, `gun_shotgun` of team 1 on the player (which it may not take) and one on the floor, and two regions; trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Cases 152 (a text and `undefined` before a number), 153, 156, 348; 178 for the player, the enemy and `#player*9` (gun 0's holder, the player); 24 of strength 3 at the enemy and of -1 (no sound); 351 on the enemy and, from the text `0.5`, on the player (the view follows); 223 to 227 (no match: nothing sent); 152 of a variable onto itself and 351 on an `undefined` index, which throws |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -146,7 +147,10 @@ owner, frame2.js:8884–8926; the replay finds each gun's owner there), the
 revive map into `target/custom-trigger9`, the decors map into
 `target/custom-trigger12` (`target/custom-trigger10` was sampled before the
 scope read a text field's `_text`, `target/custom-trigger11` before the map
-held a gun in a left hand). A decoration's tint (`colorTransform`), which the
+held a gun in a left hand), the values map into `target/custom-trigger15`
+(`target/custom-trigger13` also stored `1-undefined` in a new variable,
+which V8 reads back as the canonical NaN: see `level_variables.rs`). A
+decoration's tint (`colorTransform`), which the
 sampler does not record, is display: the replay checks the text color it
 gives a text field. A line the runner's `catch`
 adds to the error list `$pТоAеА` holds the exception's text, which the
