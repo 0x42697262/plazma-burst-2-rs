@@ -96,6 +96,10 @@ pub enum TriggerEvent {
     /// `mens[index].gui.txt1.text=nick` (actions.js:1449): the label
     /// above the character shows this name; display only.
     NickLabel(f64, String),
+    /// `update_player_color_mp(mens[index], true)` (`$1loHе`,
+    /// frame2.js:2786–2843, called at actions.js:2702): the part clips of
+    /// the character take the filters of its palette; display only.
+    PlayerColors(f64),
     /// `surf_lnk[index].graphics.draw_operations[0][1][0]=color`
     /// (actions.js:1891): the surface link is drawn in this color;
     /// display only.

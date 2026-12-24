@@ -46,6 +46,7 @@ mod region_moves;
 mod region_teleport;
 mod revive;
 mod settings;
+mod sight;
 mod spawn;
 mod switches;
 mod target;
@@ -420,7 +421,8 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::character_looks`]); 70 and 279
 /// ([`crate::trigger::region_teleport`]); 149 to 151, 349, 350, 352 and
 /// 354 ([`crate::trigger::variable_arrays`]); 10 and 141
-/// ([`crate::trigger::character_hits`]); 51 (the settings' module);
+/// ([`crate::trigger::character_hits`]); 51 (the settings' module); 95
+/// and 96 ([`crate::trigger::sight`]); 168 (the models' module);
 /// 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
@@ -502,6 +504,7 @@ fn run_action(
         84 => region_moves::move_down(game, action),
         85 | 86 => doors::set_door_sounds(game, action, case),
         87 => region_moves::center_on_aim(game, action),
+        95 | 96 => sight::skip_by_sight(game, runner, action, kind),
         99 => switches::call_trigger(game, runner, action),
         100 => variables::set_variable(game, action),
         101 => variables::set_variable_once(game, action),
@@ -543,6 +546,7 @@ fn run_action(
         165 => models::set_body_model(game, action),
         166 => models::set_arm_models(game, action),
         167 => models::set_leg_models(game, action),
+        168 => models::set_palette(game, action),
         170 => guns::set_speed_multiplier(game, action),
         171 => guns::set_speed_multiplier_from_variable(game, action),
         172 => guns::set_recoil_multiplier(game, action),

@@ -140,6 +140,7 @@ which reads every own key of the level's variables (physics-scope.ts
 | arrays | entry, 10 ticks | Corridor, the player and the enemy of models; trigger 1 counts the ticks and calls triggers 2 to 9 one a tick (timer `maxcalls` 9) | Cases 349 (a text split at `,` and at the empty text, an empty text), 125 copying an array (one array under two names: a `push` through one shows through the other, and `===` holds), 352 (a text with a variable written in, an array's text written in), 354, 350 (an array's element, a text's character, past the end, at `-1`, at `abc`, of a number), 149 and 150 (in an array and in a text, found and not), 151 (an array, a text, a number), 152, 104 and 153 on an array (its text, and `1-["5"]`); a `split` of a number and of an array, a `push` onto a text, an element of `undefined`, the length of `undefined`, `indexOf` of `undefined` and of a number throw; 354 then gives a copy an array of its own |
 | gravitator | entry, 8 ticks, sampled with `PB2_SCOPE=whole` | Corridor, player at (0,-80), a region, an `antigravity` decoration `#decor*1` at (150,-150) and a `stone` `#decor*2`; trigger 1 counts the ticks and calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Case 345 moves the gravitator to the region, and the hum's stereo mix of `update_gravitator_vol` (frame2.js:43219–43275) follows it in the same tick; case 34 turns the stone into `antigravity`, which joins the set `$ТeНMl` (spritesheets.js:808–832), then the first into `stone`, which leaves it: the frame logic's rays, `on_move` and the forgotten occlusion radius |
 | hits | entry, 10 ticks | As models with two regions, `#region*1` around the enemy; trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Case 51 to 50, `abc` (NaN: 1), 0.5 (0.01 at least), 5000 (15 at most) and 120 percent; 10 in the enemy's region and in an empty one; 141 on the enemy's head (`Hurt` with its voices); 10 and 141 on `#region*9` and `#player*9`, which `$eАеА0` turns into region and character 0; 23 kills the enemy, then 10 tests its toe and 141 takes `abc` (NaN) |
+| sight | entry, 10 ticks | As models with three regions: `#region*1` and `#region*2` in the corridor, `#region*3` inside the right wall; trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Cases 96 and 95 between regions that see each other and between one and the wall's region (the rest of the trigger skipped or run, `trace_line_f_nopushers` and `trace_point_no_ragdolls`); 168 on the enemy (`abc`, an empty fourth entry) and the player (`12345`), and on `#player*2`, which `Math.floor` makes NaN, which throws |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -166,7 +167,8 @@ holding the same object, from the sample's object identities. The
 gravitator map is sampled with the whole frame's scope into
 `target/frame-whole-gravitator2` for `replay_on_enter_frame`
 (`target/frame-whole-gravitator` was sampled before that scope read the
-level variables' keys). The hits map is sampled into `target/custom-trigger23`. A
+level variables' keys). The hits map is sampled into `target/custom-trigger23`, the sight map into
+`target/custom-trigger24`. A
 decoration's tint (`colorTransform`), which the
 sampler does not record, is display: the replay checks the text color it
 gives a text field. A line the runner's `catch`

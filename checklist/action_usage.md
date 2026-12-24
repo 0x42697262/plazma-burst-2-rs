@@ -5,17 +5,17 @@ where `<custom maps>` is a folder of custom maps kept outside the repository: pe
 type, its uses (actions of that type in all triggers), the number of maps using it and
 whether `pb2_game::trigger` translates its case. Ids and counts only.
 
-291 maps, 436 action types, 364844 uses; 436 types with a case of the 550 labels, 364844 uses; translated: 159 types, 350396 uses (162 labels in all)
+292 maps, 436 action types, 364869 uses; 436 types with a case of the 550 labels, 364869 uses; translated: 162 types, 351174 uses (165 labels in all)
 
 | Type | Uses | Maps | Translated |
 |---:|---:|---:|---|
-| 123 | 59023 | 67 | yes |
+| 123 | 59029 | 68 | yes |
 | 58 | 29945 | 18 | yes |
-| 102 | 26519 | 81 | yes |
-| 100 | 24896 | 94 | yes |
+| 102 | 26520 | 82 | yes |
+| 100 | 24900 | 95 | yes |
 | 125 | 20501 | 50 | yes |
 | 104 | 11195 | 35 | yes |
-| 99 | 11123 | 105 | yes |
+| 99 | 11129 | 106 | yes |
 | 25 | 10491 | 127 | yes |
 | 103 | 8553 | 33 | yes |
 | 15 | 8530 | 46 | yes |
@@ -60,7 +60,7 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 85 | 963 | 45 | yes |
 | 362 | 962 | 8 | yes |
 | 36 | 956 | 50 | yes |
-| 101 | 954 | 29 | yes |
+| 101 | 955 | 30 | yes |
 | 364 | 909 | 31 | yes |
 | 30 | 859 | 78 | yes |
 | 165 | 806 | 11 | yes |
@@ -111,7 +111,7 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 267 | 361 | 13 | yes |
 | 121 | 356 | 17 | yes |
 | 120 | 349 | 16 | yes |
-| 168 | 345 | 11 | no |
+| 168 | 348 | 12 | yes |
 | 131 | 342 | 27 | yes |
 | 65 | 327 | 21 | yes |
 | 141 | 324 | 17 | yes |
@@ -120,7 +120,7 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 559 | 313 | 7 | no |
 | 51 | 309 | 55 | yes |
 | 10 | 308 | 5 | yes |
-| 96 | 292 | 6 | no |
+| 96 | 294 | 7 | yes |
 | 301 | 291 | 22 | yes |
 | 221 | 288 | 8 | no |
 | 294 | 275 | 10 | yes |
@@ -177,8 +177,8 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 268 | 122 | 8 | no |
 | 426 | 121 | 17 | no |
 | 523 | 120 | 5 | no |
+| 95 | 118 | 19 | yes |
 | 356 | 118 | 6 | no |
-| 95 | 116 | 18 | no |
 | 108 | 115 | 26 | yes |
 | 357 | 114 | 4 | no |
 | 358 | 114 | 4 | no |

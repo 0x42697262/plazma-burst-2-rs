@@ -62,6 +62,7 @@ export const maps = [
   "arrays",
   "gravitator",
   "hits",
+  "sight",
 ];
 
 /**

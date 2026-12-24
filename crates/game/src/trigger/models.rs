@@ -6,6 +6,7 @@ use crate::map_load::character::{
     CharacterValue, PartModels, character_value, set_character_value,
 };
 use crate::map_load::second_pass::{CharacterNumber, int_of_text};
+use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::{Side, TargetValue, parse_integer, read, write};
 use crate::trigger::{Action, Game, Stop};
 use alloc::string::String;
@@ -120,6 +121,45 @@ fn floor_first(game: &mut Game, action: Action, line: u32) -> Result<TargetValue
     let floored = TargetValue::Number(js_floor(value.to_number()));
     write(game.level, action, Side::First, floored.clone(), line)?;
     Ok(floored)
+}
+
+/// Case 168: character A's palette takes the first four UTF-16 code
+/// units of B's text (`charAt`, an empty text past its end), and its
+/// part clips the colors ([`TriggerEvent::PlayerColors`]). A is floored
+/// in place (a uid gives NaN); a character that does not exist throws.
+/// `mc` and `$Нр01I` are `var` locals of the runner.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2693–2704
+///
+/// # Quirk
+/// A lone surrogate cannot be held by a Rust [`String`] and becomes
+/// U+FFFD.
+pub(crate) fn set_palette(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = floor_first(game, action, 2695)?;
+    let second = read(game.level, action, Side::Second, 2697)?;
+    let text = second.to_text().ok_or(Stop::Untranslated(2697))?;
+    let at = first.slot().ok_or(Stop::Thrown(2698))?;
+    game.world.mens.get(at).ok_or(Stop::Thrown(2698))?;
+    let units: alloc::vec::Vec<u16> = text.encode_utf16().collect();
+    let record = game
+        .level
+        .characters
+        .get_mut(at)
+        .ok_or(Stop::Untranslated(2698))?;
+    for entry in 0..PALETTE_ENTRIES {
+        let character = units
+            .get(entry)
+            .map(|unit| String::from_utf16_lossy(&[*unit]))
+            .unwrap_or_default();
+        *record
+            .palette
+            .get_mut(entry)
+            .ok_or(Stop::Untranslated(2698))? = character;
+    }
+    game.events.push(Event::Trigger(TriggerEvent::PlayerColors(
+        first.to_number(),
+    )));
+    Ok(())
 }
 
 /// Case 164: character A's head becomes model `int(B)`, and it spawns at

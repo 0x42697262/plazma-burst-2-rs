@@ -700,8 +700,9 @@ const campaignWholeRoots = ["target/campaign-whole2"];
 // looks map into custom-trigger17 (custom-trigger16 was sampled before the
 // scope read the constraint ids only set_player_scale names), the arrays
 // map into custom-trigger22 (custom-trigger20 and 21 before its last
-// actions), the hits map into custom-trigger23.
-const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23"];
+// actions), the hits map into custom-trigger23, the sight map into
+// custom-trigger24.
+const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";
