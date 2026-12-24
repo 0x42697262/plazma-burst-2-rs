@@ -9,7 +9,8 @@ import { checkStep, projection } from "#oracle/trace";
 import { identifier } from "#oracle/names";
 import { held } from "#oracle/input";
 import { valueCaptures } from "#oracle/captures";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { inventoryRandomSites, sourceRandomSites } from "#oracle/random-sites";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -183,4 +184,10 @@ test("only finished value captures are replayed", () => {
   } finally {
     rmSync(root, { recursive: true });
   }
+});
+
+test("the inventory's random sites stand in for frame2.js without game/", { skip: !existsSync("game/scripts/frame2.js") }, () => {
+  const lines = readFileSync("game/scripts/frame2.js", "utf8").split("\n").length;
+  assert.deepEqual(inventoryRandomSites(1, lines), sourceRandomSites(1, lines));
+  assert.deepEqual(inventoryRandomSites(6101, 6672), sourceRandomSites(6101, 6672));
 });

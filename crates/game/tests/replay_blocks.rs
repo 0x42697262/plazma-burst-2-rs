@@ -10,6 +10,8 @@
 //! name are not recorded and not compared.
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
+mod evidence;
+
 use pb2_game::antigravity::Separation;
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, Hit, Player, State, Subject};
@@ -39,6 +41,9 @@ fn samples(line: u32) -> ReplayResult<Vec<Value>> {
         .arg("tools/oracle/replay-values.ts")
         .arg(line.to_string())
         .output()?;
+    if evidence::is_missing(&output)? {
+        return Ok(Vec::new());
+    }
     assert!(
         output.status.success(),
         "{}",
@@ -870,8 +875,11 @@ fn replay_prepare_shot() -> ReplayResult<()> {
         }
         count += 1;
     }
-    assert!(count > 0, "no prepare_shot snapshots");
-    assert!(drops > 0, "no snapshot drops a gun");
+    assert!(
+        count > 0 || evidence::skipped(),
+        "no prepare_shot snapshots"
+    );
+    assert!(drops > 0 || evidence::skipped(), "no snapshot drops a gun");
     eprintln!("replay_prepare_shot: {count} samples, {drops} drops");
     Ok(())
 }
@@ -1124,8 +1132,11 @@ fn replay_update_death() -> ReplayResult<()> {
             "{directory} tick {tick} left draws {queue:?}"
         );
     }
-    assert!(count > 0, "no death block snapshots");
-    assert!(deaths > 0, "no snapshot kills a character");
+    assert!(count > 0 || evidence::skipped(), "no death block snapshots");
+    assert!(
+        deaths > 0 || evidence::skipped(),
+        "no snapshot kills a character"
+    );
     eprintln!("replay_update_death: {count} samples, {deaths} deaths, owed events {owed:?}");
     Ok(())
 }
@@ -1540,7 +1551,7 @@ fn replay_control_bot() -> ReplayResult<()> {
             "{directory} tick {tick} left draws {queue:?}"
         );
     }
-    assert!(count > 0, "no bot control snapshots");
+    assert!(count > 0 || evidence::skipped(), "no bot control snapshots");
     eprintln!("replay_control_bot: {count} samples, owed events {owed:?}");
     Ok(())
 }
@@ -1605,7 +1616,7 @@ fn replay_redraw_psi() -> ReplayResult<()> {
     let count = replay_character_callee(19680, |state, world, events, index| {
         pb2_game::weapon::redraw_psi(state, world, events, index)
     })?;
-    assert!(count > 0, "no redraw_psi snapshots");
+    assert!(count > 0 || evidence::skipped(), "no redraw_psi snapshots");
     eprintln!("replay_redraw_psi: {count} samples");
     Ok(())
 }
@@ -1615,7 +1626,7 @@ fn replay_redraw_psi() -> ReplayResult<()> {
 #[test]
 fn replay_changed_gun() -> ReplayResult<()> {
     let count = replay_character_callee(19739, pb2_game::weapon::changed_gun)?;
-    assert!(count > 0, "no changed_gun snapshots");
+    assert!(count > 0 || evidence::skipped(), "no changed_gun snapshots");
     eprintln!("replay_changed_gun: {count} samples");
     Ok(())
 }
@@ -1656,7 +1667,7 @@ fn replay_make_dying() -> ReplayResult<()> {
         compare(&label, "character", after, &produced);
         count += 1;
     }
-    assert!(count > 0, "no make_dying snapshots");
+    assert!(count > 0 || evidence::skipped(), "no make_dying snapshots");
     eprintln!("replay_make_dying: {count} samples");
     Ok(())
 }
@@ -1713,7 +1724,7 @@ fn replay_p_alert() -> ReplayResult<()> {
         }
         count += 1;
     }
-    assert!(count > 0, "no p_alert snapshots");
+    assert!(count > 0 || evidence::skipped(), "no p_alert snapshots");
     eprintln!("replay_p_alert: {count} samples");
     Ok(())
 }
@@ -2442,8 +2453,14 @@ fn replay_update_fire() -> ReplayResult<()> {
             index,
         )
     })?;
-    assert!(replayed.count > 0, "no fire block snapshots");
-    assert!(replayed.shots > 0, "no snapshot fires");
+    assert!(
+        replayed.count > 0 || evidence::skipped(),
+        "no fire block snapshots"
+    );
+    assert!(
+        replayed.shots > 0 || evidence::skipped(),
+        "no snapshot fires"
+    );
     eprintln!(
         "replay_update_fire: {} samples, {} shots, events {:?}",
         replayed.count, replayed.shots, replayed.owed
@@ -2461,7 +2478,10 @@ fn replay_update_surroundings() -> ReplayResult<()> {
         let center = locals.center.as_mut()?;
         pb2_game::surroundings::update_surroundings(state, world, events, index, &|| now, center)
     })?;
-    assert!(replayed.count > 0, "no surroundings snapshots");
+    assert!(
+        replayed.count > 0 || evidence::skipped(),
+        "no surroundings snapshots"
+    );
     eprintln!(
         "replay_update_surroundings: {} samples, events {:?}",
         replayed.count, replayed.owed
@@ -2480,7 +2500,10 @@ fn replay_update_motion() -> ReplayResult<()> {
         let center = locals.center.as_mut()?;
         pb2_game::motion::update_motion(state, world, events, &|| now, center)
     })?;
-    assert!(replayed.count > 0, "no motion snapshots");
+    assert!(
+        replayed.count > 0 || evidence::skipped(),
+        "no motion snapshots"
+    );
     eprintln!(
         "replay_update_motion: {} samples from {:?}, events {:?}",
         replayed.count, replayed.scenes, replayed.owed
@@ -2504,7 +2527,10 @@ fn replay_update_water_and_aim() -> ReplayResult<()> {
             &mut locals.water_friction,
         )
     })?;
-    assert!(replayed.count > 0, "no water snapshots");
+    assert!(
+        replayed.count > 0 || evidence::skipped(),
+        "no water snapshots"
+    );
     eprintln!(
         "replay_update_water_and_aim: {} samples from {:?}, events {:?}",
         replayed.count, replayed.scenes, replayed.owed
@@ -2524,7 +2550,10 @@ fn replay_update_standing() -> ReplayResult<()> {
         let center = locals.center.as_mut()?;
         pb2_game::standing::update_standing(state, world, events, index, center)
     })?;
-    assert!(replayed.count > 0, "no standing snapshots");
+    assert!(
+        replayed.count > 0 || evidence::skipped(),
+        "no standing snapshots"
+    );
     eprintln!(
         "replay_update_standing: {} samples from {:?}, events {:?}",
         replayed.count, replayed.scenes, replayed.owed
@@ -2551,7 +2580,10 @@ fn replay_update_health_effects() -> ReplayResult<()> {
             &mut locals.effect_index,
         )
     })?;
-    assert!(replayed.count > 0, "no health effects snapshots");
+    assert!(
+        replayed.count > 0 || evidence::skipped(),
+        "no health effects snapshots"
+    );
     eprintln!(
         "replay_update_health_effects: {} samples from {:?}, events {:?}",
         replayed.count, replayed.scenes, replayed.owed
@@ -2578,7 +2610,10 @@ fn replay_update_limb_poses() -> ReplayResult<()> {
             &|| now,
         )
     })?;
-    assert!(replayed.count > 0, "no limb pose snapshots");
+    assert!(
+        replayed.count > 0 || evidence::skipped(),
+        "no limb pose snapshots"
+    );
     eprintln!(
         "replay_update_limb_poses: {} samples from {:?}, events {:?}",
         replayed.count, replayed.scenes, replayed.owed
@@ -2596,7 +2631,10 @@ fn replay_update_stability() -> ReplayResult<()> {
     let replayed = replay_world_block(37374, |state, world, _, index, _, _| {
         pb2_game::stability::update_stability(state, world, index)
     })?;
-    assert!(replayed.count > 0, "no stability snapshots");
+    assert!(
+        replayed.count > 0 || evidence::skipped(),
+        "no stability snapshots"
+    );
     eprintln!(
         "replay_update_stability: {} samples from {:?}, events {:?}",
         replayed.count, replayed.scenes, replayed.owed
@@ -2623,7 +2661,10 @@ fn replay_update_appearance() -> ReplayResult<()> {
             &mut locals.separation,
         )
     })?;
-    assert!(replayed.count > 0, "no appearance snapshots");
+    assert!(
+        replayed.count > 0 || evidence::skipped(),
+        "no appearance snapshots"
+    );
     eprintln!(
         "replay_update_appearance: {} samples from {:?}, events {:?}",
         replayed.count, replayed.scenes, replayed.owed
@@ -2659,7 +2700,10 @@ fn replay_player_logic() -> ReplayResult<()> {
         replayed.owed
     );
     assert!(replayed.failures.is_empty(), "PlayerLogic samples failed");
-    assert!(replayed.count > 0, "no PlayerLogic snapshots");
+    assert!(
+        replayed.count > 0 || evidence::skipped(),
+        "no PlayerLogic snapshots"
+    );
     Ok(())
 }
 
@@ -2682,7 +2726,10 @@ fn replay_bullet_logic() -> ReplayResult<()> {
         replayed.owed
     );
     assert!(replayed.failures.is_empty(), "bullet_logic samples failed");
-    assert!(replayed.count > 0, "no bullet_logic samples");
+    assert!(
+        replayed.count > 0 || evidence::skipped(),
+        "no bullet_logic samples"
+    );
     Ok(())
 }
 

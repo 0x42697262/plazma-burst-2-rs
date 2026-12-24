@@ -3,9 +3,11 @@ set -eu
 cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 cargo xtask lint
-node --test tools/oracle/function-samples.test.ts tools/oracle/gun-scripts.test.ts tools/oracle/sprite-frames.test.ts tools/oracle/test.ts tools/oracle/recording.test.ts tools/inventory/test.ts tools/naming/test.ts
+node --test tools/oracle/function-samples.test.ts tools/oracle/gun-scripts.test.ts tools/oracle/sprite-frames.test.ts tools/oracle/test.ts tools/oracle/recording.test.ts tools/oracle/evidence.test.ts tools/inventory/test.ts tools/naming/test.ts
 if test -f game/scripts/frame2.js && test -f flash/pb2_re34_fla/MainTimeline.as; then
     node tools/naming/propose.ts
+else
+    echo "Skipped the names map check: it needs game/ and flash/ (sh tools/setup.sh)"
 fi
 node tools/naming/document.ts
 node tools/inventory/progress.ts
@@ -15,6 +17,12 @@ checklist_file=$(mktemp)
 trap 'rm -f "$checklist_file"' EXIT
 node tools/inventory/checklist.ts >"$checklist_file"
 cmp checklist/functions.tsv "$checklist_file"
+skipped_replays="${CARGO_TARGET_DIR:-target}/tmp/skipped-replays"
+rm -rf "$skipped_replays"
 cargo test --locked --workspace --all-features
+if test -d "$skipped_replays"; then
+    echo "Skipped $(ls "$skipped_replays" | wc -l) replays: no committed fixture or local capture holds their samples (tools/oracle/README.md):"
+    ls "$skipped_replays" | sed 's/\.txt$//; s/--/ /'
+fi
 export CARGO_TARGET_WASM32_WASIP1_RUNNER=wasmtime
 cargo test --locked --workspace --all-features --target wasm32-wasip1

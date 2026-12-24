@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { valueCaptures } from "#oracle/captures";
 import { blockCallees } from "#oracle/physics-scope";
 import { playerLogicDraws } from "#oracle/player-draws";
+import { randomSites } from "#oracle/random-sites";
 
 // One sample line, written synchronously: a reader on a pipe takes the
 // whole frame's samples (megabytes each) slower than they are made, and
@@ -318,12 +319,6 @@ function wholeFrameClocks(directory) {
 // (replay-load.ts); only the trigger runner's profile reads them.
 function wholeFramePerformance(directory) {
   return observed(directory, observation => observation.ticks.map(tick => tick.expected.performance ?? null));
-}
-
-// Lines of frame2.js from first to last that call Math.random.
-function randomSites(first, last) {
-  return readFileSync("game/scripts/frame2.js", "utf8").split("\n").slice(first - 1, last)
-    .flatMap((text, offset) => text.includes("Math.random") ? [first + offset] : []);
 }
 
 // The fire block's draws: its own sites and those of shoot_bullet and
@@ -746,10 +741,18 @@ for (const directory of superseded) console.error("  superseded " + directory + 
 console.error("replay-values " + line + ": " + (fixtures.length + local.complete.length) +
   " captures read, " + local.incomplete.length + " incomplete skipped" +
   local.incomplete.map(directory => "\n  skipped " + directory).join(""));
+// A fresh clone holds the committed fixtures only. When none of them holds
+// the line and no local capture exists for it, the replay has no evidence
+// to check: exit with NO_EVIDENCE, which the Rust replays report as
+// skipped (crates/game/tests/evidence). A capture that exists but holds
+// no sample of the line still prints nothing and fails the replay.
+const NO_EVIDENCE = 77;
+let found = false;
 for (const directory of [...fixtures, ...local.complete]) {
   const inputs = load(join(directory, "inputs.bin.gz"));
   const group = inputs.get(line);
   if (!group) continue;
+  found = true;
   const draws = line === 24281 ? physHitDraws(directory)
     : line === 23609 ? collisionDraws(directory) : null;
   const traced = line === 24281 || line === 23609 ? staticGlobals(inputs, 19660, ["i3"]) : null;
@@ -986,4 +989,9 @@ for (const directory of [...fixtures, ...local.complete]) {
     assert.equal(group.globals.length, 0);
     console.log(label, bits(pair.input.args[0]), bits(result.returned.args[0]));
   }
+}
+if (!found && local.complete.length === 0 && local.incomplete.length === 0) {
+  console.error("replay-values " + line + ": skipped, no evidence: no committed fixture holds it and no " +
+    "capture exists under " + localRoots.join(", ") + " (see tools/oracle/README.md)");
+  process.exitCode = NO_EVIDENCE;
 }
