@@ -147,7 +147,7 @@ pub(crate) fn add_info(
 /// number, game/scripts/flash.js:1011).
 ///
 /// Original: `gotoAndStop`, game/scripts/flash.js:993–1017
-fn sky_frame(frame: f64) -> f64 {
+pub(crate) fn sky_frame(frame: f64) -> f64 {
     js_max(1.0, js_min(sky_frames(), frame))
 }
 

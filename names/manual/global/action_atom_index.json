@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$еТМ0O",
+  "rust": "action_atom_index",
+  "flash": null,
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "never declared; actions.js:4896, 4904, 4911 and 4918 for($еТМ0O=0;$еТМ0O<atotal;$еТМ0O++) with aof[$еТМ0O] and atox or atoy[$еТМ0O]: the implicit global loop index over the atoms of trigger actions 429 to 432"
+}

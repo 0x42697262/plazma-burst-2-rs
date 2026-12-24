@@ -73,6 +73,8 @@ export const maps = [
   "jump_nan",
   "nan_moves",
   "stranded",
+  "speeds",
+  "binds",
 ];
 
 /**

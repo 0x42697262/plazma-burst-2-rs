@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$ОТAHе",
+  "rust": "trigger_to_key_binds_down",
+  "flash": "trigger_to_key_binds_down",
+  "script_line": 10488,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "frame2.js:10488 var $ОТAHе={} beside 10489 var $сIМрO={} (trigger_to_key_binds_up by alignment); frame2.js:26352-26357 runs $pАTIТ($ОТAHе[event.keyCode]) in the key-down handler and 27791 the same with $сIМрO in the key-up handler; actions.js:3812 and 3820 fill them in cases 288 and 289"
+}

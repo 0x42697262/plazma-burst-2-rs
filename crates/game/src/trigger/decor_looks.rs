@@ -360,3 +360,15 @@ pub(crate) fn move_to_region(
     decor_mut(game, index, 4344)?.position_vertical = corner.1;
     Ok(())
 }
+
+/// Case 192: the sky shows frame `$eАеА0(A)` (`sky.gotoAndStop`, a number
+/// clamped to the sky's frames, game/scripts/flash.js:1011); A is
+/// converted and not written back. A value that is no number, `undefined`
+/// or a method, leaves the frame NaN.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2926–2928
+pub(crate) fn set_sky_frame(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = read(game.level, action, Side::First, 2927)?.parse_integer();
+    game.level.sky_frame = crate::map_load::info::sky_frame(first.to_number());
+    Ok(())
+}

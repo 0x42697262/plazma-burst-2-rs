@@ -141,6 +141,7 @@ pub(crate) fn dump(
     globals::dump_gravitator_decors(game, &mut actual);
     share_global_object(&mut actual);
     read_nan_key(&mut actual);
+    read_undefined_key(game, &mut actual);
     Ok(actual)
 }
 
@@ -179,6 +180,34 @@ fn read_nan_key(actual: &mut Map<String, Value>) {
         }
     }
 }
+
+/// The key `"undefined"`, which the sampler reads of every object it
+/// records once a key bind holds it (physics-scope.ts `ownKeysOf`): the
+/// global object has the property, its constant `undefined`.
+fn read_undefined_key(game: &Game, actual: &mut Map<String, Value>) {
+    let start = &game.state.main_timeline.level_start;
+    let is_named = start
+        .trigger_to_key_binds_down
+        .iter()
+        .chain(&start.trigger_to_key_binds_up)
+        .any(|(key, _)| *key == pb2_game::main_timeline::level_start::BindKey::Undefined);
+    if !is_named {
+        return;
+    }
+    for holder in GLOBAL_OBJECTS {
+        if let Some(Value::Object(global)) = actual.get_mut(holder) {
+            global.insert(
+                UNDEFINED_KEY.to_owned(),
+                crate::whole_frame::values::script_json(
+                    pb2_game::script_value::ScriptValue::Undefined,
+                ),
+            );
+        }
+    }
+}
+
+/// The key a key bind of a name `Keyboard` lacks is stored under.
+const UNDEFINED_KEY: &str = "undefined";
 
 /// The global object's properties that are also recorded as globals are
 /// the same values: `globalThis.guns` is `guns`. Each such property takes

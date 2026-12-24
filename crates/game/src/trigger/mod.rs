@@ -38,6 +38,7 @@ mod decors;
 mod doors;
 mod gun_moves;
 mod guns;
+mod key_binds;
 mod level_end;
 mod messages;
 mod models;
@@ -49,6 +50,7 @@ mod settings;
 mod sight;
 mod sounds;
 mod spawn;
+mod speeds;
 mod switches;
 mod target;
 mod translated;
@@ -581,6 +583,7 @@ fn run_action(
         180 => variables::set_initiator(game, action),
         181 => variables::set_killer(game, action),
         184 | 185 => variables::set_character_name(game, action, case),
+        192 => decor_looks::set_sky_frame(game, action),
         259 => region_moves::center_on_character_aim(game, action),
         218 => character_looks::set_knockback(game, action),
         220 => character_looks::set_scale(game, action),
@@ -599,6 +602,8 @@ fn run_action(
         272 => models::set_voice(game, action),
         273 | 274 => models::set_ghost(game, action, case),
         284 => sounds::play_named_sound(game, action),
+        288 => key_binds::bind_key(game, action, key_binds::KeyEvent::Down),
+        289 => key_binds::bind_key(game, action, key_binds::KeyEvent::Up),
         294 => variables::copy_named_variable(game, action),
         295 | 326 => variables::set_replaced_text(game, action, case),
         297 => models::set_jump_scale(game, action),
@@ -623,6 +628,7 @@ fn run_action(
         352 => variable_arrays::push_text(game, targets),
         353 => region_moves::center_on_toe(game, targets),
         354 => variable_arrays::make_array(game, targets),
+        359 => models::set_palette_by_variables(game, targets),
         361 => variables::skip_if_texts_equal(game, runner, targets),
         362 => variables::go_to_trigger_in_variable(game, runner, targets),
         363 => {
@@ -634,7 +640,34 @@ fn run_action(
         314 => variable_values::set_dying(game, action),
         315 => variable_values::set_initiator_dying(game, action),
         332 | 333 => variable_values::set_gun_held(game, action, case),
+        373 => region_moves::set_region_angle(game, targets),
         374 => models::set_stability(game, targets),
+        424 => region_moves::center_on_toe_by_variable(game, targets),
+        425 => speeds::read_speed(game, targets, speeds::Axis::Horizontal),
+        426 => speeds::read_speed(game, targets, speeds::Axis::Vertical),
+        427 => speeds::read_speed_by_variable(game, targets, speeds::Axis::Horizontal),
+        428 => speeds::read_speed_by_variable(game, targets, speeds::Axis::Vertical),
+        429 => speeds::set_speed(
+            game,
+            targets,
+            speeds::Axis::Horizontal,
+            speeds::Owner::Target,
+        ),
+        430 => speeds::set_speed(game, targets, speeds::Axis::Vertical, speeds::Owner::Target),
+        431 => speeds::set_speed(
+            game,
+            targets,
+            speeds::Axis::Horizontal,
+            speeds::Owner::Variable,
+        ),
+        432 => speeds::set_speed(
+            game,
+            targets,
+            speeds::Axis::Vertical,
+            speeds::Owner::Variable,
+        ),
+        434 => speeds::read_speed_length(game, targets, speeds::Owner::Target),
+        435 => speeds::read_speed_length(game, targets, speeds::Owner::Variable),
         444 | 486 => guns::set_custom_flight(game, targets, case),
         559 => region_teleport::move_by_variable(game, targets),
         _ => untranslated(game, case, kind),

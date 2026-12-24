@@ -176,6 +176,109 @@ pub(crate) fn center_on_toe(
     Ok(())
 }
 
+/// Case 424: region A's middle goes to the toe atom of the character
+/// variable B names, floored (`$НpНoс`), each value through the runner's
+/// `Number`, which is `parseFloat`; as case 353 otherwise.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4878–4881
+pub(crate) fn center_on_toe_by_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    region_mut(game, first, 4879)?;
+    let toe = toe_of_variable(game, second, 4879)?;
+    let horizontal = toe_coordinate(&game.world.atoms.ax, toe);
+    let (width, _) = region_size(game, first, 4879)?;
+    region_mut(game, first, 4879)?.position_horizontal =
+        horizontal - number_text_float(width) / 2.0;
+    let toe = toe_of_variable(game, second, 4880)?;
+    let vertical = toe_coordinate(&game.world.atoms.ay, toe);
+    let (_, height) = region_size(game, first, 4880)?;
+    region_mut(game, first, 4880)?.position_vertical = vertical - number_text_float(height) / 2.0;
+    Ok(())
+}
+
+/// `mens[$НpНoс(level_variables[v])].b_toe`; a character that does not
+/// exist throws at `line`.
+fn toe_of_variable(game: &Game, target: &TargetValue, line: u32) -> Result<Option<f64>, Stop> {
+    let value = crate::trigger::variables::variable_of(game, target, line)?;
+    let index = pb2_js_number::js_floor(value.to_number(&game.state.level_variables.arrays));
+    slot(index)
+        .and_then(|at| game.world.mens.get(at))
+        .map(|character| character.b_toe)
+        .ok_or(Stop::Thrown(line))
+}
+
+/// The text case 373 splits B at, `$HcеА`.
+///
+/// Original: `$HcеА`, game/scripts/actions.js:4551–4551
+const REGION_PAIR_SEPARATOR: &str = ", ";
+
+/// Degrees in half a turn, which the angle is scaled to and shifted by.
+///
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:4551–4551
+const HALF_TURN_DEGREES: f64 = 180.0;
+
+/// The prefix of a uid, `$TlAp`, as `decode_uid` reads it.
+///
+/// Original: `$TlAp`, game/scripts/frame2.js:10428–10428
+const UID_PREFIX: char = '#';
+
+/// Case 373: variable A takes the angle in degrees, 0 to 360, from the
+/// second region to the first of the two uids B lists (`"a, b"`), by
+/// their top left corners: `atan2(dy,dx)/PI*180+180`. Each region is read
+/// anew through `decode_uid` of B's parts; B that is no text throws at its
+/// `split`, a part that names no region throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4550–4552
+pub(crate) fn set_region_angle(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let vertical = pair_region(game, second, 0)?.position_vertical
+        - pair_region(game, second, 1)?.position_vertical;
+    let horizontal = pair_region(game, second, 0)?.position_horizontal
+        - pair_region(game, second, 1)?.position_horizontal;
+    let angle = pb2_js_number::js_atan2(vertical, horizontal) / core::f64::consts::PI
+        * HALF_TURN_DEGREES
+        + HALF_TURN_DEGREES;
+    let name = crate::trigger::variables::name_of(first, 4551)?;
+    crate::level_variables::write_variable(
+        game.state,
+        4551,
+        name,
+        crate::level_variables::VariableValue::Number(angle),
+    );
+    Ok(())
+}
+
+/// `regions[decode_uid(B.split(", ")[part])]`, read for case 373. A
+/// value that is no text has no `split` and throws; `decode_uid` of a
+/// missing part reads `undefined` as `"-1"`. A part that names no region
+/// throws, but a text that is no uid could name a member of the array
+/// (`length`, a method), which is not modeled: it stops.
+fn pair_region(game: &Game, pair: &TargetValue, part: usize) -> Result<Region, Stop> {
+    let TargetValue::Text(text) = pair else {
+        return Err(Stop::Thrown(4551));
+    };
+    let named = match text.split(REGION_PAIR_SEPARATOR).nth(part) {
+        Some(found) => crate::region::UseTarget::Name(alloc::string::String::from(found)),
+        None => crate::region::UseTarget::Index(-1.0),
+    };
+    match crate::map_load::uid::decode_use_target(game.level, &named) {
+        crate::region::UseTarget::Index(index) => slot(index)
+            .and_then(|at| game.world.regions.get(at))
+            .cloned()
+            .ok_or(Stop::Thrown(4551)),
+        crate::region::UseTarget::Name(left) if left.starts_with(UID_PREFIX) => {
+            Err(Stop::Thrown(4551))
+        }
+        crate::region::UseTarget::Name(_) => Err(Stop::Untranslated(4551)),
+    }
+}
+
 /// `parseFloat` of a number: its text read back.
 fn number_text_float(value: f64) -> f64 {
     crate::script_text::parse_float(&crate::number_text::number_to_string(value))

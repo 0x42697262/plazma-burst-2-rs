@@ -14,7 +14,9 @@ use crate::whole_frame::values::{
 use pb2_game::atom::World;
 use pb2_game::campaign::InventoryItem;
 use pb2_game::contact::{Events, State};
+use pb2_game::main_timeline::level_start::BindKey;
 use pb2_game::map_load::level::Level;
+use pb2_game::script_value::ScriptValue;
 use pb2_game::trigger::ActionTimes;
 use serde_json::{Map, Value};
 
@@ -384,6 +386,8 @@ fn scalar_slots<'game>(
         "auto_pick_new_weps" => vec![Slot::Flag(&mut state.auto_pick_new_weps)],
         "curA" => vec![Slot::Text(&mut state.cur_a)],
         "action_loop_index" => vec![Slot::Number(&mut state.action_loop_index)],
+        "action_atom_index" => vec![Slot::Script(&mut state.action_atom_index)],
+        "synonym_id" => vec![Slot::Numbers(&mut level.synonym_id)],
         "action_player_loop" => vec![Slot::Number(&mut state.action_player_loop)],
         "curB" => vec![Slot::Text(&mut state.cur_b)],
         "fps_delta" => vec![Slot::Number(&mut state.frame_rate.fps_delta)],
@@ -474,6 +478,63 @@ fn scalar_slots<'game>(
 }
 
 /// Load the global `key`; `false` when this crate does not model it.
+/// The object of key binds a global names: `trigger_to_key_binds_down`
+/// or `trigger_to_key_binds_up`.
+fn key_binds<'state>(
+    state: &'state mut State,
+    key: &str,
+) -> Option<&'state mut Vec<(BindKey, ScriptValue)>> {
+    let start = &mut state.main_timeline.level_start;
+    match key {
+        "trigger_to_key_binds_down" => Some(&mut start.trigger_to_key_binds_down),
+        "trigger_to_key_binds_up" => Some(&mut start.trigger_to_key_binds_up),
+        _ => None,
+    }
+}
+
+/// A recorded object of key binds: each key a key code's text or
+/// `"undefined"`, each value a number or `undefined`.
+fn load_key_binds(value: &Value) -> ReplayResult<Vec<(BindKey, ScriptValue)>> {
+    let mut binds = Vec::new();
+    for (key, bound) in crate::whole_frame::values::object(value)? {
+        let bind_key = if key == "undefined" {
+            BindKey::Undefined
+        } else {
+            let code = pb2_game::script_value::string_to_number(key);
+            if pb2_game::number_text::number_to_string(code) != *key {
+                return Err(format!("a key bind under the key {key}").into());
+            }
+            BindKey::Code(code)
+        };
+        binds.push((bind_key, crate::whole_frame::values::script_value(bound)?));
+    }
+    Ok(binds)
+}
+
+/// An object of key binds as the samples record it.
+fn dump_key_binds(binds: &[(BindKey, ScriptValue)]) -> Value {
+    let mut fields = Map::new();
+    for (key, bound) in binds {
+        let name = match key {
+            BindKey::Code(code) => pb2_game::number_text::number_to_string(*code),
+            BindKey::Undefined => String::from("undefined"),
+        };
+        fields.insert(name, crate::whole_frame::values::script_json(*bound));
+    }
+    Value::Object(fields)
+}
+
+/// The uids `decode_uid` looks up (frame2.js:10410), which the trigger
+/// runner's cases read and none writes.
+const SYNONYM_UID: &str = "synonym_uid";
+
+/// The sky clip, whose frame the map's `sky` setting and case 192 choose
+/// ([`pb2_game::map_load::level::Level::sky_frame`]).
+const SKY: &str = "sky";
+
+/// A clip's `currentFrame` as the samples name it.
+const CURRENT_FRAME: &str = "current_frame";
+
 pub(crate) fn load_global(
     game: &mut Game,
     key: &str,
@@ -489,6 +550,29 @@ pub(crate) fn load_global(
     }
     if key == GLOBAL_THIS || key == ROOT {
         load_global_this(game, value, input)?;
+    }
+    if key == SKY {
+        if let Some(frame) = value.get(CURRENT_FRAME) {
+            game.level.sky_frame = number(frame)?;
+        }
+        return Ok(true);
+    }
+    if let Some(binds) = key_binds(&mut game.state, key) {
+        *binds = load_key_binds(value)?;
+        return Ok(true);
+    }
+    if key == SYNONYM_UID {
+        game.level.synonym_uid = value
+            .as_array()
+            .ok_or("synonym_uid is no array")?
+            .iter()
+            .map(|uid| {
+                uid.as_str()
+                    .map(String::from)
+                    .ok_or("a uid that is no text")
+            })
+            .collect::<Result<_, _>>()?;
+        return Ok(true);
     }
     if key == PB2_BULLET {
         bullet::load_pb2_bullet(&mut game.state.bullet_logic, value)?;
@@ -713,6 +797,21 @@ pub(crate) fn dump_global(
     }
     if key == ACTION_TIMES {
         return Ok(Some(dump_action_times(&game.state.action_times)));
+    }
+    if let Some(binds) = key_binds(&mut game.state, key) {
+        return Ok(Some(dump_key_binds(binds)));
+    }
+    if key == SKY {
+        let mut sky = before.clone();
+        if let Some(fields) = sky.as_object_mut()
+            && fields.contains_key(CURRENT_FRAME)
+        {
+            fields.insert(
+                CURRENT_FRAME.to_owned(),
+                crate::whole_frame::values::hex(game.level.sky_frame),
+            );
+        }
+        return Ok(Some(sky));
     }
     if let Some(inventory) = inventory_of(&mut game.state, key) {
         return Ok(Some(dump_inventory(inventory)));

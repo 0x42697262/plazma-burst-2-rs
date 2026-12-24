@@ -183,6 +183,8 @@ pub mod interpolation;
 #[cfg(feature = "physics")]
 pub mod key_handlers;
 
+pub mod keyboard;
+
 #[cfg(feature = "physics")]
 pub mod kinetic;
 

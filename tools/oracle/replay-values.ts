@@ -710,8 +710,11 @@ const campaignWholeRoots = ["target/campaign-whole2"];
 // custom-trigger31, the held map into custom-trigger35 (custom-trigger32
 // before it held cases 61 and 72, custom-trigger33 before its jump scale
 // was a number), the kinds map into custom-trigger34, the spread map into
-// custom-trigger36.
-const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36"];
+// custom-trigger36, the speeds map into custom-trigger38 (custom-trigger37
+// gave a NaN speed on its second tick, after which physics threw on every
+// tick and no later trigger ran), the binds map into custom-trigger40
+// (custom-trigger39 before the sampler read every key of the key binds).
+const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36", "target/custom-trigger38", "target/custom-trigger40"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";

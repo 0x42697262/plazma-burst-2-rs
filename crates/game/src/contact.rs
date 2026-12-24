@@ -1618,6 +1618,10 @@ pub struct State {
     /// `$Осрcр` (frame2.js:4851): the loop index of the trigger actions
     /// that visit every character (actions.js:203, 947, 980).
     pub action_loop_index: f64,
+    /// `$еТМ0O`, never declared: the loop index over the atoms of trigger
+    /// actions 429 to 432 (actions.js:4896–4920), an implicit global,
+    /// `undefined` until the first of them runs.
+    pub action_atom_index: crate::script_value::ScriptValue,
     /// `$cpОlТ` (frame2.js:4851): the loop index of a completed level's
     /// characters (actions.js:252).
     pub action_player_loop: f64,

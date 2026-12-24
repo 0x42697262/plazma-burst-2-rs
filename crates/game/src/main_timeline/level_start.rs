@@ -5,6 +5,18 @@
 //! writes every global it names. Names follow the decompiled Flash game's
 //! frame 18 (`flash/pb2_re34_fla/MainTimeline.as:47981`), which sets them
 //! in the same order.
+use crate::script_value::ScriptValue;
+
+/// A property key of `trigger_to_key_binds_down` or `_up`: the key code
+/// `Keyboard[name]` gives, or `"undefined"`, the key of a name `Keyboard`
+/// lacks (actions.js:3812, 3820).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum BindKey {
+    /// A key code, the key `String(code)`.
+    Code(f64),
+    /// The key `"undefined"`, which no key code reads.
+    Undefined,
+}
 
 /// The level start's own globals.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -16,11 +28,12 @@ pub struct LevelStart {
     /// `trigger_to_key_binds_down` (`$ОТAHе`): key codes and the trigger
     /// a key press runs, an object a trigger fills (actions.js:3812) and
     /// the key handler reads (frame2.js:26352–26357); emptied at each
-    /// level start (frame18.js:60).
-    pub trigger_to_key_binds_down: alloc::vec::Vec<(f64, f64)>,
+    /// level start (frame18.js:60). Its properties in the order they were
+    /// added; a key handler runs a value that is not `undefined`.
+    pub trigger_to_key_binds_down: alloc::vec::Vec<(BindKey, ScriptValue)>,
     /// `trigger_to_key_binds_up` (`$сIМрO`), the same for a key release
     /// (frame18.js:61).
-    pub trigger_to_key_binds_up: alloc::vec::Vec<(f64, f64)>,
+    pub trigger_to_key_binds_up: alloc::vec::Vec<(BindKey, ScriptValue)>,
     /// `images_loaded` (`$TOcHе`): custom images whose download finished
     /// (frame2.js:669); 0 at a level start (frame18.js:99).
     pub images_loaded: f64,

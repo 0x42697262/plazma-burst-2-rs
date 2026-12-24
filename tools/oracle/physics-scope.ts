@@ -232,9 +232,9 @@ const scopes = {
         ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms",
         ...soundTransformFields, ...soundCallbackFields],
     },
-    // The level's variables, as the trigger scope reads them (since
-    // target/frame-whole-gravitator2).
-    ownKeysOf: ["$ррAН"],
+    // The level's variables and the key binds, as the trigger scope reads
+    // them (the variables since target/frame-whole-gravitator2).
+    ownKeysOf: ["$ррAН", "$ОТAHе", "$сIМрO"],
     follows: [],
     blocks: [],
   },
@@ -274,8 +274,10 @@ const scopes = {
         ...soundTransformFields, ...soundCallbackFields],
     },
     // The level's variables `$ррAН` (frame2.js:10572, 14880) are named by
-    // the map: every own key is read (function-samples.ts `ownKeys`).
-    ownKeysOf: ["$ррAН"],
+    // the map: every own key is read (function-samples.ts `ownKeys`); so
+    // are the key binds `$ОТAHе` and `$сIМрO` (frame2.js:10488–10489),
+    // whose keys are the key codes the map names (actions.js:3812, 3820).
+    ownKeysOf: ["$ррAН", "$ОТAHе", "$сIМрO"],
     follows: [],
     blocks: [],
   },

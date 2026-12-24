@@ -162,6 +162,50 @@ pub(crate) fn set_palette(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
+/// Case 359: the character variable A names, floored (`$НpНoс`), takes
+/// the first four UTF-16 code units of variable B's text as its palette,
+/// as case 168 does, and its part clips the colors
+/// ([`TriggerEvent::PlayerColors`]). A and B are the values the runner read
+/// before the `switch`; `mc` and `$Нр01I` are the runner's `var` locals. A
+/// character that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4433–4441
+///
+/// # Quirk
+/// A lone surrogate cannot be held by a Rust [`String`] and becomes
+/// U+FFFD.
+pub(crate) fn set_palette_by_variables(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let arrays = &game.state.level_variables.arrays;
+    let index =
+        js_floor(crate::trigger::variables::variable_of(game, first, 4434)?.to_number(arrays));
+    let text = crate::trigger::variables::variable_of(game, second, 4435)?.to_text(arrays);
+    let at = crate::atom::slot(index).ok_or(Stop::Thrown(4436))?;
+    game.world.mens.get(at).ok_or(Stop::Thrown(4436))?;
+    let units: alloc::vec::Vec<u16> = text.encode_utf16().collect();
+    let record = game
+        .level
+        .characters
+        .get_mut(at)
+        .ok_or(Stop::Untranslated(4436))?;
+    for entry in 0..PALETTE_ENTRIES {
+        let character = units
+            .get(entry)
+            .map(|unit| String::from_utf16_lossy(&[*unit]))
+            .unwrap_or_default();
+        *record
+            .palette
+            .get_mut(entry)
+            .ok_or(Stop::Untranslated(4436))? = character;
+    }
+    game.events
+        .push(Event::Trigger(TriggerEvent::PlayerColors(index)));
+    Ok(())
+}
+
 /// Case 88: character A moves with mobility `parseFloat(B)`; both are
 /// converted and written back, and a character that does not exist
 /// throws.

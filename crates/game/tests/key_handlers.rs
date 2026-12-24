@@ -161,7 +161,10 @@ fn a_trigger_bind_runs_the_trigger() {
         .main_timeline
         .level_start
         .trigger_to_key_binds_down
-        .push((70.0, 0.0));
+        .push((
+            pb2_game::main_timeline::level_start::BindKey::Code(70.0),
+            pb2_game::script_value::ScriptValue::Number(0.0),
+        ));
     game.1.triggers = vec![Some(pb2_game::region::Trigger {
         enabledd: true,
         maxcalls: 1.0,

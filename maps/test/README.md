@@ -170,6 +170,8 @@ which reads every own key of the level's variables (physics-scope.ts
 | held | entry, 10 ticks | As models, with `gun_pistol` `#gun*1` on the enemy, which takes it in hand, `gun_shotgun` `#gun*2` on the player, `gun_rifle` `#gun*3` on the floor, `#region*1` away from everyone and `#region*2` around the player; trigger 1 counts the ticks and calls triggers 2 to 8 one a tick, the last two on one tick (timer `maxcalls` 7) | Case 126 of strength 3 and -2 (no sound); 127 (17 modulo 5, and `abc`); 295 and 326 with variables written in, and 295 of the number 12; 297 to 1.5 and `2px` (2), 61 on the enemy, 72 in `#region*2` and in the empty `#region*1`; 332 and 333 on a gun in hand, one held, one on the floor; then 332 on gun 9 and 297 on character 7, which throw |
 | kinds | entry, 10 ticks | As models, with `gun_pistol` `#gun*1` on the enemy and `gun_rifle` `#gun*2` on the floor; trigger 1 counts the ticks and calls triggers 2 to 8 (timer `maxcalls` 6) | Cases 77 on the enemy's gun (its setter lets go) and the floor's; 77 again, then 76 on both; 88 to 0.25 and `abc`, 89 to 1 and `abc` (0); 238 to 2.5 and `x`; then 76, 88 and 238 on things that do not exist, which throw |
 | spread | entry, 10 ticks | As models, with `gun_pistol` `#gun*1` and `gun_rifle` `#gun*2` on the floor and a `hakase` decoration; trigger 1 counts the ticks and calls triggers 2 to 8 (timer `maxcalls` 6) | Case 69; 237 to 3.5 and `abc`; 444 and 486 from variables, one that does not exist (NaN); 314 on the enemy and 315 with no initiator; 252 to a variable's 45; then 444 on `abc`, 314 on character 9 and 252 on decoration 9, which throw |
+| speeds | entry, 10 ticks | As models, with `#region*1`; trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Cases 429 and 430 (the enemy's atoms and speed from a variable, `2.5`), 425 and 426 (`1.7` floored), 431 and 432 (by a variable naming the character, `3px` read as 3), 427, 428, 434, 435 and 424; then 425, 429 and 424 on character 9, which throw (429 after its loop over the atoms); last 431 from a variable that does not exist, a NaN speed |
+| binds | entry, 10 ticks | As models, with `#region*1` and `#region*2` at (100,-330); trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Cases 288 and 289 with `G`, `H`, `nokey` (the key `undefined`), `G` again and `SPACE` with `abc` (0); 373 both ways between the two regions; 192 with 3 and `abc` (frame 0, then 1); 359 with `1234` and `56`; then 373 with one uid and with an unknown one, and 359 on character 9, which throw |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -209,7 +211,12 @@ one tick), the sounds map into `target/custom-trigger30`, the controls map into
 (`target/custom-trigger32` before it held cases 61 and 72 and gave the
 pistol to the enemy, `target/custom-trigger33` while it gave the player
 the jump scale `abc`, which the jump_nan map now gives), the kinds map into
-`target/custom-trigger34`, the spread map into `target/custom-trigger36`. Where a computed
+`target/custom-trigger34`, the spread map into `target/custom-trigger36`, the
+speeds map into `target/custom-trigger38` (`target/custom-trigger37` from a
+first version whose NaN speed on its second tick made physics throw on every
+later tick, so that no later trigger ran), the binds map into
+`target/custom-trigger40` (`target/custom-trigger39` before the scope read
+every key of the key binds `$ОТAHе` and `$сIМрO`). Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

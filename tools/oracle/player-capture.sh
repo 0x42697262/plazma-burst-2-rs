@@ -91,6 +91,8 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         jump_nan) scene_run jump_nan jump_nan jump_nan 40 ;;
         nan_moves) scene_run nan_moves nan_moves entry 8 ;;
         stranded) scene_run stranded stranded blade 42 ;;
+        speeds) scene_run speeds speeds entry 10 ;;
+        binds) scene_run binds binds entry 10 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

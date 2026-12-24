@@ -18,7 +18,7 @@ use crate::contact::{Event, Events, LevelEnd, Player, State};
 use crate::main_timeline::events::ScreenEvent;
 use crate::map_load::level::{ClipRef, Level};
 use crate::physics::dist2_d;
-use crate::script_value::string_to_number;
+use crate::script_value::{ScriptValue, string_to_number};
 use alloc::string::String;
 
 /// Energy one use of slow motion costs, and the least it needs.
@@ -74,7 +74,6 @@ const NO_WEAPON_KEYS: [u32; 3] = [167, 192, 0];
 /// Original: block in `$M10eAо`, game/scripts/frame2.js:27302–27303
 /// Original: block in `$M10eAо`, game/scripts/frame2.js:27396–27403
 /// Original: block in `$M10eAо`, game/scripts/frame2.js:27487–27488
-#[expect(clippy::float_cmp, reason = "A property key matches exactly")]
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn key_down(
     state: &mut State,
@@ -85,11 +84,7 @@ pub fn key_down(
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     let start = &state.main_timeline.level_start;
-    let bound = start
-        .trigger_to_key_binds_down
-        .iter()
-        .find(|(key, _)| *key == f64::from(code))
-        .map(|(_, trigger)| *trigger);
+    let bound = bound_trigger(&start.trigger_to_key_binds_down, code);
     if !start.mp_chat_input {
         if let Some(trigger) = bound {
             crate::trigger::shared_clock(clock, |now| {
@@ -526,6 +521,23 @@ fn on_foot(character: &Player) -> bool {
     incar == -1.0
 }
 
+/// `trigger_to_key_binds[keyCode]`, where it is not `undefined`: the
+/// trigger a key runs (frame2.js:26352, 27791). The object holds only
+/// numbers and `undefined` (actions.js:3812, 3820).
+#[expect(clippy::float_cmp, reason = "A property key matches exactly")]
+fn bound_trigger(
+    binds: &[(crate::main_timeline::level_start::BindKey, ScriptValue)],
+    code: u32,
+) -> Option<f64> {
+    let (_, value) = binds.iter().find(|(key, _)| {
+        matches!(key, crate::main_timeline::level_start::BindKey::Code(bound) if *bound == f64::from(code))
+    })?;
+    match value {
+        ScriptValue::Number(trigger) => Some(*trigger),
+        ScriptValue::Undefined | ScriptValue::Null | ScriptValue::Boolean(_) => None,
+    }
+}
+
 /// `exec_trigger(trigger_to_key_binds[keyCode])`: the trigger a key is
 /// bound to runs. The key-down handler first clears its locals `$ТTсННI`
 /// and `$AlО0o1` (frame2.js:26355–26356), which only open the chat, a
@@ -557,7 +569,6 @@ fn run_bound_trigger(
 /// Original: block in `k_up`, game/scripts/frame2.js:27786–27791
 /// Original: block in `k_up`, game/scripts/frame2.js:27793–27815
 /// Original: block in `k_up`, game/scripts/frame2.js:27825–27833
-#[expect(clippy::float_cmp, reason = "A property key matches exactly")]
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn key_up(
     state: &mut State,
@@ -573,11 +584,7 @@ pub fn key_up(
         return Some(());
     }
     let start = &state.main_timeline.level_start;
-    let bound = start
-        .trigger_to_key_binds_up
-        .iter()
-        .find(|(key, _)| *key == f64::from(code))
-        .map(|(_, trigger)| *trigger);
+    let bound = bound_trigger(&start.trigger_to_key_binds_up, code);
     if !start.mp_chat_input {
         if let Some(trigger) = bound {
             crate::trigger::shared_clock(clock, |now| {
