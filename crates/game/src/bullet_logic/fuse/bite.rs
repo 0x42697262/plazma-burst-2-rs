@@ -24,6 +24,11 @@ const CLING_WEIGHTS: (f64, f64) = (3.0, 4.0);
 /// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30801–30801
 const BITE_CHANCE: f64 = 0.2;
 
+/// The white flash's extra opacity when the bitten character died.
+///
+/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30825–30825
+const KILL_MARKER_ALPHA: f64 = 0.5;
+
 /// Damage of a bite per unit of power.
 ///
 /// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30808–30838
@@ -96,10 +101,11 @@ pub(crate) fn bite(
             if !world.mens.get(at)?.dead {
                 if state.hq && state.screen_effects {
                     let bitten = world.mens.get(at)?;
-                    events.push(Event::HitMarker(
-                        BITE_DAMAGE * power / bitten.hmax,
-                        bitten.hea <= 0.0,
-                    ));
+                    state.whitness_alpha += BITE_DAMAGE * power / bitten.hmax;
+                    if world.mens.get(at)?.hea <= 0.0 {
+                        state.whitness_alpha += KILL_MARKER_ALPHA;
+                    }
+                    state.whitness_visible = true;
                 }
                 events.push(Event::DamageReport(BITE_DAMAGE * power));
                 damage_report(state, BITE_DAMAGE * power);

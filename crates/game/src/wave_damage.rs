@@ -45,6 +45,11 @@ const CREDIT_TIME: f64 = 7000.0;
 /// Original: literals in `$МсTОlT`, game/scripts/frame2.js:31258, 31263
 const OWN_SHARE: (f64, f64) = (0.5, 0.3);
 
+/// The white flash's extra opacity when the victim died.
+///
+/// Original: literal in `$МсTОlT`, game/scripts/frame2.js:31359–31359
+const KILL_MARKER_ALPHA: f64 = 0.5;
+
 /// Damage is health over this divisor, and at least the least loss.
 ///
 /// Original: literals in `$МсTОlT`, game/scripts/frame2.js:31270–31270
@@ -562,10 +567,11 @@ fn hurt_character(
                 if found.team != world.mens.get(slot(by)?)?.team {
                     let (divisor, _) = HEALTH_LOSS;
                     if state.hq && state.screen_effects {
-                        events.push(Event::HitMarker(
-                            math_abs(damage) / divisor / found.hmax,
-                            found.hea <= 0.0,
-                        ));
+                        state.whitness_alpha += math_abs(damage) / divisor / found.hmax;
+                        if found.hea <= 0.0 {
+                            state.whitness_alpha += KILL_MARKER_ALPHA;
+                        }
+                        state.whitness_visible = true;
                     }
                     events.push(Event::DamageReport(damage / divisor));
                     crate::hit_sound::damage_report(state, damage / divisor);

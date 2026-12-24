@@ -2,7 +2,7 @@
 //! grabs up to three loose guns while its grab time lasts and carries
 //! them, and breaks into debris that lets them go when its health runs
 //! out.
-use crate::atom::World;
+use crate::atom::{World, slot};
 use crate::atom_life::dispose_atom;
 use crate::contact::{Event, Events, State};
 use crate::frame::FrameLocals;
@@ -144,6 +144,7 @@ fn break_open(
     events.push(Event::VehicleRotation(index, 0.0));
     found.current_frame = BROKEN_FRAME;
     events.push(Event::VehicleFrame(index, BROKEN_FRAME));
+    show_debris(world, index)?;
     let (speed_range, radius, material) = DEBRIS_POINT;
     let owner = state.owner_base_vehicles + index;
     state.n2 = 0.0;
@@ -189,6 +190,22 @@ fn break_open(
             locals.second_loop_index = Some(gun_index);
             release(state, world, gun_index)?;
         }
+    }
+    Some(())
+}
+
+/// The broken frame's logic, which `gotoAndStop(2)` runs before it
+/// returns (game/scripts/flash.js:993–1017, spritesheets.js:420–421):
+/// its drawing is cleared and each debris clip `"g"+i` below `$Т1cоO1`
+/// shows; a missing clip throws.
+///
+/// Original: frame 2 of the box's frame logic, game/scripts/spritesheets.js:1894–1900
+fn show_debris(world: &mut World, index: f64) -> Option<()> {
+    let found = vehicle_mut(world, index)?;
+    let mut piece = 0.0;
+    while piece < found.debris_count {
+        found.debris.get_mut(slot(piece)?)?.visible = true;
+        piece += 1.0;
     }
     Some(())
 }

@@ -119,14 +119,42 @@ function isState(key, value) {
   return !(Array.isArray(value) && value[0] === "function");
 }
 
+// The vol3d slot whose SoundTransform each door's attached channel plays
+// with: play_sound gives src.play the transform vol3d[i] (frame2.js:3672)
+// and keeps the channel on the door (3701), so a later sound in that slot
+// changes the door's channel too. Decoding copies every object, which
+// drops that identity; this reads it from the graph, null where a door has
+// no channel or its transform is in no slot.
+function doorSoundSlots(group, graph) {
+  const globalOf = name => {
+    const slot = group.globals.findIndex(key => (names.get(key) ?? key) === name);
+    return slot < 0 ? undefined : graph.globals[slot];
+  };
+  const recordOf = value => Array.isArray(value) && value[0] === "ref" ? graph.objects[value[1]] : undefined;
+  const fieldOf = (record, name) => record?.fields?.find(([key]) => (names.get(key) ?? key) === name)?.[1];
+  const channels = recordOf(globalOf("vol3d"));
+  const doors = recordOf(globalOf("doors"));
+  if (!channels || !doors || doors.length === undefined) return undefined;
+  const slots = new Array(doors.length).fill(null);
+  for (const [door, value] of doors.fields) {
+    const transform = fieldOf(recordOf(fieldOf(recordOf(value), "attached_sound")), "sound_transform");
+    if (!Array.isArray(transform) || transform[0] !== "ref") continue;
+    const found = channels.fields.find(([, channel]) => Array.isArray(channel) && channel[0] === "ref" && channel[1] === transform[1]);
+    if (found) slots[door] = Number(found[0]);
+  }
+  return slots;
+}
+
 // A sample of the whole frame keeps the globals that hold text, such as
 // the names the anti-tamper stores encode (frame2.js:38226–38247).
 function wholeSample(group, graph) {
-  return {globals: Object.fromEntries(group.globals.map((key, slot) =>
+  const globals = Object.fromEntries(group.globals.map((key, slot) =>
     [names.get(key) ?? key, decodeHoles(graph, graph.globals[slot])])
     .filter(([key, value]) => !builtins.has(key) &&
-      !(Array.isArray(value) && value[0] === "function"))),
-    args: graph.args.map(value => decodeHoles(graph, value))};
+      !(Array.isArray(value) && value[0] === "function")));
+  const slots = doorSoundSlots(group, graph);
+  if (slots) globals.door_sound_slots = slots;
+  return {globals, args: graph.args.map(value => decodeHoles(graph, value))};
 }
 
 function holeSample(group, graph) {

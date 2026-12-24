@@ -9,6 +9,7 @@ use pb2_game::effect::EffectClass;
 use pb2_game::limb_bone::{LimbBones, Placement};
 use pb2_game::projectile::ClipLayer;
 use pb2_game::trigger::events::TriggerEvent;
+use pb2_game::vehicle_kinds::NameColor;
 use serde_json::{Map, Value};
 
 /// The parts of a character's clip that the redraw (`RedrawCharacter`)
@@ -77,6 +78,7 @@ pub(crate) fn apply_display(
             Event::VehicleRotation(vehicle, rotation) => turn_vehicle(actual, vehicle, rotation),
             Event::RemoveCharacterClip(character) => mark_removed(actual, "mens", character),
             Event::RemoveGunClip(gun) => mark_removed(actual, "guns", gun),
+            Event::VehicleNameColor(vehicle, color) => color_vehicle_name(actual, vehicle, color),
             Event::HideProjectileClip(bullet) => set_projectile_alpha(actual, bullet, 0.0),
             Event::Bullet(BulletEvent::HideFlare(flare)) => hide_flare(actual, flare),
             Event::PlaceCapsuleCaps(vehicle, ref caps) => place_caps(actual, vehicle, caps),
@@ -345,6 +347,41 @@ fn turn_vehicle(actual: &mut Value, vehicle: f64, rotation: f64) {
         && fields.contains_key("rotation")
     {
         fields.insert("rotation".to_owned(), hex(rotation));
+    }
+}
+
+/// `vehicles[i].gui.txt1.textColor=color` (frame2.js:14772–14779 when a
+/// character gets in, 14815 when it gets out), which flash.js keeps as
+/// the field's `color` (flash.js:1949–1960): the colors `color_player`,
+/// `color_friendly`, `color_enemy` and `$oe0То` (frame2.js:4165–4168,
+/// game/_strings.js `$АlTТH`, `$TeОсе`, `$о1lА`, `$OМОOН`).
+fn color_vehicle_name(actual: &mut Value, vehicle: f64, color: NameColor) {
+    let text = match color {
+        NameColor::Player => "#AAFFAA",
+        NameColor::Friendly => "#FFFF22",
+        NameColor::Enemy => "#FF8888",
+        NameColor::Empty => "#FFFFFF",
+    };
+    let Some(position) = pb2_game::atom::slot(vehicle) else {
+        return;
+    };
+    for path in [
+        vec!["vehicles"],
+        vec!["globalThis", "vehicles"],
+        vec!["root", "vehicles"],
+    ] {
+        let fields = path
+            .iter()
+            .try_fold(&mut *actual, |found, key| found.get_mut(*key))
+            .and_then(|found| found.get_mut(position))
+            .and_then(|found| found.get_mut("gui"))
+            .and_then(|found| found.get_mut("txt1"))
+            .and_then(Value::as_object_mut);
+        if let Some(fields) = fields
+            && fields.contains_key("color")
+        {
+            fields.insert("color".to_owned(), Value::String(text.to_owned()));
+        }
     }
 }
 

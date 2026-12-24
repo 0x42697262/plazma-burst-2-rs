@@ -49,8 +49,10 @@ pub(crate) struct Game {
 /// frame's scope, where such a local hides the global of the same name
 /// that callees use (`i`, `i2`, `e`, `dx`, `dy`): its recorded value is the
 /// local's, `undefined` at the frame's entry, and the local is gone when
-/// the frame returns. They are neither loaded nor compared.
-pub(crate) const FRAME_LOCALS: [&str; 19] = [
+/// the frame returns. They are neither loaded nor compared; nor is
+/// `door_sound_slots`, which replay-values.ts adds: the `vol3d` slot each
+/// door's channel shares (see `sound::follow_door_channels`).
+pub(crate) const FRAME_LOCALS: [&str; 20] = [
     "$HIсооо",
     "$pО0АIp",
     "old_x",
@@ -70,6 +72,7 @@ pub(crate) const FRAME_LOCALS: [&str; 19] = [
     "$сTс0eс",
     "target_frame",
     "$НАpОА1",
+    "door_sound_slots",
 ];
 
 /// Load every recorded global of `input` this crate models; returns the

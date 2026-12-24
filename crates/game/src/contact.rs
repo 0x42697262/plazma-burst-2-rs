@@ -380,9 +380,6 @@ pub enum Event {
     /// (frame2.js:31340): its index, the atom's position, the flow's
     /// speed, the author and the damage.
     SendHurtFlow(f64, f64, f64, f64, f64, f64, f64),
-    /// The hit marker `$eMpсp` gains this opacity, half more when the
-    /// victim died, and shows (frame2.js:31353–31362); display only.
-    HitMarker(f64, bool),
     /// `damage_report` (`$орOeТ`, frame2.js:4387–4393): damage for the hit
     /// sound's accumulator, which only the sound reads.
     DamageReport(f64),

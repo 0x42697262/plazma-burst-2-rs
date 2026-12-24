@@ -20,6 +20,10 @@ use pb2_game::map_load::character::{CharacterRecord, CharacterValue};
 use pb2_game::var_change_cache::{CachedValue, ClipPlacement};
 use serde_json::{Map, Value, json};
 
+/// The white flash `whitness`, recorded by its obfuscated name: the
+/// sampler's names (tools/oracle/names.json) lack it.
+const WHITNESS: &str = "$eMpсp";
+
 /// The modeled properties of an element, by recorded name.
 type Modeled<Item> = for<'target> fn(&'target mut Item, &str) -> Option<Slot<'target>>;
 
@@ -946,6 +950,10 @@ pub(crate) fn load_object_global(
             game.state.darkness_alpha = number(field(value, "alpha")?)?;
             game.state.darkness_visible = flag(field(value, "visible")?)?;
         }
+        WHITNESS => {
+            game.state.whitness_alpha = number(field(value, "alpha")?)?;
+            game.state.whitness_visible = flag(field(value, "visible")?)?;
+        }
         "level_end_force" => {
             game.state.level_end_force = match value.as_str().ok_or("level_end_force")? {
                 "" => LevelEnd::Continue,
@@ -1325,6 +1333,15 @@ pub(crate) fn dump_object_global(
             fields.insert("visible".to_owned(), json!(game.state.darkness_visible));
             if fields.contains_key("_visible") {
                 fields.insert("_visible".to_owned(), json!(game.state.darkness_visible));
+            }
+            Value::Object(fields)
+        }
+        WHITNESS => {
+            let mut fields = object(before)?.clone();
+            fields.insert("alpha".to_owned(), hex(game.state.whitness_alpha));
+            fields.insert("visible".to_owned(), json!(game.state.whitness_visible));
+            if fields.contains_key("_visible") {
+                fields.insert("_visible".to_owned(), json!(game.state.whitness_visible));
             }
             Value::Object(fields)
         }

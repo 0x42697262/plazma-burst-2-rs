@@ -364,9 +364,11 @@ const TRANSFORM_FIELDS: [&str; 5] = [
 /// `vol3d[channel]` itself, not a copy, for a sound whose `custom_volume`
 /// is 1 (game/scripts/flash.js:95–116, libs/audio.js:303). A later sound
 /// on that channel rewrites `vol3d[channel]`, which the door's channel
-/// then shows. The sample records copies, so the channel's transform is
-/// the one of `vol3d` whose fields it held before the frame, when exactly
-/// one does.
+/// then shows. The sample records copies; replay-values.ts reads the
+/// shared slot from the sample's object identities into
+/// `door_sound_slots`, and without it the channel's transform is the one
+/// of `vol3d` whose fields it held before the frame, when exactly one
+/// does.
 fn follow_door_channels(
     fields: &mut Map<String, Value>,
     input: &Map<String, Value>,
@@ -405,15 +407,22 @@ fn follow_door_channels(
             .filter(|(_, channel)| transform_of(Some(channel)).as_ref() == Some(&held))
             .map(|(position, _)| position)
             .collect();
-        let [channel] = matching.as_slice() else {
-            continue;
+        let shared = input
+            .get("door_sound_slots")
+            .and_then(|slots| slots.get(door))
+            .and_then(Value::as_u64)
+            .and_then(|slot| usize::try_from(slot).ok());
+        let channel = match (shared, matching.as_slice()) {
+            (Some(slot), _) => slot,
+            (None, [only]) => *only,
+            (None, _) => continue,
         };
-        if !written.contains(channel) {
+        if !written.contains(&channel) {
             continue;
         }
         let now = fields
             .get("vol3d")
-            .and_then(|list| list.get(*channel))
+            .and_then(|list| list.get(channel))
             .and_then(Value::as_object)
             .cloned();
         let target = fields

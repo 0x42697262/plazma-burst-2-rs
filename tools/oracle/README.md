@@ -515,12 +515,18 @@ Results (target/input-script, December 23):
 
 | Recording | Oracle run | Rust, ticks matching | First differences left |
 |---|---|---|---|
-| 2026-12-23_15-52-24_c7a (v3) | 476 ticks, death | 471 of 476 | atom ids set to `undefined` when a corpse is removed (frame2.js:37800–37809) and a gun destroyed (8282–8283): crates/game holds NaN |
+| 2026-12-23_15-52-24_c7a (v3) | 476 ticks, death | 476 of 476 | none |
 | 2026-12-23_13-43-45_c7a (v3) | 393 ticks, death | 393 of 393 | none |
-| 2026-12-23_13-42-03_c1a (v3) | 835 ticks, death | 828 of 835 | the corpses' atom ids; a door's sound channel (tick 190); `smod` (tick 834) |
-| 2026-12-23_18-24-15_c7a (v4) | 383 ticks, death | 379 of 383 | the corpses' atom ids |
+| 2026-12-23_13-42-03_c1a (v3) | 835 ticks, death | 834 of 835 | `smod`, `smod2` at tick 834 (the last sound's volumes: two death lines and a hit line in one frame; the recorded values fit no positioned sound of the frame at the frame's camera) |
+| 2026-12-23_18-24-15_c7a (v4) | 383 ticks, death | 383 of 383 | none |
 | 2026-12-23_11-38-31_c1a (v2) | 286 ticks, death | 286 of 286 | none |
-| 2026-12-23_11-32-39_c0a (v2) | 931 ticks, death | 911 of 931 | a broken gun box's debris clips (tick 595, the clip's broken frame), the capsule's name color (tick 38), the hit flash `$eMpсp` (tick 913) |
+| 2026-12-23_11-32-39_c0a (v2) | 931 ticks, death | 931 of 931 | none |
+
+Numbers are compared bit for bit, NaNs included: `Number(undefined)` is
+V8's `fff6fffffff6ffff` in this browser (tools/oracle/nan-bits.ts). A door's
+channel shares its transform with a `vol3d` slot; replay-values.ts gives the
+whole-frame samples that slot (`door_sound_slots`) from the sample's object
+identities.
 
 Every run died before the level's end. Both unsampled runs of each
 recording were byte-identical; one sampled segment (c1a 11-38, ticks
