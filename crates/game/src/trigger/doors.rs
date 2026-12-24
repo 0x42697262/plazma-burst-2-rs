@@ -120,3 +120,44 @@ pub(crate) fn center_region(game: &mut Game, action: Action) -> Result<(), Stop>
         target.position_vertical + target.height / 2.0 + moved.height / 2.0;
     Ok(())
 }
+
+/// Case 82: a shot at door A calls trigger B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2077–2082
+pub(crate) fn set_shot_trigger(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2078)?;
+    let second = parse_integer(game.level, action, Side::Second, 2079)?;
+    let at = door(game, &first, 2081)?;
+    let onshot = second.to_held_number(2081)?;
+    game.level
+        .doors
+        .get_mut(at)
+        .ok_or(Stop::Thrown(2081))?
+        .onshot = onshot;
+    Ok(())
+}
+
+/// Cases 85 and 86: door A plays its sounds (86) or not (85).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2095–2106
+pub(crate) fn set_door_sounds(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+    let lines = if case == DOOR_SOUNDS_OFF {
+        (2096, 2097, 2099)
+    } else {
+        (2102, 2103, 2105)
+    };
+    let first = parse_integer(game.level, action, Side::First, lines.0)?;
+    parse_integer(game.level, action, Side::Second, lines.1)?;
+    let at = door(game, &first, lines.2)?;
+    game.level
+        .doors
+        .get_mut(at)
+        .ok_or(Stop::Thrown(lines.2))?
+        .playsounds = case != DOOR_SOUNDS_OFF;
+    Ok(())
+}
+
+/// The case that silences a door; 86 lets it play.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2095–2095
+const DOOR_SOUNDS_OFF: u32 = 85;

@@ -282,6 +282,12 @@ fn make_copy(
     copy.antigravity_radius = source.antigravity_radius;
     copy.can_be_hit = source.can_be_hit;
     copy.can_drop_guns = source.can_drop_guns;
+    copy.voice_hurt_lines = source.voice_hurt_lines;
+    copy.voice_enemy_spotted_lines = source.voice_enemy_spotted_lines;
+    copy.voice_enemy_down_lines = source.voice_enemy_down_lines;
+    copy.voice_death_lines = source.voice_death_lines;
+    copy.voice_dying_lines = source.voice_dying_lines;
+    copy.voice_enemy_down_chance = source.voice_enemy_down_chance;
     copy.is_ghost = source.is_ghost;
     copy.team = parse_number(source.team);
     let team = copy.team;

@@ -1,0 +1,219 @@
+//! Actions that set a gun's properties: its bullets, spread, power,
+//! reload and recoil multipliers, hand reach, attachment and shot
+//! trigger. A gun that does not exist throws where its property is
+//! written.
+use crate::contact::Subject;
+use crate::integration::Gun;
+use crate::level_variables::{VariableValue, read_variable};
+use crate::trigger::target::{Side, TargetValue, parse_integer, parse_number, read};
+use crate::trigger::{Action, Game, Stop};
+
+/// The bullets of a gun case 65 makes a plain one.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1741–1741
+const PLAIN_BULLETS: f64 = 1.0;
+
+/// The class of a gun case 65 makes a plain one.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1742–1742
+const PLAIN_CLASS: f64 = 0.0;
+
+/// Degrees in half a turn, which case 63 divides by.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1720–1720
+const HALF_TURN_DEGREES: f64 = 180.0;
+
+/// `guns[v]`.
+fn gun_mut<'world>(
+    game: &'world mut Game,
+    value: &TargetValue,
+    line: u32,
+) -> Result<&'world mut Gun, Stop> {
+    value
+        .slot()
+        .and_then(|at| game.world.guns.get_mut(at))
+        .ok_or(Stop::Thrown(line))
+}
+
+/// `level_variables[v]`; a name inherited from `Object.prototype` stops
+/// at `line`.
+fn variable(game: &Game, name: &TargetValue, line: u32) -> Result<VariableValue, Stop> {
+    let key = name.to_text().ok_or(Stop::Untranslated(line))?;
+    read_variable(&game.state.level_variables, &key).ok_or(Stop::Untranslated(line))
+}
+
+/// The number a numeric property of a gun takes from a variable; a gun
+/// property cannot hold `undefined` or a text, which stop at `line`.
+fn held_number(value: &VariableValue, line: u32) -> Result<f64, Stop> {
+    match value {
+        VariableValue::Number(number) => Ok(*number),
+        VariableValue::Undefined | VariableValue::Text(_) => Err(Stop::Untranslated(line)),
+    }
+}
+
+/// Case 62: gun A fires B bullets a shot. `mcc` is a local of the case.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1703–1712
+pub(crate) fn set_bullet_count(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 1705)?;
+    let second = parse_integer(game.level, action, Side::Second, 1706)?;
+    gun_mut(game, &first, 1710)?;
+    let count = second.to_held_number(1710)?;
+    gun_mut(game, &first, 1710)?.stat_count = count;
+    Ok(())
+}
+
+/// Case 63: gun A's spread becomes B degrees, in radians.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1713–1722
+pub(crate) fn set_spread(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 1715)?;
+    let degrees = parse_number(game.level, action, Side::Second, 1716)?;
+    gun_mut(game, &first, 1720)?.stat_averange =
+        degrees / HALF_TURN_DEGREES * core::f64::consts::PI;
+    Ok(())
+}
+
+/// Case 64: gun A's damage per bullet becomes B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1723–1732
+pub(crate) fn set_power(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 1725)?;
+    let power = parse_number(game.level, action, Side::Second, 1726)?;
+    gun_mut(game, &first, 1730)?.stat_power = power;
+    Ok(())
+}
+
+/// Case 65: gun A fires plain bullets of class 0. B is converted and not
+/// read.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1733–1745
+pub(crate) fn make_plain(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 1735)?;
+    parse_number(game.level, action, Side::Second, 1736)?;
+    let gun = gun_mut(game, &first, 1741)?;
+    gun.stat_bullets = PLAIN_BULLETS;
+    gun.stat_class = PLAIN_CLASS;
+    Ok(())
+}
+
+/// Case 81: a shot of gun A calls trigger B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2071–2076
+pub(crate) fn set_shot_trigger(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2072)?;
+    let second = parse_integer(game.level, action, Side::Second, 2073)?;
+    gun_mut(game, &first, 2075)?;
+    let target = second.to_use_target().ok_or(Stop::Untranslated(2075))?;
+    gun_mut(game, &first, 2075)?.onshot = target;
+    Ok(())
+}
+
+/// Case 170: gun A reloads B times as fast.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2777–2786
+pub(crate) fn set_speed_multiplier(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2779)?;
+    let multiplier = parse_number(game.level, action, Side::Second, 2780)?;
+    gun_mut(game, &first, 2784)?.speed_multiplier = multiplier;
+    Ok(())
+}
+
+/// Case 171: gun A reloads as fast as variable B says. `$HOoНМ` is a
+/// local of the runner; the gun goes to the global `mcc` first.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2787–2794
+pub(crate) fn set_speed_multiplier_from_variable(
+    game: &mut Game,
+    action: Action,
+) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2788)?;
+    let second = read(game.level, action, Side::Second, 2789)?;
+    let value = variable(game, &second, 2789)?;
+    game.state.mcc = first
+        .slot()
+        .filter(|at| game.world.guns.get(*at).is_some())
+        .map(Subject::Gun);
+    gun_mut(game, &first, 2793)?;
+    let multiplier = held_number(&value, 2793)?;
+    gun_mut(game, &first, 2793)?.speed_multiplier = multiplier;
+    Ok(())
+}
+
+/// Case 172: gun A's recoil is multiplied by B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2795–2804
+pub(crate) fn set_recoil_multiplier(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2797)?;
+    let multiplier = parse_number(game.level, action, Side::Second, 2798)?;
+    gun_mut(game, &first, 2802)?.recoil_multiplier = multiplier;
+    Ok(())
+}
+
+/// Case 173: gun A's recoil is multiplied by variable B. `$HOoНМ` and
+/// `mcc` are locals of the case.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2805–2814
+pub(crate) fn set_recoil_multiplier_from_variable(
+    game: &mut Game,
+    action: Action,
+) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2807)?;
+    let second = read(game.level, action, Side::Second, 2808)?;
+    let value = variable(game, &second, 2808)?;
+    gun_mut(game, &first, 2812)?;
+    let multiplier = held_number(&value, 2812)?;
+    gun_mut(game, &first, 2812)?.recoil_multiplier = multiplier;
+    Ok(())
+}
+
+/// Case 175: gun A's projectile becomes B. The gun goes to the global
+/// `mcc` first.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2820–2826
+pub(crate) fn set_projectile(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2821)?;
+    let second = parse_integer(game.level, action, Side::Second, 2822)?;
+    game.state.mcc = first
+        .slot()
+        .filter(|at| game.world.guns.get(*at).is_some())
+        .map(Subject::Gun);
+    gun_mut(game, &first, 2825)?;
+    let bullets = second.to_held_number(2825)?;
+    gun_mut(game, &first, 2825)?.stat_bullets = bullets;
+    Ok(())
+}
+
+/// Case 303: gun A's front hand reaches `parseFloat(B)`. A is converted
+/// and not written back.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3954–3958
+pub(crate) fn set_front_reach(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = read(game.level, action, Side::First, 3956)?.parse_integer();
+    let reach = read(game.level, action, Side::Second, 3956)?.parse_float();
+    gun_mut(game, &first, 3956)?.xpos1 = reach;
+    Ok(())
+}
+
+/// Case 304: gun A's back hand reaches `parseFloat(B)`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3959–3963
+pub(crate) fn set_back_reach(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = read(game.level, action, Side::First, 3961)?.parse_integer();
+    let reach = read(game.level, action, Side::Second, 3961)?.parse_float();
+    gun_mut(game, &first, 3961)?.xpos2 = reach;
+    Ok(())
+}
+
+/// Case 305: gun A hangs at attachment B. Neither target is written
+/// back.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3964–3968
+pub(crate) fn set_attachment(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = read(game.level, action, Side::First, 3966)?.parse_integer();
+    gun_mut(game, &first, 3966)?;
+    let second = read(game.level, action, Side::Second, 3966)?.parse_integer();
+    let attachment = second.to_held_number(3966)?;
+    gun_mut(game, &first, 3966)?.clip.attachment = attachment;
+    Ok(())
+}

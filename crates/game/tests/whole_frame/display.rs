@@ -4,7 +4,7 @@
 //! carries the value.
 
 use pb2_game::bullet_logic::events::BulletEvent;
-use pb2_game::contact::{Event, Events};
+use pb2_game::contact::{Event, Events, SpawnStep};
 use pb2_game::effect::EffectClass;
 use pb2_game::limb_bone::{LimbBones, Placement};
 use pb2_game::projectile::ClipLayer;
@@ -33,7 +33,8 @@ const CHARACTER_PARTS: [&str; 11] = [
 /// writes: the layers' position from [`Event::PlaceLayers`], a clip's
 /// `interpolation_data` whose newest sample has the time of an
 /// interpolation event, a surface link's position from
-/// [`Event::PlaceSurfaceLink`], a character's parts after its redraw, a
+/// [`Event::PlaceSurfaceLink`], a character's parts after its redraw or
+/// the skin and part models a spawn shows ([`Event::SpawnDisplay`]), a
 /// vehicle's visibility from [`Event::VehicleVisible`], a barrel's
 /// frame from [`Event::BarrelFrame`], a removed clip from
 /// [`Event::RemoveCharacterClip`] and [`Event::RemoveGunClip`], `LAST_ERROR`
@@ -68,7 +69,10 @@ pub(crate) fn apply_display(
                 times.push(time);
                 redrawn.push(character);
             }
-            Event::AnimateSkin(character, _) => redrawn.push(character),
+            Event::AnimateSkin(character, _)
+            | Event::SpawnDisplay(character, SpawnStep::Models | SpawnStep::Skin(_)) => {
+                redrawn.push(character);
+            }
             Event::PlaceSurfaceLink(link, horizontal, vertical, time) => {
                 times.push(time);
                 place_surface_link(actual, link, horizontal, vertical);

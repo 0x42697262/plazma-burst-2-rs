@@ -85,11 +85,12 @@ impl VariableValue {
         }
     }
 
-    /// The number arithmetic reads, `Number(value)`.
+    /// The number arithmetic reads, `Number(value)`: `undefined` is the
+    /// pinned V8's NaN [`crate::script_value::UNDEFINED_NUMBER`].
     #[must_use]
     pub fn to_number(&self) -> f64 {
         match self {
-            Self::Undefined => f64::NAN,
+            Self::Undefined => crate::script_value::UNDEFINED_NUMBER,
             Self::Number(found) => *found,
             Self::Text(found) => string_to_number(found),
         }
@@ -115,7 +116,7 @@ impl VariableValue {
     #[must_use]
     pub fn plus_number(&self, number: f64) -> Self {
         match self {
-            Self::Undefined => Self::Number(f64::NAN + number),
+            Self::Undefined => Self::Number(crate::script_value::UNDEFINED_NUMBER + number),
             Self::Number(found) => Self::Number(*found + number),
             Self::Text(found) => {
                 let mut joined = found.clone();

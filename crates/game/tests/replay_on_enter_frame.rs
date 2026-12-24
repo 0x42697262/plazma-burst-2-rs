@@ -388,6 +388,9 @@ fn replay_trigger_sample(sample: &Value) -> ReplayResult<Outcome> {
     }
     let mut game = Game::default();
     whole_frame::load(&mut game, &input)?;
+    if let Some(global_mc) = input.get("globalThis").and_then(|found| found.get("mc")) {
+        whole_frame::subjects::load_mc(&mut game.state, &input, global_mc);
+    }
     game.state.main_timeline_frame =
         main_timeline_frame(input.get("currentLabel").ok_or("missing currentLabel")?)?;
     whole_frame::screens::settle_frame_change(&mut game.state);
@@ -433,6 +436,7 @@ fn replay_trigger_sample(sample: &Value) -> ReplayResult<Outcome> {
     whole_frame::screens::apply_screens(&events, &game.state, &mut actual, &wanted);
     whole_frame::sound::apply_sounds(&events, &input, &mut actual, &wanted)?;
     whole_frame::subjects::apply_subjects(&game.state, &mut actual);
+    log_action_errors(&events, &mut actual, &wanted)?;
     let mut found = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN);
     if field(sample, "returned")? != &Value::Bool(returned) {
         found.push(format!(
@@ -447,6 +451,55 @@ fn replay_trigger_sample(sample: &Value) -> ReplayResult<Outcome> {
         return Ok(Outcome::Passed);
     }
     Ok(Outcome::Failed(found.join("\n    ")))
+}
+
+/// The level logic error list `$pТоAеА` (frame2.js:14840–14845), which
+/// only the error screen reads.
+const ERROR_LOG: &str = "$pТоAеА";
+
+/// The longest the error list grows (frame2.js:14843).
+const ERROR_LOG_LIMIT: usize = 32;
+
+/// The runner's `catch` (actions.js:6486–6493) puts a line at the front of
+/// the error list: `"Level logic error: Trigger "+uid+", Action #"+n+",
+/// Engine Error: "` and the exception's text, which this crate does not
+/// model. For each [`pb2_game::trigger::events::TriggerEvent::ActionError`]
+/// the expected line must start with that text; it is taken from the
+/// expected list.
+fn log_action_errors(events: &Events, actual: &mut Value, wanted: &Value) -> ReplayResult<()> {
+    let errors: Vec<String> = events
+        .0
+        .iter()
+        .filter_map(|event| match event {
+            pb2_game::contact::Event::Trigger(
+                pb2_game::trigger::events::TriggerEvent::ActionError(uid, number, _),
+            ) => Some(format!(
+                "Level logic error: Trigger {uid}, Action #{}, Engine Error: ",
+                pb2_game::number_text::number_to_string(*number)
+            )),
+            _ => None,
+        })
+        .collect();
+    if errors.is_empty() {
+        return Ok(());
+    }
+    let expected = wanted
+        .get(ERROR_LOG)
+        .and_then(Value::as_array)
+        .ok_or("no recorded error list")?;
+    let Some(list) = actual.get_mut(ERROR_LOG).and_then(Value::as_array_mut) else {
+        return Err("no error list".into());
+    };
+    for (oldest, prefix) in errors.iter().enumerate() {
+        let line = expected
+            .get(errors.len() - 1 - oldest)
+            .and_then(Value::as_str)
+            .filter(|line| line.starts_with(prefix.as_str()))
+            .ok_or_else(|| format!("no error line {prefix}…"))?;
+        list.insert(0, Value::String(line.to_owned()));
+    }
+    list.truncate(ERROR_LOG_LIMIT);
+    Ok(())
 }
 
 /// Every complete sample of the trigger runner `exec_trigger`

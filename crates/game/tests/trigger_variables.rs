@@ -142,3 +142,55 @@ fn sums_and_a_missing_jump() {
             .contains(&Event::Trigger(TriggerEvent::TriggerNotFound))
     );
 }
+
+/// Cases 184 and 185 store `"Empty"` for a character not in the match
+/// (`io` false), which the authored maps, whose characters all play, do
+/// not reach.
+#[test]
+fn a_character_not_in_the_match_is_empty() {
+    let mut state = State {
+        main_timeline_frame: FrameLabel::Gaming.frame(),
+        performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
+        ..State::default()
+    };
+    let mut world = World {
+        triggers: vec![Some(Trigger {
+            enabledd: true,
+            maxcalls: -1.0,
+        })],
+        mens: vec![pb2_game::contact::Player::default()],
+        ..World::default()
+    };
+    let mut level = Level {
+        triggers: vec![TriggerRecord {
+            actions_total: 2.0,
+            actions_type: vec![184.0, 185.0],
+            actions_target_a: vec![text("login"), text("name")],
+            actions_target_b: vec![number(0.0), number(0.0)],
+            uid: MapText::Text("#t".to_owned()),
+            ..TriggerRecord::default()
+        }],
+        ..Level::default()
+    };
+    let mut events = Events::default();
+    let ran = exec_trigger(
+        &mut Game {
+            state: &mut state,
+            world: &mut world,
+            level: &mut level,
+            events: &mut events,
+            clock: Clock(&|| 0.0),
+        },
+        &UseTarget::Index(0.0),
+    );
+    assert_eq!(ran, Some(true));
+    let empty = VariableValue::Text("Empty".to_owned());
+    assert_eq!(
+        state
+            .level_variables
+            .iter()
+            .map(|variable| (variable.name.as_str(), variable.value.clone()))
+            .collect::<Vec<_>>(),
+        vec![("login", empty.clone()), ("name", empty)]
+    );
+}

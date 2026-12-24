@@ -8,7 +8,7 @@
 //! from `Object.prototype`, whose value no variable models.
 use crate::level_variables::{VariableValue, read_variable, write_variable};
 use crate::region::UseTarget;
-use crate::trigger::target::{Side, TargetValue, read};
+use crate::trigger::target::{Side, TargetValue, parse_integer, read};
 use crate::trigger::{Action, Game, Runner, Stop};
 use alloc::string::String;
 use pb2_js_number::{js_floor, js_round};
@@ -519,4 +519,130 @@ pub(crate) fn set_named_variable(
     let value = variable_of(game, &targets.1, 4300)?;
     write_variable(&mut game.state.level_variables, name, value);
     Ok(())
+}
+
+/// What cases 184 and 185 store for a character not in the match, `$Мelе`.
+///
+/// Original: `$Мelе`, game/_strings.js
+const NO_CHARACTER: &str = "Empty";
+
+/// Cases 184 and 185: variable A takes the login (184) or the name (185)
+/// of character B, or `"Empty"` where it is not in the match. B is
+/// converted and not written back.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2901–2906
+pub(crate) fn set_character_name(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+    let line = if case == LOGIN_CASE {
+        2902
+    } else {
+        2905
+    };
+    let second = read(game.level, action, Side::Second, line)?.parse_integer();
+    let at = second.slot().ok_or(Stop::Thrown(line))?;
+    let is_in_match = game.world.mens.get(at).ok_or(Stop::Thrown(line))?.io;
+    let text = if is_in_match {
+        let record = game
+            .level
+            .characters
+            .get(at)
+            .ok_or(Stop::Untranslated(line))?;
+        character_text(record, case)
+    } else {
+        String::from(NO_CHARACTER)
+    };
+    set_first(game, action, VariableValue::Text(text), line)
+}
+
+/// `login_name` (case 184) or `nick` (case 185) of a character.
+fn character_text(record: &crate::map_load::character::CharacterRecord, case: u32) -> String {
+    if case == LOGIN_CASE {
+        record.login_name.clone()
+    } else {
+        record.nickname.clone()
+    }
+}
+
+/// The case that stores the login; 185 stores the name.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2901–2901
+const LOGIN_CASE: u32 = 184;
+
+/// `regions[v]`.
+fn region_of<'world>(
+    game: &'world mut Game,
+    value: &TargetValue,
+    line: u32,
+) -> Result<&'world mut crate::region::Region, Stop> {
+    value
+        .slot()
+        .and_then(|at| game.world.regions.get_mut(at))
+        .ok_or(Stop::Thrown(line))
+}
+
+/// Cases 118 and 119: variable A takes region B's left (118) or top
+/// (119).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2386–2394
+pub(crate) fn set_region_corner(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+    let lines = if case == REGION_LEFT_CASE {
+        (2387, 2388)
+    } else {
+        (2392, 2393)
+    };
+    let second = parse_integer(game.level, action, Side::Second, lines.0)?;
+    let found = region_of(game, &second, lines.1)?;
+    let coordinate = if case == REGION_LEFT_CASE {
+        found.position_horizontal
+    } else {
+        found.position_vertical
+    };
+    set_first(game, action, VariableValue::Number(coordinate), lines.1)
+}
+
+/// The case that reads a region's left; 119 reads its top.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2386–2386
+const REGION_LEFT_CASE: u32 = 118;
+
+/// Cases 120 and 121: region A's left (120) or top (121) becomes
+/// `parseFloat` of variable B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2396–2404
+pub(crate) fn move_region_to_variable(
+    game: &mut Game,
+    action: Action,
+    case: u32,
+) -> Result<(), Stop> {
+    let lines = if case == REGION_LEFT_SET_CASE {
+        (2397, 2398)
+    } else {
+        (2402, 2403)
+    };
+    let first = parse_integer(game.level, action, Side::First, lines.0)?;
+    let coordinate = variable_at(game, action, Side::Second, lines.1)?.parse_float();
+    let found = region_of(game, &first, lines.1)?;
+    if case == REGION_LEFT_SET_CASE {
+        found.position_horizontal = coordinate;
+    } else {
+        found.position_vertical = coordinate;
+    }
+    Ok(())
+}
+
+/// The case that sets a region's left; 121 sets its top.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2396–2396
+const REGION_LEFT_SET_CASE: u32 = 120;
+
+/// Case 122: variable A takes character B's health.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2406–2409
+pub(crate) fn set_health_of(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let second = parse_integer(game.level, action, Side::Second, 2407)?;
+    let health = second
+        .slot()
+        .and_then(|at| game.world.mens.get(at))
+        .ok_or(Stop::Thrown(2408))?
+        .hea;
+    set_first(game, action, VariableValue::Number(health), 2408)
 }

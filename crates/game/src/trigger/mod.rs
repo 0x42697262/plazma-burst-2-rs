@@ -33,9 +33,12 @@ mod case_lines;
 mod characters;
 mod decors;
 mod doors;
+mod guns;
 mod level_end;
 mod messages;
+mod models;
 mod pushers;
+mod region_moves;
 mod region_teleport;
 mod settings;
 mod spawn;
@@ -396,7 +399,11 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// 7, 47 ([`crate::trigger::level_end`]); 30, 31
 /// ([`crate::trigger::region_teleport`]); 100 to 117, 123 to 125, 131,
 /// 132, 137, 154, 155, 180, 181, 294, 342 and 361 to 365
-/// ([`crate::trigger::variables`]);
+/// ([`crate::trigger::variables`]); 118 to 122, 184, 185 (the same);
+/// 58, 164 to 167, 318, 319, 321, 322, 374 ([`crate::trigger::models`]);
+/// 62 to 65, 81, 170 to 173, 175, 303 to 305 ([`crate::trigger::guns`]);
+/// 80, 83, 84, 87, 323, 353 ([`crate::trigger::region_moves`]); 82, 85,
+/// 86 ([`crate::trigger::doors`]);
 /// 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
@@ -457,6 +464,18 @@ fn run_action(
         46 => switches::set_timer_calls(game, action),
         47 => level_end::beat_game(game),
         48 => characters::scale_health(game, action),
+        58 => models::set_character(game, action),
+        62 => guns::set_bullet_count(game, action),
+        63 => guns::set_spread(game, action),
+        64 => guns::set_power(game, action),
+        65 => guns::make_plain(game, action),
+        80 => region_moves::center_on_character(game, action),
+        81 => guns::set_shot_trigger(game, action),
+        82 => doors::set_shot_trigger(game, action),
+        83 => region_moves::move_right(game, action),
+        84 => region_moves::move_down(game, action),
+        85 | 86 => doors::set_door_sounds(game, action, case),
+        87 => region_moves::center_on_aim(game, action),
         99 => switches::call_trigger(game, runner, action),
         100 => variables::set_variable(game, action),
         101 => variables::set_variable_once(game, action),
@@ -476,6 +495,9 @@ fn run_action(
         115 => variables::continue_if_less_than_value(game, runner, action),
         116 => variables::continue_if_equal_to_value(game, runner, action),
         117 => variables::continue_if_not_equal_to_value(game, runner, action),
+        118 | 119 => variables::set_region_corner(game, action, case),
+        120 | 121 => variables::move_region_to_variable(game, action, case),
+        122 => variables::set_health_of(game, action),
         123 => variables::skip_unless_text_equals(game, runner, action),
         124 => variables::remainder_number(game, action),
         125 => variables::copy_variable(game, action),
@@ -484,10 +506,28 @@ fn run_action(
         137 => variables::set_my_id(game, action),
         154 => variables::negate_variable(game, action),
         155 => variables::set_game_speed(game, action),
+        164 => models::set_head_model(game, action),
+        165 => models::set_body_model(game, action),
+        166 => models::set_arm_models(game, action),
+        167 => models::set_leg_models(game, action),
+        170 => guns::set_speed_multiplier(game, action),
+        171 => guns::set_speed_multiplier_from_variable(game, action),
+        172 => guns::set_recoil_multiplier(game, action),
+        173 => guns::set_recoil_multiplier_from_variable(game, action),
+        175 => guns::set_projectile(game, action),
         180 => variables::set_initiator(game, action),
         181 => variables::set_killer(game, action),
+        184 | 185 => variables::set_character_name(game, action, case),
         294 => variables::copy_named_variable(game, action),
+        303 => guns::set_front_reach(game, action),
+        304 => guns::set_back_reach(game, action),
+        305 => guns::set_attachment(game, action),
+        318 => models::make_unhittable(game, action),
+        319 => models::make_hittable(game, action),
+        321 | 322 => models::set_gun_drops(game, action, case),
+        323 => region_moves::center_on_gun(game, action),
         342 => variables::set_named_variable(game, targets),
+        353 => region_moves::center_on_toe(game, targets),
         361 => variables::skip_if_texts_equal(game, runner, targets),
         362 => variables::go_to_trigger_in_variable(game, runner, targets),
         363 => {
@@ -496,6 +536,7 @@ fn run_action(
         }
         364 => variables::skip_if_greater(game, runner, targets),
         365 => variables::skip_if_less(game, runner, targets),
+        374 => models::set_stability(game, targets),
         _ => untranslated(game, case, kind),
     }
 }

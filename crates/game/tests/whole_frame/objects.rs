@@ -708,9 +708,19 @@ fn character_record(element: &Value) -> ReplayResult<CharacterRecord> {
             .ok_or_else(|| format!("{key} is not a text"))?
             .to_owned())
     };
+    let palette = match element.get("palette") {
+        Some(recorded) => list(recorded, |entry| {
+            Ok(entry
+                .as_str()
+                .ok_or_else(|| format!("palette entry {entry} is not a text"))?
+                .to_owned())
+        })?,
+        None => Vec::new(),
+    };
     Ok(CharacterRecord {
         login_name: recorded_text("login")?,
         nickname: recorded_text("nickname")?,
+        palette,
         ..CharacterRecord::default()
     })
 }
@@ -724,9 +734,105 @@ fn with_records(dumped: Value, records: &[CharacterRecord]) -> ReplayResult<Valu
         if let Some(fields) = character.as_object_mut() {
             fields.insert("login".to_owned(), json!(record.login_name));
             fields.insert("nickname".to_owned(), json!(record.nickname));
+            if fields.contains_key("palette") {
+                fields.insert("palette".to_owned(), json!(record.palette));
+            }
         }
     }
     Ok(Value::Array(characters))
+}
+
+/// The lists of a voice with the [`Player`] count of lines of each.
+fn voice_lists(character: &Player) -> [(&'static str, f64); 5] {
+    [
+        ("death", character.voice_death_lines),
+        ("enemy_down", character.voice_enemy_down_lines),
+        ("enemy_spotted", character.voice_enemy_spotted_lines),
+        ("hurt", character.voice_hurt_lines),
+        ("dying", character.voice_dying_lines),
+    ]
+}
+
+/// The dumped characters with their voice, where recorded: what the
+/// simulation reads of it, the number of lines of each list and
+/// `enemy_down_sp_chance`. A list with the expected number of lines is
+/// the expected list, whose sounds and volumes only the display reads;
+/// another has that many sounds with no volume, which differs.
+fn with_voices(mut dumped: Value, characters: &[Player], expected: &Value) -> ReplayResult<Value> {
+    let Some(elements) = dumped.as_array_mut() else {
+        return Ok(dumped);
+    };
+    for (position, (element, character)) in elements.iter_mut().zip(characters).enumerate() {
+        let Some(voice) = element.get_mut("voice").and_then(Value::as_object_mut) else {
+            continue;
+        };
+        let wanted = expected
+            .get(position)
+            .and_then(|found| found.get("voice"))
+            .and_then(Value::as_object);
+        for (key, lines) in voice_lists(character) {
+            let wanted_list = wanted
+                .and_then(|found| found.get(key))
+                .and_then(Value::as_array);
+            let count = pb2_game::atom::slot(lines).ok_or("voice lines")?;
+            let list = match wanted_list {
+                Some(found) if found.len() == count => Value::Array(found.clone()),
+                Some(_) | None => Value::Array(vec![json!({"play": ["function"]}); count]),
+            };
+            voice.insert(key.to_owned(), list);
+        }
+        match character.voice_enemy_down_chance {
+            pb2_game::script_value::ScriptValue::Undefined => {
+                voice.remove("enemy_down_sp_chance");
+            }
+            found => {
+                voice.insert("enemy_down_sp_chance".to_owned(), script_json(found));
+            }
+        }
+    }
+    Ok(dumped)
+}
+
+/// A part model as recorded: a number as its bits, a text, another value.
+fn character_value_json(value: &CharacterValue) -> Value {
+    match value {
+        CharacterValue::Text(text) => json!(text),
+        CharacterValue::Script(found) => script_json(*found),
+    }
+}
+
+/// The dumped characters with their part models `mdl_leg1_upper` to
+/// `mdl_head`, where recorded.
+fn with_models(mut dumped: Value, characters: &[Player]) -> Value {
+    let Some(elements) = dumped.as_array_mut() else {
+        return dumped;
+    };
+    for (element, character) in elements.iter_mut().zip(characters) {
+        let Some(fields) = element.as_object_mut() else {
+            continue;
+        };
+        let models = &character.models;
+        for (key, model) in [
+            ("mdl_leg1_upper", &models.leg1_upper),
+            ("mdl_leg1_middle", &models.leg1_middle),
+            ("mdl_leg1_lower", &models.leg1_lower),
+            ("mdl_leg2_upper", &models.leg2_upper),
+            ("mdl_leg2_middle", &models.leg2_middle),
+            ("mdl_leg2_lower", &models.leg2_lower),
+            ("mdl_arm1_upper", &models.arm1_upper),
+            ("mdl_arm1_lower", &models.arm1_lower),
+            ("mdl_arm2_upper", &models.arm2_upper),
+            ("mdl_arm2_lower", &models.arm2_lower),
+            ("mdl_toe", &models.toe),
+            ("mdl_body", &models.body),
+            ("mdl_head", &models.head),
+        ] {
+            if fields.contains_key(key) {
+                fields.insert(key.to_owned(), character_value_json(model));
+            }
+        }
+    }
+    dumped
 }
 
 /// The psi blade clips of a character's arms, `arm1.lower.psi` and
@@ -1090,13 +1196,20 @@ pub(crate) fn dump_object_global(
 ) -> ReplayResult<Option<Value>> {
     let world = &mut game.world;
     Ok(Some(match key {
-        "mens" => with_psi(
-            with_records(
-                dump_elements(&mut world.mens, before, after, player_slot)?,
-                &game.level.characters,
-            )?,
+        "mens" => with_voices(
+            with_models(
+                with_psi(
+                    with_records(
+                        dump_elements(&mut world.mens, before, after, player_slot)?,
+                        &game.level.characters,
+                    )?,
+                    &world.mens,
+                ),
+                &world.mens,
+            ),
             &world.mens,
-        ),
+            after,
+        )?,
         "guns" => {
             let mut dumped = dump_elements(&mut world.guns, before, after, gun_slot)?;
             if let Some(elements) = dumped.as_array_mut() {

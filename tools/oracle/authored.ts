@@ -51,6 +51,9 @@ export const maps = [
   "snow",
   "grenade",
   "variables",
+  "models",
+  "properties",
+  "positions",
 ];
 
 /**

@@ -129,9 +129,22 @@ which reads every own key of the level's variables (physics-scope.ts
 | Map | Sequence | Elements | Reaches (actions.js) |
 |---|---|---|---|
 | variables | entry, 12 ticks | Corridor, player at (0,-80); trigger 1 of 50 actions on the variables `v_*`, which calls triggers 2 to 13 (one test and one set each) and jumps to trigger 14 (case 363), which jumps to trigger 15 through a variable (case 362); timer 1 calls trigger 1 on the load tick and the four ticks after (`delay` 0, `maxcalls` 5); timer 2 calls trigger 16 once, three ticks in, which sets a new variable once (case 101) and runs the true branches of cases 115 and 116 | Cases 100 to 117, 123 to 125, 131, 132, 137, 154, 155, 180, 181, 294, 342 and 361 to 365: texts, numbers, `undefined` and NaN, text concatenation by `+=` (case 104), the skip of the next action and of the rest of a trigger |
+| models | entry, 12 ticks | Corridor, player `#player*1` at (0,-80) with character 0, enemy `#player*2` of the same team at (300,-80) with character 5; trigger 1 counts the ticks in `v_t` (cases 101, 102) and calls, by case 123, trigger 2 on the first sampled tick, 3 on the second and so on; timer 1 calls trigger 1 on the load tick and the five ticks after | Case 58 on the enemy (character 3), 164 and 165 (head 4, body 6), 166 and 167 (arms 7, legs 8), 318 on the enemy and 58 on the player (character 4), then 319, 164 on the player with `1.5` (`int` gives 1) and 58 on the enemy with `abc` (character 1): `update_char_props`, `spawn_player_immediately` and the voices they set |
+| properties | entry, 12 ticks | As models, with `gun_pistol` `#gun*1` at (-200,-10), `gun_shotgun` `#gun*2` at (-400,-10), a still door `#door*1` at (500,-120) and five regions of use rule 0 `#region*1` to `#region*5`; trigger 1 counts the ticks and calls triggers 2 to 6 one a tick | Gun cases 62 to 65, 81, 170 to 173, 175, 303 to 305; region cases 80, 83, 84, 323, 87 (the trigger has no initiator, so `mens[-1].tarx` throws and the runner's `catch` logs it) and 353; door cases 82, 85, 86; character cases 321, 322, 374, 184 and 185 |
+| positions | entry, 8 ticks | As models with the enemy at 70 health, and three regions `#region*1` to `#region*3`; trigger 1 counts the ticks and calls triggers 2 and 3 one a tick | Cases 118, 119 and 122 into variables, then 120 and 121 from a number, a text with a number first (`4.25px`) and a variable that does not exist |
 
 The timer's first call runs on the tick the level loads, before the first
-sample. Capture with
+sample. The models map is captured the same way into `target/custom-trigger4`,
+the properties map into `target/custom-trigger5`, the positions map into
+`target/custom-trigger6`. A line the runner's `catch`
+adds to the error list `$pТоAеА` holds the exception's text, which the
+translation does not make: the replay checks that the line starts with the
+trigger's `uid` and the action's number, and takes the rest.
+A part clip's frame after a spawn (frame2.js:24222–24265) is display only:
+the replay takes the recorded part clips of a character that
+`spawn_player_immediately` showed (`Event::SpawnDisplay`), and compares
+its part models `mdl_*`, its palette and the number of lines of each list
+of its voice. Capture with
 `PB2_SCOPE=trigger PB2_PLAYER_SCENES=variables sh tools/oracle/player-capture.sh "$PWD/target/custom-trigger3" 20 full`
 (about two minutes); `target/custom-trigger1` was sampled before the scope
 read the variables' keys, `target/custom-trigger2` before timer 2.

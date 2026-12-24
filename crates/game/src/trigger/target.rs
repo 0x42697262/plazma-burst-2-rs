@@ -76,10 +76,13 @@ impl TargetValue {
         }
     }
 
-    /// The number arithmetic on the value reads, `Number(v)`.
+    /// The number arithmetic on the value reads, `Number(v)`: `undefined`
+    /// is the pinned V8's NaN [`crate::script_value::UNDEFINED_NUMBER`], a
+    /// method's source text reads as NaN.
     pub(crate) fn to_number(&self) -> f64 {
         match self {
-            Self::Undefined | Self::Method => f64::NAN,
+            Self::Undefined => crate::script_value::UNDEFINED_NUMBER,
+            Self::Method => f64::NAN,
             Self::Number(number) => *number,
             Self::Text(text) => string_to_number(text),
         }

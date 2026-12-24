@@ -155,7 +155,7 @@ pub(crate) fn second_pass(
 
 /// The value of `int(text)` (`$Нecрl`): a number, or a custom
 /// character's `c` text.
-enum CharacterNumber {
+pub(crate) enum CharacterNumber {
     /// A number.
     Number(f64),
     /// The text itself, `c` and digits.
@@ -172,16 +172,25 @@ fn int(value: &MapText) -> Result<CharacterNumber, LoadError> {
     let MapText::Text(text) = value else {
         return Err(LoadError::Thrown(710));
     };
+    Ok(int_of_text(text))
+}
+
+/// `int(value)` of a value whose text, `value+''`, is `text`: a value
+/// that is not text is a number here, whose text never starts with `c`,
+/// so the custom character's value is the text itself.
+///
+/// Original: `$Нecрl`, game/scripts/frame2.js:705–718
+pub(crate) fn int_of_text(text: &str) -> CharacterNumber {
     let number = parse_int(text);
     if *text == integer_text(number) {
-        return Ok(CharacterNumber::Number(number));
+        return CharacterNumber::Number(number);
     }
     if let Some(rest) = text.strip_prefix('c') {
         if *rest == integer_text(parse_int(rest)) {
-            return Ok(CharacterNumber::Custom(text.clone()));
+            return CharacterNumber::Custom(String::from(text));
         }
     }
-    Ok(CharacterNumber::Number(1.0))
+    CharacterNumber::Number(1.0)
 }
 
 /// `String(number)` of a `parseInt` result: NaN, an integer, or one of at
