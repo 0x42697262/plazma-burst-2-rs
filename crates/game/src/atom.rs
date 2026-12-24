@@ -150,28 +150,31 @@ pub struct Vehicle {
     /// Kind, the property `typ`; the characters' contacts
     /// (frame2.js:36178–36287) test for 0, 1, 2, 3, 4 and 7.
     pub typ: f64,
-    /// Atom `b_c` of kinds 0, 3, 4 and 7.
-    pub b_c: f64,
+    /// Atom `b_c` of kinds 0, 3, 4 and 7. This and every other atom id
+    /// of a vehicle is `None` for `undefined`: never set for the kinds
+    /// that lack it, and `b_c` written by a dead box when it disposes its
+    /// atoms (frame2.js:39540).
+    pub b_c: Option<f64>,
     /// Atom `b_c1` of kinds 4 and 7.
-    pub b_c1: f64,
+    pub b_c1: Option<f64>,
     /// Atom `b_c2` of kind 0.
-    pub b_c2: f64,
+    pub b_c2: Option<f64>,
     /// Atom `b_c3` of kind 0.
-    pub b_c3: f64,
+    pub b_c3: Option<f64>,
     /// Atom `b_w1` of kinds 0 and 1.
-    pub b_w1: f64,
+    pub b_w1: Option<f64>,
     /// Atom `b_w2` of kinds 0 and 1.
-    pub b_w2: f64,
+    pub b_w2: Option<f64>,
     /// Atom `b_w1b` of kinds 0 and 1.
-    pub b_w1b: f64,
+    pub b_w1b: Option<f64>,
     /// Atom `b_w2b` of kinds 0 and 1.
-    pub b_w2b: f64,
+    pub b_w2b: Option<f64>,
     /// Atom `b_p1` of kind 1.
-    pub b_p1: f64,
+    pub b_p1: Option<f64>,
     /// Atom `b_p2` of kind 1.
-    pub b_p2: f64,
+    pub b_p2: Option<f64>,
     /// Atom `b_p3` of kind 1.
-    pub b_p3: f64,
+    pub b_p3: Option<f64>,
     /// Horizontal position, the property `x`.
     pub position_horizontal: f64,
     /// Vertical position, the property `y`.
@@ -238,14 +241,10 @@ pub struct Vehicle {
     /// Second corner atoms of the capsule: `b_lt2` (`$оOО1HТ`), `b_rt2`
     /// (`$00АoOН`), `b_lb2` (`$oОTТTp`) and `b_rb2` (`$ОOAT0l`), in this
     /// order.
-    pub corners2: [f64; 4],
+    pub corners2: [Option<f64>; 4],
     /// Constraints `ch_t0` to `ch_t7` of the capsule, which break when it
     /// dies (frame2.js:39383–39391).
     pub ch_t: [f64; 8],
-    /// The box's `b_c` holds `undefined` (frame2.js:39540): set when a
-    /// dead box disposes its atoms, after which [`Vehicle::b_c`] names no
-    /// atom.
-    pub b_c_undefined: bool,
     /// Gun index of the box's second gun, `wep1` (`$АoОcIT`), `-1` for
     /// none.
     pub wep1: f64,
@@ -263,7 +262,7 @@ pub struct Vehicle {
     pub debris_atoms: Vec<Option<f64>>,
     /// The rope's atoms `b_c0` and `b_c4` to `b_c9` (`"b_c"+n`); `b_c1`
     /// to `b_c3` are [`Vehicle::b_c1`] to [`Vehicle::b_c3`].
-    pub rope_atoms: [f64; 7],
+    pub rope_atoms: [Option<f64>; 7],
     /// Where along the rope its holder hangs, the property `$ОI0eOО`:
     /// the number of the rope atom it grabbed, then a fraction between
     /// 0.5 and 8 (frame2.js:39959, 40029).
@@ -436,26 +435,81 @@ pub struct AtomPosition {
     pub time: f64,
 }
 
-/// Array slot named by a number, or `None` where the original property
+/// A value the original puts between the brackets of `list[key]`: a
+/// number, or an atom id property that may hold `undefined`
+/// (`Option<f64>`, `None` for `undefined`, as a removed corpse's
+/// `b_toe` after frame2.js:37805). `undefined` names no element, so the
+/// lookup reads `undefined`.
+pub trait ElementKey: Copy {
+    /// The array slot the key names, `None` where the original property
+    /// lookup would not address an array element.
+    fn element_slot(self) -> Option<usize>;
+
+    /// `Number(key)`, as arithmetic and relational comparisons convert
+    /// it: NaN for `undefined`.
+    fn key_number(self) -> f64;
+
+    /// `key === number`, which here is also `key == number`: `undefined`
+    /// equals no number, NaN equals nothing.
+    fn equals_number(self, number: f64) -> bool;
+}
+
+impl ElementKey for f64 {
+    fn key_number(self) -> f64 {
+        self
+    }
+
+    #[expect(clippy::float_cmp, reason = "The original compares exactly")]
+    fn equals_number(self, number: f64) -> bool {
+        self == number
+    }
+
+    #[expect(
+        clippy::float_cmp,
+        reason = "Only an exact integer names an array element"
+    )]
+    fn element_slot(self) -> Option<usize> {
+        let whole = u32::try_from(to_int32(self)).ok()?;
+        if f64::from(whole) == self {
+            return usize::try_from(whole).ok();
+        }
+        None
+    }
+}
+
+impl ElementKey for Option<f64> {
+    fn element_slot(self) -> Option<usize> {
+        self?.element_slot()
+    }
+
+    fn key_number(self) -> f64 {
+        id_number(self)
+    }
+
+    fn equals_number(self, number: f64) -> bool {
+        self.is_some_and(|value| value.equals_number(number))
+    }
+}
+
+/// Array slot named by a key, or `None` where the original property
 /// lookup would not address an array element.
 #[must_use]
-#[expect(
-    clippy::float_cmp,
-    reason = "Only an exact integer names an array element"
-)]
-pub fn slot(value: f64) -> Option<usize> {
-    let whole = u32::try_from(to_int32(value)).ok()?;
-    if f64::from(whole) == value {
-        return usize::try_from(whole).ok();
-    }
-    None
+pub fn slot(key: impl ElementKey) -> Option<usize> {
+    key.element_slot()
 }
 
 /// Element of a number array; `None` where the original would read
 /// `undefined`.
 #[must_use]
-pub fn element(list: &[f64], key: f64) -> Option<f64> {
+pub fn element(list: &[f64], key: impl ElementKey) -> Option<f64> {
     list.get(slot(key)?).copied()
+}
+
+/// `Number(id)` of an atom id property, as arithmetic and relational
+/// comparisons convert it: NaN for `undefined`.
+#[must_use]
+pub fn id_number(id: Option<f64>) -> f64 {
+    id.unwrap_or(crate::script_value::UNDEFINED_NUMBER)
 }
 
 /// Element of a number array at a resolved index.

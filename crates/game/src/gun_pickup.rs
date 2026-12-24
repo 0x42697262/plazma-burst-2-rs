@@ -321,8 +321,8 @@ pub fn destroy_gun(
     let rear = gun(world, index)?.b_p2;
     dispose_atom(state, world, rear)?;
     let removed = gun_mut(world, index)?;
-    removed.b_p1 = f64::NAN;
-    removed.b_p2 = f64::NAN;
+    removed.b_p1 = None;
+    removed.b_p2 = None;
     events.push(Event::RemoveGunClip(index));
     Some(())
 }

@@ -6,7 +6,7 @@
 //! ([`crate::stride`]) or in the air ([`crate::airborne_legs`]); a
 //! fallen one follows its toe. The network check closes the block.
 use crate::airborne_legs::stride_in_air;
-use crate::atom::{World, element};
+use crate::atom::{ElementKey, World, element};
 use crate::bone::{turn_bone, verift_mp};
 use crate::contact::{Events, Player, State};
 use crate::player_logic::Center;
@@ -123,7 +123,7 @@ pub(crate) fn verify_character_atoms(
 pub(crate) fn turn(
     state: &State,
     world: &mut World,
-    atom: f64,
+    atom: impl ElementKey,
     target: (f64, f64),
     power: f64,
 ) -> Option<()> {

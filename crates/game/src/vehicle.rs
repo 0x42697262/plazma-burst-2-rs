@@ -3,7 +3,7 @@
 //! the logic of its kind, then its health bar and visibility follow.
 //! Kinds 0 to 5 and 7 are cars, walkers, boxes, drones and ropes; kind 6
 //! is a ledge players hang on and climb.
-use crate::atom::{Vehicle, World, element, slot};
+use crate::atom::{ElementKey, Vehicle, World, element, slot};
 use crate::contact::{Event, Events, Player, State, Subject, js_max, js_min};
 use crate::frame::FrameLocals;
 use crate::map_load::level::ClipRef;
@@ -73,14 +73,14 @@ struct Rider {
 /// The atoms of a rider.
 #[derive(Clone, Copy)]
 struct RiderAtoms {
-    arm1: f64,
-    arm2: f64,
-    body: f64,
-    toe: f64,
-    leg1: f64,
-    leg2: f64,
-    head_start: f64,
-    head_end: f64,
+    arm1: Option<f64>,
+    arm2: Option<f64>,
+    body: Option<f64>,
+    toe: Option<f64>,
+    leg1: Option<f64>,
+    leg2: Option<f64>,
+    head_start: Option<f64>,
+    head_end: Option<f64>,
 }
 
 impl Rider {
@@ -115,7 +115,7 @@ fn vehicle_mut(world: &mut World, index: f64) -> Option<&mut Vehicle> {
     world.vehicles.get_mut(slot(index)?)
 }
 
-fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
+fn atom_mut(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
     list.get_mut(slot(atom)?)
 }
 

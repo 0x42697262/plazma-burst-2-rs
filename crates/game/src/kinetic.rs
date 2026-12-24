@@ -7,7 +7,7 @@
 //! teammate who may drop it is pulled from its hands; any other held gun
 //! is let go.
 use crate::alert::alerted;
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::contact::{Events, Player, State, js_max, js_min};
 use crate::effect::{CINETIC_EFFECT, effect};
 use crate::line_trace::trace_line;
@@ -123,7 +123,7 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
     world.mens.get_mut(state.mc.character()?)
 }
 
-fn atom(list: &mut [f64], atom: f64) -> Option<&mut f64> {
+fn atom(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
     list.get_mut(slot(atom)?)
 }
 

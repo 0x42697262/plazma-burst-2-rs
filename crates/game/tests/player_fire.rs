@@ -32,15 +32,17 @@ fn character(offset: f64, team: f64) -> Player {
         incar: -1.0,
         hunt: 3.0,
         stability: 1.0,
-        b_body: offset,
-        b_toe: offset + 1.0,
-        b_leg1: offset + 2.0,
-        b_leg2: offset + 3.0,
-        b_arm1: offset + 4.0,
-        b_arm2: offset + 5.0,
-        b_head_start: offset + 6.0,
-        b_head_end: offset + 7.0,
+        b_body: Some(offset),
+        b_toe: Some(offset + 1.0),
+        b_leg1: Some(offset + 2.0),
+        b_leg2: Some(offset + 3.0),
+        b_arm1: Some(offset + 4.0),
+        b_arm2: Some(offset + 5.0),
+        b_head_start: Some(offset + 6.0),
+        b_head_end: Some(offset + 7.0),
         curwea: -1.0,
+        b_brk1: Some(0.0),
+        b_brk2: Some(0.0),
         ..Player::default()
     }
 }
@@ -315,7 +317,7 @@ fn a_remote_shot_with_a_fresh_correction_throws() {
         ready: true,
         stat_count: 1.0,
         picken_by: 0.0,
-        b_p2: 4.0,
+        b_p2: Some(4.0),
         model: "gun_pistol".into(),
         ..Gun::default()
     }];

@@ -55,15 +55,24 @@ const JUMP_OFF: f64 = 25.0;
 /// Original: literal in `$cHIIH`, game/scripts/frame2.js:40141–40141
 const LET_GO_REST: f64 = 40.0;
 
-/// The rope's atom `"b_c"+number` for `number` 0 to 9; `None` for any
-/// other, where the original reads `undefined` and goes on with `NaN`.
-fn rope_atom(world: &World, index: f64, number: f64) -> Option<f64> {
+/// The rope's atom `"b_c"+number` for `number` 0 to 9; the inner `None`
+/// for `undefined`, which any other number reads; `None` where the rope
+/// is missing.
+#[expect(
+    clippy::option_option,
+    reason = "The outer `None` is a missing object, the inner the original's `undefined`"
+)]
+fn rope_atom(world: &World, index: f64, number: f64) -> Option<Option<f64>> {
     let rope = vehicle(world, index)?;
     let [first, fifth, sixth, seventh, eighth, ninth, tenth] = rope.rope_atoms;
     let atoms = [
         first, rope.b_c1, rope.b_c2, rope.b_c3, fifth, sixth, seventh, eighth, ninth, tenth,
     ];
-    atoms.get(crate::atom::slot(number)?).copied()
+    Some(
+        crate::atom::slot(number)
+            .and_then(|position| atoms.get(position).copied())
+            .flatten(),
+    )
 }
 
 /// A rope's tick: its first atom holds still at the rope's position, it

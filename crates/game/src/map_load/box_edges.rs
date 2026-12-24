@@ -167,7 +167,7 @@ fn box_at(state: &State, level: &Level, index: f64) -> BoxEdges {
         slot(index)
             .and_then(|at| list.get(at))
             .copied()
-            .unwrap_or(f64::NAN)
+            .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
     };
     BoxEdges {
         left: read(&spatial.boxx),

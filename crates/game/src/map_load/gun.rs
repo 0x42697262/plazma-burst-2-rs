@@ -557,14 +557,14 @@ fn take_place(
     let (gun, record) = gun_at(world, level, at, 9094)?;
     let (len1, len2, size1, size2) = (record.len1, record.len2, record.size1, record.size2);
     gun.b_p1 = previous.b_p1;
-    let b_p1 = gun.b_p1;
+    let b_p1 = gun.b_p1.ok_or(LoadError::Unrepresentable(9095))?;
     let radius = slot(b_p1)
         .and_then(|atom| world.atoms.arad.get_mut(atom))
         .ok_or(LoadError::Unrepresentable(9095))?;
     *radius = size1;
     let (gun, _) = gun_at(world, level, at, 9097)?;
     gun.b_p2 = previous.b_p2;
-    let b_p2 = gun.b_p2;
+    let b_p2 = gun.b_p2.ok_or(LoadError::Unrepresentable(9098))?;
     let radius = slot(b_p2)
         .and_then(|atom| world.atoms.arad.get_mut(atom))
         .ok_or(LoadError::Unrepresentable(9098))?;
@@ -689,9 +689,9 @@ fn place_atoms(
         .ok_or(LoadError::Unrepresentable(line))
     };
     let b_p1 = point(state, world, len1, size1, 9125)?;
-    gun_at(world, level, at, 9125)?.0.b_p1 = b_p1;
+    gun_at(world, level, at, 9125)?.0.b_p1 = Some(b_p1);
     let b_p2 = point(state, world, len2, size2, 9126)?;
-    gun_at(world, level, at, 9126)?.0.b_p2 = b_p2;
+    gun_at(world, level, at, 9126)?.0.b_p2 = Some(b_p2);
     let ch_ch1 = connect(
         state,
         world,

@@ -31,6 +31,16 @@ fn character() -> Player {
         scale: 1.0,
         position_horizontal: 0.0,
         position_vertical: 145.0,
+        b_toe: Some(0.0),
+        b_body: Some(0.0),
+        b_arm1: Some(0.0),
+        b_arm2: Some(0.0),
+        b_leg1: Some(0.0),
+        b_leg2: Some(0.0),
+        b_head_start: Some(0.0),
+        b_head_end: Some(0.0),
+        b_brk1: Some(0.0),
+        b_brk2: Some(0.0),
         ..Player::default()
     }
 }
@@ -213,8 +223,8 @@ fn a_two_atom_vehicle_is_touched_at_b_c_then_b_c1() {
     world.vehicles = vec![Vehicle {
         io: true,
         typ: 7.0,
-        b_c: 0.0,
-        b_c1: 1.0,
+        b_c: Some(0.0),
+        b_c1: Some(1.0),
         ..Vehicle::default()
     }];
     let center = run(&mut state, &mut world);
@@ -243,13 +253,13 @@ fn a_legged_vehicle_adds_half_the_speed_of_seven_atoms() {
     world.vehicles = vec![Vehicle {
         io: true,
         typ: 1.0,
-        b_w1: 0.0,
-        b_w2: 1.0,
-        b_p1: 2.0,
-        b_p2: 3.0,
-        b_p3: 4.0,
-        b_w1b: 5.0,
-        b_w2b: 6.0,
+        b_w1: Some(0.0),
+        b_w2: Some(1.0),
+        b_p1: Some(2.0),
+        b_p2: Some(3.0),
+        b_p3: Some(4.0),
+        b_w1b: Some(5.0),
+        b_w2b: Some(6.0),
         ..Vehicle::default()
     }];
     let center = run(&mut state, &mut world);
@@ -276,13 +286,13 @@ fn a_wheeled_vehicle_adds_the_whole_speed_of_seven_atoms() {
     world.vehicles = vec![Vehicle {
         io: true,
         typ: 0.0,
-        b_w1: 0.0,
-        b_w2: 1.0,
-        b_c: 2.0,
-        b_c2: 3.0,
-        b_c3: 4.0,
-        b_w1b: 5.0,
-        b_w2b: 6.0,
+        b_w1: Some(0.0),
+        b_w2: Some(1.0),
+        b_c: Some(2.0),
+        b_c2: Some(3.0),
+        b_c3: Some(4.0),
+        b_w1b: Some(5.0),
+        b_w2b: Some(6.0),
         ..Vehicle::default()
     }];
     let center = run(&mut state, &mut world);
@@ -353,7 +363,7 @@ fn a_character_lands_on_a_living_drone() {
     world.vehicles = vec![Vehicle {
         io: true,
         typ: 3.0,
-        b_c: 0.0,
+        b_c: Some(0.0),
         ..Vehicle::default()
     }];
     let center = run(&mut state, &mut world);

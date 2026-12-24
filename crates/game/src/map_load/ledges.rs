@@ -37,7 +37,7 @@ const LEDGE_DEPTH: f64 = 75.0;
 pub(crate) fn add_near_box_bsp(state: &mut State, index: f64) -> Result<(), LoadError> {
     let margin_cells = 0.0;
     let spatial = &mut state.spatial;
-    let read = |list: &[f64]| element(list, index).unwrap_or(f64::NAN);
+    let read = |list: &[f64]| element(list, index).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
     let left = read(&spatial.boxx);
     let top = read(&spatial.boxy);
     let width = read(&spatial.boxw);
@@ -129,9 +129,9 @@ pub(crate) fn place_box_ledges(
         add_near_box_bsp(state, index)?;
         let depth = LEDGE_DEPTH;
         let spatial = &state.spatial;
-        let left = element(&spatial.boxx, index).unwrap_or(f64::NAN);
-        let top = element(&spatial.boxy, index).unwrap_or(f64::NAN);
-        let width = element(&spatial.boxw, index).unwrap_or(f64::NAN);
+        let left = element(&spatial.boxx, index).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+        let top = element(&spatial.boxy, index).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+        let width = element(&spatial.boxw, index).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
         if clear(state, [left - 15.0, top - 30.0, left - 15.0, top + depth])?
             && clear(state, [left + 5.0, top - 5.0, left + 5.0, top - 50.0])?
         {

@@ -1,6 +1,6 @@
 //! Making and removing projectiles and their atoms: `create_point`, the
 //! projectile slot functions and the held grenade of `$1МHНTM`.
-use crate::atom::{IgnoredTarget, Projectile, World, element, slot};
+use crate::atom::{ElementKey, IgnoredTarget, Projectile, World, element, slot};
 use crate::atom_life::dispose_atom;
 use crate::contact::{Event, Events, Sound, State};
 use crate::script_value::{ScriptValue, read, write};
@@ -381,7 +381,7 @@ pub(crate) fn sync_projectile_create(
 
 /// `ainwater[atom]&&wa_friction[ainwater_shape[atom]]`: `undefined` for
 /// an atom out of range, `false` out of water, else the friction value.
-pub(crate) fn inwater_at(world: &World, atom: f64) -> Option<ScriptValue> {
+pub(crate) fn inwater_at(world: &World, atom: impl ElementKey) -> Option<ScriptValue> {
     let atoms = &world.atoms;
     match slot(atom).and_then(|index| atoms.ainwater.get(index)) {
         None => Some(ScriptValue::Undefined),

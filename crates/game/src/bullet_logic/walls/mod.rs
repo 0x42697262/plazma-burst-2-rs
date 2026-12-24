@@ -178,7 +178,9 @@ fn near_boxes(state: &State, horizontal: f64, vertical: f64) -> Option<&[usize]>
 
 /// `list[wall]`: NaN where the original reads `undefined`.
 fn edge(list: &[f64], wall: usize) -> f64 {
-    list.get(wall).copied().unwrap_or(f64::NAN)
+    list.get(wall)
+        .copied()
+        .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
 }
 
 /// The box `wall`'s left, top, width and height.

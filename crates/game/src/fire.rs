@@ -2,7 +2,7 @@
 //! shoots, a defibrillator heals, the psi blade boosts and swings, and
 //! the weapon pause runs down while the trigger is up.
 use crate::alert::p_alert;
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::contact::{Event, Events, Player, Sound, State, Subject, js_max, js_min};
 use crate::death::SWORDS;
 use crate::heal::heal_gun_applied;
@@ -73,7 +73,7 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
     world.mens.get_mut(state.mc.character()?)
 }
 
-fn atom_speed(list: &mut [f64], atom: f64) -> Option<&mut f64> {
+fn atom_speed(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
     list.get_mut(slot(atom)?)
 }
 

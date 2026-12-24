@@ -87,8 +87,12 @@ fn set_held(world: &mut World, index: f64, gun_slot: GunSlot, gun_index: f64) ->
 /// The corner atom `b_lt`, `b_rt`, `b_lb` or `b_rb` (0 to 3); `None`
 /// where it holds `undefined`, which only a broken box, past these
 /// reads, does.
-fn corner(world: &World, index: f64, number: usize) -> Option<f64> {
-    *vehicle(world, index)?.corners.get(number)?
+#[expect(
+    clippy::option_option,
+    reason = "The outer `None` is a missing object, the inner the original's `undefined`"
+)]
+fn corner(world: &World, index: f64, number: usize) -> Option<Option<f64>> {
+    vehicle(world, index)?.corners.get(number).copied()
 }
 
 /// A box's tick: it breaks or grabs and carries its guns; a whole box
@@ -173,7 +177,7 @@ fn break_open(
         let atom = corner(world, index, number_of_corner)?;
         dispose_atom(state, world, atom)?;
     }
-    vehicle_mut(world, index)?.b_c_undefined = true;
+    vehicle_mut(world, index)?.b_c = None;
     for number_of_corner in 0..4 {
         *vehicle_mut(world, index)?
             .corners

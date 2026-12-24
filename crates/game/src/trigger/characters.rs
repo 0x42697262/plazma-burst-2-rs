@@ -82,8 +82,10 @@ fn standing_point(game: &Game, character: &Player) -> (f64, f64, bool) {
             true,
         );
     }
-    let horizontal = element(&game.world.atoms.ax, character.b_toe).unwrap_or(f64::NAN);
-    let vertical = element(&game.world.atoms.ay, character.b_toe).unwrap_or(f64::NAN);
+    let horizontal = element(&game.world.atoms.ax, character.b_toe)
+        .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+    let vertical = element(&game.world.atoms.ay, character.b_toe)
+        .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
     (horizontal, vertical, false)
 }
 
@@ -342,8 +344,10 @@ pub(crate) fn teleport(game: &mut Game, action: Action) -> Result<(), Stop> {
             game.state.horizontal_contact = target_horizontal - moved.position_horizontal;
             game.state.vertical_contact = target_vertical - moved.position_vertical;
         } else {
-            let toe_horizontal = element(&game.world.atoms.ax, moved.b_toe).unwrap_or(f64::NAN);
-            let toe_vertical = element(&game.world.atoms.ay, moved.b_toe).unwrap_or(f64::NAN);
+            let toe_horizontal = element(&game.world.atoms.ax, moved.b_toe)
+                .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+            let toe_vertical = element(&game.world.atoms.ay, moved.b_toe)
+                .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
             game.state.horizontal_contact = target_horizontal - toe_horizontal;
             game.state.vertical_contact = target_vertical - TOE_HEIGHT * moved.scale - toe_vertical;
         }
@@ -382,7 +386,9 @@ fn move_owned_atoms(game: &mut Game, owner: f64, is_single_player: bool) -> Resu
     game.state.i4 = 0.0;
     while game.state.i4 < game.state.atotal {
         let atom = game.state.i4;
-        if element(&game.world.atoms.aof, atom).unwrap_or(f64::NAN) == owner {
+        if element(&game.world.atoms.aof, atom).unwrap_or(crate::script_value::UNDEFINED_NUMBER)
+            == owner
+        {
             let at = slot(atom).ok_or(Stop::Untranslated(551))?;
             let atoms = &mut game.world.atoms;
             for (list, offset) in [

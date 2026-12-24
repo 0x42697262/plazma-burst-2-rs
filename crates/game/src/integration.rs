@@ -1,6 +1,6 @@
 //! Atom integration: gravity, pushers, water, atom-atom collisions, world
 //! contacts and sleep, followed by the constraint solver.
-use crate::atom::{World, at, element, slot};
+use crate::atom::{ElementKey, World, at, element, slot};
 use crate::atom_hash::{AtomHash, CellRef, NO_ATOM};
 use crate::atom_life::{SleepTimer, force_atom_sleep, get_atom_original_position, wake_up_atom};
 use crate::constraint::{ALWAYS_ACTIVE, physics2};
@@ -52,10 +52,12 @@ pub struct Gun {
     pub stat_averange: f64,
     /// Added spread.
     pub av: f64,
-    /// Front atom of the gun, the property `b_p1`.
-    pub b_p1: f64,
-    /// Rear atom of the gun, where shots start, the property `b_p2`.
-    pub b_p2: f64,
+    /// Front atom of the gun, the property `b_p1`; `None` for the
+    /// `undefined` that `destroy_gun` writes (frame2.js:8282).
+    pub b_p1: Option<f64>,
+    /// Rear atom of the gun, where shots start, the property `b_p2`;
+    /// `None` for `undefined` (frame2.js:8283).
+    pub b_p2: Option<f64>,
     /// Gun index sent to the server, the property `idd`.
     pub idd: f64,
     /// Trigger run when the gun fires, `onshot`; `-1` for none.
@@ -1180,7 +1182,9 @@ fn crush(
                     {
                         player.stability = js_min(player.stability, -0.1);
                         if player.pressure > 10.0 {
-                            if index == player.b_body || index == player.b_toe {
+                            if player.b_body.equals_number(index)
+                                || player.b_toe.equals_number(index)
+                            {
                                 player.hp_body = 0.0;
                                 player.hea = 0.0;
                                 hurt(state, world, events, owner, DEFAULT_HURT_POWER, date_now)?;
@@ -1188,7 +1192,9 @@ fn crush(
                             let player = world.mens.get(player_index)?;
                             if player.dying || player.dead {
                                 let player = world.mens.get_mut(player_index)?;
-                                if index == player.b_leg1 || index == player.b_leg2 {
+                                if player.b_leg1.equals_number(index)
+                                    || player.b_leg2.equals_number(index)
+                                {
                                     player.hp_legs = 0.0;
                                     hurt(
                                         state,
@@ -1200,7 +1206,7 @@ fn crush(
                                     )?;
                                 }
                                 let player = world.mens.get_mut(player_index)?;
-                                if index == player.b_head_end {
+                                if player.b_head_end.equals_number(index) {
                                     player.hp_head = 0.0;
                                     hurt(
                                         state,
@@ -1212,7 +1218,9 @@ fn crush(
                                     )?;
                                 }
                                 let player = world.mens.get_mut(player_index)?;
-                                if index == player.b_arm1 || index == player.b_arm2 {
+                                if player.b_arm1.equals_number(index)
+                                    || player.b_arm2.equals_number(index)
+                                {
                                     player.hp_arms = 0.0;
                                     hurt(
                                         state,

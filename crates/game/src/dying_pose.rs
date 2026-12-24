@@ -3,7 +3,7 @@
 //! water, bleeds health (a player down to 1 in a match of the second
 //! reduced mode, a bot faster away from the local player's team), stays
 //! fallen, and writhes on the ground, turning to face along its body.
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::contact::{Events, Player, State};
 use crate::effect::{BUBBLE_EFFECT, effect};
 use crate::script_value::ScriptValue;
@@ -105,13 +105,13 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 /// The atoms of a character the writhing moves.
 #[derive(Debug, Clone, Copy)]
 struct Bones {
-    body: f64,
-    toe: f64,
-    first_leg: f64,
-    second_leg: f64,
-    first_arm: f64,
-    second_arm: f64,
-    head_end: f64,
+    body: Option<f64>,
+    toe: Option<f64>,
+    first_leg: Option<f64>,
+    second_leg: Option<f64>,
+    first_arm: Option<f64>,
+    second_arm: Option<f64>,
+    head_end: Option<f64>,
 }
 
 impl Bones {
@@ -128,12 +128,12 @@ impl Bones {
     }
 }
 
-fn add(list: &mut [f64], atom: f64, amount: f64) -> Option<()> {
+fn add(list: &mut [f64], atom: impl ElementKey, amount: f64) -> Option<()> {
     *list.get_mut(slot(atom)?)? += amount;
     Some(())
 }
 
-fn subtract(list: &mut [f64], atom: f64, amount: f64) -> Option<()> {
+fn subtract(list: &mut [f64], atom: impl ElementKey, amount: f64) -> Option<()> {
     *list.get_mut(slot(atom)?)? -= amount;
     Some(())
 }

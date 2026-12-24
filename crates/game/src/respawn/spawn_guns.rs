@@ -3,7 +3,7 @@
 //! `dm_max_guns_on_spawn`, a lying gun of that weapon is brought to the
 //! point, preferably one no living player stands near, and the player
 //! picks it up.
-use crate::atom::{World, index_value, slot};
+use crate::atom::{ElementKey, World, index_value, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::contact::{Events, State};
 use crate::map_load::level::Level;
@@ -219,7 +219,11 @@ fn place_gun(world: &mut World, index: f64, (horizontal, vertical): (f64, f64)) 
 /// last position at `position`.
 ///
 /// Original: block in `$MрМсН0`, game/scripts/frame2.js:14985–14991
-fn rest_atom(world: &mut World, atom: f64, (horizontal, vertical): (f64, f64)) -> Option<()> {
+fn rest_atom(
+    world: &mut World,
+    atom: impl ElementKey,
+    (horizontal, vertical): (f64, f64),
+) -> Option<()> {
     let index = slot(atom)?;
     *world.atoms.atox.get_mut(index)? = 0.0;
     *world.atoms.atoy.get_mut(index)? = 0.0;

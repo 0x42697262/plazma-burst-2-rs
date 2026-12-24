@@ -10,6 +10,7 @@ use crate::contact::{Event, Events, State};
 use crate::explosion::dist3_dm;
 use crate::map_load::level::Level;
 use crate::physics::dist2_d;
+use crate::script_value::UNDEFINED_NUMBER;
 use alloc::vec::Vec;
 
 /// Frame of the main timeline labeled `gaming`, `startup` and
@@ -287,10 +288,15 @@ pub fn trace_bg(state: &mut State, level: &Level, horizontal: f64, vertical: f64
     state.i3 = 0.0;
     while state.i3 < level.backgrounds_total {
         let background = level.backgrounds.get(slot(state.i3)?);
-        let (left, top, width, height) = background
-            .map_or((f64::NAN, f64::NAN, f64::NAN, f64::NAN), |found| {
-                (found.horizontal, found.vertical, found.width, found.height)
-            });
+        let (left, top, width, height) = background.map_or(
+            (
+                UNDEFINED_NUMBER,
+                UNDEFINED_NUMBER,
+                UNDEFINED_NUMBER,
+                UNDEFINED_NUMBER,
+            ),
+            |found| (found.horizontal, found.vertical, found.width, found.height),
+        );
         if horizontal >= left
             && horizontal <= left + width
             && vertical >= top

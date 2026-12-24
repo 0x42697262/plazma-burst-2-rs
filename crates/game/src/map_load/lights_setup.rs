@@ -145,8 +145,16 @@ fn remove_near_lamps(
     state.i2 = 0.0;
     while state.i2 < state.lampstotal {
         let at = slot(state.i2).ok_or(LoadError::Unrepresentable(12835))?;
-        let lamp_horizontal = state.lamps_x.get(at).copied().unwrap_or(f64::NAN);
-        let lamp_vertical = state.lamps_y.get(at).copied().unwrap_or(f64::NAN);
+        let lamp_horizontal = state
+            .lamps_x
+            .get(at)
+            .copied()
+            .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+        let lamp_vertical = state
+            .lamps_y
+            .get(at)
+            .copied()
+            .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
         let distance = math_abs(horizontal - lamp_horizontal) + math_abs(vertical - lamp_vertical);
         if distance < LAMP_MERGE_DISTANCE {
             state.lampstotal -= 1.0;
@@ -169,7 +177,10 @@ fn remove_near_lamps(
 /// `list[to] = list[from]`; an element past the end reads as `undefined`,
 /// which only a later sum reads, held as NaN.
 fn shift(list: &mut Vec<f64>, to: usize, from: usize) -> Result<(), LoadError> {
-    let value = list.get(from).copied().unwrap_or(f64::NAN);
+    let value = list
+        .get(from)
+        .copied()
+        .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
     store(list, to, value)
 }
 
@@ -199,8 +210,16 @@ pub(crate) fn add_flares(
             let flares = &mut world.flares;
             let flare_at = slot(flares.flarestotal).ok_or(LoadError::Unrepresentable(12891))?;
             let flare = Flare {
-                position_horizontal: state.lamps_x.get(at).copied().unwrap_or(f64::NAN),
-                position_vertical: state.lamps_y.get(at).copied().unwrap_or(f64::NAN),
+                position_horizontal: state
+                    .lamps_x
+                    .get(at)
+                    .copied()
+                    .unwrap_or(crate::script_value::UNDEFINED_NUMBER),
+                position_vertical: state
+                    .lamps_y
+                    .get(at)
+                    .copied()
+                    .unwrap_or(crate::script_value::UNDEFINED_NUMBER),
                 alpha: 0.0,
                 ..Flare::default()
             };
@@ -229,7 +248,11 @@ pub(crate) fn set_bounds(state: &mut State, level: &mut Level, events: &mut Vec<
         level.step_size *= 2.0;
     }
     let spatial = &state.spatial;
-    let first = |list: &Vec<f64>| list.first().copied().unwrap_or(f64::NAN);
+    let first = |list: &Vec<f64>| {
+        list.first()
+            .copied()
+            .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
+    };
     state.g_minx = first(&spatial.boxx);
     state.g_maxx = first(&spatial.boxx) + first(&spatial.boxw);
     state.g_miny = first(&spatial.boxy);
@@ -240,7 +263,7 @@ pub(crate) fn set_bounds(state: &mut State, level: &mut Level, events: &mut Vec<
         let read = |list: &Vec<f64>| {
             at.and_then(|position| list.get(position))
                 .copied()
-                .unwrap_or(f64::NAN)
+                .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
         };
         let spatial = &state.spatial;
         let (left, top) = (read(&spatial.boxx), read(&spatial.boxy));

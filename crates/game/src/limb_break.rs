@@ -2,7 +2,7 @@
 //! back mend: the atoms' radii, the constraints, the body's split into two
 //! halves joined by new atoms, the blood, and the failed level of a hero
 //! in strict mode.
-use crate::atom::{World, slot};
+use crate::atom::{ElementKey, World, slot};
 use crate::constraint::{Link, NOT_GIVEN, connect};
 use crate::contact::{Event, Events, LevelEnd, LimbChange, Player, Sound, State};
 use crate::heal::make_dying;
@@ -241,14 +241,14 @@ pub(crate) fn exp_task(events: &mut Events, _task: f64) {
 
 /// Scale one element of an atom or constraint array; `None` where the
 /// original would write a property that is not an element.
-fn scale(list: &mut [f64], key: f64, factor: f64) -> Option<()> {
+fn scale(list: &mut [f64], key: impl ElementKey, factor: f64) -> Option<()> {
     *list.get_mut(slot(key)?)? *= factor;
     Some(())
 }
 
 /// Divide one element of an atom or constraint array; `None` as for
 /// [`scale`].
-fn divide(list: &mut [f64], key: f64, divisor: f64) -> Option<()> {
+fn divide(list: &mut [f64], key: impl ElementKey, divisor: f64) -> Option<()> {
     *list.get_mut(slot(key)?)? /= divisor;
     Some(())
 }
@@ -261,7 +261,7 @@ fn set(list: &mut [f64], key: f64, value: f64) -> Option<()> {
 
 /// One element of a number array; `None` where the original reads
 /// `undefined`.
-fn at(list: &[f64], key: f64) -> Option<f64> {
+fn at(list: &[f64], key: impl ElementKey) -> Option<f64> {
     list.get(slot(key)?).copied()
 }
 
@@ -337,7 +337,7 @@ pub fn hurt_nopain(
 
 /// The sound of a broken leg or arm at `atom`: metal for a robot at its
 /// toe, else blood at `atom`.
-fn limb_sound(world: &World, events: &mut Events, index: f64, atom: f64) -> Option<()> {
+fn limb_sound(world: &World, events: &mut Events, index: f64, atom: impl ElementKey) -> Option<()> {
     let hurt = character(world, index)?;
     if hurt.armored == ROBOT {
         events.play_sound(
@@ -361,7 +361,7 @@ fn bleed_below(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
-    atom: f64,
+    atom: impl ElementKey,
     spurt: (f64, f64, f64, f64),
 ) -> Option<()> {
     let (height, low, spread, drops) = spurt;
@@ -544,7 +544,12 @@ fn break_arms(
 
 /// `flow_at(ax[atom], ay[atom], 0, -2+random*4, -2+random*4, 6)`, the
 /// blood of a broken arm, frame2.js:16420–16421.
-fn bleed_at(state: &mut State, world: &mut World, events: &mut Events, atom: f64) -> Option<()> {
+fn bleed_at(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    atom: impl ElementKey,
+) -> Option<()> {
     let horizontal = at(&world.atoms.ax, atom)?;
     let vertical = at(&world.atoms.ay, atom)?;
     let speed_horizontal = LIMB_BLOOD_SPEED + state.random()? * LIMB_BLOOD_SPREAD;
@@ -722,7 +727,7 @@ fn split_body(state: &mut State, world: &mut World, events: &mut Events, index: 
         owner,
     };
     let first = create_point(state, world, state.hurt_x4, state.hurt_y4, lower)?;
-    character_mut(world, index)?.b_brk1 = first;
+    character_mut(world, index)?.b_brk1 = Some(first);
     let upper = PointShape {
         speed_horizontal: (state.hurt_xx2 + at(&world.atoms.atox, hurt.b_toe)?) / 2.0,
         speed_vertical: (state.hurt_yy2 + at(&world.atoms.atoy, hurt.b_toe)?) / 2.0,
@@ -732,7 +737,7 @@ fn split_body(state: &mut State, world: &mut World, events: &mut Events, index: 
         owner,
     };
     let second = create_point(state, world, state.hurt_x4, state.hurt_y4, upper)?;
-    character_mut(world, index)?.b_brk2 = second;
+    character_mut(world, index)?.b_brk2 = Some(second);
     let link = Link {
         kind: SPLIT_LINK_KIND,
         length: at(&world.chains.chdef, hurt.ch_body)? * SPLIT_LINK_LENGTH,
@@ -839,7 +844,7 @@ fn spurt(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
-    head: f64,
+    head: impl ElementKey,
     shape: (f64, f64, f64, f64),
 ) -> Option<()> {
     let (low, spread, lift, drops) = shape;

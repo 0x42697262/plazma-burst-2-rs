@@ -1,6 +1,6 @@
 //! `set_player_scale`: a character's size, through the rest lengths of
 //! its constraints and the radii of its atoms.
-use crate::atom::{World, slot};
+use crate::atom::{ElementKey, World, slot};
 use crate::contact::{Events, State};
 use crate::map_load::level::Level;
 
@@ -11,7 +11,7 @@ const SMALLEST_SCALE: f64 = 0.001;
 
 /// `list[index]*=ratio`; `None` where `index` names no element, which
 /// would set a property of the array.
-fn scale_element(list: &mut [f64], index: f64, ratio: f64) -> Option<()> {
+fn scale_element(list: &mut [f64], index: impl ElementKey, ratio: f64) -> Option<()> {
     *list.get_mut(slot(index)?)? *= ratio;
     Some(())
 }

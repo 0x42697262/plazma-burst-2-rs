@@ -1,6 +1,6 @@
 //! A gun box, hit inside its outline, and a drone or corvette, hit
 //! inside the box around its center atom.
-use crate::atom::{World, slot};
+use crate::atom::{ElementKey, World, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::barrel::number_at;
 use crate::bullet_logic::atom_cross::crosses_polygon;
@@ -79,7 +79,7 @@ pub(crate) fn hit_gun_box(
     i2: &mut f64,
 ) -> Option<()> {
     if vehicle(state, world)?.hea > 0.0 {
-        *i2 = vehicle(state, world)?.b_c;
+        *i2 = vehicle(state, world)?.b_c?;
         let center = *i2;
         let flown = projectile(world, index)?;
         let atoms = &world.atoms;
@@ -89,12 +89,7 @@ pub(crate) fn hit_gun_box(
                     if flown.ny <= number_at(&atoms.ay, center) + BOX_REACH + math_abs(flown.spy) {
                         let driven = vehicle(state, world)?;
                         let [left_top, right_top, left_bottom, right_bottom] = driven.corners;
-                        let outline = [
-                            left_top.unwrap_or(f64::NAN),
-                            right_top.unwrap_or(f64::NAN),
-                            right_bottom.unwrap_or(f64::NAN),
-                            left_bottom.unwrap_or(f64::NAN),
-                        ];
+                        let outline = [left_top, right_top, right_bottom, left_bottom];
                         let middle = (driven.position_horizontal, driven.position_vertical);
                         if crosses_polygon(
                             state,
@@ -196,7 +191,12 @@ fn push_gun_box(
 
 /// `atox[atom]+=horizontal; atoy[atom]+=vertical`. `None` where the atom
 /// is missing.
-fn add_speed(world: &mut World, atom: f64, horizontal: f64, vertical: f64) -> Option<()> {
+fn add_speed(
+    world: &mut World,
+    atom: impl ElementKey,
+    horizontal: f64,
+    vertical: f64,
+) -> Option<()> {
     let atom = slot(atom)?;
     *world.atoms.atox.get_mut(atom)? += horizontal;
     *world.atoms.atoy.get_mut(atom)? += vertical;
@@ -222,7 +222,7 @@ pub(crate) fn hit_flier(
     i2: &mut f64,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
-    *i2 = vehicle(state, world)?.b_c;
+    *i2 = vehicle(state, world)?.b_c?;
     let center = *i2;
     let (half_width, half_height) = if vehicle(state, world)?.typ == DRONE {
         DRONE_REACH
@@ -281,7 +281,7 @@ fn push_flier(
     state.horizontal_contact = flown.spx * flown.power * share * flown.knockback_multiplier;
     state.vertical_contact = flown.spy * flown.power * share * flown.knockback_multiplier;
     let driven = vehicle(state, world)?;
-    let parts = [center, driven.b_c1, driven.b_c2, driven.b_c3];
+    let parts = [Some(center), driven.b_c1, driven.b_c2, driven.b_c3];
     for part in parts {
         add_speed(
             world,

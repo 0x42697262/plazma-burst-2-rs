@@ -4,7 +4,7 @@
 //! standing character regains its boost, a fallen one slowly gets up when
 //! its toe is still and the floor holds it, and stability stays between
 //! -0.5 and 1.
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::contact::{Player, State, js_max, js_min};
 use crate::line_trace::trace_line;
 use crate::trace::trace_point_no_ragdolls;
@@ -112,7 +112,7 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
     world.mens.get_mut(state.mc.character()?)
 }
 
-fn speed_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
+fn speed_mut(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
     list.get_mut(slot(atom)?)
 }
 

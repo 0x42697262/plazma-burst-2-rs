@@ -290,6 +290,16 @@ fn load_respawn(found: &mut Respawned, key: &str, value: &Value) -> ReplayResult
                 .map(|recorded| {
                     Ok(Player {
                         dead: flag(field(recorded, "dead")?)?,
+                        b_toe: Some(0.0),
+                        b_body: Some(0.0),
+                        b_arm1: Some(0.0),
+                        b_arm2: Some(0.0),
+                        b_leg1: Some(0.0),
+                        b_leg2: Some(0.0),
+                        b_head_start: Some(0.0),
+                        b_head_end: Some(0.0),
+                        b_brk1: Some(0.0),
+                        b_brk2: Some(0.0),
                         ..Player::default()
                     })
                 })
@@ -555,6 +565,16 @@ fn load_mix(found: &mut Mixed, key: &str, value: &Value) -> ReplayResult<bool> {
                         team: number(field(recorded, "team")?)?,
                         position_horizontal: number(field(recorded, "position_horizontal")?)?,
                         position_vertical: number(field(recorded, "position_vertical")?)?,
+                        b_toe: Some(0.0),
+                        b_body: Some(0.0),
+                        b_arm1: Some(0.0),
+                        b_arm2: Some(0.0),
+                        b_leg1: Some(0.0),
+                        b_leg2: Some(0.0),
+                        b_head_start: Some(0.0),
+                        b_head_end: Some(0.0),
+                        b_brk1: Some(0.0),
+                        b_brk2: Some(0.0),
                         ..Player::default()
                     })
                 })

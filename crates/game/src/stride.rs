@@ -155,13 +155,13 @@ fn swing_legs(state: &mut State, world: &mut World) -> Option<()> {
 fn spread_crouched_legs(state: &mut State, world: &mut World) -> Option<()> {
     let sitmax = state.sitmax;
     let mover = character(state, world)?;
-    state.i3 = mover.b_leg2;
-    state.i2 = mover.b_leg1;
+    state.i3 = mover.b_leg2?;
+    state.i2 = mover.b_leg1?;
     let is_first_ahead = element(&world.atoms.ax, mover.b_leg1)? * mover.side
         > element(&world.atoms.ax, mover.b_leg2)? * mover.side;
     if is_first_ahead {
-        state.i3 = mover.b_leg1;
-        state.i2 = mover.b_leg2;
+        state.i3 = mover.b_leg1?;
+        state.i2 = mover.b_leg2?;
     }
     let power = FOOT_PULL.0 + FOOT_PULL.1 * mover.stability;
     if mover.act_movex == 0.0 {

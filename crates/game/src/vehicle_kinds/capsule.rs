@@ -53,8 +53,12 @@ const CAP_TURNS: ([f64; 3], f64) = ([270.0, 90.0, 180.0], 180.0);
 
 /// The corner atom `b_lt`, `b_rt`, `b_lb` or `b_rb` (0 to 3); `None`
 /// where it holds `undefined`, which a capsule never does.
-fn corner(world: &World, index: f64, number: usize) -> Option<f64> {
-    *vehicle(world, index)?.corners.get(number)?
+#[expect(
+    clippy::option_option,
+    reason = "The outer `None` is a missing object, the inner the original's `undefined`"
+)]
+fn corner(world: &World, index: f64, number: usize) -> Option<Option<f64>> {
+    vehicle(world, index)?.corners.get(number).copied()
 }
 
 /// A capsule's tick: its middle in the globals `xx` and `yy`, its burst

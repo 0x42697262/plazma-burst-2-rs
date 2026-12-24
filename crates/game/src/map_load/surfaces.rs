@@ -108,7 +108,7 @@ pub(crate) fn bind_attachments(
             at.and_then(slot)
                 .and_then(|position| list.get(position))
                 .copied()
-                .unwrap_or(f64::NAN)
+                .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
         };
         if kind == water_kind {
             resolved.dx = Some(read(&world.water.wax, id) - door_horizontal);
@@ -244,7 +244,11 @@ pub(crate) fn show_water(
             if at >= level.water_clips {
                 return Err(LoadError::Thrown(13007));
             }
-            let read = |list: &Vec<f64>| list.get(at).copied().unwrap_or(f64::NAN);
+            let read = |list: &Vec<f64>| {
+                list.get(at)
+                    .copied()
+                    .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
+            };
             let (acid, plain, recolored) = WATER_FRAMES;
             let is_acid = read(&water.wadamage) > 0.0;
             let color = if is_acid {
@@ -288,7 +292,11 @@ pub(crate) fn show_water(
 /// `list[at] += amount`; a missing element is `undefined`, which the sum
 /// makes NaN.
 fn grow(list: &mut Vec<f64>, at: usize, amount: f64) -> Result<(), LoadError> {
-    let value = list.get(at).copied().unwrap_or(f64::NAN) + amount;
+    let value = list
+        .get(at)
+        .copied()
+        .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
+        + amount;
     put(list, at, f64::NAN, value).ok_or(LoadError::Unrepresentable(13054))
 }
 
@@ -367,7 +375,7 @@ pub(crate) fn add_textures(
             slot(index)
                 .and_then(|at| list.get(at))
                 .copied()
-                .unwrap_or(f64::NAN)
+                .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
         };
         let clip = texture(
             read(&spatial.boxx),

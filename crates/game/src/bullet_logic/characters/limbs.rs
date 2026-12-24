@@ -22,7 +22,9 @@ pub(crate) enum Limb {
 /// `&&` stops as the original's does, and each property of `mc2` is read
 /// when the original reads it. The first hit sets `i3` to its atom,
 /// writes its part to `str` and returns it; with none `i3` is -1.
-/// `None` where the original throws.
+/// `None` where the original throws. A hit atom is a number: an
+/// `undefined` atom id (a removed corpse's) finds no position record and
+/// is never hit.
 pub(crate) fn find_limb(state: &mut State, world: &mut World, bullet: f64) -> Option<Limb> {
     let head_end = subject(state, world)?.b_head_end;
     let mut is_hit = bullet_hits_atom(state, world, bullet, head_end)?;
@@ -31,7 +33,7 @@ pub(crate) fn find_limb(state: &mut State, world: &mut World, bullet: f64) -> Op
         is_hit = bullet_hits_atom(state, world, bullet, head_start)?;
     }
     if is_hit {
-        state.i3 = subject(state, world)?.b_head_end;
+        state.i3 = subject(state, world)?.b_head_end?;
         return Some(Limb::Hit(set_part(state, HEAD)));
     }
     let body = subject(state, world)?.b_body;
@@ -42,12 +44,12 @@ pub(crate) fn find_limb(state: &mut State, world: &mut World, bullet: f64) -> Op
         is_hit = bullet_hits_segment(state, world, bullet, body, toe)?;
     }
     if is_hit {
-        state.i3 = subject(state, world)?.b_body;
+        state.i3 = subject(state, world)?.b_body?;
         return Some(Limb::Hit(set_part(state, BODY)));
     }
     let toe = subject(state, world)?.b_toe;
     if bullet_hits_atom(state, world, bullet, toe)? {
-        state.i3 = subject(state, world)?.b_toe;
+        state.i3 = subject(state, world)?.b_toe?;
         return Some(Limb::Hit(set_part(state, LEGS)));
     }
     let arm = subject(state, world)?.b_arm1;
@@ -57,7 +59,7 @@ pub(crate) fn find_limb(state: &mut State, world: &mut World, bullet: f64) -> Op
         is_hit = found.dying || found.dead;
     }
     if is_hit {
-        state.i3 = subject(state, world)?.b_arm1;
+        state.i3 = subject(state, world)?.b_arm1?;
         return Some(Limb::Hit(set_part(state, ARMS)));
     }
     let arm = subject(state, world)?.b_arm2;
@@ -67,7 +69,7 @@ pub(crate) fn find_limb(state: &mut State, world: &mut World, bullet: f64) -> Op
         is_hit = found.dying || found.dead;
     }
     if is_hit {
-        state.i3 = subject(state, world)?.b_arm2;
+        state.i3 = subject(state, world)?.b_arm2?;
         return Some(Limb::Hit(set_part(state, ARMS)));
     }
     let leg = subject(state, world)?.b_leg1;
@@ -78,7 +80,7 @@ pub(crate) fn find_limb(state: &mut State, world: &mut World, bullet: f64) -> Op
         is_hit = bullet_hits_segment(state, world, bullet, toe, leg)?;
     }
     if is_hit {
-        state.i3 = subject(state, world)?.b_leg1;
+        state.i3 = subject(state, world)?.b_leg1?;
         return Some(Limb::Hit(set_part(state, LEGS)));
     }
     let leg = subject(state, world)?.b_leg2;
@@ -89,7 +91,7 @@ pub(crate) fn find_limb(state: &mut State, world: &mut World, bullet: f64) -> Op
         is_hit = bullet_hits_segment(state, world, bullet, toe, leg)?;
     }
     if is_hit {
-        state.i3 = subject(state, world)?.b_leg2;
+        state.i3 = subject(state, world)?.b_leg2?;
         return Some(Limb::Hit(set_part(state, LEGS)));
     }
     state.i3 = -1.0;

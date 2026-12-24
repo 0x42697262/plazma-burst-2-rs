@@ -2,7 +2,7 @@
 //! with a driver its walk keys swing the legs, its up and down keys lower
 //! and raise the body, and a gap ahead lifts the steps; without one it
 //! stands, and the local player gets in with the use key.
-use crate::atom::World;
+use crate::atom::{ElementKey, World};
 use crate::bone::turn_bone4;
 use crate::contact::{Event, Events, State};
 use crate::script_value::ScriptValue;
@@ -282,7 +282,12 @@ fn pose_legs(state: &mut State, world: &mut World, index: f64, heights: PoseHeig
 
 /// `xx2` and `yy2` become the middle of two atoms.
 #[expect(clippy::manual_midpoint, reason = "The original halves sums")]
-fn middle_of(state: &mut State, world: &World, first: f64, second: f64) -> Option<()> {
+fn middle_of(
+    state: &mut State,
+    world: &World,
+    first: impl ElementKey,
+    second: impl ElementKey,
+) -> Option<()> {
     state.xx2 = (number(&world.atoms.ax, first)? + number(&world.atoms.ax, second)?) / 2.0;
     state.yy2 = (number(&world.atoms.ay, first)? + number(&world.atoms.ay, second)?) / 2.0;
     Some(())

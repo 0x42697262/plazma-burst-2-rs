@@ -259,9 +259,8 @@ fn place_debris(state: &mut State, world: &mut World, barrel_slot: usize) -> Opt
         return Some(());
     }
     let atom = *found.debris_atoms.get(piece)?;
-    let atom_key = atom.unwrap_or(f64::NAN);
-    let horizontal = number_at(&world.atoms.ax, atom_key) - found.position_horizontal;
-    let vertical = number_at(&world.atoms.ay, atom_key) - found.position_vertical;
+    let horizontal = number_at(&world.atoms.ax, atom) - found.position_horizontal;
+    let vertical = number_at(&world.atoms.ay, atom) - found.position_vertical;
     let (per_unit, per_piece) = DEBRIS_TURN;
     let is_asleep = read_optional(&world.atoms.aio, atom).loosely_equals_boolean(false);
     let clip = world.barrels.get_mut(barrel_slot)?.debris.get_mut(piece)?;
@@ -273,7 +272,7 @@ fn place_debris(state: &mut State, world: &mut World, barrel_slot: usize) -> Opt
             clip.alpha -= DEBRIS_FADE;
         } else {
             clip.visible = false;
-            dispose_atom(state, world, atom_key)?;
+            dispose_atom(state, world, atom)?;
             *world
                 .barrels
                 .get_mut(barrel_slot)?

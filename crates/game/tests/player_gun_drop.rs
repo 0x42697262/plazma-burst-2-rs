@@ -34,13 +34,16 @@ fn character() -> Player {
         side: -1.0,
         ang: 0.25,
         mp_must_shoot_once: ScriptValue::Undefined,
-        b_toe: 1.0,
-        b_leg1: 2.0,
-        b_leg2: 3.0,
-        b_arm1: 4.0,
-        b_arm2: 5.0,
-        b_head_start: 6.0,
-        b_head_end: 7.0,
+        b_toe: Some(1.0),
+        b_leg1: Some(2.0),
+        b_leg2: Some(3.0),
+        b_arm1: Some(4.0),
+        b_arm2: Some(5.0),
+        b_head_start: Some(6.0),
+        b_head_end: Some(7.0),
+        b_body: Some(0.0),
+        b_brk1: Some(0.0),
+        b_brk2: Some(0.0),
         ..Player::default()
     }
 }
@@ -62,8 +65,8 @@ fn world() -> World {
         mens: vec![character()],
         guns: vec![Gun {
             picken_by: 0.0,
-            b_p1: 8.0,
-            b_p2: 9.0,
+            b_p1: Some(8.0),
+            b_p2: Some(9.0),
             idd: 4.0,
             ..Gun::default()
         }],

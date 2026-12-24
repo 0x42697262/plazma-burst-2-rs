@@ -146,10 +146,12 @@ fn move_character(
     lines: Lines,
 ) -> Result<(), Stop> {
     let moved = looped(game.state, &mut game.world.mens, lines.offset)?.clone();
-    let toe_horizontal = element(&game.world.atoms.ax, moved.b_toe).unwrap_or(f64::NAN);
+    let toe_horizontal =
+        element(&game.world.atoms.ax, moved.b_toe).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
     let to = region(game, to_target, lines.offset)?;
     game.state.horizontal_contact = toe_horizontal - (to.position_horizontal + to.width / 2.0);
-    let toe_vertical = element(&game.world.atoms.ay, moved.b_toe).unwrap_or(f64::NAN);
+    let toe_vertical =
+        element(&game.world.atoms.ay, moved.b_toe).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
     game.state.vertical_contact = toe_vertical - (to.position_vertical + to.height / 2.0);
     if turn == Turn::Keep {
         if from.width == to.width {
@@ -232,7 +234,8 @@ fn move_atoms(game: &mut Game, moved: &Player, turn: Turn, lines: Lines) -> Resu
 /// Original: `$pАTIТ`, game/scripts/actions.js:1017–1018 and 1078–1079
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 fn is_carried(game: &Game, moved: &Player, line: u32) -> Result<bool, Stop> {
-    let owner = element(&game.world.atoms.aof, game.state.i4).unwrap_or(f64::NAN);
+    let owner = element(&game.world.atoms.aof, game.state.i4)
+        .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
     if owner == moved.idd {
         return Ok(true);
     }

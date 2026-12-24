@@ -442,7 +442,7 @@ fn regions_with_character(kind: f64, size: (f64, f64)) -> (State, World, Level) 
         io: true,
         hea: 100.0,
         idd: 0.0,
-        b_toe: 0.0,
+        b_toe: Some(0.0),
         position_horizontal: 50.0,
         position_vertical: 60.0,
         tox: 3.0,

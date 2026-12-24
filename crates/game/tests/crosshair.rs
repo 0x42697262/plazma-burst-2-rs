@@ -27,6 +27,16 @@ fn aiming(curwea: f64) -> (State, World) {
     let world = World {
         mens: vec![Player {
             curwea,
+            b_toe: Some(0.0),
+            b_body: Some(0.0),
+            b_arm1: Some(0.0),
+            b_arm2: Some(0.0),
+            b_leg1: Some(0.0),
+            b_leg2: Some(0.0),
+            b_head_start: Some(0.0),
+            b_head_end: Some(0.0),
+            b_brk1: Some(0.0),
+            b_brk2: Some(0.0),
             ..Player::default()
         }],
         guns: vec![gun],
@@ -126,6 +136,16 @@ fn the_multiplayer_player_is_shown() {
         mens: vec![Player {
             is_ghost: true,
             deadtim: 9.0,
+            b_toe: Some(0.0),
+            b_body: Some(0.0),
+            b_arm1: Some(0.0),
+            b_arm2: Some(0.0),
+            b_leg1: Some(0.0),
+            b_leg2: Some(0.0),
+            b_head_start: Some(0.0),
+            b_head_end: Some(0.0),
+            b_brk1: Some(0.0),
+            b_brk2: Some(0.0),
             ..Player::default()
         }],
         ..World::default()

@@ -886,10 +886,13 @@ pub struct Player {
     pub act_movex: f64,
     /// Jump multiplier.
     pub jump_scale: f64,
-    /// First leg bone.
-    pub b_leg1: f64,
+    /// First leg atom. This and the other atom ids `b_leg2`, `b_body`,
+    /// `b_toe`, `b_head_end`, `b_head_start`, `b_arm1`, `b_arm2`,
+    /// `b_brk1` and `b_brk2` are `None` for `undefined`, which the
+    /// original writes when it removes a corpse (frame2.js:37805–37814).
+    pub b_leg1: Option<f64>,
     /// Second leg bone.
-    pub b_leg2: f64,
+    pub b_leg2: Option<f64>,
     /// Head health.
     pub hp_head: f64,
     /// Ground contact.
@@ -897,17 +900,17 @@ pub struct Player {
     /// Armor kind; 2 selects robotic sounds.
     pub armored: f64,
     /// Torso atom.
-    pub b_body: f64,
+    pub b_body: Option<f64>,
     /// Toe atom.
-    pub b_toe: f64,
+    pub b_toe: Option<f64>,
     /// Head end atom.
-    pub b_head_end: f64,
+    pub b_head_end: Option<f64>,
     /// Head start atom.
-    pub b_head_start: f64,
+    pub b_head_start: Option<f64>,
     /// First arm atom.
-    pub b_arm1: f64,
+    pub b_arm1: Option<f64>,
     /// Second arm atom.
-    pub b_arm2: f64,
+    pub b_arm2: Option<f64>,
     /// Arm health.
     pub hp_arms: f64,
     /// Vehicle index, `-1` on foot.
@@ -981,9 +984,9 @@ pub struct Player {
     /// Round trip time in milliseconds.
     pub ping: f64,
     /// Upper atom of a split body; `b_body` while whole.
-    pub b_brk1: f64,
+    pub b_brk1: Option<f64>,
     /// Lower atom of a split body; `b_toe` while whole.
-    pub b_brk2: f64,
+    pub b_brk2: Option<f64>,
     /// Hunted player index, `-1` for none.
     pub hunt: f64,
     /// Bot behavior identifier.

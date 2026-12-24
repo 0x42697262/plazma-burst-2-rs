@@ -209,10 +209,14 @@ fn is_near_water(game: &mut Game, horizontal: f64, vertical: f64) -> bool {
     while game.state.i2 < game.state.watertotal {
         let water = &game.world.water;
         let at = game.state.i2;
-        let left = crate::atom::element(&water.wax, at).unwrap_or(f64::NAN);
-        let top = crate::atom::element(&water.way, at).unwrap_or(f64::NAN);
-        let width = crate::atom::element(&water.waw, at).unwrap_or(f64::NAN);
-        let height = crate::atom::element(&water.wah, at).unwrap_or(f64::NAN);
+        let left =
+            crate::atom::element(&water.wax, at).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+        let top =
+            crate::atom::element(&water.way, at).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+        let width =
+            crate::atom::element(&water.waw, at).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+        let height =
+            crate::atom::element(&water.wah, at).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
         let is_inside = horizontal > left - WATER_MARGIN
             && horizontal < left + width + WATER_MARGIN
             && vertical > top - WATER_MARGIN

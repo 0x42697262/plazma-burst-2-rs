@@ -2,7 +2,7 @@
 //! `apply_wave_damage_to_player_atom` (`$МсTОlT`, frame2.js:31080–31431)
 //! with the atom lookups it uses (31028–31079) and the multiplayer check
 //! `is_bullet_here_possible` (32184–32349).
-use crate::atom::{World, slot};
+use crate::atom::{ElementKey, World, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::barrel::number_at;
 use crate::contact::{Event, Events, Player, State, js_max};
@@ -94,7 +94,6 @@ pub struct ExplosionHit {
 /// Original: `$сMIeАН`, game/scripts/frame2.js:31028–31052
 /// Flash: `GlobalAtomIDToPlayerLocalAtomID`, `flash/pb2_re34_fla/MainTimeline.as:28274`
 #[must_use]
-#[expect(clippy::float_cmp, reason = "The original compares strictly")]
 pub fn global_atom_id_toplayer_local_atom_id(
     world: &World,
     atom: f64,
@@ -103,14 +102,16 @@ pub fn global_atom_id_toplayer_local_atom_id(
     let found = world.mens.get(character)?;
     let local = atoms_of(found)
         .iter()
-        .position(|candidate| *candidate == atom);
+        .position(|candidate| candidate.equals_number(atom));
     Some(match local {
         Some(position) => crate::atom::index_value(position)?,
         None => -1.0,
     })
 }
 
-/// The atom with number `local` on character `character`, or -1.
+/// The atom with number `local` on character `character`, or -1: the
+/// inner `None` is the `undefined` of a removed corpse's atom
+/// (frame2.js:37805–37814).
 ///
 /// Original: `$M0eIТО`, game/scripts/frame2.js:31053–31078
 #[must_use]
@@ -119,18 +120,18 @@ pub fn player_local_atom_id_toglobal_atom_id(
     world: &World,
     local: f64,
     character: usize,
-) -> Option<f64> {
+) -> Option<Option<f64>> {
     let found = world.mens.get(character)?;
     for (position, atom) in atoms_of(found).into_iter().enumerate() {
         if crate::atom::index_value(position)? == local {
             return Some(atom);
         }
     }
-    Some(-1.0)
+    Some(Some(-1.0))
 }
 
 /// A character's atoms in the order of their numbers.
-fn atoms_of(character: &Player) -> [f64; 10] {
+fn atoms_of(character: &Player) -> [Option<f64>; 10] {
     [
         character.b_toe,
         character.b_leg1,
@@ -384,7 +385,8 @@ pub fn apply_wave_damage_to_player_atom(
     date_now: f64,
 ) -> Option<()> {
     let character = hit.character;
-    state.i6 = player_local_atom_id_toglobal_atom_id(world, hit.local, character)?;
+    let atom = player_local_atom_id_toglobal_atom_id(world, hit.local, character)?;
+    state.i6 = atom?;
     let character_id = world.mens.get(character)?.idd;
     if state.i6 == -1.0 {
         events.push(Event::WaveWithoutAtom(state.i6));
@@ -628,13 +630,13 @@ fn take_damage(
     }
     let atom = state.i6;
     let loss = math_abs(damage) / divisor;
-    if atom == found.b_leg1 || atom == found.b_leg2 {
+    if found.b_leg1.equals_number(atom) || found.b_leg2.equals_number(atom) {
         found.hp_legs -= loss;
-    } else if atom == found.b_body || atom == found.b_toe {
+    } else if found.b_body.equals_number(atom) || found.b_toe.equals_number(atom) {
         found.hp_body -= loss;
-    } else if atom == found.b_head_end || atom == found.b_head_start {
+    } else if found.b_head_end.equals_number(atom) || found.b_head_start.equals_number(atom) {
         found.hp_head -= loss;
-    } else if atom == found.b_arm1 || atom == found.b_arm2 {
+    } else if found.b_arm1.equals_number(atom) || found.b_arm2.equals_number(atom) {
         found.hp_arms -= loss;
     }
     Some(damage)

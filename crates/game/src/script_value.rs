@@ -4,9 +4,21 @@
 //! writes them, and the loose and strict comparisons the original applies
 //! to them. Strings reach the simulation only as `lastshot`; their number
 //! conversion is [`string_to_number`].
-use crate::atom::slot;
+use crate::atom::{ElementKey, slot};
 use alloc::vec::Vec;
 use core::str::FromStr;
+
+/// `Number(undefined)` as the pinned V8 (Chrome 156.0.8078.4) holds it:
+/// a signaling NaN, which arithmetic quiets to `0xFFFE_FFFF_FFF6_FFFF`
+/// (`undefined + 1` and `undefined * 2` there). A script cannot tell NaNs
+/// apart; the whole-frame samples read their bits through a
+/// `Float64Array`, so the translation keeps them. Measured with
+/// `tools/oracle/nan-bits.ts` (`Number(undefined)` `fff6fffffff6ffff`, the
+/// sum of ten `undefined` properties `fffefffffff6ffff`); `vc_cache[107]`
+/// of c1a 13-42-03 holds the latter from tick 123. A NaN stored into an
+/// array of doubles reads back as `0x7FF8_0000_0000_0000` there, which
+/// this crate's `Vec<f64>` does not repeat.
+pub const UNDEFINED_NUMBER: f64 = f64::from_bits(0xFFF6_FFFF_FFF6_FFFF);
 
 /// One JavaScript value that is `undefined`, `null`, a boolean or a number.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -42,7 +54,7 @@ impl ScriptValue {
     #[must_use]
     pub fn to_number(self) -> f64 {
         match self {
-            Self::Undefined => f64::NAN,
+            Self::Undefined => UNDEFINED_NUMBER,
             Self::Null => 0.0,
             Self::Boolean(flag) => boolean_number(flag),
             Self::Number(value) => value,
@@ -286,7 +298,7 @@ fn rounded_binary(bits: &[bool]) -> f64 {
 
 /// `list[key]`: `undefined` where the key names no element.
 #[must_use]
-pub fn read(list: &[ScriptValue], key: f64) -> ScriptValue {
+pub fn read(list: &[ScriptValue], key: impl ElementKey) -> ScriptValue {
     slot(key)
         .and_then(|index| list.get(index).copied())
         .unwrap_or(ScriptValue::Undefined)
@@ -301,7 +313,7 @@ pub fn read_optional(list: &[ScriptValue], key: Option<f64>) -> ScriptValue {
 
 /// `list[key] = value`, growing the array with holes as the original does.
 /// `None` where the key names no element.
-pub fn write(list: &mut Vec<ScriptValue>, key: f64, value: ScriptValue) -> Option<()> {
+pub fn write(list: &mut Vec<ScriptValue>, key: impl ElementKey, value: ScriptValue) -> Option<()> {
     let index = slot(key)?;
     if index >= list.len() {
         list.resize(index.checked_add(1)?, ScriptValue::Undefined);

@@ -425,7 +425,11 @@ fn add_water(
     )
     .ok_or(LoadError::Unrepresentable(11113))?;
     if !state.force_custom_map && !state.mp_mode && state.low_hps {
-        let damage = water.wadamage.get(clip).copied().unwrap_or(f64::NAN);
+        let damage = water
+            .wadamage
+            .get(clip)
+            .copied()
+            .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
         store(&mut water.wadamage, index, damage / 800.0 * 130.0, 11117)?;
     }
     state.watertotal += 1.0;

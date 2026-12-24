@@ -218,12 +218,12 @@ fn fly(
             || (tarx < horizontal - TURN_MARGIN && flier.side == 1.0)
         {
             let flier = vehicle_mut(world, index)?;
-            locals.second_loop_index = Some(flier.b_c);
+            locals.second_loop_index = flier.b_c;
             flier.b_c = flier.b_c1;
-            flier.b_c1 = locals.second_loop_index?;
-            locals.second_loop_index = Some(flier.b_c2);
+            flier.b_c1 = locals.second_loop_index;
+            locals.second_loop_index = flier.b_c2;
             flier.b_c2 = flier.b_c3;
-            flier.b_c3 = locals.second_loop_index?;
+            flier.b_c3 = locals.second_loop_index;
             if tarx > flier.position_horizontal {
                 flier.side = 1.0;
             } else {

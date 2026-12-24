@@ -157,9 +157,17 @@ fn phase_seven_releases_the_grenade() {
     let mut state = throwing(7.0);
     let mut world = World {
         mens: vec![Player {
-            b_body: 0.0,
-            b_arm2: 1.0,
+            b_body: Some(0.0),
+            b_arm2: Some(1.0),
             arm_nade: ScriptValue::Number(1.0),
+            b_toe: Some(0.0),
+            b_arm1: Some(0.0),
+            b_leg1: Some(0.0),
+            b_leg2: Some(0.0),
+            b_head_start: Some(0.0),
+            b_head_end: Some(0.0),
+            b_brk1: Some(0.0),
+            b_brk2: Some(0.0),
             ..Player::default()
         }],
         atoms: Atoms {
@@ -205,6 +213,16 @@ fn phase_sixteen_ends_the_throw() {
     let mut world = World {
         mens: vec![Player {
             dead: true,
+            b_toe: Some(0.0),
+            b_body: Some(0.0),
+            b_arm1: Some(0.0),
+            b_arm2: Some(0.0),
+            b_leg1: Some(0.0),
+            b_leg2: Some(0.0),
+            b_head_start: Some(0.0),
+            b_head_end: Some(0.0),
+            b_brk1: Some(0.0),
+            b_brk2: Some(0.0),
             ..Player::default()
         }],
         ..World::default()

@@ -1,7 +1,7 @@
 //! The share of a limb's health a hit takes, the health it takes from
 //! the part it hits, its blood and lost stability, and the local
 //! player's damage counters.
-use crate::atom::{World, slot};
+use crate::atom::{ElementKey, World, slot};
 use crate::bullet_logic::limb_damage::{ARMS, BODY, HEAD, LEAST_TARGET_HEALTH, LEGS, LimbHit};
 use crate::contact::State;
 
@@ -216,7 +216,7 @@ pub(crate) fn take_part_health(
 }
 
 /// `ablood[atom]+=amount`; `None` where the atom is not an element.
-fn add_blood(world: &mut World, atom: f64, amount: f64) -> Option<()> {
+fn add_blood(world: &mut World, atom: impl ElementKey, amount: f64) -> Option<()> {
     *world.atoms.ablood.get_mut(slot(atom)?)? += amount;
     Some(())
 }

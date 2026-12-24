@@ -161,7 +161,7 @@ enum Hand {
 }
 
 /// The arm atom of `hand` and its point along the aim at the gun's reach.
-fn hand_on_gun(state: &State, world: &World, hand: Hand) -> Option<(f64, (f64, f64))> {
+fn hand_on_gun(state: &State, world: &World, hand: Hand) -> Option<(Option<f64>, (f64, f64))> {
     let mover = character(state, world)?;
     let gun = world.guns.get(slot(mover.curwea)?)?;
     let (arm, reach) = match hand {
@@ -246,7 +246,7 @@ fn hang_arms(state: &State, world: &mut World, player_index: f64) -> Option<()> 
 /// The arm atom of `hand` and the point it hangs toward: the front hand
 /// ahead of the body and dropping with the vertical speed, the back hand
 /// behind it and rising with it.
-fn idle_hand(state: &State, world: &World, hand: Hand) -> Option<(f64, (f64, f64))> {
+fn idle_hand(state: &State, world: &World, hand: Hand) -> Option<(Option<f64>, (f64, f64))> {
     let (offset, swing, rate) = IDLE_HAND;
     let (drop, speed_share) = IDLE_DROP;
     let mover = character(state, world)?;

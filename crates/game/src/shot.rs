@@ -1,5 +1,5 @@
 //! One gun shot: the bullets it makes and the recoil on the shooter.
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::atom_life::set_atom_original_position;
 use crate::contact::{Event, Events, State, js_max};
 use crate::integration::Gun;
@@ -95,7 +95,7 @@ fn gun(world: &World, index: usize) -> Option<&Gun> {
     world.guns.get(index)
 }
 
-fn atom_speed(list: &mut [f64], atom: f64) -> Option<&mut f64> {
+fn atom_speed(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
     list.get_mut(slot(atom)?)
 }
 

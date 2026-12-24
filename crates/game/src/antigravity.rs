@@ -4,7 +4,7 @@
 //! back, throws the grenades in it off their atoms, turns the other
 //! projectiles in it away and makes them its own when they belong to the
 //! other team.
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::contact::{Events, Player, State};
 use crate::effect::{CINETIC_EFFECT, effect};
@@ -91,7 +91,7 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
     world.mens.get_mut(state.mc.character()?)
 }
 
-fn speed_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
+fn speed_mut(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
     list.get_mut(slot(atom)?)
 }
 
@@ -324,7 +324,7 @@ fn spark_at_atom(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
-    atom: f64,
+    atom: impl ElementKey,
 ) -> Option<()> {
     let horizontal = element(&world.atoms.ax, atom)?;
     let vertical = element(&world.atoms.ay, atom)?;

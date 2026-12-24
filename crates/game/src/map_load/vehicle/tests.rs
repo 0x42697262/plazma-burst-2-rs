@@ -58,8 +58,8 @@ fn jeep_makes_five_atoms_and_twenty_links() -> Result<(), LoadError> {
         vehicle.hea.to_bits(),
         (400.0_f64 * (50.0 / 100.0)).to_bits()
     );
-    assert_eq!(bits(&[vehicle.b_w1, vehicle.b_w2]), bits(&[0.0, 1.0]));
-    assert_eq!(vehicle.b_w1b.to_bits(), vehicle.b_w1.to_bits());
+    assert_eq!((vehicle.b_w1, vehicle.b_w2), (Some(0.0), Some(1.0)));
+    assert_eq!(vehicle.b_w1b, vehicle.b_w1);
     assert_eq!(vehicle.ch_cross.to_bits(), 19.0_f64.to_bits());
     let side = -1.0_f64;
     assert_eq!(
@@ -103,7 +103,7 @@ fn rope_links_its_ten_atoms_from_both_ends() -> Result<(), LoadError> {
     );
     let vehicle = world.vehicles.first().ok_or(LoadError::Thrown(0))?;
     let [_, .., tenth] = vehicle.rope_atoms;
-    assert_eq!(tenth.to_bits(), 9.0_f64.to_bits());
+    assert_eq!(tenth, Some(9.0));
     assert_eq!(vehicle.resttim.to_bits(), 0.0_f64.to_bits());
     Ok(())
 }

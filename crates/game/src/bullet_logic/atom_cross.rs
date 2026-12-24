@@ -6,7 +6,7 @@
 //! [`crate::bullet_logic::globals::Pb2Bullet`], with `$ОTАpА`, which the
 //! characters' block reads later, as
 //! [`crate::bullet_logic::globals::BulletGlobals::hit_fraction`].
-use crate::atom::{World, slot};
+use crate::atom::{ElementKey, World, slot};
 use crate::barrel::number_at;
 use crate::bullet_logic::globals::Pb2Bullet;
 use crate::contact::{State, js_max, js_min};
@@ -45,7 +45,7 @@ fn distance_squared_at(sweep: &Pb2Bullet, time: f64) -> f64 {
 
 /// `Number(value)` of a property that is `undefined` until written.
 fn number(value: Option<f64>) -> f64 {
-    value.unwrap_or(f64::NAN)
+    value.unwrap_or(crate::script_value::UNDEFINED_NUMBER)
 }
 
 /// `pb2_bullet.$АMMeео(x, y, lx, ly, radius)`: whether the projectile's
@@ -120,7 +120,7 @@ pub(crate) fn bullet_hits_atom(
     state: &mut State,
     world: &mut World,
     bullet: f64,
-    atom: f64,
+    atom: impl ElementKey,
 ) -> Option<bool> {
     let cache = slot(atom)
         .and_then(|index| world.atom_pos_buffer.get(index))
@@ -143,7 +143,7 @@ fn sweep_against_atom(
     world: &World,
     cache: &crate::atom::AtomPosition,
     bullet: f64,
-    atom: f64,
+    atom: impl ElementKey,
 ) -> Option<bool> {
     let flown = projectile(world, bullet)?;
     let sweep = &mut state.bullet_logic.pb2_bullet;
@@ -207,11 +207,11 @@ fn sweep_against_atom(
 /// projectile `bullet` is missing.
 ///
 /// Original: `$ААHМpc`, game/scripts/frame2.js:19468–19503
-pub(crate) fn crosses_polygon(
+pub(crate) fn crosses_polygon<Key: ElementKey>(
     state: &mut State,
     world: &mut World,
     bullet: f64,
-    atoms: &[f64],
+    atoms: &[Key],
     morph: f64,
     center: (f64, f64),
 ) -> Option<bool> {

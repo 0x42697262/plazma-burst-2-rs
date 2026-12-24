@@ -39,12 +39,20 @@ fn world() -> World {
             incar: -1.0,
             stability: 1.0,
             scale: 1.0,
-            b_body: 0.0,
-            b_toe: 1.0,
+            b_body: Some(0.0),
+            b_toe: Some(1.0),
             tarx: 100.0,
             tary: 30.0,
             side: -1.0,
             regentim: 5.0,
+            b_arm1: Some(0.0),
+            b_arm2: Some(0.0),
+            b_leg1: Some(0.0),
+            b_leg2: Some(0.0),
+            b_head_start: Some(0.0),
+            b_head_end: Some(0.0),
+            b_brk1: Some(0.0),
+            b_brk2: Some(0.0),
             ..Player::default()
         }],
         water: Water {
@@ -121,7 +129,7 @@ fn acid_water_hurts_and_shows_the_screen_edges() {
 fn a_high_draw_hurts_before_the_screen_edges() {
     let mut state = state(0.96);
     let mut world = world();
-    world.mens[0].b_head_start = 0.0;
+    world.mens[0].b_head_start = Some(0.0);
     let mut events = Events::default();
     let mut water_friction = ScriptValue::Undefined;
     let result = update_water_and_aim(

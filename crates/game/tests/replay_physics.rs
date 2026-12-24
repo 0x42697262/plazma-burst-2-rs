@@ -153,6 +153,20 @@ fn set_if(object: &Value, key: &str, target: &mut f64) -> ReplayResult<()> {
     Ok(())
 }
 
+/// An atom id property, `None` for a recorded `undefined`; a missing
+/// key leaves the target.
+fn set_atom_id_if(object: &Value, key: &str, target: &mut Option<f64>) -> ReplayResult<()> {
+    let Some(value) = object.get(key) else {
+        return Ok(());
+    };
+    if is_undefined(value) {
+        *target = None;
+    } else {
+        *target = Some(number(value)?);
+    }
+    Ok(())
+}
+
 fn set_flag_if(object: &Value, key: &str, target: &mut bool) -> ReplayResult<()> {
     if let Some(value) = object.get(key) {
         *target = flag(value)?;
@@ -164,17 +178,9 @@ fn player(value: &Value) -> ReplayResult<Player> {
     let mut player = Player::default();
     for (key, target) in [
         ("stability", &mut player.stability),
-        ("b_leg1", &mut player.b_leg1),
-        ("b_leg2", &mut player.b_leg2),
         ("hp_legs", &mut player.hp_legs),
-        ("b_body", &mut player.b_body),
-        ("b_toe", &mut player.b_toe),
         ("hp_body", &mut player.hp_body),
-        ("b_head_end", &mut player.b_head_end),
-        ("b_head_start", &mut player.b_head_start),
         ("hp_head", &mut player.hp_head),
-        ("b_arm1", &mut player.b_arm1),
-        ("b_arm2", &mut player.b_arm2),
         ("hp_arms", &mut player.hp_arms),
         ("armored", &mut player.armored),
         ("hea", &mut player.hea),
@@ -194,8 +200,6 @@ fn player(value: &Value) -> ReplayResult<Player> {
         ("scale", &mut player.scale),
         ("lastshotby", &mut player.lastshotby),
         ("char", &mut player.char),
-        ("b_brk1", &mut player.b_brk1),
-        ("b_brk2", &mut player.b_brk2),
         ("ch_leg1_max", &mut player.ch_leg1_max),
         ("ch_leg2_max", &mut player.ch_leg2_max),
         ("ch_leg1_damp", &mut player.ch_leg1_damp),
@@ -211,6 +215,20 @@ fn player(value: &Value) -> ReplayResult<Player> {
         ("blood_blue", &mut player.blood_blue),
     ] {
         set_if(value, key, target)?;
+    }
+    for (key, target) in [
+        ("b_toe", &mut player.b_toe),
+        ("b_body", &mut player.b_body),
+        ("b_arm1", &mut player.b_arm1),
+        ("b_arm2", &mut player.b_arm2),
+        ("b_leg1", &mut player.b_leg1),
+        ("b_leg2", &mut player.b_leg2),
+        ("b_head_start", &mut player.b_head_start),
+        ("b_head_end", &mut player.b_head_end),
+        ("b_brk1", &mut player.b_brk1),
+        ("b_brk2", &mut player.b_brk2),
+    ] {
+        set_atom_id_if(value, key, target)?;
     }
     for (key, target) in [
         ("isplayer", &mut player.isplayer),
@@ -274,12 +292,12 @@ fn player_json(player: &Player) -> Value {
         LastShotByGun::Text(text) => json!(text),
     };
     let mut body = json!({
-        "stability": hex(player.stability), "b_leg1": hex(player.b_leg1),
-        "b_leg2": hex(player.b_leg2), "hp_legs": hex(player.hp_legs),
-        "b_body": hex(player.b_body), "b_toe": hex(player.b_toe),
-        "hp_body": hex(player.hp_body), "b_head_end": hex(player.b_head_end),
-        "b_head_start": hex(player.b_head_start), "hp_head": hex(player.hp_head),
-        "b_arm1": hex(player.b_arm1), "b_arm2": hex(player.b_arm2),
+        "stability": hex(player.stability), "b_leg1": hex(pb2_game::atom::id_number(player.b_leg1)),
+        "b_leg2": hex(pb2_game::atom::id_number(player.b_leg2)), "hp_legs": hex(player.hp_legs),
+        "b_body": hex(pb2_game::atom::id_number(player.b_body)), "b_toe": hex(pb2_game::atom::id_number(player.b_toe)),
+        "hp_body": hex(player.hp_body), "b_head_end": hex(pb2_game::atom::id_number(player.b_head_end)),
+        "b_head_start": hex(pb2_game::atom::id_number(player.b_head_start)), "hp_head": hex(player.hp_head),
+        "b_arm1": hex(pb2_game::atom::id_number(player.b_arm1)), "b_arm2": hex(pb2_game::atom::id_number(player.b_arm2)),
         "hp_arms": hex(player.hp_arms), "lastshotbygun": last_gun,
         "armored": hex(player.armored), "hea": hex(player.hea), "incar": hex(player.incar),
         "pressure": hex(player.pressure), "curwea": hex(player.curwea),
@@ -295,7 +313,7 @@ fn player_json(player: &Player) -> Value {
     });
     let limbs = json!({
         "scale": hex(player.scale), "lastshotby": hex(player.lastshotby),
-        "char": hex(player.char), "b_brk1": hex(player.b_brk1), "b_brk2": hex(player.b_brk2),
+        "char": hex(player.char), "b_brk1": hex(pb2_game::atom::id_number(player.b_brk1)), "b_brk2": hex(pb2_game::atom::id_number(player.b_brk2)),
         "ch_leg1_max": hex(player.ch_leg1_max), "ch_leg2_max": hex(player.ch_leg2_max),
         "ch_leg1_damp": hex(player.ch_leg1_damp), "ch_leg2_damp": hex(player.ch_leg2_damp),
         "ch_body_ang1": hex(player.ch_body_ang1), "ch_body_ang2": hex(player.ch_body_ang2),

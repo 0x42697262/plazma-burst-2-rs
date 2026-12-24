@@ -296,7 +296,7 @@ fn box_at(state: &State, level: &Level, index: f64) -> BoxTop {
         slot(index)
             .and_then(|at| list.get(at))
             .copied()
-            .unwrap_or(f64::NAN)
+            .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
     };
     BoxTop {
         left: read(&spatial.boxx),
@@ -341,7 +341,7 @@ fn mark_covered(
             let other_height = slot(state.i2)
                 .and_then(|at| state.spatial.boxh.get(at))
                 .copied()
-                .unwrap_or(f64::NAN);
+                .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
             if own.top > other.top {
                 if own.top <= other.top + other_height {
                     if other.left <= own.left + own.width {

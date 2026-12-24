@@ -19,7 +19,7 @@
               and statement ends"
 )]
 use crate::alert::{alerted, make_happy};
-use crate::atom::{Projectile, World, element, slot};
+use crate::atom::{ElementKey, Projectile, World, element, slot};
 use crate::bone::morph_with_time_scale;
 use crate::contact::{Events, Player, State, Subject, js_max, js_min};
 use crate::integration::Gun;
@@ -84,7 +84,7 @@ enum BodyAtom {
 }
 
 impl BodyAtom {
-    fn of(self, character: &Player) -> f64 {
+    fn of(self, character: &Player) -> Option<f64> {
         match self {
             Self::Toe => character.b_toe,
             Self::FirstLeg => character.b_leg1,
@@ -123,11 +123,11 @@ fn projectile(world: &World, index: f64) -> Option<Option<&Projectile>> {
     Some(world.puls.get(slot(index)?).and_then(Option::as_ref))
 }
 
-fn atom_horizontal(world: &World, atom: f64) -> Option<f64> {
+fn atom_horizontal(world: &World, atom: impl ElementKey) -> Option<f64> {
     element(&world.atoms.ax, atom)
 }
 
-fn atom_vertical(world: &World, atom: f64) -> Option<f64> {
+fn atom_vertical(world: &World, atom: impl ElementKey) -> Option<f64> {
     element(&world.atoms.ay, atom)
 }
 

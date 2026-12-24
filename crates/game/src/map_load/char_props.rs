@@ -1,6 +1,6 @@
 //! `update_char_props`, which gives a character the armor, voice, name,
 //! mobility, blood color and atom sizes of its character number.
-use crate::atom::{World, slot};
+use crate::atom::{ElementKey, World, slot};
 use crate::contact::{Events, Player, State};
 use crate::map_load::LoadError;
 use crate::map_load::character::{CharacterRecord, CharacterValue, character_value};
@@ -299,7 +299,7 @@ impl Target<'_> {
     }
 
     /// `arad[atom] = radius`.
-    fn radius(&mut self, atom: f64, radius: f64, line: u32) -> Result<(), LoadError> {
+    fn radius(&mut self, atom: impl ElementKey, radius: f64, line: u32) -> Result<(), LoadError> {
         let at = slot(atom).ok_or(LoadError::Unrepresentable(line))?;
         let entry = self
             .world

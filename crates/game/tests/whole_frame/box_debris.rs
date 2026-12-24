@@ -18,7 +18,6 @@ pub(crate) fn load_box_debris(world: &mut World, recorded: &Value) -> ReplayResu
         return Ok(());
     };
     for (vehicle, fields) in world.vehicles.iter_mut().zip(vehicles) {
-        vehicle.b_c_undefined = fields.get("b_c").is_some_and(is_undefined);
         let Some(count) = fields.get(DEBRIS_COUNT) else {
             continue;
         };
@@ -59,9 +58,6 @@ pub(crate) fn dump_box_debris(
         let Some(fields) = fields.as_object_mut() else {
             continue;
         };
-        if vehicle.b_c_undefined && fields.contains_key("b_c") {
-            fields.insert("b_c".to_owned(), json!(["undefined"]));
-        }
         let wanted = after.get(position).and_then(Value::as_object);
         let is_recorded = fields.contains_key(DEBRIS_COUNT)
             || wanted.is_some_and(|found| found.contains_key(DEBRIS_COUNT));

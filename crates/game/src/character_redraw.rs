@@ -9,7 +9,7 @@
 //! sample copies, and the angle of the spine goes to the global `xx`
 //! (8000–8003). Those run here; the clips are placed by the display on
 //! [`Event::RedrawCharacter`].
-use crate::atom::{World, index_value};
+use crate::atom::{ElementKey, World, index_value};
 use crate::contact::{Event, Events, Player, State, js_max, js_min};
 use crate::interpolation::{Point, interpolated_atom_position};
 use crate::limb_bone::{LimbBones, arm_bone, leg_bone};
@@ -17,7 +17,7 @@ use crate::script_value::read;
 use pb2_js_number::js_atan2;
 
 /// Interpolated position of one atom of the character at `time`.
-fn position(state: &State, world: &mut World, atom: f64, time: f64) -> Option<Point> {
+fn position(state: &State, world: &mut World, atom: impl ElementKey, time: f64) -> Option<Point> {
     let mut point = Point::default();
     interpolated_atom_position(state, world, atom, time, &mut point)?;
     Some(point)

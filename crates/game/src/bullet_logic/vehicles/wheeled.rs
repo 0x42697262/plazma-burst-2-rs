@@ -85,34 +85,34 @@ pub(crate) fn hit_parts(
     while state.i4 < PART_COUNT && !state.ok {
         let driven = vehicle(state, world)?;
         if state.i4 == state.mp_myid {
-            *i2 = driven.b_w1;
+            *i2 = driven.b_w1?;
         }
         if state.i4 == 1.0 {
-            *i2 = driven.b_w2;
+            *i2 = driven.b_w2?;
         }
         if state.i4 == FIRST_BODY_PART {
             *i2 = match frame {
-                Frame::Car => driven.b_c,
-                Frame::Walker => driven.b_p1,
+                Frame::Car => driven.b_c?,
+                Frame::Walker => driven.b_p1?,
             };
         }
         if state.i4 == SECOND_BODY_PART {
             *i2 = match frame {
-                Frame::Car => driven.b_c2,
-                Frame::Walker => driven.b_p2,
+                Frame::Car => driven.b_c2?,
+                Frame::Walker => driven.b_p2?,
             };
         }
         if state.i4 == THIRD_BODY_PART {
             *i2 = match frame {
-                Frame::Car => driven.b_c3,
-                Frame::Walker => driven.b_p3,
+                Frame::Car => driven.b_c3?,
+                Frame::Walker => driven.b_p3?,
             };
         }
         if state.i4 == FIRST_WHEEL_SECOND_PART {
-            *i2 = driven.b_w1b;
+            *i2 = driven.b_w1b?;
         }
         if state.i4 == SECOND_WHEEL_SECOND_PART {
-            *i2 = driven.b_w2b;
+            *i2 = driven.b_w2b?;
         }
         let flown = projectile(world, index)?;
         let part = *i2;

@@ -57,6 +57,14 @@ use serde_json::Value;
 
 type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
 
+/// An atom id property: `None` for a recorded `undefined`.
+fn atom_id(value: &Value) -> ReplayResult<Option<f64>> {
+    if value == &serde_json::json!(["undefined"]) {
+        return Ok(None);
+    }
+    Ok(Some(number(value)?))
+}
+
 fn number(value: &Value) -> ReplayResult<f64> {
     Ok(f64::from_bits(u64::from_str_radix(
         value.as_str().ok_or("expected binary64")?,
@@ -307,7 +315,8 @@ impl<'data> Callees<'data> {
         let legs = bones.get(key).and_then(|calls| {
             calls.windows(2).find_map(|pair| match pair {
                 [first, second]
-                    if is_leg(first, player.b_leg1) && is_leg(second, player.b_leg2) =>
+                    if is_leg(first, pb2_game::atom::id_number(player.b_leg1))
+                        && is_leg(second, pb2_game::atom::id_number(player.b_leg2)) =>
                 {
                     Some((first, second))
                 }
@@ -404,6 +413,10 @@ fn load_callees(
         ("alpha", &mut player.alpha),
         ("voice_quiet_until", &mut player.voice_quiet_until),
         ("side", &mut player.side),
+    ] {
+        *target = number(field(values, key)?)?;
+    }
+    for (key, target) in [
         ("b_head_end", &mut player.b_head_end),
         ("b_head_start", &mut player.b_head_start),
         ("b_arm1", &mut player.b_arm1),
@@ -411,7 +424,7 @@ fn load_callees(
         ("b_toe", &mut player.b_toe),
         ("b_body", &mut player.b_body),
     ] {
-        *target = number(field(values, key)?)?;
+        *target = atom_id(field(values, key)?)?;
     }
     for (key, target) in [
         ("notspawned", &mut player.notspawned),
@@ -575,10 +588,18 @@ fn replay_collision() -> ReplayResult<()> {
             act_movey: number(field(values, "act_movey")?)?,
             act_movex: number(field(values, "act_movex")?)?,
             jump_scale: number(field(values, "jump_scale")?)?,
-            b_leg1: number(field(values, "b_leg1")?)?,
-            b_leg2: number(field(values, "b_leg2")?)?,
+            b_leg1: Some(number(field(values, "b_leg1")?)?),
+            b_leg2: Some(number(field(values, "b_leg2")?)?),
             hp_head: number(field(values, "hp_head")?)?,
             stand: flag(field(values, "stand")?)?,
+            b_toe: Some(0.0),
+            b_body: Some(0.0),
+            b_arm1: Some(0.0),
+            b_arm2: Some(0.0),
+            b_head_start: Some(0.0),
+            b_head_end: Some(0.0),
+            b_brk1: Some(0.0),
+            b_brk2: Some(0.0),
             ..Player::default()
         };
         let values = field(input, "args")?;
@@ -817,8 +838,18 @@ fn replay_collision() -> ReplayResult<()> {
             player.jump_scale,
             field(values, "jump_scale")?,
         )?;
-        compare_number(label, "b_leg1", player.b_leg1, field(values, "b_leg1")?)?;
-        compare_number(label, "b_leg2", player.b_leg2, field(values, "b_leg2")?)?;
+        compare_number(
+            label,
+            "b_leg1",
+            pb2_game::atom::id_number(player.b_leg1),
+            field(values, "b_leg1")?,
+        )?;
+        compare_number(
+            label,
+            "b_leg2",
+            pb2_game::atom::id_number(player.b_leg2),
+            field(values, "b_leg2")?,
+        )?;
         compare_number(label, "hp_head", player.hp_head, field(values, "hp_head")?)?;
         assert_eq!(
             player.stand,
@@ -1121,22 +1152,24 @@ fn character(value: &Value) -> ReplayResult<Player> {
     Ok(Player {
         stability: number(field(value, "stability")?)?,
         isplayer: flag(field(value, "isplayer")?)?,
-        b_leg1: number(field(value, "b_leg1")?)?,
-        b_leg2: number(field(value, "b_leg2")?)?,
+        b_leg1: Some(number(field(value, "b_leg1")?)?),
+        b_leg2: Some(number(field(value, "b_leg2")?)?),
         hp_legs: number(field(value, "hp_legs")?)?,
-        b_body: number(field(value, "b_body")?)?,
-        b_toe: number(field(value, "b_toe")?)?,
+        b_body: Some(number(field(value, "b_body")?)?),
+        b_toe: Some(number(field(value, "b_toe")?)?),
         hp_body: number(field(value, "hp_body")?)?,
-        b_head_end: number(field(value, "b_head_end")?)?,
-        b_head_start: number(field(value, "b_head_start")?)?,
+        b_head_end: Some(number(field(value, "b_head_end")?)?),
+        b_head_start: Some(number(field(value, "b_head_start")?)?),
         hp_head: number(field(value, "hp_head")?)?,
-        b_arm1: number(field(value, "b_arm1")?)?,
-        b_arm2: number(field(value, "b_arm2")?)?,
+        b_arm1: Some(number(field(value, "b_arm1")?)?),
+        b_arm2: Some(number(field(value, "b_arm2")?)?),
         hp_arms: number(field(value, "hp_arms")?)?,
         lastshot: hit(field(value, "lastshot")?)?,
         lastshotbygun: last_gun(field(value, "lastshotbygun")?)?,
         armored: number(field(value, "armored")?)?,
         hea: number(field(value, "hea")?)?,
+        b_brk1: Some(0.0),
+        b_brk2: Some(0.0),
         ..Player::default()
     })
 }
@@ -1255,21 +1288,49 @@ fn compare_world(label: &str, actual: &World, values: &Value) -> ReplayResult<()
         let expected_player = character(expected)?;
         for (key, actual, wanted) in [
             ("stability", player.stability, expected_player.stability),
-            ("b_leg1", player.b_leg1, expected_player.b_leg1),
-            ("b_leg2", player.b_leg2, expected_player.b_leg2),
+            (
+                "b_leg1",
+                pb2_game::atom::id_number(player.b_leg1),
+                pb2_game::atom::id_number(expected_player.b_leg1),
+            ),
+            (
+                "b_leg2",
+                pb2_game::atom::id_number(player.b_leg2),
+                pb2_game::atom::id_number(expected_player.b_leg2),
+            ),
             ("hp_legs", player.hp_legs, expected_player.hp_legs),
-            ("b_body", player.b_body, expected_player.b_body),
-            ("b_toe", player.b_toe, expected_player.b_toe),
+            (
+                "b_body",
+                pb2_game::atom::id_number(player.b_body),
+                pb2_game::atom::id_number(expected_player.b_body),
+            ),
+            (
+                "b_toe",
+                pb2_game::atom::id_number(player.b_toe),
+                pb2_game::atom::id_number(expected_player.b_toe),
+            ),
             ("hp_body", player.hp_body, expected_player.hp_body),
-            ("b_head_end", player.b_head_end, expected_player.b_head_end),
+            (
+                "b_head_end",
+                pb2_game::atom::id_number(player.b_head_end),
+                pb2_game::atom::id_number(expected_player.b_head_end),
+            ),
             (
                 "b_head_start",
-                player.b_head_start,
-                expected_player.b_head_start,
+                pb2_game::atom::id_number(player.b_head_start),
+                pb2_game::atom::id_number(expected_player.b_head_start),
             ),
             ("hp_head", player.hp_head, expected_player.hp_head),
-            ("b_arm1", player.b_arm1, expected_player.b_arm1),
-            ("b_arm2", player.b_arm2, expected_player.b_arm2),
+            (
+                "b_arm1",
+                pb2_game::atom::id_number(player.b_arm1),
+                pb2_game::atom::id_number(expected_player.b_arm1),
+            ),
+            (
+                "b_arm2",
+                pb2_game::atom::id_number(player.b_arm2),
+                pb2_game::atom::id_number(expected_player.b_arm2),
+            ),
             ("hp_arms", player.hp_arms, expected_player.hp_arms),
             ("armored", player.armored, expected_player.armored),
             ("hea", player.hea, expected_player.hea),
@@ -1426,8 +1487,6 @@ fn landing_character(player: &mut Player, values: &Value) -> ReplayResult<()> {
         ("lastshotby", &mut player.lastshotby),
         ("char", &mut player.char),
         ("team", &mut player.team),
-        ("b_brk1", &mut player.b_brk1),
-        ("b_brk2", &mut player.b_brk2),
         ("ch_leg1_max", &mut player.ch_leg1_max),
         ("ch_leg2_max", &mut player.ch_leg2_max),
         ("ch_leg1_damp", &mut player.ch_leg1_damp),
@@ -1441,6 +1500,12 @@ fn landing_character(player: &mut Player, values: &Value) -> ReplayResult<()> {
         ("blood_blue", &mut player.blood_blue),
     ] {
         *target = number(field(values, key)?)?;
+    }
+    for (key, target) in [
+        ("b_brk1", &mut player.b_brk1),
+        ("b_brk2", &mut player.b_brk2),
+    ] {
+        *target = atom_id(field(values, key)?)?;
     }
     for (key, target) in [
         ("notspawned", &mut player.notspawned),

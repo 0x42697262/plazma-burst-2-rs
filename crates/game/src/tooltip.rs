@@ -5,7 +5,7 @@
 //! further marks where it stopped anew. The loops leave the frame's
 //! locals `i2` and `i` and the global `ok` as they end, which later code
 //! reads.
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::contact::{State, StrValue};
 use crate::frame::FrameLocals;
 use crate::gun_name::gun_model_to_gun_name;
@@ -208,8 +208,8 @@ fn name_text(name: Option<&String>) -> &str {
 
 /// A number of an array as arithmetic reads it: an element missing from
 /// the array is `undefined`, which arithmetic turns into NaN.
-fn arithmetic_element(list: &[f64], key: f64) -> f64 {
-    element(list, key).unwrap_or(f64::NAN)
+fn arithmetic_element(list: &[f64], key: impl ElementKey) -> f64 {
+    element(list, key).unwrap_or(crate::script_value::UNDEFINED_NUMBER)
 }
 
 /// Build the tooltip while the cursor rests, or mark where it stopped.

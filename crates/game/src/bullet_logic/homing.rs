@@ -65,9 +65,14 @@ const ROTATION_OFFSET: f64 = 270.0;
 /// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30304–30304
 const HALF_TURN: f64 = 180.0;
 
-/// The character the global `mc2` holds; this block only stores
-/// characters in it, so `None` never happens.
-fn held_character_toe(state: &State, world: &World) -> Option<f64> {
+/// The toe of the character the global `mc2` holds; this block only
+/// stores characters in it, so the outer `None` never happens; the inner
+/// is a removed corpse's `undefined`.
+#[expect(
+    clippy::option_option,
+    reason = "The outer `None` is a missing object, the inner the original's `undefined`"
+)]
+fn held_character_toe(state: &State, world: &World) -> Option<Option<f64>> {
     match state.mc2? {
         Subject::Character(index) => Some(world.mens.get(index)?.b_toe),
         Subject::Gun(_) | Subject::Barrel(_) | Subject::Vehicle(_) => None,

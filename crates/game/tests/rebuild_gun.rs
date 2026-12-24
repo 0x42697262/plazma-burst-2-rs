@@ -29,8 +29,8 @@ fn scene() -> (State, World, Level) {
         idd: 0.0,
         picken_by: -1.0,
         io: true,
-        b_p1: 0.0,
-        b_p2: 1.0,
+        b_p1: Some(0.0),
+        b_p2: Some(1.0),
         position_horizontal: 100.0,
         position_vertical: 50.0,
         rotation: 30.0,
@@ -101,7 +101,7 @@ fn a_rifle_takes_the_place_of_a_pistol() {
     assert_eq!(rifle.model, "gun_rifle");
     assert_eq!(rifle.idd, 0.0);
     assert_eq!(rifle.picken_by, -1.0);
-    assert_eq!((rifle.b_p1, rifle.b_p2), (0.0, 1.0));
+    assert_eq!((rifle.b_p1, rifle.b_p2), (Some(0.0), Some(1.0)));
     assert_eq!(world.atoms.arad, vec![7.0, 6.0]);
     assert_eq!(rifle.clip.ch_ch1, 0.0);
     assert_eq!(world.chains.chdef[0], 25.0);
@@ -141,6 +141,16 @@ fn the_holder_moves_to_the_new_clip() {
         idd: 0.0,
         hea: 100.0,
         curwea: 0.0,
+        b_toe: Some(0.0),
+        b_body: Some(0.0),
+        b_arm1: Some(0.0),
+        b_arm2: Some(0.0),
+        b_leg1: Some(0.0),
+        b_leg2: Some(0.0),
+        b_head_start: Some(0.0),
+        b_head_end: Some(0.0),
+        b_brk1: Some(0.0),
+        b_brk2: Some(0.0),
         ..Player::default()
     };
     holder.weapon_slots[1] = Some(0.0);

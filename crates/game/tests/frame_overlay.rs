@@ -43,8 +43,17 @@ fn resting() -> (State, World, Level, FrameLocals) {
             alpha: 1.0,
             hmax: 100.0,
             incar: -1.0,
-            b_body: 0.0,
+            b_body: Some(0.0),
             hunt: -1.0,
+            b_toe: Some(0.0),
+            b_arm1: Some(0.0),
+            b_arm2: Some(0.0),
+            b_leg1: Some(0.0),
+            b_leg2: Some(0.0),
+            b_head_start: Some(0.0),
+            b_head_end: Some(0.0),
+            b_brk1: Some(0.0),
+            b_brk2: Some(0.0),
             ..Player::default()
         }],
         ..World::default()
@@ -163,7 +172,16 @@ fn an_idle_enemy_bot_is_inactive() {
         incar: -1.0,
         hunt: -1.0,
         alpha: 1.0,
-        b_body: 1.0,
+        b_body: Some(1.0),
+        b_toe: Some(0.0),
+        b_arm1: Some(0.0),
+        b_arm2: Some(0.0),
+        b_leg1: Some(0.0),
+        b_leg2: Some(0.0),
+        b_head_start: Some(0.0),
+        b_head_end: Some(0.0),
+        b_brk1: Some(0.0),
+        b_brk2: Some(0.0),
         ..Player::default()
     });
     world.mens[0].alpha = 0.0;
@@ -347,6 +365,16 @@ fn gravitators_and_music_mix() {
         mens: vec![
             Player {
                 hunt: -1.0,
+                b_toe: Some(0.0),
+                b_body: Some(0.0),
+                b_arm1: Some(0.0),
+                b_arm2: Some(0.0),
+                b_leg1: Some(0.0),
+                b_leg2: Some(0.0),
+                b_head_start: Some(0.0),
+                b_head_end: Some(0.0),
+                b_brk1: Some(0.0),
+                b_brk2: Some(0.0),
                 ..Player::default()
             },
             Player {
@@ -354,6 +382,16 @@ fn gravitators_and_music_mix() {
                 team: 1.0,
                 hunt: 0.0,
                 position_horizontal: 1000.0,
+                b_toe: Some(0.0),
+                b_body: Some(0.0),
+                b_arm1: Some(0.0),
+                b_arm2: Some(0.0),
+                b_leg1: Some(0.0),
+                b_leg2: Some(0.0),
+                b_head_start: Some(0.0),
+                b_head_end: Some(0.0),
+                b_brk1: Some(0.0),
+                b_brk2: Some(0.0),
                 ..Player::default()
             },
         ],

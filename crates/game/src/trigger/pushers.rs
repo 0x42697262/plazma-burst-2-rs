@@ -49,12 +49,21 @@ fn wake_inside(game: &mut Game, index: f64, line: u32) -> Result<(), Stop> {
             || state.loosely_equals(ScriptValue::Boolean(true))
         {
             let pushers = &game.world.pushers;
-            let horizontal = element(&game.world.atoms.ax, atom).unwrap_or(f64::NAN);
-            let vertical = element(&game.world.atoms.ay, atom).unwrap_or(f64::NAN);
-            let is_inside = horizontal > element(&pushers.pushx, index).unwrap_or(f64::NAN)
-                && horizontal < element(&pushers.pushw, index).unwrap_or(f64::NAN)
-                && vertical > element(&pushers.pushy, index).unwrap_or(f64::NAN)
-                && vertical < element(&pushers.pushh, index).unwrap_or(f64::NAN);
+            let horizontal = element(&game.world.atoms.ax, atom)
+                .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+            let vertical = element(&game.world.atoms.ay, atom)
+                .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+            let is_inside = horizontal
+                > element(&pushers.pushx, index).unwrap_or(crate::script_value::UNDEFINED_NUMBER)
+                && horizontal
+                    < element(&pushers.pushw, index)
+                        .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
+                && vertical
+                    > element(&pushers.pushy, index)
+                        .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
+                && vertical
+                    < element(&pushers.pushh, index)
+                        .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
             if is_inside {
                 slot(atom).ok_or(Stop::Untranslated(line))?;
                 wake_up_atom(game.world, atom, SleepTimer::Reset)

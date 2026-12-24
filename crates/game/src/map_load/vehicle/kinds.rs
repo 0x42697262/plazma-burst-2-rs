@@ -89,8 +89,14 @@ impl Assembly<'_> {
         line: u32,
     ) -> Result<f64, LoadError> {
         let shape = PointShape {
-            speed_horizontal: self.record.tox.unwrap_or(f64::NAN),
-            speed_vertical: self.record.toy.unwrap_or(f64::NAN),
+            speed_horizontal: self
+                .record
+                .tox
+                .unwrap_or(crate::script_value::UNDEFINED_NUMBER),
+            speed_vertical: self
+                .record
+                .toy
+                .unwrap_or(crate::script_value::UNDEFINED_NUMBER),
             radius,
             round,
             material,
@@ -103,7 +109,7 @@ impl Assembly<'_> {
     /// `connect(first, second, kind, length, stiffness)`.
     fn link(
         &mut self,
-        (first, second): (f64, f64),
+        (first, second): (Option<f64>, Option<f64>),
         (kind, length, stiffness): (f64, f64, f64),
         line: u32,
     ) -> Result<f64, LoadError> {
@@ -118,7 +124,7 @@ impl Assembly<'_> {
 
     /// `connect(first, second, 0, -1, 1)`, the stiff link of every kind
     /// but the walker.
-    fn stiff(&mut self, pair: (f64, f64), line: u32) -> Result<f64, LoadError> {
+    fn stiff(&mut self, pair: (Option<f64>, Option<f64>), line: u32) -> Result<f64, LoadError> {
         self.link(pair, (0.0, -1.0, 1.0), line)
     }
 
@@ -190,32 +196,32 @@ pub(crate) fn make_jeep(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     let body = (35.0, false, 5.0);
     let corner = (40.0, false, 5.0);
     let wheel_w1 = assembly.part("w1", 15192)?;
-    assembly.vehicle.b_w1 = assembly.point(
+    assembly.vehicle.b_w1 = Some(assembly.point(
         (horizontal + wheel_w1.0 * side, vertical + wheel_w1.1),
         wheel,
         15192,
-    )?;
+    )?);
     let wheel_w2 = assembly.part("w2", 15193)?;
-    assembly.vehicle.b_w2 = assembly.point(
+    assembly.vehicle.b_w2 = Some(assembly.point(
         (horizontal + wheel_w2.0 * side, vertical + wheel_w2.1),
         wheel,
         15193,
-    )?;
+    )?);
     assembly.vehicle.b_w1b = assembly.vehicle.b_w1;
     assembly.vehicle.b_w2b = assembly.vehicle.b_w2;
-    assembly.vehicle.b_c = assembly.point((horizontal, vertical), body, 15198)?;
+    assembly.vehicle.b_c = Some(assembly.point((horizontal, vertical), body, 15198)?);
     let wheel_w1 = assembly.part("w1", 15200)?;
     assembly.vehicle.b_c2 =
-        assembly.point((horizontal + wheel_w1.0 * side, vertical), corner, 15200)?;
+        Some(assembly.point((horizontal + wheel_w1.0 * side, vertical), corner, 15200)?);
     let wheel_w2 = assembly.part("w2", 15201)?;
-    assembly.vehicle.b_c3 = assembly.point(
+    assembly.vehicle.b_c3 = Some(assembly.point(
         (
             horizontal + (wheel_w2.0 / 2.0 + 10.0) * side,
             vertical + 20.0,
         ),
         corner,
         15201,
-    )?;
+    )?);
     assembly.state.loop_index = 0.0;
     while assembly.state.loop_index < 2.0 {
         let vehicle = &*assembly.vehicle;
@@ -259,41 +265,41 @@ pub(crate) fn make_walker(assembly: &mut Assembly<'_>) -> Result<(), LoadError> 
     assembly.vehicle.corpse_h = 80.0;
     assembly.vehicle.deadtim = 0.0;
     let (horizontal, vertical, side) = assembly.place();
-    assembly.vehicle.b_p1 = assembly.point(
+    assembly.vehicle.b_p1 = Some(assembly.point(
         (horizontal + 0.0 * side, vertical),
         (45.0, false, 5.0),
         15238,
-    )?;
-    assembly.vehicle.b_p2 = assembly.point(
+    )?);
+    assembly.vehicle.b_p2 = Some(assembly.point(
         (horizontal + 62.0 * side, vertical),
         (50.0, false, 5.0),
         15239,
-    )?;
-    assembly.vehicle.b_p3 = assembly.point(
+    )?);
+    assembly.vehicle.b_p3 = Some(assembly.point(
         (horizontal + 0.0 * side, vertical - 50.0),
         (50.0, false, 5.0),
         15240,
-    )?;
-    assembly.vehicle.b_w1 = assembly.point(
+    )?);
+    assembly.vehicle.b_w1 = Some(assembly.point(
         (horizontal + 5.0 * side, vertical + 210.0),
         (30.0, false, 6.0),
         15242,
-    )?;
-    assembly.vehicle.b_w2 = assembly.point(
+    )?);
+    assembly.vehicle.b_w2 = Some(assembly.point(
         (horizontal - 5.0 * side, vertical + 210.0),
         (30.0, false, 6.0),
         15243,
-    )?;
-    assembly.vehicle.b_w1b = assembly.point(
+    )?);
+    assembly.vehicle.b_w1b = Some(assembly.point(
         (horizontal + 2.5 * side, vertical + 210.0 / 2.0),
         (40.0, false, 5.0),
         15245,
-    )?;
-    assembly.vehicle.b_w2b = assembly.point(
+    )?);
+    assembly.vehicle.b_w2b = Some(assembly.point(
         (horizontal - 2.5 * side, vertical + 210.0 / 2.0),
         (40.0, false, 5.0),
         15246,
-    )?;
+    )?);
     assembly.state.xx = 1.0;
     assembly.state.loop_index = 0.0;
     while assembly.state.loop_index < 2.0 {
@@ -363,18 +369,18 @@ pub(crate) fn make_capsule(assembly: &mut Assembly<'_>) -> Result<(), LoadError>
     let right = horizontal + 16.4;
     let top = vertical - 53.6;
     let bottom = vertical + 53.6;
-    let left_top = assembly.point((left, top), shape, 15303)?;
-    assembly.vehicle.corners[0] = Some(left_top);
-    let right_top = assembly.point((right, top), shape, 15304)?;
-    assembly.vehicle.corners[1] = Some(right_top);
-    let left_bottom = assembly.point((left, bottom), shape, 15305)?;
-    assembly.vehicle.corners[2] = Some(left_bottom);
-    let right_bottom = assembly.point((right, bottom), shape, 15306)?;
-    assembly.vehicle.corners[3] = Some(right_bottom);
-    assembly.vehicle.corners2[0] = assembly.point((left, top), shape, 15308)?;
-    assembly.vehicle.corners2[1] = assembly.point((right, top), shape, 15309)?;
-    assembly.vehicle.corners2[2] = assembly.point((left, bottom), shape, 15310)?;
-    assembly.vehicle.corners2[3] = assembly.point((right, bottom), shape, 15311)?;
+    let left_top = Some(assembly.point((left, top), shape, 15303)?);
+    assembly.vehicle.corners[0] = left_top;
+    let right_top = Some(assembly.point((right, top), shape, 15304)?);
+    assembly.vehicle.corners[1] = right_top;
+    let left_bottom = Some(assembly.point((left, bottom), shape, 15305)?);
+    assembly.vehicle.corners[2] = left_bottom;
+    let right_bottom = Some(assembly.point((right, bottom), shape, 15306)?);
+    assembly.vehicle.corners[3] = right_bottom;
+    assembly.vehicle.corners2[0] = Some(assembly.point((left, top), shape, 15308)?);
+    assembly.vehicle.corners2[1] = Some(assembly.point((right, top), shape, 15309)?);
+    assembly.vehicle.corners2[2] = Some(assembly.point((left, bottom), shape, 15310)?);
+    assembly.vehicle.corners2[3] = Some(assembly.point((right, bottom), shape, 15311)?);
     let [left_top2, right_top2, left_bottom2, right_bottom2] = assembly.vehicle.corners2;
     assembly.state.loop_index = 0.0;
     while assembly.state.loop_index < 2.0 {
@@ -434,15 +440,15 @@ pub(crate) fn make_crate(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     assembly.hide_label();
     let (horizontal, vertical, _) = assembly.place();
     let shape = (10.0, false, 9.0);
-    let left_top = assembly.point((horizontal - 20.0, vertical - 20.0), shape, 15348)?;
-    assembly.vehicle.corners[0] = Some(left_top);
-    let right_top = assembly.point((horizontal + 20.0, vertical - 20.0), shape, 15349)?;
-    assembly.vehicle.corners[1] = Some(right_top);
-    let left_bottom = assembly.point((horizontal - 20.0, vertical + 20.0), shape, 15350)?;
-    assembly.vehicle.corners[2] = Some(left_bottom);
-    let right_bottom = assembly.point((horizontal + 20.0, vertical + 20.0), shape, 15351)?;
-    assembly.vehicle.corners[3] = Some(right_bottom);
-    let body = assembly.point((horizontal, vertical), (25.0, false, 9.0), 15353)?;
+    let left_top = Some(assembly.point((horizontal - 20.0, vertical - 20.0), shape, 15348)?);
+    assembly.vehicle.corners[0] = left_top;
+    let right_top = Some(assembly.point((horizontal + 20.0, vertical - 20.0), shape, 15349)?);
+    assembly.vehicle.corners[1] = right_top;
+    let left_bottom = Some(assembly.point((horizontal - 20.0, vertical + 20.0), shape, 15350)?);
+    assembly.vehicle.corners[2] = left_bottom;
+    let right_bottom = Some(assembly.point((horizontal + 20.0, vertical + 20.0), shape, 15351)?);
+    assembly.vehicle.corners[3] = right_bottom;
+    let body = Some(assembly.point((horizontal, vertical), (25.0, false, 9.0), 15353)?);
     assembly.vehicle.b_c = body;
     let pairs = [
         ((left_top, right_top), 15358),
@@ -479,11 +485,12 @@ pub(crate) fn make_drone(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     let (horizontal, vertical, side) = assembly.place();
     let large = (10.0, false, 7.0);
     let small = (3.0, false, 7.0);
-    assembly.vehicle.b_c = assembly.point((horizontal, vertical), large, 15389)?;
-    assembly.vehicle.b_c1 = assembly.point((horizontal + 15.0 * side, vertical), large, 15390)?;
-    assembly.vehicle.b_c2 = assembly.point((horizontal, vertical + 17.0), small, 15392)?;
+    assembly.vehicle.b_c = Some(assembly.point((horizontal, vertical), large, 15389)?);
+    assembly.vehicle.b_c1 =
+        Some(assembly.point((horizontal + 15.0 * side, vertical), large, 15390)?);
+    assembly.vehicle.b_c2 = Some(assembly.point((horizontal, vertical + 17.0), small, 15392)?);
     assembly.vehicle.b_c3 =
-        assembly.point((horizontal + 15.0 * side, vertical + 17.0), small, 15393)?;
+        Some(assembly.point((horizontal + 15.0 * side, vertical + 17.0), small, 15393)?);
     assembly.state.loop_index = 0.0;
     while assembly.state.loop_index < 1.0 {
         let vehicle = &*assembly.vehicle;
@@ -527,7 +534,8 @@ pub(crate) fn make_rope(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
             (0.0, false, 4.0),
             15420,
         )?;
-        *rope_atom_mut(assembly.vehicle, index).ok_or(LoadError::Unrepresentable(15420))? = made;
+        *rope_atom_mut(assembly.vehicle, index).ok_or(LoadError::Unrepresentable(15420))? =
+            Some(made);
         assembly.state.loop_index += 1.0;
     }
     assembly.state.loop_index = 0.0;
@@ -565,8 +573,13 @@ fn rope_link(
 
 /// `mcc["b_c"+index]` for `index` from 0 to 9: `b_c1` to `b_c3` are
 /// the atoms the other kinds name, the rest
-/// [`Vehicle::rope_atoms`]; `None` for another key.
-fn rope_atom(vehicle: &Vehicle, index: f64) -> Option<f64> {
+/// [`Vehicle::rope_atoms`]; `None` for another key, and the inner
+/// `None` for `undefined`.
+#[expect(
+    clippy::option_option,
+    reason = "The outer `None` is a missing object, the inner the original's `undefined`"
+)]
+fn rope_atom(vehicle: &Vehicle, index: f64) -> Option<Option<f64>> {
     let [first, fifth, sixth, seventh, eighth, ninth, tenth] = vehicle.rope_atoms;
     match slot(index)? {
         0 => Some(first),
@@ -584,7 +597,7 @@ fn rope_atom(vehicle: &Vehicle, index: f64) -> Option<f64> {
 }
 
 /// `mcc["b_c"+index]` to assign, as [`rope_atom`].
-fn rope_atom_mut(vehicle: &mut Vehicle, index: f64) -> Option<&mut f64> {
+fn rope_atom_mut(vehicle: &mut Vehicle, index: f64) -> Option<&mut Option<f64>> {
     let [first, fifth, sixth, seventh, eighth, ninth, tenth] = &mut vehicle.rope_atoms;
     match slot(index)? {
         0 => Some(first),
@@ -638,11 +651,12 @@ pub(crate) fn make_corvette(assembly: &mut Assembly<'_>) -> Result<(), LoadError
     assembly.vehicle.hmax = 100.0;
     let (horizontal, vertical, side) = assembly.place();
     let shape = (36.0, false, 4.0);
-    assembly.vehicle.b_c = assembly.point((horizontal, vertical), shape, 15482)?;
-    assembly.vehicle.b_c1 = assembly.point((horizontal + 90.0 * side, vertical), shape, 15483)?;
-    assembly.vehicle.b_c2 = assembly.point((horizontal, vertical + 26.0), shape, 15485)?;
+    assembly.vehicle.b_c = Some(assembly.point((horizontal, vertical), shape, 15482)?);
+    assembly.vehicle.b_c1 =
+        Some(assembly.point((horizontal + 90.0 * side, vertical), shape, 15483)?);
+    assembly.vehicle.b_c2 = Some(assembly.point((horizontal, vertical + 26.0), shape, 15485)?);
     assembly.vehicle.b_c3 =
-        assembly.point((horizontal + 90.0 * side, vertical + 26.0), shape, 15486)?;
+        Some(assembly.point((horizontal + 90.0 * side, vertical + 26.0), shape, 15486)?);
     assembly.state.loop_index = 0.0;
     while assembly.state.loop_index < 1.0 {
         let vehicle = &*assembly.vehicle;

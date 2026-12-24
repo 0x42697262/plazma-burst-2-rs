@@ -111,7 +111,7 @@ fn load_door(state: &mut State, index: f64) -> Option<()> {
 
 /// A number element, NaN where the original reads `undefined`.
 fn number_at(list: &[f64], key: f64) -> f64 {
-    element(list, key).unwrap_or(f64::NAN)
+    element(list, key).unwrap_or(crate::script_value::UNDEFINED_NUMBER)
 }
 
 /// Whether the segment misses every world box, door and the large atoms

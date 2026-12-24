@@ -8,7 +8,7 @@
 //!
 //! Getting in and out of a vehicle (`put_in_car`, `putout_car`) is in
 //! [`seat`], the explosion of a destroyed vehicle in [`blast`].
-use crate::atom::{Vehicle, World, element, slot};
+use crate::atom::{ElementKey, Vehicle, World, element, slot};
 use crate::bone::turn_bone3;
 use crate::contact::{Events, Player, State, Subject};
 use crate::frame::FrameLocals;
@@ -133,42 +133,50 @@ pub(crate) fn gun_mut(world: &mut World, index: f64) -> Option<&mut Gun> {
 }
 
 /// An atom array's element; `None` where the atom names no element.
-pub(crate) fn number(list: &[f64], atom: f64) -> Option<f64> {
+pub(crate) fn number(list: &[f64], atom: impl ElementKey) -> Option<f64> {
     element(list, atom)
 }
 
-pub(crate) fn number_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
+pub(crate) fn number_mut(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
     list.get_mut(slot(atom)?)
 }
 
 /// `acollided[atom]`: `None` for `undefined`.
-pub(crate) fn collided(world: &World, atom: f64) -> Option<f64> {
+pub(crate) fn collided(world: &World, atom: impl ElementKey) -> Option<f64> {
     world.atoms.acollided.get(slot(atom)?).copied().flatten()
 }
 
 /// `acollided[atom]>0`.
-pub(crate) fn has_collided(world: &World, atom: f64) -> bool {
+pub(crate) fn has_collided(world: &World, atom: impl ElementKey) -> bool {
     collided(world, atom).is_some_and(|flag| flag > 0.0)
 }
 
 /// `acollided[atom]` as a condition.
-pub(crate) fn is_collided(world: &World, atom: f64) -> bool {
+pub(crate) fn is_collided(world: &World, atom: impl ElementKey) -> bool {
     collided(world, atom).is_some_and(|flag| flag != 0.0 && !flag.is_nan())
 }
 
 /// `aio[atom]=value`.
-pub(crate) fn set_atom_state(world: &mut World, atom: f64, value: ScriptValue) -> Option<()> {
+pub(crate) fn set_atom_state(
+    world: &mut World,
+    atom: impl ElementKey,
+    value: ScriptValue,
+) -> Option<()> {
     write(&mut world.atoms.aio, atom, value)
 }
 
 /// `atim[atom]=value`.
-pub(crate) fn set_sleep_time(world: &mut World, atom: f64, value: ScriptValue) -> Option<()> {
+pub(crate) fn set_sleep_time(
+    world: &mut World,
+    atom: impl ElementKey,
+    value: ScriptValue,
+) -> Option<()> {
     *world.atoms.atim.get_mut(slot(atom)?)? = value;
     Some(())
 }
 
 /// Position and speed of an atom: `ax`, `ay`, `atox`, `atoy`.
-pub(crate) fn atom_motion(world: &World, atom: f64) -> Option<(f64, f64, f64, f64)> {
+pub(crate) fn atom_motion(world: &World, atom: impl ElementKey) -> Option<(f64, f64, f64, f64)> {
     Some((
         number(&world.atoms.ax, atom)?,
         number(&world.atoms.ay, atom)?,
@@ -178,7 +186,12 @@ pub(crate) fn atom_motion(world: &World, atom: f64) -> Option<(f64, f64, f64, f6
 }
 
 /// `turn_bone3(bone, ax[anchor], ay[anchor], atox[anchor], atoy[anchor], 1)`.
-pub(crate) fn snap_bone(state: &State, world: &mut World, bone: f64, anchor: f64) -> Option<()> {
+pub(crate) fn snap_bone(
+    state: &State,
+    world: &mut World,
+    bone: impl ElementKey,
+    anchor: impl ElementKey,
+) -> Option<()> {
     let (horizontal, vertical, speed_horizontal, speed_vertical) = atom_motion(world, anchor)?;
     turn_bone3(
         state,
@@ -198,7 +211,7 @@ pub(crate) fn hold_gun(
     state: &State,
     world: &mut World,
     gun_index: f64,
-    anchor: f64,
+    anchor: impl ElementKey,
     angle: f64,
     aim: Aim,
 ) -> Option<()> {

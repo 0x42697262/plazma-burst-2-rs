@@ -114,7 +114,7 @@ pub fn update_flares(
             .flare_power
             .get(flare_slot)
             .copied()
-            .unwrap_or(f64::NAN);
+            .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
         let flare = world.flares.flare.get_mut(flare_slot)?;
         if is_on_screen(state, flare) {
             flare.alpha = (flare.alpha + power) / FADE_DIVISOR;

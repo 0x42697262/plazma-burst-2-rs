@@ -1,5 +1,5 @@
 //! Distance constraints between pairs of atoms, solved after integration.
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::atom_life::{SleepTimer, dispose_atom, wake_up_atom};
 use crate::contact::State;
 use crate::physics::{dist2_d, get_lite_phys, math_abs};
@@ -66,8 +66,8 @@ pub struct Link {
 pub fn connect(
     state: &mut State,
     world: &mut World,
-    first: f64,
-    second: f64,
+    first: impl ElementKey,
+    second: impl ElementKey,
     link: Link,
 ) -> Option<f64> {
     state.cr_i4 = world.chains.chtotal;
@@ -84,12 +84,17 @@ pub fn connect(
     }
     let made = slot(state.cr_i4)?;
     let chains = &mut world.chains;
-    put(&mut chains.ch_p, made, f64::NAN, parse_int_of_number(first))?;
+    put(
+        &mut chains.ch_p,
+        made,
+        f64::NAN,
+        parse_int_of_number(first.key_number()),
+    )?;
     put(
         &mut chains.ch_c,
         made,
         f64::NAN,
-        parse_int_of_number(second),
+        parse_int_of_number(second.key_number()),
     )?;
     if link.length != NOT_GIVEN {
         put(

@@ -9,7 +9,7 @@
 use crate::alert::{alerted, make_happy};
 use crate::antigravity::Separation;
 use crate::appearance::update_appearance;
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::bone::{NetworkPull, turn_mp_bone2, verift_mp};
 use crate::bot_control::control_bot;
@@ -180,7 +180,7 @@ fn player_mut(world: &mut World, player_index: f64) -> Option<&mut Player> {
     world.mens.get_mut(slot(player_index)?)
 }
 
-fn atom_mut(list: &mut [f64], atom: f64) -> Option<&mut f64> {
+fn atom_mut(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
     list.get_mut(slot(atom)?)
 }
 
@@ -321,7 +321,7 @@ fn regain(
     Some(())
 }
 
-fn is_atom_in_view(state: &State, world: &World, atom: f64) -> Option<bool> {
+fn is_atom_in_view(state: &State, world: &World, atom: impl ElementKey) -> Option<bool> {
     Some(
         element(&world.atoms.ax, atom)? > state.render_min_x
             && element(&world.atoms.ax, atom)? < state.render_max_x
@@ -1047,7 +1047,7 @@ fn turn_toward_network_span(state: &State, world: &mut World, frame: &mut Frame)
 /// adding half the move to its speed.
 ///
 /// Original: `rotate`, game/scripts/frame2.js:33423–33436
-fn rotate(world: &mut World, frame: &Frame, atom: f64) -> Option<()> {
+fn rotate(world: &mut World, frame: &Frame, atom: impl ElementKey) -> Option<()> {
     let cosine = js_cos(-frame.turn);
     let sine = js_sin(-frame.turn);
     let atoms = &mut world.atoms;
@@ -1251,7 +1251,7 @@ fn pull_atoms(
 ///
 /// Original: blocks in `$0Мpеol`, game/scripts/frame2.js:33574–33581 and
 /// 33597–33612
-fn slow_atoms(world: &mut World, atoms: &[f64]) -> Option<()> {
+fn slow_atoms(world: &mut World, atoms: &[Option<f64>]) -> Option<()> {
     for atom in atoms {
         *atom_mut(&mut world.atoms.atox, *atom)? *= 0.8;
         *atom_mut(&mut world.atoms.atoy, *atom)? *= 0.8;
@@ -1289,10 +1289,6 @@ fn move_atoms(state: &State, world: &mut World, character: &Player) -> Option<()
 ///
 /// Original: blocks in `$0Мpеol`, game/scripts/frame2.js:33626–33659 and
 /// 33665–33698
-#[expect(
-    clippy::float_cmp,
-    reason = "The original compares atom indices strictly"
-)]
 fn move_by_correction(
     state: &State,
     horizontal: &mut [f64],

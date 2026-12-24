@@ -84,7 +84,11 @@ pub(crate) fn make_lamp_sprites(state: &mut State, level: &mut Level) -> Result<
     state.i4 = 0.0;
     while state.i4 < state.i5 {
         let at = slot(state.i4).ok_or(LoadError::Unrepresentable(14014))?;
-        let read = |list: &Vec<f64>| list.get(at).copied().unwrap_or(f64::NAN);
+        let read = |list: &Vec<f64>| {
+            list.get(at)
+                .copied()
+                .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
+        };
         let power = read(&level.lamps_power);
         let power2 = read(&state.lamps_power2);
         let (scale, offset) = ALPHA_SCALE;
@@ -218,7 +222,7 @@ fn box_edges(state: &State, index: f64) -> [f64; 4] {
         slot(index)
             .and_then(|at| list.get(at))
             .copied()
-            .unwrap_or(f64::NAN)
+            .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
     };
     let left = read(&spatial.boxx);
     let top = read(&spatial.boxy);

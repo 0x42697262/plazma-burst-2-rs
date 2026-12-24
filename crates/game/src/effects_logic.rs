@@ -8,7 +8,7 @@
 //! head and fades. The loop variable is the global `i`; the box and water
 //! loops use the globals `i2` and `ok`. Frame changes, the end callback
 //! and the interpolation sample are events; the numbers are state.
-use crate::atom::{World, index_value, slot};
+use crate::atom::{ElementKey, World, index_value, slot};
 use crate::contact::{Event, Events, State, js_min};
 use crate::effect::{EffectClip, release_effect};
 use crate::script_value::read;
@@ -110,14 +110,14 @@ enum Flow {
 
 /// A clip property `undefined` reads as NaN in arithmetic.
 fn number(value: Option<f64>) -> f64 {
-    value.unwrap_or(f64::NAN)
+    value.unwrap_or(crate::script_value::UNDEFINED_NUMBER)
 }
 
 /// `list[key]` as a number: NaN where the original reads `undefined`.
-fn number_at(list: &[f64], key: f64) -> f64 {
+fn number_at(list: &[f64], key: impl ElementKey) -> f64 {
     slot(key)
         .and_then(|index| list.get(index).copied())
-        .unwrap_or(f64::NAN)
+        .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
 }
 
 /// `ef[i]!=null`: the slot holds a clip; a slot past the list reads
@@ -464,8 +464,14 @@ fn follow_text(state: &mut State, world: &World, events: &mut Events) -> Option<
 }
 
 /// `mens[ef[i].attached].b_head_start`, read anew at each use as the
-/// original does; `None` where the character is missing.
-fn head_atom(state: &mut State, world: &World) -> Option<f64> {
+/// original does: `undefined` (the inner `None`) once the character's
+/// corpse is removed (frame2.js:37811); `None` where the character is
+/// missing.
+#[expect(
+    clippy::option_option,
+    reason = "The outer `None` is a missing object, the inner the original's `undefined`"
+)]
+fn head_atom(state: &mut State, world: &World) -> Option<Option<f64>> {
     let attached = number(clip(state)?.attached);
     Some(world.mens.get(slot(attached)?)?.b_head_start)
 }

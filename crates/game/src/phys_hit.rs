@@ -1,7 +1,7 @@
 //! One atom against one world box or door: crossing, impact sounds and
 //! damage by material, then the bounce.
 use crate::alert::p_alert;
-use crate::atom::{Projectile, World, slot};
+use crate::atom::{ElementKey, Projectile, World, slot};
 use crate::contact::{
     Events, FIRST_REDUCED_MODE, Hit, SECOND_REDUCED_MODE, Sound, State, js_max, js_min,
 };
@@ -603,20 +603,24 @@ pub fn phys_hit(
                             player.hea -= state.yy * state.yy * 0.1 * state.global_fall_damage_mult;
                         }
                         let atom_index = obstacle.atom_index;
-                        if atom_index == player.b_leg1 || atom_index == player.b_leg2 {
+                        if player.b_leg1.equals_number(atom_index)
+                            || player.b_leg2.equals_number(atom_index)
+                        {
                             player.hp_legs -= state.yy
                                 * state.yy
                                 * 0.05
                                 * state.global_fall_damage_mult
                                 * state.global_fall_damage_mult_limbs;
-                        } else if atom_index == player.b_body || atom_index == player.b_toe {
+                        } else if player.b_body.equals_number(atom_index)
+                            || player.b_toe.equals_number(atom_index)
+                        {
                             player.hp_body -= state.yy
                                 * state.yy
                                 * 0.05
                                 * state.global_fall_damage_mult
                                 * state.global_fall_damage_mult_limbs;
-                        } else if atom_index == player.b_head_end
-                            || atom_index == player.b_head_start
+                        } else if player.b_head_end.equals_number(atom_index)
+                            || player.b_head_start.equals_number(atom_index)
                         {
                             player.hp_head -= state.yy
                                 * state.yy
@@ -633,7 +637,9 @@ pub fn phys_hit(
                                 player.hea -=
                                     state.yy * state.yy * 0.2 * state.global_fall_damage_mult;
                             }
-                        } else if atom_index == player.b_arm1 || atom_index == player.b_arm2 {
+                        } else if player.b_arm1.equals_number(atom_index)
+                            || player.b_arm2.equals_number(atom_index)
+                        {
                             player.hp_arms -= state.yy
                                 * state.yy
                                 * 0.05

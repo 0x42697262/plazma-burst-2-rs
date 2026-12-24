@@ -292,7 +292,7 @@ pub fn trace_point(
 fn is_solid_atom_at(state: &State, world: &World, horizontal: f64, vertical: f64) -> Option<bool> {
     let atoms = &world.atoms;
     let atom = state.i2;
-    if element(&atoms.arad, atom).unwrap_or(f64::NAN) > 5.0 {
+    if element(&atoms.arad, atom).unwrap_or(crate::script_value::UNDEFINED_NUMBER) > 5.0 {
         let life = read(&atoms.aio, atom);
         if life.loosely_equals_boolean(true) || life.loosely_equals_boolean(false) {
             let radius = element(&atoms.arad, atom)?;

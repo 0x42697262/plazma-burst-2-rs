@@ -2,7 +2,7 @@
 //! thinks, reloads, and near the view or held follows its holder's hand
 //! or hangs on its body, may be dropped, fades out on the ground, is
 //! picked up, and aims its laser ray.
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::bone::snap_bone;
 use crate::contact::{Event, Events, Player, State, Subject};
@@ -103,11 +103,11 @@ fn character(world: &World, index: f64) -> Option<&Player> {
     world.mens.get(slot(index)?)
 }
 
-fn atom(list: &[f64], index: f64) -> Option<f64> {
+fn atom(list: &[f64], index: impl ElementKey) -> Option<f64> {
     element(list, index)
 }
 
-fn atom_mut(list: &mut [f64], index: f64) -> Option<&mut f64> {
+fn atom_mut(list: &mut [f64], index: impl ElementKey) -> Option<&mut f64> {
     list.get_mut(slot(index)?)
 }
 
@@ -609,7 +609,7 @@ fn hang_on_body(state: &mut State, world: &mut World, index: f64, mc2: &Player) 
 }
 
 /// `snap_bone(atom, ax[anchor], ay[anchor], anchor)`.
-fn snap_to_atom(world: &mut World, moved: f64, anchor: f64) -> Option<()> {
+fn snap_to_atom(world: &mut World, moved: impl ElementKey, anchor: impl ElementKey) -> Option<()> {
     let target = (
         atom(&world.atoms.ax, anchor)?,
         atom(&world.atoms.ay, anchor)?,

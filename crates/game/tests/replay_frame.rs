@@ -127,6 +127,7 @@ fn script_json(value: ScriptValue) -> Value {
 /// A number or boolean field of a modeled object or of the state.
 enum Slot<'target> {
     Number(&'target mut f64),
+    MaybeNumber(&'target mut Option<f64>),
     Flag(&'target mut bool),
     Text(&'target mut String),
     Target(&'target mut UseTarget),
@@ -135,6 +136,8 @@ enum Slot<'target> {
 fn load_slot(slot: Slot<'_>, value: &Value) -> ReplayResult<()> {
     match slot {
         Slot::Number(target) => *target = number(value)?,
+        Slot::MaybeNumber(target) if is_undefined(value) => *target = None,
+        Slot::MaybeNumber(target) => *target = Some(number(value)?),
         Slot::Flag(target) => *target = flag(value)?,
         Slot::Text(target) => {
             value
@@ -150,6 +153,7 @@ fn load_slot(slot: Slot<'_>, value: &Value) -> ReplayResult<()> {
 fn dump_slot(slot: Slot<'_>) -> Value {
     match slot {
         Slot::Number(target) => hex(*target),
+        Slot::MaybeNumber(target) => target.map_or_else(|| json!(["undefined"]), hex),
         Slot::Flag(target) => json!(*target),
         Slot::Text(target) => json!(target.clone()),
         Slot::Target(target) => match target {
@@ -168,14 +172,14 @@ fn player_slot<'target>(player: &'target mut Player, key: &str) -> Option<Slot<'
         "tary" => Slot::Number(&mut player.tary),
         "tox" => Slot::Number(&mut player.tox),
         "toy" => Slot::Number(&mut player.toy),
-        "b_toe" => Slot::Number(&mut player.b_toe),
-        "b_body" => Slot::Number(&mut player.b_body),
-        "b_arm1" => Slot::Number(&mut player.b_arm1),
-        "b_arm2" => Slot::Number(&mut player.b_arm2),
-        "b_leg1" => Slot::Number(&mut player.b_leg1),
-        "b_leg2" => Slot::Number(&mut player.b_leg2),
-        "b_head_start" => Slot::Number(&mut player.b_head_start),
-        "b_head_end" => Slot::Number(&mut player.b_head_end),
+        "b_toe" => Slot::MaybeNumber(&mut player.b_toe),
+        "b_body" => Slot::MaybeNumber(&mut player.b_body),
+        "b_arm1" => Slot::MaybeNumber(&mut player.b_arm1),
+        "b_arm2" => Slot::MaybeNumber(&mut player.b_arm2),
+        "b_leg1" => Slot::MaybeNumber(&mut player.b_leg1),
+        "b_leg2" => Slot::MaybeNumber(&mut player.b_leg2),
+        "b_head_start" => Slot::MaybeNumber(&mut player.b_head_start),
+        "b_head_end" => Slot::MaybeNumber(&mut player.b_head_end),
         "dead" => Slot::Flag(&mut player.dead),
         "dying" => Slot::Flag(&mut player.dying),
         "isplayer" => Slot::Flag(&mut player.isplayer),
@@ -244,8 +248,8 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
         "floatframe" => Slot::Number(&mut gun.floatframe),
         "total_frames" => Slot::Number(&mut gun.total_frames),
         "current_frame" => Slot::Number(&mut gun.current_frame),
-        "b_p1" => Slot::Number(&mut gun.b_p1),
-        "b_p2" => Slot::Number(&mut gun.b_p2),
+        "b_p1" => Slot::MaybeNumber(&mut gun.b_p1),
+        "b_p2" => Slot::MaybeNumber(&mut gun.b_p2),
         "av" => Slot::Number(&mut gun.av),
         "wep" => Slot::Number(&mut gun.wep),
         "command" => Slot::Number(&mut gun.command),

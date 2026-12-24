@@ -338,7 +338,7 @@ fn make_body(
         (7.0, 1.0),
         7785,
     )?;
-    character_at(world, level, at)?.0.b_toe = b_toe;
+    character_at(world, level, at)?.0.b_toe = Some(b_toe);
     let b_leg1 = point(
         state,
         world,
@@ -346,7 +346,7 @@ fn make_body(
         (6.0, 0.0),
         7789,
     )?;
-    character_at(world, level, at)?.0.b_leg1 = b_leg1;
+    character_at(world, level, at)?.0.b_leg1 = Some(b_leg1);
     let b_leg2 = point(
         state,
         world,
@@ -354,7 +354,7 @@ fn make_body(
         (6.0, 0.0),
         7790,
     )?;
-    character_at(world, level, at)?.0.b_leg2 = b_leg2;
+    character_at(world, level, at)?.0.b_leg2 = Some(b_leg2);
     let arm_height = vertical - 31.0 - 3.0 - 23.0 + 30.0;
     let b_arm1 = point(
         state,
@@ -363,7 +363,7 @@ fn make_body(
         (3.0, -1.0),
         7792,
     )?;
-    character_at(world, level, at)?.0.b_arm1 = b_arm1;
+    character_at(world, level, at)?.0.b_arm1 = Some(b_arm1);
     let b_arm2 = point(
         state,
         world,
@@ -371,7 +371,7 @@ fn make_body(
         (3.0, -1.0),
         7793,
     )?;
-    character_at(world, level, at)?.0.b_arm2 = b_arm2;
+    character_at(world, level, at)?.0.b_arm2 = Some(b_arm2);
     let b_body = point(
         state,
         world,
@@ -380,7 +380,7 @@ fn make_body(
         7795,
     )?;
     let player = character_at(world, level, at)?.0;
-    player.b_body = b_body;
+    player.b_body = Some(b_body);
     player.b_brk1 = player.b_body;
     player.b_brk2 = player.b_toe;
     let b_head_start = point(
@@ -390,7 +390,7 @@ fn make_body(
         (8.0, -1.0),
         7801,
     )?;
-    character_at(world, level, at)?.0.b_head_start = b_head_start;
+    character_at(world, level, at)?.0.b_head_start = Some(b_head_start);
     let b_head_end = point(
         state,
         world,
@@ -398,7 +398,7 @@ fn make_body(
         (8.0, 1.0),
         7802,
     )?;
-    character_at(world, level, at)?.0.b_head_end = b_head_end;
+    character_at(world, level, at)?.0.b_head_end = Some(b_head_end);
     let link = |state: &mut State,
                 world: &mut World,
                 (first, second): (f64, f64),

@@ -44,16 +44,16 @@ fn character(index: u8, horizontal: f64) -> Player {
         incar: -1.0,
         antigravity_radius: 200.0,
         position_horizontal: horizontal,
-        b_body: first,
-        b_toe: first + 1.0,
-        b_leg1: first + 2.0,
-        b_leg2: first + 3.0,
-        b_arm1: first + 4.0,
-        b_arm2: first + 5.0,
-        b_head_start: first + 6.0,
-        b_head_end: first + 7.0,
-        b_brk1: first,
-        b_brk2: first + 1.0,
+        b_body: Some(first),
+        b_toe: Some(first + 1.0),
+        b_leg1: Some(first + 2.0),
+        b_leg2: Some(first + 3.0),
+        b_arm1: Some(first + 4.0),
+        b_arm2: Some(first + 5.0),
+        b_head_start: Some(first + 6.0),
+        b_head_end: Some(first + 7.0),
+        b_brk1: Some(first),
+        b_brk2: Some(first + 1.0),
         ..Player::default()
     }
 }
@@ -163,7 +163,7 @@ fn a_hidden_character_wakes_and_is_redrawn() {
 fn a_split_body_is_redrawn_along_its_upper_part_with_blood() {
     let mut player = character(0, 0.0);
     player.brk_body = true;
-    player.b_brk1 = 6.0;
+    player.b_brk1 = Some(6.0);
     let mut world = world(vec![player]);
     let mut state = state(1.0, &[]);
     state.violence = true;
@@ -354,7 +354,7 @@ fn an_enemy_corpse_fades_and_leaves() {
     assert_eq!(corpse.deadtim, 201.0);
     assert!(corpse.alpha < 0.0);
     assert!(!corpse.io && !corpse.visible);
-    assert!(corpse.b_toe.is_nan() && corpse.b_brk2.is_nan());
+    assert_eq!((corpse.b_toe, corpse.b_brk2), (None, None));
     assert_eq!(world.atoms.aactive[1], ScriptValue::Boolean(false));
     assert_eq!(world.atoms.aio[8], ScriptValue::Number(-1.0));
     assert_eq!(world.atoms.aof[15], f64::INFINITY);
@@ -383,6 +383,6 @@ fn a_corpse_in_multiplayer_keeps_its_atoms() {
     assert_eq!(result, Some(()));
     assert_eq!(world.mens[1].deadtim, 251.0, "multiplayer counts");
     assert!(!world.mens[1].io);
-    assert_eq!(world.mens[1].b_toe, 9.0);
+    assert_eq!(world.mens[1].b_toe, Some(9.0));
     assert!(!events.0.contains(&Event::RemoveCharacterClip(1.0)));
 }

@@ -221,7 +221,11 @@ fn draw_lamps(
     state.i4 = 0.0;
     while state.i4 < state.lampstotal {
         let at = slot(state.i4).ok_or(LoadError::Unrepresentable(10170))?;
-        let power2 = state.lamps_power2.get(at).copied().unwrap_or(f64::NAN);
+        let power2 = state
+            .lamps_power2
+            .get(at)
+            .copied()
+            .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
         if power2 != 0.0 {
             if let Some(time) = deadline {
                 check_deadline(state, time, date_now, events)?;

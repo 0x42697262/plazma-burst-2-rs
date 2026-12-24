@@ -41,6 +41,16 @@ fn shown(alpha: f64) -> (State, World, Level) {
             isplayer: true,
             hea: 100.0,
             hmax: 100.0,
+            b_toe: Some(0.0),
+            b_body: Some(0.0),
+            b_arm1: Some(0.0),
+            b_arm2: Some(0.0),
+            b_leg1: Some(0.0),
+            b_leg2: Some(0.0),
+            b_head_start: Some(0.0),
+            b_head_end: Some(0.0),
+            b_brk1: Some(0.0),
+            b_brk2: Some(0.0),
             ..Player::default()
         }],
         ..World::default()
@@ -285,7 +295,7 @@ fn a_search_without_walls_respawns_at_the_last_point() {
     world.mens[0].dead = true;
     world.mens[0].hea = 0.0;
     world.mens[0].respawns = 2.0;
-    world.mens[0].b_toe = 0.0;
+    world.mens[0].b_toe = Some(0.0);
     world.atoms.ax = vec![5.0];
     world.atoms.ay = vec![6.0];
     world.atoms.lax = vec![5.0];
@@ -369,8 +379,8 @@ fn a_slot_gun_is_brought_to_the_point() {
             Gun {
                 picken_by: -1.0,
                 wep: 3.0,
-                b_p1: 0.0,
-                b_p2: 1.0,
+                b_p1: Some(0.0),
+                b_p2: Some(1.0),
                 total_frames: 2.0,
                 ..Gun::default()
             },

@@ -42,6 +42,16 @@ fn level() -> (State, World, Level) {
             None,
             None,
         ],
+        b_toe: Some(0.0),
+        b_body: Some(0.0),
+        b_arm1: Some(0.0),
+        b_arm2: Some(0.0),
+        b_leg1: Some(0.0),
+        b_leg2: Some(0.0),
+        b_head_start: Some(0.0),
+        b_head_end: Some(0.0),
+        b_brk1: Some(0.0),
+        b_brk2: Some(0.0),
         ..Player::default()
     };
     world.mens.push(player);

@@ -1,7 +1,7 @@
 //! Whether a projectile's step touches the limb between two atoms of a
 //! character, both moving during the tick: `$0ОНHMе` and its solver
 //! (frame2.js:18153–18334).
-use crate::atom::{AtomPosition, World, slot};
+use crate::atom::{AtomPosition, ElementKey, World, slot};
 use crate::barrel::number_at;
 use crate::bullet_logic::globals::{BulletGlobals, ScratchVector};
 use crate::contact::{State, js_max, js_min};
@@ -73,8 +73,8 @@ pub(crate) fn bullet_hits_segment(
     state: &mut State,
     world: &mut World,
     bullet: f64,
-    first: f64,
-    second: f64,
+    first: impl ElementKey,
+    second: impl ElementKey,
 ) -> Option<bool> {
     let Some(first_position) = buffered(world, first) else {
         return Some(false);
@@ -164,7 +164,7 @@ pub(crate) fn bullet_hits_segment(
 
 /// `atom_pos_buffer[atom]`; `None` where it reads `undefined`, also for
 /// an atom number that names no array element.
-fn buffered(world: &World, atom: f64) -> Option<AtomPosition> {
+fn buffered(world: &World, atom: impl ElementKey) -> Option<AtomPosition> {
     let index = slot(atom)?;
     world.atom_pos_buffer.get(index)?.clone()
 }

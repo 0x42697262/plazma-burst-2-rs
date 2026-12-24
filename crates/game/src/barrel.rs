@@ -2,7 +2,7 @@
 //! the bots, tells the server, and either breaks the barrel in two halves
 //! with flying debris and an explosion, or shows its damage.
 use crate::alert::p_alert;
-use crate::atom::{World, slot};
+use crate::atom::{ElementKey, World, slot};
 use crate::constraint::{Link, NOT_GIVEN, connect};
 use crate::contact::{Event, Events, Sound, State, js_max};
 use crate::effect::effect;
@@ -108,10 +108,10 @@ pub enum BarrelBlow {
 }
 
 /// `list[key]` as a number: NaN where the original reads `undefined`.
-pub(crate) fn number_at(list: &[f64], key: f64) -> f64 {
+pub(crate) fn number_at(list: &[f64], key: impl ElementKey) -> f64 {
     slot(key)
         .and_then(|index| list.get(index).copied())
-        .unwrap_or(f64::NAN)
+        .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
 }
 
 /// The barrel's position, read anew at each use as the original does.

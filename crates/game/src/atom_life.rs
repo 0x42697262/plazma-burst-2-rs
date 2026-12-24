@@ -1,6 +1,6 @@
 //! Waking, sleeping and disposing atoms, and the first-position
 //! corrections recorded for them.
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::atom_hash::{CellRef, NO_ATOM};
 use crate::contact::State;
 use crate::interpolation::clear_atom_interpolation;
@@ -63,7 +63,7 @@ pub enum SleepTimer {
     clippy::needless_ifs,
     reason = "Keep the original test with its empty body"
 )]
-pub fn wake_up_atom(world: &mut World, atom: f64, timer: SleepTimer) -> Option<()> {
+pub fn wake_up_atom(world: &mut World, atom: impl ElementKey, timer: SleepTimer) -> Option<()> {
     let state = read(&world.atoms.aio, atom);
     if !state.strictly_equals_boolean(true) && !state.strictly_equals_boolean(false) {}
     write(&mut world.atoms.aio, atom, ScriptValue::Boolean(true))?;
@@ -109,11 +109,14 @@ pub fn set_atom_original_position(world: &mut World, atom: f64, horizontal: f64,
 ///
 /// Original: `$МlНMo`, game/scripts/frame2.js:4649–4659
 /// Flash: `GetAtomOriginalPosition`, `flash/pb2_re34_fla/MainTimeline.as:8043`
-#[expect(clippy::float_cmp, reason = "The original compares strictly")]
-pub fn get_atom_original_position(world: &mut World, atom: f64) -> Option<PositionCorrection> {
+pub fn get_atom_original_position(
+    world: &mut World,
+    atom: impl ElementKey,
+) -> Option<PositionCorrection> {
     let mut index = 0;
     while index < world.atom_first_position_corrections.len() {
-        if world.atom_first_position_corrections.get(index)?.atom == atom {
+        let candidate = world.atom_first_position_corrections.get(index)?.atom;
+        if atom.equals_number(candidate) {
             let correction = world.atom_first_position_corrections.remove(index);
             return Some(correction);
         }
@@ -132,12 +135,8 @@ pub fn get_atom_original_position(world: &mut World, atom: f64) -> Option<Positi
 /// # Quirk
 /// The hash cell removal passes the function's loop variable, which holds
 /// the length of `mp_specials` by then, instead of the atom.
-#[expect(
-    clippy::float_cmp,
-    clippy::collapsible_if,
-    reason = "Keep the original strict comparisons and nested tests"
-)]
-pub fn dispose_atom(state: &mut State, world: &mut World, atom: f64) -> Option<()> {
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub fn dispose_atom(state: &mut State, world: &mut World, atom: impl ElementKey) -> Option<()> {
     let _ = get_atom_original_position(world, atom);
     let mut index = 0.0;
     while index < state.mp_myspecials_total {
@@ -145,7 +144,7 @@ pub fn dispose_atom(state: &mut State, world: &mut World, atom: f64) -> Option<(
             .and_then(|position| world.mp_myspecials.get_mut(position))
             .and_then(Option::as_mut);
         if let Some(special) = special {
-            if special.atom == atom {
+            if atom.equals_number(special.atom) {
                 special.atom = NO_SPECIAL_ATOM;
             }
         }
@@ -155,7 +154,7 @@ pub fn dispose_atom(state: &mut State, world: &mut World, atom: f64) -> Option<(
     let mut position = 0;
     while position < world.mp_specials.len() {
         if let Some(special) = world.mp_specials.get_mut(position)?.as_mut() {
-            if special.atom == atom {
+            if atom.equals_number(special.atom) {
                 special.atom = NO_SPECIAL_ATOM;
             }
         }

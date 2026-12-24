@@ -1,6 +1,6 @@
 //! Atom moves that pull one character atom toward a target: network
 //! corrections and the time-scaled blend they use.
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::contact::State;
 use crate::physics::get_lite_phys;
@@ -23,7 +23,7 @@ pub fn morph_with_time_scale(current: f64, target: f64, base: f64, exponent: f64
 ///
 /// Original: `$ОHe1AO`, game/scripts/frame2.js:17682–17711
 /// Flash: `VeriftMP`
-pub fn verift_mp(world: &mut World, atom: f64, position: f64) -> Option<()> {
+pub fn verift_mp(world: &mut World, atom: impl ElementKey, position: f64) -> Option<()> {
     let _ = position;
     let atoms = &mut world.atoms;
     let is_broken = element(&atoms.ax, atom)?.is_nan()
@@ -63,7 +63,7 @@ pub struct NetworkPull {
 pub fn turn_mp_bone2(
     state: &mut State,
     world: &mut World,
-    atom: f64,
+    atom: impl ElementKey,
     pull: &NetworkPull,
 ) -> Option<()> {
     let index = slot(atom)?;
@@ -166,7 +166,7 @@ pub fn turn_mp_bone2(
 pub fn turn_bone(
     state: &State,
     world: &mut World,
-    atom: f64,
+    atom: impl ElementKey,
     target: (f64, f64),
     owner: usize,
     power: f64,
@@ -218,7 +218,7 @@ pub fn turn_bone(
 pub fn turn_bone4(
     state: &State,
     world: &mut World,
-    atom: f64,
+    atom: impl ElementKey,
     target: (f64, f64),
     power: f64,
 ) -> Option<()> {
@@ -245,7 +245,12 @@ pub fn turn_bone4(
 /// reduced physics. `None` where an atom does not name an array element.
 ///
 /// Original: `$ММеOlI`, game/scripts/frame2.js:17868–17881
-pub fn snap_bone(world: &mut World, atom: f64, target: (f64, f64), anchor: f64) -> Option<()> {
+pub fn snap_bone(
+    world: &mut World,
+    atom: impl ElementKey,
+    target: (f64, f64),
+    anchor: impl ElementKey,
+) -> Option<()> {
     let (target_horizontal, target_vertical) = target;
     let index = slot(atom)?;
     let atoms = &mut world.atoms;
@@ -271,7 +276,7 @@ pub fn snap_bone(world: &mut World, atom: f64, target: (f64, f64), anchor: f64) 
 pub fn turn_bone3(
     state: &State,
     world: &mut World,
-    atom: f64,
+    atom: impl ElementKey,
     target: (f64, f64),
     speed: (f64, f64),
     power: f64,

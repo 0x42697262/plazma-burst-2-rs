@@ -134,6 +134,16 @@ fn rocket_and_grenade_launcher_scripts_run() {
     assert_eq!((world.guns[0].xpos1, world.guns[0].xpos2), (0.6, 1.0));
     world.mens = vec![Player {
         curwea: 0.0,
+        b_toe: Some(0.0),
+        b_body: Some(0.0),
+        b_arm1: Some(0.0),
+        b_arm2: Some(0.0),
+        b_leg1: Some(0.0),
+        b_leg2: Some(0.0),
+        b_head_start: Some(0.0),
+        b_head_end: Some(0.0),
+        b_brk1: Some(0.0),
+        b_brk2: Some(0.0),
         ..Player::default()
     }];
     world.guns[0].picken_by = 0.0;
@@ -158,8 +168,8 @@ fn destroy_gun_disposes_of_its_atoms() {
     let mut world = World::default();
     world.guns = vec![Gun {
         io: true,
-        b_p1: 0.0,
-        b_p2: 1.0,
+        b_p1: Some(0.0),
+        b_p2: Some(1.0),
         ..gun("gun_pistol")
     }];
     world.guns[0].clip.visible = true;
@@ -178,7 +188,7 @@ fn destroy_gun_disposes_of_its_atoms() {
     let removed = &world.guns[0];
     assert!(!removed.io);
     assert!(!removed.clip.visible);
-    assert!(removed.b_p1.is_nan() && removed.b_p2.is_nan());
+    assert_eq!((removed.b_p1, removed.b_p2), (None, None));
     assert_eq!(world.atoms.aactive[2], ScriptValue::Boolean(false));
     assert_eq!(events.0.last(), Some(&Event::RemoveGunClip(0.0)));
 }
@@ -198,10 +208,30 @@ fn picken_by_moves_the_ownership() {
         Player {
             idd: 0.0,
             hea: 100.0,
+            b_toe: Some(0.0),
+            b_body: Some(0.0),
+            b_arm1: Some(0.0),
+            b_arm2: Some(0.0),
+            b_leg1: Some(0.0),
+            b_leg2: Some(0.0),
+            b_head_start: Some(0.0),
+            b_head_end: Some(0.0),
+            b_brk1: Some(0.0),
+            b_brk2: Some(0.0),
             ..Player::default()
         },
         Player {
             idd: 1.0,
+            b_toe: Some(0.0),
+            b_body: Some(0.0),
+            b_arm1: Some(0.0),
+            b_arm2: Some(0.0),
+            b_leg1: Some(0.0),
+            b_leg2: Some(0.0),
+            b_head_start: Some(0.0),
+            b_head_end: Some(0.0),
+            b_brk1: Some(0.0),
+            b_brk2: Some(0.0),
             ..Player::default()
         },
     ];

@@ -300,7 +300,7 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
             .actions_type
             .get(action.position)
             .copied()
-            .unwrap_or(f64::NAN);
+            .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
         if game.state.debug_mode {
             game.events.push(Event::Trigger(TriggerEvent::DebugAction(
                 runner.position,

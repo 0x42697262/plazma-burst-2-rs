@@ -147,6 +147,7 @@ fn index(value: f64) -> ReplayResult<usize> {
 #[derive(Debug)]
 enum Slot<'object> {
     Number(&'object mut f64),
+    MaybeNumber(&'object mut Option<f64>),
     Flag(&'object mut bool),
     Script(&'object mut ScriptValue),
     Text(&'object mut String),
@@ -180,17 +181,17 @@ fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
         ("act_movey", Slot::Number(&mut player.act_movey)),
         ("act_movex", Slot::Number(&mut player.act_movex)),
         ("jump_scale", Slot::Number(&mut player.jump_scale)),
-        ("b_leg1", Slot::Number(&mut player.b_leg1)),
-        ("b_leg2", Slot::Number(&mut player.b_leg2)),
+        ("b_leg1", Slot::MaybeNumber(&mut player.b_leg1)),
+        ("b_leg2", Slot::MaybeNumber(&mut player.b_leg2)),
         ("hp_head", Slot::Number(&mut player.hp_head)),
         ("stand", Slot::Flag(&mut player.stand)),
         ("armored", Slot::Number(&mut player.armored)),
-        ("b_body", Slot::Number(&mut player.b_body)),
-        ("b_toe", Slot::Number(&mut player.b_toe)),
-        ("b_head_end", Slot::Number(&mut player.b_head_end)),
-        ("b_head_start", Slot::Number(&mut player.b_head_start)),
-        ("b_arm1", Slot::Number(&mut player.b_arm1)),
-        ("b_arm2", Slot::Number(&mut player.b_arm2)),
+        ("b_body", Slot::MaybeNumber(&mut player.b_body)),
+        ("b_toe", Slot::MaybeNumber(&mut player.b_toe)),
+        ("b_head_end", Slot::MaybeNumber(&mut player.b_head_end)),
+        ("b_head_start", Slot::MaybeNumber(&mut player.b_head_start)),
+        ("b_arm1", Slot::MaybeNumber(&mut player.b_arm1)),
+        ("b_arm2", Slot::MaybeNumber(&mut player.b_arm2)),
         ("hp_arms", Slot::Number(&mut player.hp_arms)),
         ("incar", Slot::Number(&mut player.incar)),
         ("dead", Slot::Flag(&mut player.dead)),
@@ -229,8 +230,8 @@ fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
         ("mp_toy2", Slot::Script(&mut player.mp_toy2)),
         ("mp_time", Slot::Script(&mut player.mp_time)),
         ("ping", Slot::Number(&mut player.ping)),
-        ("b_brk1", Slot::Number(&mut player.b_brk1)),
-        ("b_brk2", Slot::Number(&mut player.b_brk2)),
+        ("b_brk1", Slot::MaybeNumber(&mut player.b_brk1)),
+        ("b_brk2", Slot::MaybeNumber(&mut player.b_brk2)),
         ("hunt", Slot::Number(&mut player.hunt)),
         ("botaction", Slot::Number(&mut player.botaction)),
         ("visible", Slot::Flag(&mut player.visible)),
@@ -334,8 +335,8 @@ fn gun_slots(gun: &mut Gun) -> Vec<(&'static str, Slot<'_>)> {
         ("current_frame", Slot::Number(&mut gun.current_frame)),
         ("stat_averange", Slot::Number(&mut gun.stat_averange)),
         ("av", Slot::Number(&mut gun.av)),
-        ("b_p1", Slot::Number(&mut gun.b_p1)),
-        ("b_p2", Slot::Number(&mut gun.b_p2)),
+        ("b_p1", Slot::MaybeNumber(&mut gun.b_p1)),
+        ("b_p2", Slot::MaybeNumber(&mut gun.b_p2)),
         ("idd", Slot::Number(&mut gun.idd)),
         ("onshot", Slot::Target(&mut gun.onshot)),
         (
@@ -400,6 +401,11 @@ fn load_slots(
             .ok_or_else(|| format!("{label}: unknown property {key}"))?;
         let loaded = match slot {
             Slot::Number(target) => number(value).map(|read| **target = read),
+            Slot::MaybeNumber(target) if is_undefined(value) => {
+                **target = None;
+                Ok(())
+            }
+            Slot::MaybeNumber(target) => number(value).map(|read| **target = Some(read)),
             Slot::Flag(target) => flag(value).map(|read| **target = read),
             Slot::Script(target) => script_value(value).map(|read| **target = read),
             Slot::Text(target) => value
@@ -430,6 +436,7 @@ fn produce_slots(recorded: &Value, slots: Vec<(&'static str, Slot<'_>)>) -> Repl
         if object(recorded)?.contains_key(key) {
             let value = match slot {
                 Slot::Number(target) => hex(*target),
+                Slot::MaybeNumber(target) => target.map_or_else(|| json!(["undefined"]), hex),
                 Slot::Flag(target) => json!(*target),
                 Slot::Script(target) => script_json(*target),
                 Slot::Text(target) => json!(target),
@@ -2315,17 +2322,17 @@ fn barrel_slots(barrel: &mut pb2_game::atom::Barrel) -> Vec<(&'static str, Slot<
 fn contact_vehicle_slots(vehicle: &mut pb2_game::atom::Vehicle) -> Vec<(&'static str, Slot<'_>)> {
     vec![
         ("typ", Slot::Number(&mut vehicle.typ)),
-        ("b_c", Slot::Number(&mut vehicle.b_c)),
-        ("b_c1", Slot::Number(&mut vehicle.b_c1)),
-        ("b_c2", Slot::Number(&mut vehicle.b_c2)),
-        ("b_c3", Slot::Number(&mut vehicle.b_c3)),
-        ("b_w1", Slot::Number(&mut vehicle.b_w1)),
-        ("b_w2", Slot::Number(&mut vehicle.b_w2)),
-        ("b_w1b", Slot::Number(&mut vehicle.b_w1b)),
-        ("b_w2b", Slot::Number(&mut vehicle.b_w2b)),
-        ("b_p1", Slot::Number(&mut vehicle.b_p1)),
-        ("b_p2", Slot::Number(&mut vehicle.b_p2)),
-        ("b_p3", Slot::Number(&mut vehicle.b_p3)),
+        ("b_c", Slot::MaybeNumber(&mut vehicle.b_c)),
+        ("b_c1", Slot::MaybeNumber(&mut vehicle.b_c1)),
+        ("b_c2", Slot::MaybeNumber(&mut vehicle.b_c2)),
+        ("b_c3", Slot::MaybeNumber(&mut vehicle.b_c3)),
+        ("b_w1", Slot::MaybeNumber(&mut vehicle.b_w1)),
+        ("b_w2", Slot::MaybeNumber(&mut vehicle.b_w2)),
+        ("b_w1b", Slot::MaybeNumber(&mut vehicle.b_w1b)),
+        ("b_w2b", Slot::MaybeNumber(&mut vehicle.b_w2b)),
+        ("b_p1", Slot::MaybeNumber(&mut vehicle.b_p1)),
+        ("b_p2", Slot::MaybeNumber(&mut vehicle.b_p2)),
+        ("b_p3", Slot::MaybeNumber(&mut vehicle.b_p3)),
         ("hea", Slot::Number(&mut vehicle.hea)),
         ("dead", Slot::Flag(&mut vehicle.dead)),
         ("io", Slot::Flag(&mut vehicle.io)),

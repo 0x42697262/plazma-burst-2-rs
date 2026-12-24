@@ -198,7 +198,16 @@ fn a_text_eases_toward_its_characters_head() {
     world.atoms.ax = vec![160.0];
     world.atoms.ay = vec![90.0];
     world.mens = vec![Player {
-        b_head_start: 0.0,
+        b_head_start: Some(0.0),
+        b_toe: Some(0.0),
+        b_body: Some(0.0),
+        b_arm1: Some(0.0),
+        b_arm2: Some(0.0),
+        b_leg1: Some(0.0),
+        b_leg2: Some(0.0),
+        b_head_end: Some(0.0),
+        b_brk1: Some(0.0),
+        b_brk2: Some(0.0),
         ..Player::default()
     }];
     let mut events = Events::default();

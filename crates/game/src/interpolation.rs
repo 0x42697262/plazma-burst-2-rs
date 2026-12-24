@@ -1,6 +1,6 @@
 //! HTML5-only display interpolation: the last two positions of each atom
 //! with their times, and the position drawn between ticks.
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::contact::State;
 use crate::physics::get_lite_phys;
 use crate::script_value::read;
@@ -45,7 +45,7 @@ pub struct Point {
 /// with `undefined` as an assignment past its end does.
 fn sample_slot(
     samples: &mut Vec<Option<Vec<InterpolationSample>>>,
-    key: f64,
+    key: impl ElementKey,
 ) -> Option<&mut Option<Vec<InterpolationSample>>> {
     let index = slot(key)?;
     if index >= samples.len() {
@@ -57,7 +57,7 @@ fn sample_slot(
 /// Forget the samples of an atom.
 ///
 /// Original: `$pМ1Аe`, game/scripts/frame2.js:25006–25009
-pub fn clear_atom_interpolation(world: &mut World, atom: f64) -> Option<()> {
+pub fn clear_atom_interpolation(world: &mut World, atom: impl ElementKey) -> Option<()> {
     *sample_slot(&mut world.atom_interpolation_samples, atom)? = None;
     Some(())
 }
@@ -70,7 +70,7 @@ pub fn clear_atom_interpolation(world: &mut World, atom: f64) -> Option<()> {
 pub fn interpolated_atom_position(
     state: &State,
     world: &mut World,
-    atom: f64,
+    atom: impl ElementKey,
     time: f64,
     target: &mut Point,
 ) -> Option<()> {

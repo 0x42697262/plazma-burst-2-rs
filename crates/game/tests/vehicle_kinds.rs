@@ -65,11 +65,17 @@ fn driver(legs: (f64, f64), body: f64, toe: f64) -> Player {
         hea: 100.0,
         incar: -1.0,
         holding_vehicle: -1.0,
-        b_leg1: legs.0,
-        b_leg2: legs.1,
-        b_body: body,
-        b_toe: toe,
+        b_leg1: Some(legs.0),
+        b_leg2: Some(legs.1),
+        b_body: Some(body),
+        b_toe: Some(toe),
         isplayer: true,
+        b_arm1: Some(0.0),
+        b_arm2: Some(0.0),
+        b_head_start: Some(0.0),
+        b_head_end: Some(0.0),
+        b_brk1: Some(0.0),
+        b_brk2: Some(0.0),
         ..Player::default()
     }
 }
@@ -93,11 +99,11 @@ fn a_driverless_car_takes_a_gun_in_reach_and_places_its_clips() {
             master: -1.0,
             side: 1.0,
             wep0: -1.0,
-            b_c: 0.0,
-            b_c2: 1.0,
-            b_c3: 2.0,
-            b_w1: 3.0,
-            b_w2: 4.0,
+            b_c: Some(0.0),
+            b_c2: Some(1.0),
+            b_c3: Some(2.0),
+            b_w1: Some(3.0),
+            b_w2: Some(4.0),
             ..Vehicle::default()
         }],
         guns: vec![Gun {
@@ -167,11 +173,11 @@ fn a_driven_car_pushes_its_wheel_on_the_ground() {
             master: 0.0,
             side: 1.0,
             wep0: -1.0,
-            b_c: 0.0,
-            b_c2: 1.0,
-            b_c3: 2.0,
-            b_w1: 3.0,
-            b_w2: 4.0,
+            b_c: Some(0.0),
+            b_c2: Some(1.0),
+            b_c3: Some(2.0),
+            b_w1: Some(3.0),
+            b_w2: Some(4.0),
             ..Vehicle::default()
         }],
         ..World::default()
@@ -218,11 +224,11 @@ fn a_wrecked_car_stops_at_the_explosion_without_a_clock() {
             wep0: -1.0,
             position_horizontal: 3.0,
             position_vertical: 4.0,
-            b_c: 1.0,
-            b_c2: 1.0,
-            b_c3: 2.0,
-            b_w1: 3.0,
-            b_w2: 4.0,
+            b_c: Some(1.0),
+            b_c2: Some(1.0),
+            b_c3: Some(2.0),
+            b_w1: Some(3.0),
+            b_w2: Some(4.0),
             ..Vehicle::default()
         }],
         ..World::default()
@@ -267,11 +273,11 @@ fn a_driven_walker_at_rest_settles_its_stride() {
             master: 0.0,
             side: 1.0,
             wep0: -1.0,
-            b_p1: 0.0,
-            b_p2: 1.0,
-            b_p3: 2.0,
-            b_w1: 3.0,
-            b_w2: 4.0,
+            b_p1: Some(0.0),
+            b_p2: Some(1.0),
+            b_p3: Some(2.0),
+            b_w1: Some(3.0),
+            b_w2: Some(4.0),
             move_height: 0.5,
             corpse_h: 90.0,
             ch_legs: [0.0, 1.0, 2.0, 3.0],
@@ -330,7 +336,7 @@ fn a_capsule_bursts_by_three_draws() {
             hea: 0.0,
             master: -1.0,
             corners: [Some(0.0), Some(1.0), Some(2.0), Some(3.0)],
-            corners2: [4.0, 5.0, 6.0, 7.0],
+            corners2: [Some(4.0), Some(5.0), Some(6.0), Some(7.0)],
             ch_t: [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0],
             ..Vehicle::default()
         }],
@@ -385,7 +391,7 @@ fn a_box_grabs_a_loose_gun_and_carries_it() {
             wep1: -1.0,
             wep2: -1.0,
             current_frame: 1.0,
-            b_c: 4.0,
+            b_c: Some(4.0),
             corners: [Some(0.0), Some(1.0), Some(2.0), Some(3.0)],
             ..Vehicle::default()
         }],
@@ -394,8 +400,8 @@ fn a_box_grabs_a_loose_gun_and_carries_it() {
             picken_by: -1.0,
             position_horizontal: 30.0,
             position_vertical: -40.0,
-            b_p1: 5.0,
-            b_p2: 6.0,
+            b_p1: Some(5.0),
+            b_p2: Some(6.0),
             ..Gun::default()
         }],
         ..World::default()
@@ -455,7 +461,7 @@ fn a_box_breaks_into_debris_and_lets_its_gun_go() {
             current_frame: 1.0,
             position_horizontal: 100.0,
             position_vertical: 200.0,
-            b_c: 4.0,
+            b_c: Some(4.0),
             corners: [Some(0.0), Some(1.0), Some(2.0), Some(3.0)],
             debris_count: 2.0,
             debris: vec![
@@ -480,8 +486,8 @@ fn a_box_breaks_into_debris_and_lets_its_gun_go() {
             io: true,
             forcars: true,
             picken_by: 0.0,
-            b_p1: 5.0,
-            b_p2: 6.0,
+            b_p1: Some(5.0),
+            b_p2: Some(6.0),
             ..Gun::default()
         }],
         ..World::default()
@@ -496,7 +502,7 @@ fn a_box_breaks_into_debris_and_lets_its_gun_go() {
     assert!(found.dead);
     assert_eq!(found.current_frame, 2.0);
     assert_eq!(found.debris_atoms, [Some(7.0), Some(8.0)]);
-    assert!(found.b_c_undefined);
+    assert_eq!(found.b_c, None);
     assert_eq!(found.corners, [None; 4]);
     let atoms = &world.atoms;
     assert_eq!((atoms.ax[7], atoms.ay[7]), (101.0, 202.0));
@@ -543,10 +549,10 @@ fn a_human_drone_hovers_and_carries_its_driver() {
             master: 0.0,
             side: 1.0,
             wep0: -1.0,
-            b_c: 0.0,
-            b_c1: 1.0,
-            b_c2: 2.0,
-            b_c3: 3.0,
+            b_c: Some(0.0),
+            b_c1: Some(1.0),
+            b_c2: Some(2.0),
+            b_c3: Some(3.0),
             ..Vehicle::default()
         }],
         ..World::default()
@@ -612,7 +618,7 @@ fn a_rope_is_grabbed_by_the_local_player() {
     let mut world = World {
         atoms,
         mens: vec![Player {
-            b_arm2: 10.0,
+            b_arm2: Some(10.0),
             ..driver((10.0, 10.0), 10.0, 10.0)
         }],
         vehicles: vec![Vehicle {
@@ -622,10 +628,18 @@ fn a_rope_is_grabbed_by_the_local_player() {
             resttim: 0.0,
             position_horizontal: -7.0,
             position_vertical: -9.0,
-            b_c1: 1.0,
-            b_c2: 2.0,
-            b_c3: 3.0,
-            rope_atoms: [0.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0],
+            b_c1: Some(1.0),
+            b_c2: Some(2.0),
+            b_c3: Some(3.0),
+            rope_atoms: [
+                Some(0.0),
+                Some(4.0),
+                Some(5.0),
+                Some(6.0),
+                Some(7.0),
+                Some(8.0),
+                Some(9.0),
+            ],
             ..Vehicle::default()
         }],
         ..World::default()

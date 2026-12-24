@@ -507,7 +507,7 @@ fn collide_with_vehicles(
                     )?;
                 }
                 if kind == SINGLE_ATOM_VEHICLE {
-                    state.i2 = vehicle.b_c;
+                    state.i2 = vehicle.b_c?;
                     collide_with_vehicle_atom(state, world, events, date_now, WHOLE_SPEED, center)?;
                 }
                 if kind == WHEELED_VEHICLE {
@@ -562,7 +562,7 @@ fn collide_with_vehicle_atoms(
     world: &mut World,
     events: &mut Events,
     date_now: f64,
-    atoms: &[(f64, f64)],
+    atoms: &[(f64, Option<f64>)],
     speed_divisor: f64,
     center: &mut Center,
 ) -> Option<()> {
@@ -571,7 +571,7 @@ fn collide_with_vehicle_atoms(
     while state.i4 < count {
         for (number, atom) in atoms {
             if state.i4 == *number {
-                state.i2 = *atom;
+                state.i2 = (*atom)?;
             }
         }
         collide_with_vehicle_atom(state, world, events, date_now, speed_divisor, center)?;

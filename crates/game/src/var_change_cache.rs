@@ -112,6 +112,12 @@ pub fn var_change_cache(state: &mut State, value: ProtectedValue<'_>, index: f64
     Some(())
 }
 
+/// The summands of `$O0рo1I`: `onshot`, `onreload`, three multipliers,
+/// `idd`, `command`, `stat_power`, `floatframe` and `picken_by`.
+///
+/// Original: `$O0рo1I`, game/scripts/frame2.js:38128–38137
+const PLAIN_GUN_SUMMANDS: usize = 10;
+
 /// A value of the sum `$O0рo1I` adds up, as script addition sees it.
 #[derive(Debug, Clone, PartialEq)]
 enum Summand {
@@ -152,8 +158,8 @@ fn target_summand(target: &UseTarget) -> Summand {
 /// The checksum of gun `index`: the sum of its triggers, multipliers,
 /// index, command, power, frame and holder, or 0 for no gun. The plain
 /// object a taken grenade leaves ([`crate::integration::Gun::is_plain_object`])
-/// is a gun too, whose ten properties read `undefined`: `undefined +
-/// undefined` is NaN, and adding `undefined` to NaN keeps it.
+/// is a gun too, whose ten properties read `undefined`, each added as
+/// `Number(undefined)`.
 ///
 /// Original: `$O0рo1I`, game/scripts/frame2.js:38124–38141
 fn gun_checksum(world: &World, index: f64) -> Option<Summand> {
@@ -161,7 +167,12 @@ fn gun_checksum(world: &World, index: f64) -> Option<Summand> {
         return Some(Summand::Number(0.0));
     };
     if gun.is_plain_object {
-        return Some(Summand::Number(f64::NAN));
+        let undefined = Summand::Number(ScriptValue::Undefined.to_number());
+        let mut sum = undefined.clone();
+        for _ in 1..PLAIN_GUN_SUMMANDS {
+            sum = add(sum, undefined.clone());
+        }
+        return Some(sum);
     }
     let mut sum = target_summand(&gun.onshot);
     for summand in [

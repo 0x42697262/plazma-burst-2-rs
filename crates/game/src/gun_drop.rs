@@ -1,6 +1,6 @@
 //! The part of `PlayerLogic` before a shot: a pending shot without a gun,
 //! dropping the gun and the sword's recovery.
-use crate::atom::{World, element, slot};
+use crate::atom::{ElementKey, World, element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::contact::{Event, Events, Player, State, Subject, js_min};
 use crate::script_value::ScriptValue;
@@ -176,7 +176,7 @@ fn drop_gun(
     changed_gun(state, world, events, index)
 }
 
-fn add(list: &mut [f64], atom: f64, amount: f64) -> Option<()> {
+fn add(list: &mut [f64], atom: impl ElementKey, amount: f64) -> Option<()> {
     *list.get_mut(slot(atom)?)? += amount;
     Some(())
 }

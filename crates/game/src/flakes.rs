@@ -122,7 +122,7 @@ impl Default for Flakes {
 fn number_at(list: &[f64], key: f64) -> f64 {
     slot(key)
         .and_then(|index| list.get(index).copied())
-        .unwrap_or(f64::NAN)
+        .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
 }
 
 /// `vertical_trace`: no box, door or water with friction lies under the

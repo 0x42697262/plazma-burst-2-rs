@@ -1,6 +1,6 @@
 //! Pain reaction of a character: the voice line, the jolt of its limbs by
 //! the region last hit, and the hand-over to dying.
-use crate::atom::{Atoms, World, slot};
+use crate::atom::{Atoms, ElementKey, World, slot};
 use crate::contact::{Event, Events, Player, State, VoiceList};
 use crate::effect::{BUBBLE_EFFECT, effect};
 use crate::heal::make_dying;
@@ -25,14 +25,14 @@ const DYING_STABILITY: f64 = -2.0;
 
 /// Add to one element of an atom array; `None` where the original would
 /// write to a property that is not an element.
-fn add(list: &mut [f64], atom: f64, amount: f64) -> Option<()> {
+fn add(list: &mut [f64], atom: impl ElementKey, amount: f64) -> Option<()> {
     let element = list.get_mut(slot(atom)?)?;
     *element += amount;
     Some(())
 }
 
 /// Subtract from one element of an atom array; `None` as for `add`.
-fn subtract(list: &mut [f64], atom: f64, amount: f64) -> Option<()> {
+fn subtract(list: &mut [f64], atom: impl ElementKey, amount: f64) -> Option<()> {
     let element = list.get_mut(slot(atom)?)?;
     *element -= amount;
     Some(())

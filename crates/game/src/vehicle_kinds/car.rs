@@ -1,7 +1,7 @@
 //! The car, vehicle kind 0 (frame2.js:38776–38963): two wheels driven by
 //! the driver's walk keys, a gun for vehicles on its body, and a wreck
 //! whose wheels come off when its health runs out.
-use crate::atom::World;
+use crate::atom::{ElementKey, World};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::bone::turn_bone3;
 use crate::contact::{Event, Events, State};
@@ -224,7 +224,7 @@ fn wreck(
         owner,
     };
     let first_loose = create_point(state, world, horizontal, vertical, first_shape)?;
-    vehicle_mut(world, index)?.b_w1b = first_loose;
+    vehicle_mut(world, index)?.b_w1b = Some(first_loose);
     let (horizontal, vertical, _, _) = atom_motion(world, second_wheel)?;
     let (_, _, speed_horizontal, speed_vertical) = atom_motion(world, first_wheel)?;
     let second_shape = PointShape {
@@ -236,7 +236,7 @@ fn wreck(
         owner,
     };
     let second_loose = create_point(state, world, horizontal, vertical, second_shape)?;
-    vehicle_mut(world, index)?.b_w2b = second_loose;
+    vehicle_mut(world, index)?.b_w2b = Some(second_loose);
     *number_mut(&mut world.atoms.arad, first_wheel)? = radius;
     *number_mut(&mut world.atoms.arad, second_wheel)? = radius;
     *number_mut(&mut world.atoms.amat, first_wheel)? = material;
@@ -340,7 +340,7 @@ fn push_wheel(
     world: &mut World,
     index: f64,
     master: f64,
-    wheel: f64,
+    wheel: impl ElementKey,
     push: f64,
 ) -> Option<()> {
     let is_driven =

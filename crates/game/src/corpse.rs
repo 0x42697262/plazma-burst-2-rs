@@ -143,16 +143,16 @@ fn remove(
                 dispose_atom(state, world, atom)?;
             }
             let mover = character_mut(state, world)?;
-            mover.b_toe = f64::NAN;
-            mover.b_body = f64::NAN;
-            mover.b_arm1 = f64::NAN;
-            mover.b_arm2 = f64::NAN;
-            mover.b_leg1 = f64::NAN;
-            mover.b_leg2 = f64::NAN;
-            mover.b_head_start = f64::NAN;
-            mover.b_head_end = f64::NAN;
-            mover.b_brk1 = f64::NAN;
-            mover.b_brk2 = f64::NAN;
+            mover.b_toe = None;
+            mover.b_body = None;
+            mover.b_arm1 = None;
+            mover.b_arm2 = None;
+            mover.b_leg1 = None;
+            mover.b_leg2 = None;
+            mover.b_head_start = None;
+            mover.b_head_end = None;
+            mover.b_brk1 = None;
+            mover.b_brk2 = None;
             events.push(Event::RemoveCharacterClip(player_index));
             world.mens.get_mut(slot(player_index)?)?.io = false;
         }

@@ -60,9 +60,21 @@ pub(crate) fn add_lamp(
     if !has_flare {
         store(&mut state.lamps_power2, index, NO_FLARE)?;
     }
-    let power2 = state.lamps_power2.get(index).copied().unwrap_or(f64::NAN);
-    let horizontal = state.lamps_x.get(index).copied().unwrap_or(f64::NAN);
-    let vertical = state.lamps_y.get(index).copied().unwrap_or(f64::NAN);
+    let power2 = state
+        .lamps_power2
+        .get(index)
+        .copied()
+        .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+    let horizontal = state
+        .lamps_x
+        .get(index)
+        .copied()
+        .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+    let vertical = state
+        .lamps_y
+        .get(index)
+        .copied()
+        .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
     let is_kept = if power2 == FLARE {
         true
     } else {

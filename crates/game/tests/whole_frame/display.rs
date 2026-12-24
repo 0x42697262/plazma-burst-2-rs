@@ -34,7 +34,8 @@ const CHARACTER_PARTS: [&str; 11] = [
 /// interpolation event, a surface link's position from
 /// [`Event::PlaceSurfaceLink`], a character's parts after its redraw, a
 /// vehicle's visibility from [`Event::VehicleVisible`], a barrel's
-/// frame from [`Event::BarrelFrame`], `LAST_ERROR`
+/// frame from [`Event::BarrelFrame`], a removed clip from
+/// [`Event::RemoveCharacterClip`] and [`Event::RemoveGunClip`], `LAST_ERROR`
 /// (`last_error`) from [`Event::LastError`] and the layers' child counts
 /// ([`count_children`]).
 pub(crate) fn apply_display(
@@ -74,6 +75,8 @@ pub(crate) fn apply_display(
             Event::BarrelFrame(barrel, frame, _) => show_barrel_frame(actual, barrel, frame),
             Event::VehicleVisible(vehicle, shown) => show_vehicle(actual, vehicle, shown),
             Event::VehicleRotation(vehicle, rotation) => turn_vehicle(actual, vehicle, rotation),
+            Event::RemoveCharacterClip(character) => mark_removed(actual, "mens", character),
+            Event::RemoveGunClip(gun) => mark_removed(actual, "guns", gun),
             Event::HideProjectileClip(bullet) => set_projectile_alpha(actual, bullet, 0.0),
             Event::Bullet(BulletEvent::HideFlare(flare)) => hide_flare(actual, flare),
             Event::PlaceCapsuleCaps(vehicle, ref caps) => place_caps(actual, vehicle, caps),
@@ -342,6 +345,32 @@ fn turn_vehicle(actual: &mut Value, vehicle: f64, rotation: f64) {
         && fields.contains_key("rotation")
     {
         fields.insert("rotation".to_owned(), hex(rotation));
+    }
+}
+
+/// `game.removeChild(mc)` of a removed corpse (frame2.js:37820) or a
+/// destroyed gun (8290): the clip is marked removed and its children go
+/// with it (game/scripts/flash.js:1037–1068), in the list and in its copies
+/// under `globalThis` and `root`.
+fn mark_removed(actual: &mut Value, list: &str, index: f64) {
+    let Some(position) = pb2_game::atom::slot(index) else {
+        return;
+    };
+    for path in [vec![list], vec!["globalThis", list], vec!["root", list]] {
+        let fields = path
+            .iter()
+            .try_fold(&mut *actual, |found, key| found.get_mut(*key))
+            .and_then(|found| found.get_mut(position))
+            .and_then(Value::as_object_mut);
+        let Some(fields) = fields else {
+            continue;
+        };
+        if fields.contains_key("isRemoved") {
+            fields.insert("isRemoved".to_owned(), Value::Bool(true));
+        }
+        if fields.contains_key("num_children") {
+            fields.insert("num_children".to_owned(), hex(0.0));
+        }
     }
 }
 

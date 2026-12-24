@@ -234,12 +234,11 @@ const FIRST_FRAME: f64 = 2.0;
 ///
 /// `undefined` until a kind's branch sets it, modeled as main's tick
 /// code reads it: NaN for the numbers `hea`, `hmax`, `attached`,
-/// `resttim`, `lastgun` (set only by `put_in_car`, 14758), the atoms,
-/// `ch_cross`, `ch_cross2`, `ch_legs`, `corners2`, `ch_t`,
-/// `rope_atoms`, the walker's state, `grabtim` and `grab_position`
-/// (`$ОI0eOО`, set by the rope's tick, 39959); `None` for each of
-/// `corners`. `b_c` is NaN for `undefined`, so `b_c_undefined`, which
-/// only a dead box sets (39540), is false. `riders` (`$TIcоAe`) is
+/// `resttim`, `lastgun` (set only by `put_in_car`, 14758), `ch_cross`,
+/// `ch_cross2`, `ch_legs`, `ch_t`, the walker's state, `grabtim` and
+/// `grab_position` (`$ОI0eOО`, set by the rope's tick, 39959); `None`
+/// for every atom id (`b_c` to `b_p3`, `corners`, `corners2` and
+/// `rope_atoms`). `riders` (`$TIcоAe`) is
 /// `undefined` for every kind but the hand holder (15509) and is
 /// modeled as empty. `debris_count`, `debris` and `debris_atoms` are the
 /// clip's (see [`create_vehicle_from_clip`]); no debris atom exists
@@ -267,21 +266,20 @@ fn new_vehicle(index: f64, kind: f64, side: f64, place: (f64, f64)) -> Vehicle {
         resttim: f64::NAN,
         lastgun: f64::NAN,
         riders: Vec::new(),
-        b_c: f64::NAN,
-        b_c_undefined: false,
-        b_c1: f64::NAN,
-        b_c2: f64::NAN,
-        b_c3: f64::NAN,
-        b_w1: f64::NAN,
-        b_w2: f64::NAN,
-        b_w1b: f64::NAN,
-        b_w2b: f64::NAN,
-        b_p1: f64::NAN,
-        b_p2: f64::NAN,
-        b_p3: f64::NAN,
+        b_c: None,
+        b_c1: None,
+        b_c2: None,
+        b_c3: None,
+        b_w1: None,
+        b_w2: None,
+        b_w1b: None,
+        b_w2b: None,
+        b_p1: None,
+        b_p2: None,
+        b_p3: None,
         corners: [None; 4],
-        corners2: [f64::NAN; 4],
-        rope_atoms: [f64::NAN; 7],
+        corners2: [None; 4],
+        rope_atoms: [None; 7],
         ch_cross: f64::NAN,
         ch_cross2: f64::NAN,
         ch_legs: [f64::NAN; 4],

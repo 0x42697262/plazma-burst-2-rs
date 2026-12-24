@@ -189,25 +189,12 @@ fn collect_differences(
             }
         }
         _ if expected == actual => {}
-        _ if is_nan(expected) && is_nan(actual) => {}
         _ => found.push(format!(
             "{path}: expected {}, actual {}",
             shorten(expected),
             shorten(actual)
         )),
     }
-}
-
-/// Whether a recorded number is NaN. A script cannot tell one NaN from
-/// another (only a typed array shows the bits): V8 keeps a NaN's bits
-/// through its arithmetic, which this crate's `f64` does not repeat, so
-/// two NaNs compare equal.
-fn is_nan(value: &Value) -> bool {
-    value
-        .as_str()
-        .filter(|text| text.len() == 16)
-        .and_then(|text| u64::from_str_radix(text, 16).ok())
-        .is_some_and(|bits| f64::from_bits(bits).is_nan())
 }
 
 /// A value as text of at most 200 characters.
