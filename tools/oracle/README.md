@@ -631,7 +631,7 @@ Results (target/input-script, December 23):
 |---|---|---|---|
 | 2026-12-23_15-52-24_c7a (v3) | 476 ticks, death | 476 of 476 | none |
 | 2026-12-23_13-43-45_c7a (v3) | 393 ticks, death | 393 of 393 | none |
-| 2026-12-23_13-42-03_c1a (v3) | 835 ticks, death | 834 of 835 | `smod`, `smod2` at tick 834 (the last sound's volumes: two death lines and a hit line in one frame; the recorded values fit no positioned sound of the frame at the frame's camera) |
+| 2026-12-23_13-42-03_c1a (v3) | 835 ticks, death | 835 of 835 | none (tick 834 differed in `smod` and `smod2` until the harness followed the local player's death shake, frame2.js:35216–35220, which moves `game` before a later character's death line is placed, `Event::ShakeView` in crates/game) |
 | 2026-12-23_18-24-15_c7a (v4) | 383 ticks, death | 383 of 383 | none |
 | 2026-12-23_11-38-31_c1a (v2) | 286 ticks, death | 286 of 286 | none |
 | 2026-12-23_11-32-39_c0a (v2) | 931 ticks, death | 931 of 931 | none |

@@ -479,6 +479,10 @@ pub enum Event {
     /// `clearMCInterpolationData` of `game`, `graphics_3d` and
     /// `graphics_3d_front` (frame2.js:35221–35223); display only.
     ClearViewInterpolation,
+    /// `game.x` and `game.y` after the death shake moved them
+    /// (frame2.js:35219–35220): the view moves there, and a sound placed
+    /// after it in the frame reads this position.
+    ShakeView(f64, f64),
     /// `LAST_ERROR` (`$Т1рcН`) set to this text; read only by the alert
     /// screen (frame18.js:1764) and error reports (frame2.js:14449–14494).
     LastError(&'static str),

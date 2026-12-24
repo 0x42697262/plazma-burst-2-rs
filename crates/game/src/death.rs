@@ -261,7 +261,7 @@ fn switch_to_teammate(
     if state.ok {
         state.darkness_visible = true;
         if !state.mp_spectator {
-            shake_view(state)?;
+            shake_view(state, events)?;
         }
         if !state.mp_mode {
             state.level_end_force = LevelEnd::Failed;
@@ -275,17 +275,19 @@ fn switch_to_teammate(
 }
 
 /// Move the view by 200 units in a random direction, a tenth of a turn
-/// wide in multiplayer; the global `xx` holds the angle.
+/// wide in multiplayer; the global `xx` holds the angle. The move is an
+/// event too ([`Event::ShakeView`]): sounds after it read the new place.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:35196–35200 and
 /// 35216–35220
-fn shake_view(state: &mut State) -> Option<()> {
+fn shake_view(state: &mut State, events: &mut Events) -> Option<()> {
     state.xx = state.random()? * PI * 2.0;
     if state.mp_mode {
         state.xx *= 0.1;
     }
     state.game_horizontal += js_sin(state.xx) * 200.0;
     state.game_vertical += js_cos(state.xx) * 200.0;
+    events.push(Event::ShakeView(state.game_horizontal, state.game_vertical));
     Some(())
 }
 
@@ -297,7 +299,7 @@ fn shake_view(state: &mut State) -> Option<()> {
 fn fail_level(state: &mut State, world: &World, events: &mut Events) -> Option<()> {
     state.darkness_visible = true;
     if !state.mp_spectator {
-        shake_view(state)?;
+        shake_view(state, events)?;
         events.push(Event::ClearViewInterpolation);
     }
     if !state.mp_mode {
