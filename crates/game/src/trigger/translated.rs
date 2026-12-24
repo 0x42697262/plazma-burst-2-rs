@@ -1,0 +1,30 @@
+//! The case labels of the runner's `switch` whose body is translated, for
+//! tools that report the translation's coverage; the test
+//! `every_untranslated_case_stops_at_its_line` (`crates/game/tests/trigger_cases.rs`)
+//! runs every label and checks this list against
+//! [`crate::trigger::exec_trigger`].
+
+/// The translated case labels, in order. A label that shares its body
+/// with another (28 and 53) is listed with it.
+const TRANSLATED_CASES: [u32; 44] = [
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 17, 18, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32,
+    33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 53, 99,
+];
+
+/// Whether [`crate::trigger::exec_trigger`] runs the body of case label
+/// `case` rather than stopping at its first line.
+#[must_use]
+pub fn is_case_translated(case: u32) -> bool {
+    TRANSLATED_CASES.contains(&case)
+}
+
+/// The line of actions.js where case label `case` first appears, where
+/// the runner stops when the case is not translated; `None` where no
+/// case has the label.
+#[must_use]
+pub fn case_first_line(case: u32) -> Option<u32> {
+    crate::trigger::case_lines::CASE_LINES
+        .iter()
+        .find(|(label, _)| *label == case)
+        .map(|(_, line)| *line)
+}

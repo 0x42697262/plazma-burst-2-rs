@@ -74,6 +74,20 @@ Players' replay-grade recordings run in the original and in crates/game with the
 
 - ✅ crates/game matches the oracle on every frame of the recordings
 
+### ⏳ Custom maps
+
+Every trigger action type runs, so any custom map plays
+
+Translated: 1219 of 6458 original lines (18.9%).
+
+| Function | Original | Lines | Translated | Status |
+|---|---|---:|---:|---|
+| `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 18.9% | ✅ checked |
+
+- ❌ Every action type the sample of custom maps uses is translated and replayed
+
+- ❌ Every action type is translated
+
 ## By file
 
 Scripts with the most translated lines first; the rest are not started.

@@ -41,8 +41,10 @@ mod settings;
 mod spawn;
 mod switches;
 mod target;
+mod translated;
 
 pub(crate) use crate::trigger::messages::dialog_say;
+pub use crate::trigger::translated::{case_first_line, is_case_translated};
 
 /// The globals an action reads and writes.
 #[derive(Debug)]
@@ -466,21 +468,11 @@ const LAST_CASE: u32 = 559;
 /// A case not translated stops at its first line; a label no case has
 /// runs the `default`.
 fn untranslated(game: &mut Game, case: u32, kind: f64) -> Result<(), Stop> {
-    if let Some(line) = first_line(case) {
+    if let Some(line) = case_first_line(case) {
         return Err(Stop::Untranslated(line));
     }
     unknown(game, kind);
     Ok(())
-}
-
-/// The first line of the case of an untranslated type: the line the
-/// runner stops at. `None` where no case has the label, so the
-/// `default` runs.
-fn first_line(case: u32) -> Option<u32> {
-    crate::trigger::case_lines::CASE_LINES
-        .iter()
-        .find(|(label, _)| *label == case)
-        .map(|(_, line)| *line)
 }
 
 /// The `default`: trace the type the first time it is seen.

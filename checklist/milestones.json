@@ -79,6 +79,23 @@
           "done": true
         }
       ]
+    },
+    {
+      "name": "Custom maps",
+      "goal": "Every trigger action type runs, so any custom map plays",
+      "functions": [
+        "actions.js:47"
+      ],
+      "manual": [
+        {
+          "what": "Every action type the sample of custom maps uses is translated and replayed",
+          "done": false
+        },
+        {
+          "what": "Every action type is translated",
+          "done": false
+        }
+      ]
     }
   ]
 }
