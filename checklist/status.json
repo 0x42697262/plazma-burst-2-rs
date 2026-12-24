@@ -484,7 +484,7 @@
   },
   "actions.js:47:0": {
     "translated": "crates/game/src/trigger/mod.rs::exec_trigger",
-    "function_checked": "replay_trigger_runner (8 samples of c41a and c40a played with no input, every global and draw bitwise: cases 0, 25, 26, 28 with the copied character's draws, 32, and 42 with dialog_say's chat lines and text); cases 7, 30, 31, 41 and 47 are pinned on hand-built triggers (trigger_runner; no capture reaches case 30: its regions in c8a, c14a, c20a, c36a, c37a and c39a need the player to walk into them); the other translated cases have no capture"
+    "function_checked": "replay_trigger_runner (8 samples of c41a and c40a played with no input, every global and draw bitwise: cases 0, 25, 26, 28 with the copied character's draws, 32, and 42 with dialog_say's chat lines and text); cases 7, 30, 31, 41 and 47 are pinned on hand-built triggers (trigger_runner; no capture reaches case 30: its regions in c8a, c14a, c20a, c36a, c37a and c39a need the player to walk into them); 5 samples of the variables test map (maps/test/variables.xml, target/custom-trigger3): cases 99 to 117, 123 to 125, 131, 132, 137, 154, 155, 180, 181, 294, 342 and 361 to 365 with every level variable bitwise; their inherited names, method targets and a jump to a missing trigger are pinned on hand-built triggers (trigger_variables); the other translated cases have no capture"
   },
   "actions.js:74:11": {
     "translated": "crates/game/src/trigger/mod.rs::Runner::push"

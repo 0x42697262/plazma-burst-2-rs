@@ -68,6 +68,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         flare) scene_run flare flare walk "$duration" ;;
         door) scene_run door door entry 40 ;;
         snow) scene_run snow snow walk "$duration" ;;
+        variables) scene_run variables variables entry 12 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

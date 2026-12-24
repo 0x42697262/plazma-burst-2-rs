@@ -1,0 +1,522 @@
+//! Actions on the level's variables `level_variables` (`$ррAН`,
+//! frame2.js:14880): set, copy and compute a variable, and compare
+//! variables to skip the next action or the rest of the trigger.
+//!
+//! A variable is a property of a plain object, named by the text of a
+//! target (`""+v`); [`crate::level_variables::read_variable`] reads an
+//! own property or `undefined`, and stops on a name the object inherits
+//! from `Object.prototype`, whose value no variable models.
+use crate::level_variables::{VariableValue, read_variable, write_variable};
+use crate::region::UseTarget;
+use crate::trigger::target::{Side, TargetValue, read};
+use crate::trigger::{Action, Game, Runner, Stop};
+use alloc::string::String;
+use pb2_js_number::{js_floor, js_round};
+
+/// The position a jump to another trigger leaves, which the runner's
+/// `$рМHо++` makes its first action.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:4459–4459
+const GO_TO_START: f64 = -1.0;
+
+/// The property name a target gives, `ToPropertyKey(v)`: its text. A
+/// method, whose source text is not kept, stops at `line`.
+fn name_of(target: &TargetValue, line: u32) -> Result<String, Stop> {
+    target.to_text().ok_or(Stop::Untranslated(line))
+}
+
+/// A target as the value a variable takes. A method stops at `line`.
+fn value_of(target: &TargetValue, line: u32) -> Result<VariableValue, Stop> {
+    match target {
+        TargetValue::Undefined => Ok(VariableValue::Undefined),
+        TargetValue::Number(number) => Ok(VariableValue::Number(*number)),
+        TargetValue::Text(text) => Ok(VariableValue::Text(text.clone())),
+        TargetValue::Method => Err(Stop::Untranslated(line)),
+    }
+}
+
+/// `level_variables[name]`, stopping at `line` on an inherited name.
+fn variable(game: &Game, name: &str, line: u32) -> Result<VariableValue, Stop> {
+    read_variable(&game.state.level_variables, name).ok_or(Stop::Untranslated(line))
+}
+
+/// `level_variables[v]` for the target `v` on `side` of the action.
+fn variable_at(game: &Game, action: Action, side: Side, line: u32) -> Result<VariableValue, Stop> {
+    let target = read(game.level, action, side, line)?;
+    let name = name_of(&target, line)?;
+    variable(game, &name, line)
+}
+
+/// `level_variables[v]` for a value `v` the runner read before the
+/// `switch` (`$ОIo1o` or `$сp0pН`).
+fn variable_of(game: &Game, target: &TargetValue, line: u32) -> Result<VariableValue, Stop> {
+    let name = name_of(target, line)?;
+    variable(game, &name, line)
+}
+
+/// `level_variables[A]=value`, A the action's first target.
+fn set_first(game: &mut Game, action: Action, value: VariableValue, line: u32) -> Result<(), Stop> {
+    let target = read(game.level, action, Side::First, line)?;
+    let name = name_of(&target, line)?;
+    write_variable(&mut game.state.level_variables, name, value);
+    Ok(())
+}
+
+/// `$рМHо=triggers[a].actions_total`: the rest of the trigger is
+/// skipped (cases 110 to 117).
+fn skip_rest(game: &Game, action: Action, runner: &mut Runner, line: u32) -> Result<(), Stop> {
+    runner.position = game
+        .level
+        .triggers
+        .get(action.trigger)
+        .ok_or(Stop::Thrown(line))?
+        .actions_total;
+    Ok(())
+}
+
+/// Case 100: variable A takes B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2273–2276
+pub(crate) fn set_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let second = read(game.level, action, Side::Second, 2274)?;
+    let value = value_of(&second, 2274)?;
+    set_first(game, action, value, 2274)
+}
+
+/// Case 101: variable A takes B where it is `undefined`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2277–2281
+pub(crate) fn set_variable_once(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let current = variable_at(game, action, Side::First, 2278)?;
+    if current == VariableValue::Undefined {
+        let second = read(game.level, action, Side::Second, 2279)?;
+        let value = value_of(&second, 2279)?;
+        set_first(game, action, value, 2279)?;
+    }
+    Ok(())
+}
+
+/// Case 102: variable A becomes `parseFloat(A)+parseFloat(B)`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2282–2285
+pub(crate) fn add_number(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let current = variable_at(game, action, Side::First, 2283)?;
+    let second = read(game.level, action, Side::Second, 2283)?;
+    let sum = current.parse_float() + second.parse_float();
+    set_first(game, action, VariableValue::Number(sum), 2283)
+}
+
+/// Case 103: variable A is multiplied by `parseFloat(B)`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2286–2289
+pub(crate) fn multiply_number(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let current = variable_at(game, action, Side::First, 2287)?;
+    let second = read(game.level, action, Side::Second, 2287)?;
+    let product = current.to_number() * second.parse_float();
+    set_first(game, action, VariableValue::Number(product), 2287)
+}
+
+/// Case 104: variable A `+=` `parseFloat` of variable B: a text A takes
+/// the number's text at its end.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2290–2293
+pub(crate) fn add_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let current = variable_at(game, action, Side::First, 2291)?;
+    let added = variable_at(game, action, Side::Second, 2291)?.parse_float();
+    let sum = current.plus_number(added);
+    set_first(game, action, sum, 2291)
+}
+
+/// Case 105: variable A is multiplied by `parseFloat` of variable B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2294–2297
+pub(crate) fn multiply_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let current = variable_at(game, action, Side::First, 2295)?;
+    let factor = variable_at(game, action, Side::Second, 2295)?.parse_float();
+    let product = current.to_number() * factor;
+    set_first(game, action, VariableValue::Number(product), 2295)
+}
+
+/// Case 106: variable A takes `Math.random()*parseFloat(B)`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2298–2301
+pub(crate) fn set_random(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let draw = game.state.random().ok_or(Stop::Untranslated(2299))?;
+    let second = read(game.level, action, Side::Second, 2299)?;
+    let value = draw * second.parse_float();
+    set_first(game, action, VariableValue::Number(value), 2299)
+}
+
+/// Case 107: variable A takes `Math.floor(Math.random()*parseFloat(B))`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2302–2305
+pub(crate) fn set_random_integer(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let draw = game.state.random().ok_or(Stop::Untranslated(2303))?;
+    let second = read(game.level, action, Side::Second, 2303)?;
+    let value = js_floor(draw * second.parse_float());
+    set_first(game, action, VariableValue::Number(value), 2303)
+}
+
+/// Case 108: variable A is rounded, `Math.round`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2306–2309
+pub(crate) fn round_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let current = variable_at(game, action, Side::First, 2307)?;
+    let value = js_round(current.to_number());
+    set_first(game, action, VariableValue::Number(value), 2307)
+}
+
+/// Case 109: variable A is rounded down, `Math.floor`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2310–2313
+pub(crate) fn floor_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let current = variable_at(game, action, Side::First, 2311)?;
+    let value = js_floor(current.to_number());
+    set_first(game, action, VariableValue::Number(value), 2311)
+}
+
+/// Case 110: the rest of the trigger runs where variable A is greater
+/// than variable B, both through `parseFloat`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2314–2322
+pub(crate) fn continue_if_greater(
+    game: &mut Game,
+    runner: &mut Runner,
+    action: Action,
+) -> Result<(), Stop> {
+    let first = variable_at(game, action, Side::First, 2315)?.parse_float();
+    let second = variable_at(game, action, Side::Second, 2315)?.parse_float();
+    if first > second {
+    } else {
+        skip_rest(game, action, runner, 2320)?;
+    }
+    Ok(())
+}
+
+/// Case 111: the rest of the trigger runs where variable A is less than
+/// variable B, both through `parseFloat`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2323–2331
+pub(crate) fn continue_if_less(
+    game: &mut Game,
+    runner: &mut Runner,
+    action: Action,
+) -> Result<(), Stop> {
+    let first = variable_at(game, action, Side::First, 2324)?.parse_float();
+    let second = variable_at(game, action, Side::Second, 2324)?.parse_float();
+    if first < second {
+    } else {
+        skip_rest(game, action, runner, 2329)?;
+    }
+    Ok(())
+}
+
+/// Case 112: the rest of the trigger runs where variable A is strictly
+/// equal to variable B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2332–2340
+pub(crate) fn continue_if_equal(
+    game: &mut Game,
+    runner: &mut Runner,
+    action: Action,
+) -> Result<(), Stop> {
+    let first = variable_at(game, action, Side::First, 2333)?;
+    let second = variable_at(game, action, Side::Second, 2333)?;
+    if first.strictly_equals(&second) {
+    } else {
+        skip_rest(game, action, runner, 2338)?;
+    }
+    Ok(())
+}
+
+/// Case 113: the rest of the trigger runs where variable A is not
+/// strictly equal to variable B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2341–2349
+#[expect(clippy::if_not_else, reason = "Keep the original test")]
+pub(crate) fn continue_if_not_equal(
+    game: &mut Game,
+    runner: &mut Runner,
+    action: Action,
+) -> Result<(), Stop> {
+    let first = variable_at(game, action, Side::First, 2342)?;
+    let second = variable_at(game, action, Side::Second, 2342)?;
+    if !first.strictly_equals(&second) {
+    } else {
+        skip_rest(game, action, runner, 2347)?;
+    }
+    Ok(())
+}
+
+/// Case 114: the rest of the trigger runs where variable A is greater
+/// than B, both through `parseFloat`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2350–2358
+pub(crate) fn continue_if_greater_than_value(
+    game: &mut Game,
+    runner: &mut Runner,
+    action: Action,
+) -> Result<(), Stop> {
+    let first = variable_at(game, action, Side::First, 2351)?.parse_float();
+    let second = read(game.level, action, Side::Second, 2351)?.parse_float();
+    if first > second {
+    } else {
+        skip_rest(game, action, runner, 2356)?;
+    }
+    Ok(())
+}
+
+/// Case 115: the rest of the trigger runs where variable A is less than
+/// B, both through `parseFloat`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2359–2367
+pub(crate) fn continue_if_less_than_value(
+    game: &mut Game,
+    runner: &mut Runner,
+    action: Action,
+) -> Result<(), Stop> {
+    let first = variable_at(game, action, Side::First, 2360)?.parse_float();
+    let second = read(game.level, action, Side::Second, 2360)?.parse_float();
+    if first < second {
+    } else {
+        skip_rest(game, action, runner, 2365)?;
+    }
+    Ok(())
+}
+
+/// Case 116: the rest of the trigger runs where variable A is strictly
+/// equal to B: a number variable never equals a text target.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2368–2376
+pub(crate) fn continue_if_equal_to_value(
+    game: &mut Game,
+    runner: &mut Runner,
+    action: Action,
+) -> Result<(), Stop> {
+    let first = variable_at(game, action, Side::First, 2369)?;
+    let target = read(game.level, action, Side::Second, 2369)?;
+    let second = value_of(&target, 2369)?;
+    if first.strictly_equals(&second) {
+    } else {
+        skip_rest(game, action, runner, 2374)?;
+    }
+    Ok(())
+}
+
+/// Case 117: the rest of the trigger runs where variable A is not
+/// strictly equal to B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2377–2385
+#[expect(clippy::if_not_else, reason = "Keep the original test")]
+pub(crate) fn continue_if_not_equal_to_value(
+    game: &mut Game,
+    runner: &mut Runner,
+    action: Action,
+) -> Result<(), Stop> {
+    let first = variable_at(game, action, Side::First, 2378)?;
+    let target = read(game.level, action, Side::Second, 2378)?;
+    let second = value_of(&target, 2378)?;
+    if !first.strictly_equals(&second) {
+    } else {
+        skip_rest(game, action, runner, 2383)?;
+    }
+    Ok(())
+}
+
+/// Case 123: the next action is skipped unless the text of variable A,
+/// `""+v`, equals the text of B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2411–2422
+pub(crate) fn skip_unless_text_equals(
+    game: &mut Game,
+    runner: &mut Runner,
+    action: Action,
+) -> Result<(), Stop> {
+    let first = variable_at(game, action, Side::First, 2415)?.to_text();
+    let target = read(game.level, action, Side::Second, 2415)?;
+    let second = target.to_text().ok_or(Stop::Untranslated(2415))?;
+    if first == second {
+    } else {
+        runner.position += 1.0;
+    }
+    Ok(())
+}
+
+/// Case 124: variable A becomes `parseFloat(A)%parseFloat(B)`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2423–2426
+pub(crate) fn remainder_number(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let current = variable_at(game, action, Side::First, 2424)?;
+    let second = read(game.level, action, Side::Second, 2424)?;
+    let remainder = current.parse_float() % second.parse_float();
+    set_first(game, action, VariableValue::Number(remainder), 2424)
+}
+
+/// Case 125: variable A takes the value of variable B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2427–2430
+pub(crate) fn copy_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let value = variable_at(game, action, Side::Second, 2428)?;
+    set_first(game, action, value, 2428)
+}
+
+/// Case 361: the next action is skipped where the texts of variables A
+/// and B, `String(v)`, are equal. A and B are the values the runner read
+/// before the `switch`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4453–4456
+pub(crate) fn skip_if_texts_equal(
+    game: &mut Game,
+    runner: &mut Runner,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let first = variable_of(game, &targets.0, 4454)?.to_text();
+    let second = variable_of(game, &targets.1, 4454)?.to_text();
+    if first == second {
+        runner.position += 1.0;
+    }
+    Ok(())
+}
+
+/// Case 362: the runner goes on with the trigger variable A names, from
+/// its first action, in place of this one: `a=Math.floor(v)`,
+/// `$рМHо=-1`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4457–4460
+pub(crate) fn go_to_trigger_in_variable(
+    game: &mut Game,
+    runner: &mut Runner,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let value = variable_of(game, &targets.0, 4458)?;
+    runner.trigger = UseTarget::Index(js_floor(value.to_number()));
+    runner.position = GO_TO_START;
+    Ok(())
+}
+
+/// Case 363: the runner goes on with trigger A, from its first action,
+/// in place of this one.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4461–4464
+pub(crate) fn go_to_trigger(runner: &mut Runner, targets: &(TargetValue, TargetValue)) {
+    runner.trigger = UseTarget::Index(js_floor(targets.0.to_number()));
+    runner.position = GO_TO_START;
+}
+
+/// Case 364: the next action is skipped where variable A is greater than
+/// variable B, both through the runner's `Number`, which is `parseFloat`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4465–4468
+pub(crate) fn skip_if_greater(
+    game: &mut Game,
+    runner: &mut Runner,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let first = variable_of(game, &targets.0, 4466)?.parse_float();
+    let second = variable_of(game, &targets.1, 4466)?.parse_float();
+    if first > second {
+        runner.position += 1.0;
+    }
+    Ok(())
+}
+
+/// Case 365: the next action is skipped where variable A is less than
+/// variable B, both through the runner's `Number`, which is `parseFloat`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4469–4472
+pub(crate) fn skip_if_less(
+    game: &mut Game,
+    runner: &mut Runner,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let first = variable_of(game, &targets.0, 4470)?.parse_float();
+    let second = variable_of(game, &targets.1, 4470)?.parse_float();
+    if first < second {
+        runner.position += 1.0;
+    }
+    Ok(())
+}
+
+/// Case 131: variable A is divided by `parseFloat(B)`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2481–2483
+pub(crate) fn divide_number(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let current = variable_at(game, action, Side::First, 2482)?;
+    let second = read(game.level, action, Side::Second, 2482)?;
+    let quotient = current.to_number() / second.parse_float();
+    set_first(game, action, VariableValue::Number(quotient), 2482)
+}
+
+/// Case 132: variable A is divided by `parseFloat` of variable B.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2484–2486
+pub(crate) fn divide_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let current = variable_at(game, action, Side::First, 2485)?;
+    let divisor = variable_at(game, action, Side::Second, 2485)?.parse_float();
+    let quotient = current.to_number() / divisor;
+    set_first(game, action, VariableValue::Number(quotient), 2485)
+}
+
+/// Case 137: variable A takes `mp_myid`, the local character's slot.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2499–2501
+pub(crate) fn set_my_id(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let value = VariableValue::Number(game.state.mp_myid);
+    set_first(game, action, value, 2500)
+}
+
+/// Case 154: variable A changes its sign, `-v`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2604–2607
+pub(crate) fn negate_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let current = variable_at(game, action, Side::First, 2606)?;
+    let value = VariableValue::Number(-current.to_number());
+    set_first(game, action, value, 2606)
+}
+
+/// Case 155: variable A takes `gspeed`, the game speed of this tick.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2609–2611
+pub(crate) fn set_game_speed(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let value = VariableValue::Number(game.state.gspeed);
+    set_first(game, action, value, 2610)
+}
+
+/// Case 180: variable A takes `trigger_player_initiator`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2886–2888
+pub(crate) fn set_initiator(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let value = VariableValue::Number(game.state.trigger_player_initiator);
+    set_first(game, action, value, 2887)
+}
+
+/// Case 181: variable A takes `trigger_player_killer`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2890–2892
+pub(crate) fn set_killer(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let value = VariableValue::Number(game.state.trigger_player_killer);
+    set_first(game, action, value, 2891)
+}
+
+/// Case 294: variable A takes the variable that variable B names.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3854–3858
+pub(crate) fn copy_named_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let name = variable_at(game, action, Side::Second, 3856)?.to_text();
+    let value = variable(game, &name, 3856)?;
+    set_first(game, action, value, 3856)
+}
+
+/// Case 342: the variable that variable A names takes variable B. A and
+/// B are the values the runner read before the `switch`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4299–4301
+pub(crate) fn set_named_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let name = variable_of(game, &targets.0, 4300)?.to_text();
+    let value = variable_of(game, &targets.1, 4300)?;
+    write_variable(&mut game.state.level_variables, name, value);
+    Ok(())
+}

@@ -114,3 +114,24 @@ reaches it. The blocks after it (36015–37835) are sampled into
 Capture both snapshot scopes into new directories with
 `PB2_PLAYER_SCENES="bot death gun pool barrel" sh tools/oracle/player-capture.sh "$PWD/target/scenes-player"`
 and the same with `PB2_SCOPE=physics` into `target/scenes-physics`.
+
+## Trigger actions
+
+These maps run trigger actions custom maps use (milestone "Custom maps",
+[checklist/action_usage.md](../../checklist/action_usage.md)): timers call
+triggers on the first ticks, with no input. The loader reads `trigger` and
+`timer` elements (frame2.js:11265–11322); the observer checks their
+counters, triggerstotal and timerstotal, as `parsed.extra`. Each map is
+sampled with the trigger runner's scope (actions.js:47, `PB2_SCOPE=trigger`),
+which reads every own key of the level's variables (physics-scope.ts
+`ownKeysOf`), for `replay_trigger_runner`.
+
+| Map | Sequence | Elements | Reaches (actions.js) |
+|---|---|---|---|
+| variables | entry, 12 ticks | Corridor, player at (0,-80); trigger 1 of 50 actions on the variables `v_*`, which calls triggers 2 to 13 (one test and one set each) and jumps to trigger 14 (case 363), which jumps to trigger 15 through a variable (case 362); timer 1 calls trigger 1 on the load tick and the four ticks after (`delay` 0, `maxcalls` 5); timer 2 calls trigger 16 once, three ticks in, which sets a new variable once (case 101) and runs the true branches of cases 115 and 116 | Cases 100 to 117, 123 to 125, 131, 132, 137, 154, 155, 180, 181, 294, 342 and 361 to 365: texts, numbers, `undefined` and NaN, text concatenation by `+=` (case 104), the skip of the next action and of the rest of a trigger |
+
+The timer's first call runs on the tick the level loads, before the first
+sample. Capture with
+`PB2_SCOPE=trigger PB2_PLAYER_SCENES=variables sh tools/oracle/player-capture.sh "$PWD/target/custom-trigger3" 20 full`
+(about two minutes); `target/custom-trigger1` was sampled before the scope
+read the variables' keys, `target/custom-trigger2` before timer 2.

@@ -82,6 +82,14 @@ function guardedKey(key: string) {
   return `(typeof ${key} === "undefined" ? undefined : ${key})`;
 }
 
+/**
+ * Every own key of the object a global names, spread into a sample's key
+ * list: the keys of the level's variables come from the map, not the code.
+ */
+function ownKeys(name: string) {
+  return `...(typeof ${name} === "object" && ${name} !== null ? Object.keys(${name}) : [])`;
+}
+
 /** The URL pattern of a game script for a breakpoint. */
 function scriptPattern(file: string) {
   return "/scripts/" + file.replace(".", "[.]");
@@ -239,7 +247,8 @@ export async function watchFunctions(session: CDPSession, output: string, option
     if (current?.plan !== plan) throw Error("Missing entry at " + plan.line);
     if (finished) pending.delete(depth);
     if (current.slot === undefined || (!entry && !finished)) return;
-    const keys = [...plan.properties.map(key => JSON.stringify(key)), ...plan.computed.map(guardedKey)];
+    const keys = [...plan.properties.map(key => JSON.stringify(key)), ...plan.computed.map(guardedKey),
+      ...(plan.ownKeysOf ?? []).map(ownKeys)];
     const globals = plan.globals.map(name => accessorGlobals[name] ??
       `(() => { if (typeof ${name} === "undefined") return undefined; return ${name}; })()`);
     const result = await session.send("Debugger.evaluateOnCallFrame", {

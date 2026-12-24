@@ -42,6 +42,7 @@ mod spawn;
 mod switches;
 mod target;
 mod translated;
+mod variables;
 
 pub(crate) use crate::trigger::messages::dialog_say;
 pub use crate::trigger::translated::{case_first_line, is_case_translated};
@@ -355,7 +356,7 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
             )));
         }
         let started = profile_clock(game.state, 133)?;
-        run_action(game, runner, action, kind)?;
+        run_action(game, runner, action, kind, &targets)?;
         let entry = runner.stack.get_mut(top).ok_or(Stop::Thrown(6459))?;
         entry.trigger = runner.trigger.clone();
         entry.position = runner.position;
@@ -393,11 +394,23 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::pushers`]); 9, 41, 42, 43
 /// ([`crate::trigger::messages`]); 28, 53 ([`crate::trigger::spawn`]);
 /// 7, 47 ([`crate::trigger::level_end`]); 30, 31
-/// ([`crate::trigger::region_teleport`]);
+/// ([`crate::trigger::region_teleport`]); 100 to 117, 123 to 125, 131,
+/// 132, 137, 154, 155, 180, 181, 294, 342 and 361 to 365
+/// ([`crate::trigger::variables`]);
 /// 8, 17, the conversions alone.
 ///
+/// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
+/// two targets as they were before the `switch` (actions.js:126–127),
+/// which the later cases read.
+///
 /// Original: `$pАTIТ`, game/scripts/actions.js:137–138 and 6450–6456
-fn run_action(game: &mut Game, runner: &mut Runner, action: Action, kind: f64) -> Result<(), Stop> {
+fn run_action(
+    game: &mut Game,
+    runner: &mut Runner,
+    action: Action,
+    kind: f64,
+    targets: &(target::TargetValue, target::TargetValue),
+) -> Result<(), Stop> {
     let Some(case) = case_number(kind) else {
         unknown(game, kind);
         return Ok(());
@@ -445,6 +458,44 @@ fn run_action(game: &mut Game, runner: &mut Runner, action: Action, kind: f64) -
         47 => level_end::beat_game(game),
         48 => characters::scale_health(game, action),
         99 => switches::call_trigger(game, runner, action),
+        100 => variables::set_variable(game, action),
+        101 => variables::set_variable_once(game, action),
+        102 => variables::add_number(game, action),
+        103 => variables::multiply_number(game, action),
+        104 => variables::add_variable(game, action),
+        105 => variables::multiply_variable(game, action),
+        106 => variables::set_random(game, action),
+        107 => variables::set_random_integer(game, action),
+        108 => variables::round_variable(game, action),
+        109 => variables::floor_variable(game, action),
+        110 => variables::continue_if_greater(game, runner, action),
+        111 => variables::continue_if_less(game, runner, action),
+        112 => variables::continue_if_equal(game, runner, action),
+        113 => variables::continue_if_not_equal(game, runner, action),
+        114 => variables::continue_if_greater_than_value(game, runner, action),
+        115 => variables::continue_if_less_than_value(game, runner, action),
+        116 => variables::continue_if_equal_to_value(game, runner, action),
+        117 => variables::continue_if_not_equal_to_value(game, runner, action),
+        123 => variables::skip_unless_text_equals(game, runner, action),
+        124 => variables::remainder_number(game, action),
+        125 => variables::copy_variable(game, action),
+        131 => variables::divide_number(game, action),
+        132 => variables::divide_variable(game, action),
+        137 => variables::set_my_id(game, action),
+        154 => variables::negate_variable(game, action),
+        155 => variables::set_game_speed(game, action),
+        180 => variables::set_initiator(game, action),
+        181 => variables::set_killer(game, action),
+        294 => variables::copy_named_variable(game, action),
+        342 => variables::set_named_variable(game, targets),
+        361 => variables::skip_if_texts_equal(game, runner, targets),
+        362 => variables::go_to_trigger_in_variable(game, runner, targets),
+        363 => {
+            variables::go_to_trigger(runner, targets);
+            Ok(())
+        }
+        364 => variables::skip_if_greater(game, runner, targets),
+        365 => variables::skip_if_less(game, runner, targets),
         _ => untranslated(game, case, kind),
     }
 }

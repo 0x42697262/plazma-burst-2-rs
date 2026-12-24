@@ -237,6 +237,9 @@ const scopes = {
       "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
         ...debrisProperties, "atoms"],
     },
+    // The level's variables `$ррAН` (frame2.js:10572, 14880) are named by
+    // the map: every own key is read (function-samples.ts `ownKeys`).
+    ownKeysOf: ["$ррAН"],
     follows: [],
     blocks: [],
   },
@@ -404,7 +407,7 @@ export function scopeName() {
 export function physicsScope() {
   const { roots: lines, follows, blocks, rootCallees = {}, extraProperties = {}, closureRoots = [],
     displaySkipped = [], limit = Infinity, extraGlobals = {}, scripts = [],
-    propertiesOf = {} } = scopes[scopeName()];
+    propertiesOf = {}, ownKeysOf = [] } = scopes[scopeName()];
   const roots = new Set(lines);
   const files = ["frame2.js", ...scripts];
   const inventory = new Map();
@@ -533,7 +536,7 @@ export function physicsScope() {
       file: row.file, key,
       entry: statements[0]?.loc.start, last: statements.at(-1)?.loc.start,
       computed: found.computed, returns: found.returns, properties: found.properties,
-      globals: found.globals, displaySkipped, limit,
+      globals: found.globals, displaySkipped, limit, ownKeysOf,
     });
   }
   const byLine = new Map([...declarations.values()].filter(found => found.file === "frame2.js")

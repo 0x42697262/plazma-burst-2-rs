@@ -50,6 +50,7 @@ export const maps = [
   "door",
   "snow",
   "grenade",
+  "variables",
 ];
 
 /**
@@ -63,6 +64,8 @@ export const maps = [
  * region are counted by doorstotal and regionstotal, declared at 4710 and
  * 4707 (frame2.js:11122–11264). An `inf` element is a map setting
  * (11949–12199), such as the `snow` mark (12051–12054); it has no counter.
+ * A trigger and a timer are counted by triggerstotal and timerstotal,
+ * declared at 4708 and 4709 (11265–11322).
  */
 const counters = {
   enemy: "$eсАeA",
@@ -73,6 +76,8 @@ const counters = {
   lamp: "$IАccH",
   door: "$сMelН",
   region: "$pТОHH",
+  trigger: "$орeМo",
+  timer: "$p0lIе",
 };
 const elements = ["box", "player", "inf", ...Object.keys(counters)];
 

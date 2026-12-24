@@ -668,7 +668,9 @@ const triggerRunner = line === "actions.js:47";
 // (PB2_CAMPAIGN_PLAY=1): c2a and c1a, 24 ticks each, in target/campaign-whole2.
 // target/campaign-whole stopped when Chrome closed while sampling c41a.
 const campaignWholeRoots = ["target/campaign-whole2"];
-const triggerRoots = ["target/campaign-trigger4"];
+// The custom-map test maps (maps/test/README.md, "Trigger actions"),
+// sampled with PB2_SCOPE=trigger into target/custom-trigger<n>.
+const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";
