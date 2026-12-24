@@ -85,9 +85,9 @@ pub enum NameColor {
     Empty,
 }
 
-/// `getTimer()` for the explosion of a destroyed vehicle; `None` while
-/// the caller has no clock to give.
-pub type Clock<'call> = dyn FnMut() -> Option<f64> + 'call;
+/// `getTimer()`, which the explosion of a destroyed vehicle and its
+/// callees read where the original reads it.
+pub type Clock<'call> = dyn Fn() -> f64 + 'call;
 
 /// Where a vehicle's gun points from its anchor atom: along the driver's
 /// aim or against the vehicle's own heading.

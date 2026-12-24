@@ -52,10 +52,9 @@ fn atoms(count: usize) -> Atoms {
     }
 }
 
-/// A clock for the explosions that has no time to give, as the vehicle
-/// loop has none.
-fn no_clock() -> Option<f64> {
-    None
+/// The clock the explosions read: these vehicles run no explosion.
+fn no_clock() -> f64 {
+    0.0
 }
 
 /// A driver at player 0 with its leg, body and toe atoms.
@@ -125,7 +124,7 @@ fn a_driverless_car_takes_a_gun_in_reach_and_places_its_clips() {
             &mut events,
             &mut locals,
             0.0,
-            &mut no_clock,
+            &no_clock,
         ),
         Some(())
     );
@@ -192,7 +191,7 @@ fn a_driven_car_pushes_its_wheel_on_the_ground() {
             &mut events,
             &mut locals,
             0.0,
-            &mut no_clock,
+            &no_clock,
         ),
         Some(())
     );
@@ -241,7 +240,7 @@ fn a_wrecked_car_stops_at_the_explosion_without_a_clock() {
         &mut events,
         &mut locals,
         0.0,
-        &mut no_clock,
+        &no_clock,
     );
     assert_eq!(result, None);
     assert!(world.vehicles[0].dead);
@@ -295,7 +294,7 @@ fn a_driven_walker_at_rest_settles_its_stride() {
             &mut events,
             &mut locals,
             0.0,
-            &mut no_clock,
+            &no_clock,
         ),
         Some(())
     );
@@ -566,7 +565,7 @@ fn a_human_drone_hovers_and_carries_its_driver() {
             &mut events,
             &mut locals,
             0.0,
-            &mut no_clock,
+            &no_clock,
         ),
         Some(())
     );

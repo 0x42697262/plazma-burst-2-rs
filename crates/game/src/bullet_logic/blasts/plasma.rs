@@ -80,7 +80,7 @@ pub(crate) fn explode_plasma(
     world: &mut World,
     events: &mut Events,
     pass: &Pass,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (big_bfg, _, _) = BFG_FRAMES;
     if !projectile(world, pass.index)?.visible {
@@ -159,7 +159,7 @@ pub(crate) fn explode_plasma(
                     by,
                     ExplosionShake::Shake,
                     source,
-                    clock(),
+                    clock,
                 )?;
                 state.expl_hurt_full = false;
             }
@@ -176,7 +176,7 @@ fn plasma_blast(
     events: &mut Events,
     pass: &Pass,
     center: (f64, f64),
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let ball = projectile(world, pass.index)?;
     let (size, power, damage) = PLASMA_BLAST;
@@ -195,7 +195,7 @@ fn plasma_blast(
         by,
         ExplosionShake::Shake,
         source,
-        clock(),
+        clock,
     )
 }
 

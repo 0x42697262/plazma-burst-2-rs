@@ -225,14 +225,13 @@ fn run_kind(
     index: f64,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
-    let mut timer = || Some(clock());
+    let shared = core::cell::RefCell::new(clock);
+    let timer = || (shared.borrow_mut())();
     if vehicle(world, index)?.typ == 0.0 {
-        crate::vehicle_kinds::car::update_car(state, world, events, locals, index, &mut timer)?;
+        crate::vehicle_kinds::car::update_car(state, world, events, locals, index, &timer)?;
     }
     if vehicle(world, index)?.typ == 1.0 {
-        crate::vehicle_kinds::walker::update_walker(
-            state, world, events, locals, index, &mut timer,
-        )?;
+        crate::vehicle_kinds::walker::update_walker(state, world, events, locals, index, &timer)?;
     }
     let kind = vehicle(world, index)?.typ;
     if kind == 2.0 {
@@ -240,7 +239,7 @@ fn run_kind(
     } else if kind == 3.0 {
         crate::vehicle_kinds::gun_box::update_gun_box(state, world, events, locals, index)?;
     } else if kind == 4.0 || kind == 7.0 {
-        crate::vehicle_kinds::drone::update_drone(state, world, events, locals, index, &mut timer)?;
+        crate::vehicle_kinds::drone::update_drone(state, world, events, locals, index, &timer)?;
     } else if kind == 5.0 {
         crate::vehicle_kinds::rope::update_rope(state, world, events, locals, index)?;
     } else if kind == LEDGE {

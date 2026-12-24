@@ -185,8 +185,9 @@ fn atom_mut(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
 }
 
 /// Update every player in slot order. `None` where the original would
-/// throw on a missing object. `date_now` is the value of `getTimer()`,
-/// which is `Date.now()` (flash.js:3625); `tick_time` is the function's
+/// throw on a missing object. `clock` is `getTimer()`, which is
+/// `Date.now()` (flash.js:3625), read where the original reads it;
+/// `tick_time` is the function's
 /// argument `$оIeHeТ`, the `Date.now()` its caller took at the start of
 /// the frame (frame2.js:38302) and passes on (38489), which only the
 /// character redraw reads (37495). `None` also where the trigger runner
@@ -203,20 +204,11 @@ pub fn player_logic(
     clock: &dyn Fn() -> f64,
     tick_time: f64,
 ) -> Option<()> {
-    let date_now = clock();
     let mut frame = Frame::new();
     frame.player_index = 0.0;
     while frame.player_index < state.playerstotal {
         if player(world, frame.player_index)?.io {
-            update_player(
-                state,
-                world,
-                level,
-                events,
-                clock,
-                &mut frame,
-                (date_now, tick_time),
-            )?;
+            update_player(state, world, level, events, clock, &mut frame, tick_time)?;
         }
         frame.player_index += 1.0;
     }
@@ -233,11 +225,11 @@ fn update_player(
     events: &mut Events,
     clock: &dyn Fn() -> f64,
     frame: &mut Frame,
-    clocks: (f64, f64),
+    tick_time: f64,
 ) -> Option<()> {
     regenerate(state, world, events, frame)?;
     if is_in_view(state, world, frame)? {
-        update_visible_player(state, world, level, events, clock, frame, clocks)
+        update_visible_player(state, world, level, events, clock, frame, tick_time)
     } else {
         hide_player(world, frame)
     }
@@ -391,7 +383,7 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
 
 /// Visible branch: activation, network correction, regions and
 /// controls, death, fire, surroundings, the living branch and the
-/// appearance. `clocks` holds `getTimer()` and `PlayerLogic`'s argument.
+/// appearance. `tick_time` is `PlayerLogic`'s argument.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
@@ -402,9 +394,8 @@ fn update_visible_player(
     events: &mut Events,
     clock: &dyn Fn() -> f64,
     frame: &mut Frame,
-    clocks: (f64, f64),
+    tick_time: f64,
 ) -> Option<()> {
-    let (date_now, tick_time) = clocks;
     activate(state, world, events, frame)?;
     if state.mp_gamestate != MATCH_STATE_ONE || !player(world, frame.player_index)?.dead {
         correct_network_position(state, world, events, frame)?;
@@ -416,7 +407,7 @@ fn update_visible_player(
         use_regions(state, world, level, events, clock, frame)?;
         if frame.player_index == state.mp_myid && !state.mp_half_bot {
             if !state.mp_spectator {
-                control_local_player(state, world, events)?;
+                control_local_player(state, world, events, clock)?;
             }
         } else {
             control_bot(
@@ -426,45 +417,30 @@ fn update_visible_player(
                 frame.player_index,
                 &mut frame.was_firing,
                 &mut frame.center,
+                clock,
             )?;
         }
     }
     if state.mp_mode {
         verify_atoms(state, world, CHECKPOINT_CONTROLLED)?;
     }
-    update_death(
-        state,
-        world,
-        level,
-        events,
-        clock,
-        frame.player_index,
-        date_now,
-    )?;
+    update_death(state, world, level, events, clock, frame.player_index)?;
     if state.mp_mode {
         verify_atoms(state, world, CHECKPOINT_AFTER_DEATH)?;
     }
-    if prepare_shot(state, world, events, frame.player_index, date_now)? {
-        update_fire(
-            state,
-            world,
-            level,
-            events,
-            clock,
-            frame.player_index,
-            date_now,
-        )?;
+    if prepare_shot(state, world, events, frame.player_index, clock)? {
+        update_fire(state, world, level, events, clock, frame.player_index)?;
     }
     update_surroundings(
         state,
         world,
         events,
         frame.player_index,
-        date_now,
+        clock,
         &mut frame.center,
     )?;
     if character(state, world)?.hea > 0.0 {
-        update_living_player(state, world, events, frame, date_now)?;
+        update_living_player(state, world, events, frame, clock)?;
     }
     update_appearance(
         state,
@@ -485,15 +461,15 @@ fn update_living_player(
     world: &mut World,
     events: &mut Events,
     frame: &mut Frame,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
-    update_motion(state, world, events, date_now, &mut frame.center)?;
+    update_motion(state, world, events, clock, &mut frame.center)?;
     update_water_and_aim(
         state,
         world,
         events,
         frame.player_index,
-        date_now,
+        clock,
         &mut frame.water_friction,
     )?;
     update_standing(state, world, events, frame.player_index, &mut frame.center)?;
@@ -502,7 +478,7 @@ fn update_living_player(
         world,
         events,
         frame.player_index,
-        date_now,
+        clock,
         frame.water_friction,
         &mut frame.effect_index,
     )?;
@@ -513,6 +489,7 @@ fn update_living_player(
         frame.player_index,
         frame.water_friction,
         &mut frame.center,
+        clock,
     )?;
     update_stability(state, world, frame.player_index)
 }
@@ -530,7 +507,12 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
     clippy::collapsible_else_if,
     reason = "Keep the original exact comparisons and nested tests"
 )]
-fn control_local_player(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
+fn control_local_player(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
     let is_playing = state.mp_gamestate != MATCH_STATE_TWO;
     let mover = world.mens.get_mut(state.mc.character()?)?;
     if is_playing {
@@ -568,9 +550,9 @@ fn control_local_player(state: &mut State, world: &mut World, events: &mut Event
     }
     let is_scan_due = mover.act_fire || state.mp_mode || state.random()? > HUNT_SCAN_CHANCE;
     if is_scan_due {
-        find_hunted_enemy(state, world, events)?;
+        find_hunted_enemy(state, world, events, clock)?;
     }
-    keep_hunted_enemy(state, world, events)
+    keep_hunted_enemy(state, world, events, clock)
 }
 
 /// Hunt the first living, active enemy within 150 units of the aim point,
@@ -584,7 +566,12 @@ fn control_local_player(state: &mut State, world: &mut World, events: &mut Event
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
 )]
-fn find_hunted_enemy(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
+fn find_hunted_enemy(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
     state.i2 = 0.0;
     while state.i2 < state.playerstotal {
         let other = player(world, state.i2)?;
@@ -603,7 +590,7 @@ fn find_hunted_enemy(state: &mut State, world: &mut World, events: &mut Events) 
                             if mover.hunt != state.i2 {
                                 let index = state.mc.character()?;
                                 character_mut(state, world)?.hunt = -1.0;
-                                alerted(state, world, events, index)?;
+                                alerted(state, world, events, index, clock)?;
                                 character_mut(state, world)?.hunt = state.i2;
                             }
                             state.i2 = state.playerstotal;
@@ -622,7 +609,12 @@ fn find_hunted_enemy(state: &mut State, world: &mut World, events: &mut Events) 
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:33921–33945
 #[expect(clippy::float_cmp, reason = "The original compares the index exactly")]
-fn keep_hunted_enemy(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
+fn keep_hunted_enemy(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
     let hunt = character(state, world)?.hunt;
     if hunt != -1.0 {
         if hunt >= 0.0 && hunt < state.playerstotal {
@@ -630,7 +622,7 @@ fn keep_hunted_enemy(state: &mut State, world: &mut World, events: &mut Events) 
             if hunted.io {
                 if hunted.dead {
                     let index = state.mc.character()?;
-                    make_happy(state, world, events, index)?;
+                    make_happy(state, world, events, index, clock)?;
                     character_mut(state, world)?.hunt = -1.0;
                 } else {
                     let mover = character(state, world)?;

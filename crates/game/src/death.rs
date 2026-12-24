@@ -59,7 +59,7 @@ fn player(world: &World, index: f64) -> Option<&Player> {
 }
 
 /// Kill `mc` (player `index`) when its confirmed health ran out and it is
-/// not dead yet. `date_now` is `getTimer()`. `None` where the original
+/// not dead yet. `clock` is `getTimer()`. `None` where the original
 /// throws, and where the trigger runner [`crate::trigger::exec_trigger`]
 /// stops in the death trigger `ondeath` (frame2.js:35405).
 ///
@@ -72,12 +72,11 @@ pub fn update_death(
     events: &mut Events,
     clock: &dyn Fn() -> f64,
     index: f64,
-    date_now: f64,
 ) -> Option<()> {
     let mover = character(state, world)?;
     if mover.real_hea <= 0.0 {
         if !mover.dead {
-            die(state, world, level, events, clock, index, date_now)?;
+            die(state, world, level, events, clock, index)?;
         }
     }
     Some(())
@@ -95,11 +94,10 @@ fn die(
     events: &mut Events,
     clock: &dyn Fn() -> f64,
     index: f64,
-    date_now: f64,
 ) -> Option<()> {
     let mover = character(state, world)?;
     if mover.hmax > 0.0 && (!state.mp_mode || !state.spawn) {
-        say_death_line(state, world, events, index)?;
+        say_death_line(state, world, events, index, clock)?;
     }
     if index == state.mp_myid {
         if state.casual_mode {
@@ -111,7 +109,7 @@ fn die(
     cap_limb_health(character_mut(state, world)?);
     if state.mp_mode && state.mp_myid == index && !state.mp_spectator {
         if !state.spawn {
-            report_death(state, world, events, index, date_now)?;
+            report_death(state, world, events, index, clock)?;
         } else {
             character_mut(state, world)?.alpha = 0.0;
             state.spawn = false;
@@ -145,6 +143,7 @@ fn say_death_line(
     world: &mut World,
     events: &mut Events,
     index: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let mover = character(state, world)?;
     if mover.voice_death_lines > 0.0 {
@@ -154,7 +153,7 @@ fn say_death_line(
         } else {
             let line = js_floor(state.random()? * mover.voice_death_lines);
             let at = (mover.position_horizontal, mover.position_vertical);
-            events.push(Event::SayAlways(index, VoiceList::Death, line, at));
+            events.push(Event::SayAlways(index, VoiceList::Death, line, at, clock()));
             if state.april_2025 {
                 if index == state.mp_myid {
                     throw_april_grenades(state, world, events)?;
@@ -351,14 +350,14 @@ fn report_death(
     world: &mut World,
     events: &mut Events,
     index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     if state.mp_enc_deaths >= 0.0 {
         state.mp_enc_deaths += 1.0;
     }
     state.mp_gbd = character(state, world)?.curwea;
     let mover = character_mut(state, world)?;
-    if date_now - mover.whenlastshot > KILL_CREDIT_TIME {
+    if clock() - mover.whenlastshot > KILL_CREDIT_TIME {
         mover.lastshotby = -1.0;
     }
     state.mp_kills_in_a_row = 0.0;

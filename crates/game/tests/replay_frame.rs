@@ -1880,6 +1880,7 @@ fn replay_barrels() -> ReplayResult<()> {
             &mut replayed.events,
             &mut replayed.locals,
             time,
+            &|| time,
         )
     })?;
     assert!(count > 0, "no samples");

@@ -87,6 +87,7 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     let expected = object(field(field(sample, "output")?, "globals")?)?;
     let mut game = Game::default();
     whole_frame::load(&mut game, input)?;
+    whole_frame::hud::load_trail(&mut game.state, input)?;
     let draws = field(sample, "draws")?;
     if draws.is_null() {
         return Ok(Outcome::Skipped("no trace"));
@@ -98,7 +99,7 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
         .map(number)
         .collect::<ReplayResult<_>>()?;
     let clock_value = number(field(sample, "clock")?)?;
-    let mut clock = || clock_value;
+    let mut clock = RecordedClock::from_sample(sample, clock_value)?;
     let stage_mouse = (
         input.get("mouseX").map(number).transpose()?.unwrap_or(0.0),
         input.get("mouseY").map(number).transpose()?.unwrap_or(0.0),
@@ -110,7 +111,7 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
         &mut game.level,
         &mut events,
         FrameInput { stage_mouse },
-        &mut clock,
+        &mut || clock.read(),
     );
     if finished.is_none() {
         let mut again = Game::default();
@@ -139,7 +140,8 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     let wanted = Value::Object(wanted);
     let mut actual = Value::Object(whole_frame::dump(&mut game, input, expected, &events)?);
     whole_frame::display::apply_display(&events, input, &mut actual, &wanted);
-    whole_frame::sound::apply_sounds(&events, input, &mut actual, &wanted, clock_value)?;
+    whole_frame::hud::apply_trail(&game.state, &mut actual);
+    whole_frame::sound::apply_sounds(&events, input, &mut actual, &wanted)?;
     whole_frame::mix::apply_loop_sounds(&events, input, &mut actual, &wanted)?;
     whole_frame::subjects::apply_subjects(&game.state, &mut actual);
     whole_frame::riders::apply_riders(&game.world, &mut actual);
@@ -147,10 +149,66 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     if left > 0 {
         found.push(format!("{left} draws left"));
     }
+    if let Some(difference) = clock.difference() {
+        found.push(difference);
+    }
     if found.is_empty() {
         return Ok(Outcome::Passed);
     }
     Ok(Outcome::Failed(found.join("\n    ")))
+}
+
+/// The clock the frame reads, `Date.now()` and `getTimer()`. A sample of
+/// a replay from page load (`tools/oracle/replay-load.ts`) lists the
+/// recorded reads of its tick in order (`clocks`), as the player's clock
+/// moved while the tick ran: each read takes the next. Any other sample
+/// has one value, virtual time standing still while a tick runs.
+#[derive(Debug)]
+struct RecordedClock {
+    /// The recorded reads, when the sample lists them.
+    reads: Option<Vec<f64>>,
+    /// The reads made so far.
+    taken: usize,
+    /// The sample's clock: every read without a list, and a read past it.
+    value: f64,
+}
+
+impl RecordedClock {
+    /// The clock of `sample`, whose one value is `value`.
+    fn from_sample(sample: &Value, value: f64) -> ReplayResult<Self> {
+        let reads = match sample.get("clocks") {
+            Some(Value::Array(list)) => Some(list.iter().map(number).collect::<ReplayResult<_>>()?),
+            _ => None,
+        };
+        Ok(Self {
+            reads,
+            taken: 0,
+            value,
+        })
+    }
+
+    /// One read of the clock.
+    fn read(&mut self) -> f64 {
+        let recorded = self
+            .reads
+            .as_ref()
+            .and_then(|reads| reads.get(self.taken))
+            .copied();
+        self.taken = self.taken.saturating_add(1);
+        recorded.unwrap_or(self.value)
+    }
+
+    /// How the reads differ from the recorded ones in number, if they do.
+    fn difference(&self) -> Option<String> {
+        let recorded = self.reads.as_ref()?.len();
+        if recorded == self.taken {
+            return None;
+        }
+        Some(format!(
+            "clock reads: {} made, {recorded} recorded",
+            self.taken
+        ))
+    }
 }
 
 /// Every complete sample passes bit for bit: 120 samples of
@@ -351,8 +409,7 @@ fn replay_trigger_sample(sample: &Value) -> ReplayResult<Outcome> {
     let wanted = Value::Object(wanted);
     let mut actual = Value::Object(whole_frame::dump(&mut game, &input, &expected, &events)?);
     whole_frame::display::apply_display(&events, &input, &mut actual, &wanted);
-    let clock_value = number(field(sample, "clock")?)?;
-    whole_frame::sound::apply_sounds(&events, &input, &mut actual, &wanted, clock_value)?;
+    whole_frame::sound::apply_sounds(&events, &input, &mut actual, &wanted)?;
     whole_frame::subjects::apply_subjects(&game.state, &mut actual);
     let mut found = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN);
     if field(sample, "returned")? != &Value::Bool(returned) {

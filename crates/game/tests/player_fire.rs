@@ -94,7 +94,7 @@ fn a_dead_teammate_is_revived_at_its_toe() {
             1.0,
             0,
             (2.0, false, 6.0),
-            500.0
+            &|| 500.0
         ),
         Some(())
     );
@@ -144,7 +144,7 @@ fn a_teammate_with_broken_legs_is_revived_dying() {
             1.0,
             0,
             (1.0, false, 6.0),
-            500.0
+            &|| 500.0
         ),
         Some(())
     );
@@ -154,7 +154,13 @@ fn a_teammate_with_broken_legs_is_revived_dying() {
     assert_eq!(revived.voice_quiet_until, 564.0);
     assert_eq!(
         events.0.first(),
-        Some(&Event::SayAlways(1.0, VoiceList::Dying, 2.0, (0.0, 0.0)))
+        Some(&Event::SayAlways(
+            1.0,
+            VoiceList::Dying,
+            2.0,
+            (0.0, 0.0),
+            500.0
+        ))
     );
 }
 
@@ -175,7 +181,7 @@ fn an_enemy_is_shocked() {
             1.0,
             0,
             (1.0, false, 6.0),
-            500.0
+            &|| 500.0
         ),
         Some(())
     );
@@ -206,7 +212,7 @@ fn favor_the_shooter_keeps_the_health_for_the_server() {
             1.0,
             0,
             (1.0, false, 6.0),
-            500.0
+            &|| 500.0
         ),
         Some(())
     );
@@ -221,7 +227,7 @@ fn favor_the_shooter_keeps_the_health_for_the_server() {
             dying: false
         }]
     );
-    apply_lowered_hp(&mut state, 1.0, (3.0, true, 4.0), 600.0);
+    apply_lowered_hp(&mut state, 1.0, (3.0, true, 4.0), &|| 600.0);
     assert_eq!(
         state.temp_keep_dmg_belows,
         vec![KeptHealth {
@@ -242,7 +248,7 @@ fn make_dying_sets_the_flag_once() {
     let mut state = state();
     let mut events = Events::default();
     assert_eq!(
-        make_dying(&mut state, &mut world, &mut events, 1.0, 10.0),
+        make_dying(&mut state, &mut world, &mut events, 1.0, &|| 10.0),
         Some(())
     );
     assert!(world.mens[1].dying);
@@ -250,7 +256,7 @@ fn make_dying_sets_the_flag_once() {
     world.mens[1].hea = 0.0;
     world.mens[1].dying = false;
     assert_eq!(
-        make_dying(&mut state, &mut world, &mut events, 1.0, 10.0),
+        make_dying(&mut state, &mut world, &mut events, 1.0, &|| 10.0),
         Some(())
     );
     assert!(!world.mens[1].dying);
@@ -335,8 +341,7 @@ fn a_remote_shot_with_a_fresh_correction_throws() {
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
             &|| 1500.0,
-            0.0,
-            1500.0
+            0.0
         ),
         None
     );

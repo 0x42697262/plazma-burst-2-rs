@@ -631,7 +631,7 @@ fn replay_collision() -> ReplayResult<()> {
             character,
             &mut contact,
             &mut events,
-            date_now,
+            &|| date_now,
         );
         let callees = Callees::find(&hurts, &bones, &key_of(&sample)?, &entry.1, player_index);
         if result.is_none() && (callees.hurt.is_some() || callees.legs.is_some()) {
@@ -648,7 +648,7 @@ fn replay_collision() -> ReplayResult<()> {
                 character,
                 &mut contact,
                 &mut events,
-                date_now,
+                &|| date_now,
             );
             result.ok_or_else(|| format!("{label} missing atoms, geometry or draws"))?;
             compare_callees(label, &callees, &world, character)?;
@@ -1607,7 +1607,9 @@ fn replay_phys_hit() -> ReplayResult<()> {
         let arguments = obstacle(label, field(input, "args")?)?;
         let mut events = Events::default();
         let date_now = number(field(&sample, "clock")?)?;
-        let result = phys_hit(&mut state, &mut world, &arguments, &mut events, date_now);
+        let result = phys_hit(&mut state, &mut world, &arguments, &mut events, &|| {
+            date_now
+        });
         *queue = std::mem::take(&mut state.draws);
         result.ok_or_else(|| format!("{label} missing object, geometry or random draw"))?;
         let unreplayed: Vec<&Event> = events

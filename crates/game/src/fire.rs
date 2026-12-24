@@ -77,8 +77,8 @@ fn atom_speed(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
     list.get_mut(slot(atom)?)
 }
 
-/// The fire block for `mc`, player `player_index`. `date_now` is
-/// `getTimer()`. `None` where the original throws, and where the trigger
+/// The fire block for `mc`, player `player_index`. `clock` is
+/// `getTimer()`, read where the original reads it. `None` where the original throws, and where the trigger
 /// runner [`crate::trigger::exec_trigger`] stops in a gun's `onshot`
 /// trigger (frame2.js:35540).
 ///
@@ -95,13 +95,12 @@ pub fn update_fire(
     events: &mut Events,
     clock: &dyn Fn() -> f64,
     player_index: f64,
-    date_now: f64,
 ) -> Option<()> {
     let mover = character(state, world)?;
     if mover.act_fire && mover.wep_pause <= 0.0 {
         let is_unarmed = mover.curwea == NO_GUN;
         if !is_unarmed {
-            fire_gun(state, world, level, events, clock, player_index, date_now)?;
+            fire_gun(state, world, level, events, clock, player_index)?;
         }
         let mover = character(state, world)?;
         if is_unarmed && mover.incar == -1.0 {
@@ -149,7 +148,6 @@ fn fire_gun(
     events: &mut Events,
     clock: &dyn Fn() -> f64,
     player_index: f64,
-    date_now: f64,
 ) -> Option<()> {
     let weapon = slot(character(state, world)?.curwea)?;
     state.mc2 = Some(Subject::Gun(weapon));
@@ -170,15 +168,7 @@ fn fire_gun(
                     let is_usable = gun.stat_class != DEFIBRILLATOR
                         || (gun.stat_class == DEFIBRILLATOR && holder_lives);
                     if is_usable {
-                        shoot(
-                            state,
-                            world,
-                            level,
-                            events,
-                            clock,
-                            (player_index, weapon),
-                            date_now,
-                        )?;
+                        shoot(state, world, level, events, clock, (player_index, weapon))?;
                     }
                 }
             }
@@ -204,7 +194,6 @@ fn shoot(
     events: &mut Events,
     clock: &dyn Fn() -> f64,
     owners: (f64, usize),
-    date_now: f64,
 ) -> Option<()> {
     let (player_index, weapon) = owners;
     let muzzle = world.guns.get(weapon)?.b_p2;
@@ -262,7 +251,7 @@ fn shoot(
     let shooter = state.mc.character()?;
     let mut bullet = 0.0;
     while bullet < gun.stat_count {
-        let (horizontal, vertical) = bullet_start(state, world, player_index, &gun, date_now)?;
+        let (horizontal, vertical) = bullet_start(state, world, player_index, &gun, clock)?;
         let angle = state.xx
             + gun.stat_averange / gun.stat_count * bullet
             + state.random()? * gun.stat_averange / gun.stat_count
@@ -279,7 +268,7 @@ fn shoot(
             (weapon, shooter),
             aim,
             (Some(&mut batch), is_synced),
-            date_now,
+            clock,
         )?;
         bullet += 1.0;
     }
@@ -291,7 +280,7 @@ fn shoot(
         apply_recoil(world, shooter, weapon, angle)?;
     }
     if gun.stat_class == DEFIBRILLATOR {
-        heal_touched(state, world, events, weapon, date_now)?;
+        heal_touched(state, world, events, weapon, clock)?;
     }
     let gun = world.guns.get_mut(weapon)?;
     gun.ready = false;
@@ -330,7 +319,7 @@ fn bullet_start(
     world: &World,
     player_index: f64,
     gun: &crate::integration::Gun,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<(f64, f64)> {
     let mover = character(state, world)?.clone();
     let muzzle = (
@@ -342,7 +331,7 @@ fn bullet_start(
         if state.mp_favor_the_shooter {
             let fresh = mover
                 .mp_shot_correct
-                .filter(|correction| correction.time > date_now - SHOT_CORRECTION_AGE);
+                .filter(|correction| correction.time > clock() - SHOT_CORRECTION_AGE);
             if let Some(correction) = fresh {
                 let body = (
                     element(&world.atoms.ax, mover.b_body)?,
@@ -463,7 +452,7 @@ fn heal_touched(
     world: &mut World,
     events: &mut Events,
     weapon: usize,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let shooter = state.mc.character()?;
     state.i3 = 0.0;
@@ -486,7 +475,7 @@ fn heal_touched(
                     && arm.1 > body.1 - 40.0
                     && arm.1 < body.1 + 80.0;
                 if is_near {
-                    heal_one(state, world, events, (weapon, shooter), date_now)?;
+                    heal_one(state, world, events, (weapon, shooter), clock)?;
                 }
             }
         }
@@ -508,7 +497,7 @@ fn heal_one(
     world: &mut World,
     events: &mut Events,
     owners: (usize, usize),
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (weapon, shooter) = owners;
     let gun = world.guns.get(weapon)?.clone();
@@ -528,7 +517,7 @@ fn heal_one(
             target,
             shooter,
             (gun.stat_power, false, gun.idd),
-            date_now,
+            clock,
         )?;
     }
     if state.mp_mode && state.mp_favor_the_shooter && is_mine {

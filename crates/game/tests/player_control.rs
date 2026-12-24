@@ -227,7 +227,7 @@ fn an_enemy_near_the_aim_becomes_the_hunt_with_an_alert() {
     assert_eq!(
         without_appearance(events.0),
         vec![
-            Event::Say(0.0, VoiceList::EnemySpotted, 2.0, (0.0, 0.0)),
+            Event::Say(0.0, VoiceList::EnemySpotted, 2.0, (0.0, 0.0), 0.0),
             Event::GuiFrame(0.0, 1.0),
             Event::GuiFrame(1.0, 1.0)
         ]
@@ -260,7 +260,7 @@ fn a_dead_hunt_is_dropped_with_a_cheer() {
     assert_eq!(
         without_appearance(events.0),
         vec![
-            Event::Say(0.0, VoiceList::EnemyDown, 1.0, (0.0, 0.0)),
+            Event::Say(0.0, VoiceList::EnemyDown, 1.0, (0.0, 0.0), 0.0),
             Event::GuiFrame(0.0, 1.0),
             Event::GuiFrame(1.0, 1.0)
         ]

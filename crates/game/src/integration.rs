@@ -254,8 +254,9 @@ const METAL_BLEED_SPEED: f64 = -2.0;
 const NO_RAGDOLL_COLLIDE_GAMESTATE: f64 = 2.0;
 
 /// Advance every atom by one tick, then solve the constraints with
-/// [`physics2`]. `time` is the tick's time stamp; `date_now` is what
-/// `Date.now()` returns while the tick runs, read by [`hurt`]. `None` where the original
+/// [`physics2`]. `time` is the tick's time stamp; `clock` is
+/// `Date.now()`, which the callees read where the original reads it,
+/// [`hurt`] among them. `None` where the original
 /// would read a property of `undefined` or `null`, or where geometry or
 /// random draws are missing.
 ///
@@ -267,7 +268,7 @@ pub fn physics(
     world: &mut World,
     events: &mut Events,
     time: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let _: f64 = time;
     state.blood_effect_timer -= state.gspeed;
@@ -342,7 +343,7 @@ pub fn physics(
                 }
             }
         } else if !read(&world.atoms.aio, index).loosely_equals_number(-1.0) {
-            step_atom(state, world, events, index, is_blood_due, date_now)?;
+            step_atom(state, world, events, index, is_blood_due, clock)?;
         }
         index += 1.0;
     }
@@ -386,7 +387,7 @@ fn step_atom(
     events: &mut Events,
     index: f64,
     is_blood_due: bool,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let atom = slot(index)?;
     if at(&world.atoms.aof, atom)? == state.mp_myid {
@@ -415,7 +416,7 @@ fn step_atom(
             }
         }
         if read(&world.atoms.aio, index).loosely_equals_boolean(true) {
-            move_awake_atom(state, world, events, index, is_blood_due, date_now)?;
+            move_awake_atom(state, world, events, index, is_blood_due, clock)?;
         } else if read(&world.atoms.aio, index).loosely_equals_boolean(false) {
             *world.atoms.atox.get_mut(atom)? = 0.0;
             *world.atoms.atoy.get_mut(atom)? = 0.0;
@@ -732,7 +733,7 @@ fn move_awake_atom(
     events: &mut Events,
     index: f64,
     is_blood_due: bool,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let atom = slot(index)?;
     {
@@ -854,9 +855,9 @@ fn move_awake_atom(
     if state.f_ok {
         *world.atoms.atoy.get_mut(atom)? += state.f_min;
     }
-    touch_world(state, world, events, index, date_now)?;
+    touch_world(state, world, events, index, clock)?;
     if state.pres_ok {
-        crush(state, world, events, index, date_now)?;
+        crush(state, world, events, index, clock)?;
     }
     Some(())
 }
@@ -1031,7 +1032,7 @@ fn touch_world(
     world: &mut World,
     events: &mut Events,
     index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let atom = slot(index)?;
     let correction = get_atom_original_position(world, index);
@@ -1098,7 +1099,7 @@ fn touch_world(
             obstacle.height = at(&spatial.boxh, wall)?;
             obstacle.surface_horizontal = 0.0;
             obstacle.surface_vertical = 0.0;
-            phys_hit(state, world, &obstacle, events, date_now)?;
+            phys_hit(state, world, &obstacle, events, clock)?;
             position += 1;
         }
         let mut door_index = 0.0;
@@ -1110,7 +1111,7 @@ fn touch_world(
             obstacle.height = door.height;
             obstacle.surface_horizontal = door.tox;
             obstacle.surface_vertical = door.toy;
-            phys_hit(state, world, &obstacle, events, date_now)?;
+            phys_hit(state, world, &obstacle, events, clock)?;
             door_index += 1.0;
         }
     }
@@ -1153,8 +1154,7 @@ fn is_body_on_foot(world: &World, material: f64, owner: f64) -> Option<bool> {
 /// Crush a character pressed from two opposite sides: lose balance, then
 /// lose health once crushed long enough; ease off otherwise,
 /// frame2.js:25673–25730. A crushed enemy counts badge 8 through
-/// [`crate::badge::inc_badge`], whose `getTimer()` is the page's one clock,
-/// read once for the tick as `date_now`.
+/// [`crate::badge::inc_badge`], which reads `getTimer()` from `clock`.
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -1166,7 +1166,7 @@ fn crush(
     world: &mut World,
     events: &mut Events,
     index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let atom = slot(index)?;
     let owner = at(&world.atoms.aof, atom)?;
@@ -1187,7 +1187,7 @@ fn crush(
                             {
                                 player.hp_body = 0.0;
                                 player.hea = 0.0;
-                                hurt(state, world, events, owner, DEFAULT_HURT_POWER, date_now)?;
+                                hurt(state, world, events, owner, DEFAULT_HURT_POWER, clock)?;
                             }
                             let player = world.mens.get(player_index)?;
                             if player.dying || player.dead {
@@ -1196,49 +1196,28 @@ fn crush(
                                     || player.b_leg2.equals_number(index)
                                 {
                                     player.hp_legs = 0.0;
-                                    hurt(
-                                        state,
-                                        world,
-                                        events,
-                                        owner,
-                                        DEFAULT_HURT_POWER,
-                                        date_now,
-                                    )?;
+                                    hurt(state, world, events, owner, DEFAULT_HURT_POWER, clock)?;
                                 }
                                 let player = world.mens.get_mut(player_index)?;
                                 if player.b_head_end.equals_number(index) {
                                     player.hp_head = 0.0;
-                                    hurt(
-                                        state,
-                                        world,
-                                        events,
-                                        owner,
-                                        DEFAULT_HURT_POWER,
-                                        date_now,
-                                    )?;
+                                    hurt(state, world, events, owner, DEFAULT_HURT_POWER, clock)?;
                                 }
                                 let player = world.mens.get_mut(player_index)?;
                                 if player.b_arm1.equals_number(index)
                                     || player.b_arm2.equals_number(index)
                                 {
                                     player.hp_arms = 0.0;
-                                    hurt(
-                                        state,
-                                        world,
-                                        events,
-                                        owner,
-                                        DEFAULT_HURT_POWER,
-                                        date_now,
-                                    )?;
+                                    hurt(state, world, events, owner, DEFAULT_HURT_POWER, clock)?;
                                 }
                             }
                             let team = world.mens.get(player_index)?.team;
                             if team != world.mens.get(slot(state.mp_myid)?)?.team {
-                                crate::badge::inc_badge(state, events, &|| date_now, 8.0)?;
+                                crate::badge::inc_badge(state, events, clock, 8.0)?;
                             }
                         } else {
                             if player.pressure == 0.0 {
-                                hurt(state, world, events, owner, DEFAULT_HURT_POWER, date_now)?;
+                                hurt(state, world, events, owner, DEFAULT_HURT_POWER, clock)?;
                             }
                             let player = world.mens.get_mut(player_index)?;
                             player.pressure += js_ceil(4.0 * state.gspeed);

@@ -103,7 +103,7 @@ pub fn explosion_sound(
 /// and damage of [`physics_explosion_no_sprite`] with the screen shaking,
 /// then sparks and fire, or bubbles and the blast under water, and the
 /// bots near it alerted. The globals `xx` and `yy` are the spark angle
-/// and speed. `date_now` is `getTimer()` during the call. `None` where
+/// and speed. `clock` is `getTimer()`, which the callees read. `None` where
 /// the push returns `None` or a draw is missing.
 ///
 /// Original: `$рM1lМ`, game/scripts/frame2.js:17490–17543
@@ -120,7 +120,7 @@ pub fn physics_explosion(
     strength: (f64, f64, f64),
     by: f64,
     source: impl Into<crate::last_shot_by_gun::LastShotByGun>,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (horizontal, vertical) = center;
     let (mut size, power, _) = strength;
@@ -133,7 +133,7 @@ pub fn physics_explosion(
         by,
         ExplosionShake::Shake,
         source,
-        date_now,
+        clock,
     )?;
     if size > MAX_SIZE {
         size = MAX_SIZE;

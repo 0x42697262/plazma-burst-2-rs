@@ -94,10 +94,6 @@ pub struct WalkerLegs {
 /// position and its clips. `clock` is `getTimer()` for the explosion.
 ///
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38964–39366
-///
-/// # Incomplete
-/// Where `clock` gives `None`, the explosion of a dead walker (39068) is
-/// not run and this returns `None` there.
 #[expect(clippy::float_cmp, reason = "The original compares numbers loosely")]
 pub fn update_walker(
     state: &mut State,
@@ -105,7 +101,7 @@ pub fn update_walker(
     events: &mut Events,
     locals: &mut FrameLocals,
     index: f64,
-    clock: &mut Clock<'_>,
+    clock: &Clock<'_>,
 ) -> Option<()> {
     let walker = vehicle(world, index)?;
     let (top, middle) = (walker.b_p1, walker.b_p2);
@@ -204,7 +200,7 @@ fn die(
     world: &mut World,
     events: &mut Events,
     index: f64,
-    clock: &mut Clock<'_>,
+    clock: &Clock<'_>,
 ) -> Option<()> {
     let walker = vehicle_mut(world, index)?;
     walker.dead = true;
@@ -229,7 +225,6 @@ fn die(
         explosion_sound(state, world, events, horizontal, vertical)?;
         let horizontal = number(&world.atoms.ax, top)?;
         let vertical = number(&world.atoms.ay, top)? + drop;
-        let date_now = clock()?;
         physics_explosion(
             state,
             world,
@@ -238,7 +233,7 @@ fn die(
             strength,
             NO_OWNER,
             VEHICLE_SOURCE,
-            date_now,
+            clock,
         )?;
         let (up, forward, back_first, back_second) = BLAST_KICKS;
         let walker = vehicle(world, index)?.clone();

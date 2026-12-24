@@ -66,7 +66,7 @@ pub(crate) fn lamp_hits(
     events: &mut Events,
     pass: &mut Pass,
     i2: &mut f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let index = pass.index;
     if state.allow_light_break {
@@ -107,7 +107,7 @@ fn break_lamp(
     events: &mut Events,
     index: f64,
     lamp: f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let flown = projectile(world, index)?;
     let (last_horizontal, last_vertical, horizontal, vertical) = (

@@ -289,7 +289,9 @@ fn run_frame(
         crate::trigger::shared_clock(clock, |now| {
             crate::timer_loop::update_timers(state, world, level, events, now, locals)
         })?;
-        crate::barrel_loop::update_barrels(state, world, events, locals, frame_time)?;
+        crate::trigger::shared_clock(clock, |now| {
+            crate::barrel_loop::update_barrels(state, world, events, locals, frame_time, now)
+        })?;
         crate::flare::update_flares(state, world, events, locals, frame_time)?;
         crate::flare::record_interpolation(state, world, events, frame_time)?;
         crate::hud::update_bars(state, world, locals)?;
@@ -382,17 +384,19 @@ fn step_world(
 ) -> Option<()> {
     prepare_world_step(state, world, events)?;
     if get_lite_phys(state.lite_phys) {
-        physics(state, world, events, frame_time, clock())?;
+        crate::trigger::shared_clock(clock, |now| physics(state, world, events, frame_time, now))?;
         state.lite_phys_tim = !state.lite_phys_tim;
     } else {
-        physics(state, world, events, frame_time, clock())?;
+        crate::trigger::shared_clock(clock, |now| physics(state, world, events, frame_time, now))?;
     }
     update_atom_path_cache(state, world, clock())?;
     crate::trigger::shared_clock(clock, |now| {
         crate::door_logic::door_logic(state, world, level, events, now, frame_time)
     })?;
     animate_region_buttons(state, world, events)?;
-    crate::bullet_logic::bullet_logic(state, world, level, events, frame_time, clock)?;
+    crate::trigger::shared_clock(clock, |now| {
+        crate::bullet_logic::bullet_logic(state, world, level, events, frame_time, now)
+    })?;
     crate::trigger::shared_clock(clock, |now| {
         player_logic(state, world, level, events, now, frame_time)
     })?;

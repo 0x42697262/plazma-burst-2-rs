@@ -59,7 +59,7 @@ fn bars_follow_health_and_energy() {
     assert_eq!(hud.health_frame, 2.0);
     assert_eq!(hud.health_scale, 0.5);
     assert_eq!(hud.health_trail_scale, 1.0 - 0.01);
-    assert_eq!(hud.health_trail_horizontal, ScriptValue::Undefined);
+    assert_eq!(hud.health_trail_horizontal, Some(ScriptValue::Undefined));
     assert_eq!(hud.health_text, 65.0);
     assert_eq!(hud.energy_text, 50.0);
     assert_eq!(hud.energy_scale, 0.25);

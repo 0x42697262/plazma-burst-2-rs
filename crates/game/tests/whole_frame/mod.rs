@@ -19,6 +19,7 @@ pub(crate) mod effects;
 mod flakes;
 mod flares;
 mod globals;
+pub(crate) mod hud;
 mod ignored;
 pub(crate) mod locate;
 pub(crate) mod mix;

@@ -112,9 +112,9 @@ pub fn dist3_dm(first: f64, second: f64, third: f64) -> f64 {
 }
 
 /// The explosion at `center` with `strength` (size, power, damage), by
-/// player `by` (-1 for none), from `source`. `date_now` is what
-/// `getTimer()` returns during the call, also to the light map redraw
-/// of a lamp it breaks. `None` where the original throws, a draw is
+/// player `by` (-1 for none), from `source`. `clock` is `getTimer()`,
+/// which the callees read, the light map redraw of a lamp it breaks
+/// among them. `None` where the original throws, a draw is
 /// missing, or it reaches code not translated.
 ///
 /// Original: `$рeOАНс`, game/scripts/frame2.js:17097–17438
@@ -143,7 +143,7 @@ pub fn physics_explosion_no_sprite(
     by: f64,
     shake: ExplosionShake,
     source: impl Into<LastShotByGun>,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let source = source.into();
     let (horizontal, vertical) = center;
@@ -178,12 +178,19 @@ pub fn physics_explosion_no_sprite(
             atom,
             (horizontal, vertical, size, power, damage, by),
             source,
-            date_now,
+            clock,
         )?;
         atom += 1.0;
     }
     if by != -1.0 {
-        wake_bots(state, world, events, (horizontal, vertical, size), by)?;
+        wake_bots(
+            state,
+            world,
+            events,
+            (horizontal, vertical, size),
+            by,
+            clock,
+        )?;
     }
     state.i6 = 0.0;
     while state.i6 < state.lampstotal {
@@ -196,11 +203,7 @@ pub fn physics_explosion_no_sprite(
                 if trace_line(state, world, horizontal, vertical, lamp.0, lamp.1)? {
                     let lamp = state.i6;
                     crate::bullet_logic::lamps::light::shot_light(
-                        state,
-                        world,
-                        events,
-                        lamp,
-                        &mut || date_now,
+                        state, world, events, lamp, clock,
                     )?;
                 }
             }
@@ -257,7 +260,7 @@ fn push_atom(
     atom: f64,
     explosion: (f64, f64, f64, f64, f64, f64),
     source: LastShotByGun,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (horizontal, vertical, size, power, _, _) = explosion;
     let atom_state = read(&world.atoms.aio, atom);
@@ -296,9 +299,9 @@ fn push_atom(
             if state.allow {
                 let material = number_at(&world.atoms.amat, atom);
                 if CHARACTER_MATERIALS.contains(&material) {
-                    push_character_atom(state, world, events, atom, explosion, source, date_now)?;
+                    push_character_atom(state, world, events, atom, explosion, source, clock)?;
                 } else {
-                    push_other_atom(state, world, events, atom, explosion, date_now)?;
+                    push_other_atom(state, world, events, atom, explosion, clock)?;
                 }
             }
         }
@@ -364,7 +367,7 @@ fn push_character_atom(
     atom: f64,
     explosion: (f64, f64, f64, f64, f64, f64),
     source: LastShotByGun,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (horizontal, vertical, size, power, damage, by) = explosion;
     let owner = number_at(&world.atoms.aof, atom);
@@ -395,8 +398,9 @@ fn push_character_atom(
                     power,
                     origin: (horizontal, vertical),
                     source,
+                    time: -1.0,
                 },
-                date_now,
+                clock,
             )?;
         }
     }
@@ -451,7 +455,7 @@ fn push_other_atom(
     events: &mut Events,
     atom: f64,
     explosion: (f64, f64, f64, f64, f64, f64),
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (horizontal, vertical, size, _, damage, by) = explosion;
     if number_at(&world.atoms.arad, atom) < 0.0 {
@@ -490,7 +494,7 @@ fn push_other_atom(
                         barrel,
                         BarrelSync::Send,
                         BarrelBlow::Explosion,
-                        date_now,
+                        clock,
                     )?;
                 }
             }
@@ -523,6 +527,7 @@ fn wake_bots(
     events: &mut Events,
     explosion: (f64, f64, f64),
     by: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (horizontal, vertical, size) = explosion;
     let (other_team, same_team) = HEARING;
@@ -555,7 +560,7 @@ fn wake_bots(
                         number_at(&world.atoms.ay, head),
                     )? {
                         if !world.mens.get(index)?.dead {
-                            alerted(state, world, events, index)?;
+                            alerted(state, world, events, index, clock)?;
                         }
                         world.mens.get_mut(index)?.hunt = by;
                     }

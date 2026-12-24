@@ -144,6 +144,7 @@ pub fn control_bot(
     index: f64,
     was_firing: &mut bool,
     center: &mut Center,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let mover = character(world, index)?;
     if mover.botaction == 4.0 {
@@ -166,7 +167,7 @@ pub fn control_bot(
     } else {
         change_weapon(state, world, events, index)?;
         state.ok = true;
-        chase_hunted(state, world, events, index, center)?;
+        chase_hunted(state, world, events, index, center, clock)?;
     }
     if state.debug_mode {
         events.debug_trace(TRACE_END);
@@ -174,10 +175,10 @@ pub fn control_bot(
     if state.ok {
         wander(state, world, index)?;
     }
-    spot_enemies(state, world, events, index)?;
+    spot_enemies(state, world, events, index, clock)?;
     avoid_crowd(state, world, index)?;
     if character(world, index)?.incar == -1.0 {
-        dodge_projectiles(state, world, events, index)?;
+        dodge_projectiles(state, world, events, index, clock)?;
     }
     unstick_walk(state, world, index)?;
     steer_half_bot(state, world, events, index, *was_firing)
@@ -520,6 +521,7 @@ fn chase_hunted(
     events: &mut Events,
     index: f64,
     center: &mut Center,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let hunt = character(world, index)?.hunt;
     if hunt != -1.0 {
@@ -530,8 +532,8 @@ fn chase_hunted(
             } else {
                 seek_line_or_gun(state, world, index)?;
             }
-            share_hunt(state, world, events, index)?;
-            drop_hunt(state, world, events, index)?;
+            share_hunt(state, world, events, index, clock)?;
+            drop_hunt(state, world, events, index, clock)?;
         }
     }
     Some(())
@@ -1201,12 +1203,18 @@ fn walk_to_gun(state: &mut State, world: &mut World, index: f64) -> Option<()> {
 /// variable.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:34518–34559
-fn share_hunt(state: &mut State, world: &mut World, events: &mut Events, index: f64) -> Option<()> {
+fn share_hunt(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
     if state.random()? > 0.5 {
         state.i2 = 0.0;
         while state.i2 < state.playerstotal {
             if state.i2 != index {
-                share_hunt_with(state, world, events, index)?;
+                share_hunt_with(state, world, events, index, clock)?;
             }
             state.i2 += 1.0;
         }
@@ -1222,6 +1230,7 @@ fn share_hunt_with(
     world: &mut World,
     events: &mut Events,
     index: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let other = character(world, state.i2)?;
     let mover = character(world, index)?;
@@ -1247,7 +1256,7 @@ fn share_hunt_with(
         )?;
     if is_seen {
         if other.last_contact > state.hunt_lost {
-            alerted(state, world, events, slot(state.i2)?)?;
+            alerted(state, world, events, slot(state.i2)?, clock)?;
         }
         let mover = Leader::of(character(world, index)?);
         let (last_contact, enemy_vis_tim) = {
@@ -1328,7 +1337,13 @@ fn hunted_view(state: &State, world: &World) -> Option<HuntedView> {
 /// contact for `hunt_lost` ticks.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:34561–34616
-fn drop_hunt(state: &mut State, world: &mut World, events: &mut Events, index: f64) -> Option<()> {
+fn drop_hunt(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
     let mover = character(world, index)?;
     if mover.incar != -1.0 && !world.vehicles.get(slot(mover.incar)?)?.ecosystem {
         let hunted_horizontal = character(world, mover.hunt)?.position_horizontal;
@@ -1369,7 +1384,7 @@ fn drop_hunt(state: &mut State, world: &mut World, events: &mut Events, index: f
             };
             character_mut(world, index)?.botaction = action;
         }
-        make_happy(state, world, events, slot(index)?)?;
+        make_happy(state, world, events, slot(index)?, clock)?;
     }
     let mover = character_mut(world, index)?;
     if mover.hunt == index {
@@ -1549,6 +1564,7 @@ fn spot_enemies(
     world: &mut World,
     events: &mut Events,
     index: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let angle = state.random()? * PI;
     let offset_horizontal = js_sin(angle) * 0.5;
@@ -1568,6 +1584,7 @@ fn spot_enemies(
                         events,
                         index,
                         (offset_horizontal, offset_vertical),
+                        clock,
                     )?;
                 }
             }
@@ -1587,6 +1604,7 @@ fn spot_enemy(
     events: &mut Events,
     index: f64,
     offset: (f64, f64),
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let other = character(world, state.i2)?;
     let mover = character(world, index)?;
@@ -1627,7 +1645,7 @@ fn spot_enemy(
             };
             if is_seen {
                 if character(world, index)?.hunt == -1.0 {
-                    alerted(state, world, events, slot(index)?)?;
+                    alerted(state, world, events, slot(index)?, clock)?;
                 }
                 character_mut(world, index)?.hunt = state.i2;
             }
@@ -1722,6 +1740,7 @@ fn dodge_projectiles(
     world: &mut World,
     events: &mut Events,
     index: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     state.ok = true;
     state.i4 = -1.0;
@@ -1731,7 +1750,7 @@ fn dodge_projectiles(
             if shot.visible {
                 if character(world, shot.master)?.team != character(world, index)?.team {
                     if shot.master >= 0.0 {
-                        react_to_projectile(state, world, events, index, &shot)?;
+                        react_to_projectile(state, world, events, index, &shot, clock)?;
                     }
                 }
             }
@@ -1771,10 +1790,11 @@ fn hunt_shooter(
     events: &mut Events,
     index: f64,
     master: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     if !character(world, master)?.dead {
         if character(world, index)?.hunt == -1.0 {
-            alerted(state, world, events, slot(index)?)?;
+            alerted(state, world, events, slot(index)?, clock)?;
             character_mut(world, index)?.hunt = master;
         }
     }
@@ -1790,6 +1810,7 @@ fn react_to_projectile(
     events: &mut Events,
     index: f64,
     shot: &Projectile,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (shot_horizontal, shot_vertical) = (shot.position_horizontal, shot.position_vertical);
     if CROSSING_KINDS.contains(&shot.cclass) {
@@ -1825,7 +1846,7 @@ fn react_to_projectile(
             );
             if is_low {
                 character_mut(world, index)?.act_movey = -1.0;
-                hunt_shooter(state, world, events, index, shot.master)?;
+                hunt_shooter(state, world, events, index, shot.master, clock)?;
                 state.ok = false;
                 state.i4 = state.i2;
             }
@@ -1845,14 +1866,14 @@ fn react_to_projectile(
             );
             if is_high {
                 character_mut(world, index)?.act_movey = 1.0;
-                hunt_shooter(state, world, events, index, shot.master)?;
+                hunt_shooter(state, world, events, index, shot.master, clock)?;
                 state.ok = false;
                 state.i4 = state.i2;
             }
         }
     }
     if AREA_KINDS.contains(&shot.cclass) {
-        flee_area(state, world, events, index, shot)?;
+        flee_area(state, world, events, index, shot, clock)?;
     }
     let mover = character(world, index)?;
     if mover.hunt == -1.0 {
@@ -1877,7 +1898,7 @@ fn react_to_projectile(
                     shot_vertical,
                 )? {
                     if !character(world, shot.master)?.dead {
-                        alerted(state, world, events, slot(index)?)?;
+                        alerted(state, world, events, slot(index)?, clock)?;
                         character_mut(world, index)?.hunt = shot.master;
                     }
                 }
@@ -1897,6 +1918,7 @@ fn flee_area(
     events: &mut Events,
     index: f64,
     shot: &Projectile,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (shot_horizontal, shot_vertical) = (shot.position_horizontal, shot.position_vertical);
     let mover = character(world, index)?;
@@ -1924,7 +1946,7 @@ fn flee_area(
             if state.random()? > 0.9 {
                 character_mut(world, index)?.act_movey = -1.0;
             }
-            hunt_shooter(state, world, events, index, shot.master)?;
+            hunt_shooter(state, world, events, index, shot.master, clock)?;
         }
     }
     Some(())

@@ -168,7 +168,7 @@ pub(crate) fn apply_limb_damage_to_player(
     world: &mut World,
     events: &mut Events,
     hit: LimbHit,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<f64> {
     let mut hit = hit;
     let character = slot(hit.character)?;

@@ -63,7 +63,7 @@ pub(crate) fn hit_characters(
     world: &mut World,
     events: &mut Events,
     pass: &Pass,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let index = pass.index;
     if projectile(world, index)?.cclass != kinds::HAND_GRENADE {
@@ -147,7 +147,7 @@ fn hit_character(
     events: &mut Events,
     index: f64,
     character: f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     state.mc2 = Some(Subject::Character(slot(character)?));
     state.i3 = -1.0;

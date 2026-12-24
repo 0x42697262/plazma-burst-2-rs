@@ -50,7 +50,7 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 }
 
 /// From the fire block's end to the pushers, for `mc`, player
-/// `player_index`. `date_now` is `getTimer()`. `None` where the original
+/// `player_index`. `clock` is `getTimer()`. `None` where the original
 /// throws.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:35915–36008
@@ -59,7 +59,7 @@ pub fn update_surroundings(
     world: &mut World,
     events: &mut Events,
     player_index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
     center: &mut Center,
 ) -> Option<()> {
     character_mut(state, world)?.last_shoot_chance = false;
@@ -81,7 +81,7 @@ pub fn update_surroundings(
     kill_outside_map(state, world)?;
     state.i2 = 0.0;
     while state.i2 < state.pushstotal {
-        push(state, world, events, player_index, date_now, center)?;
+        push(state, world, events, player_index, clock, center)?;
         state.i2 += 1.0;
     }
     Some(())
@@ -146,7 +146,7 @@ fn push(
     world: &mut World,
     events: &mut Events,
     player_index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
     center: &mut Center,
 ) -> Option<()> {
     let pushers = &world.pushers;
@@ -205,7 +205,7 @@ fn push(
                 events,
                 player_index,
                 DEFAULT_HURT_POWER,
-                date_now,
+                clock,
             )?;
         }
     }

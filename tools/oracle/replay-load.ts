@@ -134,13 +134,24 @@ function traceTickOf(reads: [number, string, string][]) {
   };
 }
 
+/** What the sampler asks the driver when it finishes a segment. */
+type SamplingHooks = {
+  /** The replay's trace so far, with the reads of every finished tick. */
+  trace: () => Promise<string>;
+  /** Recorded frames matched so far. */
+  matched: () => number;
+};
+
 /**
  * The sampler of a replay from page load: one `watchFunctions` per
  * segment of ticks, started before the driver's step that can run the
  * segment's first tick and finished when the driver passes its end; each
- * pause reads its tick from the page (load-page.ts `currentTick`).
+ * pause reads its tick from the page (load-page.ts `currentTick`). A
+ * finished segment gets the replay's trace and a manifest at once, which
+ * says it is complete when the replay matched every frame of it, so a
+ * run that stops later keeps the segments before.
  */
-async function startSampling(page: import("playwright-core").Page, root: string) {
+async function startSampling(page: import("playwright-core").Page, root: string, hooks: SamplingHooks) {
   const session = await page.context().newCDPSession(page);
   await session.send("Debugger.enable");
   await session.send("Debugger.setBreakpointsActive", { active: true });
@@ -160,9 +171,16 @@ async function startSampling(page: import("playwright-core").Page, root: string)
   };
   const finishCurrent = async () => {
     if (!current) return;
-    await current.watch.finish();
-    finished.push({ first: current.first, end: current.end, directory: current.directory });
+    const segment = current;
     current = null;
+    await segment.watch.finish();
+    await session.send("Debugger.resume").catch(() => undefined);
+    const framesMatched = hooks.matched();
+    const complete = framesMatched >= segment.end || framesMatched === plan.frames.length;
+    await writeFile(segment.directory + "/replay.pb2trace", await hooks.trace(), { flag: "wx" });
+    const manifest = { recording: file, first: segment.first, end: segment.end, framesMatched, complete };
+    await writeFile(segment.directory + "/manifest.json", JSON.stringify(manifest, null, 2) + "\n", { flag: "wx" });
+    finished.push({ first: segment.first, end: segment.end, directory: segment.directory });
   };
   return {
     async before(frameIndex: number) {
@@ -177,18 +195,7 @@ async function startSampling(page: import("playwright-core").Page, root: string)
       console.error("sampling ticks " + first + "-" + end + " at " + Math.round(performance.now() / 1000) + " s");
     },
     finish: finishCurrent,
-    /**
-     * Give each finished segment the replay's trace and a manifest, which
-     * says it is complete when the replay matched every frame of it.
-     */
-    async close(traceText: string, framesMatched: number) {
-      for (const segment of finished) {
-        const complete = framesMatched >= segment.end || framesMatched === plan.frames.length;
-        await writeFile(segment.directory + "/replay.pb2trace", traceText, { flag: "wx" });
-        await writeFile(segment.directory + "/manifest.json", JSON.stringify({ recording: file, first: segment.first, end: segment.end, framesMatched, complete }, null, 2) + "\n", { flag: "wx" });
-      }
-      return finished.map(({ first, end }) => first + "-" + end);
-    },
+    segments: () => finished.map(({ first, end }) => first + "-" + end),
   };
 }
 
@@ -522,7 +529,19 @@ try {
     );
     for (const [tick, list] of taken) tickTrace.set(tick, [...(tickTrace.get(tick) ?? []), ...list]);
   };
-  const sampling = isSampling ? await startSampling(page, output) : null;
+  const traceText = () => {
+    const ticks = plan.frames.map((_, tick) => traceTickOf(tickTrace.get(tick) ?? []));
+    return JSON.stringify({ schema: 1, scene: plan.mapId + "-replay-load", ticks }) + "\n";
+  };
+  const sampling = isSampling
+    ? await startSampling(page, output, {
+        trace: async () => {
+          await drainTickReads(true);
+          return traceText();
+        },
+        matched: () => frameIndex,
+      })
+    : null;
   /**
    * Listener calls on the level label before the recording's first frame:
    * levels the page played before the recorder was armed (the stream from
@@ -833,12 +852,12 @@ try {
     }
   }
   await drainTickReads(true);
-  if (sampling) await sampling.finish();
-  const traceTicks = plan.frames.map((_, tick) => traceTickOf(tickTrace.get(tick) ?? []));
-  const traceText = JSON.stringify({ schema: 1, scene: plan.mapId + "-replay-load", ticks: traceTicks }) + "\n";
-  await writeFile(output + "/replay.pb2trace", traceText, { flag: "wx" });
+  if (sampling) {
+    await sampling.finish();
+    result.segments = sampling.segments();
+  }
+  await writeFile(output + "/replay.pb2trace", traceText(), { flag: "wx" });
   result.ticksWithReads = tickTrace.size;
-  if (sampling) result.segments = await sampling.close(traceText, frameIndex);
   const final = await next();
   if (process.env.PB2_LOAD_LIST === "1")
     result.scanList = await page.evaluate(() => {

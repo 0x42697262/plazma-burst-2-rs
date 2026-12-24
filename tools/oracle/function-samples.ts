@@ -316,9 +316,11 @@ export async function watchFunctions(session: CDPSession, output: string, option
   async function finish() {
     if (failure) throw failure;
     for (const depth of pending.keys()) discardPending(depth);
-    session.off("Debugger.paused", paused);
+    // The breakpoints go before the handler: a pause between the two
+    // would wait for a handler that is gone.
     for (const breakpointId of active.keys())
       await session.send("Debugger.removeBreakpoint", { breakpointId });
+    session.off("Debugger.paused", paused);
     const inputs = new Map();
     const expected = new Map();
     for (const [line, group] of samples) {

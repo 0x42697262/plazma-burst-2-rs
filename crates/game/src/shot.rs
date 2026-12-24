@@ -184,7 +184,7 @@ pub struct Aim {
 /// a point the body can see, set its damage, kind and speed by class,
 /// push the shooter's atoms, number it for the server and move
 /// `pulscur` on. `batch` and `is_synced` are the shot's message and the
-/// parameter `sync`; `date_now` is `getTimer()`. `None` where the original
+/// parameter `sync`; `clock` is `getTimer()`. `None` where the original
 /// throws.
 ///
 /// Original: `$I0cAoс`, game/scripts/frame2.js:31688–32050
@@ -200,7 +200,7 @@ pub fn shoot_bullet(
     owners: (usize, usize),
     aim: Aim,
     sending: (Option<&mut ProjectileBatch>, bool),
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (weapon, shooter) = owners;
     let shooter_idd = world.mens.get(shooter)?.idd;
@@ -266,7 +266,7 @@ pub fn shoot_bullet(
         bullet.position_horizontal = tracked(bullet.nx)?;
         bullet.position_vertical = tracked(bullet.ny)?;
     }
-    announce_clear_shot(state, world, events, (index, shooter_idd), angle, date_now)?;
+    announce_clear_shot(state, world, events, (index, shooter_idd), angle, clock)?;
     ignore_character(state, world, index, shooter_idd)?;
     let boxes = state.boxestotal;
     let bullet = projectile_mut(world, index)?;
@@ -405,13 +405,13 @@ fn announce_clear_shot(
     events: &mut Events,
     bullet: (f64, f64),
     angle: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (index, shooter_idd) = bullet;
     if state.mp_mode && state.mp_favor_the_shooter && shooter_idd == state.mp_myid {
         if state.netcode < SYNCED_NETCODE {
-            if date_now > state.mp_last_clear_shot_time + CLEAR_SHOT_INTERVAL {
-                state.mp_last_clear_shot_time = date_now;
+            if clock() > state.mp_last_clear_shot_time + CLEAR_SHOT_INTERVAL {
+                state.mp_last_clear_shot_time = clock();
                 let bullet = projectile(world, index)?;
                 events.push(Event::AnnounceClearShot(
                     state.mp_myid,

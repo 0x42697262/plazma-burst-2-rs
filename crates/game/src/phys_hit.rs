@@ -62,7 +62,7 @@ fn is_zero(flag: Option<&Option<f64>>) -> bool {
     matches!(flag, Some(Some(number)) if *number == 0.0)
 }
 
-/// Resolve one atom against one box. `date_now` is passed to [`hurt`].
+/// Resolve one atom against one box. `clock` is passed to [`hurt`].
 /// Returns `None` where the original
 /// would throw on a missing object, or where geometry or random draws are
 /// missing.
@@ -81,7 +81,7 @@ pub fn phys_hit(
     world: &mut World,
     obstacle: &Obstacle,
     events: &mut Events,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let is_near = obstacle.sweep_right >= obstacle.left
         && obstacle.sweep_left <= obstacle.left + obstacle.width
@@ -373,7 +373,7 @@ pub fn phys_hit(
                         value(&world.atoms.aof, atom)? - state.owner_base_barrels,
                         crate::barrel::BarrelSync::Send,
                         crate::barrel::BarrelBlow::Other,
-                        date_now,
+                        clock,
                     )?;
                 }
             }
@@ -657,7 +657,7 @@ pub fn phys_hit(
                         );
                         let sync = crate::flow::FlowSync::from_flag(state.mp_myid == owner);
                         crate::flow::flow_at(state, world, events, origin, 0.0, speed, 3.0, sync)?;
-                        hurt(state, world, events, owner, DEFAULT_HURT_POWER, date_now)?;
+                        hurt(state, world, events, owner, DEFAULT_HURT_POWER, clock)?;
                         if owner == state.mp_myid {
                             let direction = (
                                 value(&world.atoms.atox, atom)?,

@@ -87,7 +87,7 @@ pub(crate) fn vehicle_hits(
     events: &mut Events,
     pass: &mut Pass,
     i2: &mut f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     if projectile(world, pass.index)?.cclass != HAND_GRENADE {
         state.i3 = 0.0;
@@ -113,7 +113,7 @@ fn hit_vehicle(
     events: &mut Events,
     index: f64,
     i2: &mut f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     if is_target(state, world, index)? {
         state.ok = false;

@@ -10,7 +10,8 @@ use crate::script_value::ScriptValue;
 use pb2_js_number::js_floor;
 
 /// Wake the character in slot `index` of `mens`: reset its contact clock
-/// and, when it hunts nobody, say an `enemy_spotted` line. A player of
+/// and, when it hunts nobody, say an `enemy_spotted` line, `say` reading
+/// `clock` (frame2.js:6813). A player of
 /// another team in multiplayer is left alone. `None` where the original
 /// reads a property of a missing character or a draw is missing.
 ///
@@ -26,6 +27,7 @@ pub fn alerted(
     world: &mut World,
     events: &mut Events,
     index: usize,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let character = world.mens.get(index)?;
     if !character.dying
@@ -39,7 +41,13 @@ pub fn alerted(
             if character.voice_enemy_spotted_lines > 0.0 {
                 let line = js_floor(state.random()? * character.voice_enemy_spotted_lines);
                 let at = (character.position_horizontal, character.position_vertical);
-                events.say(index_value(index)?, VoiceList::EnemySpotted, line, at);
+                events.say(
+                    index_value(index)?,
+                    VoiceList::EnemySpotted,
+                    line,
+                    at,
+                    clock(),
+                );
             }
         }
     }
@@ -47,7 +55,8 @@ pub fn alerted(
 }
 
 /// Cheer for a downed enemy: a living character says an `enemy_down`
-/// line, in single player only with the voice's chance when it has one.
+/// line, in single player only with the voice's chance when it has one;
+/// `say` reads `clock` (frame2.js:6813).
 ///
 /// Original: `$оAAАМТ`, game/scripts/frame2.js:16695–16721
 /// Flash: `MakeHappy`, `flash/pb2_re34_fla/MainTimeline.as:16404`
@@ -57,6 +66,7 @@ pub fn make_happy(
     world: &World,
     events: &mut Events,
     index: usize,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let character = world.mens.get(index)?;
     if character.hea > 0.0 {
@@ -69,7 +79,7 @@ pub fn make_happy(
                 if is_cheering {
                     let line = js_floor(state.random()? * character.voice_enemy_down_lines);
                     let at = (character.position_horizontal, character.position_vertical);
-                    events.say(index_value(index)?, VoiceList::EnemyDown, line, at);
+                    events.say(index_value(index)?, VoiceList::EnemyDown, line, at, clock());
                 }
             }
         }

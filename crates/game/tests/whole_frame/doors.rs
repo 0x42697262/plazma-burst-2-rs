@@ -13,7 +13,8 @@ use pb2_game::contact::{Event, Events};
 use pb2_game::map_load::level::{DoorClip, RegionRecord, SwitchClip};
 use pb2_game::region::Region;
 use pb2_game::spatial::Door;
-use serde_json::{Map, Value};
+use pb2_game::trigger::events::TriggerEvent;
+use serde_json::{Map, Value, json};
 
 /// One door: its trace numbers and its clip.
 #[derive(Debug, Default)]
@@ -216,17 +217,62 @@ pub(crate) fn dump_regions(
         clip.insert("current_frame".to_owned(), hex(switch.frame));
     }
     for event in &events.0 {
-        if let Event::AnimateRegionButton(index, speed) = event {
-            let at = pb2_game::atom::slot(*index).ok_or("a button index")?;
-            let clip = regions
-                .get_mut(at)
-                .and_then(|region| region.get_mut("mc"))
-                .and_then(Value::as_object_mut)
-                .ok_or("an animated button without a clip")?;
-            animate_button(clip, *speed)?;
+        let (index, step) = match event {
+            Event::AnimateRegionButton(index, speed) => (index, ButtonStep::Animate(*speed)),
+            Event::RegionButton(index, switch_state)
+            | Event::Trigger(TriggerEvent::RegionButton(index, switch_state)) => {
+                (index, ButtonStep::Restart(*switch_state))
+            }
+            _ => continue,
+        };
+        let at = pb2_game::atom::slot(*index).ok_or("a button index")?;
+        let clip = regions
+            .get_mut(at)
+            .and_then(|region| region.get_mut("mc"))
+            .and_then(Value::as_object_mut)
+            .ok_or("a button event without a clip")?;
+        match step {
+            ButtonStep::Animate(speed) => animate_button(clip, speed)?,
+            ButtonStep::Restart(switch_state) => restart_button(clip, switch_state)?,
         }
     }
     Ok(dumped)
+}
+
+/// What a button event does to the recorded clip.
+enum ButtonStep {
+    /// One step of the animation, [`Event::AnimateRegionButton`].
+    Animate(f64),
+    /// The redraw in a new state, [`Event::RegionButton`] or
+    /// [`TriggerEvent::RegionButton`].
+    Restart(f64),
+}
+
+/// Frame a button shows in its first state.
+const FIRST_STATE_FRAME: f64 = 1.0;
+
+/// Frame a button shows in any other state.
+const OTHER_STATE_FRAME: f64 = 31.0;
+
+/// `$OcОAp(region, state)`: the clip's fraction starts over, it keeps the
+/// state, and goes to frame 1 in state 1, else to frame 31.
+///
+/// Original: `$OcОAp`, game/scripts/frame2.js:37847–37858
+#[expect(clippy::float_cmp, reason = "The original compares with `===`")]
+fn restart_button(clip: &mut Map<String, Value>, switch_state: f64) -> ReplayResult<()> {
+    clip.insert("float_frame".to_owned(), hex(0.0));
+    clip.insert(SWITCH_STATE.to_owned(), hex(switch_state));
+    let frame = if switch_state == 1.0 {
+        FIRST_STATE_FRAME
+    } else {
+        OTHER_STATE_FRAME
+    };
+    let current = number(clip.get("current_frame").ok_or("current_frame")?)?;
+    if current != frame {
+        clip.insert("current_frame".to_owned(), hex(frame));
+        forget_occlusion_radius(clip);
+    }
+    Ok(())
 }
 
 /// Frames a pressed button's clip loops through.
@@ -266,6 +312,22 @@ fn animate_button(clip: &mut Map<String, Value>, speed: f64) -> ReplayResult<()>
         .is_some_and(|shown| shown == &Value::Bool(true));
     if is_shown && current != next {
         clip.insert("current_frame".to_owned(), hex(next));
+        forget_occlusion_radius(clip);
     }
     Ok(())
+}
+
+/// The cached occlusion radius of a clip whose frame changed, which
+/// `SpriteSheets.$сOАMe` (spritesheets.js:435–455, from the frame change
+/// logic at 431) sets back to `undefined` where it is set; the clip's
+/// parents and children are not in the samples.
+fn forget_occlusion_radius(clip: &mut Map<String, Value>) {
+    let Some(cache) = clip.get_mut("userData").and_then(Value::as_object_mut) else {
+        return;
+    };
+    for key in ["radius", "$сpOp1р"] {
+        if cache.get(key).is_some_and(|found| !is_undefined(found)) {
+            cache.insert(key.to_owned(), json!(["undefined"]));
+        }
+    }
 }

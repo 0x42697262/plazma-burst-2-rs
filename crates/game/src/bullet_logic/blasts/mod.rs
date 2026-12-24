@@ -42,7 +42,7 @@ pub(crate) fn explode(
     world: &mut World,
     events: &mut Events,
     pass: &mut Pass,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     if projectile(world, pass.index)?.cclass == ROCKET {
         explode_rocket(state, world, events, pass, clock)?;
@@ -75,7 +75,7 @@ fn explode_rocket(
     world: &mut World,
     events: &mut Events,
     pass: &Pass,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let step = state.thispulspeed;
     let rocket = projectile_mut(world, pass.index)?;
@@ -96,7 +96,7 @@ fn explode_rocket(
                 damage * rocket.maxpower,
             );
             let (by, source) = (rocket.master, rocket.thisis);
-            physics_explosion(state, world, events, center, strength, by, source, clock())?;
+            physics_explosion(state, world, events, center, strength, by, source, clock)?;
         } else {
             let (hit_horizontal, hit_vertical) = hit_point(pass)?;
             let step = state.thispulspeed;
@@ -111,7 +111,7 @@ fn explode_rocket(
                 damage * rocket.maxpower,
             );
             let (by, source) = (rocket.master, rocket.thisis);
-            physics_explosion(state, world, events, center, strength, by, source, clock())?;
+            physics_explosion(state, world, events, center, strength, by, source, clock)?;
         }
         state.expl_hurt_full = false;
         let step = state.thispulspeed;

@@ -487,13 +487,24 @@ function loadRuntime(setup: LoadSetup) {
     }
     return false;
   };
-  const siteOf = (stack: string) => {
-    const line = stack.split("\n").find((candidate) => candidate.includes(pageSite)) ?? "";
+  const scriptPathOf = (line: string) => {
     const path = line.slice(line.indexOf(pageSite) + pageSite.length).replace(/\)$/u, "");
     const scripts = path.indexOf("scripts/");
     if (scripts < 0) return path;
     return path.slice(scripts);
   };
+  /**
+   * The site of a read: the first frame of the page's scripts; for a clock
+   * read, which the game makes through `getTimer` (flash.js:3625) too, the
+   * frame that called it after it, joined by " < ".
+   */
+  const siteOf = (stack: string, depth: number) =>
+    stack
+      .split("\n")
+      .filter((candidate) => candidate.includes(pageSite))
+      .slice(0, depth)
+      .map(scriptPathOf)
+      .join(" < ");
   function noteTickRead(kind: number, value: number, stack: string) {
     if (currentTick < 0 || !setup.tickReads || !isInEnterFrame(stack)) return;
     let list = tickReads.get(currentTick);
@@ -501,7 +512,7 @@ function loadRuntime(setup: LoadSetup) {
       list = [];
       tickReads.set(currentTick, list);
     }
-    list.push([kind, bitsOf(value), siteOf(stack)]);
+    list.push([kind, bitsOf(value), siteOf(stack, kind === 2 ? 1 : 2)]);
   }
   /** The reads of every tick before the current one (all of them with `all`), taken out of the page. */
   const takeTickReads = (all: boolean) => {

@@ -103,7 +103,7 @@ fn run(
             world,
             &mut events,
             index,
-            0.0,
+            &|| 0.0,
             water_friction,
             effect_index
         ),

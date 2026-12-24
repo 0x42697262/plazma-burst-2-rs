@@ -32,7 +32,8 @@ pub(crate) fn first_none(game: &mut Game, input: FrameInput, clock_value: f64) -
             return "prepare_world_step";
         }
         let now = clock();
-        if pb2_game::integration::physics(state, world, &mut events, frame_time, now).is_none() {
+        if pb2_game::integration::physics(state, world, &mut events, frame_time, &|| now).is_none()
+        {
             return "physics";
         }
         if pb2_game::frame::update_atom_path_cache(state, world, clock()).is_none() {
@@ -114,8 +115,16 @@ pub(crate) fn first_none(game: &mut Game, input: FrameInput, clock_value: f64) -
         {
             return "update_timers";
         }
-        if pb2_game::barrel_loop::update_barrels(state, world, &mut events, &mut locals, frame_time)
-            .is_none()
+        let barrel_clock = || clock_value;
+        if pb2_game::barrel_loop::update_barrels(
+            state,
+            world,
+            &mut events,
+            &mut locals,
+            frame_time,
+            &barrel_clock,
+        )
+        .is_none()
         {
             return "update_barrels";
         }

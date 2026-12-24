@@ -94,8 +94,7 @@ const BODY_DROP: f64 = 100.0;
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:39723–39920
 ///
 /// # Incomplete
-/// Where `clock` gives `None`, the explosion (39906–39908) is not run
-/// and this returns `None` there. A destroyed vehicle with a driver
+/// A destroyed vehicle with a driver
 /// whose `mc2` is not a character (39890–39892: the driver's slot not in
 /// use) returns `None` there: `hea` of a gun or another object is not
 /// modeled.
@@ -110,7 +109,7 @@ pub fn update_drone(
     events: &mut Events,
     locals: &mut FrameLocals,
     index: f64,
-    clock: &mut Clock<'_>,
+    clock: &Clock<'_>,
 ) -> Option<()> {
     heading(state, world, index)?;
     if vehicle(world, index)?.wep0 == -1.0 {
@@ -362,7 +361,7 @@ fn destroy(
     world: &mut World,
     events: &mut Events,
     index: f64,
-    clock: &mut Clock<'_>,
+    clock: &Clock<'_>,
 ) -> Option<()> {
     vehicle_mut(world, index)?.dead = true;
     if vehicle(world, index)?.master != -1.0 {
@@ -399,7 +398,6 @@ fn destroy(
         number(&world.atoms.ax, back)?,
         number(&world.atoms.ay, back)?,
     );
-    let date_now = clock()?;
     physics_explosion(
         state,
         world,
@@ -408,6 +406,6 @@ fn destroy(
         strength,
         NO_OWNER,
         VEHICLE_SOURCE,
-        date_now,
+        clock,
     )
 }

@@ -63,7 +63,7 @@ pub(crate) fn crawl(
     world: &mut World,
     events: &mut Events,
     pass: &Pass,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let grenade = projectile_mut(world, pass.index)?;
     grenade.rotation += grenade.spx;
@@ -171,7 +171,7 @@ fn cling(
     world: &mut World,
     events: &mut Events,
     pass: &Pass,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (vertical_scale, reach) = TOUCH;
     let mut target = 0.0;

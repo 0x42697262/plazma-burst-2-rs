@@ -142,6 +142,7 @@ pub(crate) fn pull_kinetic_target(
     world: &mut World,
     events: &mut Events,
     center: &mut Center,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (spread, reach) = ARM_REACH;
     let mover = character(state, world)?;
@@ -175,7 +176,7 @@ pub(crate) fn pull_kinetic_target(
             if state.kinetic_through_walls || has_clear_line(state, world, held)? {
                 if is_slow_enough(state, world, held)? {
                     if state.horizontal_contact < state.kinetic_range + RANGE_MARGIN {
-                        pull(state, world, events, held, center)?;
+                        pull(state, world, events, held, center, clock)?;
                     }
                 }
             }
@@ -228,6 +229,7 @@ fn pull(
     events: &mut Events,
     held: f64,
     center: &mut Center,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     if state.horizontal_contact < MIN_REACH {
         state.horizontal_contact = MIN_REACH;
@@ -267,7 +269,7 @@ fn pull(
     *atom(&mut world.atoms.atox, held)? += center.horizontal.to_number() * speed;
     *atom(&mut world.atoms.atoy, held)? += center.vertical.to_number() * speed;
     if !read(&world.atoms.aactive, held).strictly_equals_number(STATIC_ATOM) {
-        push_back(state, world, events, held, center)?;
+        push_back(state, world, events, held, center, clock)?;
     }
     if state.random()? < EFFECT_CHANCE * speed {
         let arm = character(state, world)?.b_arm2;
@@ -328,6 +330,7 @@ fn push_back(
     events: &mut Events,
     held: f64,
     center: &mut Center,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     center.horizontal = ScriptValue::Number(center.horizontal.to_number() * RECOIL_SHARE);
     center.vertical = ScriptValue::Number(center.vertical.to_number() * RECOIL_SHARE);
@@ -368,7 +371,7 @@ fn push_back(
         if other.team != local_team {
             if other.hunt != state.mp_myid {
                 if other.hea > 0.0 {
-                    alerted(state, world, events, index)?;
+                    alerted(state, world, events, index, clock)?;
                     world.mens.get_mut(index)?.hunt = state.mp_myid;
                 }
             }

@@ -75,7 +75,7 @@ fn run(state: &mut State, world: &mut World) -> Center {
     let mut events = Events::default();
     let mut center = Center::default();
     assert_eq!(
-        update_motion(state, world, &mut events, 0.0, &mut center),
+        update_motion(state, world, &mut events, &|| 0.0, &mut center),
         Some(())
     );
     assert!(events.0.is_empty(), "{:?}", events.0);

@@ -41,7 +41,7 @@ pub(crate) fn shot_light(
     world: &mut World,
     events: &mut Events,
     lamp: f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     if state.allow_light_break {
         let horizontal = number_at(&state.lamps_x, lamp);
@@ -101,7 +101,7 @@ fn turn_off_lamp(
     world: &mut World,
     events: &mut Events,
     lamp: f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     *state.lamps_power2.get_mut(slot(lamp)?)? = 0.0;
     state.a_int = 0.0;
@@ -135,11 +135,7 @@ fn turn_off_lamp(
 ///
 /// Original: `$IpорHр`, game/scripts/frame2.js:10155–10231
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
-pub(crate) fn update_lightmap(
-    state: &mut State,
-    events: &mut Events,
-    clock: &mut impl FnMut() -> f64,
-) {
+pub(crate) fn update_lightmap(state: &mut State, events: &mut Events, clock: &dyn Fn() -> f64) {
     let is_forced = false;
     if is_forced || state.optimalupd {
         if state.hq {
@@ -167,7 +163,7 @@ pub(crate) fn update_lightmap(
 
 /// `(mp_mode ? getTimer()-a<50 : getTimer()-a<250)`: the redraw that
 /// started at `started` took less than the limit; one read of `clock`.
-fn is_redraw_fast(state: &State, started: f64, clock: &mut impl FnMut() -> f64) -> bool {
+fn is_redraw_fast(state: &State, started: f64, clock: &dyn Fn() -> f64) -> bool {
     let (multiplayer_limit, single_limit) = REDRAW_LIMITS;
     if state.mp_mode {
         clock() - started < multiplayer_limit

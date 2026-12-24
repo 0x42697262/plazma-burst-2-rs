@@ -93,7 +93,7 @@ fn acid_water_hurts_and_shows_the_screen_edges() {
         &mut world,
         &mut events,
         0.0,
-        0.0,
+        &|| 0.0,
         &mut water_friction,
     );
     assert_eq!(result, Some(()));
@@ -137,7 +137,7 @@ fn a_high_draw_hurts_before_the_screen_edges() {
         &mut world,
         &mut events,
         0.0,
-        0.0,
+        &|| 0.0,
         &mut water_friction,
     );
     assert_eq!(result, Some(()));
@@ -167,7 +167,7 @@ fn dry_characters_keep_their_friction_true() {
         &mut world,
         &mut events,
         0.0,
-        0.0,
+        &|| 0.0,
         &mut water_friction,
     );
     assert_eq!(result, Some(()));
@@ -200,7 +200,7 @@ fn a_remote_player_aims_with_its_offset() {
         &mut world,
         &mut events,
         0.0,
-        0.0,
+        &|| 0.0,
         &mut water_friction,
     );
     assert_eq!(result, Some(()));

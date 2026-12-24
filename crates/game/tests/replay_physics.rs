@@ -1353,7 +1353,7 @@ fn replay_physics() -> ReplayResult<()> {
             &mut world,
             &mut events,
             argument(&sample, "input", 0)?,
-            date_now,
+            &|| date_now,
         )
         .ok_or_else(|| format!("{label} missing object, geometry or random draw"))?;
         let sites = match sample.get("draw_sites") {
@@ -1631,7 +1631,7 @@ fn replay_hurt() -> ReplayResult<()> {
             &mut events,
             player_index,
             power,
-            date_now,
+            &|| date_now,
         );
         *queue = std::mem::take(&mut state.draws);
         result.ok_or_else(|| format!("{label} missing character, atom or random draw"))?;
@@ -1770,12 +1770,13 @@ fn replay_hurt_nopain() -> ReplayResult<()> {
         let atoms_before = world.atoms.ax.len();
         state.draws = std::mem::take(queue);
         let mut events = Events::default();
+        let clock = number(field(&sample, "clock")?)?;
         let result = pb2_game::limb_break::hurt_nopain(
             &mut state,
             &mut world,
             &mut events,
             argument(&sample, "input", 0)?,
-            number(field(&sample, "clock")?)?,
+            &|| clock,
         );
         *queue = std::mem::take(&mut state.draws);
         result.ok_or_else(|| format!("{label} missing character, atom or random draw"))?;
@@ -2442,7 +2443,7 @@ fn replay_hurt_barrel() -> ReplayResult<()> {
             barrel,
             sync,
             blow,
-            date_now,
+            &|| date_now,
         )
         .ok_or_else(|| format!("{label}: hurt_barrel returned None"))?;
         let output = globals(&sample, "output")?;

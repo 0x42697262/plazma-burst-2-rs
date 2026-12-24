@@ -38,7 +38,7 @@ pub(crate) fn register_possible_bullet(
     world: &World,
     events: &mut Events,
     bullet: f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     if state.mp_mode {
         if state.mp_favor_the_shooter {

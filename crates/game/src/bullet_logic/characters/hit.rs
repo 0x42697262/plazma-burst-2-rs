@@ -77,7 +77,7 @@ pub(crate) fn apply_hit(
     pair: (f64, f64),
     position: (f64, f64),
     found: f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (index, character) = pair;
     let part = move_off_broken_limbs(state, world, found)?;
@@ -165,8 +165,7 @@ pub(crate) fn apply_hit(
             let target = subject(state, world)?;
             let kept = (target.hea, target.dying, f64::NEG_INFINITY);
             let kept_character = index_value(subject_index(state)?)?;
-            let date_now = clock();
-            apply_lowered_hp(state, kept_character, kept, date_now);
+            apply_lowered_hp(state, kept_character, kept, clock);
         }
     }
     let bullet = projectile(world, index)?;

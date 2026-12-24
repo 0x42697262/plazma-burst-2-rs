@@ -89,10 +89,6 @@ pub(crate) const BODY_TURN: (f64, f64) = (270.0, 180.0);
 /// clips. `clock` is `getTimer()` for the wreck's explosion.
 ///
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38776–38963
-///
-/// # Incomplete
-/// Where `clock` gives `None`, the wreck's explosion (38850) is not run
-/// and this returns `None` there.
 #[expect(clippy::float_cmp, reason = "The original compares numbers loosely")]
 pub fn update_car(
     state: &mut State,
@@ -100,7 +96,7 @@ pub fn update_car(
     events: &mut Events,
     locals: &mut FrameLocals,
     index: f64,
-    clock: &mut Clock<'_>,
+    clock: &Clock<'_>,
 ) -> Option<()> {
     let car = vehicle(world, index)?;
     let (first_wheel, second_wheel) = (car.b_w1, car.b_w2);
@@ -174,7 +170,7 @@ fn wreck(
     world: &mut World,
     events: &mut Events,
     index: f64,
-    clock: &mut Clock<'_>,
+    clock: &Clock<'_>,
 ) -> Option<()> {
     let car = vehicle_mut(world, index)?;
     car.dead = true;
@@ -195,7 +191,6 @@ fn wreck(
     explosion_sound(state, world, events, horizontal, vertical)?;
     let horizontal = number(&world.atoms.ax, body)?;
     let vertical = number(&world.atoms.ay, body)? + BLAST_DROP;
-    let date_now = clock()?;
     physics_explosion(
         state,
         world,
@@ -204,7 +199,7 @@ fn wreck(
         BLAST,
         NO_OWNER,
         VEHICLE_SOURCE,
-        date_now,
+        clock,
     )?;
     let car = vehicle(world, index)?;
     let kicked = [car.b_c, car.b_c2, car.b_c3, car.b_w1, car.b_w2];

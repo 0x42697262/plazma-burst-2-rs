@@ -54,7 +54,7 @@ pub(crate) fn bite(
     events: &mut Events,
     pass: &Pass,
     target: f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let at = slot(target)?;
     if world.mens.get(at)?.notspawned {
@@ -117,7 +117,7 @@ pub(crate) fn bite(
                 }
             }
         }
-        hurt(state, world, events, target, DEFAULT_HURT_POWER, clock())?;
+        hurt(state, world, events, target, DEFAULT_HURT_POWER, clock)?;
         if target == state.mp_myid {
             let grenade = projectile(world, pass.index)?;
             let bitten = world.mens.get(at)?;

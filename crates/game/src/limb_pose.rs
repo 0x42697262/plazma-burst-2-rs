@@ -51,6 +51,7 @@ pub fn update_limb_poses(
     player_index: f64,
     water_friction: ScriptValue,
     center: &mut Center,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     if character(state, world)?.stability > POSED_STABILITY {
         let (fallen, stable) = TURN_STRENGTH;
@@ -68,7 +69,7 @@ pub fn update_limb_poses(
             }
         }
         if state.key_kinetic && player_index == state.mp_myid {
-            pull_kinetic_target(state, world, events, center)?;
+            pull_kinetic_target(state, world, events, center, clock)?;
         }
         pose_arms(state, world, player_index)?;
         if character(state, world)?.stability <= 0.0 {

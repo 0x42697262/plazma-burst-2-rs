@@ -220,7 +220,7 @@ pub(crate) fn hit_flier(
     events: &mut Events,
     index: f64,
     i2: &mut f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     *i2 = vehicle(state, world)?.b_c?;
     let center = *i2;
@@ -269,7 +269,7 @@ fn push_flier(
     events: &mut Events,
     index: f64,
     center: f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     state.ok = true;
     let share = if vehicle(state, world)?.typ == DRONE {

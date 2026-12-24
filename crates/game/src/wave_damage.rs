@@ -91,6 +91,9 @@ pub struct ExplosionHit {
     pub origin: (f64, f64),
     /// What made the explosion, kept as `lastshotbygun`.
     pub source: crate::last_shot_by_gun::LastShotByGun,
+    /// When the hit was first tried, the parameter `$рссHТM`: -1 for a
+    /// first try, which takes `getTimer()` (frame2.js:31114–31115).
+    pub time: f64,
 }
 
 /// The number of an atom on character `character`: 0 toe, 1 and 2 legs,
@@ -362,8 +365,8 @@ fn subject_ping(state: &State, world: &World) -> Option<f64> {
 
 /// The wave pushes the character and its atom, and close enough hurts
 /// it, bleeds it, credits the explosion's author and calls [`hurt`].
-/// The global `i6` holds the atom. `date_now` is what `getTimer()`
-/// returns during the call. `None` where the original throws, a draw is
+/// The global `i6` holds the atom. `clock` is `getTimer()`, read where
+/// the original reads it. `None` where the original throws, a draw is
 /// missing, or it reaches code not translated.
 ///
 /// Original: `$МсTОlT`, game/scripts/frame2.js:31080–31431
@@ -387,8 +390,9 @@ pub fn apply_wave_damage_to_player_atom(
     world: &mut World,
     events: &mut Events,
     hit: ExplosionHit,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
+    let mut hit = hit;
     let character = hit.character;
     let atom = player_local_atom_id_toglobal_atom_id(world, hit.local, character)?;
     state.i6 = atom?;
@@ -401,6 +405,9 @@ pub fn apply_wave_damage_to_player_atom(
         if hit.damage <= 0.0 {
             return Some(());
         }
+    }
+    if hit.time == -1.0 {
+        hit.time = clock();
     }
     let check = BulletCheck {
         position: hit.origin,
@@ -461,7 +468,7 @@ pub fn apply_wave_damage_to_player_atom(
                 if found.incar == -1.0 {
                     if hit.damage > 0.0 {
                         bleeds = state.random()? * BLEED_CHANCE < hit.damage;
-                        hurt_character(state, world, events, hit, bleeds, date_now)?;
+                        hurt_character(state, world, events, hit, bleeds, clock)?;
                         hurt_now = true;
                         let owner = number_at(&world.atoms.aof, state.i6);
                         if owner == state.mp_myid {
@@ -495,7 +502,7 @@ pub fn apply_wave_damage_to_player_atom(
             } else {
                 0.0
             };
-            hurt(state, world, events, owner, power, date_now)?;
+            hurt(state, world, events, owner, power, clock)?;
         }
     }
     Some(())
@@ -517,7 +524,7 @@ fn hurt_character(
     events: &mut Events,
     hit: ExplosionHit,
     bleeds: bool,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let character = hit.character;
     let by = hit.by;
@@ -534,7 +541,7 @@ fn hurt_character(
             || !isplayer
             || state.mp_favor_the_shooter
         {
-            damage = take_damage(state, world, hit, damage, date_now)?;
+            damage = take_damage(state, world, hit, damage, clock)?;
             if !state.mp_mode || !isplayer || state.mp_favor_the_shooter {
                 if bleeds {
                     bleed(state, world, events, (flow_horizontal, flow_vertical))?;
@@ -604,21 +611,21 @@ fn take_damage(
     world: &mut World,
     hit: ExplosionHit,
     damage: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<f64> {
     let mut damage = damage;
     let by = hit.by;
     let owner = number_at(&world.atoms.aof, state.i6);
     let found = world.mens.get_mut(hit.character)?;
     if by == owner {
-        if found.whenlastshot < date_now - CREDIT_TIME {
+        if found.whenlastshot < clock() - CREDIT_TIME {
             found.lastshotby = by;
         }
     } else {
         found.lastshotby = by;
     }
     found.lastshotbygun = hit.source;
-    found.whenlastshot = date_now;
+    found.whenlastshot = clock();
     let (multiplayer_share, single_share) = OWN_SHARE;
     if !hit.hurt_full {
         if state.mp_mode {

@@ -122,7 +122,7 @@ fn position(world: &World, index: usize) -> Option<(f64, f64)> {
 
 /// React to damage of barrel `barrel`: alert the bots, send it in
 /// multiplayer, and break it when its health is out, else show the
-/// damage. `date_now` is what `getTimer()` returns during the call.
+/// damage. `clock` is `getTimer()`, which the callees read.
 /// `None` where the original throws, a draw is missing, or a callee
 /// reaches code not translated.
 ///
@@ -136,7 +136,7 @@ pub fn hurt_barrel(
     barrel: f64,
     sync: BarrelSync,
     blow: BarrelBlow,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let index = slot(barrel)?;
     let (horizontal, vertical) = position(world, index)?;
@@ -147,7 +147,7 @@ pub fn hurt_barrel(
         }
     }
     if world.barrels.get(index)?.hea <= 0.0 {
-        break_barrel(state, world, events, barrel, date_now)
+        break_barrel(state, world, events, barrel, clock)
     } else {
         let hea = world.barrels.get(index)?.hea;
         let (intact, per, frames) = DAMAGE_FRAMES;
@@ -243,7 +243,7 @@ fn break_barrel(
     world: &mut World,
     events: &mut Events,
     barrel: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let index = slot(barrel)?;
     events.push(Event::BarrelFrame(barrel, BROKEN_FRAME, true));
@@ -264,7 +264,7 @@ fn break_barrel(
         found.master,
         ExplosionShake::Shake,
         EXPLOSION_SOURCE,
-        date_now,
+        clock,
     )?;
     state.expl_hurt_full = false;
     show_explosion(state, world, events, index)?;

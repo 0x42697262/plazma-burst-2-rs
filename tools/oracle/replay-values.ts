@@ -306,6 +306,14 @@ function wholeFrameDraws(directory) {
     })));
 }
 
+// The clock reads of each tick's game loop, in order, where the trace
+// holds them (replay-load.ts: a replay from page load serves the recorded
+// reads, and the clock moves while a tick runs); null for a trace of
+// virtual time, which stands still while one tick runs.
+function wholeFrameClocks(directory) {
+  return observed(directory, observation => observation.ticks.map(tick => tick.expected.clocks ?? null));
+}
+
 // Lines of frame2.js from first to last that call Math.random.
 function randomSites(first, last) {
   return readFileSync("game/scripts/frame2.js", "utf8").split("\n").slice(first - 1, last)
@@ -793,6 +801,7 @@ for (const directory of [...fixtures, ...local.complete]) {
   if (wholeFrame) {
     const lite = /\d+-lite(\/|$)/.test(directory);
     const draws = wholeFrameDraws(directory);
+    const clocks = wholeFrameClocks(directory);
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
@@ -800,6 +809,7 @@ for (const directory of [...fixtures, ...local.complete]) {
         complete: group.count === group.pairs.length && !group.incomplete, lite,
         draws: draws?.[pair.tick]?.map(([draw]) => draw) ?? null,
         draw_sites: draws?.[pair.tick]?.map(([, site]) => site) ?? null,
+        clocks: clocks?.[pair.tick] ?? null,
         clock: callClock(inputs, pair),
         input: wholeSample(group, pair.input), output: wholeSample(group, result.output),
         returned: decodeHoles(result.returned, result.returned.args[0])}));

@@ -134,7 +134,7 @@ pub(crate) fn hit_barrels(
     world: &mut World,
     events: &mut Events,
     pass: &Pass,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let bullet = pass.index;
     if projectile(world, bullet)?.cclass != HAND_GRENADE {
@@ -174,7 +174,7 @@ fn hit_intact_barrel(
     events: &mut Events,
     bullet: f64,
     barrel: f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let current = projectile(world, bullet)?;
     let held = held_barrel(state, world)?;
@@ -225,7 +225,7 @@ fn hurt_crossed_barrel(
     events: &mut Events,
     bullet: f64,
     barrel: f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let point = (state.retux, state.retuy);
     ignore_target(state, world, bullet, BARREL_KIND, barrel)?;
@@ -243,7 +243,6 @@ fn hurt_crossed_barrel(
     let (power, master) = (current.power, current.master);
     held_barrel_mut(state, world)?.hea -= power * DAMAGE_PER_POWER;
     held_barrel_mut(state, world)?.master = master;
-    let date_now = clock();
     hurt_barrel(
         state,
         world,
@@ -251,7 +250,7 @@ fn hurt_crossed_barrel(
         barrel,
         BarrelSync::Send,
         BarrelBlow::Explosion,
-        date_now,
+        clock,
     )?;
     let held = held_barrel(state, world)?;
     let corners = [

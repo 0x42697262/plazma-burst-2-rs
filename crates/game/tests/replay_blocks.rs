@@ -800,7 +800,7 @@ fn replay_prepare_shot() -> ReplayResult<()> {
             &mut world,
             &mut events,
             player_index,
-            date_now,
+            &|| date_now,
         )
         .ok_or_else(|| format!("{label}: the original would throw"))?;
         let character = state.mc.character().ok_or("mc")?;
@@ -1030,7 +1030,6 @@ fn replay_update_death() -> ReplayResult<()> {
             &mut events,
             &|| date_now,
             player_index,
-            date_now,
         );
         *queue = std::mem::take(&mut state.draws);
         result.ok_or_else(|| format!("{label}: the original would throw or run a trigger"))?;
@@ -1408,6 +1407,7 @@ fn replay_control_bot() -> ReplayResult<()> {
             player_index,
             &mut was_firing,
             &mut center,
+            &|| 0.0,
         );
         *queue = std::mem::take(&mut state.draws);
         result.ok_or_else(|| format!("{label}: the original would throw"))?;
@@ -1648,7 +1648,7 @@ fn replay_make_dying() -> ReplayResult<()> {
         };
         let mut events = Events::default();
         let date_now = number(field(&sample, "clock")?)?;
-        pb2_game::heal::make_dying(&mut state, &mut world, &mut events, 0.0, date_now)
+        pb2_game::heal::make_dying(&mut state, &mut world, &mut events, 0.0, &|| date_now)
             .ok_or_else(|| format!("{label}: the original would throw"))?;
         assert!(state.draws.is_empty(), "{label} left draws");
         let player = world.mens.get_mut(0).ok_or("mens")?;
@@ -2440,7 +2440,6 @@ fn replay_update_fire() -> ReplayResult<()> {
             events,
             &|| now,
             index,
-            now,
         )
     })?;
     assert!(replayed.count > 0, "no fire block snapshots");
@@ -2460,7 +2459,7 @@ fn replay_update_fire() -> ReplayResult<()> {
 fn replay_update_surroundings() -> ReplayResult<()> {
     let replayed = replay_world_block(35915, |state, world, events, index, now, locals| {
         let center = locals.center.as_mut()?;
-        pb2_game::surroundings::update_surroundings(state, world, events, index, now, center)
+        pb2_game::surroundings::update_surroundings(state, world, events, index, &|| now, center)
     })?;
     assert!(replayed.count > 0, "no surroundings snapshots");
     eprintln!(
@@ -2479,7 +2478,7 @@ fn replay_update_surroundings() -> ReplayResult<()> {
 fn replay_update_motion() -> ReplayResult<()> {
     let replayed = replay_world_block(36015, |state, world, events, _, now, locals| {
         let center = locals.center.as_mut()?;
-        pb2_game::motion::update_motion(state, world, events, now, center)
+        pb2_game::motion::update_motion(state, world, events, &|| now, center)
     })?;
     assert!(replayed.count > 0, "no motion snapshots");
     eprintln!(
@@ -2501,7 +2500,7 @@ fn replay_update_water_and_aim() -> ReplayResult<()> {
             world,
             events,
             index,
-            now,
+            &|| now,
             &mut locals.water_friction,
         )
     })?;
@@ -2547,7 +2546,7 @@ fn replay_update_health_effects() -> ReplayResult<()> {
             world,
             events,
             index,
-            now,
+            &|| now,
             locals.water_friction,
             &mut locals.effect_index,
         )
@@ -2567,7 +2566,7 @@ fn replay_update_health_effects() -> ReplayResult<()> {
 /// or swims, so `player_limb_poses.rs` pins those by hand.
 #[test]
 fn replay_update_limb_poses() -> ReplayResult<()> {
-    let replayed = replay_world_block(37071, |state, world, events, index, _, locals| {
+    let replayed = replay_world_block(37071, |state, world, events, index, now, locals| {
         let center = locals.center.as_mut()?;
         pb2_game::limb_pose::update_limb_poses(
             state,
@@ -2576,6 +2575,7 @@ fn replay_update_limb_poses() -> ReplayResult<()> {
             index,
             locals.water_friction,
             center,
+            &|| now,
         )
     })?;
     assert!(replayed.count > 0, "no limb pose snapshots");
@@ -3702,7 +3702,7 @@ fn replay_world_sample(
                 &mut level,
                 &mut events,
                 tick_time,
-                &mut || date_now,
+                &|| date_now,
             )
         }
         (WorldCall::PlayerLogic, _) => {

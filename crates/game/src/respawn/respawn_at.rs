@@ -102,7 +102,9 @@ pub fn respawn_at(
     crate::map_load::prologue::reset_blood_overlays(state, has_overlays, blood_mode);
     events.push(Event::BloodOverlaysReset);
     let myid = state.mp_myid;
-    crate::limb_break::hurt_nopain(state, world, events, myid, date_now())?;
+    crate::trigger::shared_clock(date_now, |now| {
+        crate::limb_break::hurt_nopain(state, world, events, myid, now)
+    })?;
     crate::spawn::spawn_player_immediately(state, world, events, myid)?;
     move_atoms(state, world, (horizontal, vertical))?;
     level.tnds = RESPAWN_TNDS;

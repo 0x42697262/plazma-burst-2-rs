@@ -96,6 +96,8 @@ pub(crate) enum Slot<'target> {
     /// A number that may be `undefined` (`None`).
     MaybeNumber(&'target mut Option<f64>),
     Text(&'target mut String),
+    /// A text that may be `undefined` (`None`).
+    MaybeText(&'target mut Option<String>),
     Script(&'target mut ScriptValue),
     Numbers(&'target mut Vec<f64>),
     Flags(&'target mut Vec<bool>),
@@ -144,6 +146,15 @@ pub(crate) fn load_slot(slot: Slot<'_>, value: &Value) -> ReplayResult<()> {
         Slot::Flag(target) => *target = flag(value)?,
         Slot::MaybeNumber(target) if is_undefined(value) => *target = None,
         Slot::MaybeNumber(target) => *target = Some(number(value)?),
+        Slot::MaybeText(target) if is_undefined(value) => *target = None,
+        Slot::MaybeText(target) => {
+            *target = Some(
+                value
+                    .as_str()
+                    .ok_or_else(|| format!("expected text, got {value}"))?
+                    .to_owned(),
+            );
+        }
         Slot::Text(target) => value
             .as_str()
             .ok_or_else(|| format!("expected text, got {value}"))?
@@ -182,6 +193,9 @@ pub(crate) fn dump_slot(slot: Slot<'_>) -> Value {
         Slot::Number(target) => hex(*target),
         Slot::Flag(target) => json!(*target),
         Slot::MaybeNumber(target) => target.map_or_else(|| json!(["undefined"]), hex),
+        Slot::MaybeText(target) => target
+            .as_ref()
+            .map_or_else(|| json!(["undefined"]), |text| json!(text.clone())),
         Slot::Text(target) => json!(target.clone()),
         Slot::Script(target) => script_json(*target),
         Slot::Numbers(target) => Value::Array(target.iter().copied().map(hex).collect()),

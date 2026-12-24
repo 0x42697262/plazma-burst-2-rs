@@ -409,8 +409,9 @@ pub enum Event {
     /// which plays the line unless the character spoke in the last 500 ms;
     /// it writes its own time stamp `$pсНoТ`, which nothing else reads,
     /// and the volumes `smod` and `smod2` from that place (6859–6860),
-    /// which only sound code reads.
-    Say(f64, VoiceList, f64, (f64, f64)),
+    /// which only sound code reads. The last value is the `getTimer()`
+    /// `say` reads first (6813), read here in call order.
+    Say(f64, VoiceList, f64, (f64, f64), f64),
     /// Debug output `trace("mp_x, mp_y glitch:", u, v, "[" + i + "]")`:
     /// both corrections and the player index.
     NetworkPositionGlitch(f64, f64, f64),
@@ -444,8 +445,9 @@ pub enum Event {
     RedrawClipScales(f64),
     /// `say` with its third argument `true` (frame2.js:6811): the line
     /// plays even if the character spoke in the last 500 ms. Character
-    /// index, voice list, line and the character's `x` and `y`.
-    SayAlways(f64, VoiceList, f64, (f64, f64)),
+    /// index, voice list, line, the character's `x` and `y`, and the
+    /// `getTimer()` `say` reads first (6813).
+    SayAlways(f64, VoiceList, f64, (f64, f64), f64),
     /// `play_sound_full` (frame2.js:3723): a sound heard everywhere.
     PlaySoundFull(Sound),
     /// Network message `RELIABLE_PROJECTILE_CREATE` from `$ссссol`
@@ -791,8 +793,15 @@ impl Events {
         self.0
             .push(Event::IncludeRegenInHpLimit(player_index, health));
     }
-    pub(crate) fn say(&mut self, player_index: f64, list: VoiceList, line: f64, at: (f64, f64)) {
-        self.0.push(Event::Say(player_index, list, line, at));
+    pub(crate) fn say(
+        &mut self,
+        player_index: f64,
+        list: VoiceList,
+        line: f64,
+        at: (f64, f64),
+        time: f64,
+    ) {
+        self.0.push(Event::Say(player_index, list, line, at, time));
     }
     pub(crate) fn announce_shot(&mut self, player_index: f64, horizontal: f64, vertical: f64) {
         self.0
@@ -2246,7 +2255,7 @@ pub struct Contact {
 /// Resolve the contact of the character in slot `character` of `mens`,
 /// the original's `mc`, with one box; `contact.player_index` is the
 /// original's `i`, which every caller passes as `mc.idd`
-/// (frame2.js:36071–36286). `date_now` is passed to [`hurt`], and is the
+/// (frame2.js:36071–36286). `clock` is passed to [`hurt`], and is the
 /// `getTimer()` of [`crate::badge::inc_badge`] at the wall jump. Missing
 /// characters, atoms, geometry or random draws return `None`.
 ///
@@ -2267,7 +2276,7 @@ pub fn collision(
     character: usize,
     contact: &mut Contact,
     events: &mut Events,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let mut player = world.mens.get_mut(character)?;
     contact.width = contact.right - contact.left;
@@ -2531,7 +2540,7 @@ pub fn collision(
                                     events,
                                     contact.player_index,
                                     DEFAULT_HURT_POWER,
-                                    date_now,
+                                    clock,
                                 )?;
                                 player = world.mens.get_mut(character)?;
                             }
@@ -2565,7 +2574,7 @@ pub fn collision(
                                     player.toy,
                                 );
                                 if contact.player_index == state.mp_myid {
-                                    crate::badge::inc_badge(state, events, &|| date_now, 20.0)?;
+                                    crate::badge::inc_badge(state, events, clock, 20.0)?;
                                 }
                                 let leg = player.b_leg1;
                                 let target = (
@@ -2767,7 +2776,7 @@ pub fn collision(
                                 events,
                                 contact.player_index,
                                 DEFAULT_HURT_POWER,
-                                date_now,
+                                clock,
                             )?;
                             player = world.mens.get_mut(character)?;
                         }

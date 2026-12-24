@@ -51,7 +51,7 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 /// player `player_index`, while it has health. `water_friction` is the
 /// local `$0с0Мlс` (frame2.js:36301); `effect_index` is the local `e` of
 /// the effects loop (`var` at 36904), which a later region reads
-/// (14842). `date_now` is `getTimer()`, passed to `hurt`. `None` where
+/// (14842). `clock` is `getTimer()`, passed to `hurt`. `None` where
 /// the original throws or a draw is missing.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:36901–37070
@@ -60,12 +60,12 @@ pub fn update_health_effects(
     world: &mut World,
     events: &mut Events,
     player_index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
     water_friction: ScriptValue,
     effect_index: &mut ScriptValue,
 ) -> Option<()> {
     if character(state, world)?.hea > 0.0 {
-        let has_dot = apply_effects(state, world, events, player_index, date_now, effect_index)?;
+        let has_dot = apply_effects(state, world, events, player_index, clock, effect_index)?;
         let (healthy_frame, dot_frame) = GUI_FRAMES;
         let mut target_frame = healthy_frame;
         if has_dot {
@@ -93,7 +93,7 @@ fn apply_effects(
     world: &mut World,
     events: &mut Events,
     player_index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
     effect_index: &mut ScriptValue,
 ) -> Option<bool> {
     let mut has_dot = false;
@@ -109,13 +109,13 @@ fn apply_effects(
                 let power = mover.effects.get(position)?.power;
                 mover.hea -= power * speed;
                 if state.random()? > HURT_CHANCE {
-                    hurt_character(state, world, events, player_index, date_now)?;
+                    hurt_character(state, world, events, player_index, clock)?;
                 }
                 let mover = character_mut(state, world)?;
                 let effect = mover.effects.get_mut(position)?;
                 effect.duration -= speed;
                 if effect.duration <= 0.0 || mover.hea <= 0.0 {
-                    hurt_character(state, world, events, player_index, date_now)?;
+                    hurt_character(state, world, events, player_index, clock)?;
                     let effects = &mut character_mut(state, world)?.effects;
                     if position < effects.len() {
                         effects.remove(position);
@@ -136,7 +136,7 @@ fn hurt_character(
     world: &mut World,
     events: &mut Events,
     player_index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     hurt(
         state,
@@ -144,7 +144,7 @@ fn hurt_character(
         events,
         player_index,
         DEFAULT_HURT_POWER,
-        date_now,
+        clock,
     )
 }
 

@@ -157,7 +157,7 @@ fn a_single_player_death_fails_the_level_after_two_draws() {
     assert_eq!(
         events,
         vec![
-            Event::SayAlways(0.0, VoiceList::Death, 2.0, (0.0, 0.0)),
+            Event::SayAlways(0.0, VoiceList::Death, 2.0, (0.0, 0.0), 0.0),
             Event::ClearViewInterpolation,
             Event::LastError("BAD LUCK, YOU DIED."),
         ]

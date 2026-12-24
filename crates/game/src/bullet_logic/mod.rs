@@ -63,7 +63,7 @@ pub fn bullet_logic(
     level: &mut Level,
     events: &mut Events,
     time: f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let mut i2 = 0.0;
     let mut index = 0.0;
@@ -133,7 +133,7 @@ fn run_pass(
     events: &mut Events,
     index: f64,
     i2: &mut f64,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let mut pass = pass::Pass::new(index);
     start::start_pass(state, world, events, &mut pass, clock)?;
@@ -144,9 +144,7 @@ fn run_pass(
     motion::step(state, world, events, &mut pass)?;
     stuck::follow_atom(state, world, events, &mut pass)?;
     shields::meet_shields(state, world, events, &mut pass, i2)?;
-    let crossed = crate::trigger::shared_clock(clock, |now| {
-        walls::cross_walls(state, world, level, events, now, &mut pass)
-    });
+    let crossed = walls::cross_walls(state, world, level, events, clock, &mut pass);
     if crossed? {
         wall_hit::prepare_wall_hit(world, &mut pass)?;
         water::water_entry(state, world, events, &mut pass, i2)?;

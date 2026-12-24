@@ -39,21 +39,21 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 ///
 /// Original: `$OOcoA`, game/scripts/frame2.js:2193–2206
 /// Flash: `IgnoreGunPickTemp`, `flash/pb2_re34_fla/MainTimeline.as:6908`
-pub(crate) fn ignore_gun_pick_temp(state: &mut State, gun: usize, date_now: f64) {
+pub(crate) fn ignore_gun_pick_temp(state: &mut State, gun: usize, clock: &dyn Fn() -> f64) {
     for entry in &mut state.temp_ignore_gun_pick {
         if entry.gun == gun {
-            entry.timer = date_now;
+            entry.timer = clock();
             return;
         }
     }
     state.temp_ignore_gun_pick.push(IgnoredGunPick {
         gun,
-        timer: date_now,
+        timer: clock(),
     });
 }
 
 /// From the pending shot to the sword's recovery, for `mc`, player
-/// `index`. `date_now` is `getTimer()`. Returns whether the original goes
+/// `index`. `clock` is `getTimer()`. Returns whether the original goes
 /// on to the fire block at frame2.js:35510, which sits in the same
 /// `if(!brk_arms)` block as the recovery. `None` where the original throws.
 ///
@@ -73,7 +73,7 @@ pub fn prepare_shot(
     world: &mut World,
     events: &mut Events,
     index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<bool> {
     let mut reaches_fire = false;
     let mover = character_mut(state, world)?;
@@ -92,14 +92,14 @@ pub fn prepare_shot(
                 if mover.curwea != -1.0 {
                     if mover.can_drop_guns {
                         if may_drop(state, world, &mover)? {
-                            drop_gun(state, world, events, index, date_now)?;
+                            drop_gun(state, world, events, index, clock)?;
                         }
                     }
                 }
             }
         }
         if !mover.brk_arms {
-            recover_sword(state, world, date_now)?;
+            recover_sword(state, world, clock)?;
             reaches_fire = true;
         }
     }
@@ -135,7 +135,7 @@ fn drop_gun(
     world: &mut World,
     events: &mut Events,
     index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let mover = character(state, world)?;
     let gun_slot = slot(mover.curwea)?;
@@ -144,7 +144,7 @@ fn drop_gun(
     let gun = world.guns.get(gun_slot)?;
     let (first, second, gun_id) = (gun.b_p1, gun.b_p2, gun.idd);
     if index == state.mp_myid && state.key_grab {
-        ignore_gun_pick_temp(state, gun_slot, date_now);
+        ignore_gun_pick_temp(state, gun_slot, clock);
     }
     if !mover.brk_arms {
         let atoms = &mut world.atoms;
@@ -186,7 +186,7 @@ fn add(list: &mut [f64], atom: impl ElementKey, amount: f64) -> Option<()> {
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:35492–35508
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
-fn recover_sword(state: &State, world: &mut World, date_now: f64) -> Option<()> {
+fn recover_sword(state: &State, world: &mut World, clock: &dyn Fn() -> f64) -> Option<()> {
     let speed = state.thispulspeed;
     let mover = character_mut(state, world)?;
     if mover.sword_spam_strength < 1.0 {
@@ -197,7 +197,7 @@ fn recover_sword(state: &State, world: &mut World, date_now: f64) -> Option<()> 
         }
     }
     if let ScriptValue::Number(announced) = mover.mp_must_shoot_once {
-        if announced > date_now - MUST_SHOOT_TIME {
+        if announced > clock() - MUST_SHOOT_TIME {
             mover.act_fire = true;
         }
     }

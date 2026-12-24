@@ -275,7 +275,7 @@ fn character_mut(world: &mut World, index: f64) -> Option<&mut Player> {
 
 /// Break the limbs of character `index` whose health is 0 or less and
 /// mend broken ones whose health came back, while limbs may break and
-/// violence, casual mode or multiplayer is on. `date_now` is `Date.now()`
+/// violence, casual mode or multiplayer is on. `clock` is `Date.now()`
 /// for `make_dying`. `None` where the original reads a missing character,
 /// atom or constraint, writes outside an array, or a draw is missing.
 ///
@@ -294,13 +294,13 @@ pub fn hurt_nopain(
     world: &mut World,
     events: &mut Events,
     index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     if state.limb_breaking_allowed {
         if state.violence || state.casual_mode || state.mp_mode {
-            break_legs(state, world, events, index, date_now)?;
-            break_arms(state, world, events, index, date_now)?;
-            break_body(state, world, events, index, date_now)?;
+            break_legs(state, world, events, index, clock)?;
+            break_arms(state, world, events, index, clock)?;
+            break_body(state, world, events, index, clock)?;
             break_head(state, world, events, index)?;
             if state.strict_mode {
                 let local_team = character(world, state.mp_myid)?.team;
@@ -417,7 +417,7 @@ fn break_legs(
     world: &mut World,
     events: &mut Events,
     index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let hurt = character(world, index)?;
     if hurt.hp_legs <= 0.0 {
@@ -462,7 +462,7 @@ fn break_legs(
             );
             bleed_below(state, world, events, hurt.b_leg1, spurt)?;
             bleed_below(state, world, events, hurt.b_leg1, spurt)?;
-            make_dying(state, world, events, index, date_now)?;
+            make_dying(state, world, events, index, clock)?;
             limb_task(state, world, events, index, LEGS_TASK)?;
         }
     } else if hurt.brk_legs {
@@ -506,7 +506,7 @@ fn break_arms(
     world: &mut World,
     events: &mut Events,
     index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let hurt = character(world, index)?;
     if hurt.hp_arms <= 0.0 {
@@ -528,7 +528,7 @@ fn break_arms(
             state.effcolor = Some(index);
             bleed_at(state, world, events, hurt.b_arm1)?;
             bleed_at(state, world, events, hurt.b_arm2)?;
-            make_dying(state, world, events, index, date_now)?;
+            make_dying(state, world, events, index, clock)?;
             limb_task(state, world, events, index, ARMS_TASK)?;
         }
     } else if hurt.brk_arms {
@@ -597,8 +597,8 @@ fn split_sound(
 }
 
 /// The body, frame2.js:16452–16561. An enemy split in two counts badge 15
-/// through [`crate::badge::inc_badge`], whose `getTimer()` is the page's one
-/// clock, read once for the tick as `date_now`.
+/// through [`crate::badge::inc_badge`], which reads `getTimer()` from
+/// `clock`.
 #[expect(
     clippy::float_cmp,
     clippy::manual_midpoint,
@@ -609,7 +609,7 @@ fn break_body(
     world: &mut World,
     events: &mut Events,
     index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let hurt = character(world, index)?;
     if hurt.hp_body <= 0.0 {
@@ -624,7 +624,7 @@ fn break_body(
             )?;
             let local_team = character(world, state.mp_myid)?.team;
             if character(world, index)?.team != local_team {
-                crate::badge::inc_badge(state, events, &|| date_now, SPLIT_BADGE)?;
+                crate::badge::inc_badge(state, events, clock, SPLIT_BADGE)?;
             }
             let hurt = character(world, index)?.clone();
             if state.violence || state.mp_mode {

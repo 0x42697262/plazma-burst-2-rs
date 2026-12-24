@@ -146,7 +146,8 @@ fn run_with_center(
             &mut events,
             index,
             water_friction,
-            &mut center
+            &mut center,
+            &|| 0.0
         ),
         Some(())
     );

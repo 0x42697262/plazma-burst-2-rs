@@ -89,19 +89,18 @@ pub(crate) fn after_hit(
     world: &mut World,
     events: &mut Events,
     hit: &LimbHit,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<f64> {
     let character = slot(hit.character)?;
     let mut power = hit.power;
     if hit.is_applied || world.mens.get(character)?.dead {
-        let date_now = clock();
         hurt(
             state,
             world,
             events,
             hit.character,
             DEFAULT_HURT_POWER,
-            date_now,
+            clock,
         )?;
     }
     if state.mp_gamestate == MATCH_RUNNING {
@@ -111,7 +110,6 @@ pub(crate) fn after_hit(
     }
     if hit.frame == HEAL_FRAME {
         if hit.is_applied {
-            let date_now = clock();
             heal_gun_applied(
                 state,
                 world,
@@ -119,7 +117,7 @@ pub(crate) fn after_hit(
                 hit.character,
                 slot(hit.owner)?,
                 (power, true, hit.thisis),
-                date_now,
+                clock,
             )?;
         }
         power = 0.0;
@@ -147,21 +145,17 @@ pub(crate) fn after_hit(
     if !found.dead {
         if found.hea <= 0.0 {
             if hit.owner != found.team {
-                alert_allies(state, world, events, hit)?;
+                alert_allies(state, world, events, hit, clock)?;
             }
             let found = world.mens.get(character)?;
             if found.team != world.mens.get(slot(state.mp_myid)?)?.team {
                 if hit.owner == state.mp_myid {
                     if hit.thisis == SWORDS {
                         if found.dying {
-                            crate::trigger::shared_clock(clock, |now| {
-                                crate::badge::inc_badge(state, events, now, SWORD_KILL_BADGE)
-                            })?;
+                            crate::badge::inc_badge(state, events, clock, SWORD_KILL_BADGE)?;
                         };
                     } else if hit.part == HEAD {
-                        crate::trigger::shared_clock(clock, |now| {
-                            crate::badge::inc_badge(state, events, now, HEADSHOT_KILL_BADGE)
-                        })?;
+                        crate::badge::inc_badge(state, events, clock, HEADSHOT_KILL_BADGE)?;
                     }
                 }
             }
@@ -174,7 +168,7 @@ pub(crate) fn after_hit(
                 if hit.frame != HEAL_FRAME
                     || world.mens.get(slot(hit.owner)?)?.team != world.mens.get(character)?.team
                 {
-                    alerted(state, world, events, character)?;
+                    alerted(state, world, events, character, clock)?;
                     let found = world.mens.get_mut(character)?;
                     found.hunt = hit.owner;
                     found.last_contact = 0.0;
@@ -199,6 +193,7 @@ fn alert_allies(
     world: &mut World,
     events: &mut Events,
     hit: &LimbHit,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let character = slot(hit.character)?;
     let (horizontal, vertical) = hit.position;
@@ -243,6 +238,7 @@ fn alert_allies(
                                                     (ally_index, character),
                                                     (horizontal, vertical),
                                                     (speed_horizontal, speed_vertical),
+                                                    clock,
                                                 )?;
                                             }
                                         }
@@ -269,12 +265,13 @@ fn alert_ally(
     ally_and_victim: (usize, usize),
     position: (f64, f64),
     speed: (f64, f64),
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (ally_index, character) = ally_and_victim;
     let (horizontal, vertical) = position;
     let (speed_horizontal, speed_vertical) = speed;
     if world.mens.get(ally_index)?.last_contact > state.hunt_lost {
-        alerted(state, world, events, ally_index)?;
+        alerted(state, world, events, ally_index, clock)?;
     }
     let victim_contact = world.mens.get(character)?.last_contact;
     if world.mens.get(ally_index)?.last_contact > victim_contact + CONTACT_LEAD {

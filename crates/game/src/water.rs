@@ -81,7 +81,7 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 
 /// Water, network check, facing and aim of `mc`, player `player_index`.
 /// `water_friction` is the function's local `$0с0Мlс` (`var` at
-/// frame2.js:36301), which later blocks read (36937, 37312). `date_now`
+/// frame2.js:36301), which later blocks read (36937, 37312). `clock`
 /// is `getTimer()`, passed to `hurt`. `None` where the original throws.
 ///
 /// Original: block in `$0Мpеol`, game/scripts/frame2.js:36300–36385
@@ -91,14 +91,14 @@ pub fn update_water_and_aim(
     world: &mut World,
     events: &mut Events,
     player_index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
     water_friction: &mut ScriptValue,
 ) -> Option<()> {
     character_mut(state, world)?.inwater = false;
     *water_friction = ScriptValue::Boolean(true);
     state.i2 = 0.0;
     while state.i2 < state.watertotal && !character(state, world)?.inwater {
-        wade(state, world, events, player_index, date_now, water_friction)?;
+        wade(state, world, events, player_index, clock, water_friction)?;
         state.i2 += 1.0;
     }
     if state.mp_mode {
@@ -149,7 +149,7 @@ fn wade(
     world: &mut World,
     events: &mut Events,
     player_index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
     water_friction: &mut ScriptValue,
 ) -> Option<()> {
     let water = &world.water;
@@ -180,7 +180,7 @@ fn wade(
                     }
                     let damage = element(&world.water.wadamage, state.i2)?;
                     if damage > 0.0 {
-                        take_damage(state, world, events, player_index, date_now, damage)?;
+                        take_damage(state, world, events, player_index, clock, damage)?;
                     }
                 }
             }
@@ -200,7 +200,7 @@ fn take_damage(
     world: &mut World,
     events: &mut Events,
     player_index: f64,
-    date_now: f64,
+    clock: &dyn Fn() -> f64,
     damage: f64,
 ) -> Option<()> {
     let speed = state.thispulspeed;
@@ -219,7 +219,7 @@ fn take_damage(
             events,
             player_index,
             DEFAULT_HURT_POWER,
-            date_now,
+            clock,
         )?;
     }
     if player_index == state.mp_myid {

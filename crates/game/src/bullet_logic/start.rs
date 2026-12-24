@@ -28,7 +28,7 @@ pub(crate) fn start_pass(
     world: &mut World,
     events: &mut Events,
     pass: &mut Pass,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let index = pass.index;
     if state.mp_mode && state.netcode < SYNCED_NETCODE {

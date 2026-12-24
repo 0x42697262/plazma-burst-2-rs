@@ -41,14 +41,13 @@ const EAR_OFFSET: f64 = 300.0;
 
 /// Write `last_channel`, `smod`, `smod2`, `s_channel`, `hpbeepch` and the
 /// speaking characters' `last_say_sound` and `voice_channel` of `actual`
-/// as the frame's sounds leave them; nothing when it plays none. `clock`
-/// is the frame's `getTimer()`.
+/// as the frame's sounds leave them; nothing when it plays none. A line's
+/// `getTimer()` is the one its event carries, read where `say` reads it.
 pub(crate) fn apply_sounds(
     events: &Events,
     input: &Map<String, Value>,
     actual: &mut Value,
     expected: &Value,
-    clock: f64,
 ) -> ReplayResult<()> {
     let is_played = events.0.iter().any(|event| {
         matches!(
@@ -156,9 +155,10 @@ pub(crate) fn apply_sounds(
                 beep = Some(true);
                 continue;
             }
-            Event::Say(speaker, _, _, at) | Event::SayAlways(speaker, _, _, at) => {
+            Event::Say(speaker, _, _, at, said_at)
+            | Event::SayAlways(speaker, _, _, at, said_at) => {
                 let is_always = matches!(event, Event::SayAlways(..));
-                if !speak(actual, speaker, clock, is_always, &mut said) {
+                if !speak(actual, speaker, said_at, is_always, &mut said) {
                     continue;
                 }
                 at
@@ -259,7 +259,8 @@ const QUIET_AFTER_LINE: f64 = 500.0;
 
 /// `say(mens[speaker], line, always)` (frame2.js:6811–6878): unless
 /// `always`, a line within 500 ms of the last is dropped; otherwise the
-/// character's `last_say_sound` becomes `clock`, its voice channel plays
+/// character's `last_say_sound` becomes `clock`, the `getTimer()` the line
+/// was said at, its voice channel plays
 /// and the place the event carries sets the volumes. Returns whether the
 /// line plays.
 fn speak(

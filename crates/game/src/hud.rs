@@ -60,8 +60,10 @@ pub struct Hud {
     pub health_horizontal: ScriptValue,
     /// What the trailing bar's `scaleX` accessor kept, `hp_over`.
     pub health_trail_scale: f64,
-    /// The trailing bar's `x`, a plain property of its accessor object.
-    pub health_trail_horizontal: ScriptValue,
+    /// The trailing bar's `x`, a plain property of its accessor object:
+    /// `None` until the loop first writes it (frame2.js:41316), as the
+    /// object has no such property before.
+    pub health_trail_horizontal: Option<ScriptValue>,
     /// The number in the health box's text, `hp_txt`.
     pub health_text: f64,
     /// What the vehicle bar's `scaleX` accessor kept.
@@ -87,7 +89,7 @@ impl Default for Hud {
             health_scale: 1.0,
             health_horizontal: ScriptValue::Undefined,
             health_trail_scale: 1.0,
-            health_trail_horizontal: ScriptValue::Undefined,
+            health_trail_horizontal: None,
             health_text: 0.0,
             vehicle_scale: 1.0,
             vehicle_text: 0.0,
@@ -169,7 +171,7 @@ pub fn update_bars(state: &mut State, world: &World, locals: &mut FrameLocals) -
         let shrunk = hud.health_trail_scale - TRAIL_STEP;
         set_bar_scale(&mut hud.health_trail_scale, shrunk, hud.render_scale);
     }
-    hud.health_trail_horizontal = hud.health_horizontal;
+    hud.health_trail_horizontal = Some(hud.health_horizontal);
     if !hud.screen_fade_effects {
         if state.darkness_visible {
             if state.mp_mode {

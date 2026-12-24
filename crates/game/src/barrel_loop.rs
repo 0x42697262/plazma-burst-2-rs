@@ -51,7 +51,8 @@ fn is_near_view(state: &State, horizontal: f64, vertical: f64) -> bool {
 
 /// Run each barrel; the loop variable is the frame's local `i`, the
 /// barrel the global `mc`. `frame_time` is the frame's time stamp
-/// `$оIeHeТ`. `None` where the original throws, or where a breaking
+/// `$оIeHeТ`; `clock` is `getTimer()`, which a breaking barrel's
+/// callees read. `None` where the original throws, or where a breaking
 /// barrel's `hurt_barrel` reaches code not translated.
 ///
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:41110–41200
@@ -61,6 +62,7 @@ pub fn update_barrels(
     events: &mut Events,
     locals: &mut FrameLocals,
     frame_time: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let mut index = 0.0;
     locals.loop_index = Some(index);
@@ -87,7 +89,7 @@ pub fn update_barrels(
             )?;
             state.mc = ClipRef::Barrel(barrel_slot);
             if world.barrels.get(barrel_slot)?.hea > 0.0 {
-                follow_intact(state, world, events, index, frame_time)?;
+                follow_intact(state, world, events, index, clock)?;
             } else {
                 place_broken(state, world, barrel_slot)?;
             }
@@ -124,7 +126,7 @@ fn follow_intact(
     world: &mut World,
     events: &mut Events,
     index: f64,
-    frame_time: f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let barrel_slot = slot(index)?;
     let atoms = &world.atoms;
@@ -183,7 +185,7 @@ fn follow_intact(
                 index,
                 BarrelSync::Quiet,
                 BarrelBlow::Other,
-                frame_time,
+                clock,
             )?;
         }
     }

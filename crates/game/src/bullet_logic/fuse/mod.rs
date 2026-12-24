@@ -91,7 +91,7 @@ pub(crate) fn fuse(
     level: &mut Level,
     events: &mut Events,
     pass: &mut Pass,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let cclass = projectile(world, pass.index)?.cclass;
     if cclass == LAUNCHED_GRENADE || cclass == HAND_GRENADE {
@@ -113,7 +113,7 @@ pub(crate) fn fuse(
                     by,
                     ExplosionShake::Quiet,
                     source,
-                    clock(),
+                    clock,
                 )?;
                 state.expl_hurt_full = false;
             }
@@ -153,7 +153,7 @@ fn go_off(
     level: &mut Level,
     events: &mut Events,
     pass: &Pass,
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let attached = projectile(world, pass.index)?.attached;
     dispose_atom(state, world, attached)?;
@@ -191,7 +191,7 @@ fn blast(
     events: &mut Events,
     pass: &Pass,
     blast: (f64, f64, f64),
-    clock: &mut impl FnMut() -> f64,
+    clock: &dyn Fn() -> f64,
 ) -> Option<()> {
     let (size, power, damage) = blast;
     let step = state.thispulspeed;
@@ -206,7 +206,7 @@ fn blast(
         damage * grenade.maxpower,
     );
     let (by, source) = (grenade.master, grenade.thisis);
-    physics_explosion(state, world, events, center, strength, by, source, clock())
+    physics_explosion(state, world, events, center, strength, by, source, clock)
 }
 
 /// The explosion sound of a hidden grenade half a step back
