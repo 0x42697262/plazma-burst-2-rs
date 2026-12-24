@@ -68,7 +68,10 @@
   explicit branches, bounded outbound calls and `node --test`.
 - Commit only when asked. Make one commit per logical change with a plain
   message and no co-author trailers. Leave remotes alone unless instructed.
-- Run `sh tools/ci.sh` for workspace verification and the checklist comparison.
+- Run `sh tools/ci.sh` for workspace verification and the checklist comparison. Without
+  `game/`, `flash/` or local captures it skips what needs them and lists the skipped
+  replays; the committed fixtures still run. `sh tools/setup.sh` sets up a new checkout and
+  [CONTRIBUTING.md](CONTRIBUTING.md) is the short guide for new contributors.
   With the pinned source trees available, `node tools/inventory/generate.ts`
   checks the inventory snapshot against source. Use
   `cargo doc --workspace --document-private-items --open` for crate documentation.
