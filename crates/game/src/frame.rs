@@ -64,7 +64,9 @@ pub(crate) enum FrameEnd {
     /// It ran to its end.
     Finished,
     /// It threw: `throw new Error()` while a server answer waits
-    /// (frame2.js:38308).
+    /// (frame2.js:38308), or a callee threw an exception the translation
+    /// knows ([`crate::thrown::catch`]), such as physics at an atom
+    /// whose place is NaN (25574).
     Thrown,
 }
 
@@ -162,9 +164,11 @@ pub struct FrameInput {
 /// (game/scripts/flash.js:3625): `handle_respawn_and_level_end` reads
 /// both from `clock`.
 ///
-/// A callee's `None` is never caught as the original catches a throw
-/// inside its `try`: where a callee would throw there, this returns
-/// `None` too.
+/// A callee's `None` is caught as the original catches a throw inside
+/// its `try` only where the callee recorded the exception
+/// ([`crate::thrown`]): the error is reported ([`Event::FrameError`])
+/// and the frame goes on after its `try`. Any other `None` of a callee is
+/// returned.
 ///
 /// Original: `$cHIIH`, game/scripts/frame2.js:38276–38281
 /// Original: end of `$cHIIH`, game/scripts/frame2.js:42075–42104
@@ -180,7 +184,13 @@ pub fn on_enter_frame(
     var_change_prevent_start(state, world)?;
     take_pressed_buttons(state);
     let mut locals = FrameLocals::default();
-    let end = run_frame(state, world, level, events, &mut locals, input, clock)?;
+    let ran = run_frame(state, world, level, events, &mut locals, input, clock);
+    let caught = crate::thrown::catch(state);
+    let end = match (ran, caught) {
+        (Some(end), _) => end,
+        (None, Some(_)) => FrameEnd::Thrown,
+        (None, None) => return None,
+    };
     if end == FrameEnd::Thrown {
         events.push(Event::FrameError);
     }

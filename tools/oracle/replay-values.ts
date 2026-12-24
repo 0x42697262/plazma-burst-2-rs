@@ -746,14 +746,17 @@ const trackedWholeRoot = "target/frame-whole-tracked";
 // The door and snow scenes (maps/test/README.md), captured later into
 // target/frame-whole-door-snow, run door_logic and think_of_flakes; the
 // gravitator map (maps/test/README.md), in target/frame-whole-gravitator2,
-// moves and turns gravitator decorations.
+// moves and turns gravitator decorations. The jump_nan scene
+// (maps/test/README.md), in target/frame-whole-jump-nan, jumps with a NaN
+// jump scale: physics throws at an atom's NaN place on every later tick,
+// and the game loop's catch reports it.
 // Recorded play: the whole frame sampled while replaying a .pb2ml
 // recording (replay-recording.ts --samples) into target/recorded-play/<name>.
 const recordedPlayRoot = "target/recorded-play";
 const localRoots = triggerRunner ? triggerRoots
   : inputScript ? [inputScriptRoot]
   : wholeFrame
-  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-gravitator2",
+  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-gravitator2", "target/frame-whole-jump-nan",
     ...campaignWholeRoots, recordedPlayRoot]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]

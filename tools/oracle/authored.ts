@@ -70,6 +70,7 @@ export const maps = [
   "held",
   "kinds",
   "spread",
+  "jump_nan",
 ];
 
 /**

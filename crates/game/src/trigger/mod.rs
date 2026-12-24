@@ -277,12 +277,14 @@ fn action_kind(level: &Level, runner: &Runner) -> Option<f64> {
         .copied()
 }
 
-/// The `catch`: report the error with the trigger's `uid` and the action's
-/// number, then drop the top of the stack. `None` where `triggers[a]` does
-/// not exist, so that reading its `uid` throws out of the runner.
+/// The `catch`: take the exception ([`crate::thrown::catch`]), report the
+/// error with the trigger's `uid` and the action's number, then drop the
+/// top of the stack. `None` where `triggers[a]` does not exist, so that
+/// reading its `uid` throws out of the runner.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:6486–6493
 fn catch(game: &mut Game, runner: &mut Runner, line: u32) -> Option<()> {
+    crate::thrown::catch(game.state);
     let at = runner.trigger.slot()?;
     game.world.triggers.get(at)?.as_ref()?;
     let uid = match &game.level.triggers.get(at)?.uid {

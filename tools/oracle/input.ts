@@ -15,6 +15,7 @@ export const scenarios = [
   "crouch",
   "wall",
   "drop",
+  "jump_nan",
 ];
 export function held(scene: string, step: number, count: number) {
   const phase = Math.floor((step * 6) / count);
@@ -54,6 +55,7 @@ export function held(scene: string, step: number, count: number) {
     if (phase === 3) return ["V"];
     return [];
   }
+  if (scene === "jump_nan" && step >= 10 && step < 13) return ["W"];
   if (scene === "wall") {
     if (phase < 4) return ["D"];
     return ["W"];

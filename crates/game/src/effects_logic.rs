@@ -240,7 +240,11 @@ fn js_max_one(value: f64) -> f64 {
 /// breaks at, or at the last one.
 fn in_box(state: &mut State, horizontal: f64, vertical: f64) -> Option<bool> {
     let (mut column, mut row) = (horizontal, vertical);
-    for &index in state.spatial.get_near_box_bsp_at(&mut column, &mut row)? {
+    for &index in state
+        .spatial
+        .get_near_box_bsp_at(&mut column, &mut row)
+        .flatten()?
+    {
         state.i2 = index_value(index)?;
         let box_index = state.i2;
         if horizontal > number_at(&state.spatial.boxx, box_index)

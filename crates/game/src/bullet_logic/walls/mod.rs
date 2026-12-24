@@ -173,7 +173,10 @@ pub(crate) fn cross_walls(
 /// at each step; nothing in the loop changes the grid.
 fn near_boxes(state: &State, horizontal: f64, vertical: f64) -> Option<&[usize]> {
     let (mut column, mut row) = (horizontal, vertical);
-    state.spatial.get_near_box_bsp_at(&mut column, &mut row)
+    state
+        .spatial
+        .get_near_box_bsp_at(&mut column, &mut row)
+        .flatten()
 }
 
 /// `list[wall]`: NaN where the original reads `undefined`.

@@ -284,6 +284,9 @@ pub mod surroundings;
 pub mod swim;
 
 #[cfg(feature = "physics")]
+pub mod thrown;
+
+#[cfg(feature = "physics")]
 pub mod timer_loop;
 
 #[cfg(feature = "physics")]

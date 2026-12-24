@@ -148,6 +148,7 @@ fn replay_get_near_box_bsp_at() -> ReplayResult<()> {
         let mut vertical = number(sample.pointer("/args/1").ok_or("missing coordinate")?)?;
         let actual = grid
             .get_near_box_bsp_at(&mut horizontal, &mut vertical)
+            .flatten()
             .ok_or("missing grid cell")?;
         for (index, value) in [horizontal, vertical].into_iter().enumerate() {
             assert_eq!(

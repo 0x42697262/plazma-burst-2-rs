@@ -138,7 +138,7 @@ export async function readState(page: Page) {
         ...points.flat(),
       ];
       const bits = (value: number) => {
-        if (!Number.isFinite(value)) throw Error("Incomplete state");
+        if (typeof value !== "number") throw Error("Incomplete state");
         const view = new DataView(new ArrayBuffer(8));
         view.setFloat64(0, value);
         return view.getBigUint64(0).toString(16).padStart(16, "0");

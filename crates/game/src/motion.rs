@@ -238,7 +238,10 @@ fn collide(
 /// throws.
 fn near_boxes(state: &State, horizontal: f64, vertical: f64) -> Option<&[usize]> {
     let (mut column, mut row) = (horizontal, vertical);
-    state.spatial.get_near_box_bsp_at(&mut column, &mut row)
+    state
+        .spatial
+        .get_near_box_bsp_at(&mut column, &mut row)
+        .flatten()
 }
 
 /// `for(i2 of get_near_box_bsp_at(mc.x,mc.y-40))`: each box of the cell

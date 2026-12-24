@@ -1,3 +1,3 @@
 {
-  "function_checked": "replay_on_enter_frame (132 whole-frame samples, every global and draw bitwise: 120 of 10 scenes of the test maps and 12 of the campaign levels c2a and c1a played with no input, with the leg and arm bones' trans, minus_trans and limb clips)"
+  "function_checked": "replay_on_enter_frame (199 whole-frame samples, every global and draw bitwise: 179 of 11 scenes of the test maps, 56 of them the jump_nan scene, whose physics throws at a NaN place into the game loop's catch from its 28th tick on, 12 of the campaign levels c2a and c1a played with no input, and 8 of a replayed recording)"
 }

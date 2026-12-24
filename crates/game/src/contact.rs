@@ -1513,6 +1513,11 @@ pub struct State {
     /// arrays, which decides whether V8 keeps a NaN's bits there; kept
     /// for the whole page.
     pub element_store_sites: crate::double_elements::ElementStoreSites,
+    /// The exception the original is throwing, from where a translated
+    /// function records it ([`crate::thrown::throw`]) to the `catch` that
+    /// takes it ([`crate::thrown::catch`]). Not an original global: the
+    /// script engine's pending exception.
+    pub exception: Option<crate::thrown::Exception>,
     /// Loop variable of the weapon bar, the global `upd_weps_i`
     /// (`$НIеMe`, declared without a value at frame2.js:4114):
     /// [`crate::weapon_bar::update_weps`] and the bar's setup

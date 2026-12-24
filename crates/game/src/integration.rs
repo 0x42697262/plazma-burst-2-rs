@@ -11,6 +11,8 @@ use crate::map_load::level::ClipRef;
 use crate::phys_hit::{Obstacle, phys_hit};
 use crate::physics::{dist2_d, get_lite_phys, vector_dist2_d};
 use crate::script_value::{ScriptValue, read, read_optional};
+use crate::spatial::NEAR_BOX_COLUMN_LINE;
+use crate::thrown::FRAME_SCRIPT;
 use crate::trace::{ThinRectangles, trace_line_f_nopushers, trace_point_no_ragdolls};
 use alloc::vec::Vec;
 use pb2_js_number::{js_ceil, js_pow};
@@ -825,15 +827,14 @@ fn move_awake_atom(
     state.pres_right = false;
     state.pres_left = false;
     let (mut column, mut row) = (at(&world.atoms.ax, atom)?, at(&world.atoms.ay, atom)?);
-    let near = state
-        .spatial
-        .get_near_box_bsp_at(&mut column, &mut row)?
-        .to_vec();
-    state.atom_near_boxes = Some(near);
+    let Some(near) = state.spatial.get_near_box_bsp_at(&mut column, &mut row) else {
+        return crate::thrown::throw(state, FRAME_SCRIPT, NEAR_BOX_COLUMN_LINE);
+    };
+    state.atom_near_boxes = near.map(<[usize]>::to_vec);
     state.f_ok = true;
     state.f_min = state.gravity * state.thispulspeed;
     let mut position = 0;
-    while position < state.atom_near_boxes.as_ref()?.len() {
+    while position < near_box_count(state)? {
         let wall = *state.atom_near_boxes.as_ref()?.get(position)?;
         let spatial = &state.spatial;
         let atoms = &world.atoms;
@@ -860,6 +861,23 @@ fn move_awake_atom(
         crush(state, world, events, index, clock)?;
     }
     Some(())
+}
+
+/// `atom_near_boxes.length` when the cell lookup read `undefined` (a NaN
+/// row): it throws a `TypeError`.
+///
+/// Original: loop test in `$lMoе0е`, game/scripts/frame2.js:25574–25574
+const NEAR_BOX_LENGTH_LINE: u32 = 25574;
+
+/// `atom_near_boxes.length`, the loop test the original reads anew at
+/// each step: it throws where the cell lookup read `undefined`.
+///
+/// Original: loop test in `$lMoе0е`, game/scripts/frame2.js:25574–25574
+fn near_box_count(state: &mut State) -> Option<usize> {
+    match state.atom_near_boxes.as_ref() {
+        Some(near) => Some(near.len()),
+        None => crate::thrown::throw(state, FRAME_SCRIPT, NEAR_BOX_LENGTH_LINE),
+    }
 }
 
 /// Find the water region holding an atom, splash on entry and exit, and

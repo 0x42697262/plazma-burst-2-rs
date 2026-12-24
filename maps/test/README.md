@@ -87,6 +87,7 @@ pusher counters (`parsed.extra` in the manifest). Walls are the corridor's.
 | guns_upg0 to guns_upg3 | LoadMap only | Corridor, player at (0,-80), one `gun` of each of the 100 classes of `make_gun_by_class` (frame2.js:8578–8849) in its table order, 15 units apart from x -740, at upgrade 0 to 3 | Every class's `onmade` script (guns.js) and both branches of each upgrade test; sampled with `PB2_LOAD_MAP_CHECKPOINTS=12664 sh tools/oracle/load-map-capture.sh "$PWD/target/load-map-guns" guns_upg0 guns_upg1 guns_upg2 guns_upg3`, committed as fixtures for `replay_load_map` |
 | door | entry, 40 ticks | Corridor, player at (0,-80), `bar_blue` barrel at (120,-13), door (240,-120,20,120) with `moving="true"`, target (-60,-120) and `maxspeed` 20, and a region of use rule 5 with `use_target="-1"` on the target | The door moves on its own from load (frame2.js:11150), wakes and pushes the barrel, which breaks, and the player, then stops on the region with its sound: door_logic 28196–28272 except the trigger call 28238 |
 | snow | walk, 2 s | Corridor with a ledge (200,-200,200,40), player at (0,-400), `<inf mark="snow">` (force_snow, frame2.js:12051–12054) | 300 flakes (gen_flakes 5764–5847) moved by think_of_flakes 5848–5981 while the player falls and walks right, then left |
+| jump_nan | jump_nan, 40 ticks after settling | Corridor, player at (0,-80) with character 0 and no gun; trigger 1 runs case 297 on the player with `abc`, once (timer `maxcalls` 1) | The NaN jump (36777–36797), the blade swing (35739–35901), physics throwing at an atom whose place is NaN (25563–25574) into the game loop's `catch` (42075–42079) on every later tick |
 
 The bot kills the player on the fourth tick at 20 and 30 Hz, and the game
 leaves the gameplay label at tick 35 at 20 Hz, so the bot sequence records
@@ -111,6 +112,20 @@ later, into `target/scenes-world`, with
 `PB2_PLAYER_SCENES="pool bot death fire walk limp"`; the pool's pusher
 reaches it. The blocks after it (36015–37835) are sampled into
 `target/scenes-blocks` with every scene above, at 20 Hz full, then lite.
+The jump_nan map gives the player the jump scale `abc` by case 297 on
+the load tick (`parseFloat` makes it NaN), and its scene (tools/oracle/input.ts
+and trace.ts) settles the player, holds the left button at (540,275) from
+tick 18 (the unarmed player's blade swings) and W on ticks 10 to 12 of the
+scene (ticks 26 to 28 of the trace, after 16 settling ticks): the jump makes
+the vertical speed NaN (frame2.js:36777–36797), and on every tick after it
+physics throws at the first atom whose place is NaN, where the cell lookup
+reads `undefined` (25563–25574); the game loop's `catch` reports it
+(42075–42079), the rest of the `try` body does not run and the player
+stands still. It is sampled on every tick with
+`PB2_SCOPE=whole PB2_PLAYER_SCENES=jump_nan PB2_SAMPLE_RANGE=0-56` into
+`target/frame-whole-jump-nan` for `replay_on_enter_frame`;
+`PB2_EXCEPTIONS=1` lists the throws (target/jump-nan-probe2: 29, all at
+frame2.js:25574:33 from 38466).
 Capture both snapshot scopes into new directories with
 `PB2_PLAYER_SCENES="bot death gun pool barrel" sh tools/oracle/player-capture.sh "$PWD/target/scenes-player"`
 and the same with `PB2_SCOPE=physics` into `target/scenes-physics`.
@@ -186,8 +201,7 @@ one tick), the sounds map into `target/custom-trigger30`, the controls map into
 `target/custom-trigger31`, the held map into `target/custom-trigger35`
 (`target/custom-trigger32` before it held cases 61 and 72 and gave the
 pistol to the enemy, `target/custom-trigger33` while it gave the player
-the jump scale `abc`: the NaN jump stops the translated `player_logic` at
-tick 159 of the long run, frame2.js:33269), the kinds map into
+the jump scale `abc`, which the jump_nan map now gives), the kinds map into
 `target/custom-trigger34`, the spread map into `target/custom-trigger36`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,

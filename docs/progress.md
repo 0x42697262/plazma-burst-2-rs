@@ -147,7 +147,7 @@ Scripts with the most translated lines first; the rest are not started.
 | `?` | `$0TlIcM` frame2.js:9077–9085 | replay_guns (1 reload), gun_callees::finish_reload_runs_the_looped_script (hand-built) |
 | `trace_bg` | `$Оoеe1` frame2.js:9146–9157 | replay_load_map (c24a: 4 lamps at frame2.js:12664, i3 included, through load_map) |
 | `add_near_box_bsp` | `$0cоAHo` frame2.js:10299–10344 | replay_load_map (every box of the 36 test maps and c24a, through load_map) |
-| `get_near_box_bsp_at` | `$о001lO` frame2.js:10348–10408 | replay_get_near_box_bsp_at (11 snapshots) |
+| `get_near_box_bsp_at` | `$о001lO` frame2.js:10348–10408 | replay_get_near_box_bsp_at (11 snapshots); a NaN coordinate in the jump_nan scene (replay_on_enter_frame, target/frame-whole-jump-nan) and tests/thrown.rs |
 | `decode_uid` | `$cIсA1` frame2.js:10421–10442 | replay_load_map (37 maps at frame2.js:12770: every region, trigger action, timer and character target, through load_map) |
 | `load_map` | `$ееААT` frame2.js:10515–14565 | replay_load_map (41 maps: the 36 test maps and c0a, c6a, c17a, c24a, c40a, every value bit for bit); V8 coverage of the 37 target/load-map captures: 1070 of 2105 lines ran (tools/oracle/function-coverage.ts frame2.js 10515 14565) |
 | `?` | `$HpAlоН` frame2.js:14734–14740 | replay_load_map (c24a: 2 trigger actions, through load_map) |
@@ -191,7 +191,7 @@ Scripts with the most translated lines first; the rest are not started.
 | `shoot_bullet` | `$I0cAoс` frame2.js:31688–32050 | replay_update_fire (22 shots; pistol, shotgun, grenade launcher, rocket launcher, plasma gun) |
 | `effects_logic` | `$роIсАА` frame2.js:33002–33267 | replay_on_enter_frame (93 whole-frame samples with live blood, blood sprite and spark clips, their totalFrames checked against the sprite sheets); V8 coverage of the 7 target/frame-whole/20-full captures: 59 of 135 lines ran, the frame step and end release (33010-33030), blood drop flight (33052-33076) and sprite drops stopping and fading on boxes (33193-33223) (tools/oracle/function-coverage.ts frame2.js 33002 33267) |
 | `player_logic` | `$0Мpеol` frame2.js:33269–37846 | replay_player_logic (1081 snapshots; skipped: 43 with draws the trace does not attribute, 102 without a clock; the untranslated trigger runner is reached by none) |
-| `on_enter_frame` | `$cHIIH` frame2.js:38276–42104 | replay_on_enter_frame (132 whole-frame samples, every global and draw bitwise: 120 of 10 scenes of the test maps and 12 of the campaign levels c2a and c1a played with no input, with the leg and arm bones' trans, minus_trans and limb clips) |
+| `on_enter_frame` | `$cHIIH` frame2.js:38276–42104 | replay_on_enter_frame (199 whole-frame samples, every global and draw bitwise: 179 of 11 scenes of the test maps, 56 of them the jump_nan scene, whose physics throws at a NaN place into the game loop's catch from its 28th tick on, 12 of the campaign levels c2a and c1a played with no input, and 8 of a replayed recording) |
 | `dialog_say` | `$оеIТМ` frame2.js:43718–43767 | replay_trigger_runner (2 samples of c40a: case 42's chat line, counters and text bitwise) |
 | `?` | `constructor` libs/xml.js:10–140 | replay_map_xml (every element of the 36 test maps and c24a, key by key) |
 | `?` | `$сOAМpO` libs/xml.js:171–178 | replay_map_xml (c24a, packed) |

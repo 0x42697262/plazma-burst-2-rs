@@ -75,6 +75,14 @@ const browser = await launch(Boolean(map));
 const { server, origin } = await serve();
 const blocked: string[] = [];
 const errors: string[] = [];
+/**
+ * Exceptions the game threw out of a task, such as a dispatch of the game
+ * loop that throws at a tracked property (libs/tools.js:331–355). A
+ * capture fails on one unless `PB2_PAGE_ERRORS=record`, for a scene made
+ * to reach such a throw; the manifest lists them either way.
+ */
+const pageErrors: string[] = [];
+const recordsPageErrors = process.env.PB2_PAGE_ERRORS === "record";
 try {
   const context = await browser.newContext({
     ignoreHTTPSErrors: true,
@@ -104,7 +112,7 @@ try {
   });
   const page = await context.newPage();
   page.on("pageerror", (error) =>
-    errors.push(error.name + " " + error.message.slice(0, 100)),
+    pageErrors.push(error.name + " " + error.message.slice(0, 100)),
   );
   page.on("response", (response) => {
     if (!response.ok())
@@ -236,6 +244,36 @@ try {
     if (!campaign) parsed = await verifyParsed(page, map);
     if (campaignPlay) parsed = { name: map.name, hash: map.hash, campaign: true };
   }
+  /**
+   * `PB2_EXCEPTIONS=1`: from the scene's first tick on, pause at every
+   * exception the page throws, caught or not, and list it with the tick
+   * counter and the innermost call frames in `exceptions.json`: where a
+   * dispatch throws into the catch of onEnterFrame (frame2.js:42075–42079),
+   * which the trace does not show.
+   */
+  const exceptions: unknown[] = [];
+  if (process.env.PB2_EXCEPTIONS === "1") {
+    await session.send("Debugger.enable");
+    session.on("Debugger.paused", async (event) => {
+      if (event.reason !== "exception") return;
+      try {
+        const counted = await session.send("Debugger.evaluateOnCallFrame", {
+          callFrameId: event.callFrames[0].callFrameId, throwOnSideEffect: true, returnByValue: true,
+          expression: `Math.random.dispatches()`,
+        });
+        exceptions.push({
+          counter: counted.exceptionDetails ? null : counted.result.value,
+          description: String(event.data?.description ?? "").split("\n")[0].slice(0, 200),
+          frames: event.callFrames.slice(0, 12).map((frame) =>
+            frame.functionName + " " + frame.url.replace(/^.*\/scripts\//, "") + ":" +
+            (frame.location.lineNumber + 1) + ":" + (frame.location.columnNumber + 1)),
+        });
+      } finally {
+        await session.send("Debugger.resume");
+      }
+    });
+    await session.send("Debugger.setPauseOnExceptions", { state: "all" });
+  }
   if (map && process.env.PB2_SCREENSHOT) {
     const dispatches = 61;
     const elapsed = [];
@@ -317,6 +355,7 @@ try {
           !error.startsWith("404 /cdn-cgi/") &&
           !error.startsWith("404 /h5/index.php"),
       ) ||
+      (pageErrors.length && !recordsPageErrors) ||
       blocked.length
     )
       throw Error("Review blocked requests");
@@ -325,6 +364,10 @@ try {
       JSON.stringify(trace) + "\n",
       { flag: "wx" },
     );
+  }
+  if (process.env.PB2_EXCEPTIONS === "1") {
+    await session.send("Debugger.setPauseOnExceptions", { state: "none" });
+    await writeFile(output + "/exceptions.json", JSON.stringify(exceptions, null, 1), { flag: "wx" });
   }
   await finishCoverage(session, origin, output, process.env.PB2_SNAPSHOTS === "scan");
   complete = true;
@@ -343,6 +386,7 @@ try {
         version,
         blocked,
         errors,
+        pageErrors,
         actions,
         parsed,
         repeatability,

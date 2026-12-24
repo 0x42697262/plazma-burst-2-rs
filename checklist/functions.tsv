@@ -649,7 +649,7 @@ game/scripts/frame2.js	10232	0	10248	$О1ОOA
 game/scripts/frame2.js	10249	0	10264	$TTОpс							
 game/scripts/frame2.js	10265	0	10282	$eoТеMр	shot_light	names/map.jsonl automatic					
 game/scripts/frame2.js	10299	0	10344	$0cоAHo	add_near_box_bsp	names/map.jsonl manual	crates/game/src/map_load/ledges.rs::add_near_box_bsp		replay_load_map (every box of the 36 test maps and c24a, through load_map)		
-game/scripts/frame2.js	10348	0	10408	$о001lO	get_near_box_bsp_at	names/map.jsonl automatic	crates/game/src/spatial.rs::get_near_box_bsp_at		replay_get_near_box_bsp_at (11 snapshots)		
+game/scripts/frame2.js	10348	0	10408	$о001lO	get_near_box_bsp_at	names/map.jsonl automatic	crates/game/src/spatial.rs::get_near_box_bsp_at		replay_get_near_box_bsp_at (11 snapshots); a NaN coordinate in the jump_nan scene (replay_on_enter_frame, target/frame-whole-jump-nan) and tests/thrown.rs		
 game/scripts/frame2.js	10413	0	10420	$рlТеlO	push_synonym	names/map.jsonl automatic	crates/game/src/map_load/first_pass.rs::push_synonym				
 game/scripts/frame2.js	10421	0	10442	$cIсA1	decode_uid	names/map.jsonl automatic	crates/game/src/map_load/uid.rs::decode_uid		replay_load_map (37 maps at frame2.js:12770: every region, trigger action, timer and character target, through load_map)		
 game/scripts/frame2.js	10444	0	10457	$1НО1c	has_frame_label	names/map.jsonl manual					
@@ -823,7 +823,7 @@ game/scripts/frame2.js	38010	0	38123	$pМоcT	var_change_prevent_start	names/map
 game/scripts/frame2.js	38124	0	38141	$O0рo1I	gun_checksum	names/map.jsonl manual					
 game/scripts/frame2.js	38142	0	38254	$oеeес	var_change_prevent_end	names/map.jsonl automatic					
 game/scripts/frame2.js	38255	0	38259	$TpоМНp							
-game/scripts/frame2.js	38276	0	42104	$cHIIH	on_enter_frame	names/map.jsonl automatic			replay_on_enter_frame (132 whole-frame samples, every global and draw bitwise: 120 of 10 scenes of the test maps and 12 of the campaign levels c2a and c1a played with no input, with the leg and arm bones' trans, minus_trans and limb clips)		
+game/scripts/frame2.js	38276	0	42104	$cHIIH	on_enter_frame	names/map.jsonl automatic			replay_on_enter_frame (199 whole-frame samples, every global and draw bitwise: 179 of 11 scenes of the test maps, 56 of them the jump_nan scene, whose physics throws at a NaN place into the game loop's catch from its 28th tick on, 12 of the campaign levels c2a and c1a played with no input, and 8 of a replayed recording)		
 game/scripts/frame2.js	42106	41	42141								
 game/scripts/frame2.js	42144	0	42151	$рOcT0o							
 game/scripts/frame2.js	42152	0	42161	$ТMО1e							

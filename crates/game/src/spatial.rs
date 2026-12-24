@@ -22,6 +22,12 @@ pub struct Door {
     pub moving: bool,
 }
 
+/// `near_box_bsp[column][row]` where the column is not in the grid, a
+/// NaN: `undefined[row]` throws a `TypeError`.
+///
+/// Original: line of `$о001lO`, game/scripts/frame2.js:10407–10407
+pub const NEAR_BOX_COLUMN_LINE: u32 = 10407;
+
 /// Parallel arrays and cell lists used to select nearby world boxes.
 #[derive(Debug, Default, Clone)]
 pub struct SpatialIndex {
@@ -53,6 +59,13 @@ pub struct SpatialIndex {
 impl SpatialIndex {
     /// Select the column and row containing a world point.
     ///
+    /// A NaN coordinate passes every bound test: a NaN column reads
+    /// `near_box_bsp[NaN]`, `undefined`, whose row read throws at
+    /// [`NEAR_BOX_COLUMN_LINE`] (`None`); a NaN row in a column reads
+    /// `undefined`, which this returns as `Some(None)` and on which every
+    /// caller throws. An infinity fails a bound test and reads the empty
+    /// list.
+    ///
     /// Original: `$о001lO`, game/scripts/frame2.js:10348–10408
     /// Flash: `GetNearBoxBSP_at`, `flash/pb2_re34_fla/MainTimeline.as:12139`
     #[must_use]
@@ -60,24 +73,51 @@ impl SpatialIndex {
         &self,
         horizontal: &mut f64,
         vertical: &mut f64,
-    ) -> Option<&[usize]> {
+    ) -> Option<Option<&[usize]>> {
         *horizontal = js_floor((*horizontal - self.near_box_bsp_left) / self.near_box_bsp_stepsize);
         *vertical = js_floor((*vertical - self.near_box_bsp_top) / self.near_box_bsp_stepsize);
         if *horizontal < 0.0 {
-            return Some(&self.near_box_bsp_empty);
+            return Some(Some(&self.near_box_bsp_empty));
         }
         if *horizontal >= self.near_box_bsp_width {
-            return Some(&self.near_box_bsp_empty);
+            return Some(Some(&self.near_box_bsp_empty));
         }
         if *vertical < 0.0 {
-            return Some(&self.near_box_bsp_empty);
+            return Some(Some(&self.near_box_bsp_empty));
         }
         if *vertical >= self.near_box_bsp_height {
-            return Some(&self.near_box_bsp_empty);
+            return Some(Some(&self.near_box_bsp_empty));
+        }
+        if horizontal.is_nan() {
+            return None;
         }
         let column = usize::try_from(to_int32(*horizontal)).ok()?;
+        let cells = self.near_box_bsp.get(column)?;
+        if vertical.is_nan() {
+            return Some(None);
+        }
         let row = usize::try_from(to_int32(*vertical)).ok()?;
-        self.near_box_bsp.get(column)?.get(row).map(Vec::as_slice)
+        Some(cells.get(row).map(Vec::as_slice))
+    }
+
+    /// The boxes of the cell at a point that a `for…of` or a `.length`
+    /// at `line` reads, or the line where the original throws:
+    /// [`NEAR_BOX_COLUMN_LINE`] where the column is not in the grid,
+    /// `line` where the cell is `undefined`.
+    ///
+    /// # Errors
+    /// The line of the original's `TypeError`.
+    pub fn cell_boxes(
+        &self,
+        horizontal: &mut f64,
+        vertical: &mut f64,
+        line: u32,
+    ) -> Result<&[usize], u32> {
+        match self.get_near_box_bsp_at(horizontal, vertical) {
+            Some(Some(cell)) => Ok(cell),
+            Some(None) => Err(line),
+            None => Err(NEAR_BOX_COLUMN_LINE),
+        }
     }
 
     /// Test inclusive box boundaries in cell iteration order.
@@ -95,7 +135,7 @@ impl SpatialIndex {
         tracep: &mut usize,
     ) -> Option<bool> {
         let (mut column, mut row) = (horizontal, vertical);
-        for &index in self.get_near_box_bsp_at(&mut column, &mut row)? {
+        for &index in self.get_near_box_bsp_at(&mut column, &mut row).flatten()? {
             *tracep = index;
             if horizontal >= *self.boxx.get(index)? {
                 if horizontal <= self.boxx.get(index)? + self.boxw.get(index)? {

@@ -20,6 +20,13 @@ export function checkStep(previous: number, current: number) {
     throw Error("Tick discontinuity " + previous + " -> " + current);
 }
 
+/**
+ * The tick of the jump_nan scene from which the left button stays held
+ * at (540,275), the blade scenes' point: an unarmed player swings its
+ * blade (frame2.js:35739–35901) after its NaN jump (maps/test/README.md).
+ */
+const JUMP_NAN_PRESS = 18;
+
 export async function record(
   page: Page,
   session: CDPSession,
@@ -86,13 +93,13 @@ export async function record(
       if (index >= 10 && index < 37) interval = 1;
     }
     const pressing =
-      scene === "blade" && ticks.length >= 5 && ticks.length < 24;
+      (scene === "blade" && ticks.length >= 5 && ticks.length < 24) ||
+      (scene === "jump_nan" && ticks.length >= JUMP_NAN_PRESS);
+    const toggles =
+      (scene === "blade" && (ticks.length === 5 || ticks.length === 24)) ||
+      (scene === "jump_nan" && ticks.length === JUMP_NAN_PRESS);
     let button;
-    if (
-      scene === "blade" &&
-      budget === 0 &&
-      (ticks.length === 5 || ticks.length === 24)
-    ) {
+    if (budget === 0 && toggles) {
       let type: "mousePressed" | "mouseReleased" = "mouseReleased";
       if (pressing) type = "mousePressed";
       button = session.send("Input.dispatchMouseEvent", {
@@ -126,7 +133,8 @@ export async function record(
       keys,
       draws: pending.map((draw) => draw.bits),
     };
-    if (scene === "blade") Object.assign(input, { primary: pressing });
+    if (scene === "blade" || scene === "jump_nan")
+      Object.assign(input, { primary: pressing });
     if (tap) Object.assign(input, { released: ["W"] });
     const state = expected({ ...next, draws: pending });
     let world;

@@ -153,7 +153,16 @@ PB2_SCOPE=whole PB2_PLAYER_SCENES=c2a PB2_CAMPAIGN_TICKS=24 \
 ```
 
 At rest for 180 ticks, only c31a, c34a, c37a, c40a and c41a call the
-runner (target/campaign-survey). One runner sample of c41a takes about
+runner (target/campaign-survey).
+
+A tick may hold NaN: the trace records any number's bits and refuses only
+a value that is no number. The game loop catches what its `try` body
+throws (frame2.js:42075–42079) and the dispatch counts as any other; an
+exception that leaves a task is a page error, which fails a capture
+unless `PB2_PAGE_ERRORS=record` (the manifest lists them in `pageErrors`).
+`PB2_EXCEPTIONS=1` pauses at every exception of the scene's ticks, caught
+or not, and lists each with its innermost call frames in
+`exceptions.json`. One runner sample of c41a takes about
 two minutes; a capture that passes its hour is stopped. A whole-frame
 sample of c41a closed Chrome (target/campaign-whole).
 

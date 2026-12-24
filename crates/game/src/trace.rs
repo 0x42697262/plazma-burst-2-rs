@@ -184,6 +184,18 @@ pub fn check_cross_simple_opti(state: &mut State, first: [f64; 4], second: [f64;
     false
 }
 
+/// `for(i2 of get_near_box_bsp_at(x,y))` of `TracePoint`, which throws
+/// on an `undefined` cell.
+///
+/// Original: loop in `$рeHТрT`, game/scripts/frame2.js:19606–19606
+const POINT_CELL_LINE: u32 = 19606;
+
+/// `for(i3 of get_near_box_bsp_at(x,y))` of `TracePointNoRagdolls`,
+/// which throws on an `undefined` cell.
+///
+/// Original: loop in `$0oеcН`, game/scripts/frame2.js:19663–19663
+const NO_RAGDOLLS_CELL_LINE: u32 = 19663;
+
 /// Whether a point lies outside every nearby world box and every door,
 /// with inclusive edges. The loop variable is the global `i3`.
 /// Missing geometry returns `None`.
@@ -196,7 +208,14 @@ pub fn check_cross_simple_opti(state: &mut State, first: [f64; 4], second: [f64;
 )]
 pub fn trace_point_no_ragdolls(state: &mut State, horizontal: f64, vertical: f64) -> Option<bool> {
     let (mut column, mut row) = (horizontal, vertical);
-    for &index in state.spatial.get_near_box_bsp_at(&mut column, &mut row)? {
+    let cell = match state
+        .spatial
+        .cell_boxes(&mut column, &mut row, NO_RAGDOLLS_CELL_LINE)
+    {
+        Ok(cell) => cell,
+        Err(line) => return crate::thrown::throw(state, crate::thrown::FRAME_SCRIPT, line),
+    };
+    for &index in cell {
         state.i3 = index_value(index)?;
         let current = slot(state.i3)?;
         if horizontal >= *state.spatial.boxx.get(current)? {
@@ -246,7 +265,14 @@ pub fn trace_point(
     vertical: f64,
 ) -> Option<bool> {
     let (mut column, mut row) = (horizontal, vertical);
-    for &index in state.spatial.get_near_box_bsp_at(&mut column, &mut row)? {
+    let cell = match state
+        .spatial
+        .cell_boxes(&mut column, &mut row, POINT_CELL_LINE)
+    {
+        Ok(cell) => cell,
+        Err(line) => return crate::thrown::throw(state, crate::thrown::FRAME_SCRIPT, line),
+    };
+    for &index in cell {
         state.i2 = index_value(index)?;
         if horizontal >= *state.spatial.boxx.get(index)? {
             if horizontal <= state.spatial.boxx.get(index)? + state.spatial.boxw.get(index)? {

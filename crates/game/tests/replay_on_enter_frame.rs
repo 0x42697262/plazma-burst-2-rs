@@ -14,7 +14,7 @@
 mod evidence;
 mod whole_frame;
 
-use pb2_game::contact::Events;
+use pb2_game::contact::{Event, Events};
 use pb2_game::frame::FrameInput;
 use pb2_game::region::UseTarget;
 use serde_json::Value;
@@ -151,6 +151,7 @@ fn replay_sample(sample: &Value) -> ReplayResult<Outcome> {
     whole_frame::mix::apply_loop_sounds(&events, input, &mut actual, &wanted)?;
     whole_frame::subjects::apply_subjects(&game.state, &mut actual);
     whole_frame::riders::apply_riders(&game.world, &mut actual);
+    log_action_errors(&events, &mut actual, &wanted)?;
     let mut found = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN);
     if left > 0 {
         found.push(format!("{left} draws left"));
@@ -234,10 +235,13 @@ impl RecordedClock {
     }
 }
 
-/// Every complete sample passes bit for bit: 120 samples of
+/// Every complete sample passes bit for bit: 179 samples of
 /// `target/frame-whole-probe` (floor), `target/frame-whole` (barrel,
 /// death, floor, gun, walk), `target/frame-whole-door-snow` (door,
-/// snow: a moving door and 300 flakes) and `target/frame-whole-tracked`
+/// snow: a moving door and 300 flakes), `target/frame-whole-gravitator2`,
+/// `target/frame-whole-jump-nan` (every tick of the `jump_nan` scene: a NaN
+/// jump, after which physics throws into the frame's `catch` on every
+/// tick) and `target/frame-whole-tracked`
 /// (bot, fire), which replaces the bot and fire captures of
 /// `target/frame-whole`: those were sampled before the sampler read the
 /// projectiles' tracked `x`, `y`, `nx` and `ny` (replay-values.ts prints
@@ -467,23 +471,33 @@ const ERROR_LOG: &str = "$pТоAеА";
 /// The longest the error list grows (frame2.js:14843).
 const ERROR_LOG_LIMIT: usize = 32;
 
+/// The start of the line the game loop's `catch` (frame2.js:42075–42079)
+/// puts at the front of the error list for [`Event::FrameError`]:
+/// `$Оc0lс`, then `", Engine Error: "` (game/_strings.js).
+const FRAME_ERROR_LINE: &str = "Level logic error: Some level objects or logic have caused error within game loop, Engine Error: ";
+
 /// The runner's `catch` (actions.js:6486–6493) puts a line at the front of
 /// the error list: `"Level logic error: Trigger "+uid+", Action #"+n+",
 /// Engine Error: "` and the exception's text, which this crate does not
-/// model. For each [`pb2_game::trigger::events::TriggerEvent::ActionError`]
-/// the expected line must start with that text; it is taken from the
-/// expected list.
+/// model; the game loop's `catch` puts [`FRAME_ERROR_LINE`] and the
+/// exception's text. For each
+/// [`pb2_game::trigger::events::TriggerEvent::ActionError`] and
+/// [`Event::FrameError`], in order, the expected line must start with that
+/// text; it is taken from the expected list.
 fn log_action_errors(events: &Events, actual: &mut Value, wanted: &Value) -> ReplayResult<()> {
     let errors: Vec<String> = events
         .0
         .iter()
         .filter_map(|event| match event {
-            pb2_game::contact::Event::Trigger(
-                pb2_game::trigger::events::TriggerEvent::ActionError(uid, number, _),
-            ) => Some(format!(
+            Event::Trigger(pb2_game::trigger::events::TriggerEvent::ActionError(
+                uid,
+                number,
+                _,
+            )) => Some(format!(
                 "Level logic error: Trigger {uid}, Action #{}, Engine Error: ",
                 pb2_game::number_text::number_to_string(*number)
             )),
+            Event::FrameError => Some(FRAME_ERROR_LINE.to_owned()),
             _ => None,
         })
         .collect();
