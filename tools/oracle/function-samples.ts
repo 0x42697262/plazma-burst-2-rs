@@ -87,8 +87,16 @@ function scriptPattern(file: string) {
   return "/scripts/" + file.replace(".", "[.]");
 }
 
+/**
+ * `tickOf`: read the tick of a pause from the paused page instead of the
+ * one `tick(index)` set, and sample only pauses whose tick it returns (a
+ * replay from page load, replay-load.ts, numbers its ticks in the page);
+ * a pause it returns null for resumes unrecorded.
+ */
+export type WatchOptions = { tickOf?: (callFrameId: string) => Promise<number | null> };
+
 /** Keep return breakpoints active and pair recursive invocations by stack depth. */
-export async function watchFunctions(session: CDPSession, output: string) {
+export async function watchFunctions(session: CDPSession, output: string, options: WatchOptions = {}) {
   const active = new Map();
   const pending = new Map();
   const samples = new Map();
@@ -191,6 +199,11 @@ export async function watchFunctions(session: CDPSession, output: string) {
       const frame = event.callFrames[0];
       const key = event.hitBreakpoints?.find(id => active.has(id));
       if (!key) throw Error("Unexpected pause");
+      if (options.tickOf) {
+        const found = await options.tickOf(frame.callFrameId);
+        if (found === null) return;
+        tick = found;
+      }
       // Exits before entries: a block that starts where another ends
       // records the other's exit first at the same pause.
       const stops = [...active.get(key)].sort((left, right) => Number(left.entry) - Number(right.entry));

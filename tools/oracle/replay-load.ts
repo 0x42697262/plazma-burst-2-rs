@@ -1,5 +1,5 @@
 /**
- * Replay a version 3 or 4 `.pb2ml` recording from page load.
+ * Replay a version 3 to 5 `.pb2ml` recording from page load.
  *
  *     node tools/oracle/replay-load.ts <file.pb2ml> <new absolute dir> [--max-steps <n>] [--past-outside]
  *
@@ -38,6 +38,23 @@
  * `--past-outside` (a diagnostic, not a replay) a marker of an answer from
  * outside the game's folder that the page never asked for is passed.
  *
+ * Version 5: the recorded page ran in a fresh session with only its save,
+ * as the replay's new browser context does. The document's
+ * `DOMContentLoaded`, `load` and `hashchange` are held until their place
+ * (load-page.ts `fireHeld`); an IndexedDB transaction's `complete` waits
+ * for its marker as a request's `success` does, a version change passes
+ * its marker once it ran; a digest and a `Blob` read wait for their marker
+ * by size, an image `load` by path and natural size. The wrappers the
+ * recorder put on the window are enumerable here too, and sockets are
+ * blocked through the protocol, so the integrity scan lists what it
+ * listed in the recorded page. The report the game posts to its site
+ * (`/h5/index.php`) is answered with the recorded length. Listener calls
+ * on the level label before the recording's first frame (levels played
+ * before the recorder was armed) are not compared, and the reads after
+ * the last sample are served. `level_end_force` is read at every listener
+ * call; `levelComplete` names the first frame that found it "complete".
+ * Exit status 0 means every frame matched.
+ *
  * Results: see tools/oracle/README.md, "Replaying from page load".
  *
  * At each call of the recorder's listener on the `gaming` label the
@@ -53,12 +70,26 @@ import { characterNames, pageParts, type InputSpec } from "#oracle/replay-page";
 import { inputSpecOf } from "#oracle/replay-drive";
 import { installLoadReplay, type MarkerSpec } from "#oracle/load-page";
 import { build } from "#oracle/source";
+import { watchFunctions } from "#oracle/function-samples";
+import { sampleRange } from "#oracle/windows";
+import { scopeName } from "#oracle/physics-scope";
 
 const SAVE_ITEM = "plazma_burst2";
+/** The global `level_end_force` (frame2.js:2391) and the value a finished level gives it (actions.js case 7; input-script.ts `LEVEL_END`). */
+const LEVEL_END = { global: "$AAсAр", complete: "complete" };
 /** The global holding the running level's map text (frame2.js:20072; pb2ml-play.ts `MAP_TEXT_GLOBAL`). */
 const MAP_TEXT_GLOBAL = "$НМcрТр";
 /** The folder the game's own site serves it from; the recorder's page held it in its address (see browser.ts `serve`). */
 const GAME_FOLDER = "/h5/";
+/**
+ * The origin of the game's site, which the official client's page (PAGE
+ * `path` `/h5/versions/<build>/`) is served from: a request the page makes
+ * to its own origin outside the game's folder (the performance and error
+ * report, libs/errors.js:120–126, to `/h5/index.php`, game/_strings.js
+ * `$МНрОH`) is recorded under this origin (a resource marker's path is
+ * origin and path outside the page's folder).
+ */
+const SITE_ORIGIN = "https://www.plazmaburst2.com";
 const FEED_SIZE = 200_000;
 const FEED_AHEAD = 50_000;
 const POOL_MARGIN = 100_000;
@@ -71,6 +102,95 @@ const isDebug = process.env.PB2_LOAD_DEBUG === "1";
 const debug = (...parts: unknown[]) => {
   if (isDebug) console.error(...parts);
 };
+
+/** Frames between two takes of the ticks' reads out of the page. */
+const DRAIN_FRAMES = 100;
+/**
+ * `PB2_SCOPE=whole PB2_SNAPSHOTS=1`: sample the whole frame (the scope's
+ * roots, physics-scope.ts) on every tick of the replay, or of
+ * `PB2_SAMPLE_RANGE=<first>-<end>`, into `<dir>/samples/<first>-<end>`,
+ * `PB2_SEGMENT` ticks (100) a directory, each with the replay's trace and
+ * a manifest, for `replay_input_scripts` (replay-values.ts reads them as
+ * the input-script captures). Tick `t` is the game loop the dispatch of
+ * recorded frame `t` runs after the frame's listener call.
+ */
+const isSampling = process.env.PB2_SNAPSHOTS === "1" && scopeName() === "whole";
+const SEGMENT_TICKS = Number(process.env.PB2_SEGMENT ?? 100);
+
+/** A trace tick as input-script.ts writes it, with the tick's clock reads besides its draws. */
+function traceTickOf(reads: [number, string, string][]) {
+  const draws = reads.filter(([kind]) => kind === 2);
+  const clocks = reads.filter(([kind]) => kind === 0);
+  const performances = reads.filter(([kind]) => kind === 1);
+  return {
+    input: { draws: draws.map(([, bits]) => bits) },
+    expected: {
+      origins: draws.map(([, , site]) => site),
+      clocks: clocks.map(([, bits]) => bits),
+      clockSites: clocks.map(([, , site]) => site),
+      performance: performances.map(([, bits]) => bits),
+      performanceSites: performances.map(([, , site]) => site),
+    },
+  };
+}
+
+/**
+ * The sampler of a replay from page load: one `watchFunctions` per
+ * segment of ticks, started before the driver's step that can run the
+ * segment's first tick and finished when the driver passes its end; each
+ * pause reads its tick from the page (load-page.ts `currentTick`).
+ */
+async function startSampling(page: import("playwright-core").Page, root: string) {
+  const session = await page.context().newCDPSession(page);
+  await session.send("Debugger.enable");
+  await session.send("Debugger.setBreakpointsActive", { active: true });
+  const range = sampleRange() ?? { first: 0, end: Infinity };
+  await mkdir(root + "/samples");
+  let current: { first: number; end: number; directory: string; watch: Awaited<ReturnType<typeof watchFunctions>> } | null = null;
+  const finished: { first: number; end: number; directory: string }[] = [];
+  const tickOf = async (callFrameId: string) => {
+    const found = await session.send("Debugger.evaluateOnCallFrame", {
+      callFrameId,
+      expression: "Date.now.load.currentTick()",
+      returnByValue: true,
+    });
+    const tick = found.result.value as number;
+    if (!current || tick < current.first || tick >= current.end) return null;
+    return tick;
+  };
+  const finishCurrent = async () => {
+    if (!current) return;
+    await current.watch.finish();
+    finished.push({ first: current.first, end: current.end, directory: current.directory });
+    current = null;
+  };
+  return {
+    async before(frameIndex: number) {
+      if (current && frameIndex < current.end) return;
+      await finishCurrent();
+      if (frameIndex < range.first || frameIndex >= range.end) return;
+      const first = frameIndex - ((frameIndex - range.first) % SEGMENT_TICKS);
+      const end = Math.min(first + SEGMENT_TICKS, range.end);
+      const directory = root + "/samples/" + first + "-" + end;
+      await mkdir(directory);
+      current = { first, end, directory, watch: await watchFunctions(session, directory, { tickOf }) };
+      console.error("sampling ticks " + first + "-" + end + " at " + Math.round(performance.now() / 1000) + " s");
+    },
+    finish: finishCurrent,
+    /**
+     * Give each finished segment the replay's trace and a manifest, which
+     * says it is complete when the replay matched every frame of it.
+     */
+    async close(traceText: string, framesMatched: number) {
+      for (const segment of finished) {
+        const complete = framesMatched >= segment.end || framesMatched === plan.frames.length;
+        await writeFile(segment.directory + "/replay.pb2trace", traceText, { flag: "wx" });
+        await writeFile(segment.directory + "/manifest.json", JSON.stringify({ recording: file, first: segment.first, end: segment.end, framesMatched, complete }, null, 2) + "\n", { flag: "wx" });
+      }
+      return finished.map(({ first, end }) => first + "-" + end);
+    },
+  };
+}
 
 const [file, output, ...flags] = process.argv.slice(2);
 if (!file || !output) {
@@ -104,12 +224,22 @@ for (const frame of plan.frames) {
   stream.push(...frame.entries);
   ends.push(-1);
 }
+/**
+ * The reads after the last frame's sample, up to where the recorder
+ * stopped (the STREAM chunk written after the last FRAME): served after
+ * the last frame, so the replay goes on through them, the level's end
+ * included.
+ */
+const tail = recording.streams.filter((chunk) => chunk.afterSample).flatMap((chunk) => chunk.entries);
+stream.push(...tail);
 /** Version 4: the stream's task markers are served too, and the driver runs the task each one names. */
 const hasMarkers = recording.version >= 4;
 const partOptions = { markers: hasMarkers };
 const parts = pageParts(stream, partOptions);
+/** Where the stream from page load ends: the recording's first frame starts after it. */
+const preambleServed = pageParts(plan.preamble, partOptions).served.length;
 {
-  let served = pageParts(plan.preamble, partOptions).served.length;
+  let served = preambleServed;
   for (const [position, frame] of plan.frames.entries()) {
     served += pageParts(frame.entries, partOptions).served.length;
     ends[position] = served;
@@ -127,16 +257,41 @@ const markerSpecs: MarkerSpec[] = parts.markers.map(({ at, entry }) => ({
  * the recorder saw no task in the others.
  */
 const markedPaths = new Set(parts.markers.flatMap(({ entry }) => (entry.resource ? [entry.resource.path] : [])));
+/**
+ * Answers from the site outside the game's folder whose body the page
+ * never read (a fetch answer marker and no body read marker of the path):
+ * the error and performance report's (libs/errors.js:120–131 awaits the
+ * answer and drops it). The route answers them with as many bytes as the
+ * recorded `Content-Length`; the recording does not hold the body, and no
+ * game code reads it.
+ */
+const unreadAnswers = new Map<string, number>();
+{
+  const readPaths = new Set(parts.markers.flatMap(({ entry }) => (entry.resource?.what === 2 ? [entry.resource.path] : [])));
+  for (const { entry } of parts.markers) {
+    const resource = entry.resource;
+    if (!resource || resource.what !== 1 || !resource.path.startsWith(SITE_ORIGIN + "/") || readPaths.has(resource.path)) continue;
+    unreadAnswers.set(resource.path, Math.max(0, resource.size));
+  }
+}
+const siteAnswers: { path: string; cursor: number }[] = [];
 /** The page's folder as the recorder's page had it (version 4 PAGE `path`), else the game site's `/h5/`. */
 const pageFolder = recording.page?.path ?? GAME_FOLDER;
 /** A resource marker's `what`: headers of a fetch, a body read, an image, a decoded sound. */
-const RESOURCE = Object.freeze({ fetchAnswered: 1, bodyRead: 2, failed: 3, imageLoaded: 4, imageFailed: 5, media: 6, requestLoaded: 7, requestFailed: 8, decoded: 9, decodeFailed: 10 });
+const RESOURCE = Object.freeze({
+  fetchAnswered: 1, bodyRead: 2, failed: 3, imageLoaded: 4, imageFailed: 5, media: 6, requestLoaded: 7, requestFailed: 8, decoded: 9, decodeFailed: 10,
+  digested: 11, digestFailed: 12, clipboardRead: 13, clipboardWritten: 14, clipboardFailed: 15, blobRead: 16, blobReadFailed: 17, peerStep: 18, peerStepFailed: 19,
+});
 /** An event marker's target kind of a sound (an audio context or node). */
 const AUDIO_TARGET = 15;
 /** An event marker's target kind of an IndexedDB request. */
 const DATABASE_TARGET = 9;
+/** An event marker's target kind of an IndexedDB transaction. */
+const TRANSACTION_TARGET = 10;
 /** An event marker's target kind of the window. */
 const WINDOW_TARGET = 0;
+/** The document's own events, which load-page.ts holds until their marker. */
+const HELD_EVENTS = ["DOMContentLoaded", "hashchange"];
 /** Polls with no page read before the driver decides that a natural task did not come. */
 const NATURAL_WAIT_ROUNDS = 200;
 /** An input entry the driver handles itself: a view (the window's size). */
@@ -209,6 +364,7 @@ try {
   const recordedPath = (url: URL) => {
     const bare = url.origin + url.pathname;
     if (bare.startsWith(folderUrl)) return bare.slice(folderUrl.length);
+    if (url.origin === origin) return SITE_ORIGIN + url.pathname;
     return bare;
   };
   await context.route("**/*", async (route) => {
@@ -218,6 +374,12 @@ try {
       if (url.origin !== origin) {
         outsideAsked.push({ path: recordedPath(url), cursor: lastCursor });
         return route.abort();
+      }
+      const path = recordedPath(url);
+      const answer = unreadAnswers.get(path);
+      if (answer !== undefined) {
+        siteAnswers.push({ path, cursor: lastCursor });
+        return route.fulfill({ status: 200, contentType: "text/plain", body: " ".repeat(answer) });
       }
       return route.continue();
     }
@@ -231,9 +393,21 @@ try {
     }
     return route.continue();
   });
-  await context.routeWebSocket("**/*", (socket) => void socket.close());
+  /**
+   * Sockets are refused. Before version 4 by Playwright's socket route;
+   * from version 4 on through the protocol's blocked URLs, because the
+   * route adds two enumerable functions to the page's global object
+   * (`__pwWebSocketBinding`, `__pwWebSocketDispatch`), which the game's
+   * integrity scan would list (load-page.ts `isListedByRecorder`).
+   */
+  if (!hasMarkers) await context.routeWebSocket("**/*", (socket) => void socket.close());
 
   const page = await context.newPage();
+  if (hasMarkers) {
+    const session = await context.newCDPSession(page);
+    await session.send("Network.enable");
+    await session.send("Network.setBlockedURLs", { urls: ["ws://*", "wss://*"] });
+  }
   const loadedPromise = new Promise<void>((resolve) =>
     page.on("load", () => {
       loaded = true;
@@ -263,12 +437,17 @@ try {
     origin,
     poolSize: (plan.frames.at(-1)?.randomsAtEnd ?? 0) + POOL_MARGIN,
     levelLabel: "gaming",
+    levelEnd: LEVEL_END.global,
     loadingLabel: "loading",
     names: characterNames(),
     traceLength: TRACE_LENGTH,
     markers: hasMarkers,
     folder: pageFolder,
+    siteOrigin: SITE_ORIGIN,
     markedPaths: [...markedPaths],
+    observed: recording.page?.observed ?? 0,
+    preambleServed,
+    tickReads: true,
     initial: {
       entries: firstSlice,
       inputs: [...specs.values()].filter((spec) => spec.at < firstSlice.length),
@@ -305,8 +484,11 @@ try {
     next(): Next; give(spec: unknown): boolean; skipEntry(at: number): void; fireTimer(): number | null; takeFrame(): number[];
     runFrameCallback(id: number, time: number): boolean; listen(): boolean; take(): unknown[]; mismatch(): unknown; problems(): unknown[];
     runTask(spec: unknown): TaskResult; passMarker(at: number): boolean; releaseBody(path: string): boolean; releaseDecode(path: string): boolean;
-    fireEnded(): { fired: boolean }; held(): unknown; fireDeferred(at: number): boolean; deferred(): number; fireMessage(at: number): boolean;
-    hasFetch(path: string): boolean; hasImage(path: string): boolean; releaseFetch(path: string): boolean; releaseImage(path: string): boolean;
+    fireEnded(): { fired: boolean }; held(): unknown; fireDeferred(at: number, type: string): boolean; fireNatural(at: number, type: string): boolean; deferred(): number; fireMessage(at: number): boolean;
+    hasFetch(path: string): boolean; hasImage(path: string, width?: number, height?: number): boolean; releaseFetch(path: string): boolean;
+    releaseImage(path: string, width?: number, height?: number): boolean; hasDigest(size: number): boolean; releaseDigest(size: number): boolean;
+    hasBlobRead(size: number): boolean; releaseBlobRead(size: number): boolean;
+    fireHeld(at: number, type: string): boolean;
   };
   const next = () => page.evaluate(() => (Date.now as unknown as { load: Load }).load.next());
   /** Wait until the page has read nothing for a while: what the browser does on its own (loading, decoding) has run. */
@@ -330,13 +512,32 @@ try {
   };
   let listening = false;
   let frameIndex = 0;
+  /** The reads of each tick's game loop (load-page.ts `takeTickReads`), by recorded frame. */
+  const tickTrace = new Map<number, [number, string, string][]>();
+  let drainedAt = 0;
+  const drainTickReads = async (all: boolean) => {
+    const taken = await page.evaluate(
+      (all) => (Date.now as unknown as { load: { takeTickReads(all: boolean): [number, [number, string, string][]][] } }).load.takeTickReads(all),
+      all,
+    );
+    for (const [tick, list] of taken) tickTrace.set(tick, [...(tickTrace.get(tick) ?? []), ...list]);
+  };
+  const sampling = isSampling ? await startSampling(page, output) : null;
+  /**
+   * Listener calls on the level label before the recording's first frame:
+   * levels the page played before the recorder was armed (the stream from
+   * page load holds them; the recording's frames start after it).
+   */
+  let levelCallsBefore = 0;
+  /** The first listener call that found the level finished (`level_end_force` "complete"). */
+  let levelComplete: { frame: number; cursor: number } | null = null;
   let steps = 0;
   const counts = { inputs: 0, frames: 0, timers: 0, releases: 0, resizes: 0 };
   let stopReason: unknown = null;
   const waitForDocument = async () => {
-    for (let attempt = 0; attempt < 600; attempt++) {
+    for (let attempt = 0; attempt < 3000; attempt++) {
       const state = await next();
-      if (state.reads > 0 || state.cursor > 0) return;
+      if (state.reads > 0) return;
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
   };
@@ -371,20 +572,42 @@ try {
       return null;
     }
     if (marker.tag === TASK_TAG.resource && marker.resource) {
-      const { what, path } = marker.resource;
+      const { what, path, width, height } = marker.resource;
+      if (what === RESOURCE.digested || what === RESOURCE.blobRead) {
+        const isDigest = what === RESOURCE.digested;
+        const size = marker.resource.size;
+        for (let round = 0; round < NATURAL_WAIT_ROUNDS; round++) {
+          const isReleased = await page.evaluate(
+            ({ at, size, isDigest }) => {
+              const load = (Date.now as unknown as { load: Load }).load;
+              const isWaiting = isDigest ? load.hasDigest(size) : load.hasBlobRead(size);
+              if (!isWaiting) return false;
+              load.passMarker(at);
+              return isDigest ? load.releaseDigest(size) : load.releaseBlobRead(size);
+            },
+            { at, size, isDigest },
+          );
+          if (isReleased) {
+            await settle();
+            return null;
+          }
+          await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+        }
+        return "no " + (isDigest ? "digest" : "Blob read") + " of " + size + " bytes was waiting";
+      }
       if (what === RESOURCE.fetchAnswered || what === RESOURCE.imageLoaded) {
         const isFetch = what === RESOURCE.fetchAnswered;
         let isReleased = false;
         for (let round = 0; round < NATURAL_WAIT_ROUNDS && !isReleased; round++) {
           isReleased = await page.evaluate(
-            ({ at, path, isFetch }) => {
+            ({ at, path, isFetch, width, height }) => {
               const load = (Date.now as unknown as { load: Load }).load;
-              const isWaiting = isFetch ? load.hasFetch(path) : load.hasImage(path);
+              const isWaiting = isFetch ? load.hasFetch(path) : load.hasImage(path, width, height);
               if (!isWaiting) return false;
               load.passMarker(at);
-              return isFetch ? load.releaseFetch(path) : load.releaseImage(path);
+              return isFetch ? load.releaseFetch(path) : load.releaseImage(path, width, height);
             },
-            { at, path, isFetch },
+            { at, path, isFetch, width, height },
           );
           if (!isReleased) await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
         }
@@ -433,16 +656,23 @@ try {
         if (!fired.fired) return "no sound with an ended listener was playing";
         return null;
       }
-      const isDatabase = marker.event.target === DATABASE_TARGET && marker.event.type === "success";
-      const isMessage = marker.event.target === WINDOW_TARGET && marker.event.type === "message";
-      if (isDatabase || isMessage) {
+      if (HELD_EVENTS.includes(marker.event.type)) {
+        const problem = await fireHeld(at, marker.event.type);
+        return problem;
+      }
+      const { type, target } = marker.event;
+      const isDatabase = (target === DATABASE_TARGET && type === "success") || (target === TRANSACTION_TARGET && type === "complete");
+      const isUpgrade = target === DATABASE_TARGET && type === "upgradeneeded";
+      const isMessage = target === WINDOW_TARGET && type === "message";
+      if (isDatabase || isMessage || isUpgrade) {
         for (let round = 0; round < NATURAL_WAIT_ROUNDS; round++) {
           const fired = await page.evaluate(
-            ({ at, isDatabase }) => {
+            ({ at, type, isDatabase, isUpgrade }) => {
               const load = (Date.now as unknown as { load: Load }).load;
-              return isDatabase ? load.fireDeferred(at) : load.fireMessage(at);
+              if (isUpgrade) return load.fireNatural(at, type);
+              return isDatabase ? load.fireDeferred(at, type) : load.fireMessage(at);
             },
-            { at, isDatabase },
+            { at, type, isDatabase, isUpgrade },
           );
           if (fired) {
             await settle();
@@ -450,7 +680,8 @@ try {
           }
           await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
         }
-        return isDatabase ? "no IndexedDB request succeeded" : "no message came";
+        if (isUpgrade) return "no IndexedDB version change ran";
+        return isDatabase ? "no IndexedDB " + type + " was waiting" : "no message came";
       }
       for (let round = 0; round < NATURAL_WAIT_ROUNDS; round++) {
         const now = await next();
@@ -461,23 +692,41 @@ try {
     }
     return "an unknown task marker " + marker.tag;
   };
+  /**
+   * Give the page the held `DOMContentLoaded`, `load` or `hashchange`
+   * (load-page.ts `fireHeld`) at its place in the stream, once the browser
+   * has fired it.
+   */
+  const fireHeld = async (at: number, type: string): Promise<string | null> => {
+    for (let round = 0; round < NATURAL_WAIT_ROUNDS; round++) {
+      const fired = await page.evaluate(({ at, type }) => (Date.now as unknown as { load: Load }).load.fireHeld(at, type), { at, type });
+      if (fired) {
+        await settle();
+        return null;
+      }
+      await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+    }
+    return "the browser did not fire " + type;
+  };
   debug("document ready");
   for (; steps < maxSteps; steps++) {
     await waitForSounds();
+    if (sampling && (frameIndex > 0 || levelCallsBefore > 0)) await sampling.before(frameIndex);
     const state = await next();
     debug("step", steps, "cursor", state.cursor, "kind", state.kind, "value", state.value, "reads", state.reads);
     lastCursor = state.cursor;
-    if (state.stopped) {
-      stopReason = { mismatch: await page.evaluate(() => (Date.now as unknown as { load: Load }).load.mismatch()) };
-      break;
-    }
-    if (state.cursor + FEED_AHEAD > fed) await feedTo(fed + FEED_SIZE);
+    if (!state.stopped && state.cursor + FEED_AHEAD > fed) await feedTo(fed + FEED_SIZE);
     if (!listening) listening = await page.evaluate(() => (Date.now as unknown as { load: Load }).load.listen());
     const snapshots = await page.evaluate(() => (Date.now as unknown as { load: Load }).load.take());
     let diverged = false;
-    for (const snapshot of snapshots as { cursor: number; readings: CharacterReading[]; step: number; pointer: number[] }[]) {
+    for (const snapshot of snapshots as { cursor: number; readings: CharacterReading[]; step: number; pointer: number[]; levelEnd: unknown }[]) {
+      if (snapshot.levelEnd === LEVEL_END.complete && levelComplete === null) levelComplete = { frame: frameIndex, cursor: snapshot.cursor };
       const planned = plan.frames[frameIndex];
       if (!planned) break;
+      if (frameIndex === 0 && snapshot.cursor <= preambleServed) {
+        levelCallsBefore++;
+        continue;
+      }
       const end = ends[frameIndex];
       if (snapshot.cursor !== end) {
         stopReason = { frame: frameIndex, problem: "the listener came at stream entry " + snapshot.cursor + ", the recorded frame ends at " + end };
@@ -496,8 +745,19 @@ try {
       result.frames = frameIndex;
       frameIndex++;
     }
+    if (frameIndex - drainedAt >= DRAIN_FRAMES) {
+      await drainTickReads(false);
+      drainedAt = frameIndex;
+    }
     if (diverged) break;
-    if (frameIndex >= plan.frames.length) break;
+    const isAllMatched = frameIndex >= plan.frames.length;
+    if (state.stopped) {
+      const mismatch = (await page.evaluate(() => (Date.now as unknown as { load: Load }).load.mismatch())) as { cursor?: number } | null;
+      if (isAllMatched && mismatch?.cursor === served.length) result.readAfterEnd = mismatch;
+      else stopReason = { mismatch };
+      break;
+    }
+    if (isAllMatched && state.cursor >= served.length) break;
     if (state.cursor >= served.length) {
       stopReason = { problem: "the stream ended before the last frame" };
       break;
@@ -514,6 +774,14 @@ try {
     if (state.kind === 4 && state.value === LOAD_INPUT) {
       debug("waiting for load");
       await loadedPromise;
+      if (hasMarkers) {
+        const problem = await fireHeld(state.cursor, "load");
+        if (problem) {
+          stopReason = { entry: state.cursor, problem };
+          break;
+        }
+        continue;
+      }
       await settle();
       continue;
     }
@@ -564,10 +832,36 @@ try {
       break;
     }
   }
+  await drainTickReads(true);
+  if (sampling) await sampling.finish();
+  const traceTicks = plan.frames.map((_, tick) => traceTickOf(tickTrace.get(tick) ?? []));
+  const traceText = JSON.stringify({ schema: 1, scene: plan.mapId + "-replay-load", ticks: traceTicks }) + "\n";
+  await writeFile(output + "/replay.pb2trace", traceText, { flag: "wx" });
+  result.ticksWithReads = tickTrace.size;
+  if (sampling) result.segments = await sampling.close(traceText, frameIndex);
   const final = await next();
+  if (process.env.PB2_LOAD_LIST === "1")
+    result.scanList = await page.evaluate(() => {
+      const names: string[] = [];
+      for (const prop in globalThis) {
+        let value: unknown;
+        try {
+          value = (globalThis as unknown as Record<string, unknown>)[prop];
+        } catch {
+          continue;
+        }
+        if (value instanceof Function && String(value).indexOf("[native code]") === -1) names.push(prop);
+      }
+      return { count: names.length, names };
+    });
   const mapText = await page.evaluate((name) => String((globalThis as unknown as Record<string, unknown>)[name] ?? ""), MAP_TEXT_GLOBAL);
   result.mapAtStop = { bytes: Buffer.byteLength(mapText), sha256: createHash("sha256").update(mapText, "utf8").digest("hex") };
   Object.assign(result, {
+    framesMatched: frameIndex,
+    tailEntries: pageParts(tail, partOptions).served.length,
+    levelComplete,
+    levelEndAtStop: await page.evaluate((name) => (globalThis as unknown as Record<string, unknown>)[name] ?? null, LEVEL_END.global),
+    complete: frameIndex === plan.frames.length && stopReason === null,
     steps,
     counts,
     final,
@@ -579,8 +873,10 @@ try {
     markerCounts,
     remapped,
     outsideAsked: outsideAsked.slice(0, 20),
+    siteAnswers,
     problems: await page.evaluate(() => (Date.now as unknown as { load: Load }).load.problems()),
-    preambleEntries: pageParts(plan.preamble).served.length,
+    preambleEntries: preambleServed,
+    levelCallsBefore,
     firstFrameEnds: ends.slice(0, 3),
   });
 } finally {
@@ -591,4 +887,5 @@ try {
   result.errors = errors;
   await writeFile(output + "/replay.json", JSON.stringify(result, null, 2) + "\n");
   console.log(JSON.stringify(result, null, 1).slice(0, 6000));
+  process.exitCode = result.complete === true ? 0 : 1;
 }

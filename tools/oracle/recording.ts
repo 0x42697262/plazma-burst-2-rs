@@ -1,5 +1,5 @@
 /**
- * Reader of a `.pb2ml` replay recording, format versions 1 to 4, and
+ * Reader of a `.pb2ml` replay recording, format versions 1 to 5, and
  * writer of versions 1 to 3: a player's game recorded frame by frame with the random seed, every
  * clock read, random call, received message and console command of the
  * page, and in version 3 every input event the page received and the
@@ -27,6 +27,14 @@
  * chunk (type 9): the page's clocks, path and storage when the recorder
  * started, before any game script.
  *
+ * Version 5 adds the session fields at the end of PAGE (the page ran in a
+ * fresh in-memory session emptied before its load, which page load of it
+ * this was, the `localStorage` keys copied in, and the IndexedDB, Cache
+ * Storage and service worker counts at page load, each + 1, 0 unknown),
+ * resource markers 11 to 19 (a digest, the clipboard, a `Blob` read, a
+ * peer connection step settled; the same fields, an empty path) and a
+ * `blob:` URL stored as `blob:` alone.
+ *
  * The writer exists for tests and for recordings the oracle makes of its
  * own runs; it writes every record as a keyframe-free change list the
  * reader accepts.
@@ -37,9 +45,10 @@ export const FORMAT_VERSION = 3;
 /**
  * The newest version read. Version 4 adds task markers to the stream and
  * the PAGE chunk (the state at page load); the reader keeps the markers as
- * `task` entries with their fields and PAGE as `page`.
+ * `task` entries with their fields and PAGE as `page`. Version 5 adds
+ * PAGE's `session`.
  */
-const READ_VERSION = 4;
+const READ_VERSION = 5;
 const MAGIC_BYTES = 5;
 const FILE_START_BYTES = MAGIC_BYTES + 1;
 const CHUNK_HEAD_BYTES = 5;
@@ -357,6 +366,23 @@ export type TaskEntry = {
   event?: { target: number; flags: number; type: string; resultKind?: number; resultSize?: number };
 };
 
+/**
+ * The session fields of a version 5 PAGE chunk. `fresh`: the page ran in
+ * the recorder's in-memory session, emptied of every storage and cache
+ * before this page load, with only the `copied` `localStorage` keys copied
+ * in. `load` counts the page loads of that session from 1 (0 when not
+ * fresh). The counts are what the page had at page load, null unknown.
+ */
+export type PageSession = {
+  flags: number;
+  fresh: boolean;
+  load: number;
+  copied: string[];
+  databases: number | null;
+  caches: number | null;
+  workers: number | null;
+};
+
 /** The PAGE chunk (version 4): the page's state when the tap started, before any game script. */
 export type PageState = {
   timeOrigin: number;
@@ -365,7 +391,29 @@ export type PageState = {
   path: string;
   observed: number;
   storage: StoredItem[];
+  /** Version 5: the session the page ran in; null for a version 4 file. */
+  session: PageSession | null;
 };
+
+/** PAGE `observed` bits: the scheduling points the recorder wrapped. */
+export const OBSERVED = Object.freeze({
+  animationFrames: 0,
+  timeouts: 1,
+  intervals: 2,
+  listeners: 3,
+  handlers: 4,
+  fetch: 5,
+  bodies: 6,
+  audioDecoding: 7,
+  scripts: 8,
+  appCallers: 9,
+  digest: 11,
+  clipboard: 12,
+  blobReads: 13,
+  peerConnections: 14,
+});
+/** PAGE session flag bits (version 5). */
+export const SESSION_FLAG = Object.freeze({ fresh: 0 });
 
 /**
  * A STREAM chunk. `afterSample` is true for a chunk that comes after its
@@ -804,7 +852,26 @@ function readTaskMarker(reader: Reader, tag: number, state: StreamState): TaskEn
   return entry;
 }
 
-function readPage(reader: Reader): PageState {
+/** A version 5 count field: the count + 1, 0 unknown. */
+const countOf = (field: number) => {
+  if (field === 0) return null;
+  return field - 1;
+};
+
+/** The session fields at the end of a version 5 PAGE chunk. */
+function readSession(reader: Reader): PageSession {
+  const flags = reader.u8();
+  const load = reader.varint();
+  const count = reader.u16();
+  const copied: string[] = [];
+  for (let index = 0; index < count; index++) copied.push(reader.string());
+  const databases = countOf(reader.varint());
+  const caches = countOf(reader.varint());
+  const workers = countOf(reader.varint());
+  return { flags, fresh: hasBit(flags, SESSION_FLAG.fresh), load, copied, databases, caches, workers };
+}
+
+function readPage(reader: Reader, version: number): PageState {
   const timeOrigin = reader.f64();
   const dateNow = reader.f64();
   const performanceNow = reader.f64();
@@ -814,7 +881,8 @@ function readPage(reader: Reader): PageState {
   const storage: StoredItem[] = [];
   for (let index = 0; index < count; index++)
     storage.push({ name: reader.string(), flags: reader.u8(), bytes: reader.u32(), text: reader.longString() });
-  return { timeOrigin, dateNow, performanceNow, path, observed, storage };
+  const session = version >= 5 && reader.left > 0 ? readSession(reader) : null;
+  return { timeOrigin, dateNow, performanceNow, path, observed, storage, session };
 }
 
 function readStreamEntries(reader: Reader, state: StreamState): StreamEntry[] {
@@ -968,7 +1036,7 @@ function readChunk(
   }
   else if (type === CHUNK.replay) recording.replay = readReplay(reader, recording.version);
   else if (type === CHUNK.start) recording.start = readStart(reader);
-  else if (type === CHUNK.page) recording.page = readPage(reader);
+  else if (type === CHUNK.page) recording.page = readPage(reader, recording.version);
   else if (type === CHUNK.stream) {
     const frame = reader.u32();
     const restart = hasBit(reader.u8(), STREAM_RESTART_BIT);

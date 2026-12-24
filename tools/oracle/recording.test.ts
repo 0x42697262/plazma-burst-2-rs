@@ -187,7 +187,7 @@ test("a cut last chunk and unknown chunks are left out", () => {
   assert.equal(recording.truncated, true);
   assert.equal(recording.frames.length, 2);
   assert.throws(() => readRecording(new TextEncoder().encode("PB2MX\u0002")), /Not a/u);
-  assert.throws(() => readRecording(Uint8Array.from([80, 66, 50, 77, 76, 5])), /format 5/u);
+  assert.throws(() => readRecording(Uint8Array.from([80, 66, 50, 77, 76, 6])), /format 6/u);
 });
 
 test("the plan splits the stream by frame and counts the random calls", () => {
@@ -566,7 +566,42 @@ test("version 4 task markers are kept as task entries with their fields, and PAG
     resource: { what: 4, flags: 0, path: "flash_export/guns.png", size: 8, arrival: 12.5, detail: "", width: 64, height: 32 },
   });
   assert.deepEqual(entries[5], { kind: "task", tag: 24, event: { target: 9, flags: 0, type: "success", resultKind: 3, resultSize: 10 } });
-  assert.deepEqual(recording.page, { timeOrigin: 1000.5, dateNow: 1766500000000, performanceNow: 12.25, path: "/h5/", observed: 3, storage: [] });
+  assert.deepEqual(recording.page, { timeOrigin: 1000.5, dateNow: 1766500000000, performanceNow: 12.25, path: "/h5/", observed: 3, storage: [], session: null });
+});
+
+test("version 5 PAGE holds the fresh session, and its resource markers 11 to 19 are read", () => {
+  const bytes = writeRecording(partsV3());
+  const tagged = (tag: number) => 7 | (tag << 3);
+  const text = (value: string) => [value.length, ...new TextEncoder().encode(value)];
+  const f64 = (value: number) => [...new Uint8Array(new Float64Array([value]).buffer)];
+  const payload = [
+    5, 0, 0, 0, 0,
+    tagged(23), 11, 0, ...text(""), 101, ...f64(40.5), ...text("SHA-256"),
+    tagged(23), 16, 0, ...text(""), 0, ...f64(41), ...text("arrayBuffer"),
+  ];
+  const stream = [7, payload.length, 0, 0, 0, ...payload];
+  const name = (value: string) => [value.length, 0, ...new TextEncoder().encode(value)];
+  const save = "{}";
+  const item = [...name("plazma_burst2"), 0, save.length, 0, 0, 0, save.length, 0, 0, 0, ...new TextEncoder().encode(save)];
+  const session = [1, 3, 1, 0, ...name("plazma_burst2"), 1, 1, 0];
+  const pagePayload = [...f64(1000.5), ...f64(1766500000000), ...f64(12.25), 4, 0, ...new TextEncoder().encode("/h5/"), 0, 0x78, 0, 0, 1, 0, ...item, ...session];
+  const page = [9, pagePayload.length, 0, 0, 0, ...pagePayload];
+  const joined = new Uint8Array([...bytes, ...page, ...stream]);
+  joined[5] = 5;
+  const recording = readRecording(joined);
+  assert.equal(recording.version, 5);
+  assert.deepEqual(recording.page?.session, { flags: 1, fresh: true, load: 3, copied: ["plazma_burst2"], databases: 0, caches: 0, workers: null });
+  assert.deepEqual(recording.page?.storage, [{ name: "plazma_burst2", flags: 0, bytes: 2, text: "{}" }]);
+  assert.equal(recording.page?.observed, 0x7800);
+  const entries = recording.streams.at(-1)?.entries ?? [];
+  assert.deepEqual(entries[0], { kind: "task", tag: 23, resource: { what: 11, flags: 0, path: "", size: 100, arrival: 40.5, detail: "SHA-256" } });
+  assert.deepEqual(entries[1], { kind: "task", tag: 23, resource: { what: 16, flags: 0, path: "", size: -1, arrival: 41, detail: "arrayBuffer" } });
+});
+
+test("a version 6 file is refused", () => {
+  const bytes = writeRecording(partsV3());
+  bytes[5] = 6;
+  assert.throws(() => readRecording(bytes), /Recording format 6; this reader reads 1 to 5/u);
 });
 
 test("page parts serve version 4 task markers only when asked, an app's past its tag", () => {

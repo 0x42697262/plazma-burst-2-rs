@@ -474,11 +474,73 @@ For an exact replay from page load the recorder still has to add:
   follow: `crypto.subtle.digest` (spritesheets.js:2350) resolves in a task
   of its own.
 
+**Version 5.** The recorder runs the page in a fresh in-memory session
+emptied before every page load (no cookies, IndexedDB, caches or service
+workers) with only the save copied in (PAGE's session fields), and marks
+digests, clipboard, `Blob` reads and peer connection steps. The replay's
+browser context is new and empty, so it matches that page load with PAGE's
+save alone. What the replay needed beyond version 4, each found at a stop:
+
+- The document's own events are held at the window's first capture
+  listener and given at their place: `DOMContentLoaded`, `hashchange` at
+  their markers, the window's `load` at its view entry. The browser fires
+  `load` once every image the document asked for has loaded, and the
+  replay asks for them when the held answers they come from arrive, so on
+  its own it fired `load` (main.js:1140–1144, which reads the clock at 918)
+  at entry 11 instead of 150.
+- IndexedDB: a transaction's `complete` is deferred like a request's
+  `success`, each to a marker of its own type; a version change
+  (`upgradeneeded`, the fresh database localforage opens) runs when the
+  browser fires it, as its handler creates the stores inside the version
+  change transaction, and the driver passes its marker once it ran.
+- `crypto.subtle.digest` and the `Blob` readers are held like the body
+  reads, released at their marker by the size the marker records; an
+  image `load` is matched by its recorded natural size, as every `blob:`
+  picture's path is `blob:`.
+- The integrity scan (main.js:1061–1085) lists every enumerable non-native
+  function its `for in` over the global object reaches, and a scan that
+  reaches the list's end reads the clock once per entry (964–1029). The
+  recorder replaced `requestAnimationFrame`, `setTimeout`, `setInterval`
+  and `fetch` on the window by assignment, so its page listed four more
+  functions; the replay's wrappers of those four are now enumerable (PAGE
+  `observed` bits 0, 1, 2, 5), and from version 4 on sockets are blocked
+  through the protocol instead of Playwright's socket route, whose two
+  global functions the recorded page did not have. Without both the first
+  scan that reached the end (entry 2441) read 2 clock values fewer, and
+  with the socket route kept, more.
+- The report the game posts to its site at a level's 210th tick
+  (main.js:120–135, libs/errors.js:120–131, `/h5/index.php`) is recorded
+  under the site's origin; the route answers it with the recorded
+  `Content-Length` of bytes, as no game code reads the body.
+- An `ended` listener removed by an earlier listener of the same event is
+  not called (the browser's rule; audio.js:228–247 disposes a channel whose
+  `SOUND_COMPLETE` callback has no parameters, `length === 0`, and
+  frame2.js:3705–3713 would then throw), and a callback the replay calls
+  itself reports what it throws through `reportError`, as the browser does.
+  No callback of the replay may run as an anonymous frame: the game reloads
+  when a stack holds `at <anonymous>:` (libs/tools.js:117–146).
+- Levels played before the recorder was armed are in the stream from page
+  load; their listener calls (505 here) are not compared, and a slot is not
+  compared in the frame its player-left event is written in.
+- The reads after the last sample (the STREAM chunk after the last FRAME)
+  are served too, so the replay goes through the last tick.
+
+Result (target/pb2ml-v8/run18), 2026-12-24_03-12-08_c7a (fresh session,
+first page load, 3,033 frames at 30 FPS LOW, the c7a level finished):
+every stream entry matches from page load, 430,712 entries (441,485 page
+reads, 6,698 input events, 20,061 animation frames, 420 timeouts, 1,319
+arrivals, 1,257 events), through a first level played before the
+recording (and its performance report) to the end of the recording; all
+3,033 frames match at the recording's precision; `level_end_force` is
+"complete" from frame 3023 on (the level's end), and the next read, the
+clock after the last tick's dispatch (main.js:102), is past the
+recording's end. The run takes 6 minutes.
+
 ### Recordings as input scripts
 
-An exact replay of a player's recording is blocked (above), so
-`tools/oracle/input-script.ts` uses a recording as an input script
-instead: the oracle starts the recorded level its own deterministic way
+Before version 5 an exact replay of a player's recording was blocked
+(above), so `tools/oracle/input-script.ts` uses a recording as an input
+script instead: the oracle starts the recorded level its own deterministic way
 (the pinned seed `captureSeed`, virtual time from navigation, a pinned boot
 anchor; Campaign, the level button and the difficulty through its own
 menus, with the save, difficulty and window of START, or for version 2 a

@@ -1,6 +1,6 @@
 # Replay recordings (`.pb2ml`)
 
-Put players' `.pb2ml` replay recordings (format version 3, or 2) here, one
+Put players' `.pb2ml` replay recordings (format version 5, or 2 to 4) here, one
 file each. They are not committed: `.gitignore` leaves out every `*.pb2ml` of
 this folder, because a recording is a person's play.
 
@@ -34,20 +34,19 @@ prints every reason and stops:
   recorder before entering the level (`movelog start --replay --keep`);
   a recording started in the middle of a level diverges at frame 0.
 
-## Making a version 3 recording that replays
+## Making a recording that replays
 
-A version 3 recording holds the game save, difficulty, settings, window
-and every input event, so the replay needs no flags. Record it this way:
+A version 3 or later recording holds the game save, difficulty, settings,
+window and every input event, so the replay needs no flags; a version 5
+recording replays exactly from page load (`tools/oracle/replay-load.ts`).
+Record it this way:
 
 1. Start the app (or reload the game page) so the page has played no
    level yet: the game's frame-time averages (frame2.js:5535–5550) carry
    over from every level played before in the same page, and the START
-   chunk does not hold them. Even so a player's recording diverges on the
-   first tick today (tools/oracle/README.md, "Version 3"): the level start
-   updates those averages before the recorder's first frame.
-   `tools/oracle/replay-load.ts` replays the stream from page load instead;
-   it stops before the first level today, and tools/oracle/README.md
-   ("Replaying from page load") lists what the recorder has to add.
+   chunk does not hold them, so a replay from START diverges on the first
+   tick (tools/oracle/README.md, "Version 3"). A replay from page load
+   computes them itself, levels played before the recording included.
 2. In the main menu, open the console and run `movelog start --replay`
    (the recorder waits for the level start). Close the console.
 3. Choose the level and the difficulty, and play. Pausing, the Esc menu
@@ -104,9 +103,11 @@ and gives the recorded input at the same level frames, then samples every
 tick for `replay_input_scripts`. See tools/oracle/README.md, "Recordings
 as input scripts". Version 4 files are read; their task markers are kept
 as `task` entries with their fields and the PAGE chunk is read.
-`tools/oracle/replay-load.ts` replays a version 4 file from page load by
-its task markers; it stops where the recorded page got an answer from
-outside the game's folder (the login answer of a page with the `login`
-cookie). tools/oracle/README.md ("Version 4") lists what the recorder still
-has to add.
+`tools/oracle/replay-load.ts` replays a version 4 or 5 file from page load
+by its task markers. A version 4 file stops where the recorded page got an
+answer from outside the game's folder (the login answer of a page with the
+`login` cookie). A version 5 file (the recorder's fresh session with only
+the save) replays exactly: 2026-12-24_03-12-08_c7a matches every stream
+entry and all 3,033 frames, through the level's end (tools/oracle/README.md,
+"Version 5").
 

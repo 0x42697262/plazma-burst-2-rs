@@ -314,6 +314,23 @@ export function replayPlan(recording: Recording, allowances: ReplayAllowances = 
   const last = recording.frames.at(-1) ?? first;
   const written = new Map(recording.frames.filter((frame) => frame.frame >= first.frame).map((frame) => [frame.frame, frame]));
   const numbers = Array.from({ length: last.frame - first.frame + 1 }, (_, offset) => first.frame + offset);
+  /**
+   * The slots each frame's player-left events name: the recorder writes
+   * the event in the frame whose sample no longer saw the slot, after that
+   * frame's FRAME chunk, so the slot is not compared there.
+   */
+  const leftAt = new Map<number, Set<number>>();
+  for (const event of recording.events) {
+    if (event.tag !== EVENT_TAG.playerLeft || event.slot === undefined) continue;
+    const slots = leftAt.get(event.frame) ?? new Set<number>();
+    slots.add(event.slot);
+    leftAt.set(event.frame, slots);
+  }
+  const presentSlots = (frame: Frame | undefined, number: number) => {
+    const slots = new Map(frame?.slots ?? []);
+    for (const slot of leftAt.get(number) ?? []) slots.delete(slot);
+    return slots;
+  };
   const frames = numbers.map((number) => {
     const frame = written.get(number);
     const entries = byFrame.get(number) ?? [];
@@ -332,7 +349,7 @@ export function replayPlan(recording: Recording, allowances: ReplayAllowances = 
       lastPerformance,
       step: frame?.step ?? 0,
       written: frame !== undefined,
-      slots: frame?.slots ?? new Map<number, Sample>(),
+      slots: presentSlots(frame, number),
     };
   });
   const firstPlanned = frames[0];

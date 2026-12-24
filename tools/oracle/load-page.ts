@@ -43,6 +43,12 @@ export type LoadSetup = {
   origin: string;
   poolSize: number;
   levelLabel: string;
+  /** Where the stream from page load ends: a listener call on the level label after it is a recorded frame. */
+  preambleServed?: number;
+  /** Note the reads of each tick's game loop (`takeTickReads`). */
+  tickReads?: boolean;
+  /** The global `level_end_force`, read at each listener call on the level label. */
+  levelEnd?: string;
   loadingLabel: string;
   names: LoadNames;
   traceLength: number;
@@ -58,17 +64,41 @@ export type LoadSetup = {
   markers?: boolean;
   /** The page's folder as the recorder's page had it (PAGE `path`): resource paths are relative to it. */
   folder?: string;
+  /** The origin the recorder's page had: a URL of the served origin outside the folder is recorded under it. */
+  siteOrigin?: string;
   /** The first entries, input events and markers, held before any page script runs. */
   initial?: { entries: LoadEntry[]; inputs: InputSpec[]; markers: MarkerSpec[] };
   /** The paths whose arrival a resource marker names: only their fetches and image loads wait for the driver. */
   markedPaths?: string[];
+  /** Version 4 and 5: PAGE `observed`, the scheduling points the recorder wrapped. */
+  observed?: number;
 };
 
 function loadRuntime(setup: LoadSetup) {
   const nativeDate = Date.now.bind(Date);
   const nativePerformance = performance.now.bind(performance);
   const nativeRandom = Math.random;
-  const domEvents = { KeyboardEvent, PointerEvent, MouseEvent, WheelEvent, FocusEvent };
+  /**
+   * A callback the replay calls itself in place of the browser (a timer,
+   * an animation frame, a deferred handler or listener) reports what it
+   * throws as the browser does for a task's callback, to the window's
+   * `error` handlers (the game's own report, libs/errors.js:138–142), and
+   * the replay goes on. The call goes through this named function, never
+   * an inline arrow: the game reloads the page when a stack it takes holds
+   * an anonymous frame of code without a source (`at <anonymous>:`,
+   * game/_strings.js `$сpcрo`, libs/tools.js:117–146), as this script's
+   * frames are.
+   */
+  const nativeReportError = reportError.bind(globalThis);
+  const reported = (callback: unknown, self: unknown, args: unknown[]) => {
+    try {
+      return Reflect.apply(callback as (...rest: unknown[]) => unknown, self, args);
+    } catch (error) {
+      nativeReportError(error);
+      return undefined;
+    }
+  };
+  const domEvents = { KeyboardEvent, PointerEvent, MouseEvent, WheelEvent, FocusEvent, Event, HashChangeEvent, MessageEvent };
   const pageSite = setup.origin + "/";
   const global = globalThis as unknown as Record<string, unknown>;
   const LOAD_ENTRY = 3;
@@ -198,11 +228,14 @@ function loadRuntime(setup: LoadSetup) {
         cursor++;
         used = 0;
       }
-      return pool[at] ?? nativeRandom();
+      const drawn = pool[at] ?? nativeRandom();
+      noteTickRead(kind, drawn, stack);
+      return drawn;
     }
     const value = values[cursor] as number;
     cursor++;
     last[kind] = value;
+    noteTickRead(kind, value, stack);
     return value;
   };
   /**
@@ -238,15 +271,28 @@ function loadRuntime(setup: LoadSetup) {
     return nextTimerId;
   };
   /**
-   * The wrappers are set as non-enumerable properties: the game's
-   * integrity scan lists every enumerable function of the global object
-   * whose source is not native (main.js:1061–1085) and walks that list a
-   * clock tick at a time (964–1008), so an enumerable wrapper would
-   * lengthen the list and change how many clock reads each scan makes.
+   * The game's integrity scan lists every enumerable function its `for in`
+   * over the global object reaches whose source is not native
+   * (main.js:1061–1085, the prototype chain included) and walks that list a
+   * clock tick at a time (964–1008), so the length of the list sets how
+   * many clock reads a scan that reaches its end makes. The wrappers are
+   * therefore placed as the recorder's page had them: a version 4 or 5
+   * recorder replaced `requestAnimationFrame`, `setTimeout`, `setInterval`
+   * and `fetch` on the window and `addEventListener` and
+   * `removeEventListener` on `EventTarget.prototype` by plain assignment
+   * (PAGE `observed` bits 0, 1, 2, 5 and 3), which keeps them enumerable,
+   * so the scan lists its wrappers; every other wrapper here is
+   * non-enumerable, as is every wrapper of an earlier version's replay.
    */
+  const observedBits = setup.markers ? (setup.observed ?? 0) : 0;
+  const RECORDER_WRAPPED: Record<string, number> = { requestAnimationFrame: 0, setTimeout: 1, setInterval: 2, addEventListener: 3, removeEventListener: 3, fetch: 5 };
+  const isListedByRecorder = (name: string) => {
+    const bit = RECORDER_WRAPPED[name];
+    return bit !== undefined && (observedBits & (1 << bit)) !== 0;
+  };
   const wrapTimers = () => {
     const place = (name: string, value: unknown) =>
-      Object.defineProperty(globalThis, name, { value, writable: true, configurable: true, enumerable: false });
+      Object.defineProperty(globalThis, name, { value, writable: true, configurable: true, enumerable: isListedByRecorder(name) });
     place("setTimeout", function setTimeout(callback: unknown, delay?: unknown, ...args: unknown[]) {
       if (!isPageCaller()) return nativeTimers.setTimeout(callback as () => void, delay as number, ...args);
       return addTimer(false, callback, delay, args);
@@ -280,15 +326,31 @@ function loadRuntime(setup: LoadSetup) {
     });
   };
   if (!setup.free) wrapTimers();
-  /** The window's `load` event: the recorder noted it (a view entry) before the game's handlers ran. */
-  addEventListener(
-    "load",
-    () => {
-      passOver();
-      if (kinds[cursor] === 4 && values[cursor] === LOAD_ENTRY) cursor++;
-    },
-    { capture: true },
-  );
+  if (isListedByRecorder("addEventListener")) {
+    const listenerTarget = EventTarget.prototype as unknown as Record<string, unknown>;
+    const nativeListenerAdd = EventTarget.prototype.addEventListener;
+    const nativeListenerRemove = EventTarget.prototype.removeEventListener;
+    listenerTarget.addEventListener = function addEventListener(this: EventTarget, ...args: unknown[]) {
+      return (nativeListenerAdd as (...rest: unknown[]) => void).apply(this, args);
+    };
+    listenerTarget.removeEventListener = function removeEventListener(this: EventTarget, ...args: unknown[]) {
+      return (nativeListenerRemove as (...rest: unknown[]) => void).apply(this, args);
+    };
+  }
+  /**
+   * The window's `load` event: the recorder noted it (a view entry) before
+   * the game's handlers ran. Version 4 and 5: it is held (below) until the
+   * driver reaches that entry.
+   */
+  if (!setup.markers)
+    addEventListener(
+      "load",
+      () => {
+        passOver();
+        if (kinds[cursor] === 4 && values[cursor] === LOAD_ENTRY) cursor++;
+      },
+      { capture: true },
+    );
   const earliestTimer = () => {
     let found: Timer | null = null;
     for (const timer of timers.values())
@@ -301,7 +363,7 @@ function loadRuntime(setup: LoadSetup) {
    * so it is noted and the page goes on without it.
    */
   const invoke = (callback: unknown, args: unknown[]) => {
-    if (typeof callback === "function") callback(...args);
+    if (typeof callback === "function") reported(callback, undefined, args);
     else problems.push({ cursor, problem: "a timer callback that is not a function was not run" });
   };
   /** Run the earliest timer, as its own task. */
@@ -399,6 +461,58 @@ function loadRuntime(setup: LoadSetup) {
     }
     return readings;
   };
+  /**
+   * The reads each tick's game loop made: every read served while
+   * onEnterFrame (frame2.js:38276–42104) is on the stack, with the site
+   * that read (the first frame of the page's scripts), filed under the
+   * recorded frame whose listener call came before it in the same
+   * dispatch (`currentTick`). The replay of the whole frame takes its draws
+   * and clock reads from them.
+   */
+  const ENTER_FRAME_FIRST = 38276;
+  const ENTER_FRAME_LAST = 42104;
+  const ENTER_FRAME_SCRIPT = /\/scripts\/frame2\.js:(\d+):\d+/gu;
+  let recordedFrames = 0;
+  let currentTick = -1;
+  const tickReads = new Map<number, [number, string, string][]>();
+  const bitsView = new DataView(new ArrayBuffer(8));
+  const bitsOf = (value: number) => {
+    bitsView.setFloat64(0, value);
+    return bitsView.getBigUint64(0).toString(16).padStart(16, "0");
+  };
+  const isInEnterFrame = (stack: string) => {
+    for (const match of stack.matchAll(ENTER_FRAME_SCRIPT)) {
+      const line = Number(match[1]);
+      if (line >= ENTER_FRAME_FIRST && line <= ENTER_FRAME_LAST) return true;
+    }
+    return false;
+  };
+  const siteOf = (stack: string) => {
+    const line = stack.split("\n").find((candidate) => candidate.includes(pageSite)) ?? "";
+    const path = line.slice(line.indexOf(pageSite) + pageSite.length).replace(/\)$/u, "");
+    const scripts = path.indexOf("scripts/");
+    if (scripts < 0) return path;
+    return path.slice(scripts);
+  };
+  function noteTickRead(kind: number, value: number, stack: string) {
+    if (currentTick < 0 || !setup.tickReads || !isInEnterFrame(stack)) return;
+    let list = tickReads.get(currentTick);
+    if (!list) {
+      list = [];
+      tickReads.set(currentTick, list);
+    }
+    list.push([kind, bitsOf(value), siteOf(stack)]);
+  }
+  /** The reads of every tick before the current one (all of them with `all`), taken out of the page. */
+  const takeTickReads = (all: boolean) => {
+    const taken: [number, [number, string, string][]][] = [];
+    for (const [tick, list] of tickReads) {
+      if (!all && tick >= currentTick) continue;
+      taken.push([tick, list]);
+      tickReads.delete(tick);
+    }
+    return taken;
+  };
   const hook = () => {
     inHook = true;
     try {
@@ -406,6 +520,10 @@ function loadRuntime(setup: LoadSetup) {
       const label = (global.stage as { currentFrameLabel?: string } | undefined)?.currentFrameLabel;
       if (label !== setup.levelLabel) return;
       passOver();
+      if (cursor > (setup.preambleServed ?? Infinity)) {
+        recordedFrames++;
+        currentTick = recordedFrames - 1;
+      }
       snapshots.push({
         hook: hooks,
         cursor,
@@ -416,6 +534,7 @@ function loadRuntime(setup: LoadSetup) {
         rate: global[setup.names.rate],
         pointer: [global.mouseX, global.mouseY],
         local: global[setup.names.local],
+        levelEnd: setup.levelEnd === undefined ? null : global[setup.levelEnd],
         readings: readCharacters(),
       });
     } finally {
@@ -483,12 +602,19 @@ function loadRuntime(setup: LoadSetup) {
     return true;
   };
 
-  /** The path of a URL as the recorder writes it: relative to the page's folder when under it, else origin and path. */
+  /**
+   * The path of a URL as the recorder writes it: relative to the page's
+   * folder when under it, else origin and path; a `data:` URL as `data:`
+   * and its media type, a `blob:` URL as `blob:` alone (version 5).
+   */
   const folderUrl = new URL(setup.folder ?? "/", setup.origin).href;
   const pathOf = (url: string) => {
     const parsed = new URL(url, location.href);
+    if (parsed.protocol === "blob:") return "blob:";
+    if (parsed.protocol === "data:") return "data:" + (/^([^;,]*)/u.exec(parsed.pathname)?.[1] ?? "");
     const bare = parsed.origin + parsed.pathname;
     if (bare.startsWith(folderUrl)) return bare.slice(folderUrl.length);
+    if (setup.siteOrigin && parsed.origin === setup.origin) return setup.siteOrigin + parsed.pathname;
     return bare;
   };
   /**
@@ -533,24 +659,31 @@ function loadRuntime(setup: LoadSetup) {
     return true;
   };
   /**
-   * An event the browser delivers itself (`DOMContentLoaded`, `message`,
-   * `hashchange`, an IndexedDB request's `success`): the replay's listener
-   * runs first and passes its marker when it is the next entry.
+   * An IndexedDB request's `success` handler and a transaction's `complete`
+   * handler, deferred: the browser's storage answers at once here, so each
+   * handler waits in arrival order until the driver reaches a marker of its
+   * type (`fireDeferred`). Both run after their request or transaction is
+   * done, so waiting changes nothing in the database.
    */
-  const naturalEvents: [number, string, boolean][] = [];
-  const passEventMarker = (type: string) => {
-    passOver();
-    const marker = markersAt.get(cursor);
-    const isNext = kinds[cursor] === TASK_ENTRY && marker?.tag === 24 && marker.eventType === type;
-    if (naturalEvents.length < 200) naturalEvents.push([cursor, type, isNext]);
-    if (isNext) cursor++;
-  };
+  const deferredSuccess: { type: string; call: () => void }[] = [];
   /**
-   * An IndexedDB request's `success` handler, deferred: the browser's
-   * storage answers at once here, so each handler waits in arrival order
-   * until the driver reaches a `success` marker (`fireDeferred`).
+   * A version change (`upgradeneeded`) runs when the browser fires it: its
+   * handler creates the stores inside the version change transaction, which
+   * ends when the handler returns, so it cannot wait. The driver passes its
+   * marker once it has run (`fireNatural`); a read it made before its place
+   * stops the replay as any read of another task does.
    */
-  const deferredSuccess: (() => void)[] = [];
+  const naturalFired = new Map<string, number>();
+  const naturalPassed = new Map<string, number>();
+  const fireNatural = (at: number, type: string) => {
+    const passed = naturalPassed.get(type) ?? 0;
+    if ((naturalFired.get(type) ?? 0) <= passed) return false;
+    passOver();
+    if (cursor !== at || kinds[cursor] !== TASK_ENTRY) return false;
+    naturalPassed.set(type, passed + 1);
+    cursor++;
+    return true;
+  };
   /**
    * A window `message` event, held at its first listener (the replay's,
    * added before any page script) and given again, with the same data,
@@ -565,22 +698,61 @@ function loadRuntime(setup: LoadSetup) {
     if (cursor === at && kinds[cursor] === TASK_ENTRY) cursor++;
     isRedispatching = true;
     try {
-      dispatchEvent(new MessageEvent("message", { data: event.data, origin: event.origin, lastEventId: event.lastEventId, source: event.source, ports: [...event.ports] }));
+      dispatchEvent(new domEvents.MessageEvent("message", { data: event.data, origin: event.origin, lastEventId: event.lastEventId, source: event.source, ports: [...event.ports] }));
     } finally {
       isRedispatching = false;
     }
     return true;
   };
-  const fireDeferred = (at: number) => {
-    const call = deferredSuccess.shift();
-    if (!call) return false;
+  const fireDeferred = (at: number, type = "success") => {
+    const index = deferredSuccess.findIndex((deferred) => deferred.type === type);
+    if (index < 0) return false;
+    const [deferred] = deferredSuccess.splice(index, 1);
     passOver();
     if (cursor === at && kinds[cursor] === TASK_ENTRY) cursor++;
-    call();
+    if (deferred) reported(deferred.call, undefined, []);
+    return true;
+  };
+  /**
+   * The document's own events (`DOMContentLoaded`, the window's `load`,
+   * `hashchange`), held at the window's first capture listener, which runs
+   * before every listener and handler of the page, and given again when the
+   * driver reaches their place in the stream (`fireHeld`). The browser
+   * fires them when its own loading allows: the window's `load` waits for
+   * every image the document asked for, and the replay's page asks for its
+   * images at the recorded times, as the held answers they come from
+   * arrive, so the browser alone would fire it elsewhere.
+   */
+  const heldEvents: { type: string; event: Event }[] = [];
+  const HELD_TYPES = ["DOMContentLoaded", "load", "hashchange"];
+  const fireHeld = (at: number, type: string) => {
+    const index = heldEvents.findIndex((held) => held.type === type);
+    if (index < 0) return false;
+    const [held] = heldEvents.splice(index, 1);
+    passOver();
+    if (cursor === at && (kinds[cursor] === TASK_ENTRY || kinds[cursor] === 4)) cursor++;
+    const event = held?.event;
+    isRedispatching = true;
+    try {
+      if (type === "DOMContentLoaded") document.dispatchEvent(new domEvents.Event(type, { bubbles: true }));
+      else if (type === "hashchange" && event instanceof domEvents.HashChangeEvent) dispatchEvent(new domEvents.HashChangeEvent(type, { oldURL: event.oldURL, newURL: event.newURL }));
+      else dispatchEvent(new domEvents.Event(type));
+    } finally {
+      isRedispatching = false;
+    }
     return true;
   };
   if (setup.markers) {
-    document.addEventListener("DOMContentLoaded", () => passEventMarker("DOMContentLoaded"), { capture: true });
+    for (const type of HELD_TYPES)
+      addEventListener(
+        type,
+        (event) => {
+          if (isRedispatching) return;
+          event.stopImmediatePropagation();
+          heldEvents.push({ type, event });
+        },
+        { capture: true },
+      );
     addEventListener(
       "message",
       (event) => {
@@ -590,14 +762,15 @@ function loadRuntime(setup: LoadSetup) {
       },
       { capture: true },
     );
-    addEventListener("hashchange", () => passEventMarker("hashchange"), { capture: true });
-    const successSetter = Object.getOwnPropertyDescriptor(IDBRequest.prototype, "onsuccess");
-    if (successSetter?.set && successSetter.get) {
-      const nativeSet = successSetter.set;
+    const wrapHandler = (prototype: object, type: string, isDeferred: boolean) => {
+      const property = "on" + type;
+      const descriptor = Object.getOwnPropertyDescriptor(prototype, property);
+      if (!descriptor?.set || !descriptor.get) return;
+      const nativeSet = descriptor.set;
       const handlers = new WeakMap<object, unknown>();
-      Object.defineProperty(IDBRequest.prototype, "onsuccess", {
+      Object.defineProperty(prototype, property, {
         configurable: true,
-        enumerable: successSetter.enumerable,
+        enumerable: descriptor.enumerable,
         get() {
           return handlers.get(this) ?? null;
         },
@@ -605,11 +778,20 @@ function loadRuntime(setup: LoadSetup) {
           handlers.set(this, handler);
           if (typeof handler !== "function") return nativeSet.call(this, handler);
           nativeSet.call(this, function (this: unknown, event: Event) {
-            deferredSuccess.push(() => (handler as (event: Event) => unknown).call(this, event));
+            const call = () => (handler as (event: Event) => unknown).call(this, event);
+            if (isDeferred) {
+              deferredSuccess.push({ type, call });
+              return;
+            }
+            naturalFired.set(type, (naturalFired.get(type) ?? 0) + 1);
+            return call();
           });
         },
       });
-    }
+    };
+    wrapHandler(IDBRequest.prototype, "success", true);
+    wrapHandler(IDBTransaction.prototype, "complete", true);
+    wrapHandler(IDBOpenDBRequest.prototype, "upgradeneeded", false);
   }
   /**
    * Response bodies and decoded sounds, held until the driver passes the
@@ -620,6 +802,18 @@ function loadRuntime(setup: LoadSetup) {
   const bodyGates: Gate[] = [];
   const decodeGates: Gate[] = [];
   const fetchGates: Gate[] = [];
+  /**
+   * Version 5: the other promises the recorder marks as they settle, held
+   * the same way: a `crypto.subtle.digest` by the size of the data it
+   * hashes, a `Blob` read by the blob's size (the marker's `size`).
+   */
+  const digestGates: Gate[] = [];
+  const blobGates: Gate[] = [];
+  const sizeOf = (data: unknown) => {
+    if (data instanceof ArrayBuffer) return data.byteLength;
+    if (ArrayBuffer.isView(data)) return data.byteLength;
+    return -1;
+  };
   const markedPaths = new Set(setup.markedPaths ?? []);
   const bufferPaths = new WeakMap<object, string>();
   const gated = <Value,>(list: Gate[], path: string, promise: Promise<Value>) => {
@@ -640,7 +834,7 @@ function loadRuntime(setup: LoadSetup) {
     Object.defineProperty(globalThis, "fetch", {
       configurable: true,
       writable: true,
-      enumerable: false,
+      enumerable: isListedByRecorder("fetch"),
       value: function fetch(input: RequestInfo | URL, init?: RequestInit) {
         const promise = nativeFetch(input, init);
         if (!isPageCaller()) return promise;
@@ -665,6 +859,29 @@ function loadRuntime(setup: LoadSetup) {
             return value;
           });
           return gated(bodyGates, path, remembered);
+        },
+      });
+    }
+    const nativeDigest = SubtleCrypto.prototype.digest;
+    Object.defineProperty(SubtleCrypto.prototype, "digest", {
+      configurable: true,
+      writable: true,
+      value: function digest(this: SubtleCrypto, algorithm: AlgorithmIdentifier, data: BufferSource) {
+        const promise = nativeDigest.call(this, algorithm, data);
+        if (!isPageCaller()) return promise;
+        return gated(digestGates, String(sizeOf(data)), promise);
+      },
+    });
+    for (const name of ["text", "arrayBuffer", "bytes"] as const) {
+      const native = (Blob.prototype as unknown as Record<string, unknown>)[name];
+      if (typeof native !== "function") continue;
+      Object.defineProperty(Blob.prototype, name, {
+        configurable: true,
+        writable: true,
+        value: function (this: Blob, ...args: unknown[]) {
+          const promise = (native as (...rest: unknown[]) => Promise<unknown>).apply(this, args);
+          if (!isPageCaller()) return promise;
+          return gated(blobGates, String(this.size), promise);
         },
       });
     }
@@ -748,7 +965,7 @@ function loadRuntime(setup: LoadSetup) {
    * listeners the page set) wait in arrival order until the driver reaches
    * its resource marker (`releaseImage`).
    */
-  const imageLoads: { path: string; call: () => void }[] = [];
+  const imageLoads: { path: string; width: number; height: number; call: () => void }[] = [];
   if (setup.markers) {
     const imageProto = HTMLImageElement.prototype as unknown as Record<string, unknown>;
     const loadHandlers = new WeakMap<object, unknown>();
@@ -765,15 +982,16 @@ function loadRuntime(setup: LoadSetup) {
           runImageHandlers(image, event);
           return;
         }
-        imageLoads.push({ path, call: () => runImageHandlers(image, event) });
+        imageLoads.push({ path, width: image.naturalWidth, height: image.naturalHeight, call: () => runImageHandlers(image, event) });
       });
     };
     const runImageHandlers = (image: HTMLImageElement, event: Event) => {
       const handler = loadHandlers.get(image);
-      if (typeof handler === "function") handler.call(image, event);
+      if (typeof handler === "function") reported(handler, image, [event]);
       for (const listener of [...(loadListeners.get(image) ?? [])]) {
-        if (typeof listener === "function") listener.call(image, event);
-        else listener.handleEvent(event);
+        if (!loadListeners.get(image)?.has(listener)) continue;
+        if (typeof listener === "function") reported(listener, image, [event]);
+        else reported(listener.handleEvent, listener, [event]);
       }
     };
     const onloadDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "onload");
@@ -808,8 +1026,15 @@ function loadRuntime(setup: LoadSetup) {
       },
     });
   }
-  const releaseImage = (path: string) => {
-    const index = imageLoads.findIndex((entry) => entry.path === path);
+  /**
+   * Release the first image of `path` that loaded; of the size given, when
+   * one is (the recorded natural size tells apart the `blob:` pictures,
+   * whose paths are all `blob:`).
+   */
+  const imageIndex = (path: string, width?: number, height?: number) =>
+    imageLoads.findIndex((entry) => entry.path === path && (width === undefined || (entry.width === width && entry.height === height)));
+  const releaseImage = (path: string, width?: number, height?: number) => {
+    const index = imageIndex(path, width, height);
     if (index < 0) return false;
     const [entry] = imageLoads.splice(index, 1);
     entry?.call();
@@ -825,10 +1050,11 @@ function loadRuntime(setup: LoadSetup) {
     if (!chosen) return { fired: false };
     const [node, source, end] = chosen;
     source.ended = true;
-    const event = new Event("ended");
+    const event = new domEvents.Event("ended");
     for (const listener of [...source.listeners]) {
-      if (typeof listener === "function") listener.call(node, event);
-      else listener.handleEvent(event);
+      if (!source.listeners.has(listener)) continue;
+      if (typeof listener === "function") reported(listener, node, [event]);
+      else reported(listener.handleEvent, listener, [event]);
     }
     return { fired: true, end, listeners: source.listeners.size };
   };
@@ -842,6 +1068,8 @@ function loadRuntime(setup: LoadSetup) {
       return serve(0) as number;
     },
     {
+      /** The sampler's clock (sample-values.ts): the last `Date.now` value served, read without moving the stream. */
+      observerClock: () => last[0],
       load: {
         feed,
         feedInputs,
@@ -853,12 +1081,19 @@ function loadRuntime(setup: LoadSetup) {
         releaseBody: (path: string) => release(bodyGates, path),
         releaseFetch: (path: string) => release(fetchGates, path),
         hasFetch: (path: string) => fetchGates.some((gate) => gate.path === path),
-        hasImage: (path: string) => imageLoads.some((entry) => entry.path === path),
+        hasImage: (path: string, width?: number, height?: number) => imageIndex(path, width, height) >= 0,
         releaseImage,
+        releaseDigest: (size: number) => release(digestGates, String(size)),
+        releaseBlobRead: (size: number) => release(blobGates, String(size)),
+        hasDigest: (size: number) => digestGates.some((gate) => gate.path === String(size)),
+        hasBlobRead: (size: number) => blobGates.some((gate) => gate.path === String(size)),
         releaseDecode: (path: string) => release(decodeGates, path),
         fireEnded,
         fireDeferred,
+        fireNatural,
         fireMessage,
+        fireHeld,
+        heldEvents: () => heldEvents.map((held) => held.type),
         deferred: () => deferredSuccess.length,
         held: () => ({
           fetches: fetchGates.map((gate) => gate.path).slice(0, 40),
@@ -866,7 +1101,7 @@ function loadRuntime(setup: LoadSetup) {
           decodes: decodeGates.map((gate) => gate.path).slice(0, 40),
           images: imageLoads.map((entry) => entry.path).slice(0, 40),
           deferredSuccess: deferredSuccess.length,
-          naturalEvents: naturalEvents.slice(-20),
+          heldEvents: heldEvents.map((held) => held.type),
         }),
         nestedInputs: () => ({ count: nestedInputs, log: nestedLog }),
         give,
@@ -915,6 +1150,8 @@ function loadRuntime(setup: LoadSetup) {
         take: () => snapshots.splice(0),
         problems: () => problems.splice(0),
         firstRandoms: () => Array.from(pool.subarray(0, 20)),
+        takeTickReads,
+        currentTick: () => currentTick,
       },
     },
   );
