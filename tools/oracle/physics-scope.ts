@@ -222,6 +222,9 @@ const scopes = {
       "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
         ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms"],
     },
+    // The level's variables, as the trigger scope reads them (since
+    // target/frame-whole-gravitator2).
+    ownKeysOf: ["$ррAН"],
     follows: [],
     blocks: [],
   },

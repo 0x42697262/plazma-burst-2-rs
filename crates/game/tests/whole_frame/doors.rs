@@ -321,7 +321,7 @@ fn animate_button(clip: &mut Map<String, Value>, speed: f64) -> ReplayResult<()>
 /// `SpriteSheets.$сOАMe` (spritesheets.js:435–455, from the frame change
 /// logic at 431) sets back to `undefined` where it is set; the clip's
 /// parents and children are not in the samples.
-fn forget_occlusion_radius(clip: &mut Map<String, Value>) {
+pub(crate) fn forget_occlusion_radius(clip: &mut Map<String, Value>) {
     let Some(cache) = clip.get_mut("userData").and_then(Value::as_object_mut) else {
         return;
     };

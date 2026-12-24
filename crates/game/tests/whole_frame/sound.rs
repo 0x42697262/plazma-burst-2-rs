@@ -94,7 +94,7 @@ pub(crate) fn apply_sounds(
     };
     let (center_horizontal, center_vertical) = SCREEN_CENTER;
     let has_decors = match input.get(GRAVITATOR_DECORS) {
-        Some(decors) => !gravitator_decors(decors)?.is_empty(),
+        Some(decors) => !gravitator_decors(input, decors)?.is_empty(),
         None => false,
     };
     let is_mixed_over = has_decors && is_gaming;

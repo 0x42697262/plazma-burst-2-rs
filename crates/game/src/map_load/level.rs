@@ -574,6 +574,13 @@ pub struct Level {
     pub lamps_power: Vec<f64>,
     /// `decors` (`$AAрlТ`).
     pub decors: Vec<crate::map_load::decor::DecorRecord>,
+    /// The gravitator decorations `$ТeНMl` (frame2.js:43212), by slot in
+    /// [`Level::decors`] in the order they joined: a Set of the clips
+    /// whose frame is a gravitator's
+    /// ([`crate::gravitator_sound::follow_gravitator_frame`]), cleared at
+    /// a level start (frame18.js:63), whose places
+    /// [`crate::gravitator_sound::update_gravitator_vol`] reads each tick.
+    pub gravitator_decors: Vec<usize>,
     /// `decorstotal` (`$OОоНo`).
     pub decorstotal: f64,
     /// `custom_songs` (`$peс1e`), whose length the music mix reads

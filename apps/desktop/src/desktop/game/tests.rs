@@ -163,3 +163,17 @@ fn campaign_maps_run_long() -> Result<(), String> {
     }
     Ok(())
 }
+
+/// The loader's frame change of a decoration on a gravitator frame puts
+/// it in the set `$ТeНMl` (spritesheets.js:808–832), where the capture of
+/// the gravitator test map finds it at the first tick
+/// (target/frame-whole-gravitator2); the stone does not join.
+#[test]
+fn a_gravitator_decoration_joins_its_set() -> Result<(), String> {
+    let text = map("test/gravitator.xml")?;
+    let mut draws = Draws::from_seed(SEED.0, SEED.1);
+    let game = load(text, &mut || START, &mut |state| draws.fill(state))
+        .map_err(|stop| stop.to_string())?;
+    assert_eq!(game.level.gravitator_decors, vec![0]);
+    Ok(())
+}

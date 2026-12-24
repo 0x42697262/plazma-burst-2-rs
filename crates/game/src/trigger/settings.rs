@@ -1,5 +1,5 @@
-//! Actions that set level-wide values: gravity, the frame rate, the
-//! casual mode and automatic revival.
+//! Actions that set level-wide values: gravity, the zoom, the frame
+//! rate, the casual mode and automatic revival.
 use crate::trigger::target::{Side, parse_number, read};
 use crate::trigger::{Action, Game, Stop};
 
@@ -15,6 +15,41 @@ const DEFAULT_FPS: f64 = 30.0;
 pub(crate) fn set_gravity(game: &mut Game, action: Action) -> Result<(), Stop> {
     let gravity = parse_number(game.level, action, Side::First, 194)?;
     game.state.gravity = gravity;
+    Ok(())
+}
+
+/// The percent of case 51's value.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1434–1434
+const PERCENT: f64 = 100.0;
+
+/// The zoom case 51 gives a value that is no number.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1436–1436
+const NORMAL_ZOOM: f64 = 1.0;
+
+/// The smallest and largest zoom case 51 gives.
+///
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:1437–1440
+const ZOOM_LIMITS: (f64, f64) = (0.01, 15.0);
+
+/// Case 51: the view's zoom `game_scale` becomes A percent, 1 for a
+/// value that is no number, at least 0.01 and at most 15. The global is
+/// written at each step, as the original does.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1433–1441
+pub(crate) fn set_zoom(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = read(game.level, action, Side::First, 1434)?;
+    game.state.game_scale = first.parse_float() / PERCENT;
+    if game.state.game_scale.is_nan() {
+        game.state.game_scale = NORMAL_ZOOM;
+    }
+    if game.state.game_scale < ZOOM_LIMITS.0 {
+        game.state.game_scale = ZOOM_LIMITS.0;
+    }
+    if game.state.game_scale > ZOOM_LIMITS.1 {
+        game.state.game_scale = ZOOM_LIMITS.1;
+    }
     Ok(())
 }
 

@@ -21,6 +21,7 @@ use pb2_game::hint::update_hint;
 use pb2_game::hit_sound::{damage_report, damage_sound_logic, queue_frag};
 use pb2_game::integration::Gun;
 use pb2_game::map_load::character::CharacterRecord;
+use pb2_game::map_load::decor::DecorRecord;
 use pb2_game::map_load::level::{Level, VehicleRecord};
 use pb2_game::script_value::ScriptValue;
 use pb2_game::tooltip::update_tooltip;
@@ -359,7 +360,6 @@ fn gravitators_and_music_mix() {
     state.dist_to_face = 600.0;
     state.darkness_alpha = 0.25;
     state.playerstotal = 2.0;
-    state.sound_mix.gravitator_decors = vec![(700.0, 200.0)];
     state.sound_mix.no_wind = true;
     let world = World {
         mens: vec![
@@ -397,7 +397,15 @@ fn gravitators_and_music_mix() {
         ],
         ..World::default()
     };
-    let mut level = Level::default();
+    let mut level = Level {
+        decors: vec![DecorRecord {
+            position_horizontal: 700.0,
+            position_vertical: 200.0,
+            ..DecorRecord::default()
+        }],
+        gravitator_decors: vec![0],
+        ..Level::default()
+    };
     let mut events = Events::default();
     assert_eq!(
         update_gravitator_vol(&mut state, &world, &mut level, &mut events, &mut || 7.0),

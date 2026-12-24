@@ -504,7 +504,7 @@ pub(crate) fn load_global(
         return Ok(true);
     }
     if key == GRAVITATOR_DECORS {
-        game.state.sound_mix.gravitator_decors = gravitator_decors(value)?;
+        game.level.gravitator_decors = gravitator_decors(input, value)?;
         return Ok(true);
     }
     if key == ACTION_TIMES {
@@ -583,19 +583,39 @@ fn dump_action_times(times: &ActionTimes) -> Value {
 /// mixes the hum from, writing `smod` and `smod2` for each (43237–43238).
 pub(crate) const GRAVITATOR_DECORS: &str = "$ТeНMl";
 
-/// The places of the recorded gravitator decorations, in the Set's order.
-pub(crate) fn gravitator_decors(value: &Value) -> ReplayResult<Vec<(f64, f64)>> {
-    field(value, "values")?
-        .as_array()
-        .ok_or(GRAVITATOR_DECORS)?
+/// The recorded gravitator decorations, in the Set's order, by their
+/// place in the recorded `decors`; a clip that is no decoration is not
+/// modeled.
+pub(crate) fn gravitator_decors(
+    input: &Map<String, Value>,
+    value: &Value,
+) -> ReplayResult<Vec<usize>> {
+    list(field(value, "values")?, |clip| {
+        crate::whole_frame::subjects::position_in(input, "decors", clip)
+            .ok_or_else(|| "a gravitator clip that is no decoration".into())
+    })
+}
+
+/// The Set after the frame: the decorations of
+/// [`pb2_game::map_load::level::Level::gravitator_decors`] as `decors`
+/// records them after the frame.
+pub(crate) fn dump_gravitator_decors(game: &Game, actual: &mut Map<String, Value>) {
+    if !actual.contains_key(GRAVITATOR_DECORS) {
+        return;
+    }
+    let Some(decors) = actual.get("decors").and_then(Value::as_array).cloned() else {
+        return;
+    };
+    let members: Vec<Value> = game
+        .level
+        .gravitator_decors
         .iter()
-        .map(|decor| {
-            Ok((
-                number(field(decor, "position_horizontal")?)?,
-                number(field(decor, "position_vertical")?)?,
-            ))
-        })
-        .collect()
+        .filter_map(|at| decors.get(*at).cloned())
+        .collect();
+    actual.insert(
+        GRAVITATOR_DECORS.to_owned(),
+        serde_json::json!({ "values": members }),
+    );
 }
 
 /// The global object `pb2_bullet` (`$TeMpeI`).

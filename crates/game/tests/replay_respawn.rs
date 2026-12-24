@@ -520,17 +520,13 @@ fn load_mix(found: &mut Mixed, key: &str, value: &Value) -> ReplayResult<bool> {
         "musch" => mix.has_music_channel = !value.is_null() && !is_undefined(value),
         "main_song_ch" | "$lТ0Ol" | "$АсМАl" => {}
         "$ТeНMl" => {
-            mix.gravitator_decors = field(value, "values")?
-                .as_array()
-                .ok_or("$ТeНMl")?
-                .iter()
-                .map(|decor| {
-                    Ok((
-                        number(field(decor, "position_horizontal")?)?,
-                        number(field(decor, "position_vertical")?)?,
-                    ))
-                })
-                .collect::<ReplayResult<_>>()?;
+            let members = field(value, "values")?.as_array().ok_or("$ТeНMl")?;
+            if !members.is_empty() {
+                return Err(
+                    "a gravitator decoration, which these samples record without decors".into(),
+                );
+            }
+            found.level.gravitator_decors.clear();
         }
         "currentFrameLabel" => {
             if value != &json!("gaming") {

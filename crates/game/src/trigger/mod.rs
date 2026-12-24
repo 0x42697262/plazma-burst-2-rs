@@ -30,6 +30,7 @@ use alloc::vec::Vec;
 pub mod events;
 
 mod case_lines;
+mod character_hits;
 mod character_looks;
 mod characters;
 mod decor_looks;
@@ -418,7 +419,8 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::var_sync`]); 52, 71, 218, 220, 267
 /// ([`crate::trigger::character_looks`]); 70 and 279
 /// ([`crate::trigger::region_teleport`]); 149 to 151, 349, 350, 352 and
-/// 354 ([`crate::trigger::variable_arrays`]);
+/// 354 ([`crate::trigger::variable_arrays`]); 10 and 141
+/// ([`crate::trigger::character_hits`]); 51 (the settings' module);
 /// 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
@@ -448,6 +450,7 @@ fn run_action(
         8 | 17 => switches::convert_targets(game, action, case),
         7 => level_end::complete_level(game, action),
         9 => messages::fail_mission(game, action),
+        10 => character_hits::shake_in_region(game, action),
         14 => characters::teleport(game, action),
         15 => gun_moves::move_to_region(game, action),
         18 => doors::center_region(game, action),
@@ -481,6 +484,7 @@ fn run_action(
         46 => switches::set_timer_calls(game, action),
         47 => level_end::beat_game(game),
         48 => characters::scale_health(game, action),
+        51 => settings::set_zoom(game, action),
         52 => character_looks::set_nickname(game, action),
         58 => models::set_character(game, action),
         59 => revive::set_health_and_maximum(game, action),
@@ -526,6 +530,7 @@ fn run_action(
         131 => variables::divide_number(game, action),
         132 => variables::divide_variable(game, action),
         137 => variables::set_my_id(game, action),
+        141 => character_hits::hurt_head(game, action),
         149 => variable_arrays::find_target(game, action),
         150 => variable_arrays::find_variable(game, action),
         151 => variable_arrays::set_length(game, action),

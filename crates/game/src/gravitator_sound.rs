@@ -11,7 +11,6 @@ use crate::explosion::dist3_dm;
 use crate::map_load::level::Level;
 use crate::physics::dist2_d;
 use crate::script_value::UNDEFINED_NUMBER;
-use alloc::vec::Vec;
 
 /// Frame of the main timeline labeled `gaming`, `startup` and
 /// `name_prompt` (game/scripts/flash.js:3384, 3386, 3401).
@@ -182,18 +181,6 @@ pub struct SoundMix {
     pub am_wind_transform: SoundTransform,
     /// `main_song_transform` (`$cеАoМH`) (43103).
     pub main_song_transform: SoundTransform,
-    /// The gravitator decorations `$ТeНMl` (43212), by position: a set
-    /// the decorations join when their clip shows a gravitator frame
-    /// (game/scripts/spritesheets.js:810–822) and leave when removed
-    /// (564), cleared at a level start (frame18.js:63). A decoration
-    /// joins when `LoadMap` places it (frame2.js:11683–11848) and its
-    /// clip's frame change runs; that branch of the loader is not
-    /// translated, so nothing fills it yet. The 59 samples of
-    /// `replay_update_gravitator_vol` record it empty: the test maps hold
-    /// no `antigravity`, `antigravity_left`, `antigravity_right`,
-    /// `doomwrath_rapier_active`, `doomwrath_rapier_active2`,
-    /// `falkok_ship3` or `falkok_ship6` decoration.
-    pub gravitator_decors: Vec<(f64, f64)>,
     /// `smod` (`$еT0oT`): the left ear's loudness of the last decoration;
     /// `undefined` (`None`) until the first, as it is never declared.
     pub smod: Option<f64>,
@@ -240,7 +227,6 @@ impl Default for SoundMix {
             am_base_transform: SoundTransform::new(0.0),
             am_wind_transform: SoundTransform::new(0.0),
             main_song_transform: SoundTransform::new(0.0),
-            gravitator_decors: Vec::new(),
             smod: None,
             smod2: None,
             master_volume: fx_volume,
@@ -326,7 +312,7 @@ pub fn update_gravitator_vol(
         return Some(());
     }
     if state.sound_mix.grav_working {
-        mix_gravitator(state, events);
+        mix_gravitator(state, level, events)?;
     } else {
         restart_gravitator(state, events);
     }
@@ -355,7 +341,7 @@ pub fn update_gravitator_vol(
 ///
 /// Original: block in `$рTоОc`, game/scripts/frame2.js:43219–43275
 #[expect(clippy::float_cmp, reason = "The original compares with `==`")]
-fn mix_gravitator(state: &mut State, events: &mut Events) {
+fn mix_gravitator(state: &mut State, level: &Level, events: &mut Events) -> Option<()> {
     state.xx = 0.0;
     state.yy = 0.0;
     state.xx2 = 0.0;
@@ -363,8 +349,9 @@ fn mix_gravitator(state: &mut State, events: &mut Events) {
     if state.main_timeline_frame == FRAMES.0 {
         let (middle, ear, height) = EARS;
         let (share, crossed) = DECOR_SHARE;
-        let mut decor = 0;
-        while let Some(&(horizontal, vertical)) = state.sound_mix.gravitator_decors.get(decor) {
+        for &at in &level.gravitator_decors {
+            let decor = level.decors.get(at)?;
+            let (horizontal, vertical) = (decor.position_horizontal, decor.position_vertical);
             let on_screen_horizontal = horizontal * state.game_scale + state.game_horizontal;
             let on_screen_vertical = vertical * state.game_scale + state.game_vertical - height;
             let left = state.dist_to_face
@@ -385,7 +372,6 @@ fn mix_gravitator(state: &mut State, events: &mut Events) {
             state.yy += crossed;
             state.xx2 += left * share;
             state.yy2 += crossed;
-            decor += 1;
         }
     }
     if state.xx < QUIET && state.xx2 < QUIET && state.yy < QUIET && state.yy2 < QUIET {
@@ -419,6 +405,45 @@ fn mix_gravitator(state: &mut State, events: &mut Events) {
         LoopSound::Gravitator,
         LoopSoundAction::Mix(*transform),
     ));
+    Some(())
+}
+
+/// The frame labels of the gravitator decorations: `antigravity`,
+/// `antigravity_left`, `antigravity_right`, `doomwrath_rapier_active`,
+/// `doomwrath_rapier_active2`, `falkok_ship3` and `falkok_ship6`.
+///
+/// Original: `$cAIоo`, `$cAHOр`, `$pТОM0`, `$А1Оер`, `$cАесН`, `$1Н1AT` and `$АоMpА` in `$оTрсрp`, game/scripts/spritesheets.js:810–816
+const GRAVITATOR_LABELS: [&str; 7] = [
+    "antigravity",
+    "antigravity_left",
+    "antigravity_right",
+    "doomwrath_rapier_active",
+    "doomwrath_rapier_active2",
+    "falkok_ship3",
+    "falkok_ship6",
+];
+
+/// After a frame change of decoration `at` (its clip's
+/// `afterFrameChange`, spritesheets.js:858–864): on a gravitator frame it
+/// joins the set [`Level::gravitator_decors`] unless it is in it, on any
+/// other frame it leaves it. The clip's flag `$НHеI1c`, which the
+/// original tests, is whether it is in the set: only the set's `clear` at
+/// a level start (frame18.js:63) leaves a flag set, on a clip of the level
+/// before.
+///
+/// Original: `$оTрсрp`, game/scripts/spritesheets.js:808–832
+pub(crate) fn follow_gravitator_frame(level: &mut Level, at: usize) {
+    let Some(decor) = level.decors.get(at) else {
+        return;
+    };
+    let is_member = level.gravitator_decors.contains(&at);
+    if GRAVITATOR_LABELS.contains(&decor.label.as_str()) {
+        if !is_member {
+            level.gravitator_decors.push(at);
+        }
+    } else if is_member {
+        level.gravitator_decors.retain(|member| *member != at);
+    }
 }
 
 /// A stopped gravitator hum plays again.

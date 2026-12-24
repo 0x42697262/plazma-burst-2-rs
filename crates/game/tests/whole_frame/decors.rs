@@ -161,3 +161,108 @@ pub(crate) fn dump_interpolated_decors(game: &Game, actual: &mut Map<String, Val
         serde_json::json!({"values": values}),
     );
 }
+
+/// The ray clips the frame logic of a decoration frame adds to
+/// `graphics_3d_front` (`$МTеcHT`, `$pоНAAl` and `$1НеТoH`,
+/// spritesheets.js:582–700, called once by each ray frame and three times
+/// by frames 71 and 74), which its `beforeFrameChange` removes again
+/// (spritesheets.js:841–846).
+const RAY_CLIPS: [(usize, f64); 12] = [
+    (5, 1.0),
+    (6, 1.0),
+    (7, 1.0),
+    (8, 1.0),
+    (9, 1.0),
+    (10, 1.0),
+    (11, 1.0),
+    (17, 1.0),
+    (33, 1.0),
+    (34, 1.0),
+    (71, 3.0),
+    (74, 3.0),
+];
+
+/// The ray clips frame `frame` adds.
+#[expect(clippy::float_cmp, reason = "Frames are whole numbers")]
+fn rays_of(frame: f64) -> f64 {
+    RAY_CLIPS
+        .iter()
+        .find(|(known, _)| f64::from(u32::try_from(*known).unwrap_or(0)) == frame)
+        .map_or(0.0, |(_, count)| *count)
+}
+
+/// The frame a decoration's label shows, 1 for a label it does not have.
+fn frame_number(label: &str) -> f64 {
+    let position = DECOR_LABELS
+        .iter()
+        .position(|known| *known == label)
+        .map_or(0, |found| found + 1);
+    f64::from(u32::try_from(position).unwrap_or(0))
+}
+
+/// The display of a decoration whose frame a trigger changed (case 34,
+/// [`pb2_game::trigger::events::TriggerEvent::DecorFrame`]): the clip's
+/// `current_frame` and `on_move` after the frame logic, the occlusion
+/// radius `SpriteSheets.$сOАMe` forgets on the clip and its bitmap
+/// (spritesheets.js:435–455), and the ray clips its frame logic removes
+/// and adds in `graphics_3d_front`.
+#[expect(clippy::float_cmp, reason = "Frames are whole numbers")]
+pub(crate) fn apply_decor_frames(
+    game: &Game,
+    input: &Map<String, Value>,
+    actual: &mut Map<String, Value>,
+) -> ReplayResult<()> {
+    let Some(before) = input.get("decors").and_then(Value::as_array) else {
+        return Ok(());
+    };
+    let mut added_rays = 0.0;
+    for (position, record) in game.level.decors.iter().enumerate() {
+        let Some(earlier) = before.get(position) else {
+            continue;
+        };
+        let Some(frame) = earlier.get("current_frame") else {
+            continue;
+        };
+        let earlier_frame = number(frame)?;
+        let shown = frame_number(&record.label);
+        if shown == earlier_frame || record.label.is_empty() {
+            continue;
+        }
+        added_rays += rays_of(shown) - rays_of(earlier_frame);
+        let Some(clip) = actual
+            .get_mut("decors")
+            .and_then(Value::as_array_mut)
+            .and_then(|decors| decors.get_mut(position))
+            .and_then(Value::as_object_mut)
+        else {
+            continue;
+        };
+        clip.insert(
+            "current_frame".to_owned(),
+            crate::whole_frame::values::hex(shown),
+        );
+        if clip.contains_key("on_move") {
+            let on_move = if record.on_move {
+                serde_json::json!(["function"])
+            } else {
+                Value::Null
+            };
+            clip.insert("on_move".to_owned(), on_move);
+        }
+        crate::whole_frame::doors::forget_occlusion_radius(clip);
+        if let Some(bitmap) = clip.get_mut("custom_bitmap").and_then(Value::as_object_mut) {
+            crate::whole_frame::doors::forget_occlusion_radius(bitmap);
+        }
+    }
+    if added_rays != 0.0 {
+        let count = actual
+            .get_mut("graphics_3d_front")
+            .and_then(Value::as_object_mut)
+            .and_then(|fields| fields.get_mut("num_children"));
+        if let Some(count) = count {
+            let children = number(count)?;
+            *count = crate::whole_frame::values::hex(children + added_rays);
+        }
+    }
+    Ok(())
+}

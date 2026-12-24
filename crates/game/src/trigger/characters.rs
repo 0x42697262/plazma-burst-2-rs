@@ -74,7 +74,7 @@ pub(crate) fn is_inside(horizontal: f64, vertical: f64, place: &Region) -> bool 
 /// Where a character stands for the region tests: its position while it
 /// stands (`stability>0&&hea>0`), else its toe atom. The second value
 /// says which.
-fn standing_point(game: &Game, character: &Player) -> (f64, f64, bool) {
+pub(crate) fn standing_point(game: &Game, character: &Player) -> (f64, f64, bool) {
     if character.stability > 0.0 && character.hea > 0.0 {
         return (
             character.position_horizontal,

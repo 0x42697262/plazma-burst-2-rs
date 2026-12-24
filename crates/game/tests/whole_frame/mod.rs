@@ -15,7 +15,7 @@ mod bullet;
 mod chat;
 mod decors;
 pub(crate) mod display;
-mod doors;
+pub(crate) mod doors;
 pub(crate) mod effects;
 mod flakes;
 mod flares;
@@ -121,6 +121,8 @@ pub(crate) fn dump(
         actual.insert(key.clone(), dumped.unwrap_or_else(|| before.clone()));
     }
     crate::whole_frame::decors::dump_interpolated_decors(game, &mut actual);
+    crate::whole_frame::decors::apply_decor_frames(game, input, &mut actual)?;
+    globals::dump_gravitator_decors(game, &mut actual);
     share_global_object(&mut actual);
     Ok(actual)
 }

@@ -700,8 +700,8 @@ const campaignWholeRoots = ["target/campaign-whole2"];
 // looks map into custom-trigger17 (custom-trigger16 was sampled before the
 // scope read the constraint ids only set_player_scale names), the arrays
 // map into custom-trigger22 (custom-trigger20 and 21 before its last
-// actions).
-const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22"];
+// actions), the hits map into custom-trigger23.
+const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";
@@ -734,14 +734,16 @@ const getterLines = new Set([40525]);
 // capture (supersededWhole).
 const trackedWholeRoot = "target/frame-whole-tracked";
 // The door and snow scenes (maps/test/README.md), captured later into
-// target/frame-whole-door-snow, run door_logic and think_of_flakes.
+// target/frame-whole-door-snow, run door_logic and think_of_flakes; the
+// gravitator map (maps/test/README.md), in target/frame-whole-gravitator2,
+// moves and turns gravitator decorations.
 // Recorded play: the whole frame sampled while replaying a .pb2ml
 // recording (replay-recording.ts --samples) into target/recorded-play/<name>.
 const recordedPlayRoot = "target/recorded-play";
 const localRoots = triggerRunner ? triggerRoots
   : inputScript ? [inputScriptRoot]
   : wholeFrame
-  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow",
+  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-gravitator2",
     ...campaignWholeRoots, recordedPlayRoot]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]

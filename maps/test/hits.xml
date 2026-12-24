@@ -1,0 +1,15 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="-800" y="-500" w="40" h="500" m="1" />
+<box x="760" y="-500" w="40" h="500" m="1" />
+<player uid="#player*1" x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<enemy uid="#player*2" x="300" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="-1" incar="-1" char="5" ondeath="-1" />
+<region uid="#region*1" x="250" y="-150" w="100" h="160" use_on="0" use_target="-1" />
+<region uid="#region*2" x="-600" y="-400" w="40" h="40" use_on="0" use_target="-1" />
+<trigger uid="#trigger*1" x="0" y="-220" enabled="true" maxcalls="-1" actions_1_type="101" actions_1_targetA="v_t" actions_1_targetB="0" actions_2_type="102" actions_2_targetA="v_t" actions_2_targetB="1" actions_3_type="123" actions_3_targetA="v_t" actions_3_targetB="2" actions_4_type="99" actions_4_targetA="#trigger*2" actions_4_targetB="-1" actions_5_type="123" actions_5_targetA="v_t" actions_5_targetB="3" actions_6_type="99" actions_6_targetA="#trigger*3" actions_6_targetB="-1" actions_7_type="123" actions_7_targetA="v_t" actions_7_targetB="4" actions_8_type="99" actions_8_targetA="#trigger*4" actions_8_targetB="-1" actions_9_type="123" actions_9_targetA="v_t" actions_9_targetB="5" actions_10_type="99" actions_10_targetA="#trigger*5" actions_10_targetB="-1" actions_11_type="123" actions_11_targetA="v_t" actions_11_targetB="6" actions_12_type="99" actions_12_targetA="#trigger*6" actions_12_targetB="-1" actions_13_type="123" actions_13_targetA="v_t" actions_13_targetB="7" actions_14_type="99" actions_14_targetA="#trigger*7" actions_14_targetB="-1" />
+<trigger uid="#trigger*2" x="0" y="-240" enabled="true" maxcalls="-1" actions_1_type="51" actions_1_targetA="50" actions_1_targetB="0" actions_2_type="51" actions_2_targetA="abc" actions_2_targetB="0" actions_3_type="51" actions_3_targetA="0.5" actions_3_targetB="0" actions_4_type="51" actions_4_targetA="5000" actions_4_targetB="0" actions_5_type="51" actions_5_targetA="120" actions_5_targetB="0" />
+<trigger uid="#trigger*3" x="0" y="-260" enabled="true" maxcalls="-1" actions_1_type="10" actions_1_targetA="30" actions_1_targetB="#region*1" actions_2_type="10" actions_2_targetA="30" actions_2_targetB="#region*2" />
+<trigger uid="#trigger*4" x="0" y="-280" enabled="true" maxcalls="-1" actions_1_type="141" actions_1_targetA="#player*2" actions_1_targetB="20" />
+<trigger uid="#trigger*5" x="0" y="-300" enabled="true" maxcalls="-1" actions_1_type="10" actions_1_targetA="1" actions_1_targetB="#region*9" />
+<trigger uid="#trigger*6" x="0" y="-320" enabled="true" maxcalls="-1" actions_1_type="141" actions_1_targetA="#player*9" actions_1_targetB="5" />
+<trigger uid="#trigger*7" x="0" y="-340" enabled="true" maxcalls="-1" actions_1_type="23" actions_1_targetA="#player*2" actions_1_targetB="0" actions_2_type="10" actions_2_targetA="10" actions_2_targetB="#region*1" actions_3_type="141" actions_3_targetA="#player*2" actions_3_targetB="abc" />
+<timer uid="#timer*1" x="0" y="-180" enabled="true" maxcalls="7" target="#trigger*1" delay="0" />

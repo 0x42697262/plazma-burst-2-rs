@@ -75,6 +75,8 @@ pub(crate) fn set_decor_model(game: &mut Game, action: Action) -> Result<(), Sto
         if record.on_move {
             move_decor(record, frame);
         }
+        crate::gravitator_sound::follow_gravitator_frame(game.level, at);
+        let record = game.level.decors.get_mut(at).ok_or(Stop::Thrown(1160))?;
         record.bitmap_visible = false;
         game.events
             .push(Event::Trigger(TriggerEvent::DecorFrame(index, key)));

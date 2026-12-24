@@ -352,6 +352,7 @@ pub(crate) fn add_decor(
         record.clone(),
     )
     .ok_or(LoadError::Unrepresentable(STORE_LINE))?;
+    crate::gravitator_sound::follow_gravitator_frame(level, at);
     if record.on_move {
         if let Some(stored) = level.decors.get_mut(at) {
             move_decor(stored, frame);
