@@ -432,6 +432,48 @@ it stores the five averages at START (`$I00le`, `$ll1lА`, `$cAATе`,
 `$MсОТ0`, `$lАТАH`), which the replay would then have to set: the first
 way keeps the replay from setting game state.
 
+**Version 4.** A version 4 recording marks each task the page ran
+(recording.ts `TaskEntry`) and holds the page's storage at load (PAGE).
+replay-load.ts then runs the tasks in the recorded order (see its header):
+each animation frame callback and timer by its handle (a timer whose
+handle the replay's page does not have runs by its delay: the recorded
+handles are 3 above the replay's, so three more timers were set before
+them in the recorded page), each fetch answer, body, decoded sound and
+image `load` by its path, held in the page until its marker, each
+IndexedDB `success` and window `message` held at arrival, each sound's
+`ended` by the served clock. A read while the next entry is another
+task's marker stops it. The page is served under PAGE's path
+(`/h5/versions/v1769098419/`) with PAGE's save.
+
+Results (target/pb2ml-v7), 2026-12-23_18-24-15_c7a (fresh launch,
+2,139 frames; 2026-12-23_18-23-21_c7a has the same page load):
+
+| Run | Result |
+|---|---|
+| exact | entries 0–31 match (39 reads, 8 pointer moves, 2 of them nested in a reading script, `DOMContentLoaded` and `load` in place); stops at entry 32: the recorded page got the answer of `https://www.plazmaburst2.com/pb2/server.php` (headers, then a 5,892-byte text body), the replay's page asked nothing |
+| `--past-outside` (diagnostic) | passes the two server.php markers and goes on to entry 280 (530 reads, 8 animation frames, 3 timers, 138 arrivals, 13 events): the recorded page fetches `flash_export/fanart_guns.png` there; the replay's page has no such fetch waiting, and one IndexedDB `success` more than the recording |
+
+The game asks server.php only when the `login` cookie is set (flash.js:12–13,
+frame1.js:208–233) and copies the answer into its save (frame1.js:296–345).
+PAGE lists the `login` (8 bytes) and `password` (32 bytes) cookies by name
+and size only, as they are secrets, and the stream holds no answer body. The
+sprite sheets go through the localforage cache in IndexedDB
+(spritesheets.js:2320–2417): a cached sheet whose hash matches loads from its
+data URL, any other is decoded from the fetched picture and stored; the
+recorded page's cache is not in the file and the replay's profile has none.
+For an exact replay from page load the recorder still has to add:
+
+- the body of every answer from outside the game's folder that the game
+  reads (server.php; its fields go into the save), and that the `login`
+  cookie was not empty (the replay then gives the game a placeholder and the
+  recorded answer; the cookie's value is not needed);
+- the IndexedDB contents the game reads at page load: for each localforage
+  key of the sprite-sheet cache, its `hash` and whether it holds a picture
+  (the picture itself is the game's file drawn on a canvas);
+- markers for the continuations it does not observe that the game's reads
+  follow: `crypto.subtle.digest` (spritesheets.js:2350) resolves in a task
+  of its own.
+
 ### Recordings as input scripts
 
 An exact replay of a player's recording is blocked (above), so

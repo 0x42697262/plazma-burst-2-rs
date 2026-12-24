@@ -27,8 +27,14 @@ import type { InputSpec, characterNames } from "#oracle/replay-page";
  * stream is and reads the characters, as the recorder does.
  */
 
-/** One stream entry the page holds: kind (0 date, 1 performance, 2 random, 3 recorder's random, 4 input) and value. */
+/** One stream entry the page holds: kind (0 date, 1 performance, 2 random, 3 recorder's random, 4 input, 5 task marker) and value. */
 export type LoadEntry = [number, number];
+
+/**
+ * What the page needs of a task marker (version 4) to match the task it
+ * starts: an event's type and target kind, a resource's path and kind.
+ */
+export type MarkerSpec = { at: number; tag: number; eventType?: string; eventTarget?: number; path?: string; what?: number };
 
 /** The obfuscated names the page reads at the listener (replay-page.ts `characterNames`). */
 export type LoadNames = ReturnType<typeof characterNames>;
@@ -42,6 +48,20 @@ export type LoadSetup = {
   traceLength: number;
   /** Serve nothing: note every page read with its site (for finding which code made a recorded read). */
   free?: boolean;
+  /**
+   * Version 4: the stream holds task markers. Timer and animation frame
+   * handles count from 1 as the browser's do, the drivers run the task each
+   * marker names (`runTask`), and the page holds every response body and
+   * decoded sound until the driver lets it through (`releaseBody`,
+   * `releaseDecode`) and every sound's `ended` event until `fireEnded`.
+   */
+  markers?: boolean;
+  /** The page's folder as the recorder's page had it (PAGE `path`): resource paths are relative to it. */
+  folder?: string;
+  /** The first entries, input events and markers, held before any page script runs. */
+  initial?: { entries: LoadEntry[]; inputs: InputSpec[]; markers: MarkerSpec[] };
+  /** The paths whose arrival a resource marker names: only their fetches and image loads wait for the driver. */
+  markedPaths?: string[];
 };
 
 function loadRuntime(setup: LoadSetup) {
@@ -52,7 +72,13 @@ function loadRuntime(setup: LoadSetup) {
   const pageSite = setup.origin + "/";
   const global = globalThis as unknown as Record<string, unknown>;
   const LOAD_ENTRY = 3;
-  const kindNames = ["Date.now", "performance.now", "Math.random", "the recorder's Math.random", "an input event"];
+  const kindNames = ["Date.now", "performance.now", "Math.random", "the recorder's Math.random", "an input event", "the next task's marker"];
+  const TASK_ENTRY = 5;
+  const CONTINUATION_TAG = 21;
+  const SCRIPT_TAG = 22;
+  const APP_TASK_OFFSET = 100;
+  const taskNames: Record<number, string> = { 18: "animation frame", 19: "timeout", 20: "interval", 23: "resource", 24: "event" };
+  const markersAt = new Map<number, MarkerSpec>();
   const pool = new Float64Array(setup.poolSize);
   for (let at = 0; at < pool.length; at++) pool[at] = nativeRandom();
   const kinds: number[] = [];
@@ -112,6 +138,12 @@ function loadRuntime(setup: LoadSetup) {
         cursor++;
         continue;
       }
+      const tag = values[cursor] ?? 0;
+      const isPassed = tag === CONTINUATION_TAG || tag === SCRIPT_TAG || tag >= APP_TASK_OFFSET;
+      if (kind === TASK_ENTRY && isPassed) {
+        cursor++;
+        continue;
+      }
       return;
     }
   };
@@ -147,6 +179,10 @@ function loadRuntime(setup: LoadSetup) {
       passOver();
     }
     const entry = kinds[cursor] as number;
+    if (entry === TASK_ENTRY) {
+      stop("the next task's marker (" + (taskNames[values[cursor] ?? 0] ?? "") + "): the read belongs to another task", kindNames[kind] ?? "", stack);
+      return free(kind);
+    }
     if (entry !== kind) {
       stop(kindNames[entry] ?? "", kindNames[kind] ?? "", stack);
       return free(kind);
@@ -187,7 +223,8 @@ function loadRuntime(setup: LoadSetup) {
   const timers = new Map<number, Timer>();
   let timerOrder = 0;
   const frameCallbacks = new Map<number, unknown>();
-  let nextTimerId = 1_000_000;
+  let nextTimerId = setup.markers ? 0 : 1_000_000;
+  let nextFrameId = setup.markers ? 0 : 1_000_000;
   let firstDate = 0;
   const clockNow = () => {
     if (last[0] !== 0) return last[0];
@@ -196,7 +233,7 @@ function loadRuntime(setup: LoadSetup) {
   const isPageCaller = () => stackOf().includes(pageSite);
   const addTimer = (repeat: boolean, callback: unknown, delay: unknown, args: unknown[]) => {
     nextTimerId++;
-    const wait = Math.max(0, Number(delay) || 0);
+    const wait = setup.markers ? Math.max(0, Number(delay) | 0) : Math.max(0, Number(delay) || 0);
     timers.set(nextTimerId, { id: nextTimerId, due: clockNow() + wait, delay: wait, repeat, callback, args, order: timerOrder++ });
     return nextTimerId;
   };
@@ -228,9 +265,14 @@ function loadRuntime(setup: LoadSetup) {
     });
     place("requestAnimationFrame", function requestAnimationFrame(callback: FrameRequestCallback) {
       if (!isPageCaller()) return nativeTimers.requestAnimationFrame(callback);
-      nextTimerId++;
-      frameCallbacks.set(nextTimerId, callback);
-      return nextTimerId;
+      if (!setup.markers) {
+        nextTimerId++;
+        frameCallbacks.set(nextTimerId, callback);
+        return nextTimerId;
+      }
+      nextFrameId++;
+      frameCallbacks.set(nextFrameId, callback);
+      return nextFrameId;
     });
     place("cancelAnimationFrame", function cancelAnimationFrame(id: number) {
       if (frameCallbacks.delete(id)) return;
@@ -253,9 +295,14 @@ function loadRuntime(setup: LoadSetup) {
       if (!found || timer.due < found.due || (timer.due === found.due && timer.order < found.order)) found = timer;
     return found;
   };
+  /**
+   * Call a timer's or animation frame's callback. A string callback (code
+   * the browser would compile) is not run: the replay never evaluates code,
+   * so it is noted and the page goes on without it.
+   */
   const invoke = (callback: unknown, args: unknown[]) => {
     if (typeof callback === "function") callback(...args);
-    else if (typeof callback === "string") (0, eval)(callback);
+    else problems.push({ cursor, problem: "a timer callback that is not a function was not run" });
   };
   /** Run the earliest timer, as its own task. */
   const fireTimer = () => {
@@ -435,6 +482,361 @@ function loadRuntime(setup: LoadSetup) {
     target.dispatchEvent(event);
     return true;
   };
+
+  /** The path of a URL as the recorder writes it: relative to the page's folder when under it, else origin and path. */
+  const folderUrl = new URL(setup.folder ?? "/", setup.origin).href;
+  const pathOf = (url: string) => {
+    const parsed = new URL(url, location.href);
+    const bare = parsed.origin + parsed.pathname;
+    if (bare.startsWith(folderUrl)) return bare.slice(folderUrl.length);
+    return bare;
+  };
+  /**
+   * Run the task the marker at `spec.at` names: the animation frame
+   * callback with the recorded handle (else the earliest asked for), or the
+   * timer with the recorded handle and delay (else the earliest of that
+   * delay). The marker is passed before the callback runs, so its reads
+   * follow it.
+   */
+  const runTask = (spec: { at: number; kind: "frame" | "timer"; id: number; delay?: number; repeat?: boolean }) => {
+    passOver();
+    if (stopped) return { ran: false, problem: "stopped" };
+    if (cursor !== spec.at || kinds[cursor] !== TASK_ENTRY) return { ran: false, problem: "not the next entry", cursor };
+    if (spec.kind === "frame") {
+      const id = frameCallbacks.has(spec.id) ? spec.id : frameCallbacks.keys().next().value;
+      if (id === undefined) return { ran: false, problem: "no animation frame callback is waiting" };
+      const callback = frameCallbacks.get(id);
+      frameCallbacks.delete(id);
+      cursor++;
+      invoke(callback, [last[1]]);
+      return { ran: true, id, byId: id === spec.id };
+    }
+    let timer = timers.get(spec.id);
+    const isSame = timer !== undefined && timer.delay === spec.delay && timer.repeat === spec.repeat;
+    if (!isSame) {
+      timer = undefined;
+      for (const candidate of timers.values())
+        if (candidate.delay === spec.delay && candidate.repeat === spec.repeat && (!timer || candidate.order < timer.order)) timer = candidate;
+    }
+    if (!timer) return { ran: false, problem: "no timer of delay " + spec.delay + " is waiting" };
+    if (!timer.repeat) timers.delete(timer.id);
+    cursor++;
+    invoke(timer.callback, timer.args);
+    if (timer.repeat && timers.has(timer.id)) timer.order = timerOrder++;
+    return { ran: true, id: timer.id, byId: isSame };
+  };
+  /** Pass the marker at `at` (a resource or event the driver lets through next). */
+  const passMarker = (at: number) => {
+    passOver();
+    if (cursor !== at || kinds[cursor] !== TASK_ENTRY) return false;
+    cursor++;
+    return true;
+  };
+  /**
+   * An event the browser delivers itself (`DOMContentLoaded`, `message`,
+   * `hashchange`, an IndexedDB request's `success`): the replay's listener
+   * runs first and passes its marker when it is the next entry.
+   */
+  const naturalEvents: [number, string, boolean][] = [];
+  const passEventMarker = (type: string) => {
+    passOver();
+    const marker = markersAt.get(cursor);
+    const isNext = kinds[cursor] === TASK_ENTRY && marker?.tag === 24 && marker.eventType === type;
+    if (naturalEvents.length < 200) naturalEvents.push([cursor, type, isNext]);
+    if (isNext) cursor++;
+  };
+  /**
+   * An IndexedDB request's `success` handler, deferred: the browser's
+   * storage answers at once here, so each handler waits in arrival order
+   * until the driver reaches a `success` marker (`fireDeferred`).
+   */
+  const deferredSuccess: (() => void)[] = [];
+  /**
+   * A window `message` event, held at its first listener (the replay's,
+   * added before any page script) and given again, with the same data,
+   * origin, source and ports, when the driver reaches its marker.
+   */
+  const queuedMessages: MessageEvent[] = [];
+  let isRedispatching = false;
+  const fireMessage = (at: number) => {
+    const event = queuedMessages.shift();
+    if (!event) return false;
+    passOver();
+    if (cursor === at && kinds[cursor] === TASK_ENTRY) cursor++;
+    isRedispatching = true;
+    try {
+      dispatchEvent(new MessageEvent("message", { data: event.data, origin: event.origin, lastEventId: event.lastEventId, source: event.source, ports: [...event.ports] }));
+    } finally {
+      isRedispatching = false;
+    }
+    return true;
+  };
+  const fireDeferred = (at: number) => {
+    const call = deferredSuccess.shift();
+    if (!call) return false;
+    passOver();
+    if (cursor === at && kinds[cursor] === TASK_ENTRY) cursor++;
+    call();
+    return true;
+  };
+  if (setup.markers) {
+    document.addEventListener("DOMContentLoaded", () => passEventMarker("DOMContentLoaded"), { capture: true });
+    addEventListener(
+      "message",
+      (event) => {
+        if (isRedispatching) return;
+        event.stopImmediatePropagation();
+        queuedMessages.push(event);
+      },
+      { capture: true },
+    );
+    addEventListener("hashchange", () => passEventMarker("hashchange"), { capture: true });
+    const successSetter = Object.getOwnPropertyDescriptor(IDBRequest.prototype, "onsuccess");
+    if (successSetter?.set && successSetter.get) {
+      const nativeSet = successSetter.set;
+      const handlers = new WeakMap<object, unknown>();
+      Object.defineProperty(IDBRequest.prototype, "onsuccess", {
+        configurable: true,
+        enumerable: successSetter.enumerable,
+        get() {
+          return handlers.get(this) ?? null;
+        },
+        set(handler: unknown) {
+          handlers.set(this, handler);
+          if (typeof handler !== "function") return nativeSet.call(this, handler);
+          nativeSet.call(this, function (this: unknown, event: Event) {
+            deferredSuccess.push(() => (handler as (event: Event) => unknown).call(this, event));
+          });
+        },
+      });
+    }
+  }
+  /**
+   * Response bodies and decoded sounds, held until the driver passes the
+   * marker of their arrival: each waits for the native read and for its
+   * release, which comes in the recorded order by path.
+   */
+  type Gate = { path: string; open: () => void };
+  const bodyGates: Gate[] = [];
+  const decodeGates: Gate[] = [];
+  const fetchGates: Gate[] = [];
+  const markedPaths = new Set(setup.markedPaths ?? []);
+  const bufferPaths = new WeakMap<object, string>();
+  const gated = <Value,>(list: Gate[], path: string, promise: Promise<Value>) => {
+    let open = () => {};
+    const gate = new Promise<void>((resolve) => (open = resolve));
+    list.push({ path, open });
+    return Promise.all([promise, gate]).then(([value]) => value);
+  };
+  const release = (list: Gate[], path: string) => {
+    const index = list.findIndex((gate) => gate.path === path);
+    if (index < 0) return false;
+    const [gate] = list.splice(index, 1);
+    gate?.open();
+    return true;
+  };
+  if (setup.markers) {
+    const nativeFetch = globalThis.fetch;
+    Object.defineProperty(globalThis, "fetch", {
+      configurable: true,
+      writable: true,
+      enumerable: false,
+      value: function fetch(input: RequestInfo | URL, init?: RequestInit) {
+        const promise = nativeFetch(input, init);
+        if (!isPageCaller()) return promise;
+        const url = input instanceof Request ? input.url : String(input);
+        const path = pathOf(url);
+        if (!markedPaths.has(path)) return promise;
+        return gated(fetchGates, path, promise);
+      },
+    });
+    for (const name of ["arrayBuffer", "text", "json", "blob", "bytes", "formData"] as const) {
+      const native = (Response.prototype as unknown as Record<string, unknown>)[name];
+      if (typeof native !== "function") continue;
+      Object.defineProperty(Response.prototype, name, {
+        configurable: true,
+        writable: true,
+        value: function (this: Response, ...args: unknown[]) {
+          const promise = (native as (...rest: unknown[]) => Promise<unknown>).apply(this, args);
+          if (!isPageCaller()) return promise;
+          const path = pathOf(this.url);
+          const remembered = promise.then((value) => {
+            if (value instanceof ArrayBuffer) bufferPaths.set(value, path);
+            return value;
+          });
+          return gated(bodyGates, path, remembered);
+        },
+      });
+    }
+    const nativeDecode = BaseAudioContext.prototype.decodeAudioData;
+    Object.defineProperty(BaseAudioContext.prototype, "decodeAudioData", {
+      configurable: true,
+      writable: true,
+      value: function (this: BaseAudioContext, buffer: ArrayBuffer, ...rest: unknown[]) {
+        const path = bufferPaths.get(buffer) ?? "";
+        const promise = (nativeDecode as (...all: unknown[]) => Promise<AudioBuffer>).call(this, buffer, ...rest);
+        if (!isPageCaller()) return promise;
+        return gated(decodeGates, path, promise);
+      },
+    });
+  }
+  /**
+   * The `ended` events of sounds: the page's listeners are kept here, not
+   * given to the browser, whose audio runs on its own clock. Each source
+   * ends at the clock it started (the last served `Date.now`) plus its
+   * length, or when stopped; `fireEnded` calls the listeners of the source
+   * that ends first, as the recorded event marker says one did.
+   */
+  type Source = { listeners: Set<EventListenerOrEventListenerObject>; start: number | null; length: number; stop: number | null; ended: boolean };
+  const sources = new Map<AudioScheduledSourceNode, Source>();
+  const sourceOf = (node: AudioScheduledSourceNode) => {
+    let found = sources.get(node);
+    if (!found) {
+      found = { listeners: new Set(), start: null, length: Infinity, stop: null, ended: false };
+      sources.set(node, found);
+    }
+    return found;
+  };
+  if (setup.markers) {
+    const scheduled = AudioScheduledSourceNode.prototype as unknown as Record<string, unknown>;
+    const nativeAdd = EventTarget.prototype.addEventListener;
+    const nativeRemove = EventTarget.prototype.removeEventListener;
+    Object.defineProperty(scheduled, "addEventListener", {
+      configurable: true,
+      writable: true,
+      value: function (this: AudioScheduledSourceNode, type: string, listener: EventListenerOrEventListenerObject, ...rest: unknown[]) {
+        if (type !== "ended" || !isPageCaller()) return nativeAdd.call(this, type, listener, ...(rest as []));
+        sourceOf(this).listeners.add(listener);
+      },
+    });
+    Object.defineProperty(scheduled, "removeEventListener", {
+      configurable: true,
+      writable: true,
+      value: function (this: AudioScheduledSourceNode, type: string, listener: EventListenerOrEventListenerObject, ...rest: unknown[]) {
+        if (type !== "ended") return nativeRemove.call(this, type, listener, ...(rest as []));
+        sources.get(this)?.listeners.delete(listener);
+      },
+    });
+    const bufferSource = AudioBufferSourceNode.prototype as unknown as Record<string, unknown>;
+    const nativeStart = AudioBufferSourceNode.prototype.start;
+    const nativeStop = AudioScheduledSourceNode.prototype.stop;
+    Object.defineProperty(bufferSource, "start", {
+      configurable: true,
+      writable: true,
+      value: function (this: AudioBufferSourceNode, when = 0, offset = 0, duration?: number) {
+        const source = sourceOf(this);
+        source.start = last[0];
+        const rate = this.playbackRate.value || 1;
+        const seconds = duration ?? Math.max(0, (this.buffer?.duration ?? 0) - offset) / rate;
+        source.length = this.loop ? Infinity : seconds * 1000;
+        return nativeStart.call(this, when, offset, ...(duration === undefined ? [] : [duration]));
+      },
+    });
+    Object.defineProperty(bufferSource, "stop", {
+      configurable: true,
+      writable: true,
+      value: function (this: AudioBufferSourceNode, ...args: number[]) {
+        const source = sourceOf(this);
+        if (source.stop === null) source.stop = last[0];
+        return nativeStop.apply(this, args as [number?]);
+      },
+    });
+  }
+  /**
+   * An image's `load` handlers, deferred: an image of a marked path loads
+   * when the browser has it, and its handlers (`onload` and `load`
+   * listeners the page set) wait in arrival order until the driver reaches
+   * its resource marker (`releaseImage`).
+   */
+  const imageLoads: { path: string; call: () => void }[] = [];
+  if (setup.markers) {
+    const imageProto = HTMLImageElement.prototype as unknown as Record<string, unknown>;
+    const loadHandlers = new WeakMap<object, unknown>();
+    const loadListeners = new WeakMap<object, Set<EventListenerOrEventListenerObject>>();
+    const nativeAdd = EventTarget.prototype.addEventListener;
+    const nativeRemove = EventTarget.prototype.removeEventListener;
+    const deferred = new WeakSet<object>();
+    const deferLoad = (image: HTMLImageElement) => {
+      if (deferred.has(image)) return;
+      deferred.add(image);
+      nativeAdd.call(image, "load", (event: Event) => {
+        const path = pathOf(image.src);
+        if (!markedPaths.has(path)) {
+          runImageHandlers(image, event);
+          return;
+        }
+        imageLoads.push({ path, call: () => runImageHandlers(image, event) });
+      });
+    };
+    const runImageHandlers = (image: HTMLImageElement, event: Event) => {
+      const handler = loadHandlers.get(image);
+      if (typeof handler === "function") handler.call(image, event);
+      for (const listener of [...(loadListeners.get(image) ?? [])]) {
+        if (typeof listener === "function") listener.call(image, event);
+        else listener.handleEvent(event);
+      }
+    };
+    const onloadDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "onload");
+    Object.defineProperty(imageProto, "onload", {
+      configurable: true,
+      enumerable: onloadDescriptor?.enumerable ?? true,
+      get() {
+        return loadHandlers.get(this) ?? null;
+      },
+      set(handler: unknown) {
+        loadHandlers.set(this, handler);
+        deferLoad(this as HTMLImageElement);
+      },
+    });
+    Object.defineProperty(imageProto, "addEventListener", {
+      configurable: true,
+      writable: true,
+      value: function (this: HTMLImageElement, type: string, listener: EventListenerOrEventListenerObject, ...rest: unknown[]) {
+        if (type !== "load") return nativeAdd.call(this, type, listener, ...(rest as []));
+        const listeners = loadListeners.get(this) ?? new Set();
+        listeners.add(listener);
+        loadListeners.set(this, listeners);
+        deferLoad(this);
+      },
+    });
+    Object.defineProperty(imageProto, "removeEventListener", {
+      configurable: true,
+      writable: true,
+      value: function (this: HTMLImageElement, type: string, listener: EventListenerOrEventListenerObject, ...rest: unknown[]) {
+        if (type !== "load") return nativeRemove.call(this, type, listener, ...(rest as []));
+        loadListeners.get(this)?.delete(listener);
+      },
+    });
+  }
+  const releaseImage = (path: string) => {
+    const index = imageLoads.findIndex((entry) => entry.path === path);
+    if (index < 0) return false;
+    const [entry] = imageLoads.splice(index, 1);
+    entry?.call();
+    return true;
+  };
+  const fireEnded = () => {
+    let chosen: [AudioScheduledSourceNode, Source, number] | null = null;
+    for (const [node, source] of sources) {
+      if (source.ended || source.start === null || source.listeners.size === 0) continue;
+      const end = Math.min(source.stop ?? Infinity, source.start + source.length);
+      if (!chosen || end < chosen[2]) chosen = [node, source, end];
+    }
+    if (!chosen) return { fired: false };
+    const [node, source, end] = chosen;
+    source.ended = true;
+    const event = new Event("ended");
+    for (const listener of [...source.listeners]) {
+      if (typeof listener === "function") listener.call(node, event);
+      else listener.handleEvent(event);
+    }
+    return { fired: true, end, listeners: source.listeners.size };
+  };
+  if (setup.initial) {
+    feed(setup.initial.entries);
+    feedInputs(setup.initial.inputs);
+    for (const marker of setup.initial.markers) markersAt.set(marker.at, marker);
+  }
   Date.now = Object.assign(
     function now() {
       return serve(0) as number;
@@ -443,6 +845,29 @@ function loadRuntime(setup: LoadSetup) {
       load: {
         feed,
         feedInputs,
+        feedMarkers: (list: MarkerSpec[]) => {
+          for (const marker of list) markersAt.set(marker.at, marker);
+        },
+        runTask,
+        passMarker,
+        releaseBody: (path: string) => release(bodyGates, path),
+        releaseFetch: (path: string) => release(fetchGates, path),
+        hasFetch: (path: string) => fetchGates.some((gate) => gate.path === path),
+        hasImage: (path: string) => imageLoads.some((entry) => entry.path === path),
+        releaseImage,
+        releaseDecode: (path: string) => release(decodeGates, path),
+        fireEnded,
+        fireDeferred,
+        fireMessage,
+        deferred: () => deferredSuccess.length,
+        held: () => ({
+          fetches: fetchGates.map((gate) => gate.path).slice(0, 40),
+          bodies: bodyGates.map((gate) => gate.path).slice(0, 40),
+          decodes: decodeGates.map((gate) => gate.path).slice(0, 40),
+          images: imageLoads.map((entry) => entry.path).slice(0, 40),
+          deferredSuccess: deferredSuccess.length,
+          naturalEvents: naturalEvents.slice(-20),
+        }),
         nestedInputs: () => ({ count: nestedInputs, log: nestedLog }),
         give,
         hook,

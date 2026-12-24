@@ -528,7 +528,7 @@ test("the replay gives the page the events that reached the game, at their place
   assert.equal(atStart.pointer?.clientX, 1069.5999755859375);
 });
 
-test("version 4 task markers are read past and kept as task entries; PAGE is skipped", () => {
+test("version 4 task markers are kept as task entries with their fields, and PAGE is read", () => {
   const bytes = writeRecording(partsV3());
   const tagged = (tag: number) => 7 | (tag << 3);
   const text = (value: string) => [value.length, ...new TextEncoder().encode(value)];
@@ -544,7 +544,9 @@ test("version 4 task markers are read past and kept as task entries; PAGE is ski
     3 | (2 << 3),
   ];
   const stream = [7, payload.length, 0, 0, 0, ...payload];
-  const page = [9, 3, 0, 0, 0, 1, 2, 3];
+  const f64 = (value: number) => [...new Uint8Array(new Float64Array([value]).buffer)];
+  const pagePayload = [...f64(1000.5), ...f64(1766500000000), ...f64(12.25), 4, 0, ...new TextEncoder().encode("/h5/"), 3, 0, 0, 0, 0, 0];
+  const page = [9, pagePayload.length, 0, 0, 0, ...pagePayload];
   const joined = new Uint8Array([...bytes, ...page, ...stream]);
   joined[5] = 4;
   const recording = readRecording(joined);
@@ -555,4 +557,41 @@ test("version 4 task markers are read past and kept as task entries; PAGE is ski
     ["task", "task", "task", "task", "task", "task", "random"],
   );
   assert.deepEqual(entries.at(-1), { kind: "random", count: 2 });
+  assert.deepEqual(entries[0], { kind: "task", tag: 18, id: -1, app: false });
+  assert.deepEqual(entries[1], { kind: "task", tag: 19, id: 1, app: false, delay: 16 });
+  assert.deepEqual(entries[3], { kind: "task", tag: 22, script: { index: 2, src: "scripts/main.js" } });
+  assert.deepEqual(entries[4], {
+    kind: "task",
+    tag: 23,
+    resource: { what: 4, flags: 0, path: "flash_export/guns.png", size: 8, arrival: 12.5, detail: "", width: 64, height: 32 },
+  });
+  assert.deepEqual(entries[5], { kind: "task", tag: 24, event: { target: 9, flags: 0, type: "success", resultKind: 3, resultSize: 10 } });
+  assert.deepEqual(recording.page, { timeOrigin: 1000.5, dateNow: 1766500000000, performanceNow: 12.25, path: "/h5/", observed: 3, storage: [] });
+});
+
+test("page parts serve version 4 task markers only when asked, an app's past its tag", () => {
+  const entries: StreamEntry[] = [
+    { kind: "task", tag: 18, id: 1, app: false },
+    { kind: "date", value: 5 },
+    { kind: "task", tag: 19, id: 2, app: true, delay: 0 },
+    { kind: "toolRandom", count: 1 },
+  ];
+  assert.deepEqual(pageParts(entries).served, [
+    [0, 5],
+    [3, 1],
+  ]);
+  const withMarkers = pageParts(entries, { markers: true });
+  assert.deepEqual(withMarkers.served, [
+    [5, 18],
+    [0, 5],
+    [5, 119],
+    [3, 1],
+  ]);
+  assert.deepEqual(
+    withMarkers.markers.map(({ at, entry }) => [at, entry.tag]),
+    [
+      [0, 18],
+      [2, 19],
+    ],
+  );
 });

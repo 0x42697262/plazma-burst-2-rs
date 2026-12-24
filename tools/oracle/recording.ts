@@ -1,6 +1,6 @@
 /**
- * Reader and writer of a `.pb2ml` replay recording, format versions 1 to
- * 3: a player's game recorded frame by frame with the random seed, every
+ * Reader of a `.pb2ml` replay recording, format versions 1 to 4, and
+ * writer of versions 1 to 3: a player's game recorded frame by frame with the random seed, every
  * clock read, random call, received message and console command of the
  * page, and in version 3 every input event the page received and the
  * state at the recording's start.
@@ -21,6 +21,12 @@
  * numbers are "exact": a varint head, then a whole change from a base, a
  * float32 bit-pattern change from a base, or an f64.
  *
+ * Version 4 adds task markers to the stream (tags 18 to 24: an animation
+ * frame or timer callback with its handle, a continuation, a script, an
+ * asset's arrival with its path, an event with its type) and the PAGE
+ * chunk (type 9): the page's clocks, path and storage when the recorder
+ * started, before any game script.
+ *
  * The writer exists for tests and for recordings the oracle makes of its
  * own runs; it writes every record as a keyframe-free change list the
  * reader accepts.
@@ -31,7 +37,7 @@ export const FORMAT_VERSION = 3;
 /**
  * The newest version read. Version 4 adds task markers to the stream and
  * the PAGE chunk (the state at page load); the reader keeps the markers as
- * `task` entries and skips PAGE.
+ * `task` entries with their fields and PAGE as `page`.
  */
 const READ_VERSION = 4;
 const MAGIC_BYTES = 5;
@@ -47,6 +53,7 @@ export const CHUNK = Object.freeze({
   replay: 6,
   stream: 7,
   start: 8,
+  page: 9,
 });
 
 /** Record field bits of the change mask. */
@@ -332,7 +339,33 @@ export type StreamEntry =
   | { kind: "message"; connection: number; text: string }
   | { kind: "command"; text: string }
   | { kind: "input"; input: InputEntry }
-  | { kind: "task"; tag: number };
+  | TaskEntry;
+
+/**
+ * A task marker (version 4): which task the page runs from here to the
+ * next marker. `id` is the handle `requestAnimationFrame`, `setTimeout` or
+ * `setInterval` returned; `app` that the app's own code registered it.
+ */
+export type TaskEntry = {
+  kind: "task";
+  tag: number;
+  id?: number;
+  app?: boolean;
+  delay?: number;
+  script?: { index: number; src: string };
+  resource?: { what: number; flags: number; path: string; size: number; arrival: number; detail: string; width?: number; height?: number };
+  event?: { target: number; flags: number; type: string; resultKind?: number; resultSize?: number };
+};
+
+/** The PAGE chunk (version 4): the page's state when the tap started, before any game script. */
+export type PageState = {
+  timeOrigin: number;
+  dateNow: number;
+  performanceNow: number;
+  path: string;
+  observed: number;
+  storage: StoredItem[];
+};
 
 /**
  * A STREAM chunk. `afterSample` is true for a chunk that comes after its
@@ -361,6 +394,8 @@ export type Recording = {
   streams: StreamChunk[];
   /** The START chunk (version 3), or null. */
   start: StartState | null;
+  /** The PAGE chunk (version 4), or null. */
+  page: PageState | null;
   /** A last chunk was cut short and left out. */
   truncated: boolean;
 };
@@ -607,6 +642,9 @@ type StreamState = {
   lastClientY: number;
   lastGameX: number;
   lastGameY: number;
+  /** The last animation frame id and the last timer id of the task markers (version 4). */
+  lastFrameId: number;
+  lastTimerId: number;
 };
 
 const freshStreamState = (): StreamState => ({
@@ -618,6 +656,8 @@ const freshStreamState = (): StreamState => ({
   lastClientY: 0,
   lastGameX: 0,
   lastGameY: 0,
+  lastFrameId: 0,
+  lastTimerId: 0,
 });
 
 const MOUSE_TAGS: number[] = [
@@ -724,39 +764,57 @@ const RESOURCE_IMAGE_LOADED = 4;
 /** An event marker's target kind of an IndexedDB request, whose `success` carries its result. */
 const EVENT_TARGET_DATABASE_REQUEST = 9;
 
-/**
- * Read past one task marker (version 4): which task runs next. The replay
- * of an input script needs none of its fields; they are read only to reach
- * the next entry.
- */
-function readTaskMarker(reader: Reader, tag: number) {
-  if (tag === TASK_TAG.animationFrame) reader.varint();
-  else if (tag === TASK_TAG.timeout || tag === TASK_TAG.interval) {
-    reader.varint();
-    reader.varint();
+/** An id field of a task marker: zigzag(id − last) × 2 + app. */
+function readMarkerId(reader: Reader, last: number) {
+  const value = reader.varint();
+  const app = value % 2 === 1;
+  return { id: last + unzigzag(Math.floor(value / 2)), app };
+}
+
+/** Read one task marker (version 4): which task runs next, with its fields. */
+function readTaskMarker(reader: Reader, tag: number, state: StreamState): TaskEntry {
+  const entry: TaskEntry = { kind: "task", tag };
+  if (tag === TASK_TAG.animationFrame) {
+    const { id, app } = readMarkerId(reader, state.lastFrameId);
+    state.lastFrameId = id;
+    Object.assign(entry, { id, app });
+  } else if (tag === TASK_TAG.timeout || tag === TASK_TAG.interval) {
+    const { id, app } = readMarkerId(reader, state.lastTimerId);
+    state.lastTimerId = id;
+    Object.assign(entry, { id, app, delay: reader.varint() });
   } else if (tag === TASK_TAG.script) {
-    reader.varint();
-    reader.text();
+    entry.script = { index: reader.varint() - 1, src: reader.text() };
   } else if (tag === TASK_TAG.resource) {
     const what = reader.u8();
-    reader.u8();
-    reader.text();
-    reader.varint();
-    reader.f64();
-    reader.text();
-    if (what === RESOURCE_IMAGE_LOADED) {
-      reader.varint();
-      reader.varint();
-    }
+    const flags = reader.u8();
+    const path = reader.text();
+    const size = reader.varint() - 1;
+    const arrival = reader.f64();
+    const detail = reader.text();
+    entry.resource = { what, flags, path, size, arrival, detail };
+    if (what === RESOURCE_IMAGE_LOADED) Object.assign(entry.resource, { width: reader.varint(), height: reader.varint() });
   } else if (tag === TASK_TAG.event) {
     const target = reader.u8();
-    reader.u8();
+    const flags = reader.u8();
     const type = reader.text();
-    if (target === EVENT_TARGET_DATABASE_REQUEST && type === "success") {
-      reader.u8();
-      reader.varint();
-    }
+    entry.event = { target, flags, type };
+    if (target === EVENT_TARGET_DATABASE_REQUEST && type === "success")
+      Object.assign(entry.event, { resultKind: reader.u8(), resultSize: reader.varint() - 1 });
   }
+  return entry;
+}
+
+function readPage(reader: Reader): PageState {
+  const timeOrigin = reader.f64();
+  const dateNow = reader.f64();
+  const performanceNow = reader.f64();
+  const path = reader.string();
+  const observed = reader.u32();
+  const count = reader.u16();
+  const storage: StoredItem[] = [];
+  for (let index = 0; index < count; index++)
+    storage.push({ name: reader.string(), flags: reader.u8(), bytes: reader.u32(), text: reader.longString() });
+  return { timeOrigin, dateNow, performanceNow, path, observed, storage };
 }
 
 function readStreamEntries(reader: Reader, state: StreamState): StreamEntry[] {
@@ -788,8 +846,7 @@ function readStreamEntries(reader: Reader, state: StreamState): StreamEntry[] {
     } else if (value === INPUT_TAG.command) {
       entries.push({ kind: "command", text: reader.text() });
     } else if (value >= TASK_TAG.animationFrame && value <= TASK_TAG.event) {
-      readTaskMarker(reader, value);
-      entries.push({ kind: "task", tag: value });
+      entries.push(readTaskMarker(reader, value, state));
     } else {
       entries.push({ kind: "input", input: readInput(reader, state, value) });
     }
@@ -852,6 +909,7 @@ export function readRecording(bytes: Uint8Array): Recording {
     events: [],
     streams: [],
     start: null,
+    page: null,
     truncated: false,
   };
   const slots = new Map<number, Sample>();
@@ -910,6 +968,7 @@ function readChunk(
   }
   else if (type === CHUNK.replay) recording.replay = readReplay(reader, recording.version);
   else if (type === CHUNK.start) recording.start = readStart(reader);
+  else if (type === CHUNK.page) recording.page = readPage(reader);
   else if (type === CHUNK.stream) {
     const frame = reader.u32();
     const restart = hasBit(reader.u8(), STREAM_RESTART_BIT);
@@ -935,7 +994,7 @@ function readChunk(
     for (let index = 0; index < count; index++) target.records.push(readRecord(reader, slots));
     target.slots = new Map([...slots].map(([slot, sample]) => [slot, { ...sample }]));
   }
-  if (reader.left !== 0 && type !== CHUNK.stream && type >= CHUNK.header && type <= CHUNK.start)
+  if (reader.left !== 0 && type !== CHUNK.stream && type >= CHUNK.header && type <= CHUNK.page)
     throw Error(reader.left + " bytes left over");
 }
 

@@ -1,7 +1,7 @@
 import type { Page } from "playwright-core";
 import { readFileSync } from "node:fs";
 import { identifier } from "#oracle/names";
-import { INPUT_EVENT_TYPE, INPUT_TAG, type InputEntry, type StreamEntry } from "#oracle/recording";
+import { INPUT_EVENT_TYPE, INPUT_TAG, type InputEntry, type StreamEntry, type TaskEntry } from "#oracle/recording";
 import { reachedGame, type CharacterReading } from "#oracle/recording-check";
 
 /**
@@ -76,7 +76,9 @@ import { reachedGame, type CharacterReading } from "#oracle/recording-check";
  * kept, the game pointer check).
  */
 type PageEntry = [number, number];
-const PAGE_KIND = { date: 0, performance: 1, random: 2, toolRandom: 3, input: 4 };
+const PAGE_KIND = { date: 0, performance: 1, random: 2, toolRandom: 3, input: 4, task: 5 };
+/** A task marker's served value past its tag when the app's own code registered the task. */
+export const APP_TASK_OFFSET = 100;
 
 /** The dispatch call `stage.runEvents(Event.ENTER_FRAME,{})`, main.js:100. */
 const DISPATCH_LINE = 100;
@@ -120,10 +122,17 @@ export function pageEntries(entries: StreamEntry[]): PageEntry[] {
  * its position among them: the page serves the reads after that position
  * to the game's handlers of the event.
  */
-export function pageParts(entries: StreamEntry[]) {
+export function pageParts(entries: StreamEntry[], options: { markers?: boolean } = {}) {
   const served: PageEntry[] = [];
   const inputs: { at: number; input: InputEntry }[] = [];
+  const markers: { at: number; entry: TaskEntry }[] = [];
   for (const entry of entries) {
+    if (entry.kind === "task") {
+      if (!options.markers) continue;
+      markers.push({ at: served.length, entry });
+      served.push([PAGE_KIND.task, entry.tag + (entry.app ? APP_TASK_OFFSET : 0)]);
+      continue;
+    }
     if (entry.kind === "date") served.push([PAGE_KIND.date, entry.value]);
     else if (entry.kind === "performance") served.push([PAGE_KIND.performance, entry.value]);
     else if (entry.kind === "random") served.push([PAGE_KIND.random, entry.count]);
@@ -135,7 +144,7 @@ export function pageParts(entries: StreamEntry[]) {
       served.push([PAGE_KIND.input, Number(given)]);
     }
   }
-  return { served, inputs };
+  return { served, inputs, markers };
 }
 
 /**

@@ -103,5 +103,10 @@ as an input script: the oracle starts the level its own deterministic way
 and gives the recorded input at the same level frames, then samples every
 tick for `replay_input_scripts`. See tools/oracle/README.md, "Recordings
 as input scripts". Version 4 files are read; their task markers are kept
-as `task` entries and the PAGE chunk is skipped.
+as `task` entries with their fields and the PAGE chunk is read.
+`tools/oracle/replay-load.ts` replays a version 4 file from page load by
+its task markers; it stops where the recorded page got an answer from
+outside the game's folder (the login answer of a page with the `login`
+cookie). tools/oracle/README.md ("Version 4") lists what the recorder still
+has to add.
 
