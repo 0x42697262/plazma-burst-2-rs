@@ -594,6 +594,24 @@ count takes the recorded value in that tick. What the runs found:
   changes forgets its occlusion radius (spritesheets.js:435–455); a sound
   played on a channel slot stops a door's channel still in it (3652–3653,
   3728–3729).
+- Two sampler runs stopped while all four ran side by side on the 30 GB
+  host. The first run of ticks 0–800
+  (`target/pb2ml-v8/c7a-samples-failed-p0.log`) stopped in segment
+  400–500, 782 s in: Chrome closed while the sampler handled a pause
+  (function-samples.ts `paused`, "Target page, context or browser has
+  been closed"). The first run of ticks 2400–3033
+  (`target/pb2ml-v8/c7a-samples/p3.log`) wrote segment 2500–2600 at
+  05:17:28, then waited 9 minutes in a `Debugger.setBreakpointByUrl` of
+  `watchFunctions` (function-samples.ts:142) for segment 2600–2700, until
+  its browser closed at 05:26:36. Neither repeats: the reruns (`p0b`,
+  `p3b`) sampled both places, and one run alone of ticks 2500–2700
+  (target/pb2ml-v8/segment-2600, 7 minutes, about 5 GB for Chrome and
+  Node together) crossed the segment change at 356 s and wrote samples
+  equal to `p3b`'s but for the sampler's host clock (`returned.clock`);
+  `replay_input_scripts` matches its 200 ticks. The cause is not found:
+  no crash report was left and the kernel log is not readable here. Run
+  one range at a time, or two side by side, and rerun a range that stops
+  this way.
 
 ### Recordings as input scripts
 
