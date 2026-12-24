@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$oОHМp",
+  "rust": "destroy_gun",
+  "flash": "DestroyGun",
+  "script_line": 8269,
+  "flash_line": 9989,
+  "source": "manual",
+  "evidence": "frame2.js:40827 calls it where MainTimeline.as:36337 calls this.DestroyGun(i); 8273-8290 clear io and visible, set aactive false, dispose b_p1 and b_p2 and remove the clip as DestroyGun does"
+}

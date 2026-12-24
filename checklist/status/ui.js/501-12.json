@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/main_timeline/screens.rs::cursor_go_to_and_stop",
+  "dead_candidate": "branch only: else 8; at ui.js:511, which leaves f a string for a label other than loading and gaming; every caller passes one of those or a number (frame2.js:3798, 3889, 3893; frame17.js:24; frame18.js:343; MissionFailed.js:94; ui.js:531, 548), so CursorFrame has no such variant"
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$0oIoН",
+  "rust": "mp_last_clear_shot_time",
+  "flash": "MP_last_clear_shot_time",
+  "script_line": 31850,
+  "flash_line": 31749,
+  "source": "manual",
+  "evidence": "frame2.js:31850-31852 if(getTimer()>$0oIoН+150) $0oIoН=getTimer() matches MainTimeline.as:31749-31751 MP_last_clear_shot_time"
+}

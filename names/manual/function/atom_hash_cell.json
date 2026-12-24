@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$О1р0Т",
+  "rust": "atom_hash_cell",
+  "flash": "",
+  "script_line": 6924,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: gets or creates the cell for a hash key and adds the atom when given (frame2.js:6924–6985)"
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$АТlHО",
+  "rust": "pushstotal",
+  "flash": "pushstotal",
+  "script_line": 4718,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "Pusher count: incremented after filling pushx/pushy at frame2.js:11076–11094; bounds the pusher loop at 25385 as Flash `this.i2 < this.pushstotal` at MainTimeline.as:23206"
+}

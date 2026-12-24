@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$1ерТc",
+  "rust": "normal_spine_length",
+  "flash": "normal_spine_length",
+  "script_line": 363,
+  "flash_line": 825,
+  "source": "manual",
+  "evidence": "frame2.js:363 var $1ерТc=23 next to $TОOАН=4 (normal_shoulder_length) matches MainTimeline.as:42269 this.normal_spine_length = 23; frame2.js:7820-7821 connect toe to body with $1ерТc and toe to head with $1ерТc+$TОOАН as MainTimeline.as:9929-9930 do with normal_spine_length"
+}

@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/chat_message.rs::chat_new_message",
+  "function_checked": "replay_trigger_runner (2 samples of c40a through dialog_say: the chat lines, chat_i2, chat_i3 and the line's text bitwise)"
+}

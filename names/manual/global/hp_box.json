@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$1оIlOр",
+  "rust": "hp_box",
+  "flash": "hp_box",
+  "script_line": null,
+  "flash_line": 36864,
+  "source": "manual",
+  "evidence": "made by HUD.$1TTeсМ at GameScene.js:29; frame2.js:41289-41327 match Flash this.hp_box at MainTimeline.as:36864-36895 statement for statement"
+}

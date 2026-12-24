@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$АТ0Тe",
+  "rust": "send_projectile_remove",
+  "flash": null,
+  "script_line": 31611,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: frame2.js:31611-31627 rounds the bullet's x and y and sends RELIABLE_PROJECTILE_REMOVE with its network id when the local player owns it and netcode>=3"
+}

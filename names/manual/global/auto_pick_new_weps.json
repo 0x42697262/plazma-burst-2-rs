@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$ATоMс",
+  "rust": "auto_pick_new_weps",
+  "flash": "",
+  "script_line": 2408,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: declared at frame2.js:2408 and stored by $сМOсо under the setting key auto_pick_new_weps at 2981; 15107 takes a picked gun in hand while it holds"
+}

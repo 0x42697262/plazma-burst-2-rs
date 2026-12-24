@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/trace.rs::check_cross_simple_opti",
+  "function_checked": "frame_callees::check_cross_simple_opti_tests_the_boxes_first (hand-built; no captured scene reaches it)"
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$HeMpс",
+  "rust": "sight_atoms",
+  "flash": null,
+  "script_line": 7274,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only list at frame2.js:7274-7281 of the property names b_toe, b_leg1, b_leg2, b_body, b_head_start, b_head_end (every atom but the arms); frame2.js:34729 reads mc2[$MОTHА($HeMpс)] as the atom a bot looks at, where Flash MainTimeline.as:30903 looks at a random point of mc2's box"
+}

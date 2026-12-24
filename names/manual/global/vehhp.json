@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$MТcTH",
+  "rust": "vehhp",
+  "flash": "vehhp",
+  "script_line": null,
+  "flash_line": 36898,
+  "source": "manual",
+  "evidence": "made by HUD.$1TTeсМ at GameScene.js:40; frame2.js:41333-41334 match Flash this.vehhp at MainTimeline.as:36898-36899"
+}

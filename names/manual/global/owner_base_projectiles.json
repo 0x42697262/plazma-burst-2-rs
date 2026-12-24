@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$1АНcp",
+  "rust": "owner_base_projectiles",
+  "flash": "",
+  "script_line": 4566,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only owner id base: projectile atoms at puls index+$1АНcp at frame2.js:23473–23477"
+}

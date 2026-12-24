@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/map_xml/unpack.rs::unpack",
+  "function_checked": "replay_map_xml (c24a, packed)"
+}

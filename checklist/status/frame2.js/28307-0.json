@@ -1,0 +1,3 @@
+{
+  "dead_candidate": "branch only: the door branch (28321-28331) tests the attachment's own x, y, w, h, tox and toy, which no script writes, so it wakes no atom; door_logic calls it over an empty list, since the attachments' resolution (12957-12991) is not translated"
+}

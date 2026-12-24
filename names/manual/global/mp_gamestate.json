@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$cАpОр",
+  "rust": "mp_gamestate",
+  "flash": "MP_gamestate",
+  "script_line": 4053,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "Getter at frame2.js:4053 reading the match state; frame2.js:25197 matches Flash `this.MP_gamestate != 2` at MainTimeline.as:23085"
+}

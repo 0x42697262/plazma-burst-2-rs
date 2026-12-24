@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$clО0Aр",
+  "rust": "think_now",
+  "flash": "ThinkNow",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "frame2.js:40528-40529 calls guns[i].X(speed) where MainTimeline.as:36076-36083 calls guns[i].ThinkNow(GSPEED2*speed_multiplier); guns.js:6846 rewrites function X of the gun class scripts, flash/gun_oicw.as declares ThinkNow"
+}

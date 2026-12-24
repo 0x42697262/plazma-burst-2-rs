@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$M1МТ1",
+  "rust": "nrg",
+  "flash": "nrg",
+  "script_line": null,
+  "flash_line": 36904,
+  "source": "manual",
+  "evidence": "made by HUD.$1TTeсМ at GameScene.js:49; frame2.js:41338-41340 match Flash this.nrg.en_txt and this.nrg.en at MainTimeline.as:36903-36905; shown with ALLOW_TIMESHIFT by actions.js:3510-3517"
+}

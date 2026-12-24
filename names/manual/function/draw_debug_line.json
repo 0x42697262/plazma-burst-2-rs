@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$A0eAcM",
+  "rust": "draw_debug_line",
+  "flash": null,
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "main.js:347-365 pushes a canvas stroke from (x1,y1) to (x2,y2) that expires after the given milliseconds, only when its debug flag is set"
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$HMОН0",
+  "rust": "stat_bullets",
+  "flash": "stat_bullets",
+  "script_line": 31704,
+  "flash_line": 31626,
+  "source": "manual",
+  "evidence": "frame2.js:31704 stat_class==0||5||2||mc2.$HMОН0==9 matches MainTimeline.as:31626 this.mc2.stat_bullets == 9; frame2.js:31871 gotoAndStop(mc2.$HMОН0) matches MainTimeline.as:31761 gotoAndStop(this.mc2.stat_bullets)"
+}

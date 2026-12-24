@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$I0cAoс",
+  "rust": "shoot_bullet",
+  "flash": null,
+  "script_line": 31688,
+  "flash_line": 31612,
+  "source": "manual",
+  "evidence": "HTML5 helper: its body (frame2.js:31697-32049) is the bullet loop body of MainTimeline.as:31612-31878 (new lazer, NewBullet, lag, FUN_SPENT_BULLETS, nx/ny, power, recoil on the atoms, speed by stat_class, nextpul)"
+}

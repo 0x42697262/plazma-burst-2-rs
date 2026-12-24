@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$АIcОоТ",
+  "rust": "push_atom_interpolation_sample",
+  "flash": "",
+  "script_line": 25779,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: keeps the two newest positions of one atom (frame2.js:25779–25802)"
+}

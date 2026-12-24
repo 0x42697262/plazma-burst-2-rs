@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$оT1еТ",
+  "rust": "atom_hash_cell_size",
+  "flash": "",
+  "script_line": 6909,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: divides atom x and y at frame2.js:6914–6915 to form a spatial hash key"
+}

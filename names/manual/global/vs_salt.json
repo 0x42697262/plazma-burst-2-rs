@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$TolHМA",
+  "rust": "vs_salt",
+  "flash": "vs_salt",
+  "script_line": 8565,
+  "flash_line": 2853,
+  "source": "manual",
+  "evidence": "frame2.js:37889 and 37904 add $TolHМA to the slot and position in VarHash and VarUnHash, as MainTimeline.as:33881 and 33900 add this.vs_salt"
+}

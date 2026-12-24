@@ -1,0 +1,5 @@
+{
+  "translated": "crates/game/src/effect.rs::effect",
+  "function_checked": "replay_effect (501 snapshots)",
+  "dead_candidate": "branch only: the NaN test under $p1TоА (frame2.js:6107-6111), declared false at frame2.js:8 and never assigned"
+}

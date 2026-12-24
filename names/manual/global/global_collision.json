@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$рOНpе",
+  "rust": "global_collision",
+  "flash": "global_collision",
+  "script_line": 10505,
+  "flash_line": 795,
+  "source": "manual",
+  "evidence": "frame2.js:10529 $рOНpе=true in the map loader after $oТАТМ=30 matches MainTimeline.as:12335 this.global_collision = true in LoadMap after reflect_distance = 30; frame2.js:36414 if($рOНpе) guards the player push whose test mc2.team!=mc.team||mc.team>0||mc2.team>0 matches MainTimeline.as:32595-32597"
+}

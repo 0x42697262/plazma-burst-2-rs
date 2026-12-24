@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$IHТcc",
+  "rust": "mp_app",
+  "flash": "MP_app",
+  "script_line": 5247,
+  "flash_line": 8398,
+  "source": "manual",
+  "evidence": "frame2.js:5247 !dead||!$IHТcc||...||defih<7 matches MainTimeline.as:8398 !dead || !this.MP_app || ... defih < 7"
+}

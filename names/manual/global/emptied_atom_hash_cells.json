@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$HеAMe",
+  "rust": "emptied_atom_hash_cells",
+  "flash": "",
+  "script_line": 6911,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: cells pushed when their last atom leaves (frame2.js:6963), pruned in Physics at 25557–25575"
+}

@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/gun_pickup.rs::destroy_gun",
+  "function_checked": "gun_callees::destroy_gun_disposes_of_its_atoms (hand-built; no captured gun fades out)"
+}

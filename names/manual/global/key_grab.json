@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$lo0Тр",
+  "rust": "key_grab",
+  "flash": "key_grab",
+  "script_line": 4743,
+  "flash_line": 2451,
+  "source": "manual",
+  "evidence": "V or Backspace at frame2.js:27302–27303, Flash 25003–25005"
+}

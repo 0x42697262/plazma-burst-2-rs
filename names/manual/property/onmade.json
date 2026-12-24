@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$ATрIeО",
+  "rust": "onmade",
+  "flash": "onmade",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "guns.js:778 function $ATрIeО():void of gun_pistol2 sets wep, zpos, attachment, xpos1, xpos2 and ready in the order of flash/gun_pistol2.as:39-45 public function onmade():void"
+}

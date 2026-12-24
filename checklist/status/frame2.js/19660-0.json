@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/trace.rs::trace_point_no_ragdolls",
+  "function_checked": "replay_trace_point_no_ragdolls (453 snapshots)"
+}

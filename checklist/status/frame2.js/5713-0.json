@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/map_load/surfaces.rs::link_surface",
+  "function_checked": "replay_load_map (37 maps at frame2.js:13145: surf_lnk, surf_lnk_to and i7, through load_map)"
+}

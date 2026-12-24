@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/gun_pickup.rs::ignore_gun_pick_temp_can_i",
+  "function_checked": "gun_callees::a_dropped_gun_waits_a_second (hand-built; no captured scene picks up a dropped gun)"
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$1IHOН",
+  "rust": "mp_level_started",
+  "flash": "",
+  "script_line": 10514,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: false where declared (frame2.js:10514), true at the end of the multiplayer level start after HUD.$ТНООH (14358-14374), false in StopGame (frame18.js:1779); libs/flash.js:441 sends the position report only while it is true"
+}

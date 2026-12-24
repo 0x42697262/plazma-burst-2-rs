@@ -1,17 +1,9 @@
 import { entries } from "#inventory/catalog";
+import { canonicalEvidence, evidenceColumns, readStatus } from "#inventory/status";
 import { MAP, readRows, type NameRow } from "#naming/propose";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 
 const output = "checklist/functions.tsv";
-const statusFile = "checklist/status.json";
-const evidenceColumns = [
-  "named",
-  "translated",
-  "reviewed",
-  "function_checked",
-  "fuzz_checked",
-  "dead_candidate",
-];
 const header = [
   "source_file",
   "start_line",
@@ -36,17 +28,12 @@ function functionNames() {
 
 export function checklist() {
   const names = functionNames();
-  const states = new Map(Object.entries(JSON.parse(readFileSync(statusFile, "utf8"))));
+  const states = readStatus();
   const rows = [header.join("\t")];
   for (const entry of entries("functions")) {
     const column = Number(entry.owner.slice(entry.owner.lastIndexOf(":") + 1));
-    const state = states.get(entry.owner) ?? {};
+    const state = canonicalEvidence(entry.owner, states.get(entry.owner) ?? {});
     states.delete(entry.owner);
-    if (
-      Object.keys(state).some((key) => !evidenceColumns.includes(key)) ||
-      Object.values(state).some((value) => typeof value !== "string" || /[\t\r\n]/u.test(value))
-    )
-      throw Error("Invalid checklist evidence at " + entry.owner);
     let named: NameRow | undefined;
     if (entry.file === NAMED_SCRIPT) named = names.get((entry.symbol ?? "") + "@" + entry.line);
     const evidence = evidenceColumns.map((name) => state[name] ?? "");

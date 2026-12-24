@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/shot.rs::shoot_bullet",
+  "function_checked": "replay_update_fire (22 shots; pistol, shotgun, grenade launcher, rocket launcher, plasma gun)"
+}

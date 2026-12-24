@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/gun_pickup.rs::finish_reload",
+  "function_checked": "replay_guns (1 reload), gun_callees::finish_reload_runs_the_looped_script (hand-built)"
+}

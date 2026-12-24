@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$оОTоo",
+  "rust": "auto_revive",
+  "flash": "AUTO_REVIVE",
+  "script_line": 2360,
+  "flash_line": 1133,
+  "source": "manual",
+  "evidence": "frame2.js:33983 ((casual_mode||mp_mode)&&$оОTоo)||(mc.team!=mens[mp_myid].team) matches MainTimeline.as:30167 (this.CASUAL_MODE || this.MP_mode) && this.AUTO_REVIVE || this.mc.team != this.mens[this.MP_myid].team; true at frame2.js:2360, false from a map setting at 12009"
+}

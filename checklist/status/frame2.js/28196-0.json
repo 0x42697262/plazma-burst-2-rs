@@ -1,0 +1,3 @@
+{
+  "function_checked": "replay_on_enter_frame (11 whole-frame samples of the door scene, maps/test/door.xml: the door steps, wakes and pushes the barrel and the player, stops with its sound and tests the region of use rule 5; both copies of the door checked to agree); V8 coverage of target/frame-whole-door-snow/20-full/door: 39 of 40 lines ran, all but the trigger call 28238, which needs a region with a trigger and the untranslated trigger runner $pАTIТ (tools/oracle/function-coverage.ts frame2.js 28196 28272)"
+}

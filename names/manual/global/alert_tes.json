@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$MMАIс",
+  "rust": "alert_tes",
+  "flash": "alert_tes",
+  "script_line": 17942,
+  "flash_line": 17108,
+  "source": "manual",
+  "evidence": "frame2.js:17942 $MMАIс=dist2_d(...) in p_alert matches MainTimeline.as:17108 this.alert_tes = this.Dist2D(...)"
+}

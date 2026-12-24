@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$cМТpТо",
+  "rust": "camp_score",
+  "flash": "camp_score",
+  "script_line": null,
+  "flash_line": 44704,
+  "source": "manual",
+  "evidence": "made by HUD.CreateCampaignScreen at Campaign.js:472; Campaign.js:567-568 if($срMеl<3) $cМТpТо.visible=false matches Flash MainTimeline.as:44702-44704 if(this.FUN_TIME_SPEND < 3) this.camp_score.visible = false, and main.js:1415 and 1440 read its visible as MainTimeline.as:39714-39717 reads this.camp_score.visible"
+}

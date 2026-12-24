@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$ToTTT",
+  "rust": "no_psi",
+  "flash": "NO_PSI",
+  "script_line": 19679,
+  "flash_line": 2755,
+  "source": "manual",
+  "evidence": "redraw_psi frame2.js:19694 (easy_mode&&...&&dying)||$ToTTT||mens[a].$сllсl matches RedrawPsi MainTimeline.as:18218 ...dying) || this.NO_PSI || !this.NO_PSI && this.mens[param1].no_psi; declared false at frame2.js:19679"
+}

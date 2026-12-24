@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$ТАIpc",
+  "rust": "owner_base_guns",
+  "flash": "",
+  "script_line": 4563,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only owner id base: gun atoms use owner $ТАIpc+gunstotal at frame2.js:9125–9126; cleared at 8275"
+}

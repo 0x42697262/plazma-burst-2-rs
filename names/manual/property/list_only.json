@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$еТр1O",
+  "rust": "list_only",
+  "flash": "",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only flag: frame2.js:8247 sets it true on the player-list entry $OHlIlA makes for a connection without a character, frame2.js:7536 sets it false on a character made by $cНе0I; frame2.js:20705-20728 shows such an entry's team and ping as placeholders and frame2.js:24128 makes spawn_player_immediately return for it"
+}

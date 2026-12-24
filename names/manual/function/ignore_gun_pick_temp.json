@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$OOcoA",
+  "rust": "ignore_gun_pick_temp",
+  "flash": "IgnoreGunPickTemp",
+  "script_line": 2193,
+  "flash_line": 6908,
+  "source": "manual",
+  "evidence": "frame2.js:2193-2206 finds the entry whose mc is the gun and sets its timer to getTimer(), else pushes {mc, timer:getTimer()}, as MainTimeline.as:6908-6924 IgnoreGunPickTemp does; called at frame2.js:35447 where MainTimeline.as calls this.IgnoreGunPickTemp(this.mc2)"
+}

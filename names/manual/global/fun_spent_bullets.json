@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$ТH0Tе",
+  "rust": "fun_spent_bullets",
+  "flash": "FUN_SPENT_BULLETS",
+  "script_line": 31732,
+  "flash_line": 31662,
+  "source": "manual",
+  "evidence": "frame2.js:31730-31732 if(i==mp_myid) $ТH0Tе++ matches MainTimeline.as:31660-31662 ++this.FUN_SPENT_BULLETS"
+}

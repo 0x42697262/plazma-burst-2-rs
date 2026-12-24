@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$IcеНе",
+  "rust": "game_mode",
+  "flash": "MP_type",
+  "script_line": 2383,
+  "flash_line": 1167,
+  "source": "manual",
+  "evidence": "frame2.js:37383 if(!mp_mode||$IcеНе!==$ММ.$рocoТ||mp_gamestate!==$ММ.$ОоcОMH) matches MainTimeline.as:33408 if(!MP_mode||MP_type!=2||MP_gamestate!=2), $ММ.$рocoТ=2 (libs/flash.js:38); named game_mode as crates/game/src/contact.rs and tools/oracle/replay-values.ts call it"
+}

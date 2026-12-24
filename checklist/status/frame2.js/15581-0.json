@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/hurt_feedback.rs::hurt_my_player",
+  "function_checked": "replay_hurt_my_player (11 snapshots), replay_hurt_barrel; the screen edges (State::screen_edges, which the sampler cannot read) by frame_end::a_hit_shows_the_edges (hand-built); the beeps are the HpBeep events"
+}

@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/map_load/uid.rs::decode_uid",
+  "function_checked": "replay_load_map (37 maps at frame2.js:12770: every region, trigger action, timer and character target, through load_map)"
+}

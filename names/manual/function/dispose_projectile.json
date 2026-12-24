@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$HOНОO",
+  "rust": "dispose_projectile",
+  "flash": null,
+  "script_line": 6725,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: frame2.js:6725-6741 sends the removal, disposes puls[n].attached, hides puls[n], removes it from its parent and sets puls[n]=null; Flash nextpul MainTimeline.as:9420-9432 does the hide-and-null part inline"
+}

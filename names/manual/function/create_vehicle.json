@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$lTHМTM",
+  "rust": "create_vehicle",
+  "flash": "create_vehicle",
+  "script_line": 15158,
+  "flash_line": 15685,
+  "source": "manual",
+  "evidence": "frame2.js:15160-15161 store the clip as vehicles[vehiclestotal] with idd vehiclestotal and 15577 counts it, as MainTimeline.as:15685 create_vehicle(param1,param2,param3); the kind 6 branch sets gui.txt1.text to \"Hand holder\" at frame2.js:15466 and MainTimeline.as:15895"
+}

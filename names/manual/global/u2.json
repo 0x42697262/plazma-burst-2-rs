@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$eОeМо",
+  "rust": "u2",
+  "flash": "u2",
+  "script_line": 4725,
+  "flash_line": 2413,
+  "source": "manual",
+  "evidence": "Declared with u, v and v2 at frame2.js:4725; frame2.js:33461 assigns mp_x2 minus the body atom's ax as MainTimeline.as:29792 assigns this.u2, and frame2.js:33635 adds it to the body atom as v2 is added to its ay"
+}

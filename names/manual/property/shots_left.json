@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$ААMlМI",
+  "rust": "shots_left",
+  "flash": null,
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only gun field: guns.js:3432 sets it to 60, the CanShoot script at guns.js:3488-3491 returns it >0, frame 3 at guns.js:3512 subtracts one per shot and guns.js:3501-3503 refills it to 60"
+}

@@ -18,10 +18,15 @@ A blank `original_name` marks an anonymous function.
 | `dead_candidate` | Evidence that the function may be unreachable, pending review |
 
 Blank cells mean the corresponding evidence has yet to be entered.
-Store status evidence in `status.json` under
-`<script-relative file>:<start line>:<start column>`. Use a short
-description or evidence reference in each populated cell. The Rust name
-and `named` come from `names/map.jsonl` unless `status.json` sets `named`;
+Store status evidence in one file per function,
+`status/<script-relative file>/<start line>-<start column>.json`, holding
+the filled columns only. Use a short description or evidence reference in
+each populated cell. `node tools/inventory/status.ts frame2.js:5443
+translated=<Rust path>` writes one (an empty value clears a column), and
+`node tools/inventory/split.ts --write` puts every file in its canonical
+form; CI checks both. One file per function keeps two people who work on
+different functions from changing the same lines. The Rust name and
+`named` come from `names/map.jsonl` unless the status file sets `named`;
 see [AGENTS.md](../AGENTS.md#names).
 V8 observation alone does not establish translation or fuzz coverage.
 

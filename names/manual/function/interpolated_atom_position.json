@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$plA0оo",
+  "rust": "interpolated_atom_position",
+  "flash": "",
+  "script_line": 25011,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: atom position blended between the last two samples when UNLIMITED_SCREEN_REFRESH_RATE is on (frame2.js:25011–25052)"
+}

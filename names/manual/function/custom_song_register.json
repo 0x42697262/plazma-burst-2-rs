@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$TepоA",
+  "rust": "custom_song_register",
+  "flash": "CustomSongRegister",
+  "script_line": 721,
+  "flash_line": 5400,
+  "source": "manual",
+  "evidence": "frame2.js:11946 calls it for a song element with b[url], parseFloat(b[volume]), the loop flag and decode_uid(b[callback]), as MainTimeline.as:13350 this.CustomSongRegister(b[\"#url\"],b[\"#volume\"],b[\"#loop\"] == true,this.DecodeUID(b[\"#callback\"])); its body pushes the song object to custom_songs (frame2.js:871)"
+}

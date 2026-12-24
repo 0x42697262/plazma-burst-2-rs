@@ -1,0 +1,3 @@
+{
+  "function_checked": "replay_load_map (41 maps: the 36 test maps and c0a, c6a, c17a, c24a, c40a, every value bit for bit); V8 coverage of the 37 target/load-map captures: 1070 of 2105 lines ran (tools/oracle/function-coverage.ts frame2.js 10515 14565)"
+}

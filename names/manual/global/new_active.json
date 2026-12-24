@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$OeМcO",
+  "rust": "new_active",
+  "flash": "new_active",
+  "script_line": 35181,
+  "flash_line": 31307,
+  "source": "manual",
+  "evidence": "frame2.js:35181-35182 $OeМcO.visible=true; $OeМcO.gotoAndPlay(1) match MainTimeline.as:31307-31308 this.new_active.visible = true; this.new_active.gotoAndPlay(1)"
+}

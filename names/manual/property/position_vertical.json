@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$рHОМ",
+  "rust": "position_vertical",
+  "flash": "y",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "_strings.js key for \"y\"; 657 of 659 aligned statement pairs use Flash .y; single-letter Flash name, named per the horizontal/vertical rule"
+}

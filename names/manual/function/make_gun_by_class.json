@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$еАеО1",
+  "rust": "make_gun_by_class",
+  "flash": "MakeGunByClass",
+  "script_line": 8574,
+  "flash_line": 10313,
+  "source": "manual",
+  "evidence": "frame2.js:8580-8849 compare the model with cet(name,hash,length) and add new gun_rifle ... new item_grenade_shield to game, as MainTimeline.as:10313-10700 MakeGunByClass(param1,param2,param3) with the same cet calls and classes in the same order"
+}

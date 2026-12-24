@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$MAНрOA",
+  "rust": "apply_recoil",
+  "flash": null,
+  "script_line": 31646,
+  "flash_line": 31880,
+  "source": "manual",
+  "evidence": "HTML5 helper: its body (frame2.js:31650-31685) is MainTimeline.as:31880-31912, the push of tox/toy by recoil_multiplier and the loss of stability after the bullet loop"
+}

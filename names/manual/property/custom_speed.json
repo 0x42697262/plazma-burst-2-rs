@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$0ррТТ",
+  "rust": "custom_speed",
+  "flash": "custom_speed",
+  "script_line": 32035,
+  "flash_line": 31873,
+  "source": "manual",
+  "evidence": "frame2.js:32035-32037 if(mc2.$0ррТТ!=-1) spx*=..., spy*=... matches MainTimeline.as:31873-31876 custom_speed"
+}

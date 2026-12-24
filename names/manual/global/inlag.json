@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$HАHcр",
+  "rust": "inlag",
+  "flash": "INLAG",
+  "script_line": 2381,
+  "flash_line": 1163,
+  "source": "manual",
+  "evidence": "declared false at frame2.js:2381 like Flash INLAG at MainTimeline.as:1163; get_fps tests it with mp_mode at 5629 as Flash at 8650, and the lag display sets it at 38362 and 38369 as Flash at 34237"
+}

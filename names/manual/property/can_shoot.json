@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$lOMO1I",
+  "rust": "can_shoot",
+  "flash": "CanShoot",
+  "script_line": 35518,
+  "flash_line": 31572,
+  "source": "manual",
+  "evidence": "frame2.js:35518 if(mc2.$lOMO1I===undefined||mc2.$lOMO1I()) matches MainTimeline.as:31572 if(this.mc2.CanShoot == undefined || Boolean(this.mc2.CanShoot()))"
+}

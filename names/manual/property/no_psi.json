@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$сllсl",
+  "rust": "no_psi",
+  "flash": "no_psi",
+  "script_line": null,
+  "flash_line": 18218,
+  "source": "manual",
+  "evidence": "The per-character term of the same test, frame2.js:19694 against MainTimeline.as:18218 this.mens[param1].no_psi; the spawn function sets it false at frame2.js:7309 as Flash sets param1.no_psi = false at MainTimeline.as:9759"
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$рТlle",
+  "rust": "owner_range",
+  "flash": "",
+  "script_line": 4568,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only size of each owner id block: aof checks against base and base+$рТlle at frame2.js:18845 and 25241"
+}

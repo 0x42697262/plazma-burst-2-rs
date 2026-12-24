@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$ocTAТ",
+  "rust": "kinetic_through_walls",
+  "flash": "kinetic_through_walls",
+  "script_line": 10502,
+  "flash_line": 751,
+  "source": "manual",
+  "evidence": "frame2.js:10526-10527 $ocTAТ=false; $c0TMO=750 in the map loader match MainTimeline.as:12332-12333 this.kinetic_through_walls = false; this.kinetic_range = 750 in LoadMap; frame2.js:37109 if($ocTAТ||$МАрМcl(arm2 to cinetic_target)) matches MainTimeline.as:33176 if(TraceLine(...) || this.kinetic_through_walls)"
+}

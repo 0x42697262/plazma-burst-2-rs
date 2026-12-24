@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$cTOHl",
+  "rust": "ddelay",
+  "flash": "ddelay",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "frame2.js:41091 timers[i].ticknew>=timers[i].X where MainTimeline.as:36703 compares timers[i].ticknew>=timers[i].ddelay"
+}

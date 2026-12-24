@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$сМ1Но",
+  "rust": "ragdoll_collide",
+  "flash": "RAGDOLL_COLLIDE",
+  "script_line": 2403,
+  "flash_line": 1195,
+  "source": "manual",
+  "evidence": "Saved setting gating atom-atom collisions: frame2.js:25197 matches Flash Physics `this.RAGDOLL_COLLIDE && (this.MP_gamestate != 2 || !this.MP_mode)` at MainTimeline.as:23085; setting key at frame2.js:2978"
+}

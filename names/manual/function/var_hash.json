@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$pcМТlс",
+  "rust": "var_hash",
+  "flash": "VarHash",
+  "script_line": 37883,
+  "flash_line": 33870,
+  "source": "manual",
+  "evidence": "frame2.js:37883-37894 hashes a text with (i+f+$TolHМA)%10 and a number with v*(1.223+Math.sin(i*0.775))+i*31.101, as MainTimeline.as:33870-33885 VarHash with vs_salt; $TIМope (VarChangeCache) stores its result in vc_cache at 37998"
+}

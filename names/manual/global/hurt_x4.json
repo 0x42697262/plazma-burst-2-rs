@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$МlHММ",
+  "rust": "hurt_x4",
+  "flash": "hurt_x4",
+  "script_line": 16489,
+  "flash_line": 16263,
+  "source": "manual",
+  "evidence": "frame2.js:16489 $МlHММ=(ax[mens[n].b_toe]+ax[mens[n].b_body])/2 matches MainTimeline.as:16263 this.hurt_x4 = (this.ax[this.mens[param1].b_toe] + this.ax[this.mens[param1].b_body]) / 2"
+}

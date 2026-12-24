@@ -1,0 +1,3 @@
+{
+  "function_checked": "replay_on_enter_frame (16 whole-frame samples of the snow scene, maps/test/snow.xml: 300 flakes falling, wrapping and fading while the player falls and walks); V8 coverage of target/frame-whole-door-snow/20-full/snow: 57 of 58 lines ran, all but 5898, a flake brought back to the top that lands under a box (tools/oracle/function-coverage.ts frame2.js 5848 5981)"
+}

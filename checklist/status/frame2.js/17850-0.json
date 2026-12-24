@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/bone.rs::turn_bone4",
+  "function_checked": "frame_callees::turn_bone4_pulls_by_a_quarter (hand-built; no captured scene reaches it)"
+}

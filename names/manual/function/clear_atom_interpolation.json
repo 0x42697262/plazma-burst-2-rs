@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$pМ1Аe",
+  "rust": "clear_atom_interpolation",
+  "flash": "",
+  "script_line": 25006,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: drops an atom sample list (frame2.js:25006–25009)"
+}

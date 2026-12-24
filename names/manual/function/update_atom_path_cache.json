@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$IАрlсl",
+  "rust": "update_atom_path_cache",
+  "flash": "UpdateAtomPathCache",
+  "script_line": 18019,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "frame2.js:38468 calls $IАрlсl() between physics and door_logic where MainTimeline.as onEnterFrame calls this.UpdateAtomPathCache() between Physics() and DoorLogic(); frame2.js:18019-18052 keeps x, y, lx, ly and time per atom in atom_pos_buffer"
+}
