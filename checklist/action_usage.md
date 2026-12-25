@@ -5,17 +5,17 @@ where `<custom maps>` is a folder of custom maps kept outside the repository: pe
 type, its uses (actions of that type in all triggers), the number of maps using it and
 whether `pb2_game::trigger` translates its case. Ids and counts only.
 
-304 maps, 438 action types, 365155 uses; 438 types with a case of the 550 labels, 365155 uses; translated: 212 types, 358984 uses (215 labels in all)
+306 maps, 438 action types, 365187 uses; 438 types with a case of the 550 labels, 365187 uses; translated: 216 types, 359476 uses (219 labels in all)
 
 | Type | Uses | Maps | Translated |
 |---:|---:|---:|---|
-| 123 | 59090 | 78 | yes |
+| 123 | 59096 | 80 | yes |
 | 58 | 29945 | 18 | yes |
-| 102 | 26530 | 92 | yes |
-| 100 | 24922 | 100 | yes |
+| 102 | 26532 | 94 | yes |
+| 100 | 24927 | 102 | yes |
 | 125 | 20501 | 50 | yes |
+| 99 | 11196 | 118 | yes |
 | 104 | 11195 | 35 | yes |
-| 99 | 11190 | 116 | yes |
 | 25 | 10491 | 127 | yes |
 | 103 | 8553 | 33 | yes |
 | 15 | 8530 | 46 | yes |
@@ -57,7 +57,7 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 303 | 991 | 18 | yes |
 | 24 | 983 | 62 | yes |
 | 321 | 980 | 37 | yes |
-| 101 | 965 | 40 | yes |
+| 101 | 967 | 42 | yes |
 | 85 | 963 | 45 | yes |
 | 362 | 962 | 8 | yes |
 | 36 | 956 | 50 | yes |
@@ -114,9 +114,9 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 168 | 348 | 12 | yes |
 | 131 | 342 | 27 | yes |
 | 65 | 327 | 21 | yes |
-| 141 | 324 | 17 | yes |
+| 141 | 326 | 18 | yes |
 | 150 | 319 | 11 | yes |
-| 559 | 316 | 8 | yes |
+| 559 | 317 | 9 | yes |
 | 38 | 314 | 37 | yes |
 | 51 | 309 | 55 | yes |
 | 10 | 308 | 5 | yes |
@@ -128,8 +128,8 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 75 | 263 | 19 | yes |
 | 82 | 252 | 12 | yes |
 | 349 | 250 | 12 | yes |
+| 272 | 247 | 10 | yes |
 | 94 | 246 | 28 | yes |
-| 272 | 246 | 9 | yes |
 | 149 | 240 | 16 | yes |
 | 332 | 238 | 11 | yes |
 | 92 | 237 | 24 | yes |
@@ -176,13 +176,13 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 27 | 122 | 8 | yes |
 | 268 | 122 | 8 | no |
 | 426 | 122 | 18 | yes |
+| 356 | 121 | 7 | yes |
 | 523 | 120 | 5 | no |
 | 95 | 118 | 19 | yes |
-| 356 | 118 | 6 | no |
+| 358 | 116 | 5 | yes |
 | 108 | 115 | 26 | yes |
-| 357 | 114 | 4 | no |
-| 358 | 114 | 4 | no |
-| 360 | 114 | 4 | no |
+| 357 | 115 | 5 | yes |
+| 360 | 115 | 5 | yes |
 | 289 | 113 | 20 | yes |
 | 507 | 109 | 5 | no |
 | 336 | 108 | 7 | no |

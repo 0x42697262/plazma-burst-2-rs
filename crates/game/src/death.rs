@@ -152,8 +152,14 @@ fn say_death_line(
         if is_remote_player {
         } else {
             let line = js_floor(state.random()? * mover.voice_death_lines);
-            let at = (mover.position_horizontal, mover.position_vertical);
-            events.push(Event::SayAlways(index, VoiceList::Death, line, at, clock()));
+            crate::positioned_sound::say(
+                state,
+                world,
+                events,
+                (index, VoiceList::Death, line),
+                clock(),
+                crate::positioned_sound::Speech::Always,
+            )?;
             if state.april_2025 {
                 if index == state.mp_myid {
                     throw_april_grenades(state, world, events)?;

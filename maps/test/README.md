@@ -172,6 +172,8 @@ which reads every own key of the level's variables (physics-scope.ts
 | spread | entry, 10 ticks | As models, with `gun_pistol` `#gun*1` and `gun_rifle` `#gun*2` on the floor and a `hakase` decoration; trigger 1 counts the ticks and calls triggers 2 to 8 (timer `maxcalls` 6) | Case 69; 237 to 3.5 and `abc`; 444 and 486 from variables, one that does not exist (NaN); 314 on the enemy and 315 with no initiator; 252 to a variable's 45; then 444 on `abc`, 314 on character 9 and 252 on decoration 9, which throw |
 | speeds | entry, 10 ticks | As models, with `#region*1`; trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Cases 429 and 430 (the enemy's atoms and speed from a variable, `2.5`), 425 and 426 (`1.7` floored), 431 and 432 (by a variable naming the character, `3px` read as 3), 427, 428, 434, 435 and 424; then 425, 429 and 424 on character 9, which throw (429 after its loop over the atoms); last 431 from a variable that does not exist, a NaN speed |
 | binds | entry, 10 ticks | As models, with `#region*1` and `#region*2` at (100,-330); trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Cases 288 and 289 with `G`, `H`, `nokey` (the key `undefined`), `G` again and `SPACE` with `abc` (0); 373 both ways between the two regions; 192 with 3 and `abc` (frame 0, then 1); 359 with `1234` and `56`; then 373 with one uid and with an unknown one, and 359 on character 9, which throw |
+| nan_say | entry, 6 ticks | As models, with `#region*1` at x `Infinity` with w `-Infinity`; trigger 1 calls triggers 2, 3 and 4 on one tick (timer `maxcalls` 3) | Case 272 gives the enemy the voice `marine` and 141 hurts it, which says a pain line (frame2.js:6811–6878); case 559 moves it into the NaN middle of `#region*1` with no sound; 141 hurts it again, and the line at the NaN place throws in the audio player's update callback, through the runner's `catch` |
+| part_models | entry, 6 ticks | As models; trigger 1 counts the ticks and calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Cases 356, 357, 358 and 360 give the enemy model 3 from variables, then 358 with `2.7` (2); 356 with a variable that does not exist makes the head's model NaN, and the spawn throws in the part's frame logic (spritesheets.js:364), which the crate does not model (an open gap of `replay_trigger_runner`: the hero's undefined head model of c24a throws nowhere, so whether a part has that logic is display state); 356 on character 9 throws |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -216,7 +218,10 @@ speeds map into `target/custom-trigger38` (`target/custom-trigger37` from a
 first version whose NaN speed on its second tick made physics throw on every
 later tick, so that no later trigger ran), the binds map into
 `target/custom-trigger40` (`target/custom-trigger39` before the scope read
-every key of the key binds `$ОТAHе` and `$сIМрO`). Where a computed
+every key of the key binds `$ОТAHе` and `$сIМрO`), the nan_say map into
+`target/custom-trigger42` (`target/custom-trigger41` before it gave the enemy a
+voice: its character has no pain lines), the part_models map into
+`target/custom-trigger43`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

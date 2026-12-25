@@ -375,6 +375,109 @@ pub(crate) fn set_leg_models(game: &mut Game, action: Action) -> Result<(), Stop
     spawn(game, &first, 2690)
 }
 
+/// Which parts cases 356, 357, 358 and 360 give a model, as cases 164 to
+/// 167 do.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ModelParts {
+    /// Case 356: the head.
+    Head,
+    /// Case 357: the body.
+    Body,
+    /// Case 358: both arms, upper and lower.
+    Arms,
+    /// Case 360: both legs and the toe.
+    Legs,
+}
+
+/// The lines of one of cases 356, 357, 358 and 360: the first store into
+/// the character, and `spawn_player_immediately`.
+fn model_lines(parts: ModelParts) -> (u32, u32) {
+    match parts {
+        ModelParts::Head => (4417, 4418),
+        ModelParts::Body => (4422, 4423),
+        ModelParts::Arms => (4427, 4431),
+        ModelParts::Legs => (4444, 4451),
+    }
+}
+
+/// Cases 356, 357, 358 and 360: the character variable A names, floored
+/// (`$НpНoс`), gets the model variable B names, floored, for its head
+/// (356), body (357), arms (358) or legs and toe (360), each part reading
+/// the variable anew, and spawns at once. A and B are the values the
+/// runner read before the `switch`; `mc` is the runner's `var` local. A
+/// character that does not exist throws at its first part.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4415–4432
+/// Original: `$pАTIТ`, game/scripts/actions.js:4442–4452
+pub(crate) fn set_models_by_variables(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+    parts: ModelParts,
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let (store, spawned) = model_lines(parts);
+    let arrays = &game.state.level_variables.arrays;
+    let index =
+        js_floor(crate::trigger::variables::variable_of(game, first, store - 1)?.to_number(arrays));
+    let model_of = |game: &Game| -> Result<CharacterValue, Stop> {
+        let value = crate::trigger::variables::variable_of(game, second, store)?;
+        Ok(CharacterValue::number(js_floor(
+            value.to_number(&game.state.level_variables.arrays),
+        )))
+    };
+    let character = TargetValue::Number(index);
+    match parts {
+        ModelParts::Head => {
+            let model = model_of(game)?;
+            character_mut(game, &character, store)?.models.head = model;
+        }
+        ModelParts::Body => {
+            let model = model_of(game)?;
+            character_mut(game, &character, store)?.models.body = model;
+        }
+        ModelParts::Arms => {
+            for part in 0..ARM_PARTS {
+                let model = model_of(game)?;
+                let models = &mut character_mut(game, &character, store)?.models;
+                let target = match part {
+                    0 => &mut models.arm1_upper,
+                    1 => &mut models.arm1_lower,
+                    2 => &mut models.arm2_upper,
+                    _ => &mut models.arm2_lower,
+                };
+                *target = model;
+            }
+        }
+        ModelParts::Legs => {
+            for part in 0..LEG_PARTS {
+                let model = model_of(game)?;
+                let models = &mut character_mut(game, &character, store)?.models;
+                let target = match part {
+                    0 => &mut models.leg1_upper,
+                    1 => &mut models.leg1_middle,
+                    2 => &mut models.leg1_lower,
+                    3 => &mut models.leg2_upper,
+                    4 => &mut models.leg2_middle,
+                    5 => &mut models.leg2_lower,
+                    _ => &mut models.toe,
+                };
+                *target = model;
+            }
+        }
+    }
+    spawn(game, &character, spawned)
+}
+
+/// The arm parts case 358 sets: upper and lower of each arm.
+///
+/// Original: literal count of `$pАTIТ`, game/scripts/actions.js:4427–4430
+const ARM_PARTS: u32 = 4;
+
+/// The leg parts case 360 sets: three of each leg and the toe.
+///
+/// Original: literal count of `$pАTIТ`, game/scripts/actions.js:4444–4450
+const LEG_PARTS: u32 = 7;
+
 /// Case 318: character A cannot be hit. `mc` is the runner's local.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:4090–4098

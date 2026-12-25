@@ -136,6 +136,7 @@ fn player_slot<'target>(player: &'target mut Player, key: &str) -> Option<Slot<'
         "ch_brk2" => Slot::Number(&mut player.ch_brk2),
         "list_only" => Slot::Flag(&mut player.list_only),
         "voice_quiet_until" => Slot::Number(&mut player.voice_quiet_until),
+        "last_say_sound" => Slot::Script(&mut player.last_say_sound),
         "defih" => Slot::Number(&mut player.defih),
         "arm1_psi_visible" => Slot::Flag(&mut player.arm1_psi_visible),
         "arm2_psi_visible" => Slot::Flag(&mut player.arm2_psi_visible),

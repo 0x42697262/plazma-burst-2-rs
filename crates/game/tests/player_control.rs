@@ -200,6 +200,10 @@ fn a_new_shot_is_announced_and_skips_the_draw() {
     );
 }
 
+/// A clock past the 500 ms within which `say` keeps a character quiet
+/// after its last line, `undefined` counting as 0 (frame2.js:6815).
+const SAID_AT: f64 = 1000.0;
+
 #[test]
 fn an_enemy_near_the_aim_becomes_the_hunt_with_an_alert() {
     let mut world = world(vec![character(1.0, 0.0), character(2.0, 100.0)]);
@@ -217,17 +221,18 @@ fn an_enemy_near_the_aim_becomes_the_hunt_with_an_alert() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            &|| 0.0,
+            &|| SAID_AT,
             0.0
         ),
         Some(())
     );
+    assert_eq!(first(&world).last_say_sound, ScriptValue::Number(SAID_AT));
     assert_eq!(first(&world).hunt.to_bits(), 1.0_f64.to_bits());
     assert_eq!(first(&world).last_contact.to_bits(), 0.0_f64.to_bits());
     assert_eq!(
         without_appearance(events.0),
         vec![
-            Event::Say(0.0, VoiceList::EnemySpotted, 2.0, (0.0, 0.0), 0.0),
+            Event::Say(0.0, VoiceList::EnemySpotted, 2.0, (0.0, 0.0), SAID_AT),
             Event::GuiFrame(0.0, 1.0),
             Event::GuiFrame(1.0, 1.0)
         ]
@@ -251,16 +256,17 @@ fn a_dead_hunt_is_dropped_with_a_cheer() {
             &mut world,
             &mut pb2_game::map_load::level::Level::default(),
             &mut events,
-            &|| 0.0,
+            &|| SAID_AT,
             0.0
         ),
         Some(())
     );
+    assert_eq!(first(&world).last_say_sound, ScriptValue::Number(SAID_AT));
     assert_eq!(first(&world).hunt.to_bits(), (-1.0_f64).to_bits());
     assert_eq!(
         without_appearance(events.0),
         vec![
-            Event::Say(0.0, VoiceList::EnemyDown, 1.0, (0.0, 0.0), 0.0),
+            Event::Say(0.0, VoiceList::EnemyDown, 1.0, (0.0, 0.0), SAID_AT),
             Event::GuiFrame(0.0, 1.0),
             Event::GuiFrame(1.0, 1.0)
         ]

@@ -817,16 +817,6 @@ impl Events {
         self.0
             .push(Event::IncludeRegenInHpLimit(player_index, health));
     }
-    pub(crate) fn say(
-        &mut self,
-        player_index: f64,
-        list: VoiceList,
-        line: f64,
-        at: (f64, f64),
-        time: f64,
-    ) {
-        self.0.push(Event::Say(player_index, list, line, at, time));
-    }
     pub(crate) fn announce_shot(&mut self, player_index: f64, horizontal: f64, vertical: f64) {
         self.0
             .push(Event::AnnounceShot(player_index, horizontal, vertical));
@@ -1038,6 +1028,9 @@ pub struct Player {
     /// `Date.now()` after which pain lines may play again; `make_dying`
     /// sets it 64 ms after the dying line (frame2.js:16689).
     pub voice_quiet_until: f64,
+    /// `last_say_sound` (`$pсНoТ`): the `getTimer()` of the character's
+    /// last line, `undefined` before it says one ([`crate::positioned_sound::say`]).
+    pub last_say_sound: crate::script_value::ScriptValue,
     /// Number of pain lines of the character's voice, `voice.hurt.length`.
     pub voice_hurt_lines: f64,
     /// Character model number, the property `char`.

@@ -118,8 +118,14 @@ pub fn make_dying(
         if !character.dying {
             if character.voice_dying_lines > 0.0 {
                 let line = js_floor(state.random()? * character.voice_dying_lines);
-                let at = (character.position_horizontal, character.position_vertical);
-                events.push(Event::SayAlways(index, VoiceList::Dying, line, at, clock()));
+                crate::positioned_sound::say(
+                    state,
+                    world,
+                    events,
+                    (index, VoiceList::Dying, line),
+                    clock(),
+                    crate::positioned_sound::Speech::Always,
+                )?;
                 world.mens.get_mut(slot(index)?)?.voice_quiet_until = clock() + DYING_LINE_QUIET;
             }
             world.mens.get_mut(slot(index)?)?.dying = true;

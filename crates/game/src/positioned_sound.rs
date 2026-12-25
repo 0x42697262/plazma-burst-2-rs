@@ -30,9 +30,14 @@
 //!
 //! A name the library does not hold throws earlier, in
 //! `JSAudio.StartSoundPlayback` (audio.js:195–213), before any callback is
-//! added: it leaves no stranded callback.
-use crate::contact::{Event, Events, Sound, State};
+//! added: it leaves no stranded callback. A character's line ([`say`])
+//! plays on a transform of its own, with no test of sound being on: at a
+//! NaN place it throws too, and strands only that transform (the `nan_say`
+//! test map).
+use crate::atom::World;
+use crate::contact::{Event, Events, Sound, State, VoiceList};
 use crate::explosion::dist3_dm;
+use crate::script_value::ScriptValue;
 
 /// The middle of the screen, horizontally.
 ///
@@ -246,4 +251,68 @@ fn gain_throw_line(state: &State, horizontal: f64, vertical: f64) -> Option<u32>
         return Some(RIGHT_GAIN_LINE);
     }
     None
+}
+
+/// Milliseconds after a line within which `say` keeps a character quiet.
+///
+/// Original: literal in `$MрТ1o`, game/scripts/frame2.js:6815–6815
+const QUIET_AFTER_LINE: f64 = 500.0;
+
+/// Whether a line plays within [`QUIET_AFTER_LINE`] of the last one,
+/// `say`'s third argument.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Speech {
+    /// `say(mc,src)`: a line within 500 ms of the last is dropped.
+    Quiet,
+    /// `say(mc,src,true)`: the line always plays.
+    Always,
+}
+
+/// `say(mens[index], voice[line], always)`: unless the line plays always,
+/// a line within 500 ms of the last is dropped; else the character's
+/// `last_say_sound` becomes `time`, its voice channel stops, the ear
+/// volumes `smod` and `smod2` take the character's place, and the line
+/// plays on a `SoundTransform` of its own ([`Event::Say`],
+/// [`Event::SayAlways`]: the channel and the volumes are sound only). With
+/// no sound test, where the master volume or an ear volume is not finite
+/// and the sound plays, the audio player's update callback throws
+/// (libs/audio.js:225–234; the stranded callback stays in that transform
+/// only): `None` with the exception recorded. `None` too where the
+/// character does not exist.
+///
+/// Original: `$MрТ1o`, game/scripts/frame2.js:6811–6878
+pub(crate) fn say(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    (index, list, line): (f64, VoiceList, f64),
+    time: f64,
+    speech: Speech,
+) -> Option<()> {
+    let speaker = world.mens.get_mut(crate::atom::slot(index)?)?;
+    let previous_line = match speaker.last_say_sound {
+        ScriptValue::Number(said) if said != 0.0 && !said.is_nan() => said,
+        ScriptValue::Undefined
+        | ScriptValue::Null
+        | ScriptValue::Boolean(_)
+        | ScriptValue::Number(_) => 0.0,
+    };
+    let is_heard = speech == Speech::Always || time > previous_line + QUIET_AFTER_LINE;
+    if !is_heard {
+        return Some(());
+    }
+    speaker.last_say_sound = ScriptValue::Number(time);
+    let at = (speaker.position_horizontal, speaker.position_vertical);
+    let event = match speech {
+        Speech::Quiet => Event::Say(index, list, line, at, time),
+        Speech::Always => Event::SayAlways(index, list, line, at, time),
+    };
+    events.push(event);
+    let Some(throw_line) = gain_throw_line(state, at.0, at.1) else {
+        return Some(());
+    };
+    if !state.sound_mix.sound_plays {
+        return Some(());
+    }
+    crate::thrown::throw(state, AUDIO_SCRIPT, throw_line)
 }

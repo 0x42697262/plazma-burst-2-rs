@@ -40,14 +40,14 @@ pub fn alerted(
         if character.hunt == -1.0 {
             if character.voice_enemy_spotted_lines > 0.0 {
                 let line = js_floor(state.random()? * character.voice_enemy_spotted_lines);
-                let at = (character.position_horizontal, character.position_vertical);
-                events.say(
-                    index_value(index)?,
-                    VoiceList::EnemySpotted,
-                    line,
-                    at,
+                crate::positioned_sound::say(
+                    state,
+                    world,
+                    events,
+                    (index_value(index)?, VoiceList::EnemySpotted, line),
                     clock(),
-                );
+                    crate::positioned_sound::Speech::Quiet,
+                )?;
             }
         }
     }
@@ -63,7 +63,7 @@ pub fn alerted(
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn make_happy(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     events: &mut Events,
     index: usize,
     clock: &dyn Fn() -> f64,
@@ -78,8 +78,14 @@ pub fn make_happy(
                     || state.random()? < chance.to_number();
                 if is_cheering {
                     let line = js_floor(state.random()? * character.voice_enemy_down_lines);
-                    let at = (character.position_horizontal, character.position_vertical);
-                    events.say(index_value(index)?, VoiceList::EnemyDown, line, at, clock());
+                    crate::positioned_sound::say(
+                        state,
+                        world,
+                        events,
+                        (index_value(index)?, VoiceList::EnemyDown, line),
+                        clock(),
+                        crate::positioned_sound::Speech::Quiet,
+                    )?;
                 }
             }
         }

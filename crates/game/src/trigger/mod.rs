@@ -186,7 +186,10 @@ impl Runner {
 /// Run trigger `target` and the triggers its actions call. `Some(false)`
 /// where the stage is not on its `gaming` label, `Some(true)` after the
 /// runner; `None` where it stops (see [`Stop::Untranslated`]), after a
-/// [`TriggerEvent::Stopped`] event, or where its `catch` throws.
+/// [`TriggerEvent::Stopped`] event, or where its `catch` throws. A case
+/// that stops where its callee recorded the original's exception
+/// ([`crate::thrown`]), such as a character's line at a NaN place, is
+/// caught as the original catches it.
 ///
 /// The second parameter, `$e1o1А`, is read by nothing and not kept.
 ///
@@ -217,6 +220,9 @@ pub fn exec_trigger(game: &mut Game, target: &UseTarget) -> Option<bool> {
         match step(game, &mut runner) {
             Ok(()) => {}
             Err(Stop::Thrown(line)) => catch(game, &mut runner, line)?,
+            Err(Stop::Untranslated(line)) if game.state.exception.is_some() => {
+                catch(game, &mut runner, line)?;
+            }
             Err(Stop::Untranslated(line)) => {
                 let kind = action_kind(game.level, &runner).and_then(case_number);
                 game.events
@@ -628,7 +634,11 @@ fn run_action(
         352 => variable_arrays::push_text(game, targets),
         353 => region_moves::center_on_toe(game, targets),
         354 => variable_arrays::make_array(game, targets),
+        356 => models::set_models_by_variables(game, targets, models::ModelParts::Head),
+        357 => models::set_models_by_variables(game, targets, models::ModelParts::Body),
+        358 => models::set_models_by_variables(game, targets, models::ModelParts::Arms),
         359 => models::set_palette_by_variables(game, targets),
+        360 => models::set_models_by_variables(game, targets, models::ModelParts::Legs),
         361 => variables::skip_if_texts_equal(game, runner, targets),
         362 => variables::go_to_trigger_in_variable(game, runner, targets),
         363 => {

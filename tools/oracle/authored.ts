@@ -75,6 +75,8 @@ export const maps = [
   "stranded",
   "speeds",
   "binds",
+  "nan_say",
+  "part_models",
 ];
 
 /**

@@ -188,10 +188,8 @@ pub(crate) fn apply_sounds(
                 beep = Some(true);
                 continue;
             }
-            Event::Say(speaker, _, _, at, said_at)
-            | Event::SayAlways(speaker, _, _, at, said_at) => {
-                let is_always = matches!(event, Event::SayAlways(..));
-                if !speak(actual, speaker, said_at, is_always, &mut said) {
+            Event::Say(speaker, _, _, at, _) | Event::SayAlways(speaker, _, _, at, _) => {
+                if !speak(actual, speaker, &mut said) {
                     continue;
                 }
                 at
@@ -285,45 +283,23 @@ const ATTACHED_SOUND: &str = "attached_sound";
 /// The voice channel property of a character, `$1OА0o`.
 const VOICE_CHANNEL: &str = "voice_channel";
 
-/// The time stamp `say` keeps on a character, `$pсНoТ`.
-const LAST_SAY_SOUND: &str = "last_say_sound";
-
-/// Milliseconds after a line within which `say` keeps a character quiet.
-const QUIET_AFTER_LINE: f64 = 500.0;
-
-/// `say(mens[speaker], line, always)` (frame2.js:6811–6878): unless
-/// `always`, a line within 500 ms of the last is dropped; otherwise the
-/// character's `last_say_sound` becomes `clock`, the `getTimer()` the line
-/// was said at, its voice channel plays
-/// and the place the event carries sets the volumes. Returns whether the
-/// line plays.
-fn speak(
-    actual: &mut Value,
-    speaker: f64,
-    clock: f64,
-    is_always: bool,
-    said: &mut Vec<usize>,
-) -> bool {
+/// `say(mens[speaker], line, always)` (frame2.js:6811–6878) played the
+/// line: the crate drops a quiet line within 500 ms of the last and keeps
+/// `last_say_sound` ([`pb2_game::positioned_sound::say`]); the speaker's
+/// voice channel takes the new line, and the place the event carries sets
+/// the volumes. Returns whether the speaker exists.
+fn speak(actual: &Value, speaker: f64, said: &mut Vec<usize>) -> bool {
     let Some(position) = pb2_game::atom::slot(speaker) else {
         return false;
     };
-    let character = actual
-        .get_mut("mens")
-        .and_then(|characters| characters.get_mut(position))
-        .and_then(Value::as_object_mut);
-    let Some(character) = character else {
-        return false;
-    };
-    let last = character
-        .get(LAST_SAY_SOUND)
-        .and_then(|value| number(value).ok())
-        .unwrap_or(0.0);
-    if !is_always && clock <= last + QUIET_AFTER_LINE {
-        return false;
+    let exists = actual
+        .get("mens")
+        .and_then(|characters| characters.get(position))
+        .is_some();
+    if exists {
+        said.push(position);
     }
-    character.insert(LAST_SAY_SOUND.to_owned(), hex(clock));
-    said.push(position);
-    true
+    exists
 }
 
 /// The recorded global `key`.
