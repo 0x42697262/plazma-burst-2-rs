@@ -279,3 +279,5 @@ pub(crate) fn check() -> Result<(), Box<dyn Error>> {
 
 #[cfg(test)]
 mod dependencies;
+#[cfg(test)]
+mod line_literals;
