@@ -108,3 +108,34 @@ pub(crate) fn set_auto_revive(game: &mut Game, action: Action) -> Result<(), Sto
     }
     Ok(())
 }
+
+/// The percent case 368's variable gives the zoom in.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:4481–4481
+const ZOOM_PERCENT: f64 = 100.0;
+
+/// Case 368: where `$НpНoс(A)` is the local player (`==`), the zoom
+/// `game_scale` becomes the variable B names, floored, over 100. A and B
+/// are the values the runner read before the `switch`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4479–4482
+#[expect(
+    clippy::float_cmp,
+    reason = "The original compares loosely, both numbers"
+)]
+pub(crate) fn set_zoom_by_variable(
+    game: &mut Game,
+    targets: &(
+        crate::trigger::target::TargetValue,
+        crate::trigger::target::TargetValue,
+    ),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    if pb2_js_number::js_floor(first.to_number()) == game.state.mp_myid {
+        let value = crate::trigger::variables::variable_of(game, second, 4481)?;
+        game.state.game_scale =
+            pb2_js_number::js_floor(value.to_number(&game.state.level_variables.arrays))
+                / ZOOM_PERCENT;
+    }
+    Ok(())
+}

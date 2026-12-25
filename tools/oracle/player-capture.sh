@@ -96,6 +96,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         nan_say) scene_run nan_say nan_say entry 6 ;;
         part_models) scene_run part_models part_models entry 6 ;;
         gun_values) scene_run gun_values gun_values entry 8 ;;
+        inputs) scene_run inputs inputs entry 6 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

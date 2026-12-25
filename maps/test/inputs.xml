@@ -1,0 +1,10 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="-800" y="-500" w="40" h="500" m="1" />
+<box x="760" y="-500" w="40" h="500" m="1" />
+<player uid="#player*1" x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<enemy uid="#player*2" x="300" y="-80" tox="0" toy="0" hea="100" hmax="100" team="1" botaction="0" side="-1" incar="-1" char="5" ondeath="-1" />
+<trigger uid="#trigger*1" x="0" y="-220" enabled="true" maxcalls="-1" actions_1_type="101" actions_1_targetA="v_t" actions_1_targetB="0" actions_2_type="102" actions_2_targetA="v_t" actions_2_targetB="1" actions_3_type="123" actions_3_targetA="v_t" actions_3_targetB="2" actions_4_type="99" actions_4_targetA="#trigger*2" actions_4_targetB="-1" actions_5_type="123" actions_5_targetA="v_t" actions_5_targetB="3" actions_6_type="99" actions_6_targetA="#trigger*3" actions_6_targetB="-1" actions_7_type="123" actions_7_targetA="v_t" actions_7_targetB="4" actions_8_type="99" actions_8_targetA="#trigger*4" actions_8_targetB="-1" />
+<trigger uid="#trigger*2" x="0" y="-240" enabled="true" maxcalls="-1" actions_1_type="186" actions_1_targetA="v_a" actions_1_targetB="#player*2" actions_2_type="247" actions_2_targetA="v_b" actions_2_targetB="#player*1" actions_3_type="100" actions_3_targetA="v_z" actions_3_targetB="150" actions_4_type="368" actions_4_targetA="#player*1" actions_4_targetB="v_z" actions_5_type="100" actions_5_targetA="v_y" actions_5_targetB="80" actions_6_type="368" actions_6_targetA="#player*2" actions_6_targetB="v_y" />
+<trigger uid="#trigger*3" x="0" y="-260" enabled="true" maxcalls="-1" actions_1_type="186" actions_1_targetA="v_c" actions_1_targetB="9" />
+<trigger uid="#trigger*4" x="0" y="-280" enabled="true" maxcalls="-1" actions_1_type="247" actions_1_targetA="v_d" actions_1_targetB="9" />
+<timer uid="#timer*1" x="0" y="-180" enabled="true" maxcalls="4" target="#trigger*1" delay="0" />

@@ -5,16 +5,16 @@ where `<custom maps>` is a folder of custom maps kept outside the repository: pe
 type, its uses (actions of that type in all triggers), the number of maps using it and
 whether `pb2_game::trigger` translates its case. Ids and counts only.
 
-307 maps, 438 action types, 365216 uses; 438 types with a case of the 550 labels, 365216 uses; translated: 223 types, 360261 uses (226 labels in all)
+308 maps, 438 action types, 365232 uses; 438 types with a case of the 550 labels, 365232 uses; translated: 226 types, 360549 uses (229 labels in all)
 
 | Type | Uses | Maps | Translated |
 |---:|---:|---:|---|
-| 123 | 59101 | 81 | yes |
+| 123 | 59104 | 82 | yes |
 | 58 | 29945 | 18 | yes |
-| 102 | 26533 | 95 | yes |
-| 100 | 24931 | 103 | yes |
+| 102 | 26534 | 96 | yes |
+| 100 | 24933 | 104 | yes |
 | 125 | 20501 | 50 | yes |
-| 99 | 11201 | 119 | yes |
+| 99 | 11204 | 120 | yes |
 | 104 | 11195 | 35 | yes |
 | 25 | 10491 | 127 | yes |
 | 103 | 8553 | 33 | yes |
@@ -57,7 +57,7 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 303 | 991 | 18 | yes |
 | 24 | 983 | 62 | yes |
 | 321 | 980 | 37 | yes |
-| 101 | 968 | 43 | yes |
+| 101 | 969 | 44 | yes |
 | 85 | 963 | 45 | yes |
 | 362 | 962 | 8 | yes |
 | 36 | 956 | 50 | yes |
@@ -192,18 +192,18 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 130 | 103 | 3 | yes |
 | 248 | 101 | 9 | yes |
 | 324 | 101 | 7 | yes |
+| 186 | 98 | 3 | yes |
+| 247 | 98 | 7 | yes |
 | 143 | 97 | 7 | no |
 | 424 | 97 | 15 | yes |
 | 18 | 96 | 12 | yes |
-| 186 | 96 | 2 | no |
-| 247 | 96 | 6 | no |
 | 470 | 95 | 7 | no |
 | 533 | 95 | 3 | no |
 | 6 | 94 | 13 | yes |
 | 403 | 94 | 6 | no |
 | 392 | 90 | 3 | no |
 | 21 | 83 | 5 | yes |
-| 368 | 80 | 2 | no |
+| 368 | 82 | 3 | yes |
 | 245 | 79 | 13 | no |
 | 255 | 79 | 6 | no |
 | 162 | 75 | 7 | no |

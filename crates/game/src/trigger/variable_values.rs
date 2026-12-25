@@ -227,3 +227,33 @@ pub(crate) fn set_vertical_input(game: &mut Game, action: Action) -> Result<(), 
         .act_movey;
     set_first(game, action, VariableValue::Number(movey), 3371)
 }
+
+/// Case 186: variable A takes the team of character `$eАеА0(B)`; B is
+/// converted and not written back; a character that does not exist
+/// throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2907–2909
+pub(crate) fn set_team_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let second = read(game.level, action, Side::Second, 2908)?.parse_integer();
+    let team = second
+        .slot()
+        .and_then(|at| game.world.mens.get(at))
+        .ok_or(Stop::Thrown(2908))?
+        .team;
+    set_first(game, action, VariableValue::Number(team), 2908)
+}
+
+/// Case 247: variable A takes character B's horizontal input
+/// `act_movex`; B is converted and written back; a character that does
+/// not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3360–3367
+pub(crate) fn set_horizontal_input(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let second = parse_integer(game.level, action, Side::Second, 3362)?;
+    let movex = second
+        .slot()
+        .and_then(|at| game.world.mens.get(at))
+        .ok_or(Stop::Thrown(3364))?
+        .act_movex;
+    set_first(game, action, VariableValue::Number(movex), 3364)
+}
