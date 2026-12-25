@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { entries as rows } from "#inventory/catalog";
 import { checklist } from "#inventory/checklist";
 import { check } from "#inventory/check";
@@ -88,22 +88,18 @@ test("checklist includes anonymous and bundled functions with distinct positions
   assert.equal(checklist(), readFileSync("checklist/functions.tsv", "utf8"));
 });
 
-test("gaps reads doc blocks and leaves the translated list out of # Incomplete", async () => {
-  const { docBlocks, incompleteSection } = await import("#inventory/gaps");
-  const blocks = docBlocks("/// First\n/// Original: `f`, game/scripts/frame2.js:10–20\nfn f() {}\n//! Crate\n");
-  assert.deepEqual(blocks, ["First\nOriginal: `f`, game/scripts/frame2.js:10–20", "Crate"]);
-  const section = incompleteSection("Load.\n\n# Incomplete\nTranslated: frame2.js:10–20, every block. Not translated: 14 and 16–17.\n\n# Errors\n99");
-  assert.ok(!section.includes("10–20"));
-  assert.ok(section.includes("16–17"));
-  assert.ok(!section.includes("99"));
-});
-
-test("gaps reads every range and single line of a cited list", async () => {
-  const { citations } = await import("#inventory/gaps");
-  const lines = (text: string) => citations(text).map((entry) => [entry.description, entry.start, entry.end]);
-  assert.deepEqual(lines("Original: game/scripts/frame2.js:4785 and 4783"), [["", 4785, 4785], ["", 4783, 4783]]);
-  assert.deepEqual(lines("Original: block in `f`, game/scripts/frame2.js:10–12,\n30, 41 and 50–52\nNext"), [
-    ["block in `f`", 10, 12], ["block in `f`", 30, 30], ["block in `f`", 41, 41], ["block in `f`", 50, 52],
-  ]);
-  assert.deepEqual(lines("Original: `f`, game/scripts/frame2.js:10–20, 12 calls"), [["`f`", 10, 20]]);
+test("gaps lists the lines of a function its mapped items leave out", { skip: !existsSync("game/scripts/frame2.js") }, async () => {
+  const { findGaps } = await import("#inventory/gaps");
+  const item = (lines: string, incomplete: string) => ({
+    item: "math_abs", kind: "fn", flash: [], notes: [],
+    original: [{ description: "`$сTpНО`", file: "game/scripts/frame2.js", lines, note: "" }],
+    incomplete: incomplete ? [{ file: "game/scripts/frame2.js", lines: incomplete }] : [],
+  });
+  const gapsOf = (lines: string, incomplete: string) => {
+    const modules = [{ schema_version: 1, file: "crates/game/src/physics.rs", items: [item(lines, incomplete)] }];
+    return findGaps(modules).filter((gap) => gap.row.original === "$сTpНО").map((gap) => [gap.lines, gap.untranslated]);
+  };
+  assert.deepEqual(gapsOf("5443–5448", ""), []);
+  assert.deepEqual(gapsOf("5443–5445", ""), [[[5446, 5447], []]]);
+  assert.deepEqual(gapsOf("5443–5445", "5446"), [[[5447], [5446]]]);
 });

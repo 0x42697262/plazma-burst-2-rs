@@ -60,7 +60,8 @@ export function changedPackages(changed: string[], packages: Package[]) {
   const selected = new Set<string>();
   for (const file of changed) {
     for (const entry of packages) if (file.startsWith(entry.directory + "/")) selected.add(entry.name);
-    for (const [prefix, names] of EXTRA_INPUTS) if (file.startsWith(prefix)) for (const name of names) selected.add(name);
+    const isNodeTest = /(?:^|\/)(?:test|[\w-]+\.test)\.ts$/u.test(file);
+    for (const [prefix, names] of EXTRA_INPUTS) if (file.startsWith(prefix) && !isNodeTest) for (const name of names) selected.add(name);
   }
   const known = new Set(packages.map((entry) => entry.name));
   for (const name of [...selected]) if (!known.has(name)) selected.delete(name);

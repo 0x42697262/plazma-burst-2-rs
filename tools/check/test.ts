@@ -25,6 +25,11 @@ test("the mapping runs the packages that read it", () => {
   deepStrictEqual(changedPackages(["mapping/v1/names.json"], PACKAGES), ["pb2_desktop", "pb2_game", "xtask"]);
 });
 
+test("a Node test file next to the oracle runs no package", () => {
+  deepStrictEqual(changedPackages(["tools/oracle/gun-scripts.test.ts"], PACKAGES), []);
+  deepStrictEqual(changedPackages(["tools/oracle/replay-values.ts"], PACKAGES), ["pb2_desktop", "pb2_game"]);
+});
+
 test("a change outside every package runs none", () => {
   deepStrictEqual(changedPackages(["docs/style.md", "tools/inventory/gaps.ts"], PACKAGES), []);
 });

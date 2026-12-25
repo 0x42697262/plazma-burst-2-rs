@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { lineRanges, type Citation, type FlashCitation } from "#mapping/citations";
+export { lineRanges };
 import manifest from "#manifest" with { type: "json" };
 
 /**
@@ -205,4 +206,37 @@ export function rangesText(lines: number[]) {
     last = line;
   }
   return parts.join(", ");
+}
+
+export interface CitedRange {
+  /** The Rust file. */
+  rust: string;
+  /** The item's path in it. */
+  item: string;
+  kind: string;
+  /** The script under `game/scripts/`, such as `frame2.js`. */
+  script: string;
+  start: number;
+  end: number;
+  description: string;
+}
+
+/**
+ * Every range of `game/scripts/` lines the mapped items translate, one entry
+ * per range or single line of each citation, for the Rust files under
+ * `prefix` (all when empty). Citations of other game files (`_strings.js`,
+ * the sprite sheet scripts) carry no script lines and are left out.
+ */
+export function citedRanges(modules: MappedModule[], prefix = ""): CitedRange[] {
+  const found: CitedRange[] = [];
+  for (const module of modules) {
+    if (!module.file.startsWith(prefix)) continue;
+    for (const item of module.items)
+      for (const citation of item.original) {
+        if (!citation.file.startsWith("game/scripts/")) continue;
+        for (const [start, end] of lineRanges(citation.lines))
+          found.push({ rust: module.file, item: item.item, kind: item.kind, script: scriptOf(citation.file), start, end, description: citation.description });
+      }
+  }
+  return found;
 }

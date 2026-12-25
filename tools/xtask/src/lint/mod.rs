@@ -1,7 +1,7 @@
 //! Lexical and syntax checks for Rust source files.
 use proc_macro2::Span;
 use ra_ap_rustc_lexer::{FrontmatterAllowed, TokenKind, tokenize};
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use syn::{
     Block, Expr, Stmt,
     visit::{self, Visit},
@@ -9,34 +9,9 @@ use syn::{
 
 #[derive(Default)]
 struct Audit {
-    tuning: bool,
+    tuning: Option<BTreeSet<String>>,
     errors: Vec<String>,
     allowed: HashSet<(usize, usize)>,
-}
-
-fn cited(attribute: &syn::Attribute) -> bool {
-    if !attribute.path().is_ident("doc") {
-        return false;
-    }
-    let syn::Meta::NameValue(pair) = &attribute.meta else {
-        return false;
-    };
-    let Expr::Lit(value) = &pair.value else {
-        return false;
-    };
-    let syn::Lit::Str(text) = &value.lit else {
-        return false;
-    };
-    text.value().split("game/scripts/").skip(1).any(|part| {
-        let Some((path, line)) = part.split_once(':') else {
-            return false;
-        };
-        std::path::Path::new(path)
-            .extension()
-            .is_some_and(|ext| ext == "js")
-            && !path.contains(char::is_whitespace)
-            && matches!(line.chars().next(), Some('1'..='9'))
-    })
 }
 
 fn yields(block: &Block) -> bool {
@@ -52,6 +27,15 @@ fn yields(block: &Block) -> bool {
 impl Audit {
     fn report(&mut self, span: Span, reason: &str) {
         self.errors.push(format!("{}: {reason}", span.start().line));
+    }
+    fn cited(&mut self, ident: &syn::Ident) {
+        let missing = self
+            .tuning
+            .as_ref()
+            .is_some_and(|cited| !cited.contains(&ident.to_string()));
+        if missing {
+            self.report(ident.span(), "missing tuning source in mapping/");
+        }
     }
     fn permit_statement(&mut self, expr: &Expr) {
         self.permit(expr);
@@ -143,21 +127,15 @@ impl<'tree> Visit<'tree> for Audit {
         self.parameter(&lifetime.ident);
     }
     fn visit_item_const(&mut self, item: &'tree syn::ItemConst) {
-        if self.tuning && !item.attrs.iter().any(cited) {
-            self.report(item.ident.span(), "missing tuning source citation");
-        }
+        self.cited(&item.ident);
         visit::visit_item_const(self, item);
     }
     fn visit_trait_item_const(&mut self, item: &'tree syn::TraitItemConst) {
-        if self.tuning && !item.attrs.iter().any(cited) {
-            self.report(item.ident.span(), "missing tuning source citation");
-        }
+        self.cited(&item.ident);
         visit::visit_trait_item_const(self, item);
     }
     fn visit_impl_item_const(&mut self, item: &'tree syn::ImplItemConst) {
-        if self.tuning && !item.attrs.iter().any(cited) {
-            self.report(item.ident.span(), "missing tuning source citation");
-        }
+        self.cited(&item.ident);
         visit::visit_impl_item_const(self, item);
     }
     fn visit_item_fn(&mut self, item: &'tree syn::ItemFn) {
@@ -192,9 +170,14 @@ impl<'tree> Visit<'tree> for Audit {
     }
 }
 
-pub(crate) fn check(source: &str, tuning: bool) -> Result<Vec<String>, syn::Error> {
+/// Lints one file; `tuning` holds, for a `tuning.rs`, the constants the
+/// mapping cites from the game, each of which must be one of its constants.
+pub(crate) fn check(
+    source: &str,
+    tuning: Option<&BTreeSet<String>>,
+) -> Result<Vec<String>, syn::Error> {
     let mut audit = Audit {
-        tuning,
+        tuning: tuning.cloned(),
         ..Audit::default()
     };
     let mut remaining = source;
@@ -226,8 +209,10 @@ pub(crate) fn check(source: &str, tuning: bool) -> Result<Vec<String>, syn::Erro
 
 #[cfg(test)]
 fn verify(good: &str, bad: &str, tuning: bool) -> syn::Result<()> {
-    assert!(check(good, tuning)?.is_empty(), "{good}");
-    assert!(!check(bad, tuning)?.is_empty(), "{bad}");
+    let cited = BTreeSet::from([String::from("SIZE")]);
+    let mapped = tuning.then_some(&cited);
+    assert!(check(good, mapped)?.is_empty(), "{good}");
+    assert!(!check(bad, mapped)?.is_empty(), "{bad}");
     Ok(())
 }
 #[cfg(test)]

@@ -2,10 +2,10 @@ use crate::lint::{check, verify};
 #[test]
 fn tuning() -> syn::Result<()> {
     verify(
-        "/// game/scripts/frame2.js:45\nconst SIZE:usize=2;",
-        "/// Missing source\nconst SIZE:usize=2;",
+        "/// Cited in mapping/.\nconst SIZE:usize=2;",
+        "/// Missing from mapping/.\nconst LIMIT:usize=2;",
         true,
     )?;
-    assert!(check("const SIZE:usize=2;", false)?.is_empty());
+    assert!(check("const LIMIT:usize=2;", None)?.is_empty());
     Ok(())
 }

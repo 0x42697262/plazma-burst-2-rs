@@ -219,3 +219,22 @@ test("an Incomplete section declares the lines of its function that no citation 
   const block = "Text.\n\n# Incomplete\nThe lag display, 150–152, and 16 ms (actions.js:120).\nTranslated: 101–110.\n\n# Quirk\n180.";
   deepStrictEqual(incompleteLines(block, [citation], rows), [{ file: "game/scripts/frame2.js", lines: "150–152" }]);
 });
+
+test("cited ranges keep the game scripts' lines and leave other game files out", async () => {
+  const { citedRanges } = await import("#mapping/mapping");
+  const module = {
+    schema_version: 1,
+    file: "crates/game/src/physics.rs",
+    items: [{
+      item: "math_abs", kind: "fn", flash: [], incomplete: [], notes: [],
+      original: [
+        { description: "`$сTpНО`", file: "game/scripts/frame2.js", lines: "10–12, 20", note: "" },
+        { description: "`$TAHо`", file: "game/_strings.js", lines: "", note: "" },
+      ],
+    }],
+  };
+  deepStrictEqual(citedRanges([module]).map((range) => [range.script, range.start, range.end, range.item]), [
+    ["frame2.js", 10, 12, "math_abs"], ["frame2.js", 20, 20, "math_abs"],
+  ]);
+  deepStrictEqual(citedRanges([module], "apps/"), []);
+});

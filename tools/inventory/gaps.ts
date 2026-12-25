@@ -1,91 +1,29 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { citedRanges, lineRanges, readMapping, type CitedRange, type MappedModule } from "#mapping/mapping";
 
 /**
  * Lists the original lines a translated function skips. A function is
- * checked when its checklist row is translated, or when a Rust doc comment
- * cites it as a whole (`Original: `<name>`, game/scripts/<file>:<lines>`,
- * the description being the name alone). Every line of its range that is
- * not blank and not only braces must be inside some `Original:` citation
- * of the same script, or inside a
- * range that the `# Incomplete` section of a doc comment citing the
- * function by its name declares (a sentence `Translated: …` there lists
- * what is done and is not read). Exits 1 when a line is left, printing each one.
+ * checked when its checklist row is translated, or when a mapped Rust item
+ * cites it as a whole (its citation in `mapping/<build>/` describes it by its
+ * name alone, `` `<name>` ``). Every line of its range that is not blank and
+ * not only braces must be inside some citation of the same script, or among
+ * the lines an item citing the function by its name declares `incomplete`
+ * (the `# Incomplete` section its doc had). Exits 1 when a line is left,
+ * printing each one.
  *
- * A citation is `Original: [<description>, ]game/scripts/<file>:` followed
- * by a list of ranges `N–M` and single lines `N`, separated by commas and
- * `and`, which may continue on the next doc line.
- *
- * `--incomplete` also lists, per function, the lines its `# Incomplete`
- * section declares and no citation covers: what is left to translate.
+ * `--incomplete` also lists, per function, the lines declared incomplete that
+ * no citation covers: what is left to translate.
  *
  * Usage: `node tools/inventory/gaps.ts [--incomplete]`
  */
-const RUST_ROOT = "crates/game/src";
+const RUST_ROOT = "crates/game/src/";
 const CHECKLIST = "checklist/functions.tsv";
 const SCRIPTS = "game/scripts";
-const LIST_ITEM = String.raw`\d+(?:[–-]\d+)?(?=[,.;)]|\s+and\s+\d|\s*$|\s*\n)`;
-const CITATION = new RegExp(
-  String.raw`Original: (?:([^\n]*?),? )?game\/scripts\/([^:\s]+):(\d+(?:[–-]\d+)?(?:(?:,\s*and|,|\s+and)\s+${LIST_ITEM})*)`,
-  "gu",
-);
-const LIST_RANGE = /(\d+)(?:[–-](\d+))?/gu;
 const WHOLE_NAME = /^`([^`]+)`$/u;
 const BRACES_ONLY = /^[{}();,\s]*$/u;
-const LINE_NUMBER = /(?:([A-Za-z0-9_/.]+\.js):)?(\d{2,6})(?:\s*[–-]\s*(\d{2,6}))?/gu;
 
-interface Citation { script: string; start: number; end: number; description: string; block: number }
-
-/** Every cited range of a doc block, one entry per range or single line of each list. */
-export function citations(block: string) {
-  const found: { script: string; start: number; end: number; description: string }[] = [];
-  for (const match of block.matchAll(CITATION)) {
-    const [, description, script, list] = match;
-    for (const range of list.matchAll(LIST_RANGE)) {
-      const [, start, end] = range;
-      found.push({ script, start: Number(start), end: Number(end ?? start), description: (description ?? "").trim() });
-    }
-  }
-  return found;
-}
 interface Row { file: string; start: number; end: number; original: string; translated: string }
-
-function rustFiles(directory: string): string[] {
-  const files: string[] = [];
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    const path = join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...rustFiles(path));
-    if (entry.isFile() && entry.name.endsWith(".rs")) files.push(path);
-  }
-  return files.sort();
-}
-
-/** Doc comment blocks: consecutive `///` or `//!` lines. */
-export function docBlocks(text: string): string[] {
-  const blocks: string[] = [];
-  let current: string[] = [];
-  for (const line of text.split("\n")) {
-    const match = line.match(/^\s*\/\/[/!] ?(.*)$/u);
-    if (match) current.push(match[1]);
-    else if (current.length) {
-      blocks.push(current.join("\n"));
-      current = [];
-    }
-  }
-  if (current.length) blocks.push(current.join("\n"));
-  return blocks;
-}
-
-/** The `# Incomplete` section of a doc block: up to the next heading. */
-export function incompleteSection(block: string) {
-  const start = block.indexOf("# Incomplete");
-  if (start < 0) return "";
-  const rest = block.slice(start + "# Incomplete".length);
-  const next = rest.search(/\n# /u);
-  const section = next < 0 ? rest : rest.slice(0, next);
-  // "Translated: <lines>" lists what is done, not what is left out.
-  return section.replace(/Translated:[\s\S]*?\.(?:\s|$)/gu, "");
-}
 
 function readRows(): Row[] {
   const [header, ...rows] = readFileSync(CHECKLIST, "utf8").trim().split("\n");
@@ -103,16 +41,29 @@ function readRows(): Row[] {
   });
 }
 
-export function findGaps() {
-  const cited: Citation[] = [];
-  const blocks: string[] = [];
-  for (const file of rustFiles(RUST_ROOT)) {
-    for (const block of docBlocks(readFileSync(file, "utf8"))) {
-      const index = blocks.length;
-      blocks.push(block);
-      for (const citation of citations(block)) cited.push({ ...citation, block: index });
+/** Lines declared incomplete for a function, by the items that cite it by its name. */
+function declaredLines(modules: MappedModule[], row: Row) {
+  const declared = new Set<number>();
+  for (const module of modules) {
+    if (!module.file.startsWith(RUST_ROOT)) continue;
+    for (const item of module.items) {
+      const citesRow = item.original.some((citation) => {
+        if (citation.description.match(WHOLE_NAME)?.[1] !== row.original) return false;
+        if (citation.file !== "game/scripts/" + row.file) return false;
+        return lineRanges(citation.lines).some(([start, end]) => end >= row.start && start <= row.end);
+      });
+      if (!citesRow) continue;
+      for (const incomplete of item.incomplete) {
+        if (incomplete.file !== "game/scripts/" + row.file) continue;
+        for (const [start, end] of lineRanges(incomplete.lines)) for (let line = start; line <= end; line++) declared.add(line);
+      }
     }
   }
+  return declared;
+}
+
+export function findGaps(modules: MappedModule[] = readMapping()) {
+  const cited: CitedRange[] = citedRanges(modules, RUST_ROOT);
   const rows = readRows();
   const checked = new Set<Row>();
   for (const row of rows) if (row.translated) checked.add(row);
@@ -136,17 +87,7 @@ export function findGaps() {
     if (!existsSync(path)) continue;
     if (!sources.has(row.file)) sources.set(row.file, readFileSync(path, "utf8").split("\n"));
     const source = sources.get(row.file) ?? [];
-    const declared = new Set<number>();
-    const scriptName = row.file.split("/").pop() ?? row.file;
-    for (const citation of cited) {
-      if (citation.script !== row.file || citation.end < row.start || citation.start > row.end) continue;
-      if (citation.description.match(WHOLE_NAME)?.[1] !== row.original) continue;
-      for (const match of incompleteSection(blocks[citation.block]).matchAll(LINE_NUMBER)) {
-        const [, named, start, end] = match;
-        if (named && !named.endsWith(scriptName)) continue;
-        for (let line = Number(start); line <= Number(end ?? start); line++) declared.add(line);
-      }
-    }
+    const declared = declaredLines(modules, row);
     const set = covered.get(row.file) ?? new Set<number>();
     const lines: number[] = [];
     const untranslated: number[] = [];

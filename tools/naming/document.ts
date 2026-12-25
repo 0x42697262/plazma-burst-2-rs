@@ -1,16 +1,16 @@
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
 import { MAP, compareText, readRows, validateMap, type NameRow } from "#naming/propose";
+import { readMapping } from "#mapping/mapping";
 
 /**
  * Generate `docs/names.md` from `names/map.jsonl`: every obfuscated HTML5
  * identifier with its Rust name, its Flash name and where it lives in Rust.
- * "Where it lives" comes from Rust doc comments of the form
- * `Original: <obfuscated name>, <file>:<start>–<end>`. Needs no game files.
+ * "Where it lives" comes from the mapping (`mapping/<build>/`): each Rust item
+ * whose citation of `game/scripts/` names the identifier, written
+ * `<file>::<item>`. Needs no game files.
  */
 const OUTPUT = "docs/names.md";
-const RUST_ROOTS = ["crates", "apps"];
-const ORIGINAL = /Original: ([^\n]*?)game\/scripts\//gu;
+const RUST_ROOTS = ["crates/", "apps/"];
 const QUOTED = /`([^`]+)`/gu;
 const FIRST_WORD = /^([^\s,]+)/u;
 const SECTIONS: [NameRow["kind"], string][] = [
@@ -19,16 +19,6 @@ const SECTIONS: [NameRow["kind"], string][] = [
   ["property", "Properties"],
 ];
 const NONE = "—";
-
-function rustFiles(directory: string): string[] {
-  const files: string[] = [];
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    const path = join(directory, entry.name);
-    if (entry.isDirectory() && entry.name !== "target") files.push(...rustFiles(path));
-    if (entry.isFile() && entry.name.endsWith(".rs")) files.push(path);
-  }
-  return files;
-}
 
 /** Names a citation refers to: its backticked names, or else its first word. */
 function citedNames(prefix: string) {
@@ -41,21 +31,21 @@ function citedNames(prefix: string) {
 
 function translatedLocations() {
   const locations = new Map<string, string[]>();
-  for (const root of RUST_ROOTS) {
-    for (const file of rustFiles(root).sort(compareText)) {
-      readFileSync(file, "utf8")
-        .split("\n")
-        .forEach((line, index) => {
-          for (const match of line.matchAll(ORIGINAL)) {
-            for (const name of citedNames(match[1])) {
-              const list = locations.get(name) ?? [];
-              list.push(file + ":" + (index + 1));
-              locations.set(name, list);
-            }
-          }
-        });
-    }
-  }
+  const rootOf = (file: string) => RUST_ROOTS.findIndex((root) => file.startsWith(root));
+  const modules = readMapping()
+    .filter((module) => rootOf(module.file) >= 0)
+    .sort((left, right) => rootOf(left.file) - rootOf(right.file) || compareText(left.file, right.file));
+  for (const module of modules)
+    for (const item of module.items)
+      for (const citation of item.original) {
+        if (!citation.file.startsWith("game/scripts/")) continue;
+        for (const name of citedNames(citation.description)) {
+          const list = locations.get(name) ?? [];
+          const place = module.file + "::" + item.item;
+          if (!list.includes(place)) list.push(place);
+          locations.set(name, list);
+        }
+      }
   return locations;
 }
 
@@ -80,7 +70,7 @@ export function document() {
     "",
     "Each obfuscated identifier of `game/scripts/frame2.js` and the Rust name it gets. The Flash",
     "name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks HTML5-only code.",
-    "\"In Rust\" lists doc comments that cite the identifier as `Original:`.",
+    "\"In Rust\" lists the Rust items `mapping/` maps to the identifier, as `<file>::<item>`.",
     "",
     rows.length + " identifiers.",
   ];
