@@ -627,6 +627,8 @@ fn run_action(
         }
         480 | 481 => region_moves::move_by_variable(game, targets, case),
         484 => characters::store_gun_in_hand(game, targets),
+        347 => models::set_character_by_variables(game, targets),
+        159 | 160 => variables::set_user_says(game, action, case),
         479 => {
             settings::set_fall_impact_height(game, targets);
             Ok(())

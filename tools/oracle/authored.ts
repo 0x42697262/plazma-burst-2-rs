@@ -96,6 +96,8 @@ export const maps = [
   "stretches",
   "views",
   "nudges",
+  "recast",
+  "chat",
 ];
 
 /**

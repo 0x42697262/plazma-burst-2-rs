@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$ТсерО",
+  "rust": "user_says_text",
+  "flash": "user_says_text",
+  "script_line": 10475,
+  "flash_line": 12233,
+  "source": "manual",
+  "evidence": "frame2.js:10476-10483 function $AH01cр(a,str){if(user_says_trigger>=0){$p0Аос=a;$ТсерО=str;exec_trigger(user_says_trigger)}} matches MainTimeline.as:12228-12235 UserSays(param1,param2): this.user_says_id = param1; this.user_says_text = param2; this.EXEC_TRIGGER(this.user_says_trigger)"
+}

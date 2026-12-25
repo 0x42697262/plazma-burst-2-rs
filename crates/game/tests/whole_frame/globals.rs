@@ -470,6 +470,8 @@ fn scalar_slots<'game>(
         "def_login" => vec![Slot::Text(&mut state.def_login)],
         "$1еT1Н" => vec![Slot::Text(&mut state.main_timeline.load_input.nickname)],
         "mp_room_name" => vec![Slot::Text(&mut state.mp_room_name)],
+        "user_says_id" => vec![Slot::Plain(&mut state.user_says_id)],
+        "user_says_text" => vec![Slot::Plain(&mut state.user_says_text)],
         "mp_map_name" => vec![Slot::Text(&mut state.mp_map_name)],
         "main_debug_mode" => vec![Slot::Flag(&mut state.main_debug_mode)],
         "vs_salt" => vec![Slot::Number(&mut state.vs_salt)],

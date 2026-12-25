@@ -197,6 +197,8 @@ which reads every own key of the level's variables (physics-scope.ts
 | stretches | entry, 10 ticks | As models, with `#region*1`, a `hakase` decoration `#decor*1` (an `on_move`) and a `stone` `#decor*2`; trigger 1 calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Cases 466 and 467 scale the decorations by variables (`2.5`, `abc`), the global `mcc` taking each; 375 and 376 set and read stability by variables; 541 sets the jump scale of the character a variable names; 148 stores the room name (`""`); 291 and 292 turn `FREEZE_OFFSCREEN_ENTITIES` off and on; 396 moves the region to the view's corner; then 466 on decoration 9, 375 on `abc` and 396 on region 9, which throw |
 | views | entry, 10 ticks | As models, with `#region*1` around both characters, `#region*2` away from them, a lamp with a flare, a `hakase` decoration and a `stone` turned 30°; trigger 1 calls triggers 2 to 8 one a tick (timer `maxcalls` 8) | Case 145 counts the characters in each region (2 and 0); 343 puts the decorations at the view's middle and four corners and ignores 7; 344 stores the stone's rotation (30) and, after 252 turned the `hakase` by the text `4x5`, that text; 379 tints the flare with `#v_col` (the variable written in), skips `abc` and flare 5; then 145 on region 9, 343 and 344 on decoration 9, which throw |
 | nudges | entry, 8 ticks | Corridor, the player with `gun_pistol` at its feet, an enemy of team 1, `#region*1`; trigger 1 calls triggers 2 to 6 one a tick (timer `maxcalls` 6) | Cases 480 and 481 move the region by a variable (`50`, `abc`), 479 sets `fall_impact_height`; 495, 497 and 484 store the enemy's fire input as 1 or 0, its vertical input and the player's gun in hand (variable `0`); then 480 on region 9, 484 on character 9 and 497 by a variable that does not exist, which throw |
+| recast | entry, 8 ticks | As models; trigger 1 calls triggers 2 to 6 one a tick (timer `maxcalls` 6) | Case 347 makes the enemy character 3, then 4 (`4.7`), and the player 3, each with its palette, part models, properties and spawn; then on character 9, which throws at its palette, and by a variable that does not exist, whose NaN model throws in the spawn's part frame logic |
+| chat | entry, 4 ticks | Corridor, the player; trigger 1 calls trigger 2 on the second tick (timer `maxcalls` 3) | Cases 159 and 160 store `user_says_id` and `user_says_text`, `undefined` with no chat line |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -259,7 +261,8 @@ the camera map into `target/custom-trigger56` and with the whole scope into
 `target/frame-whole-camera`, the assorted map into `target/custom-trigger57`, the fighters map into
 `target/custom-trigger58`, the levels map into `target/custom-trigger59`, the revivals map into
 `target/custom-trigger60`, the stretches map into `target/custom-trigger61`, the views map into
-`target/custom-trigger62`, the nudges map into `target/custom-trigger63`. Where a computed
+`target/custom-trigger62`, the nudges map into `target/custom-trigger63`, the recast map into
+`target/custom-trigger64`, the chat map into `target/custom-trigger65`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

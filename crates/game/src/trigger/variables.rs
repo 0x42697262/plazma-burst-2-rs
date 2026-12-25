@@ -781,6 +781,25 @@ pub(crate) fn set_room_name(game: &mut Game, action: Action) -> Result<(), Stop>
     set_first(game, action, VariableValue::Text(name), 2568)
 }
 
+/// Cases 159 and 160: variable A takes who said the line that ran the
+/// chat trigger, `user_says_id` (159), or the line, `user_says_text`
+/// (160), as they are.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2632–2637
+pub(crate) fn set_user_says(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+    let (value, line) = if case == USER_SAYS_ID_CASE {
+        (game.state.user_says_id.clone(), 2633)
+    } else {
+        (game.state.user_says_text.clone(), 2636)
+    };
+    set_first(game, action, value, line)
+}
+
+/// The case that stores who said the line; 160 stores the line.
+///
+/// Original: case label of `$pАTIТ`, game/scripts/actions.js:2632–2632
+const USER_SAYS_ID_CASE: u32 = 159;
+
 /// Case 294: variable A takes the variable that variable B names.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3854–3858

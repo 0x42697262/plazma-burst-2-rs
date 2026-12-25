@@ -17,6 +17,12 @@ use pb2_js_number::js_floor;
 /// Original: `$соТО`, game/_strings.js
 const NO_COLOR: &str = "-";
 
+/// The palette text case 347 gives every entry, `$ApоM`, the same `-` as
+/// [`NO_COLOR`] under another name.
+///
+/// Original: `$ApоM`, game/_strings.js
+const DASH_COLOR: &str = "-";
+
 /// The entries of `palette` an action sets, `palette[0]` to `palette[3]`.
 ///
 /// Original: literal in `$pАTIТ`, game/scripts/actions.js:1528–1528
@@ -113,6 +119,49 @@ pub(crate) fn set_character(game: &mut Game, action: Action) -> Result<(), Stop>
     spawn(game, &first, 1551)?;
     character_mut(game, &first, 1553)?.wep_pause = wep_pause;
     Ok(())
+}
+
+/// Case 347: the character variable A names, floored (`$НpНoс`), becomes
+/// character number `Math.floor` of variable B, as case 58 makes one
+/// (palette cleared, every part the number, shown, its properties set
+/// again and spawned at once), without keeping the pause before its next
+/// shot. The character goes into `mc`, the runner's `var` local; a
+/// character that does not exist throws at its palette. A and B are the
+/// values the runner read before the `switch`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4349–4369
+pub(crate) fn set_character_by_variables(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let arrays = &game.state.level_variables.arrays;
+    let index =
+        js_floor(crate::trigger::variables::variable_of(game, first, 4350)?.to_number(arrays));
+    let at = crate::atom::slot(index)
+        .filter(|at| game.world.mens.get(*at).is_some())
+        .ok_or(Stop::Thrown(4351))?;
+    let record = game
+        .level
+        .characters
+        .get_mut(at)
+        .ok_or(Stop::Untranslated(4351))?;
+    for entry in (0..PALETTE_ENTRIES).rev() {
+        *record
+            .palette
+            .get_mut(entry)
+            .ok_or(Stop::Untranslated(4351))? = String::from(DASH_COLOR);
+    }
+    let arrays = &game.state.level_variables.arrays;
+    let model =
+        js_floor(crate::trigger::variables::variable_of(game, second, 4352)?.to_number(arrays));
+    let character = game.world.mens.get_mut(at).ok_or(Stop::Thrown(4352))?;
+    set_character_value(character, CharacterValue::number(model));
+    character.models = PartModels::all(&character_value(character));
+    character.alpha = 1.0;
+    update_char_props(game, at, 4367)?;
+    crate::spawn::spawn_player_immediately(game.state, game.world, game.events, index)
+        .ok_or(Stop::Untranslated(4368))
 }
 
 /// `triggers[a].actions_target_a[$рМHо]=Math.floor(...)`, then the value.

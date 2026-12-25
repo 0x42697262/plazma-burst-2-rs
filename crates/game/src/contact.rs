@@ -2244,6 +2244,15 @@ pub struct State {
     pub def_login: String,
     /// The multiplayer room's name, `MP_room_name` (`$I0Iср`).
     pub mp_room_name: String,
+    /// `user_says_id` (`$p0Аос`): who said the line that ran the chat
+    /// trigger; `undefined` where it is declared (frame2.js:10474), set
+    /// only by `$AH01cр` (10476–10483), which the chat calls and this
+    /// crate does not translate.
+    pub user_says_id: crate::level_variables::VariableValue,
+    /// `user_says_text` (`$ТсерО`): the line that ran the chat trigger;
+    /// `undefined` where it is declared (frame2.js:10475), set only by
+    /// `$AH01cр` (10481).
+    pub user_says_text: crate::level_variables::VariableValue,
     /// The multiplayer map's name, `MP_map_name` (`$OМMО`).
     pub mp_map_name: String,
     /// The debug switch of the menus, `$lIТI11` (game/scripts/main.js:6,
