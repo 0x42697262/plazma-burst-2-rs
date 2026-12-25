@@ -239,6 +239,23 @@ pub(crate) fn exp_task(events: &mut Events, _task: f64) {
     events.debug_trace(EXP_TASKS_DISABLED);
 }
 
+/// The experience task of a level done, `$рНоlep`.
+///
+/// Original: `$рНоlep`, game/scripts/frame2.js:43791–43791
+const LEVEL_DONE_TASK: f64 = 4.0;
+
+/// `exp_level_done` (`$сАсlО`): experience for the level is taken once,
+/// `can_get_exp_for_level` set to false and [`exp_task`] called.
+///
+/// Original: `$сАсlО`, game/scripts/frame2.js:44451–44458
+/// Flash: `ExpLevelDone`, `flash/pb2_re34_fla/MainTimeline.as:39244`
+pub(crate) fn exp_level_done(state: &mut State, events: &mut Events) {
+    if state.main_timeline.level_start.can_get_exp_for_level {
+        state.main_timeline.level_start.can_get_exp_for_level = false;
+        exp_task(events, LEVEL_DONE_TASK);
+    }
+}
+
 /// Scale one element of an atom or constraint array; `None` where the
 /// original would write a property that is not an element.
 fn scale(list: &mut [f64], key: impl ElementKey, factor: f64) -> Option<()> {

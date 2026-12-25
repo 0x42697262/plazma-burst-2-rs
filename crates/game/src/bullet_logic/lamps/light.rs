@@ -96,10 +96,16 @@ pub(crate) fn shot_light(
     Some(())
 }
 
+/// A lamp's power once `$О1ОOA` switches it off.
+///
+/// Original: literal in `$О1ОOA`, game/scripts/frame2.js:10234–10234
+const LAMP_OFF_POWER: f64 = 0.0;
+
 /// `$О1ОOA(lamp)`: the lamp's power drops to 0, each flare at the lamp
 /// hides and shrinks to nothing (the loop variable is the global
 /// `a_int`), and the light map is redrawn outside multiplayer or in a
-/// team match. `None` where the original throws: a missing flare.
+/// team match. `None` where the original throws, a missing flare, and
+/// where the power cannot be kept ([`set_lamp_power`]).
 ///
 /// Original: `$О1ОOA`, game/scripts/frame2.js:10232–10248
 #[expect(
@@ -108,14 +114,14 @@ pub(crate) fn shot_light(
     clippy::nonminimal_bool,
     reason = "Keep the original exact comparisons, nested tests and conditions"
 )]
-fn turn_off_lamp(
+pub(crate) fn turn_off_lamp(
     state: &mut State,
     world: &mut World,
     events: &mut Events,
     lamp: f64,
     clock: &dyn Fn() -> f64,
 ) -> Option<()> {
-    *state.lamps_power2.get_mut(slot(lamp)?)? = 0.0;
+    set_lamp_power(state, lamp, LAMP_OFF_POWER)?;
     state.a_int = 0.0;
     while state.a_int < world.flares.flarestotal {
         let flare = world.flares.flare.get(slot(state.a_int)?)?;
@@ -123,6 +129,62 @@ fn turn_off_lamp(
             if flare.position_vertical == number_at(&state.lamps_y, lamp) {
                 world.flares.flare.get_mut(slot(state.a_int)?)?.visible = false;
                 events.push(Event::Bullet(BulletEvent::HideFlare(state.a_int)));
+            }
+        }
+        state.a_int += 1.0;
+    }
+    if !state.mp_mode || (state.mp_mode && state.game_mode == TEAM_MODE) {
+        update_lightmap(state, events, clock);
+    }
+    Some(())
+}
+
+/// `lamps_power2[lamp]=power`: the element past the last one is added;
+/// `None` for an index that is no array index or further out, which
+/// would add a property or holes.
+fn set_lamp_power(state: &mut State, lamp: f64, power: f64) -> Option<()> {
+    let at = slot(lamp)?;
+    if at == state.lamps_power2.len() {
+        state.lamps_power2.push(power);
+        return Some(());
+    }
+    *state.lamps_power2.get_mut(at)? = power;
+    Some(())
+}
+
+/// A lamp's power once `$TTОpс` switches it on.
+///
+/// Original: literal in `$TTОpс`, game/scripts/frame2.js:10251–10251
+const LAMP_ON_POWER: f64 = 1.0;
+
+/// `$TTОpс(lamp)`: the lamp's power goes back to 1, each flare at the
+/// lamp grows back to its size (`scaleX` written twice, as `$О1ОOA`
+/// does; `visible` stays as a break left it; the loop variable is the
+/// global `a_int`), and the light map is redrawn outside multiplayer or
+/// in a team match. `None` where the original throws, a missing flare,
+/// and where the power cannot be kept ([`set_lamp_power`]).
+///
+/// Original: `$TTОpс`, game/scripts/frame2.js:10249–10264
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    clippy::nonminimal_bool,
+    reason = "Keep the original exact comparisons, nested tests and conditions"
+)]
+pub(crate) fn turn_on_lamp(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    lamp: f64,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
+    set_lamp_power(state, lamp, LAMP_ON_POWER)?;
+    state.a_int = 0.0;
+    while state.a_int < world.flares.flarestotal {
+        let flare = world.flares.flare.get(slot(state.a_int)?)?;
+        if flare.position_horizontal == number_at(&state.lamps_x, lamp) {
+            if flare.position_vertical == number_at(&state.lamps_y, lamp) {
+                events.push(Event::Bullet(BulletEvent::ShowFlare(state.a_int)));
             }
         }
         state.a_int += 1.0;
@@ -151,6 +213,7 @@ pub(crate) fn update_lightmap(state: &mut State, events: &mut Events, clock: &dy
     let is_forced = false;
     if is_forced || state.optimalupd {
         if state.hq {
+            state.lightmap_cache = false;
             let started = clock();
             state.i4 = 0.0;
             while state.i4 < state.lampstotal {

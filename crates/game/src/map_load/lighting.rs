@@ -45,9 +45,6 @@ pub struct Lighting {
     /// `$lорМ1` holds a bitmap: the light map with only the shadows, the
     /// base each update starts from.
     pub light_base: bool,
-    /// `$ее1оАТ` holds a bitmap: the finished light map kept for the map
-    /// text in [`Lighting::lightmap_cache_key`].
-    pub lightmap_cache: bool,
     /// `$01clp1`: the map text the cached light map belongs to; `None`
     /// for `null`.
     pub lightmap_cache_key: Option<String>,

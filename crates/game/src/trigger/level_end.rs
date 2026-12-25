@@ -333,3 +333,15 @@ pub(crate) fn beat_game(game: &mut Game) -> Result<(), Stop> {
     }
     Ok(())
 }
+
+/// Case 286: where the local player started the trigger
+/// (`trigger_player_initiator===mp_myid`), the level is done for
+/// experience ([`crate::limb_break::exp_level_done`]).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3794–3800
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+pub(crate) fn level_done_by_starter(game: &mut Game) {
+    if game.state.trigger_player_initiator == game.state.mp_myid {
+        crate::limb_break::exp_level_done(game.state, game.events);
+    }
+}

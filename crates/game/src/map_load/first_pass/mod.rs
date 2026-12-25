@@ -394,7 +394,16 @@ fn add_water(
 ) -> Result<(), LoadError> {
     let index = state.watertotal;
     let clip = slot(index).ok_or(LoadError::Unrepresentable(11098))?;
-    level.water_clips = level.water_clips.max(clip + 1);
+    if clip > level.water_clips.len() {
+        return Err(LoadError::Unrepresentable(11098));
+    }
+    put(
+        &mut level.water_clips,
+        clip,
+        crate::map_load::level::WaterClipState::default(),
+        crate::map_load::level::WaterClipState::default(),
+    )
+    .ok_or(LoadError::Unrepresentable(11098))?;
     if attributes.names_parent("attach") {
         level.attachments.push(Attachment {
             parent: attributes.get("attach"),

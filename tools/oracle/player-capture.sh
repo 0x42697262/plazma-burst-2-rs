@@ -118,6 +118,13 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         chat) scene_run chat chat entry 4 ;;
         plain_rebuild) scene_run plain_rebuild plain_rebuild throw 12 ;;
         starters) scene_run starters starters entry 6 ;;
+        lamps) scene_run lamps lamps entry 7 ;;
+        filters) scene_run filters filters entry 8 ;;
+        voices) scene_run voices voices entry 6 ;;
+        waters) scene_run waters waters entry 6 ;;
+        skills) scene_run skills skills entry 7 ;;
+        hands) scene_run hands hands entry 6 ;;
+        speakers) scene_run speakers speakers entry 4 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

@@ -18,6 +18,7 @@ mod decors;
 pub(crate) mod display;
 pub(crate) mod doors;
 pub(crate) mod effects;
+mod filters;
 mod flakes;
 mod flares;
 mod globals;
@@ -33,6 +34,7 @@ pub(crate) mod subjects;
 mod triggers;
 mod values;
 mod variables;
+mod water_clips;
 
 use pb2_game::atom::World;
 use pb2_game::contact::{Events, State};
@@ -89,6 +91,15 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
         if FRAME_LOCALS.contains(&key.as_str()) {
             continue;
         }
+        if key == filters::COLOR_FILTER || key == filters::ALIAS {
+            continue;
+        }
+        if key == water_clips::WATER_CLIPS {
+            if let Err(error) = water_clips::load(game, value) {
+                errors.push(format!("global {key}: {error}"));
+            }
+            continue;
+        }
         if array_keys::is_undefined_key(key) {
             match array_keys::load(game, key, value) {
                 Ok(true) => {}
@@ -106,6 +117,7 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
     if !errors.is_empty() {
         return Err(errors.join("\n    ").into());
     }
+    filters::load(game, input)?;
     crate::whole_frame::objects::settle_gun_owners(&mut game.world);
     crate::whole_frame::screens::settle_frame_change(&mut game.state);
     game.state.sound_mix.stranded_callback =
@@ -140,6 +152,10 @@ pub(crate) fn dump(
         if FRAME_LOCALS.contains(&key.as_str()) {
             continue;
         }
+        if key == water_clips::WATER_CLIPS {
+            actual.insert(key.clone(), water_clips::dump(game, before)?);
+            continue;
+        }
         let after = expected.get(key).unwrap_or(before);
         let dumped = globals::dump_global(game, key, before, after, events)
             .map_err(|error| format!("global {key}: {error}"))?;
@@ -153,6 +169,7 @@ pub(crate) fn dump(
     read_nan_key(&mut actual);
     read_undefined_key(game, &mut actual);
     array_keys::dump(game, &mut actual);
+    filters::dump(game, expected, &mut actual);
     Ok(actual)
 }
 

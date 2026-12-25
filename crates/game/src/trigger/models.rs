@@ -580,3 +580,37 @@ pub(crate) fn set_stability(
     character_mut(game, first, 4554)?.stability = stability;
     Ok(())
 }
+
+/// Case 537: the runner's local A becomes `Math.floor` of variable A, the
+/// local B `String(B)`, `mc` (the runner's `var` local) character A, whose
+/// voice becomes `voices[B]`, with no `hasOwnProperty` test (case 272 has
+/// one). A character that does not exist throws at the write.
+///
+/// # Incomplete
+/// A key `voices` does not own (frame2.js:4183–4363) gives `undefined`, or
+/// a method of `Object.prototype`, which a character's voice cannot hold
+/// here: it stops.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:6072–6077
+pub(crate) fn set_voice_by_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let arrays = &game.state.level_variables.arrays;
+    let index =
+        js_floor(crate::trigger::variables::variable_of(game, first, 6073)?.to_number(arrays));
+    let key = second.to_text().ok_or(Stop::Untranslated(6074))?;
+    let at = crate::atom::slot(index)
+        .filter(|at| game.world.mens.get(*at).is_some())
+        .ok_or(Stop::Thrown(6076))?;
+    let entry = crate::map_load::voices::voice(&key).ok_or(Stop::Untranslated(6076))?;
+    let player = game.world.mens.get_mut(at).ok_or(Stop::Thrown(6076))?;
+    let record = game
+        .level
+        .characters
+        .get_mut(at)
+        .ok_or(Stop::Untranslated(6076))?;
+    crate::map_load::voices::assign_voice(player, record, entry.name)
+        .ok_or(Stop::Untranslated(6076))
+}

@@ -950,3 +950,95 @@ pub(crate) fn set_health_of(game: &mut Game, action: Action) -> Result<(), Stop>
         .hea;
     set_first(game, action, VariableValue::Number(health), 2408)
 }
+
+/// What `$HрТМc[user_says_id]||mens[user_says_id]` gives cases 157 and
+/// 158.
+enum Speaker {
+    /// Neither holds one: `undefined`.
+    Nobody,
+    /// The stand-in of a multiplayer slot (frame2.js:8239–8257), which has
+    /// no login or name.
+    StandIn,
+    /// The character at this slot.
+    Character(usize),
+}
+
+/// `$HрТМc[user_says_id]||mens[user_says_id]`. A `user_says_id` that is
+/// a text or an array, which only a chat line of a match gives, stops at
+/// `line`.
+fn speaker(game: &Game, line: u32) -> Result<Speaker, Stop> {
+    let at = match &game.state.user_says_id {
+        VariableValue::Undefined => None,
+        VariableValue::Number(number) => crate::atom::slot(*number),
+        VariableValue::Text(_) | VariableValue::Array(_) => {
+            return Err(Stop::Untranslated(line));
+        }
+    };
+    let Some(at) = at else {
+        return Ok(Speaker::Nobody);
+    };
+    let placeholders = &game.state.main_timeline.level_start.placeholder_players;
+    if placeholders.get(at).copied().unwrap_or(false) {
+        return Ok(Speaker::StandIn);
+    }
+    if game.world.mens.get(at).is_some() {
+        return Ok(Speaker::Character(at));
+    }
+    Ok(Speaker::Nobody)
+}
+
+/// What case 157 stores where nobody said the line, `$оТTp`.
+///
+/// Original: `$оТTp`, game/_strings.js
+const NOBODY_LOGIN: &str = ".nobody";
+
+/// What case 158 stores where nobody said the line, `$Мelе`.
+///
+/// Original: `$Мelе`, game/_strings.js
+const NOBODY_NAME: &str = "Empty";
+
+/// The case that stores the speaker's login; 158 stores its name.
+///
+/// Original: case label of `$pАTIТ`, game/scripts/actions.js:2618–2618
+const SPEAKER_LOGIN_CASE: u32 = 157;
+
+/// Cases 157 and 158: variable A takes the login `login_name` (157) or
+/// the name `nick` (158) of who said the line that ran the chat trigger,
+/// `user_says_id`: the stand-in of its slot, which has neither
+/// (`undefined`), or the character; with neither, `.nobody` (157) or
+/// `Empty` (158). `player` is a `let` local of the case.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2618–2631
+pub(crate) fn set_speaker_name(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+    let is_login = case == SPEAKER_LOGIN_CASE;
+    let line = if is_login {
+        2622
+    } else {
+        2629
+    };
+    let value = match speaker(game, line)? {
+        Speaker::Nobody => {
+            let text = if is_login {
+                NOBODY_LOGIN
+            } else {
+                NOBODY_NAME
+            };
+            VariableValue::Text(String::from(text))
+        }
+        Speaker::StandIn => VariableValue::Undefined,
+        Speaker::Character(at) => {
+            let record = game
+                .level
+                .characters
+                .get(at)
+                .ok_or(Stop::Untranslated(line))?;
+            let text = if is_login {
+                record.login_name.clone()
+            } else {
+                record.nickname.clone()
+            };
+            VariableValue::Text(text)
+        }
+    };
+    set_first(game, action, value, line)
+}

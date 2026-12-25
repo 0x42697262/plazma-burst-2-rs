@@ -88,7 +88,8 @@ pub(crate) fn apply_display(
             Event::RemoveGunClip(gun) => mark_removed(actual, "guns", gun),
             Event::VehicleNameColor(vehicle, color) => color_vehicle_name(actual, vehicle, color),
             Event::HideProjectileClip(bullet) => set_projectile_alpha(actual, bullet, 0.0),
-            Event::Bullet(BulletEvent::HideFlare(flare)) => hide_flare(actual, flare),
+            Event::Bullet(BulletEvent::HideFlare(flare)) => scale_flare(actual, flare, 0.0),
+            Event::Bullet(BulletEvent::ShowFlare(flare)) => scale_flare(actual, flare, 1.0),
             Event::PlaceCapsuleCaps(vehicle, ref caps) => place_caps(actual, vehicle, caps),
             Event::UpdateWeps => take_expected(actual, expected, WEAPON_BAR),
             Event::UpdateVehicleHealthBar(vehicle, health, most, gspeed) => {
@@ -394,15 +395,16 @@ fn place_caps(actual: &mut Value, vehicle: f64, caps: &[[f64; 3]; 4]) {
     }
 }
 
-/// `flare[i].scaleX=0` (frame2.js:10241): a broken lamp's flare.
-fn hide_flare(actual: &mut Value, flare: f64) {
+/// `flare[i].scaleX=scale`: 0 for a broken lamp's flare (frame2.js:10241),
+/// 1 for one a trigger switched on (10257).
+fn scale_flare(actual: &mut Value, flare: f64, scale: f64) {
     let fields = pb2_game::atom::slot(flare)
         .and_then(|position| actual.get_mut("flare")?.get_mut(position))
         .and_then(Value::as_object_mut);
     if let Some(fields) = fields
         && fields.contains_key("scale_x")
     {
-        fields.insert("scale_x".to_owned(), hex(0.0));
+        fields.insert("scale_x".to_owned(), hex(scale));
     }
 }
 

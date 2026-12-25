@@ -28,6 +28,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 pub mod events;
+pub mod filters;
 
 mod case_lines;
 mod character_hits;
@@ -39,6 +40,7 @@ mod doors;
 mod gun_moves;
 mod guns;
 mod key_binds;
+mod lamps;
 mod level_end;
 mod messages;
 mod models;
@@ -58,6 +60,7 @@ mod var_sync;
 mod variable_arrays;
 mod variable_values;
 mod variables;
+mod water_moves;
 
 pub(crate) use crate::trigger::messages::dialog_say;
 pub use crate::trigger::translated::{case_first_line, is_case_translated};
@@ -444,7 +447,11 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// and 238 (the guns' module); 88 and 89 (the models' module); 69, 237,
 /// 444 and 486 (the guns' module); 252 (the decorations' looks); 314 and
 /// 315 (the variable values' module); 245 and 246 (the settings'
-/// module); 507 (the characters' module); 8, 17, the conversions alone.
+/// module); 507 (the characters' module); 403 ([`crate::trigger::filters`]);
+/// 54 and 55 ([`crate::trigger::lamps`]); 392
+/// ([`crate::trigger::water_moves`]); 537 (the models' module); 174 (the
+/// settings' module); 286 (the level end's module); 312 (the characters'
+/// module); 157 and 158 (the variables' module); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
 /// two targets as they were before the `switch` (actions.js:126–127),
@@ -629,6 +636,17 @@ fn run_action(
         484 => characters::store_gun_in_hand(game, targets),
         347 => models::set_character_by_variables(game, targets),
         159 | 160 => variables::set_user_says(game, action, case),
+        403 => filters::set_gun_filter(game, targets),
+        537 => models::set_voice_by_variable(game, targets),
+        54 | 55 => lamps::switch_lamp(game, action, case),
+        392 => water_moves::move_to_region(game, targets),
+        312 => characters::set_weapon_in_hand(game, action),
+        174 => settings::set_bot_skill(game, action),
+        157 | 158 => variables::set_speaker_name(game, action, case),
+        286 => {
+            level_end::level_done_by_starter(game);
+            Ok(())
+        }
         479 => {
             settings::set_fall_impact_height(game, targets);
             Ok(())

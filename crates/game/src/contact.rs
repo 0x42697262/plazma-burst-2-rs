@@ -2253,6 +2253,15 @@ pub struct State {
     /// `undefined` where it is declared (frame2.js:10475), set only by
     /// `$AH01cр` (10481).
     pub user_says_text: crate::level_variables::VariableValue,
+    /// `$ее1оАТ` holds a bitmap: the finished light map kept for the map
+    /// text in [`crate::map_load::lighting::Lighting::lightmap_cache_key`]
+    /// (frame2.js:10196–10200), which a redraw that does not use it lets go
+    /// (10164).
+    pub lightmap_cache: bool,
+    /// `color_filter` (`$lI1ol`), the implicit global the color filter
+    /// cases make (actions.js:4573, 4704, 4796): `undefined` (`None`) until
+    /// one runs.
+    pub color_filter: Option<crate::trigger::filters::ColorFilter>,
     /// The multiplayer map's name, `MP_map_name` (`$OМMО`).
     pub mp_map_name: String,
     /// The debug switch of the menus, `$lIТI11` (game/scripts/main.js:6,

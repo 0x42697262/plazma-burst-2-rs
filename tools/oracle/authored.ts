@@ -100,6 +100,13 @@ export const maps = [
   "chat",
   "plain_rebuild",
   "starters",
+  "lamps",
+  "filters",
+  "voices",
+  "waters",
+  "skills",
+  "hands",
+  "speakers",
 ];
 
 /**

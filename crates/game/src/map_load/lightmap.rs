@@ -136,7 +136,7 @@ pub(crate) fn update_lightmap(
     }
     let lighting = &level.lighting;
     let is_cached = cache_key == lighting.lightmap_cache_key.as_ref()
-        && lighting.lightmap_cache
+        && state.lightmap_cache
         && cache_key.is_some_and(|key| !key.is_empty());
     let mut started = f64::NAN;
     if is_cached {
@@ -145,7 +145,7 @@ pub(crate) fn update_lightmap(
         }
         events.push(MapEvent::Light(LightEvent::LightMapRestored));
     } else {
-        level.lighting.lightmap_cache = false;
+        state.lightmap_cache = false;
         started = date_now();
         if !level.lighting.light_base {
             return Err(LoadError::Thrown(10168));
@@ -162,7 +162,7 @@ pub(crate) fn update_lightmap(
         shadow.updated = true;
         shadow.smoothing = true;
         if let Some(key) = cache_key {
-            level.lighting.lightmap_cache = true;
+            state.lightmap_cache = true;
             level.lighting.lightmap_cache_key = Some(key.clone());
             events.push(MapEvent::Light(LightEvent::LightMapCached));
         }

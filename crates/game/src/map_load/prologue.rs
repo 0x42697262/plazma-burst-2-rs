@@ -46,7 +46,7 @@ pub(crate) fn open_protected_arrays(level: &mut Level) {
 pub(crate) fn begin(state: &mut State, level: &mut Level) {
     open_protected_arrays(level);
     level.quicksave_flag = true;
-    level.water_clips = 0;
+    level.water_clips.clear();
     level.trigger_pair = Vec::from([-1.0, -1.0]);
     level.trigger_flag = true;
     state.fall_impact_height = 1.0;

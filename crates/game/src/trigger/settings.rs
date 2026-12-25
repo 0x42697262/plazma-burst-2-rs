@@ -383,3 +383,46 @@ pub(crate) fn set_fall_impact_height(
 ) {
     game.state.fall_impact_height = targets.0.parse_float();
 }
+
+/// The highest skill of easy bots; up to [`NORMAL_SKILL`] bots are
+/// neither easy nor professional, above it professional.
+///
+/// Original: literal in `$HlОНА`, game/scripts/frame2.js:14854–14854
+const EASY_SKILL: f64 = 1.0;
+
+/// The highest skill of bots that are neither easy nor professional.
+///
+/// Original: literal in `$HlОНА`, game/scripts/frame2.js:14860–14860
+const NORMAL_SKILL: f64 = 2.0;
+
+/// `set_ai_difficulty(skill)`: `EASY_MODE` and `PRO_BOTS` by the skill,
+/// 1 or less easy, 2 or less normal, above professional; NaN, which
+/// compares as neither, professional.
+///
+/// Original: `$HlОНА`, game/scripts/frame2.js:14852–14869
+/// Flash: `SetAIDifficulty`, `flash/pb2_re34_fla/MainTimeline.as:15478`
+fn set_ai_difficulty(state: &mut crate::contact::State, skill: f64) {
+    if skill <= EASY_SKILL {
+        state.easy_mode = true;
+        state.pro_bots = false;
+    } else if skill <= NORMAL_SKILL {
+        state.easy_mode = false;
+        state.pro_bots = false;
+    } else {
+        state.easy_mode = false;
+        state.pro_bots = true;
+    }
+}
+
+/// Case 174: the bots' skill becomes `$eАеА0(A)`, the runner's `var`
+/// local `diff` ([`set_ai_difficulty`]); A is converted and not written
+/// back.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2815–2818
+pub(crate) fn set_bot_skill(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let diff = read(game.level, action, Side::First, 2816)?
+        .parse_integer()
+        .to_number();
+    set_ai_difficulty(game.state, diff);
+    Ok(())
+}

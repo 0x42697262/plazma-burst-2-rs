@@ -177,7 +177,28 @@ function wholeSample(group, graph) {
   const aliases = variableAliases(group, graph);
   if (aliases) globals.level_variable_aliases = aliases;
   Object.assign(globals, undefinedProperties(group, graph));
+  const filterAlias = colorFilterAlias(group, graph);
+  if (filterAlias !== undefined) globals.color_filter_alias = filterAlias;
   return {globals, args: graph.args.map(value => decodeHoles(graph, value))};
+}
+
+// The first level variable in text order that holds the array the color
+// filter's matrix is (new ColorMatrixFilter(level_variables[B]),
+// actions.js:4704): decoding copies both, which drops that identity.
+function colorFilterAlias(group, graph) {
+  const globalOf = name => {
+    const slot = group.globals.findIndex(key => (names.get(key) ?? key) === name);
+    return slot < 0 ? undefined : graph.globals[slot];
+  };
+  const isRef = value => Array.isArray(value) && value[0] === "ref";
+  const filter = globalOf("color_filter");
+  const variables = globalOf("level_variables");
+  if (!isRef(filter) || !isRef(variables)) return undefined;
+  const matrix = graph.objects[filter[1]].fields.find(([key]) => key === "matrix")?.[1];
+  if (!isRef(matrix)) return undefined;
+  return graph.objects[variables[1]].fields
+    .filter(([, child]) => isRef(child) && child[1] === matrix[1])
+    .map(([name]) => name).sort()[0];
 }
 
 // An array global's own property "undefined", which JSON.stringify drops:
@@ -749,10 +770,12 @@ const campaignWholeRoots = ["target/campaign-whole2"];
 // stretches map into custom-trigger61, the views map into custom-trigger62,
 // the nudges map into custom-trigger63, the recast map into custom-trigger64,
 // the chat map into custom-trigger65, the plain_rebuild map into
-// custom-trigger66, the starters map into custom-trigger67, the binds map into
+// custom-trigger66, the starters map into custom-trigger67, the lamps,
+// filters, voices and waters maps into custom-trigger68, the skills, hands
+// and speakers maps into custom-trigger69, the binds map into
 // custom-trigger40
 // (custom- trigger39 before the sampler read every key of the key binds).
-const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger27", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36", "target/custom-trigger38", "target/custom-trigger40", "target/custom-trigger42", "target/custom-trigger43", "target/custom-trigger44", "target/custom-trigger45", "target/custom-trigger46", "target/custom-trigger47", "target/custom-trigger48", "target/custom-trigger49", "target/custom-trigger50", "target/custom-trigger51", "target/custom-trigger54", "target/custom-trigger55", "target/custom-trigger56", "target/custom-trigger57", "target/custom-trigger58", "target/custom-trigger59", "target/custom-trigger60", "target/custom-trigger61", "target/custom-trigger62", "target/custom-trigger63", "target/custom-trigger64", "target/custom-trigger65", "target/custom-trigger66", "target/custom-trigger67"];
+const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger27", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36", "target/custom-trigger38", "target/custom-trigger40", "target/custom-trigger42", "target/custom-trigger43", "target/custom-trigger44", "target/custom-trigger45", "target/custom-trigger46", "target/custom-trigger47", "target/custom-trigger48", "target/custom-trigger49", "target/custom-trigger50", "target/custom-trigger51", "target/custom-trigger54", "target/custom-trigger55", "target/custom-trigger56", "target/custom-trigger57", "target/custom-trigger58", "target/custom-trigger59", "target/custom-trigger60", "target/custom-trigger61", "target/custom-trigger62", "target/custom-trigger63", "target/custom-trigger64", "target/custom-trigger65", "target/custom-trigger66", "target/custom-trigger67", "target/custom-trigger68", "target/custom-trigger69"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";

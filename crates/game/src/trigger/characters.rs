@@ -4,7 +4,7 @@ use crate::atom::{element, slot};
 use crate::contact::{Event, Hit, Player, State, Subject};
 use crate::last_shot_by_gun::LastShotByGun;
 use crate::region::Region;
-use crate::trigger::target::{Side, TargetValue, parse_integer};
+use crate::trigger::target::{Side, TargetValue, parse_integer, read};
 use crate::trigger::{Action, Game, Stop, may_set_health};
 
 /// `lastshot` of a character a region hurts: the body, `$АAНHe`.
@@ -881,4 +881,32 @@ pub(crate) fn heal(game: &mut Game, action: Action) -> Result<(), Stop> {
         heal_living(target, amount);
     }
     Ok(())
+}
+
+/// Case 312: character `$eАеА0(A)`'s weapon in hand `curwea` becomes
+/// `$eАеА0(B)`, as it is: no gun is taken or let go. Then its psi blade is
+/// redrawn ([`crate::weapon::redraw_psi`]). Neither target is written
+/// back; A is converted at each read. A character that does not exist
+/// throws at the write.
+///
+/// # Quirk
+/// A second `case 312` (actions.js:5330–5345) follows in the same
+/// `switch`; the first label matches, so it never runs.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4035–4041
+pub(crate) fn set_weapon_in_hand(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = read(game.level, action, Side::First, 4037)?.parse_integer();
+    let weapon = read(game.level, action, Side::Second, 4037)?
+        .parse_integer()
+        .to_number();
+    first
+        .slot()
+        .and_then(|at| game.world.mens.get_mut(at))
+        .ok_or(Stop::Thrown(4037))?
+        .curwea = weapon;
+    let index = read(game.level, action, Side::First, 4039)?
+        .parse_integer()
+        .to_number();
+    crate::weapon::redraw_psi(game.state, game.world, game.events, index)
+        .ok_or(Stop::Untranslated(4039))
 }

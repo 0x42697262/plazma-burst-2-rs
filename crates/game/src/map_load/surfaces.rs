@@ -10,7 +10,7 @@ use crate::contact::State;
 use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
 use crate::map_load::info::MapColors;
-use crate::map_load::level::{AttachmentChild, ClipRef, Level, TextureClip, WaterClipState};
+use crate::map_load::level::{AttachmentChild, ClipRef, Level, TextureClip, WaterClipLook};
 use crate::map_load::prologue::check_deadline;
 use crate::map_load::stop_address;
 use crate::map_load::uid::decode_uid;
@@ -171,13 +171,9 @@ fn child_position(
             .and_then(|record| record.switch.as_ref())
             .map(|switch| (switch.position_horizontal, switch.position_vertical))
             .ok_or(missing),
-        ClipRef::WaterClip(at) => Ok(level
-            .water_clip_states
-            .get(at)
-            .and_then(Option::as_ref)
-            .map_or((0.0, 0.0), |clip| {
-                (clip.position_horizontal, clip.position_vertical)
-            })),
+        ClipRef::WaterClip(at) => Ok(level.water_clips.get(at).map_or((0.0, 0.0), |clip| {
+            (clip.position_horizontal, clip.position_vertical)
+        })),
         ClipRef::Decor(at) => level
             .decors
             .get(at)
@@ -247,7 +243,7 @@ pub(crate) fn show_water(
             .get(at)
             .is_some_and(|value| value.is_truthy());
         if has_friction {
-            if at >= level.water_clips {
+            if at >= level.water_clips.len() {
                 return Err(LoadError::Thrown(13007));
             }
             let read = |list: &Vec<f64>| {
@@ -267,23 +263,27 @@ pub(crate) fn show_water(
             } else {
                 plain
             };
-            let mut clip = WaterClipState {
-                position_horizontal: read(&water.wax),
-                position_vertical: read(&water.way),
+            let place = (read(&water.wax), read(&water.way));
+            let mut look = WaterClipLook {
                 scale_x: read(&water.waw) / SCALE_DIVISOR,
                 scale_y: read(&water.wah) / SCALE_DIVISOR,
                 frame,
                 color: None,
             };
             if !color.is_empty() {
-                clip.frame = recolored;
+                look.frame = recolored;
                 if utf16_length(color) == COLOR_LENGTH && starts_with_unit(color, '#') {
-                    clip.color = Some(color.clone());
+                    look.color = Some(color.clone());
                 }
             }
             events.push(MapEvent::WaterShown(index));
-            put(&mut level.water_clip_states, at, None, Some(clip))
+            let clip = level
+                .water_clips
+                .get_mut(at)
                 .ok_or(LoadError::Unrepresentable(13007))?;
+            clip.position_horizontal = place.0;
+            clip.position_vertical = place.1;
+            clip.look = Some(look);
         }
         let (left, width, height) = WATER_GROWTH;
         let water = &mut world.water;

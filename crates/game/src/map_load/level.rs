@@ -379,13 +379,21 @@ pub struct CratePiece {
     pub visible: bool,
 }
 
-/// A water clip as the loader shows it.
+/// A water clip, `new water()` (frame2.js:11098): at 0, 0 when made.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct WaterClipState {
-    /// `x`.
+    /// `x`: where the loader shows it, or case 392 moves it.
     pub position_horizontal: f64,
     /// `y`.
     pub position_vertical: f64,
+    /// What the loader writes on a clip it shows (frame2.js:13007–13051);
+    /// `None` for one it does not show.
+    pub look: Option<WaterClipLook>,
+}
+
+/// What the loader writes on a water clip it shows besides its place.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct WaterClipLook {
     /// `scaleX`.
     pub scale_x: f64,
     /// `scaleY`.
@@ -533,12 +541,9 @@ pub struct Level {
     pub synonym_id: Vec<f64>,
     /// `attachments`.
     pub attachments: Vec<Attachment>,
-    /// `$НсОТе`: the count of water clips.
-    pub water_clips: usize,
-    /// What the loader writes on each water clip it shows
-    /// (frame2.js:13007–13051), by water index; `None` for one not
-    /// shown.
-    pub water_clip_states: Vec<Option<WaterClipState>>,
+    /// `water_clips` (`$НсОТе`): the water clips, one per water element
+    /// (`new water()`, frame2.js:11098), emptied at a level load (10521).
+    pub water_clips: Vec<WaterClipState>,
     /// `surf_lnk` (`$1МIОc`): the door texture clips.
     pub surf_lnk: Vec<TextureClip>,
     /// Door clips by door index.

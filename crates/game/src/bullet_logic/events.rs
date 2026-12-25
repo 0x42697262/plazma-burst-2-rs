@@ -64,6 +64,10 @@ pub enum BulletEvent {
     /// `flare[a_int].scaleX=0` (frame2.js:10241): the flare of this index,
     /// at a lamp that broke, shrinks to nothing; display only.
     HideFlare(f64),
+    /// `flare[a_int].scaleX=1` (frame2.js:10257): the flare of this
+    /// index, at a lamp a trigger switched on, grows back to its size;
+    /// display only.
+    ShowFlare(f64),
     /// `update_lightmap` (frame2.js:10168–10189) redraws the light map
     /// from the sprite of each lamp whose `lamps_power2` is not 0 and
     /// shows it; display only.

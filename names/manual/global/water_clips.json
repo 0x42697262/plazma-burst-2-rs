@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$НсОТе",
+  "rust": "water_clips",
+  "flash": null,
+  "script_line": 10498,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "frame2.js:10498 var $НсОТе=[], 10521 $НсОТе.length=0 at a level load, 11098 $НсОТе[$оTolТ]=new water() for each water element beside wax and way, 13007 graphics_3d_front.addChildAt($НсОТе[i],0) for each water with friction: the water clips"
+}

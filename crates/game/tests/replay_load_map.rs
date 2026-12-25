@@ -747,23 +747,26 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     put("wadamage", hexes(&water.wadamage));
     put("wa_friction", scripts(&water.wa_friction, &hole));
     put(
-        "$НсОТе",
+        "water_clips",
         Value::Array(
-            (0..level.water_clips)
-                .map(
-                    |at| match level.water_clip_states.get(at).and_then(Option::as_ref) {
-                        None => build_object(vec![("x", hex(0.0)), ("y", hex(0.0))]),
-                        Some(clip) => build_object(vec![
-                            ("x", hex(clip.position_horizontal)),
-                            ("y", hex(clip.position_vertical)),
-                            ("scale_x", hex(clip.scale_x)),
-                            ("scale_y", hex(clip.scale_y)),
-                            ("mouseChildren", json!(false)),
-                            ("mouse_enabled", json!(false)),
-                            ("current_frame", hex(clip.frame)),
-                        ]),
-                    },
-                )
+            level
+                .water_clips
+                .iter()
+                .map(|clip| match clip.look.as_ref() {
+                    None => build_object(vec![
+                        ("x", hex(clip.position_horizontal)),
+                        ("y", hex(clip.position_vertical)),
+                    ]),
+                    Some(look) => build_object(vec![
+                        ("x", hex(clip.position_horizontal)),
+                        ("y", hex(clip.position_vertical)),
+                        ("scale_x", hex(look.scale_x)),
+                        ("scale_y", hex(look.scale_y)),
+                        ("mouseChildren", json!(false)),
+                        ("mouse_enabled", json!(false)),
+                        ("current_frame", hex(look.frame)),
+                    ]),
+                })
                 .collect(),
         ),
     );
@@ -1166,7 +1169,7 @@ fn lighting_entry(entry: &Value, state: &mut State, level: &mut Level) -> Replay
         Value::String(key) => Some(key.clone()),
         _ => None,
     };
-    lighting.lightmap_cache = !field(entry, "$ее1оАТ")?.is_null();
+    state.lightmap_cache = !field(entry, "$ее1оАТ")?.is_null();
     for undefined in ["lightmap_ma", "$lAрНрH", "$lорМ1", "shadowbmp"] {
         assert_eq!(
             field(entry, undefined)?,

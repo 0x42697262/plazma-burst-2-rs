@@ -122,4 +122,8 @@ pub enum TriggerEvent {
     /// (actions.js:1891): the surface link is drawn in this color;
     /// display only.
     SurfaceLinkColor(f64, String),
+    /// `guns[index].filters=new Array(color_filter)` (actions.js:4705):
+    /// the gun's clip is drawn through the filter
+    /// [`crate::contact::State::color_filter`] holds now; display only.
+    GunColorFilter(f64),
 }

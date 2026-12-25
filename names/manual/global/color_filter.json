@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$lI1ol",
+  "rust": "color_filter",
+  "flash": null,
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "never declared; actions.js:4573 $lI1ol=new ColorMatrixFilter() and 4579-4580 $lI1ol.matrix=matrix; guns[...].filters=new Array($lI1ol), 4704-4705 and 4796-4797 the same from a level variable: the implicit global holding the color filter trigger actions 378, 403 and 408 give a gun or a decoration"
+}

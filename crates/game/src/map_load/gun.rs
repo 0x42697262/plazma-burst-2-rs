@@ -320,7 +320,7 @@ pub(crate) fn make_gun_by_class(
 /// matches, which a `model` that is not a string (`None`) never does
 /// (`===`, 8580–8849), and the gun is left as it was. Where `guns[gun]`
 /// is the plain object a thrown grenade leaves, the clip goes to
-/// `guns.undefined` instead ([`rebuild_plain_object`]); the clip was made
+/// `guns.undefined` instead (`rebuild_plain_object`); the clip was made
 /// for no element ([`ClipRef::UnlistedGun`]).
 ///
 /// The common part reads `params`' properties from the gun as

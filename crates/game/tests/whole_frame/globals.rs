@@ -470,6 +470,9 @@ fn scalar_slots<'game>(
         "def_login" => vec![Slot::Text(&mut state.def_login)],
         "$1еT1Н" => vec![Slot::Text(&mut state.main_timeline.load_input.nickname)],
         "mp_room_name" => vec![Slot::Text(&mut state.mp_room_name)],
+        "can_get_exp_for_level" => vec![Slot::Flag(
+            &mut state.main_timeline.level_start.can_get_exp_for_level,
+        )],
         "user_says_id" => vec![Slot::Plain(&mut state.user_says_id)],
         "user_says_text" => vec![Slot::Plain(&mut state.user_says_text)],
         "mp_map_name" => vec![Slot::Text(&mut state.mp_map_name)],
@@ -531,6 +534,11 @@ fn dump_key_binds(binds: &[(BindKey, ScriptValue)]) -> Value {
 const SYNONYM_UID: &str = "synonym_uid";
 
 /// The sky clip, whose frame the map's `sky` setting and case 192 choose
+/// `$ее1оАТ`, the cached light map ([`pb2_game::contact::State::lightmap_cache`]):
+/// a bitmap, whose drawing is not modeled and keeps its recorded value,
+/// or `null`.
+const LIGHTMAP_CACHE: &str = "$ее1оАТ";
+
 /// ([`pb2_game::map_load::level::Level::sky_frame`]).
 const SKY: &str = "sky";
 
@@ -552,6 +560,10 @@ pub(crate) fn load_global(
     }
     if key == GLOBAL_THIS || key == ROOT {
         load_global_this(game, value, input)?;
+    }
+    if key == LIGHTMAP_CACHE {
+        game.state.lightmap_cache = !value.is_null();
+        return Ok(true);
     }
     if key == SKY {
         if let Some(frame) = value.get(CURRENT_FRAME) {
@@ -806,6 +818,14 @@ pub(crate) fn dump_global(
     }
     if let Some(binds) = key_binds(&mut game.state, key) {
         return Ok(Some(dump_key_binds(binds)));
+    }
+    if key == LIGHTMAP_CACHE {
+        let kept = if game.state.lightmap_cache {
+            before.clone()
+        } else {
+            Value::Null
+        };
+        return Ok(Some(kept));
     }
     if key == SKY {
         let mut sky = before.clone();
