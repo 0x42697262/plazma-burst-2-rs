@@ -602,6 +602,22 @@ fn run_action(
         60 => gun_moves::drop_all_guns(game, action, targets, gun_moves::DropSource::Target),
         519 => gun_moves::drop_all_guns(game, action, targets, gun_moves::DropSource::Variable),
         553 => gun_moves::let_go_of_gun(game, targets),
+        466 => {
+            decor_looks::set_scale_axis_by_variable(game, targets, decor_looks::DecorScale::Across)
+        }
+        467 => {
+            decor_looks::set_scale_axis_by_variable(game, targets, decor_looks::DecorScale::Down)
+        }
+        375 => characters::set_stability_by_variable(game, targets),
+        376 => variables::set_stability_of(game, targets),
+        541 => characters::set_jump_scale_by_variables(game, targets),
+        148 => variables::set_room_name(game, action),
+        291 | 292 => {
+            settings::set_freeze_offscreen(game, case);
+            Ok(())
+        }
+        396 => region_moves::move_to_view(game, targets),
+        145 => characters::count_in_region(game, action),
         464 => revive::revive_by(game, action, targets, revive::ReviveSource::TargetIndex),
         465 => revive::revive_by(game, action, targets, revive::ReviveSource::VariableIndex),
         498 => revive::revive_by(

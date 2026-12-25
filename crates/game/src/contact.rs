@@ -1297,6 +1297,9 @@ pub enum Subject {
     /// holds a vehicle gun (frame2.js:40842). A vehicle has no `dying` or
     /// `incar`, which read `undefined`.
     Vehicle(usize),
+    /// An element of `decors`: trigger cases 466 and 467 store the
+    /// decoration they scale in `mcc` (actions.js:5189, 5197).
+    Decor(usize),
 }
 
 /// A value of the global `str`, which holds a text or a number.

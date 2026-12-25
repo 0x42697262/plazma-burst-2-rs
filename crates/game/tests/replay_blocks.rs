@@ -839,6 +839,9 @@ fn replay_prepare_shot() -> ReplayResult<()> {
                     Some(Subject::Vehicle(_)) => {
                         return Err(format!("{label}: mc2 became a vehicle").into());
                     }
+                    Some(Subject::Decor(_)) => {
+                        return Err(format!("{label}: mc2 became a decoration").into());
+                    }
                     None => input.get("mc2").cloned().unwrap_or(Value::Null),
                 },
                 "guns" => Value::Array(
@@ -1516,6 +1519,9 @@ fn replay_control_bot() -> ReplayResult<()> {
                         }
                         Some(Subject::Vehicle(_)) => {
                             return Err(format!("{label}: mc2 became a vehicle").into());
+                        }
+                        Some(Subject::Decor(_)) => {
+                            return Err(format!("{label}: mc2 became a decoration").into());
                         }
                         None => before.clone(),
                     },
@@ -3920,6 +3926,9 @@ fn replay_world_sample(
                     )?,
                     Some(Subject::Vehicle(_)) => {
                         return Err(format!("{label}: mc2 became a vehicle").into());
+                    }
+                    Some(Subject::Decor(_)) => {
+                        return Err(format!("{label}: mc2 became a decoration").into());
                     }
                     None => before.clone(),
                 },

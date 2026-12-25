@@ -1328,7 +1328,7 @@ fn replay(
                     .get("vehicles")
                     .and_then(|list| list.get(vehicle))
                     .cloned(),
-                Some(Subject::Barrel(_)) | None => input.get("mc2").cloned(),
+                Some(Subject::Barrel(_) | Subject::Decor(_)) | None => input.get("mc2").cloned(),
             };
             actual.insert(
                 "mc2".to_owned(),

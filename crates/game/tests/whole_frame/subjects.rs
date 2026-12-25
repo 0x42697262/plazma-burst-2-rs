@@ -52,6 +52,7 @@ pub(crate) fn load_mc(state: &mut State, input: &Map<String, Value>, value: &Val
         Some(Subject::Gun(position)) => ClipRef::Gun(position),
         Some(Subject::Vehicle(position)) => ClipRef::Vehicle(position),
         Some(Subject::Barrel(position)) => ClipRef::Barrel(position),
+        Some(Subject::Decor(position)) => ClipRef::Decor(position),
         None => match position_in(input, FLARES, value) {
             Some(position) => ClipRef::Flare(position),
             None => return false,
@@ -73,6 +74,7 @@ fn element_of(actual: &Map<String, Value>, subject: Subject) -> Option<Value> {
         Subject::Gun(position) => ("guns", position),
         Subject::Barrel(position) => ("barrels", position),
         Subject::Vehicle(position) => ("vehicles", position),
+        Subject::Decor(position) => ("decors", position),
     };
     actual.get(list)?.as_array()?.get(position).cloned()
 }

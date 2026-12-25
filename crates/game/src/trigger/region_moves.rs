@@ -362,3 +362,25 @@ fn toe_coordinate(list: &[f64], toe: Option<f64>) -> f64 {
         None => f64::NAN,
     }
 }
+
+/// Case 396: region A moves to the view's corner, `-game.x/game_scale`
+/// and `-game.y/game_scale`. A is the value the runner read before the
+/// `switch`, not converted; a region that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4666–4669
+pub(crate) fn move_to_view(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, _) = targets;
+    let at = first
+        .slot()
+        .filter(|at| game.world.regions.get(*at).is_some())
+        .ok_or(Stop::Thrown(4667))?;
+    let horizontal = -game.state.game_horizontal / game.state.game_scale;
+    let vertical = -game.state.game_vertical / game.state.game_scale;
+    let region = game.world.regions.get_mut(at).ok_or(Stop::Thrown(4667))?;
+    region.position_horizontal = horizontal;
+    region.position_vertical = vertical;
+    Ok(())
+}

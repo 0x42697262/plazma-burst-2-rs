@@ -111,6 +111,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         fighters) scene_run fighters fighters entry 10 ;;
         levels) scene_run levels levels entry 10 ;;
         revivals) scene_run revivals revivals entry 10 ;;
+        stretches) scene_run stretches stretches entry 10 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

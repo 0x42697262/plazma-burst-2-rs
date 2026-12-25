@@ -116,7 +116,7 @@ pub fn prepare_shot(
 fn may_drop(state: &State, world: &World, mover: &Player) -> Option<bool> {
     let subject_is_player = match state.mc2? {
         Subject::Character(other) => world.mens.get(other)?.isplayer,
-        Subject::Gun(_) | Subject::Barrel(_) | Subject::Vehicle(_) => false,
+        Subject::Gun(_) | Subject::Barrel(_) | Subject::Vehicle(_) | Subject::Decor(_) => false,
     };
     if !subject_is_player {
         return Some(true);

@@ -724,6 +724,35 @@ pub(crate) fn set_character_field(
     set_first(game, action, value, line)
 }
 
+/// Case 376: variable A takes character B's `stability`. A and B are the
+/// values the runner read before the `switch`, B not converted; a
+/// character that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4559–4561
+pub(crate) fn set_stability_of(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let stability = second
+        .slot()
+        .and_then(|at| game.world.mens.get(at))
+        .ok_or(Stop::Thrown(4560))?
+        .stability;
+    let name = name_of(first, 4560)?;
+    write_variable(game.state, 4560, name, VariableValue::Number(stability));
+    Ok(())
+}
+
+/// Case 148: variable A takes the match's room name `MP_room_name`, `""`
+/// outside a match.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2567–2569
+pub(crate) fn set_room_name(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let name = game.state.mp_room_name.clone();
+    set_first(game, action, VariableValue::Text(name), 2568)
+}
+
 /// Case 294: variable A takes the variable that variable B names.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3854–3858

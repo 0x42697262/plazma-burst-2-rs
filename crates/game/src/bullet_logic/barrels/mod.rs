@@ -58,7 +58,7 @@ pub(crate) const HIDDEN_POWER: f64 = 0.4;
 pub(crate) fn held_barrel<'world>(state: &State, world: &'world World) -> Option<&'world Barrel> {
     match state.mc2? {
         Subject::Barrel(index) => world.barrels.get(index),
-        Subject::Character(_) | Subject::Gun(_) | Subject::Vehicle(_) => None,
+        Subject::Character(_) | Subject::Gun(_) | Subject::Vehicle(_) | Subject::Decor(_) => None,
     }
 }
 
@@ -66,7 +66,7 @@ pub(crate) fn held_barrel<'world>(state: &State, world: &'world World) -> Option
 fn held_barrel_mut<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Barrel> {
     match state.mc2? {
         Subject::Barrel(index) => world.barrels.get_mut(index),
-        Subject::Character(_) | Subject::Gun(_) | Subject::Vehicle(_) => None,
+        Subject::Character(_) | Subject::Gun(_) | Subject::Vehicle(_) | Subject::Decor(_) => None,
     }
 }
 

@@ -124,7 +124,7 @@ pub(crate) fn subject<'world>(state: &State, world: &'world World) -> Option<&'w
 pub(crate) fn subject_index(state: &State) -> Option<usize> {
     match state.mc2? {
         Subject::Character(index) => Some(index),
-        Subject::Gun(_) | Subject::Barrel(_) | Subject::Vehicle(_) => None,
+        Subject::Gun(_) | Subject::Barrel(_) | Subject::Vehicle(_) | Subject::Decor(_) => None,
     }
 }
 

@@ -419,6 +419,46 @@ pub(crate) fn set_sky_color(game: &mut Game, action: Action) -> Result<(), Stop>
     Ok(())
 }
 
+/// Which scale of a decoration cases 466 and 467 set.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DecorScale {
+    /// Case 466: `scaleX`.
+    Across,
+    /// Case 467: `scaleY`.
+    Down,
+}
+
+/// Cases 466 and 467: the global `mcc` (`$Т0TpA`, not a `let` here)
+/// takes decoration `Math.floor(A)`, whose `scaleX` (466) or `scaleY`
+/// (467) becomes `Number` (the runner's `parseFloat`) of variable B, then
+/// its `on_move` runs. A decoration that does not exist leaves `mcc`
+/// `undefined` and throws at the write. A and B are the values the runner
+/// read before the `switch`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:5188–5203
+pub(crate) fn set_scale_axis_by_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+    axis: DecorScale,
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let start = match axis {
+        DecorScale::Across => 5189,
+        DecorScale::Down => 5197,
+    };
+    let index = floored(first);
+    let at = crate::atom::slot(index).filter(|at| game.level.decors.get(*at).is_some());
+    game.state.mcc = at.map(crate::contact::Subject::Decor);
+    let arrays = &game.state.level_variables.arrays;
+    let value = variable(game, second, start + 1)?.parse_float(arrays);
+    let record = decor_mut(game, index, start + 1)?;
+    match axis {
+        DecorScale::Across => record.scale_x = value,
+        DecorScale::Down => record.scale_y = value,
+    }
+    run_on_move(game, index, start + 2)
+}
+
 /// Case 192: the sky shows frame `$eАеА0(A)` (`sky.gotoAndStop`, a number
 /// clamped to the sky's frames, game/scripts/flash.js:1011); A is
 /// converted and not written back. A value that is no number, `undefined`

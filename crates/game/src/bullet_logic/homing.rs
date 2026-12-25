@@ -75,7 +75,7 @@ const HALF_TURN: f64 = 180.0;
 fn held_character_toe(state: &State, world: &World) -> Option<Option<f64>> {
     match state.mc2? {
         Subject::Character(index) => Some(world.mens.get(index)?.b_toe),
-        Subject::Gun(_) | Subject::Barrel(_) | Subject::Vehicle(_) => None,
+        Subject::Gun(_) | Subject::Barrel(_) | Subject::Vehicle(_) | Subject::Decor(_) => None,
     }
 }
 

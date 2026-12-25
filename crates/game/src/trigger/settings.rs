@@ -356,3 +356,16 @@ pub(crate) fn set_zoom_percent_for(
     }
     Ok(())
 }
+
+/// Cases 291 and 292: `FREEZE_OFFSCREEN_ENTITIES` becomes false (291) or
+/// true (292).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3836–3845
+pub(crate) fn set_freeze_offscreen(game: &mut Game, case: u32) {
+    game.state.freeze_offscreen_entities = case == FREEZE_CASE;
+}
+
+/// The case that freezes the entities off the screen; 291 lets them run.
+///
+/// Original: case label of `$pАTIТ`, game/scripts/actions.js:3841–3841
+const FREEZE_CASE: u32 = 292;

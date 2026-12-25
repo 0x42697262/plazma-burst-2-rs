@@ -359,7 +359,8 @@ fn subject_ping(state: &State, world: &World) -> Option<f64> {
         crate::contact::Subject::Character(index) => world.mens.get(index)?.ping,
         crate::contact::Subject::Gun(_)
         | crate::contact::Subject::Barrel(_)
-        | crate::contact::Subject::Vehicle(_) => f64::NAN,
+        | crate::contact::Subject::Vehicle(_)
+        | crate::contact::Subject::Decor(_) => f64::NAN,
     })
 }
 

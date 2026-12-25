@@ -383,6 +383,88 @@ pub(crate) fn set_hunt(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
+/// Case 375: character A's `stability` becomes `Number` (`parseFloat`)
+/// of variable B. A and B are the values the runner read before the
+/// `switch`, A not converted; a character that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4556–4558
+pub(crate) fn set_stability_by_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let arrays = &game.state.level_variables.arrays;
+    let value = crate::trigger::variables::variable_of(game, second, 4557)?.parse_float(arrays);
+    first
+        .slot()
+        .and_then(|at| game.world.mens.get_mut(at))
+        .ok_or(Stop::Thrown(4557))?
+        .stability = value;
+    Ok(())
+}
+
+/// Case 541: the character variable A names, floored (`$НpНoс`), takes
+/// the jump scale `jump_scale` `Number` (`parseFloat`) of variable B,
+/// through the runner's `var` local `mc`. A and B are the runner's
+/// locals, written back converted; a character that does not exist
+/// throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:6094–6099
+pub(crate) fn set_jump_scale_by_variables(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let arrays = &game.state.level_variables.arrays;
+    let index = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(game, first, 6095)?.to_number(arrays),
+    );
+    let arrays = &game.state.level_variables.arrays;
+    let scale = crate::trigger::variables::variable_of(game, second, 6096)?.parse_float(arrays);
+    slot(index)
+        .and_then(|at| game.world.mens.get_mut(at))
+        .ok_or(Stop::Thrown(6098))?
+        .jump_scale = scale;
+    Ok(())
+}
+
+/// Case 145: variable A takes how many characters in play and alive have
+/// their toe atom strictly inside region B, the global `$Осрcр` the loop
+/// index and the runner's `var` local `c` the count. B is converted and
+/// written back; a region that does not exist throws at the first
+/// character in play and alive.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2543–2560
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub(crate) fn count_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let second = parse_integer(game.level, action, Side::Second, 2544)?;
+    let mut count = 0.0;
+    game.state.action_loop_index = 0.0;
+    while game.state.action_loop_index < game.state.playerstotal {
+        let current = looped(game.state, &mut game.world.mens, 2548)?.clone();
+        if current.io {
+            if current.hea > 0.0 {
+                let toe = crate::atom::id_number(current.b_toe);
+                let horizontal = element(&game.world.atoms.ax, toe)
+                    .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+                let place = region(game, &second, 2552)?;
+                let vertical = element(&game.world.atoms.ay, toe)
+                    .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+                if is_inside(horizontal, vertical, &place) {
+                    count += 1.0;
+                }
+            }
+        }
+        game.state.action_loop_index += 1.0;
+    }
+    crate::trigger::variables::set_first(
+        game,
+        action,
+        crate::level_variables::VariableValue::Number(count),
+        2558,
+    )
+}
+
 /// The direction a positive, negative or zero target gives case 91's
 /// `act_movex` and case 92's `act_movey`: `B>0?1:B<0?-1:0`.
 ///

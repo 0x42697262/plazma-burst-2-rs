@@ -1329,6 +1329,13 @@ fn hunted_view(state: &State, world: &World) -> Option<HuntedView> {
                 is_dead: hunted.dead,
             })
         }
+        Subject::Decor(_) => Some(HuntedView {
+            is_dying: false,
+            io: false,
+            hea: f64::NAN,
+            incar: f64::NAN,
+            is_dead: false,
+        }),
     }
 }
 
