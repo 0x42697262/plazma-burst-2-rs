@@ -19,6 +19,7 @@ use crate::map_load::prologue::check_deadline;
 use crate::map_load::snow::{DriftEdge, draw_drift};
 use crate::map_load::stop_address;
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 use alloc::vec::Vec;
 
 /// The last month of the new year's snow and the first of the year's
@@ -282,9 +283,9 @@ fn column(col: &[Option<bool>], at: f64) -> bool {
 
 /// `col[at] = value`.
 fn set_column(col: &mut Vec<Option<bool>>, at: f64, value: bool) -> Result<(), LoadError> {
-    let position = slot(at).ok_or(LoadError::Unrepresentable(13406))?;
+    let position = slot(at).ok_or(LoadError::Unrepresentable(Site::SetColumn2))?;
     crate::projectile::put(col, position, None, Some(value))
-        .ok_or(LoadError::Unrepresentable(13406))
+        .ok_or(LoadError::Unrepresentable(Site::SetColumn2))
 }
 
 /// Each other box whose top is above this box's top and whose bottom is
@@ -469,7 +470,7 @@ fn corner_is_free(state: &mut State, horizontal: f64, top: f64) -> Result<bool, 
         state
             .spatial
             .trace_point_only_boxes(horizontal, vertical, tracep)
-            .ok_or(LoadError::Unrepresentable(13751))
+            .ok_or(LoadError::Unrepresentable(Site::CornerIsFree2))
     };
     let below = trace(top + CORNER_PROBE, &mut tracep)?;
     let result = if below {

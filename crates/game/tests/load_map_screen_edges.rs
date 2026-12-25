@@ -15,6 +15,7 @@ use pb2_game::map_load::events::MapEvent;
 use pb2_game::map_load::level::Level;
 use pb2_game::map_load::{Checkpoint, LoadError, LoadInput, load_map_to};
 use pb2_game::screen_edges::ScreenEdge;
+use pb2_game::site::Site;
 
 /// Load a map of one box up to the second pass with every edge shown at
 /// opacity 0.5, in blood mode `mode`.
@@ -97,5 +98,5 @@ fn mode_zero_only_fades() {
 #[test]
 fn missing_clips_throw() {
     let (_, _, result) = load(1.0, false);
-    assert_eq!(result, Err(LoadError::Thrown(10665)));
+    assert_eq!(result, Err(LoadError::Thrown(Site::FadeEdges)));
 }

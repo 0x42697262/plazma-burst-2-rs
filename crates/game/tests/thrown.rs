@@ -5,6 +5,7 @@
 #![cfg(feature = "physics")]
 
 use pb2_game::contact::State;
+use pb2_game::site::Site;
 use pb2_game::spatial::{NEAR_BOX_COLUMN_LINE, SpatialIndex};
 use pb2_game::thrown::{Exception, catch};
 
@@ -49,10 +50,13 @@ fn a_nan_coordinate_reads_no_cell() {
     let (mut column, mut row) = (f64::NAN, 50.0);
     assert_eq!(index.get_near_box_bsp_at(&mut column, &mut row), None);
     let (mut column, mut row) = (150.0, f64::NAN);
-    assert_eq!(index.cell_boxes(&mut column, &mut row, 19663), Err(19663));
+    assert_eq!(
+        index.cell_boxes(&mut column, &mut row, Site::NoRagdollsCell),
+        Err(Site::NoRagdollsCell)
+    );
     let (mut column, mut row) = (f64::NAN, 50.0);
     assert_eq!(
-        index.cell_boxes(&mut column, &mut row, 19663),
+        index.cell_boxes(&mut column, &mut row, Site::NoRagdollsCell),
         Err(NEAR_BOX_COLUMN_LINE)
     );
 }
@@ -63,14 +67,12 @@ fn a_catch_takes_the_exception_once() {
     let mut state = State::default();
     assert_eq!(catch(&mut state), None);
     state.exception = Some(Exception {
-        script: "game",
-        line: 25574,
+        site: Site::NearBoxLength,
     });
     assert_eq!(
         catch(&mut state),
         Some(Exception {
-            script: "game",
-            line: 25574
+            site: Site::NearBoxLength
         })
     );
     assert_eq!(catch(&mut state), None);

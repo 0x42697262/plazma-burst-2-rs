@@ -15,6 +15,7 @@ use crate::map_load::events::MapEvent;
 use crate::map_load::level::Level;
 use crate::map_load::prologue::check_deadline;
 use crate::map_load::stop_address;
+use crate::site::Site;
 use alloc::vec::Vec;
 
 /// The width of a column of the panel test.
@@ -168,9 +169,9 @@ fn column(col: &[Option<bool>], at: f64) -> bool {
 
 /// `col[at] = value`.
 fn set_column(col: &mut Vec<Option<bool>>, at: f64, value: bool) -> Result<(), LoadError> {
-    let position = slot(at).ok_or(LoadError::Unrepresentable(13163))?;
+    let position = slot(at).ok_or(LoadError::Unrepresentable(Site::SetColumn1))?;
     crate::projectile::put(col, position, None, Some(value))
-        .ok_or(LoadError::Unrepresentable(13163))
+        .ok_or(LoadError::Unrepresentable(Site::SetColumn1))
 }
 
 /// Each other box whose top is above this box's bottom edge and whose
@@ -283,7 +284,7 @@ fn corner_is_free(state: &mut State, horizontal: f64, bottom: f64) -> Result<boo
         state
             .spatial
             .trace_point_only_boxes(horizontal, vertical, tracep)
-            .ok_or(LoadError::Unrepresentable(13338))
+            .ok_or(LoadError::Unrepresentable(Site::CornerIsFree1))
     };
     let above = trace(bottom - CORNER_PROBE, &mut tracep)?;
     let result = if above {

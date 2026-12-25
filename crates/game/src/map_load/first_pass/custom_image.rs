@@ -10,6 +10,7 @@ use crate::map_load::events::MapEvent;
 use crate::map_load::level::{Level, MapText};
 use crate::number_text::number_to_string;
 use crate::script_text::{after_first_unit, is_string_space, parse_int, utf16_length};
+use crate::site::Site;
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -125,9 +126,9 @@ pub(crate) fn request_custom_image(
 ) -> Result<f64, LoadError> {
     if level.custom_images.len() > CUSTOM_IMAGE_LIMIT {
         if options.is_skin {
-            return Err(LoadError::Thrown(410));
+            return Err(LoadError::Thrown(Site::RequestCustomImage1));
         }
-        return Err(LoadError::Thrown(414));
+        return Err(LoadError::Thrown(Site::RequestCustomImage2));
     }
     let id = id.parse_int();
     let width = width.parse_int();
@@ -229,7 +230,7 @@ pub(crate) fn find_custom_image_object(level: &Level, id: f64) -> Result<f64, Lo
         .iter()
         .copied()
         .find(|known| *known == id)
-        .ok_or(LoadError::Thrown(701))
+        .ok_or(LoadError::Thrown(Site::FindCustomImageObject))
 }
 
 /// A background whose material `text` (already `""+b["#m"]`, longer than

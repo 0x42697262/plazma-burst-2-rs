@@ -10,6 +10,7 @@
 use crate::atom::{element, slot};
 use crate::contact::{Event, Player, Subject};
 use crate::region::Region;
+use crate::site::Site;
 use crate::trigger::characters::{is_inside, looped, region};
 use crate::trigger::target::{Side, TargetValue, parse_integer};
 use crate::trigger::{Action, Game, Stop};
@@ -39,40 +40,40 @@ enum Turn {
 #[derive(Debug, Clone, Copy)]
 struct Lines {
     /// The two target conversions.
-    targets: (u32, u32),
+    targets: (Site, Site),
     /// `mens[action_loop_index].io`.
-    alive: u32,
+    alive: Site,
     /// The first test against region A.
-    inside: u32,
+    inside: Site,
     /// The offset to the center of region B.
-    offset: u32,
+    offset: Site,
     /// The test of the atom's owner, which reads `guns`.
-    owner: u32,
+    owner: Site,
     /// The atom writes `ax`, `ay`, `lax`, `lay` and, in case 31, `atox`:
     /// each a keyed store site of its own
     /// ([`crate::double_elements::ElementStoreSites`]).
     atom: AtomSites,
     /// The first effect.
-    first_effect: u32,
+    first_effect: Site,
     /// The second effect.
-    second_effect: u32,
+    second_effect: Site,
     /// `mcc.release_holds()`.
-    release: u32,
+    release: Site,
 }
 
 /// The lines of a case's keyed stores into the atom arrays.
 #[derive(Debug, Clone, Copy)]
 struct AtomSites {
     /// `ax[i4]-=u`.
-    horizontal: u32,
+    horizontal: Site,
     /// `ay[i4]-=v`.
-    vertical: u32,
+    vertical: Site,
     /// `lax[i4]-=u`, under light physics.
-    last_horizontal: u32,
+    last_horizontal: Site,
     /// `lay[i4]-=v`, under light physics.
-    last_vertical: u32,
+    last_vertical: Site,
     /// `atox[i4]=-atox[i4]`, case 31's alone.
-    speed: Option<u32>,
+    speed: Option<Site>,
 }
 
 /// Case 30: each living character inside region A moves so that its toe
@@ -82,21 +83,21 @@ struct AtomSites {
 /// is, and it lets go of what it holds.
 pub(crate) fn move_characters(game: &mut Game, action: Action) -> Result<(), Stop> {
     let lines = Lines {
-        targets: (977, 978),
-        alive: 981,
-        inside: 982,
-        offset: 996,
-        owner: 1018,
+        targets: (Site::MoveCharacters1, Site::MoveCharacters2),
+        alive: Site::MoveCharacters3,
+        inside: Site::MoveCharacters4,
+        offset: Site::MoveCharacters5,
+        owner: Site::MoveCharacters6,
         atom: AtomSites {
-            horizontal: 1020,
-            vertical: 1021,
-            last_horizontal: 1025,
-            last_vertical: 1026,
+            horizontal: Site::MoveCharacters7,
+            vertical: Site::MoveCharacters8,
+            last_horizontal: Site::MoveCharacters9,
+            last_vertical: Site::MoveCharacters10,
             speed: None,
         },
-        first_effect: 1031,
-        second_effect: 1036,
-        release: 1038,
+        first_effect: Site::MoveCharacters11,
+        second_effect: Site::MoveCharacters12,
+        release: Site::MoveCharacters13,
     };
     move_region(game, action, Turn::Keep, lines)
 }
@@ -106,21 +107,21 @@ pub(crate) fn move_characters(game: &mut Game, action: Action) -> Result<(), Sto
 /// `side` change sign.
 pub(crate) fn mirror_characters(game: &mut Game, action: Action) -> Result<(), Stop> {
     let lines = Lines {
-        targets: (1045, 1046),
-        alive: 1049,
-        inside: 1050,
-        offset: 1064,
-        owner: 1079,
+        targets: (Site::MirrorCharacters1, Site::MirrorCharacters2),
+        alive: Site::MirrorCharacters3,
+        inside: Site::MirrorCharacters4,
+        offset: Site::MirrorCharacters5,
+        owner: Site::MirrorCharacters6,
         atom: AtomSites {
-            horizontal: 1081,
-            vertical: 1082,
-            last_horizontal: 1086,
-            last_vertical: 1087,
-            speed: Some(1090),
+            horizontal: Site::MirrorCharacters7,
+            vertical: Site::MirrorCharacters8,
+            last_horizontal: Site::MirrorCharacters9,
+            last_vertical: Site::MirrorCharacters10,
+            speed: Some(Site::MirrorCharacters11),
         },
-        first_effect: 1094,
-        second_effect: 1102,
-        release: 1104,
+        first_effect: Site::MirrorCharacters12,
+        second_effect: Site::MirrorCharacters13,
+        release: Site::MirrorCharacters14,
     };
     move_region(game, action, Turn::Mirror, lines)
 }
@@ -249,7 +250,7 @@ fn move_atoms(game: &mut Game, moved: &Player, turn: Turn, lines: Lines) -> Resu
 /// `list[at]-=offset` by the keyed store at `site`.
 fn subtract(
     stores: &mut crate::double_elements::ElementStoreSites,
-    site: u32,
+    site: Site,
     list: &mut [f64],
     at: usize,
     offset: f64,
@@ -263,7 +264,7 @@ fn subtract(
 /// Whether atom `i4` belongs to the character or to a gun it holds.
 /// Thrown where an owner in the gun range names no gun.
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
-fn is_carried(game: &Game, moved: &Player, line: u32) -> Result<bool, Stop> {
+fn is_carried(game: &Game, moved: &Player, line: Site) -> Result<bool, Stop> {
     let owner = element(&game.world.atoms.aof, game.state.i4)
         .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
     if owner == moved.idd {
@@ -283,7 +284,7 @@ fn is_carried(game: &Game, moved: &Player, line: u32) -> Result<bool, Stop> {
 /// stops only where the original throws (a slot without its clip, or its
 /// sound where `play_sound` throws,
 /// [`crate::positioned_sound::place_sound`]), so it throws at `line`.
-fn show_teleport(game: &mut Game, at: usize, line: u32) -> Result<(), Stop> {
+fn show_teleport(game: &mut Game, at: usize, line: Site) -> Result<(), Stop> {
     let moved = game.world.mens.get(at).ok_or(Stop::Thrown(line))?;
     let (horizontal, vertical) = (moved.position_horizontal, moved.position_vertical);
     crate::effect::effect(
@@ -302,22 +303,25 @@ fn show_teleport(game: &mut Game, at: usize, line: u32) -> Result<(), Stop> {
 /// The lines of cases 70 and 279, for [`move_atoms`] and
 /// [`show_teleport`].
 const INITIATOR_LINES: Lines = Lines {
-    targets: (1801, 1802),
-    alive: 1806,
-    inside: 1826,
-    offset: 1823,
-    owner: 1845,
+    targets: (Site::Initiator1, Site::Initiator2),
+    alive: Site::Initiator3,
+    inside: Site::Initiator4,
+    offset: Site::Initiator5,
+    owner: Site::Initiator6,
     atom: AtomSites {
-        horizontal: 1847,
-        vertical: 1848,
-        last_horizontal: 1852,
-        last_vertical: 1853,
+        horizontal: Site::Initiator7,
+        vertical: Site::Initiator8,
+        last_horizontal: Site::Initiator9,
+        last_vertical: Site::Initiator10,
         speed: None,
     },
-    first_effect: 1860,
-    second_effect: 1866,
-    release: 1868,
+    first_effect: Site::Initiator11,
+    second_effect: Site::Initiator12,
+    release: Site::Initiator13,
 };
+
+/// The place of cases 70 and 279 where the character moves by the offset.
+const INITIATOR_MOVE_LINE: Site = Site::InitiatorMove;
 
 /// The action type of the two that shows the teleport effects.
 const SHOWN_TELEPORT: f64 = 70.0;
@@ -389,7 +393,7 @@ fn move_alive_initiator(
         .world
         .mens
         .get_mut(at)
-        .ok_or(Stop::Thrown(lines.first_effect + 2))?;
+        .ok_or(Stop::Thrown(INITIATOR_MOVE_LINE))?;
     target.position_horizontal -= horizontal;
     target.position_vertical -= vertical;
     if kind == SHOWN_TELEPORT {
@@ -401,10 +405,10 @@ fn move_alive_initiator(
 
 /// The lines of case 559's keyed stores into the atom arrays.
 const VARIABLE_ATOM_SITES: AtomSites = AtomSites {
-    horizontal: 6410,
-    vertical: 6411,
-    last_horizontal: 6414,
-    last_vertical: 6415,
+    horizontal: Site::VariableAtom1,
+    vertical: Site::VariableAtom2,
+    last_horizontal: Site::VariableAtom3,
+    last_vertical: Site::VariableAtom4,
     speed: None,
 };
 
@@ -430,15 +434,20 @@ pub(crate) fn move_by_variable(
     game: &mut Game,
     (first, second): &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
-    let name = crate::trigger::variables::name_of(first, 6390)?;
-    let value = crate::trigger::variables::variable(game, &name, 6390)?;
+    let name = crate::trigger::variables::name_of(first, Site::MoveByVariable3)?;
+    let value = crate::trigger::variables::variable(game, &name, Site::MoveByVariable3)?;
     let index = js_floor(value.to_number(&game.state.level_variables.arrays));
     let to = TargetValue::Number(js_floor(second.to_number()));
     game.state.action_loop_index = index;
     let at = slot(index)
         .filter(|at| game.world.mens.get(*at).is_some())
-        .ok_or(Stop::Thrown(6393))?;
-    let moved = game.world.mens.get(at).ok_or(Stop::Thrown(6393))?.clone();
+        .ok_or(Stop::Thrown(Site::MoveByVariable4))?;
+    let moved = game
+        .world
+        .mens
+        .get(at)
+        .ok_or(Stop::Thrown(Site::MoveByVariable4))?
+        .clone();
     if moved.io {
         game.state.mcc = Some(Subject::Character(at));
         if moved.hea > 0.0 {
@@ -463,12 +472,12 @@ fn move_alive_by_variable(
 ) -> Result<(), Stop> {
     let toe_horizontal =
         element(&game.world.atoms.ax, moved.b_toe).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
-    let place = region(game, to, 6398)?;
+    let place = region(game, to, Site::MoveAliveByVariable1)?;
     game.state.horizontal_contact =
         toe_horizontal - (place.position_horizontal + place.width / 2.0);
     let toe_vertical =
         element(&game.world.atoms.ay, moved.b_toe).unwrap_or(crate::script_value::UNDEFINED_NUMBER);
-    let place = region(game, to, 6399)?;
+    let place = region(game, to, Site::MoveAliveByVariable2)?;
     game.state.vertical_contact = toe_vertical - (place.position_vertical + place.height / 2.0);
     let index = game.state.action_loop_index;
     let is_local = index == game.state.mp_myid;
@@ -507,7 +516,11 @@ fn move_alive_by_variable(
         game.state.i4 += 1.0;
     }
     let (horizontal, vertical) = (game.state.horizontal_contact, game.state.vertical_contact);
-    let target = game.world.mens.get_mut(at).ok_or(Stop::Thrown(6420))?;
+    let target = game
+        .world
+        .mens
+        .get_mut(at)
+        .ok_or(Stop::Thrown(Site::MoveAliveByVariable3))?;
     target.position_horizontal -= horizontal;
     target.position_vertical -= vertical;
     let (first_kind, second_kind) = RIDDEN_KINDS;
@@ -515,7 +528,7 @@ fn move_alive_by_variable(
     while game.state.i4 < game.state.vehiclestotal {
         let vehicle = slot(game.state.i4)
             .and_then(|index| game.world.vehicles.get_mut(index))
-            .ok_or(Stop::Thrown(6425))?;
+            .ok_or(Stop::Thrown(Site::MoveAliveByVariable4))?;
         if vehicle.io {
             if vehicle.master == moved.idd {
                 if vehicle.typ == first_kind || vehicle.typ == second_kind {
@@ -525,9 +538,14 @@ fn move_alive_by_variable(
         }
         game.state.i4 += 1.0;
     }
-    let incar = game.world.mens.get(at).ok_or(Stop::Thrown(6437))?.incar;
+    let incar = game
+        .world
+        .mens
+        .get(at)
+        .ok_or(Stop::Thrown(Site::MoveAliveByVariable5))?
+        .incar;
     if incar != ON_FOOT {
-        return Err(Stop::Thrown(6439));
+        return Err(Stop::Thrown(Site::MoveAliveByVariable6));
     }
     Ok(())
 }

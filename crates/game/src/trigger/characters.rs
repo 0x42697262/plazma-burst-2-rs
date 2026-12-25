@@ -4,6 +4,7 @@ use crate::atom::{element, slot};
 use crate::contact::{Event, Hit, Player, State, Subject};
 use crate::last_shot_by_gun::LastShotByGun;
 use crate::region::Region;
+use crate::site::Site;
 use crate::trigger::target::{Side, TargetValue, parse_integer, read};
 use crate::trigger::{Action, Game, Stop, may_set_health};
 
@@ -17,7 +18,7 @@ const NO_GUN: f64 = -16.0;
 const NOBODY: f64 = -1.0;
 
 /// `mens[v]`, copied.
-fn character(game: &Game, value: &TargetValue, line: u32) -> Result<Player, Stop> {
+fn character(game: &Game, value: &TargetValue, line: Site) -> Result<Player, Stop> {
     value
         .slot()
         .and_then(|at| game.world.mens.get(at))
@@ -29,7 +30,7 @@ fn character(game: &Game, value: &TargetValue, line: u32) -> Result<Player, Stop
 fn character_mut<'world>(
     game: &'world mut Game,
     value: &TargetValue,
-    line: u32,
+    line: Site,
 ) -> Result<&'world mut Player, Stop> {
     value
         .slot()
@@ -41,7 +42,7 @@ fn character_mut<'world>(
 pub(crate) fn looped<'world>(
     state: &State,
     mens: &'world mut [Player],
-    line: u32,
+    line: Site,
 ) -> Result<&'world mut Player, Stop> {
     slot(state.action_loop_index)
         .and_then(|at| mens.get_mut(at))
@@ -49,7 +50,7 @@ pub(crate) fn looped<'world>(
 }
 
 /// `regions[v]`, copied.
-pub(crate) fn region(game: &Game, value: &TargetValue, line: u32) -> Result<Region, Stop> {
+pub(crate) fn region(game: &Game, value: &TargetValue, line: Site) -> Result<Region, Stop> {
     value
         .slot()
         .and_then(|at| game.world.regions.get(at))
@@ -86,12 +87,12 @@ pub(crate) fn standing_point(game: &Game, character: &Player) -> (f64, f64, bool
 /// Case 3: vehicle A's health becomes B percent of its share of its
 /// maximum, `hea/hmax*100*B`.
 pub(crate) fn scale_vehicle_health(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 178)?;
-    let second = parse_integer(game.level, action, Side::Second, 179)?;
+    let first = parse_integer(game.level, action, Side::First, Site::ScaleVehicleHealth1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::ScaleVehicleHealth2)?;
     let vehicle = first
         .slot()
         .and_then(|at| game.world.vehicles.get_mut(at))
-        .ok_or(Stop::Thrown(181))?;
+        .ok_or(Stop::Thrown(Site::ScaleVehicleHealth3))?;
     vehicle.hea = vehicle.hea / vehicle.hmax * 100.0 * second.to_number();
     Ok(())
 }
@@ -99,12 +100,12 @@ pub(crate) fn scale_vehicle_health(game: &mut Game, action: Action) -> Result<()
 /// Case 4: character A's health becomes B percent of its maximum, unless
 /// it is dead or the match forces the health.
 pub(crate) fn set_health_percent(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 184)?;
-    let second = parse_integer(game.level, action, Side::Second, 185)?;
-    if !may_set_health(game.state, 187)? {
+    let first = parse_integer(game.level, action, Side::First, Site::SetHealthPercent1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetHealthPercent2)?;
+    if !may_set_health(game.state, Site::SetHealthPercent3)? {
         return Ok(());
     }
-    let target = character_mut(game, &first, 190)?;
+    let target = character_mut(game, &first, Site::SetHealthPercent4)?;
     if !target.dead {
         target.hea = target.hmax / 100.0 * second.to_number();
     }
@@ -118,25 +119,25 @@ pub(crate) fn set_health_percent(game: &mut Game, action: Action) -> Result<(), 
 /// `action_loop_index`.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub(crate) fn damage_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 200)?;
-    let second = parse_integer(game.level, action, Side::Second, 201)?;
+    let first = parse_integer(game.level, action, Side::First, Site::DamageInRegion1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::DamageInRegion2)?;
     game.state.action_loop_index = 0.0;
     while game.state.action_loop_index < game.state.playerstotal {
         let index = game.state.action_loop_index;
-        let current = looped(game.state, &mut game.world.mens, 204)?.clone();
+        let current = looped(game.state, &mut game.world.mens, Site::DamageInRegion3)?.clone();
         if current.io {
             let (horizontal, vertical, is_standing) = standing_point(game, &current);
             let line = if is_standing {
-                208
+                Site::DamageInRegion4
             } else {
-                226
+                Site::DamageInRegion5
             };
             let place = region(game, &second, line)?;
             if is_inside(horizontal, vertical, &place) {
                 let may_hurt =
                     !game.state.mp_mode || game.state.mp_myid == index || !current.isplayer;
                 if may_hurt {
-                    let target = looped(game.state, &mut game.world.mens, 216)?;
+                    let target = looped(game.state, &mut game.world.mens, Site::DamageInRegion6)?;
                     target.hea -= first.to_number();
                     target.lastshot = Hit::Number(BODY);
                     if is_standing {
@@ -152,11 +153,11 @@ pub(crate) fn damage_in_region(game: &mut Game, action: Action) -> Result<(), St
 
 /// Case 23: character A's health becomes B.
 pub(crate) fn set_health(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 692)?;
-    let second = parse_integer(game.level, action, Side::Second, 693)?;
-    character_mut(game, &first, 695)?;
-    let health = second.to_held_number(695)?;
-    character_mut(game, &first, 695)?.hea = health;
+    let first = parse_integer(game.level, action, Side::First, Site::SetHealth1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetHealth2)?;
+    character_mut(game, &first, Site::SetHealth3)?;
+    let health = second.to_held_number(Site::SetHealth3)?;
+    character_mut(game, &first, Site::SetHealth3)?.hea = health;
     Ok(())
 }
 
@@ -165,26 +166,26 @@ pub(crate) fn set_health(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// global `action_loop_index`.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub(crate) fn hunt_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 943)?;
-    let second = parse_integer(game.level, action, Side::Second, 944)?;
+    let first = parse_integer(game.level, action, Side::First, Site::HuntInRegion1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::HuntInRegion2)?;
     game.state.action_loop_index = 0.0;
     while game.state.action_loop_index < game.state.playerstotal {
-        let current = looped(game.state, &mut game.world.mens, 948)?.clone();
+        let current = looped(game.state, &mut game.world.mens, Site::HuntInRegion3)?.clone();
         if current.io {
-            let hunted = character(game, &first, 949)?;
+            let hunted = character(game, &first, Site::HuntInRegion4)?;
             if current.team != hunted.team {
                 let (horizontal, vertical, is_standing) = standing_point(game, &current);
                 let line = if is_standing {
-                    953
+                    Site::HuntInRegion5
                 } else {
-                    964
+                    Site::HuntInRegion6
                 };
                 let place = region(game, &second, line)?;
                 if is_inside(horizontal, vertical, &place) {
                     let hunts_nobody = current.hunt == NOBODY;
                     if hunts_nobody {
-                        let hunt = first.to_held_number(959)?;
-                        looped(game.state, &mut game.world.mens, 959)?.hunt = hunt;
+                        let hunt = first.to_held_number(Site::HuntInRegion7)?;
+                        looped(game.state, &mut game.world.mens, Site::HuntInRegion7)?.hunt = hunt;
                     }
                 }
             }
@@ -196,11 +197,11 @@ pub(crate) fn hunt_in_region(game: &mut Game, action: Action) -> Result<(), Stop
 
 /// Case 32: character A's bot action becomes B.
 pub(crate) fn set_bot_action(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1110)?;
-    let second = parse_integer(game.level, action, Side::Second, 1111)?;
-    character_mut(game, &first, 1114)?;
-    let botaction = second.to_held_number(1114)?;
-    character_mut(game, &first, 1114)?.botaction = botaction;
+    let first = parse_integer(game.level, action, Side::First, Site::SetBotAction1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetBotAction2)?;
+    character_mut(game, &first, Site::SetBotAction3)?;
+    let botaction = second.to_held_number(Site::SetBotAction3)?;
+    character_mut(game, &first, Site::SetBotAction3)?.botaction = botaction;
     Ok(())
 }
 
@@ -208,21 +209,21 @@ pub(crate) fn set_bot_action(game: &mut Game, action: Action) -> Result<(), Stop
 /// spawned at once, and every character's team color. The loop index
 /// `i4` is a local of the case.
 pub(crate) fn set_team(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1122)?;
-    let second = parse_integer(game.level, action, Side::Second, 1123)?;
-    if character(game, &first, 1126)?.io {
-        let team = second.to_held_number(1128)?;
-        character_mut(game, &first, 1128)?.team = team;
-        let at = first.slot().ok_or(Stop::Thrown(1130))?;
-        respawn_on_team(game, at, (1130, 1132))?;
+    let first = parse_integer(game.level, action, Side::First, Site::SetTeam1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetTeam2)?;
+    if character(game, &first, Site::SetTeam3)?.io {
+        let team = second.to_held_number(Site::SetTeam4)?;
+        character_mut(game, &first, Site::SetTeam4)?.team = team;
+        let at = first.slot().ok_or(Stop::Thrown(Site::SetTeam5))?;
+        respawn_on_team(game, at, (Site::SetTeam5, Site::SetTeam6))?;
         let mut index = 0.0;
         while index < game.state.playerstotal {
             let listed = slot(index)
                 .and_then(|at| game.world.mens.get(at))
-                .ok_or(Stop::Thrown(1135))?;
+                .ok_or(Stop::Thrown(Site::SetTeam7))?;
             if listed.io {
                 crate::spawn::update_team_color(game.state, game.world, game.events, index)
-                    .ok_or(Stop::Untranslated(1136))?;
+                    .ok_or(Stop::Untranslated(Site::SetTeam8))?;
             }
             index += 1.0;
         }
@@ -232,7 +233,7 @@ pub(crate) fn set_team(game: &mut Game, action: Action) -> Result<(), Stop> {
 
 /// `update_char_props(mens[at])` and `spawn_player_immediately(mens[at])`
 /// of a character that changed team, the lines `lines` of the case.
-fn respawn_on_team(game: &mut Game, at: usize, lines: (u32, u32)) -> Result<(), Stop> {
+fn respawn_on_team(game: &mut Game, at: usize, lines: (Site, Site)) -> Result<(), Stop> {
     let input = &game.state.main_timeline.load_input;
     let skin = crate::map_load::char_props::CharPropsInput {
         skin_model: [
@@ -270,23 +271,32 @@ pub(crate) fn set_team_by_variable(
 ) -> Result<(), Stop> {
     let arrays = &game.state.level_variables.arrays;
     let index = pb2_js_number::js_floor(
-        crate::trigger::variables::variable_of(game, &targets.0, 5543)?.to_number(arrays),
+        crate::trigger::variables::variable_of(game, &targets.0, Site::SetTeamByVariable1)?
+            .to_number(arrays),
     );
     let team = pb2_js_number::js_floor(targets.1.to_number());
     let at = slot(index)
         .filter(|at| game.world.mens.get(*at).is_some())
-        .ok_or(Stop::Thrown(5545))?;
-    game.world.mens.get_mut(at).ok_or(Stop::Thrown(5545))?.team = team;
-    respawn_on_team(game, at, (5546, 5547))?;
+        .ok_or(Stop::Thrown(Site::SetTeamByVariable2))?;
+    game.world
+        .mens
+        .get_mut(at)
+        .ok_or(Stop::Thrown(Site::SetTeamByVariable2))?
+        .team = team;
+    respawn_on_team(
+        game,
+        at,
+        (Site::SetTeamByVariable3, Site::SetTeamByVariable4),
+    )?;
     game.state.i4 = 0.0;
     while game.state.i4 < game.state.playerstotal {
         let index = game.state.i4;
         let listed = slot(index)
             .and_then(|at| game.world.mens.get(at))
-            .ok_or(Stop::Thrown(5551))?;
+            .ok_or(Stop::Thrown(Site::SetTeamByVariable5))?;
         if listed.io {
             crate::spawn::update_team_color(game.state, game.world, game.events, index)
-                .ok_or(Stop::Untranslated(5553))?;
+                .ok_or(Stop::Untranslated(Site::SetTeamByVariable6))?;
         }
         game.state.i4 += 1.0;
     }
@@ -303,11 +313,12 @@ pub(crate) fn set_sword_life(
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
-    let life = crate::trigger::variables::variable_of(game, second, 5005)?.parse_float(arrays);
+    let life = crate::trigger::variables::variable_of(game, second, Site::SetSwordLife)?
+        .parse_float(arrays);
     first
         .slot()
         .and_then(|at| game.world.mens.get_mut(at))
-        .ok_or(Stop::Thrown(5005))?
+        .ok_or(Stop::Thrown(Site::SetSwordLife))?
         .sword_life = life;
     Ok(())
 }
@@ -323,13 +334,16 @@ pub(crate) fn set_mobility_by_variables(
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
     let index = pb2_js_number::js_floor(
-        crate::trigger::variables::variable_of(game, first, 5918)?.to_number(arrays),
+        crate::trigger::variables::variable_of(game, first, Site::SetMobilityByVariables1)?
+            .to_number(arrays),
     );
     let arrays = &game.state.level_variables.arrays;
-    let mobility = crate::trigger::variables::variable_of(game, second, 5919)?.parse_float(arrays);
+    let mobility =
+        crate::trigger::variables::variable_of(game, second, Site::SetMobilityByVariables2)?
+            .parse_float(arrays);
     slot(index)
         .and_then(|at| game.world.mens.get_mut(at))
-        .ok_or(Stop::Thrown(5920))?
+        .ok_or(Stop::Thrown(Site::SetMobilityByVariables3))?
         .mobility = mobility;
     Ok(())
 }
@@ -339,17 +353,17 @@ pub(crate) fn set_mobility_by_variables(
 /// and written back. A character A that does not exist throws.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn set_hunt(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2251)?;
-    let second = parse_integer(game.level, action, Side::Second, 2252)?;
+    let first = parse_integer(game.level, action, Side::First, Site::SetHunt1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetHunt2)?;
     let target = second.to_number();
     if target >= 0.0 {
         if target < game.state.playerstotal {
             let idd = second
                 .slot()
                 .and_then(|at| game.world.mens.get(at))
-                .ok_or(Stop::Thrown(2256))?
+                .ok_or(Stop::Thrown(Site::SetHunt3))?
                 .idd;
-            character_mut(game, &first, 2256)?.hunt = idd;
+            character_mut(game, &first, Site::SetHunt3)?.hunt = idd;
         }
     }
     Ok(())
@@ -364,11 +378,12 @@ pub(crate) fn set_stability_by_variable(
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
-    let value = crate::trigger::variables::variable_of(game, second, 4557)?.parse_float(arrays);
+    let value = crate::trigger::variables::variable_of(game, second, Site::SetStabilityByVariable)?
+        .parse_float(arrays);
     first
         .slot()
         .and_then(|at| game.world.mens.get_mut(at))
-        .ok_or(Stop::Thrown(4557))?
+        .ok_or(Stop::Thrown(Site::SetStabilityByVariable))?
         .stability = value;
     Ok(())
 }
@@ -384,13 +399,16 @@ pub(crate) fn set_jump_scale_by_variables(
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
     let index = pb2_js_number::js_floor(
-        crate::trigger::variables::variable_of(game, first, 6095)?.to_number(arrays),
+        crate::trigger::variables::variable_of(game, first, Site::SetJumpScaleByVariables1)?
+            .to_number(arrays),
     );
     let arrays = &game.state.level_variables.arrays;
-    let scale = crate::trigger::variables::variable_of(game, second, 6096)?.parse_float(arrays);
+    let scale =
+        crate::trigger::variables::variable_of(game, second, Site::SetJumpScaleByVariables2)?
+            .parse_float(arrays);
     slot(index)
         .and_then(|at| game.world.mens.get_mut(at))
-        .ok_or(Stop::Thrown(6098))?
+        .ok_or(Stop::Thrown(Site::SetJumpScaleByVariables3))?
         .jump_scale = scale;
     Ok(())
 }
@@ -402,17 +420,17 @@ pub(crate) fn set_jump_scale_by_variables(
 /// exist throws at the first character in play and alive.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn count_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let second = parse_integer(game.level, action, Side::Second, 2544)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::CountInRegion1)?;
     let mut count = 0.0;
     game.state.action_loop_index = 0.0;
     while game.state.action_loop_index < game.state.playerstotal {
-        let current = looped(game.state, &mut game.world.mens, 2548)?.clone();
+        let current = looped(game.state, &mut game.world.mens, Site::CountInRegion2)?.clone();
         if current.io {
             if current.hea > 0.0 {
                 let toe = crate::atom::id_number(current.b_toe);
                 let horizontal = element(&game.world.atoms.ax, toe)
                     .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
-                let place = region(game, &second, 2552)?;
+                let place = region(game, &second, Site::CountInRegion3)?;
                 let vertical = element(&game.world.atoms.ay, toe)
                     .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
                 if is_inside(horizontal, vertical, &place) {
@@ -426,7 +444,7 @@ pub(crate) fn count_in_region(game: &mut Game, action: Action) -> Result<(), Sto
         game,
         action,
         crate::level_variables::VariableValue::Number(count),
-        2558,
+        Site::CountInRegion4,
     )
 }
 
@@ -441,12 +459,12 @@ pub(crate) fn store_gun_in_hand(
     let index = pb2_js_number::js_floor(first.to_number());
     let gun = slot(index)
         .and_then(|at| game.world.mens.get(at))
-        .ok_or(Stop::Thrown(5307))?
+        .ok_or(Stop::Thrown(Site::StoreGunInHand))?
         .curwea;
-    let name = crate::trigger::variables::name_of(first, 5307)?;
+    let name = crate::trigger::variables::name_of(first, Site::StoreGunInHand)?;
     crate::level_variables::write_variable(
         game.state,
-        5307,
+        Site::StoreGunInHand,
         name,
         crate::level_variables::VariableValue::Number(gun),
     );
@@ -475,9 +493,9 @@ fn direction(value: &TargetValue) -> f64 {
 /// would ask; a character that does not exist throws.
 pub(crate) fn set_walk(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let lines = if case == HORIZONTAL_WALK {
-        (2161, 2162, 2172)
+        (Site::SetWalk1, Site::SetWalk2, Site::SetWalk3)
     } else {
-        (2178, 2179, 2189)
+        (Site::SetWalk4, Site::SetWalk5, Site::SetWalk6)
     };
     let first = parse_integer(game.level, action, Side::First, lines.0)?;
     let second = parse_integer(game.level, action, Side::Second, lines.1)?;
@@ -501,10 +519,10 @@ const FIRING: f64 = 1.0;
 /// strictly the number 1, as its input would; a character that does not
 /// exist throws.
 pub(crate) fn set_fire(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2195)?;
-    let second = parse_integer(game.level, action, Side::Second, 2196)?;
+    let first = parse_integer(game.level, action, Side::First, Site::SetFire1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetFire2)?;
     let is_firing = matches!(second, TargetValue::Number(number) if number == FIRING);
-    character_mut(game, &first, 2203)?.act_fire = is_firing;
+    character_mut(game, &first, Site::SetFire3)?.act_fire = is_firing;
     Ok(())
 }
 
@@ -516,9 +534,10 @@ pub(crate) fn set_fire(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// ([`crate::double_elements::ElementStoreSites`]).
 #[expect(clippy::float_cmp, reason = "The original compares loosely")]
 pub(crate) fn scale_speed(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1658)?;
-    let factor = crate::trigger::target::parse_number(game.level, action, Side::Second, 1659)?;
-    let target = character_mut(game, &first, 1662)?;
+    let first = parse_integer(game.level, action, Side::First, Site::ScaleSpeed1)?;
+    let factor =
+        crate::trigger::target::parse_number(game.level, action, Side::Second, Site::ScaleSpeed2)?;
+    let target = character_mut(game, &first, Site::ScaleSpeed3)?;
     if !target.io {
         return Ok(());
     }
@@ -531,7 +550,7 @@ pub(crate) fn scale_speed(game: &mut Game, action: Action) -> Result<(), Stop> {
             .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
             == owner;
         if owns {
-            scale_atom_speed(game, factor, (1683, 1684))?;
+            scale_atom_speed(game, factor, (Site::ScaleSpeed4, Site::ScaleSpeed5))?;
         }
         game.state.i4 += 1.0;
     }
@@ -540,7 +559,7 @@ pub(crate) fn scale_speed(game: &mut Game, action: Action) -> Result<(), Stop> {
 
 /// `atox[i4]*=factor` and `atoy[i4]*=factor` by the keyed stores at
 /// `sites`.
-fn scale_atom_speed(game: &mut Game, factor: f64, sites: (u32, u32)) -> Result<(), Stop> {
+fn scale_atom_speed(game: &mut Game, factor: f64, sites: (Site, Site)) -> Result<(), Stop> {
     let at = crate::atom::slot(game.state.i4).ok_or(Stop::Untranslated(sites.0))?;
     let stores = &mut game.state.element_store_sites;
     let atoms = &mut game.world.atoms;
@@ -560,20 +579,25 @@ fn scale_atom_speed(game: &mut Game, factor: f64, sites: (u32, u32)) -> Result<(
 /// region that does not exist throws at the first character in play.
 #[expect(clippy::float_cmp, reason = "The original compares loosely")]
 pub(crate) fn scale_speed_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1917)?;
-    let factor = crate::trigger::target::parse_number(game.level, action, Side::Second, 1918)?;
+    let first = parse_integer(game.level, action, Side::First, Site::ScaleSpeedInRegion1)?;
+    let factor = crate::trigger::target::parse_number(
+        game.level,
+        action,
+        Side::Second,
+        Site::ScaleSpeedInRegion2,
+    )?;
     game.state.action_loop_index = 0.0;
     while game.state.action_loop_index < game.state.playerstotal {
-        let current = looped(game.state, &mut game.world.mens, 1923)?.clone();
+        let current = looped(game.state, &mut game.world.mens, Site::ScaleSpeedInRegion3)?.clone();
         if current.io {
-            let place = region(game, &first, 1924)?;
+            let place = region(game, &first, Site::ScaleSpeedInRegion4)?;
             if is_inside(
                 current.position_horizontal,
                 current.position_vertical,
                 &place,
             ) {
                 let at = crate::atom::slot(game.state.action_loop_index)
-                    .ok_or(Stop::Untranslated(1929))?;
+                    .ok_or(Stop::Untranslated(Site::ScaleSpeedInRegion5))?;
                 game.state.mcc = Some(crate::contact::Subject::Character(at));
                 game.state.i4 = 0.0;
                 while game.state.i4 < game.state.atotal {
@@ -581,11 +605,15 @@ pub(crate) fn scale_speed_in_region(game: &mut Game, action: Action) -> Result<(
                         .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
                         == current.idd;
                     if owns {
-                        scale_atom_speed(game, factor, (1956, 1957))?;
+                        scale_atom_speed(
+                            game,
+                            factor,
+                            (Site::ScaleSpeedInRegion6, Site::ScaleSpeedInRegion7),
+                        )?;
                     }
                     game.state.i4 += 1.0;
                 }
-                let moved = looped(game.state, &mut game.world.mens, 1967)?;
+                let moved = looped(game.state, &mut game.world.mens, Site::ScaleSpeedInRegion8)?;
                 moved.tox *= factor;
                 moved.toy *= factor;
             }
@@ -599,28 +627,34 @@ pub(crate) fn scale_speed_in_region(game: &mut Game, action: Action) -> Result<(
 /// `tary` each from one draw. A region that does not exist throws before
 /// the draw, a character after it.
 pub(crate) fn aim_into_region(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2206)?;
-    let second = parse_integer(game.level, action, Side::Second, 2207)?;
-    let place = region(game, &second, 2210)?;
-    let draw = game.state.random().ok_or(Stop::Untranslated(2210))?;
+    let first = parse_integer(game.level, action, Side::First, Site::AimIntoRegion1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::AimIntoRegion2)?;
+    let place = region(game, &second, Site::AimIntoRegion3)?;
+    let draw = game
+        .state
+        .random()
+        .ok_or(Stop::Untranslated(Site::AimIntoRegion3))?;
     let horizontal = place.position_horizontal + place.width * draw;
-    character_mut(game, &first, 2210)?.tarx = horizontal;
-    let place = region(game, &second, 2211)?;
-    let draw = game.state.random().ok_or(Stop::Untranslated(2211))?;
+    character_mut(game, &first, Site::AimIntoRegion3)?.tarx = horizontal;
+    let place = region(game, &second, Site::AimIntoRegion4)?;
+    let draw = game
+        .state
+        .random()
+        .ok_or(Stop::Untranslated(Site::AimIntoRegion4))?;
     let vertical = place.position_vertical + place.height * draw;
-    character_mut(game, &first, 2211)?.tary = vertical;
+    character_mut(game, &first, Site::AimIntoRegion4)?.tary = vertical;
     Ok(())
 }
 
 /// Case 48: character A's health and maximum health are scaled by B
 /// percent, unless it is dead or the match forces the health.
 pub(crate) fn scale_health(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1389)?;
-    let second = parse_integer(game.level, action, Side::Second, 1390)?;
-    if !may_set_health(game.state, 1392)? {
+    let first = parse_integer(game.level, action, Side::First, Site::ScaleHealth1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::ScaleHealth2)?;
+    if !may_set_health(game.state, Site::ScaleHealth3)? {
         return Ok(());
     }
-    let target = character_mut(game, &first, 1395)?;
+    let target = character_mut(game, &first, Site::ScaleHealth4)?;
     if !target.dead {
         target.hea *= second.to_number() / 100.0;
         target.hmax *= second.to_number() / 100.0;
@@ -651,16 +685,16 @@ const EASED: f64 = 0.1;
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn teleport(game: &mut Game, action: Action) -> Result<(), Stop> {
     let is_single_player = !game.state.mp_mode && !game.state.force_custom_map;
-    let first = parse_integer(game.level, action, Side::First, 504)?;
-    let second = parse_integer(game.level, action, Side::Second, 505)?;
-    if !character(game, &first, 508)?.io {
+    let first = parse_integer(game.level, action, Side::First, Site::Teleport1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::Teleport2)?;
+    if !character(game, &first, Site::Teleport3)?.io {
         return Ok(());
     }
-    let at = first.slot().ok_or(Stop::Thrown(511))?;
+    let at = first.slot().ok_or(Stop::Thrown(Site::Teleport4))?;
     game.state.mcc = Some(Subject::Character(at));
-    let moved = character(game, &first, 512)?;
+    let moved = character(game, &first, Site::Teleport5)?;
     if moved.hea > 0.0 {
-        let place = region(game, &second, 514)?;
+        let place = region(game, &second, Site::Teleport6)?;
         let target_horizontal = place.position_horizontal + place.width / 2.0;
         let mut target_vertical = place.position_vertical + place.height / 2.0;
         if is_single_player {
@@ -677,7 +711,7 @@ pub(crate) fn teleport(game: &mut Game, action: Action) -> Result<(), Stop> {
             game.state.horizontal_contact = target_horizontal - toe_horizontal;
             game.state.vertical_contact = target_vertical - TOE_HEIGHT * moved.scale - toe_vertical;
         }
-        let target = character_mut(game, &first, 533)?;
+        let target = character_mut(game, &first, Site::Teleport7)?;
         target.position_horizontal = target_horizontal;
         target.position_vertical = target_vertical;
         if first.to_number() == game.state.mp_myid {
@@ -691,7 +725,7 @@ pub(crate) fn teleport(game: &mut Game, action: Action) -> Result<(), Stop> {
         }
         move_owned_atoms(game, first.to_number(), is_single_player)?;
         if is_single_player {
-            let target = character_mut(game, &first, 566)?;
+            let target = character_mut(game, &first, Site::Teleport8)?;
             target.tox = target.tox * KEPT + 1.0 * EASED;
             target.toy = target.toy * KEPT + 1.0 * EASED;
             target.stability = target.stability * KEPT + 1.0 * EASED;
@@ -715,21 +749,24 @@ fn move_owned_atoms(game: &mut Game, owner: f64, is_single_player: bool) -> Resu
         if element(&game.world.atoms.aof, atom).unwrap_or(crate::script_value::UNDEFINED_NUMBER)
             == owner
         {
-            let at = slot(atom).ok_or(Stop::Untranslated(551))?;
+            let at = slot(atom).ok_or(Stop::Untranslated(Site::MoveOwnedAtoms1))?;
             let stores = &mut game.state.element_store_sites;
             let atoms = &mut game.world.atoms;
             for (list, offset, line) in [
-                (&mut atoms.ax, horizontal, 551),
-                (&mut atoms.ay, vertical, 552),
-                (&mut atoms.lax, horizontal, 554),
-                (&mut atoms.lay, vertical, 555),
+                (&mut atoms.ax, horizontal, Site::MoveOwnedAtoms1),
+                (&mut atoms.ay, vertical, Site::MoveOwnedAtoms2),
+                (&mut atoms.lax, horizontal, Site::MoveOwnedAtoms3),
+                (&mut atoms.lay, vertical, Site::MoveOwnedAtoms4),
             ] {
                 let element = list.get_mut(at).ok_or(Stop::Untranslated(line))?;
                 let moved = *element + offset;
                 stores.store(line, element, moved);
             }
             if is_single_player {
-                for (list, line) in [(&mut atoms.atox, 559), (&mut atoms.atoy, 560)] {
+                for (list, line) in [
+                    (&mut atoms.atox, Site::MoveOwnedAtoms5),
+                    (&mut atoms.atoy, Site::MoveOwnedAtoms6),
+                ] {
                     let element = list.get_mut(at).ok_or(Stop::Untranslated(line))?;
                     let slowed = *element * KEPT;
                     stores.store(line, element, slowed);
@@ -776,15 +813,24 @@ pub(crate) fn heal_starter(
 ) -> Result<(), Stop> {
     let at = slot(game.state.trigger_player_initiator)
         .filter(|at| game.world.mens.get(*at).is_some())
-        .ok_or(Stop::Thrown(3412))?;
-    let target = game.world.mens.get(at).ok_or(Stop::Thrown(3412))?;
+        .ok_or(Stop::Thrown(Site::HealStarter1))?;
+    let target = game
+        .world
+        .mens
+        .get(at)
+        .ok_or(Stop::Thrown(Site::HealStarter1))?;
     if is_healable(target) {
         let amount =
-            crate::trigger::target::read(game.level, action, Side::First, 3414)?.parse_float();
-        let target = game.world.mens.get_mut(at).ok_or(Stop::Thrown(3415))?;
+            crate::trigger::target::read(game.level, action, Side::First, Site::HealStarter2)?
+                .parse_float();
+        let target = game
+            .world
+            .mens
+            .get_mut(at)
+            .ok_or(Stop::Thrown(Site::HealStarter3))?;
         heal_living(target, amount);
     } else {
-        crate::trigger::variables::skip_rest(game, action, runner, 3422)?;
+        crate::trigger::variables::skip_rest(game, action, runner, Site::HealStarter4)?;
     }
     Ok(())
 }
@@ -796,16 +842,20 @@ pub(crate) fn heal_starter(
 /// read.
 pub(crate) fn heal(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first =
-        crate::trigger::target::read(game.level, action, Side::First, 3427)?.parse_integer();
+        crate::trigger::target::read(game.level, action, Side::First, Site::Heal1)?.parse_integer();
     let at = first
         .slot()
         .filter(|at| game.world.mens.get(*at).is_some())
-        .ok_or(Stop::Thrown(3428))?;
-    let target = game.world.mens.get(at).ok_or(Stop::Thrown(3428))?;
+        .ok_or(Stop::Thrown(Site::Heal2))?;
+    let target = game.world.mens.get(at).ok_or(Stop::Thrown(Site::Heal2))?;
     if is_healable(target) {
-        let amount =
-            crate::trigger::target::read(game.level, action, Side::Second, 3430)?.parse_float();
-        let target = game.world.mens.get_mut(at).ok_or(Stop::Thrown(3431))?;
+        let amount = crate::trigger::target::read(game.level, action, Side::Second, Site::Heal3)?
+            .parse_float();
+        let target = game
+            .world
+            .mens
+            .get_mut(at)
+            .ok_or(Stop::Thrown(Site::Heal4))?;
         heal_living(target, amount);
     }
     Ok(())
@@ -821,18 +871,18 @@ pub(crate) fn heal(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// A second `case 312` follows in the same `switch`; the first
 /// label matches, so it never runs.
 pub(crate) fn set_weapon_in_hand(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 4037)?.parse_integer();
-    let weapon = read(game.level, action, Side::Second, 4037)?
+    let first = read(game.level, action, Side::First, Site::SetWeaponInHand1)?.parse_integer();
+    let weapon = read(game.level, action, Side::Second, Site::SetWeaponInHand1)?
         .parse_integer()
         .to_number();
     first
         .slot()
         .and_then(|at| game.world.mens.get_mut(at))
-        .ok_or(Stop::Thrown(4037))?
+        .ok_or(Stop::Thrown(Site::SetWeaponInHand1))?
         .curwea = weapon;
-    let index = read(game.level, action, Side::First, 4039)?
+    let index = read(game.level, action, Side::First, Site::SetWeaponInHand2)?
         .parse_integer()
         .to_number();
     crate::weapon::redraw_psi(game.state, game.world, game.events, index)
-        .ok_or(Stop::Untranslated(4039))
+        .ok_or(Stop::Untranslated(Site::SetWeaponInHand2))
 }

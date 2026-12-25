@@ -9,6 +9,7 @@ use pb2_game::contact::{Events, State};
 use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Timer, Trigger, UseTarget};
+use pb2_game::site::Site;
 use pb2_game::trigger::{Clock, Game, exec_trigger, is_case_translated, stop_of};
 
 /// The highest case label.
@@ -18,7 +19,7 @@ const LAST_CASE: u32 = 559;
 const STANDING_READS: usize = 64;
 
 /// Run a trigger of one action of type `case` with both targets `-1`.
-fn stop_for(case: u32) -> Option<(Option<u32>, u32)> {
+fn stop_for(case: u32) -> Option<(Option<u32>, Site)> {
     let unset = ActionTarget::Decoded(UseTarget::Index(-1.0));
     let mut state = State {
         main_timeline_frame: FrameLabel::Gaming.frame(),

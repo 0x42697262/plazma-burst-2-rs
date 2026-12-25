@@ -11,6 +11,7 @@ use crate::map_load::level::Level;
 use crate::physics::dist2_d;
 use crate::projectile::{projectile, projectile_mut};
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 
 pub(crate) mod doors;
 
@@ -152,13 +153,13 @@ pub(crate) fn cross_walls(
 
 /// `cell_boxes.length` of the box list of the projectile's cell,
 /// which throws where the cell is `undefined` (a NaN row).
-const CELL_LENGTH_LINE: u32 = 29127;
+const CELL_LENGTH_LINE: Site = Site::CellLength;
 
 /// The box list of the grid cell at a point, which the loop reads at each
 /// step; nothing in the loop changes the grid. `Err` with the line where
 /// the original throws: a NaN column in `get_near_box_bsp_at`, a NaN row
 /// at the list's `length`.
-fn near_boxes(state: &State, horizontal: f64, vertical: f64) -> Result<&[usize], u32> {
+fn near_boxes(state: &State, horizontal: f64, vertical: f64) -> Result<&[usize], Site> {
     let (mut column, mut row) = (horizontal, vertical);
     state
         .spatial
@@ -193,7 +194,7 @@ fn cross_boxes(state: &mut State, world: &mut World, pass: &mut Pass) -> Option<
     let bullet = projectile(world, pass.index)?;
     let (horizontal, vertical) = (bullet.position_horizontal, bullet.position_vertical);
     if let Err(line) = near_boxes(state, horizontal, vertical) {
-        return crate::thrown::throw(state, crate::thrown::FRAME_SCRIPT, line);
+        return crate::thrown::throw(state, line);
     }
     let mut position = 0;
     while position < near_boxes(state, horizontal, vertical).ok()?.len() {

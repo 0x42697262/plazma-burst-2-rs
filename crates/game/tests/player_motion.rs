@@ -17,6 +17,7 @@ use pb2_game::contact::{Events, Player, State, Subject};
 use pb2_game::map_load::level::ClipRef;
 use pb2_game::motion::update_motion;
 use pb2_game::player_logic::Center;
+use pb2_game::site::Site;
 use pb2_game::spatial::Door;
 
 /// A character standing at (0, 145), scale 1, no crouch, on foot.
@@ -404,7 +405,10 @@ fn unstable_or_driving_characters_skip_the_contacts() {
 /// physics throws at a NaN atom first.
 #[test]
 fn a_character_at_a_nan_place_throws_in_the_box_lookup() {
-    for (horizontal, vertical, line) in [(f64::NAN, 145.0, 10407), (0.0, f64::NAN, 36060)] {
+    for (horizontal, vertical, line) in [
+        (f64::NAN, 145.0, Site::NearBoxColumn),
+        (0.0, f64::NAN, Site::CellLoop2),
+    ] {
         let mut state = state();
         state.spatial.near_box_bsp_width = 10.0;
         state.spatial.near_box_bsp_height = 10.0;
@@ -418,6 +422,6 @@ fn a_character_at_a_nan_place_throws_in_the_box_lookup() {
             update_motion(&mut state, &mut world, &mut events, &|| 0.0, &mut center),
             None
         );
-        assert_eq!(state.exception.map(|thrown| thrown.line), Some(line));
+        assert_eq!(state.exception.map(|thrown| thrown.site), Some(line));
     }
 }

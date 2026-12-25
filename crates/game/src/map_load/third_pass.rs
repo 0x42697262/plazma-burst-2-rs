@@ -17,6 +17,7 @@ use crate::map_load::uid::{decode_uid, decode_use_target};
 use crate::map_xml::XmlElement;
 use crate::physics::dist2_d;
 use crate::region::UseTarget;
+use crate::site::Site;
 use crate::vehicle_kinds::seat::{SeatCheck, put_in_car};
 use alloc::vec::Vec;
 
@@ -84,10 +85,12 @@ pub(crate) fn third_pass(
     for element in elements {
         check_deadline(state, deadline, date_now, events)?;
         stop_address::set(&mut level.stop_address, 5002.0);
-        let name = element.name().map_err(|_| LoadError::Thrown(12694))?;
+        let name = element
+            .name()
+            .map_err(|_| LoadError::Thrown(Site::ThirdPass1))?;
         stop_address::set(&mut level.stop_address, 5003.0);
         stop_address::set(&mut level.stop_address, 5004.0);
-        Attributes::of(element, 12703)?;
+        Attributes::of(element, Site::ThirdPass2)?;
         let attribute_count = element.attributes().map_or(0, |pairs| pairs.len());
         for _ in 0..attribute_count {
             stop_address::set(&mut level.stop_address, 5005.0);
@@ -99,7 +102,7 @@ pub(crate) fn third_pass(
             let region = world
                 .regions
                 .get_mut(regions_seen)
-                .ok_or(LoadError::Thrown(12715))?;
+                .ok_or(LoadError::Thrown(Site::ThirdPass3))?;
             region.use_target = decode_use_target(level, &region.use_target);
             if let Some(record) = level.regions.get_mut(regions_seen) {
                 record.use_target = region.use_target.clone();
@@ -115,7 +118,7 @@ pub(crate) fn third_pass(
                 .timers
                 .get_mut(timers_seen)
                 .and_then(Option::as_mut)
-                .ok_or(LoadError::Thrown(12744))?;
+                .ok_or(LoadError::Thrown(Site::ThirdPass4))?;
             timer.actions_target = decode_use_target(level, &timer.actions_target);
             stop_address::set(&mut level.stop_address, 5015.0);
             timers_seen += 1;
@@ -124,7 +127,7 @@ pub(crate) fn third_pass(
             let player = world
                 .mens
                 .get_mut(characters_seen)
-                .ok_or(LoadError::Thrown(12758))?;
+                .ok_or(LoadError::Thrown(Site::ThirdPass5))?;
             let decoded = decode_use_target(level, &incar(player));
             set_incar(player, decoded);
             stop_address::set(&mut level.stop_address, 5017.0);
@@ -143,12 +146,12 @@ fn decode_trigger(level: &mut Level, at: usize) -> Result<(), LoadError> {
     let total = level
         .triggers
         .get(at)
-        .ok_or(LoadError::Thrown(12723))?
+        .ok_or(LoadError::Thrown(Site::DecodeTrigger1))?
         .actions_total;
     let mut index = 0.0;
     while index < total {
         stop_address::set(&mut level.stop_address, 5011.0);
-        let position = slot(index).ok_or(LoadError::Unrepresentable(12732))?;
+        let position = slot(index).ok_or(LoadError::Unrepresentable(Site::DecodeTrigger2))?;
         let target_a = decode_action(level, at, position, ActionSide::First)?;
         set_action(level, at, position, ActionSide::First, target_a)?;
         stop_address::set(&mut level.stop_address, 5012.0);
@@ -177,10 +180,13 @@ fn decode_action(
     position: usize,
     side: ActionSide,
 ) -> Result<UseTarget, LoadError> {
-    let trigger = level.triggers.get(at).ok_or(LoadError::Thrown(12732))?;
+    let trigger = level
+        .triggers
+        .get(at)
+        .ok_or(LoadError::Thrown(Site::DecodeTrigger2))?;
     let (list, line) = match side {
-        ActionSide::First => (&trigger.actions_target_a, 12732),
-        ActionSide::Second => (&trigger.actions_target_b, 12734),
+        ActionSide::First => (&trigger.actions_target_a, Site::DecodeTrigger2),
+        ActionSide::Second => (&trigger.actions_target_b, Site::DecodeAction),
     };
     match list.get(position) {
         None => decode_uid(level, &crate::map_load::level::MapText::Undefined, line),
@@ -197,7 +203,10 @@ fn set_action(
     side: ActionSide,
     value: UseTarget,
 ) -> Result<(), LoadError> {
-    let trigger = level.triggers.get_mut(at).ok_or(LoadError::Thrown(12732))?;
+    let trigger = level
+        .triggers
+        .get_mut(at)
+        .ok_or(LoadError::Thrown(Site::DecodeTrigger2))?;
     let list = match side {
         ActionSide::First => &mut trigger.actions_target_a,
         ActionSide::Second => &mut trigger.actions_target_b,
@@ -208,7 +217,7 @@ fn set_action(
         ActionTarget::Text(crate::map_load::level::MapText::Undefined),
         ActionTarget::Decoded(value),
     )
-    .ok_or(LoadError::Unrepresentable(12732))
+    .ok_or(LoadError::Unrepresentable(Site::DecodeTrigger2))
 }
 
 /// Characters whose `incar` is -2 get into the first free vehicle within
@@ -227,8 +236,13 @@ pub(crate) fn place_in_vehicles(
     let mut index = 0.0;
     while index < state.playerstotal {
         stop_address::set(&mut level.stop_address, 5020.0);
-        let at = slot(index).ok_or(LoadError::Thrown(12773))?;
-        let current = incar(world.mens.get(at).ok_or(LoadError::Thrown(12773))?);
+        let at = slot(index).ok_or(LoadError::Thrown(Site::PlaceInVehicles1))?;
+        let current = incar(
+            world
+                .mens
+                .get(at)
+                .ok_or(LoadError::Thrown(Site::PlaceInVehicles1))?,
+        );
         if current == UseTarget::Index(NEAREST_VEHICLE) {
             stop_address::set(&mut level.stop_address, 5021.0);
             state.i2 = 0.0;
@@ -236,10 +250,13 @@ pub(crate) fn place_in_vehicles(
                 stop_address::set(&mut level.stop_address, 5022.0);
                 let vehicle = slot(state.i2)
                     .and_then(|vehicle_at| world.vehicles.get(vehicle_at))
-                    .ok_or(LoadError::Thrown(12779))?;
+                    .ok_or(LoadError::Thrown(Site::PlaceInVehicles2))?;
                 if vehicle.master == -1.0 {
                     stop_address::set(&mut level.stop_address, 5023.0);
-                    let player = world.mens.get(at).ok_or(LoadError::Thrown(12782))?;
+                    let player = world
+                        .mens
+                        .get(at)
+                        .ok_or(LoadError::Thrown(Site::PlaceInVehicles3))?;
                     let distance = dist2_d(
                         player.position_horizontal,
                         player.position_vertical,
@@ -256,7 +273,10 @@ pub(crate) fn place_in_vehicles(
                 state.i2 += 1.0;
             }
             stop_address::set(&mut level.stop_address, 5025.0);
-            let player = world.mens.get_mut(at).ok_or(LoadError::Thrown(12791))?;
+            let player = world
+                .mens
+                .get_mut(at)
+                .ok_or(LoadError::Thrown(Site::PlaceInVehicles4))?;
             if incar(player) == UseTarget::Index(NEAREST_VEHICLE) {
                 set_incar(player, UseTarget::Index(-1.0));
             }
@@ -317,19 +337,19 @@ fn enter_vehicle(
     let has_character = slot(character).is_some_and(|at| world.mens.get(at).is_some());
     if !has_character {
         let line = if state.mp_mode {
-            14745
+            Site::EnterVehicle1
         } else {
-            14748
+            Site::EnterVehicle2
         };
         return Err(LoadError::Thrown(line));
     }
     let has_vehicle = slot(vehicle_index).is_some_and(|at| world.vehicles.get(at).is_some());
     if !has_vehicle {
-        return Err(LoadError::Thrown(14755));
+        return Err(LoadError::Thrown(Site::EnterVehicle3));
     }
     let has_local_player = slot(state.mp_myid).is_some_and(|at| world.mens.get(at).is_some());
     if character != 0.0 && !has_local_player {
-        return Err(LoadError::Thrown(14776));
+        return Err(LoadError::Thrown(Site::EnterVehicle4));
     }
-    Err(LoadError::Unrepresentable(14742))
+    Err(LoadError::Unrepresentable(Site::EnterVehicle5))
 }

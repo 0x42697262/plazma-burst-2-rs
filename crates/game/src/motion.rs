@@ -14,6 +14,7 @@ use crate::contact::{Contact, Events, Player, State, Subject, collision, js_min}
 use crate::physics::math_abs;
 use crate::player_logic::Center;
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 
 /// Checkpoint number `verift_mp` receives after the step.
 const CHECKPOINT_STEP: f64 = -2.0;
@@ -192,12 +193,12 @@ fn collide(
 
 /// `for(i2 of get_near_box_bsp_at(mc.x,mc.y-40))`, which throws on an
 /// `undefined` cell (a NaN row).
-const CELL_LOOP_LINE: u32 = 36060;
+const CELL_LOOP_LINE: Site = Site::CellLoop2;
 
 /// The box list of the grid cell at a point; `Err` with the line where
 /// the original throws: a NaN column in `get_near_box_bsp_at`, a NaN row
 /// at the `for…of`.
-fn near_boxes(state: &State, horizontal: f64, vertical: f64) -> Result<&[usize], u32> {
+fn near_boxes(state: &State, horizontal: f64, vertical: f64) -> Result<&[usize], Site> {
     let (mut column, mut row) = (horizontal, vertical);
     state
         .spatial
@@ -220,7 +221,7 @@ fn collide_with_boxes(
     let vertical = mover.position_vertical - CELL_LOOKUP_HEIGHT;
     let count = match near_boxes(state, horizontal, vertical) {
         Ok(cell) => cell.len(),
-        Err(line) => return crate::thrown::throw(state, crate::thrown::FRAME_SCRIPT, line),
+        Err(line) => return crate::thrown::throw(state, line),
     };
     for position in 0..count {
         let wall = *near_boxes(state, horizontal, vertical)

@@ -12,10 +12,11 @@ use crate::desktop::game::start::Game;
 use crate::desktop::game::stop::Stop;
 use pb2_game::contact::Events;
 use pb2_game::frame::{FrameInput, FrameLocals};
+use pb2_game::site::Site;
 use std::cell::RefCell;
 
 /// The frame handler `onEnterFrame`.
-const FRAME: (&str, u32) = ("onEnterFrame", 38276);
+const FRAME: (&str, Site) = ("onEnterFrame", Site::OnEnterFrameStart);
 
 /// Run the stage's listener of the game's timer lists, which every
 /// dispatch runs before the frame handler, with a level or without.
@@ -69,12 +70,8 @@ pub(crate) fn tick(
     if let Some((case, line)) = pb2_game::trigger::stop_of(&events) {
         return Err(Stop::Trigger(case, line));
     }
-    let (callee, line) = locate(before, input, &read);
-    Err(Stop::Frame {
-        callee,
-        script: "game",
-        line,
-    })
+    let (callee, site) = locate(before, input, &read);
+    Err(Stop::Frame { callee, site })
 }
 
 /// The clock values a tick read, given again in order; the last one
@@ -94,7 +91,7 @@ fn replay(read: &[f64]) -> impl FnMut() -> f64 + '_ {
 
 /// The first callee of the frame that returns `None` on `game`, and the
 /// first line of its original.
-fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32) {
+fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, Site) {
     let clock = &mut replay(read);
     let Game {
         state,
@@ -106,12 +103,12 @@ fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32
     let mut locals = FrameLocals::default();
     pb2_game::frame::take_pressed_buttons(state);
     let Some(started) = pb2_game::frame::start_frame(state, &mut events, input, clock) else {
-        return ("start_frame", 38300);
+        return ("start_frame", Site::StartFrameStart);
     };
     if let Some(frame_time) = started {
         if state.system_non_stop {
             if pb2_game::frame::prepare_world_step(state, world, &mut events).is_none() {
-                return ("prepare_world_step", 38395);
+                return ("prepare_world_step", Site::PrepareWorldStepStart);
             }
             let moved = {
                 let shared_clock = RefCell::new(&mut *clock);
@@ -120,13 +117,13 @@ fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32
                 })
             };
             if moved.is_none() {
-                return ("physics", 25063);
+                return ("physics", Site::PhysicsStart);
             }
             if pb2_game::physics::get_lite_phys(state.lite_phys) {
                 state.lite_phys_tim = !state.lite_phys_tim;
             }
             if pb2_game::frame::update_atom_path_cache(state, world, clock()).is_none() {
-                return ("update_atom_path_cache", 18019);
+                return ("update_atom_path_cache", Site::UpdateAtomPathCacheStart);
             }
             let doors = {
                 let shared_clock = RefCell::new(&mut *clock);
@@ -140,7 +137,7 @@ fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32
                 )
             };
             if doors.is_none() {
-                return ("door_logic", 28196);
+                return ("door_logic", Site::DoorLogicStart);
             }
             let bullets = {
                 let shared_clock = RefCell::new(&mut *clock);
@@ -154,7 +151,7 @@ fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32
                 )
             };
             if bullets.is_none() {
-                return ("bullet_logic", 28390);
+                return ("bullet_logic", Site::BulletLogicStart);
             }
             let players = {
                 let shared_clock = RefCell::new(&mut *clock);
@@ -168,15 +165,15 @@ fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32
                 )
             };
             if players.is_none() {
-                return ("player_logic", 33269);
+                return ("player_logic", Site::PlayerLogicStart);
             }
             if pb2_game::flakes::think_of_flakes(state, &world.water).is_none() {
-                return ("think_of_flakes", 5848);
+                return ("think_of_flakes", Site::ThinkOfFlakesStart);
             }
             if pb2_game::effects_logic::effects_logic(state, world, &mut events, frame_time)
                 .is_none()
             {
-                return ("effects_logic", 33002);
+                return ("effects_logic", Site::EffectsLogicStart);
             }
             if let Some(found) = locate_systems(&mut game, &mut locals, frame_time, clock) {
                 return found;
@@ -205,7 +202,10 @@ fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32
     )
     .is_none()
     {
-        return ("handle_respawn_and_level_end", 42163);
+        return (
+            "handle_respawn_and_level_end",
+            Site::HandleRespawnAndLevelEndStart,
+        );
     }
     FRAME
 }
@@ -216,7 +216,7 @@ fn locate_systems(
     locals: &mut FrameLocals,
     frame_time: f64,
     clock: &mut impl FnMut() -> f64,
-) -> Option<(&'static str, u32)> {
+) -> Option<(&'static str, Site)> {
     let Game {
         state,
         world,
@@ -225,20 +225,20 @@ fn locate_systems(
     } = game;
     let mut events = Events::default();
     if pb2_game::camera::update_camera(state, world, &mut events, locals, clock).is_none() {
-        return Some(("update_camera", 38504));
+        return Some(("update_camera", Site::UpdateCameraStart));
     }
     if pb2_game::camera::update_view(state, world, &mut events, locals, frame_time).is_none() {
-        return Some(("update_view", 38655));
+        return Some(("update_view", Site::UpdateViewStart));
     }
     if pb2_game::vehicle::update_vehicles(state, world, &mut events, locals, frame_time, clock)
         .is_none()
     {
-        return Some(("update_vehicles", 38754));
+        return Some(("update_vehicles", Site::UpdateVehiclesStart));
     }
     if pb2_game::gun_loop::update_guns(state, world, level, &mut events, locals, frame_time, clock)
         .is_none()
     {
-        return Some(("update_guns", 40525));
+        return Some(("update_guns", Site::UpdateGunsStart));
     }
     let timers = {
         let shared_clock = RefCell::new(&mut *clock);
@@ -252,7 +252,7 @@ fn locate_systems(
         )
     };
     if timers.is_none() {
-        return Some(("update_timers", 41073));
+        return Some(("update_timers", Site::UpdateTimersStart));
     }
     let barrels = {
         let shared_clock = RefCell::new(&mut *clock);
@@ -266,22 +266,22 @@ fn locate_systems(
         )
     };
     if barrels.is_none() {
-        return Some(("update_barrels", 41110));
+        return Some(("update_barrels", Site::UpdateBarrelsStart));
     }
     if pb2_game::flare::update_flares(state, world, &mut events, locals, frame_time).is_none() {
-        return Some(("update_flares", 41202));
+        return Some(("update_flares", Site::UpdateFlaresStart));
     }
     if pb2_game::flare::record_interpolation(state, world, &mut events, frame_time).is_none() {
-        return Some(("record_interpolation", 41266));
+        return Some(("record_interpolation", Site::RecordInterpolationStart));
     }
     if pb2_game::hud::update_bars(state, world, locals).is_none() {
-        return Some(("update_bars", 41276));
+        return Some(("update_bars", Site::UpdateBarsStart));
     }
     if pb2_game::held_grenade::update_held_grenade(state, world, &mut events).is_none() {
-        return Some(("update_held_grenade", 41362));
+        return Some(("update_held_grenade", Site::UpdateHeldGrenadeStart));
     }
     if pb2_game::frame_end::end_world_step(state, world, clock).is_none() {
-        return Some(("end_world_step", 41527));
+        return Some(("end_world_step", Site::EndWorldStepStart));
     }
     None
 }
@@ -291,7 +291,7 @@ fn locate_tail(
     game: &mut Game,
     locals: &mut FrameLocals,
     clock: &mut impl FnMut() -> f64,
-) -> Option<(&'static str, u32)> {
+) -> Option<(&'static str, Site)> {
     let Game {
         state,
         world,
@@ -300,26 +300,26 @@ fn locate_tail(
     } = game;
     let mut events = Events::default();
     if pb2_game::frame_tail::show_my_player(state, world).is_none() {
-        return Some(("show_my_player", 41607));
+        return Some(("show_my_player", Site::ShowMyPlayerStart));
     }
     pb2_game::frame_tail::measure_simulation(state, clock);
     match pb2_game::crosshair::update_crosshair(state, world) {
-        None => return Some(("update_crosshair", 41654)),
+        None => return Some(("update_crosshair", Site::UpdateCrosshairStart)),
         Some(true) => {
             if pb2_game::tooltip::update_tooltip(state, world, level, locals).is_none() {
-                return Some(("update_tooltip", 41699));
+                return Some(("update_tooltip", Site::UpdateTooltipStart));
             }
         }
         Some(false) => {}
     }
     if pb2_game::chat::update_chat(state, locals).is_none() {
-        return Some(("update_chat", 41890));
+        return Some(("update_chat", Site::UpdateChatStart));
     }
     if pb2_game::hint::update_hint(state, &mut events).is_none() {
-        return Some(("update_hint", 41983));
+        return Some(("update_hint", Site::UpdateHintStart));
     }
     if pb2_game::frame_close::close_frame(state, world, level, &mut events, clock).is_none() {
-        return Some(("close_frame", 42028));
+        return Some(("close_frame", Site::CloseFrameStart));
     }
     None
 }

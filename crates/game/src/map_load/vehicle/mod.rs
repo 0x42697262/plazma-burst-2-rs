@@ -16,6 +16,7 @@ use crate::map_load::vehicle::kinds::{
     make_rope, make_walker,
 };
 use crate::projectile::put;
+use crate::site::Site;
 use alloc::string::String;
 use alloc::vec::Vec;
 
@@ -109,7 +110,7 @@ pub(crate) fn create_vehicle_from_clip(
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
     let index = state.vehiclestotal;
-    let at = slot(index).ok_or(LoadError::Unrepresentable(15161))?;
+    let at = slot(index).ok_or(LoadError::Unrepresentable(Site::HandHolder))?;
     let mut record = VehicleRecord {
         nickname: String::new(),
         voice_channel_null: true,
@@ -172,9 +173,9 @@ pub(crate) fn create_vehicle_from_clip(
         record.holder_methods = true;
     }
     put(&mut world.vehicles, at, Vehicle::default(), vehicle)
-        .ok_or(LoadError::Unrepresentable(15161))?;
+        .ok_or(LoadError::Unrepresentable(Site::HandHolder))?;
     put(&mut level.vehicles, at, VehicleRecord::default(), record)
-        .ok_or(LoadError::Unrepresentable(15161))?;
+        .ok_or(LoadError::Unrepresentable(Site::HandHolder))?;
     state.vehiclestotal += 1.0;
     Ok(())
 }

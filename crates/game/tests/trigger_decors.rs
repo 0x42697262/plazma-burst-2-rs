@@ -7,6 +7,7 @@ use pb2_game::contact::{Event, Events, State};
 use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Trigger, UseTarget};
+use pb2_game::site::Site;
 use pb2_game::trigger::events::TriggerEvent;
 use pb2_game::trigger::{Clock, Game, exec_trigger};
 
@@ -15,7 +16,7 @@ const STANDING_READS: usize = 64;
 
 /// Run a trigger of one action `(type, A, B)` in a level with no
 /// decoration, gun or region; the line its action threw at, if it threw.
-fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<u32> {
+fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<Site> {
     let mut state = State {
         main_timeline_frame: FrameLabel::Gaming.frame(),
         performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
@@ -67,29 +68,38 @@ fn missing_decorations_throw() {
     let color = ActionTarget::Text(MapText::Text("#ff8000".to_owned()));
     let undefined = ActionTarget::Text(MapText::Undefined);
     let number = ActionTarget::Decoded(UseTarget::Index(2.0));
-    assert_eq!(thrown_line(231.0, decor.clone(), text), Some(3217));
+    assert_eq!(
+        thrown_line(231.0, decor.clone(), text),
+        Some(Site::SetText2)
+    );
     assert_eq!(
         thrown_line(232.0, decor.clone(), undefined.clone()),
-        Some(3226)
+        Some(Site::SetColor3)
     );
-    assert_eq!(thrown_line(232.0, decor.clone(), color), Some(3235));
+    assert_eq!(
+        thrown_line(232.0, decor.clone(), color),
+        Some(Site::SetColor4)
+    );
     assert_eq!(thrown_line(232.0, decor.clone(), number.clone()), None);
     assert_eq!(
         thrown_line(233.0, decor.clone(), number.clone()),
-        Some(3266)
+        Some(Site::SetScale5)
     );
     assert_eq!(
         thrown_line(234.0, decor.clone(), undefined.clone()),
-        Some(3277)
+        Some(Site::SetScaleFromVariable5)
     );
     assert_eq!(
         thrown_line(298.0, decor.clone(), number.clone()),
-        Some(3889)
+        Some(Site::SetOpacity1)
     );
-    assert_eq!(thrown_line(299.0, decor.clone(), undefined), Some(3906));
+    assert_eq!(
+        thrown_line(299.0, decor.clone(), undefined),
+        Some(Site::SetOpacityFromVariable1)
+    );
     assert_eq!(
         thrown_line(300.0, decor.clone(), number.clone()),
-        Some(3924)
+        Some(Site::FollowGun3)
     );
-    assert_eq!(thrown_line(345.0, decor, number), Some(4343));
+    assert_eq!(thrown_line(345.0, decor, number), Some(Site::MoveToRegion1));
 }

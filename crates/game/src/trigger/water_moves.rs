@@ -1,6 +1,7 @@
 //! Actions that move water: its rectangle in `wax` and `way`
 //! ([`crate::integration::Water`]) and its clip
 //! ([`crate::map_load::level::Level::water_clips`]).
+use crate::site::Site;
 use crate::trigger::target::TargetValue;
 use crate::trigger::{Game, Stop};
 use alloc::vec::Vec;
@@ -9,7 +10,7 @@ use pb2_js_number::js_floor;
 /// `list[at]=value` of an array of numbers: the element past the last
 /// one is added; an index further out, which would leave holes, is not
 /// kept and stops at `line`.
-fn store(list: &mut Vec<f64>, at: usize, value: f64, line: u32) -> Result<(), Stop> {
+fn store(list: &mut Vec<f64>, at: usize, value: f64, line: Site) -> Result<(), Stop> {
     if at == list.len() {
         list.push(value);
         return Ok(());
@@ -36,15 +37,25 @@ pub(crate) fn move_to_region(
     let corner = crate::atom::slot(region)
         .and_then(|at| game.world.regions.get(at))
         .map(|found| (found.position_horizontal, found.position_vertical))
-        .ok_or(Stop::Thrown(4652))?;
-    let at = crate::atom::slot(water).ok_or(Stop::Untranslated(4652))?;
-    store(&mut game.world.water.wax, at, corner.0, 4652)?;
-    store(&mut game.world.water.way, at, corner.1, 4653)?;
+        .ok_or(Stop::Thrown(Site::MoveToRegion23))?;
+    let at = crate::atom::slot(water).ok_or(Stop::Untranslated(Site::MoveToRegion23))?;
+    store(
+        &mut game.world.water.wax,
+        at,
+        corner.0,
+        Site::MoveToRegion23,
+    )?;
+    store(
+        &mut game.world.water.way,
+        at,
+        corner.1,
+        Site::MoveToRegion24,
+    )?;
     let clip = game
         .level
         .water_clips
         .get_mut(at)
-        .ok_or(Stop::Thrown(4654))?;
+        .ok_or(Stop::Thrown(Site::MoveToRegion25))?;
     clip.position_horizontal = corner.0;
     clip.position_vertical = corner.1;
     Ok(())

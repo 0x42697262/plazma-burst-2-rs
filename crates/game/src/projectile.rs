@@ -5,6 +5,7 @@ use crate::atom::{ElementKey, IgnoredTarget, Projectile, World, element, slot};
 use crate::atom_life::dispose_atom;
 use crate::contact::{Event, Events, Sound, State};
 use crate::script_value::{ScriptValue, read, write};
+use crate::site::Site;
 use alloc::vec::Vec;
 use core::f64::consts::PI;
 use pb2_js_number::{js_round, parse_float_of_number, parse_int_of_number};
@@ -376,11 +377,8 @@ pub(crate) fn inwater_at(world: &World, atom: impl ElementKey) -> Option<ScriptV
     }
 }
 
-/// The script of `TrackNaNProperty`.
-const TOOLS_SCRIPT: &str = "tools";
-
 /// The line where a guarded property's setter throws.
-const TRACKED_THROW_LINE: u32 = 351;
+const TRACKED_THROW_LINE: Site = Site::TrackedThrow;
 
 /// A write to a property `TrackNaNProperty` guards: `None` where its
 /// setter throws because the value is NaN or not finite, with the
@@ -391,7 +389,7 @@ pub(crate) fn tracked(state: &mut State, value: f64) -> Option<f64> {
     if value.is_finite() {
         return Some(value);
     }
-    crate::thrown::throw(state, TOOLS_SCRIPT, TRACKED_THROW_LINE)
+    crate::thrown::throw(state, TRACKED_THROW_LINE)
 }
 
 /// `ignore_target(kind, index)`: the projectile ignores character

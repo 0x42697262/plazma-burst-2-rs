@@ -1,6 +1,7 @@
 //! Actions that hit characters: one through its head, arms, body or
 //! legs, or every character in a region through its balance.
 use crate::hurt::{DEFAULT_HURT_POWER, hurt};
+use crate::site::Site;
 use crate::trigger::characters::{is_inside, looped, region, standing_point};
 use crate::trigger::target::{Side, parse_integer, parse_number};
 use crate::trigger::{Action, Game, Stop};
@@ -14,21 +15,21 @@ const BALANCE_SHARE: f64 = 0.1;
 /// `action_loop_index`; region B is read for each character tested, and
 /// a region that does not exist throws there.
 pub(crate) fn shake_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 407)?;
-    let second = parse_integer(game.level, action, Side::Second, 408)?;
+    let first = parse_integer(game.level, action, Side::First, Site::ShakeInRegion1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::ShakeInRegion2)?;
     game.state.action_loop_index = 0.0;
     while game.state.action_loop_index < game.state.playerstotal {
-        let current = looped(game.state, &mut game.world.mens, 411)?.clone();
+        let current = looped(game.state, &mut game.world.mens, Site::ShakeInRegion3)?.clone();
         if current.io {
             let (horizontal, vertical, is_standing) = standing_point(game, &current);
             let line = if is_standing {
-                415
+                Site::ShakeInRegion4
             } else {
-                425
+                Site::ShakeInRegion5
             };
             let place = region(game, &second, line)?;
             if is_inside(horizontal, vertical, &place) {
-                let target = looped(game.state, &mut game.world.mens, 420)?;
+                let target = looped(game.state, &mut game.world.mens, Site::ShakeInRegion6)?;
                 target.stability -= first.to_number() * BALANCE_SHARE;
             }
         }
@@ -50,15 +51,34 @@ pub(crate) enum HitPart {
     Legs,
 }
 
-/// The first line of the case of `part`: its first target is converted
-/// there, its second the line after, its part written two lines after
-/// and `Hurt` called two lines after that.
-fn hit_line(part: HitPart) -> u32 {
+/// The places of the case of `part`: where its first target is
+/// converted, its second, its part written and `Hurt` called.
+fn hit_line(part: HitPart) -> (Site, Site, Site, Site) {
     match part {
-        HitPart::Head => 2512,
-        HitPart::Arms => 2520,
-        HitPart::Body => 2528,
-        HitPart::Legs => 2536,
+        HitPart::Head => (
+            Site::HitLine1,
+            Site::HitLine2,
+            Site::HitLine3,
+            Site::HitLine4,
+        ),
+        HitPart::Arms => (
+            Site::HitLine5,
+            Site::HitLine6,
+            Site::HitLine7,
+            Site::HitLine8,
+        ),
+        HitPart::Body => (
+            Site::HitLine9,
+            Site::HitLine10,
+            Site::HitLine11,
+            Site::HitLine12,
+        ),
+        HitPart::Legs => (
+            Site::HitLine13,
+            Site::HitLine14,
+            Site::HitLine15,
+            Site::HitLine16,
+        ),
     }
 }
 
@@ -68,13 +88,13 @@ fn hit_line(part: HitPart) -> u32 {
 /// targets are converted and written back. A character that does not
 /// exist throws.
 pub(crate) fn hurt_part(game: &mut Game, action: Action, part: HitPart) -> Result<(), Stop> {
-    let line = hit_line(part);
-    let first = parse_integer(game.level, action, Side::First, line)?;
-    let damage = parse_number(game.level, action, Side::Second, line + 1)?;
+    let (first_line, second_line, write_line, hurt_line) = hit_line(part);
+    let first = parse_integer(game.level, action, Side::First, first_line)?;
+    let damage = parse_number(game.level, action, Side::Second, second_line)?;
     let target = first
         .slot()
         .and_then(|at| game.world.mens.get_mut(at))
-        .ok_or(Stop::Thrown(line + 3))?;
+        .ok_or(Stop::Thrown(write_line))?;
     let health = match part {
         HitPart::Head => &mut target.hp_head,
         HitPart::Arms => &mut target.hp_arms,
@@ -90,5 +110,5 @@ pub(crate) fn hurt_part(game: &mut Game, action: Action, part: HitPart) -> Resul
         DEFAULT_HURT_POWER,
         game.clock.0,
     )
-    .ok_or(Stop::Untranslated(line + 5))
+    .ok_or(Stop::Untranslated(hurt_line))
 }

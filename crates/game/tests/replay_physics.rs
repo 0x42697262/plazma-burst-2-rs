@@ -19,6 +19,7 @@ use pb2_game::interpolation::{
 };
 use pb2_game::last_shot_by_gun::LastShotByGun;
 use pb2_game::script_value::ScriptValue;
+use pb2_game::site::Site;
 use pb2_game::spatial::{Door, SpatialIndex};
 use serde_json::{Map, Value, json};
 use std::{
@@ -1282,10 +1283,40 @@ fn merge_objects(caller: &Value, recorded: &Value, key: &str) -> ReplayResult<Op
 /// Lines of `effect` and `flow_at` that call `Math.random`: the bullets,
 /// which run after physics in the same tick, draw there too, so physics
 /// may leave such draws in the queue.
-const LATER_EFFECT_SITES: [u64; 33] = [
-    6154, 6155, 6184, 6211, 6212, 6225, 6227, 6230, 6233, 6236, 6253, 6307, 6325, 6358, 6395, 6439,
-    6474, 6620, 6622, 6623, 6628, 6630, 6631, 6636, 6641, 6642, 6649, 6650, 6652, 6656, 6658, 6659,
-    6707,
+const LATER_EFFECT_SITES: [Site; 33] = [
+    Site::LaterEffectDraw1,
+    Site::LaterEffectDraw2,
+    Site::LaterEffectDraw3,
+    Site::LaterEffectDraw4,
+    Site::LaterEffectDraw5,
+    Site::LaterEffectDraw6,
+    Site::LaterEffectDraw7,
+    Site::LaterEffectDraw8,
+    Site::LaterEffectDraw9,
+    Site::LaterEffectDraw10,
+    Site::LaterEffectDraw11,
+    Site::LaterEffectDraw12,
+    Site::LaterEffectDraw13,
+    Site::LaterEffectDraw14,
+    Site::LaterEffectDraw15,
+    Site::LaterEffectDraw16,
+    Site::LaterEffectDraw17,
+    Site::LaterEffectDraw18,
+    Site::LaterEffectDraw19,
+    Site::LaterEffectDraw20,
+    Site::LaterEffectDraw21,
+    Site::LaterEffectDraw22,
+    Site::LaterEffectDraw23,
+    Site::LaterEffectDraw24,
+    Site::LaterEffectDraw25,
+    Site::LaterEffectDraw26,
+    Site::LaterEffectDraw27,
+    Site::LaterEffectDraw28,
+    Site::LaterEffectDraw29,
+    Site::LaterEffectDraw30,
+    Site::LaterEffectDraw31,
+    Site::LaterEffectDraw32,
+    Site::LaterEffectDraw33,
 ];
 
 /// Physics draws first in a tick: its queue holds the draws at `phys_hit`'s
@@ -1400,7 +1431,11 @@ fn replay_physics() -> ReplayResult<()> {
             .get(sites.len().saturating_sub(state.draws.len())..)
             .ok_or("fewer sites than draws")?;
         assert!(
-            left.iter().all(|site| LATER_EFFECT_SITES.contains(site)),
+            left.iter().all(|site| {
+                LATER_EFFECT_SITES
+                    .iter()
+                    .any(|known| u64::from(known.line()) == *site)
+            }),
             "{label} left draws {:?} at {left:?}",
             state.draws
         );

@@ -1,3 +1,4 @@
+use crate::lint::original_lines::OriginalLines;
 use crate::lint::{check, verify};
 
 /// A line that refers to the original, put together here so that this
@@ -49,10 +50,18 @@ fn obfuscated_identifiers() -> syn::Result<()> {
     assert!(
         !check(
             &seeded(&["/// The global `$", "lOMO1I`.\nconst SIZE:usize=2;"]),
-            None
+            None,
+            &OriginalLines::default()
         )?
         .is_empty()
     );
-    assert!(check("/// The `$crate` path.\nconst SIZE:usize=2;", None)?.is_empty());
+    assert!(
+        check(
+            "/// The `$crate` path.\nconst SIZE:usize=2;",
+            None,
+            &OriginalLines::default()
+        )?
+        .is_empty()
+    );
     Ok(())
 }

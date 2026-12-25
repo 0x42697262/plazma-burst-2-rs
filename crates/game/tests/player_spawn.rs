@@ -14,6 +14,7 @@ use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, Player, SpawnStep, State};
 use pb2_game::map_load::character::{CharacterValue, PartModels};
 use pb2_game::script_value::ScriptValue;
+use pb2_game::site::Site;
 use pb2_game::spawn::{NameColor, spawn_player_immediately};
 use pb2_game::thrown::Exception;
 
@@ -211,8 +212,7 @@ fn a_missing_local_player_throws_in_single_player() {
     assert_eq!(
         state.exception,
         Some(Exception {
-            script: "flash_api",
-            line: 1952
+            site: Site::TextColorThrow
         })
     );
 }
@@ -314,8 +314,7 @@ fn a_nan_head_model_throws_in_the_frame_logic() {
     assert_eq!(
         exception,
         Some(Exception {
-            script: "sprite_sheets",
-            line: 364,
+            site: Site::FrameEntry
         })
     );
     assert_eq!(events, steps_to_models());
@@ -330,7 +329,7 @@ fn only_a_whole_frame_has_a_sheet_entry() {
     models.body = CharacterValue::number(2.5);
     let (result, exception, _) = spawn_with(models, [false; 4]);
     assert_eq!(result, None);
-    assert_eq!(exception.map(|thrown| thrown.line), Some(364));
+    assert_eq!(exception.map(|thrown| thrown.site), Some(Site::FrameEntry));
     let mut models = PartModels::all(&CharacterValue::number(f64::INFINITY));
     models.toe = CharacterValue::number(-7.5);
     models.arm1_lower = CharacterValue::number(1.0e9 + 0.5);
@@ -353,7 +352,11 @@ fn a_model_that_is_no_number_nor_text_throws_at_its_skin_id() {
         models.leg2_upper = CharacterValue::Script(value);
         let (result, exception, _) = spawn_with(models, [false; 4]);
         assert_eq!(result, None, "{value:?}");
-        assert_eq!(exception.map(|thrown| thrown.line), Some(1494), "{value:?}");
+        assert_eq!(
+            exception.map(|thrown| thrown.site),
+            Some(Site::SkinId),
+            "{value:?}"
+        );
     }
     let models = PartModels::all(&CharacterValue::Text("c12".to_owned()));
     let (result, exception, _) = spawn_with(models, [false; 4]);
@@ -377,5 +380,5 @@ fn a_broken_part_keeps_its_frame() {
     models.arm2_upper = CharacterValue::number(f64::NAN);
     let (result, exception, _) = spawn_with(models, [true; 4]);
     assert_eq!(result, None);
-    assert_eq!(exception.map(|thrown| thrown.line), Some(364));
+    assert_eq!(exception.map(|thrown| thrown.site), Some(Site::FrameEntry));
 }

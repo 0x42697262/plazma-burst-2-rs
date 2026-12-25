@@ -17,6 +17,7 @@ use crate::number_text::number_to_string;
 use crate::respawn::Respawn;
 use crate::script_text::utf16_length;
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 use crate::weapon::changed_gun;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -86,19 +87,19 @@ pub(crate) fn add_info(
 ) -> Result<(), LoadError> {
     stop_address::set(&mut level.stop_address, 4003.0);
     let mark = attributes.get("mark");
-    stop_address::append_attribute(&mut level.stop_address, ";mrk=", &mark, 11952)?;
+    stop_address::append_attribute(&mut level.stop_address, ";mrk=", &mark, Site::AddInfo1)?;
     let value = attributes.get("forteam");
     if mark.is("watercolor") {
-        colors.water = concatenated(&value, 11956)?;
+        colors.water = concatenated(&value, Site::AddInfo2)?;
     }
     if mark.is("acidcolor") {
-        colors.acid = concatenated(&value, 11960)?;
+        colors.acid = concatenated(&value, Site::AddInfo3)?;
     }
     if mark.is("watertitle") {
-        state.tooltip.water_name = Some(concatenated(&value, 11964)?);
+        state.tooltip.water_name = Some(concatenated(&value, Site::AddInfo4)?);
     }
     if mark.is("acidtitle") {
-        state.tooltip.acid_name = Some(concatenated(&value, 11968)?);
+        state.tooltip.acid_name = Some(concatenated(&value, Site::AddInfo5)?);
     }
     if mark.is("sky") {
         level.sky_frame = sky_frame(value.parse_int());
@@ -146,7 +147,7 @@ const SKY_PART: &str = "sky";
 
 /// `"" + value`: the text, `"undefined"`, or a method's source, which
 /// this crate does not hold.
-fn concatenated(value: &MapText, line: u32) -> Result<String, LoadError> {
+fn concatenated(value: &MapText, line: Site) -> Result<String, LoadError> {
     match value {
         MapText::Text(text) => Ok(text.clone()),
         MapText::Undefined => Ok(String::from("undefined")),
@@ -188,12 +189,12 @@ fn apply_modes(
         while index < state.playerstotal {
             let character = slot(index)
                 .and_then(|at| world.mens.get(at))
-                .ok_or(LoadError::Thrown(12020))?;
+                .ok_or(LoadError::Thrown(Site::ApplyModes1))?;
             if character.io {
                 if !character.dead {
                     let mut called = Events(Vec::new());
                     changed_gun(state, world, &mut called, index)
-                        .ok_or(LoadError::Unrepresentable(12022))?;
+                        .ok_or(LoadError::Unrepresentable(Site::ApplyModes2))?;
                     events.extend(called.0.into_iter().map(MapEvent::Simulation));
                 }
             }
@@ -266,10 +267,11 @@ fn number_limited(value: &MapText) -> Result<f64, LoadError> {
     if !is_own_text {
         let length = match value {
             MapText::Text(text) => utf16_length(text),
-            MapText::Undefined => return Err(LoadError::Thrown(10469)),
-            MapText::Method => return Err(LoadError::Unrepresentable(10469)),
+            MapText::Undefined => return Err(LoadError::Thrown(Site::NumberLimited)),
+            MapText::Method => return Err(LoadError::Unrepresentable(Site::NumberLimited)),
         };
-        let length = u32::try_from(length).map_err(|_| LoadError::Unrepresentable(10469))?;
+        let length =
+            u32::try_from(length).map_err(|_| LoadError::Unrepresentable(Site::NumberLimited))?;
         return Ok(js_pow(DECIMAL_BASE, f64::from(length)) - 1.0);
     }
     Ok(number)
@@ -412,7 +414,7 @@ fn loosely_equals_number(value: &MapText, number: f64) -> bool {
 /// [`LoadError::Thrown`] where the value has no `split`.
 fn spawn_slots(value: &MapText) -> Result<Vec<f64>, LoadError> {
     let MapText::Text(text) = value else {
-        return Err(LoadError::Thrown(12188));
+        return Err(LoadError::Thrown(Site::SpawnSlots));
     };
     let (spaces, commas) = SLOT_SEPARATORS;
     let joined = text.split(spaces).collect::<Vec<_>>().concat();

@@ -3,6 +3,7 @@
 use crate::atom::{element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::script_value::{ScriptValue, read as read_value};
+use crate::site::Site;
 use crate::trigger::target::{Side, read};
 use crate::trigger::{Action, Game, Stop};
 use alloc::vec::Vec;
@@ -23,10 +24,15 @@ enum Property {
 /// `push<property>[i7]=parseFloat(B)` with `i7=parse_integer(A)`; the
 /// pusher index. `None` where `i7` names no element, which sets a
 /// property of the array that no `Vec` holds.
-fn set(game: &mut Game, action: Action, property: Property, line: u32) -> Result<f64, Stop> {
-    let index = read(game.level, action, Side::First, line)?.parse_integer();
-    let value = read(game.level, action, Side::Second, line + 1)?.parse_float();
-    let at = index.slot().ok_or(Stop::Untranslated(line + 1))?;
+fn set(
+    game: &mut Game,
+    action: Action,
+    property: Property,
+    (first_line, second_line): (Site, Site),
+) -> Result<f64, Stop> {
+    let index = read(game.level, action, Side::First, first_line)?.parse_integer();
+    let value = read(game.level, action, Side::Second, second_line)?.parse_float();
+    let at = index.slot().ok_or(Stop::Untranslated(second_line))?;
     let pushers = &mut game.world.pushers;
     let list: &mut Vec<f64> = match property {
         Property::Horizontal => &mut pushers.pushtox,
@@ -34,12 +40,12 @@ fn set(game: &mut Game, action: Action, property: Property, line: u32) -> Result
         Property::Stability => &mut pushers.pushstab,
         Property::Damage => &mut pushers.pushdamage,
     };
-    crate::projectile::put(list, at, f64::NAN, value).ok_or(Stop::Untranslated(line + 1))?;
+    crate::projectile::put(list, at, f64::NAN, value).ok_or(Stop::Untranslated(second_line))?;
     Ok(index.to_number())
 }
 
 /// Wake each atom awake or asleep inside pusher `index`; `i6` is a local.
-fn wake_inside(game: &mut Game, index: f64, line: u32) -> Result<(), Stop> {
+fn wake_inside(game: &mut Game, index: f64, line: Site) -> Result<(), Stop> {
     let mut atom = 0.0;
     while atom < game.state.atotal {
         let state = read_value(&game.world.atoms.aio, atom);
@@ -75,24 +81,44 @@ fn wake_inside(game: &mut Game, index: f64, line: u32) -> Result<(), Stop> {
 
 /// Case 35: pusher A pushes B horizontally, and wakes the atoms inside.
 pub(crate) fn set_push_horizontal(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let index = set(game, action, Property::Horizontal, 1218)?;
-    wake_inside(game, index, 1231)
+    let index = set(
+        game,
+        action,
+        Property::Horizontal,
+        (Site::SetPushHorizontal1, Site::SetPushHorizontal2),
+    )?;
+    wake_inside(game, index, Site::SetPushHorizontal3)
 }
 
 /// Case 36: pusher A pushes B vertically, and wakes the atoms inside.
 pub(crate) fn set_push_vertical(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let index = set(game, action, Property::Vertical, 1238)?;
-    wake_inside(game, index, 1251)
+    let index = set(
+        game,
+        action,
+        Property::Vertical,
+        (Site::SetPushVertical1, Site::SetPushVertical2),
+    )?;
+    wake_inside(game, index, Site::SetPushVertical3)
 }
 
 /// Case 37: pusher A takes B stability.
 pub(crate) fn set_push_stability(game: &mut Game, action: Action) -> Result<(), Stop> {
-    set(game, action, Property::Stability, 1258)?;
+    set(
+        game,
+        action,
+        Property::Stability,
+        (Site::SetPushStability1, Site::SetPushStability2),
+    )?;
     Ok(())
 }
 
 /// Case 38: pusher A deals B damage.
 pub(crate) fn set_push_damage(game: &mut Game, action: Action) -> Result<(), Stop> {
-    set(game, action, Property::Damage, 1264)?;
+    set(
+        game,
+        action,
+        Property::Damage,
+        (Site::SetPushDamage1, Site::SetPushDamage2),
+    )?;
     Ok(())
 }

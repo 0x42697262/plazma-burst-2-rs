@@ -34,6 +34,7 @@ use crate::contact::State;
 use crate::number_text::number_to_string;
 use crate::script_text::parse_float;
 use crate::script_value::string_to_number;
+use crate::site::Site;
 use alloc::string::String;
 use alloc::vec::Vec;
 
@@ -230,7 +231,7 @@ const CANONICAL_NAN: u64 = 0x7FF8_0000_0000_0000;
 /// cache misses ([`StoreCaches::look_up`]). An array index names an
 /// element, which V8 keeps as any value, and a dictionary keeps any value
 /// too.
-pub fn write_variable(state: &mut State, site: u32, name: String, value: VariableValue) {
+pub fn write_variable(state: &mut State, site: Site, name: String, value: VariableValue) {
     if name == PROTOTYPE_NAME {
         return;
     }
@@ -332,7 +333,7 @@ enum SiteCache {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct StoreCaches {
     /// The cache of each site that ran.
-    sites: alloc::collections::BTreeMap<u32, SiteCache>,
+    sites: alloc::collections::BTreeMap<Site, SiteCache>,
     /// The last map number given; the map of `{}` is 0.
     last_map: u64,
 }
@@ -351,7 +352,7 @@ impl StoreCaches {
     /// `map` (a handler, or the generic store), and the cache after it: a
     /// site that misses caches the map for the name, or goes megamorphic
     /// for another name or a fifth map.
-    fn look_up(&mut self, site: u32, key: Option<String>, map: u64) -> bool {
+    fn look_up(&mut self, site: Site, key: Option<String>, map: u64) -> bool {
         let cache = self.sites.get_mut(&site);
         let Some(cache) = cache else {
             self.sites

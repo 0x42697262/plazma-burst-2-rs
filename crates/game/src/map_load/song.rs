@@ -11,6 +11,7 @@ use crate::map_load::level::{Level, MapText};
 use crate::map_load::uid::decode_uid;
 use crate::number_text::number_to_string;
 use crate::region::UseTarget;
+use crate::site::Site;
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -80,7 +81,7 @@ pub(crate) fn add_song(
     let url = attributes.get("url");
     let volume = attributes.float("volume");
     let looping = attributes.is("loop", "true");
-    let callback = decode_uid(level, &attributes.get("callback"), 11946)?;
+    let callback = decode_uid(level, &attributes.get("callback"), Site::AddSong)?;
     custom_song_register(
         state,
         level,
@@ -109,12 +110,12 @@ fn custom_song_register(
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
     let MapText::Text(url) = url else {
-        return Err(LoadError::Thrown(723));
+        return Err(LoadError::Thrown(Site::CustomSongRegister1));
     };
     let (insecure, secure) = SCHEMES;
     let url = url.split(insecure).collect::<Vec<_>>().join(secure);
     if level.custom_songs.len() >= MAX_SONGS {
-        return Err(LoadError::Thrown(728));
+        return Err(LoadError::Thrown(Site::CustomSongRegister2));
     }
     let (lowest, highest) = VOLUME_BOUNDS;
     let is_callback = callback != UseTarget::Index(-1.0);
@@ -137,12 +138,14 @@ fn custom_song_register(
         events.push(MapEvent::SongRequest(url));
     } else if url.starts_with(NEWGROUNDS) {
         let last = url.rsplit(PATH_SEPARATOR).next().unwrap_or_default();
-        let draw = state.random().ok_or(LoadError::Unrepresentable(800))?;
+        let draw = state
+            .random()
+            .ok_or(LoadError::Unrepresentable(Site::CustomSongRegister3))?;
         let (cache, separator) = NEWGROUNDS_CACHE;
         let request = format!("{cache}{last}{separator}{}", number_to_string(draw));
         events.push(MapEvent::SongRequest(request));
     } else {
-        return Err(LoadError::Thrown(869));
+        return Err(LoadError::Thrown(Site::CustomSongRegister4));
     }
     level.custom_songs.push(song);
     Ok(())

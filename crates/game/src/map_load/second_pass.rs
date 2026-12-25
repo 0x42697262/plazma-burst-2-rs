@@ -29,17 +29,18 @@ use crate::map_xml::XmlElement;
 use crate::region::UseTarget;
 use crate::script_text::parse_int;
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 use crate::spawn::{NameColor, spawn_player_immediately};
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
 /// The line of the second pass that calls an element's `name` method.
-const ELEMENT_NAME_LINE: u32 = 11672;
+const ELEMENT_NAME_LINE: Site = Site::ElementName2;
 
 /// The line of the second pass that calls an element's `attributes`
 /// method.
-const ATTRIBUTES_LINE: u32 = 11677;
+const ATTRIBUTES_LINE: Site = Site::Attributes2;
 
 /// The palette text of the blue team, `blue`.
 const BLUE: &str = "B";
@@ -135,7 +136,7 @@ pub(crate) enum CharacterNumber {
 /// method's value throws.
 fn int(value: &MapText) -> Result<CharacterNumber, LoadError> {
     let MapText::Text(text) = value else {
-        return Err(LoadError::Thrown(710));
+        return Err(LoadError::Thrown(Site::Int));
     };
     Ok(int_of_text(text))
 }
@@ -177,7 +178,7 @@ fn character_at<'world>(
     world: &'world mut World,
     level: &'world mut Level,
     at: usize,
-    line: u32,
+    line: Site,
 ) -> Result<(&'world mut Player, &'world mut CharacterRecord), LoadError> {
     let player = world
         .mens
@@ -231,7 +232,7 @@ fn add_character(
 ) -> Result<(), LoadError> {
     stop_address::set(&mut level.stop_address, 4005.0);
     let index = state.playerstotal;
-    let at = slot(index).ok_or(LoadError::Unrepresentable(12250))?;
+    let at = slot(index).ok_or(LoadError::Unrepresentable(Site::AddCharacter1))?;
     state.mc = ClipRef::Character(at);
     events.push(MapEvent::ClipMade(ClipRef::Character(at)));
     let mut character = Player::default();
@@ -254,7 +255,7 @@ fn add_character(
         input,
         events,
     )?;
-    let (player, _) = character_at(world, level, at, 12266)?;
+    let (player, _) = character_at(world, level, at, Site::AddCharacter2)?;
     player.tox = attributes.float("tox");
     player.toy = attributes.float("toy");
     let atoms = [
@@ -273,18 +274,18 @@ fn add_character(
     for atom in atoms {
         let speed = slot(atom)
             .and_then(|found| world.atoms.atox.get_mut(found))
-            .ok_or(LoadError::Unrepresentable(12269))?;
+            .ok_or(LoadError::Unrepresentable(Site::AddCharacter3))?;
         *speed = tox;
     }
     for atom in atoms {
         let speed = slot(atom)
             .and_then(|found| world.atoms.atoy.get_mut(found))
-            .ok_or(LoadError::Unrepresentable(12273))?;
+            .ok_or(LoadError::Unrepresentable(Site::AddCharacter4))?;
         *speed = toy;
     }
-    let (player, record) = character_at(world, level, at, 12278)?;
+    let (player, record) = character_at(world, level, at, Site::AddCharacter5)?;
     let ondeath = attributes.get("ondeath");
-    if ondeath.starts_with('#', 12278)? {
+    if ondeath.starts_with('#', Site::AddCharacter5)? {
         if let MapText::Text(text) = &ondeath {
             player.ondeath = UseTarget::Name(text.clone());
         }
@@ -301,7 +302,7 @@ fn add_character(
     player.tary = player.position_vertical;
     player.armored = 0.0;
     let incar = attributes.get("incar");
-    if incar.starts_with('#', 12301)? {
+    if incar.starts_with('#', Site::AddCharacter6)? {
         if let MapText::Text(text) = &incar {
             player.incar_text = Some(text.clone());
         }
@@ -327,7 +328,7 @@ fn add_character(
     if state.mp_myid == player.idd && !state.mp_spectator {
         local_character(state, world, level, input, attributes, at)?;
     }
-    let (player, _) = character_at(world, level, at, 12409)?;
+    let (player, _) = character_at(world, level, at, Site::AddCharacter7)?;
     let head_model = character_value(player);
     player.models.head = head_model;
     let number = character_value(player).to_number();
@@ -375,7 +376,7 @@ fn local_character(
     at: usize,
 ) -> Result<(), LoadError> {
     let first = world.mens.first().map(|player| (player.hea, player.hmax));
-    let (player, record) = character_at(world, level, at, 12338)?;
+    let (player, record) = character_at(world, level, at, Site::LocalCharacter1)?;
     if state.mp_mode {
         if state.game_mode == GAME_MODE_ONE {
             set_character_value(player, skin_model(input, 2));
@@ -389,7 +390,7 @@ fn local_character(
                 set_character_value(player, skin_model(input, 3));
                 paint(record, RED);
             }
-            let (health, most_health) = first.ok_or(LoadError::Thrown(12366))?;
+            let (health, most_health) = first.ok_or(LoadError::Thrown(Site::LocalCharacter2))?;
             player.hea = health;
             player.hmax = most_health;
         } else {
@@ -439,29 +440,29 @@ fn finish_character(
     let local_team = slot(state.mp_myid)
         .and_then(|found| world.mens.get(found))
         .map(|player| player.team);
-    let (player, _) = character_at(world, level, at, 12455)?;
+    let (player, _) = character_at(world, level, at, Site::FinishCharacter1)?;
     let index = player.idd;
     if state.mp_mode {
         if !player.isplayer || (state.anonymous_mode && state.mp_myid != player.idd) {
             events.push(MapEvent::Simulation(Event::GuiVisible(index, false)));
         }
-    } else if player.team != local_team.ok_or(LoadError::Thrown(12462))? {
+    } else if player.team != local_team.ok_or(LoadError::Thrown(Site::FinishCharacter2))? {
         events.push(MapEvent::Simulation(Event::GuiVisible(index, false)));
     }
     name_color(state, world, level, input, at, local_team)?;
-    let (player, _) = character_at(world, level, at, 12549)?;
+    let (player, _) = character_at(world, level, at, Site::FinishCharacter3)?;
     if player.isplayer {
         let mut called = Events(Vec::new());
         let spawned = spawn_player_immediately(state, world, &mut called, index);
         events.extend(called.0.into_iter().map(MapEvent::Simulation));
         if spawned.is_none() {
             return match crate::thrown::catch(state) {
-                Some(_) => Err(LoadError::Thrown(12551)),
-                None => Err(LoadError::Unrepresentable(12551)),
+                Some(_) => Err(LoadError::Thrown(Site::FinishCharacter4)),
+                None => Err(LoadError::Unrepresentable(Site::FinishCharacter4)),
             };
         }
     }
-    let (player, record) = character_at(world, level, at, 12554)?;
+    let (player, record) = character_at(world, level, at, Site::FinishCharacter5)?;
     if state.mp_mode && state.game_mode == GAME_MODE_ONE {
         if player.isplayer {
             player.mobility = 1.0;
@@ -497,7 +498,7 @@ fn name_color(
     at: usize,
     local_team: Option<f64>,
 ) -> Result<(), LoadError> {
-    let (player, _) = character_at(world, level, at, 12467)?;
+    let (player, _) = character_at(world, level, at, Site::NameColor1)?;
     if state.mp_mode {
         if player.isplayer {
             if player.idd != state.mp_myid || state.mp_spectator {
@@ -545,7 +546,7 @@ fn name_color(
                 }
             }
         }
-    } else if player.team != local_team.ok_or(LoadError::Thrown(12537))? {
+    } else if player.team != local_team.ok_or(LoadError::Thrown(Site::NameColor2))? {
         player.nick_color = Some(NameColor::Enemy);
     } else {
         player.nick_color = Some(NameColor::Friendly);

@@ -1,3 +1,4 @@
+use crate::lint::original_lines::OriginalLines;
 use crate::lint::{check, verify};
 #[test]
 fn tuning() -> syn::Result<()> {
@@ -6,6 +7,6 @@ fn tuning() -> syn::Result<()> {
         "/// Missing from mapping/.\nconst LIMIT:usize=2;",
         true,
     )?;
-    assert!(check("const LIMIT:usize=2;", None)?.is_empty());
+    assert!(check("const LIMIT:usize=2;", None, &OriginalLines::default())?.is_empty());
     Ok(())
 }

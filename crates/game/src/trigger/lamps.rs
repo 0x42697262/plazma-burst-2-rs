@@ -1,5 +1,6 @@
 //! Actions that switch a lamp on and off, as a projectile breaks one
 //! ([`crate::bullet_logic::lamps::light`]).
+use crate::site::Site;
 use crate::trigger::target::{Side, read};
 use crate::trigger::{Action, Game, Stop};
 
@@ -13,9 +14,9 @@ const LAMP_ON: u32 = 54;
 /// add a property or holes, which are not kept: it stops.
 pub(crate) fn switch_lamp(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let line = if case == LAMP_ON {
-        1457
+        Site::SwitchLamp1
     } else {
-        1460
+        Site::SwitchLamp2
     };
     let lamp = read(game.level, action, Side::First, line)?
         .parse_integer()

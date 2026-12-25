@@ -9,6 +9,7 @@ use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::{ClipRef, VehicleRecord};
 use crate::projectile::{PointShape, create_point};
+use crate::site::Site;
 use alloc::string::String;
 use alloc::vec::Vec;
 use core::f64::consts::PI;
@@ -68,7 +69,7 @@ impl Assembly<'_> {
         &mut self,
         place: (f64, f64),
         (radius, round, material): (f64, bool, f64),
-        line: u32,
+        line: Site,
     ) -> Result<f64, LoadError> {
         let shape = PointShape {
             speed_horizontal: self
@@ -93,7 +94,7 @@ impl Assembly<'_> {
         &mut self,
         (first, second): (Option<f64>, Option<f64>),
         (kind, length, stiffness): (f64, f64, f64),
-        line: u32,
+        line: Site,
     ) -> Result<f64, LoadError> {
         let shape = Link {
             kind,
@@ -106,7 +107,7 @@ impl Assembly<'_> {
 
     /// `connect(first, second, 0, -1, 1)`, the stiff link of every kind
     /// but the walker.
-    fn stiff(&mut self, pair: (Option<f64>, Option<f64>), line: u32) -> Result<f64, LoadError> {
+    fn stiff(&mut self, pair: (Option<f64>, Option<f64>), line: Site) -> Result<f64, LoadError> {
         self.link(pair, (0.0, -1.0, 1.0), line)
     }
 
@@ -137,7 +138,7 @@ impl Assembly<'_> {
     /// # Errors
     /// [`LoadError::Thrown`] at `line` where the clip has no such part:
     /// reading a property of `undefined` throws.
-    fn part(&self, name: &str, line: u32) -> Result<(f64, f64), LoadError> {
+    fn part(&self, name: &str, line: Site) -> Result<(f64, f64), LoadError> {
         self.record
             .parts
             .iter()
@@ -175,47 +176,50 @@ pub(crate) fn make_jeep(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     let wheel = (32.0, true, 4.0);
     let body = (35.0, false, 5.0);
     let corner = (40.0, false, 5.0);
-    let wheel_w1 = assembly.part("w1", 15192)?;
+    let wheel_w1 = assembly.part("w1", Site::MakeJeep1)?;
     assembly.vehicle.b_w1 = Some(assembly.point(
         (horizontal + wheel_w1.0 * side, vertical + wheel_w1.1),
         wheel,
-        15192,
+        Site::MakeJeep1,
     )?);
-    let wheel_w2 = assembly.part("w2", 15193)?;
+    let wheel_w2 = assembly.part("w2", Site::MakeJeep2)?;
     assembly.vehicle.b_w2 = Some(assembly.point(
         (horizontal + wheel_w2.0 * side, vertical + wheel_w2.1),
         wheel,
-        15193,
+        Site::MakeJeep2,
     )?);
     assembly.vehicle.b_w1b = assembly.vehicle.b_w1;
     assembly.vehicle.b_w2b = assembly.vehicle.b_w2;
-    assembly.vehicle.b_c = Some(assembly.point((horizontal, vertical), body, 15198)?);
-    let wheel_w1 = assembly.part("w1", 15200)?;
-    assembly.vehicle.b_c2 =
-        Some(assembly.point((horizontal + wheel_w1.0 * side, vertical), corner, 15200)?);
-    let wheel_w2 = assembly.part("w2", 15201)?;
+    assembly.vehicle.b_c = Some(assembly.point((horizontal, vertical), body, Site::MakeJeep3)?);
+    let wheel_w1 = assembly.part("w1", Site::MakeJeep4)?;
+    assembly.vehicle.b_c2 = Some(assembly.point(
+        (horizontal + wheel_w1.0 * side, vertical),
+        corner,
+        Site::MakeJeep4,
+    )?);
+    let wheel_w2 = assembly.part("w2", Site::MakeJeep5)?;
     assembly.vehicle.b_c3 = Some(assembly.point(
         (
             horizontal + (wheel_w2.0 / 2.0 + 10.0) * side,
             vertical + 20.0,
         ),
         corner,
-        15201,
+        Site::MakeJeep5,
     )?);
     assembly.state.loop_index = 0.0;
     while assembly.state.loop_index < 2.0 {
         let vehicle = &*assembly.vehicle;
         let pairs = [
-            ((vehicle.b_w1, vehicle.b_w2), 15205),
-            ((vehicle.b_c, vehicle.b_w1), 15206),
-            ((vehicle.b_c, vehicle.b_w2), 15207),
-            ((vehicle.b_c, vehicle.b_c2), 15209),
-            ((vehicle.b_w1, vehicle.b_c2), 15210),
-            ((vehicle.b_w2, vehicle.b_c2), 15211),
-            ((vehicle.b_c, vehicle.b_c3), 15213),
-            ((vehicle.b_w1, vehicle.b_c3), 15214),
-            ((vehicle.b_w2, vehicle.b_c3), 15215),
-            ((vehicle.b_c2, vehicle.b_c3), 15217),
+            ((vehicle.b_w1, vehicle.b_w2), Site::MakeJeep6),
+            ((vehicle.b_c, vehicle.b_w1), Site::MakeJeep7),
+            ((vehicle.b_c, vehicle.b_w2), Site::MakeJeep8),
+            ((vehicle.b_c, vehicle.b_c2), Site::MakeJeep9),
+            ((vehicle.b_w1, vehicle.b_c2), Site::MakeJeep10),
+            ((vehicle.b_w2, vehicle.b_c2), Site::MakeJeep11),
+            ((vehicle.b_c, vehicle.b_c3), Site::MakeJeep12),
+            ((vehicle.b_w1, vehicle.b_c3), Site::MakeJeep13),
+            ((vehicle.b_w2, vehicle.b_c3), Site::MakeJeep14),
+            ((vehicle.b_c2, vehicle.b_c3), Site::MakeJeep15),
         ];
         for (pair, line) in pairs {
             assembly.vehicle.ch_cross = assembly.stiff(pair, line)?;
@@ -246,54 +250,90 @@ pub(crate) fn make_walker(assembly: &mut Assembly<'_>) -> Result<(), LoadError> 
     assembly.vehicle.b_p1 = Some(assembly.point(
         (horizontal + 0.0 * side, vertical),
         (45.0, false, 5.0),
-        15238,
+        Site::MakeWalker1,
     )?);
     assembly.vehicle.b_p2 = Some(assembly.point(
         (horizontal + 62.0 * side, vertical),
         (50.0, false, 5.0),
-        15239,
+        Site::MakeWalker2,
     )?);
     assembly.vehicle.b_p3 = Some(assembly.point(
         (horizontal + 0.0 * side, vertical - 50.0),
         (50.0, false, 5.0),
-        15240,
+        Site::MakeWalker3,
     )?);
     assembly.vehicle.b_w1 = Some(assembly.point(
         (horizontal + 5.0 * side, vertical + 210.0),
         (30.0, false, 6.0),
-        15242,
+        Site::MakeWalker4,
     )?);
     assembly.vehicle.b_w2 = Some(assembly.point(
         (horizontal - 5.0 * side, vertical + 210.0),
         (30.0, false, 6.0),
-        15243,
+        Site::MakeWalker5,
     )?);
     assembly.vehicle.b_w1b = Some(assembly.point(
         (horizontal + 2.5 * side, vertical + 210.0 / 2.0),
         (40.0, false, 5.0),
-        15245,
+        Site::MakeWalker6,
     )?);
     assembly.vehicle.b_w2b = Some(assembly.point(
         (horizontal - 2.5 * side, vertical + 210.0 / 2.0),
         (40.0, false, 5.0),
-        15246,
+        Site::MakeWalker7,
     )?);
     assembly.state.xx = 1.0;
     assembly.state.loop_index = 0.0;
     while assembly.state.loop_index < 2.0 {
         let vehicle = &*assembly.vehicle;
         let crossings = [
-            ((vehicle.b_p1, vehicle.b_p2), (0.0, -1.0), 15250),
-            ((vehicle.b_p2, vehicle.b_p3), (0.0, -1.0), 15251),
-            ((vehicle.b_p1, vehicle.b_p3), (0.0, -1.0), 15252),
-            ((vehicle.b_p1, vehicle.b_w1), (2.0, 180.0), 15254),
-            ((vehicle.b_p1, vehicle.b_w2), (2.0, 180.0), 15255),
-            ((vehicle.b_p1, vehicle.b_w1), (1.0, 40.0), 15257),
-            ((vehicle.b_p1, vehicle.b_w2), (1.0, 40.0), 15258),
-            ((vehicle.b_p3, vehicle.b_w1), (1.0, 110.0), 15260),
-            ((vehicle.b_p3, vehicle.b_w2), (1.0, 110.0), 15261),
-            ((vehicle.b_p2, vehicle.b_w1), (1.0, 130.0), 15263),
-            ((vehicle.b_p2, vehicle.b_w2), (1.0, 130.0), 15264),
+            ((vehicle.b_p1, vehicle.b_p2), (0.0, -1.0), Site::MakeWalker8),
+            ((vehicle.b_p2, vehicle.b_p3), (0.0, -1.0), Site::MakeWalker9),
+            (
+                (vehicle.b_p1, vehicle.b_p3),
+                (0.0, -1.0),
+                Site::MakeWalker10,
+            ),
+            (
+                (vehicle.b_p1, vehicle.b_w1),
+                (2.0, 180.0),
+                Site::MakeWalker11,
+            ),
+            (
+                (vehicle.b_p1, vehicle.b_w2),
+                (2.0, 180.0),
+                Site::MakeWalker12,
+            ),
+            (
+                (vehicle.b_p1, vehicle.b_w1),
+                (1.0, 40.0),
+                Site::MakeWalker13,
+            ),
+            (
+                (vehicle.b_p1, vehicle.b_w2),
+                (1.0, 40.0),
+                Site::MakeWalker14,
+            ),
+            (
+                (vehicle.b_p3, vehicle.b_w1),
+                (1.0, 110.0),
+                Site::MakeWalker15,
+            ),
+            (
+                (vehicle.b_p3, vehicle.b_w2),
+                (1.0, 110.0),
+                Site::MakeWalker16,
+            ),
+            (
+                (vehicle.b_p2, vehicle.b_w1),
+                (1.0, 130.0),
+                Site::MakeWalker17,
+            ),
+            (
+                (vehicle.b_p2, vehicle.b_w2),
+                (1.0, 130.0),
+                Site::MakeWalker18,
+            ),
         ];
         for (pair, (kind, length), line) in crossings {
             let stiffness = assembly.state.xx;
@@ -301,18 +341,19 @@ pub(crate) fn make_walker(assembly: &mut Assembly<'_>) -> Result<(), LoadError> 
         }
         let leg = (0.0, 210.0 / 2.0, 0.1);
         let pair = (assembly.vehicle.b_p1, assembly.vehicle.b_w1b);
-        assembly.vehicle.ch_legs[0] = assembly.link(pair, leg, 15269)?;
+        assembly.vehicle.ch_legs[0] = assembly.link(pair, leg, Site::MakeWalker19)?;
         let pair = (assembly.vehicle.b_w1, assembly.vehicle.b_w1b);
-        assembly.vehicle.ch_legs[1] = assembly.link(pair, leg, 15270)?;
+        assembly.vehicle.ch_legs[1] = assembly.link(pair, leg, Site::MakeWalker20)?;
         let pair = (assembly.vehicle.b_p1, assembly.vehicle.b_w2b);
-        assembly.vehicle.ch_legs[2] = assembly.link(pair, leg, 15272)?;
+        assembly.vehicle.ch_legs[2] = assembly.link(pair, leg, Site::MakeWalker21)?;
         let pair = (assembly.vehicle.b_w2, assembly.vehicle.b_w2b);
-        assembly.vehicle.ch_legs[3] = assembly.link(pair, leg, 15273)?;
+        assembly.vehicle.ch_legs[3] = assembly.link(pair, leg, Site::MakeWalker22)?;
         assembly.state.loop_index += 1.0;
     }
     let pair = (assembly.vehicle.b_w1, assembly.vehicle.b_w2);
     let stiffness = assembly.state.xx;
-    assembly.vehicle.ch_cross2 = assembly.link(pair, (2.0, 150.0, stiffness), 15275)?;
+    assembly.vehicle.ch_cross2 =
+        assembly.link(pair, (2.0, 150.0, stiffness), Site::MakeWalker23)?;
     for part in &mut assembly.record.parts {
         if part.name == "leg1" || part.name == "leg2" {
             part.position_horizontal = 0.0;
@@ -345,26 +386,28 @@ pub(crate) fn make_capsule(assembly: &mut Assembly<'_>) -> Result<(), LoadError>
     let right = horizontal + 16.4;
     let top = vertical - 53.6;
     let bottom = vertical + 53.6;
-    let left_top = Some(assembly.point((left, top), shape, 15303)?);
+    let left_top = Some(assembly.point((left, top), shape, Site::MakeCapsule1)?);
     assembly.vehicle.corners[0] = left_top;
-    let right_top = Some(assembly.point((right, top), shape, 15304)?);
+    let right_top = Some(assembly.point((right, top), shape, Site::MakeCapsule2)?);
     assembly.vehicle.corners[1] = right_top;
-    let left_bottom = Some(assembly.point((left, bottom), shape, 15305)?);
+    let left_bottom = Some(assembly.point((left, bottom), shape, Site::MakeCapsule3)?);
     assembly.vehicle.corners[2] = left_bottom;
-    let right_bottom = Some(assembly.point((right, bottom), shape, 15306)?);
+    let right_bottom = Some(assembly.point((right, bottom), shape, Site::MakeCapsule4)?);
     assembly.vehicle.corners[3] = right_bottom;
-    assembly.vehicle.corners2[0] = Some(assembly.point((left, top), shape, 15308)?);
-    assembly.vehicle.corners2[1] = Some(assembly.point((right, top), shape, 15309)?);
-    assembly.vehicle.corners2[2] = Some(assembly.point((left, bottom), shape, 15310)?);
-    assembly.vehicle.corners2[3] = Some(assembly.point((right, bottom), shape, 15311)?);
+    assembly.vehicle.corners2[0] = Some(assembly.point((left, top), shape, Site::MakeCapsule5)?);
+    assembly.vehicle.corners2[1] = Some(assembly.point((right, top), shape, Site::MakeCapsule6)?);
+    assembly.vehicle.corners2[2] =
+        Some(assembly.point((left, bottom), shape, Site::MakeCapsule7)?);
+    assembly.vehicle.corners2[3] =
+        Some(assembly.point((right, bottom), shape, Site::MakeCapsule8)?);
     let [left_top2, right_top2, left_bottom2, right_bottom2] = assembly.vehicle.corners2;
     assembly.state.loop_index = 0.0;
     while assembly.state.loop_index < 2.0 {
         let pairs = [
-            ((left_top, right_top), 15315),
-            ((left_bottom, right_bottom), 15316),
-            ((left_top2, left_bottom2), 15318),
-            ((right_top2, right_bottom2), 15319),
+            ((left_top, right_top), Site::MakeCapsule9),
+            ((left_bottom, right_bottom), Site::MakeCapsule10),
+            ((left_top2, left_bottom2), Site::MakeCapsule11),
+            ((right_top2, right_bottom2), Site::MakeCapsule12),
         ];
         for (pair, line) in pairs {
             assembly.vehicle.ch_cross = assembly.stiff(pair, line)?;
@@ -372,14 +415,14 @@ pub(crate) fn make_capsule(assembly: &mut Assembly<'_>) -> Result<(), LoadError>
         assembly.state.loop_index += 1.0;
     }
     let links = [
-        ((left_top, left_top2), 15321),
-        ((right_top, right_top2), 15322),
-        ((left_bottom, left_bottom2), 15323),
-        ((right_bottom, right_bottom2), 15324),
-        ((left_top, right_bottom), 15326),
-        ((right_top, left_bottom), 15327),
-        ((left_top2, right_bottom2), 15328),
-        ((right_top2, left_bottom2), 15329),
+        ((left_top, left_top2), Site::MakeCapsule13),
+        ((right_top, right_top2), Site::MakeCapsule14),
+        ((left_bottom, left_bottom2), Site::MakeCapsule15),
+        ((right_bottom, right_bottom2), Site::MakeCapsule16),
+        ((left_top, right_bottom), Site::MakeCapsule17),
+        ((right_top, left_bottom), Site::MakeCapsule18),
+        ((left_top2, right_bottom2), Site::MakeCapsule19),
+        ((right_top2, left_bottom2), Site::MakeCapsule20),
     ];
     for (number, (pair, line)) in links.into_iter().enumerate() {
         let made = assembly.stiff(pair, line)?;
@@ -413,27 +456,44 @@ pub(crate) fn make_crate(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     assembly.hide_label();
     let (horizontal, vertical, _) = assembly.place();
     let shape = (10.0, false, 9.0);
-    let left_top = Some(assembly.point((horizontal - 20.0, vertical - 20.0), shape, 15348)?);
+    let left_top = Some(assembly.point(
+        (horizontal - 20.0, vertical - 20.0),
+        shape,
+        Site::MakeCrate1,
+    )?);
     assembly.vehicle.corners[0] = left_top;
-    let right_top = Some(assembly.point((horizontal + 20.0, vertical - 20.0), shape, 15349)?);
+    let right_top = Some(assembly.point(
+        (horizontal + 20.0, vertical - 20.0),
+        shape,
+        Site::MakeCrate2,
+    )?);
     assembly.vehicle.corners[1] = right_top;
-    let left_bottom = Some(assembly.point((horizontal - 20.0, vertical + 20.0), shape, 15350)?);
+    let left_bottom = Some(assembly.point(
+        (horizontal - 20.0, vertical + 20.0),
+        shape,
+        Site::MakeCrate3,
+    )?);
     assembly.vehicle.corners[2] = left_bottom;
-    let right_bottom = Some(assembly.point((horizontal + 20.0, vertical + 20.0), shape, 15351)?);
+    let right_bottom = Some(assembly.point(
+        (horizontal + 20.0, vertical + 20.0),
+        shape,
+        Site::MakeCrate4,
+    )?);
     assembly.vehicle.corners[3] = right_bottom;
-    let body = Some(assembly.point((horizontal, vertical), (25.0, false, 9.0), 15353)?);
+    let body =
+        Some(assembly.point((horizontal, vertical), (25.0, false, 9.0), Site::MakeCrate5)?);
     assembly.vehicle.b_c = body;
     let pairs = [
-        ((left_top, right_top), 15358),
-        ((left_bottom, right_bottom), 15359),
-        ((left_top, left_bottom), 15361),
-        ((right_top, right_bottom), 15362),
-        ((left_top, right_bottom), 15364),
-        ((right_top, left_bottom), 15365),
-        ((left_top, body), 15369),
-        ((left_bottom, body), 15370),
-        ((left_top, body), 15372),
-        ((right_top, body), 15373),
+        ((left_top, right_top), Site::MakeCrate6),
+        ((left_bottom, right_bottom), Site::MakeCrate7),
+        ((left_top, left_bottom), Site::MakeCrate8),
+        ((right_top, right_bottom), Site::MakeCrate9),
+        ((left_top, right_bottom), Site::MakeCrate10),
+        ((right_top, left_bottom), Site::MakeCrate11),
+        ((left_top, body), Site::MakeCrate12),
+        ((left_bottom, body), Site::MakeCrate13),
+        ((left_top, body), Site::MakeCrate14),
+        ((right_top, body), Site::MakeCrate15),
     ];
     for (pair, line) in pairs {
         assembly.vehicle.ch_cross = assembly.stiff(pair, line)?;
@@ -456,22 +516,29 @@ pub(crate) fn make_drone(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     let (horizontal, vertical, side) = assembly.place();
     let large = (10.0, false, 7.0);
     let small = (3.0, false, 7.0);
-    assembly.vehicle.b_c = Some(assembly.point((horizontal, vertical), large, 15389)?);
-    assembly.vehicle.b_c1 =
-        Some(assembly.point((horizontal + 15.0 * side, vertical), large, 15390)?);
-    assembly.vehicle.b_c2 = Some(assembly.point((horizontal, vertical + 17.0), small, 15392)?);
-    assembly.vehicle.b_c3 =
-        Some(assembly.point((horizontal + 15.0 * side, vertical + 17.0), small, 15393)?);
+    assembly.vehicle.b_c = Some(assembly.point((horizontal, vertical), large, Site::MakeDrone1)?);
+    assembly.vehicle.b_c1 = Some(assembly.point(
+        (horizontal + 15.0 * side, vertical),
+        large,
+        Site::MakeDrone2,
+    )?);
+    assembly.vehicle.b_c2 =
+        Some(assembly.point((horizontal, vertical + 17.0), small, Site::MakeDrone3)?);
+    assembly.vehicle.b_c3 = Some(assembly.point(
+        (horizontal + 15.0 * side, vertical + 17.0),
+        small,
+        Site::MakeDrone4,
+    )?);
     assembly.state.loop_index = 0.0;
     while assembly.state.loop_index < 1.0 {
         let vehicle = &*assembly.vehicle;
         let pairs = [
-            ((vehicle.b_c, vehicle.b_c1), 15397),
-            ((vehicle.b_c, vehicle.b_c2), 15398),
-            ((vehicle.b_c, vehicle.b_c3), 15399),
-            ((vehicle.b_c1, vehicle.b_c2), 15400),
-            ((vehicle.b_c1, vehicle.b_c3), 15401),
-            ((vehicle.b_c2, vehicle.b_c3), 15402),
+            ((vehicle.b_c, vehicle.b_c1), Site::MakeDrone5),
+            ((vehicle.b_c, vehicle.b_c2), Site::MakeDrone6),
+            ((vehicle.b_c, vehicle.b_c3), Site::MakeDrone7),
+            ((vehicle.b_c1, vehicle.b_c2), Site::MakeDrone8),
+            ((vehicle.b_c1, vehicle.b_c3), Site::MakeDrone9),
+            ((vehicle.b_c2, vehicle.b_c3), Site::MakeDrone10),
         ];
         for (pair, line) in pairs {
             assembly.stiff(pair, line)?;
@@ -501,26 +568,26 @@ pub(crate) fn make_rope(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
         let made = assembly.point(
             (horizontal, vertical + 20.0 * index),
             (0.0, false, 4.0),
-            15420,
+            Site::MakeRope1,
         )?;
-        *rope_atom_mut(assembly.vehicle, index).ok_or(LoadError::Unrepresentable(15420))? =
-            Some(made);
+        *rope_atom_mut(assembly.vehicle, index)
+            .ok_or(LoadError::Unrepresentable(Site::MakeRope1))? = Some(made);
         assembly.state.loop_index += 1.0;
     }
     assembly.state.loop_index = 0.0;
     while assembly.state.loop_index < ROPE_ATOMS {
         let index = assembly.state.loop_index;
         if index + 1.0 < 10.0 {
-            rope_link(assembly, (index, index + 1.0), 15436)?;
+            rope_link(assembly, (index, index + 1.0), Site::MakeRope2)?;
         }
         if index + 2.0 < 10.0 {
-            rope_link(assembly, (index, index + 2.0), 15439)?;
+            rope_link(assembly, (index, index + 2.0), Site::MakeRope3)?;
         }
         if 9.0 - index - 1.0 > 0.0 {
-            rope_link(assembly, (9.0 - index, 9.0 - index - 1.0), 15442)?;
+            rope_link(assembly, (9.0 - index, 9.0 - index - 1.0), Site::MakeRope4)?;
         }
         if 9.0 - index - 2.0 > 0.0 {
-            rope_link(assembly, (9.0 - index, 9.0 - index - 2.0), 15445)?;
+            rope_link(assembly, (9.0 - index, 9.0 - index - 2.0), Site::MakeRope5)?;
         }
         assembly.state.loop_index += 1.0;
     }
@@ -531,7 +598,7 @@ pub(crate) fn make_rope(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
 fn rope_link(
     assembly: &mut Assembly<'_>,
     (first, second): (f64, f64),
-    line: u32,
+    line: Site,
 ) -> Result<(), LoadError> {
     let first_atom = rope_atom(assembly.vehicle, first).ok_or(LoadError::Unrepresentable(line))?;
     let second_atom =
@@ -616,22 +683,30 @@ pub(crate) fn make_corvette(assembly: &mut Assembly<'_>) -> Result<(), LoadError
     assembly.vehicle.hmax = 100.0;
     let (horizontal, vertical, side) = assembly.place();
     let shape = (36.0, false, 4.0);
-    assembly.vehicle.b_c = Some(assembly.point((horizontal, vertical), shape, 15482)?);
-    assembly.vehicle.b_c1 =
-        Some(assembly.point((horizontal + 90.0 * side, vertical), shape, 15483)?);
-    assembly.vehicle.b_c2 = Some(assembly.point((horizontal, vertical + 26.0), shape, 15485)?);
-    assembly.vehicle.b_c3 =
-        Some(assembly.point((horizontal + 90.0 * side, vertical + 26.0), shape, 15486)?);
+    assembly.vehicle.b_c =
+        Some(assembly.point((horizontal, vertical), shape, Site::MakeCorvette1)?);
+    assembly.vehicle.b_c1 = Some(assembly.point(
+        (horizontal + 90.0 * side, vertical),
+        shape,
+        Site::MakeCorvette2,
+    )?);
+    assembly.vehicle.b_c2 =
+        Some(assembly.point((horizontal, vertical + 26.0), shape, Site::MakeCorvette3)?);
+    assembly.vehicle.b_c3 = Some(assembly.point(
+        (horizontal + 90.0 * side, vertical + 26.0),
+        shape,
+        Site::MakeCorvette4,
+    )?);
     assembly.state.loop_index = 0.0;
     while assembly.state.loop_index < 1.0 {
         let vehicle = &*assembly.vehicle;
         let pairs = [
-            ((vehicle.b_c, vehicle.b_c1), 15490),
-            ((vehicle.b_c, vehicle.b_c2), 15491),
-            ((vehicle.b_c, vehicle.b_c3), 15492),
-            ((vehicle.b_c1, vehicle.b_c2), 15493),
-            ((vehicle.b_c1, vehicle.b_c3), 15494),
-            ((vehicle.b_c2, vehicle.b_c3), 15495),
+            ((vehicle.b_c, vehicle.b_c1), Site::MakeCorvette5),
+            ((vehicle.b_c, vehicle.b_c2), Site::MakeCorvette6),
+            ((vehicle.b_c, vehicle.b_c3), Site::MakeCorvette7),
+            ((vehicle.b_c1, vehicle.b_c2), Site::MakeCorvette8),
+            ((vehicle.b_c1, vehicle.b_c3), Site::MakeCorvette9),
+            ((vehicle.b_c2, vehicle.b_c3), Site::MakeCorvette10),
         ];
         for (pair, line) in pairs {
             assembly.vehicle.ch_cross = assembly.stiff(pair, line)?;

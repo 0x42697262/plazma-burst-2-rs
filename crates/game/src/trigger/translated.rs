@@ -3,6 +3,7 @@
 //! `every_untranslated_case_stops_at_its_line` (`crates/game/tests/trigger_cases.rs`)
 //! runs every label and checks this list against
 //! [`crate::trigger::exec_trigger`].
+use crate::site::Site;
 
 /// The translated case labels, in order. A label that shares its body
 /// with another (28 and 53) is listed with it.
@@ -32,13 +33,11 @@ pub fn is_case_translated(case: u32) -> bool {
     TRANSLATED_CASES.contains(&case)
 }
 
-/// The line of the original where case label `case` first appears,
-/// where the runner stops when the case is not translated; `None`
-/// where no case has the label.
+/// The place where case label `case` first appears, where the runner
+/// stops when the case is not translated; `None` where no case has the
+/// label. The labels and their places are the mapping's
+/// ([`Site::case_label`]).
 #[must_use]
-pub fn case_first_line(case: u32) -> Option<u32> {
-    crate::trigger::case_lines::CASE_LINES
-        .iter()
-        .find(|(label, _)| *label == case)
-        .map(|(_, line)| *line)
+pub fn case_first_line(case: u32) -> Option<Site> {
+    Site::case_label(case)
 }

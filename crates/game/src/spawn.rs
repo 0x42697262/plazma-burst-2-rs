@@ -4,7 +4,7 @@
 //! the display.
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, SpawnStep, State};
-use crate::thrown::FRAME_SCRIPT;
+use crate::site::Site;
 use crate::weapon::{changed_gun, redraw_psi};
 
 /// The color of the local player's name, `color_player`.
@@ -16,15 +16,12 @@ const COLOR_FRIENDLY: &str = "#FFFF22";
 /// The color of an enemy's name, `color_enemy`.
 const COLOR_ENEMY: &str = "#FF8888";
 
-/// The script of the text field's `textColor` setter.
-const FLASH_SCRIPT: &str = "flash_api";
-
 /// `throw new Error('CSS color string expected')` of the `textColor`
 /// setter, for a color that is no text.
-const TEXT_COLOR_THROW_LINE: u32 = 1952;
+const TEXT_COLOR_THROW_LINE: Site = Site::TextColorThrow;
 
 /// The line of `update_team_color` that reads the character's `idd`.
-const TEAM_COLOR_READ_LINE: u32 = 24110;
+const TEAM_COLOR_READ_LINE: Site = Site::TeamColorRead;
 
 /// A name color `nick_color` holds: one of the three globals, which no
 /// code changes after their declaration.
@@ -77,7 +74,7 @@ pub(crate) fn update_team_color(
     index: f64,
 ) -> Option<()> {
     let Some(character) = slot(index).and_then(|at| world.mens.get(at)) else {
-        return crate::thrown::throw(state, FRAME_SCRIPT, TEAM_COLOR_READ_LINE);
+        return crate::thrown::throw(state, TEAM_COLOR_READ_LINE);
     };
     let team = character.team;
     if state.mp_myid != character.idd {
@@ -96,7 +93,7 @@ pub(crate) fn update_team_color(
         world.mens.get_mut(slot(index)?)?.nick_color = Some(NameColor::Player);
     }
     let Some(color) = world.mens.get(slot(index)?)?.nick_color else {
-        return crate::thrown::throw(state, FLASH_SCRIPT, TEXT_COLOR_THROW_LINE);
+        return crate::thrown::throw(state, TEXT_COLOR_THROW_LINE);
     };
     events.push(Event::UpdateTeamColor(index, color));
     Some(())

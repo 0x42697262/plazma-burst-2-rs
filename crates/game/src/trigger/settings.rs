@@ -1,5 +1,6 @@
 //! Actions that set level-wide values: gravity, the bullets' life, the
 //! zoom, the frame rate, the casual mode and automatic revival.
+use crate::site::Site;
 use crate::trigger::target::{Side, parse_number, read};
 use crate::trigger::{Action, Game, Stop};
 
@@ -9,7 +10,7 @@ const DEFAULT_FPS: f64 = 30.0;
 
 /// Case 5: gravity becomes A.
 pub(crate) fn set_gravity(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let gravity = parse_number(game.level, action, Side::First, 194)?;
+    let gravity = parse_number(game.level, action, Side::First, Site::SetGravity)?;
     game.state.gravity = gravity;
     Ok(())
 }
@@ -17,8 +18,9 @@ pub(crate) fn set_gravity(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// Case 75: bullets fired from now on live A ticks, `maxbulletlife`; A
 /// is converted and written back, and the global reads it back.
 pub(crate) fn set_bullet_life(game: &mut Game, action: Action) -> Result<(), Stop> {
-    parse_number(game.level, action, Side::First, 1985)?;
-    let life = read(game.level, action, Side::First, 1986)?.to_held_number(1986)?;
+    parse_number(game.level, action, Side::First, Site::SetBulletLife1)?;
+    let life = read(game.level, action, Side::First, Site::SetBulletLife2)?
+        .to_held_number(Site::SetBulletLife2)?;
     game.state.maxbulletlife = life;
     Ok(())
 }
@@ -36,7 +38,7 @@ const ZOOM_LIMITS: (f64, f64) = (0.01, 15.0);
 /// value that is no number, at least 0.01 and at most 15. The global is
 /// written at each step, as the original does.
 pub(crate) fn set_zoom(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 1434)?;
+    let first = read(game.level, action, Side::First, Site::SetZoom)?;
     game.state.game_scale = first.parse_float() / PERCENT;
     if game.state.game_scale.is_nan() {
         game.state.game_scale = NORMAL_ZOOM;
@@ -53,7 +55,7 @@ pub(crate) fn set_zoom(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// Case 39: the match frame rate becomes A, or 30 for 0.
 #[expect(clippy::if_not_else, reason = "Keep the original test order")]
 pub(crate) fn set_frame_rate(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 1272)?;
+    let first = read(game.level, action, Side::First, Site::SetFrameRate)?;
     if first.parse_float() != 0.0 {
         game.state.frame_rate.mp_fps = first.parse_float();
     } else {
@@ -66,7 +68,7 @@ pub(crate) fn set_frame_rate(game: &mut Game, action: Action) -> Result<(), Stop
 /// otherwise. `i7` is a local of the case.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub(crate) fn set_casual_mode(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let mode = read(game.level, action, Side::First, 1280)?.parse_integer();
+    let mode = read(game.level, action, Side::First, Site::SetCasualMode)?.parse_integer();
     if mode.to_number() == 1.0 {
         game.state.casual_mode = true;
         game.state.strict_mode = true;
@@ -80,7 +82,7 @@ pub(crate) fn set_casual_mode(game: &mut Game, action: Action) -> Result<(), Sto
 /// Case 45: automatic revival is on for A equal to `"true"` or `"1"`.
 #[expect(clippy::needless_bool_assign, reason = "Keep the original branches")]
 pub(crate) fn set_auto_revive(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 1339)?;
+    let first = read(game.level, action, Side::First, Site::SetAutoRevive)?;
     if first.loosely_equals_text("true") || first.loosely_equals_text("1") {
         game.state.auto_revive = true;
     } else {
@@ -108,7 +110,7 @@ pub(crate) fn set_zoom_by_variable(
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     if pb2_js_number::js_floor(first.to_number()) == game.state.mp_myid {
-        let value = crate::trigger::variables::variable_of(game, second, 4481)?;
+        let value = crate::trigger::variables::variable_of(game, second, Site::SetZoomByVariable)?;
         game.state.game_scale =
             pb2_js_number::js_floor(value.to_number(&game.state.level_variables.arrays))
                 / ZOOM_PERCENT;
@@ -122,13 +124,13 @@ pub(crate) fn set_zoom_by_variable(
 /// region has keeps `undefined`, at whose `x` the camera throws while the
 /// intensity is above 0 ([`crate::camera::update_camera`]).
 pub(crate) fn lock_camera(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let index = read(game.level, action, Side::First, 3349)?.parse_float();
+    let index = read(game.level, action, Side::First, Site::LockCamera1)?.parse_float();
     let region = crate::atom::slot(index).filter(|at| game.world.regions.get(*at).is_some());
     game.state.lock_camera_region = match region {
         Some(at) => crate::contact::CameraLock::Region(at),
         None => crate::contact::CameraLock::Undefined,
     };
-    let intensity = read(game.level, action, Side::Second, 3350)?.parse_float();
+    let intensity = read(game.level, action, Side::Second, Site::LockCamera2)?.parse_float();
     game.state.lock_camera_intensity = intensity;
     Ok(())
 }
@@ -146,7 +148,7 @@ const UNLOCKED: f64 = 0.0;
 /// Case 73: bots lead their aim by the projectile speed `pspeed`, which
 /// becomes `parseFloat(A)`; A is converted and written back.
 pub(crate) fn set_projectile_speed(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let speed = parse_number(game.level, action, Side::First, 1977)?;
+    let speed = parse_number(game.level, action, Side::First, Site::SetProjectileSpeed)?;
     game.state.pspeed = speed;
     Ok(())
 }
@@ -161,7 +163,7 @@ const PSI_OFF_TEXTS: [&str; 3] = ["true", "1", "yes"];
 /// loop index. A character that does not exist in the loop throws.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn set_no_psi(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 1402)?;
+    let first = read(game.level, action, Side::First, Site::SetNoPsi1)?;
     let is_off = PSI_OFF_TEXTS
         .iter()
         .any(|text| first.loosely_equals_text(text));
@@ -171,11 +173,11 @@ pub(crate) fn set_no_psi(game: &mut Game, action: Action) -> Result<(), Stop> {
         let index = game.state.i7;
         let character = crate::atom::slot(index)
             .and_then(|at| game.world.mens.get(at))
-            .ok_or(Stop::Thrown(1408))?;
+            .ok_or(Stop::Thrown(Site::SetNoPsi2))?;
         if character.io {
             if !character.dead {
                 crate::weapon::changed_gun(game.state, game.world, game.events, index)
-                    .ok_or(Stop::Untranslated(1410))?;
+                    .ok_or(Stop::Untranslated(Site::SetNoPsi3))?;
             }
         }
         game.state.i7 += 1.0;
@@ -254,18 +256,18 @@ pub(crate) fn set_level_number(
 }
 
 /// The line of the case that sets `number` from `source`.
-fn level_number_line(number: LevelNumber, source: NumberSource) -> u32 {
+fn level_number_line(number: LevelNumber, source: NumberSource) -> Site {
     match (number, source) {
-        (LevelNumber::WeaponPenetration, _) => 1981,
-        (LevelNumber::RegenSpeed, NumberSource::Variable) => 3029,
-        (LevelNumber::RegenSpeed, _) => 3025,
-        (LevelNumber::RegenDelay, NumberSource::Variable) => 3037,
-        (LevelNumber::RegenDelay, _) => 3033,
-        (LevelNumber::FallDamage, _) => 3041,
-        (LevelNumber::FallSensitivity, _) => 3045,
-        (LevelNumber::BoostMult, _) => 3049,
-        (LevelNumber::BoostHighPhysics, _) => 3052,
-        (LevelNumber::BoostLowPhysics, _) => 3055,
+        (LevelNumber::WeaponPenetration, _) => Site::LevelNumberLine1,
+        (LevelNumber::RegenSpeed, NumberSource::Variable) => Site::LevelNumberLine2,
+        (LevelNumber::RegenSpeed, _) => Site::LevelNumberLine3,
+        (LevelNumber::RegenDelay, NumberSource::Variable) => Site::LevelNumberLine4,
+        (LevelNumber::RegenDelay, _) => Site::LevelNumberLine5,
+        (LevelNumber::FallDamage, _) => Site::LevelNumberLine6,
+        (LevelNumber::FallSensitivity, _) => Site::LevelNumberLine7,
+        (LevelNumber::BoostMult, _) => Site::LevelNumberLine8,
+        (LevelNumber::BoostHighPhysics, _) => Site::LevelNumberLine9,
+        (LevelNumber::BoostLowPhysics, _) => Site::LevelNumberLine10,
     }
 }
 
@@ -296,12 +298,14 @@ pub(crate) fn set_zoom_percent_for(
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
     let index = pb2_js_number::js_floor(
-        crate::trigger::variables::variable_of(game, first, 4487)?.to_number(arrays),
+        crate::trigger::variables::variable_of(game, first, Site::SetZoomPercentFor1)?
+            .to_number(arrays),
     );
     if index == game.state.mp_myid {
         let arrays = &game.state.level_variables.arrays;
         let percent = pb2_js_number::js_floor(
-            crate::trigger::variables::variable_of(game, second, 4488)?.to_number(arrays),
+            crate::trigger::variables::variable_of(game, second, Site::SetZoomPercentFor2)?
+                .to_number(arrays),
         );
         game.state.game_scale = percent / VARIABLE_ZOOM_PERCENT;
     }
@@ -356,7 +360,7 @@ fn set_ai_difficulty(state: &mut crate::contact::State, skill: f64) {
 /// `var` local `diff` ([`set_ai_difficulty`]); A is converted and not
 /// written back.
 pub(crate) fn set_bot_skill(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let diff = read(game.level, action, Side::First, 2816)?
+    let diff = read(game.level, action, Side::First, Site::SetBotSkill)?
         .parse_integer()
         .to_number();
     set_ai_difficulty(game.state, diff);

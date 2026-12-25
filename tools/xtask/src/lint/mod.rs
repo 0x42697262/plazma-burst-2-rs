@@ -1,4 +1,5 @@
 //! Lexical and syntax checks for Rust source files.
+use crate::lint::original_lines::OriginalLines;
 use proc_macro2::Span;
 use ra_ap_rustc_lexer::{FrontmatterAllowed, TokenKind, tokenize};
 use std::collections::{BTreeSet, HashSet};
@@ -171,10 +172,12 @@ impl<'tree> Visit<'tree> for Audit {
 }
 
 /// Lints one file; `tuning` holds, for a `tuning.rs`, the constants the
-/// mapping cites from the game, each of which must be one of its constants.
+/// mapping cites from the game, each of which must be one of its constants;
+/// `original` the lines of the original no literal may give as a line.
 pub(crate) fn check(
     source: &str,
     tuning: Option<&BTreeSet<String>>,
+    original: &OriginalLines,
 ) -> Result<Vec<String>, syn::Error> {
     let mut audit = Audit {
         tuning: tuning.cloned(),
@@ -204,7 +207,11 @@ pub(crate) fn check(
         remaining = rest;
     }
     audit.errors.extend(references(source));
-    audit.visit_file(&syn::parse_file(source)?);
+    let file = syn::parse_file(source)?;
+    audit.visit_file(&file);
+    audit
+        .errors
+        .extend(original_lines::refused(&file, original));
     Ok(audit.errors)
 }
 
@@ -312,8 +319,9 @@ fn references(source: &str) -> Vec<String> {
 fn verify(good: &str, bad: &str, tuning: bool) -> syn::Result<()> {
     let cited = BTreeSet::from([String::from("SIZE")]);
     let mapped = tuning.then_some(&cited);
-    assert!(check(good, mapped)?.is_empty(), "{good}");
-    assert!(!check(bad, mapped)?.is_empty(), "{bad}");
+    let original = OriginalLines::default();
+    assert!(check(good, mapped, &original)?.is_empty(), "{good}");
+    assert!(!check(bad, mapped, &original)?.is_empty(), "{bad}");
     Ok(())
 }
 #[cfg(test)]
@@ -321,7 +329,10 @@ mod comments;
 #[cfg(test)]
 mod conditions;
 #[cfg(test)]
+mod line_literals;
+#[cfg(test)]
 mod original;
+pub(crate) mod original_lines;
 #[cfg(test)]
 mod parameters;
 #[cfg(test)]

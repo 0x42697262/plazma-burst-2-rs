@@ -5,6 +5,7 @@ use crate::map_load::level::{Level, MapText};
 use crate::number_text::number_to_string;
 use crate::region::UseTarget;
 use crate::script_text::{parse_int, starts_with_unit};
+use crate::site::Site;
 use alloc::string::String;
 
 /// The text an `undefined` or `null` uid becomes.
@@ -20,7 +21,7 @@ const NO_UID: &str = "-1";
 pub(crate) fn decode_uid(
     level: &Level,
     value: &MapText,
-    line: u32,
+    line: Site,
 ) -> Result<UseTarget, LoadError> {
     let text = match value {
         MapText::Undefined => String::from(NO_UID),

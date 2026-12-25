@@ -5,6 +5,7 @@ use crate::contact::{Event, Events, State};
 use crate::main_timeline::events::ScreenEvent;
 use crate::main_timeline::start_game::StartError;
 use crate::map_load::level::Level;
+use crate::site::Site;
 
 /// The rules of a level, before its map sets its own.
 pub(crate) fn reset_rules(
@@ -233,8 +234,8 @@ fn empty_water_and_atoms(world: &mut World) {
 /// [`StartError::Unrepresentable`] where `pulsmax` is not an array
 /// length.
 pub fn reset_projectile_slots(state: &State, world: &mut World) -> Result<(), StartError> {
-    let count =
-        crate::atom::slot(state.pulsmax).ok_or(StartError::Unrepresentable("game", 4807))?;
+    let count = crate::atom::slot(state.pulsmax)
+        .ok_or(StartError::Unrepresentable(Site::ResetProjectileSlots))?;
     world.puls.resize(count, None);
     for slot in 0..=count {
         match world.puls.get_mut(slot) {
@@ -281,7 +282,7 @@ pub(crate) fn reset_counts(
     state.tooltip.tooltip_updated = false;
     let start = &mut state.main_timeline.level_start;
     if start.chat_was_open && start.mp_chat_input {
-        return Err(StartError::Untranslated("level_start", 263));
+        return Err(StartError::Untranslated(Site::ResetCounts));
     }
     start.gamechat_input_text.clear();
     start.mp_chat_input = false;

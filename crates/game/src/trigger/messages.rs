@@ -2,6 +2,7 @@
 //! the chat and the hint.
 use crate::contact::{Event, Events, LevelEnd, Sound, State, StrValue};
 use crate::level_variables::{replace_with_variables, set_hint};
+use crate::site::Site;
 use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::{Side, TargetValue, read};
 use crate::trigger::{Action, Game, Stop};
@@ -37,8 +38,10 @@ const COLORS: [(&str, &str); 5] = [
 /// the level variables written in; a match is left.
 pub(crate) fn fail_mission(game: &mut Game, action: Action) -> Result<(), Stop> {
     game.state.darkness_visible = true;
-    let first = read(game.level, action, Side::First, 397)?;
-    let text = first.to_text().ok_or(Stop::Untranslated(397))?;
+    let first = read(game.level, action, Side::First, Site::FailMission)?;
+    let text = first
+        .to_text()
+        .ok_or(Stop::Untranslated(Site::FailMission))?;
     let last_error = replace_with_variables(&game.state.level_variables, &text);
     game.events
         .push(Event::Trigger(TriggerEvent::LastError(last_error)));
@@ -53,18 +56,18 @@ pub(crate) fn fail_mission(game: &mut Game, action: Action) -> Result<(), Stop> 
 /// `unescape(str)` of a target: its first statement makes the value
 /// text (`str+""`), then [`crate::map_load::decor::decoded_text`]
 /// turns the entities back.
-fn unescape(value: &TargetValue, line: u32) -> Result<String, Stop> {
+fn unescape(value: &TargetValue, line: Site) -> Result<String, Stop> {
     let text = value.to_text().ok_or(Stop::Untranslated(line))?;
     Ok(crate::map_load::decor::decoded_text(&text))
 }
 
 /// Case 42: the dialog line A, spoken in color B.
 pub(crate) fn say(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 1318)?;
-    let text = unescape(&first, 1318)?;
-    let second = read(game.level, action, Side::Second, 1318)?;
-    let color = second.to_text().ok_or(Stop::Untranslated(1318))?;
-    dialog_say(game.state, game.events, &text, color).ok_or(Stop::Thrown(1318))
+    let first = read(game.level, action, Side::First, Site::Say)?;
+    let text = unescape(&first, Site::Say)?;
+    let second = read(game.level, action, Side::Second, Site::Say)?;
+    let color = second.to_text().ok_or(Stop::Untranslated(Site::Say))?;
+    dialog_say(game.state, game.events, &text, color).ok_or(Stop::Thrown(Site::Say))
 }
 
 /// Show text `said` in the chat in color `color`: the colors `"0"` to
@@ -118,11 +121,11 @@ fn speaker_of(state: &State, code: usize) -> String {
 /// Case 43: the hint becomes A, or none for `"0"`; with hints off, only
 /// a custom map shows it.
 pub(crate) fn hint(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 1323)?;
+    let first = read(game.level, action, Side::First, Site::Hint1)?;
     if first.loosely_equals_text("0") {
         set_hint(game.state, "");
     } else if game.state.hints || game.state.force_custom_map {
-        let text = first.to_text().ok_or(Stop::Untranslated(1327))?;
+        let text = first.to_text().ok_or(Stop::Untranslated(Site::Hint2))?;
         set_hint(game.state, &text);
     }
     Ok(())
@@ -153,8 +156,11 @@ fn dialog_talk(game: &mut Game, name: String) {
 /// player, and throws without one.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn talk(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 1294)?;
-    dialog_talk(game, first.to_text().ok_or(Stop::Untranslated(1294))?);
+    let first = read(game.level, action, Side::First, Site::Talk1)?;
+    dialog_talk(
+        game,
+        first.to_text().ok_or(Stop::Untranslated(Site::Talk1))?,
+    );
     if !game.state.force_custom_map {
         if game.state.campaign.cmpg_this_level == SWITCH_LEVEL {
             if first == TargetValue::Text(String::from(SWITCH_LINE)) {
@@ -164,7 +170,7 @@ pub(crate) fn talk(game: &mut Game, action: Action) -> Result<(), Stop> {
                     if place.use_on == SWITCH_REGION {
                         let local = crate::atom::slot(game.state.mp_myid)
                             .and_then(|at| game.world.mens.get(at))
-                            .ok_or(Stop::Thrown(1305))?;
+                            .ok_or(Stop::Thrown(Site::Talk2))?;
                         let distance = crate::physics::dist2_d(
                             place.position_horizontal,
                             place.position_vertical,
@@ -173,12 +179,13 @@ pub(crate) fn talk(game: &mut Game, action: Action) -> Result<(), Stop> {
                         );
                         if distance < least {
                             least = distance;
-                            nearest = crate::atom::index_value(index).ok_or(Stop::Thrown(1309))?;
+                            nearest =
+                                crate::atom::index_value(index).ok_or(Stop::Thrown(Site::Talk3))?;
                         }
                     }
                 }
                 if nearest < 0.0 {
-                    return Err(Stop::Thrown(1313));
+                    return Err(Stop::Thrown(Site::Talk4));
                 }
                 game.events.push(Event::Trigger(TriggerEvent::RegionButton(
                     nearest, LIT_SWITCH,

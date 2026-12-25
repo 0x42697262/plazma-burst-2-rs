@@ -5,6 +5,7 @@ use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::Level;
 use crate::map_load::prologue::check_deadline;
+use crate::site::Site;
 use alloc::vec::Vec;
 use pb2_js_number::{js_ceil, js_sqrt, to_int32};
 
@@ -33,7 +34,7 @@ const LENGTH_BOUND: f64 = 4_294_967_296.0;
 
 /// `array.length = value`: a value that is not an integer from 0 to
 /// 2³² − 1 throws a `RangeError`.
-fn array_length(value: f64, line: u32) -> Result<usize, LoadError> {
+fn array_length(value: f64, line: Site) -> Result<usize, LoadError> {
     let is_whole = pb2_js_number::js_floor(value).to_bits() == value.to_bits();
     let is_length = (0.0..LENGTH_BOUND).contains(&value) && is_whole;
     if !is_length {
@@ -81,19 +82,19 @@ pub(crate) fn size_grid(
         js_ceil((level.near_box_bsp_right - spatial.near_box_bsp_left) / step);
     spatial.near_box_bsp_height =
         js_ceil((level.near_box_bsp_bottom - spatial.near_box_bsp_top) / step);
-    let width = array_length(spatial.near_box_bsp_width, 11470)?;
+    let width = array_length(spatial.near_box_bsp_width, Site::SizeGrid1)?;
     spatial.near_box_bsp = Vec::new();
     spatial.near_box_bsp.resize(width, Vec::new());
     let height = spatial.near_box_bsp_height;
     let mut column = 0.0;
     while column < state.spatial.near_box_bsp_width {
         check_deadline(state, deadline, date_now, events)?;
-        let rows = array_length(height, 11478)?;
+        let rows = array_length(height, Site::SizeGrid2)?;
         let cells = state
             .spatial
             .near_box_bsp
-            .get_mut(crate::atom::slot(column).ok_or(LoadError::Unrepresentable(11478))?)
-            .ok_or(LoadError::Unrepresentable(11478))?;
+            .get_mut(crate::atom::slot(column).ok_or(LoadError::Unrepresentable(Site::SizeGrid2))?)
+            .ok_or(LoadError::Unrepresentable(Site::SizeGrid2))?;
         *cells = Vec::new();
         cells.resize(rows, Vec::new());
         state.i2 = 0.0;

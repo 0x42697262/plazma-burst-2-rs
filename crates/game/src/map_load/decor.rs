@@ -23,6 +23,7 @@ use crate::map_load::level::{
 use crate::map_load::stop_address;
 use crate::projectile::put;
 use crate::script_text::{after_first_unit, parse_int, starts_with_unit, utf16_length};
+use crate::site::Site;
 use alloc::string::String;
 use alloc::vec::Vec;
 
@@ -252,10 +253,10 @@ const NULL_LABEL: &str = "null";
 const TEXT_PREFIX: &str = "text";
 
 /// The line of the throw of a missing decoration.
-const MISSING_LINE: u32 = 11806;
+const MISSING_LINE: Site = Site::Missing;
 
 /// The line where the decoration is stored.
-const STORE_LINE: u32 = 11823;
+const STORE_LINE: Site = Site::Store;
 
 /// The entities of a decoration's text and the characters they stand
 /// for, in the order `unescape` replaces them.
@@ -274,7 +275,7 @@ pub(crate) fn add_decor(
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
     stop_address::set(&mut level.stop_address, 4001.0);
-    let model = concatenated(&attributes.get("model"), 11687)?;
+    let model = concatenated(&attributes.get("model"), Site::AddDecor1)?;
     let custom_image = custom_image(level, &model, events)?;
     let depth = decor_depth(attributes, &model, custom_image);
     let index = level.decorstotal;
@@ -346,7 +347,7 @@ pub(crate) fn add_decor(
     }
     if model.starts_with(TEXT_PREFIX) {
         if attributes.has("text") {
-            let text = decoded_text(&concatenated(&attributes.get("text"), 11843)?);
+            let text = decoded_text(&concatenated(&attributes.get("text"), Site::AddDecor2)?);
             if let Some(record) = level.decors.get_mut(at) {
                 record.text = Some(text);
             }
@@ -375,7 +376,7 @@ pub(crate) fn move_decor(record: &mut DecorRecord, frame: Option<usize>) {
 }
 
 /// `"" + value`.
-fn concatenated(value: &MapText, line: u32) -> Result<String, LoadError> {
+fn concatenated(value: &MapText, line: Site) -> Result<String, LoadError> {
     match value {
         MapText::Text(text) => Ok(text.clone()),
         MapText::Undefined => Ok(String::from("undefined")),

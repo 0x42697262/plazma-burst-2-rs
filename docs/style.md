@@ -76,7 +76,10 @@ let speed = if crouching { CROUCH } else if running { RUN } else { WALK };
 - A ported function or constant names its origin in `mapping/<build>/`, never in the Rust: no
   obfuscated identifier, script or Flash file name or original line in any `.rs` file
   (`cargo xtask lint` refuses the identifiers, the file names and the citations). Every `const` in a `tuning.rs` has a citation there
-  (`cargo xtask lint`).
+  (`cargo xtask lint`). A place of the original is a `Site` whose line `mapping/<build>/sites.json`
+  holds, never a number: `cargo xtask lint` refuses a mapped line given as an error's place,
+  at a parameter named for a line or site, or as the value of a `const`, `let`, field or
+  function so named.
 - A kept quirk of the original says so under `# Quirk`, with the test that pins it.
 - Links between items are intra-doc links (`[`World::tick`]`), checked by rustdoc.
 - Examples in doc comments are doctests and must pass; they follow every rule here.

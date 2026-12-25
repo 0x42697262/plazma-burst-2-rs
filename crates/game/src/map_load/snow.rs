@@ -12,6 +12,7 @@ use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
 use crate::map_load::lighting::{LightEvent, Lighting};
 use crate::projectile::put;
+use crate::site::Site;
 use alloc::vec::Vec;
 use core::f64::consts::PI;
 use pb2_js_number::{js_cos, js_sin};
@@ -97,10 +98,14 @@ pub(crate) fn draw_drift(
     let mut along = margin;
     while along <= length - margin {
         let horizontal = start + along * COLUMN;
-        let draw = state.random().ok_or(LoadError::Unrepresentable(13782))?;
+        let draw = state
+            .random()
+            .ok_or(LoadError::Unrepresentable(Site::DrawDrift1))?;
         let vertical = edge.top - above + (draw * range - JITTER_CENTER) - beyond;
         if trace(state, world, horizontal, vertical)? {
-            let draw = state.random().ok_or(LoadError::Unrepresentable(13784))?;
+            let draw = state
+                .random()
+                .ok_or(LoadError::Unrepresentable(Site::DrawDrift2))?;
             let mut rad = size + draw * extra;
             if along < DRIFT_TAPER {
                 rad = ((rad * along / DRIFT_TAPER) + rad) / 2.0;
@@ -109,7 +114,9 @@ pub(crate) fn draw_drift(
                 rad = ((rad * (length - along) / DRIFT_TAPER) + rad) / 2.0;
             }
             let left = start + along * COLUMN - rad / 2.0;
-            let draw = state.random().ok_or(LoadError::Unrepresentable(13795))?;
+            let draw = state
+                .random()
+                .ok_or(LoadError::Unrepresentable(Site::DrawDrift3))?;
             let top = edge.top + (draw * range - JITTER_CENTER) - rad * DRIFT_RISE;
             rects.push((left, top, rad));
         }
@@ -129,7 +136,7 @@ pub(crate) fn draw_drift(
 fn precache() -> Result<(), LoadError> {
     let has_precaching = true;
     if !has_precaching {
-        return Err(LoadError::Thrown(5659));
+        return Err(LoadError::Thrown(Site::Precache));
     }
     Ok(())
 }
@@ -155,7 +162,7 @@ pub(crate) fn gen_flakes(
         return Ok(());
     }
     state.flakes_total = FLAKES_TOTAL;
-    let count = slot(state.flakes_total).ok_or(LoadError::Unrepresentable(5769))?;
+    let count = slot(state.flakes_total).ok_or(LoadError::Unrepresentable(Site::GenFlakes))?;
     let mut flakes: Vec<Option<Flake>> = Vec::new();
     flakes.resize(count, None);
     state.loop_index = 0.0;
@@ -176,15 +183,15 @@ fn make_flakes(
     let (alpha_depth, alpha_rate, alpha_scale) = FLAKE_ALPHA;
     let (scale_range, scale_offset) = FLAKE_SCALE;
     while state.loop_index < state.flakes_total {
-        let mut draw = |line: u32| state.random().ok_or(LoadError::Unrepresentable(line));
-        let depth = draw(5773)? * depth_range - depth_offset;
+        let mut draw = |line: Site| state.random().ok_or(LoadError::Unrepresentable(line));
+        let depth = draw(Site::MakeFlakes1)? * depth_range - depth_offset;
         let front = depth < 0.0;
-        let horizontal_draw = draw(5786)?;
-        let vertical_draw = draw(5787)?;
-        let angle = draw(5793)? * PI * 2.0;
-        let radius = draw(5794)? * radius_range - radius_offset;
-        let origin_rotation = draw(5799)? * TURN;
-        let rotation = draw(5800)? * TURN;
+        let horizontal_draw = draw(Site::MakeFlakes2)?;
+        let vertical_draw = draw(Site::MakeFlakes3)?;
+        let angle = draw(Site::MakeFlakes4)? * PI * 2.0;
+        let radius = draw(Site::MakeFlakes5)? * radius_range - radius_offset;
+        let origin_rotation = draw(Site::MakeFlakes6)? * TURN;
+        let rotation = draw(Site::MakeFlakes7)? * TURN;
         events.push(MapEvent::Light(LightEvent::FlakeMade {
             index: state.loop_index,
             front,
@@ -235,11 +242,14 @@ fn make_flakes(
         }
         flake.tox = state.gravity;
         flake.toy = state.gravity;
-        flake.scale =
-            state.random().ok_or(LoadError::Unrepresentable(5834))? * scale_range + scale_offset;
+        flake.scale = state
+            .random()
+            .ok_or(LoadError::Unrepresentable(Site::MakeFlakes8))?
+            * scale_range
+            + scale_offset;
         flake.depth *= DEPTH_SCALE;
-        let at = slot(state.loop_index).ok_or(LoadError::Unrepresentable(5777))?;
-        put(flakes, at, None, Some(flake)).ok_or(LoadError::Unrepresentable(5777))?;
+        let at = slot(state.loop_index).ok_or(LoadError::Unrepresentable(Site::MakeFlakes9))?;
+        put(flakes, at, None, Some(flake)).ok_or(LoadError::Unrepresentable(Site::MakeFlakes9))?;
         state.loop_index += 1.0;
     }
     Ok(())
@@ -260,5 +270,5 @@ fn trace(
     horizontal: f64,
     vertical: f64,
 ) -> Result<bool, LoadError> {
-    vertical_trace(state, &world.water, horizontal, vertical).ok_or(LoadError::Thrown(5737))
+    vertical_trace(state, &world.water, horizontal, vertical).ok_or(LoadError::Thrown(Site::Trace))
 }

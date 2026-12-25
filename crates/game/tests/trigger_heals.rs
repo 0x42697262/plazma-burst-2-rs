@@ -10,6 +10,7 @@ use pb2_game::contact::{Event, Events, State};
 use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Trigger, UseTarget};
+use pb2_game::site::Site;
 use pb2_game::trigger::events::TriggerEvent;
 use pb2_game::trigger::{Clock, Game, exec_trigger};
 
@@ -19,7 +20,7 @@ const STANDING_READS: usize = 64;
 /// Run a trigger of one action `(type, A, B)` in a level with no
 /// character and no region, started by nobody (-1); the line its action
 /// threw at, if it threw.
-fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<u32> {
+fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<Site> {
     let mut state = State {
         main_timeline_frame: FrameLabel::Gaming.frame(),
         performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
@@ -69,12 +70,15 @@ fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<u
 fn missing_characters_throw() {
     let index = ActionTarget::Decoded(UseTarget::Index(2.0));
     let amount = ActionTarget::Text(MapText::Text("10".to_owned()));
-    assert_eq!(thrown_line(79.0, index.clone(), amount.clone()), Some(2057));
+    assert_eq!(
+        thrown_line(79.0, index.clone(), amount.clone()),
+        Some(Site::CenterRegionOnStarter3)
+    );
     assert_eq!(
         thrown_line(254.0, amount.clone(), index.clone()),
-        Some(3412)
+        Some(Site::HealStarter1)
     );
-    assert_eq!(thrown_line(255.0, index, amount), Some(3428));
+    assert_eq!(thrown_line(255.0, index, amount), Some(Site::Heal2));
 }
 
 /// Run a trigger of `actions` with character 0 (at (100, 200), health

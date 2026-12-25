@@ -12,12 +12,13 @@ use crate::map_load::vehicle::{
     CAPSULE, CORVETTE, CRATE, DRONE, HAND_HOLDER, JEEP, ROPE, VehicleClip, WALKER,
     create_vehicle_from_clip,
 };
+use crate::site::Site;
 use alloc::vec::Vec;
 use pb2_js_number::to_int32;
 
 /// The line of `no_mouse`, which throws on `mc` still
 /// `undefined`.
-const NO_MOUSE_LINE: u32 = 3787;
+const NO_MOUSE_LINE: Site = Site::AddBarrel1;
 
 /// The kind of a model no test matches, `var n=-1`.
 const NO_KIND: f64 = -1.0;
@@ -98,7 +99,8 @@ pub(crate) fn add_vehicle(
     for (name, model_kind) in MODELS {
         if model.is(name) {
             let assembled = assemble_clip(state, model_kind)?;
-            let at = slot(state.vehiclestotal).ok_or(LoadError::Unrepresentable(11405))?;
+            let at =
+                slot(state.vehiclestotal).ok_or(LoadError::Unrepresentable(Site::AddVehicle1))?;
             state.mc = ClipRef::Vehicle(at);
             if !assembled.pieces.is_empty() {
                 events.push(MapEvent::CratePiecesPlaced {
@@ -129,7 +131,7 @@ pub(crate) fn add_vehicle(
             | ClipRef::FormerGun
             | ClipRef::UnlistedGun
             | ClipRef::Decor(_)
-            | ClipRef::Flare(_) => Err(LoadError::Untranslated(11405)),
+            | ClipRef::Flare(_) => Err(LoadError::Untranslated(Site::AddVehicle1)),
         };
     };
     let clip = VehicleClip {
@@ -146,7 +148,7 @@ pub(crate) fn add_vehicle(
     let vehicle = world
         .vehicles
         .get_mut(at)
-        .ok_or(LoadError::Unrepresentable(11416))?;
+        .ok_or(LoadError::Unrepresentable(Site::AddVehicle2))?;
     vehicle.hea *= hpp / 100.0;
     vehicle.hmax *= hpp / 100.0;
     if !state.arcade_game_mode {
@@ -223,13 +225,21 @@ fn assemble_clip(state: &mut State, kind: f64) -> Result<ClipParts, LoadError> {
 fn assemble_crate(state: &mut State) -> Result<Vec<CratePiece>, LoadError> {
     let mut pieces = Vec::new();
     for _ in 0..CRATE_PIECES {
-        let horizontal_draw = state.random().ok_or(LoadError::Unrepresentable(1907))?;
+        let horizontal_draw = state
+            .random()
+            .ok_or(LoadError::Unrepresentable(Site::AssembleCrate1))?;
         let position_horizontal = (horizontal_draw - 0.5) * 240.0 / 4.0;
-        let vertical_draw = state.random().ok_or(LoadError::Unrepresentable(1908))?;
+        let vertical_draw = state
+            .random()
+            .ok_or(LoadError::Unrepresentable(Site::AssembleCrate2))?;
         let position_vertical = (vertical_draw - 0.5) * 240.0 / 4.0;
-        let rotation_draw = state.random().ok_or(LoadError::Unrepresentable(1910))?;
+        let rotation_draw = state
+            .random()
+            .ok_or(LoadError::Unrepresentable(Site::AssembleCrate3))?;
         let rotation = f64::from(to_int32(rotation_draw * 4.0)) * 90.0;
-        let frame_draw = state.random().ok_or(LoadError::Unrepresentable(1912))?;
+        let frame_draw = state
+            .random()
+            .ok_or(LoadError::Unrepresentable(Site::AssembleCrate4))?;
         let frame = 1.0 + f64::from(to_int32(frame_draw * 3.0));
         pieces.push(CratePiece {
             position_horizontal,

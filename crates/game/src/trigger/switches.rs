@@ -1,6 +1,7 @@
 //! Actions that switch triggers and timers on and off, set their calls
 //! and delays, and call a trigger.
 use crate::region::{Timer, Trigger};
+use crate::site::Site;
 use crate::trigger::target::{Side, TargetValue, parse_integer};
 use crate::trigger::{Action, Game, Runner, Stop};
 
@@ -8,7 +9,7 @@ use crate::trigger::{Action, Game, Runner, Stop};
 fn trigger<'world>(
     game: &'world mut Game,
     value: &TargetValue,
-    line: u32,
+    line: Site,
 ) -> Result<&'world mut Trigger, Stop> {
     value
         .slot()
@@ -21,7 +22,7 @@ fn trigger<'world>(
 fn timer<'world>(
     game: &'world mut Game,
     value: &TargetValue,
-    line: u32,
+    line: Site,
 ) -> Result<&'world mut Timer, Stop> {
     value
         .slot()
@@ -34,9 +35,9 @@ fn timer<'world>(
 /// nothing else.
 pub(crate) fn convert_targets(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let lines = if case == 8 {
-        (386, 387)
+        (Site::ConvertTargets1, Site::ConvertTargets2)
     } else {
-        (655, 656)
+        (Site::ConvertTargets3, Site::ConvertTargets4)
     };
     parse_integer(game.level, action, Side::First, lines.0)?;
     parse_integer(game.level, action, Side::Second, lines.1)?;
@@ -45,79 +46,79 @@ pub(crate) fn convert_targets(game: &mut Game, action: Action, case: u32) -> Res
 
 /// Case 19: switch trigger A off.
 pub(crate) fn disable_trigger(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 668)?;
-    parse_integer(game.level, action, Side::Second, 669)?;
-    trigger(game, &first, 671)?.enabledd = false;
+    let first = parse_integer(game.level, action, Side::First, Site::DisableTrigger1)?;
+    parse_integer(game.level, action, Side::Second, Site::DisableTrigger2)?;
+    trigger(game, &first, Site::DisableTrigger3)?.enabledd = false;
     Ok(())
 }
 
 /// Case 20: switch trigger A on.
 pub(crate) fn enable_trigger(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 674)?;
-    parse_integer(game.level, action, Side::Second, 675)?;
-    trigger(game, &first, 677)?.enabledd = true;
+    let first = parse_integer(game.level, action, Side::First, Site::EnableTrigger1)?;
+    parse_integer(game.level, action, Side::Second, Site::EnableTrigger2)?;
+    trigger(game, &first, Site::EnableTrigger3)?.enabledd = true;
     Ok(())
 }
 
 /// Case 21: trigger A has no calls left.
 pub(crate) fn stop_trigger(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 680)?;
-    parse_integer(game.level, action, Side::Second, 681)?;
-    trigger(game, &first, 683)?.maxcalls = 0.0;
+    let first = parse_integer(game.level, action, Side::First, Site::StopTrigger1)?;
+    parse_integer(game.level, action, Side::Second, Site::StopTrigger2)?;
+    trigger(game, &first, Site::StopTrigger3)?.maxcalls = 0.0;
     Ok(())
 }
 
 /// Case 22: trigger A has B calls left.
 pub(crate) fn set_trigger_calls(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 686)?;
-    let second = parse_integer(game.level, action, Side::Second, 687)?;
-    trigger(game, &first, 689)?;
-    let value = second.to_held_number(689)?;
-    trigger(game, &first, 689)?.maxcalls = value;
+    let first = parse_integer(game.level, action, Side::First, Site::SetTriggerCalls1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetTriggerCalls2)?;
+    trigger(game, &first, Site::SetTriggerCalls3)?;
+    let value = second.to_held_number(Site::SetTriggerCalls3)?;
+    trigger(game, &first, Site::SetTriggerCalls3)?.maxcalls = value;
     Ok(())
 }
 
 /// Case 25: start timer A.
 pub(crate) fn start_timer(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 716)?;
-    parse_integer(game.level, action, Side::Second, 717)?;
-    timer(game, &first, 721)?.enabledd = true;
+    let first = parse_integer(game.level, action, Side::First, Site::StartTimer1)?;
+    parse_integer(game.level, action, Side::Second, Site::StartTimer2)?;
+    timer(game, &first, Site::StartTimer3)?.enabledd = true;
     Ok(())
 }
 
 /// Case 26: stop timer A.
 pub(crate) fn stop_timer(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 725)?;
-    parse_integer(game.level, action, Side::Second, 726)?;
-    timer(game, &first, 728)?.enabledd = false;
+    let first = parse_integer(game.level, action, Side::First, Site::StopTimer1)?;
+    parse_integer(game.level, action, Side::Second, Site::StopTimer2)?;
+    timer(game, &first, Site::StopTimer3)?.enabledd = false;
     Ok(())
 }
 
 /// Case 27: timer A calls every B ticks.
 pub(crate) fn set_timer_delay(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 732)?;
-    let second = parse_integer(game.level, action, Side::Second, 733)?;
-    timer(game, &first, 735)?;
-    let value = second.to_held_number(735)?;
-    timer(game, &first, 735)?.ddelay = value;
+    let first = parse_integer(game.level, action, Side::First, Site::SetTimerDelay1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetTimerDelay2)?;
+    timer(game, &first, Site::SetTimerDelay3)?;
+    let value = second.to_held_number(Site::SetTimerDelay3)?;
+    timer(game, &first, Site::SetTimerDelay3)?.ddelay = value;
     Ok(())
 }
 
 /// Case 44: timer A counts from 0 again.
 pub(crate) fn restart_timer(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1330)?;
-    parse_integer(game.level, action, Side::Second, 1331)?;
-    timer(game, &first, 1333)?.ticknew = 0.0;
+    let first = parse_integer(game.level, action, Side::First, Site::RestartTimer1)?;
+    parse_integer(game.level, action, Side::Second, Site::RestartTimer2)?;
+    timer(game, &first, Site::RestartTimer3)?.ticknew = 0.0;
     Ok(())
 }
 
 /// Case 46: timer A has B calls left.
 pub(crate) fn set_timer_calls(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1345)?;
-    let second = parse_integer(game.level, action, Side::Second, 1346)?;
-    timer(game, &first, 1348)?;
-    let value = second.to_held_number(1348)?;
-    timer(game, &first, 1348)?.maxcalls = value;
+    let first = parse_integer(game.level, action, Side::First, Site::SetTimerCalls1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetTimerCalls2)?;
+    timer(game, &first, Site::SetTimerCalls3)?;
+    let value = second.to_held_number(Site::SetTimerCalls3)?;
+    timer(game, &first, Site::SetTimerCalls3)?.maxcalls = value;
     Ok(())
 }
 
@@ -127,8 +128,10 @@ pub(crate) fn call_trigger(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2269)?;
-    let target = first.to_use_target().ok_or(Stop::Untranslated(2270))?;
+    let first = parse_integer(game.level, action, Side::First, Site::CallTrigger1)?;
+    let target = first
+        .to_use_target()
+        .ok_or(Stop::Untranslated(Site::CallTrigger2))?;
     runner.push(target);
     Ok(())
 }

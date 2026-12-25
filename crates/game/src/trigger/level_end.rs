@@ -5,6 +5,7 @@
 use crate::badge::inc_badge;
 use crate::campaign::{add_item_to_hero1, add_item_to_hero2, update_cur_gun};
 use crate::contact::{Event, LevelEnd, Sound};
+use crate::site::Site;
 use crate::trigger::target::{Side, parse_integer};
 use crate::trigger::{Action, Game, Stop};
 use pb2_js_number::js_ceil;
@@ -78,7 +79,7 @@ struct LevelBadges {
 fn character_number(game: &Game, index: f64) -> Result<f64, Stop> {
     let mover = crate::atom::slot(index)
         .and_then(|at| game.world.mens.get(at))
-        .ok_or(Stop::Thrown(262))?;
+        .ok_or(Stop::Thrown(Site::CharacterNumber))?;
     Ok(crate::map_load::character::character_value(mover).to_number())
 }
 
@@ -90,7 +91,7 @@ fn character_number(game: &Game, index: f64) -> Result<f64, Stop> {
 fn keep_guns(game: &mut Game, index: f64) -> Result<(), Stop> {
     let (marine, noir) = HEROES;
     game.state.ok = false;
-    update_cur_gun(game.state, game.world).ok_or(Stop::Thrown(257))?;
+    update_cur_gun(game.state, game.world).ok_or(Stop::Thrown(Site::KeepGuns1))?;
     let local = game.state.mp_myid;
     let is_local = local == index;
     if character_number(game, index)? == marine
@@ -110,7 +111,7 @@ fn keep_guns(game: &mut Game, index: f64) -> Result<(), Stop> {
         while game.state.action_loop_index < game.state.gunstotal {
             let gun = crate::atom::slot(game.state.action_loop_index)
                 .and_then(|at| game.world.guns.get(at))
-                .ok_or(Stop::Thrown(276))?;
+                .ok_or(Stop::Thrown(Site::KeepGuns2))?;
             if gun.io && gun.picken_by == index && !gun.forcars {
                 let (model, upg) = (gun.model.clone(), gun.clip.upg);
                 if character_number(game, index)? == marine {
@@ -127,7 +128,7 @@ fn keep_guns(game: &mut Game, index: f64) -> Result<(), Stop> {
 }
 
 /// `inc_badge(id)` of the runner; `None` there becomes a stop at `line`.
-fn badge(game: &mut Game, id: f64, line: u32) -> Result<(), Stop> {
+fn badge(game: &mut Game, id: f64, line: Site) -> Result<(), Stop> {
     inc_badge(game.state, game.events, game.clock.0, id).ok_or(Stop::Thrown(line))
 }
 
@@ -159,14 +160,14 @@ fn count_barrels(game: &mut Game) -> Result<(), Stop> {
         while game.state.i4 < game.state.barrelstotal {
             let barrel = crate::atom::slot(game.state.i4)
                 .and_then(|at| game.world.barrels.get(at))
-                .ok_or(Stop::Thrown(310))?;
+                .ok_or(Stop::Thrown(Site::CountBarrels1))?;
             if barrel.hea > 0.0 {
                 game.state.ok = false;
             }
             game.state.i4 += 1.0;
         }
         if game.state.ok {
-            badge(game, LEVEL_BADGES.barrels, 314)?;
+            badge(game, LEVEL_BADGES.barrels, Site::CountBarrels2)?;
         }
     }
     Ok(())
@@ -178,12 +179,12 @@ fn reckon(game: &mut Game) -> Result<(), Stop> {
     game.state.i4 = 0.0;
     if game.state.campaign.cmpg_this_level == LAST_LEVEL {
         if !game.state.easy_mode {
-            badge(game, LEVEL_BADGES.last_level, 325)?;
+            badge(game, LEVEL_BADGES.last_level, Site::Reckon1)?;
             game.state.i4 += BIG_AWARD;
         }
     }
     if game.state.pro_bots {
-        badge(game, LEVEL_BADGES.pro_bots, 333)?;
+        badge(game, LEVEL_BADGES.pro_bots, Site::Reckon2)?;
     }
     let state = &game.state;
     if state.fun_spent_bullets < 1.0 || state.fun_damage_taken < 1.0 || state.fun_eliminated < 1.0 {
@@ -191,11 +192,11 @@ fn reckon(game: &mut Game) -> Result<(), Stop> {
     }
     if game.state.fun_spent_bullets == 0.0 {
         if !game.state.easy_mode {
-            badge(game, LEVEL_BADGES.no_shots, 342)?;
+            badge(game, LEVEL_BADGES.no_shots, Site::Reckon3)?;
         }
     }
     if game.state.fun_eliminated == 0.0 {
-        badge(game, LEVEL_BADGES.no_kills, 345)?;
+        badge(game, LEVEL_BADGES.no_kills, Site::Reckon4)?;
     }
     if game.state.fun_damage_taken < 1.0 {
         game.state.fun_damage_taken = 1.0;
@@ -209,7 +210,7 @@ fn reckon(game: &mut Game) -> Result<(), Stop> {
     let (least, factor) = DAMAGE_BADGE;
     if game.state.fun_damage_made >= least {
         if game.state.fun_damage_made > game.state.fun_damage_taken * factor {
-            badge(game, LEVEL_BADGES.damage, 354)?;
+            badge(game, LEVEL_BADGES.damage, Site::Reckon5)?;
         }
     }
     if game.state.campaign.cmpg_this_level != LAST_LEVEL {
@@ -228,7 +229,7 @@ fn reckon(game: &mut Game) -> Result<(), Stop> {
 /// fade in with the mission sound. Its second target is not read.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn complete_level(game: &mut Game, action: Action) -> Result<(), Stop> {
-    parse_integer(game.level, action, Side::First, 246)?;
+    parse_integer(game.level, action, Side::First, Site::CompleteLevel1)?;
     if !game.state.force_custom_map {
         if game.state.level_end_force == LevelEnd::Continue {
             if !game.state.mp_mode {
@@ -237,7 +238,7 @@ pub(crate) fn complete_level(game: &mut Game, action: Action) -> Result<(), Stop
                     let index = game.state.action_player_loop;
                     let is_used = crate::atom::slot(index)
                         .and_then(|at| game.world.mens.get(at))
-                        .ok_or(Stop::Thrown(253))?
+                        .ok_or(Stop::Thrown(Site::CompleteLevel2))?
                         .io;
                     if is_used {
                         keep_guns(game, index)?;
@@ -262,7 +263,7 @@ pub(crate) fn complete_level(game: &mut Game, action: Action) -> Result<(), Stop
                     game.events,
                     Sound::MissionDone,
                 )
-                .ok_or(Stop::Thrown(380))?;
+                .ok_or(Stop::Thrown(Site::CompleteLevel3))?;
             }
         }
     }
@@ -282,12 +283,12 @@ pub(crate) fn beat_game(game: &mut Game) -> Result<(), Stop> {
             game.state.campaign.game_beaten = true;
             let (hard, normal, every) = GAME_BADGES;
             if game.state.pro_bots {
-                badge(game, hard, 1362)?;
+                badge(game, hard, Site::BeatGame1)?;
             }
             if !game.state.easy_mode {
-                badge(game, normal, 1365)?;
+                badge(game, normal, Site::BeatGame2)?;
             }
-            badge(game, every, 1367)?;
+            badge(game, every, Site::BeatGame3)?;
             fade_out(game);
             pass_level(game);
             game.state.campaign.cmpg_money += BIG_AWARD;

@@ -5,6 +5,7 @@
 use crate::contact::{Event, Subject};
 use crate::integration::Gun;
 use crate::level_variables::{VariableValue, read_variable};
+use crate::site::Site;
 use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::{Side, TargetValue, parse_integer, parse_number, read};
 use crate::trigger::{Action, Game, Stop};
@@ -28,7 +29,7 @@ const NO_SOUND: &str = "null";
 fn gun_mut<'world>(
     game: &'world mut Game,
     value: &TargetValue,
-    line: u32,
+    line: Site,
 ) -> Result<&'world mut Gun, Stop> {
     let names_undefined = match value {
         TargetValue::Undefined => true,
@@ -51,7 +52,7 @@ const UNDEFINED_KEY: &str = "undefined";
 
 /// `level_variables[v]`; a name inherited from `Object.prototype` stops
 /// at `line`.
-fn variable(game: &Game, name: &TargetValue, line: u32) -> Result<VariableValue, Stop> {
+fn variable(game: &Game, name: &TargetValue, line: Site) -> Result<VariableValue, Stop> {
     let key = name.to_text().ok_or(Stop::Untranslated(line))?;
     read_variable(&game.state.level_variables, &key).ok_or(Stop::Untranslated(line))
 }
@@ -59,7 +60,7 @@ fn variable(game: &Game, name: &TargetValue, line: u32) -> Result<VariableValue,
 /// The number a numeric property of a gun takes from a variable; a gun
 /// property cannot hold `undefined`, a text or an array, which stop at
 /// `line`.
-fn held_number(value: &VariableValue, line: u32) -> Result<f64, Stop> {
+fn held_number(value: &VariableValue, line: Site) -> Result<f64, Stop> {
     match value {
         VariableValue::Number(number) => Ok(*number),
         VariableValue::Undefined | VariableValue::Text(_) | VariableValue::Array(_) => {
@@ -70,37 +71,37 @@ fn held_number(value: &VariableValue, line: u32) -> Result<f64, Stop> {
 
 /// Case 62: gun A fires B bullets a shot. `mcc` is a local of the case.
 pub(crate) fn set_bullet_count(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1705)?;
-    let second = parse_integer(game.level, action, Side::Second, 1706)?;
-    gun_mut(game, &first, 1710)?;
-    let count = second.to_held_number(1710)?;
-    gun_mut(game, &first, 1710)?.stat_count = count;
+    let first = parse_integer(game.level, action, Side::First, Site::SetBulletCount1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetBulletCount2)?;
+    gun_mut(game, &first, Site::SetBulletCount3)?;
+    let count = second.to_held_number(Site::SetBulletCount3)?;
+    gun_mut(game, &first, Site::SetBulletCount3)?.stat_count = count;
     Ok(())
 }
 
 /// Case 63: gun A's spread becomes B degrees, in radians.
 pub(crate) fn set_spread(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1715)?;
-    let degrees = parse_number(game.level, action, Side::Second, 1716)?;
-    gun_mut(game, &first, 1720)?.stat_averange =
+    let first = parse_integer(game.level, action, Side::First, Site::SetSpread1)?;
+    let degrees = parse_number(game.level, action, Side::Second, Site::SetSpread2)?;
+    gun_mut(game, &first, Site::SetSpread3)?.stat_averange =
         degrees / HALF_TURN_DEGREES * core::f64::consts::PI;
     Ok(())
 }
 
 /// Case 64: gun A's damage per bullet becomes B.
 pub(crate) fn set_power(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1725)?;
-    let power = parse_number(game.level, action, Side::Second, 1726)?;
-    gun_mut(game, &first, 1730)?.stat_power = power;
+    let first = parse_integer(game.level, action, Side::First, Site::SetPower1)?;
+    let power = parse_number(game.level, action, Side::Second, Site::SetPower2)?;
+    gun_mut(game, &first, Site::SetPower3)?.stat_power = power;
     Ok(())
 }
 
 /// Case 65: gun A fires plain bullets of class 0. B is converted and not
 /// read.
 pub(crate) fn make_plain(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1735)?;
-    parse_number(game.level, action, Side::Second, 1736)?;
-    let gun = gun_mut(game, &first, 1741)?;
+    let first = parse_integer(game.level, action, Side::First, Site::MakePlain1)?;
+    parse_number(game.level, action, Side::Second, Site::MakePlain2)?;
+    let gun = gun_mut(game, &first, Site::MakePlain3)?;
     gun.stat_bullets = PLAIN_BULLETS;
     gun.stat_class = PLAIN_CLASS;
     Ok(())
@@ -116,7 +117,7 @@ struct ShotKind {
     /// `stat_class`, the projectile class.
     class: f64,
     /// The lines that convert A and B and write the frame.
-    lines: (u32, u32, u32),
+    lines: (Site, Site, Site),
 }
 
 /// What cases 66, 67 and 68 give: plasma (1, 2), grenades (8, 4) and the
@@ -126,19 +127,19 @@ const SHOT_KINDS: [ShotKind; 3] = [
         case: 66,
         bullets: 1.0,
         class: 2.0,
-        lines: (1748, 1749, 1754),
+        lines: (Site::ShotKinds1, Site::ShotKinds2, Site::ShotKinds3),
     },
     ShotKind {
         case: 67,
         bullets: 8.0,
         class: 4.0,
-        lines: (1761, 1762, 1767),
+        lines: (Site::ShotKinds4, Site::ShotKinds5, Site::ShotKinds6),
     },
     ShotKind {
         case: 68,
         bullets: 10.0,
         class: 5.0,
-        lines: (1774, 1775, 1780),
+        lines: (Site::ShotKinds7, Site::ShotKinds8, Site::ShotKinds9),
     },
 ];
 
@@ -151,7 +152,7 @@ pub(crate) fn set_shot_kind(game: &mut Game, action: Action, case: u32) -> Resul
         .iter()
         .find(|kind| kind.case == case)
         .copied()
-        .ok_or(Stop::Untranslated(1746))?;
+        .ok_or(Stop::Untranslated(Site::SetShotKind))?;
     let (first_line, second_line, write_line) = kind.lines;
     let first = parse_integer(game.level, action, Side::First, first_line)?;
     parse_number(game.level, action, Side::Second, second_line)?;
@@ -170,9 +171,9 @@ const ROCKET_CLASS: f64 = 1.0;
 /// Case 69: gun A fires rockets of class 1. B is converted and not read;
 /// the gun is a `let` local; a gun that does not exist throws.
 pub(crate) fn make_rocket(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1787)?;
-    parse_number(game.level, action, Side::Second, 1788)?;
-    let gun = gun_mut(game, &first, 1793)?;
+    let first = parse_integer(game.level, action, Side::First, Site::MakeRocket1)?;
+    parse_number(game.level, action, Side::Second, Site::MakeRocket2)?;
+    let gun = gun_mut(game, &first, Site::MakeRocket3)?;
     gun.stat_bullets = ROCKET_BULLETS;
     gun.stat_class = ROCKET_CLASS;
     Ok(())
@@ -181,7 +182,7 @@ pub(crate) fn make_rocket(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// `Math.floor(replace_with_variables(B))` of cases 355 and 377: B, the
 /// runner's local, as text with each level variable written in, read by
 /// `Number`.
-fn floored_replaced(game: &Game, target: &TargetValue, line: u32) -> Result<f64, Stop> {
+fn floored_replaced(game: &Game, target: &TargetValue, line: Site) -> Result<f64, Stop> {
     let text = target.to_text().ok_or(Stop::Untranslated(line))?;
     let replaced =
         crate::level_variables::replace_with_variables(&game.state.level_variables, &text);
@@ -203,10 +204,10 @@ pub(crate) fn set_gun_cursor(
     let (first, second) = targets;
     let index = pb2_js_number::js_floor(first.to_number());
     let at = crate::atom::slot(index).filter(|at| game.world.guns.get(*at).is_some());
-    let cursor = floored_replaced(game, second, 4413)?;
+    let cursor = floored_replaced(game, second, Site::SetGunCursor)?;
     let gun = at
         .and_then(|at| game.world.guns.get_mut(at))
-        .ok_or(Stop::Thrown(4413))?;
+        .ok_or(Stop::Thrown(Site::SetGunCursor))?;
     match gun.plain_object.as_mut() {
         Some(plain) => plain.stat_cursor = Some(cursor),
         None => gun.clip.stat_cursor = cursor,
@@ -226,10 +227,10 @@ pub(crate) fn set_gun_upgrade(
     let (first, second) = targets;
     let index = pb2_js_number::js_floor(first.to_number());
     let at = crate::atom::slot(index).filter(|at| game.world.guns.get(*at).is_some());
-    let upgrade = floored_replaced(game, second, 4563)?;
+    let upgrade = floored_replaced(game, second, Site::SetGunUpgrade)?;
     let gun = at
         .and_then(|at| game.world.guns.get_mut(at))
-        .ok_or(Stop::Thrown(4563))?;
+        .ok_or(Stop::Thrown(Site::SetGunUpgrade))?;
     match gun.plain_object.as_mut() {
         Some(plain) => plain.upg = Some(upgrade),
         None => gun.clip.upg = upgrade,
@@ -241,9 +242,11 @@ pub(crate) fn set_gun_upgrade(
 /// `parseFloat(B)`, the runner's `var` local `accuracy`; A is converted
 /// and written back, B is not; a gun that does not exist throws.
 pub(crate) fn set_largest_spread(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 3299)?;
-    let accuracy = read(game.level, action, Side::Second, 3300)?.parse_float();
-    gun_mut(game, &first, 3304)?.clip.stat_averange_max = accuracy;
+    let first = parse_integer(game.level, action, Side::First, Site::SetLargestSpread1)?;
+    let accuracy = read(game.level, action, Side::Second, Site::SetLargestSpread2)?.parse_float();
+    gun_mut(game, &first, Site::SetLargestSpread3)?
+        .clip
+        .stat_averange_max = accuracy;
     Ok(())
 }
 
@@ -258,9 +261,9 @@ pub(crate) fn set_custom_flight(
     case: u32,
 ) -> Result<(), Stop> {
     let line = if case == CUSTOM_LIFE {
-        4980
+        Site::SetCustomFlight1
     } else {
-        5341
+        Site::SetCustomFlight2
     };
     let (first, second) = targets;
     let value = crate::trigger::variables::variable_of(game, second, line)?
@@ -279,19 +282,21 @@ const CUSTOM_LIFE: u32 = 444;
 
 /// Case 81: a shot of gun A calls trigger B.
 pub(crate) fn set_shot_trigger(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2072)?;
-    let second = parse_integer(game.level, action, Side::Second, 2073)?;
-    gun_mut(game, &first, 2075)?;
-    let target = second.to_use_target().ok_or(Stop::Untranslated(2075))?;
-    gun_mut(game, &first, 2075)?.onshot = target;
+    let first = parse_integer(game.level, action, Side::First, Site::SetShotTrigger4)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetShotTrigger5)?;
+    gun_mut(game, &first, Site::SetShotTrigger6)?;
+    let target = second
+        .to_use_target()
+        .ok_or(Stop::Untranslated(Site::SetShotTrigger6))?;
+    gun_mut(game, &first, Site::SetShotTrigger6)?.onshot = target;
     Ok(())
 }
 
 /// Case 170: gun A reloads B times as fast.
 pub(crate) fn set_speed_multiplier(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2779)?;
-    let multiplier = parse_number(game.level, action, Side::Second, 2780)?;
-    gun_mut(game, &first, 2784)?.speed_multiplier = multiplier;
+    let first = parse_integer(game.level, action, Side::First, Site::SetSpeedMultiplier1)?;
+    let multiplier = parse_number(game.level, action, Side::Second, Site::SetSpeedMultiplier2)?;
+    gun_mut(game, &first, Site::SetSpeedMultiplier3)?.speed_multiplier = multiplier;
     Ok(())
 }
 
@@ -303,9 +308,19 @@ pub(crate) fn set_speed_multiplier(game: &mut Game, action: Action) -> Result<()
 pub(crate) fn set_for_vehicles(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let is_for_vehicles = case == FOR_VEHICLES;
     let lines = if is_for_vehicles {
-        (2005, 2010, 2012, 2015)
+        (
+            Site::SetForVehicles1,
+            Site::SetForVehicles2,
+            Site::SetForVehicles3,
+            Site::SetForVehicles4,
+        )
     } else {
-        (1990, 1995, 1997, 2000)
+        (
+            Site::SetForVehicles5,
+            Site::SetForVehicles6,
+            Site::SetForVehicles7,
+            Site::SetForVehicles8,
+        )
     };
     let first = parse_integer(game.level, action, Side::First, lines.0)?;
     let forcars = gun_mut(game, &first, lines.1)?.forcars;
@@ -332,9 +347,9 @@ const FOR_VEHICLES: u32 = 77;
 /// `parseFloat(B)`, the runner's `var` local `accuracy`; A is converted
 /// and written back, B is not; a gun that does not exist throws.
 pub(crate) fn set_added_spread(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 3309)?;
-    let accuracy = read(game.level, action, Side::Second, 3310)?.parse_float();
-    gun_mut(game, &first, 3314)?.stat_averange_add = accuracy;
+    let first = parse_integer(game.level, action, Side::First, Site::SetAddedSpread1)?;
+    let accuracy = read(game.level, action, Side::Second, Site::SetAddedSpread2)?.parse_float();
+    gun_mut(game, &first, Site::SetAddedSpread3)?.stat_averange_add = accuracy;
     Ok(())
 }
 
@@ -345,24 +360,34 @@ pub(crate) fn set_speed_multiplier_from_variable(
     game: &mut Game,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2788)?;
-    let second = read(game.level, action, Side::Second, 2789)?;
-    let value = variable(game, &second, 2789)?;
+    let first = parse_integer(
+        game.level,
+        action,
+        Side::First,
+        Site::SetSpeedMultiplierFromVariable1,
+    )?;
+    let second = read(
+        game.level,
+        action,
+        Side::Second,
+        Site::SetSpeedMultiplierFromVariable2,
+    )?;
+    let value = variable(game, &second, Site::SetSpeedMultiplierFromVariable2)?;
     game.state.mcc = first
         .slot()
         .filter(|at| game.world.guns.get(*at).is_some())
         .map(Subject::Gun);
-    gun_mut(game, &first, 2793)?;
-    let multiplier = held_number(&value, 2793)?;
-    gun_mut(game, &first, 2793)?.speed_multiplier = multiplier;
+    gun_mut(game, &first, Site::SetSpeedMultiplierFromVariable3)?;
+    let multiplier = held_number(&value, Site::SetSpeedMultiplierFromVariable3)?;
+    gun_mut(game, &first, Site::SetSpeedMultiplierFromVariable3)?.speed_multiplier = multiplier;
     Ok(())
 }
 
 /// Case 172: gun A's recoil is multiplied by B.
 pub(crate) fn set_recoil_multiplier(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2797)?;
-    let multiplier = parse_number(game.level, action, Side::Second, 2798)?;
-    gun_mut(game, &first, 2802)?.recoil_multiplier = multiplier;
+    let first = parse_integer(game.level, action, Side::First, Site::SetRecoilMultiplier1)?;
+    let multiplier = parse_number(game.level, action, Side::Second, Site::SetRecoilMultiplier2)?;
+    gun_mut(game, &first, Site::SetRecoilMultiplier3)?.recoil_multiplier = multiplier;
     Ok(())
 }
 
@@ -372,55 +397,65 @@ pub(crate) fn set_recoil_multiplier_from_variable(
     game: &mut Game,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2807)?;
-    let second = read(game.level, action, Side::Second, 2808)?;
-    let value = variable(game, &second, 2808)?;
-    gun_mut(game, &first, 2812)?;
-    let multiplier = held_number(&value, 2812)?;
-    gun_mut(game, &first, 2812)?.recoil_multiplier = multiplier;
+    let first = parse_integer(
+        game.level,
+        action,
+        Side::First,
+        Site::SetRecoilMultiplierFromVariable1,
+    )?;
+    let second = read(
+        game.level,
+        action,
+        Side::Second,
+        Site::SetRecoilMultiplierFromVariable2,
+    )?;
+    let value = variable(game, &second, Site::SetRecoilMultiplierFromVariable2)?;
+    gun_mut(game, &first, Site::SetRecoilMultiplierFromVariable3)?;
+    let multiplier = held_number(&value, Site::SetRecoilMultiplierFromVariable3)?;
+    gun_mut(game, &first, Site::SetRecoilMultiplierFromVariable3)?.recoil_multiplier = multiplier;
     Ok(())
 }
 
 /// Case 175: gun A's projectile becomes B. The gun goes to the global
 /// `mcc` first.
 pub(crate) fn set_projectile(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2821)?;
-    let second = parse_integer(game.level, action, Side::Second, 2822)?;
+    let first = parse_integer(game.level, action, Side::First, Site::SetProjectile1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetProjectile2)?;
     game.state.mcc = first
         .slot()
         .filter(|at| game.world.guns.get(*at).is_some())
         .map(Subject::Gun);
-    gun_mut(game, &first, 2825)?;
-    let bullets = second.to_held_number(2825)?;
-    gun_mut(game, &first, 2825)?.stat_bullets = bullets;
+    gun_mut(game, &first, Site::SetProjectile3)?;
+    let bullets = second.to_held_number(Site::SetProjectile3)?;
+    gun_mut(game, &first, Site::SetProjectile3)?.stat_bullets = bullets;
     Ok(())
 }
 
 /// Case 303: gun A's front hand reaches `parseFloat(B)`. A is converted
 /// and not written back.
 pub(crate) fn set_front_reach(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 3956)?.parse_integer();
-    let reach = read(game.level, action, Side::Second, 3956)?.parse_float();
-    gun_mut(game, &first, 3956)?.xpos1 = reach;
+    let first = read(game.level, action, Side::First, Site::SetFrontReach)?.parse_integer();
+    let reach = read(game.level, action, Side::Second, Site::SetFrontReach)?.parse_float();
+    gun_mut(game, &first, Site::SetFrontReach)?.xpos1 = reach;
     Ok(())
 }
 
 /// Case 304: gun A's back hand reaches `parseFloat(B)`.
 pub(crate) fn set_back_reach(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 3961)?.parse_integer();
-    let reach = read(game.level, action, Side::Second, 3961)?.parse_float();
-    gun_mut(game, &first, 3961)?.xpos2 = reach;
+    let first = read(game.level, action, Side::First, Site::SetBackReach)?.parse_integer();
+    let reach = read(game.level, action, Side::Second, Site::SetBackReach)?.parse_float();
+    gun_mut(game, &first, Site::SetBackReach)?.xpos2 = reach;
     Ok(())
 }
 
 /// Case 305: gun A hangs at attachment B. Neither target is written
 /// back.
 pub(crate) fn set_attachment(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 3966)?.parse_integer();
-    gun_mut(game, &first, 3966)?;
-    let second = read(game.level, action, Side::Second, 3966)?.parse_integer();
-    let attachment = second.to_held_number(3966)?;
-    gun_mut(game, &first, 3966)?.clip.attachment = attachment;
+    let first = read(game.level, action, Side::First, Site::SetAttachment)?.parse_integer();
+    gun_mut(game, &first, Site::SetAttachment)?;
+    let second = read(game.level, action, Side::Second, Site::SetAttachment)?.parse_integer();
+    let attachment = second.to_held_number(Site::SetAttachment)?;
+    gun_mut(game, &first, Site::SetAttachment)?.clip.attachment = attachment;
     Ok(())
 }
 
@@ -430,20 +465,22 @@ pub(crate) fn set_attachment(game: &mut Game, action: Action) -> Result<(), Stop
 /// ([`crate::integration::Gun::has_sound`]); the name goes to the sound
 /// as [`TriggerEvent::GunSound`].
 pub(crate) fn set_sound(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let second = read(game.level, action, Side::Second, 3492)?;
+    let second = read(game.level, action, Side::Second, Site::SetSound1)?;
     let is_silent = matches!(&second, TargetValue::Text(text) if text == NO_SOUND);
     if is_silent {
-        let first = read(game.level, action, Side::First, 3494)?.parse_integer();
-        gun_mut(game, &first, 3494)?.has_sound = false;
+        let first = read(game.level, action, Side::First, Site::SetSound2)?.parse_integer();
+        gun_mut(game, &first, Site::SetSound2)?.has_sound = false;
         game.events.push(Event::Trigger(TriggerEvent::GunSound(
             first.to_number(),
             None,
         )));
     } else {
-        let first = read(game.level, action, Side::First, 3504)?.parse_integer();
-        gun_mut(game, &first, 3504)?;
-        let name = second.to_text().ok_or(Stop::Untranslated(3504))?;
-        gun_mut(game, &first, 3504)?.has_sound = true;
+        let first = read(game.level, action, Side::First, Site::SetSound3)?.parse_integer();
+        gun_mut(game, &first, Site::SetSound3)?;
+        let name = second
+            .to_text()
+            .ok_or(Stop::Untranslated(Site::SetSound3))?;
+        gun_mut(game, &first, Site::SetSound3)?.has_sound = true;
         game.events.push(Event::Trigger(TriggerEvent::GunSound(
             first.to_number(),
             Some(name),
@@ -455,9 +492,9 @@ pub(crate) fn set_sound(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// Case 301: gun A's projectiles are drawn `parseFloat(B)` times as
 /// large. A is converted and not written back.
 pub(crate) fn set_projectile_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 3946)?.parse_integer();
-    let scale = read(game.level, action, Side::Second, 3946)?.parse_float();
-    gun_mut(game, &first, 3946)?.projectile_scale = scale;
+    let first = read(game.level, action, Side::First, Site::SetProjectileScale)?.parse_integer();
+    let scale = read(game.level, action, Side::Second, Site::SetProjectileScale)?.parse_float();
+    gun_mut(game, &first, Site::SetProjectileScale)?.projectile_scale = scale;
     Ok(())
 }
 
@@ -467,10 +504,22 @@ pub(crate) fn set_projectile_scale_from_variable(
     game: &mut Game,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 3951)?.parse_integer();
-    let name = read(game.level, action, Side::Second, 3951)?;
-    let scale = variable(game, &name, 3951)?.parse_float(&game.state.level_variables.arrays);
-    gun_mut(game, &first, 3951)?.projectile_scale = scale;
+    let first = read(
+        game.level,
+        action,
+        Side::First,
+        Site::SetProjectileScaleFromVariable,
+    )?
+    .parse_integer();
+    let name = read(
+        game.level,
+        action,
+        Side::Second,
+        Site::SetProjectileScaleFromVariable,
+    )?;
+    let scale = variable(game, &name, Site::SetProjectileScaleFromVariable)?
+        .parse_float(&game.state.level_variables.arrays);
+    gun_mut(game, &first, Site::SetProjectileScaleFromVariable)?.projectile_scale = scale;
     Ok(())
 }
 
@@ -479,14 +528,20 @@ pub(crate) fn set_projectile_scale_from_variable(
 /// and the gun goes to the global `mcc` first; a gun that does not exist
 /// throws.
 pub(crate) fn set_power_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2473)?;
-    let second = read(game.level, action, Side::Second, 2474)?;
-    let power = variable(game, &second, 2474)?.parse_float(&game.state.level_variables.arrays);
+    let first = parse_integer(game.level, action, Side::First, Site::SetPowerFromVariable1)?;
+    let second = read(
+        game.level,
+        action,
+        Side::Second,
+        Site::SetPowerFromVariable2,
+    )?;
+    let power = variable(game, &second, Site::SetPowerFromVariable2)?
+        .parse_float(&game.state.level_variables.arrays);
     game.state.mcc = first
         .slot()
         .filter(|at| game.world.guns.get(*at).is_some())
         .map(Subject::Gun);
-    gun_mut(game, &first, 2478)?.stat_power = power;
+    gun_mut(game, &first, Site::SetPowerFromVariable3)?.stat_power = power;
     Ok(())
 }
 
@@ -495,9 +550,11 @@ pub(crate) fn set_power_from_variable(game: &mut Game, action: Action) -> Result
 /// written back, B is not; `mcc` is a `let` local of the case; a gun that
 /// does not exist throws.
 pub(crate) fn set_spread_decrease(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 3319)?;
-    let accuracy = read(game.level, action, Side::Second, 3320)?.parse_float();
-    gun_mut(game, &first, 3324)?.clip.stat_averange_substract = accuracy;
+    let first = parse_integer(game.level, action, Side::First, Site::SetSpreadDecrease1)?;
+    let accuracy = read(game.level, action, Side::Second, Site::SetSpreadDecrease2)?.parse_float();
+    gun_mut(game, &first, Site::SetSpreadDecrease3)?
+        .clip
+        .stat_averange_substract = accuracy;
     Ok(())
 }
 
@@ -506,16 +563,18 @@ pub(crate) fn set_spread_decrease(game: &mut Game, action: Action) -> Result<(),
 /// exist throws. A target that is no number, which the gun's trigger
 /// cannot hold here, stops.
 pub(crate) fn set_reload_trigger(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 4161)?;
-    let second = parse_integer(game.level, action, Side::Second, 4162)?;
+    let first = parse_integer(game.level, action, Side::First, Site::SetReloadTrigger1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetReloadTrigger2)?;
     let trigger = match second {
         TargetValue::Number(number) => crate::region::UseTarget::Index(number),
         TargetValue::Undefined | TargetValue::Text(_) | TargetValue::Method => {
-            gun_mut(game, &first, 4164)?;
-            return Err(Stop::Untranslated(4164));
+            gun_mut(game, &first, Site::SetReloadTrigger3)?;
+            return Err(Stop::Untranslated(Site::SetReloadTrigger3));
         }
     };
-    gun_mut(game, &first, 4164)?.clip.onreload = trigger;
+    gun_mut(game, &first, Site::SetReloadTrigger3)?
+        .clip
+        .onreload = trigger;
     Ok(())
 }
 
@@ -523,13 +582,13 @@ pub(crate) fn set_reload_trigger(game: &mut Game, action: Action) -> Result<(), 
 /// (`scaleY>0`), else -1. A is written back as it is, B converted and
 /// written back; a gun that does not exist throws.
 pub(crate) fn set_gun_side(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 4259)?;
-    crate::trigger::target::write(game.level, action, Side::First, first, 4259)?;
-    let second = parse_integer(game.level, action, Side::Second, 4260)?;
+    let first = read(game.level, action, Side::First, Site::SetGunSide1)?;
+    crate::trigger::target::write(game.level, action, Side::First, first, Site::SetGunSide1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetGunSide2)?;
     let scale = second
         .slot()
         .and_then(|at| game.world.guns.get(at))
-        .ok_or(Stop::Thrown(4262))?
+        .ok_or(Stop::Thrown(Site::SetGunSide3))?
         .clip
         .scale_y
         .to_number(&game.state.level_variables.arrays);
@@ -538,7 +597,12 @@ pub(crate) fn set_gun_side(game: &mut Game, action: Action) -> Result<(), Stop> 
     } else {
         FACING_LEFT
     };
-    crate::trigger::variables::set_first(game, action, VariableValue::Number(side), 4262)
+    crate::trigger::variables::set_first(
+        game,
+        action,
+        VariableValue::Number(side),
+        Site::SetGunSide3,
+    )
 }
 
 /// The values case 336 gives a gun facing right and left.
@@ -562,14 +626,14 @@ const GUN_LINK_KIND: f64 = 0.0;
 /// |`undefined`−`len2`|, NaN
 /// ([`crate::reconnect::re_connect_undefined`]).
 pub(crate) fn set_gun_length(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 3971)?.parse_integer();
-    let length = read(game.level, action, Side::Second, 3971)?.parse_float();
-    let gun = gun_mut(game, &first, 3971)?;
+    let first = read(game.level, action, Side::First, Site::SetGunLength1)?.parse_integer();
+    let length = read(game.level, action, Side::Second, Site::SetGunLength1)?.parse_float();
+    let gun = gun_mut(game, &first, Site::SetGunLength1)?;
     match gun.plain_object.as_mut() {
         Some(plain) => plain.len2 = Some(length),
         None => gun.len2 = length,
     }
-    let gun = gun_mut(game, &first, 3973)?;
+    let gun = gun_mut(game, &first, Site::SetGunLength2)?;
     if let Some(plain) = gun.plain_object {
         let len1 = crate::script_value::UNDEFINED_NUMBER;
         let len2 = plain.len2.unwrap_or(crate::script_value::UNDEFINED_NUMBER);
@@ -583,8 +647,8 @@ pub(crate) fn set_gun_length(game: &mut Game, action: Action) -> Result<(), Stop
         return Ok(());
     }
     let chain = gun.clip.ch_ch1;
-    let grip = gun.b_p1.ok_or(Stop::Untranslated(3973))?;
-    let muzzle = gun.b_p2.ok_or(Stop::Untranslated(3973))?;
+    let grip = gun.b_p1.ok_or(Stop::Untranslated(Site::SetGunLength2))?;
+    let muzzle = gun.b_p2.ok_or(Stop::Untranslated(Site::SetGunLength2))?;
     let rest = crate::physics::math_abs(gun.len1 - gun.len2);
     crate::reconnect::re_connect(
         game.world,
@@ -594,7 +658,7 @@ pub(crate) fn set_gun_length(game: &mut Game, action: Action) -> Result<(), Stop
         rest,
         crate::constraint::NOT_GIVEN,
     )
-    .ok_or(Stop::Untranslated(3973))
+    .ok_or(Stop::Untranslated(Site::SetGunLength2))
 }
 
 /// Cases 287 and 296: gun A becomes a gun of the class the model names,
@@ -609,9 +673,9 @@ pub(crate) fn set_gun_length(game: &mut Game, action: Action) -> Result<(), Stop
 /// ([`crate::map_load::gun::Rebuilt::AtUndefined`]).
 pub(crate) fn rebuild_gun(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let line = if case == REBUILD_BY_VARIABLE {
-        3866
+        Site::RebuildGun1
     } else {
-        3804
+        Site::RebuildGun2
     };
     let model = if case == REBUILD_BY_VARIABLE {
         model_text_of_variable(game, action, line)?
@@ -652,7 +716,7 @@ fn model_text_of_target(target: &TargetValue) -> Option<alloc::string::String> {
 fn model_text_of_variable(
     game: &Game,
     action: Action,
-    line: u32,
+    line: Site,
 ) -> Result<Option<alloc::string::String>, Stop> {
     let value = crate::trigger::variables::variable_at(game, action, Side::Second, line)?;
     Ok(match value {
@@ -681,8 +745,8 @@ pub(crate) fn set_gun_scale(
     scale: GunScale,
 ) -> Result<(), Stop> {
     let line = match scale {
-        GunScale::Across => 5211,
-        GunScale::Down => 5220,
+        GunScale::Across => Site::SetGunScale1,
+        GunScale::Down => Site::SetGunScale2,
     };
     let (first, second) = targets;
     gun_mut(game, first, line)?;

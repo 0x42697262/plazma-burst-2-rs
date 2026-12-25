@@ -7,6 +7,7 @@
 use crate::contact::{Event, Events, State};
 use crate::main_timeline::events::ScreenEvent;
 use crate::main_timeline::start_game::StartError;
+use crate::site::Site;
 
 /// The `game` clip's `x`, `y`, `scaleX` and `scaleY` after
 /// `removeAllChildrenGraphicsAndResetTransform`.
@@ -60,7 +61,7 @@ fn rebuild_team_buttons(state: &mut State) -> Result<(), StartError> {
     if !state.mp_mode {
         return Ok(());
     }
-    Err(StartError::Untranslated("game_scene", 1071))
+    Err(StartError::Untranslated(Site::RebuildTeamButtons))
 }
 
 /// The hint bar `hint_bar` is a new clip: shown and opaque, its text

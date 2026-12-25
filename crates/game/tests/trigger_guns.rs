@@ -8,6 +8,7 @@ use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Trigger, UseTarget};
 use pb2_game::script_value::ScriptValue;
+use pb2_game::site::Site;
 use pb2_game::trigger::events::TriggerEvent;
 use pb2_game::trigger::{Clock, Game, exec_trigger};
 
@@ -16,7 +17,7 @@ const STANDING_READS: usize = 64;
 
 /// Run a trigger of one action `(type, A, B)` in a level with no gun and
 /// no region; the line its action threw at, if it threw.
-fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<u32> {
+fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<Site> {
     let mut state = State {
         main_timeline_frame: FrameLabel::Gaming.frame(),
         performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
@@ -68,15 +69,27 @@ fn missing_guns_throw() {
     let silent = ActionTarget::Text(MapText::Text("null".to_owned()));
     let sound = ActionTarget::Text(MapText::Text("sfx".to_owned()));
     let undefined = ActionTarget::Text(MapText::Undefined);
-    assert_eq!(thrown_line(15.0, gun.clone(), region.clone()), Some(578));
-    assert_eq!(thrown_line(78.0, gun.clone(), region), Some(2024));
-    assert_eq!(thrown_line(260.0, gun.clone(), silent), Some(3494));
-    assert_eq!(thrown_line(260.0, gun.clone(), sound), Some(3504));
+    assert_eq!(
+        thrown_line(15.0, gun.clone(), region.clone()),
+        Some(Site::MoveToRegion5)
+    );
+    assert_eq!(thrown_line(78.0, gun.clone(), region), Some(Site::SetSlot3));
+    assert_eq!(
+        thrown_line(260.0, gun.clone(), silent),
+        Some(Site::SetSound2)
+    );
+    assert_eq!(
+        thrown_line(260.0, gun.clone(), sound),
+        Some(Site::SetSound3)
+    );
     assert_eq!(
         thrown_line(301.0, gun.clone(), undefined.clone()),
-        Some(3946)
+        Some(Site::SetProjectileScale)
     );
-    assert_eq!(thrown_line(302.0, gun, undefined), Some(3951));
+    assert_eq!(
+        thrown_line(302.0, gun, undefined),
+        Some(Site::SetProjectileScaleFromVariable)
+    );
 }
 
 /// A missing region throws in case 259 where its position is written.
@@ -84,7 +97,10 @@ fn missing_guns_throw() {
 fn missing_regions_throw() {
     let region = ActionTarget::Decoded(UseTarget::Index(1.0));
     let character = ActionTarget::Decoded(UseTarget::Index(0.0));
-    assert_eq!(thrown_line(259.0, region, character), Some(3485));
+    assert_eq!(
+        thrown_line(259.0, region, character),
+        Some(Site::CenterOnCharacterAim4)
+    );
 }
 
 /// Cases 306, 287 and 296 on a gun that does not exist: 306 throws where
@@ -98,8 +114,14 @@ fn length_and_rebuild_of_missing_guns() {
     let length = ActionTarget::Text(MapText::Text("5".to_owned()));
     let pistol = ActionTarget::Text(MapText::Text("gun_pistol".to_owned()));
     let undefined = ActionTarget::Text(MapText::Undefined);
-    assert_eq!(thrown_line(306.0, gun.clone(), length), Some(3971));
-    assert_eq!(thrown_line(287.0, gun.clone(), pistol), Some(3804));
+    assert_eq!(
+        thrown_line(306.0, gun.clone(), length),
+        Some(Site::SetGunLength1)
+    );
+    assert_eq!(
+        thrown_line(287.0, gun.clone(), pistol),
+        Some(Site::RebuildGun2)
+    );
     assert_eq!(thrown_line(287.0, gun.clone(), undefined.clone()), None);
     assert_eq!(thrown_line(296.0, gun, undefined), None);
 }

@@ -2,6 +2,7 @@
 //! a character, a character's aim, a character's toe or a gun.
 use crate::atom::{element, slot};
 use crate::region::Region;
+use crate::site::Site;
 use crate::trigger::target::{Side, TargetValue, parse_integer, parse_number};
 use crate::trigger::{Action, Game, Stop};
 
@@ -9,7 +10,7 @@ use crate::trigger::{Action, Game, Stop};
 fn region_mut<'world>(
     game: &'world mut Game,
     value: &TargetValue,
-    line: u32,
+    line: Site,
 ) -> Result<&'world mut Region, Stop> {
     value
         .slot()
@@ -18,7 +19,7 @@ fn region_mut<'world>(
 }
 
 /// `regions[v].w` and `regions[v].h`.
-fn region_size(game: &Game, value: &TargetValue, line: u32) -> Result<(f64, f64), Stop> {
+fn region_size(game: &Game, value: &TargetValue, line: Site) -> Result<(f64, f64), Stop> {
     let found = value
         .slot()
         .and_then(|at| game.world.regions.get(at))
@@ -27,7 +28,7 @@ fn region_size(game: &Game, value: &TargetValue, line: u32) -> Result<(f64, f64)
 }
 
 /// `mens[action_loop_index]`'s `(x, y)`, or `(tarx, tary)` with `aim`.
-fn looped_point(game: &Game, aim: Point, line: u32) -> Result<f64, Stop> {
+fn looped_point(game: &Game, aim: Point, line: Site) -> Result<f64, Stop> {
     let character = slot(game.state.action_loop_index)
         .and_then(|at| game.world.mens.get(at))
         .ok_or(Stop::Thrown(line))?;
@@ -55,81 +56,89 @@ enum Point {
 /// Case 80: region A's middle goes to character B, which the global
 /// `action_loop_index` holds.
 pub(crate) fn center_on_character(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2062)?;
-    let second = parse_integer(game.level, action, Side::Second, 2063)?;
-    game.state.action_loop_index = second.to_held_number(2065)?;
-    region_mut(game, &first, 2067)?;
-    let horizontal = looped_point(game, Point::Horizontal, 2067)?;
-    let (width, _) = region_size(game, &first, 2067)?;
-    region_mut(game, &first, 2067)?.position_horizontal = horizontal - width / 2.0;
-    let vertical = looped_point(game, Point::Vertical, 2068)?;
-    let (_, height) = region_size(game, &first, 2068)?;
-    region_mut(game, &first, 2068)?.position_vertical = vertical - height / 2.0;
+    let first = parse_integer(game.level, action, Side::First, Site::CenterOnCharacter1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::CenterOnCharacter2)?;
+    game.state.action_loop_index = second.to_held_number(Site::CenterOnCharacter3)?;
+    region_mut(game, &first, Site::CenterOnCharacter4)?;
+    let horizontal = looped_point(game, Point::Horizontal, Site::CenterOnCharacter4)?;
+    let (width, _) = region_size(game, &first, Site::CenterOnCharacter4)?;
+    region_mut(game, &first, Site::CenterOnCharacter4)?.position_horizontal =
+        horizontal - width / 2.0;
+    let vertical = looped_point(game, Point::Vertical, Site::CenterOnCharacter5)?;
+    let (_, height) = region_size(game, &first, Site::CenterOnCharacter5)?;
+    region_mut(game, &first, Site::CenterOnCharacter5)?.position_vertical = vertical - height / 2.0;
     Ok(())
 }
 
 /// Case 259: region A's middle goes to where character B aims, which
 /// the global `action_loop_index` holds.
 pub(crate) fn center_on_character_aim(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 3480)?;
-    let second = parse_integer(game.level, action, Side::Second, 3481)?;
-    game.state.action_loop_index = second.to_held_number(3483)?;
-    region_mut(game, &first, 3485)?;
-    let horizontal = looped_point(game, Point::AimHorizontal, 3485)?;
-    let (width, _) = region_size(game, &first, 3485)?;
-    region_mut(game, &first, 3485)?.position_horizontal = horizontal - width / 2.0;
-    let vertical = looped_point(game, Point::AimVertical, 3486)?;
-    let (_, height) = region_size(game, &first, 3486)?;
-    region_mut(game, &first, 3486)?.position_vertical = vertical - height / 2.0;
+    let first = parse_integer(game.level, action, Side::First, Site::CenterOnCharacterAim1)?;
+    let second = parse_integer(
+        game.level,
+        action,
+        Side::Second,
+        Site::CenterOnCharacterAim2,
+    )?;
+    game.state.action_loop_index = second.to_held_number(Site::CenterOnCharacterAim3)?;
+    region_mut(game, &first, Site::CenterOnCharacterAim4)?;
+    let horizontal = looped_point(game, Point::AimHorizontal, Site::CenterOnCharacterAim4)?;
+    let (width, _) = region_size(game, &first, Site::CenterOnCharacterAim4)?;
+    region_mut(game, &first, Site::CenterOnCharacterAim4)?.position_horizontal =
+        horizontal - width / 2.0;
+    let vertical = looped_point(game, Point::AimVertical, Site::CenterOnCharacterAim5)?;
+    let (_, height) = region_size(game, &first, Site::CenterOnCharacterAim5)?;
+    region_mut(game, &first, Site::CenterOnCharacterAim5)?.position_vertical =
+        vertical - height / 2.0;
     Ok(())
 }
 
 /// Case 83: region A moves B to the right.
 pub(crate) fn move_right(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2084)?;
-    let offset = parse_number(game.level, action, Side::Second, 2085)?;
-    region_mut(game, &first, 2087)?.position_horizontal += offset;
+    let first = parse_integer(game.level, action, Side::First, Site::MoveRight1)?;
+    let offset = parse_number(game.level, action, Side::Second, Site::MoveRight2)?;
+    region_mut(game, &first, Site::MoveRight3)?.position_horizontal += offset;
     Ok(())
 }
 
 /// Case 84: region A moves B down.
 pub(crate) fn move_down(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2090)?;
-    let offset = parse_number(game.level, action, Side::Second, 2091)?;
-    region_mut(game, &first, 2093)?.position_vertical += offset;
+    let first = parse_integer(game.level, action, Side::First, Site::MoveDown1)?;
+    let offset = parse_number(game.level, action, Side::Second, Site::MoveDown2)?;
+    region_mut(game, &first, Site::MoveDown3)?.position_vertical += offset;
     Ok(())
 }
 
 /// Case 87: region A's middle goes to where the character that started
 /// the trigger aims; `action_loop_index` takes that character.
 pub(crate) fn center_on_aim(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2108)?;
-    parse_integer(game.level, action, Side::Second, 2109)?;
+    let first = parse_integer(game.level, action, Side::First, Site::CenterOnAim1)?;
+    parse_integer(game.level, action, Side::Second, Site::CenterOnAim2)?;
     game.state.action_loop_index = game.state.trigger_player_initiator;
-    region_mut(game, &first, 2113)?;
-    let horizontal = looped_point(game, Point::AimHorizontal, 2113)?;
-    let (width, _) = region_size(game, &first, 2113)?;
-    region_mut(game, &first, 2113)?.position_horizontal = horizontal - width / 2.0;
-    let vertical = looped_point(game, Point::AimVertical, 2114)?;
-    let (_, height) = region_size(game, &first, 2114)?;
-    region_mut(game, &first, 2114)?.position_vertical = vertical - height / 2.0;
+    region_mut(game, &first, Site::CenterOnAim3)?;
+    let horizontal = looped_point(game, Point::AimHorizontal, Site::CenterOnAim3)?;
+    let (width, _) = region_size(game, &first, Site::CenterOnAim3)?;
+    region_mut(game, &first, Site::CenterOnAim3)?.position_horizontal = horizontal - width / 2.0;
+    let vertical = looped_point(game, Point::AimVertical, Site::CenterOnAim4)?;
+    let (_, height) = region_size(game, &first, Site::CenterOnAim4)?;
+    region_mut(game, &first, Site::CenterOnAim4)?.position_vertical = vertical - height / 2.0;
     Ok(())
 }
 
 /// Case 323: region A's middle goes to gun B.
 pub(crate) fn center_on_gun(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 4153)?;
-    let second = parse_integer(game.level, action, Side::Second, 4154)?;
-    region_mut(game, &first, 4156)?;
+    let first = parse_integer(game.level, action, Side::First, Site::CenterOnGun1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::CenterOnGun2)?;
+    region_mut(game, &first, Site::CenterOnGun3)?;
     let gun = second
         .slot()
         .and_then(|at| game.world.guns.get(at))
-        .ok_or(Stop::Thrown(4156))?;
+        .ok_or(Stop::Thrown(Site::CenterOnGun3))?;
     let (horizontal, vertical) = (gun.position_horizontal, gun.position_vertical);
-    let (width, _) = region_size(game, &first, 4156)?;
-    region_mut(game, &first, 4156)?.position_horizontal = horizontal - width / 2.0;
-    let (_, height) = region_size(game, &first, 4157)?;
-    region_mut(game, &first, 4157)?.position_vertical = vertical - height / 2.0;
+    let (width, _) = region_size(game, &first, Site::CenterOnGun3)?;
+    region_mut(game, &first, Site::CenterOnGun3)?.position_horizontal = horizontal - width / 2.0;
+    let (_, height) = region_size(game, &first, Site::CenterOnGun4)?;
+    region_mut(game, &first, Site::CenterOnGun4)?.position_vertical = vertical - height / 2.0;
     Ok(())
 }
 
@@ -141,24 +150,25 @@ pub(crate) fn center_on_toe(
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
     let (first, second) = targets;
-    region_mut(game, first, 4405)?;
+    region_mut(game, first, Site::CenterOnToe1)?;
     let toe = second
         .slot()
         .and_then(|at| game.world.mens.get(at))
-        .ok_or(Stop::Thrown(4405))?
+        .ok_or(Stop::Thrown(Site::CenterOnToe1))?
         .b_toe;
     let horizontal = toe_coordinate(&game.world.atoms.ax, toe);
-    let (width, _) = region_size(game, first, 4405)?;
-    region_mut(game, first, 4405)?.position_horizontal =
+    let (width, _) = region_size(game, first, Site::CenterOnToe1)?;
+    region_mut(game, first, Site::CenterOnToe1)?.position_horizontal =
         horizontal - number_text_float(width) / 2.0;
     let toe = second
         .slot()
         .and_then(|at| game.world.mens.get(at))
-        .ok_or(Stop::Thrown(4406))?
+        .ok_or(Stop::Thrown(Site::CenterOnToe2))?
         .b_toe;
     let vertical = toe_coordinate(&game.world.atoms.ay, toe);
-    let (_, height) = region_size(game, first, 4406)?;
-    region_mut(game, first, 4406)?.position_vertical = vertical - number_text_float(height) / 2.0;
+    let (_, height) = region_size(game, first, Site::CenterOnToe2)?;
+    region_mut(game, first, Site::CenterOnToe2)?.position_vertical =
+        vertical - number_text_float(height) / 2.0;
     Ok(())
 }
 
@@ -170,22 +180,23 @@ pub(crate) fn center_on_toe_by_variable(
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
     let (first, second) = targets;
-    region_mut(game, first, 4879)?;
-    let toe = toe_of_variable(game, second, 4879)?;
+    region_mut(game, first, Site::CenterOnToeByVariable1)?;
+    let toe = toe_of_variable(game, second, Site::CenterOnToeByVariable1)?;
     let horizontal = toe_coordinate(&game.world.atoms.ax, toe);
-    let (width, _) = region_size(game, first, 4879)?;
-    region_mut(game, first, 4879)?.position_horizontal =
+    let (width, _) = region_size(game, first, Site::CenterOnToeByVariable1)?;
+    region_mut(game, first, Site::CenterOnToeByVariable1)?.position_horizontal =
         horizontal - number_text_float(width) / 2.0;
-    let toe = toe_of_variable(game, second, 4880)?;
+    let toe = toe_of_variable(game, second, Site::CenterOnToeByVariable2)?;
     let vertical = toe_coordinate(&game.world.atoms.ay, toe);
-    let (_, height) = region_size(game, first, 4880)?;
-    region_mut(game, first, 4880)?.position_vertical = vertical - number_text_float(height) / 2.0;
+    let (_, height) = region_size(game, first, Site::CenterOnToeByVariable2)?;
+    region_mut(game, first, Site::CenterOnToeByVariable2)?.position_vertical =
+        vertical - number_text_float(height) / 2.0;
     Ok(())
 }
 
 /// `mens[to_int(level_variables[v])].b_toe`; a character that does not
 /// exist throws at `line`.
-fn toe_of_variable(game: &Game, target: &TargetValue, line: u32) -> Result<Option<f64>, Stop> {
+fn toe_of_variable(game: &Game, target: &TargetValue, line: Site) -> Result<Option<f64>, Stop> {
     let value = crate::trigger::variables::variable_of(game, target, line)?;
     let index = pb2_js_number::js_floor(value.to_number(&game.state.level_variables.arrays));
     slot(index)
@@ -220,10 +231,10 @@ pub(crate) fn set_region_angle(
     let angle = pb2_js_number::js_atan2(vertical, horizontal) / core::f64::consts::PI
         * HALF_TURN_DEGREES
         + HALF_TURN_DEGREES;
-    let name = crate::trigger::variables::name_of(first, 4551)?;
+    let name = crate::trigger::variables::name_of(first, Site::SetRegionAngle)?;
     crate::level_variables::write_variable(
         game.state,
-        4551,
+        Site::SetRegionAngle,
         name,
         crate::level_variables::VariableValue::Number(angle),
     );
@@ -237,7 +248,7 @@ pub(crate) fn set_region_angle(
 /// (`length`, a method), which is not modeled: it stops.
 fn pair_region(game: &Game, pair: &TargetValue, part: usize) -> Result<Region, Stop> {
     let TargetValue::Text(text) = pair else {
-        return Err(Stop::Thrown(4551));
+        return Err(Stop::Thrown(Site::SetRegionAngle));
     };
     let named = match text.split(REGION_PAIR_SEPARATOR).nth(part) {
         Some(found) => crate::region::UseTarget::Name(alloc::string::String::from(found)),
@@ -247,11 +258,11 @@ fn pair_region(game: &Game, pair: &TargetValue, part: usize) -> Result<Region, S
         crate::region::UseTarget::Index(index) => slot(index)
             .and_then(|at| game.world.regions.get(at))
             .cloned()
-            .ok_or(Stop::Thrown(4551)),
+            .ok_or(Stop::Thrown(Site::SetRegionAngle)),
         crate::region::UseTarget::Name(left) if left.starts_with(UID_PREFIX) => {
-            Err(Stop::Thrown(4551))
+            Err(Stop::Thrown(Site::SetRegionAngle))
         }
-        crate::region::UseTarget::Name(_) => Err(Stop::Untranslated(4551)),
+        crate::region::UseTarget::Name(_) => Err(Stop::Untranslated(Site::SetRegionAngle)),
     }
 }
 
@@ -275,21 +286,21 @@ pub(crate) fn set_region_distance(
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let TargetValue::Text(text) = second else {
-        return Err(Stop::Thrown(4680));
+        return Err(Stop::Thrown(Site::SetRegionDistance1));
     };
     let listed = text.replacen(REGION_LIST_SPACE, "", 1);
     let mut parts = listed.split(REGION_LIST_SEPARATOR);
-    let first_region = uid_region(game, parts.next(), 4680)?;
-    let second_region = uid_region(game, parts.next(), 4680)?;
+    let first_region = uid_region(game, parts.next(), Site::SetRegionDistance1)?;
+    let second_region = uid_region(game, parts.next(), Site::SetRegionDistance1)?;
     let horizontal = first_region.position_horizontal - second_region.position_horizontal;
     let vertical = first_region.position_vertical - second_region.position_vertical;
     let distance = pb2_js_number::js_sqrt(
         pb2_js_number::js_pow(horizontal, SQUARE) + pb2_js_number::js_pow(vertical, SQUARE),
     );
-    let name = crate::trigger::variables::name_of(first, 4679)?;
+    let name = crate::trigger::variables::name_of(first, Site::SetRegionDistance2)?;
     crate::level_variables::write_variable(
         game.state,
-        4679,
+        Site::SetRegionDistance2,
         name,
         crate::level_variables::VariableValue::Number(distance),
     );
@@ -300,7 +311,7 @@ pub(crate) fn set_region_distance(
 /// `decode_uid` reads as `"-1"`: a part that names no region throws at
 /// `line`, but a text that is no uid could name a member of the array
 /// (`length`, a method), which is not modeled: it stops.
-fn uid_region(game: &Game, part: Option<&str>, line: u32) -> Result<Region, Stop> {
+fn uid_region(game: &Game, part: Option<&str>, line: Site) -> Result<Region, Stop> {
     let named = match part {
         Some(found) => crate::region::UseTarget::Name(alloc::string::String::from(found)),
         None => crate::region::UseTarget::Index(-1.0),
@@ -342,10 +353,14 @@ pub(crate) fn move_to_view(
     let at = first
         .slot()
         .filter(|at| game.world.regions.get(*at).is_some())
-        .ok_or(Stop::Thrown(4667))?;
+        .ok_or(Stop::Thrown(Site::MoveToView))?;
     let horizontal = -game.state.game_horizontal / game.state.game_scale;
     let vertical = -game.state.game_vertical / game.state.game_scale;
-    let region = game.world.regions.get_mut(at).ok_or(Stop::Thrown(4667))?;
+    let region = game
+        .world
+        .regions
+        .get_mut(at)
+        .ok_or(Stop::Thrown(Site::MoveToView))?;
     region.position_horizontal = horizontal;
     region.position_vertical = vertical;
     Ok(())
@@ -363,9 +378,9 @@ pub(crate) fn move_by_variable(
     let (first, second) = targets;
     let is_right = case == MOVE_RIGHT_CASE;
     let line = if is_right {
-        5273
+        Site::MoveByVariable1
     } else {
-        5276
+        Site::MoveByVariable2
     };
     let index = pb2_js_number::js_floor(first.to_number());
     let at = slot(index)

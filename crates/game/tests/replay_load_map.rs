@@ -148,23 +148,30 @@ use pb2_game::map_load::voices::{VOICES, voice};
 use pb2_game::map_load::{Checkpoint, LoadError, LoadInput, load_map_to};
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
+use pb2_game::site::Site;
 use serde_json::{Map, json};
 use std::collections::BTreeMap;
 
 /// The checkpoints the replay compares, with the line the observer
 /// samples at each.
-const CHECKPOINTS: [(Checkpoint, u32); 11] = [
-    (Checkpoint::SecondPass, 11659),
-    (Checkpoint::AfterSecondPass, 12664),
-    (Checkpoint::ThirdPass, 12682),
-    (Checkpoint::Vehicles, 12770),
-    (Checkpoint::Decorations, 12808),
-    (Checkpoint::Lamps, 12906),
-    (Checkpoint::BoxEdges, 13145),
-    (Checkpoint::AfterBoxEdges, 13375),
-    (Checkpoint::Light, 13818),
-    (Checkpoint::AfterLight, 14306),
-    (Checkpoint::Return, 14564),
+const CHECKPOINTS: [(Checkpoint, Site); 11] = [
+    (Checkpoint::SecondPass, Site::LoadMapCheckpointSecondPass),
+    (
+        Checkpoint::AfterSecondPass,
+        Site::LoadMapCheckpointAfterSecondPass,
+    ),
+    (Checkpoint::ThirdPass, Site::LoadMapCheckpointThirdPass),
+    (Checkpoint::Vehicles, Site::LoadMapCheckpointVehicles),
+    (Checkpoint::Decorations, Site::LoadMapCheckpointDecorations),
+    (Checkpoint::Lamps, Site::LoadMapCheckpointLamps),
+    (Checkpoint::BoxEdges, Site::LoadMapCheckpointBoxEdges),
+    (
+        Checkpoint::AfterBoxEdges,
+        Site::LoadMapCheckpointAfterBoxEdges,
+    ),
+    (Checkpoint::Light, Site::LoadMapCheckpointLight),
+    (Checkpoint::AfterLight, Site::LoadMapCheckpointAfterLight),
+    (Checkpoint::Return, Site::LoadMapCheckpointReturn),
 ];
 
 fn hex(value: f64) -> Value {
@@ -1826,11 +1833,11 @@ fn replay_load_map() -> ReplayResult<()> {
 fn replay_capture(
     capture: &Value,
     checkpoint: Checkpoint,
-    line: u32,
+    line: Site,
 ) -> ReplayResult<Result<(), String>> {
     let name = text(field(capture, "map")?)?;
     let entry = field(capture, "entry")?;
-    let wanted = json!(line);
+    let wanted = json!(line.line());
     let Some(sample) = field(capture, "samples")?.as_array().and_then(|samples| {
         samples
             .iter()

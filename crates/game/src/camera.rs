@@ -9,6 +9,7 @@ use crate::contact::{CameraLock, Event, Events, Player, State};
 use crate::frame::FrameLocals;
 use crate::map_load::level::ClipRef;
 use crate::physics::{dist2_d, min_max};
+use crate::site::Site;
 use pb2_js_number::{js_round, js_sin};
 
 /// Factor of `getTimer()` in the shake's sine.
@@ -76,7 +77,7 @@ pub fn update_camera(
 
 /// The line that reads the locked region's `x`, which throws where
 /// `lock_camera_region` is `null` or `undefined`.
-const LOCK_READ_LINE: u32 = 38512;
+const LOCK_READ_LINE: Site = Site::LockRead;
 
 /// The camera moves toward the locked region by its intensity, one unit
 /// of the scale more when the rounded position would not move. The
@@ -95,7 +96,7 @@ fn lock_camera(state: &mut State, world: &World, clock: &mut impl FnMut() -> f64
     let region = match state.lock_camera_region {
         CameraLock::Region(at) => world.regions.get(at)?,
         CameraLock::Null | CameraLock::Undefined => {
-            return crate::thrown::throw(state, crate::thrown::FRAME_SCRIPT, LOCK_READ_LINE);
+            return crate::thrown::throw(state, LOCK_READ_LINE);
         }
     };
     let (region_horizontal, region_vertical) =

@@ -5,6 +5,7 @@ use crate::atom::{element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::contact::Subject;
 use crate::gun_pickup::{NOBODY, set_picken_by};
+use crate::site::Site;
 use crate::trigger::target::{Side, TargetValue, parse_integer};
 use crate::trigger::{Action, Game, Stop};
 use crate::weapon_bar::update_weps;
@@ -30,7 +31,7 @@ fn put_atom(
     list: &mut [f64],
     atom: Option<f64>,
     value: f64,
-    line: u32,
+    line: Site,
 ) -> Result<(), Stop> {
     let at = atom.and_then(slot).ok_or(Stop::Untranslated(line))?;
     let element = list.get_mut(at).ok_or(Stop::Untranslated(line))?;
@@ -40,7 +41,7 @@ fn put_atom(
 
 /// `atom_list[atom]`; `undefined` stops at `line`, where no array of
 /// doubles holds it.
-fn atom_at(list: &[f64], atom: Option<f64>, line: u32) -> Result<f64, Stop> {
+fn atom_at(list: &[f64], atom: Option<f64>, line: Site) -> Result<f64, Stop> {
     atom.and_then(|index| element(list, index))
         .ok_or(Stop::Untranslated(line))
 }
@@ -54,28 +55,49 @@ enum GunAtom {
     Rear,
 }
 
+/// The places of the statements that place one atom in case 15.
+#[derive(Debug, Clone, Copy)]
+struct AtomSites {
+    /// The first statement and its horizontal speed.
+    speed_horizontal: Site,
+    /// Its vertical speed.
+    speed_vertical: Site,
+    /// The wake-up.
+    wake: Site,
+    /// The gun's read and the horizontal position.
+    horizontal: Site,
+    /// The vertical position.
+    vertical: Site,
+    /// The last horizontal position.
+    last_horizontal: Site,
+    /// The last vertical position.
+    last_vertical: Site,
+}
+
 /// One atom of gun `at` that case 15 places: still, awake, 10 to its
-/// side of the gun's position, and with no motion since the last step.
-/// `lines` are the lines of the first statement, the wake-up and the
-/// first position.
-fn place_atom(
-    game: &mut Game,
-    at: usize,
-    side: GunAtom,
-    (first_line, wake_line, place_line): (u32, u32, u32),
-) -> Result<(), Stop> {
-    let gun = game.world.guns.get(at).ok_or(Stop::Thrown(first_line))?;
+/// side of the gun's position, and with no motion since the last step,
+/// each statement at its place of `sites`.
+fn place_atom(game: &mut Game, at: usize, side: GunAtom, sites: AtomSites) -> Result<(), Stop> {
+    let gun = game
+        .world
+        .guns
+        .get(at)
+        .ok_or(Stop::Thrown(sites.speed_horizontal))?;
     let atom = match side {
         GunAtom::Front => gun.b_p1,
         GunAtom::Rear => gun.b_p2,
     };
     let stores = &mut game.state.element_store_sites;
     let atoms = &mut game.world.atoms;
-    put_atom(stores, &mut atoms.atox, atom, 0.0, first_line)?;
-    put_atom(stores, &mut atoms.atoy, atom, 0.0, first_line + 1)?;
-    let woken = atom.ok_or(Stop::Untranslated(wake_line))?;
-    wake_up_atom(game.world, woken, SleepTimer::Reset).ok_or(Stop::Untranslated(wake_line))?;
-    let gun = game.world.guns.get(at).ok_or(Stop::Thrown(place_line))?;
+    put_atom(stores, &mut atoms.atox, atom, 0.0, sites.speed_horizontal)?;
+    put_atom(stores, &mut atoms.atoy, atom, 0.0, sites.speed_vertical)?;
+    let woken = atom.ok_or(Stop::Untranslated(sites.wake))?;
+    wake_up_atom(game.world, woken, SleepTimer::Reset).ok_or(Stop::Untranslated(sites.wake))?;
+    let gun = game
+        .world
+        .guns
+        .get(at)
+        .ok_or(Stop::Thrown(sites.horizontal))?;
     let horizontal = match side {
         GunAtom::Front => gun.position_horizontal - ATOM_SPREAD,
         GunAtom::Rear => gun.position_horizontal + ATOM_SPREAD,
@@ -83,12 +105,12 @@ fn place_atom(
     let vertical = gun.position_vertical;
     let stores = &mut game.state.element_store_sites;
     let atoms = &mut game.world.atoms;
-    put_atom(stores, &mut atoms.ax, atom, horizontal, place_line)?;
-    put_atom(stores, &mut atoms.ay, atom, vertical, place_line + 1)?;
-    let moved = atom_at(&atoms.ax, atom, place_line + 3)?;
-    put_atom(stores, &mut atoms.lax, atom, moved, place_line + 3)?;
-    let moved = atom_at(&atoms.ay, atom, place_line + 4)?;
-    put_atom(stores, &mut atoms.lay, atom, moved, place_line + 4)?;
+    put_atom(stores, &mut atoms.ax, atom, horizontal, sites.horizontal)?;
+    put_atom(stores, &mut atoms.ay, atom, vertical, sites.vertical)?;
+    let moved = atom_at(&atoms.ax, atom, sites.last_horizontal)?;
+    put_atom(stores, &mut atoms.lax, atom, moved, sites.last_horizontal)?;
+    let moved = atom_at(&atoms.ay, atom, sites.last_vertical)?;
+    put_atom(stores, &mut atoms.lay, atom, moved, sites.last_vertical)?;
     Ok(())
 }
 
@@ -97,34 +119,61 @@ fn place_atom(
 /// 10 to each side. The gun goes to the global `mcc`.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub(crate) fn move_to_region(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 574)?;
-    let second = parse_integer(game.level, action, Side::Second, 575)?;
+    let first = parse_integer(game.level, action, Side::First, Site::MoveToRegion3)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::MoveToRegion4)?;
     hold_in_mcc(game, &first);
-    let at = first.slot().ok_or(Stop::Thrown(578))?;
-    let holder = game.world.guns.get(at).ok_or(Stop::Thrown(578))?.picken_by;
+    let at = first.slot().ok_or(Stop::Thrown(Site::MoveToRegion5))?;
+    let holder = game
+        .world
+        .guns
+        .get(at)
+        .ok_or(Stop::Thrown(Site::MoveToRegion5))?
+        .picken_by;
     if holder != NOBODY {
         let character = slot(holder)
             .and_then(|index| game.world.mens.get_mut(index))
-            .ok_or(Stop::Thrown(580))?;
+            .ok_or(Stop::Thrown(Site::MoveToRegion6))?;
         if character.curwea == first.to_number() {
             character.curwea = NOBODY;
         }
         set_picken_by(game.state, game.world, game.events, at, NOBODY)
-            .ok_or(Stop::Untranslated(583))?;
+            .ok_or(Stop::Untranslated(Site::MoveToRegion7))?;
     }
     let place = second
         .slot()
         .and_then(|index| game.world.regions.get(index))
-        .ok_or(Stop::Thrown(585))?;
+        .ok_or(Stop::Thrown(Site::MoveToRegion8))?;
     let middle = (
         place.position_horizontal + place.width / 2.0,
         place.position_vertical + place.height / 2.0,
     );
-    let gun = game.world.guns.get_mut(at).ok_or(Stop::Thrown(585))?;
+    let gun = game
+        .world
+        .guns
+        .get_mut(at)
+        .ok_or(Stop::Thrown(Site::MoveToRegion8))?;
     gun.position_horizontal = middle.0;
     gun.position_vertical = middle.1;
-    place_atom(game, at, GunAtom::Front, (588, 592, 594))?;
-    place_atom(game, at, GunAtom::Rear, (600, 604, 606))?;
+    let front = AtomSites {
+        speed_horizontal: Site::MoveToRegion9,
+        speed_vertical: Site::MoveToRegion10,
+        wake: Site::MoveToRegion11,
+        horizontal: Site::MoveToRegion12,
+        vertical: Site::MoveToRegion13,
+        last_horizontal: Site::MoveToRegion14,
+        last_vertical: Site::MoveToRegion15,
+    };
+    place_atom(game, at, GunAtom::Front, front)?;
+    let rear = AtomSites {
+        speed_horizontal: Site::MoveToRegion16,
+        speed_vertical: Site::MoveToRegion17,
+        wake: Site::MoveToRegion18,
+        horizontal: Site::MoveToRegion19,
+        vertical: Site::MoveToRegion20,
+        last_horizontal: Site::MoveToRegion21,
+        last_vertical: Site::MoveToRegion22,
+    };
+    place_atom(game, at, GunAtom::Rear, rear)?;
     Ok(())
 }
 
@@ -138,39 +187,52 @@ pub(crate) fn move_to_region(game: &mut Game, action: Action) -> Result<(), Stop
     reason = "Keep the original exact comparisons and nested tests"
 )]
 pub(crate) fn set_slot(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2019)?;
-    let second = parse_integer(game.level, action, Side::Second, 2020)?;
+    let first = parse_integer(game.level, action, Side::First, Site::SetSlot1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetSlot2)?;
     hold_in_mcc(game, &first);
-    let at = first.slot().ok_or(Stop::Thrown(2024))?;
-    let gun = game.world.guns.get(at).ok_or(Stop::Thrown(2024))?;
+    let at = first.slot().ok_or(Stop::Thrown(Site::SetSlot3))?;
+    let gun = game
+        .world
+        .guns
+        .get(at)
+        .ok_or(Stop::Thrown(Site::SetSlot3))?;
     let is_same_slot = matches!(second, TargetValue::Number(number) if number == gun.wep);
     if !is_same_slot {
         let mut held = NOBODY;
         let mut holder = NOBODY;
-        let gun = game.world.guns.get(at).ok_or(Stop::Thrown(2029))?;
+        let gun = game
+            .world
+            .guns
+            .get(at)
+            .ok_or(Stop::Thrown(Site::SetSlot4))?;
         if !gun.forcars {
             if gun.picken_by != NOBODY {
                 let picken_by = gun.picken_by;
                 held = slot(picken_by)
                     .and_then(|index| game.world.mens.get(index))
-                    .ok_or(Stop::Thrown(2032))?
+                    .ok_or(Stop::Thrown(Site::SetSlot5))?
                     .curwea;
                 holder = picken_by;
                 set_picken_by(game.state, game.world, game.events, at, NOBODY)
-                    .ok_or(Stop::Untranslated(2035))?;
+                    .ok_or(Stop::Untranslated(Site::SetSlot6))?;
             }
         }
-        let slot_number = second.to_held_number(2038)?;
-        game.world.guns.get_mut(at).ok_or(Stop::Thrown(2038))?.wep = slot_number;
+        let slot_number = second.to_held_number(Site::SetSlot7)?;
+        game.world
+            .guns
+            .get_mut(at)
+            .ok_or(Stop::Thrown(Site::SetSlot7))?
+            .wep = slot_number;
         if holder != NOBODY {
             set_picken_by(game.state, game.world, game.events, at, holder)
-                .ok_or(Stop::Untranslated(2042))?;
+                .ok_or(Stop::Untranslated(Site::SetSlot8))?;
             slot(holder)
                 .and_then(|index| game.world.mens.get_mut(index))
-                .ok_or(Stop::Thrown(2044))?
+                .ok_or(Stop::Thrown(Site::SetSlot9))?
                 .curwea = held;
             if holder == game.state.mp_myid {
-                update_weps(game.state, game.world, game.events).ok_or(Stop::Untranslated(2047))?;
+                update_weps(game.state, game.world, game.events)
+                    .ok_or(Stop::Untranslated(Site::SetSlot10))?;
             }
         }
     }
@@ -216,24 +278,41 @@ pub(crate) fn drop_all_guns(
 ) -> Result<(), Stop> {
     let (index, lines) = match source {
         DropSource::Target => {
-            let first = parse_integer(game.level, action, Side::First, 1617)?;
-            (first.to_number(), (1624, 1629, 1650))
+            let first = parse_integer(game.level, action, Side::First, Site::DropAllGuns1)?;
+            (
+                first.to_number(),
+                (
+                    Site::DropAllGuns2,
+                    Site::DropAllGuns3,
+                    Site::DropAllGuns4,
+                    Site::DropAllGuns5,
+                ),
+            )
         }
         DropSource::Variable => {
             let arrays = &game.state.level_variables.arrays;
-            let value = crate::trigger::variables::variable_of(game, &targets.0, 5856)?;
+            let value =
+                crate::trigger::variables::variable_of(game, &targets.0, Site::DropAllGuns6)?;
             let index = pb2_js_number::js_floor(value.to_number(arrays));
             game.state.i3 = index;
-            (index, (5858, 5863, 5892))
+            (
+                index,
+                (
+                    Site::DropAllGuns7,
+                    Site::DropAllGuns8,
+                    Site::DropAllGuns9,
+                    Site::DropAllGuns10,
+                ),
+            )
         }
     };
-    let (write_line, test_line, let_go_line) = lines;
+    let (write_line, change_line, test_line, let_go_line) = lines;
     slot(index)
         .and_then(|at| game.world.mens.get_mut(at))
         .ok_or(Stop::Thrown(write_line))?
         .curwea = -1.0;
     crate::weapon::changed_gun(game.state, game.world, game.events, index)
-        .ok_or(Stop::Untranslated(write_line + 1))?;
+        .ok_or(Stop::Untranslated(change_line))?;
     game.state.i2 = 0.0;
     while game.state.i2 < game.state.gunstotal {
         let at = slot(game.state.i2).ok_or(Stop::Thrown(test_line))?;
@@ -286,20 +365,24 @@ pub(crate) fn let_go_of_gun(
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
-    let value = crate::trigger::variables::variable_of(game, first, 6198)?;
+    let value = crate::trigger::variables::variable_of(game, first, Site::LetGoOfGun1)?;
     let holder = pb2_js_number::js_floor(value.to_number(arrays));
     let gun_index = pb2_js_number::js_floor(second.to_number());
     let at = slot(gun_index)
         .filter(|at| game.world.guns.get(*at).is_some())
-        .ok_or(Stop::Thrown(6199))?;
-    let gun = game.world.guns.get(at).ok_or(Stop::Thrown(6199))?;
+        .ok_or(Stop::Thrown(Site::LetGoOfGun2))?;
+    let gun = game
+        .world
+        .guns
+        .get(at)
+        .ok_or(Stop::Thrown(Site::LetGoOfGun2))?;
     let is_held = gun.plain_object.is_none() && gun.picken_by == holder;
     if is_held {
         set_picken_by(game.state, game.world, game.events, at, NOBODY)
-            .ok_or(Stop::Untranslated(6201))?;
+            .ok_or(Stop::Untranslated(Site::LetGoOfGun3))?;
         let character = slot(holder)
             .and_then(|found| game.world.mens.get_mut(found))
-            .ok_or(Stop::Thrown(6202))?;
+            .ok_or(Stop::Thrown(Site::LetGoOfGun4))?;
         if character.curwea == gun_index {
             character.curwea = -1.0;
         }

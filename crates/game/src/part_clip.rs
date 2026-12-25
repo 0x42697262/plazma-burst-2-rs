@@ -9,20 +9,18 @@
 use crate::contact::{State, js_max, js_min};
 use crate::map_load::character::{CharacterValue, PartModels};
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 use pb2_js_number::js_floor;
-
-/// The script of the sprite sheets.
-const SPRITE_SHEETS_SCRIPT: &str = "sprite_sheets";
 
 /// The line where the frame logic reads the size of the frame's sheet
 /// entry, `part_frames_entry.frame_count`, which throws when the entry
 /// is `undefined`.
-const FRAME_ENTRY_LINE: u32 = 364;
+const FRAME_ENTRY_LINE: Site = Site::FrameEntry;
 
 /// The line where the replaced `gotoAndStop` reads a custom skin's id,
 /// `frame_label.substring(1)`, which throws on a value with no
 /// `substring` method: `undefined`, `null` or a boolean.
-const SKIN_ID_LINE: u32 = 1494;
+const SKIN_ID_LINE: Site = Site::SkinId;
 
 /// The first frame of a clip, below which `gotoAndStop` does not go.
 const FIRST_FRAME: f64 = 1.0;
@@ -98,7 +96,7 @@ pub(crate) fn go_to_model(state: &mut State, part: PartClip, model: &CharacterVa
         CharacterValue::Text(_) => Some(()),
         CharacterValue::Script(
             ScriptValue::Undefined | ScriptValue::Null | ScriptValue::Boolean(_),
-        ) => crate::thrown::throw(state, SPRITE_SHEETS_SCRIPT, SKIN_ID_LINE),
+        ) => crate::thrown::throw(state, SKIN_ID_LINE),
     }
 }
 
@@ -128,7 +126,7 @@ fn go_to_frame(state: &mut State, part: PartClip, frame: f64) -> Option<()> {
 fn change_frame(state: &mut State, part: PartClip, current_frame: f64) -> Option<()> {
     let has_entry = js_floor(current_frame) == current_frame;
     if !has_entry {
-        return crate::thrown::throw(state, SPRITE_SHEETS_SCRIPT, FRAME_ENTRY_LINE);
+        return crate::thrown::throw(state, FRAME_ENTRY_LINE);
     }
     if let Some(follower) = part.followers() {
         go_to_frame(state, follower, current_frame)?;

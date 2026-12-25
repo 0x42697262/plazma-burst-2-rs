@@ -9,6 +9,7 @@ use pb2_game::level_variables::{LevelVariable, LevelVariables, VariableValue};
 use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Trigger, UseTarget};
+use pb2_game::site::Site;
 use pb2_game::trigger::events::TriggerEvent;
 use pb2_game::trigger::{Clock, Game, exec_trigger, stop_of};
 
@@ -85,7 +86,7 @@ fn inherited_names() {
     assert!(variables.is_empty());
     let (ran, events, _) = run(&[(125.0, text("a"), text("toString"))], Vec::new());
     assert_eq!(ran, None);
-    assert_eq!(stop_of(&events), Some((Some(125), 2428)));
+    assert_eq!(stop_of(&events), Some((Some(125), Site::CopyVariable)));
     let (ran, _, variables) = run(
         &[
             (100.0, text("valueOf"), text("x")),
@@ -111,7 +112,7 @@ fn a_method_target_stops() {
         Vec::new(),
     );
     assert_eq!(ran, None);
-    assert_eq!(stop_of(&events), Some((Some(100), 2274)));
+    assert_eq!(stop_of(&events), Some((Some(100), Site::SetVariable)));
 }
 
 /// `undefined+number` is NaN; a number variable adds; case 363 to a

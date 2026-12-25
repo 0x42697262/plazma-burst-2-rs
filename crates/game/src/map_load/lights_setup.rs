@@ -10,6 +10,7 @@ use crate::map_load::level::Level;
 use crate::map_load::stop_address;
 use crate::physics::math_abs;
 use crate::projectile::put;
+use crate::site::Site;
 use alloc::vec::Vec;
 
 /// The decorations that light the map: a lamp is added at each, and an
@@ -76,7 +77,7 @@ pub(crate) fn add_decor_lamps(state: &mut State, level: &mut Level) -> Result<()
     while index < level.decorstotal {
         let decor = slot(index)
             .and_then(|at| level.decors.get(at))
-            .ok_or(LoadError::Thrown(12812))?;
+            .ok_or(LoadError::Thrown(Site::AddDecorLamps1))?;
         let label = decor.label.clone();
         let (horizontal, vertical) = (decor.position_horizontal, decor.position_vertical);
         if LIT_LABELS.contains(&label.as_str()) {
@@ -95,7 +96,8 @@ pub(crate) fn add_decor_lamps(state: &mut State, level: &mut Level) -> Result<()
             if LAMP_LEFT.contains(&label.as_str()) {
                 offset_horizontal = -LAMP_OFFSET;
             }
-            let at = slot(state.lampstotal).ok_or(LoadError::Unrepresentable(12873))?;
+            let at =
+                slot(state.lampstotal).ok_or(LoadError::Unrepresentable(Site::AddDecorLamps2))?;
             let (no_flare, _) = LAMP_FLARES;
             store(&mut state.lamps_x, at, horizontal + offset_horizontal)?;
             store(&mut state.lamps_y, at, vertical + offset_vertical)?;
@@ -120,7 +122,7 @@ fn remove_near_lamps(
 ) -> Result<(), LoadError> {
     state.i2 = 0.0;
     while state.i2 < state.lampstotal {
-        let at = slot(state.i2).ok_or(LoadError::Unrepresentable(12835))?;
+        let at = slot(state.i2).ok_or(LoadError::Unrepresentable(Site::RemoveNearLamps1))?;
         let lamp_horizontal = state
             .lamps_x
             .get(at)
@@ -136,7 +138,8 @@ fn remove_near_lamps(
             state.lampstotal -= 1.0;
             state.i3 = state.i2;
             while state.i3 < state.lampstotal {
-                let to = slot(state.i3).ok_or(LoadError::Unrepresentable(12840))?;
+                let to =
+                    slot(state.i3).ok_or(LoadError::Unrepresentable(Site::RemoveNearLamps2))?;
                 let from = to.saturating_add(1);
                 shift(&mut state.lamps_x, to, from)?;
                 shift(&mut state.lamps_y, to, from)?;
@@ -162,7 +165,7 @@ fn shift(list: &mut Vec<f64>, to: usize, from: usize) -> Result<(), LoadError> {
 
 /// `list[index]=value`, growing the list with holes as an array does.
 fn store(list: &mut Vec<f64>, index: usize, value: f64) -> Result<(), LoadError> {
-    put(list, index, f64::NAN, value).ok_or(LoadError::Unrepresentable(12873))
+    put(list, index, f64::NAN, value).ok_or(LoadError::Unrepresentable(Site::AddDecorLamps2))
 }
 
 /// A lens flare for each lamp with a flare, at the lamp, transparent,
@@ -178,11 +181,12 @@ pub(crate) fn add_flares(
     let (_, with_flare) = LAMP_FLARES;
     state.i2 = 0.0;
     while state.i2 < state.lampstotal {
-        let at = slot(state.i2).ok_or(LoadError::Unrepresentable(12889))?;
+        let at = slot(state.i2).ok_or(LoadError::Unrepresentable(Site::AddFlares1))?;
         let power2 = state.lamps_power2.get(at).copied();
         if power2 == Some(with_flare) {
             let flares = &mut world.flares;
-            let flare_at = slot(flares.flarestotal).ok_or(LoadError::Unrepresentable(12891))?;
+            let flare_at =
+                slot(flares.flarestotal).ok_or(LoadError::Unrepresentable(Site::AddFlares2))?;
             let flare = Flare {
                 position_horizontal: state
                     .lamps_x
@@ -198,9 +202,9 @@ pub(crate) fn add_flares(
                 ..Flare::default()
             };
             put(&mut flares.flare, flare_at, Flare::default(), flare)
-                .ok_or(LoadError::Unrepresentable(12891))?;
+                .ok_or(LoadError::Unrepresentable(Site::AddFlares2))?;
             put(&mut flares.flare_power, flare_at, f64::NAN, 1.0)
-                .ok_or(LoadError::Unrepresentable(12897))?;
+                .ok_or(LoadError::Unrepresentable(Site::AddFlares3))?;
             events.push(MapEvent::FlareMade(flares.flarestotal));
             flares.flarestotal += 1.0;
         }

@@ -6,6 +6,7 @@ use crate::contact::{Event, Events, LevelEnd, State};
 use crate::main_timeline::events::ScreenEvent;
 use crate::main_timeline::screens::{CursorFrame, cursor_go_to_and_stop};
 use crate::main_timeline::start_game::StartError;
+use crate::site::Site;
 
 /// `default_fps`, a getter of `globalThis` that always returns
 /// 30.
@@ -85,7 +86,7 @@ pub(crate) fn hide_overlays_and_chat(
     while state.i4 < OVERLAYS {
         let edge = crate::atom::slot(state.i4)
             .and_then(|index| state.screen_edges.edges.get_mut(index))
-            .ok_or(StartError::Thrown("level_start", 411))?;
+            .ok_or(StartError::Thrown(Site::HideOverlaysAndChat1))?;
         edge.alpha = 0.0;
         edge.visible = false;
         state.i4 += 1.0;
@@ -94,7 +95,7 @@ pub(crate) fn hide_overlays_and_chat(
     while state.loop_index < CHAT_ITEMS {
         let line = crate::atom::slot(state.loop_index)
             .and_then(|index| state.chat.lines.get_mut(index))
-            .ok_or(StartError::Thrown("level_start", 417))?;
+            .ok_or(StartError::Thrown(Site::HideOverlaysAndChat2))?;
         line.alpha = 0.0;
         line.visible = false;
         line.timer = 0.0;

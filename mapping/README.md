@@ -12,6 +12,7 @@ new build of the game changes this folder and not the code.
 | `rust/<Rust file without .rs>.json` | Per documented item of that Rust file (`Type::method`, `Enum::Variant`, `NAME`, `""` for the file's `//!`): `original`, the game lines it translates (`file`, `lines`, and what they are in `description`, such as ``block in `$0Мpеol` ``); `flash`, its Flash name and place; `incomplete`, the lines its `# Incomplete` section leaves out; `notes`, its doc paragraphs as they read when they still cited the original |
 | `names.json` | The readable name of every obfuscated identifier the sources mention, with where the name comes from (`names/map.jsonl`, `game/_strings.js` values, the Rust prose and items, the test harnesses, or a name given by hand) |
 | `manual-names.json` | The names given by hand, each with the line of the game that declares or first uses the identifier |
+| `sites.json` | Each place of the original the Rust code names by a stable `Site` (`pb2_game::site::Site`): its script (by its name in `scripts.json`), line, the Rust file that names it and what it is; and the first line of each case label of the trigger runner's `switch` (`cases`, the variants `Case<label>`) |
 
 The build script of `pb2_game` (`crates/game/build/`) reads it too: where the text of an
 identifier of the build is behavior, it writes that identifier from `names.json` into
@@ -31,6 +32,14 @@ only) and the anti-tamper hashes (`var_change_cache` hashes values, not names). 
 that hold identifiers (`error.message` of a `TypeError`, `TrackNaNProperty`'s message) and the
 source text of the reader's `attributes` method are not produced: the Rust stops
 (`LoadError::Unrepresentable`) or hands the display only where the error was.
+
+It writes the `Site` enum from `sites.json` and `scripts.json` too: a site's script, path and
+line are `Site::script`, `Site::file` and `Site::line`, and `Display` gives `<file>:<line>`, which
+the desktop app's "stopped at" line and the tests' messages show. `node tools/mapping/sites.ts`
+(run by `node tools/mapping/check.ts`) fails where a site is named by no Rust file or a named
+site is missing; `node tools/mapping/sites.ts add <Name> <script>:<line> <file.rs> "<what>"` adds
+one and `node tools/mapping/sites.ts where <Name>` prints its place. A new build maps each site
+name onto its new line; the Rust code does not change.
 
 Tools read it through `tools/mapping/mapping.ts`: `tools/inventory/gaps.ts`, `progress.ts`,
 `first-functions.ts`, `tools/naming/document.ts` and the tuning check of `cargo xtask lint`.

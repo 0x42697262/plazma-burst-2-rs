@@ -8,6 +8,7 @@ use crate::map_load::stop_address::{self, StopAddress};
 use crate::map_load::{LoadError, LoadInput};
 use crate::map_xml::unpack::{PACKED_PREFIX, unpack};
 use crate::map_xml::{XmlElement, read_xml};
+use crate::site::Site;
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -107,8 +108,8 @@ pub(crate) fn start(
             delay: crate::badge::LEVEL_BADGE_DELAY,
         });
     level.map_text.clone_from(&input.map_text);
-    let head =
-        utf16_prefix(&level.map_text, PREFIX_UNITS).ok_or(LoadError::Unrepresentable(10609))?;
+    let head = utf16_prefix(&level.map_text, PREFIX_UNITS)
+        .ok_or(LoadError::Unrepresentable(Site::Start))?;
     stop_address::append(&mut level.stop_address, &format!("{SEPARATOR}{head}"));
     let is_packed = head == PACKED_PREFIX;
     stop_address::append(&mut level.stop_address, &format!("{SEPARATOR}{is_packed}"));
@@ -243,7 +244,7 @@ fn hide_edge(state: &mut State, index: f64) {
 /// sets on `undefined`.
 fn fade_edges(state: &mut State, input: &LoadInput) -> Result<(), LoadError> {
     if !input.has_blood_overlays {
-        return Err(LoadError::Thrown(10665));
+        return Err(LoadError::Thrown(Site::FadeEdges));
     }
     for edge in &mut state.screen_edges.edges {
         edge.alpha = 0.0;
@@ -324,4 +325,4 @@ pub(crate) fn check_deadline(
 }
 
 /// The `throw` of the deadline check.
-const DEADLINE_LINE: u32 = 10712;
+const DEADLINE_LINE: Site = Site::Deadline;

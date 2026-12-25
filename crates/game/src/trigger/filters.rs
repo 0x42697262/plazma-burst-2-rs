@@ -2,6 +2,7 @@
 //! into the implicit global `color_filter` (never declared), then given
 //! to a clip as its only filter, which only the display reads.
 use crate::level_variables::VariableValue;
+use crate::site::Site;
 use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::TargetValue;
 use crate::trigger::{Game, Stop};
@@ -69,12 +70,12 @@ pub(crate) fn set_gun_filter(
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
     let (first, second) = targets;
-    let value = crate::trigger::variables::variable_of(game, second, 4704)?;
+    let value = crate::trigger::variables::variable_of(game, second, Site::SetGunFilter1)?;
     game.state.color_filter = Some(color_matrix_filter(value));
     let index = pb2_js_number::js_floor(first.to_number());
     crate::atom::slot(index)
         .and_then(|at| game.world.guns.get(at))
-        .ok_or(Stop::Thrown(4705))?;
+        .ok_or(Stop::Thrown(Site::SetGunFilter2))?;
     game.events.push(crate::contact::Event::Trigger(
         TriggerEvent::GunColorFilter(index),
     ));

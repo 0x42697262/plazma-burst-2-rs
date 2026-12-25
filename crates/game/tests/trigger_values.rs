@@ -8,6 +8,7 @@ use pb2_game::contact::{Event, Events, State};
 use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Trigger, UseTarget};
+use pb2_game::site::Site;
 use pb2_game::trigger::events::TriggerEvent;
 use pb2_game::trigger::{Clock, Game, exec_trigger};
 
@@ -17,7 +18,7 @@ const STANDING_READS: usize = 64;
 /// Run a trigger of one action `(type, A, B)` in a level with no
 /// character, gun or region and no `var_sync` mark; the line its action
 /// threw at, if it threw.
-fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<u32> {
+fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<Site> {
     let mut state = State {
         main_timeline_frame: FrameLabel::Gaming.frame(),
         performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
@@ -65,13 +66,28 @@ fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<u
 fn var_sync_needs_its_mark() {
     let name = ActionTarget::Text(MapText::Text("v_a".to_owned()));
     let zero = ActionTarget::Decoded(UseTarget::Index(0.0));
-    assert_eq!(thrown_line(223.0, name.clone(), zero.clone()), Some(3121));
-    assert_eq!(thrown_line(224.0, name.clone(), zero.clone()), Some(3138));
-    assert_eq!(thrown_line(225.0, name.clone(), zero.clone()), Some(3155));
-    assert_eq!(thrown_line(226.0, name.clone(), zero.clone()), Some(3172));
-    assert_eq!(thrown_line(227.0, name, zero.clone()), Some(3189));
+    assert_eq!(
+        thrown_line(223.0, name.clone(), zero.clone()),
+        Some(Site::SyncKinds6)
+    );
+    assert_eq!(
+        thrown_line(224.0, name.clone(), zero.clone()),
+        Some(Site::SyncKinds12)
+    );
+    assert_eq!(
+        thrown_line(225.0, name.clone(), zero.clone()),
+        Some(Site::SyncKinds18)
+    );
+    assert_eq!(
+        thrown_line(226.0, name.clone(), zero.clone()),
+        Some(Site::SyncKinds24)
+    );
+    assert_eq!(
+        thrown_line(227.0, name, zero.clone()),
+        Some(Site::SyncKinds30)
+    );
     let long = ActionTarget::Text(MapText::Text("v".repeat(2049)));
-    assert_eq!(thrown_line(223.0, long, zero), Some(3110));
+    assert_eq!(thrown_line(223.0, long, zero), Some(Site::SyncKinds2));
 }
 
 /// An explosion in a missing region throws where its middle is read; a
@@ -81,8 +97,14 @@ fn missing_regions_and_characters_throw() {
     let strength = ActionTarget::Decoded(UseTarget::Index(3.0));
     let region = ActionTarget::Decoded(UseTarget::Index(0.0));
     let name = ActionTarget::Text(MapText::Text("v_who".to_owned()));
-    assert_eq!(thrown_line(24.0, strength, region.clone()), Some(702));
-    assert_eq!(thrown_line(351.0, name, region), Some(4380));
+    assert_eq!(
+        thrown_line(24.0, strength, region.clone()),
+        Some(Site::ExplodeInRegion3)
+    );
+    assert_eq!(
+        thrown_line(351.0, name, region),
+        Some(Site::MoveToRegionByVariable1)
+    );
 }
 
 /// Case 220 on a character that does not exist throws in
@@ -94,8 +116,11 @@ fn missing_characters_throw_in_scale_and_teleport() {
     let character = ActionTarget::Decoded(UseTarget::Index(3.0));
     let scale = ActionTarget::Text(MapText::Text("1.5".to_owned()));
     let region = ActionTarget::Decoded(UseTarget::Index(0.0));
-    assert_eq!(thrown_line(220.0, character, scale), Some(3079));
-    assert_eq!(thrown_line(70.0, region.clone(), region), Some(1806));
+    assert_eq!(thrown_line(220.0, character, scale), Some(Site::SetScale3));
+    assert_eq!(
+        thrown_line(70.0, region.clone(), region),
+        Some(Site::Initiator3)
+    );
 }
 
 /// In a match, a var sync of a variable holding an array stops at the
@@ -142,5 +167,8 @@ fn an_array_is_not_sent() {
         &UseTarget::Index(0.0),
     );
     assert_eq!(ran, None);
-    assert_eq!(pb2_game::trigger::stop_of(&events), Some((Some(223), 3117)));
+    assert_eq!(
+        pb2_game::trigger::stop_of(&events),
+        Some((Some(223), Site::SyncKinds5))
+    );
 }

@@ -9,6 +9,7 @@ use crate::map_load::first_pass::push_synonym;
 use crate::map_load::level::Level;
 use crate::map_load::stop_address;
 use crate::projectile::put;
+use crate::site::Site;
 use alloc::vec::Vec;
 
 /// The largest power of a lamp.
@@ -21,7 +22,7 @@ const FLARE: f64 = 2.0;
 const NO_FLARE: f64 = -1.0;
 
 /// The line of the lamp's first write.
-const LAMP_LINE: u32 = 12206;
+const LAMP_LINE: Site = Site::Lamp;
 
 /// A `lamp` element: written at `lampstotal`, and counted when it has a flare or
 /// stands on a background, after the stop address 4004. The read
@@ -68,7 +69,8 @@ pub(crate) fn add_lamp(
     let is_kept = if power2 == FLARE {
         true
     } else {
-        trace_bg(state, level, horizontal, vertical).ok_or(LoadError::Unrepresentable(9149))?
+        trace_bg(state, level, horizontal, vertical)
+            .ok_or(LoadError::Unrepresentable(Site::AddLamp))?
     };
     if is_kept {
         push_synonym(level, &attributes.get("uid"), state.lampstotal)?;

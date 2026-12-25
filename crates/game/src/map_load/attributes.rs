@@ -5,6 +5,7 @@ use crate::map_load::LoadError;
 use crate::map_load::level::MapText;
 use crate::map_xml::XmlElement;
 use crate::script_text::{parse_float, parse_int, starts_with_unit};
+use crate::site::Site;
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -21,7 +22,7 @@ impl Attributes {
     ///
     /// # Errors
     /// [`LoadError::Thrown`] where `attributes` is not a function.
-    pub fn of(element: &XmlElement, line: u32) -> Result<Self, LoadError> {
+    pub fn of(element: &XmlElement, line: Site) -> Result<Self, LoadError> {
         let pairs = element.attributes().map_err(|_| LoadError::Thrown(line))?;
         let mut entries: Vec<(String, MapText)> = Vec::new();
         for (name, value) in pairs {
@@ -121,7 +122,7 @@ impl MapText {
     ///
     /// # Errors
     /// [`LoadError::Thrown`] at `line` where the value has no `charAt`.
-    pub fn starts_with(&self, character: char, line: u32) -> Result<bool, LoadError> {
+    pub fn starts_with(&self, character: char, line: Site) -> Result<bool, LoadError> {
         match self {
             Self::Text(text) => Ok(starts_with_unit(text, character)),
             Self::Undefined | Self::Method => Err(LoadError::Thrown(line)),

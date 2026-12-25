@@ -12,6 +12,7 @@ use crate::atom::{ElementKey, World, index_value, slot};
 use crate::contact::{Event, Events, State, js_min};
 use crate::effect::{EffectClip, release_effect};
 use crate::script_value::read;
+use crate::site::Site;
 use core::f64::consts::PI;
 use pb2_js_number::{js_atan2, js_ceil, js_pow, to_int32};
 
@@ -208,7 +209,7 @@ fn js_max_one(value: f64) -> f64 {
 
 /// `for(i2 of get_near_box_bsp_at(ef[i].x,ef[i].y))`, which throws on an
 /// `undefined` cell (a NaN row).
-const CELL_LOOP_LINE: u32 = 33054;
+const CELL_LOOP_LINE: Site = Site::CellLoop1;
 
 /// A point strictly inside a nearby box: the global `i2` takes each box
 /// id of `get_near_box_bsp_at` in turn and stays at the box the loop
@@ -222,7 +223,7 @@ fn in_box(state: &mut State, horizontal: f64, vertical: f64) -> Option<bool> {
         .cell_boxes(&mut column, &mut row, CELL_LOOP_LINE)
     {
         Ok(cell) => cell,
-        Err(line) => return crate::thrown::throw(state, crate::thrown::FRAME_SCRIPT, line),
+        Err(line) => return crate::thrown::throw(state, line),
     };
     for &index in cell {
         state.i2 = index_value(index)?;

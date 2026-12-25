@@ -4,6 +4,7 @@ use crate::character_scale::SMALLEST_SCALE;
 use crate::contact::Event;
 use crate::level_variables::{ScriptArray, VariableValue};
 use crate::script_text::utf16_length;
+use crate::site::Site;
 use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::{Side, TargetValue, parse_integer, parse_number, read, write};
 use crate::trigger::variables::variable_at;
@@ -18,7 +19,7 @@ const COLOR_LENGTH: usize = 7;
 
 /// `target=""+target`, written back, then the text. A method stops at
 /// `line`.
-fn to_text_written(game: &mut Game, action: Action, line: u32) -> Result<String, Stop> {
+fn to_text_written(game: &mut Game, action: Action, line: Site) -> Result<String, Stop> {
     let value = read(game.level, action, Side::Second, line)?;
     let text = value.to_text().ok_or(Stop::Untranslated(line))?;
     write(
@@ -45,24 +46,24 @@ fn is_six_digit_hex_code(text: &str) -> bool {
 /// Case 52: character A is named B, unless it is a player in a match;
 /// its label shows its name ([`TriggerEvent::NickLabel`]).
 pub(crate) fn set_nickname(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1443)?;
-    let name = to_text_written(game, action, 1444)?;
+    let first = parse_integer(game.level, action, Side::First, Site::SetNickname1)?;
+    let name = to_text_written(game, action, Site::SetNickname2)?;
     let at = first.slot();
     let may_rename = !game.state.mp_mode || {
         let character = at
             .and_then(|index| game.world.mens.get(index))
-            .ok_or(Stop::Thrown(1446))?;
+            .ok_or(Stop::Thrown(Site::SetNickname3))?;
         !character.isplayer
     };
     if may_rename {
         let record = at
             .and_then(|index| game.level.characters.get_mut(index))
-            .ok_or(Stop::Thrown(1447))?;
+            .ok_or(Stop::Thrown(Site::SetNickname4))?;
         record.nickname = name;
     }
     let record = at
         .and_then(|index| game.level.characters.get(index))
-        .ok_or(Stop::Thrown(1449))?;
+        .ok_or(Stop::Thrown(Site::SetNickname5))?;
     let shown = record.nickname.clone();
     game.events.push(Event::Trigger(TriggerEvent::NickLabel(
         first.to_number(),
@@ -81,8 +82,8 @@ pub(crate) fn set_nickname(game: &mut Game, action: Action) -> Result<(), Stop> 
     reason = "Keep the original strict comparison and nested tests"
 )]
 pub(crate) fn color_surface_link(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1875)?;
-    let color = to_text_written(game, action, 1876)?;
+    let first = parse_integer(game.level, action, Side::First, Site::ColorSurfaceLink1)?;
+    let color = to_text_written(game, action, Site::ColorSurfaceLink2)?;
     let mut found = None;
     let mut link = 0;
     while link < game.level.surf_lnk.len() {
@@ -102,7 +103,8 @@ pub(crate) fn color_surface_link(game: &mut Game, action: Action) -> Result<(), 
     }
     if let Some(link) = found {
         if is_six_digit_hex_code(&color) {
-            let index = crate::atom::index_value(link).ok_or(Stop::Untranslated(1891))?;
+            let index = crate::atom::index_value(link)
+                .ok_or(Stop::Untranslated(Site::ColorSurfaceLink3))?;
             game.events
                 .push(Event::Trigger(TriggerEvent::SurfaceLinkColor(index, color)));
         }
@@ -113,13 +115,13 @@ pub(crate) fn color_surface_link(game: &mut Game, action: Action) -> Result<(), 
 /// Case 218: gun A's projectiles push B times as hard. The gun goes to
 /// the global `mcc`.
 pub(crate) fn set_knockback(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 3059)?;
-    let push = parse_number(game.level, action, Side::Second, 3060)?;
+    let first = parse_integer(game.level, action, Side::First, Site::SetKnockback1)?;
+    let push = parse_number(game.level, action, Side::Second, Site::SetKnockback2)?;
     crate::trigger::gun_moves::hold_in_mcc(game, &first);
     first
         .slot()
         .and_then(|at| game.world.guns.get_mut(at))
-        .ok_or(Stop::Thrown(3064))?
+        .ok_or(Stop::Thrown(Site::SetKnockback3))?
         .knockback_multiplier = push;
     Ok(())
 }
@@ -129,8 +131,8 @@ pub(crate) fn set_knockback(game: &mut Game, action: Action) -> Result<(), Stop>
 /// first.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn set_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 3076)?;
-    let scale = parse_number(game.level, action, Side::Second, 3077)?;
+    let first = parse_integer(game.level, action, Side::First, Site::SetScale1)?;
+    let scale = parse_number(game.level, action, Side::Second, Site::SetScale2)?;
     let at = first
         .slot()
         .filter(|index| game.world.mens.get(*index).is_some());
@@ -143,14 +145,14 @@ pub(crate) fn set_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
             index,
             scale,
         )
-        .ok_or(Stop::Untranslated(3079))?;
+        .ok_or(Stop::Untranslated(Site::SetScale3))?;
     } else {
         if game.state.mp_mode {
             if game.state.mp_app {
                 return Ok(());
             }
         }
-        return Err(Stop::Thrown(3079));
+        return Err(Stop::Thrown(Site::SetScale3));
     }
     Ok(())
 }
@@ -174,8 +176,8 @@ const BLOOD_SCALE: f64 = 2.0;
 /// a channel `byte/255*2`. The bytes are `var` locals of the runner. A
 /// character that does not exist throws.
 pub(crate) fn set_blood_color(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2134)?;
-    let text = to_text_written(game, action, 2135)?;
+    let first = parse_integer(game.level, action, Side::First, Site::SetBloodColor1)?;
+    let text = to_text_written(game, action, Site::SetBloodColor2)?;
     let (hash, hexadecimal) = COLOR_PREFIXES;
     let parsed = TargetValue::Text(text.replacen(hash, hexadecimal, 1)).parse_integer();
     let color = pb2_js_number::to_int32(parsed.to_number());
@@ -183,7 +185,7 @@ pub(crate) fn set_blood_color(game: &mut Game, action: Action) -> Result<(), Sto
     let target = first
         .slot()
         .and_then(|at| game.world.mens.get_mut(at))
-        .ok_or(Stop::Thrown(2154))?;
+        .ok_or(Stop::Thrown(Site::SetBloodColor3))?;
     target.blood_red = red / BYTE_MAX * BLOOD_SCALE;
     target.blood_green = green / BYTE_MAX * BLOOD_SCALE;
     target.blood_blue = blue / BYTE_MAX * BLOOD_SCALE;
@@ -212,8 +214,8 @@ fn held_scale(value: &VariableValue, arrays: &[ScriptArray]) -> Option<f64> {
 /// read.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 3084)?;
-    let value = variable_at(game, action, Side::Second, 3085)?;
+    let first = parse_integer(game.level, action, Side::First, Site::SetScaleFromVariable1)?;
+    let value = variable_at(game, action, Side::Second, Site::SetScaleFromVariable2)?;
     let at = first
         .slot()
         .filter(|index| game.world.mens.get(*index).is_some());
@@ -224,9 +226,9 @@ pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result
             }
         }
         if at.is_none() {
-            return Err(Stop::Thrown(3087));
+            return Err(Stop::Thrown(Site::SetScaleFromVariable3));
         }
-        return Err(Stop::Untranslated(3087));
+        return Err(Stop::Untranslated(Site::SetScaleFromVariable3));
     };
     if let Some(index) = at {
         crate::character_scale::set_player_scale(
@@ -237,14 +239,14 @@ pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result
             index,
             scale,
         )
-        .ok_or(Stop::Untranslated(3087))?;
+        .ok_or(Stop::Untranslated(Site::SetScaleFromVariable3))?;
     } else {
         if game.state.mp_mode {
             if game.state.mp_app {
                 return Ok(());
             }
         }
-        return Err(Stop::Thrown(3087));
+        return Err(Stop::Thrown(Site::SetScaleFromVariable3));
     }
     Ok(())
 }
@@ -252,20 +254,20 @@ pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result
 /// Case 267: decoration A is stretched to `parseFloat(B)` across, then
 /// its `on_move` runs. A is converted and not written back.
 pub(crate) fn set_decor_width(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let index = read(game.level, action, Side::First, 3543)?
+    let index = read(game.level, action, Side::First, Site::SetDecorWidth1)?
         .parse_integer()
         .to_number();
-    let width = read(game.level, action, Side::Second, 3545)?.parse_float();
+    let width = read(game.level, action, Side::Second, Site::SetDecorWidth2)?.parse_float();
     crate::trigger::decor_looks::stretch(game, index, width)
 }
 
 /// Case 268: decoration A is stretched to `parseFloat(B)` down, then its
 /// `on_move` runs. A is converted and not written back.
 pub(crate) fn set_decor_height(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let index = read(game.level, action, Side::First, 3553)?
+    let index = read(game.level, action, Side::First, Site::SetDecorHeight1)?
         .parse_integer()
         .to_number();
-    let height = read(game.level, action, Side::Second, 3555)?.parse_float();
+    let height = read(game.level, action, Side::Second, Site::SetDecorHeight2)?.parse_float();
     crate::trigger::decor_looks::heighten(game, index, height)
 }
 
@@ -283,10 +285,12 @@ pub(crate) fn set_scale_by_variables(
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
     let index = pb2_js_number::js_floor(
-        crate::trigger::variables::variable_of(game, first, 6041)?.to_number(arrays),
+        crate::trigger::variables::variable_of(game, first, Site::SetScaleByVariables1)?
+            .to_number(arrays),
     );
     let arrays = &game.state.level_variables.arrays;
-    let scale = crate::trigger::variables::variable_of(game, second, 6042)?.parse_float(arrays);
+    let scale = crate::trigger::variables::variable_of(game, second, Site::SetScaleByVariables2)?
+        .parse_float(arrays);
     let at = crate::atom::slot(index).filter(|at| game.world.mens.get(*at).is_some());
     let Some(at) = at else {
         if game.state.mp_mode {
@@ -294,7 +298,7 @@ pub(crate) fn set_scale_by_variables(
                 return Ok(());
             }
         }
-        return Err(Stop::Thrown(6043));
+        return Err(Stop::Thrown(Site::SetScaleByVariables3));
     };
     crate::character_scale::set_player_scale(
         game.state,
@@ -304,7 +308,7 @@ pub(crate) fn set_scale_by_variables(
         at,
         scale,
     )
-    .ok_or(Stop::Untranslated(6043))
+    .ok_or(Stop::Untranslated(Site::SetScaleByVariables3))
 }
 
 /// Case 523: the character variable A names, floored, bleeds the color B:
@@ -318,16 +322,19 @@ pub(crate) fn set_blood_color_by_variable(
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
     let (first, second) = targets;
-    let value = crate::trigger::variables::variable_of(game, first, 5928)?;
+    let value =
+        crate::trigger::variables::variable_of(game, first, Site::SetBloodColorByVariable1)?;
     let index = pb2_js_number::js_floor(value.to_number(&game.state.level_variables.arrays));
-    let text = second.to_text().ok_or(Stop::Untranslated(5929))?;
+    let text = second
+        .to_text()
+        .ok_or(Stop::Untranslated(Site::SetBloodColorByVariable2))?;
     let (hash, hexadecimal) = COLOR_PREFIXES;
     let parsed = TargetValue::Text(text.replace(hash, hexadecimal)).parse_integer();
     let color = pb2_js_number::to_int32(parsed.to_number());
     let [red, green, blue] = COLOR_BYTES.map(|(mask, shift)| f64::from((color & mask) >> shift));
     let target = crate::atom::slot(index)
         .and_then(|at| game.world.mens.get_mut(at))
-        .ok_or(Stop::Thrown(5934))?;
+        .ok_or(Stop::Thrown(Site::SetBloodColorByVariable3))?;
     target.blood_red = red / BYTE_MAX * BLOOD_SCALE;
     target.blood_green = green / BYTE_MAX * BLOOD_SCALE;
     target.blood_blue = blue / BYTE_MAX * BLOOD_SCALE;

@@ -15,6 +15,7 @@ use crate::map_load::lighting::LampSprite;
 use crate::map_load::stop_address::{self, StopAddress};
 use crate::physics::dist2_d;
 use crate::projectile::put;
+use crate::site::Site;
 use crate::trace::check_cross_simple_opti;
 use alloc::vec::Vec;
 use core::f64::consts::PI;
@@ -65,7 +66,7 @@ pub(crate) fn make_lamp_sprites(state: &mut State, level: &mut Level) -> Result<
     stop_address::note("L-map 1316");
     state.i4 = 0.0;
     while state.i4 < state.i5 {
-        let at = slot(state.i4).ok_or(LoadError::Unrepresentable(14014))?;
+        let at = slot(state.i4).ok_or(LoadError::Unrepresentable(Site::MakeLampSprites1))?;
         let read = |list: &Vec<f64>| {
             list.get(at)
                 .copied()
@@ -108,7 +109,7 @@ pub(crate) fn make_lamp_sprites(state: &mut State, level: &mut Level) -> Result<
             outline,
         };
         put(&mut level.lighting.lamps_sprites, at, None, Some(sprite))
-            .ok_or(LoadError::Unrepresentable(14193))?;
+            .ok_or(LoadError::Unrepresentable(Site::MakeLampSprites2))?;
         stop_address::set(&mut level.stop_address, 1333.0);
         state.i4 += 1.0;
     }

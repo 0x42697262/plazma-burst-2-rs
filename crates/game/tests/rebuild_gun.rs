@@ -20,6 +20,7 @@ use pb2_game::map_load::gun::{GunRecord, Rebuilt, rebuild_gun_by_class};
 use pb2_game::map_load::level::{ClipRef, Level};
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
+use pb2_game::site::Site;
 
 /// A pistol made by the constructor at `guns[0]`, on atoms 0 and 1 and
 /// constraint 0, turned and flipped, with its multipliers set.
@@ -214,7 +215,7 @@ fn a_missing_gun_throws_after_counting() {
         Some(3),
         &mut events,
     );
-    assert_eq!(made, Err(LoadError::Thrown(8993)));
+    assert_eq!(made, Err(LoadError::Thrown(Site::RebuildGunByClass1)));
     assert_eq!(level.mxnds1, 1.0);
     assert_eq!(events, vec![MapEvent::ClipMade(ClipRef::UnlistedGun)]);
     assert_eq!(world.guns[0].model, "gun_pistol");
@@ -234,7 +235,7 @@ fn a_negative_index_throws_after_counting() {
         None,
         &mut events,
     );
-    assert_eq!(made, Err(LoadError::Thrown(8993)));
+    assert_eq!(made, Err(LoadError::Thrown(Site::RebuildGunByClass1)));
     assert_eq!(level.mxnds1, 1.0);
     assert_eq!(events, vec![MapEvent::ClipMade(ClipRef::UnlistedGun)]);
 }

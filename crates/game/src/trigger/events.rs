@@ -1,6 +1,7 @@
 //! What the trigger runner and its actions hand to the display, the sound
 //! and the log; none of it is read back by the simulation.
 use crate::region::UseTarget;
+use crate::site::Site;
 use alloc::string::String;
 
 /// One call of the trigger runner across the simulation boundary.
@@ -15,7 +16,7 @@ pub enum TriggerEvent {
     /// `"Trigger "+uid+", Action #"+(position+1)`, here the trigger's
     /// `uid` text, the action number and the line of the original that
     /// threw.
-    ActionError(String, f64, u32),
+    ActionError(String, f64, Site),
     /// `trace("Trigger "+a+" call")` with `debug_mode`.
     DebugCall(UseTarget),
     /// `trace(" - action "+position+": "+type, …)` with `debug_mode`:
@@ -31,7 +32,7 @@ pub enum TriggerEvent {
     UnknownAction(f64),
     /// The runner stopped where its translation ends: the case label of
     /// the action and the line of the original.
-    Stopped(Option<u32>, u32),
+    Stopped(Option<u32>, Site),
     /// `play_sound(t_door1_start, x+w/2, y+h/2, door)` for this
     /// door.
     DoorStartSound(f64, f64, f64),

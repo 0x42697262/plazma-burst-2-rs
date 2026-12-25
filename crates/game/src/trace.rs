@@ -3,6 +3,7 @@ use crate::atom::{World, element, index_value, slot};
 use crate::contact::State;
 use crate::physics::math_abs;
 use crate::script_value::read;
+use crate::site::Site;
 
 /// Smaller of two values, preferring the second when they compare unordered
 /// or equal, as `(first<second ?first:second)` does.
@@ -176,11 +177,11 @@ pub fn check_cross_simple_opti(state: &mut State, first: [f64; 4], second: [f64;
 
 /// `for(i2 of get_near_box_bsp_at(x,y))` of `TracePoint`, which throws
 /// on an `undefined` cell.
-const POINT_CELL_LINE: u32 = 19606;
+const POINT_CELL_LINE: Site = Site::PointCell;
 
 /// `for(i3 of get_near_box_bsp_at(x,y))` of `TracePointNoRagdolls`,
 /// which throws on an `undefined` cell.
-const NO_RAGDOLLS_CELL_LINE: u32 = 19663;
+const NO_RAGDOLLS_CELL_LINE: Site = Site::NoRagdollsCell;
 
 /// Whether a point lies outside every nearby world box and every door,
 /// with inclusive edges. The loop variable is the global `i3`.
@@ -196,7 +197,7 @@ pub fn trace_point_no_ragdolls(state: &mut State, horizontal: f64, vertical: f64
         .cell_boxes(&mut column, &mut row, NO_RAGDOLLS_CELL_LINE)
     {
         Ok(cell) => cell,
-        Err(line) => return crate::thrown::throw(state, crate::thrown::FRAME_SCRIPT, line),
+        Err(line) => return crate::thrown::throw(state, line),
     };
     for &index in cell {
         state.i3 = index_value(index)?;
@@ -250,7 +251,7 @@ pub fn trace_point(
         .cell_boxes(&mut column, &mut row, POINT_CELL_LINE)
     {
         Ok(cell) => cell,
-        Err(line) => return crate::thrown::throw(state, crate::thrown::FRAME_SCRIPT, line),
+        Err(line) => return crate::thrown::throw(state, line),
     };
     for &index in cell {
         state.i2 = index_value(index)?;

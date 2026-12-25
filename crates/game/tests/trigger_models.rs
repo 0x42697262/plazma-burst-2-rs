@@ -8,6 +8,7 @@ use pb2_game::contact::{Event, Events, State};
 use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Trigger, UseTarget};
+use pb2_game::site::Site;
 use pb2_game::trigger::events::TriggerEvent;
 use pb2_game::trigger::{Clock, Game, exec_trigger};
 
@@ -16,7 +17,7 @@ const STANDING_READS: usize = 64;
 
 /// Run a trigger of one action `(type, A, B)` in a level with no
 /// character; the line its action threw at, if it threw.
-fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<u32> {
+fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<Site> {
     let mut state = State {
         main_timeline_frame: FrameLabel::Gaming.frame(),
         performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
@@ -67,12 +68,18 @@ fn missing_characters_and_models_throw() {
     let undefined = ActionTarget::Text(MapText::Undefined);
     assert_eq!(
         thrown_line(58.0, character.clone(), model.clone()),
-        Some(1528)
+        Some(Site::SetCharacter3)
     );
     assert_eq!(
         thrown_line(164.0, character.clone(), model.clone()),
-        Some(2654)
+        Some(Site::SetHeadModel2)
     );
-    assert_eq!(thrown_line(167.0, character.clone(), undefined), Some(2681));
-    assert_eq!(thrown_line(318.0, character, model), Some(4096));
+    assert_eq!(
+        thrown_line(167.0, character.clone(), undefined),
+        Some(Site::SetLegModels2)
+    );
+    assert_eq!(
+        thrown_line(318.0, character, model),
+        Some(Site::MakeUnhittable2)
+    );
 }

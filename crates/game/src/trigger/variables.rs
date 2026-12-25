@@ -8,6 +8,7 @@
 //! from `Object.prototype`, whose value no variable models.
 use crate::level_variables::{VariableValue, read_variable, write_variable};
 use crate::region::UseTarget;
+use crate::site::Site;
 use crate::trigger::target::{Side, TargetValue, parse_integer, read};
 use crate::trigger::{Action, Game, Runner, Stop};
 use alloc::string::String;
@@ -19,12 +20,12 @@ const GO_TO_START: f64 = -1.0;
 
 /// The property name a target gives, `ToPropertyKey(v)`: its text. A
 /// method, whose source text is not kept, stops at `line`.
-pub(crate) fn name_of(target: &TargetValue, line: u32) -> Result<String, Stop> {
+pub(crate) fn name_of(target: &TargetValue, line: Site) -> Result<String, Stop> {
     target.to_text().ok_or(Stop::Untranslated(line))
 }
 
 /// A target as the value a variable takes. A method stops at `line`.
-fn value_of(target: &TargetValue, line: u32) -> Result<VariableValue, Stop> {
+fn value_of(target: &TargetValue, line: Site) -> Result<VariableValue, Stop> {
     match target {
         TargetValue::Undefined => Ok(VariableValue::Undefined),
         TargetValue::Number(number) => Ok(VariableValue::Number(*number)),
@@ -34,7 +35,7 @@ fn value_of(target: &TargetValue, line: u32) -> Result<VariableValue, Stop> {
 }
 
 /// `level_variables[name]`, stopping at `line` on an inherited name.
-pub(crate) fn variable(game: &Game, name: &str, line: u32) -> Result<VariableValue, Stop> {
+pub(crate) fn variable(game: &Game, name: &str, line: Site) -> Result<VariableValue, Stop> {
     read_variable(&game.state.level_variables, name).ok_or(Stop::Untranslated(line))
 }
 
@@ -43,7 +44,7 @@ pub(crate) fn variable_at(
     game: &Game,
     action: Action,
     side: Side,
-    line: u32,
+    line: Site,
 ) -> Result<VariableValue, Stop> {
     let target = read(game.level, action, side, line)?;
     let name = name_of(&target, line)?;
@@ -55,7 +56,7 @@ pub(crate) fn variable_at(
 pub(crate) fn variable_of(
     game: &Game,
     target: &TargetValue,
-    line: u32,
+    line: Site,
 ) -> Result<VariableValue, Stop> {
     let name = name_of(target, line)?;
     variable(game, &name, line)
@@ -66,7 +67,7 @@ pub(crate) fn set_first(
     game: &mut Game,
     action: Action,
     value: VariableValue,
-    line: u32,
+    line: Site,
 ) -> Result<(), Stop> {
     let target = read(game.level, action, Side::First, line)?;
     let name = name_of(&target, line)?;
@@ -80,7 +81,7 @@ pub(crate) fn skip_rest(
     game: &Game,
     action: Action,
     runner: &mut Runner,
-    line: u32,
+    line: Site,
 ) -> Result<(), Stop> {
     runner.position = game
         .level
@@ -93,85 +94,116 @@ pub(crate) fn skip_rest(
 
 /// Case 100: variable A takes B.
 pub(crate) fn set_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let second = read(game.level, action, Side::Second, 2274)?;
-    let value = value_of(&second, 2274)?;
-    set_first(game, action, value, 2274)
+    let second = read(game.level, action, Side::Second, Site::SetVariable)?;
+    let value = value_of(&second, Site::SetVariable)?;
+    set_first(game, action, value, Site::SetVariable)
 }
 
 /// Case 101: variable A takes B where it is `undefined`.
 pub(crate) fn set_variable_once(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let current = variable_at(game, action, Side::First, 2278)?;
+    let current = variable_at(game, action, Side::First, Site::SetVariableOnce1)?;
     if current == VariableValue::Undefined {
-        let second = read(game.level, action, Side::Second, 2279)?;
-        let value = value_of(&second, 2279)?;
-        set_first(game, action, value, 2279)?;
+        let second = read(game.level, action, Side::Second, Site::SetVariableOnce2)?;
+        let value = value_of(&second, Site::SetVariableOnce2)?;
+        set_first(game, action, value, Site::SetVariableOnce2)?;
     }
     Ok(())
 }
 
 /// Case 102: variable A becomes `parseFloat(A)+parseFloat(B)`.
 pub(crate) fn add_number(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let current = variable_at(game, action, Side::First, 2283)?;
-    let second = read(game.level, action, Side::Second, 2283)?;
+    let current = variable_at(game, action, Side::First, Site::AddNumber)?;
+    let second = read(game.level, action, Side::Second, Site::AddNumber)?;
     let sum = current.parse_float(&game.state.level_variables.arrays) + second.parse_float();
-    set_first(game, action, VariableValue::Number(sum), 2283)
+    set_first(game, action, VariableValue::Number(sum), Site::AddNumber)
 }
 
 /// Case 103: variable A is multiplied by `parseFloat(B)`.
 pub(crate) fn multiply_number(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let current = variable_at(game, action, Side::First, 2287)?;
-    let second = read(game.level, action, Side::Second, 2287)?;
+    let current = variable_at(game, action, Side::First, Site::MultiplyNumber)?;
+    let second = read(game.level, action, Side::Second, Site::MultiplyNumber)?;
     let product = current.to_number(&game.state.level_variables.arrays) * second.parse_float();
-    set_first(game, action, VariableValue::Number(product), 2287)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(product),
+        Site::MultiplyNumber,
+    )
 }
 
 /// Case 104: variable A `+=` `parseFloat` of variable B: a text A takes
 /// the number's text at its end.
 pub(crate) fn add_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let current = variable_at(game, action, Side::First, 2291)?;
-    let added = variable_at(game, action, Side::Second, 2291)?
+    let current = variable_at(game, action, Side::First, Site::AddVariable)?;
+    let added = variable_at(game, action, Side::Second, Site::AddVariable)?
         .parse_float(&game.state.level_variables.arrays);
     let sum = current.plus_number(added, &game.state.level_variables.arrays);
-    set_first(game, action, sum, 2291)
+    set_first(game, action, sum, Site::AddVariable)
 }
 
 /// Case 105: variable A is multiplied by `parseFloat` of variable B.
 pub(crate) fn multiply_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let current = variable_at(game, action, Side::First, 2295)?;
-    let factor = variable_at(game, action, Side::Second, 2295)?
+    let current = variable_at(game, action, Side::First, Site::MultiplyVariable)?;
+    let factor = variable_at(game, action, Side::Second, Site::MultiplyVariable)?
         .parse_float(&game.state.level_variables.arrays);
     let product = current.to_number(&game.state.level_variables.arrays) * factor;
-    set_first(game, action, VariableValue::Number(product), 2295)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(product),
+        Site::MultiplyVariable,
+    )
 }
 
 /// Case 106: variable A takes `Math.random()*parseFloat(B)`.
 pub(crate) fn set_random(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let draw = game.state.random().ok_or(Stop::Untranslated(2299))?;
-    let second = read(game.level, action, Side::Second, 2299)?;
+    let draw = game
+        .state
+        .random()
+        .ok_or(Stop::Untranslated(Site::SetRandom))?;
+    let second = read(game.level, action, Side::Second, Site::SetRandom)?;
     let value = draw * second.parse_float();
-    set_first(game, action, VariableValue::Number(value), 2299)
+    set_first(game, action, VariableValue::Number(value), Site::SetRandom)
 }
 
 /// Case 107: variable A takes `Math.floor(Math.random()*parseFloat(B))`.
 pub(crate) fn set_random_integer(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let draw = game.state.random().ok_or(Stop::Untranslated(2303))?;
-    let second = read(game.level, action, Side::Second, 2303)?;
+    let draw = game
+        .state
+        .random()
+        .ok_or(Stop::Untranslated(Site::SetRandomInteger))?;
+    let second = read(game.level, action, Side::Second, Site::SetRandomInteger)?;
     let value = js_floor(draw * second.parse_float());
-    set_first(game, action, VariableValue::Number(value), 2303)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(value),
+        Site::SetRandomInteger,
+    )
 }
 
 /// Case 108: variable A is rounded, `Math.round`.
 pub(crate) fn round_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let current = variable_at(game, action, Side::First, 2307)?;
+    let current = variable_at(game, action, Side::First, Site::RoundVariable)?;
     let value = js_round(current.to_number(&game.state.level_variables.arrays));
-    set_first(game, action, VariableValue::Number(value), 2307)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(value),
+        Site::RoundVariable,
+    )
 }
 
 /// Case 109: variable A is rounded down, `Math.floor`.
 pub(crate) fn floor_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let current = variable_at(game, action, Side::First, 2311)?;
+    let current = variable_at(game, action, Side::First, Site::FloorVariable)?;
     let value = js_floor(current.to_number(&game.state.level_variables.arrays));
-    set_first(game, action, VariableValue::Number(value), 2311)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(value),
+        Site::FloorVariable,
+    )
 }
 
 /// Case 110: the rest of the trigger runs where variable A is greater
@@ -181,13 +213,13 @@ pub(crate) fn continue_if_greater(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = variable_at(game, action, Side::First, 2315)?
+    let first = variable_at(game, action, Side::First, Site::ContinueIfGreater1)?
         .parse_float(&game.state.level_variables.arrays);
-    let second = variable_at(game, action, Side::Second, 2315)?
+    let second = variable_at(game, action, Side::Second, Site::ContinueIfGreater1)?
         .parse_float(&game.state.level_variables.arrays);
     if first > second {
     } else {
-        skip_rest(game, action, runner, 2320)?;
+        skip_rest(game, action, runner, Site::ContinueIfGreater2)?;
     }
     Ok(())
 }
@@ -199,13 +231,13 @@ pub(crate) fn continue_if_less(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = variable_at(game, action, Side::First, 2324)?
+    let first = variable_at(game, action, Side::First, Site::ContinueIfLess1)?
         .parse_float(&game.state.level_variables.arrays);
-    let second = variable_at(game, action, Side::Second, 2324)?
+    let second = variable_at(game, action, Side::Second, Site::ContinueIfLess1)?
         .parse_float(&game.state.level_variables.arrays);
     if first < second {
     } else {
-        skip_rest(game, action, runner, 2329)?;
+        skip_rest(game, action, runner, Site::ContinueIfLess2)?;
     }
     Ok(())
 }
@@ -217,11 +249,11 @@ pub(crate) fn continue_if_equal(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = variable_at(game, action, Side::First, 2333)?;
-    let second = variable_at(game, action, Side::Second, 2333)?;
+    let first = variable_at(game, action, Side::First, Site::ContinueIfEqual1)?;
+    let second = variable_at(game, action, Side::Second, Site::ContinueIfEqual1)?;
     if first.strictly_equals(&second) {
     } else {
-        skip_rest(game, action, runner, 2338)?;
+        skip_rest(game, action, runner, Site::ContinueIfEqual2)?;
     }
     Ok(())
 }
@@ -234,11 +266,11 @@ pub(crate) fn continue_if_not_equal(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = variable_at(game, action, Side::First, 2342)?;
-    let second = variable_at(game, action, Side::Second, 2342)?;
+    let first = variable_at(game, action, Side::First, Site::ContinueIfNotEqual1)?;
+    let second = variable_at(game, action, Side::Second, Site::ContinueIfNotEqual1)?;
     if !first.strictly_equals(&second) {
     } else {
-        skip_rest(game, action, runner, 2347)?;
+        skip_rest(game, action, runner, Site::ContinueIfNotEqual2)?;
     }
     Ok(())
 }
@@ -250,12 +282,18 @@ pub(crate) fn continue_if_greater_than_value(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = variable_at(game, action, Side::First, 2351)?
+    let first = variable_at(game, action, Side::First, Site::ContinueIfGreaterThanValue1)?
         .parse_float(&game.state.level_variables.arrays);
-    let second = read(game.level, action, Side::Second, 2351)?.parse_float();
+    let second = read(
+        game.level,
+        action,
+        Side::Second,
+        Site::ContinueIfGreaterThanValue1,
+    )?
+    .parse_float();
     if first > second {
     } else {
-        skip_rest(game, action, runner, 2356)?;
+        skip_rest(game, action, runner, Site::ContinueIfGreaterThanValue2)?;
     }
     Ok(())
 }
@@ -267,12 +305,18 @@ pub(crate) fn continue_if_less_than_value(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = variable_at(game, action, Side::First, 2360)?
+    let first = variable_at(game, action, Side::First, Site::ContinueIfLessThanValue1)?
         .parse_float(&game.state.level_variables.arrays);
-    let second = read(game.level, action, Side::Second, 2360)?.parse_float();
+    let second = read(
+        game.level,
+        action,
+        Side::Second,
+        Site::ContinueIfLessThanValue1,
+    )?
+    .parse_float();
     if first < second {
     } else {
-        skip_rest(game, action, runner, 2365)?;
+        skip_rest(game, action, runner, Site::ContinueIfLessThanValue2)?;
     }
     Ok(())
 }
@@ -284,12 +328,17 @@ pub(crate) fn continue_if_equal_to_value(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = variable_at(game, action, Side::First, 2369)?;
-    let target = read(game.level, action, Side::Second, 2369)?;
-    let second = value_of(&target, 2369)?;
+    let first = variable_at(game, action, Side::First, Site::ContinueIfEqualToValue1)?;
+    let target = read(
+        game.level,
+        action,
+        Side::Second,
+        Site::ContinueIfEqualToValue1,
+    )?;
+    let second = value_of(&target, Site::ContinueIfEqualToValue1)?;
     if first.strictly_equals(&second) {
     } else {
-        skip_rest(game, action, runner, 2374)?;
+        skip_rest(game, action, runner, Site::ContinueIfEqualToValue2)?;
     }
     Ok(())
 }
@@ -302,12 +351,17 @@ pub(crate) fn continue_if_not_equal_to_value(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first = variable_at(game, action, Side::First, 2378)?;
-    let target = read(game.level, action, Side::Second, 2378)?;
-    let second = value_of(&target, 2378)?;
+    let first = variable_at(game, action, Side::First, Site::ContinueIfNotEqualToValue1)?;
+    let target = read(
+        game.level,
+        action,
+        Side::Second,
+        Site::ContinueIfNotEqualToValue1,
+    )?;
+    let second = value_of(&target, Site::ContinueIfNotEqualToValue1)?;
     if !first.strictly_equals(&second) {
     } else {
-        skip_rest(game, action, runner, 2383)?;
+        skip_rest(game, action, runner, Site::ContinueIfNotEqualToValue2)?;
     }
     Ok(())
 }
@@ -319,10 +373,12 @@ pub(crate) fn skip_unless_text_equals(
     runner: &mut Runner,
     action: Action,
 ) -> Result<(), Stop> {
-    let first =
-        variable_at(game, action, Side::First, 2415)?.to_text(&game.state.level_variables.arrays);
-    let target = read(game.level, action, Side::Second, 2415)?;
-    let second = target.to_text().ok_or(Stop::Untranslated(2415))?;
+    let first = variable_at(game, action, Side::First, Site::SkipUnlessTextEquals)?
+        .to_text(&game.state.level_variables.arrays);
+    let target = read(game.level, action, Side::Second, Site::SkipUnlessTextEquals)?;
+    let second = target
+        .to_text()
+        .ok_or(Stop::Untranslated(Site::SkipUnlessTextEquals))?;
     if first == second {
     } else {
         runner.position += 1.0;
@@ -332,20 +388,30 @@ pub(crate) fn skip_unless_text_equals(
 
 /// Case 124: variable A becomes `parseFloat(A)%parseFloat(B)`.
 pub(crate) fn remainder_number(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let current = variable_at(game, action, Side::First, 2424)?;
-    let second = read(game.level, action, Side::Second, 2424)?;
+    let current = variable_at(game, action, Side::First, Site::RemainderNumber)?;
+    let second = read(game.level, action, Side::Second, Site::RemainderNumber)?;
     let remainder = current.parse_float(&game.state.level_variables.arrays) % second.parse_float();
-    set_first(game, action, VariableValue::Number(remainder), 2424)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(remainder),
+        Site::RemainderNumber,
+    )
 }
 
 /// Case 127: variable A becomes `parseFloat` of itself modulo `parseFloat`
 /// of variable B.
 pub(crate) fn remainder_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let current = variable_at(game, action, Side::First, 2451)?;
-    let divisor = variable_at(game, action, Side::Second, 2451)?;
+    let current = variable_at(game, action, Side::First, Site::RemainderVariable)?;
+    let divisor = variable_at(game, action, Side::Second, Site::RemainderVariable)?;
     let arrays = &game.state.level_variables.arrays;
     let remainder = current.parse_float(arrays) % divisor.parse_float(arrays);
-    set_first(game, action, VariableValue::Number(remainder), 2451)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(remainder),
+        Site::RemainderVariable,
+    )
 }
 
 /// Cases 295 and 326: variable A becomes the text B with each level
@@ -354,9 +420,9 @@ pub(crate) fn remainder_variable(game: &mut Game, action: Action) -> Result<(), 
 /// stops at the line.
 pub(crate) fn set_replaced_text(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let line = if case == REPLACED_TEXT {
-        3861
+        Site::SetReplacedText1
     } else {
-        4173
+        Site::SetReplacedText2
     };
     let text = read(game.level, action, Side::Second, line)?
         .to_text()
@@ -372,8 +438,8 @@ const REPLACED_TEXT: u32 = 295;
 
 /// Case 125: variable A takes the value of variable B.
 pub(crate) fn copy_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let value = variable_at(game, action, Side::Second, 2428)?;
-    set_first(game, action, value, 2428)
+    let value = variable_at(game, action, Side::Second, Site::CopyVariable)?;
+    set_first(game, action, value, Site::CopyVariable)
 }
 
 /// Case 361: the next action is skipped where the texts of variables A
@@ -384,8 +450,10 @@ pub(crate) fn skip_if_texts_equal(
     runner: &mut Runner,
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
-    let first = variable_of(game, &targets.0, 4454)?.to_text(&game.state.level_variables.arrays);
-    let second = variable_of(game, &targets.1, 4454)?.to_text(&game.state.level_variables.arrays);
+    let first = variable_of(game, &targets.0, Site::SkipIfTextsEqual)?
+        .to_text(&game.state.level_variables.arrays);
+    let second = variable_of(game, &targets.1, Site::SkipIfTextsEqual)?
+        .to_text(&game.state.level_variables.arrays);
     if first == second {
         runner.position += 1.0;
     }
@@ -400,7 +468,7 @@ pub(crate) fn go_to_trigger_in_variable(
     runner: &mut Runner,
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
-    let value = variable_of(game, &targets.0, 4458)?;
+    let value = variable_of(game, &targets.0, Site::GoToTriggerInVariable)?;
     runner.trigger = UseTarget::Index(js_floor(
         value.to_number(&game.state.level_variables.arrays),
     ));
@@ -422,10 +490,10 @@ pub(crate) fn skip_if_greater(
     runner: &mut Runner,
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
-    let first =
-        variable_of(game, &targets.0, 4466)?.parse_float(&game.state.level_variables.arrays);
-    let second =
-        variable_of(game, &targets.1, 4466)?.parse_float(&game.state.level_variables.arrays);
+    let first = variable_of(game, &targets.0, Site::SkipIfGreater)?
+        .parse_float(&game.state.level_variables.arrays);
+    let second = variable_of(game, &targets.1, Site::SkipIfGreater)?
+        .parse_float(&game.state.level_variables.arrays);
     if first > second {
         runner.position += 1.0;
     }
@@ -439,10 +507,10 @@ pub(crate) fn skip_if_less(
     runner: &mut Runner,
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
-    let first =
-        variable_of(game, &targets.0, 4470)?.parse_float(&game.state.level_variables.arrays);
-    let second =
-        variable_of(game, &targets.1, 4470)?.parse_float(&game.state.level_variables.arrays);
+    let first = variable_of(game, &targets.0, Site::SkipIfLess)?
+        .parse_float(&game.state.level_variables.arrays);
+    let second = variable_of(game, &targets.1, Site::SkipIfLess)?
+        .parse_float(&game.state.level_variables.arrays);
     if first < second {
         runner.position += 1.0;
     }
@@ -451,50 +519,60 @@ pub(crate) fn skip_if_less(
 
 /// Case 131: variable A is divided by `parseFloat(B)`.
 pub(crate) fn divide_number(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let current = variable_at(game, action, Side::First, 2482)?;
-    let second = read(game.level, action, Side::Second, 2482)?;
+    let current = variable_at(game, action, Side::First, Site::DivideNumber)?;
+    let second = read(game.level, action, Side::Second, Site::DivideNumber)?;
     let quotient = current.to_number(&game.state.level_variables.arrays) / second.parse_float();
-    set_first(game, action, VariableValue::Number(quotient), 2482)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(quotient),
+        Site::DivideNumber,
+    )
 }
 
 /// Case 132: variable A is divided by `parseFloat` of variable B.
 pub(crate) fn divide_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let current = variable_at(game, action, Side::First, 2485)?;
-    let divisor = variable_at(game, action, Side::Second, 2485)?
+    let current = variable_at(game, action, Side::First, Site::DivideVariable)?;
+    let divisor = variable_at(game, action, Side::Second, Site::DivideVariable)?
         .parse_float(&game.state.level_variables.arrays);
     let quotient = current.to_number(&game.state.level_variables.arrays) / divisor;
-    set_first(game, action, VariableValue::Number(quotient), 2485)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(quotient),
+        Site::DivideVariable,
+    )
 }
 
 /// Case 137: variable A takes `mp_myid`, the local character's slot.
 pub(crate) fn set_my_id(game: &mut Game, action: Action) -> Result<(), Stop> {
     let value = VariableValue::Number(game.state.mp_myid);
-    set_first(game, action, value, 2500)
+    set_first(game, action, value, Site::SetMyId)
 }
 
 /// Case 154: variable A changes its sign, `-v`.
 pub(crate) fn negate_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let current = variable_at(game, action, Side::First, 2606)?;
+    let current = variable_at(game, action, Side::First, Site::NegateVariable)?;
     let value = VariableValue::Number(-current.to_number(&game.state.level_variables.arrays));
-    set_first(game, action, value, 2606)
+    set_first(game, action, value, Site::NegateVariable)
 }
 
 /// Case 155: variable A takes `gspeed`, the game speed of this tick.
 pub(crate) fn set_game_speed(game: &mut Game, action: Action) -> Result<(), Stop> {
     let value = VariableValue::Number(game.state.gspeed);
-    set_first(game, action, value, 2610)
+    set_first(game, action, value, Site::SetGameSpeed)
 }
 
 /// Case 180: variable A takes `trigger_player_initiator`.
 pub(crate) fn set_initiator(game: &mut Game, action: Action) -> Result<(), Stop> {
     let value = VariableValue::Number(game.state.trigger_player_initiator);
-    set_first(game, action, value, 2887)
+    set_first(game, action, value, Site::SetInitiator)
 }
 
 /// Case 181: variable A takes `trigger_player_killer`.
 pub(crate) fn set_killer(game: &mut Game, action: Action) -> Result<(), Stop> {
     let value = VariableValue::Number(game.state.trigger_player_killer);
-    set_first(game, action, value, 2891)
+    set_first(game, action, value, Site::SetKiller)
 }
 
 /// Cases 146 and 147: variable A takes the login `login_name` (146) or
@@ -503,9 +581,9 @@ pub(crate) fn set_killer(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// `mens[-1]` is `undefined` and reading it throws.
 pub(crate) fn set_initiator_name(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let line = if case == INITIATOR_LOGIN_CASE {
-        2562
+        Site::SetInitiatorName1
     } else {
-        2565
+        Site::SetInitiatorName2
     };
     let at = crate::atom::slot(game.state.trigger_player_initiator)
         .filter(|at| game.world.mens.get(*at).is_some())
@@ -538,10 +616,15 @@ pub(crate) fn set_side_of(
     let index = pb2_js_number::js_floor(second.to_number());
     let side = crate::atom::slot(index)
         .and_then(|at| game.world.mens.get(at))
-        .ok_or(Stop::Thrown(4272))?
+        .ok_or(Stop::Thrown(Site::SetSideOf))?
         .side;
-    let name = name_of(first, 4272)?;
-    write_variable(game.state, 4272, name, VariableValue::Number(side));
+    let name = name_of(first, Site::SetSideOf)?;
+    write_variable(
+        game.state,
+        Site::SetSideOf,
+        name,
+        VariableValue::Number(side),
+    );
     Ok(())
 }
 
@@ -553,7 +636,7 @@ pub(crate) fn set_game_mode(game: &mut Game, action: Action) -> Result<(), Stop>
     } else {
         NO_GAME_MODE
     };
-    set_first(game, action, VariableValue::Number(mode), 2837)
+    set_first(game, action, VariableValue::Number(mode), Site::SetGameMode)
 }
 
 /// What case 177 stores outside a match.
@@ -564,7 +647,12 @@ const NO_GAME_MODE: f64 = 0.0;
 /// gives, `""` where it is declared.
 pub(crate) fn set_match_settings(game: &mut Game, action: Action) -> Result<(), Stop> {
     let settings = game.state.main_timeline.load_input.match_settings.clone();
-    set_first(game, action, VariableValue::Text(settings), 4217)
+    set_first(
+        game,
+        action,
+        VariableValue::Text(settings),
+        Site::SetMatchSettings,
+    )
 }
 
 /// A property of a character that cases 187 to 189 and 496 store.
@@ -617,12 +705,12 @@ pub(crate) fn set_character_field(
     field: CharacterField,
 ) -> Result<(), Stop> {
     let line = match field {
-        CharacterField::Login => 2912,
-        CharacterField::Name => 2915,
-        CharacterField::Team => 2918,
-        CharacterField::HorizontalInput => 5445,
-        CharacterField::VerticalInput => 5448,
-        CharacterField::Firing => 5442,
+        CharacterField::Login => Site::SetCharacterField1,
+        CharacterField::Name => Site::SetCharacterField2,
+        CharacterField::Team => Site::SetCharacterField3,
+        CharacterField::HorizontalInput => Site::SetCharacterField4,
+        CharacterField::VerticalInput => Site::SetCharacterField5,
+        CharacterField::Firing => Site::SetCharacterField6,
     };
     let key = variable_at(game, action, Side::Second, line)?;
     let at = character_by_value(game, &key).ok_or(Stop::Thrown(line))?;
@@ -670,10 +758,15 @@ pub(crate) fn set_stability_of(
     let stability = second
         .slot()
         .and_then(|at| game.world.mens.get(at))
-        .ok_or(Stop::Thrown(4560))?
+        .ok_or(Stop::Thrown(Site::SetStabilityOf))?
         .stability;
-    let name = name_of(first, 4560)?;
-    write_variable(game.state, 4560, name, VariableValue::Number(stability));
+    let name = name_of(first, Site::SetStabilityOf)?;
+    write_variable(
+        game.state,
+        Site::SetStabilityOf,
+        name,
+        VariableValue::Number(stability),
+    );
     Ok(())
 }
 
@@ -681,7 +774,7 @@ pub(crate) fn set_stability_of(
 /// outside a match.
 pub(crate) fn set_room_name(game: &mut Game, action: Action) -> Result<(), Stop> {
     let name = game.state.mp_room_name.clone();
-    set_first(game, action, VariableValue::Text(name), 2568)
+    set_first(game, action, VariableValue::Text(name), Site::SetRoomName)
 }
 
 /// Cases 159 and 160: variable A takes who said the line that ran the
@@ -689,9 +782,9 @@ pub(crate) fn set_room_name(game: &mut Game, action: Action) -> Result<(), Stop>
 /// (160), as they are.
 pub(crate) fn set_user_says(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let (value, line) = if case == USER_SAYS_ID_CASE {
-        (game.state.user_says_id.clone(), 2633)
+        (game.state.user_says_id.clone(), Site::SetUserSays1)
     } else {
-        (game.state.user_says_text.clone(), 2636)
+        (game.state.user_says_text.clone(), Site::SetUserSays2)
     };
     set_first(game, action, value, line)
 }
@@ -701,10 +794,10 @@ const USER_SAYS_ID_CASE: u32 = 159;
 
 /// Case 294: variable A takes the variable that variable B names.
 pub(crate) fn copy_named_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let name =
-        variable_at(game, action, Side::Second, 3856)?.to_text(&game.state.level_variables.arrays);
-    let value = variable(game, &name, 3856)?;
-    set_first(game, action, value, 3856)
+    let name = variable_at(game, action, Side::Second, Site::CopyNamedVariable)?
+        .to_text(&game.state.level_variables.arrays);
+    let value = variable(game, &name, Site::CopyNamedVariable)?;
+    set_first(game, action, value, Site::CopyNamedVariable)
 }
 
 /// Case 342: the variable that variable A names takes variable B. A and
@@ -713,9 +806,10 @@ pub(crate) fn set_named_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
-    let name = variable_of(game, &targets.0, 4300)?.to_text(&game.state.level_variables.arrays);
-    let value = variable_of(game, &targets.1, 4300)?;
-    write_variable(game.state, 4300, name, value);
+    let name = variable_of(game, &targets.0, Site::SetNamedVariable)?
+        .to_text(&game.state.level_variables.arrays);
+    let value = variable_of(game, &targets.1, Site::SetNamedVariable)?;
+    write_variable(game.state, Site::SetNamedVariable, name, value);
     Ok(())
 }
 
@@ -728,9 +822,9 @@ const NO_CHARACTER: &str = "Empty";
 /// converted and not written back.
 pub(crate) fn set_character_name(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let line = if case == LOGIN_CASE {
-        2902
+        Site::SetCharacterName1
     } else {
-        2905
+        Site::SetCharacterName2
     };
     let second = read(game.level, action, Side::Second, line)?.parse_integer();
     let at = second.slot().ok_or(Stop::Thrown(line))?;
@@ -764,7 +858,7 @@ const LOGIN_CASE: u32 = 184;
 fn region_of<'world>(
     game: &'world mut Game,
     value: &TargetValue,
-    line: u32,
+    line: Site,
 ) -> Result<&'world mut crate::region::Region, Stop> {
     value
         .slot()
@@ -776,9 +870,9 @@ fn region_of<'world>(
 /// (119).
 pub(crate) fn set_region_corner(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let lines = if case == REGION_LEFT_CASE {
-        (2387, 2388)
+        (Site::SetRegionCorner1, Site::SetRegionCorner2)
     } else {
-        (2392, 2393)
+        (Site::SetRegionCorner3, Site::SetRegionCorner4)
     };
     let second = parse_integer(game.level, action, Side::Second, lines.0)?;
     let found = region_of(game, &second, lines.1)?;
@@ -801,9 +895,9 @@ pub(crate) fn move_region_to_variable(
     case: u32,
 ) -> Result<(), Stop> {
     let lines = if case == REGION_LEFT_SET_CASE {
-        (2397, 2398)
+        (Site::MoveRegionToVariable1, Site::MoveRegionToVariable2)
     } else {
-        (2402, 2403)
+        (Site::MoveRegionToVariable3, Site::MoveRegionToVariable4)
     };
     let first = parse_integer(game.level, action, Side::First, lines.0)?;
     let coordinate = variable_at(game, action, Side::Second, lines.1)?
@@ -822,13 +916,18 @@ const REGION_LEFT_SET_CASE: u32 = 120;
 
 /// Case 122: variable A takes character B's health.
 pub(crate) fn set_health_of(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let second = parse_integer(game.level, action, Side::Second, 2407)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetHealthOf1)?;
     let health = second
         .slot()
         .and_then(|at| game.world.mens.get(at))
-        .ok_or(Stop::Thrown(2408))?
+        .ok_or(Stop::Thrown(Site::SetHealthOf2))?
         .hea;
-    set_first(game, action, VariableValue::Number(health), 2408)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(health),
+        Site::SetHealthOf2,
+    )
 }
 
 /// What `placeholder_players[user_says_id]||mens[user_says_id]` gives
@@ -845,7 +944,7 @@ enum Speaker {
 /// `placeholder_players[user_says_id]||mens[user_says_id]`. A
 /// `user_says_id` that is a text or an array, which only a chat line of
 /// a match gives, stops at `line`.
-fn speaker(game: &Game, line: u32) -> Result<Speaker, Stop> {
+fn speaker(game: &Game, line: Site) -> Result<Speaker, Stop> {
     let at = match &game.state.user_says_id {
         VariableValue::Undefined => None,
         VariableValue::Number(number) => crate::atom::slot(*number),
@@ -885,9 +984,9 @@ const SPEAKER_LOGIN_CASE: u32 = 157;
 pub(crate) fn set_speaker_name(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let is_login = case == SPEAKER_LOGIN_CASE;
     let line = if is_login {
-        2622
+        Site::SetSpeakerName1
     } else {
-        2629
+        Site::SetSpeakerName2
     };
     let value = match speaker(game, line)? {
         Speaker::Nobody => {

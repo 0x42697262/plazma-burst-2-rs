@@ -9,6 +9,7 @@ use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::decor::DecorRecord;
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Region, Timer, Trigger, UseTarget};
+use pb2_game::site::Site;
 use pb2_game::trigger::events::TriggerEvent;
 use pb2_game::trigger::{Clock, Game, exec_trigger};
 
@@ -170,7 +171,7 @@ fn a_throwing_action_ends_its_trigger() {
     assert!(events.0.contains(&Event::Trigger(TriggerEvent::ActionError(
         "#t".to_owned(),
         1.0,
-        174
+        Site::MoveRegion3
     ))));
     assert_eq!(game.0.gravity.to_bits(), 0.0_f64.to_bits());
     assert_eq!(
@@ -201,7 +202,10 @@ fn unknown_and_untranslated_types() {
     let mut game = game_with(vec![record(&[(50.0, number(0.0), text("a"))])]);
     let (ran, events) = run(&mut game, 0.0);
     assert_eq!(ran, None);
-    assert_eq!(pb2_game::trigger::stop_of(&events), Some((Some(50), 1413)));
+    assert_eq!(
+        pb2_game::trigger::stop_of(&events),
+        Some((Some(50), Site::Case50))
+    );
 }
 
 /// Case 34: a decoration goes to a frame label it has and hides its
@@ -247,20 +251,16 @@ fn a_decoration_changes_its_model() {
     game.2.decors = vec![stone];
     let (ran, events) = run(&mut game, 0.0);
     assert_eq!(ran, Some(true));
-    assert!(
-        events
-            .0
-            .iter()
-            .any(|event| matches!(event, Event::Trigger(TriggerEvent::ActionError(_, _, 1184))))
-    );
+    assert!(events.0.iter().any(|event| matches!(
+        event,
+        Event::Trigger(TriggerEvent::ActionError(_, _, Site::SetBitmapImage3))
+    )));
     let mut game = game_with(vec![record(&[(34.0, number(3.0), text("stone"))])]);
     let (_, events) = run(&mut game, 0.0);
-    assert!(
-        events
-            .0
-            .iter()
-            .any(|event| matches!(event, Event::Trigger(TriggerEvent::ActionError(_, _, 1145))))
-    );
+    assert!(events.0.iter().any(|event| matches!(
+        event,
+        Event::Trigger(TriggerEvent::ActionError(_, _, Site::SetDecorModel2))
+    )));
 }
 
 /// Case 43: the text `"0"` clears the hint; with hints on, a text with a
@@ -540,12 +540,10 @@ fn characters_move_mirrored() {
     game.1.regions.pop();
     let (ran, events) = run(&mut game, 0.0);
     assert_eq!(ran, Some(true));
-    assert!(
-        events
-            .0
-            .iter()
-            .any(|event| matches!(event, Event::Trigger(TriggerEvent::ActionError(_, _, 1064))))
-    );
+    assert!(events.0.iter().any(|event| matches!(
+        event,
+        Event::Trigger(TriggerEvent::ActionError(_, _, Site::MirrorCharacters5))
+    )));
     assert_eq!(moved_character(&game.1).0, (50.0, 60.0));
 }
 
@@ -608,11 +606,9 @@ fn a_character_moves_by_variable() {
     }
     let (ran, events) = run(&mut game, 0.0);
     assert_eq!(ran, Some(true));
-    assert!(
-        events
-            .0
-            .iter()
-            .any(|event| matches!(event, Event::Trigger(TriggerEvent::ActionError(_, _, 6439))))
-    );
+    assert!(events.0.iter().any(|event| matches!(
+        event,
+        Event::Trigger(TriggerEvent::ActionError(_, _, Site::MoveAliveByVariable6))
+    )));
     assert_eq!(moved_character(&game.1).0, (1048.0, 520.0));
 }

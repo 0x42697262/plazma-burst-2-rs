@@ -5,6 +5,7 @@ use crate::contact::{Event, Events, State};
 use crate::main_timeline::events::ScreenEvent;
 use crate::main_timeline::start_game::StartError;
 use crate::main_timeline::{PageTimeout, PageTimeoutCall};
+use crate::site::Site;
 
 /// Milliseconds after which the darkness shrinks without screen fade
 /// effects.
@@ -33,7 +34,7 @@ pub(crate) fn after_map(
     }
     state.main_timeline.level_start.hero_list_frame_offset = 0.0;
     if state.mp_mode {
-        return Err(StartError::Untranslated("level_start", 1124));
+        return Err(StartError::Untranslated(Site::AfterMap));
     }
     Ok(())
 }
@@ -58,7 +59,7 @@ pub(crate) fn show_level(
     state.spawn = true;
     state.main_timeline.level_start.time_played_multi = clock();
     if state.mp_mode {
-        return Err(StartError::Untranslated("level_start", 1247));
+        return Err(StartError::Untranslated(Site::ShowLevel));
     }
     events.push(Event::Screen(ScreenEvent::MenuShowsMapName));
     events.push(Event::HideHealHint);
@@ -85,7 +86,7 @@ pub(crate) fn add_menu_parts(state: &State, events: &mut Events) {
 pub(crate) fn allow_experience(state: &mut State) -> Result<(), StartError> {
     state.main_timeline.level_start.can_get_exp_for_level = true;
     if state.force_custom_map && !state.mp_mode {
-        return Err(StartError::Untranslated("level_start", 1732));
+        return Err(StartError::Untranslated(Site::AllowExperience));
     }
     Ok(())
 }
@@ -113,7 +114,7 @@ pub(crate) fn add_listeners(
     events.push(Event::Screen(ScreenEvent::UpdateGlobalVolume));
     if !loaded {
         crate::main_timeline::stop_game::stop_game(state, level, events)
-            .ok_or(StartError::Thrown("level_start", 1755))?;
+            .ok_or(StartError::Thrown(Site::AddListeners1))?;
         state.main_timeline.page_timeouts.push(PageTimeout {
             call: PageTimeoutCall::LeaveFailedLevel,
             delay: FAILED_LEVEL_DELAY,
@@ -121,5 +122,5 @@ pub(crate) fn add_listeners(
         return Ok(());
     }
     crate::main_timeline::stop_game::update_pointer_lock(state, events)
-        .ok_or(StartError::Thrown("level_start", 1771))
+        .ok_or(StartError::Thrown(Site::AddListeners2))
 }

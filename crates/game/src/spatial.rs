@@ -1,5 +1,6 @@
 //! Spatial partition cells and world box queries.
 
+use crate::site::Site;
 use alloc::vec::Vec;
 use pb2_js_number::{js_floor, to_int32};
 
@@ -24,7 +25,7 @@ pub struct Door {
 
 /// `near_box_bsp[column][row]` where the column is not in the grid, a
 /// NaN: `undefined[row]` throws a `TypeError`.
-pub const NEAR_BOX_COLUMN_LINE: u32 = 10407;
+pub const NEAR_BOX_COLUMN_LINE: Site = Site::NearBoxColumn;
 
 /// Parallel arrays and cell lists used to select nearby world boxes.
 #[derive(Debug, Default, Clone)]
@@ -106,8 +107,8 @@ impl SpatialIndex {
         &self,
         horizontal: &mut f64,
         vertical: &mut f64,
-        line: u32,
-    ) -> Result<&[usize], u32> {
+        line: Site,
+    ) -> Result<&[usize], Site> {
         match self.get_near_box_bsp_at(horizontal, vertical) {
             Some(Some(cell)) => Ok(cell),
             Some(None) => Err(line),

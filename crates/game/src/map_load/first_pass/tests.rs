@@ -13,14 +13,15 @@ use crate::map_load::first_pass::first_pass;
 use crate::map_load::first_pass::skin_properties::{SKIN_PIXEL_BYTES, SkinValue, skin_properties};
 use crate::map_load::level::Level;
 use crate::map_load::{LoadError, LoadInput};
-use crate::map_xml::read_xml;
+use crate::map_xml::{XmlError, read_xml};
+use crate::site::Site;
 use alloc::string::String;
 use alloc::vec::Vec;
 
 /// Run the first pass over the elements of `xml`.
 fn run(xml: &str, level: &mut Level, events: &mut Vec<MapEvent>) -> Result<(), LoadError> {
     let wrapped = alloc::format!("<r>{xml}</r>");
-    let elements = read_xml(&wrapped).map_err(|_| LoadError::Thrown(0))?;
+    let elements = read_xml(&wrapped).map_err(|_| LoadError::Xml(XmlError::NeverEnds))?;
     let mut state = State::default();
     let mut world = World::default();
     first_pass(
@@ -76,7 +77,7 @@ fn image_beyond_the_limit_throws() {
             &mut level,
             &mut events
         ),
-        Err(LoadError::Thrown(414))
+        Err(LoadError::Thrown(Site::RequestCustomImage2))
     );
 }
 
@@ -127,7 +128,7 @@ fn background_without_its_custom_image_throws() {
             &mut level,
             &mut events
         ),
-        Err(LoadError::Thrown(701))
+        Err(LoadError::Thrown(Site::FindCustomImageObject))
     );
 }
 
@@ -195,15 +196,19 @@ fn skin_without_json_keeps_the_defaults() {
 #[test]
 fn custom_character_requests_its_skin_once_and_waits() -> Result<(), LoadError> {
     let (mut world, mut level) = character_world("c42");
-    world
-        .mens
-        .push(world.mens.first().cloned().ok_or(LoadError::Thrown(0))?);
+    world.mens.push(
+        world
+            .mens
+            .first()
+            .cloned()
+            .ok_or(LoadError::Xml(XmlError::NeverEnds))?,
+    );
     level.characters.push(
         level
             .characters
             .first()
             .cloned()
-            .ok_or(LoadError::Thrown(0))?,
+            .ok_or(LoadError::Xml(XmlError::NeverEnds))?,
     );
     let mut state = State::default();
     let mut events = Vec::new();
@@ -253,7 +258,10 @@ fn custom_character_requests_its_skin_once_and_waits() -> Result<(), LoadError> 
             },
         ]
     );
-    let record = level.characters.first().ok_or(LoadError::Thrown(0))?;
+    let record = level
+        .characters
+        .first()
+        .ok_or(LoadError::Xml(XmlError::NeverEnds))?;
     assert_eq!(record.nickname, "Loading...");
     Ok(())
 }
@@ -269,8 +277,14 @@ fn loaded_skin_sets_armor_name_voice_blood_and_blending() -> Result<(), LoadErro
     ));
     let mut events = Vec::new();
     custom_character_loaded(&mut world, &mut level, 0, 42.0, &skin, &mut events)?;
-    let player = world.mens.first().ok_or(LoadError::Thrown(0))?;
-    let record = level.characters.first().ok_or(LoadError::Thrown(0))?;
+    let player = world
+        .mens
+        .first()
+        .ok_or(LoadError::Xml(XmlError::NeverEnds))?;
+    let record = level
+        .characters
+        .first()
+        .ok_or(LoadError::Xml(XmlError::NeverEnds))?;
     assert_eq!(player.armored.to_bits(), 0.0_f64.to_bits());
     assert_eq!(record.nickname, "Bob");
     assert_eq!(record.voice, "android");

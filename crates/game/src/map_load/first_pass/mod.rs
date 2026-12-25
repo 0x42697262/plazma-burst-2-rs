@@ -25,15 +25,16 @@ use crate::projectile::put;
 use crate::region::{Region, Timer, Trigger, UseTarget};
 use crate::script_text::utf16_length;
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 use crate::spatial::Door;
 use alloc::format;
 use alloc::vec::Vec;
 
 /// The line that calls an element's `name` method.
-pub const ELEMENT_NAME_LINE: u32 = 10722;
+pub const ELEMENT_NAME_LINE: Site = Site::ElementName1;
 
 /// The line that calls an element's `attributes` method.
-const ATTRIBUTES_LINE: u32 = 10727;
+pub(crate) const ATTRIBUTES_LINE: Site = Site::Attributes1;
 
 /// Highest action number of a trigger, `trigger_actions`.
 const TRIGGER_ACTIONS: u32 = 100;
@@ -114,14 +115,14 @@ pub(crate) fn first_pass(
 }
 
 /// `list[index]=value`, growing the list with holes as an array does.
-fn store(list: &mut Vec<f64>, index: f64, value: f64, line: u32) -> Result<(), LoadError> {
+fn store(list: &mut Vec<f64>, index: f64, value: f64, line: Site) -> Result<(), LoadError> {
     let at = slot(index).ok_or(LoadError::Unrepresentable(line))?;
     put(list, at, f64::NAN, value).ok_or(LoadError::Unrepresentable(line))
 }
 
 /// `push_synonym(uid, id)`: a `#` name is kept with its index.
 pub(crate) fn push_synonym(level: &mut Level, uid: &MapText, id: f64) -> Result<(), LoadError> {
-    if *uid != MapText::Undefined && uid.starts_with('#', 10415)? {
+    if *uid != MapText::Undefined && uid.starts_with('#', Site::PushSynonym)? {
         if let MapText::Text(text) = uid {
             level.synonym_uid.push(text.clone());
         }
@@ -149,11 +150,11 @@ fn add_box(
         attributes.int("m")
     };
     let spatial = &mut state.spatial;
-    store(&mut spatial.boxx, index, horizontal, 10739)?;
-    store(&mut spatial.boxy, index, vertical, 10740)?;
-    store(&mut spatial.boxw, index, width, 10741)?;
-    store(&mut spatial.boxh, index, height, 10742)?;
-    store(&mut level.boxmat, index, material, 10743)?;
+    store(&mut spatial.boxx, index, horizontal, Site::AddBox1)?;
+    store(&mut spatial.boxy, index, vertical, Site::AddBox2)?;
+    store(&mut spatial.boxw, index, width, Site::AddBox3)?;
+    store(&mut spatial.boxh, index, height, Site::AddBox4)?;
+    store(&mut level.boxmat, index, material, Site::AddBox5)?;
     let is_valid = !horizontal.is_nan()
         && !vertical.is_nan()
         && !width.is_nan()
@@ -252,11 +253,11 @@ fn add_background(
         let text = match &material {
             MapText::Text(text) => text.clone(),
             MapText::Undefined => alloc::string::String::from("undefined"),
-            MapText::Method => return Err(LoadError::Untranslated(10943)),
+            MapText::Method => return Err(LoadError::Untranslated(Site::AddBackground1)),
         };
         attributes.set("m", MapText::Text(text.clone()));
         is_drawn = false;
-        if utf16_length(&text) > 1 && attributes.get("m").starts_with('c', 10946)? {
+        if utf16_length(&text) > 1 && attributes.get("m").starts_with('c', Site::AddBackground2)? {
             background_custom_image(
                 level,
                 &text,
@@ -276,13 +277,16 @@ fn add_background(
         });
     }
     if input.background_check {
-        let draw = state.random().ok_or(LoadError::Unrepresentable(11058))?;
+        let draw = state
+            .random()
+            .ok_or(LoadError::Unrepresentable(Site::AddBackground3))?;
         let counts = draw > 0.2 && input.nickname != AUTHOR_NAME;
         if counts {
             state.doorstotal += 1.0;
         }
     }
-    let index = slot(level.backgrounds_total).ok_or(LoadError::Unrepresentable(11064))?;
+    let index =
+        slot(level.backgrounds_total).ok_or(LoadError::Unrepresentable(Site::AddBackground4))?;
     let background = Background {
         horizontal,
         vertical,
@@ -302,7 +306,7 @@ fn add_background(
         },
         background,
     )
-    .ok_or(LoadError::Unrepresentable(11064))?;
+    .ok_or(LoadError::Unrepresentable(Site::AddBackground4))?;
     level.backgrounds_total += 1.0;
     Ok(())
 }
@@ -319,33 +323,43 @@ fn add_pusher(
     let pushers = &mut world.pushers;
     let left = attributes.float("x");
     let top = attributes.float("y");
-    store(&mut pushers.pushx, index, left, 11076)?;
-    store(&mut pushers.pushy, index, top, 11077)?;
+    store(&mut pushers.pushx, index, left, Site::AddPusher1)?;
+    store(&mut pushers.pushy, index, top, Site::AddPusher2)?;
     store(
         &mut pushers.pushw,
         index,
         attributes.float("w") + left,
-        11078,
+        Site::AddPusher3,
     )?;
     store(
         &mut pushers.pushh,
         index,
         attributes.float("h") + top,
-        11079,
+        Site::AddPusher4,
     )?;
-    store(&mut pushers.pushtox, index, attributes.float("tox"), 11081)?;
-    store(&mut pushers.pushtoy, index, attributes.float("toy"), 11082)?;
+    store(
+        &mut pushers.pushtox,
+        index,
+        attributes.float("tox"),
+        Site::AddPusher5,
+    )?;
+    store(
+        &mut pushers.pushtoy,
+        index,
+        attributes.float("toy"),
+        Site::AddPusher6,
+    )?;
     store(
         &mut pushers.pushstab,
         index,
         attributes.float("stab"),
-        11084,
+        Site::AddPusher7,
     )?;
     store(
         &mut pushers.pushdamage,
         index,
         attributes.float("damage"),
-        11085,
+        Site::AddPusher8,
     )?;
     push_synonym(level, &attributes.get("uid"), index)?;
     if attributes.names_parent("attach") {
@@ -371,9 +385,9 @@ fn add_water(
     attributes: &Attributes,
 ) -> Result<(), LoadError> {
     let index = state.watertotal;
-    let clip = slot(index).ok_or(LoadError::Unrepresentable(11098))?;
+    let clip = slot(index).ok_or(LoadError::Unrepresentable(Site::AddWater1))?;
     if clip > level.water_clips.len() {
-        return Err(LoadError::Unrepresentable(11098));
+        return Err(LoadError::Unrepresentable(Site::AddWater1));
     }
     put(
         &mut level.water_clips,
@@ -381,7 +395,7 @@ fn add_water(
         crate::map_load::level::WaterClipState::default(),
         crate::map_load::level::WaterClipState::default(),
     )
-    .ok_or(LoadError::Unrepresentable(11098))?;
+    .ok_or(LoadError::Unrepresentable(Site::AddWater1))?;
     if attributes.names_parent("attach") {
         level.attachments.push(Attachment {
             parent: attributes.get("attach"),
@@ -393,15 +407,35 @@ fn add_water(
         });
     }
     let water = &mut world.water;
-    store(&mut water.wax, index, attributes.float("x"), 11107)?;
-    store(&mut water.way, index, attributes.float("y"), 11108)?;
-    store(&mut water.waw, index, attributes.float("w"), 11109)?;
-    store(&mut water.wah, index, attributes.float("h"), 11110)?;
+    store(
+        &mut water.wax,
+        index,
+        attributes.float("x"),
+        Site::AddWater2,
+    )?;
+    store(
+        &mut water.way,
+        index,
+        attributes.float("y"),
+        Site::AddWater3,
+    )?;
+    store(
+        &mut water.waw,
+        index,
+        attributes.float("w"),
+        Site::AddWater4,
+    )?;
+    store(
+        &mut water.wah,
+        index,
+        attributes.float("h"),
+        Site::AddWater5,
+    )?;
     store(
         &mut water.wadamage,
         index,
         attributes.float("damage"),
-        11111,
+        Site::AddWater6,
     )?;
     let has_friction = !attributes.is("friction", "0") && !attributes.is("friction", "false");
     put(
@@ -410,14 +444,19 @@ fn add_water(
         ScriptValue::Undefined,
         ScriptValue::Boolean(has_friction),
     )
-    .ok_or(LoadError::Unrepresentable(11113))?;
+    .ok_or(LoadError::Unrepresentable(Site::AddWater7))?;
     if !state.force_custom_map && !state.mp_mode && state.low_hps {
         let damage = water
             .wadamage
             .get(clip)
             .copied()
             .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
-        store(&mut water.wadamage, index, damage / 800.0 * 130.0, 11117)?;
+        store(
+            &mut water.wadamage,
+            index,
+            damage / 800.0 * 130.0,
+            Site::AddWater8,
+        )?;
     }
     state.watertotal += 1.0;
     Ok(())
@@ -432,7 +471,7 @@ fn add_door(
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
     let index = state.doorstotal;
-    let at = slot(index).ok_or(LoadError::Unrepresentable(11143))?;
+    let at = slot(index).ok_or(LoadError::Unrepresentable(Site::AddDoor))?;
     let made = ClipRef::Door(at);
     state.mc = made;
     events.push(MapEvent::ClipMade(made));
@@ -472,7 +511,7 @@ fn add_door(
         playsounds: !is_muted,
     };
     put(&mut level.doors, at, DoorClip::default(), clip.clone())
-        .ok_or(LoadError::Unrepresentable(11143))?;
+        .ok_or(LoadError::Unrepresentable(Site::AddDoor))?;
     put(
         &mut state.doors,
         at,
@@ -487,7 +526,7 @@ fn add_door(
             moving,
         },
     )
-    .ok_or(LoadError::Unrepresentable(11143))?;
+    .ok_or(LoadError::Unrepresentable(Site::AddDoor))?;
     push_synonym(level, &attributes.get("uid"), index)?;
     if attributes.names_parent("attach") {
         level.attachments.push(Attachment {
@@ -516,7 +555,7 @@ fn add_region(
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
     let index = state.regionstotal;
-    let at = slot(index).ok_or(LoadError::Unrepresentable(11186))?;
+    let at = slot(index).ok_or(LoadError::Unrepresentable(Site::AddRegion1))?;
     let mut region = Region {
         position_horizontal: attributes.float("x"),
         position_vertical: attributes.float("y"),
@@ -529,7 +568,7 @@ fn add_region(
         events.push(MapEvent::NanTracking(index));
     }
     let target = attributes.get("use_target");
-    let use_target = if target.starts_with('#', 11201)? {
+    let use_target = if target.starts_with('#', Site::AddRegion2)? {
         match &target {
             MapText::Text(text) => UseTarget::Name(text.clone()),
             MapText::Undefined | MapText::Method => UseTarget::Index(f64::NAN),
@@ -573,9 +612,9 @@ fn add_region(
     }
     let has_switch = record.switch.is_some();
     put(&mut world.regions, at, Region::default(), region)
-        .ok_or(LoadError::Unrepresentable(11186))?;
+        .ok_or(LoadError::Unrepresentable(Site::AddRegion1))?;
     put(&mut level.regions, at, RegionRecord::default(), record)
-        .ok_or(LoadError::Unrepresentable(11186))?;
+        .ok_or(LoadError::Unrepresentable(Site::AddRegion1))?;
     push_synonym(level, &attributes.get("uid"), index)?;
     if attributes.names_parent("attach") {
         level.attachments.push(Attachment {
@@ -621,7 +660,7 @@ fn add_trigger(
     attributes: &Attributes,
 ) -> Result<(), LoadError> {
     let index = level.triggerstotal;
-    let at = slot(index).ok_or(LoadError::Unrepresentable(11267))?;
+    let at = slot(index).ok_or(LoadError::Unrepresentable(Site::AddTrigger))?;
     let enabledd = attributes.is("enabled", "true");
     let maxcalls = attributes.int("maxcalls");
     let mut record = TriggerRecord {
@@ -643,14 +682,14 @@ fn add_trigger(
         }
     }
     put(&mut level.triggers, at, TriggerRecord::default(), record)
-        .ok_or(LoadError::Unrepresentable(11267))?;
+        .ok_or(LoadError::Unrepresentable(Site::AddTrigger))?;
     put(
         &mut world.triggers,
         at,
         None,
         Some(Trigger { enabledd, maxcalls }),
     )
-    .ok_or(LoadError::Unrepresentable(11267))?;
+    .ok_or(LoadError::Unrepresentable(Site::AddTrigger))?;
     push_synonym(level, &attributes.get("uid"), index)?;
     level.triggerstotal += 1.0;
     Ok(())
@@ -664,11 +703,11 @@ fn add_timer(
     attributes: &Attributes,
 ) -> Result<(), LoadError> {
     let index = state.timerstotal;
-    let at = slot(index).ok_or(LoadError::Unrepresentable(11298))?;
+    let at = slot(index).ok_or(LoadError::Unrepresentable(Site::AddTimer1))?;
     let enabledd = attributes.is("enabled", "true");
     let maxcalls = attributes.int("maxcalls");
     let target = attributes.get("target");
-    let actions_target = if target.starts_with('#', 11310)? {
+    let actions_target = if target.starts_with('#', Site::AddTimer2)? {
         match &target {
             MapText::Text(text) => UseTarget::Name(text.clone()),
             MapText::Undefined | MapText::Method => UseTarget::Index(f64::NAN),
@@ -689,8 +728,10 @@ fn add_timer(
         ddelay: delay,
         actions_target,
     };
-    put(&mut level.timers, at, None, Some(record)).ok_or(LoadError::Unrepresentable(11298))?;
-    put(&mut world.timers, at, None, Some(timer)).ok_or(LoadError::Unrepresentable(11298))?;
+    put(&mut level.timers, at, None, Some(record))
+        .ok_or(LoadError::Unrepresentable(Site::AddTimer1))?;
+    put(&mut world.timers, at, None, Some(timer))
+        .ok_or(LoadError::Unrepresentable(Site::AddTimer1))?;
     push_synonym(level, &attributes.get("uid"), index)?;
     state.timerstotal += 1.0;
     Ok(())
@@ -734,14 +775,14 @@ fn add_barrel(
         }
         MapText::Text(_) | MapText::Undefined | MapText::Method => {
             if state.mc == ClipRef::Undefined || state.mc == ClipRef::Null {
-                return Err(LoadError::Thrown(3787));
+                return Err(LoadError::Thrown(Site::AddBarrel1));
             }
-            return Err(LoadError::Untranslated(11339));
+            return Err(LoadError::Untranslated(Site::AddBarrel2));
         }
     };
     let index = state.barrelstotal;
     let glass = make_barrel_clip(state, index, events)?;
-    let at = slot(index).ok_or(LoadError::Unrepresentable(15129))?;
+    let at = slot(index).ok_or(LoadError::Unrepresentable(Site::CreateBarrel1))?;
     state.mc = ClipRef::Barrel(at);
     let horizontal = attributes.float("x");
     let vertical = attributes.float("y");

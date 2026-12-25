@@ -13,6 +13,7 @@ use crate::map_load::stop_address;
 use crate::map_load::{LoadError, LoadInput};
 use crate::script_text::{trim, utf16_length};
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 use crate::weapon_bar::update_weps;
 use alloc::format;
 use alloc::string::String;
@@ -121,7 +122,7 @@ pub(crate) fn start_level(
         start_frame_clock(state, date_now);
         Ok(())
     } else {
-        Err(LoadError::Thrown(14449))
+        Err(LoadError::Thrown(Site::StartLevel))
     }
 }
 
@@ -148,11 +149,11 @@ fn greet_server(
     if !state.mp_spectator {
         let at = slot(state.mp_myid)
             .filter(|at| *at < world.mens.len())
-            .ok_or(LoadError::Thrown(14351))?;
+            .ok_or(LoadError::Thrown(Site::GreetServer1))?;
         level
             .characters
             .get_mut(at)
-            .ok_or(LoadError::Unrepresentable(14351))?
+            .ok_or(LoadError::Unrepresentable(Site::GreetServer1))?
             .login_name
             .clone_from(&input.login_name);
     }
@@ -161,14 +162,14 @@ fn greet_server(
     events.push(MapEvent::HudReset);
     if state.mp_spectator {
         let mut called = Events(Vec::new());
-        update_weps(state, world, &mut called).ok_or(LoadError::Thrown(14361))?;
+        update_weps(state, world, &mut called).ok_or(LoadError::Thrown(Site::GreetServer2))?;
         events.extend(called.0.into_iter().map(MapEvent::Simulation));
     }
     if input.queued_messages > 0 {
-        return Err(LoadError::Untranslated(14366));
+        return Err(LoadError::Untranslated(Site::GreetServer3));
     }
     if !input.has_connection {
-        return Err(LoadError::Thrown(14371));
+        return Err(LoadError::Thrown(Site::GreetServer4));
     }
     events.push(MapEvent::Light(LightEvent::ReadyForFirstSync));
     state.main_timeline.mp_level_started = true;
@@ -189,7 +190,7 @@ fn apply_match(state: &mut State, world: &mut World, input: &LoadInput) -> Resul
             for player in &mut world.mens {
                 if player.isplayer {
                     let ScriptValue::Number(value) = health else {
-                        return Err(LoadError::Unrepresentable(14403));
+                        return Err(LoadError::Unrepresentable(Site::ApplyMatch));
                     };
                     player.hmax = value;
                     player.hea = value;
@@ -224,7 +225,7 @@ fn run_start_triggers(
     while index < level.triggerstotal {
         let trigger = slot(index)
             .and_then(|at| level.triggers.get(at))
-            .ok_or(LoadError::Thrown(14436))?;
+            .ok_or(LoadError::Thrown(Site::RunStartTriggers1))?;
         if trigger.execute {
             let mut fired = Events::default();
             let ran = crate::trigger::exec_trigger(
@@ -242,7 +243,7 @@ fn run_start_triggers(
             if ran.is_none() {
                 return Err(match stop {
                     Some((kind, line)) => LoadError::Trigger(kind, line),
-                    None => LoadError::Thrown(14437),
+                    None => LoadError::Thrown(Site::RunStartTriggers2),
                 });
             }
         }
@@ -316,7 +317,7 @@ fn close_protected_arrays(level: &mut Level, events: &mut Vec<MapEvent>) {
 /// browser's engine text are the page's: [`LightEvent::LoadFailed`]
 /// carries the rest, and [`compose_last_error`] makes the text as the
 /// `catch` does.
-pub(crate) fn report_error(level: &Level, line: u32, events: &mut Vec<MapEvent>) {
+pub(crate) fn report_error(level: &Level, line: Site, events: &mut Vec<MapEvent>) {
     events.push(MapEvent::Light(LightEvent::LoadFailed {
         line,
         map_length: utf16_length(&level.map_text),

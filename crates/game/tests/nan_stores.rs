@@ -9,6 +9,7 @@ use pb2_game::contact::State;
 use pb2_game::contact::{Event, Events, Sound};
 use pb2_game::double_elements::ElementStoreSites;
 use pb2_game::positioned_sound::{Listing, place_sound, play_sound_full};
+use pb2_game::site::Site;
 use pb2_game::thrown::catch;
 
 /// `Infinity+-Infinity` on x64: the default NaN.
@@ -21,10 +22,10 @@ const SIGNALING_NAN: u64 = 0xFFF6_FFFF_FFF6_FFFF;
 const CANONICAL_NAN: u64 = 0x7FF8_0000_0000_0000;
 
 /// A site of the original.
-const SITE: u32 = 1020;
+const SITE: Site = Site::MoveCharacters7;
 
 /// Another site.
-const OTHER_SITE: u32 = 1021;
+const OTHER_SITE: Site = Site::MoveCharacters8;
 
 /// A site's first store of a NaN writes the canonical NaN; its next ones
 /// keep the bits; another site starts over; a number is written as it is.

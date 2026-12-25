@@ -8,6 +8,7 @@ use crate::number_text::number_to_string;
 use crate::region::UseTarget;
 use crate::script_text::{parse_float, parse_int_decimal};
 use crate::script_value::string_to_number;
+use crate::site::Site;
 use crate::trigger::{Action, Stop};
 use alloc::string::String;
 
@@ -118,7 +119,7 @@ impl TargetValue {
     /// The number a numeric property receives; `undefined`, a text or a
     /// method, which such a property cannot hold, is
     /// [`Stop::Untranslated`] at `line`.
-    pub(crate) fn to_held_number(&self, line: u32) -> Result<f64, Stop> {
+    pub(crate) fn to_held_number(&self, line: Site) -> Result<f64, Stop> {
         match self {
             Self::Number(number) => Ok(*number),
             Self::Undefined | Self::Text(_) | Self::Method => Err(Stop::Untranslated(line)),
@@ -163,7 +164,7 @@ pub(crate) fn read(
     level: &Level,
     action: Action,
     side: Side,
-    line: u32,
+    line: Site,
 ) -> Result<TargetValue, Stop> {
     let trigger = level
         .triggers
@@ -185,7 +186,7 @@ pub(crate) fn write(
     action: Action,
     side: Side,
     value: TargetValue,
-    line: u32,
+    line: Site,
 ) -> Result<(), Stop> {
     let trigger = level
         .triggers
@@ -213,7 +214,7 @@ pub(crate) fn parse_integer(
     level: &mut Level,
     action: Action,
     side: Side,
-    line: u32,
+    line: Site,
 ) -> Result<TargetValue, Stop> {
     let value = read(level, action, side, line)?.parse_integer();
     write(level, action, side, value.clone(), line)?;
@@ -229,7 +230,7 @@ pub(crate) fn parse_number(
     level: &mut Level,
     action: Action,
     side: Side,
-    line: u32,
+    line: Site,
 ) -> Result<f64, Stop> {
     let value = read(level, action, side, line)?.parse_float();
     write(level, action, side, TargetValue::Number(value), line)?;

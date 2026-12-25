@@ -6,6 +6,7 @@ use crate::map_load::character::{
     CharacterValue, PartModels, character_value, set_character_value,
 };
 use crate::map_load::second_pass::{CharacterNumber, int_of_text};
+use crate::site::Site;
 use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::{Side, TargetValue, parse_integer, read, write};
 use crate::trigger::{Action, Game, Stop};
@@ -25,7 +26,7 @@ const PALETTE_ENTRIES: usize = 4;
 
 /// `int(v)` of a target: `undefined` and a method have no `charAt` and
 /// throw at `line`.
-fn int(value: &TargetValue, line: u32) -> Result<CharacterValue, Stop> {
+fn int(value: &TargetValue, line: Site) -> Result<CharacterValue, Stop> {
     let text = match value {
         TargetValue::Number(number) => crate::number_text::number_to_string(*number),
         TargetValue::Text(text) => text.clone(),
@@ -42,7 +43,7 @@ fn int(value: &TargetValue, line: u32) -> Result<CharacterValue, Stop> {
 fn character_mut<'world>(
     game: &'world mut Game,
     value: &TargetValue,
-    line: u32,
+    line: Site,
 ) -> Result<&'world mut Player, Stop> {
     value
         .slot()
@@ -52,14 +53,14 @@ fn character_mut<'world>(
 
 /// `spawn_player_immediately(mens[v])`, which `None` from the translated
 /// function stops at `line`.
-fn spawn(game: &mut Game, value: &TargetValue, line: u32) -> Result<(), Stop> {
+fn spawn(game: &mut Game, value: &TargetValue, line: Site) -> Result<(), Stop> {
     crate::spawn::spawn_player_immediately(game.state, game.world, game.events, value.to_number())
         .ok_or(Stop::Untranslated(line))
 }
 
 /// `update_char_props(mens[at])`, its display requests sent as one
 /// [`Event::LoadMap`]; a failure stops at `line`.
-fn update_char_props(game: &mut Game, at: usize, line: u32) -> Result<(), Stop> {
+fn update_char_props(game: &mut Game, at: usize, line: Site) -> Result<(), Stop> {
     let input = &game.state.main_timeline.load_input;
     let skin = crate::map_load::char_props::CharPropsInput {
         skin_model: [
@@ -88,30 +89,33 @@ fn update_char_props(game: &mut Game, at: usize, line: u32) -> Result<(), Stop> 
 /// before its next shot. `B` and `previous_model` are locals of the
 /// case.
 pub(crate) fn set_character(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 1523)?;
-    let second = read(game.level, action, Side::Second, 1524)?;
-    let model = int(&second, 1524)?;
-    let at = first.slot().ok_or(Stop::Thrown(1528))?;
-    game.world.mens.get(at).ok_or(Stop::Thrown(1528))?;
+    let first = parse_integer(game.level, action, Side::First, Site::SetCharacter1)?;
+    let second = read(game.level, action, Side::Second, Site::SetCharacter2)?;
+    let model = int(&second, Site::SetCharacter2)?;
+    let at = first.slot().ok_or(Stop::Thrown(Site::SetCharacter3))?;
+    game.world
+        .mens
+        .get(at)
+        .ok_or(Stop::Thrown(Site::SetCharacter3))?;
     let record = game
         .level
         .characters
         .get_mut(at)
-        .ok_or(Stop::Untranslated(1528))?;
+        .ok_or(Stop::Untranslated(Site::SetCharacter3))?;
     for entry in (0..PALETTE_ENTRIES).rev() {
         *record
             .palette
             .get_mut(entry)
-            .ok_or(Stop::Untranslated(1528))? = String::from(NO_COLOR);
+            .ok_or(Stop::Untranslated(Site::SetCharacter3))? = String::from(NO_COLOR);
     }
-    let character = character_mut(game, &first, 1530)?;
+    let character = character_mut(game, &first, Site::SetCharacter4)?;
     set_character_value(character, model);
     character.models = PartModels::all(&character_value(character));
     character.alpha = 1.0;
     let wep_pause = character.wep_pause;
-    update_char_props(game, at, 1550)?;
-    spawn(game, &first, 1551)?;
-    character_mut(game, &first, 1553)?.wep_pause = wep_pause;
+    update_char_props(game, at, Site::SetCharacter5)?;
+    spawn(game, &first, Site::SetCharacter6)?;
+    character_mut(game, &first, Site::SetCharacter7)?.wep_pause = wep_pause;
     Ok(())
 }
 
@@ -128,37 +132,45 @@ pub(crate) fn set_character_by_variables(
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
-    let index =
-        js_floor(crate::trigger::variables::variable_of(game, first, 4350)?.to_number(arrays));
+    let index = js_floor(
+        crate::trigger::variables::variable_of(game, first, Site::SetCharacterByVariables1)?
+            .to_number(arrays),
+    );
     let at = crate::atom::slot(index)
         .filter(|at| game.world.mens.get(*at).is_some())
-        .ok_or(Stop::Thrown(4351))?;
+        .ok_or(Stop::Thrown(Site::SetCharacterByVariables2))?;
     let record = game
         .level
         .characters
         .get_mut(at)
-        .ok_or(Stop::Untranslated(4351))?;
+        .ok_or(Stop::Untranslated(Site::SetCharacterByVariables2))?;
     for entry in (0..PALETTE_ENTRIES).rev() {
         *record
             .palette
             .get_mut(entry)
-            .ok_or(Stop::Untranslated(4351))? = String::from(DASH_COLOR);
+            .ok_or(Stop::Untranslated(Site::SetCharacterByVariables2))? = String::from(DASH_COLOR);
     }
     let arrays = &game.state.level_variables.arrays;
-    let model =
-        js_floor(crate::trigger::variables::variable_of(game, second, 4352)?.to_number(arrays));
-    let character = game.world.mens.get_mut(at).ok_or(Stop::Thrown(4352))?;
+    let model = js_floor(
+        crate::trigger::variables::variable_of(game, second, Site::SetCharacterByVariables3)?
+            .to_number(arrays),
+    );
+    let character = game
+        .world
+        .mens
+        .get_mut(at)
+        .ok_or(Stop::Thrown(Site::SetCharacterByVariables3))?;
     set_character_value(character, CharacterValue::number(model));
     character.models = PartModels::all(&character_value(character));
     character.alpha = 1.0;
-    update_char_props(game, at, 4367)?;
+    update_char_props(game, at, Site::SetCharacterByVariables4)?;
     crate::spawn::spawn_player_immediately(game.state, game.world, game.events, index)
-        .ok_or(Stop::Untranslated(4368))
+        .ok_or(Stop::Untranslated(Site::SetCharacterByVariables5))
 }
 
 /// `triggers[a].actions_target_a[action_index]=Math.floor(...)`, then the
 /// value.
-fn floor_first(game: &mut Game, action: Action, line: u32) -> Result<TargetValue, Stop> {
+fn floor_first(game: &mut Game, action: Action, line: Site) -> Result<TargetValue, Stop> {
     let value = read(game.level, action, Side::First, line)?;
     let floored = TargetValue::Number(js_floor(value.to_number()));
     write(game.level, action, Side::First, floored.clone(), line)?;
@@ -175,17 +187,22 @@ fn floor_first(game: &mut Game, action: Action, line: u32) -> Result<TargetValue
 /// A lone surrogate cannot be held by a Rust [`String`] and becomes
 /// U+FFFD.
 pub(crate) fn set_palette(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = floor_first(game, action, 2695)?;
-    let second = read(game.level, action, Side::Second, 2697)?;
-    let text = second.to_text().ok_or(Stop::Untranslated(2697))?;
-    let at = first.slot().ok_or(Stop::Thrown(2698))?;
-    game.world.mens.get(at).ok_or(Stop::Thrown(2698))?;
+    let first = floor_first(game, action, Site::SetPalette1)?;
+    let second = read(game.level, action, Side::Second, Site::SetPalette2)?;
+    let text = second
+        .to_text()
+        .ok_or(Stop::Untranslated(Site::SetPalette2))?;
+    let at = first.slot().ok_or(Stop::Thrown(Site::SetPalette3))?;
+    game.world
+        .mens
+        .get(at)
+        .ok_or(Stop::Thrown(Site::SetPalette3))?;
     let units: alloc::vec::Vec<u16> = text.encode_utf16().collect();
     let record = game
         .level
         .characters
         .get_mut(at)
-        .ok_or(Stop::Untranslated(2698))?;
+        .ok_or(Stop::Untranslated(Site::SetPalette3))?;
     for entry in 0..PALETTE_ENTRIES {
         let character = units
             .get(entry)
@@ -194,7 +211,7 @@ pub(crate) fn set_palette(game: &mut Game, action: Action) -> Result<(), Stop> {
         *record
             .palette
             .get_mut(entry)
-            .ok_or(Stop::Untranslated(2698))? = character;
+            .ok_or(Stop::Untranslated(Site::SetPalette3))? = character;
     }
     game.events.push(Event::Trigger(TriggerEvent::PlayerColors(
         first.to_number(),
@@ -217,17 +234,23 @@ pub(crate) fn set_palette_by_variables(
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
-    let index =
-        js_floor(crate::trigger::variables::variable_of(game, first, 4434)?.to_number(arrays));
-    let text = crate::trigger::variables::variable_of(game, second, 4435)?.to_text(arrays);
-    let at = crate::atom::slot(index).ok_or(Stop::Thrown(4436))?;
-    game.world.mens.get(at).ok_or(Stop::Thrown(4436))?;
+    let index = js_floor(
+        crate::trigger::variables::variable_of(game, first, Site::SetPaletteByVariables1)?
+            .to_number(arrays),
+    );
+    let text = crate::trigger::variables::variable_of(game, second, Site::SetPaletteByVariables2)?
+        .to_text(arrays);
+    let at = crate::atom::slot(index).ok_or(Stop::Thrown(Site::SetPaletteByVariables3))?;
+    game.world
+        .mens
+        .get(at)
+        .ok_or(Stop::Thrown(Site::SetPaletteByVariables3))?;
     let units: alloc::vec::Vec<u16> = text.encode_utf16().collect();
     let record = game
         .level
         .characters
         .get_mut(at)
-        .ok_or(Stop::Untranslated(4436))?;
+        .ok_or(Stop::Untranslated(Site::SetPaletteByVariables3))?;
     for entry in 0..PALETTE_ENTRIES {
         let character = units
             .get(entry)
@@ -236,7 +259,7 @@ pub(crate) fn set_palette_by_variables(
         *record
             .palette
             .get_mut(entry)
-            .ok_or(Stop::Untranslated(4436))? = character;
+            .ok_or(Stop::Untranslated(Site::SetPaletteByVariables3))? = character;
     }
     game.events
         .push(Event::Trigger(TriggerEvent::PlayerColors(index)));
@@ -247,9 +270,10 @@ pub(crate) fn set_palette_by_variables(
 /// converted and written back, and a character that does not exist
 /// throws.
 pub(crate) fn set_mobility(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2118)?;
-    let mobility = crate::trigger::target::parse_number(game.level, action, Side::Second, 2119)?;
-    character_mut(game, &first, 2122)?.mobility = mobility;
+    let first = parse_integer(game.level, action, Side::First, Site::SetMobility1)?;
+    let mobility =
+        crate::trigger::target::parse_number(game.level, action, Side::Second, Site::SetMobility2)?;
+    character_mut(game, &first, Site::SetMobility3)?.mobility = mobility;
     Ok(())
 }
 
@@ -258,11 +282,11 @@ pub(crate) fn set_mobility(game: &mut Game, action: Action) -> Result<(), Stop> 
 /// which the field cannot hold, stops; a character that does not exist
 /// throws.
 pub(crate) fn set_armor(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2126)?;
-    let second = parse_integer(game.level, action, Side::Second, 2127)?;
-    character_mut(game, &first, 2130)?;
-    let armor = second.to_held_number(2130)?;
-    character_mut(game, &first, 2130)?.armored = armor;
+    let first = parse_integer(game.level, action, Side::First, Site::SetArmor1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetArmor2)?;
+    character_mut(game, &first, Site::SetArmor3)?;
+    let armor = second.to_held_number(Site::SetArmor3)?;
+    character_mut(game, &first, Site::SetArmor3)?.armored = armor;
     Ok(())
 }
 
@@ -270,9 +294,14 @@ pub(crate) fn set_armor(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// (`jump_scale`); both are converted and written back, and a character
 /// that does not exist throws.
 pub(crate) fn set_jump_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 3871)?;
-    let scale = crate::trigger::target::parse_number(game.level, action, Side::Second, 3872)?;
-    character_mut(game, &first, 3876)?.jump_scale = scale;
+    let first = parse_integer(game.level, action, Side::First, Site::SetJumpScale1)?;
+    let scale = crate::trigger::target::parse_number(
+        game.level,
+        action,
+        Side::Second,
+        Site::SetJumpScale2,
+    )?;
+    character_mut(game, &first, Site::SetJumpScale3)?.jump_scale = scale;
     Ok(())
 }
 
@@ -284,9 +313,9 @@ const SOLID: f64 = 1.0;
 /// character that does not exist throws.
 pub(crate) fn set_ghost(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let lines = if case == GHOST {
-        (3625, 3630)
+        (Site::SetGhost1, Site::SetGhost2)
     } else {
-        (3644, 3649)
+        (Site::SetGhost3, Site::SetGhost4)
     };
     let first = parse_integer(game.level, action, Side::First, lines.0)?;
     let target = character_mut(game, &first, lines.1)?;
@@ -311,17 +340,24 @@ const MUTE_VOICE: &str = "mute";
 /// written back as it is; a method's source text names no voice. A
 /// character that does not exist throws at the write.
 pub(crate) fn set_voice(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 3603)?;
-    let second = read(game.level, action, Side::Second, 3604)?;
-    write(game.level, action, Side::Second, second.clone(), 3604)?;
+    let first = parse_integer(game.level, action, Side::First, Site::SetVoice1)?;
+    let second = read(game.level, action, Side::Second, Site::SetVoice2)?;
+    write(
+        game.level,
+        action,
+        Side::Second,
+        second.clone(),
+        Site::SetVoice2,
+    )?;
     let own = second
         .to_text()
         .and_then(|key| crate::map_load::voices::voice(&key));
     let (entry, line) = match own {
-        Some(entry) => (entry, 3609),
+        Some(entry) => (entry, Site::SetVoice3),
         None => (
-            crate::map_load::voices::voice(MUTE_VOICE).ok_or(Stop::Untranslated(3611))?,
-            3611,
+            crate::map_load::voices::voice(MUTE_VOICE)
+                .ok_or(Stop::Untranslated(Site::SetVoice4))?,
+            Site::SetVoice4,
         ),
     };
     let at = first
@@ -341,44 +377,48 @@ pub(crate) fn set_voice(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// Case 164: character A's head becomes model `int(B)`, and it spawns at
 /// once.
 pub(crate) fn set_head_model(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = floor_first(game, action, 2652)?;
-    let second = read(game.level, action, Side::Second, 2654)?;
-    let model = int(&second, 2654)?;
-    character_mut(game, &first, 2654)?.models.head = model;
-    spawn(game, &first, 2655)
+    let first = floor_first(game, action, Site::SetHeadModel1)?;
+    let second = read(game.level, action, Side::Second, Site::SetHeadModel2)?;
+    let model = int(&second, Site::SetHeadModel2)?;
+    character_mut(game, &first, Site::SetHeadModel2)?
+        .models
+        .head = model;
+    spawn(game, &first, Site::SetHeadModel3)
 }
 
 /// Case 165: character A's body becomes model `int(B)`, and it spawns at
 /// once.
 pub(crate) fn set_body_model(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = floor_first(game, action, 2660)?;
-    let second = read(game.level, action, Side::Second, 2662)?;
-    let model = int(&second, 2662)?;
-    character_mut(game, &first, 2662)?.models.body = model;
-    spawn(game, &first, 2663)
+    let first = floor_first(game, action, Site::SetBodyModel1)?;
+    let second = read(game.level, action, Side::Second, Site::SetBodyModel2)?;
+    let model = int(&second, Site::SetBodyModel2)?;
+    character_mut(game, &first, Site::SetBodyModel2)?
+        .models
+        .body = model;
+    spawn(game, &first, Site::SetBodyModel3)
 }
 
 /// Case 166: character A's arms become model `int(B)`, and it spawns at
 /// once. `B` is a local of the case.
 pub(crate) fn set_arm_models(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = floor_first(game, action, 2668)?;
-    let second = read(game.level, action, Side::Second, 2669)?;
-    let model = int(&second, 2669)?;
-    let character = character_mut(game, &first, 2671)?;
+    let first = floor_first(game, action, Site::SetArmModels1)?;
+    let second = read(game.level, action, Side::Second, Site::SetArmModels2)?;
+    let model = int(&second, Site::SetArmModels2)?;
+    let character = character_mut(game, &first, Site::SetArmModels3)?;
     character.models.arm1_upper = model.clone();
     character.models.arm1_lower = model.clone();
     character.models.arm2_upper = model.clone();
     character.models.arm2_lower = model;
-    spawn(game, &first, 2675)
+    spawn(game, &first, Site::SetArmModels4)
 }
 
 /// Case 167: character A's legs and toe become model `int(B)`, and it
 /// spawns at once. `B` is a local of the case.
 pub(crate) fn set_leg_models(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = floor_first(game, action, 2680)?;
-    let second = read(game.level, action, Side::Second, 2681)?;
-    let model = int(&second, 2681)?;
-    let character = character_mut(game, &first, 2683)?;
+    let first = floor_first(game, action, Site::SetLegModels1)?;
+    let second = read(game.level, action, Side::Second, Site::SetLegModels2)?;
+    let model = int(&second, Site::SetLegModels2)?;
+    let character = character_mut(game, &first, Site::SetLegModels3)?;
     character.models.leg1_upper = model.clone();
     character.models.leg1_middle = model.clone();
     character.models.leg1_lower = model.clone();
@@ -386,7 +426,7 @@ pub(crate) fn set_leg_models(game: &mut Game, action: Action) -> Result<(), Stop
     character.models.leg2_middle = model.clone();
     character.models.leg2_lower = model.clone();
     character.models.toe = model;
-    spawn(game, &first, 2690)
+    spawn(game, &first, Site::SetLegModels4)
 }
 
 /// Which parts cases 356, 357, 358 and 360 give a model, as cases 164 to
@@ -403,14 +443,15 @@ pub(crate) enum ModelParts {
     Legs,
 }
 
-/// The lines of one of cases 356, 357, 358 and 360: the first store into
-/// the character, and `spawn_player_immediately`.
-fn model_lines(parts: ModelParts) -> (u32, u32) {
+/// The places of one of cases 356, 357, 358 and 360: the read of the
+/// character's variable, the first store into the character, and
+/// `spawn_player_immediately`.
+fn model_lines(parts: ModelParts) -> (Site, Site, Site) {
     match parts {
-        ModelParts::Head => (4417, 4418),
-        ModelParts::Body => (4422, 4423),
-        ModelParts::Arms => (4427, 4431),
-        ModelParts::Legs => (4444, 4451),
+        ModelParts::Head => (Site::ModelLines1, Site::ModelLines2, Site::ModelLines3),
+        ModelParts::Body => (Site::ModelLines4, Site::ModelLines5, Site::ModelLines6),
+        ModelParts::Arms => (Site::ModelLines7, Site::ModelLines8, Site::ModelLines9),
+        ModelParts::Legs => (Site::ModelLines10, Site::ModelLines11, Site::ModelLines12),
     }
 }
 
@@ -426,10 +467,10 @@ pub(crate) fn set_models_by_variables(
     parts: ModelParts,
 ) -> Result<(), Stop> {
     let (first, second) = targets;
-    let (store, spawned) = model_lines(parts);
+    let (read, store, spawned) = model_lines(parts);
     let arrays = &game.state.level_variables.arrays;
     let index =
-        js_floor(crate::trigger::variables::variable_of(game, first, store - 1)?.to_number(arrays));
+        js_floor(crate::trigger::variables::variable_of(game, first, read)?.to_number(arrays));
     let model_of = |game: &Game| -> Result<CharacterValue, Stop> {
         let value = crate::trigger::variables::variable_of(game, second, store)?;
         Ok(CharacterValue::number(js_floor(
@@ -487,15 +528,15 @@ const LEG_PARTS: u32 = 7;
 
 /// Case 318: character A cannot be hit. `mc` is the runner's local.
 pub(crate) fn make_unhittable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 4092)?;
-    character_mut(game, &first, 4096)?.can_be_hit = false;
+    let first = parse_integer(game.level, action, Side::First, Site::MakeUnhittable1)?;
+    character_mut(game, &first, Site::MakeUnhittable2)?.can_be_hit = false;
     Ok(())
 }
 
 /// Case 319: character A can be hit. `mc` is the runner's local.
 pub(crate) fn make_hittable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 4101)?;
-    character_mut(game, &first, 4105)?.can_be_hit = true;
+    let first = parse_integer(game.level, action, Side::First, Site::MakeHittable1)?;
+    character_mut(game, &first, Site::MakeHittable2)?.can_be_hit = true;
     Ok(())
 }
 
@@ -503,9 +544,9 @@ pub(crate) fn make_hittable(game: &mut Game, action: Action) -> Result<(), Stop>
 /// (322). `mc` is the runner's local.
 pub(crate) fn set_gun_drops(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let lines = if case == NO_GUN_DROPS {
-        (4135, 4139)
+        (Site::SetGunDrops1, Site::SetGunDrops2)
     } else {
-        (4144, 4148)
+        (Site::SetGunDrops3, Site::SetGunDrops4)
     };
     let first = parse_integer(game.level, action, Side::First, lines.0)?;
     character_mut(game, &first, lines.1)?.can_drop_guns = case != NO_GUN_DROPS;
@@ -523,9 +564,9 @@ pub(crate) fn set_stability(
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
     let (first, second) = targets;
-    character_mut(game, first, 4554)?;
+    character_mut(game, first, Site::SetStability)?;
     let stability = second.parse_float();
-    character_mut(game, first, 4554)?.stability = stability;
+    character_mut(game, first, Site::SetStability)?.stability = stability;
     Ok(())
 }
 
@@ -544,19 +585,28 @@ pub(crate) fn set_voice_by_variable(
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
-    let index =
-        js_floor(crate::trigger::variables::variable_of(game, first, 6073)?.to_number(arrays));
-    let key = second.to_text().ok_or(Stop::Untranslated(6074))?;
+    let index = js_floor(
+        crate::trigger::variables::variable_of(game, first, Site::SetVoiceByVariable1)?
+            .to_number(arrays),
+    );
+    let key = second
+        .to_text()
+        .ok_or(Stop::Untranslated(Site::SetVoiceByVariable2))?;
     let at = crate::atom::slot(index)
         .filter(|at| game.world.mens.get(*at).is_some())
-        .ok_or(Stop::Thrown(6076))?;
-    let entry = crate::map_load::voices::voice(&key).ok_or(Stop::Untranslated(6076))?;
-    let player = game.world.mens.get_mut(at).ok_or(Stop::Thrown(6076))?;
+        .ok_or(Stop::Thrown(Site::SetVoiceByVariable3))?;
+    let entry = crate::map_load::voices::voice(&key)
+        .ok_or(Stop::Untranslated(Site::SetVoiceByVariable3))?;
+    let player = game
+        .world
+        .mens
+        .get_mut(at)
+        .ok_or(Stop::Thrown(Site::SetVoiceByVariable3))?;
     let record = game
         .level
         .characters
         .get_mut(at)
-        .ok_or(Stop::Untranslated(6076))?;
+        .ok_or(Stop::Untranslated(Site::SetVoiceByVariable3))?;
     crate::map_load::voices::assign_voice(player, record, entry.name)
-        .ok_or(Stop::Untranslated(6076))
+        .ok_or(Stop::Untranslated(Site::SetVoiceByVariable3))
 }

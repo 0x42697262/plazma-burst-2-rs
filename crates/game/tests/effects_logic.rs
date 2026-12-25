@@ -15,6 +15,7 @@ use pb2_game::effect::{EffectClass, EffectClip};
 use pb2_game::effects_logic::effects_logic;
 use pb2_game::integration::Water;
 use pb2_game::script_value::ScriptValue;
+use pb2_game::site::Site;
 
 /// The frame's time stamp.
 const TIME: f64 = 1234.0;
@@ -359,7 +360,10 @@ fn grid(state: &mut State) {
 /// `undefined` cell for a NaN `y` only.
 #[test]
 fn a_drop_at_a_nan_place_throws_in_the_box_lookup() {
-    for (horizontal, vertical, line) in [(f64::NAN, 50.0, 10407), (100.0, f64::NAN, 33054)] {
+    for (horizontal, vertical, line) in [
+        (f64::NAN, 50.0, Site::NearBoxColumn),
+        (100.0, f64::NAN, Site::CellLoop1),
+    ] {
         let mut state = slots(EffectClip {
             position_horizontal: horizontal,
             position_vertical: vertical,
@@ -371,7 +375,7 @@ fn a_drop_at_a_nan_place_throws_in_the_box_lookup() {
             effects_logic(&mut state, &World::default(), &mut events, TIME),
             None
         );
-        assert_eq!(state.exception.map(|thrown| thrown.line), Some(line));
+        assert_eq!(state.exception.map(|thrown| thrown.site), Some(line));
         assert_eq!(
             shown(&state).position_horizontal.to_bits(),
             horizontal.to_bits()

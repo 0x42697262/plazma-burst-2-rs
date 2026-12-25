@@ -7,7 +7,8 @@ use crate::map_load::attributes::Attributes;
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::{ClipRef, Level};
 use crate::map_load::vehicle::element::add_vehicle;
-use crate::map_xml::read_xml;
+use crate::map_xml::{XmlError, read_xml};
+use crate::site::Site;
 use alloc::vec::Vec;
 
 /// A fresh loader with arcade mode on, so `hpp` alone scales health.
@@ -27,9 +28,11 @@ fn run(
     events: &mut Vec<MapEvent>,
 ) -> Result<(), LoadError> {
     let wrapped = alloc::format!("<r>{xml}</r>");
-    let elements = read_xml(&wrapped).map_err(|_| LoadError::Thrown(0))?;
-    let element = elements.first().ok_or(LoadError::Thrown(0))?;
-    let attributes = Attributes::of(element, 0)?;
+    let elements = read_xml(&wrapped).map_err(|_| LoadError::Xml(XmlError::NeverEnds))?;
+    let element = elements
+        .first()
+        .ok_or(LoadError::Xml(XmlError::NeverEnds))?;
+    let attributes = Attributes::of(element, crate::map_load::first_pass::ATTRIBUTES_LINE)?;
     let (state, world, level) = loaded;
     add_vehicle(state, world, level, &attributes, events)
 }
@@ -52,7 +55,10 @@ fn jeep_makes_five_atoms_and_twenty_links() -> Result<(), LoadError> {
     assert_eq!(state.atotal.to_bits(), 5.0_f64.to_bits());
     assert_eq!(world.chains.chtotal.to_bits(), 20.0_f64.to_bits());
     assert_eq!(state.loop_index.to_bits(), 2.0_f64.to_bits());
-    let vehicle = world.vehicles.first().ok_or(LoadError::Thrown(0))?;
+    let vehicle = world
+        .vehicles
+        .first()
+        .ok_or(LoadError::Xml(XmlError::NeverEnds))?;
     assert_eq!(
         vehicle.hea.to_bits(),
         (400.0_f64 * (50.0 / 100.0)).to_bits()
@@ -73,7 +79,10 @@ fn jeep_makes_five_atoms_and_twenty_links() -> Result<(), LoadError> {
     );
     assert_eq!(bits(&world.atoms.atox), bits(&[1.0; 5]));
     assert_eq!(bits(&world.atoms.aof), bits(&[1000.0; 5]));
-    let record = level.vehicles.first().ok_or(LoadError::Thrown(0))?;
+    let record = level
+        .vehicles
+        .first()
+        .ok_or(LoadError::Xml(XmlError::NeverEnds))?;
     assert_eq!(record.nickname, "Mobile r081-CS");
     assert_eq!(record.tox, Some(1.0));
     assert_eq!(state.mc, ClipRef::Vehicle(0));
@@ -100,7 +109,10 @@ fn rope_links_its_ten_atoms_from_both_ends() -> Result<(), LoadError> {
             4.0, 5.0, 5.0, 5.0, 5.0, 4.0, 4.0, 6.0, 6.0, 3.0, 3.0, 7.0, 7.0, 2.0, 8.0,
         ])
     );
-    let vehicle = world.vehicles.first().ok_or(LoadError::Thrown(0))?;
+    let vehicle = world
+        .vehicles
+        .first()
+        .ok_or(LoadError::Xml(XmlError::NeverEnds))?;
     let [_, .., tenth] = vehicle.rope_atoms;
     assert_eq!(tenth, Some(9.0));
     assert_eq!(vehicle.resttim.to_bits(), 0.0_f64.to_bits());
@@ -121,9 +133,15 @@ fn crate_draws_forty_numbers_and_hides_its_pieces() -> Result<(), LoadError> {
     assert!(state.draws.is_empty());
     assert_eq!(state.atotal.to_bits(), 5.0_f64.to_bits());
     assert_eq!(world.chains.chtotal.to_bits(), 10.0_f64.to_bits());
-    let record = level.vehicles.first().ok_or(LoadError::Thrown(0))?;
+    let record = level
+        .vehicles
+        .first()
+        .ok_or(LoadError::Xml(XmlError::NeverEnds))?;
     assert_eq!(bits(&record.crate_piece_frames), bits(&[3.0; 10]));
-    let vehicle = world.vehicles.first().ok_or(LoadError::Thrown(0))?;
+    let vehicle = world
+        .vehicles
+        .first()
+        .ok_or(LoadError::Xml(XmlError::NeverEnds))?;
     assert_eq!(vehicle.current_frame.to_bits(), 1.0_f64.to_bits());
     assert_eq!(vehicle.debris_count.to_bits(), 10.0_f64.to_bits());
     assert_eq!(vehicle.debris.len(), 10);
@@ -176,7 +194,11 @@ fn corvette_loses_three_quarters_with_low_health() -> Result<(), LoadError> {
         &mut loaded,
         &mut events,
     )?;
-    let vehicle = loaded.1.vehicles.first().ok_or(LoadError::Thrown(0))?;
+    let vehicle = loaded
+        .1
+        .vehicles
+        .first()
+        .ok_or(LoadError::Xml(XmlError::NeverEnds))?;
     let expected = 100.0_f64 * (400.0 / 100.0) * 0.25 * 0.25;
     assert_eq!(vehicle.hea.to_bits(), expected.to_bits());
     assert!(vehicle.ecosystem);
@@ -190,11 +212,11 @@ fn unknown_model_throws_or_stops() {
     let xml = r#"<vehicle x="0" y="0" model="veh_tank"/>"#;
     assert_eq!(
         run(xml, &mut loaded, &mut events),
-        Err(LoadError::Thrown(3787))
+        Err(LoadError::Thrown(Site::AddBarrel1))
     );
     loaded.0.mc = ClipRef::Door(0);
     assert_eq!(
         run(xml, &mut loaded, &mut events),
-        Err(LoadError::Untranslated(11405))
+        Err(LoadError::Untranslated(Site::AddVehicle1))
     );
 }

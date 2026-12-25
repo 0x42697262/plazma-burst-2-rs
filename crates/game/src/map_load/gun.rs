@@ -26,6 +26,7 @@ use crate::projectile::{PointShape, create_point, put};
 use crate::reconnect::re_connect;
 use crate::region::UseTarget;
 use crate::script_text::trim;
+use crate::site::Site;
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -181,7 +182,7 @@ pub(crate) fn add_gun(
     if state.mp_app {
         replace_model(&mut model, &input.match_settings);
     }
-    stop_address::append_attribute(&mut level.stop_address, "; ", &model, 11892)?;
+    stop_address::append_attribute(&mut level.stop_address, "; ", &model, Site::AddGun)?;
     push_synonym(level, &attributes.get("uid"), state.gunstotal)?;
     if state.low_hps {
         if !state.mp_mode {
@@ -269,7 +270,7 @@ pub(crate) fn make_gun_by_class(
     params: &GunParams,
     events: &mut Vec<MapEvent>,
 ) -> Result<Option<usize>, LoadError> {
-    let at = slot(state.gunstotal).ok_or(LoadError::Unrepresentable(9121))?;
+    let at = slot(state.gunstotal).ok_or(LoadError::Unrepresentable(Site::MakeGunByClass1))?;
     let MapText::Text(model) = model else {
         return Ok(None);
     };
@@ -277,13 +278,14 @@ pub(crate) fn make_gun_by_class(
         return Ok(None);
     };
     let (gun, record) = clip;
-    put(&mut world.guns, at, Gun::default(), gun).ok_or(LoadError::Unrepresentable(9121))?;
+    put(&mut world.guns, at, Gun::default(), gun)
+        .ok_or(LoadError::Unrepresentable(Site::MakeGunByClass1))?;
     put(&mut level.guns, at, GunRecord::default(), record)
-        .ok_or(LoadError::Unrepresentable(9121))?;
+        .ok_or(LoadError::Unrepresentable(Site::MakeGunByClass1))?;
     let mut called = Events(Vec::new());
     set_up_clip(state, world, level, at, model, params, &mut called)?;
     set_picken_by(state, world, &mut called, at, NOBODY_PICKS)
-        .ok_or(LoadError::Unrepresentable(9119))?;
+        .ok_or(LoadError::Unrepresentable(Site::MakeGunByClass2))?;
     events.extend(called.0.into_iter().map(MapEvent::Simulation));
     place_atoms(state, world, level, at)?;
     state.gunstotal += 1.0;
@@ -342,8 +344,11 @@ pub fn rebuild_gun_by_class(
     let Some(clip) = make_class_clip(level, model, reference, events)? else {
         return Ok(Rebuilt::Nothing);
     };
-    let gun = listed.ok_or(LoadError::Thrown(8993))?;
-    let replaced = world.guns.get(gun).ok_or(LoadError::Thrown(8993))?;
+    let gun = listed.ok_or(LoadError::Thrown(Site::RebuildGunByClass1))?;
+    let replaced = world
+        .guns
+        .get(gun)
+        .ok_or(LoadError::Thrown(Site::RebuildGunByClass1))?;
     if let Some(plain) = plain {
         rebuild_plain_object(state, world, level, gun, model, clip, plain)?;
         return Ok(Rebuilt::AtUndefined);
@@ -351,23 +356,23 @@ pub fn rebuild_gun_by_class(
     let replaced_record = level
         .guns
         .get(gun)
-        .ok_or(LoadError::Unrepresentable(9026))?;
+        .ok_or(LoadError::Unrepresentable(Site::RebuildGunByClass2))?;
     let params = params_of(replaced, replaced_record);
     if slot(replaced.idd) != Some(gun) {
-        return Err(LoadError::Unrepresentable(9105));
+        return Err(LoadError::Unrepresentable(Site::RebuildGunByClass3));
     }
     let (built, record) = clip;
     let previous = core::mem::replace(
         world
             .guns
             .get_mut(gun)
-            .ok_or(LoadError::Unrepresentable(9103))?,
+            .ok_or(LoadError::Unrepresentable(Site::RebuildGunByClass4))?,
         built,
     );
     *level
         .guns
         .get_mut(gun)
-        .ok_or(LoadError::Unrepresentable(9103))? = record;
+        .ok_or(LoadError::Unrepresentable(Site::RebuildGunByClass4))? = record;
     let mut called = Events(Vec::new());
     set_up_clip(state, world, level, gun, model, &params, &mut called)?;
     take_place(state, world, level, gun, previous, &mut called)?;
@@ -473,7 +478,7 @@ fn rebuild_plain_object(
         .guns
         .get_mut(at)
         .and_then(|element| element.plain_object.as_mut())
-        .ok_or(LoadError::Unrepresentable(9091))?;
+        .ok_or(LoadError::Unrepresentable(Site::RebuildPlainObject))?;
     object.picken_by = Some(NOBODY_PICKS);
     gun.picken_by = holder;
     gun.b_p1 = None;
@@ -570,7 +575,7 @@ fn set_up_clip(
     params: &GunParams,
     called: &mut Events,
 ) -> Result<(), LoadError> {
-    let (gun, record) = gun_at(world, level, at, 8855)?;
+    let (gun, record) = gun_at(world, level, at, Site::SetUpClip1)?;
     record.mouse_enabled = false;
     gun.picken_by = -1.0;
     gun.clip.owner = None;
@@ -601,7 +606,7 @@ fn set_up_clip(
     gun.clip.upg = params.upg;
     gun.command = params.command;
     onmade(state, world, level, at, called)?;
-    let (gun, _) = gun_at(world, level, at, 9041)?;
+    let (gun, _) = gun_at(world, level, at, Site::SetUpClip2)?;
     if !state.force_custom_map {
         if !state.mp_mode {
             if state.low_hps {
@@ -638,32 +643,37 @@ fn take_place(
     previous: Gun,
     called: &mut Events,
 ) -> Result<(), LoadError> {
-    let (gun, _) = gun_at(world, level, at, 9089)?;
+    let (gun, _) = gun_at(world, level, at, Site::TakePlace1)?;
     gun.idd = previous.idd;
     let holder = previous.picken_by;
     let built = core::mem::replace(gun, previous);
     set_picken_by(state, world, called, at, NOBODY_PICKS)
-        .ok_or(LoadError::Unrepresentable(9091))?;
+        .ok_or(LoadError::Unrepresentable(Site::RebuildPlainObject))?;
     let element = world
         .guns
         .get_mut(at)
-        .ok_or(LoadError::Unrepresentable(9091))?;
+        .ok_or(LoadError::Unrepresentable(Site::RebuildPlainObject))?;
     let previous = core::mem::replace(element, built);
-    set_picken_by(state, world, called, at, holder).ok_or(LoadError::Unrepresentable(9092))?;
-    let (gun, record) = gun_at(world, level, at, 9094)?;
+    set_picken_by(state, world, called, at, holder)
+        .ok_or(LoadError::Unrepresentable(Site::TakePlace2))?;
+    let (gun, record) = gun_at(world, level, at, Site::TakePlace3)?;
     let (len1, len2, size1, size2) = (gun.len1, gun.len2, record.size1, record.size2);
     gun.b_p1 = previous.b_p1;
-    let b_p1 = gun.b_p1.ok_or(LoadError::Unrepresentable(9095))?;
+    let b_p1 = gun
+        .b_p1
+        .ok_or(LoadError::Unrepresentable(Site::TakePlace4))?;
     let radius = slot(b_p1)
         .and_then(|atom| world.atoms.arad.get_mut(atom))
-        .ok_or(LoadError::Unrepresentable(9095))?;
+        .ok_or(LoadError::Unrepresentable(Site::TakePlace4))?;
     *radius = size1;
-    let (gun, _) = gun_at(world, level, at, 9097)?;
+    let (gun, _) = gun_at(world, level, at, Site::TakePlace5)?;
     gun.b_p2 = previous.b_p2;
-    let b_p2 = gun.b_p2.ok_or(LoadError::Unrepresentable(9098))?;
+    let b_p2 = gun
+        .b_p2
+        .ok_or(LoadError::Unrepresentable(Site::TakePlace6))?;
     let radius = slot(b_p2)
         .and_then(|atom| world.atoms.arad.get_mut(atom))
-        .ok_or(LoadError::Unrepresentable(9098))?;
+        .ok_or(LoadError::Unrepresentable(Site::TakePlace6))?;
     *radius = size2;
     re_connect(
         world,
@@ -673,8 +683,8 @@ fn take_place(
         math_abs(len1 - len2),
         NOT_GIVEN,
     )
-    .ok_or(LoadError::Unrepresentable(9100))?;
-    let (gun, _) = gun_at(world, level, at, 9101)?;
+    .ok_or(LoadError::Unrepresentable(Site::TakePlace7))?;
+    let (gun, _) = gun_at(world, level, at, Site::TakePlace8)?;
     gun.clip.ch_ch1 = previous.clip.ch_ch1;
     gun.position_horizontal = previous.position_horizontal;
     gun.position_vertical = previous.position_vertical;
@@ -756,11 +766,11 @@ fn place_atoms(
 ) -> Result<(), LoadError> {
     let index = state.gunstotal;
     let owner = state.owner_base_guns + state.gunstotal;
-    let (gun, record) = gun_at(world, level, at, 9122)?;
+    let (gun, record) = gun_at(world, level, at, Site::PlaceAtoms1)?;
     gun.idd = index;
     let (horizontal, vertical) = (gun.position_horizontal, gun.position_vertical);
     let (len1, len2, size1, size2) = (gun.len1, gun.len2, record.size1, record.size2);
-    let point = |state: &mut State, world: &mut World, offset: f64, radius: f64, line: u32| {
+    let point = |state: &mut State, world: &mut World, offset: f64, radius: f64, line: Site| {
         create_point(
             state,
             world,
@@ -777,10 +787,10 @@ fn place_atoms(
         )
         .ok_or(LoadError::Unrepresentable(line))
     };
-    let b_p1 = point(state, world, len1, size1, 9125)?;
-    gun_at(world, level, at, 9125)?.0.b_p1 = Some(b_p1);
-    let b_p2 = point(state, world, len2, size2, 9126)?;
-    gun_at(world, level, at, 9126)?.0.b_p2 = Some(b_p2);
+    let b_p1 = point(state, world, len1, size1, Site::PlaceAtoms2)?;
+    gun_at(world, level, at, Site::PlaceAtoms2)?.0.b_p1 = Some(b_p1);
+    let b_p2 = point(state, world, len2, size2, Site::PlaceAtoms3)?;
+    gun_at(world, level, at, Site::PlaceAtoms3)?.0.b_p2 = Some(b_p2);
     let ch_ch1 = connect(
         state,
         world,
@@ -792,8 +802,8 @@ fn place_atoms(
             stiffness: -1.0,
         },
     )
-    .ok_or(LoadError::Unrepresentable(9127))?;
-    gun_at(world, level, at, 9127)?.0.clip.ch_ch1 = ch_ch1;
+    .ok_or(LoadError::Unrepresentable(Site::PlaceAtoms4))?;
+    gun_at(world, level, at, Site::PlaceAtoms4)?.0.clip.ch_ch1 = ch_ch1;
     Ok(())
 }
 
@@ -802,7 +812,7 @@ fn gun_at<'world>(
     world: &'world mut World,
     level: &'world mut Level,
     at: usize,
-    line: u32,
+    line: Site,
 ) -> Result<(&'world mut Gun, &'world mut GunRecord), LoadError> {
     let gun = world
         .guns

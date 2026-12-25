@@ -1,10 +1,12 @@
 //! Writes the parts of `pb2_game` that come from the mapping of the pinned
 //! game build (`tools/oracle/build.json`, `mapping/<build>/`) into
 //! `OUT_DIR`, where the crate includes them: the identifiers of the build
-//! whose text is behavior (`original_names.rs`). The output depends only on
+//! whose text is behavior (`original_names.rs`) and the places of the
+//! original the translation names (`sites.rs`). The output depends only on
 //! those files, so it is the same on every machine.
 mod json;
 mod names;
+mod sites;
 
 use std::env;
 use std::fs;
@@ -35,5 +37,10 @@ fn main() -> Result<(), String> {
     let output = PathBuf::from(env::var("OUT_DIR").map_err(|error| error.to_string())?);
     let names = names::source(&read(&mapping.join("names.json"))?)?;
     fs::write(output.join("original_names.rs"), names).map_err(|error| error.to_string())?;
+    let sites = sites::source(
+        &read(&mapping.join("sites.json"))?,
+        &read(&mapping.join("scripts.json"))?,
+    )?;
+    fs::write(output.join("sites.rs"), sites).map_err(|error| error.to_string())?;
     Ok(())
 }

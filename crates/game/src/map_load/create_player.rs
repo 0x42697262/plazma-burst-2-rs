@@ -16,6 +16,7 @@ use crate::map_load::voices::assign_voice;
 use crate::map_load::{LoadError, LoadInput};
 use crate::projectile::{PointShape, create_point, put};
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 use crate::weapon::redraw_psi;
 use alloc::string::String;
 use alloc::vec;
@@ -68,17 +69,19 @@ pub(crate) fn create_player(
     let health = health.parse_float();
     let most_health = most_health.parse_float();
     let index = state.playerstotal;
-    let at = slot(index).ok_or(LoadError::Unrepresentable(7290))?;
+    let at = slot(index).ok_or(LoadError::Unrepresentable(Site::CreatePlayer1))?;
     put(&mut world.mens, at, Player::default(), character)
-        .ok_or(LoadError::Unrepresentable(7290))?;
+        .ok_or(LoadError::Unrepresentable(Site::CreatePlayer1))?;
     put(
         &mut level.characters,
         at,
         CharacterRecord::default(),
         record,
     )
-    .ok_or(LoadError::Unrepresentable(7290))?;
-    let side_draw = state.random().ok_or(LoadError::Unrepresentable(7317))?;
+    .ok_or(LoadError::Unrepresentable(Site::CreatePlayer1))?;
+    let side_draw = state
+        .random()
+        .ok_or(LoadError::Unrepresentable(Site::CreatePlayer2))?;
     let (player, record) = character_at(world, level, at)?;
     player.idd = parse_int_of_number(index);
     player.respawns = 0.0;
@@ -114,7 +117,8 @@ pub(crate) fn create_player(
     player.can_be_hit = true;
     player.can_drop_guns = true;
     player.is_ghost = false;
-    assign_voice(player, record, START_VOICE).ok_or(LoadError::Unrepresentable(7552))?;
+    assign_voice(player, record, START_VOICE)
+        .ok_or(LoadError::Unrepresentable(Site::CreatePlayer3))?;
     player.jump_scale = 1.0;
     player.scale = 1.0;
     player.sword_spam_strength = 1.0;
@@ -161,7 +165,7 @@ pub(crate) fn create_player(
                 ScriptValue::Undefined,
                 ScriptValue::Boolean(true),
             )
-            .ok_or(LoadError::Unrepresentable(7670))?;
+            .ok_or(LoadError::Unrepresentable(Site::CreatePlayer4))?;
         }
     }
     let (player, record) = character_at(world, level, at)?;
@@ -195,9 +199,15 @@ pub(crate) fn create_player(
     player.hunt = -1.0;
     player.mobility = 1.0;
     player.team = 0.0;
-    let rand = state.random().ok_or(LoadError::Unrepresentable(7741))?;
-    let rand2 = state.random().ok_or(LoadError::Unrepresentable(7742))?;
-    let rand3 = state.random().ok_or(LoadError::Unrepresentable(7743))?;
+    let rand = state
+        .random()
+        .ok_or(LoadError::Unrepresentable(Site::CreatePlayer5))?;
+    let rand2 = state
+        .random()
+        .ok_or(LoadError::Unrepresentable(Site::CreatePlayer6))?;
+    let rand3 = state
+        .random()
+        .ok_or(LoadError::Unrepresentable(Site::CreatePlayer7))?;
     let (player, record) = character_at(world, level, at)?;
     player.rand = rand;
     player.rand2 = rand2;
@@ -246,7 +256,8 @@ pub(crate) fn create_player(
     player.effects = Vec::new();
     events.push(MapEvent::CharacterLabelHidden(index));
     let mut called = Events(Vec::new());
-    redraw_psi(state, world, &mut called, index).ok_or(LoadError::Unrepresentable(8235))?;
+    redraw_psi(state, world, &mut called, index)
+        .ok_or(LoadError::Unrepresentable(Site::CreatePlayer8))?;
     events.extend(called.0.into_iter().map(MapEvent::Simulation));
     state.playerstotal += 1.0;
     Ok(())
@@ -261,11 +272,11 @@ fn character_at<'world>(
     let player = world
         .mens
         .get_mut(at)
-        .ok_or(LoadError::Unrepresentable(7290))?;
+        .ok_or(LoadError::Unrepresentable(Site::CreatePlayer1))?;
     let record = level
         .characters
         .get_mut(at)
-        .ok_or(LoadError::Unrepresentable(7290))?;
+        .ok_or(LoadError::Unrepresentable(Site::CreatePlayer1))?;
     Ok((player, record))
 }
 
@@ -299,7 +310,7 @@ fn make_body(
                  world: &mut World,
                  place: (f64, f64),
                  (radius, material): (f64, f64),
-                 line: u32| {
+                 line: Site| {
         create_point(
             state,
             world,
@@ -321,7 +332,7 @@ fn make_body(
         world,
         (horizontal, vertical - 31.0 - 3.0),
         (7.0, 1.0),
-        7785,
+        Site::MakeBody1,
     )?;
     character_at(world, level, at)?.0.b_toe = Some(b_toe);
     let b_leg1 = point(
@@ -329,7 +340,7 @@ fn make_body(
         world,
         (horizontal - 5.0, vertical - 3.0),
         (6.0, 0.0),
-        7789,
+        Site::MakeBody2,
     )?;
     character_at(world, level, at)?.0.b_leg1 = Some(b_leg1);
     let b_leg2 = point(
@@ -337,7 +348,7 @@ fn make_body(
         world,
         (horizontal + 5.0, vertical - 3.0),
         (6.0, 0.0),
-        7790,
+        Site::MakeBody3,
     )?;
     character_at(world, level, at)?.0.b_leg2 = Some(b_leg2);
     let arm_height = vertical - 31.0 - 3.0 - 23.0 + 30.0;
@@ -346,7 +357,7 @@ fn make_body(
         world,
         (horizontal - 5.0, arm_height),
         (3.0, -1.0),
-        7792,
+        Site::MakeBody4,
     )?;
     character_at(world, level, at)?.0.b_arm1 = Some(b_arm1);
     let b_arm2 = point(
@@ -354,7 +365,7 @@ fn make_body(
         world,
         (horizontal + 5.0, arm_height),
         (3.0, -1.0),
-        7793,
+        Site::MakeBody5,
     )?;
     character_at(world, level, at)?.0.b_arm2 = Some(b_arm2);
     let b_body = point(
@@ -362,7 +373,7 @@ fn make_body(
         world,
         (horizontal, vertical - 31.0 - 3.0 - 23.0),
         (8.0, 1.0),
-        7795,
+        Site::MakeBody6,
     )?;
     let player = character_at(world, level, at)?.0;
     player.b_body = Some(b_body);
@@ -373,7 +384,7 @@ fn make_body(
         world,
         (horizontal, vertical - 31.0 - 3.0 - 25.0 - 4.0),
         (8.0, -1.0),
-        7801,
+        Site::MakeBody7,
     )?;
     character_at(world, level, at)?.0.b_head_start = Some(b_head_start);
     let b_head_end = point(
@@ -381,14 +392,14 @@ fn make_body(
         world,
         (horizontal, vertical - 31.0 - 3.0 - 25.0 - 4.0 - 9.0),
         (8.0, 1.0),
-        7802,
+        Site::MakeBody8,
     )?;
     character_at(world, level, at)?.0.b_head_end = Some(b_head_end);
     let link = |state: &mut State,
                 world: &mut World,
                 (first, second): (f64, f64),
                 (kind, length, stiffness): (f64, f64, f64),
-                line: u32| {
+                line: Site| {
         connect(
             state,
             world,
@@ -404,34 +415,100 @@ fn make_body(
     };
     let spine = state.normal_spine_length;
     let shoulder = state.normal_shoulder_length;
-    let ch_leg1_max = link(state, world, (b_toe, b_leg1), (2.0, 31.0, -1.0), 7804)?;
+    let ch_leg1_max = link(
+        state,
+        world,
+        (b_toe, b_leg1),
+        (2.0, 31.0, -1.0),
+        Site::MakeBody9,
+    )?;
     character_at(world, level, at)?.0.ch_leg1_max = ch_leg1_max;
-    let ch_leg2_max = link(state, world, (b_toe, b_leg2), (2.0, 31.0, -1.0), 7805)?;
+    let ch_leg2_max = link(
+        state,
+        world,
+        (b_toe, b_leg2),
+        (2.0, 31.0, -1.0),
+        Site::MakeBody10,
+    )?;
     character_at(world, level, at)?.0.ch_leg2_max = ch_leg2_max;
-    let ch_leg1_min = link(state, world, (b_toe, b_leg1), (1.0, 20.0, -1.0), 7806)?;
+    let ch_leg1_min = link(
+        state,
+        world,
+        (b_toe, b_leg1),
+        (1.0, 20.0, -1.0),
+        Site::MakeBody11,
+    )?;
     character_at(world, level, at)?.1.ch_leg1_min = ch_leg1_min;
-    let ch_leg2_min = link(state, world, (b_toe, b_leg2), (1.0, 20.0, -1.0), 7807)?;
+    let ch_leg2_min = link(
+        state,
+        world,
+        (b_toe, b_leg2),
+        (1.0, 20.0, -1.0),
+        Site::MakeBody12,
+    )?;
     character_at(world, level, at)?.1.ch_leg2_min = ch_leg2_min;
-    let ch_leg1_damp = link(state, world, (b_toe, b_leg1), (0.0, 29.0, 0.1), 7808)?;
+    let ch_leg1_damp = link(
+        state,
+        world,
+        (b_toe, b_leg1),
+        (0.0, 29.0, 0.1),
+        Site::MakeBody13,
+    )?;
     character_at(world, level, at)?.0.ch_leg1_damp = ch_leg1_damp;
-    let ch_leg2_damp = link(state, world, (b_toe, b_leg2), (0.0, 29.0, 0.1), 7809)?;
+    let ch_leg2_damp = link(
+        state,
+        world,
+        (b_toe, b_leg2),
+        (0.0, 29.0, 0.1),
+        Site::MakeBody14,
+    )?;
     character_at(world, level, at)?.0.ch_leg2_damp = ch_leg2_damp;
-    let ch_arm1_max = link(state, world, (b_body, b_arm1), (2.0, 30.0, -1.0), 7811)?;
+    let ch_arm1_max = link(
+        state,
+        world,
+        (b_body, b_arm1),
+        (2.0, 30.0, -1.0),
+        Site::MakeBody15,
+    )?;
     character_at(world, level, at)?.1.ch_arm1_max = ch_arm1_max;
-    let ch_arm2_max = link(state, world, (b_body, b_arm2), (2.0, 30.0, -1.0), 7812)?;
+    let ch_arm2_max = link(
+        state,
+        world,
+        (b_body, b_arm2),
+        (2.0, 30.0, -1.0),
+        Site::MakeBody16,
+    )?;
     character_at(world, level, at)?.1.ch_arm2_max = ch_arm2_max;
-    let ch_arm1_min = link(state, world, (b_body, b_arm1), (1.0, 15.0, -1.0), 7813)?;
+    let ch_arm1_min = link(
+        state,
+        world,
+        (b_body, b_arm1),
+        (1.0, 15.0, -1.0),
+        Site::MakeBody17,
+    )?;
     character_at(world, level, at)?.1.ch_arm1_min = ch_arm1_min;
-    let ch_arm2_min = link(state, world, (b_body, b_arm2), (1.0, 15.0, -1.0), 7814)?;
+    let ch_arm2_min = link(
+        state,
+        world,
+        (b_body, b_arm2),
+        (1.0, 15.0, -1.0),
+        Site::MakeBody18,
+    )?;
     character_at(world, level, at)?.1.ch_arm2_min = ch_arm2_min;
-    let ch_body = link(state, world, (b_toe, b_body), (0.0, spine, -1.0), 7820)?;
+    let ch_body = link(
+        state,
+        world,
+        (b_toe, b_body),
+        (0.0, spine, -1.0),
+        Site::MakeBody19,
+    )?;
     character_at(world, level, at)?.0.ch_body = ch_body;
     let ch_spine = link(
         state,
         world,
         (b_toe, b_head_start),
         (0.0, spine + shoulder, -1.0),
-        7821,
+        Site::MakeBody20,
     )?;
     character_at(world, level, at)?.0.ch_spine = ch_spine;
     let ch_shoulder = link(
@@ -439,7 +516,7 @@ fn make_body(
         world,
         (b_body, b_head_start),
         (0.0, shoulder, -1.0),
-        7822,
+        Site::MakeBody21,
     )?;
     character_at(world, level, at)?.1.ch_shoulder = ch_shoulder;
     let ch_head = link(
@@ -447,20 +524,56 @@ fn make_body(
         world,
         (b_head_start, b_head_end),
         (0.0, 9.0, -1.0),
-        7824,
+        Site::MakeBody22,
     )?;
     character_at(world, level, at)?.1.ch_head = ch_head;
-    let ch_body_ang1 = link(state, world, (b_body, b_leg1), (1.0, 50.0, -1.0), 7827)?;
+    let ch_body_ang1 = link(
+        state,
+        world,
+        (b_body, b_leg1),
+        (1.0, 50.0, -1.0),
+        Site::MakeBody23,
+    )?;
     character_at(world, level, at)?.0.ch_body_ang1 = ch_body_ang1;
-    let ch_body_ang2 = link(state, world, (b_body, b_leg2), (1.0, 50.0, -1.0), 7828)?;
+    let ch_body_ang2 = link(
+        state,
+        world,
+        (b_body, b_leg2),
+        (1.0, 50.0, -1.0),
+        Site::MakeBody24,
+    )?;
     character_at(world, level, at)?.0.ch_body_ang2 = ch_body_ang2;
-    let ch_body_ang3 = link(state, world, (b_leg1, b_leg2), (1.0, 5.0, 0.4), 7830)?;
+    let ch_body_ang3 = link(
+        state,
+        world,
+        (b_leg1, b_leg2),
+        (1.0, 5.0, 0.4),
+        Site::MakeBody25,
+    )?;
     character_at(world, level, at)?.1.ch_body_ang3 = ch_body_ang3;
-    let ch_body_ang4 = link(state, world, (b_leg1, b_leg2), (2.0, 30.0, -1.0), 7832)?;
+    let ch_body_ang4 = link(
+        state,
+        world,
+        (b_leg1, b_leg2),
+        (2.0, 30.0, -1.0),
+        Site::MakeBody26,
+    )?;
     character_at(world, level, at)?.1.ch_body_ang4 = ch_body_ang4;
-    let ch_body_ang4b = link(state, world, (b_leg1, b_leg2), (2.0, 30.0, 0.4), 7833)?;
+    let ch_body_ang4b = link(
+        state,
+        world,
+        (b_leg1, b_leg2),
+        (2.0, 30.0, 0.4),
+        Site::MakeBody27,
+    )?;
     character_at(world, level, at)?.1.ch_body_ang4b = ch_body_ang4b;
-    let ch_body_ang5 = link(state, world, (b_toe, b_head_end), (1.0, 36.0, -1.0), 7834)?;
+    let ch_body_ang5 = link(
+        state,
+        world,
+        (b_toe, b_head_end),
+        (1.0, 36.0, -1.0),
+        Site::MakeBody28,
+    )?;
     character_at(world, level, at)?.1.ch_body_ang5 = ch_body_ang5;
     Ok(())
 }

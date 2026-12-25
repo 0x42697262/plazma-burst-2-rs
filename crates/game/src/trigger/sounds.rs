@@ -1,6 +1,7 @@
 //! The action that plays a sound the map names.
 use crate::contact::Event;
 use crate::positioned_sound::{listing_of, place_sound};
+use crate::site::Site;
 use crate::trigger::characters::region;
 use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::{Side, parse_integer, read};
@@ -16,9 +17,9 @@ use crate::trigger::{Action, Game, Stop};
 /// so the `catch` never runs and the sound `t_switch_denied` the local
 /// starts with is never played.
 pub(crate) fn play_named_sound(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let second = parse_integer(game.level, action, Side::Second, 3766)?;
-    let name = read(game.level, action, Side::First, 3775)?.to_text();
-    let place = region(game, &second, 3783)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::PlayNamedSound1)?;
+    let name = read(game.level, action, Side::First, Site::PlayNamedSound2)?.to_text();
+    let place = region(game, &second, Site::PlayNamedSound3)?;
     let horizontal = place.position_horizontal + place.width / 2.0;
     let vertical = place.position_vertical + place.height / 2.0;
     place_sound(
@@ -28,7 +29,7 @@ pub(crate) fn play_named_sound(game: &mut Game, action: Action) -> Result<(), St
         vertical,
         listing_of(name.as_deref()),
     )
-    .ok_or(Stop::Thrown(3782))?;
+    .ok_or(Stop::Thrown(Site::PlayNamedSound4))?;
     game.events.push(Event::Trigger(TriggerEvent::NamedSound(
         name, horizontal, vertical,
     )));

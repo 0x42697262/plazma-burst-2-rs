@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { outline } from "#mapping/outline";
 import { parseOriginal } from "#mapping/citations";
 import { canonicalLines, mappingPath, readMapping, readModule, serializeModule, type MappedModule } from "#mapping/mapping";
+import { checkSites } from "#mapping/sites";
 
 /**
  * Keeps `mapping/<build>/rust/` in step with the Rust sources:
@@ -12,7 +13,10 @@ import { canonicalLines, mappingPath, readMapping, readModule, serializeModule, 
  * - `node tools/mapping/check.ts cite <file.rs> <item> <citation>` adds a
  *   citation to an item, where `<citation>` reads as the old doc line did:
  *   `` "block in `$0Мpеol`, game/scripts/frame2.js:120–130" ``. The item is
- *   its path in the file (`Type::method`, `Enum::Variant`, `NAME`).
+ *   its path in the file (`Type::method`, `Enum::Variant`, `NAME`);
+ * - it also checks the sites table (`#mapping/sites`): every site of
+ *   `mapping/<build>/sites.json` is named in the Rust sources and every
+ *   `Site::<Name>` they name is in it.
  */
 
 /** Problems of one mapped file against its Rust source. */
@@ -55,7 +59,7 @@ if (import.meta.main) {
     if (source === null || !item || !text) throw Error("Usage: node tools/mapping/check.ts cite <file.rs> <item> <citation>");
     writeFileSync(mappingPath(file), serializeModule(cite(readModule(file), source, item, text)));
   } else {
-    const found = readMapping().flatMap((module) => problems(module, readSource(module.file)));
+    const found = [...readMapping().flatMap((module) => problems(module, readSource(module.file))), ...checkSites()];
     for (const problem of found) console.error(problem);
     if (found.length) {
       console.error("mapping: " + found.length + " stale entries in mapping/");

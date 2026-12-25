@@ -39,6 +39,7 @@
 //!   first tick on.
 //! - The first action of the page, which runs before the runner has its
 //!   feedback vector: V8's generic store takes it and keeps the bits.
+use crate::site::Site;
 use alloc::collections::BTreeSet;
 
 /// The NaN V8's runtime writes into an array of doubles.
@@ -63,14 +64,14 @@ const QUIET_BIT: u64 = 0x0008_0000_0000_0000;
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ElementStoreSites {
     /// The sites that stored once.
-    stored: BTreeSet<u32>,
+    stored: BTreeSet<Site>,
 }
 
 impl ElementStoreSites {
     /// `list[index]=value` by the keyed store at `site` into an array of
     /// doubles, `element` being the slot: a NaN is written canonical
     /// where the site has not stored before, silenced where it has.
-    pub fn store(&mut self, site: u32, element: &mut f64, value: f64) {
+    pub fn store(&mut self, site: Site, element: &mut f64, value: f64) {
         let is_first = self.stored.insert(site);
         *element = held(value, is_first);
     }

@@ -11,6 +11,7 @@ use crate::map_load::level::{Level, MapText};
 use crate::map_load::voices::{assign_voice, voice};
 use crate::number_text::number_to_string;
 use crate::script_text::{after_first_unit, parse_int};
+use crate::site::Site;
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -18,7 +19,7 @@ use pb2_js_number::to_int32;
 
 /// The first statement that reads the character, `mc[nick]`; a missing
 /// character fails here.
-const CHARACTER_LINE: u32 = 9176;
+const CHARACTER_LINE: Site = Site::Character;
 
 /// The name a custom character shows while its skin loads.
 const LOADING_NAME: &str = "Loading...";
@@ -180,7 +181,7 @@ impl Target<'_> {
     }
 
     /// `mc[voice] = voices[name]`.
-    fn voice(&mut self, name: &'static str, line: u32) -> Result<(), LoadError> {
+    fn voice(&mut self, name: &'static str, line: Site) -> Result<(), LoadError> {
         let player = self
             .world
             .mens
@@ -223,7 +224,7 @@ impl Target<'_> {
     }
 
     /// `redraw_psi(mc.idd)`, its events passed on in order.
-    fn redraw_psi(&mut self, line: u32) -> Result<(), LoadError> {
+    fn redraw_psi(&mut self, line: Site) -> Result<(), LoadError> {
         let idd = self.player()?.idd;
         let mut buffer = Events::default();
         crate::weapon::redraw_psi(self.state, self.world, &mut buffer, idd)
@@ -234,7 +235,7 @@ impl Target<'_> {
     }
 
     /// `arad[atom] = radius`.
-    fn radius(&mut self, atom: impl ElementKey, radius: f64, line: u32) -> Result<(), LoadError> {
+    fn radius(&mut self, atom: impl ElementKey, radius: f64, line: Site) -> Result<(), LoadError> {
         let at = slot(atom).ok_or(LoadError::Unrepresentable(line))?;
         let entry = self
             .world
@@ -247,14 +248,14 @@ impl Target<'_> {
     }
 
     /// The heavy body, toe and arm atoms, `arad[mc.b_body]` to
-    /// `arad[mc.b_arm2]`, written from `first_line` on.
-    fn heavy_atoms(&mut self, first_line: u32) -> Result<(), LoadError> {
+    /// `arad[mc.b_arm2]`, each written at its place of `sites`.
+    fn heavy_atoms(&mut self, sites: (Site, Site, Site, Site)) -> Result<(), LoadError> {
         let player = self.player()?;
         let (body, toe, arm1, arm2) = (player.b_body, player.b_toe, player.b_arm1, player.b_arm2);
-        self.radius(body, HEAVY_BODY_RADIUS, first_line)?;
-        self.radius(toe, HEAVY_TOE_RADIUS, first_line + 1)?;
-        self.radius(arm1, HEAVY_ARM_RADIUS, first_line + 4)?;
-        self.radius(arm2, HEAVY_ARM_RADIUS, first_line + 5)
+        self.radius(body, HEAVY_BODY_RADIUS, sites.0)?;
+        self.radius(toe, HEAVY_TOE_RADIUS, sites.1)?;
+        self.radius(arm1, HEAVY_ARM_RADIUS, sites.2)?;
+        self.radius(arm2, HEAVY_ARM_RADIUS, sites.3)
     }
 
     /// `mc.set_blending(blending)`: the blending of the clips on both
@@ -306,7 +307,7 @@ pub(crate) fn update_char_props(
         events,
     };
     let saved_nickname = target.record()?.nickname.clone();
-    target.voice("usurpation", 9178)?;
+    target.voice("usurpation", Site::UpdateCharProps)?;
     target.player()?.is_ghost = false;
     let value = character_value(target.player()?);
     if is_custom_character(&value) {
@@ -396,11 +397,11 @@ pub fn custom_character_loaded(
     let player = world
         .mens
         .get_mut(index)
-        .ok_or(LoadError::Unrepresentable(9211))?;
+        .ok_or(LoadError::Unrepresentable(Site::CustomCharacterLoaded1))?;
     let record = level
         .characters
         .get_mut(index)
-        .ok_or(LoadError::Unrepresentable(9211))?;
+        .ok_or(LoadError::Unrepresentable(Site::CustomCharacterLoaded1))?;
     let expected = CharacterValue::Text(format!("c{}", number_to_string(id)));
     if expected != character_value(player) {
         return Ok(());
@@ -410,7 +411,8 @@ pub fn custom_character_loaded(
         record.nickname = skin.get("name").to_text();
     }
     if let Some(entry) = voice(&skin.get("voice").to_text()) {
-        assign_voice(player, record, entry.name).ok_or(LoadError::Unrepresentable(9221))?;
+        assign_voice(player, record, entry.name)
+            .ok_or(LoadError::Unrepresentable(Site::CustomCharacterLoaded2))?;
     }
     if let SkinValue::Text(color) = skin.get("blood_color") {
         let parsed = to_int32(parse_hexadecimal(&after_first_unit(&color)));
@@ -464,11 +466,11 @@ fn set_builtin_character(
     let is_marine = character == 1.0 || (character >= 40.0 && character <= 49.0);
     if is_marine || is_one_of(character, &[83.0, 84.0, 36.0, 37.0, 22.0]) {
         target.armored(1.0)?;
-        target.voice("marine", 9260)?;
+        target.voice("marine", Site::SetBuiltinCharacter1)?;
         if character == 37.0 {
-            target.voice("hexagon", 9263)?;
+            target.voice("hexagon", Site::SetBuiltinCharacter2)?;
         }
-        target.redraw_psi(9265)?;
+        target.redraw_psi(Site::SetBuiltinCharacter3)?;
         if strict == Some(36.0) {
             target.nickname("Hermes")?;
         }
@@ -493,21 +495,26 @@ fn set_builtin_character(
                     models.arm2_upper = head_model.clone();
                     models.arm2_lower = head_model.clone();
                     target.mobility(SKIN_MOBILITY)?;
-                    target.heavy_atoms(9306)?;
+                    target.heavy_atoms((
+                        Site::SetBuiltinCharacter4,
+                        Site::SetBuiltinCharacter5,
+                        Site::SetBuiltinCharacter6,
+                        Site::SetBuiltinCharacter7,
+                    ))?;
                     let player = target.player()?;
                     let (head_start, head_end) = (player.b_head_start, player.b_head_end);
-                    target.radius(head_start, HEAVY_HEAD_RADIUS, 9312)?;
-                    target.radius(head_end, HEAVY_HEAD_RADIUS, 9313)?;
+                    target.radius(head_start, HEAVY_HEAD_RADIUS, Site::SetBuiltinCharacter8)?;
+                    target.radius(head_end, HEAVY_HEAD_RADIUS, Site::SetBuiltinCharacter9)?;
                 }
             }
         }
         target.blood(RED_BLOOD)?;
     } else if is_one_of(character, &[2.0, 70.0, 71.0, 79.0, 80.0, 69.0]) {
         target.armored(1.0)?;
-        target.redraw_psi(9331)?;
+        target.redraw_psi(Site::SetBuiltinCharacter10)?;
         if character == 70.0 {
             target.nickname("Usurpation Destroyer")?;
-            target.voice("usurpation_destroyer", 9338)?;
+            target.voice("usurpation_destroyer", Site::SetBuiltinCharacter11)?;
             target.blood(USURPATION_DESTROYER_BLOOD)?;
         } else if character == 71.0 {
             target.nickname("Usurpation Soldier Major")?;
@@ -526,18 +533,18 @@ fn set_builtin_character(
         ],
     ) {
         target.armored(1.0)?;
-        target.redraw_psi(9383)?;
-        target.voice("proxy", 9385)?;
+        target.redraw_psi(Site::SetBuiltinCharacter12)?;
+        target.voice("proxy", Site::SetBuiltinCharacter13)?;
         if character == 35.0 {
             target.nickname("Zephyr")?;
         } else if character == 132.0 {
             target.nickname("Crossfire Headhunter")?;
         } else if character == 135.0 || character == 136.0 {
             target.nickname("Silk")?;
-            target.voice("silk", 9398)?;
+            target.voice("silk", Site::SetBuiltinCharacter14)?;
         } else if character == 138.0 {
             target.nickname("Avre")?;
-            target.voice("proxy_helmetless", 9404)?;
+            target.voice("proxy_helmetless", Site::SetBuiltinCharacter15)?;
         } else {
             target.nickname(PROXY_NAME)?;
         }
@@ -547,7 +554,7 @@ fn set_builtin_character(
             target.player()?.models.head = proxy_head.clone();
         }
         if target.player()?.models.head.strict_number() == Some(HELMETLESS_HEAD) {
-            target.voice("proxy_helmetless", 9420)?;
+            target.voice("proxy_helmetless", Site::SetBuiltinCharacter16)?;
         }
         if !target.state.mp_mode {
             target.state.i3 = PROXY_SKIN;
@@ -559,71 +566,91 @@ fn set_builtin_character(
         }
     } else if character == 4.0 {
         target.armored(2.0)?;
-        target.voice("android", 9447)?;
-        target.redraw_psi(9451)?;
+        target.voice("android", Site::SetBuiltinCharacter17)?;
+        target.redraw_psi(Site::SetBuiltinCharacter18)?;
         target.nickname("Android T-01187")?;
         target.blood(NO_BLOOD)?;
     } else if character == 33.0 {
         target.armored(2.0)?;
-        target.voice("android", 9465)?;
-        target.redraw_psi(9469)?;
+        target.voice("android", Site::SetBuiltinCharacter19)?;
+        target.redraw_psi(Site::SetBuiltinCharacter20)?;
         target.nickname("Android ATM-105")?;
         target.blood(NO_BLOOD)?;
     } else if character == 5.0 {
         target.armored(2.0)?;
-        target.voice("mute", 9483)?;
-        target.redraw_psi(9487)?;
+        target.voice("mute", Site::SetBuiltinCharacter21)?;
+        target.redraw_psi(Site::SetBuiltinCharacter22)?;
         if !is_player {
             target.nickname("Drone Controller")?;
         }
         target.blood(NO_BLOOD)?;
     } else if character == 6.0 {
         target.armored(1.0)?;
-        target.redraw_psi(9503)?;
+        target.redraw_psi(Site::SetBuiltinCharacter23)?;
         if !is_player {
             target.nickname("Advanced Usurpation Soldier")?;
         }
         target.blood(ADVANCED_USURPATION_BLOOD)?;
     } else if character == 7.0 {
         target.armored(1.0)?;
-        target.voice("cs", 9519)?;
-        target.redraw_psi(9523)?;
+        target.voice("cs", Site::SetBuiltinCharacter24)?;
+        target.redraw_psi(Site::SetBuiltinCharacter25)?;
         target.mobility(HEAVY_MOBILITY)?;
         if !is_player {
             target.nickname("Civil Security Heavy")?;
-            target.heavy_atoms(9532)?;
+            target.heavy_atoms((
+                Site::SetBuiltinCharacter26,
+                Site::SetBuiltinCharacter27,
+                Site::SetBuiltinCharacter28,
+                Site::SetBuiltinCharacter29,
+            ))?;
         }
         target.blood(RED_BLOOD)?;
     } else if character == 131.0 {
         target.armored(1.0)?;
-        target.voice("crossfire_sentinel", 9550)?;
-        target.redraw_psi(9554)?;
+        target.voice("crossfire_sentinel", Site::SetBuiltinCharacter30)?;
+        target.redraw_psi(Site::SetBuiltinCharacter31)?;
         if !is_player {
             target.nickname("Crossfire Sentinel")?;
-            target.heavy_atoms(9563)?;
+            target.heavy_atoms((
+                Site::SetBuiltinCharacter32,
+                Site::SetBuiltinCharacter33,
+                Site::SetBuiltinCharacter34,
+                Site::SetBuiltinCharacter35,
+            ))?;
         }
         target.blood(RED_BLOOD)?;
     } else if character == 133.0 {
         target.armored(1.0)?;
-        target.voice("cs", 9581)?;
-        target.redraw_psi(9585)?;
+        target.voice("cs", Site::SetBuiltinCharacter36)?;
+        target.redraw_psi(Site::SetBuiltinCharacter37)?;
         if !is_player {
             target.nickname("Federation Soldier")?;
-            target.heavy_atoms(9594)?;
+            target.heavy_atoms((
+                Site::SetBuiltinCharacter38,
+                Site::SetBuiltinCharacter39,
+                Site::SetBuiltinCharacter40,
+                Site::SetBuiltinCharacter41,
+            ))?;
         }
         target.blood(RED_BLOOD)?;
     } else if character == 11.0 {
         target.armored(1.0)?;
-        target.voice("cs", 9612)?;
-        target.redraw_psi(9616)?;
+        target.voice("cs", Site::SetBuiltinCharacter42)?;
+        target.redraw_psi(Site::SetBuiltinCharacter43)?;
         target.mobility(NORMAL_MOBILITY)?;
         target.nickname("Civil Security Boss")?;
-        target.heavy_atoms(9626)?;
+        target.heavy_atoms((
+            Site::SetBuiltinCharacter44,
+            Site::SetBuiltinCharacter45,
+            Site::SetBuiltinCharacter46,
+            Site::SetBuiltinCharacter47,
+        ))?;
         target.blood(RED_BLOOD)?;
     } else if character == 12.0 || character == 17.0 {
         target.armored(1.0)?;
-        target.voice("ghost", 9643)?;
-        target.redraw_psi(9647)?;
+        target.voice("ghost", Site::SetBuiltinCharacter48)?;
+        target.redraw_psi(Site::SetBuiltinCharacter49)?;
         if character == 12.0 {
             target.player()?.is_ghost = true;
         }
@@ -632,40 +659,40 @@ fn set_builtin_character(
         target.blood(GHOST_BLOOD)?;
     } else if is_one_of(character, &[8.0, 77.0, 78.0]) {
         target.armored(1.0)?;
-        target.voice("cs", 9670)?;
-        target.redraw_psi(9674)?;
+        target.voice("cs", Site::SetBuiltinCharacter50)?;
+        target.redraw_psi(Site::SetBuiltinCharacter51)?;
         if !is_player {
             target.nickname("Civil Security Lite")?;
         }
         target.blood(RED_BLOOD)?;
     } else if character == 137.0 {
         target.armored(1.0)?;
-        target.voice("cs", 9688)?;
-        target.redraw_psi(9692)?;
+        target.voice("cs", Site::SetBuiltinCharacter52)?;
+        target.redraw_psi(Site::SetBuiltinCharacter53)?;
         if !is_player {
             target.nickname("Civil Security Riot")?;
         }
         target.blood(RED_BLOOD)?;
     } else if character == 134.0 {
         target.armored(1.0)?;
-        target.voice("vulture", 9706)?;
-        target.redraw_psi(9710)?;
+        target.voice("vulture", Site::SetBuiltinCharacter54)?;
+        target.redraw_psi(Site::SetBuiltinCharacter55)?;
         if !is_player {
             target.nickname("Vulture")?;
         }
         target.blood(RED_BLOOD)?;
     } else if is_one_of(character, &[32.0, 89.0, 90.0]) {
         target.armored(1.0)?;
-        target.voice("cs", 9724)?;
-        target.redraw_psi(9728)?;
+        target.voice("cs", Site::SetBuiltinCharacter56)?;
+        target.redraw_psi(Site::SetBuiltinCharacter57)?;
         if !is_player {
             target.nickname("Civil Protector")?;
         }
         target.blood(RED_BLOOD)?;
     } else if is_one_of(character, &[9.0, 81.0, 82.0]) {
         target.armored(2.0)?;
-        target.voice("android", 9742)?;
-        target.redraw_psi(9746)?;
+        target.voice("android", Site::SetBuiltinCharacter58)?;
+        target.redraw_psi(Site::SetBuiltinCharacter59)?;
         if !is_player {
             target.nickname("Android SLC-56")?;
         }
@@ -677,8 +704,8 @@ fn set_builtin_character(
         target.blood(NO_BLOOD)?;
     } else if character == 130.0 {
         target.armored(2.0)?;
-        target.voice("mine_droid", 9765)?;
-        target.redraw_psi(9767)?;
+        target.voice("mine_droid", Site::SetBuiltinCharacter60)?;
+        target.redraw_psi(Site::SetBuiltinCharacter61)?;
         if !is_player {
             target.nickname("Mining Android")?;
         }
@@ -686,8 +713,8 @@ fn set_builtin_character(
         target.blood(NO_BLOOD)?;
     } else if character == 34.0 {
         target.armored(2.0)?;
-        target.voice("hum_droid", 9783)?;
-        target.redraw_psi(9787)?;
+        target.voice("hum_droid", Site::SetBuiltinCharacter62)?;
+        target.redraw_psi(Site::SetBuiltinCharacter63)?;
         if !is_player {
             target.nickname("Android DT-148")?;
         }
@@ -695,8 +722,8 @@ fn set_builtin_character(
         target.blood(NO_BLOOD)?;
     } else if is_one_of(character, &[13.0, 73.0, 74.0, 38.0, 39.0]) {
         target.armored(1.0)?;
-        target.voice("noir_lime", 9805)?;
-        target.redraw_psi(9811)?;
+        target.voice("noir_lime", Site::SetBuiltinCharacter64)?;
+        target.redraw_psi(Site::SetBuiltinCharacter65)?;
         target.nickname(NOIR_NAME)?;
         if character == 13.0 {
             target.mobility(NOIR_MOBILITY)?;
@@ -710,33 +737,33 @@ fn set_builtin_character(
         }
     } else if is_one_of(character, &[23.0, 24.0, 25.0, 26.0]) {
         target.armored(1.0)?;
-        target.voice("cs", 9845)?;
-        target.redraw_psi(9847)?;
+        target.voice("cs", Site::SetBuiltinCharacter66)?;
+        target.redraw_psi(Site::SetBuiltinCharacter67)?;
         target.nickname("Guard")?;
         target.mobility(NORMAL_MOBILITY)?;
         target.blood(RED_BLOOD)?;
     } else if character == 18.0 || character == 21.0 {
         target.armored(1.0)?;
         if character == 18.0 {
-            target.voice("star_defender", 9863)?;
+            target.voice("star_defender", Site::SetBuiltinCharacter68)?;
         } else {
-            target.voice("marine", 9865)?;
+            target.voice("marine", Site::SetBuiltinCharacter69)?;
         }
-        target.redraw_psi(9867)?;
+        target.redraw_psi(Site::SetBuiltinCharacter70)?;
         target.nickname("Star Defender")?;
         target.mobility(NORMAL_MOBILITY)?;
         target.blood(RED_BLOOD)?;
     } else if is_one_of(character, &[14.0, 15.0, 29.0, 85.0, 86.0]) {
         target.armored(1.0)?;
-        target.redraw_psi(9884)?;
+        target.redraw_psi(Site::SetBuiltinCharacter71)?;
         if character == 15.0 {
-            target.voice("falkok_phoenix", 9890)?;
+            target.voice("falkok_phoenix", Site::SetBuiltinCharacter72)?;
             target.nickname("Phoenix Falkok")?;
         } else if character == 29.0 {
-            target.voice("falkok_phoenix", 9896)?;
+            target.voice("falkok_phoenix", Site::SetBuiltinCharacter73)?;
             target.nickname("Falkok Boss")?;
         } else {
-            target.voice("falkok", 9901)?;
+            target.voice("falkok", Site::SetBuiltinCharacter74)?;
             target.nickname("Falkok")?;
         }
         target.mobility(FALKOK_MOBILITY)?;
@@ -746,8 +773,8 @@ fn set_builtin_character(
         target.blood(FALKOK_BLOOD)?;
     } else if character == 31.0 {
         target.armored(1.0)?;
-        target.voice("reakhohsha", 9920)?;
-        target.redraw_psi(9922)?;
+        target.voice("reakhohsha", Site::SetBuiltinCharacter75)?;
+        target.redraw_psi(Site::SetBuiltinCharacter76)?;
         if !is_player {
             target.nickname("Reakhohsha Operative")?;
         }
@@ -755,8 +782,8 @@ fn set_builtin_character(
         target.blood(REAKHOHSHA_BLOOD)?;
     } else if is_one_of(character, &[16.0, 27.0, 28.0]) {
         target.armored(1.0)?;
-        target.voice("grub", 9943)?;
-        target.redraw_psi(9947)?;
+        target.voice("grub", Site::SetBuiltinCharacter77)?;
+        target.redraw_psi(Site::SetBuiltinCharacter78)?;
         if !is_player {
             if character == 27.0 {
                 target.nickname("Armored Grub")?;
@@ -770,8 +797,8 @@ fn set_builtin_character(
         target.blood(GRUB_BLOOD)?;
     } else if is_one_of(character, &[19.0, 87.0, 88.0]) {
         target.armored(1.0)?;
-        target.voice("cs", 9971)?;
-        target.redraw_psi(9975)?;
+        target.voice("cs", Site::SetBuiltinCharacter79)?;
+        target.redraw_psi(Site::SetBuiltinCharacter80)?;
         if !is_player {
             target.nickname("Raven")?;
         }
@@ -784,13 +811,13 @@ fn set_builtin_character(
         };
         target.armored(armored)?;
         if character >= 149.0 {
-            target.voice("noir_lime", 9990)?;
+            target.voice("noir_lime", Site::SetBuiltinCharacter81)?;
         } else if strict.is_some_and(|number| is_one_of(number, &[142.0, 143.0, 144.0, 148.0])) {
-            target.voice("proxy_helmetless", 9993)?;
+            target.voice("proxy_helmetless", Site::SetBuiltinCharacter82)?;
         } else {
-            target.voice("civilian_male", 9995)?;
+            target.voice("civilian_male", Site::SetBuiltinCharacter83)?;
         }
-        target.redraw_psi(9999)?;
+        target.redraw_psi(Site::SetBuiltinCharacter84)?;
         if !is_player {
             if strict == Some(147.0) || strict == Some(148.0) {
                 target.nickname("Worker")?;
@@ -803,7 +830,7 @@ fn set_builtin_character(
         target.blood(RED_BLOOD)?;
     } else {
         target.armored(0.0)?;
-        target.voice("usurpation", 10020)?;
+        target.voice("usurpation", Site::SetBuiltinCharacter85)?;
         target.blood(RED_BLOOD)?;
     }
     Ok(())

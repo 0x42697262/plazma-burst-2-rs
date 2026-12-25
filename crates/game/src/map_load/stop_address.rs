@@ -7,6 +7,7 @@
 use crate::map_load::LoadError;
 use crate::map_load::level::MapText;
 use crate::number_text::number_to_string;
+use crate::site::Site;
 use alloc::format;
 use alloc::string::String;
 
@@ -67,7 +68,7 @@ pub(crate) fn append_attribute(
     address: &mut StopAddress,
     prefix: &str,
     value: &MapText,
-    line: u32,
+    line: Site,
 ) -> Result<(), LoadError> {
     let text = match value {
         MapText::Text(text) => text.clone(),

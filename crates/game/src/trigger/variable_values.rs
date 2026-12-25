@@ -3,6 +3,7 @@
 //! that names the trigger a chat line runs.
 use crate::level_variables::VariableValue;
 use crate::number_text::number_to_string;
+use crate::site::Site;
 use crate::trigger::target::{Side, parse_integer, read, write};
 use crate::trigger::variables::{name_of, set_first, variable, variable_at};
 use crate::trigger::{Action, Game, Stop};
@@ -22,31 +23,36 @@ const ONE: f64 = 1.0;
 /// Case 152: variable A `+=` `""+` variable B: A becomes a text, its own
 /// text and B's. `key` and `array_key` are `var` locals of the runner.
 pub(crate) fn append_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let key = read(game.level, action, Side::First, 2593)?;
-    let other = read(game.level, action, Side::Second, 2594)?;
-    let key_name = name_of(&key, 2596)?;
-    let current = variable(game, &key_name, 2596)?;
-    let other_name = name_of(&other, 2596)?;
-    let added = variable(game, &other_name, 2596)?;
+    let key = read(game.level, action, Side::First, Site::AppendVariable1)?;
+    let other = read(game.level, action, Side::Second, Site::AppendVariable2)?;
+    let key_name = name_of(&key, Site::AppendVariable3)?;
+    let current = variable(game, &key_name, Site::AppendVariable3)?;
+    let other_name = name_of(&other, Site::AppendVariable3)?;
+    let added = variable(game, &other_name, Site::AppendVariable3)?;
     let mut joined = current.to_text(&game.state.level_variables.arrays);
     joined.push_str(&added.to_text(&game.state.level_variables.arrays));
-    crate::level_variables::write_variable(game.state, 2596, key_name, VariableValue::Text(joined));
+    crate::level_variables::write_variable(
+        game.state,
+        Site::AppendVariable3,
+        key_name,
+        VariableValue::Text(joined),
+    );
     Ok(())
 }
 
 /// Case 153: variable A becomes `1-A`.
 pub(crate) fn subtract_from_one(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let current = variable_at(game, action, Side::First, 2601)?;
+    let current = variable_at(game, action, Side::First, Site::SubtractFromOne)?;
     let value = VariableValue::Number(ONE - current.to_number(&game.state.level_variables.arrays));
-    set_first(game, action, value, 2601)
+    set_first(game, action, value, Site::SubtractFromOne)
 }
 
 /// Case 156: a chat line the local player says runs trigger A,
 /// `user_says_trigger`. A is converted and not written back;
 /// `undefined`, which the property here cannot hold, stops.
 pub(crate) fn set_chat_trigger(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let target = read(game.level, action, Side::First, 2615)?.parse_integer();
-    game.level.user_says_trigger = target.to_held_number(2615)?;
+    let target = read(game.level, action, Side::First, Site::SetChatTrigger)?.parse_integer();
+    game.level.user_says_trigger = target.to_held_number(Site::SetChatTrigger)?;
     Ok(())
 }
 
@@ -60,14 +66,14 @@ pub(crate) fn set_chat_trigger(game: &mut Game, action: Action) -> Result<(), St
     reason = "Keep the original strict comparison and nested tests"
 )]
 pub(crate) fn list_held_guns(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let holder = read(game.level, action, Side::Second, 2841)?.parse_integer();
-    game.state.action_player_loop = holder.to_held_number(2841)?;
+    let holder = read(game.level, action, Side::Second, Site::ListHeldGuns1)?.parse_integer();
+    game.state.action_player_loop = holder.to_held_number(Site::ListHeldGuns1)?;
     let mut listed = String::new();
     game.state.action_loop_index = 0.0;
     while game.state.action_loop_index < game.state.gunstotal {
         let gun = crate::atom::slot(game.state.action_loop_index)
             .and_then(|at| game.world.guns.get(at))
-            .ok_or(Stop::Thrown(2844))?;
+            .ok_or(Stop::Thrown(Site::ListHeldGuns2))?;
         if gun.io {
             if gun.picken_by == game.state.action_player_loop {
                 if !gun.forcars {
@@ -84,7 +90,12 @@ pub(crate) fn list_held_guns(game: &mut Game, action: Action) -> Result<(), Stop
         }
         game.state.action_loop_index += 1.0;
     }
-    set_first(game, action, VariableValue::Text(listed), 2853)
+    set_first(
+        game,
+        action,
+        VariableValue::Text(listed),
+        Site::ListHeldGuns3,
+    )
 }
 
 /// `picken_by` of a gun nobody holds.
@@ -94,11 +105,11 @@ const NOBODY: f64 = -1.0;
 /// dying, else 0; B is not written back, and a character that does not
 /// exist throws.
 pub(crate) fn set_dying(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let second = read(game.level, action, Side::Second, 4054)?.parse_integer();
+    let second = read(game.level, action, Side::Second, Site::SetDying)?.parse_integer();
     let dying = second
         .slot()
         .and_then(|at| game.world.mens.get(at))
-        .ok_or(Stop::Thrown(4054))?
+        .ok_or(Stop::Thrown(Site::SetDying))?
         .dying;
     let (no, yes) = ANSWERS;
     let answer = if dying {
@@ -106,7 +117,7 @@ pub(crate) fn set_dying(game: &mut Game, action: Action) -> Result<(), Stop> {
     } else {
         no
     };
-    set_first(game, action, VariableValue::Number(answer), 4054)
+    set_first(game, action, VariableValue::Number(answer), Site::SetDying)
 }
 
 /// Case 315: variable A becomes 0 where no character started the trigger,
@@ -115,18 +126,28 @@ pub(crate) fn set_initiator_dying(game: &mut Game, action: Action) -> Result<(),
     let (no, yes) = ANSWERS;
     let initiator = game.state.trigger_player_initiator;
     if initiator == NOBODY {
-        return set_first(game, action, VariableValue::Number(no), 4060);
+        return set_first(
+            game,
+            action,
+            VariableValue::Number(no),
+            Site::SetInitiatorDying1,
+        );
     }
     let dying = crate::atom::slot(initiator)
         .and_then(|at| game.world.mens.get(at))
-        .ok_or(Stop::Thrown(4062))?
+        .ok_or(Stop::Thrown(Site::SetInitiatorDying2))?
         .dying;
     let answer = if dying {
         yes
     } else {
         no
     };
-    set_first(game, action, VariableValue::Number(answer), 4062)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(answer),
+        Site::SetInitiatorDying2,
+    )
 }
 
 /// The values cases 332 and 333 give: 0 for no, 1 for yes.
@@ -140,9 +161,21 @@ const ANSWERS: (f64, f64) = (0.0, 1.0);
 pub(crate) fn set_gun_held(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let is_in_hand_case = case == IN_HAND;
     let lines = if is_in_hand_case {
-        (4221, 4222, 4224, 4225, 4227)
+        (
+            Site::SetGunHeld1,
+            Site::SetGunHeld2,
+            Site::SetGunHeld3,
+            Site::SetGunHeld4,
+            Site::SetGunHeld5,
+        )
     } else {
-        (4232, 4233, 4235, 4236, 4238)
+        (
+            Site::SetGunHeld6,
+            Site::SetGunHeld7,
+            Site::SetGunHeld8,
+            Site::SetGunHeld9,
+            Site::SetGunHeld10,
+        )
     };
     let first = read(game.level, action, Side::First, lines.0)?;
     write(game.level, action, Side::First, first, lines.0)?;
@@ -179,9 +212,14 @@ pub(crate) fn set_clock(
         crate::trigger::target::TargetValue,
     ),
 ) -> Result<(), Stop> {
-    let name = name_of(&targets.0, 4371)?;
+    let name = name_of(&targets.0, Site::SetClock)?;
     let now = (game.clock.0)();
-    crate::level_variables::write_variable(game.state, 4371, name, VariableValue::Number(now));
+    crate::level_variables::write_variable(
+        game.state,
+        Site::SetClock,
+        name,
+        VariableValue::Number(now),
+    );
     Ok(())
 }
 
@@ -189,37 +227,52 @@ pub(crate) fn set_clock(
 /// B is converted and written back; a character that does not exist
 /// throws.
 pub(crate) fn set_vertical_input(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let second = parse_integer(game.level, action, Side::Second, 3369)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetVerticalInput1)?;
     let movey = second
         .slot()
         .and_then(|at| game.world.mens.get(at))
-        .ok_or(Stop::Thrown(3371))?
+        .ok_or(Stop::Thrown(Site::SetVerticalInput2))?
         .act_movey;
-    set_first(game, action, VariableValue::Number(movey), 3371)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(movey),
+        Site::SetVerticalInput2,
+    )
 }
 
 /// Case 186: variable A takes the team of character
 /// `parse_integer(B)`; B is converted and not written back; a
 /// character that does not exist throws.
 pub(crate) fn set_team_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let second = read(game.level, action, Side::Second, 2908)?.parse_integer();
+    let second = read(game.level, action, Side::Second, Site::SetTeamVariable)?.parse_integer();
     let team = second
         .slot()
         .and_then(|at| game.world.mens.get(at))
-        .ok_or(Stop::Thrown(2908))?
+        .ok_or(Stop::Thrown(Site::SetTeamVariable))?
         .team;
-    set_first(game, action, VariableValue::Number(team), 2908)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(team),
+        Site::SetTeamVariable,
+    )
 }
 
 /// Case 247: variable A takes character B's horizontal input
 /// `act_movex`; B is converted and written back; a character that does
 /// not exist throws.
 pub(crate) fn set_horizontal_input(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let second = parse_integer(game.level, action, Side::Second, 3362)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SetHorizontalInput1)?;
     let movex = second
         .slot()
         .and_then(|at| game.world.mens.get(at))
-        .ok_or(Stop::Thrown(3364))?
+        .ok_or(Stop::Thrown(Site::SetHorizontalInput2))?
         .act_movex;
-    set_first(game, action, VariableValue::Number(movex), 3364)
+    set_first(
+        game,
+        action,
+        VariableValue::Number(movex),
+        Site::SetHorizontalInput2,
+    )
 }

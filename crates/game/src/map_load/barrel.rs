@@ -7,6 +7,7 @@ use crate::map_load::LoadError;
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::{BarrelRecord, Level};
 use crate::projectile::{PointShape, create_point, put};
+use crate::site::Site;
 use alloc::string::String;
 use alloc::vec::Vec;
 use pb2_js_number::js_sqrt;
@@ -28,9 +29,13 @@ pub(crate) fn make_barrel_clip(
 ) -> Result<Vec<(f64, f64)>, LoadError> {
     let mut offsets = Vec::new();
     for _ in 0..GLASS_PIECES {
-        let horizontal_draw = state.random().ok_or(LoadError::Unrepresentable(1823))?;
+        let horizontal_draw = state
+            .random()
+            .ok_or(LoadError::Unrepresentable(Site::MakeBarrelClip1))?;
         let horizontal = -9.25 + horizontal_draw * (17.7 - 2.0 * 2.0) + 2.0;
-        let vertical_draw = state.random().ok_or(LoadError::Unrepresentable(1824))?;
+        let vertical_draw = state
+            .random()
+            .ok_or(LoadError::Unrepresentable(Site::MakeBarrelClip2))?;
         let vertical = -6.2 + vertical_draw * (14.2 - 2.5 * 2.0) + 2.5;
         offsets.push((horizontal, vertical));
     }
@@ -83,7 +88,7 @@ pub(crate) fn create_barrel(
     glass: &[(f64, f64)],
 ) -> Result<(), LoadError> {
     let [horizontal, vertical, tox, toy] = place;
-    let at = slot(state.barrelstotal).ok_or(LoadError::Unrepresentable(15129))?;
+    let at = slot(state.barrelstotal).ok_or(LoadError::Unrepresentable(Site::CreateBarrel1))?;
     let owner = state.owner_base_barrels + state.barrelstotal;
     let shape = PointShape {
         speed_horizontal: tox,
@@ -95,7 +100,7 @@ pub(crate) fn create_barrel(
     };
     let point = |state: &mut State, world: &mut World, horizontal: f64, vertical: f64| {
         create_point(state, world, horizontal, vertical, shape)
-            .ok_or(LoadError::Unrepresentable(15138))
+            .ok_or(LoadError::Unrepresentable(Site::CreateBarrel2))
     };
     let left_top = point(state, world, horizontal - 5.0, vertical - 13.0)?;
     let right_top = point(state, world, horizontal + 5.0, vertical - 13.0)?;
@@ -113,7 +118,7 @@ pub(crate) fn create_barrel(
                 stiffness: -1.0,
             },
         )
-        .ok_or(LoadError::Unrepresentable(15143))
+        .ok_or(LoadError::Unrepresentable(Site::CreateBarrel3))
     };
     let ch_top = link(state, world, left_top, right_top, 10.0)?;
     let ch_left = link(state, world, left_top, left_bottom, 26.0)?;
@@ -164,9 +169,9 @@ pub(crate) fn create_barrel(
         frame: 2.0,
     };
     put(&mut world.barrels, at, Barrel::default(), barrel)
-        .ok_or(LoadError::Unrepresentable(15129))?;
+        .ok_or(LoadError::Unrepresentable(Site::CreateBarrel1))?;
     put(&mut level.barrels, at, BarrelRecord::default(), record)
-        .ok_or(LoadError::Unrepresentable(15129))?;
+        .ok_or(LoadError::Unrepresentable(Site::CreateBarrel1))?;
     state.barrelstotal += 1.0;
     Ok(())
 }

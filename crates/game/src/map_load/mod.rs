@@ -54,6 +54,7 @@ use crate::contact::State;
 use crate::map_load::events::MapEvent;
 use crate::map_load::level::Level;
 use crate::map_xml::XmlError;
+use crate::site::Site;
 use alloc::vec::Vec;
 
 /// A statement of `LoadMap`'s `try` block at which [`load_map_to`]
@@ -91,21 +92,21 @@ pub enum Checkpoint {
 /// Why [`load_map`] stopped.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadError {
-    /// The original throws at this line; its `catch` reports the error and
-    /// returns `false`.
-    Thrown(u32),
+    /// The original throws at this place; its `catch` reports the error
+    /// and returns `false`.
+    Thrown(Site),
     /// The reader of the map text failed.
     Xml(XmlError),
-    /// The original reaches this line, which is not translated yet.
-    Untranslated(u32),
+    /// The original reaches this place, which is not translated yet.
+    Untranslated(Site),
     /// A trigger that runs at the start reached an action the trigger
-    /// runner does not translate: the action's case label and its line
-    /// of the original.
-    Trigger(Option<u32>, u32),
-    /// The original writes a value at this line that this crate's types
+    /// runner does not translate: the action's case label and its place
+    /// in the original.
+    Trigger(Option<u32>, Site),
+    /// The original writes a value at this place that this crate's types
     /// cannot hold, such as an array element at an index that is not an
     /// integer.
-    Unrepresentable(u32),
+    Unrepresentable(Site),
 }
 
 impl From<XmlError> for LoadError {

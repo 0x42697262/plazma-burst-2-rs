@@ -18,6 +18,7 @@ use crate::map_load::level::Level;
 use crate::map_load::prologue::check_deadline;
 use crate::map_load::stop_address;
 use crate::projectile::put;
+use crate::site::Site;
 use alloc::string::String;
 use alloc::vec::Vec;
 
@@ -186,7 +187,7 @@ pub enum LightEvent {
     /// characters.
     LoadFailed {
         /// The line that threw.
-        line: u32,
+        line: Site,
         /// `root.packed_text.length`, in UTF-16 code units.
         map_length: usize,
         /// The stop address `stop_address` as text, which the `catch`
@@ -319,10 +320,11 @@ fn add_ambient_lamps(
                     let is_free = state
                         .spatial
                         .trace_point_only_boxes(horizontal, vertical, &mut tracep)
-                        .ok_or(LoadError::Unrepresentable(13858))?;
+                        .ok_or(LoadError::Unrepresentable(Site::AddAmbientLamps1))?;
                     state.tracep = tracep;
                     if is_free {
-                        let at = slot(state.lampstotal).ok_or(LoadError::Unrepresentable(13860))?;
+                        let at = slot(state.lampstotal)
+                            .ok_or(LoadError::Unrepresentable(Site::AddAmbientLamps2))?;
                         store(&mut state.lamps_x, at, horizontal)?;
                         store(&mut state.lamps_y, at, vertical)?;
                         store(&mut level.lamps_power, at, AMBIENT_POWER * ambient)?;
@@ -340,7 +342,7 @@ fn add_ambient_lamps(
 
 /// `list[index]=value`, growing the list with holes as an array does.
 fn store(list: &mut Vec<f64>, index: usize, value: f64) -> Result<(), LoadError> {
-    put(list, index, f64::NAN, value).ok_or(LoadError::Unrepresentable(13860))
+    put(list, index, f64::NAN, value).ok_or(LoadError::Unrepresentable(Site::AddAmbientLamps2))
 }
 
 /// Whether the point is within `falloff` of a background, edges
@@ -374,7 +376,7 @@ pub(crate) fn trace_bg_falloff(
 }
 
 /// The test of `bg_cast[i3]`, which throws once `bg_cast` is `null`.
-const BG_CAST_LINE: u32 = 13923;
+const BG_CAST_LINE: Site = Site::BgCast;
 
 /// The light map's matrix and bitmap, the shadows of the backgrounds that
 /// cast them (with `i3` as the loop variable), `bg_cast` released, and the

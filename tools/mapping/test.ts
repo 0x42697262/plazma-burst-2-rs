@@ -5,6 +5,7 @@ import { lineRanges, parseFlash, parseOriginal, splitCitations } from "#mapping/
 import { isObfuscated, rewriteLines, rewriteText, units, wrap, type ProseContext } from "#mapping/prose";
 import { emptyTable, flashAliases, harnessNames, itemNames, offer, proseAliases, stringNames, stringValue, uniqueNames } from "#mapping/names";
 import { canonicalLines, incompleteLines, rangesText } from "#mapping/mapping";
+import { addSite, referencedSites, siteProblems, type SitesTable } from "#mapping/sites";
 
 const NAMES = new Map([
   ["$0Мpеol", "player_logic"],
@@ -316,4 +317,32 @@ test("a new build pairs functions by name, then by signature, and tells what cha
   strictEqual(identifiers.get("$renamed"), "$other");
   strictEqual(identifiers.get("$q"), "$q2");
   strictEqual(identifiers.get("$x"), "$x");
+});
+
+const TABLE: SitesTable = {
+  schema_version: 1,
+  build: "v0",
+  note: "",
+  sites: { ThirdPass1: { script: "game", line: 12694, rust: "crates/game/src/map_load/third_pass.rs", description: "" } },
+  cases: { "50": 1413 },
+};
+
+test("a Rust file names its sites by Site::<Name>", () => {
+  deepStrictEqual([...referencedSites("Err(LoadError::Thrown(Site::ThirdPass1)); crate::site::Site::Case50")], ["ThirdPass1"]);
+});
+
+test("the sites table and the Rust sources name the same sites", () => {
+  const scripts = { game: "frame2.js", triggers: "actions.js" };
+  deepStrictEqual(siteProblems(TABLE, new Map([["a.rs", "Site::ThirdPass1 Site::Case50"]]), scripts), []);
+  strictEqual(siteProblems(TABLE, new Map([["a.rs", "Site::Case50"]]), scripts).length, 1);
+  strictEqual(siteProblems(TABLE, new Map([["a.rs", "Site::ThirdPass1 Site::Missing"]]), scripts).length, 1);
+  strictEqual(siteProblems(TABLE, new Map([["a.rs", "Site::ThirdPass1"]]), { triggers: "actions.js" }).length, 1);
+});
+
+test("a site is added by name, place and Rust file", () => {
+  const added = addSite(TABLE, "Read1", "triggers:2571", "crates/game/src/trigger/target.rs", "A read.");
+  deepStrictEqual(added.sites.Read1, { script: "triggers", line: 2571, rust: "crates/game/src/trigger/target.rs", description: "A read." });
+  throws(() => addSite(TABLE, "ThirdPass1", "game:1", "a.rs", ""));
+  throws(() => addSite(TABLE, "Case50", "game:1", "a.rs", ""));
+  throws(() => addSite(TABLE, "bad", "game:1", "a.rs", ""));
 });

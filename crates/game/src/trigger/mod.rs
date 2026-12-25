@@ -20,6 +20,7 @@ use crate::contact::{Event, Events, State};
 use crate::main_timeline::FrameLabel;
 use crate::map_load::level::Level;
 use crate::region::UseTarget;
+use crate::site::Site;
 use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::Side;
 use alloc::string::String;
@@ -28,7 +29,6 @@ use alloc::vec::Vec;
 pub mod events;
 pub mod filters;
 
-mod case_lines;
 mod character_hits;
 mod character_looks;
 mod characters;
@@ -123,13 +123,13 @@ pub(crate) struct Action {
 /// Where an action ends before its last statement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Stop {
-    /// The original throws at this line of the trigger runner, and the
+    /// The original throws at this place of the trigger runner, and the
     /// runner's `catch` takes it.
-    Thrown(u32),
-    /// The translation ends at this line of the trigger runner: the case, or
-    /// a callee that returned `None` there, is not translated or
+    Thrown(Site),
+    /// The translation ends at this place of the trigger runner: the case,
+    /// or a callee that returned `None` there, is not translated or
     /// throws where no `catch` of the runner can be followed.
-    Untranslated(u32),
+    Untranslated(Site),
 }
 
 /// The deepest the stack grows before an action throws.
@@ -225,7 +225,7 @@ pub fn exec_trigger(game: &mut Game, target: &UseTarget) -> Option<bool> {
 
 /// `action_times ? performance.now() : 0`. A read the caller supplied
 /// no value for stops at `line`.
-fn profile_clock(state: &mut State, line: u32) -> Result<f64, Stop> {
+fn profile_clock(state: &mut State, line: Site) -> Result<f64, Stop> {
     if state.action_times.0.is_some() {
         state.performance_now().ok_or(Stop::Untranslated(line))
     } else {
@@ -240,11 +240,13 @@ fn add_action_time(times: &mut ActionTimes, kind: f64, took: f64) -> Result<(), 
     let Some(list) = times.0.as_mut() else {
         return Ok(());
     };
-    let index = crate::atom::slot(kind).ok_or(Stop::Untranslated(6467))?;
+    let index = crate::atom::slot(kind).ok_or(Stop::Untranslated(Site::AddActionTime))?;
     if list.len() <= index {
         list.resize(index + 1, crate::script_value::ScriptValue::Undefined);
     }
-    let kept = list.get_mut(index).ok_or(Stop::Untranslated(6467))?;
+    let kept = list
+        .get_mut(index)
+        .ok_or(Stop::Untranslated(Site::AddActionTime))?;
     let before = if kept.is_truthy() {
         kept.to_number()
     } else {
@@ -254,10 +256,10 @@ fn add_action_time(times: &mut ActionTimes, kind: f64, took: f64) -> Result<(), 
     Ok(())
 }
 
-/// The action type and line of the [`TriggerEvent::Stopped`] event among
+/// The action type and place of the [`TriggerEvent::Stopped`] event among
 /// `events`: where a run of [`exec_trigger`] that returned `None` stopped.
 #[must_use]
-pub fn stop_of(events: &Events) -> Option<(Option<u32>, u32)> {
+pub fn stop_of(events: &Events) -> Option<(Option<u32>, Site)> {
     events.0.iter().rev().find_map(|event| match event {
         Event::Trigger(TriggerEvent::Stopped(kind, line)) => Some((*kind, *line)),
         _ => None,
@@ -277,7 +279,7 @@ fn action_kind(level: &Level, runner: &Runner) -> Option<f64> {
 /// error with the trigger's `uid` and the action's number, then drop the
 /// top of the stack. `None` where `triggers[a]` does not exist, so that
 /// reading its `uid` throws out of the runner.
-fn catch(game: &mut Game, runner: &mut Runner, line: u32) -> Option<()> {
+fn catch(game: &mut Game, runner: &mut Runner, line: Site) -> Option<()> {
     crate::thrown::catch(game.state);
     let at = runner.trigger.slot()?;
     game.world.triggers.get(at)?.as_ref()?;
@@ -299,10 +301,18 @@ fn catch(game: &mut Game, runner: &mut Runner, line: u32) -> Option<()> {
 /// action, or ends.
 fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
     if runner.stack.len() > STACK_LIMIT {
-        return Err(Stop::Thrown(86));
+        return Err(Stop::Thrown(Site::Step1));
     }
-    let top = runner.stack.len().checked_sub(1).ok_or(Stop::Thrown(89))?;
-    let entry = runner.stack.get(top).ok_or(Stop::Thrown(89))?.clone();
+    let top = runner
+        .stack
+        .len()
+        .checked_sub(1)
+        .ok_or(Stop::Thrown(Site::Step2))?;
+    let entry = runner
+        .stack
+        .get(top)
+        .ok_or(Stop::Thrown(Site::Step2))?
+        .clone();
     runner.trigger = entry.trigger;
     runner.position = entry.position;
     let found = runner
@@ -317,7 +327,7 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
         runner.stack.pop();
         return Ok(());
     };
-    let at = runner.trigger.slot().ok_or(Stop::Thrown(107))?;
+    let at = runner.trigger.slot().ok_or(Stop::Thrown(Site::Step3))?;
     if runner.position == 0.0 {
         if game.state.debug_mode {
             game.events.push(Event::Trigger(TriggerEvent::DebugCall(
@@ -334,22 +344,22 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
         .level
         .triggers
         .get(at)
-        .ok_or(Stop::Thrown(124))?
+        .ok_or(Stop::Thrown(Site::Step4))?
         .actions_total;
     if runner.position < actions_total {
         let action = Action {
             trigger: at,
-            position: crate::atom::slot(runner.position).ok_or(Stop::Thrown(126))?,
+            position: crate::atom::slot(runner.position).ok_or(Stop::Thrown(Site::Step5))?,
         };
         let targets = (
-            target::read(game.level, action, Side::First, 126)?,
-            target::read(game.level, action, Side::Second, 127)?,
+            target::read(game.level, action, Side::First, Site::Step5)?,
+            target::read(game.level, action, Side::Second, Site::Step6)?,
         );
         let kind = game
             .level
             .triggers
             .get(at)
-            .ok_or(Stop::Thrown(135))?
+            .ok_or(Stop::Thrown(Site::Step7))?
             .actions_type
             .get(action.position)
             .copied()
@@ -362,19 +372,22 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
                 targets.1.to_text().unwrap_or_default(),
             )));
         }
-        let started = profile_clock(game.state, 133)?;
+        let started = profile_clock(game.state, Site::Step8)?;
         run_action(game, runner, action, kind, &targets)?;
-        let entry = runner.stack.get_mut(top).ok_or(Stop::Thrown(6459))?;
+        let entry = runner.stack.get_mut(top).ok_or(Stop::Thrown(Site::Step9))?;
         entry.trigger = runner.trigger.clone();
         entry.position = runner.position;
         if game.state.action_times.0.is_some() {
-            let ended = profile_clock(game.state, 6464)?;
+            let ended = profile_clock(game.state, Site::Step10)?;
             if ended > started {
                 add_action_time(&mut game.state.action_times, kind, ended - started)?;
             }
         }
         runner.position += 1.0;
-        let entry = runner.stack.get_mut(top).ok_or(Stop::Thrown(6473))?;
+        let entry = runner
+            .stack
+            .get_mut(top)
+            .ok_or(Stop::Thrown(Site::Step11))?;
         entry.position = runner.position;
     } else {
         let switches = game
@@ -382,7 +395,7 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
             .triggers
             .get_mut(at)
             .and_then(Option::as_mut)
-            .ok_or(Stop::Thrown(6477))?;
+            .ok_or(Stop::Thrown(Site::Step12))?;
         if switches.maxcalls != UNLIMITED_CALLS {
             switches.maxcalls -= 1.0;
         }
@@ -854,8 +867,8 @@ const LAST_CASE: u32 = 559;
 /// A case not translated stops at its first line; a label no case has
 /// runs the `default`.
 fn untranslated(game: &mut Game, case: u32, kind: f64) -> Result<(), Stop> {
-    if let Some(line) = case_first_line(case) {
-        return Err(Stop::Untranslated(line));
+    if let Some(site) = case_first_line(case) {
+        return Err(Stop::Untranslated(site));
     }
     unknown(game, kind);
     Ok(())
@@ -882,7 +895,7 @@ fn unknown(game: &mut Game, kind: f64) {
 /// [`Stop::Untranslated`] at `line` in a match with details, whose
 /// `force_player_health` the state does not hold.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
-pub(crate) fn may_set_health(state: &State, line: u32) -> Result<bool, Stop> {
+pub(crate) fn may_set_health(state: &State, line: Site) -> Result<bool, Stop> {
     if state.mp_mode {
         if state.match_details_present {
             return Err(Stop::Untranslated(line));

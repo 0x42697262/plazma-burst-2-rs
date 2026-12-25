@@ -10,6 +10,7 @@
 
 use pb2_game::badge::award_level_badge;
 use pb2_game::contact::{Event, Events, State};
+use pb2_game::site::Site;
 use pb2_game::thrown::Exception;
 
 /// A single-player level of a forced custom map with badges on, sound on
@@ -56,8 +57,7 @@ fn a_stranded_channel_throws_after_the_badge_is_reached() {
     assert_eq!(
         state.exception,
         Some(Exception {
-            script: "game",
-            line: 3735,
+            site: Site::FullVolume
         })
     );
     assert_eq!(state.badges.badge_reached.get(24), Some(&true));

@@ -8,6 +8,7 @@ use crate::map_load::events::MapEvent;
 use crate::map_load::level::{ClipRef, Level};
 use crate::map_load::stop_address;
 use crate::map_load::vehicle::{HAND_HOLDER, create_vehicle};
+use crate::site::Site;
 use crate::trace_no_doors::trace_line_no_doors;
 use alloc::vec::Vec;
 use pb2_js_number::{js_ceil, js_floor, parse_float_of_number};
@@ -47,14 +48,14 @@ pub(crate) fn add_near_box_bsp(state: &mut State, index: f64) -> Result<(), Load
         if width < 0.0 {
             core::mem::swap(&mut first_column, &mut last_column);
         } else {
-            return Err(LoadError::Thrown(10326));
+            return Err(LoadError::Thrown(Site::AddNearBoxBsp1));
         }
     }
     if first_row > last_row {
         if height < 0.0 {
             core::mem::swap(&mut first_row, &mut last_row);
         } else {
-            return Err(LoadError::Thrown(10336));
+            return Err(LoadError::Thrown(Site::AddNearBoxBsp2));
         }
     }
     let mut column = first_column;
@@ -64,8 +65,8 @@ pub(crate) fn add_near_box_bsp(state: &mut State, index: f64) -> Result<(), Load
             let cell = slot(column)
                 .and_then(|at| spatial.near_box_bsp.get_mut(at))
                 .and_then(|cells| slot(row).and_then(|at| cells.get_mut(at)))
-                .ok_or(LoadError::Thrown(10342))?;
-            let pushed = slot(index).ok_or(LoadError::Unrepresentable(10342))?;
+                .ok_or(LoadError::Thrown(Site::AddNearBoxBsp3))?;
+            let pushed = slot(index).ok_or(LoadError::Unrepresentable(Site::AddNearBoxBsp3))?;
             cell.push(pushed);
             row += 1.0;
         }
@@ -84,7 +85,7 @@ fn clear(state: &mut State, segment: [f64; 4]) -> Result<bool, LoadError> {
         to_horizontal,
         to_vertical,
     )
-    .ok_or(LoadError::Unrepresentable(19158))
+    .ok_or(LoadError::Unrepresentable(Site::Clear))
 }
 
 /// Make a hand holder clip at a position, as `mc`.
@@ -96,7 +97,7 @@ fn hand_holder(
     side: f64,
     events: &mut Vec<MapEvent>,
 ) -> Result<usize, LoadError> {
-    let at = slot(state.vehiclestotal).ok_or(LoadError::Unrepresentable(15161))?;
+    let at = slot(state.vehiclestotal).ok_or(LoadError::Unrepresentable(Site::HandHolder))?;
     state.mc = ClipRef::Vehicle(at);
     events.push(MapEvent::ClipMade(ClipRef::Vehicle(at)));
     create_vehicle(state, world, level, place, HAND_HOLDER, side, events)?;
@@ -163,7 +164,7 @@ pub(crate) fn place_door_ledges(
         let door = slot(index)
             .and_then(|at| level.doors.get(at))
             .cloned()
-            .ok_or(LoadError::Thrown(11553))?;
+            .ok_or(LoadError::Thrown(Site::PlaceDoorLedges))?;
         if door.vis {
             let left = hand_holder(
                 state,

@@ -14,10 +14,11 @@
 //! stub `AssembleGunMovieClip` installs when a class's sprite sheet is
 //! missing is not translated.
 use crate::map_load::LoadError;
+use crate::site::Site;
 
 /// The line where `make_gun_by_class` calls the class's `onmade`
 /// script, at which a class whose script is not translated stops.
-pub(crate) const ONMADE_LINE: u32 = 9039;
+pub(crate) const ONMADE_LINE: Site = Site::Onmade;
 
 /// The pickup counter a class test adds one to after making its clip.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

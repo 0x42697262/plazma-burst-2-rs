@@ -8,23 +8,20 @@
 //! takes it ([`catch`]) and runs its handler. A `None` with no exception
 //! recorded stays a stop.
 use crate::contact::State;
+use crate::site::Site;
 
-/// The script of the game loop and the functions it calls.
-pub(crate) const FRAME_SCRIPT: &str = "game";
-
-/// Where the original threw: the script and the line of the statement.
+/// Where the original threw: the place of the statement, whose script and
+/// line the mapping gives ([`Site::script`], [`Site::line`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Exception {
-    /// The script, by the stable name the mapping's `scripts.json` gives it.
-    pub script: &'static str,
-    /// The line.
-    pub line: u32,
+    /// The place.
+    pub site: Site,
 }
 
-/// Record that the original throws at `line` of `script` and return
-/// `None`, which the callers carry up to the `catch`.
-pub(crate) fn throw<Value>(state: &mut State, script: &'static str, line: u32) -> Option<Value> {
-    state.exception = Some(Exception { script, line });
+/// Record that the original throws at `site` and return `None`, which the
+/// callers carry up to the `catch`.
+pub(crate) fn throw<Value>(state: &mut State, site: Site) -> Option<Value> {
+    state.exception = Some(Exception { site });
     None
 }
 

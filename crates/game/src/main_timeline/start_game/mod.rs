@@ -11,6 +11,7 @@ use crate::main_timeline::events::ScreenEvent;
 use crate::main_timeline::{FrameLabel, go_to_and_stop};
 use crate::map_load::level::Level;
 use crate::map_load::{LoadError, LoadInput, load_map};
+use crate::site::Site;
 use alloc::vec::Vec;
 
 pub mod finish;
@@ -20,14 +21,13 @@ pub mod screen;
 /// Why [`start_game`] stopped before the level's end.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StartError {
-    /// The original reaches this line of this script, which is not
-    /// translated yet.
-    Untranslated(&'static str, u32),
-    /// The original throws at this line of this script.
-    Thrown(&'static str, u32),
-    /// The original writes a value at this line that this crate's types
+    /// The original reaches this place, which is not translated yet.
+    Untranslated(Site),
+    /// The original throws at this place.
+    Thrown(Site),
+    /// The original writes a value at this place that this crate's types
     /// cannot hold.
-    Unrepresentable(&'static str, u32),
+    Unrepresentable(Site),
     /// `LoadMap` stopped.
     Load(LoadError),
 }

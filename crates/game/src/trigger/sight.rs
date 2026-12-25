@@ -1,5 +1,6 @@
 //! The action that skips the rest of a trigger by whether two regions'
 //! middles see each other.
+use crate::site::Site;
 use crate::trace::{ThinRectangles, trace_line_f_nopushers, trace_point_no_ragdolls};
 use crate::trigger::characters::region;
 use crate::trigger::target::{Side, TargetValue, parse_integer};
@@ -11,7 +12,7 @@ const BLIND_CASE: f64 = 95.0;
 
 /// The middle `x+w/2`, `y+h/2` of region `value`, which throws at `line`
 /// where it does not exist.
-fn middle(game: &Game, value: &TargetValue, line: u32) -> Result<(f64, f64), Stop> {
+fn middle(game: &Game, value: &TargetValue, line: Site) -> Result<(f64, f64), Stop> {
     let place = region(game, value, line)?;
     Ok((
         place.position_horizontal + place.width / 2.0,
@@ -42,28 +43,29 @@ pub(crate) fn skip_by_sight(
     } else {
         skips_when = true;
     }
-    let first = parse_integer(game.level, action, Side::First, 2224)?;
-    let second = parse_integer(game.level, action, Side::Second, 2225)?;
-    let from = middle(game, &first, 2227)?;
-    let to = middle(game, &second, 2229)?;
+    let first = parse_integer(game.level, action, Side::First, Site::SkipBySight1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::SkipBySight2)?;
+    let from = middle(game, &first, Site::SkipBySight3)?;
+    let to = middle(game, &second, Site::SkipBySight4)?;
     let mut sees =
         trace_line_f_nopushers(game.state, from.0, from.1, to.0, to.1, ThinRectangles::Test)
-            .ok_or(Stop::Untranslated(2227))?;
+            .ok_or(Stop::Untranslated(Site::SkipBySight3))?;
     if sees {
-        let from = middle(game, &first, 2234)?;
-        sees =
-            trace_point_no_ragdolls(game.state, from.0, from.1).ok_or(Stop::Untranslated(2234))?;
+        let from = middle(game, &first, Site::SkipBySight5)?;
+        sees = trace_point_no_ragdolls(game.state, from.0, from.1)
+            .ok_or(Stop::Untranslated(Site::SkipBySight5))?;
     }
     if sees {
-        let to = middle(game, &second, 2240)?;
-        sees = trace_point_no_ragdolls(game.state, to.0, to.1).ok_or(Stop::Untranslated(2240))?;
+        let to = middle(game, &second, Site::SkipBySight6)?;
+        sees = trace_point_no_ragdolls(game.state, to.0, to.1)
+            .ok_or(Stop::Untranslated(Site::SkipBySight6))?;
     }
     if sees == skips_when {
         runner.position = game
             .level
             .triggers
             .get(action.trigger)
-            .ok_or(Stop::Thrown(2245))?
+            .ok_or(Stop::Thrown(Site::SkipBySight7))?
             .actions_total;
     }
     Ok(())

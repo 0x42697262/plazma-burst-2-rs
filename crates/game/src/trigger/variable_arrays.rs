@@ -7,6 +7,7 @@
 use crate::level_variables::{ScriptArray, VariableValue, replace_with_variables, write_variable};
 use crate::script_text::utf16_length;
 use crate::script_value::string_to_number;
+use crate::site::Site;
 use crate::trigger::target::{Side, TargetValue, read};
 use crate::trigger::variables::{name_of, variable};
 use crate::trigger::{Action, Game, Stop};
@@ -27,7 +28,7 @@ enum Search<'value> {
 impl Search<'_> {
     /// `String(value)`, which `String.prototype.indexOf` searches for. A
     /// method, whose source text is not kept, stops at `line`.
-    fn to_text(self, arrays: &[ScriptArray], line: u32) -> Result<String, Stop> {
+    fn to_text(self, arrays: &[ScriptArray], line: Site) -> Result<String, Stop> {
         match self {
             Self::Target(target) => target.to_text().ok_or(Stop::Untranslated(line)),
             Self::Variable(value) => Ok(value.to_text(arrays)),
@@ -55,7 +56,7 @@ fn holds(
     value: &VariableValue,
     search: Search<'_>,
     arrays: &[ScriptArray],
-    line: u32,
+    line: Site,
 ) -> Result<bool, Stop> {
     match value {
         VariableValue::Undefined | VariableValue::Number(_) => Err(Stop::Thrown(line)),
@@ -76,7 +77,7 @@ const FOUND: (f64, f64) = (1.0, 0.0);
 
 /// `if(holds) level_variables[key]=1; else level_variables[key]=0;` at
 /// `lines`: the store of each branch is a store site of its own.
-fn store_found(game: &mut Game, key: String, is_found: bool, lines: (u32, u32)) {
+fn store_found(game: &mut Game, key: String, is_found: bool, lines: (Site, Site)) {
     if is_found {
         write_variable(game.state, lines.0, key, VariableValue::Number(FOUND.0));
     } else {
@@ -88,17 +89,17 @@ fn store_found(game: &mut Game, key: String, is_found: bool, lines: (u32, u32)) 
 /// an element that is B, else 0. `key` and `array_name` are `var`
 /// locals of the runner.
 pub(crate) fn find_target(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 2571)?;
-    let second = read(game.level, action, Side::Second, 2572)?;
-    let key = name_of(&first, 2573)?;
-    let current = variable(game, &key, 2573)?;
+    let first = read(game.level, action, Side::First, Site::FindTarget1)?;
+    let second = read(game.level, action, Side::Second, Site::FindTarget2)?;
+    let key = name_of(&first, Site::FindTarget3)?;
+    let current = variable(game, &key, Site::FindTarget3)?;
     let is_found = holds(
         &current,
         Search::Target(&second),
         &game.state.level_variables.arrays,
-        2573,
+        Site::FindTarget3,
     )?;
-    store_found(game, key, is_found, (2574, 2576));
+    store_found(game, key, is_found, (Site::FindTarget4, Site::FindTarget5));
     Ok(())
 }
 
@@ -107,22 +108,27 @@ pub(crate) fn find_target(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// throws before B is read, a number after. `key` and `array_key` are
 /// `var` locals of the runner.
 pub(crate) fn find_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 2579)?;
-    let second = read(game.level, action, Side::Second, 2580)?;
-    let key = name_of(&first, 2581)?;
-    let current = variable(game, &key, 2581)?;
+    let first = read(game.level, action, Side::First, Site::FindVariable1)?;
+    let second = read(game.level, action, Side::Second, Site::FindVariable2)?;
+    let key = name_of(&first, Site::FindVariable3)?;
+    let current = variable(game, &key, Site::FindVariable3)?;
     if current == VariableValue::Undefined {
-        return Err(Stop::Thrown(2581));
+        return Err(Stop::Thrown(Site::FindVariable3));
     }
-    let searched_name = name_of(&second, 2581)?;
-    let searched = variable(game, &searched_name, 2581)?;
+    let searched_name = name_of(&second, Site::FindVariable3)?;
+    let searched = variable(game, &searched_name, Site::FindVariable3)?;
     let is_found = holds(
         &current,
         Search::Variable(&searched),
         &game.state.level_variables.arrays,
-        2581,
+        Site::FindVariable3,
     )?;
-    store_found(game, key, is_found, (2582, 2584));
+    store_found(
+        game,
+        key,
+        is_found,
+        (Site::FindVariable4, Site::FindVariable5),
+    );
     Ok(())
 }
 
@@ -131,31 +137,33 @@ pub(crate) fn find_variable(game: &mut Game, action: Action) -> Result<(), Stop>
 /// number; `undefined` has no length and throws. `key` and `array_key`
 /// are `var` locals of the runner.
 pub(crate) fn set_length(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 2587)?;
-    let second = read(game.level, action, Side::Second, 2588)?;
-    let key = name_of(&first, 2590)?;
-    let measured_name = name_of(&second, 2590)?;
-    let measured = variable(game, &measured_name, 2590)?;
+    let first = read(game.level, action, Side::First, Site::SetLength1)?;
+    let second = read(game.level, action, Side::Second, Site::SetLength2)?;
+    let key = name_of(&first, Site::SetLength3)?;
+    let measured_name = name_of(&second, Site::SetLength3)?;
+    let measured = variable(game, &measured_name, Site::SetLength3)?;
     let length = match &measured {
-        VariableValue::Undefined => return Err(Stop::Thrown(2590)),
+        VariableValue::Undefined => return Err(Stop::Thrown(Site::SetLength3)),
         VariableValue::Number(_) => VariableValue::Undefined,
-        VariableValue::Text(text) => VariableValue::Number(count(utf16_length(text), 2590)?),
+        VariableValue::Text(text) => {
+            VariableValue::Number(count(utf16_length(text), Site::SetLength3)?)
+        }
         VariableValue::Array(id) => {
             let array = game
                 .state
                 .level_variables
                 .arrays
                 .get(id.0)
-                .ok_or(Stop::Untranslated(2590))?;
-            VariableValue::Number(count(array.elements.len(), 2590)?)
+                .ok_or(Stop::Untranslated(Site::SetLength3))?;
+            VariableValue::Number(count(array.elements.len(), Site::SetLength3)?)
         }
     };
-    write_variable(game.state, 2590, key, length);
+    write_variable(game.state, Site::SetLength3, key, length);
     Ok(())
 }
 
 /// A length as the number JavaScript gives it.
-fn count(length: usize, line: u32) -> Result<f64, Stop> {
+fn count(length: usize, line: Site) -> Result<f64, Stop> {
     u32::try_from(length)
         .map(f64::from)
         .map_err(|_| Stop::Untranslated(line))
@@ -173,7 +181,7 @@ fn count(length: usize, line: u32) -> Result<f64, Stop> {
 /// A character outside the Basic Multilingual Plane split into two lone
 /// surrogates cannot be held by a Rust [`String`] and becomes U+FFFD
 /// each, as in [`crate::level_variables::replace_with_variables`].
-fn split(text: &str, separator: &TargetValue, line: u32) -> Result<Vec<String>, Stop> {
+fn split(text: &str, separator: &TargetValue, line: Site) -> Result<Vec<String>, Stop> {
     let separator = match separator {
         TargetValue::Undefined => return Ok(Vec::from([String::from(text)])),
         TargetValue::Method => return Err(Stop::Untranslated(line)),
@@ -200,14 +208,19 @@ pub(crate) fn split_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
-    let name = name_of(&targets.0, 4374)?;
-    let current = variable(game, &name, 4374)?;
+    let name = name_of(&targets.0, Site::SplitVariable)?;
+    let current = variable(game, &name, Site::SplitVariable)?;
     let VariableValue::Text(text) = current else {
-        return Err(Stop::Thrown(4374));
+        return Err(Stop::Thrown(Site::SplitVariable));
     };
-    let parts = split(&text, &targets.1, 4374)?;
+    let parts = split(&text, &targets.1, Site::SplitVariable)?;
     let id = game.state.level_variables.new_array(parts);
-    write_variable(game.state, 4374, name, VariableValue::Array(id));
+    write_variable(
+        game.state,
+        Site::SplitVariable,
+        name,
+        VariableValue::Array(id),
+    );
     Ok(())
 }
 
@@ -220,13 +233,16 @@ pub(crate) fn take_element(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
-    let name = name_of(&targets.0, 4377)?;
-    let current = variable(game, &name, 4377)?;
-    let raw = targets.1.to_text().ok_or(Stop::Untranslated(4377))?;
+    let name = name_of(&targets.0, Site::TakeElement)?;
+    let current = variable(game, &name, Site::TakeElement)?;
+    let raw = targets
+        .1
+        .to_text()
+        .ok_or(Stop::Untranslated(Site::TakeElement))?;
     let replaced = replace_with_variables(&game.state.level_variables, &raw);
     let index = js_floor(string_to_number(&replaced));
     let element = match &current {
-        VariableValue::Undefined => return Err(Stop::Thrown(4377)),
+        VariableValue::Undefined => return Err(Stop::Thrown(Site::TakeElement)),
         VariableValue::Number(_) => VariableValue::Undefined,
         VariableValue::Text(text) => code_unit(text, index),
         VariableValue::Array(id) => game
@@ -239,7 +255,7 @@ pub(crate) fn take_element(
                 VariableValue::Text(found.clone())
             }),
     };
-    write_variable(game.state, 4377, name, element);
+    write_variable(game.state, Site::TakeElement, name, element);
     Ok(())
 }
 
@@ -261,22 +277,25 @@ fn code_unit(text: &str, index: f64) -> VariableValue {
 /// A's array. A text, a number or `undefined` has no `push` and throws.
 /// A and B are the values the runner read before the `switch`.
 pub(crate) fn push_text(game: &mut Game, targets: &(TargetValue, TargetValue)) -> Result<(), Stop> {
-    let name = name_of(&targets.0, 4402)?;
-    let current = variable(game, &name, 4402)?;
+    let name = name_of(&targets.0, Site::PushText)?;
+    let current = variable(game, &name, Site::PushText)?;
     if current == VariableValue::Undefined {
-        return Err(Stop::Thrown(4402));
+        return Err(Stop::Thrown(Site::PushText));
     }
-    let raw = targets.1.to_text().ok_or(Stop::Untranslated(4402))?;
+    let raw = targets
+        .1
+        .to_text()
+        .ok_or(Stop::Untranslated(Site::PushText))?;
     let replaced = replace_with_variables(&game.state.level_variables, &raw);
     let VariableValue::Array(id) = current else {
-        return Err(Stop::Thrown(4402));
+        return Err(Stop::Thrown(Site::PushText));
     };
     let array = game
         .state
         .level_variables
         .arrays
         .get_mut(id.0)
-        .ok_or(Stop::Untranslated(4402))?;
+        .ok_or(Stop::Untranslated(Site::PushText))?;
     array.elements.push(replaced);
     Ok(())
 }
@@ -287,9 +306,9 @@ pub(crate) fn make_array(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
-    let name = name_of(&targets.0, 4409)?;
+    let name = name_of(&targets.0, Site::MakeArray)?;
     let id = game.state.level_variables.new_array(Vec::new());
-    write_variable(game.state, 4409, name, VariableValue::Array(id));
+    write_variable(game.state, Site::MakeArray, name, VariableValue::Array(id));
     Ok(())
 }
 
@@ -306,9 +325,9 @@ pub(crate) fn slice_variable(
     let count = js_floor(targets.0.to_number());
     let is_from_start = count > 0.0;
     let line = if is_from_start {
-        4545
+        Site::SliceVariable1
     } else {
-        4547
+        Site::SliceVariable2
     };
     let name = name_of(&targets.1, line)?;
     let current = variable(game, &name, line)?;

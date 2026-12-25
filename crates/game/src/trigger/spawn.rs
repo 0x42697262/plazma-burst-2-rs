@@ -7,6 +7,7 @@ use crate::map_load::level::MapText;
 use crate::number_text::number_to_string;
 use crate::physics::dist2_d;
 use crate::script_text::parse_float;
+use crate::site::Site;
 use crate::trigger::target::{Side, parse_integer};
 use crate::trigger::{Action, Game, Stop};
 use alloc::vec::Vec;
@@ -66,15 +67,15 @@ fn parse_number(number: f64) -> f64 {
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn copy_character(game: &mut Game, action: Action, kind: f64) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 744)?;
-    let second = parse_integer(game.level, action, Side::Second, 745)?;
-    let source_at = first.slot().ok_or(Stop::Thrown(747))?;
+    let first = parse_integer(game.level, action, Side::First, Site::CopyCharacter1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::CopyCharacter2)?;
+    let source_at = first.slot().ok_or(Stop::Thrown(Site::CopyCharacter3))?;
     let source = game
         .world
         .mens
         .get(source_at)
         .cloned()
-        .ok_or(Stop::Thrown(747))?;
+        .ok_or(Stop::Thrown(Site::CopyCharacter3))?;
     if !source.io {
         return Ok(());
     }
@@ -83,7 +84,7 @@ pub(crate) fn copy_character(game: &mut Game, action: Action, kind: f64) -> Resu
         .characters
         .get(source_at)
         .cloned()
-        .ok_or(Stop::Untranslated(750))?;
+        .ok_or(Stop::Untranslated(Site::CopyCharacter4))?;
     game.events.push(Event::Trigger(
         crate::trigger::events::TriggerEvent::NewCharacterClip,
     ));
@@ -97,7 +98,7 @@ pub(crate) fn copy_character(game: &mut Game, action: Action, kind: f64) -> Resu
         game.state.i4 = -region_b;
     } else {
         ok = false;
-        let place = region_at(game, region_b, 767)?;
+        let place = region_at(game, region_b, Site::CopyCharacter5)?;
         horizontal = place.position_horizontal + place.width / 2.0;
         vertical = place.position_vertical + place.height / 2.0;
     }
@@ -112,20 +113,26 @@ pub(crate) fn copy_character(game: &mut Game, action: Action, kind: f64) -> Resu
             break;
         }
         ok = true;
-        let place = region_at(game, game.state.i4, 787)?;
-        let draw = game.state.random().ok_or(Stop::Untranslated(787))?;
+        let place = region_at(game, game.state.i4, Site::CopyCharacter6)?;
+        let draw = game
+            .state
+            .random()
+            .ok_or(Stop::Untranslated(Site::CopyCharacter6))?;
         horizontal = place.position_horizontal + draw * place.width;
-        let draw = game.state.random().ok_or(Stop::Untranslated(788))?;
+        let draw = game
+            .state
+            .random()
+            .ok_or(Stop::Untranslated(Site::CopyCharacter7))?;
         vertical = game.state.g_miny + (game.state.g_maxy - game.state.g_miny) * draw;
         if crate::trace::trace_point_no_ragdolls(game.state, horizontal, vertical)
-            .ok_or(Stop::Untranslated(792))?
+            .ok_or(Stop::Untranslated(Site::CopyCharacter8))?
         {
             if !crate::trace::trace_point_no_ragdolls(
                 game.state,
                 horizontal,
                 vertical + FLOOR_DEPTH,
             )
-            .ok_or(Stop::Untranslated(793))?
+            .ok_or(Stop::Untranslated(Site::CopyCharacter9))?
             {
                 ok = false;
             }
@@ -136,7 +143,7 @@ pub(crate) fn copy_character(game: &mut Game, action: Action, kind: f64) -> Resu
         let local = slot(game.state.mp_myid)
             .and_then(|at| game.world.mens.get(at))
             .cloned()
-            .ok_or(Stop::Thrown(808))?;
+            .ok_or(Stop::Thrown(Site::CopyCharacter10))?;
         if local.team != source.team {
             let distance = dist2_d(
                 horizontal,
@@ -167,7 +174,7 @@ pub(crate) fn copy_character(game: &mut Game, action: Action, kind: f64) -> Resu
 }
 
 /// `regions[index]`, copied.
-fn region_at(game: &Game, index: f64, line: u32) -> Result<crate::region::Region, Stop> {
+fn region_at(game: &Game, index: f64, line: Site) -> Result<crate::region::Region, Stop> {
     slot(index)
         .and_then(|at| game.world.regions.get(at))
         .cloned()
@@ -215,7 +222,7 @@ fn make_copy(
     source: &Player,
     source_record: &CharacterRecord,
 ) -> Result<(), Stop> {
-    let at = slot(game.state.playerstotal).ok_or(Stop::Untranslated(825))?;
+    let at = slot(game.state.playerstotal).ok_or(Stop::Untranslated(Site::MakeCopy1))?;
     let input = game.state.main_timeline.load_input.clone();
     let mut made = Vec::new();
     crate::map_load::create_player::create_player(
@@ -231,7 +238,7 @@ fn make_copy(
         &input,
         &mut made,
     )
-    .map_err(|_| Stop::Untranslated(825))?;
+    .map_err(|_| Stop::Untranslated(Site::MakeCopy1))?;
     game.events.push(Event::LoadMap(made));
     crate::character_scale::set_player_scale(
         game.state,
@@ -241,11 +248,15 @@ fn make_copy(
         at,
         source.scale,
     )
-    .ok_or(Stop::Untranslated(826))?;
+    .ok_or(Stop::Untranslated(Site::MakeCopy2))?;
     let local_team = slot(game.state.mp_myid)
         .and_then(|local| game.world.mens.get(local))
         .map(|local| local.team);
-    let copy = game.world.mens.get_mut(at).ok_or(Stop::Untranslated(828))?;
+    let copy = game
+        .world
+        .mens
+        .get_mut(at)
+        .ok_or(Stop::Untranslated(Site::MakeCopy3))?;
     copy.tox = 0.0;
     copy.toy = 0.0;
     copy.mobility = source.mobility;
@@ -266,25 +277,29 @@ fn make_copy(
         .level
         .characters
         .get_mut(at)
-        .ok_or(Stop::Untranslated(836))?;
+        .ok_or(Stop::Untranslated(Site::MakeCopy4))?;
     record.voice = source_record.voice;
     record.nickname.clone_from(&source_record.nickname);
     game.events.push(Event::Trigger(
         crate::trigger::events::TriggerEvent::CopyLabel(slot_number(at)?, source.idd),
     ));
-    let local_team = local_team.ok_or(Stop::Thrown(844))?;
+    let local_team = local_team.ok_or(Stop::Thrown(Site::MakeCopy5))?;
     if team != local_team {
         game.events.push(Event::GuiVisible(slot_number(at)?, false));
     }
     crate::spawn::update_team_color(game.state, game.world, game.events, slot_number(at)?)
-        .ok_or(Stop::Untranslated(847))?;
+        .ok_or(Stop::Untranslated(Site::MakeCopy6))?;
     let record = game
         .level
         .characters
         .get_mut(at)
-        .ok_or(Stop::Untranslated(849))?;
+        .ok_or(Stop::Untranslated(Site::MakeCopy7))?;
     record.palette.clone_from(&source_record.palette);
-    let copy = game.world.mens.get_mut(at).ok_or(Stop::Untranslated(851))?;
+    let copy = game
+        .world
+        .mens
+        .get_mut(at)
+        .ok_or(Stop::Untranslated(Site::MakeCopy8))?;
     copy.side = parse_number(source.side);
     copy.tarx = copy.position_horizontal + copy.side * TARGET_DISTANCE;
     copy.tary = copy.position_vertical;
@@ -311,10 +326,15 @@ fn make_copy(
         0.0,
         0.0,
     )
-    .ok_or(Stop::Untranslated(899))?;
+    .ok_or(Stop::Untranslated(Site::MakeCopy9))?;
     crate::spawn::spawn_player_immediately(game.state, game.world, game.events, slot_number(at)?)
-        .ok_or(Stop::Untranslated(901))?;
-    game.state.i7 = game.world.mens.get(at).ok_or(Stop::Untranslated(902))?.idd;
+        .ok_or(Stop::Untranslated(Site::MakeCopy10))?;
+    game.state.i7 = game
+        .world
+        .mens
+        .get(at)
+        .ok_or(Stop::Untranslated(Site::MakeCopy11))?
+        .idd;
     if source.curwea != -1.0 {
         copy_gun(game, source, at)?;
     }
@@ -323,7 +343,7 @@ fn make_copy(
 
 /// The number of an array slot.
 fn slot_number(at: usize) -> Result<f64, Stop> {
-    crate::atom::index_value(at).ok_or(Stop::Untranslated(825))
+    crate::atom::index_value(at).ok_or(Stop::Untranslated(Site::MakeCopy1))
 }
 
 /// The copy `mens[i7]` takes a gun of the class and model of the source's
@@ -334,22 +354,22 @@ fn copy_gun(game: &mut Game, source: &Player, copy_at: usize) -> Result<(), Stop
         .world
         .mens
         .get(copy_at)
-        .ok_or(Stop::Untranslated(905))?;
+        .ok_or(Stop::Untranslated(Site::CopyGun1))?;
     game.state.xx = copy.position_horizontal;
     game.state.yy = copy.position_vertical;
-    let gun_at = slot(source.curwea).ok_or(Stop::Thrown(907))?;
+    let gun_at = slot(source.curwea).ok_or(Stop::Thrown(Site::CopyGun2))?;
     let gun = game
         .world
         .guns
         .get(gun_at)
         .cloned()
-        .ok_or(Stop::Thrown(907))?;
+        .ok_or(Stop::Thrown(Site::CopyGun2))?;
     let record = game
         .level
         .guns
         .get(gun_at)
         .cloned()
-        .ok_or(Stop::Untranslated(919))?;
+        .ok_or(Stop::Untranslated(Site::CopyGun3))?;
     let params = crate::map_load::gun::GunParams {
         position_horizontal: gun.position_horizontal,
         position_vertical: gun.position_vertical,
@@ -371,27 +391,36 @@ fn copy_gun(game: &mut Game, source: &Player, copy_at: usize) -> Result<(), Stop
         &params,
         &mut made,
     )
-    .map_err(|_| Stop::Untranslated(919))?;
+    .map_err(|_| Stop::Untranslated(Site::CopyGun3))?;
     game.events.push(Event::LoadMap(made));
-    let new_gun = new_gun.ok_or(Stop::Thrown(923))?;
+    let new_gun = new_gun.ok_or(Stop::Thrown(Site::CopyGun4))?;
     let holder = game.state.i7;
-    let holder_at = slot(holder).ok_or(Stop::Thrown(923))?;
-    let idd = game.world.guns.get(new_gun).ok_or(Stop::Thrown(923))?.idd;
+    let holder_at = slot(holder).ok_or(Stop::Thrown(Site::CopyGun4))?;
+    let idd = game
+        .world
+        .guns
+        .get(new_gun)
+        .ok_or(Stop::Thrown(Site::CopyGun4))?
+        .idd;
     game.world
         .mens
         .get_mut(holder_at)
-        .ok_or(Stop::Thrown(923))?
+        .ok_or(Stop::Thrown(Site::CopyGun4))?
         .curwea = idd;
     crate::gun_pickup::set_picken_by(game.state, game.world, game.events, new_gun, holder)
-        .ok_or(Stop::Untranslated(924))?;
+        .ok_or(Stop::Untranslated(Site::CopyGun5))?;
     let holder = game
         .world
         .mens
         .get_mut(holder_at)
-        .ok_or(Stop::Thrown(925))?;
+        .ok_or(Stop::Thrown(Site::CopyGun6))?;
     holder.arm1_psi_visible = false;
     holder.arm2_psi_visible = false;
-    let made = game.world.guns.get_mut(new_gun).ok_or(Stop::Thrown(928))?;
+    let made = game
+        .world
+        .guns
+        .get_mut(new_gun)
+        .ok_or(Stop::Thrown(Site::CopyGun7))?;
     made.stat_bullets = gun.stat_bullets;
     made.recoil_multiplier = gun.recoil_multiplier;
     made.speed_multiplier = gun.speed_multiplier;

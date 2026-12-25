@@ -36,6 +36,7 @@ use crate::atom::World;
 use crate::contact::{Event, Events, Sound, State, VoiceList};
 use crate::explosion::dist3_dm;
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 
 /// The middle of the screen, horizontally.
 const SCREEN_MIDDLE: f64 = 400.0;
@@ -46,33 +47,27 @@ const EAR_OFFSET: f64 = 300.0;
 /// The height of the ears on the screen.
 const EAR_HEIGHT: f64 = 200.0;
 
-/// The script of `play_sound` and `play_sound_full`.
-const SOUND_SCRIPT: &str = "game";
-
-/// The script of the audio player.
-const AUDIO_SCRIPT: &str = "audio";
-
 /// `vol3d[last_channel].volume=vol.volume` of `play_sound`, which calls a
 /// stranded callback.
-const VOLUME_LINE: u32 = 3667;
+const VOLUME_LINE: Site = Site::Volume;
 
 /// `vol3d[last_channel].volume=vol.volume` of `play_sound_full`.
-const FULL_VOLUME_LINE: u32 = 3735;
+const FULL_VOLUME_LINE: Site = Site::FullVolume;
 
 /// `throw new Error('Sound … was not listed …')`: a sound the library lacks.
-const UNLISTED_LINE: u32 = 202;
+const UNLISTED_LINE: Site = Site::Unlisted;
 
 /// `sound_obj._play()`, which a key of `Object.prototype` does not have.
-const NO_SOUND_LINE: u32 = 217;
+const NO_SOUND_LINE: Site = Site::NoSound;
 
 /// `gainNode.gain.value=soundTransform.volume` of the update callback.
-const GAIN_LINE: u32 = 227;
+const GAIN_LINE: Site = Site::Gain;
 
 /// `this.leftGain.gain.value=value`.
-const LEFT_GAIN_LINE: u32 = 41;
+const LEFT_GAIN_LINE: Site = Site::LeftGain;
 
 /// `this.rightGain.gain.value=value`.
-const RIGHT_GAIN_LINE: u32 = 45;
+const RIGHT_GAIN_LINE: Site = Site::RightGain;
 
 /// Whether the sound library holds the sound a `play_sound` plays.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -125,7 +120,7 @@ pub fn place_sound(
     }
     if state.sound_mix.stranded_callback {
         events.push(Event::SoundOnStrandedChannel(horizontal, vertical));
-        return crate::thrown::throw(state, SOUND_SCRIPT, VOLUME_LINE);
+        return crate::thrown::throw(state, VOLUME_LINE);
     }
     match listing {
         Listing::Listed => {}
@@ -135,7 +130,7 @@ pub fn place_sound(
                 vertical,
                 SoundThrow::Unlisted,
             ));
-            return crate::thrown::throw(state, AUDIO_SCRIPT, UNLISTED_LINE);
+            return crate::thrown::throw(state, UNLISTED_LINE);
         }
         Listing::NoSound => {
             events.push(Event::SoundThrew(
@@ -143,7 +138,7 @@ pub fn place_sound(
                 vertical,
                 SoundThrow::Unlisted,
             ));
-            return crate::thrown::throw(state, AUDIO_SCRIPT, NO_SOUND_LINE);
+            return crate::thrown::throw(state, NO_SOUND_LINE);
         }
     }
     let Some(line) = gain_throw_line(state, horizontal, vertical) else {
@@ -154,7 +149,7 @@ pub fn place_sound(
     }
     state.sound_mix.stranded_callback = true;
     events.push(Event::SoundThrew(horizontal, vertical, SoundThrow::Volumes));
-    crate::thrown::throw(state, AUDIO_SCRIPT, line)
+    crate::thrown::throw(state, line)
 }
 
 /// `play_sound(src, x, y)` of a sound of the game's own code: `None`
@@ -182,7 +177,7 @@ pub fn play_sound_full(state: &mut State, events: &mut Events, sound: Sound) -> 
         state.sound_mix.nonmute && (!is_gaming(state) || state.main_timeline.game_visible);
     if is_heard && state.sound_mix.stranded_callback {
         events.push(Event::FullSoundOnStrandedChannel);
-        return crate::thrown::throw(state, SOUND_SCRIPT, FULL_VOLUME_LINE);
+        return crate::thrown::throw(state, FULL_VOLUME_LINE);
     }
     events.push(Event::PlaySoundFull(sound));
     Some(())
@@ -199,7 +194,7 @@ fn is_gaming(state: &State) -> bool {
 /// `vertical`: the first of the master volume `vol.volume`, the left
 /// ear's `smod2` and the right ear's `smod` that is not finite, in the
 /// order it sets them; `None` where all are finite.
-fn gain_throw_line(state: &State, horizontal: f64, vertical: f64) -> Option<u32> {
+fn gain_throw_line(state: &State, horizontal: f64, vertical: f64) -> Option<Site> {
     let right = state.dist_to_face
         / dist3_dm(
             horizontal * state.game_scale + state.game_horizontal - SCREEN_MIDDLE - EAR_OFFSET,
@@ -280,5 +275,5 @@ pub(crate) fn say(
     if !state.sound_mix.sound_plays {
         return Some(());
     }
-    crate::thrown::throw(state, AUDIO_SCRIPT, throw_line)
+    crate::thrown::throw(state, throw_line)
 }

@@ -5,6 +5,7 @@
 use crate::contact::Player;
 use crate::level_variables::{VariableValue, write_variable};
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 use crate::trigger::target::TargetValue;
 use crate::trigger::variables::{name_of, variable_of};
 use crate::trigger::{Game, Stop};
@@ -23,7 +24,7 @@ pub(crate) enum Axis {
 const SQUARE: f64 = 2.0;
 
 /// `mens[index]`; `undefined` there throws at `line`.
-fn character_at<'game>(game: &'game Game, index: f64, line: u32) -> Result<&'game Player, Stop> {
+fn character_at<'game>(game: &'game Game, index: f64, line: Site) -> Result<&'game Player, Stop> {
     crate::atom::slot(index)
         .and_then(|at| game.world.mens.get(at))
         .ok_or(Stop::Thrown(line))
@@ -33,7 +34,7 @@ fn character_at<'game>(game: &'game Game, index: f64, line: u32) -> Result<&'gam
 fn character_at_mut<'world>(
     game: &'world mut Game,
     index: f64,
-    line: u32,
+    line: Site,
 ) -> Result<&'world mut Player, Stop> {
     crate::atom::slot(index)
         .and_then(|at| game.world.mens.get_mut(at))
@@ -49,7 +50,7 @@ fn speed_of(character: &Player, axis: Axis) -> f64 {
 }
 
 /// `to_int(level_variables[v])`: the variable a target names, floored.
-fn floored_variable(game: &Game, target: &TargetValue, line: u32) -> Result<f64, Stop> {
+fn floored_variable(game: &Game, target: &TargetValue, line: Site) -> Result<f64, Stop> {
     let arrays = &game.state.level_variables.arrays;
     let value = variable_of(game, target, line)?;
     Ok(js_floor(value.to_number(arrays)))
@@ -57,7 +58,7 @@ fn floored_variable(game: &Game, target: &TargetValue, line: u32) -> Result<f64,
 
 /// `Number(level_variables[v])`: the variable a target names through
 /// `parseFloat`.
-fn parsed_variable(game: &Game, target: &TargetValue, line: u32) -> Result<f64, Stop> {
+fn parsed_variable(game: &Game, target: &TargetValue, line: Site) -> Result<f64, Stop> {
     let value = variable_of(game, target, line)?;
     Ok(value.parse_float(&game.state.level_variables.arrays))
 }
@@ -70,8 +71,8 @@ pub(crate) fn read_speed(
     axis: Axis,
 ) -> Result<(), Stop> {
     let line = match axis {
-        Axis::Horizontal => 4883,
-        Axis::Vertical => 4886,
+        Axis::Horizontal => Site::ReadSpeed1,
+        Axis::Vertical => Site::ReadSpeed2,
     };
     let (first, second) = targets;
     let index = js_floor(second.to_number());
@@ -90,8 +91,8 @@ pub(crate) fn read_speed_by_variable(
     axis: Axis,
 ) -> Result<(), Stop> {
     let line = match axis {
-        Axis::Horizontal => 4889,
-        Axis::Vertical => 4892,
+        Axis::Horizontal => Site::ReadSpeedByVariable1,
+        Axis::Vertical => Site::ReadSpeedByVariable2,
     };
     let (first, second) = targets;
     let index = floored_variable(game, second, line)?;
@@ -106,34 +107,34 @@ pub(crate) fn read_speed_by_variable(
 #[derive(Debug, Clone, Copy)]
 struct SetLines {
     /// `if(aof[i]!=owner)continue;`.
-    test: u32,
+    test: Site,
     /// `atox[i]=…` or `atoy[i]=…`, a keyed store site.
-    atom: u32,
+    atom: Site,
     /// `mens[owner][tox]=…` or `[toy]`.
-    character: u32,
+    character: Site,
 }
 
 /// The lines of cases 429, 430, 431 and 432.
 const SET_LINES: [SetLines; 4] = [
     SetLines {
-        test: 4897,
-        atom: 4898,
-        character: 4900,
+        test: Site::Set1,
+        atom: Site::Set2,
+        character: Site::Set3,
     },
     SetLines {
-        test: 4905,
-        atom: 4906,
-        character: 4908,
+        test: Site::Set4,
+        atom: Site::Set5,
+        character: Site::Set6,
     },
     SetLines {
-        test: 4912,
-        atom: 4913,
-        character: 4915,
+        test: Site::Set7,
+        atom: Site::Set8,
+        character: Site::Set9,
     },
     SetLines {
-        test: 4919,
-        atom: 4920,
-        character: 4922,
+        test: Site::Set10,
+        atom: Site::Set11,
+        character: Site::Set12,
     },
 ];
 
@@ -218,8 +219,8 @@ pub(crate) fn read_speed_length(
     owner: Owner,
 ) -> Result<(), Stop> {
     let line = match owner {
-        Owner::Target => 4928,
-        Owner::Variable => 4931,
+        Owner::Target => Site::ReadSpeedLength1,
+        Owner::Variable => Site::ReadSpeedLength2,
     };
     let (first, second) = targets;
     let index_of = |game: &Game| -> Result<f64, Stop> {

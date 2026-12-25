@@ -2,7 +2,11 @@
 //! it does not translate yet, shown in the window.
 use pb2_game::main_timeline::start_game::StartError;
 use pb2_game::map_load::LoadError;
+use pb2_game::site::Site;
 use std::fmt;
+
+/// The place of the stage's listener of the game's timer lists.
+const TIMER_LISTS_LINE: Site = Site::TimerLists;
 
 /// Where the level start or a tick stopped.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -22,64 +26,53 @@ pub(crate) enum Stop {
     /// The key handler of this key code returned `None`.
     KeyHandler(u32),
     /// The trigger runner stopped at an action it does not translate: the
-    /// action's case label and its line of the original.
-    Trigger(Option<u32>, u32),
+    /// action's case label and its place in the original.
+    Trigger(Option<u32>, Site),
     /// `onEnterFrame` returned `None` in this callee, whose original starts
-    /// at this line of this script.
-    Frame {
-        callee: &'static str,
-        script: &'static str,
-        line: u32,
-    },
+    /// at this place.
+    Frame { callee: &'static str, site: Site },
 }
 
 impl fmt::Display for Stop {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Draws => write!(formatter, "stopped: no random draws left"),
-            Self::Start(StartError::Untranslated(script, line)) => {
-                write!(formatter, "stopped at {script}:{line} (StartGame)")
+            Self::Start(StartError::Untranslated(site)) => {
+                write!(formatter, "stopped at {site} (StartGame)")
             }
-            Self::Start(StartError::Thrown(script, line)) => {
-                write!(formatter, "stopped at {script}:{line} (StartGame threw)")
+            Self::Start(StartError::Thrown(site)) => {
+                write!(formatter, "stopped at {site} (StartGame threw)")
             }
-            Self::Start(StartError::Unrepresentable(script, line)) => {
-                write!(formatter, "stopped at {script}:{line} (StartGame value)")
+            Self::Start(StartError::Unrepresentable(site)) => {
+                write!(formatter, "stopped at {site} (StartGame value)")
             }
-            Self::Start(StartError::Load(LoadError::Untranslated(line))) => {
-                write!(formatter, "stopped at game:{line} (LoadMap)")
+            Self::Start(StartError::Load(LoadError::Untranslated(site))) => {
+                write!(formatter, "stopped at {site} (LoadMap)")
             }
-            Self::Start(StartError::Load(LoadError::Unrepresentable(line))) => {
-                write!(formatter, "stopped at game:{line} (LoadMap value)")
+            Self::Start(StartError::Load(LoadError::Unrepresentable(site))) => {
+                write!(formatter, "stopped at {site} (LoadMap value)")
             }
-            Self::Start(StartError::Load(LoadError::Thrown(line))) => {
-                write!(formatter, "stopped at game:{line} (LoadMap threw)")
+            Self::Start(StartError::Load(LoadError::Thrown(site))) => {
+                write!(formatter, "stopped at {site} (LoadMap threw)")
             }
-            Self::Start(StartError::Load(LoadError::Trigger(case, line)))
-            | Self::Trigger(case, line) => {
+            Self::Start(StartError::Load(LoadError::Trigger(case, site)))
+            | Self::Trigger(case, site) => {
                 let label = case.map_or_else(|| String::from("?"), |case| case.to_string());
-                write!(
-                    formatter,
-                    "stopped at triggers:{line} (trigger action {label})"
-                )
+                write!(formatter, "stopped at {site} (trigger action {label})")
             }
             Self::Start(StartError::Load(LoadError::Xml(_))) => {
                 write!(formatter, "stopped: unreadable map text")
             }
             Self::FrameChange => write!(formatter, "stopped: a frame change is not translated"),
             Self::Timeout => write!(formatter, "stopped: a page timeout is not translated"),
-            Self::TimerLists => write!(formatter, "stopped at game:42106 (timer lists)"),
+            Self::TimerLists => write!(formatter, "stopped at {TIMER_LISTS_LINE} (timer lists)"),
             Self::KeyHandler(code) => {
                 write!(
                     formatter,
                     "stopped: the handler of key {code} is not translated"
                 )
             }
-            Self::Frame {
-                callee,
-                script,
-                line,
-            } => write!(formatter, "stopped at {script}:{line} ({callee})"),
+            Self::Frame { callee, site } => write!(formatter, "stopped at {site} ({callee})"),
         }
     }
 }

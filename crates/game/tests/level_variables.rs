@@ -9,6 +9,7 @@ use pb2_game::contact::State;
 use pb2_game::level_variables::{
     LevelVariables, VariableValue, read_variable, replace_with_variables, set_hint, write_variable,
 };
+use pb2_game::site::Site;
 
 fn variable(name: &str, value: VariableValue) -> (String, VariableValue) {
     (name.to_owned(), value)
@@ -96,33 +97,53 @@ fn bits_of(state: &State, name: &str) -> Option<u64> {
 #[test]
 fn the_runtime_writes_a_canonical_nan_into_a_double_field() {
     let mut state = State::default();
-    write_variable(&mut state, 1, "added".to_owned(), computed_nan());
+    write_variable(
+        &mut state,
+        Site::SetNamedVariable,
+        "added".to_owned(),
+        computed_nan(),
+    );
     assert_eq!(bits_of(&state, "added"), Some(CANONICAL_NAN));
     write_variable(
         &mut state,
-        2,
+        Site::AppendVariable3,
         "constant".to_owned(),
         VariableValue::Number(1.5),
     );
-    write_variable(&mut state, 2, "constant".to_owned(), computed_nan());
+    write_variable(
+        &mut state,
+        Site::AppendVariable3,
+        "constant".to_owned(),
+        computed_nan(),
+    );
     assert_eq!(bits_of(&state, "constant"), Some(CANONICAL_NAN));
     write_variable(
         &mut state,
-        3,
+        Site::MakeArray,
         "small".to_owned(),
         VariableValue::Number(1.0),
     );
-    write_variable(&mut state, 3, "small".to_owned(), computed_nan());
+    write_variable(
+        &mut state,
+        Site::MakeArray,
+        "small".to_owned(),
+        computed_nan(),
+    );
     assert_eq!(bits_of(&state, "small"), Some(CANONICAL_NAN));
     write_variable(
         &mut state,
-        4,
+        Site::SetClock,
         "text".to_owned(),
         VariableValue::Text("abc".to_owned()),
     );
-    write_variable(&mut state, 4, "text".to_owned(), computed_nan());
+    write_variable(
+        &mut state,
+        Site::SetClock,
+        "text".to_owned(),
+        computed_nan(),
+    );
     assert_eq!(bits_of(&state, "text"), Some(COMPUTED_NAN));
-    write_variable(&mut state, 5, "5".to_owned(), computed_nan());
+    write_variable(&mut state, Site::SetLength3, "5".to_owned(), computed_nan());
     assert_eq!(bits_of(&state, "5"), Some(COMPUTED_NAN));
 }
 
@@ -134,29 +155,49 @@ fn a_mutable_double_field_follows_the_store_site_cache() {
     let mut state = State::default();
     write_variable(
         &mut state,
-        1,
+        Site::SetNamedVariable,
         "field".to_owned(),
         VariableValue::Number(1.5),
     );
     write_variable(
         &mut state,
-        1,
+        Site::SetNamedVariable,
         "field".to_owned(),
         VariableValue::Number(2.5),
     );
-    write_variable(&mut state, 1, "field".to_owned(), computed_nan());
+    write_variable(
+        &mut state,
+        Site::SetNamedVariable,
+        "field".to_owned(),
+        computed_nan(),
+    );
     assert_eq!(bits_of(&state, "field"), Some(COMPUTED_NAN));
-    write_variable(&mut state, 2, "field".to_owned(), computed_nan());
+    write_variable(
+        &mut state,
+        Site::AppendVariable3,
+        "field".to_owned(),
+        computed_nan(),
+    );
     assert_eq!(bits_of(&state, "field"), Some(CANONICAL_NAN));
     write_variable(
         &mut state,
-        3,
+        Site::MakeArray,
         "other".to_owned(),
         VariableValue::Number(1.0),
     );
-    write_variable(&mut state, 3, "field".to_owned(), computed_nan());
+    write_variable(
+        &mut state,
+        Site::MakeArray,
+        "field".to_owned(),
+        computed_nan(),
+    );
     assert_eq!(bits_of(&state, "field"), Some(CANONICAL_NAN));
-    write_variable(&mut state, 3, "field".to_owned(), computed_nan());
+    write_variable(
+        &mut state,
+        Site::MakeArray,
+        "field".to_owned(),
+        computed_nan(),
+    );
     assert_eq!(bits_of(&state, "field"), Some(COMPUTED_NAN));
 }
 
@@ -168,13 +209,18 @@ fn the_twentieth_property_makes_a_dictionary() {
     for index in 0..19 {
         write_variable(
             &mut state,
-            1,
+            Site::SetNamedVariable,
             format!("p{index}"),
             VariableValue::Number(0.5),
         );
     }
     assert!(!state.level_variables.is_dictionary);
-    write_variable(&mut state, 1, "p19".to_owned(), computed_nan());
+    write_variable(
+        &mut state,
+        Site::SetNamedVariable,
+        "p19".to_owned(),
+        computed_nan(),
+    );
     assert!(state.level_variables.is_dictionary);
     assert_eq!(bits_of(&state, "p19"), Some(COMPUTED_NAN));
 }

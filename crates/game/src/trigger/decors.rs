@@ -5,6 +5,7 @@ use crate::map_load::decor::{
     move_decor,
 };
 use crate::script_text::{after_first_unit, starts_with_unit, utf16_length};
+use crate::site::Site;
 use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::{Side, TargetValue, read};
 use crate::trigger::{Action, Game, Stop};
@@ -49,12 +50,16 @@ fn differs_from_label(value: &TargetValue, label: &str) -> bool {
 /// [`TriggerEvent::DecorBitmap`] and [`TriggerEvent::DecorShapes`].
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn set_decor_model(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = read(game.level, action, Side::First, 1143)?.parse_integer();
-    let at = first.slot().ok_or(Stop::Thrown(1145))?;
+    let first = read(game.level, action, Side::First, Site::SetDecorModel1)?.parse_integer();
+    let at = first.slot().ok_or(Stop::Thrown(Site::SetDecorModel2))?;
     let index = first.to_number();
-    let second = read(game.level, action, Side::Second, 1145)?;
-    let key = label_key(&second).ok_or(Stop::Untranslated(1147))?;
-    let record = game.level.decors.get(at).ok_or(Stop::Thrown(1145))?;
+    let second = read(game.level, action, Side::Second, Site::SetDecorModel2)?;
+    let key = label_key(&second).ok_or(Stop::Untranslated(Site::SetDecorModel3))?;
+    let record = game
+        .level
+        .decors
+        .get(at)
+        .ok_or(Stop::Thrown(Site::SetDecorModel2))?;
     let shows_other = differs_from_label(&second, current_label(&record.label));
     let shows_bitmap = has_frame_label(&key) && record.bitmap_visible;
     if !(shows_other || shows_bitmap) {
@@ -62,9 +67,13 @@ pub(crate) fn set_decor_model(game: &mut Game, action: Action) -> Result<(), Sto
     }
     if has_frame_label(&key) {
         if !matches!(second, TargetValue::Text(_)) {
-            return Err(Stop::Untranslated(1159));
+            return Err(Stop::Untranslated(Site::SetDecorModel4));
         }
-        let record = game.level.decors.get_mut(at).ok_or(Stop::Thrown(1159))?;
+        let record = game
+            .level
+            .decors
+            .get_mut(at)
+            .ok_or(Stop::Thrown(Site::SetDecorModel4))?;
         record.label.clone_from(&key);
         let frame = frame_of(&key);
         make_text_field(record, frame);
@@ -73,18 +82,26 @@ pub(crate) fn set_decor_model(game: &mut Game, action: Action) -> Result<(), Sto
             move_decor(record, frame);
         }
         crate::gravitator_sound::follow_gravitator_frame(game.level, at);
-        let record = game.level.decors.get_mut(at).ok_or(Stop::Thrown(1160))?;
+        let record = game
+            .level
+            .decors
+            .get_mut(at)
+            .ok_or(Stop::Thrown(Site::SetDecorModel5))?;
         record.bitmap_visible = false;
         game.events
             .push(Event::Trigger(TriggerEvent::DecorFrame(index, key)));
     } else {
-        let record = game.level.decors.get_mut(at).ok_or(Stop::Thrown(1164))?;
+        let record = game
+            .level
+            .decors
+            .get_mut(at)
+            .ok_or(Stop::Thrown(Site::SetDecorModel6))?;
         record.bitmap_visible = true;
         let model = match &second {
             TargetValue::Text(text) => Some(text.clone()),
             TargetValue::Number(_) => None,
-            TargetValue::Undefined => return Err(Stop::Thrown(1169)),
-            TargetValue::Method => return Err(Stop::Untranslated(1169)),
+            TargetValue::Undefined => return Err(Stop::Thrown(Site::SetDecorModel7)),
+            TargetValue::Method => return Err(Stop::Untranslated(Site::SetDecorModel7)),
         };
         if let Some(model) = model {
             if utf16_length(&model) > 1 {
@@ -107,12 +124,16 @@ pub(crate) fn set_decor_model(game: &mut Game, action: Action) -> Result<(), Sto
 /// custom image has.
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 fn set_bitmap_image(game: &mut Game, at: usize, index: f64, id: f64) -> Result<(), Stop> {
-    let record = game.level.decors.get(at).ok_or(Stop::Thrown(1174))?;
+    let record = game
+        .level
+        .decors
+        .get(at)
+        .ok_or(Stop::Thrown(Site::SetBitmapImage1))?;
     if record.bitmap_image == Some(id) {
         return Ok(());
     }
     if id.is_nan() {
-        return Err(Stop::Thrown(1180));
+        return Err(Stop::Thrown(Site::SetBitmapImage2));
     }
     let image = game
         .level
@@ -120,8 +141,12 @@ fn set_bitmap_image(game: &mut Game, at: usize, index: f64, id: f64) -> Result<(
         .iter()
         .copied()
         .find(|known| *known == id)
-        .ok_or(Stop::Thrown(1184))?;
-    let record = game.level.decors.get_mut(at).ok_or(Stop::Thrown(1188))?;
+        .ok_or(Stop::Thrown(Site::SetBitmapImage3))?;
+    let record = game
+        .level
+        .decors
+        .get_mut(at)
+        .ok_or(Stop::Thrown(Site::SetBitmapImage4))?;
     record.bitmap_image = Some(id);
     game.events
         .push(Event::Trigger(TriggerEvent::DecorBitmap(index, image)));

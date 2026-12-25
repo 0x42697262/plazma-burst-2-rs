@@ -12,6 +12,7 @@ use crate::map_load::lighting::{LightEvent, ShadowBitmap};
 use crate::map_load::prologue::check_deadline;
 use crate::map_load::stop_address;
 use crate::projectile::put;
+use crate::site::Site;
 use alloc::string::String;
 use alloc::vec::Vec;
 
@@ -75,7 +76,7 @@ pub(crate) fn show_light_map(
         .lighting
         .shadow_bitmap
         .as_mut()
-        .ok_or(LoadError::Thrown(14220))?;
+        .ok_or(LoadError::Thrown(Site::ShowLightMap))?;
     shadow.smoothing = true;
     stop_address::set(&mut level.stop_address, 1337.0);
     stop_address::note("L-map 1337");
@@ -131,14 +132,14 @@ pub(crate) fn update_lightmap(
     let mut started = f64::NAN;
     if is_cached {
         if !level.lighting.light_bitmap {
-            return Err(LoadError::Thrown(10208));
+            return Err(LoadError::Thrown(Site::UpdateLightmap1));
         }
         events.push(MapEvent::Light(LightEvent::LightMapRestored));
     } else {
         state.lightmap_cache = false;
         started = date_now();
         if !level.lighting.light_base {
-            return Err(LoadError::Thrown(10168));
+            return Err(LoadError::Thrown(Site::UpdateLightmap2));
         }
         level.lighting.light_bitmap = true;
         events.push(MapEvent::Light(LightEvent::LightMapCleared));
@@ -148,7 +149,7 @@ pub(crate) fn update_lightmap(
             .lighting
             .shadow_bitmap
             .as_mut()
-            .ok_or(LoadError::Thrown(10189))?;
+            .ok_or(LoadError::Thrown(Site::UpdateLightmap3))?;
         shadow.updated = true;
         shadow.smoothing = true;
         if let Some(key) = cache_key {
@@ -171,9 +172,9 @@ pub(crate) fn update_lightmap(
         events.push(MapEvent::Light(LightEvent::LightMapAbandoned(took)));
         state.i4 = 0.0;
         while state.i4 < state.lampstotal {
-            let at = slot(state.i4).ok_or(LoadError::Unrepresentable(10226))?;
+            let at = slot(state.i4).ok_or(LoadError::Unrepresentable(Site::UpdateLightmap4))?;
             put(&mut level.lighting.lamps_sprites, at, None, None)
-                .ok_or(LoadError::Unrepresentable(10226))?;
+                .ok_or(LoadError::Unrepresentable(Site::UpdateLightmap4))?;
             state.i4 += 1.0;
         }
         level.lighting.lamps_sprites = Vec::new();
@@ -205,7 +206,7 @@ fn draw_lamps(
 ) -> Result<(), LoadError> {
     state.i4 = 0.0;
     while state.i4 < state.lampstotal {
-        let at = slot(state.i4).ok_or(LoadError::Unrepresentable(10170))?;
+        let at = slot(state.i4).ok_or(LoadError::Unrepresentable(Site::DrawLamps1))?;
         let power2 = state
             .lamps_power2
             .get(at)
@@ -221,7 +222,7 @@ fn draw_lamps(
                 .get(at)
                 .is_some_and(Option::is_some);
             if !has_sprite {
-                return Err(LoadError::Thrown(10183));
+                return Err(LoadError::Thrown(Site::DrawLamps2));
             }
             events.push(MapEvent::Light(LightEvent::LampDrawn(state.i4)));
         }

@@ -2,6 +2,7 @@
 //! release (case 289).
 use crate::main_timeline::level_start::BindKey;
 use crate::script_value::ScriptValue;
+use crate::site::Site;
 use crate::trigger::target::{Side, TargetValue, read};
 use crate::trigger::{Action, Game, Stop};
 
@@ -23,8 +24,8 @@ pub(crate) enum KeyEvent {
 /// would be: it stops.
 pub(crate) fn bind_key(game: &mut Game, action: Action, event: KeyEvent) -> Result<(), Stop> {
     let (test, store) = match event {
-        KeyEvent::Down => (3809, 3812),
-        KeyEvent::Up => (3817, 3820),
+        KeyEvent::Down => (Site::BindKey1, Site::BindKey2),
+        KeyEvent::Up => (Site::BindKey3, Site::BindKey4),
     };
     let name = read(game.level, action, Side::Second, test)?;
     let key = key_of(&name, store)?;
@@ -46,7 +47,7 @@ pub(crate) fn bind_key(game: &mut Game, action: Action, event: KeyEvent) -> Resu
 }
 
 /// The property key `Keyboard[name]` gives: a key code, or `"undefined"`.
-fn key_of(name: &TargetValue, line: u32) -> Result<BindKey, Stop> {
+fn key_of(name: &TargetValue, line: Site) -> Result<BindKey, Stop> {
     let text = name.to_text().ok_or(Stop::Untranslated(line))?;
     if let Some(code) = crate::keyboard::key_code(&text) {
         return Ok(BindKey::Code(code));

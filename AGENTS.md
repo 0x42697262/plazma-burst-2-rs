@@ -11,6 +11,14 @@
   Flash file name, no `Original:` or `Flash:` citation, in any `.rs` file (`cargo xtask lint`
   refuses them, in `tools/check.sh` and `tools/ci.sh`). Doc comments say in plain words what the code does, with readable names from
   `names/map.jsonl` ([docs/names.md](docs/names.md)) or `mapping/<build>/names.json`.
+- A place of the original the code needs (where it throws, where a translation stops, a store
+  site, the first line of a callee a stop names) is a `Site` (`pb2_game::site::Site`), never a
+  line number: `node tools/mapping/sites.ts add <Name> <script>:<line> <file.rs> "<what>"`
+  adds it to `mapping/<build>/sites.json`, whose script and line the build script of
+  `pb2_game` writes into `Site::file`, `Site::line` and its `Display` (`frame2.js:12694`).
+  `cargo xtask lint` refuses a number equal to a mapped line where it is given as a line.
+  Where the text of an identifier of the build is behavior (an object key a map can name), the
+  build script writes it from `names.json` (`pb2_game::original_names`).
 - Where each item comes from lives in `mapping/<build>/` ([mapping/README.md](mapping/README.md)):
   `mapping/v1769098419/rust/<file>.json` lists, per documented Rust item, the original lines it
   translates, its Flash name and the lines an unfinished translation leaves out. Add a
