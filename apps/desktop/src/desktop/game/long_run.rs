@@ -8,7 +8,7 @@
 use crate::desktop::game::draws::Draws;
 use crate::desktop::game::start::{Game, load};
 use crate::desktop::game::stop::Stop;
-use crate::desktop::game::tick::tick;
+use crate::desktop::game::tick::{run_timeouts, tick};
 use pb2_game::contact::Events;
 use pb2_game::frame::FrameInput;
 use std::cell::Cell;
@@ -168,6 +168,10 @@ pub(crate) fn run(map_text: String) -> Outcome {
         time.set(time.get() + STEP);
         draws.fill(&mut game.state);
         if let Err(stop) = game.run_page_timeouts(time.get(), &mut clock) {
+            return Outcome::Stopped(tick_index, stop);
+        }
+        draws.fill(&mut game.state);
+        if let Err(stop) = run_timeouts(&mut game, &mut clock) {
             return Outcome::Stopped(tick_index, stop);
         }
         if !game.state.main_timeline.listeners.enter_frame {

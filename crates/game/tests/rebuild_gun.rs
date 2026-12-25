@@ -92,7 +92,7 @@ fn a_rifle_takes_the_place_of_a_pistol() {
         &mut world,
         &mut level,
         Some("gun_rifle"),
-        0,
+        Some(0),
         &mut events,
     );
     assert_eq!(made, Ok(Some(0)));
@@ -165,7 +165,7 @@ fn the_holder_moves_to_the_new_clip() {
         &mut world,
         &mut level,
         Some("gun_rifle"),
-        0,
+        Some(0),
         &mut events,
     );
     assert_eq!(made, Ok(Some(0)));
@@ -191,7 +191,7 @@ fn an_unknown_model_leaves_the_gun() {
         &mut world,
         &mut level,
         Some("gun_none"),
-        0,
+        Some(0),
         &mut events,
     );
     assert_eq!(made, Ok(None));
@@ -210,13 +210,32 @@ fn a_missing_gun_throws_after_counting() {
         &mut world,
         &mut level,
         Some("item_grenade"),
-        3,
+        Some(3),
         &mut events,
     );
     assert_eq!(made, Err(LoadError::Thrown(8993)));
     assert_eq!(level.mxnds1, 1.0);
-    assert_eq!(events, vec![MapEvent::ClipMade(ClipRef::Gun(3))]);
+    assert_eq!(events, vec![MapEvent::ClipMade(ClipRef::UnlistedGun)]);
     assert_eq!(world.guns[0].model, "gun_pistol");
+}
+
+/// A gun index below 0 names no element either: the clip is made and
+/// counted, off every list, then the read of `params` throws (8993).
+#[test]
+fn a_negative_index_throws_after_counting() {
+    let (mut state, mut world, mut level) = scene();
+    let mut events = Vec::new();
+    let made = rebuild_gun_by_class(
+        &mut state,
+        &mut world,
+        &mut level,
+        Some("item_grenade"),
+        None,
+        &mut events,
+    );
+    assert_eq!(made, Err(LoadError::Thrown(8993)));
+    assert_eq!(level.mxnds1, 1.0);
+    assert_eq!(events, vec![MapEvent::ClipMade(ClipRef::UnlistedGun)]);
 }
 
 /// The plain object a thrown grenade leaves has no `x` (9014).
@@ -233,7 +252,7 @@ fn a_plain_object_cannot_be_rebuilt() {
         &mut world,
         &mut level,
         Some("gun_rifle"),
-        0,
+        Some(0),
         &mut events,
     );
     assert_eq!(made, Err(LoadError::Unrepresentable(9014)));
@@ -253,7 +272,7 @@ fn mc_keeps_the_replaced_gun() {
         &mut world,
         &mut level,
         Some("gun_rifle"),
-        0,
+        Some(0),
         &mut Vec::new(),
     );
     assert_eq!(made, Ok(Some(0)));
@@ -270,12 +289,19 @@ fn mc_keeps_the_replaced_gun() {
         &mut world,
         &mut level,
         Some("gun_rifle"),
-        0,
+        Some(0),
         &mut Vec::new(),
     );
     assert_eq!(made, Ok(Some(0)));
     assert_eq!(state.mc, ClipRef::Character(0));
     assert!(state.former_gun.is_none());
-    let made = rebuild_gun_by_class(&mut state, &mut world, &mut level, None, 0, &mut Vec::new());
+    let made = rebuild_gun_by_class(
+        &mut state,
+        &mut world,
+        &mut level,
+        None,
+        Some(0),
+        &mut Vec::new(),
+    );
     assert_eq!(made, Ok(None));
 }

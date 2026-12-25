@@ -90,7 +90,15 @@ impl Session {
             self.stop = Some(stop);
             return;
         }
-        if !self.schedule.poll(time) || !game.state.main_timeline.listeners.enter_frame {
+        if !self.schedule.poll(time) {
+            return;
+        }
+        self.draws.fill(&mut game.state);
+        if let Err(stop) = tick::run_timeouts(game, &mut date_now) {
+            self.stop = Some(stop);
+            return;
+        }
+        if !game.state.main_timeline.listeners.enter_frame {
             return;
         }
         self.draws.fill(&mut game.state);

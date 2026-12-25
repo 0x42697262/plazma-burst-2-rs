@@ -719,10 +719,10 @@ const campaignWholeRoots = ["target/campaign-whole2"];
 // inputs map into custom-trigger45, the rebuild map into custom-trigger46,
 // the gun_lengths map into custom-trigger47, the parts map into
 // custom-trigger48, the heals map into custom-trigger49, the teams map into
-// custom-trigger50, the binds map into
+// custom-trigger50, the follow map into custom-trigger51, the binds map into
 // custom-trigger40
 // (custom- trigger39 before the sampler read every key of the key binds).
-const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger27", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36", "target/custom-trigger38", "target/custom-trigger40", "target/custom-trigger42", "target/custom-trigger43", "target/custom-trigger44", "target/custom-trigger45", "target/custom-trigger46", "target/custom-trigger47", "target/custom-trigger48", "target/custom-trigger49", "target/custom-trigger50"];
+const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger27", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36", "target/custom-trigger38", "target/custom-trigger40", "target/custom-trigger42", "target/custom-trigger43", "target/custom-trigger44", "target/custom-trigger45", "target/custom-trigger46", "target/custom-trigger47", "target/custom-trigger48", "target/custom-trigger49", "target/custom-trigger50", "target/custom-trigger51"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";

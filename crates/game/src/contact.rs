@@ -596,6 +596,12 @@ pub enum Event {
     /// shown; they write only the error list `$pТоAеА` the error screen
     /// reads.
     FrameError,
+    /// `ReportCaughtError(e)` and `spawn_level_logic_error_if_needed(e,
+    /// "In-game Timeout callback error: "+e)` (frame2.js:42135–42137,
+    /// 14840–14851): a call of the timer lists threw
+    /// ([`crate::timeouts::run_timeouts`]); they write only the error
+    /// list `$pТоAеА` the error screen reads.
+    TimeoutError,
     /// `talkerch.stop()` (frame2.js:42973): the talker's sound channel
     /// stops; only sound code reads it.
     StopTalker,

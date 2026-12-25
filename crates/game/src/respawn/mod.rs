@@ -150,8 +150,14 @@ pub struct Respawn {
     /// The timer list `$I1МTl`: an empty array where it is declared
     /// (frame2.js:42142) and at a level start (frame18.js:93); the
     /// stage's frame listener runs and removes the due entries
-    /// (frame2.js:42112–42132).
+    /// (frame2.js:42112–42132, [`crate::timeouts::run_timeouts`]).
     pub timeouts: Vec<Timeout>,
+    /// The timer list `$TIcOрТ`: an empty array where it is declared
+    /// (frame2.js:42143); only the pause menu's `$рOcT0o`
+    /// (frame2.js:42144–42151, called at
+    /// game/scripts/screens/EscMenu.js:361–364), which is not translated,
+    /// adds to it, and the same listener runs it after `$I1МTl`.
+    pub menu_timeouts: Vec<Timeout>,
 }
 
 /// The death screen and what follows it, run every tick by the frame

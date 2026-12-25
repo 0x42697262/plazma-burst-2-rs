@@ -16,6 +16,9 @@ pub(crate) enum Stop {
     FrameChange,
     /// A page timeout returned `None`.
     Timeout,
+    /// The stage's listener of the game's timer lists
+    /// ([`pb2_game::timeouts::run_timeouts`]) returned `None`.
+    TimerLists,
     /// The key handler of this key code returned `None`.
     KeyHandler(u32),
     /// The trigger runner stopped at an action it does not translate: the
@@ -65,6 +68,7 @@ impl fmt::Display for Stop {
             }
             Self::FrameChange => write!(formatter, "stopped: a frame change is not translated"),
             Self::Timeout => write!(formatter, "stopped: a page timeout is not translated"),
+            Self::TimerLists => write!(formatter, "stopped at frame2.js:42106 (timer lists)"),
             Self::KeyHandler(code) => {
                 write!(
                     formatter,

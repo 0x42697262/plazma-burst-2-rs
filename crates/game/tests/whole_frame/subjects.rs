@@ -101,7 +101,8 @@ pub(crate) fn apply_subjects(state: &State, actual: &mut Value) {
         | ClipRef::Region(_)
         | ClipRef::WaterClip(_)
         | ClipRef::Decor(_)
-        | ClipRef::FormerGun => None,
+        | ClipRef::FormerGun
+        | ClipRef::UnlistedGun => None,
     };
     if let Some(element) = mc {
         if fields.contains_key("mc") {

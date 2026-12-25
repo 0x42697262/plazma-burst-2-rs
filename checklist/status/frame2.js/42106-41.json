@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/timeouts.rs::run_timeouts",
+  "function_checked": "timeouts (hand-built: due entries leave both lists, a cancelled one runs nothing, a later one stays, the respawn timer runs spawn_guns_later and takes its draw, one clock read; no single-player capture puts an entry in either list); V8 coverage of target/custom-trigger50 and target/custom-trigger51: the listener runs on every dispatch over empty lists, lines 42108-42118 and 42140 (tools/oracle/function-coverage.ts frame2.js 42106 42141)"
+}

@@ -69,6 +69,10 @@ pub enum ClipRef {
     /// argument, frame2.js:9087–9114): in no list and off the display,
     /// the object [`crate::contact::State::former_gun`].
     FormerGun,
+    /// A gun clip `make_gun_by_class` made for an element of `guns` that
+    /// does not exist (frame2.js:8578–8849): added to the display, in no
+    /// list, and the call throws right after (8993).
+    UnlistedGun,
 }
 
 impl ClipRef {

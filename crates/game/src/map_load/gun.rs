@@ -295,7 +295,7 @@ pub(crate) fn make_gun_by_class(
     let MapText::Text(model) = model else {
         return Ok(None);
     };
-    let Some(clip) = make_class_clip(level, model, at, events)? else {
+    let Some(clip) = make_class_clip(level, model, ClipRef::Gun(at), events)? else {
         return Ok(None);
     };
     let (gun, record) = clip;
@@ -329,9 +329,11 @@ pub(crate) fn make_gun_by_class(
 /// which may read the guns of its holder.
 ///
 /// # Errors
-/// - [`LoadError::Thrown`] at 8993 where `guns[gun]` does not exist: the
-///   original reads a property of `undefined` there, after the class
-///   tests made and counted the clip;
+/// - [`LoadError::Thrown`] at 8993 where `guns[gun]` does not exist (an
+///   index past the end, or `None` for one that names no element: below
+///   0, not a whole number or `undefined`): the original reads a property
+///   of `undefined` there, after the class tests made and counted the
+///   clip ([`ClipRef::UnlistedGun`]);
 /// - [`LoadError::Unrepresentable`] at 9014 where `guns[gun]` is the
 ///   plain object a thrown grenade leaves (its `x` reads `undefined`);
 ///   at 9105 where the gun's `idd`
@@ -348,15 +350,18 @@ pub fn rebuild_gun_by_class(
     world: &mut World,
     level: &mut Level,
     model: Option<&str>,
-    gun: usize,
+    gun: Option<usize>,
     events: &mut Vec<MapEvent>,
 ) -> Result<Option<usize>, LoadError> {
     let Some(model) = model else {
         return Ok(None);
     };
-    let Some(clip) = make_class_clip(level, model, gun, events)? else {
+    let listed = gun.filter(|at| world.guns.get(*at).is_some());
+    let reference = listed.map_or(ClipRef::UnlistedGun, ClipRef::Gun);
+    let Some(clip) = make_class_clip(level, model, reference, events)? else {
         return Ok(None);
     };
+    let gun = listed.ok_or(LoadError::Thrown(8993))?;
     let replaced = world.guns.get(gun).ok_or(LoadError::Thrown(8993))?;
     if replaced.is_plain_object {
         return Err(LoadError::Unrepresentable(9014));
@@ -427,14 +432,14 @@ fn params_of(gun: &Gun, record: &GunRecord) -> GunParams {
 fn make_class_clip(
     level: &mut Level,
     model: &str,
-    at: usize,
+    reference: ClipRef,
     events: &mut Vec<MapEvent>,
 ) -> Result<Option<(Gun, GunRecord)>, LoadError> {
     let mut made = None;
     for (models, class, count) in CLASS_TESTS {
         let is_class = models.iter().any(|name| model == cet(name));
         if is_class {
-            made = Some(make_clip(class, at, events)?);
+            made = Some(make_clip(class, reference, events)?);
             match count {
                 ItemCount::Nothing => {}
                 ItemCount::Grenades => level.mxnds1 += 1.0,
@@ -619,7 +624,7 @@ fn lower_shotgun_power(gun: &mut Gun) {
 /// Original: `$еАеО1`, game/scripts/frame2.js:8581–8581
 fn make_clip(
     class: &'static str,
-    at: usize,
+    reference: ClipRef,
     events: &mut Vec<MapEvent>,
 ) -> Result<(Gun, GunRecord), LoadError> {
     let total_frames = class_frames(class)?;
@@ -638,7 +643,7 @@ fn make_clip(
         mouse_enabled: true,
         ..GunRecord::default()
     };
-    events.push(MapEvent::ClipMade(ClipRef::Gun(at)));
+    events.push(MapEvent::ClipMade(reference));
     Ok((gun, record))
 }
 

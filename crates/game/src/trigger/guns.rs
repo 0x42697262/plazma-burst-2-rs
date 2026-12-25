@@ -534,12 +534,8 @@ pub(crate) fn set_gun_length(game: &mut Game, action: Action) -> Result<(), Stop
 /// model from target B itself, case 296 from the variable B names. A is
 /// converted and not written back. A model that is not a string makes
 /// nothing. A gun that does not exist throws inside, after the class's
-/// clip was made (frame2.js:8993), through the runner's `catch`.
-///
-/// # Incomplete
-/// A gun index below 0 (`#gun*-1`) names no element either, but the clip
-/// the class tests make would belong to no slot this crate can name: it
-/// stops at `line`.
+/// clip was made (frame2.js:8993), through the runner's `catch`; so does
+/// an index below 0, which names no element either.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3802–3806
 /// Original: `$pАTIТ`, game/scripts/actions.js:3864–3868
@@ -555,7 +551,7 @@ pub(crate) fn rebuild_gun(game: &mut Game, action: Action, case: u32) -> Result<
         model_text_of_target(&read(game.level, action, Side::Second, line)?)
     };
     let first = read(game.level, action, Side::First, line)?.parse_integer();
-    let gun = first.slot().ok_or(Stop::Untranslated(line))?;
+    let gun = first.slot();
     let mut map_events = alloc::vec::Vec::new();
     let rebuilt = crate::map_load::gun::rebuild_gun_by_class(
         game.state,

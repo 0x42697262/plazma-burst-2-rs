@@ -292,6 +292,9 @@ pub mod swim;
 pub mod thrown;
 
 #[cfg(feature = "physics")]
+pub mod timeouts;
+
+#[cfg(feature = "physics")]
 pub mod timer_loop;
 
 #[cfg(feature = "physics")]

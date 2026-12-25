@@ -760,7 +760,9 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
             Event::LoadMap(made) => {
                 for event in made {
                     match event {
-                        MapEvent::ClipMade(ClipRef::Gun(_)) => change(Layer::Game, 1),
+                        MapEvent::ClipMade(ClipRef::Gun(_) | ClipRef::UnlistedGun) => {
+                            change(Layer::Game, 1);
+                        }
                         MapEvent::Simulation(Event::RemoveGunClip(_)) => change(Layer::Game, -1),
                         _ => {}
                     }

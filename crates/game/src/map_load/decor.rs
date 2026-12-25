@@ -52,8 +52,10 @@ pub struct DecorRecord {
     pub position_horizontal: f64,
     /// `y`.
     pub position_vertical: f64,
-    /// `rotation`.
-    pub rotation: f64,
+    /// `rotation`, a data property of the clip: a number from the loader,
+    /// whatever a trigger copies into it otherwise (cases 252 and 300),
+    /// which only the display reads.
+    pub rotation: crate::level_variables::VariableValue,
     /// `scaleX`.
     pub scale_x: f64,
     /// `scaleY`.
@@ -321,7 +323,7 @@ pub(crate) fn add_decor(
     record.mouse_enabled = false;
     record.position_horizontal = attributes.float("x");
     record.position_vertical = attributes.float("y");
-    record.rotation = or_zero(attributes.float("r"));
+    record.rotation = crate::level_variables::VariableValue::Number(or_zero(attributes.float("r")));
     record.scale_x = scale(attributes, "sx");
     record.scale_y = scale(attributes, "sy");
     if custom_image.is_none() {

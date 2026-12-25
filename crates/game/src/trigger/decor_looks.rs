@@ -220,10 +220,9 @@ pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result
     scale(game, index, number, 3277)
 }
 
-/// Case 252: decoration A turns to the value of variable B as it is, then
-/// its `on_move` runs; a variable that is not a number (`undefined`, a
-/// text or an array), which a turn cannot hold here, stops. A is
-/// converted and not written back.
+/// Case 252: decoration A turns to the value of variable B as it is (a
+/// text, an array or `undefined` too, which only the display reads), then
+/// its `on_move` runs. A is converted and not written back.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3389–3398
 pub(crate) fn set_turn_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
@@ -232,14 +231,7 @@ pub(crate) fn set_turn_from_variable(game: &mut Game, action: Action) -> Result<
         .to_number();
     let name = read(game.level, action, Side::Second, 3393)?;
     let value = variable(game, &name, 3393)?;
-    decor_mut(game, index, 3393)?;
-    let turn = match value {
-        VariableValue::Number(number) => number,
-        VariableValue::Undefined | VariableValue::Text(_) | VariableValue::Array(_) => {
-            return Err(Stop::Untranslated(3393));
-        }
-    };
-    decor_mut(game, index, 3393)?.rotation = turn;
+    decor_mut(game, index, 3393)?.rotation = value;
     run_on_move(game, index, 3395)
 }
 
@@ -253,7 +245,7 @@ pub(crate) fn set_turn(game: &mut Game, action: Action) -> Result<(), Stop> {
         .parse_integer()
         .to_number();
     let turn = read(game.level, action, Side::Second, 3403)?.parse_float();
-    decor_mut(game, index, 3403)?.rotation = turn;
+    decor_mut(game, index, 3403)?.rotation = VariableValue::Number(turn);
     run_on_move(game, index, 3405)
 }
 
@@ -300,12 +292,9 @@ pub(crate) fn set_opacity_from_variable(
 /// scales to the gun's sides; the frame loop interpolates it with the
 /// atoms: it joins the set [`crate::contact::State::interpolated_decors`]
 /// unless it is in it (frame2.js:38274 and 41266–41270). B is converted
-/// and written back.
-///
-/// # Incomplete
-/// A gun that the gun loop has not placed since it was made has no
-/// `$оАH1e` (frame2.js:9074): the decoration's rotation would be
-/// `undefined`, which its record cannot hold, and this stops at 3926.
+/// and written back. A gun that `place_from_atoms` has not placed since
+/// it was made has no `$оАH1e` (frame2.js:9074): the decoration's
+/// rotation becomes `undefined`.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3915–3943
 pub(crate) fn follow_gun(game: &mut Game, action: Action) -> Result<(), Stop> {
@@ -320,7 +309,9 @@ pub(crate) fn follow_gun(game: &mut Game, action: Action) -> Result<(), Stop> {
     let place = (
         gun.clip.atom_horizontal,
         gun.clip.atom_vertical,
-        gun.clip.atom_rotation.ok_or(Stop::Untranslated(3926))?,
+        gun.clip
+            .atom_rotation
+            .map_or(VariableValue::Undefined, VariableValue::Number),
     );
     let arrays = &game.state.level_variables.arrays;
     let sides = (

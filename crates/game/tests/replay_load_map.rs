@@ -356,6 +356,7 @@ fn clip_path(clip: ClipRef) -> Value {
         ClipRef::Flare(index) => json!(["same", format!("flare.{index}")]),
         ClipRef::Null => Value::Null,
         ClipRef::FormerGun => json!(["former gun"]),
+        ClipRef::UnlistedGun => json!(["unlisted gun"]),
     }
 }
 
@@ -1296,7 +1297,7 @@ fn decor_object(record: &DecorRecord) -> Value {
         ("mouse_enabled", json!(record.mouse_enabled)),
         ("x", hex(record.position_horizontal)),
         ("y", hex(record.position_vertical)),
-        ("rotation", hex(record.rotation)),
+        ("rotation", scale_json(&record.rotation)),
         ("scale_x", hex(record.scale_x)),
         ("scale_y", hex(record.scale_y)),
         (

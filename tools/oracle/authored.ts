@@ -85,6 +85,7 @@ export const maps = [
   "parts",
   "heals",
   "teams",
+  "follow",
 ];
 
 /**

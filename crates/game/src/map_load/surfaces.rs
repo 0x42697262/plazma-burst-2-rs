@@ -208,6 +208,7 @@ fn child_position(
             .as_deref()
             .map(|gun| (gun.position_horizontal, gun.position_vertical))
             .ok_or(missing),
+        ClipRef::UnlistedGun => Err(LoadError::Unrepresentable(12985)),
         ClipRef::Flare(at) => world
             .flares
             .flare

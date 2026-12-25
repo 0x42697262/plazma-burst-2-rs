@@ -186,6 +186,7 @@ which reads every own key of the level's variables (physics-scope.ts
 | parts | entry, 8 ticks | As gun_lengths, with a `hakase` decoration `#decor*1` (an `on_move`) and a `stone` `#decor*2`; trigger 1 calls triggers 2 to 6 one a tick (timer `maxcalls` 6) | Case 268 stretches the `hakase` to 2.5 down and the stone to `abc` (NaN); 470 gives the rifle the scale `"1.5"` as the text the variable holds and 473 the held pistol -1 and the rifle `"1.5"`; 142, 143 and 144 hurt the enemy's arms, body and legs (`abc`, NaN) and 142 the player's; then 268, 470 and 144 on decoration, gun and character 9, which throw |
 | heals | entry, 10 ticks | Corridor, the player and an enemy at 20 health of 100, `#region*1` and `#region*3` of use rule 2 that call triggers 8 and 9, `#region*2`; trigger 1 calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Case 255 heals the enemy by 15 and -5 and not the player at full health; 533 scales the enemy by the text `"1.5"` of a variable; 80 puts the regions on the player, but triggers 8 and 9 (cases 79 and 254 with a starter) never ran in the capture, so those are pinned on hand-built triggers (`trigger_heals`); 79 with no starter, 533 on character 9 throw; then 255 by `abc` makes the enemy's health `Math.min(NaN, 100)`, V8's NaN `fff8000000000000` (`tools/oracle/nan-bits.ts`), and 533 by a variable that does not exist a NaN scale |
 | teams | entry, 8 ticks | Corridor, the player and an enemy `#player*2` of team 0, an enemy `#player*3` of team 1; trigger 1 calls triggers 2 to 5 one a tick (timer `maxcalls` 5) | Case 33 puts the ally on team 1, the enemy on team `abc` (0) and the player on team 1: `update_char_props`, the spawn and `update_team_color` (frame2.js:24108–24124) for every character, each `nick_color` and its name field's `color` turning from ally to enemy and back; then 33 on character 9, which throws |
+| follow | entry, 8 ticks | As rebuild, with a `hakase` decoration `#decor*1` (an `on_move`) and a `stone` `#decor*2`; trigger 1 calls triggers 2 to 5 one a tick (timer `maxcalls` 5) | Case 287 rebuilds the floor's rifle as a shotgun and case 300 puts the `hakase` on it in the same trigger: the new clip has no `$оАH1e` yet, so the decoration's rotation is `undefined` (actions.js:3926); 300 puts the stone on the held pistol, then on the shotgun once the gun loop placed it; 252 turns the `hakase` by a variable and the stone by one that does not exist (`undefined`); 287 and 296 on gun `-1` make and count their clip (`item_grenade`: `mxnds1`) and throw at frame2.js:8993 |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -240,7 +241,7 @@ inputs map into `target/custom-trigger45`, the rebuild map into
 `target/custom-trigger46`, the gun_lengths map into
 `target/custom-trigger47`, the parts map into `target/custom-trigger48`,
 the heals map into `target/custom-trigger49`, the teams map into
-`target/custom-trigger50`. Where a computed
+`target/custom-trigger50`, the follow map into `target/custom-trigger51`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

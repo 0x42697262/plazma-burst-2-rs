@@ -144,6 +144,7 @@ pub(crate) fn add_vehicle(
             | ClipRef::Vehicle(_)
             | ClipRef::Gun(_)
             | ClipRef::FormerGun
+            | ClipRef::UnlistedGun
             | ClipRef::Decor(_)
             | ClipRef::Flare(_) => Err(LoadError::Untranslated(11405)),
         };

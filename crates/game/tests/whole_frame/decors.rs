@@ -22,7 +22,7 @@ fn decor_slot<'target>(record: &'target mut DecorRecord, key: &str) -> Option<Sl
     Some(match key {
         "position_horizontal" => Slot::Number(&mut record.position_horizontal),
         "position_vertical" => Slot::Number(&mut record.position_vertical),
-        "rotation" => Slot::Number(&mut record.rotation),
+        "rotation" => Slot::Plain(&mut record.rotation),
         "scale_x" => Slot::Number(&mut record.scale_x),
         "scale_y" => Slot::Number(&mut record.scale_y),
         "alpha" => Slot::Number(&mut record.alpha),

@@ -19,6 +19,24 @@ use std::cell::RefCell;
 /// Original: `$cHIIH`, game/scripts/frame2.js:38276
 const FRAME: (&str, u32) = ("onEnterFrame", 38276);
 
+/// Run the stage's listener of the game's timer lists, which every
+/// dispatch runs before the frame handler, with a level or without.
+/// `clock` is `getTimer()`.
+///
+/// # Errors
+/// [`Stop::TimerLists`] where it returns `None`.
+pub(crate) fn run_timeouts(game: &mut Game, clock: &mut impl FnMut() -> f64) -> Result<(), Stop> {
+    let mut events = Events::default();
+    pb2_game::timeouts::run_timeouts(
+        &mut game.state,
+        &mut game.world,
+        &mut game.level,
+        &mut events,
+        clock,
+    )
+    .ok_or(Stop::TimerLists)
+}
+
 /// Run one tick. `clock` is `getTimer()`.
 ///
 /// # Errors
