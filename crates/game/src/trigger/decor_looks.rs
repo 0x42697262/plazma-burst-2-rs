@@ -459,6 +459,112 @@ pub(crate) fn set_scale_axis_by_variable(
     run_on_move(game, index, start + 2)
 }
 
+/// The labels of case 343's `switch`: the view's middle, top left, top
+/// right, bottom right and bottom left.
+///
+/// Original: case labels in `$pАTIТ`, game/scripts/actions.js:4315–4331
+const VIEW_PLACES: [f64; 5] = [0.0, 1.0, 2.0, 3.0, 4.0];
+
+/// Case 343: decoration `Math.floor(A)` goes to a place on the view by
+/// `Math.floor(B)` ([`VIEW_PLACES`]: its middle, top left, top right,
+/// bottom right or bottom left; any other value, the `default`, nowhere).
+/// The view's size in world units is `screenX/game_scale` by
+/// `screenY/game_scale`, the runner's `var` locals `$AОp1М` and `$00оТе`,
+/// and `$р0ОIl` holds the index. A and B are the values the runner read
+/// before the `switch`; a decoration that does not exist throws where its
+/// `x` is written. The `on_move` does not run.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4302–4338
+#[expect(clippy::float_cmp, reason = "The switch compares strictly")]
+pub(crate) fn move_to_view_place(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let width = game.state.screen_x / game.state.game_scale;
+    let height = game.state.screen_y / game.state.game_scale;
+    let index = floored(first);
+    let chosen = floored(second);
+    let (game_x, game_y) = (game.state.game_horizontal, game.state.game_vertical);
+    let places = [
+        (-(game_x - width / 2.0), -(game_y - height / 2.0), 4316),
+        (-game_x, -game_y, 4320),
+        (-(game_x - width), -game_y, 4324),
+        (-(game_x - width), -(game_y - height), 4328),
+        (-game_x, -(game_y - height), 4332),
+    ];
+    let place = VIEW_PLACES
+        .iter()
+        .zip(places)
+        .find(|(label, _)| **label == chosen)
+        .map(|(_, place)| place);
+    if let Some((horizontal, vertical, line)) = place {
+        decor_mut(game, index, line)?.position_horizontal = horizontal;
+        decor_mut(game, index, line + 1)?.position_vertical = vertical;
+    }
+    Ok(())
+}
+
+/// Case 344: variable A takes decoration `Math.floor(B)`'s `rotation` as
+/// it is (a number, or whatever a trigger copied into it). A and B are
+/// the values the runner read before the `switch`; a decoration that does
+/// not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4339–4341
+pub(crate) fn read_rotation(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = floored(second);
+    let rotation = decor_mut(game, index, 4340)?.rotation.clone();
+    let name = crate::trigger::variables::name_of(first, 4340)?;
+    crate::level_variables::write_variable(game.state, 4340, name, rotation);
+    Ok(())
+}
+
+/// Case 379: the children of flare `Math.floor(A)` (`flare`, `$Alcсe`)
+/// are tinted by B with the level's variables written in, where the flare
+/// exists and B has seven code units: `$eАеА0(B.substr(1),16)`, floored,
+/// gives each channel `c` the multiplier `c/255*2`, as case 193 tints the
+/// sky. The runner's `var` locals `$HОТOo`, `r`, `g` and `b` hold the
+/// steps; display only.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4583–4598
+pub(crate) fn set_flare_color(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = floored(first);
+    let raw = second.to_text().ok_or(Stop::Untranslated(4585))?;
+    let text = replace_with_variables(&game.state.level_variables, &raw);
+    let exists =
+        crate::atom::slot(index).is_some_and(|at| game.world.flares.flare.get(at).is_some());
+    if !exists {
+        return Ok(());
+    }
+    if utf16_length(&text) != SKY_COLOR_LENGTH {
+        return Ok(());
+    }
+    let digits =
+        crate::script_text::parse_int_hexadecimal(&crate::script_text::after_first_unit(&text));
+    let number = if digits.is_nan() {
+        0.0
+    } else {
+        digits
+    };
+    let whole = pb2_js_number::to_int32(pb2_js_number::js_floor(number));
+    let [red, green, blue] = SKY_CHANNELS.map(|(mask, shift)| {
+        let channel = f64::from((whole & mask) >> shift);
+        channel / SKY_CHANNEL_SCALE.0 * SKY_CHANNEL_SCALE.1
+    });
+    game.events.push(Event::Trigger(TriggerEvent::FlareColor(
+        index, red, green, blue,
+    )));
+    Ok(())
+}
+
 /// Case 192: the sky shows frame `$eАеА0(A)` (`sky.gotoAndStop`, a number
 /// clamped to the sky's frames, game/scripts/flash.js:1011); A is
 /// converted and not written back. A value that is no number, `undefined`

@@ -94,6 +94,8 @@ export const maps = [
   "levels",
   "revivals",
   "stretches",
+  "views",
+  "nudges",
 ];
 
 /**

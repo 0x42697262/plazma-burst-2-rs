@@ -664,6 +664,10 @@ pub(crate) enum CharacterField {
     Team,
     /// `act_movex`, the horizontal input (case 496).
     HorizontalInput,
+    /// `act_movey`, the vertical input (case 497).
+    VerticalInput,
+    /// `!!act_fire ? 1 : 0`, the fire input as 1 or 0 (case 495).
+    Firing,
 }
 
 /// `mens[key]` for a variable's value as a property key: a number that is
@@ -682,13 +686,24 @@ fn character_by_value(game: &Game, value: &VariableValue) -> Option<usize> {
     game.world.mens.get(at).map(|_| at)
 }
 
-/// Cases 187, 188, 189 and 496: variable A takes the login, the name, the
-/// team or the horizontal input ([`CharacterField`]) of the character
-/// whose index variable B holds, in play or not. A character that does
-/// not exist throws.
+/// The values case 495 stores for a character that fires and one that
+/// does not.
+///
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:5442–5442
+const FIRING: f64 = 1.0;
+
+/// See [`FIRING`].
+///
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:5442–5442
+const NOT_FIRING: f64 = 0.0;
+
+/// Cases 187, 188, 189 and 495 to 497: variable A takes the login, the
+/// name, the team, whether it fires, or the horizontal or vertical input
+/// ([`CharacterField`]) of the character whose index variable B holds, in
+/// play or not. A character that does not exist throws.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:2911–2919
-/// Original: `$pАTIТ`, game/scripts/actions.js:5444–5446
+/// Original: `$pАTIТ`, game/scripts/actions.js:5441–5449
 pub(crate) fn set_character_field(
     game: &mut Game,
     action: Action,
@@ -699,6 +714,8 @@ pub(crate) fn set_character_field(
         CharacterField::Name => 2915,
         CharacterField::Team => 2918,
         CharacterField::HorizontalInput => 5445,
+        CharacterField::VerticalInput => 5448,
+        CharacterField::Firing => 5442,
     };
     let key = variable_at(game, action, Side::Second, line)?;
     let at = character_by_value(game, &key).ok_or(Stop::Thrown(line))?;
@@ -706,6 +723,15 @@ pub(crate) fn set_character_field(
     let value = match field {
         CharacterField::Team => VariableValue::Number(character.team),
         CharacterField::HorizontalInput => VariableValue::Number(character.act_movex),
+        CharacterField::VerticalInput => VariableValue::Number(character.act_movey),
+        CharacterField::Firing => {
+            let firing = if character.act_fire {
+                FIRING
+            } else {
+                NOT_FIRING
+            };
+            VariableValue::Number(firing)
+        }
         CharacterField::Login | CharacterField::Name => {
             let record = game
                 .level
@@ -714,9 +740,11 @@ pub(crate) fn set_character_field(
                 .ok_or(Stop::Untranslated(line))?;
             let text = match field {
                 CharacterField::Login => record.login_name.clone(),
-                CharacterField::Name | CharacterField::Team | CharacterField::HorizontalInput => {
-                    record.nickname.clone()
-                }
+                CharacterField::Name
+                | CharacterField::Team
+                | CharacterField::HorizontalInput
+                | CharacterField::VerticalInput
+                | CharacterField::Firing => record.nickname.clone(),
             };
             VariableValue::Text(text)
         }

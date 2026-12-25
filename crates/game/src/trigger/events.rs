@@ -68,6 +68,9 @@ pub enum TriggerEvent {
     /// number and A as text; the log line, and with
     /// `enable_level_logic_errors` the chat line.
     CharacterNotFound(String, f64, String),
+    /// The children of flare `index` take `new ColorTransform(r,g,b)`
+    /// (actions.js:4594–4596); display only.
+    FlareColor(f64, f64, f64, f64),
     /// `sky.transform.colorTransform=new ColorTransform(r,g,b)`
     /// (actions.js:2938): the sky is tinted by these multipliers; display
     /// only.

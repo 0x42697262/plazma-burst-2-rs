@@ -618,6 +618,19 @@ fn run_action(
         }
         396 => region_moves::move_to_view(game, targets),
         145 => characters::count_in_region(game, action),
+        343 => decor_looks::move_to_view_place(game, targets),
+        344 => decor_looks::read_rotation(game, targets),
+        379 => decor_looks::set_flare_color(game, targets),
+        495 => variables::set_character_field(game, action, variables::CharacterField::Firing),
+        497 => {
+            variables::set_character_field(game, action, variables::CharacterField::VerticalInput)
+        }
+        480 | 481 => region_moves::move_by_variable(game, targets, case),
+        484 => characters::store_gun_in_hand(game, targets),
+        479 => {
+            settings::set_fall_impact_height(game, targets);
+            Ok(())
+        }
         464 => revive::revive_by(game, action, targets, revive::ReviveSource::TargetIndex),
         465 => revive::revive_by(game, action, targets, revive::ReviveSource::VariableIndex),
         498 => revive::revive_by(

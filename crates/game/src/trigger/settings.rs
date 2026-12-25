@@ -369,3 +369,17 @@ pub(crate) fn set_freeze_offscreen(game: &mut Game, case: u32) {
 ///
 /// Original: case label of `$pАTIТ`, game/scripts/actions.js:3841–3841
 const FREEZE_CASE: u32 = 292;
+
+/// Case 479: `fall_impact_height` becomes `Number(A)` (the runner's
+/// `parseFloat`); A is the value the runner read before the `switch`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:5269–5271
+pub(crate) fn set_fall_impact_height(
+    game: &mut Game,
+    targets: &(
+        crate::trigger::target::TargetValue,
+        crate::trigger::target::TargetValue,
+    ),
+) {
+    game.state.fall_impact_height = targets.0.parse_float();
+}

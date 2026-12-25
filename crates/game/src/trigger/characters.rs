@@ -465,6 +465,31 @@ pub(crate) fn count_in_region(game: &mut Game, action: Action) -> Result<(), Sto
     )
 }
 
+/// Case 484: variable A takes the gun in hand `curwea` of character
+/// `Math.floor(A)`, A naming both. A is the value the runner read before
+/// the `switch`; a character that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:5306–5308
+pub(crate) fn store_gun_in_hand(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, _) = targets;
+    let index = pb2_js_number::js_floor(first.to_number());
+    let gun = slot(index)
+        .and_then(|at| game.world.mens.get(at))
+        .ok_or(Stop::Thrown(5307))?
+        .curwea;
+    let name = crate::trigger::variables::name_of(first, 5307)?;
+    crate::level_variables::write_variable(
+        game.state,
+        5307,
+        name,
+        crate::level_variables::VariableValue::Number(gun),
+    );
+    Ok(())
+}
+
 /// The direction a positive, negative or zero target gives case 91's
 /// `act_movex` and case 92's `act_movey`: `B>0?1:B<0?-1:0`.
 ///

@@ -384,3 +384,41 @@ pub(crate) fn move_to_view(
     region.position_vertical = vertical;
     Ok(())
 }
+
+/// Cases 480 and 481: region `Math.floor(A)` moves right (480) or down
+/// (481) by `Number` (`parseFloat`) of variable B. A and B are the values
+/// the runner read before the `switch`; a region that does not exist
+/// throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:5272–5277
+pub(crate) fn move_by_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+    case: u32,
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let is_right = case == MOVE_RIGHT_CASE;
+    let line = if is_right {
+        5273
+    } else {
+        5276
+    };
+    let index = pb2_js_number::js_floor(first.to_number());
+    let at = slot(index)
+        .filter(|at| game.world.regions.get(*at).is_some())
+        .ok_or(Stop::Thrown(line))?;
+    let arrays = &game.state.level_variables.arrays;
+    let step = crate::trigger::variables::variable_of(game, second, line)?.parse_float(arrays);
+    let region = game.world.regions.get_mut(at).ok_or(Stop::Thrown(line))?;
+    if is_right {
+        region.position_horizontal += step;
+    } else {
+        region.position_vertical += step;
+    }
+    Ok(())
+}
+
+/// The case that moves a region right; 481 moves it down.
+///
+/// Original: case label of `$pАTIТ`, game/scripts/actions.js:5272–5272
+const MOVE_RIGHT_CASE: u32 = 480;
