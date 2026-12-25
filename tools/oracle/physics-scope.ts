@@ -1,6 +1,7 @@
 import { parse } from "acorn";
 import { ancestor, base } from "acorn-walk";
 import { readFileSync } from "node:fs";
+import { place, placeOf } from "#mapping/places";
 
 /**
  * Physics follows direct calls into physics and collision declarations.
@@ -34,8 +35,12 @@ import { readFileSync } from "node:fs";
  * the projectile sync, create_point, the line traces, the gun change,
  * hurt, wake_up_atom and dispose_atom.
  */
-const fireCallees = [31688, 31646, 31628, 17934, 5222, 16656, 2228, 4641, 6725, 6744, 31432,
-  31576, 31611, 6990, 18935, 18745, 19739, 19680, 16730, 7065, 7089, 4649];
+const fireCallees = [place("shoot_bullet"), place("apply_recoil"), place("is_fast_firing"), place("p_alert"),
+  place("heal_gun_applied"), place("make_dying"), place("apply_lowered_hp"),
+  place("set_atom_original_position"), place("dispose_projectile"), place("nextpul"), place("new_bullet"),
+  place("sync_projectile_create"), place("send_projectile_remove"), place("create_point"),
+  place("trace_line_f_nopushers"), place("trace_line"), place("changed_gun"), place("redraw_psi"),
+  place("hurt"), place("wake_up_atom"), place("dispose_atom"), place("get_atom_original_position")];
 
 /**
  * Functions hurt calls, directly or through them, that keep simulation
@@ -44,13 +49,17 @@ const fireCallees = [31688, 31646, 31628, 17934, 5222, 16656, 2228, 4641, 6725, 
  * effect with what it calls. Their network, save, hint and color helpers
  * are left out.
  */
-const hurtCallees = [16730, 16656, 16273, 6811, 24126, 19739, 19680, 6990, 7128, 6912, 6924,
-  1262, 6674];
+const hurtCallees = [place("hurt"), place("make_dying"), place("hurt_nopain"), place("say"),
+  place("spawn_player_immediately"), place("changed_gun"), place("redraw_psi"), place("create_point"),
+  place("connect"), place("atom_hash_key"), place("atom_hash_cell"),
+  place("inc_badge"), place("flow_at")];
 /**
  * effect, the effect slot release (32986, 32994), p_alert, dist2_d,
  * trace_line, play_sound and dist3_dm.
  */
-const effectCallees = [6101, 32986, 32994, 17934, 6896, 5450, 18745, 5443, 3652, 3642];
+const effectCallees = [place("effect"), place("release_effect"), place("visible"), place("p_alert"),
+  place("dist2_d"), place("math_pow2"), place("trace_line"), place("math_abs"), place("play_sound"),
+  place("dist3_dm")];
 
 /**
  * Callees of the vehicle loop of the game loop (frame2.js:38754–40520):
@@ -58,15 +67,20 @@ const effectCallees = [6101, 32986, 32994, 17934, 6896, 5450, 18745, 5443, 3652,
  * explosion_sound, create_point, dispose_atom, wake_up_atom, the gun
  * change, the traces, dist2_d, get_lite_phys, math_abs and set_mc_frame.
  */
-const vehicleCallees = [17918, 17850, 14786, 14742, 17490, 17439, 6990, 7089, 7065, 19739,
-  19680, 18745, 19603, 19636, 6896, 336, 5443, 347];
+const vehicleCallees = [place("turn_bone3"), place("turn_bone4"), place("putout_car"), place("put_in_car"),
+  place("physics_explosion"), place("explosion_sound"), place("create_point"), place("dispose_atom"),
+  place("wake_up_atom"), place("changed_gun"),
+  place("redraw_psi"), place("trace_line"), place("trace_point"), place("trace_point_only_boxes"),
+  place("dist2_d"), place("get_lite_phys"), place("math_abs"), place("set_mc_frame")];
 /**
  * Callees of the gun loop (frame2.js:40525–41071): the bone snap, the gun
  * change, wake_up_atom, the gun removal (8269) and pickup (15018), the
  * line traces and crossings, dist2_d, set_mc_frame, and the atom
  * interpolation (25011) that the clip placement `$орООр` of each gun calls.
  */
-const gunCallees = [17868, 19739, 19680, 7065, 8269, 15018, 19570, 18745, 6896, 347, 25011];
+const gunCallees = [place("snap_bone"), place("changed_gun"), place("redraw_psi"), place("wake_up_atom"),
+  place("destroy_gun"), place("pick_up_gun"), place("check_cross_simple_opti"), place("trace_line"),
+  place("dist2_d"), place("set_mc_frame"), place("interpolated_atom_position")];
 /**
  * Callees of hurt_barrel (frame2.js:17546) when a barrel breaks: p_alert,
  * create_point, re_connect, connect, physics_explosion_no_sprite (17097)
@@ -76,8 +90,13 @@ const gunCallees = [17868, 19739, 19680, 7065, 8269, 15018, 19570, 18745, 6896, 
  * (17464), play_sound, math_abs, the reports, hurt_my_player,
  * apply_lowered_hp, hurt with its callees and effect with its callees.
  */
-const barrelCallees = [17546, 17934, 6990, 7191, 7128, 17097, 31080, 31028, 31053, 32184, 7065,
-  15710, 10265, 18745, 6896, 3642, 17464, 3652, 5443, 4387, 4394, 15581, 2228, ...hurtCallees,
+const barrelCallees = [place("hurt_barrel"), place("p_alert"), place("create_point"), place("re_connect"),
+  place("connect"), place("physics_explosion_no_sprite"), place("apply_wave_damage_to_player_atom"),
+  place("global_atom_id_toplayer_local_atom_id"), place("player_local_atom_id_toglobal_atom_id"),
+  place("is_bullet_here_possible"), place("wake_up_atom"),
+  place("alerted"), place("shot_light"), place("trace_line"), place("dist2_d"), place("dist3_dm"),
+  place("explosion_sound_barrel"), place("play_sound"), place("math_abs"), place("damage_report"),
+  place("frag_report"), place("hurt_my_player"), place("apply_lowered_hp"), ...hurtCallees,
   ...effectCallees];
 
 /**
@@ -166,21 +185,33 @@ const scopes = {
    * their callees (rootCallees).
    */
   frame: {
-    roots: [38276, 17918, 17850, 17868, 5415, 19570, 18019, 14786, 14742, 17490, 17439, 17546,
-      17097, 5535, 4453, 42163],
-    rootCallees: { 17546: barrelCallees, 17097: barrelCallees },
-    extraProperties: { 17546: debrisProperties, 17097: debrisProperties, 41110: debrisProperties,
-      38276: [...cursorProperties, ...chatProperties],
-      41654: [...cursorProperties, ...displayFields],
-      41890: [...chatProperties, ...displayFields] },
+    roots: [place("on_enter_frame"), place("turn_bone3"), place("turn_bone4"), place("snap_bone"),
+      place("min_max"), place("check_cross_simple_opti"), place("update_atom_path_cache"), place("putout_car"),
+      place("put_in_car"), place("physics_explosion"), place("explosion_sound"), place("hurt_barrel"),
+      place("physics_explosion_no_sprite"), place("get_fps"), place("damage_sound_logic"),
+      place("handle_respawn_and_level_end")],
+    rootCallees: { [place("hurt_barrel")]: barrelCallees, [place("physics_explosion_no_sprite")]: barrelCallees },
+    extraProperties: { [place("hurt_barrel")]: debrisProperties, [place("physics_explosion_no_sprite")]: debrisProperties, [place("update_barrels")]: debrisProperties,
+      [place("on_enter_frame")]: [...cursorProperties, ...chatProperties],
+      [place("update_crosshair")]: [...cursorProperties, ...displayFields],
+      [place("update_chat")]: [...chatProperties, ...displayFields] },
     follows: [],
-    blocks: [[38282, [38300]], [38300, [38393]], [38395, [38460]],
-      [38504, [38655], [5415, 23593]], [38655, [38754], [6896]],
-      [38754, [40525], vehicleCallees], [40525, [41073], gunCallees], [41073, [41110]],
-      [41110, [41202], [6896, 7089, ...barrelCallees]], [41202, [41266]],
-      [41362, [41527], [32052, 17783, 18935, 7065]], [41527, [41607], [5535, 336]],
-      [41607, [41628]], [41628, [41654]], [41654, [41890], [5443, 6896, 8363]],
-      [41890, [41983]]],
+    blocks: [[place("take_pressed_buttons"), [place("start_frame")]], [place("start_frame"),
+      [place("run_frame")]], [place("prepare_world_step"), [place("prepare_world_step.after")]],
+      [place("update_camera"), [place("update_view")], [place("min_max"),
+      place("morph_with_time_scale")]], [place("update_view"),
+      [place("update_vehicles")], [place("dist2_d")]],
+      [place("update_vehicles"), [place("update_guns")], vehicleCallees], [place("update_guns"),
+      [place("update_timers")], gunCallees], [place("update_timers"), [place("update_barrels")]],
+      [place("update_barrels"), [place("update_flares")], [place("dist2_d"), place("dispose_atom"),
+      ...barrelCallees]], [place("update_flares"), [place("record_interpolation")]],
+      [place("update_held_grenade"), [place("end_world_step")], [place("spawn_held_grenade"),
+      place("turn_bone"), place("trace_line_f_nopushers"), place("wake_up_atom")]], [place("end_world_step"),
+      [place("show_my_player")], [place("get_fps"), place("get_lite_phys")]],
+      [place("show_my_player"), [place("measure_simulation")]], [place("measure_simulation"),
+      [place("update_crosshair")]], [place("update_crosshair"), [place("update_chat")], [place("math_abs"),
+      place("dist2_d"), place("gun_model_to_gun_name")]],
+      [place("update_chat"), [place("update_hint")]]],
   },
   /**
    * The whole game loop for `replay_on_enter_frame`: onEnterFrame (38276)
@@ -213,22 +244,22 @@ const scopes = {
     // The anti-tamper stores read the scale and position of the game
     // clip's parent (frame2.js:38212–38215), which displaySkipped leaves
     // out: the frame records that clip as a global of its own.
-    extraGlobals: { 38276: ["game.parent"] },
-    roots: [38276, "actions.js:47"],
-    closureRoots: [38276, "actions.js:47"],
+    extraGlobals: { [place("on_enter_frame")]: ["game.parent"] },
+    roots: [place("on_enter_frame"), placeOf("exec_trigger")],
+    closureRoots: [place("on_enter_frame"), placeOf("exec_trigger")],
     scripts: ["actions.js"],
     // The runner's samples load into the whole frame's state, whose loader
     // reads the properties the frame's callees name: record them too.
-    propertiesOf: { "actions.js:47": [38276] },
+    propertiesOf: { [placeOf("exec_trigger")]: [place("on_enter_frame")] },
     extraProperties: {
       // The SoundTransform fields: the master volume `vol` scales the
       // gravitator's hum (frame2.js:43260–43263), which a played save
       // can set to 0 (since the input-script captures).
       // The kind and target index of a projectile's ignored targets
       // (frame2.js:31528), which the closures $AМ1clр and $сOо01Т name.
-      38276: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties, ...soundTransformFields,
+      [place("on_enter_frame")]: [...cursorProperties, ...chatProperties, ...displayFields, ...debrisProperties, ...soundTransformFields,
         ...soundCallbackFields, "$T1c1lT", "$0AАеeA"],
-      "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
+      [placeOf("exec_trigger")]: [...cursorProperties, ...chatProperties, ...displayFields,
         ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms",
         ...soundTransformFields, ...soundCallbackFields],
     },
@@ -245,8 +276,9 @@ const scopes = {
    * update_gravitator_vol (43213).
    */
   respawn: {
-    roots: [42163, 4453, 43213],
-    extraProperties: { 42163: displayFields, 43213: [...displayFields, ...soundTransformFields] },
+    roots: [place("handle_respawn_and_level_end"), place("damage_sound_logic"),
+      place("update_gravitator_vol")],
+    extraProperties: { [place("handle_respawn_and_level_end")]: displayFields, [place("update_gravitator_vol")]: [...displayFields, ...soundTransformFields] },
     follows: [],
     blocks: [],
   },
@@ -260,10 +292,10 @@ const scopes = {
       "bitmapData", "bitmap_data", "contentLoaderInfo", "transform", "colorTransform", "matrix",
       "filters", "soundTransform", "blending", "_onEndReached", "onEndReached"],
     limit: 200000,
-    roots: ["actions.js:47"],
-    closureRoots: ["actions.js:47"],
+    roots: [placeOf("exec_trigger")],
+    closureRoots: [placeOf("exec_trigger")],
     scripts: ["actions.js"],
-    propertiesOf: { "actions.js:47": [38276] },
+    propertiesOf: { [placeOf("exec_trigger")]: [place("on_enter_frame")] },
     // What the whole frame's loader reads besides (whole_frame in the
     // game crate's tests): the cursor, the chat lines, the clips' fields
     // behind their getters and the barrels' debris, and the atoms of the
@@ -271,7 +303,7 @@ const scopes = {
     // and target index of a projectile's ignored targets, as the whole
     // scope records them (a thrown grenade's, in the plain map).
     extraProperties: {
-      "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
+      [placeOf("exec_trigger")]: [...cursorProperties, ...chatProperties, ...displayFields,
         ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms",
         ...soundTransformFields, ...soundCallbackFields, "$T1c1lT", "$0AАеeA"],
     },
@@ -284,27 +316,52 @@ const scopes = {
     blocks: [],
   },
   physics: {
-    roots: [6912, 6924, 23599, 23609, 24281, 25006, 25011, 25063, 25773, 25779, 25835],
+    roots: [place("atom_hash_key"), place("atom_hash_cell"), place("limit"), place("collision"),
+      place("phys_hit"), place("clear_atom_interpolation"), place("interpolated_atom_position"),
+      place("physics"), place("record_atom_interpolation"), place("push_atom_interpolation_sample"),
+      place("physics2")],
     follows: ["physics", "collision"],
     blocks: [],
   },
   player: {
     roots: [
-      33269, 33423, 2325, 17682, 17742, 17783, 23593, 19505, 19603, 18745, 19042,
-      19245, 2193, 7259, 31646, 6990, 6725, 6744, 31432, 31576, 31611, 32052, 5153,
-      19739, 19680, 7065, 7081, 7089, 15710, 16695, 31688, 31628, 17934, 5222, 4641,
-      16656, 2228,
+      place("player_logic"), place("rotate"), place("include_regen_in_hp_limit"), place("verift_mp"),
+      place("turn_mp_bone2"), place("turn_bone"), place("morph_with_time_scale"), place("check_cross"),
+      place("trace_point"), place("trace_line"), place("trace_line_f"),
+      place("trace_ally_line"), place("ignore_gun_pick_temp"), place("random_element"), place("apply_recoil"),
+      place("create_point"), place("dispose_projectile"), place("nextpul"), place("new_bullet"),
+      place("sync_projectile_create"), place("send_projectile_remove"), place("spawn_held_grenade"),
+      place("calc_wep_priority"),
+      place("changed_gun"), place("redraw_psi"), place("wake_up_atom"), place("force_atom_sleep"),
+      place("dispose_atom"), place("alerted"), place("make_happy"), place("shoot_bullet"),
+      place("is_fast_firing"), place("p_alert"), place("heal_gun_applied"),
+      place("set_atom_original_position"),
+      place("make_dying"), place("apply_lowered_hp"),
     ],
     follows: [],
-    blocks: [[33949, [34994]], [35007, [35415]], [35427, [35510, 35915]], [35510, [35915], fireCallees],
-      [35915, [36010], [17682, 16730, 6674]],
-      [36015, [36300], [17682, 10348, 23609, 19636, 15581, 17783, 336, ...hurtCallees, ...effectCallees]],
-      [36300, [36386], [19660, 10348, 15581, 17682, 18935, ...hurtCallees, ...effectCallees]],
-      [36386, [36901], [17682, 5443, 17783, 336, 3652, 3642, 6900]],
-      [36901, [37071], [7065, 17682, ...hurtCallees, ...effectCallees]],
-      [37071, [37374], [17783, 336, 6900, 15710, 6811, ...effectCallees]],
-      [37374, [37485], [18745, 5443, 19660, 10348]],
-      [37485, [{ update: 33273 }], [7065, 7089, 4649, 6924, ...effectCallees]]],
+    blocks: [[place("control_bot"), [place("control_bot.after")]], [place("update_death"),
+      [place("update_death.after")]], [place("prepare_shot"), [place("update_fire"),
+      place("update_surroundings")]], [place("update_fire"), [place("update_surroundings")], fireCallees],
+      [place("update_surroundings"), [place("update_surroundings.after")], [place("verift_mp"), place("hurt"),
+      place("flow_at")]],
+      [place("update_motion"), [place("update_water_and_aim")], [place("verift_mp"),
+      place("get_near_box_bsp_at"), place("collision"), place("trace_point_only_boxes"),
+      place("hurt_my_player"), place("turn_bone"), place("get_lite_phys"), ...hurtCallees, ...effectCallees]],
+      [place("update_water_and_aim"), [place("update_standing")], [place("trace_point_no_ragdolls"),
+      place("get_near_box_bsp_at"), place("hurt_my_player"), place("verift_mp"),
+      place("trace_line_f_nopushers"), ...hurtCallees, ...effectCallees]],
+      [place("update_standing"), [place("update_health_effects")], [place("verift_mp"), place("math_abs"),
+      place("turn_bone"), place("get_lite_phys"), place("play_sound"), place("dist3_dm"),
+      place("vector_dist2_d")]],
+      [place("update_health_effects"), [place("update_limb_poses")], [place("wake_up_atom"),
+      place("verift_mp"), ...hurtCallees, ...effectCallees]],
+      [place("update_limb_poses"), [place("update_stability")], [place("turn_bone"), place("get_lite_phys"),
+      place("vector_dist2_d"), place("alerted"), place("say"), ...effectCallees]],
+      [place("update_stability"), [place("update_appearance")], [place("trace_line"), place("math_abs"),
+      place("trace_point_no_ragdolls"), place("get_near_box_bsp_at")]],
+      [place("update_appearance"), [{ update: place("player_logic.1") }], [place("wake_up_atom"),
+      place("dispose_atom"), place("get_atom_original_position"), place("atom_hash_cell"),
+      ...effectCallees]]],
   },
 };
 
@@ -320,16 +377,26 @@ const scopes = {
  * of bullet_logic are nested functions the scan skips: their properties
  * are listed.
  */
-const bulletCallees = [...effectCallees, 5443, 6896, 6900, 19505, 7065, 7089, 10348, 18745, 17490,
-  17439, ...barrelCallees, 18058, 18104, 18153, 18242, 18270, 19468, 32350, 32163, 5127, 5144, 6793,
-  6811, 1262, 10265, 10232, 24126, 6674, 6725, 25006, 336, 23593, 19660, 19636, 28191, 2335,
-  31543, 31432, 18935, 5450, 32184, 42152, 6880];
-scopes.frame.roots.push(28390);
-scopes.frame.rootCallees[28390] = bulletCallees;
+const bulletCallees = [...effectCallees, place("math_abs"), place("dist2_d"), place("vector_dist2_d"),
+  place("check_cross"), place("wake_up_atom"), place("dispose_atom"), place("get_near_box_bsp_at"),
+  place("trace_line"), place("physics_explosion"),
+  place("explosion_sound"), ...barrelCallees, place("bullet_hits_atom"), place("sweep_against_atom"),
+  place("bullet_hits_segment"), place("distance2_to_segment"), place("earliest_touch"),
+  place("crosses_polygon"), place("apply_limb_damage_to_player"), place("rail_hit_kind"),
+  place("damage_shield_grenade"), place("explode_shield"), place("find_next_shield_slot"),
+  place("say"), place("inc_badge"), place("shot_light"), place("turn_off_lamp"),
+  place("spawn_player_immediately"), place("flow_at"), place("dispose_projectile"),
+  place("clear_atom_interpolation"), place("get_lite_phys"), place("morph_with_time_scale"),
+  place("trace_point_no_ragdolls"), place("trace_point_only_boxes"), place("r2"),
+  place("allow_extra_bullet_class_sync"),
+  place("register_possible_bullet"), place("new_bullet"), place("trace_line_f_nopushers"), place("math_pow2"),
+  place("is_bullet_here_possible"), place("set_timeout"), place("sim_hit_sound")];
+scopes.frame.roots.push(place("bullet_logic"));
+scopes.frame.rootCallees[place("bullet_logic")] = bulletCallees;
 // The wall-hit closure (29365–29585) also reads the penetration factor
 // and a ricochet sound.
-scopes.frame.extraGlobals = { 28390: ["$НАоoO", "$МA1Alр"] };
-scopes.frame.extraProperties[28390] = ["$Аp0ре0", "$0ТТHеl", "$сelMеH", "$T1c1lT", "$0AАеeA",
+scopes.frame.extraGlobals = { [place("bullet_logic")]: ["$НАоoO", "$МA1Alр"] };
+scopes.frame.extraProperties[place("bullet_logic")] = ["$Аp0ре0", "$0ТТHеl", "$сelMеH", "$T1c1lT", "$0AАеeA",
   "$HсIclM", "time", "scale", ...displayFields];
 
 /**

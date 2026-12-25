@@ -4,6 +4,7 @@ import { physicsScope, scopeName } from "#oracle/physics-scope";
 import { writeFile } from "node:fs/promises";
 import { serialize } from "node:v8";
 import { gzipSync } from "node:zlib";
+import { place, placeOf } from "#mapping/places";
 
 const capacity = 200;
 /**
@@ -11,7 +12,7 @@ const capacity = 200;
  * the draws since the entry (recordDraws): bullet_logic (frame2.js:28390)
  * and the trigger runner (actions.js:47).
  */
-const drawRecorded = new Set<number | string>([28390, "actions.js:47"]);
+const drawRecorded = new Set<number | string>([place("bullet_logic"), placeOf("exec_trigger")]);
 
 /**
  * `PB2_SIDE_EFFECT_CHECK=0` reads a sample without debug-evaluate's side
@@ -136,7 +137,7 @@ export async function watchFunctions(session: CDPSession, output: string, option
   for (const plan of physicsScope()) {
     // play_sound_full reads the display timeline through a getter. At this
     // sound boundary record arguments and the return without invoking it.
-    if (plan.line === 3723) {
+    if (plan.line === place("play_sound_full")) {
       plan.globals = [];
       plan.computed = [];
       plan.properties = [];

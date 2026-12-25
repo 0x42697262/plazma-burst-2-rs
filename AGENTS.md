@@ -71,6 +71,10 @@
   `mapping/<build>/`, never in the Rust. Use the HTML5 source to verify behavior and Flash
   as a naming reference. Record source coverage and replay results as evidence for the
   [function checklist](checklist/README.md).
+- The oracle tools name the lines of the game they use (breakpoints, block bounds, callees,
+  random call sites) by a stable name, `place("update_death.after")`, which
+  `mapping/<build>/places.json` and `roots.json` resolve (`tools/mapping/places.ts`); add a
+  line there, never in a tool.
 - The observer still reads its identifiers from
   [tools/oracle/names.json](tools/oracle/names.json); it agrees with `names/map.jsonl`
   except for older readable aliases (`lite`, `rate`). The source snapshot and generated

@@ -21,6 +21,13 @@ node tools/oracle/matrix.ts target/repeat-a
 node tools/oracle/compare.ts target/phase-a target/repeat-a > target/comparison.json
 ```
 
+The tools name the lines of the game they sample and compare (the scopes'
+roots, blocks and callees in physics-scope.ts, the loader's checkpoints in
+load-map.ts, the line lists and random call sites in replay-values.ts and
+player-draws.ts) by stable names that `mapping/<build>/places.json` and
+`roots.json` resolve (`tools/mapping/places.ts` `place`), so a new build of
+the game changes the mapping, not the tools.
+
 For an offline install add `--from "$PB2_GAME"` to fetch_game. Only the
 559 pinned files are copied. A pre-existing game must verify. The Flash
 timeline is checked before linking. Outputs must be new directories.

@@ -6,6 +6,7 @@ import { isObfuscated, rewriteLines, rewriteText, units, wrap, type ProseContext
 import { emptyTable, flashAliases, harnessNames, itemNames, offer, proseAliases, stringNames, stringValue, uniqueNames } from "#mapping/names";
 import { canonicalLines, incompleteLines, rangesText } from "#mapping/mapping";
 import { addSite, referencedSites, siteProblems, type SitesTable } from "#mapping/sites";
+import { place, placeOf, placeProblems } from "#mapping/places";
 
 const NAMES = new Map([
   ["$0Мpеol", "player_logic"],
@@ -345,4 +346,15 @@ test("a site is added by name, place and Rust file", () => {
   throws(() => addSite(TABLE, "ThirdPass1", "game:1", "a.rs", ""));
   throws(() => addSite(TABLE, "Case50", "game:1", "a.rs", ""));
   throws(() => addSite(TABLE, "bad", "game:1", "a.rs", ""));
+});
+
+test("the oracle names its lines and the mapping gives them", () => {
+  strictEqual(place("on_enter_frame"), Number(placeOf("on_enter_frame")));
+  strictEqual(typeof placeOf("exec_trigger"), "string");
+  throws(() => place("exec_trigger"));
+  throws(() => place("no_such_place"));
+  deepStrictEqual(placeProblems({ "update_death.after": "frame2.js:35415" }, { effect: "frame2.js:6101" }), []);
+  strictEqual(placeProblems({ effect: "frame2.js:6101" }, { effect: "frame2.js:6101" }).length, 1);
+  strictEqual(placeProblems({ "bad name": "frame2.js:1" }, {}).length, 1);
+  strictEqual(placeProblems({ fine: "frame2.js" }, {}).length, 1);
 });

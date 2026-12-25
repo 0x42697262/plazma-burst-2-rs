@@ -1,6 +1,7 @@
 import { parse } from "acorn";
 import { ancestor, full } from "acorn-walk";
 import { readFileSync } from "node:fs";
+import { place } from "#mapping/places";
 
 /**
  * The draws of a tick taken by PlayerLogic (frame2.js:33269) and its
@@ -19,8 +20,8 @@ import { readFileSync } from "node:fs";
  * shared draw in a tick without an own draw) has no decidable caller:
  * the tick is ambiguous.
  */
-const playerLogicLine = 33269;
-const loopLine = 38276;
+const playerLogicLine = place("player_logic");
+const loopLine = place("on_enter_frame");
 
 /**
  * The hunt scan's draw (frame2.js:33902) lies in the local player's
@@ -30,7 +31,7 @@ const loopLine = 38276;
  * `mp_myid` is 0, that iteration is the first, so nothing PlayerLogic
  * draws precedes it: the tick's draws before it are not PlayerLogic's.
  */
-const huntScanLine = 33902;
+const huntScanLine = place("HUNT_SCAN_CHANCE");
 
 type Kind = "player" | "before" | "after" | "outside" | "shared";
 

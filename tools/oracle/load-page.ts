@@ -1,5 +1,6 @@
 import type { Page } from "playwright-core";
 import type { InputSpec, characterNames } from "#oracle/replay-page";
+import { place } from "#mapping/places";
 
 /**
  * The page side of replaying a `.pb2ml` stream from page load.
@@ -74,7 +75,10 @@ export type LoadSetup = {
   observed?: number;
 };
 
-function loadRuntime(setup: LoadSetup) {
+/** The first and last line of onEnterFrame, resolved in Node: the page has no `place`. */
+type EnterFrameLines = { first: number; last: number };
+
+function loadRuntime(setup: LoadSetup, enterFrame: EnterFrameLines) {
   const nativeDate = Date.now.bind(Date);
   const nativePerformance = performance.now.bind(performance);
   const nativeRandom = Math.random;
@@ -469,8 +473,8 @@ function loadRuntime(setup: LoadSetup) {
    * dispatch (`currentTick`). The replay of the whole frame takes its draws
    * and clock reads from them.
    */
-  const ENTER_FRAME_FIRST = 38276;
-  const ENTER_FRAME_LAST = 42104;
+  const ENTER_FRAME_FIRST = enterFrame.first;
+  const ENTER_FRAME_LAST = enterFrame.last;
   const ENTER_FRAME_SCRIPT = /\/scripts\/frame2\.js:(\d+):\d+/gu;
   let recordedFrames = 0;
   let currentTick = -1;
@@ -1175,5 +1179,8 @@ function loadRuntime(setup: LoadSetup) {
 }
 
 export async function installLoadReplay(page: Page, setup: LoadSetup) {
-  await page.addInitScript({ content: "(" + loadRuntime.toString() + ")(" + JSON.stringify(setup) + ");" });
+  const enterFrame: EnterFrameLines = { first: place("on_enter_frame"), last: place("on_enter_frame.end") };
+  await page.addInitScript({
+    content: "(" + loadRuntime.toString() + ")(" + JSON.stringify(setup) + "," + JSON.stringify(enterFrame) + ");",
+  });
 }

@@ -7,6 +7,7 @@ import { gzipSync } from "node:zlib";
 import type { CDPSession } from "playwright-core";
 import { onmadeReferences } from "#oracle/gun-scripts";
 import { sampleValues } from "#oracle/sample-values";
+import { place } from "#mapping/places";
 
 /**
  * Samples LoadMap (`$ееААT`, frame2.js:10515–14565) while the observer loads
@@ -18,10 +19,10 @@ import { sampleValues } from "#oracle/sample-values";
  * return it also reads the map text and the elements the original XML
  * reader (`$сАеMО`, libs/xml.js:8–140) makes of it, in for-in order.
  */
-export const LOAD_MAP_LINE = 10515;
+export const LOAD_MAP_LINE = place("load_map");
 
 /** The return statements of LoadMap. */
-export const RETURNS = [14550, 14564];
+export const RETURNS = [place("report_error.1"), place("load_map#2")];
 
 /**
  * Statements of the try block at which a sample is taken: the try block's
@@ -32,8 +33,10 @@ export const RETURNS = [14550, 14564];
  * the lamps (12906), the box edges (13145 and 13375), the light (13818)
  * and the statement after it (14306).
  */
-export const CHECKPOINTS = [10561, 11446, 11502, 11551, 11659, 12664, 12682, 12770, 12808, 12906, 13145,
-  13375, 13818, 14306];
+export const CHECKPOINTS = [place("start"), place("size_grid"), place("place_box_ledges.1"),
+  place("place_door_ledges"), place("second_pass"), place("after_second_pass"), place("third_pass"),
+  place("place_in_vehicles"), place("add_decor_lamps"), place("set_bounds"), place("draw_box_edges"),
+  place("set_snow_flag"), place("light"), place("start_level")];
 
 /**
  * Callees whose globals and properties are also recorded, every function of
@@ -52,9 +55,19 @@ export const CHECKPOINTS = [10561, 11446, 11502, 11551, 11659, 12664, 12682, 127
  * the blood overlays (20532), inc_badge (1262), gc_time (358), the cheat
  * reset (3624), the final step (14566) and play_sound_full (3723).
  */
-const CALLEES = [10413, 14734, 15127, 6990, 7128, 6912, 6924, 10299, 15158, 19154, 3785, 37847,
-  7283, 9172, 8574, 24126, 19739, 10155, 9146, 9158, 5764, 1028, 1230, 721, 403, 692, 14742, 703,
-  10458, 10421, 10444, 5651, 5728, 19636, 19570, 5713, 4953, 20532, 1262, 358, 3624, 14566, 3723];
+const CALLEES = [place("push_synonym"), place("add_trigger_action"), place("create_barrel"),
+  place("create_point"), place("connect"), place("atom_hash_key"), place("atom_hash_cell"),
+  place("add_near_box_bsp"), place("create_vehicle"), place("trace_line_no_doors"), place("no_mouse"),
+  place("restart_button"),
+  place("create_player"), place("update_char_props"), place("make_gun_by_class"),
+  place("spawn_player_immediately"), place("changed_gun"), place("update_lightmap"), place("trace_bg"),
+  place("trace_bg_falloff"), place("gen_flakes"), place("StartGameTimer"),
+  place("reset_multiplayer_interface"), place("custom_song_register"), place("request_custom_image"),
+  place("find_custom_image_object"), place("put_in_car"), place("int"),
+  place("number_limited"), place("decode_uid"), place("has_frame_label"), place("precache"),
+  place("vertical_trace"), place("trace_point_only_boxes"), place("check_cross_simple_opti"),
+  place("link_surface"), place("update_weps"), place("reset_blood_overlays"), place("inc_badge"),
+  place("gc_time"), place("ShowNoAch"), place("start_frame_clock"), place("play_sound_full")];
 
 function references(statement) {
   const locals = new Set<string>(statement.params.map(parameter => parameter.left?.name ?? parameter.name));

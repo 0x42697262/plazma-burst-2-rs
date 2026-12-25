@@ -1,5 +1,6 @@
 import { identifier } from "#oracle/names";
 import type { Page, CDPSession } from "playwright-core";
+import { place } from "#mapping/places";
 
 const atoms = [
   "ax",
@@ -125,7 +126,7 @@ export async function boundary(page: Page, campaign = false) {
 export async function watchLoad(session: CDPSession, campaign: "test" | "inventory" | "play" = "test") {
   const reader = { test: inspect, inventory, play: inspectCampaign }[campaign];
   await session.send("Debugger.enable");
-  const handlerLine = 38280;
+  const handlerLine = place("on_enter_frame.1");
   const point = await session.send("Debugger.setBreakpointByUrl", {
     urlRegex: "/scripts/frame2[.]js",
     lineNumber: handlerLine - 1,

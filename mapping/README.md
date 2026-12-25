@@ -12,6 +12,7 @@ new build of the game changes this folder and not the code.
 | `rust/<Rust file without .rs>.json` | Per documented item of that Rust file (`Type::method`, `Enum::Variant`, `NAME`, `""` for the file's `//!`): `original`, the game lines it translates (`file`, `lines`, and what they are in `description`, such as ``block in `$0Мpеol` ``); `flash`, its Flash name and place; `incomplete`, the lines its `# Incomplete` section leaves out; `notes`, its doc paragraphs as they read when they still cited the original |
 | `names.json` | The readable name of every obfuscated identifier the sources mention, with where the name comes from (`names/map.jsonl`, `game/_strings.js` values, the Rust prose and items, the test harnesses, or a name given by hand) |
 | `manual-names.json` | The names given by hand, each with the line of the game that declares or first uses the identifier |
+| `places.json` | Each line of the game's scripts the oracle tools name (the breakpoints, block bounds and callees of `tools/oracle/physics-scope.ts`, the loader's checkpoints and callees of `load-map.ts`, the line lists and random call sites of `replay-values.ts`, the roots `function-samples.ts` records draws for), by a stable name; the sample roots are in `roots.json` |
 | `sites.json` | Each place of the original the Rust code names by a stable `Site` (`pb2_game::site::Site`): its script (by its name in `scripts.json`), line, the Rust file that names it and what it is; and the first line of each case label of the trigger runner's `switch` (`cases`, the variants `Case<label>`) |
 
 The build script of `pb2_game` (`crates/game/build/`) reads it too: where the text of an
@@ -55,7 +56,12 @@ Tools read it through `tools/mapping/mapping.ts`: `tools/inventory/gaps.ts`, `pr
 `mapping/<build>/roots.json` names the sample roots the replays read (`effect`,
 `exec_trigger`, `control_bot`, …); `tools/oracle/replay-values.ts` takes those names and finds
 their lines here, and `scripts.json` gives the stable names the Rust code uses for the game's
-scripts (`game`, `triggers`, `level_start`, …).
+scripts (`game`, `triggers`, `level_start`, …). `places.json` names every other line the
+oracle tools use; they ask for it by name (`tools/mapping/places.ts` `place("update_death.after")`,
+a number for `frame2.js`, `placeOf` gives `<script>:<line>` for another script), so their tables
+hold no line. `node tools/mapping/places.ts` checks the table and `node tools/mapping/places.ts
+name <script>:<line> …` proposes a name for a new line: the function declared there, else the
+Rust item whose citation starts (or ends, `.end`) there, else `<item>.<k>`.
 
 `node tools/mapping/new-build.ts <new game folder> <build name>` maps another build of the game
 onto this one: it reads every top-level function of both with its signature (the `$` names, the

@@ -3,6 +3,7 @@ import { outline } from "#mapping/outline";
 import { parseOriginal } from "#mapping/citations";
 import { canonicalLines, mappingPath, readMapping, readModule, serializeModule, type MappedModule } from "#mapping/mapping";
 import { checkSites } from "#mapping/sites";
+import { checkPlaces } from "#mapping/places";
 
 /**
  * Keeps `mapping/<build>/rust/` in step with the Rust sources:
@@ -59,7 +60,7 @@ if (import.meta.main) {
     if (source === null || !item || !text) throw Error("Usage: node tools/mapping/check.ts cite <file.rs> <item> <citation>");
     writeFileSync(mappingPath(file), serializeModule(cite(readModule(file), source, item, text)));
   } else {
-    const found = [...readMapping().flatMap((module) => problems(module, readSource(module.file))), ...checkSites()];
+    const found = [...readMapping().flatMap((module) => problems(module, readSource(module.file))), ...checkSites(), ...checkPlaces()];
     for (const problem of found) console.error(problem);
     if (found.length) {
       console.error("mapping: " + found.length + " stale entries in mapping/");

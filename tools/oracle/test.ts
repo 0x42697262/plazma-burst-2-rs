@@ -201,3 +201,14 @@ test("a downloaded page gets back the challenge ray and time it was pinned with"
   const script = Buffer.from("window.__CF$cv$params={r:'a6efc2935dd64e8b',t:'MTc5ODExNjkyMw=='}");
   assert.equal(pinChallenge("scripts/main.js", script), script);
 });
+
+test("the load replay's page script gets the game loop's lines resolved, not a call to place", async () => {
+  const { installLoadReplay } = await import("#oracle/load-page");
+  const { place } = await import("#mapping/places");
+  let content = "";
+  const page = { addInitScript: async (script: { content: string }) => { content = script.content; } };
+  await installLoadReplay(page as never, {} as never);
+  const lines = JSON.stringify({ first: place("on_enter_frame"), last: place("on_enter_frame.end") });
+  assert.ok(content.endsWith("," + lines + ");"));
+  assert.ok(!/\bplace\("on_enter_frame/u.test(content));
+});

@@ -10,6 +10,7 @@ import { blockCallees } from "#oracle/physics-scope";
 import { playerLogicDraws } from "#oracle/player-draws";
 import { randomSites } from "#oracle/random-sites";
 import { resolveRoot } from "#mapping/mapping";
+import { place, placeOf } from "#mapping/places";
 
 // One sample line, written synchronously: a reader on a pipe takes the
 // whole frame's samples (megabytes each) slower than they are made, and
@@ -244,17 +245,17 @@ function firstInTick(inputs, outputs, line, tick) {
 // The first trace_line (frame2.js:18745) sample of a tick, of the latest
 // earlier sampled tick, or the first sample when none is earlier.
 function lastTrace(inputs, outputs, tick) {
-  const group = inputs.get(18745);
+  const group = inputs.get(place("trace_line"));
   if (!group) return null;
   const earlier = group.pairs.map(pair => pair.tick).filter(value => value <= tick);
   const chosen = earlier.length ? Math.max(...earlier) : group.pairs[0].tick;
-  return {...firstInTick(inputs, outputs, 18745, chosen), tick: chosen};
+  return {...firstInTick(inputs, outputs, place("trace_line"), chosen), tick: chosen};
 }
 
 // Samples pushed by record_atom_interpolation in a tick: the first entry
 // and the last exit, whose globals that caller does not record.
 function pushCalls(inputs, outputs, tick) {
-  const group = inputs.get(25779);
+  const group = inputs.get(place("push_atom_interpolation_sample"));
   if (!group) return null;
   const indices = group.pairs.flatMap((pair, index) => pair.tick === tick ? [index] : []);
   if (indices.length === 0) return {count: 0, complete: !group.incomplete};
@@ -262,20 +263,23 @@ function pushCalls(inputs, outputs, tick) {
   const last = indices[indices.length - 1];
   return {count: indices.length, complete: group.count === group.pairs.length && !group.incomplete,
     first: holeSample(group, group.pairs[first].input),
-    last: holeSample(group, outputs.get(25779)[last].output)};
+    last: holeSample(group, outputs.get(place("push_atom_interpolation_sample"))[last].output)};
 }
 
 // Physics, the constraint solver, the HTML5 atom helpers, hurt and the
 // callees of hurt that the physics captures sample: hurt_nopain, connect,
 // effect and flow_at.
-const physicsLines = new Set([25063, 25835, 6900, 6912, 6924, 25011, 25773, 25779, 4649, 16730,
-  16273, 7128, 6101, 6674, 15581]);
+const physicsLines = new Set([place("physics"), place("physics2"), place("vector_dist2_d"),
+  place("atom_hash_key"), place("atom_hash_cell"), place("interpolated_atom_position"),
+  place("record_atom_interpolation"), place("push_atom_interpolation_sample"),
+  place("get_atom_original_position"), place("hurt"),
+  place("hurt_nopain"), place("connect"), place("effect"), place("flow_at"), place("hurt_my_player")]);
 
 // effect's draws for the kinds physics calls it with (frame2.js:25478, 25514,
 // 25554): a splash (kind 3), metal sparks (kind 8), and the blood of flow_at
 // (25550), which calls effect with kinds 0 and 10 and draws for an armored
 // character's sparks at 6707: every site of effect and that of flow_at.
-const physicsEffectSites = [...randomSites(6101, 6672), 6707];
+const physicsEffectSites = [...randomSites(place("effect"), place("effect.end")), place("is_spark")];
 
 // Draws inside physics: phys_hit's sites, the pain line of hurt, frame2.js:16875,
 // and effect's (physicsEffectSites). The game loop calls physics before
@@ -299,13 +303,14 @@ function physicsDrawsAndSites(directory) {
   if (!trace) return null;
   const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
   const site = origin => Number(origin.split(":")[1]);
-  const later = new Set([33902, 23829, 23831, 23956, 23958]);
+  const later = new Set([place("HUNT_SCAN_CHANCE"), place("collision.1"), place("collision.2"),
+    place("collision.3"), place("collision.4")]);
   return observation.ticks.map(tick => {
     const origins = tick.expected.origins;
     const end = origins.findIndex(origin => later.has(site(origin)));
     return tick.input.draws.map((draw, index) => [draw, site(origins[index])]).filter((_, index) =>
-      [24477, 24632].includes(site(origins[index])) ||
-      ((site(origins[index]) === 16875 || physicsEffectSites.includes(site(origins[index]))) &&
+      [place("phys_hit.1"), place("phys_hit.2")].includes(site(origins[index])) ||
+      ((site(origins[index]) === place("hurt.1") || physicsEffectSites.includes(site(origins[index]))) &&
         (end < 0 || index < end)));
   });
 }
@@ -315,8 +320,8 @@ function physicsDrawsAndSites(directory) {
 // older ones fall back to the loop's time stamp, which physics receives as
 // its argument: virtual time stands still while one tick runs.
 function tickClock(inputs, tick) {
-  const physics = inputs.get(25063)?.pairs.find(pair => pair.tick === tick);
-  return physics ? holeSample(inputs.get(25063), physics.input).args[0] : null;
+  const physics = inputs.get(place("physics"))?.pairs.find(pair => pair.tick === tick);
+  return physics ? holeSample(inputs.get(place("physics")), physics.input).args[0] : null;
 }
 
 function hexOf(value: number) {
@@ -394,13 +399,15 @@ function fireDraws(directory) {
   if (!trace) return null;
   const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
   const site = origin => Number(origin.split(":")[1]);
-  const own = new Set([...randomSites(35510, 35911), ...randomSites(31688, 32050),
-    ...randomSites(5222, 5411)]);
+  const own = new Set([...randomSites(place("update_fire"), place("update_fire.end")),
+    ...randomSites(place("shoot_bullet"), place("shoot_bullet.end")),
+    ...randomSites(place("heal_gun_applied"), place("heal_gun_applied.end"))]);
   return observation.ticks.map(tick => {
     const origins = tick.expected.origins;
-    const start = origins.findIndex(origin => site(origin) === 35557);
+    const start = origins.findIndex(origin => site(origin) === place("shoot.1"));
     return tick.input.draws.filter((_, index) => own.has(site(origins[index])) ||
-      ([16688, 16875].includes(site(origins[index])) && start >= 0 && index > start));
+      ([place("make_dying.1"),
+        place("hurt.1")].includes(site(origins[index])) && start >= 0 && index > start));
   });
 }
 
@@ -411,12 +418,12 @@ function surroundingsDraws(directory) {
   if (!trace) return null;
   const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
   const site = origin => Number(origin.split(":")[1]);
-  const own = new Set(randomSites(35915, 36008));
+  const own = new Set(randomSites(place("update_surroundings"), place("update_surroundings.end")));
   return observation.ticks.map(tick => {
     const origins = tick.expected.origins;
     const start = origins.findIndex(origin => own.has(site(origin)));
     return tick.input.draws.filter((_, index) => own.has(site(origins[index])) ||
-      (site(origins[index]) === 16875 && start >= 0 && index > start));
+      (site(origins[index]) === place("hurt.1") && start >= 0 && index > start));
   });
 }
 
@@ -425,11 +432,15 @@ function surroundingsDraws(directory) {
 // if(mc.hea>0) (36010) the step and contacts, water and aim, standing and
 // the mp verify, the effects, the pose and the local player's aim, then the
 // rest of the loop body.
-const laterBlocks = new Map([[36015, 36299], [36300, 36385], [36386, 36900], [36901, 37070],
-  [37071, 37373], [37374, 37484], [37485, 37835]]);
+const laterBlocks = new Map([[place("update_motion"),
+  place("update_motion.end")], [place("update_water_and_aim"),
+  place("update_water_and_aim.end")], [place("update_standing"),
+  place("update_standing.end")], [place("update_health_effects"), place("update_health_effects.end")],
+  [place("update_limb_poses"), place("update_limb_poses.end")], [place("update_stability"),
+  place("update_stability.end")], [place("update_appearance"), place("update_appearance.end")]]);
 // Callees no code outside these blocks calls: Collision (frame2.js:23609),
 // called from the block at 36015 only.
-const exclusiveCallees = new Set([23609]);
+const exclusiveCallees = new Set([place("collision")]);
 
 // Last lines of the declarations of frame2.js, by first line.
 function declarationEnds() {
@@ -476,7 +487,8 @@ function mapHash(directory) {
 // Lines whose samples in target/scenes-blocks record the globals that
 // PlayerLogic's callees read and PlayerLogic does not name: the blocks
 // from 33949 on and trace_line (18745).
-const worldLines = [33949, 35007, 35427, 35510, 35915, ...laterBlocks.keys(), 18745];
+const worldLines = [place("control_bot"), place("update_death"), place("prepare_shot"), place("update_fire"),
+  place("update_surroundings"), ...laterBlocks.keys(), place("trace_line")];
 
 // PlayerLogic's argument and var locals (frame2.js:33269–37846), which
 // the block samples read from its frame: no global of the world.
@@ -487,7 +499,7 @@ function playerLogicLocals() {
     ecmaVersion: "latest", locations: true, allowReturnOutsideFunction: true,
   });
   let declaration;
-  ancestor(program, { FunctionDeclaration(node) { if (node.loc.start.line === 33269) declaration = node; } });
+  ancestor(program, { FunctionDeclaration(node) { if (node.loc.start.line === place("player_logic")) declaration = node; } });
   playerLocals = new Set(declaration.params.map(parameter => parameter.name));
   full(declaration.body, node => {
     if (node.type === "VariableDeclaration" && node.kind === "var")
@@ -541,7 +553,7 @@ const objectLists = ["guns", "mens", "puls", "barrels", "vehicles"];
 function tickWorlds(inputs, playerGroup) {
   const skipped = new Set([...playerGroup.globals, ...playerLogicLocals()]);
   const firsts = new Map();
-  for (const worldLine of worldLines.filter(found => found !== 18745)) {
+  for (const worldLine of worldLines.filter(found => found !== place("trace_line"))) {
     const group = inputs.get(worldLine);
     if (!group || group.count !== group.pairs.length || group.incomplete) continue;
     const slotOf = graph => {
@@ -623,12 +635,15 @@ function physHitDraws(directory) {
   if (!trace) return null;
   const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
   const site = origin => Number(origin.split(":")[1]);
-  const later = new Set([33902, 23829, 23831, 23956, 23958]);
-  const hurtSites = new Set([16875, ...randomSites(16273, 16655), 16688]);
+  const later = new Set([place("HUNT_SCAN_CHANCE"), place("collision.1"), place("collision.2"),
+    place("collision.3"), place("collision.4")]);
+  const hurtSites = new Set([place("hurt.1"), ...randomSites(place("hurt_nopain"), place("hurt_nopain.end")),
+    place("make_dying.1")]);
   return observation.ticks.map(tick => {
     const origins = tick.expected.origins;
     const end = origins.findIndex(origin => later.has(site(origin)));
-    return tick.input.draws.filter((_, index) => [24477, 24632].includes(site(origins[index])) ||
+    return tick.input.draws.filter((_, index) => [place("phys_hit.1"),
+      place("phys_hit.2")].includes(site(origins[index])) ||
       (hurtSites.has(site(origins[index])) && (end < 0 || index < end)));
   });
 }
@@ -644,13 +659,14 @@ function collisionDraws(directory) {
   if (!trace) return null;
   const observation = JSON.parse(readFileSync(trace, "utf8").split("\n")[0]);
   const site = origin => Number(origin.split(":")[1]);
-  const own = new Set([23829, 23831, 23956, 23958]);
-  const later = new Set([33902, ...own]);
+  const own = new Set([place("collision.1"), place("collision.2"), place("collision.3"),
+    place("collision.4")]);
+  const later = new Set([place("HUNT_SCAN_CHANCE"), ...own]);
   return observation.ticks.map(tick => {
     const origins = tick.expected.origins;
     const start = origins.findIndex(origin => later.has(site(origin)));
     return tick.input.draws.filter((_, index) => own.has(site(origins[index])) ||
-      ((site(origins[index]) === 16875 || physicsEffectSites.includes(site(origins[index]))) &&
+      ((site(origins[index]) === place("hurt.1") || physicsEffectSites.includes(site(origins[index]))) &&
         start >= 0 && index > start));
   });
 }
@@ -671,42 +687,71 @@ function staticGlobals(inputs, line, skip) {
 // PlayerLogic, its callees and its blocks (bot control 33949, death 35007,
 // gun drop 35427, fire 35510, bounds and pushers 35915 and the later blocks)
 // are sampled with PB2_SCOPE=player into their own roots.
-const playerLines = new Set([33269, 33423, 2325, 17682, 17742, 17783, 23593, 19505, 19603,
-  18745, 19042, 19245, 2193, 7259, 31646, 6990, 6725, 6744, 31432, 31576, 31611, 32052, 5153,
-  19739, 19680, 7065, 7081, 7089, 15710, 16695, 33949, 35007, 35427, 35510, 31688, 31628,
-  17934, 5222, 4641, 16656, 2228, 35915, ...laterBlocks.keys()]);
+const playerLines = new Set([place("player_logic"), place("rotate"), place("include_regen_in_hp_limit"),
+  place("verift_mp"), place("turn_mp_bone2"), place("turn_bone"), place("morph_with_time_scale"),
+  place("check_cross"), place("trace_point"),
+  place("trace_line"), place("trace_line_f"), place("trace_ally_line"), place("ignore_gun_pick_temp"),
+  place("random_element"), place("apply_recoil"), place("create_point"), place("dispose_projectile"),
+  place("nextpul"), place("new_bullet"), place("sync_projectile_create"), place("send_projectile_remove"),
+  place("spawn_held_grenade"), place("calc_wep_priority"),
+  place("changed_gun"), place("redraw_psi"), place("wake_up_atom"), place("force_atom_sleep"),
+  place("dispose_atom"), place("alerted"), place("make_happy"), place("control_bot"), place("update_death"),
+  place("prepare_shot"), place("update_fire"), place("shoot_bullet"), place("is_fast_firing"),
+  place("p_alert"), place("heal_gun_applied"), place("set_atom_original_position"), place("make_dying"),
+  place("apply_lowered_hp"), place("update_surroundings"), ...laterBlocks.keys()]);
 // The game loop onEnterFrame, its callees and its blocks (physics-scope.ts),
 // sampled with PB2_SCOPE=frame into target/scenes-frame, by first line, to
 // the last line of the block or function.
-const frameLines = new Map([[38276, 42104], [17918, 17931], [17850, 17867], [17868, 17881],
-  [5415, 5422], [19570, 19602], [18019, 18052], [14786, 14816], [14742, 14784], [17490, 17543],
-  [17439, 17463], [38282, 38296], [38300, 38389], [38395, 38450], [38504, 38653],
-  [38655, 38752], [38754, 40520], [40525, 41071], [41073, 41108], [41110, 41200], [41202, 41264],
-  [41362, 41519], [17546, 17681], [17097, 17438], [5535, 5637], [41527, 41605], [41607, 41624],
-  [41628, 41652], [41654, 41884], [41890, 41981], [4453, 4491], [42163, 43096], [43213, 43522]]);
-frameLines.set(28390, 31026);
+const frameLines = new Map([[place("on_enter_frame"), place("on_enter_frame.end")], [place("turn_bone3"),
+  place("turn_bone3.end")], [place("turn_bone4"), place("turn_bone4.end")], [place("snap_bone"),
+  place("snap_bone.end")],
+  [place("min_max"), place("min_max.end")], [place("check_cross_simple_opti"),
+  place("check_cross_simple_opti.end")], [place("update_atom_path_cache"),
+  place("update_atom_path_cache.end")], [place("putout_car"), place("putout_car.end")], [place("put_in_car"),
+  place("put_in_car.end")], [place("physics_explosion"), place("physics_explosion.end")],
+  [place("explosion_sound"), place("explosion_sound.end")], [place("take_pressed_buttons"),
+  place("take_pressed_buttons.end")], [place("start_frame"),
+  place("start_frame.end")], [place("prepare_world_step"),
+  place("prepare_world_step.end")], [place("update_camera"), place("update_camera.end")],
+  [place("update_view"), place("update_view.end")], [place("update_vehicles"),
+  place("update_vehicles.end")], [place("update_guns"), place("update_guns.end")], [place("update_timers"),
+  place("update_timers.end")], [place("update_barrels"), place("update_barrels.end")], [place("update_flares"),
+  place("update_flares.end")],
+  [place("update_held_grenade"), place("update_held_grenade.end")], [place("hurt_barrel"),
+  place("hurt_barrel.end")], [place("physics_explosion_no_sprite"),
+  place("physics_explosion_no_sprite.end")], [place("get_fps"),
+  place("get_fps.end")], [place("end_world_step"), place("end_world_step.end")], [place("show_my_player"),
+  place("show_my_player.end")],
+  [place("measure_simulation"), place("measure_simulation.end")], [place("update_crosshair"),
+  place("update_tooltip.end")], [place("update_chat"), place("update_chat.end")], [place("damage_sound_logic"),
+  place("damage_sound_logic.end")], [place("handle_respawn_and_level_end"),
+  place("handle_respawn_and_level_end.end")], [place("update_gravitator_vol"),
+  place("update_gravitator_vol.end")]]);
+frameLines.set(place("bullet_logic"), place("bullet_logic.end"));
 // bullet_logic is sampled since target/scenes-frame-bullet, the authored
 // bullet maps since target/scenes-frame-bullet-maps; its samples carry the
 // draws taken during the call (function-samples.ts recordDraws).
-const bulletLines = new Set([28390]);
+const bulletLines = new Set([place("bullet_logic")]);
 // get_fps and the blocks after the thrown grenade are sampled since
 // target/scenes-frame-fps.
-const fpsLines = new Set([5535, 41527, 41607, 41628]);
+const fpsLines = new Set([place("get_fps"), place("end_world_step"), place("show_my_player"),
+  place("measure_simulation")]);
 // The whole frame, the tooltips and the chat, which read the cursor's frame and
 // clip and the chat lines, and the frame's callees after them are sampled since
 // target/scenes-frame-tail.
-const tailLines = new Set([41654, 41890, 4453]);
+const tailLines = new Set([place("update_crosshair"), place("update_chat"), place("damage_sound_logic")]);
 // The whole frame with every callee's globals (closureRoots) is sampled
 // with PB2_SCOPE=whole into target/scenes-frame-whole; the death screen
 // with the clips' visible field, damage_sound_logic (also in the tail
 // captures) and update_gravitator_vol with PB2_SCOPE=respawn into
 // target/scenes-frame-respawn; since target/scenes-frame-respawn2 also the
 // SoundTransform fields update_gravitator_vol reads.
-const wholeLines = new Set([38276]);
-const respawnLines = new Set([42163, 4453, 43213]);
+const wholeLines = new Set([place("on_enter_frame")]);
+const respawnLines = new Set([place("handle_respawn_and_level_end"), place("damage_sound_logic"),
+  place("update_gravitator_vol")]);
 // Lines whose replays read text globals, such as level_end_force
 // (frame2.js:42173), which the other replays leave out.
-const stringLines = new Set([42163, 43213]);
+const stringLines = new Set([place("handle_respawn_and_level_end"), place("update_gravitator_vol")]);
 // A line of frame2.js, or `<script>:<line>` for a root of another script:
 // the trigger runner is `actions.js:47` (physics-scope.ts sampleKey).
 // A stable name such as `effect` or `exec_trigger` is resolved through the
@@ -722,7 +767,7 @@ const line: number | string = resolveRoot(process.argv[2]);
 // target/campaign-trigger2 were sampled before the scope read the clips'
 // visible field and before it read those properties; the runner samples
 // of target/campaign-whole too. target/campaign-trigger3 timed out.
-const triggerRunner = line === "actions.js:47";
+const triggerRunner = line === placeOf("exec_trigger");
 // The whole frame of campaign levels played with no input
 // (PB2_CAMPAIGN_PLAY=1): c2a and c1a, 24 ticks each, in target/campaign-whole2.
 // target/campaign-whole stopped when Chrome closed while sampling c41a.
@@ -801,7 +846,7 @@ const playerRoots = ["target/player-values", "target/scenes-player", "target/sce
 // The gun loop reads the guns' picken_by, an accessor the sampler reads
 // since target/scenes-frame-guns (tools/oracle/sample-values.ts), which
 // also records the atom interpolation its clips are placed with.
-const getterLines = new Set([40525]);
+const getterLines = new Set([place("update_guns")]);
 // target/frame-whole was sampled by a sample-values.ts older than a7155ac,
 // which did not read the accessors TrackNaNProperty puts on a projectile
 // (game/scripts/libs/tools.js:331–355, called at frame2.js:31434–31441):
@@ -835,12 +880,12 @@ const localRoots = triggerRunner ? triggerRoots
   : wholeLines.has(line) ? ["target/scenes-frame-whole"]
   : respawnLines.has(line)
     ? [...(tailLines.has(line) ? ["target/scenes-frame-tail"] : []),
-      ...(line === 43213 ? [] : ["target/scenes-frame-respawn"]), "target/scenes-frame-respawn2"]
+      ...(line === place("update_gravitator_vol") ? [] : ["target/scenes-frame-respawn"]), "target/scenes-frame-respawn2"]
   : tailLines.has(line) ? ["target/scenes-frame-tail"]
   : fpsLines.has(line) ? ["target/scenes-frame-fps"]
   : frameLines.has(line) ? ["target/scenes-frame", "target/scenes-frame-barrel2", "target/scenes-frame-flare"]
   : laterBlocks.has(line) && !fromPhysics ? ["target/scenes-blocks"]
-  : line === 33269 && !fromPhysics ? [...playerRoots, "target/scenes-blocks"]
+  : line === place("player_logic") && !fromPhysics ? [...playerRoots, "target/scenes-blocks"]
   : playerLines.has(line) && !fromPhysics ? playerRoots
     : ["target/physics-values", "target/scenes-physics"];
 // Committed fixtures are always read; player fixtures hold only player lines.
@@ -878,37 +923,39 @@ for (const directory of [...fixtures, ...local.complete]) {
   const group = inputs.get(line);
   if (!group) continue;
   found = true;
-  const draws = line === 24281 ? physHitDraws(directory)
-    : line === 23609 ? collisionDraws(directory) : null;
-  const traced = line === 24281 || line === 23609 ? staticGlobals(inputs, 19660, ["i3"]) : null;
-  const grid = line === 24281 || line === 23609 || line === 19660 ? staticGlobals(inputs, 10348, []) : null;
+  const draws = line === place("phys_hit") ? physHitDraws(directory)
+    : line === place("collision") ? collisionDraws(directory) : null;
+  const traced = line === place("phys_hit") || line === place("collision") ? staticGlobals(inputs, place("trace_point_no_ragdolls"), ["i3"]) : null;
+  const grid = line === place("phys_hit") || line === place("collision") || line === place("trace_point_no_ragdolls") ? staticGlobals(inputs, place("get_near_box_bsp_at"), []) : null;
   const allOutputs = load(join(directory, "expected.bin.gz"));
   const outputs = allOutputs.get(line);
   assert.equal(group.pairs.length, outputs.length);
   if (physicsLines.has(line)) {
-    const lite = staticGlobals(inputs, 336, []);
-    const grid = staticGlobals(inputs, 10348, []);
-    const traced = staticGlobals(inputs, 19660, ["i3"]);
+    const lite = staticGlobals(inputs, place("get_lite_phys"), []);
+    const grid = staticGlobals(inputs, place("get_near_box_bsp_at"), []);
+    const traced = staticGlobals(inputs, place("trace_point_no_ragdolls"), ["i3"]);
     const ticks = group.pairs.map(pair => pair.tick);
-    const sites = line === 25063 ? physicsDrawSites(directory) : null;
-    const draws = line === 25063 ? physicsDraws(directory)
-      : line === 16730 ? siteDraws(directory, [16875])
-        : line === 16273 ? siteDraws(directory, [...randomSites(16273, 16655), 16688])
-          : line === 6101 ? siteDraws(directory, randomSites(6101, 6672)) : null;
+    const sites = line === place("physics") ? physicsDrawSites(directory) : null;
+    const draws = line === place("physics") ? physicsDraws(directory)
+      : line === place("hurt") ? siteDraws(directory, [place("hurt.1")])
+        : line === place("hurt_nopain") ? siteDraws(directory, [...randomSites(place("hurt_nopain"),
+          place("hurt_nopain.end")), place("make_dying.1")])
+          : line === place("effect") ? siteDraws(directory, randomSites(place("effect"),
+            place("effect.end"))) : null;
     for (const [index, pair] of group.pairs.entries()) {
       const result = outputs[index];
       assert.equal(pair.ordinal, result.ordinal);
       const tick = pair.tick;
-      const calls = line === 25063 || line === 25835
+      const calls = line === place("physics") || line === place("physics2")
         ? {
           once: ticks.filter(value => value === tick).length === 1,
-          phys_hit: firstInTick(inputs, allOutputs, 24281, tick),
-          physics2: firstInTick(inputs, allOutputs, 25835, tick),
-          original_position: firstInTick(inputs, allOutputs, 4649, tick),
-          hurt: firstInTick(inputs, allOutputs, 16730, tick),
-          effect: firstInTick(inputs, allOutputs, 6101, tick),
+          phys_hit: firstInTick(inputs, allOutputs, place("phys_hit"), tick),
+          physics2: firstInTick(inputs, allOutputs, place("physics2"), tick),
+          original_position: firstInTick(inputs, allOutputs, place("get_atom_original_position"), tick),
+          hurt: firstInTick(inputs, allOutputs, place("hurt"), tick),
+          effect: firstInTick(inputs, allOutputs, place("effect"), tick),
         }
-        : line === 25773 ? pushCalls(inputs, allOutputs, tick) : null;
+        : line === place("record_atom_interpolation") ? pushCalls(inputs, allOutputs, tick) : null;
       console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick,
         complete: group.count === group.pairs.length && !group.incomplete,
         lite, world: traced && grid && {...traced, ...grid}, calls,
@@ -954,7 +1001,8 @@ for (const directory of [...fixtures, ...local.complete]) {
   }
   if (frameLines.has(line)) {
     const lite = /\d+-lite(\/|$)/.test(directory);
-    const draws = line === 17546 ? drawsFromSite(directory, randomSites(17546, 17681))
+    const draws = line === place("hurt_barrel") ? drawsFromSite(directory, randomSites(place("hurt_barrel"),
+      place("hurt_barrel.end")))
       : bulletLines.has(line) ? null
       : siteDraws(directory, randomSites(line, frameLines.get(line)));
     for (const [index, pair] of group.pairs.entries()) {
@@ -977,17 +1025,19 @@ for (const directory of [...fixtures, ...local.complete]) {
     // The death block draws at frame2.js:35128, 35142, 35196 and 35216; the
     // bot control block at its own sites and in random_element (7261).
     // The fire block at its own sites and in its callees (fireDraws).
-    const draws = line === 35007 ? siteDraws(directory, [35128, 35142, 35196, 35216])
-      : line === 33949 ? siteDraws(directory, [7261, ...randomSites(33949, 34993)])
-      : line === 35510 ? fireDraws(directory)
-      : line === 35915 ? surroundingsDraws(directory)
-      : line === 33269 ? observed(directory, observation => playerLogicDraws(observation, tick => {
+    const draws = line === place("update_death") ? siteDraws(directory, [place("say_death_line.1"),
+      place("throw_april_grenades.1"), place("shake_view"), place("shake_view#2")])
+      : line === place("control_bot") ? siteDraws(directory, [place("random_element.1"),
+        ...randomSites(place("control_bot"), place("control_bot.end"))])
+      : line === place("update_fire") ? fireDraws(directory)
+      : line === place("update_surroundings") ? surroundingsDraws(directory)
+      : line === place("player_logic") ? observed(directory, observation => playerLogicDraws(observation, tick => {
         const pair = group.pairs.find(found => found.tick === tick);
         const slot = pair && holeSample(group, pair.input).globals.mp_myid;
         return typeof slot === "string" ? Buffer.from(slot, "hex").readDoubleBE() : null;
       }))
         : laterBlocks.has(line) ? blockDraws(directory, line) : null;
-    if (line === 33269) {
+    if (line === place("player_logic")) {
       const world = mapWorld(directory, group.globals);
       const ticks = tickWorlds(inputs, group);
       for (const [index, pair] of group.pairs.entries()) {
@@ -1011,7 +1061,7 @@ for (const directory of [...fixtures, ...local.complete]) {
       // The bot block's line traces read boxes, doors and atoms it does not
       // name: the first trace_line call of the tick holds them, else that of
       // the latest earlier tick, else the first one.
-      const trace = line === 33949 || line === 35510 || line === 31688
+      const trace = line === place("control_bot") || line === place("update_fire") || line === place("shoot_bullet")
         ? lastTrace(inputs, allOutputs, pair.tick) : null;
       console.log(JSON.stringify({label: directory + "#" + pair.ordinal, directory, tick: pair.tick,
         complete: group.count === group.pairs.length && !group.incomplete, lite, trace,
@@ -1025,7 +1075,7 @@ for (const directory of [...fixtures, ...local.complete]) {
     assert.equal(pair.ordinal, result.ordinal);
     const label = directory + "#" + pair.ordinal;
 
-    if (line === 23609) {
+    if (line === place("collision")) {
       assert.deepEqual(result.returned.args, [["undefined"]], label);
       function contact(graph) {
         const globals = Object.fromEntries(group.globals.map((key, slot) =>
@@ -1040,7 +1090,7 @@ for (const directory of [...fixtures, ...local.complete]) {
         input: contact(pair.input), output: contact(result.output)}));
       continue;
     }
-    if (line === 24281) {
+    if (line === place("phys_hit")) {
       function hit(graph) {
         return {globals: namedGlobals(group, graph), args: graph.args.map(value => decode(graph, value))};
       }
@@ -1058,17 +1108,17 @@ for (const directory of [...fixtures, ...local.complete]) {
       // once (16947), so the calls pair by their order in the tick when
       // both counts agree.
       const inTick = line => inputs.get(line)?.pairs.filter(candidate => candidate.tick === pair.tick) ?? [];
-      const nopainCalls = inTick(16273);
-      const hurtCalls = inTick(16730);
+      const nopainCalls = inTick(place("hurt_nopain"));
+      const hurtCalls = inTick(place("hurt"));
       const nopainIndex = nopainCalls.findIndex(candidate =>
-        health(holeSample(inputs.get(16273), candidate.input).globals) === leaves);
+        health(holeSample(inputs.get(place("hurt_nopain")), candidate.input).globals) === leaves);
       const paired = nopainIndex >= 0 && hurtCalls.length === nopainCalls.length;
-      const nopainCall = paired ? holeSample(inputs.get(16273), nopainCalls[nopainIndex].input).globals : null;
-      const hurtCall = paired ? holeSample(inputs.get(16730), hurtCalls[nopainIndex].input).globals : null;
+      const nopainCall = paired ? holeSample(inputs.get(place("hurt_nopain")), nopainCalls[nopainIndex].input).globals : null;
+      const hurtCall = paired ? holeSample(inputs.get(place("hurt")), hurtCalls[nopainIndex].input).globals : null;
       const landing = hurtCall && nopainCall ? {...nopainCall, ...hurtCall,
         mens: hurtCall.mens.map((character, index) => ({...nopainCall.mens[index], ...character}))} : null;
       const callees = {
-        hurt_my_player: firstInTick(inputs, allOutputs, 15581, pair.tick)?.input.globals ?? null,
+        hurt_my_player: firstInTick(inputs, allOutputs, place("hurt_my_player"), pair.tick)?.input.globals ?? null,
         landing,
       };
       console.log(JSON.stringify({label, directory, tick: pair.tick,
@@ -1079,7 +1129,7 @@ for (const directory of [...fixtures, ...local.complete]) {
         returned: decode(result.returned, result.returned.args[0])}));
       continue;
     }
-    if (line === 19551 || line === 19660) {
+    if (line === place("check_cross_simple") || line === place("trace_point_no_ragdolls")) {
       const sample = graph => ({globals: namedGlobals(group, graph),
         args: graph.args.map(value => decode(graph, value))});
       console.log(JSON.stringify({label, grid, input: sample(pair.input),
@@ -1087,7 +1137,7 @@ for (const directory of [...fixtures, ...local.complete]) {
         returned: decode(result.returned, result.returned.args[0])}));
       continue;
     }
-    if (line === 10348) {
+    if (line === place("get_near_box_bsp_at")) {
       assert.deepEqual(pair.input.globals, result.output.globals, label);
       assert.deepEqual(pair.input.objects, result.output.objects, label);
       const globals = Object.fromEntries(group.globals.map((key, slot) =>
@@ -1099,13 +1149,13 @@ for (const directory of [...fixtures, ...local.complete]) {
       continue;
     }
     assert.deepEqual(pair.input, result.output, label);
-    if (line === 336) {
+    if (line === place("get_lite_phys")) {
       assert.equal(pair.input.args.length, 0);
       assert.equal(group.globals.length, 1);
       console.log(label, pair.input.globals[0], result.returned.args[0]);
       continue;
     }
-    if (line === 6896) {
+    if (line === place("dist2_d")) {
       assert.equal(pair.input.args.length, 4);
       console.log(label, ...pair.input.args.map(bits), bits(result.returned.args[0]));
       continue;
