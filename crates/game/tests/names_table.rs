@@ -1,5 +1,8 @@
 //! The readable name table the replays read captures through
-//! (`tests/names/mod.rs`): each lookup the harnesses rely on.
+//! (`tests/names/mod.rs`): each lookup the harnesses rely on. It reads the
+//! repository's files, which a WASI run cannot.
+#![cfg(not(target_family = "wasm"))]
+
 mod names;
 
 use serde_json::{Value, json};
