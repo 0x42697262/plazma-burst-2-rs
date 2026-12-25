@@ -220,6 +220,8 @@ pub mod motion;
 
 pub mod number_text;
 
+pub mod original_names;
+
 #[cfg(feature = "physics")]
 pub mod part_clip;
 

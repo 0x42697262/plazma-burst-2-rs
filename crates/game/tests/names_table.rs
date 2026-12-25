@@ -111,3 +111,19 @@ fn the_build_table_names_the_harness_keys() -> Result<(), Box<dyn Error>> {
     assert_eq!(names::key_of("x")?, "x");
     Ok(())
 }
+
+/// The build script writes the XML reader's tag key from the same table:
+/// it is the one identifier the table names `tag_key`.
+#[test]
+fn the_generated_tag_key_is_the_tables_identifier() -> Result<(), Box<dyn Error>> {
+    assert_eq!(
+        identifiers_named("tag_key")?,
+        [pb2_game::original_names::TAG_KEY]
+    );
+    assert_eq!(
+        pb2_game::map_xml::TAG_KEY,
+        pb2_game::original_names::TAG_KEY
+    );
+    assert_eq!(names::name_of(pb2_game::map_xml::TAG_KEY)?, "tag_key");
+    Ok(())
+}

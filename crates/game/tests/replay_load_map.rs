@@ -107,7 +107,7 @@ fn replay_map_xml() -> ReplayResult<()> {
             for ((key, value), pair) in pairs.iter().zip(recorded) {
                 assert_eq!(
                     *key,
-                    names::name_of(text(pair.get(0).ok_or("no key")?)?)?,
+                    text(pair.get(0).ok_or("no key")?)?,
                     "{name}: element {index}"
                 );
                 match value {

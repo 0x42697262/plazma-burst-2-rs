@@ -13,6 +13,25 @@ new build of the game changes this folder and not the code.
 | `names.json` | The readable name of every obfuscated identifier the sources mention, with where the name comes from (`names/map.jsonl`, `game/_strings.js` values, the Rust prose and items, the test harnesses, or a name given by hand) |
 | `manual-names.json` | The names given by hand, each with the line of the game that declares or first uses the identifier |
 
+The build script of `pb2_game` (`crates/game/build/`) reads it too: where the text of an
+identifier of the build is behavior, it writes that identifier from `names.json` into
+`OUT_DIR` (`pb2_game::original_names`), so the binary keys an object as the original does
+while the Rust sources name nothing of it. `crates/game/build/names.rs` lists them:
+
+| Constant | Readable name | Why the text is behavior | Test |
+|---|---|---|---|
+| `TAG_KEY` | `tag_key` | The XML reader keys an element's tag name by it: an attribute of that name replaces the tag name, `attributes()` lists it first (the loader's `b` gets `"#"` and it), and an attribute named `tag_key` is one more attribute | `crates/game/tests/map_xml.rs`, `names_table.rs` (`the_generated_tag_key_is_the_tables_identifier`), `replay_map_xml` compares the captured keys as they are |
+
+Checked and not behavior in the translated code: the skin JSON's `alive_total` and
+`dead_total` (written after its only `for in`, read only by name; `SkinProperties` keeps them
+apart), the voices table (quoted keys, `hasOwnProperty` before each read), the sprite sheets'
+`recognized_parts` and the gun class scripts (keyed by string constants), the level variables
+(a plain `{}` that gets only the map's keys), the stack tests (they look for `at <anonymous>:`
+only) and the anti-tamper hashes (`var_change_cache` hashes values, not names). The error texts
+that hold identifiers (`error.message` of a `TypeError`, `TrackNaNProperty`'s message) and the
+source text of the reader's `attributes` method are not produced: the Rust stops
+(`LoadError::Unrepresentable`) or hands the display only where the error was.
+
 Tools read it through `tools/mapping/mapping.ts`: `tools/inventory/gaps.ts`, `progress.ts`,
 `first-functions.ts`, `tools/naming/document.ts` and the tuning check of `cargo xtask lint`.
 
