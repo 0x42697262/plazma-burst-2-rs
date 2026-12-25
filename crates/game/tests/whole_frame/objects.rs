@@ -24,7 +24,7 @@ use serde_json::{Map, Value, json};
 
 /// The white flash `whitness`, recorded by its obfuscated name: the
 /// sampler's names (tools/oracle/names.json) lack it.
-const WHITNESS: &str = "$eMpсp";
+const WHITNESS: &str = "@whitness";
 
 /// The modeled properties of an element, by recorded name.
 type Modeled<Item> = for<'target> fn(&'target mut Item, &str) -> Option<Slot<'target>>;
@@ -56,7 +56,7 @@ fn player_slot<'target>(player: &'target mut Player, key: &str) -> Option<Slot<'
         "act_movey" => Slot::Number(&mut player.act_movey),
         "b_head_end" => Slot::MaybeNumber(&mut player.b_head_end),
         "incar" => Slot::Number(&mut player.incar),
-        "$ОMррe" => Slot::Number(&mut player.holding_vehicle),
+        "@holding_vehicle" => Slot::Number(&mut player.holding_vehicle),
         "b_arm2" => Slot::MaybeNumber(&mut player.b_arm2),
         "key_fall" => Slot::Flag(&mut player.key_fall),
         "b_arm1" => Slot::MaybeNumber(&mut player.b_arm1),
@@ -170,9 +170,9 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
         "alpha" => Slot::Number(&mut gun.clip.alpha),
         "scale_y" => Slot::Plain(&mut gun.clip.scale_y),
         "scale_x" => Slot::Plain(&mut gun.clip.scale_x),
-        "$eТAeр" => Slot::Number(&mut gun.clip.atom_horizontal),
-        "$IHAOp" => Slot::Number(&mut gun.clip.atom_vertical),
-        "$оАH1e" => Slot::MaybeNumber(&mut gun.clip.atom_rotation),
+        "@atom_horizontal" => Slot::Number(&mut gun.clip.atom_horizontal),
+        "@atom_vertical" => Slot::Number(&mut gun.clip.atom_vertical),
+        "@atom_rotation" => Slot::MaybeNumber(&mut gun.clip.atom_rotation),
         "stat_class" => Slot::Number(&mut gun.stat_class),
         "model" => Slot::Text(&mut gun.model),
         "io" => Slot::Flag(&mut gun.io),
@@ -261,7 +261,7 @@ fn vehicle_slot<'target>(vehicle: &'target mut Vehicle, key: &str) -> Option<Slo
         "attached" => Slot::Number(&mut vehicle.attached),
         "idd" => Slot::Number(&mut vehicle.idd),
         "hmax" => Slot::Number(&mut vehicle.hmax),
-        "$peрНo" => Slot::Flag(&mut vehicle.shown),
+        "@shown" => Slot::Flag(&mut vehicle.shown),
         "ecosystem" => Slot::Flag(&mut vehicle.ecosystem),
         "lastgun" => Slot::Number(&mut vehicle.lastgun),
         "hea" => Slot::Number(&mut vehicle.hea),
@@ -295,7 +295,7 @@ fn vehicle_slot<'target>(vehicle: &'target mut Vehicle, key: &str) -> Option<Slo
         "b_c7" => Slot::MaybeNumber(&mut vehicle.rope_atoms[4]),
         "b_c8" => Slot::MaybeNumber(&mut vehicle.rope_atoms[5]),
         "b_c9" => Slot::MaybeNumber(&mut vehicle.rope_atoms[6]),
-        "$ОI0eOО" => Slot::Number(&mut vehicle.grab_position),
+        "@grab_position" => Slot::Number(&mut vehicle.grab_position),
         _ => return None,
     })
 }
@@ -326,9 +326,9 @@ fn projectile_slot<'target>(bullet: &'target mut Projectile, key: &str) -> Optio
         "heapo" => Slot::Number(&mut bullet.heapo),
         "losthea" => Slot::Number(&mut bullet.losthea),
         "life" => Slot::Number(&mut bullet.life),
-        "$cсl1О" => Slot::Number(&mut bullet.water_ticks),
-        "$еTМТ0О" => Slot::Script(&mut bullet.network_id),
-        "$есAеАе" => Slot::Script(&mut bullet.network_kind),
+        "@water_ticks" => Slot::Number(&mut bullet.water_ticks),
+        "@network_id" => Slot::Script(&mut bullet.network_id),
+        "@network_kind" => Slot::Script(&mut bullet.network_kind),
         "cclass" => Slot::Number(&mut bullet.cclass),
         "hea" => Slot::Number(&mut bullet.hea),
         "position_horizontal" => Slot::Number(&mut bullet.position_horizontal),
@@ -338,8 +338,8 @@ fn projectile_slot<'target>(bullet: &'target mut Projectile, key: &str) -> Optio
         "spy" => Slot::Number(&mut bullet.spy),
         "lx" => Slot::Script(&mut bullet.flight.lx),
         "ly" => Slot::Script(&mut bullet.flight.ly),
-        "$0ТТHеl" => Slot::Number(&mut bullet.ignore_checked_horizontal),
-        "$сelMеH" => Slot::Number(&mut bullet.ignore_checked_vertical),
+        "@ignore_checked_horizontal" => Slot::Number(&mut bullet.ignore_checked_horizontal),
+        "@ignore_checked_vertical" => Slot::Number(&mut bullet.ignore_checked_vertical),
         _ => return None,
     })
 }
@@ -748,7 +748,7 @@ fn cell_json(found: &AtomHashCell) -> Value {
 /// `_sprite`, the lines `ch2` to `ch4` and its text's `_htmlText`.
 fn load_cursor(state: &mut State, value: &Value) -> ReplayResult<()> {
     let crosshair = &mut state.crosshair;
-    crosshair.current_frame = number(field(value, "$1opOMН")?)?;
+    crosshair.current_frame = number(field(value, "@cursor_frame")?)?;
     let sprite = field(value, "_sprite")?;
     state.cursor_position = (
         number(field(sprite, "position_horizontal")?)?,
@@ -784,7 +784,7 @@ fn load_cursor(state: &mut State, value: &Value) -> ReplayResult<()> {
 fn cursor_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
     let crosshair = &state.crosshair;
     let mut fields = object(recorded)?.clone();
-    fields.insert("$1opOMН".to_owned(), hex(crosshair.current_frame));
+    fields.insert("@cursor_frame".to_owned(), hex(crosshair.current_frame));
     let mut sprite = object(field(recorded, "_sprite")?)?.clone();
     sprite.insert(
         "position_horizontal".to_owned(),
@@ -1239,7 +1239,7 @@ fn show_clip(clip: Option<&mut Map<String, Value>>, shown: bool) {
 }
 
 /// The list of a character's skin parts, `animated_parts`.
-const SKIN_PARTS: &str = "$еТMТН";
+const SKIN_PARTS: &str = "@animated_parts";
 
 /// The psi blades of [`PSI_PATHS`] as the skin parts list records them
 /// again, in the order the character's clip pushes its parts: the
@@ -1461,13 +1461,13 @@ pub(crate) fn load_object_global(
         "str" => {
             game.state.str_value = Some(StrValue::Text(value.as_str().ok_or("str")?.to_owned()));
         }
-        "$oIlТ1" => {
+        "@shown_hint" => {
             value
                 .as_str()
                 .ok_or("shown hint")?
                 .clone_into(&mut game.state.hint.shown_hint);
         }
-        "$Oc0TT" => {
+        "@hint_bar" => {
             let hint = &mut game.state.hint;
             hint.visible = flag(field(value, "visible")?)?;
             hint.alpha = script_value(field(value, "alpha")?)?;
@@ -1478,10 +1478,10 @@ pub(crate) fn load_object_global(
                 .and_then(Value::as_str)
                 .map(str::to_owned);
         }
-        "$TeIOl" => game.state.frame_close.menu_shown = flag(field(value, "visible")?)?,
-        "$lITeI" => game.state.frame_close.panel_shown = flag(field(value, "visible")?)?,
-        "HUD" => game.state.respawn.settings_shown = flag(field(value, "$pоIНp")?)?,
-        "$A1Hpe" => {
+        "@menu_panel" => game.state.frame_close.menu_shown = flag(field(value, "visible")?)?,
+        "@second_panel" => game.state.frame_close.panel_shown = flag(field(value, "visible")?)?,
+        "HUD" => game.state.respawn.settings_shown = flag(field(value, "@settings_open")?)?,
+        "@fade_clip" => {
             game.state.respawn.fade_visible = flag(field(value, "visible")?)?;
             game.state.respawn.fade_alpha = number(field(value, "alpha")?)?;
         }
@@ -1770,8 +1770,8 @@ pub(crate) fn dump_object_global(
             Some(StrValue::Text(found)) => json!(found),
             Some(StrValue::Number(found)) => hex(*found),
         },
-        "$oIlТ1" => json!(game.state.hint.shown_hint),
-        "$Oc0TT" => {
+        "@shown_hint" => json!(game.state.hint.shown_hint),
+        "@hint_bar" => {
             let hint = &game.state.hint;
             let mut text = object(field(before, "txt")?)?.clone();
             text.insert("alpha".to_owned(), hex(hint.text_alpha));
@@ -1785,10 +1785,16 @@ pub(crate) fn dump_object_global(
             let bar = with_field(&bar, "alpha", script_json(hint.alpha))?;
             with_field(&bar, "txt", Value::Object(text))?
         }
-        "$TeIOl" => with_field(before, "visible", json!(game.state.frame_close.menu_shown))?,
-        "$lITeI" => with_field(before, "visible", json!(game.state.frame_close.panel_shown))?,
-        "HUD" => with_field(before, "$pоIНp", json!(game.state.respawn.settings_shown))?,
-        "$A1Hpe" => with_field(
+        "@menu_panel" => with_field(before, "visible", json!(game.state.frame_close.menu_shown))?,
+        "@second_panel" => {
+            with_field(before, "visible", json!(game.state.frame_close.panel_shown))?
+        }
+        "HUD" => with_field(
+            before,
+            "@settings_open",
+            json!(game.state.respawn.settings_shown),
+        )?,
+        "@fade_clip" => with_field(
             &with_field(before, "visible", json!(game.state.respawn.fade_visible))?,
             "alpha",
             hex(game.state.respawn.fade_alpha),

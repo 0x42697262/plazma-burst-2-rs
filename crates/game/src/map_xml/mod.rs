@@ -9,9 +9,16 @@ pub mod unpack;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-/// Key of the tag name in an element object; the original writes the
-/// property `tag_key` by its source name.
-pub const TAG_KEY: &str = "$1leНАo";
+/// Key of the tag name in an element object. The original keys it by the
+/// name its build gives the property `tag_key`; the mapping's names table
+/// reads that name as `tag_key`, so a sample compares equal.
+///
+/// # Quirk
+///
+/// Only an element with an attribute of the same name could tell the two
+/// keys apart: the attribute replaces the tag name. No map of the game has
+/// one, and no code of the loader reads a key it does not name itself.
+pub const TAG_KEY: &str = "tag_key";
 
 /// Key of the element's name method, the value of `name_key`.
 pub const NAME_KEY: &str = "name";

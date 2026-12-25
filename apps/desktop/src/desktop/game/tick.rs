@@ -72,7 +72,7 @@ pub(crate) fn tick(
     let (callee, line) = locate(before, input, &read);
     Err(Stop::Frame {
         callee,
-        script: "frame2.js",
+        script: "game",
         line,
     })
 }

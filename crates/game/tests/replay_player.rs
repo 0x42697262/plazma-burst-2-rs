@@ -15,11 +15,11 @@ use std::{error::Error, path::Path, process::Command};
 
 type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
 
-fn samples(line: u32) -> ReplayResult<Vec<Value>> {
+fn samples(root: &str) -> ReplayResult<Vec<Value>> {
     let output = Command::new("node")
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
         .arg("tools/oracle/replay-values.ts")
-        .arg(line.to_string())
+        .arg(root)
         .output()?;
     if evidence::is_missing(&output)? {
         return Ok(Vec::new());
@@ -123,7 +123,7 @@ fn owner_json(character: &Player) -> Value {
 /// which the sloppy-mode `arguments` object mirrors at exit.
 #[test]
 fn replay_turn_bone() -> ReplayResult<()> {
-    let rows = samples(17783)?;
+    let rows = samples("turn_bone")?;
     let mut count = 0_usize;
     for row in &rows {
         let label = field(row, "label")?;
@@ -235,7 +235,7 @@ fn script_value(value: &Value) -> ReplayResult<pb2_game::script_value::ScriptVal
 fn replay_trace_line() -> ReplayResult<()> {
     use pb2_game::atom::Vehicle;
     use pb2_game::line_trace::trace_line;
-    let rows = samples(18745)?;
+    let rows = samples("trace_line")?;
     let mut count = 0_usize;
     for row in &rows {
         let label = field(row, "label")?;

@@ -9,6 +9,7 @@ import { valueCaptures } from "#oracle/captures";
 import { blockCallees } from "#oracle/physics-scope";
 import { playerLogicDraws } from "#oracle/player-draws";
 import { randomSites } from "#oracle/random-sites";
+import { resolveRoot } from "#mapping/mapping";
 
 // One sample line, written synchronously: a reader on a pipe takes the
 // whole frame's samples (megabytes each) slower than they are made, and
@@ -708,8 +709,9 @@ const respawnLines = new Set([42163, 4453, 43213]);
 const stringLines = new Set([42163, 43213]);
 // A line of frame2.js, or `<script>:<line>` for a root of another script:
 // the trigger runner is `actions.js:47` (physics-scope.ts sampleKey).
-let line: number | string = process.argv[2];
-if (/^\d+$/.test(line)) line = Number(line);
+// A stable name such as `effect` or `exec_trigger` is resolved through the
+// build's mapping/<build>/roots.json (tools/mapping/mapping.ts resolveRoot).
+const line: number | string = resolveRoot(process.argv[2]);
 // "actions.js:47" reads the trigger runner exec_trigger from the campaign
 // captures of PB2_SCOPE=trigger into target/campaign-trigger4 (60 ticks a
 // level: sampling 180 ticks of c41a passed the capture's hour): each sample

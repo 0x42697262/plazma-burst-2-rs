@@ -1,9 +1,9 @@
 import { test } from "node:test";
-import { deepStrictEqual, strictEqual } from "node:assert";
+import { deepStrictEqual, strictEqual, throws } from "node:assert";
 import { declaration, implementedType, outline } from "#mapping/outline";
 import { lineRanges, parseFlash, parseOriginal, splitCitations } from "#mapping/citations";
 import { isObfuscated, rewriteLines, rewriteText, units, wrap, type ProseContext } from "#mapping/prose";
-import { emptyTable, flashAliases, harnessNames, itemNames, offer, proseAliases, stringNames, stringValue } from "#mapping/names";
+import { emptyTable, flashAliases, harnessNames, itemNames, offer, proseAliases, stringNames, stringValue, uniqueNames } from "#mapping/names";
 import { canonicalLines, incompleteLines, rangesText } from "#mapping/mapping";
 
 const NAMES = new Map([
@@ -270,4 +270,21 @@ test("cite adds a citation to a documented item in file order", async () => {
   const once = cite(empty, source, "second", "block in `$0Мpеol`, game/scripts/frame2.js:120–130 and 140");
   const twice = cite(once, source, "first", "`$pAе0e`, game/scripts/frame2.js:10");
   deepStrictEqual(twice.items.map((item) => [item.item, item.original.map((citation) => citation.lines)]), [["first", ["10"]], ["second", ["120–130, 140"]]]);
+});
+
+test("a sample root is found by its stable name, a line stays a line", async () => {
+  const { resolveRoot } = await import("#mapping/mapping");
+  const roots = { effect: "frame2.js:6101", exec_trigger: "actions.js:47" };
+  strictEqual(resolveRoot("effect", roots), 6101);
+  strictEqual(resolveRoot("exec_trigger", roots), "actions.js:47");
+  strictEqual(resolveRoot("6101", roots), 6101);
+  strictEqual(resolveRoot("actions.js:47", roots), "actions.js:47");
+  throws(() => resolveRoot("missing", roots));
+});
+
+test("names are made unique in the order of their identifiers", () => {
+  const entry = (name: string) => ({ name, source: "prose" });
+  deepStrictEqual(uniqueNames([["$b", entry("x")], ["$a", entry("x")], ["$c", entry("y")], ["$d", entry("x")]]).map(([key, value]) => key + "=" + value.name), [
+    "$a=x", "$b=x#2", "$c=y", "$d=x#3",
+  ]);
 });

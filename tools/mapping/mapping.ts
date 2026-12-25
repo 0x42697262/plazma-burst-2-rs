@@ -240,3 +240,25 @@ export function citedRanges(modules: MappedModule[], prefix = ""): CitedRange[] 
   }
   return found;
 }
+
+export const ROOTS = join(BUILD_ROOT, "roots.json");
+
+/**
+ * The sample root a stable name stands for, as `replay-values.ts` takes it:
+ * a line of `frame2.js` as a number, or `<script>:<line>` for another script.
+ * A line or `<script>:<line>` given already is returned as it is.
+ */
+export function resolveRoot(name: string, roots: Record<string, string> = readRoots()): number | string {
+  if (/^\d+$/u.test(name)) return Number(name);
+  if (name.includes(":")) return name;
+  const root = roots[name];
+  if (root === undefined) throw Error("No sample root named " + name + " in " + ROOTS);
+  const [script, line] = root.split(":");
+  if (script === "frame2.js") return Number(line);
+  return root;
+}
+
+/** The sample roots of this build, by stable name. */
+export function readRoots(path = ROOTS): Record<string, string> {
+  return JSON.parse(readFileSync(path, "utf8")).roots;
+}

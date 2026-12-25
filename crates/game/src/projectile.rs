@@ -377,7 +377,7 @@ pub(crate) fn inwater_at(world: &World, atom: impl ElementKey) -> Option<ScriptV
 }
 
 /// The script of `TrackNaNProperty`.
-const TOOLS_SCRIPT: &str = "libs/tools.js";
+const TOOLS_SCRIPT: &str = "tools";
 
 /// The line where a guarded property's setter throws.
 const TRACKED_THROW_LINE: u32 = 351;

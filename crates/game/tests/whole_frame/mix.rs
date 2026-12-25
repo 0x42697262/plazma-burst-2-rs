@@ -120,8 +120,8 @@ fn channel_and_transform(sound: LoopSound) -> (&'static str, &'static str) {
     match sound {
         LoopSound::Gravitator => ("gravitatorch", "gravitator_transform"),
         LoopSound::Music => ("musch", "mus_transform"),
-        LoopSound::AmbientWind => ("$lТ0Ol", "am_wind_transform"),
-        LoopSound::AmbientBase => ("$АсМАl", "am_base_transform"),
+        LoopSound::AmbientWind => ("@wind_channel", "am_wind_transform"),
+        LoopSound::AmbientBase => ("@base_channel", "am_base_transform"),
         LoopSound::MainSong => ("main_song_ch", "main_song_transform"),
     }
 }

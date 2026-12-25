@@ -234,7 +234,7 @@ fn empty_water_and_atoms(world: &mut World) {
 /// length.
 pub fn reset_projectile_slots(state: &State, world: &mut World) -> Result<(), StartError> {
     let count =
-        crate::atom::slot(state.pulsmax).ok_or(StartError::Unrepresentable("frame2.js", 4807))?;
+        crate::atom::slot(state.pulsmax).ok_or(StartError::Unrepresentable("game", 4807))?;
     world.puls.resize(count, None);
     for slot in 0..=count {
         match world.puls.get_mut(slot) {
@@ -281,7 +281,7 @@ pub(crate) fn reset_counts(
     state.tooltip.tooltip_updated = false;
     let start = &mut state.main_timeline.level_start;
     if start.chat_was_open && start.mp_chat_input {
-        return Err(StartError::Untranslated("frame18.js", 263));
+        return Err(StartError::Untranslated("level_start", 263));
     }
     start.gamechat_input_text.clear();
     start.mp_chat_input = false;

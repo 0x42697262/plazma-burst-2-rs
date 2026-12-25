@@ -6,6 +6,7 @@
 //! element must equal what the original reader made of the same map.
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
+mod names;
 use pb2_game::map_xml::unpack::{PACKED_PREFIX, unpack};
 use pb2_game::map_xml::{XmlValue, read_xml};
 use serde_json::Value;
@@ -47,7 +48,7 @@ fn captures(options: &[&str]) -> ReplayResult<Vec<Value>> {
     eprint!("{}", String::from_utf8_lossy(&output.stderr));
     String::from_utf8(output.stdout)?
         .lines()
-        .map(|row| Ok(serde_json::from_str(row)?))
+        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
         .collect()
 }
 
@@ -106,7 +107,7 @@ fn replay_map_xml() -> ReplayResult<()> {
             for ((key, value), pair) in pairs.iter().zip(recorded) {
                 assert_eq!(
                     *key,
-                    text(pair.get(0).ok_or("no key")?)?,
+                    names::name_of(text(pair.get(0).ok_or("no key")?)?)?,
                     "{name}: element {index}"
                 );
                 match value {
@@ -248,7 +249,7 @@ const DISPLAY_KEYS: [&str; 27] = [
     "toe",
     "body",
     "head",
-    "$еТMТН",
+    "@animated_parts",
     "gui",
     "origin",
     "scale_x",
@@ -275,22 +276,22 @@ const DISPLAY_KEYS: [&str; 27] = [
 const DISPLAY_GLOBALS: [&str; 21] = [
     "temp",
     "graphics_3d_front",
-    "$1c10О",
+    "@overlay_sprite_made",
     "m_shape",
     "game",
     "graphics_3d",
     "graphics_3d_front",
     "stage",
     "sky",
-    "$MТcTH",
-    "$e1eoО",
+    "@vehhp",
+    "@weapon_bar",
     "new_active",
     "i",
     "root",
-    "$01clp1",
-    "$lAрНрH",
-    "$lорМ1",
-    "$ее1оАТ",
+    "@lightmap_cache_key",
+    "@light_bitmap",
+    "@light_base",
+    "@lightmap_cache",
     "shadowbmp",
     "lamps_sprites",
     "flakes",
@@ -383,8 +384,8 @@ fn attachment(item: &Attachment) -> Value {
     for (key, value) in [
         ("dx", resolved.dx),
         ("dy", resolved.dy),
-        ("$АрAеoН", resolved.width_offset),
-        ("$Ap0АА", resolved.height_offset),
+        ("@right_offset", resolved.width_offset),
+        ("@bottom_offset", resolved.height_offset),
     ] {
         if let Some(number) = value {
             object.insert(String::from(key), hex(number));
@@ -528,7 +529,7 @@ fn vehicle_object(vehicle: &Vehicle, record: &VehicleRecord) -> Value {
         ("io", json!(vehicle.io)),
         ("nickname", json!(record.nickname)),
         ("voice_channel", Value::Null),
-        ("$peрНo", json!(vehicle.shown)),
+        ("@shown", json!(vehicle.shown)),
         ("x", hex(vehicle.position_horizontal)),
         ("y", hex(vehicle.position_vertical)),
         ("hea", hex(vehicle.hea)),
@@ -548,10 +549,10 @@ fn vehicle_object(vehicle: &Vehicle, record: &VehicleRecord) -> Value {
             .iter()
             .map(|rider| f64::from(u32::try_from(*rider).unwrap_or(u32::MAX)))
             .collect();
-        pairs.push(("$TIcоAe", hexes(&riders)));
-        pairs.push(("$AeA1Оe", json!(["function"])));
-        pairs.push(("$oАOТТI", json!(["function"])));
-        pairs.push(("$НоH0lM", json!(["function"])));
+        pairs.push(("@riders", hexes(&riders)));
+        pairs.push(("@hold_player", json!(["function"])));
+        pairs.push(("@release_player", json!(["function"])));
+        pairs.push(("@release_all", json!(["function"])));
     }
     build_object(pairs)
 }
@@ -593,7 +594,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     put("lampstotal", hex(state.lampstotal));
     put("triggerstotal", hex(level.triggerstotal));
     put("timerstotal", hex(state.timerstotal));
-    put("$о01lc", hex(level.backgrounds_total));
+    put("@backgrounds_total", hex(level.backgrounds_total));
     put("atotal", hex(state.atotal));
     put("chtotal", hex(chains.chtotal));
     put("cr_i4", hex(state.cr_i4));
@@ -640,7 +641,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     put("max_y", hex(state.max_y));
     put("dx", hex(state.dx));
     put("tmp2", hex(state.tmp2));
-    put("$MММA0l", hexes(&level.door_order));
+    put("@door_order", hexes(&level.door_order));
     put(
         "vehicles",
         Value::Array(
@@ -843,8 +844,8 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
                         ("vis", json!(door.vis)),
                         ("x", hex(moved.position_horizontal)),
                         ("y", hex(moved.position_vertical)),
-                        ("$MМАНcН", hex(door.start_horizontal)),
-                        ("$pIАlМ", hex(door.start_vertical)),
+                        ("@door_start_horizontal", hex(door.start_horizontal)),
+                        ("@door_start_vertical", hex(door.start_vertical)),
                         ("scale_x", hex(door.scale_x)),
                         ("scale_y", hex(door.scale_y)),
                         ("w", hex(moved.width)),
@@ -852,15 +853,15 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
                         ("tox", hex(moved.tox)),
                         ("toy", hex(moved.toy)),
                         ("moving", json!(moved.moving)),
-                        ("$1НOМAM", json!(door.start_moving)),
+                        ("@start_moving", json!(door.start_moving)),
                         ("tarx", hex(door.tarx)),
                         ("tary", hex(door.tary)),
-                        ("$IlHlH", hex(door.start_tarx)),
-                        ("$еТрcО", hex(door.start_tary)),
+                        ("@start_tarx", hex(door.start_tarx)),
+                        ("@start_tary", hex(door.start_tary)),
                         ("use_target", hex(door.use_target)),
                         ("use_on", hex(door.use_on)),
                         ("maxspeed", hex(door.maxspeed)),
-                        ("$0еТНl1", hex(door.start_maxspeed)),
+                        ("@start_maxspeed", hex(door.start_maxspeed)),
                         ("onshot", hex(door.onshot)),
                         ("playsounds", json!(door.playsounds)),
                     ])
@@ -903,7 +904,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
                                 ("scale_x", hex(1.0)),
                                 ("scale_y", hex(1.0)),
                                 ("float_frame", hex(switch.float_frame)),
-                                ("$plс1Ac", hex(switch.switch_state)),
+                                ("@switch_state", hex(switch.switch_state)),
                                 ("current_frame", hex(switch.frame)),
                             ]),
                         ));
@@ -924,10 +925,10 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
                     let switches = switches.clone().unwrap_or_default();
                     build_object(vec![
                         ("enabledd", json!(switches.enabledd)),
-                        ("$1lTcТе", json!(trigger.execute)),
+                        ("@execute", json!(trigger.execute)),
                         ("s_enabledd", json!(trigger.s_enabledd)),
                         ("maxcalls", hex(switches.maxcalls)),
-                        ("$оpMМ0", hex(trigger.start_maxcalls)),
+                        ("@start_maxcalls", hex(trigger.start_maxcalls)),
                         ("actions_total", hex(trigger.actions_total)),
                         (
                             "actions_target_a",
@@ -949,7 +950,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
                                     .collect(),
                             ),
                         ),
-                        ("$НT0еM", hexes(&trigger.actions_type)),
+                        ("@action_types", hexes(&trigger.actions_type)),
                         ("uid", encode_text(&trigger.uid)),
                     ])
                 })
@@ -968,7 +969,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
                         ("enabledd", json!(timer.enabledd)),
                         ("s_enabledd", json!(record.s_enabledd)),
                         ("maxcalls", hex(timer.maxcalls)),
-                        ("$оpMМ0", hex(record.start_maxcalls)),
+                        ("@start_maxcalls", hex(record.start_maxcalls)),
                         (
                             "actions_target",
                             match &timer.actions_target {
@@ -977,7 +978,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
                             },
                         ),
                         ("ddelay", hex(timer.ddelay)),
-                        ("$pAopоH", hex(record.start_delay)),
+                        ("@start_delay", hex(record.start_delay)),
                         ("ticknew", hex(timer.ticknew)),
                     ]),
                     (None, _) | (Some(_), None) => hole.clone(),
@@ -1011,10 +1012,10 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
                         ("b_right_top", hex(barrel.b_right_top)),
                         ("b_right_bottom", hex(barrel.b_right_bottom)),
                         ("b_left_bottom", hex(barrel.b_left_bottom)),
-                        ("$сIeоеО", hex(record.ch_top)),
+                        ("@ch_top", hex(record.ch_top)),
                         ("ch_left", hex(barrel.ch_left)),
                         ("ch_right", hex(barrel.ch_right)),
-                        ("$соoIMО", hex(record.ch_bottom)),
+                        ("@ch_bottom", hex(record.ch_bottom)),
                         ("ch_cross1", hex(barrel.ch_cross1)),
                         ("ch_cross2", hex(barrel.ch_cross2)),
                         ("rotation", hex(barrel.rotation)),
@@ -1025,7 +1026,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
         ),
     );
     put("level_variables", build_object(Vec::new()));
-    put("$НсAОМ", build_object(Vec::new()));
+    put("@trigger_sprites", build_object(Vec::new()));
     put("dm_slots_on_spawn", hexes(&level.dm_slots_on_spawn));
     put("dm_max_guns_on_spawn", hex(level.dm_max_guns_on_spawn));
     put("user_says_trigger", hex(level.user_says_trigger));
@@ -1049,13 +1050,13 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     put("mxnds1", hex(level.mxnds1));
     put("mxnds2", hex(level.mxnds2));
     put("mxnds3", hex(level.mxnds3));
-    put("$pcОсlH", hex(level.load_count));
-    put("$THАMТ", json!(level.trigger_flag));
-    put("$oepМ1", hexes(&level.trigger_pair));
-    put("$0рAОТ1", json!(level.frame_guard));
-    put("$рp1cAс", holes(level.timed_entries.len()));
-    put("$pТоAеА", holes(level.error_log.len()));
-    put("$TАeр1", json!(state.firstframe));
+    put("@load_count", hex(level.load_count));
+    put("@trigger_flag", json!(level.trigger_flag));
+    put("@character_text", hexes(&level.trigger_pair));
+    put("@frame_guard", json!(level.frame_guard));
+    put("@timed_entries", holes(level.timed_entries.len()));
+    put("@error_log", holes(level.error_log.len()));
+    put("@firstframe", json!(state.firstframe));
     put("i4", hex(state.i4));
     put("mp_startbarrels", Value::Array(Vec::new()));
     put(
@@ -1109,21 +1110,24 @@ fn lighting_globals(state: &State, level: &Level, put: &mut impl FnMut(&'static 
     put("retux", hex(state.retux));
     put("retuy", hex(state.retuy));
     put(
-        "$01clp1",
+        "@lightmap_cache_key",
         lighting
             .lightmap_cache_key
             .as_ref()
             .map_or(Value::Null, |key| json!(key)),
     );
-    put("$МАHре", hex(lighting.start_atotal));
-    put("$оTМрH", hex(lighting.start_chtotal));
-    put("$ТMТlр0", hex(lighting.mp_start_guns_total));
+    put("@start_atotal", hex(lighting.start_atotal));
+    put("@start_chtotal", hex(lighting.start_chtotal));
+    put("@mp_start_guns_total", hex(lighting.mp_start_guns_total));
     put("grenades_total", hex(state.grenades_total));
     put("grenades_port_total", hex(state.grenades_port_total));
     put("grenades_sh_total", hex(state.grenades_sh_total));
     put("upd_weps_i", hex(state.upd_weps_i));
     put("upd_weps_i2", hex(state.upd_weps_i2));
-    put("$AHеAМ", hex(state.respawn.grenade_refill_calls));
+    put(
+        "@grenade_refill_calls",
+        hex(state.respawn.grenade_refill_calls),
+    );
     put("flakes_total", hex(state.flakes_total));
     put(
         "global_fall_sensitivity_mult",
@@ -1155,22 +1159,22 @@ fn lighting_entry(entry: &Value, state: &mut State, level: &mut Level) -> Replay
     state.upd_weps_i2 = entry_number(entry, "upd_weps_i2")?;
     state.flakes_total = entry_number(entry, "flakes_total")?;
     state.flakes.vtr_i2 = entry_number(entry, "vtr_i2")?;
-    state.respawn.grenade_refill_calls = entry_number(entry, "$AHеAМ")?;
+    state.respawn.grenade_refill_calls = entry_number(entry, "@grenade_refill_calls")?;
     state.global_fall_sensitivity_mult = entry_number(entry, "global_fall_sensitivity_mult")?;
     state.fps_now = entry_number(entry, "fps_now")?;
     state.april_2025 = truthy(field(entry, "APRIL_2025")?);
     state.main_timeline.mp_level_started = truthy(field(entry, "mp_level_started")?);
     let lighting = &mut level.lighting;
     lighting.flakes_letitsnow = truthy(field(entry, "flakes_letitsnow")?);
-    lighting.start_atotal = entry_number(entry, "$МАHре")?;
-    lighting.start_chtotal = entry_number(entry, "$оTМрH")?;
-    lighting.mp_start_guns_total = entry_number(entry, "$ТMТlр0")?;
-    lighting.lightmap_cache_key = match field(entry, "$01clp1")? {
+    lighting.start_atotal = entry_number(entry, "@start_atotal")?;
+    lighting.start_chtotal = entry_number(entry, "@start_chtotal")?;
+    lighting.mp_start_guns_total = entry_number(entry, "@mp_start_guns_total")?;
+    lighting.lightmap_cache_key = match field(entry, "@lightmap_cache_key")? {
         Value::String(key) => Some(key.clone()),
         _ => None,
     };
-    state.lightmap_cache = !field(entry, "$ее1оАТ")?.is_null();
-    for undefined in ["lightmap_ma", "$lAрНрH", "$lорМ1", "shadowbmp"] {
+    state.lightmap_cache = !field(entry, "@lightmap_cache")?.is_null();
+    for undefined in ["lightmap_ma", "@light_bitmap", "@light_base", "shadowbmp"] {
         assert_eq!(
             field(entry, undefined)?,
             &json!(["undefined"]),
@@ -1223,14 +1227,17 @@ fn second_pass_globals(
     put("lamps_y", hexes(&state.lamps_y));
     put("lamps_power", hexes(&level.lamps_power));
     put("lamps_power2", hexes(&state.lamps_power2));
-    put("$рloоl", optional_text(state.tooltip.water_name.as_deref()));
+    put(
+        "@water_name",
+        optional_text(state.tooltip.water_name.as_deref()),
+    );
     put(
         "acid_name",
         optional_text(state.tooltip.acid_name.as_deref()),
     );
     put("step_size", hex(level.step_size));
-    put("$popТо", json!(state.sound_mix.no_wind));
-    put("$HHMНe", json!(level.quick_save));
+    put("@no_wind", json!(state.sound_mix.no_wind));
+    put("@quick_save", json!(level.quick_save));
     put(
         "mp_start_grenades_count",
         hex(state.respawn.mp_start_grenades_count),
@@ -1249,7 +1256,7 @@ fn second_pass_globals(
         "naive_hit_confirmation",
         json!(state.naive_hit_confirmation),
     );
-    put("$оОpeeМ", clip_path(level.inventory_gun));
+    put("@inventory_gun", clip_path(level.inventory_gun));
     put("mp_myid", hex(state.mp_myid));
     put("key_pick", json!(state.key_pick));
     put("g_minx", hex(state.g_minx));
@@ -1337,8 +1344,8 @@ fn decor_on_move(record: &DecorRecord, pairs: &mut Vec<(&str, Value)>) {
     };
     pairs.push(("on_move", on_move));
     if let Some((horizontal, vertical)) = record.moved_position {
-        pairs.push(("$eсМeОс", hex(horizontal)));
-        pairs.push(("$МTо0рo", hex(vertical)));
+        pairs.push(("@moved_from_x", hex(horizontal)));
+        pairs.push(("@moved_from_y", hex(vertical)));
     }
 }
 
@@ -1347,9 +1354,9 @@ fn song_object(song: &CustomSong) -> Value {
     build_object(vec![
         ("url", json!(song.url)),
         ("volume", hex(song.volume)),
-        ("$0ooОT", hex(song.target_volume)),
+        ("@target_volume", hex(song.target_volume)),
         ("callback", use_target(&song.callback)),
-        ("$еII1H", hex(song.registered)),
+        ("@loading_since", hex(song.registered)),
         ("loop", json!(song.looping)),
     ])
 }
@@ -1382,8 +1389,8 @@ fn guns(world: &World, level: &Level) -> Value {
                     ("model", json!(gun.model)),
                     ("x", hex(gun.position_horizontal)),
                     ("y", hex(gun.position_vertical)),
-                    ("$eТAeр", hex(gun.clip.atom_horizontal)),
-                    ("$IHAOp", hex(gun.clip.atom_vertical)),
+                    ("@atom_horizontal", hex(gun.clip.atom_horizontal)),
+                    ("@atom_vertical", hex(gun.clip.atom_vertical)),
                     ("startx", hex(record.startx)),
                     ("starty", hex(record.starty)),
                     ("upg", hex(gun.clip.upg)),
@@ -1459,8 +1466,8 @@ const SOME_CLASSES_KEYS: [&str; 7] = [
     "shots_left",
     "fire_tim",
     "nadekind",
-    "$ocНоHA",
-    "$рсоM1М",
+    "@curbullets",
+    "@maxbullets",
 ];
 
 /// What the `onmade` script of the gun's class wrote, with `sou` (a sound
@@ -1497,8 +1504,8 @@ fn onmade_fields(
     put("shots_left", hex(gun.shots_left));
     put("fire_tim", hex(gun.clip.fire_tim));
     put("nadekind", hex(gun.clip.nadekind));
-    put("$ocНоHA", hex(gun.clip.curbullets));
-    put("$рсоM1М", hex(gun.clip.maxbullets));
+    put("@curbullets", hex(gun.clip.curbullets));
+    put("@maxbullets", hex(gun.clip.maxbullets));
     if gun.has_sound {
         put("sou", json!({"play": ["function"]}));
     } else if record.is_sound_null {
@@ -1623,7 +1630,7 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
     level.near_box_bsp_bottom = entry_number(entry, "near_box_bsp_bottom")?;
     level.triggerstotal = entry_number(entry, "triggerstotal")?;
     state.timerstotal = entry_number(entry, "timerstotal")?;
-    level.load_count = entry_number(entry, "$pcОсlH")?;
+    level.load_count = entry_number(entry, "@load_count")?;
     state.pro_bots = truthy(field(entry, "pro_bots")?);
     state.mp_favor_the_shooter = truthy(field(entry, "mp_favor_the_shooter")?);
     state.normal_spine_length = entry_number(entry, "normal_spine_length")?;
@@ -1650,19 +1657,19 @@ fn prepared(entry: &Value, name: &str) -> ReplayResult<(State, World, Level, Loa
         .collect::<ReplayResult<Vec<_>>>()?;
     let input = LoadInput {
         map_text: map_file(name)?,
-        nickname: text(field(entry, "$1еT1Н")?)?.to_owned(),
+        nickname: text(field(entry, "@nickname")?)?.to_owned(),
         has_blood_overlays: true,
-        background_check: truthy(field(entry, "$Аlоoe")?),
-        nan_tracking: truthy(field(entry, "$p1TоА")?),
+        background_check: truthy(field(entry, "@background_check")?),
+        nan_tracking: truthy(field(entry, "@debug_checks")?),
         skin_model,
         armor_a: entry_number(entry, "armorA")?,
         armor_b: entry_number(entry, "armorB")?,
         cur_loading: text(field(entry, "cur_loading")?)?.to_owned(),
-        match_settings: text(field(entry, "$М1оAО")?)?.to_owned(),
+        match_settings: text(field(entry, "@GAMEPLAY_MODIFICATIONS")?)?.to_owned(),
         inventory_a: inventory(field(entry, "inventory_a")?)?,
         inventory_b: inventory(field(entry, "inventory_b")?)?,
         im_a_cheater: truthy(field(entry, "im_a_cheater")?),
-        login_name: text(field(entry, "$МоОcl")?)?.to_owned(),
+        login_name: text(field(entry, "@MP_login_name")?)?.to_owned(),
         queued_messages: 0,
         has_connection: false,
         force_player_health: None,
@@ -1738,11 +1745,11 @@ fn second_pass_entry(entry: &Value, state: &mut State, level: &mut Level) -> Rep
     state.lamps_y = numbers(field(entry, "lamps_y")?)?;
     state.lamps_power2 = numbers(field(entry, "lamps_power2")?)?;
     level.lamps_power = numbers(field(entry, "lamps_power")?)?;
-    state.tooltip.water_name = Some(text(field(entry, "$рloоl")?)?.to_owned());
+    state.tooltip.water_name = Some(text(field(entry, "@water_name")?)?.to_owned());
     state.tooltip.acid_name = Some(text(field(entry, "acid_name")?)?.to_owned());
     level.step_size = entry_number(entry, "step_size")?;
-    state.sound_mix.no_wind = truthy(field(entry, "$popТо")?);
-    level.quick_save = truthy(field(entry, "$HHMНe")?);
+    state.sound_mix.no_wind = truthy(field(entry, "@no_wind")?);
+    level.quick_save = truthy(field(entry, "@quick_save")?);
     state.respawn.mp_start_grenades_count = entry_number(entry, "mp_start_grenades_count")?;
     state.respawn.mp_start_grenades_port_count =
         entry_number(entry, "mp_start_grenades_port_count")?;
@@ -1876,7 +1883,7 @@ fn replay_capture(
         compare(&format!("{name}: {key}"), recorded, value)?;
     }
     let root = written.get("root").or_else(|| entry.get("root"));
-    if let Some(text_value) = root.and_then(|root| root.get("$НМcрТр")) {
+    if let Some(text_value) = root.and_then(|root| root.get("@packed_text")) {
         assert_eq!(text(text_value)?, level.map_text, "{name}: map text");
     }
     Ok(Ok(()))
@@ -1966,27 +1973,27 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
             ("kills", hex(record.kills)),
             ("deaths", hex(record.deaths)),
             ("info", script(record.info, &json!(["undefined"]))),
-            ("$рAТTе", json!(record.skin_animating)),
-            ("$оНeMТ", hex(record.skin_animation_time)),
+            ("@skin_animating", json!(record.skin_animating)),
+            ("@skin_animation_time", hex(record.skin_animation_time)),
             ("no_psi", json!(player.no_psi)),
             ("sword_life", hex(player.sword_life)),
-            ("$pо1НО", json!(player.fire_pending)),
+            ("@fire_pending", json!(player.fire_pending)),
             ("exp_potential", hex(record.exp_potential)),
             ("side", hex(player.side)),
             ("hea", hex(player.hea)),
             ("hmax", hex(player.hmax)),
-            ("$ООMМН", function.clone()),
-            ("$pАрН1", function.clone()),
+            ("@part_models", function.clone()),
+            ("@set_part_models", function.clone()),
             ("nickname", json!(record.nickname)),
             ("palette", json!(record.palette)),
             ("voice", voice_value(level, index)?),
             ("real_hea", hex(player.real_hea)),
             ("last_shoot_chance", json!(player.last_shoot_chance)),
             ("list_only", json!(player.list_only)),
-            ("$ОOсоH", hex(record.sync_owner)),
+            ("@sync_owner", hex(record.sync_owner)),
             ("boost", hex(player.boost)),
             ("defih", hex(player.defih)),
-            ("$ТcОeН", hex(player.voice_quiet_until)),
+            ("@voice_quiet_until", hex(player.voice_quiet_until)),
             ("antigravity", hex(player.antigravity)),
             ("antigravity_radius", hex(player.antigravity_radius)),
             ("can_be_hit", json!(player.can_be_hit)),
@@ -1995,7 +2002,7 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
             ("jump_scale", hex(player.jump_scale)),
             ("scale", hex(player.scale)),
             ("sword_spam_strength", hex(player.sword_spam_strength)),
-            ("$Hpc1е", function.clone()),
+            ("@set_blending", function.clone()),
             ("mp_controlled", json!(player.mp_controlled)),
             ("mp_packets", hex(record.mp_packets)),
             ("mp_aliveping", hex(record.mp_aliveping)),
@@ -2010,7 +2017,7 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
             ("last_contact", hex(player.last_contact)),
             ("enemy_vis_tim", hex(player.enemy_vis_tim)),
             (
-                "$НHоАH",
+                "@assigned_body",
                 match &player.lastshot {
                     Hit::Name(name) => json!(name),
                     Hit::Number(number) => hex(*number),
@@ -2057,8 +2064,8 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
             ("act_movex", hex(player.act_movex)),
             ("act_movey", hex(player.act_movey)),
             ("key_fall", json!(player.key_fall)),
-            ("$ТoHрM", hex(record.ltox)),
-            ("$eрoOlO", hex(record.ltoy)),
+            ("@ltox", hex(record.ltox)),
+            ("@ltoy", hex(record.ltoy)),
             ("ang", hex(player.ang)),
             (
                 "incar",
@@ -2067,7 +2074,7 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
                     .as_ref()
                     .map_or_else(|| hex(player.incar), |text| json!(text)),
             ),
-            ("$ОMррe", hex(player.holding_vehicle)),
+            ("@holding_vehicle", hex(player.holding_vehicle)),
             ("stability", hex(player.stability)),
             ("curwea", hex(player.curwea)),
             ("waiting", hex(player.waiting)),
@@ -2138,9 +2145,9 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
             ("mdl_body", character_json(&models.body)),
             ("mdl_head", character_json(&models.head)),
             ("redraw_character", function.clone()),
-            ("$ОНMIА", function.clone()),
-            ("$Нc0eМ", function.clone()),
-            ("$pHсоH", function.clone()),
+            ("@release_holds", function.clone()),
+            ("@stop_voice", function.clone()),
+            ("@report_health", function.clone()),
             ("effects", json!([])),
             ("ondeath", use_target(&player.ondeath)),
             ("char", character_json(&character_value(player))),
@@ -2159,10 +2166,10 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
             pairs.push(("mp_offset_y", hex(player.mp_offset_y)));
         }
         if let Some(memory) = &record.spawn_memory {
-            pairs.push(("$ОМlАAА", hex(memory.team)));
-            pairs.push(("$AсоНТ0", hex(memory.side)));
-            pairs.push(("$рHОМMM", hex(memory.botaction)));
-            pairs.push(("$OОТpMо", character_json(&memory.char)));
+            pairs.push(("@team#2", hex(memory.team)));
+            pairs.push(("@side", hex(memory.side)));
+            pairs.push(("@botaction#2", hex(memory.botaction)));
+            pairs.push(("@char", character_json(&memory.char)));
         }
         list.push(build_object(pairs));
     }
@@ -2261,9 +2268,9 @@ fn replay_level_start() -> ReplayResult<()> {
 /// Globals declared without a value or with `null` and not assigned
 /// before `LoadMap`, whose fields hold a number or a list.
 const UNASSIGNED_GLOBALS: [&str; 42] = [
-    "$AHеAМ",
-    "$MММA0l",
-    "$НсAОМ",
+    "@grenade_refill_calls",
+    "@door_order",
+    "@trigger_sprites",
     "a_rectangle_max_x",
     "a_rectangle_max_y",
     "a_rectangle_min_x",

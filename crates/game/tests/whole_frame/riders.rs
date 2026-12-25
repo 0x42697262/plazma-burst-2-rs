@@ -9,7 +9,7 @@ use pb2_game::atom::World;
 use serde_json::Value;
 
 /// The riders' property on a vehicle.
-const RIDERS: &str = "$TIcоAe";
+const RIDERS: &str = "@riders";
 
 /// The character's own index, by which a rider names its slot.
 const IDD: &str = "idd";

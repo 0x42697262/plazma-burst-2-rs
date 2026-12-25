@@ -10,7 +10,7 @@ use pb2_game::atom::{BarrelClip, World};
 use serde_json::{Value, json};
 
 /// The count of a box's debris pieces.
-const DEBRIS_COUNT: &str = "$Т1cоO1";
+const DEBRIS_COUNT: &str = "@debris_count";
 
 /// Load the debris of every recorded vehicle that holds a count.
 pub(crate) fn load_box_debris(world: &mut World, recorded: &Value) -> ReplayResult<()> {

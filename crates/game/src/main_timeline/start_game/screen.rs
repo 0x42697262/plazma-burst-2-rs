@@ -85,7 +85,7 @@ pub(crate) fn hide_overlays_and_chat(
     while state.i4 < OVERLAYS {
         let edge = crate::atom::slot(state.i4)
             .and_then(|index| state.screen_edges.edges.get_mut(index))
-            .ok_or(StartError::Thrown("frame18.js", 411))?;
+            .ok_or(StartError::Thrown("level_start", 411))?;
         edge.alpha = 0.0;
         edge.visible = false;
         state.i4 += 1.0;
@@ -94,7 +94,7 @@ pub(crate) fn hide_overlays_and_chat(
     while state.loop_index < CHAT_ITEMS {
         let line = crate::atom::slot(state.loop_index)
             .and_then(|index| state.chat.lines.get_mut(index))
-            .ok_or(StartError::Thrown("frame18.js", 417))?;
+            .ok_or(StartError::Thrown("level_start", 417))?;
         line.alpha = 0.0;
         line.visible = false;
         line.timer = 0.0;

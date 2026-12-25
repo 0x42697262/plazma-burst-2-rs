@@ -11,7 +11,7 @@
       "source": "game/_strings.js"
     },
     "$00HIc": {
-      "name": "\"&gt;\"",
+      "name": "\"&gt;\"#2",
       "source": "game/_strings.js"
     },
     "$00TOТ": {
@@ -939,7 +939,7 @@
       "source": "game/_strings.js"
     },
     "$0О0": {
-      "name": "\"canvas\"",
+      "name": "\"canvas\"#2",
       "source": "game/_strings.js"
     },
     "$0О1AТ": {
@@ -1775,7 +1775,7 @@
       "source": "game/_strings.js"
     },
     "$1eMМI": {
-      "name": "\"YOU ARE DEAD.\"",
+      "name": "\"YOU ARE DEAD.\"#2",
       "source": "game/_strings.js"
     },
     "$1eMНA": {
@@ -1935,7 +1935,7 @@
       "source": "game/_strings.js"
     },
     "$1pH": {
-      "name": "\"crossfire_sentinel_welcome3\"",
+      "name": "\"crossfire_sentinel_welcome3\"#2",
       "source": "game/_strings.js"
     },
     "$1pHАс": {
@@ -3475,7 +3475,7 @@
       "source": "names/map.jsonl"
     },
     "$AТрНо": {
-      "name": "\"proxy_hurt5\"",
+      "name": "\"proxy_hurt5\"#2",
       "source": "game/_strings.js"
     },
     "$AТсpA": {
@@ -3715,7 +3715,7 @@
       "source": "game/_strings.js"
     },
     "$H1oo": {
-      "name": "\"Trigger \"",
+      "name": "\"Trigger \"#2",
       "source": "game/_strings.js"
     },
     "$H1oсе": {
@@ -4143,7 +4143,7 @@
       "source": "game/_strings.js"
     },
     "$HcеА": {
-      "name": "\", \"",
+      "name": "\", \"#2",
       "source": "game/_strings.js"
     },
     "$Hcее": {
@@ -4235,7 +4235,7 @@
       "source": "game/_strings.js"
     },
     "$HlНl": {
-      "name": "\"silk_enemy_down_ive_got_oneB\"",
+      "name": "\"silk_enemy_down_ive_got_oneB\"#2",
       "source": "game/_strings.js"
     },
     "$HlОНА": {
@@ -4575,7 +4575,7 @@
       "source": "manual"
     },
     "$HОТT": {
-      "name": "\"vulture_death1\"",
+      "name": "\"vulture_death1\"#2",
       "source": "game/_strings.js"
     },
     "$HОеHр": {
@@ -4891,7 +4891,7 @@
       "source": "names/map.jsonl"
     },
     "$I0рАI": {
-      "name": "\"a\"",
+      "name": "\"a\"#2",
       "source": "game/_strings.js"
     },
     "$I10Ор": {
@@ -5051,7 +5051,7 @@
       "source": "names/map.jsonl"
     },
     "$IHe0": {
-      "name": "\"silk_dyingB\"",
+      "name": "\"silk_dyingB\"#2",
       "source": "game/_strings.js"
     },
     "$IHlсН": {
@@ -5059,7 +5059,7 @@
       "source": "game/_strings.js"
     },
     "$IHpp1": {
-      "name": "\"gun_rl0\"",
+      "name": "\"gun_rl0\"#2",
       "source": "game/_strings.js"
     },
     "$IHНT": {
@@ -5139,7 +5139,7 @@
       "source": "game/_strings.js"
     },
     "$IIеI0": {
-      "name": "\"MPLobby\"",
+      "name": "\"MPLobby\"#2",
       "source": "game/_strings.js"
     },
     "$IIоАр": {
@@ -5295,7 +5295,7 @@
       "source": "game/_strings.js"
     },
     "$Icрc": {
-      "name": "\"gun_real_shotgun\"",
+      "name": "\"gun_real_shotgun\"#2",
       "source": "game/_strings.js"
     },
     "$IcсМТ": {
@@ -5395,7 +5395,7 @@
       "source": "game/_strings.js"
     },
     "$IlТHI": {
-      "name": "\"veh_capsule\"",
+      "name": "\"veh_capsule\"#2",
       "source": "game/_strings.js"
     },
     "$IlТНH": {
@@ -5479,7 +5479,7 @@
       "source": "game/_strings.js"
     },
     "$IpoOI": {
-      "name": "\"HIGH\"",
+      "name": "\"HIGH\"#2",
       "source": "game/_strings.js"
     },
     "$IpoОH": {
@@ -5743,7 +5743,7 @@
       "source": "game/_strings.js"
     },
     "$IОрМ": {
-      "name": "\"warmup\"",
+      "name": "\"warmup\"#2",
       "source": "game/_strings.js"
     },
     "$IТAНe": {
@@ -5867,7 +5867,7 @@
       "source": "game/_strings.js"
     },
     "$IооT": {
-      "name": "\"crossfire_sentinel_death1\"",
+      "name": "\"crossfire_sentinel_death1\"#2",
       "source": "game/_strings.js"
     },
     "$IосHО": {
@@ -5879,7 +5879,7 @@
       "source": "game/_strings.js"
     },
     "$IрAТ1": {
-      "name": "\"fp_welcome1\"",
+      "name": "\"fp_welcome1\"#2",
       "source": "game/_strings.js"
     },
     "$IрHТс": {
@@ -5887,7 +5887,7 @@
       "source": "game/_strings.js"
     },
     "$IрMсT": {
-      "name": "\"gun_invisgun\"",
+      "name": "\"gun_invisgun\"#2",
       "source": "game/_strings.js"
     },
     "$IрOOО": {
@@ -5979,7 +5979,7 @@
       "source": "game/_strings.js"
     },
     "$IсеОе": {
-      "name": "\"_\"",
+      "name": "\"_\"#2",
       "source": "game/_strings.js"
     },
     "$M0Oр": {
@@ -6059,7 +6059,7 @@
       "source": "names/map.jsonl"
     },
     "$M1TоI": {
-      "name": "\"fp_pain2\"",
+      "name": "\"fp_pain2\"#2",
       "source": "game/_strings.js"
     },
     "$M1eТ": {
@@ -6139,7 +6139,7 @@
       "source": "game/_strings.js"
     },
     "$MAМA": {
-      "name": "\"proxy_alert_over_hereB\"",
+      "name": "\"proxy_alert_over_hereB\"#2",
       "source": "game/_strings.js"
     },
     "$MAНIp": {
@@ -6215,7 +6215,7 @@
       "source": "game/_strings.js"
     },
     "$MITp": {
-      "name": "\"r\"",
+      "name": "\"r\"#2",
       "source": "game/_strings.js"
     },
     "$MIcо": {
@@ -6443,7 +6443,7 @@
       "source": "game/_strings.js"
     },
     "$MTМHо": {
-      "name": "\"hexagon_welcome2\"",
+      "name": "\"hexagon_welcome2\"#2",
       "source": "game/_strings.js"
     },
     "$MTМOO": {
@@ -6595,7 +6595,7 @@
       "source": "game/_strings.js"
     },
     "$MlMОА": {
-      "name": "\"proxy_alert_take_coverB\"",
+      "name": "\"proxy_alert_take_coverB\"#2",
       "source": "game/_strings.js"
     },
     "$MlOМр": {
@@ -6775,11 +6775,11 @@
       "source": "game/_strings.js"
     },
     "$MpсН": {
-      "name": "\"hexagon_death1\"",
+      "name": "\"hexagon_death1\"#2",
       "source": "game/_strings.js"
     },
     "$MА0T": {
-      "name": "\"vulture_hurt2\"",
+      "name": "\"vulture_hurt2\"#2",
       "source": "game/_strings.js"
     },
     "$MАAсH": {
@@ -6859,7 +6859,7 @@
       "source": "item"
     },
     "$MМpМ": {
-      "name": "\"helm_proxy_hurt12\"",
+      "name": "\"helm_proxy_hurt12\"#2",
       "source": "game/_strings.js"
     },
     "$MМАА": {
@@ -6923,7 +6923,7 @@
       "source": "game/_strings.js"
     },
     "$MНeсc": {
-      "name": "\"g_death1\"",
+      "name": "\"g_death1\"#2",
       "source": "game/_strings.js"
     },
     "$MННe": {
@@ -7019,7 +7019,7 @@
       "source": "game/_strings.js"
     },
     "$MОсoА": {
-      "name": "\"4\"",
+      "name": "\"4\"#2",
       "source": "game/_strings.js"
     },
     "$MТ00o": {
@@ -7039,11 +7039,11 @@
       "source": "game/_strings.js"
     },
     "$MТIОH": {
-      "name": "\"]\"",
+      "name": "\"]\"#2",
       "source": "game/_strings.js"
     },
     "$MТMeO": {
-      "name": "\"civilian_male_dying2\"",
+      "name": "\"civilian_male_dying2\"#2",
       "source": "game/_strings.js"
     },
     "$MТcA": {
@@ -7055,7 +7055,7 @@
       "source": "names/map.jsonl"
     },
     "$MТeо": {
-      "name": "\"android_die_1\"",
+      "name": "\"android_die_1\"#2",
       "source": "game/_strings.js"
     },
     "$MТocА": {
@@ -7211,7 +7211,7 @@
       "source": "game/_strings.js"
     },
     "$MрIc": {
-      "name": "\"coop_victory\"",
+      "name": "\"coop_victory\"#2",
       "source": "game/_strings.js"
     },
     "$MрIеО": {
@@ -7251,7 +7251,7 @@
       "source": "names/map.jsonl"
     },
     "$MрТee": {
-      "name": "\"warmup_ping\"",
+      "name": "\"warmup_ping\"#2",
       "source": "game/_strings.js"
     },
     "$MсHeo": {
@@ -7395,7 +7395,7 @@
       "source": "game/_strings.js"
     },
     "$O1О0c": {
-      "name": "\"16\"",
+      "name": "\"16\"#2",
       "source": "game/_strings.js"
     },
     "$O1ОlН": {
@@ -7479,7 +7479,7 @@
       "source": "names/map.jsonl"
     },
     "$OIATА": {
-      "name": "\"c41a\"",
+      "name": "\"c41a\"#2",
       "source": "game/_strings.js"
     },
     "$OIIТTo": {
@@ -7647,7 +7647,7 @@
       "source": "tools/oracle/names.json"
     },
     "$OOpMе": {
-      "name": "\"gun_railgun\"",
+      "name": "\"gun_railgun\"#2",
       "source": "game/_strings.js"
     },
     "$OOсlM": {
@@ -7687,7 +7687,7 @@
       "source": "manual"
     },
     "$OcAеМ": {
-      "name": "\"veh_crate\"",
+      "name": "\"veh_crate\"#2",
       "source": "game/_strings.js"
     },
     "$OcIOО": {
@@ -7707,7 +7707,7 @@
       "source": "game/_strings.js"
     },
     "$Ocol": {
-      "name": "\"gun_apistol\"",
+      "name": "\"gun_apistol\"#2",
       "source": "game/_strings.js"
     },
     "$Ocpp0": {
@@ -7955,7 +7955,7 @@
       "source": "names/map.jsonl"
     },
     "$OМOcH": {
-      "name": "\"silk_hurt6\"",
+      "name": "\"silk_hurt6\"#2",
       "source": "game/_strings.js"
     },
     "$OМTр": {
@@ -7991,7 +7991,7 @@
       "source": "game/_strings.js"
     },
     "$OМсТс": {
-      "name": "\"vulture_hurt4\"",
+      "name": "\"vulture_hurt4\"#2",
       "source": "game/_strings.js"
     },
     "$OН0MТ": {
@@ -8015,7 +8015,7 @@
       "source": "game/_strings.js"
     },
     "$OНHАM": {
-      "name": "\"helm_proxy_enemy_down_got_oneD\"",
+      "name": "\"helm_proxy_enemy_down_got_oneD\"#2",
       "source": "game/_strings.js"
     },
     "$OНOММ": {
@@ -8055,7 +8055,7 @@
       "source": "game/_strings.js"
     },
     "$OНрТ": {
-      "name": "\";\"",
+      "name": "\";\"#2",
       "source": "game/_strings.js"
     },
     "$OНсIс": {
@@ -8111,7 +8111,7 @@
       "source": "game/_strings.js"
     },
     "$OОНeА": {
-      "name": "\"difch\"",
+      "name": "\"difch\"#2",
       "source": "game/_strings.js"
     },
     "$OОТTр": {
@@ -8279,7 +8279,7 @@
       "source": "game/_strings.js"
     },
     "$OоТр": {
-      "name": "\"crossfire_sentinel_death2\"",
+      "name": "\"crossfire_sentinel_death2\"#2",
       "source": "game/_strings.js"
     },
     "$OооTT": {
@@ -8375,7 +8375,7 @@
       "source": "game/_strings.js"
     },
     "$OсI": {
-      "name": "\"android_welcome1\"",
+      "name": "\"android_welcome1\"#2",
       "source": "game/_strings.js"
     },
     "$OсMO0": {
@@ -8427,7 +8427,7 @@
       "source": "names/map.jsonl"
     },
     "$T0pIО": {
-      "name": "\"android_welcome2\"",
+      "name": "\"android_welcome2\"#2",
       "source": "game/_strings.js"
     },
     "$T0pТM": {
@@ -8519,7 +8519,7 @@
       "source": "names/map.jsonl"
     },
     "$TAHо": {
-      "name": "\"barrel\"",
+      "name": "\"barrel\"#2",
       "source": "game/_strings.js"
     },
     "$TAecМО": {
@@ -8547,7 +8547,7 @@
       "source": "names/map.jsonl"
     },
     "$TAо1": {
-      "name": "\"<font color=\\\"\"",
+      "name": "\"<font color=\\\"\"#2",
       "source": "game/_strings.js"
     },
     "$THIeА": {
@@ -8611,7 +8611,7 @@
       "source": "game/_strings.js"
     },
     "$TIOе0": {
-      "name": "\"silk_enemy_down_no_kicking_for_youB\"",
+      "name": "\"silk_enemy_down_no_kicking_for_youB\"#2",
       "source": "game/_strings.js"
     },
     "$TIT0е": {
@@ -8631,7 +8631,7 @@
       "source": "names/map.jsonl"
     },
     "$TIТoр": {
-      "name": "\"normal\"",
+      "name": "\"normal\"#2",
       "source": "game/_strings.js"
     },
     "$TIеce": {
@@ -8647,7 +8647,7 @@
       "source": "game/_strings.js"
     },
     "$TMAO": {
-      "name": "\"helm_proxy_dyingC\"",
+      "name": "\"helm_proxy_dyingC\"#2",
       "source": "game/_strings.js"
     },
     "$TMApс": {
@@ -8771,7 +8771,7 @@
       "source": "manual"
     },
     "$TTlpТ": {
-      "name": "\"e\"",
+      "name": "\"e\"#2",
       "source": "game/_strings.js"
     },
     "$TTМсcН": {
@@ -8875,7 +8875,7 @@
       "source": "game/_strings.js"
     },
     "$TecH": {
-      "name": "\"@\"",
+      "name": "\"@\"#2",
       "source": "game/_strings.js"
     },
     "$Tee0H": {
@@ -8919,7 +8919,7 @@
       "source": "game/_strings.js"
     },
     "$TeрTe": {
-      "name": "\"campaign\"",
+      "name": "\"campaign\"#2",
       "source": "game/_strings.js"
     },
     "$Teрр0": {
@@ -8931,11 +8931,11 @@
       "source": "game/_strings.js"
     },
     "$TlATA": {
-      "name": "\"helm_proxy_death6\"",
+      "name": "\"helm_proxy_death6\"#2",
       "source": "game/_strings.js"
     },
     "$TlAp": {
-      "name": "\"#\"",
+      "name": "\"#\"#2",
       "source": "game/_strings.js"
     },
     "$TlMТ1": {
@@ -8979,7 +8979,7 @@
       "source": "names/map.jsonl"
     },
     "$TlpОо": {
-      "name": "\"fp_death1\"",
+      "name": "\"fp_death1\"#2",
       "source": "game/_strings.js"
     },
     "$TlАcо": {
@@ -9143,7 +9143,7 @@
       "source": "game/_strings.js"
     },
     "$TАТАO": {
-      "name": "\"reakhohsha_welcome1\"",
+      "name": "\"reakhohsha_welcome1\"#2",
       "source": "game/_strings.js"
     },
     "$TАеМO": {
@@ -9163,7 +9163,7 @@
       "source": "game/_strings.js"
     },
     "$TМOo0": {
-      "name": "\"gun_pixel_rl\"",
+      "name": "\"gun_pixel_rl\"#2",
       "source": "game/_strings.js"
     },
     "$TМoсc": {
@@ -9203,7 +9203,7 @@
       "source": "game/_strings.js"
     },
     "$TН": {
-      "name": "\"android_miner_hurt\"",
+      "name": "\"android_miner_hurt\"#2",
       "source": "game/_strings.js"
     },
     "$TНAТT": {
@@ -9343,7 +9343,7 @@
       "source": "game/_strings.js"
     },
     "$TТpHТ": {
-      "name": "\"sd_death\"",
+      "name": "\"sd_death\"#2",
       "source": "game/_strings.js"
     },
     "$TТТO": {
@@ -9351,11 +9351,11 @@
       "source": "game/_strings.js"
     },
     "$TТсс": {
-      "name": "\"vulture_celebrate1\"",
+      "name": "\"vulture_celebrate1\"#2",
       "source": "game/_strings.js"
     },
     "$Tе1eА": {
-      "name": "\"gun_sniper\"",
+      "name": "\"gun_sniper\"#2",
       "source": "game/_strings.js"
     },
     "$Tеlо": {
@@ -9487,7 +9487,7 @@
       "source": "game/_strings.js"
     },
     "$Tс1": {
-      "name": "\"android_welcome3\"",
+      "name": "\"android_welcome3\"#2",
       "source": "game/_strings.js"
     },
     "$TсAMT": {
@@ -9507,11 +9507,11 @@
       "source": "names/map.jsonl"
     },
     "$TсleI": {
-      "name": "\"hexagon_pain3\"",
+      "name": "\"hexagon_pain3\"#2",
       "source": "game/_strings.js"
     },
     "$TсМT": {
-      "name": "\"helm_proxy_hurt14\"",
+      "name": "\"helm_proxy_hurt14\"#2",
       "source": "game/_strings.js"
     },
     "$TсМс": {
@@ -9547,7 +9547,7 @@
       "source": "game/_strings.js"
     },
     "$c0TIр": {
-      "name": "\"teleport\"",
+      "name": "\"teleport\"#2",
       "source": "game/_strings.js"
     },
     "$c0TMO": {
@@ -9987,7 +9987,7 @@
       "source": "game/_strings.js"
     },
     "$cTНIM": {
-      "name": "\"gun_pixel_rifle\"",
+      "name": "\"gun_pixel_rifle\"#2",
       "source": "game/_strings.js"
     },
     "$cTоpeо": {
@@ -10139,7 +10139,7 @@
       "source": "game/_strings.js"
     },
     "$coT": {
-      "name": "\"android2_hurt\"",
+      "name": "\"android2_hurt\"#2",
       "source": "game/_strings.js"
     },
     "$cocО": {
@@ -10243,7 +10243,7 @@
       "source": "game/_strings.js"
     },
     "$cpоHТ": {
-      "name": "\"#78DBE2\"",
+      "name": "\"#78DBE2\"#2",
       "source": "game/_strings.js"
     },
     "$cА0pe": {
@@ -10295,7 +10295,7 @@
       "source": "game/_strings.js"
     },
     "$cАесН": {
-      "name": "\"doomwrath_rapier_active2\"",
+      "name": "\"doomwrath_rapier_active2\"#2",
       "source": "game/_strings.js"
     },
     "$cАрlHc": {
@@ -10331,7 +10331,7 @@
       "source": "game/_strings.js"
     },
     "$cММТA": {
-      "name": "\"column_blue\"",
+      "name": "\"column_blue\"#2",
       "source": "game/_strings.js"
     },
     "$cМНp1": {
@@ -10399,7 +10399,7 @@
       "source": "game/_strings.js"
     },
     "$cНel": {
-      "name": "\"silk_death1B\"",
+      "name": "\"silk_death1B\"#2",
       "source": "game/_strings.js"
     },
     "$cНoeо": {
@@ -10475,7 +10475,7 @@
       "source": "game/_strings.js"
     },
     "$cОННТ": {
-      "name": "\"helm_proxy_enemy_down_niceA\"",
+      "name": "\"helm_proxy_enemy_down_niceA\"#2",
       "source": "game/_strings.js"
     },
     "$cООТА": {
@@ -10543,7 +10543,7 @@
       "source": "game/_strings.js"
     },
     "$cТМlО": {
-      "name": "\"sh\"",
+      "name": "\"sh\"#2",
       "source": "game/_strings.js"
     },
     "$cТМсA": {
@@ -10767,7 +10767,7 @@
       "source": "game/_strings.js"
     },
     "$e0IА": {
-      "name": "\"civilian_male_welcome2\"",
+      "name": "\"civilian_male_welcome2\"#2",
       "source": "game/_strings.js"
     },
     "$e0MpH": {
@@ -10927,7 +10927,7 @@
       "source": "game/_strings.js"
     },
     "$eHAHH": {
-      "name": "\"gun_oicw\"",
+      "name": "\"gun_oicw\"#2",
       "source": "game/_strings.js"
     },
     "$eHAОc": {
@@ -11019,7 +11019,7 @@
       "source": "game/_strings.js"
     },
     "$eIo0о": {
-      "name": "\"btn\"",
+      "name": "\"btn\"#2",
       "source": "game/_strings.js"
     },
     "$eIАcН": {
@@ -11303,7 +11303,7 @@
       "source": "game/_strings.js"
     },
     "$el1А": {
-      "name": "\"vulture_welcome2\"",
+      "name": "\"vulture_welcome2\"#2",
       "source": "game/_strings.js"
     },
     "$el1Ос": {
@@ -11319,7 +11319,7 @@
       "source": "game/_strings.js"
     },
     "$elOT0": {
-      "name": "\"startup\"",
+      "name": "\"startup\"#2",
       "source": "game/_strings.js"
     },
     "$elce": {
@@ -11359,7 +11359,7 @@
       "source": "names/map.jsonl"
     },
     "$elс": {
-      "name": "\"android2_welcome2\"",
+      "name": "\"android2_welcome2\"#2",
       "source": "game/_strings.js"
     },
     "$elсc1": {
@@ -11379,7 +11379,7 @@
       "source": "game/_strings.js"
     },
     "$eocpp": {
-      "name": "\"\\n\\n\"",
+      "name": "\"\\n\\n\"#2",
       "source": "game/_strings.js"
     },
     "$eoelp": {
@@ -11467,7 +11467,7 @@
       "source": "names/map.jsonl"
     },
     "$eАeрe1": {
-      "name": "add_hero_panel",
+      "name": "add_hero_panel#2",
       "source": "item"
     },
     "$eАlAА": {
@@ -11595,7 +11595,7 @@
       "source": "game/_strings.js"
     },
     "$eНoIТ": {
-      "name": "\"8\"",
+      "name": "\"8\"#2",
       "source": "game/_strings.js"
     },
     "$eНpMO": {
@@ -11607,7 +11607,7 @@
       "source": "game/_strings.js"
     },
     "$eНАAA": {
-      "name": "\"reload\"",
+      "name": "\"reload\"#2",
       "source": "game/_strings.js"
     },
     "$eНАо": {
@@ -11627,7 +11627,7 @@
       "source": "game/_strings.js"
     },
     "$eНОp": {
-      "name": "\"gun_bfg\"",
+      "name": "\"gun_bfg\"#2",
       "source": "game/_strings.js"
     },
     "$eНТр": {
@@ -11647,7 +11647,7 @@
       "source": "game/_strings.js"
     },
     "$eО1oT": {
-      "name": "\"lazyrain_alien_laser_rifle\"",
+      "name": "\"lazyrain_alien_laser_rifle\"#2",
       "source": "game/_strings.js"
     },
     "$eОAeМ": {
@@ -11775,7 +11775,7 @@
       "source": "game/_strings.js"
     },
     "$eеОc": {
-      "name": "\">\"",
+      "name": "\">\"#2",
       "source": "game/_strings.js"
     },
     "$eеОeT": {
@@ -11807,7 +11807,7 @@
       "source": "game/_strings.js"
     },
     "$eоАМH": {
-      "name": "\"gun_shotgun\"",
+      "name": "\"gun_shotgun\"#2",
       "source": "game/_strings.js"
     },
     "$eоОр": {
@@ -11827,7 +11827,7 @@
       "source": "game/_strings.js"
     },
     "$eооI1": {
-      "name": "\"OFFICIAL WEBSITE\"",
+      "name": "\"OFFICIAL WEBSITE\"#2",
       "source": "game/_strings.js"
     },
     "$eр0p": {
@@ -12075,7 +12075,7 @@
       "source": "game/_strings.js"
     },
     "$lATpI": {
-      "name": "\"YOUR TEAMMATE IS CRITICALLY INJURED.\"",
+      "name": "\"YOUR TEAMMATE IS CRITICALLY INJURED.\"#2",
       "source": "game/_strings.js"
     },
     "$lAeсI": {
@@ -12111,7 +12111,7 @@
       "source": "game/_strings.js"
     },
     "$lHMMе": {
-      "name": "\"proxy_hurt13\"",
+      "name": "\"proxy_hurt13\"#2",
       "source": "game/_strings.js"
     },
     "$lHMОН": {
@@ -12663,7 +12663,7 @@
       "source": "game/_strings.js"
     },
     "$lpМТH": {
-      "name": "\"ray_left\"",
+      "name": "\"ray_left\"#2",
       "source": "game/_strings.js"
     },
     "$lpоОc": {
@@ -12747,7 +12747,7 @@
       "source": "names/map.jsonl"
     },
     "$lМeo": {
-      "name": "\"\\\">\"",
+      "name": "\"\\\">\"#2",
       "source": "game/_strings.js"
     },
     "$lМleO": {
@@ -12763,7 +12763,7 @@
       "source": "game/_strings.js"
     },
     "$lМе1": {
-      "name": "\":\"",
+      "name": "\":\"#2",
       "source": "game/_strings.js"
     },
     "$lМеAМ": {
@@ -12811,7 +12811,7 @@
       "source": "game/_strings.js"
     },
     "$lНАHT": {
-      "name": "\"proxy_enemy_down_fantasticA\"",
+      "name": "\"proxy_enemy_down_fantasticA\"#2",
       "source": "game/_strings.js"
     },
     "$lНМ1o": {
@@ -12899,7 +12899,7 @@
       "source": "manual"
     },
     "$lТHТр": {
-      "name": "\"gun_gl\"",
+      "name": "\"gun_gl\"#2",
       "source": "game/_strings.js"
     },
     "$lТIАА": {
@@ -12971,7 +12971,7 @@
       "source": "game/_strings.js"
     },
     "$lеМHl": {
-      "name": "\"vulture_celebrate3\"",
+      "name": "\"vulture_celebrate3\"#2",
       "source": "game/_strings.js"
     },
     "$lеОcс": {
@@ -12991,7 +12991,7 @@
       "source": "game/_strings.js"
     },
     "$lесI": {
-      "name": "\"g_death3\"",
+      "name": "\"g_death3\"#2",
       "source": "game/_strings.js"
     },
     "$lесlА": {
@@ -13071,7 +13071,7 @@
       "source": "game/_strings.js"
     },
     "$lрТ": {
-      "name": "\"android2_die\"",
+      "name": "\"android2_die\"#2",
       "source": "game/_strings.js"
     },
     "$lрТel": {
@@ -13095,7 +13095,7 @@
       "source": "game/_strings.js"
     },
     "$lсcе": {
-      "name": "\" \"",
+      "name": "\" \"#2",
       "source": "game/_strings.js"
     },
     "$lсolI": {
@@ -13143,7 +13143,7 @@
       "source": "game/_strings.js"
     },
     "$o0Op": {
-      "name": "\"`\"",
+      "name": "\"`\"#2",
       "source": "game/_strings.js"
     },
     "$o0TеM": {
@@ -13199,7 +13199,7 @@
       "source": "game/_strings.js"
     },
     "$o1Ho": {
-      "name": "\"proxy_death3\"",
+      "name": "\"proxy_death3\"#2",
       "source": "game/_strings.js"
     },
     "$o1Iсе": {
@@ -13207,7 +13207,7 @@
       "source": "game/_strings.js"
     },
     "$o1OоI": {
-      "name": "\"gun_vehminigun\"",
+      "name": "\"gun_vehminigun\"#2",
       "source": "game/_strings.js"
     },
     "$o1eМ": {
@@ -13259,7 +13259,7 @@
       "source": "names/map.jsonl"
     },
     "$oA1с": {
-      "name": "\"helm_proxy_hurt9\"",
+      "name": "\"helm_proxy_hurt9\"#2",
       "source": "game/_strings.js"
     },
     "$oA1сН": {
@@ -13335,7 +13335,7 @@
       "source": "game/_strings.js"
     },
     "$oI1орe": {
-      "name": "side",
+      "name": "side#2",
       "source": "item"
     },
     "$oIH1H": {
@@ -13411,7 +13411,7 @@
       "source": "game/_strings.js"
     },
     "$oM1еА": {
-      "name": "\"reakhohsha_hurt2\"",
+      "name": "\"reakhohsha_hurt2\"#2",
       "source": "game/_strings.js"
     },
     "$oMAН1": {
@@ -13427,7 +13427,7 @@
       "source": "game/_strings.js"
     },
     "$oMOl": {
-      "name": "\"http://\"",
+      "name": "\"http://\"#2",
       "source": "game/_strings.js"
     },
     "$oMl0e": {
@@ -13539,7 +13539,7 @@
       "source": "game/_strings.js"
     },
     "$ocMАо": {
-      "name": "\"gun_rifle_b\"",
+      "name": "\"gun_rifle_b\"#2",
       "source": "game/_strings.js"
     },
     "$ocO0е": {
@@ -13559,7 +13559,7 @@
       "source": "prose"
     },
     "$ocОp": {
-      "name": "\"crossfire_sentinel_hurt3\"",
+      "name": "\"crossfire_sentinel_hurt3\"#2",
       "source": "game/_strings.js"
     },
     "$ocеT": {
@@ -13691,7 +13691,7 @@
       "source": "game/_strings.js"
     },
     "$ooHAM": {
-      "name": "\"pb\"",
+      "name": "\"pb\"#2",
       "source": "game/_strings.js"
     },
     "$ooM0": {
@@ -13863,7 +13863,7 @@
       "source": "game/_strings.js"
     },
     "$oМTо": {
-      "name": "\"?\"",
+      "name": "\"?\"#2",
       "source": "game/_strings.js"
     },
     "$oМeор": {
@@ -13923,7 +13923,7 @@
       "source": "game/_strings.js"
     },
     "$oНАo1": {
-      "name": "\"reakhohsha_hurt1\"",
+      "name": "\"reakhohsha_hurt1\"#2",
       "source": "game/_strings.js"
     },
     "$oНОp": {
@@ -14039,7 +14039,7 @@
       "source": "game/_strings.js"
     },
     "$oТООI": {
-      "name": "\"barrel2\"",
+      "name": "\"barrel2\"#2",
       "source": "game/_strings.js"
     },
     "$oТТ": {
@@ -14187,7 +14187,7 @@
       "source": "names/map.jsonl"
     },
     "$oрOОТ": {
-      "name": "\"wall_lamp_down_on\"",
+      "name": "\"wall_lamp_down_on\"#2",
       "source": "game/_strings.js"
     },
     "$oрOсl": {
@@ -14219,7 +14219,7 @@
       "source": "game/_strings.js"
     },
     "$oс0оe": {
-      "name": "\"teleport2\"",
+      "name": "\"teleport2\"#2",
       "source": "game/_strings.js"
     },
     "$oс1Ol": {
@@ -14263,7 +14263,7 @@
       "source": "game/_strings.js"
     },
     "$oсорl": {
-      "name": "frame_rate",
+      "name": "frame_rate#2",
       "source": "names/map.jsonl"
     },
     "$oсрM": {
@@ -14355,7 +14355,7 @@
       "source": "game/_strings.js"
     },
     "$p1ОAH": {
-      "name": "\"gun_plasmagun\"",
+      "name": "\"gun_plasmagun\"#2",
       "source": "game/_strings.js"
     },
     "$p1Т": {
@@ -14695,7 +14695,7 @@
       "source": "item"
     },
     "$pcТlМ": {
-      "name": "\"vulture_dying\"",
+      "name": "\"vulture_dying\"#2",
       "source": "game/_strings.js"
     },
     "$pcТТМ": {
@@ -14739,7 +14739,7 @@
       "source": "game/_strings.js"
     },
     "$peTАА": {
-      "name": "\"gun_vehminigl\"",
+      "name": "\"gun_vehminigl\"#2",
       "source": "game/_strings.js"
     },
     "$peTНp": {
@@ -14747,7 +14747,7 @@
       "source": "game/_strings.js"
     },
     "$peTс": {
-      "name": "\" to \"",
+      "name": "\" to \"#2",
       "source": "game/_strings.js"
     },
     "$peccс": {
@@ -14815,7 +14815,7 @@
       "source": "item"
     },
     "$plоI": {
-      "name": "\"silk_enemy_down_hell_yeahB\"",
+      "name": "\"silk_enemy_down_hell_yeahB\"#2",
       "source": "game/_strings.js"
     },
     "$plс0А": {
@@ -14907,11 +14907,11 @@
       "source": "manual"
     },
     "$ppМ1": {
-      "name": "\": \"",
+      "name": "\": \"#2",
       "source": "game/_strings.js"
     },
     "$ppНеО": {
-      "name": "\"#83EC7D\"",
+      "name": "\"#83EC7D\"#2",
       "source": "game/_strings.js"
     },
     "$ppеoО": {
@@ -14939,7 +14939,7 @@
       "source": "game/_strings.js"
     },
     "$pАMо": {
-      "name": "\"silk_alert_i_see_oneA\"",
+      "name": "\"silk_alert_i_see_oneA\"#2",
       "source": "game/_strings.js"
     },
     "$pАO": {
@@ -15023,7 +15023,7 @@
       "source": "game/_strings.js"
     },
     "$pМpоо": {
-      "name": "\"COOP\"",
+      "name": "\"COOP\"#2",
       "source": "game/_strings.js"
     },
     "$pММI0": {
@@ -15103,7 +15103,7 @@
       "source": "game/_strings.js"
     },
     "$pНоI": {
-      "name": "\"civilian_male_welcome1\"",
+      "name": "\"civilian_male_welcome1\"#2",
       "source": "game/_strings.js"
     },
     "$pНрТp": {
@@ -15123,7 +15123,7 @@
       "source": "game/_strings.js"
     },
     "$pОMIТ": {
-      "name": "\"gun_fttp_vehgun\"",
+      "name": "\"gun_fttp_vehgun\"#2",
       "source": "game/_strings.js"
     },
     "$pОMTOo": {
@@ -15227,7 +15227,7 @@
       "source": "game/_strings.js"
     },
     "$pе1M": {
-      "name": "\"0x\"",
+      "name": "\"0x\"#2",
       "source": "game/_strings.js"
     },
     "$pеIОp": {
@@ -15243,7 +15243,7 @@
       "source": "game/_strings.js"
     },
     "$pеTA": {
-      "name": "\"hexagon_pain1\"",
+      "name": "\"hexagon_pain1\"#2",
       "source": "game/_strings.js"
     },
     "$pеoоO": {
@@ -15271,7 +15271,7 @@
       "source": "prose"
     },
     "$pо1О": {
-      "name": "\"yes\"",
+      "name": "\"yes\"#2",
       "source": "game/_strings.js"
     },
     "$pо1со": {
@@ -15387,7 +15387,7 @@
       "source": "game/_strings.js"
     },
     "$pроTо": {
-      "name": "\"MULTIPLAYER\"",
+      "name": "\"MULTIPLAYER\"#2",
       "source": "game/_strings.js"
     },
     "$pррОp": {
@@ -15415,7 +15415,7 @@
       "source": "game/_strings.js"
     },
     "$pсАНc": {
-      "name": "\"YOUR TEAMMATE DIED.\"",
+      "name": "\"YOUR TEAMMATE DIED.\"#2",
       "source": "game/_strings.js"
     },
     "$pсМНl": {
@@ -15471,7 +15471,7 @@
       "source": "game/_strings.js"
     },
     "$А11AT": {
-      "name": "\"fp_death3\"",
+      "name": "\"fp_death3\"#2",
       "source": "game/_strings.js"
     },
     "$А11МI": {
@@ -15515,7 +15515,7 @@
       "source": "game/_strings.js"
     },
     "$А1Оер": {
-      "name": "\"doomwrath_rapier_active\"",
+      "name": "\"doomwrath_rapier_active\"#2",
       "source": "game/_strings.js"
     },
     "$А1ТOp": {
@@ -15551,7 +15551,7 @@
       "source": "names/map.jsonl"
     },
     "$АATpо": {
-      "name": "\"hexagon_welcome3\"",
+      "name": "\"hexagon_welcome3\"#2",
       "source": "game/_strings.js"
     },
     "$АAep": {
@@ -15583,7 +15583,7 @@
       "source": "item"
     },
     "$АAНc": {
-      "name": "\"helm_proxy_hurt5\"",
+      "name": "\"helm_proxy_hurt5\"#2",
       "source": "game/_strings.js"
     },
     "$АAНeеM": {
@@ -15611,7 +15611,7 @@
       "source": "names/map.jsonl"
     },
     "$АH1cT": {
-      "name": "\"c38a\"",
+      "name": "\"c38a\"#2",
       "source": "game/_strings.js"
     },
     "$АHMce": {
@@ -15627,7 +15627,7 @@
       "source": "game/_strings.js"
     },
     "$АHА1": {
-      "name": "\"civilian_male_death1\"",
+      "name": "\"civilian_male_death1\"#2",
       "source": "game/_strings.js"
     },
     "$АHМTc": {
@@ -15679,11 +15679,11 @@
       "source": "game/_strings.js"
     },
     "$АIООо": {
-      "name": "\"bar_blue\"",
+      "name": "\"bar_blue\"#2",
       "source": "game/_strings.js"
     },
     "$АIТT": {
-      "name": "\"proxy_death6\"",
+      "name": "\"proxy_death6\"#2",
       "source": "game/_strings.js"
     },
     "$АIеооМ": {
@@ -15719,7 +15719,7 @@
       "source": "game/_strings.js"
     },
     "$АMAр": {
-      "name": "\"undefined\"",
+      "name": "\"undefined\"#2",
       "source": "game/_strings.js"
     },
     "$АMH11": {
@@ -15807,7 +15807,7 @@
       "source": "game/_strings.js"
     },
     "$АTAlM": {
-      "name": "\"bar_red\"",
+      "name": "\"bar_red\"#2",
       "source": "game/_strings.js"
     },
     "$АTAНl": {
@@ -15831,7 +15831,7 @@
       "source": "names/map.jsonl"
     },
     "$АTel": {
-      "name": "\"gun_arifle\"",
+      "name": "\"gun_arifle\"#2",
       "source": "game/_strings.js"
     },
     "$АTlcI": {
@@ -15843,7 +15843,7 @@
       "source": "game/_strings.js"
     },
     "$АTТT": {
-      "name": "\"vulture_hurt1\"",
+      "name": "\"vulture_hurt1\"#2",
       "source": "game/_strings.js"
     },
     "$АTТМc": {
@@ -15895,7 +15895,7 @@
       "source": "game/_strings.js"
     },
     "$Аcle": {
-      "name": "\"\"",
+      "name": "\"\"#2",
       "source": "game/_strings.js"
     },
     "$АcpА": {
@@ -15963,7 +15963,7 @@
       "source": "names/map.jsonl"
     },
     "$АeeIТ": {
-      "name": "\"&lt;\"",
+      "name": "\"&lt;\"#2",
       "source": "game/_strings.js"
     },
     "$АelHl": {
@@ -15971,7 +15971,7 @@
       "source": "names/map.jsonl"
     },
     "$АelT": {
-      "name": "\"sd_welcome2\"",
+      "name": "\"sd_welcome2\"#2",
       "source": "game/_strings.js"
     },
     "$АelееO": {
@@ -15987,7 +15987,7 @@
       "source": "game/_strings.js"
     },
     "$АeМАН": {
-      "name": "a_int",
+      "name": "a_int#2",
       "source": "prose"
     },
     "$АeОНo": {
@@ -16127,11 +16127,11 @@
       "source": "game/_strings.js"
     },
     "$АooI": {
-      "name": "\"helm_proxy_hurt13\"",
+      "name": "\"helm_proxy_hurt13\"#2",
       "source": "game/_strings.js"
     },
     "$Аop0Т": {
-      "name": "\"helm_proxy_alert_take_coverB\"",
+      "name": "\"helm_proxy_alert_take_coverB\"#2",
       "source": "game/_strings.js"
     },
     "$Аopo": {
@@ -16151,7 +16151,7 @@
       "source": "manual"
     },
     "$АpII": {
-      "name": "\"sd_hurt1\"",
+      "name": "\"sd_hurt1\"#2",
       "source": "game/_strings.js"
     },
     "$АplIН": {
@@ -16191,7 +16191,7 @@
       "source": "game/_strings.js"
     },
     "$АpоАI": {
-      "name": "\"2\"",
+      "name": "\"2\"#2",
       "source": "game/_strings.js"
     },
     "$Аpоо": {
@@ -16271,7 +16271,7 @@
       "source": "game/_strings.js"
     },
     "$ААМp": {
-      "name": "\"proxy_death5\"",
+      "name": "\"proxy_death5\"#2",
       "source": "game/_strings.js"
     },
     "$ААН": {
@@ -16323,7 +16323,7 @@
       "source": "game/_strings.js"
     },
     "$АМpHo": {
-      "name": "\" killed itself\"",
+      "name": "\" killed itself\"#2",
       "source": "game/_strings.js"
     },
     "$АМеMА": {
@@ -16379,7 +16379,7 @@
       "source": "names/map.jsonl"
     },
     "$АОHA": {
-      "name": "\"vulture_hurt3\"",
+      "name": "\"vulture_hurt3\"#2",
       "source": "game/_strings.js"
     },
     "$АОIO0": {
@@ -16415,7 +16415,7 @@
       "source": "game/_strings.js"
     },
     "$АОеe": {
-      "name": "\"gaming\"",
+      "name": "\"gaming\"#2",
       "source": "game/_strings.js"
     },
     "$АОсHТ": {
@@ -16447,7 +16447,7 @@
       "source": "item"
     },
     "$АТIo": {
-      "name": "\"p\"",
+      "name": "\"p\"#2",
       "source": "game/_strings.js"
     },
     "$АТIрM": {
@@ -16559,11 +16559,11 @@
       "source": "game/_strings.js"
     },
     "$АеОe": {
-      "name": "\"g_welcome1\"",
+      "name": "\"g_welcome1\"#2",
       "source": "game/_strings.js"
     },
     "$АеОНT": {
-      "name": "\"cmap\"",
+      "name": "\"cmap\"#2",
       "source": "game/_strings.js"
     },
     "$АеоpI": {
@@ -16579,7 +16579,7 @@
       "source": "names/map.jsonl"
     },
     "$АоMpА": {
-      "name": "\"falkok_ship6\"",
+      "name": "\"falkok_ship6\"#2",
       "source": "game/_strings.js"
     },
     "$АоOеp": {
@@ -16659,7 +16659,7 @@
       "source": "game/_strings.js"
     },
     "$АроeT": {
-      "name": "\"antigravity_left\"",
+      "name": "\"antigravity_left\"#2",
       "source": "game/_strings.js"
     },
     "$Арс0ce": {
@@ -16687,7 +16687,7 @@
       "source": "manual"
     },
     "$АсOA": {
-      "name": "\"helm_proxy_hurt11\"",
+      "name": "\"helm_proxy_hurt11\"#2",
       "source": "game/_strings.js"
     },
     "$АсOоН": {
@@ -16783,7 +16783,7 @@
       "source": "game/_strings.js"
     },
     "$М1H0А": {
-      "name": "\"ditzy_focus_beam\"",
+      "name": "\"ditzy_focus_beam\"#2",
       "source": "game/_strings.js"
     },
     "$М1HIТ": {
@@ -16795,11 +16795,11 @@
       "source": "game/_strings.js"
     },
     "$М1OТА": {
-      "name": "\"eq2\"",
+      "name": "\"eq2\"#2",
       "source": "game/_strings.js"
     },
     "$М1ceo": {
-      "name": "\"credits\"",
+      "name": "\"credits\"#2",
       "source": "game/_strings.js"
     },
     "$М1НТ": {
@@ -16835,7 +16835,7 @@
       "source": "item"
     },
     "$МAI0e": {
-      "name": "\"&\"",
+      "name": "\"&\"#2",
       "source": "game/_strings.js"
     },
     "$МAI0Т": {
@@ -16875,7 +16875,7 @@
       "source": "game/_strings.js"
     },
     "$МAр00": {
-      "name": "\"ray_floor\"",
+      "name": "\"ray_floor\"#2",
       "source": "game/_strings.js"
     },
     "$МAсAT": {
@@ -16975,7 +16975,7 @@
       "source": "game/_strings.js"
     },
     "$МIcо": {
-      "name": "\"false\"",
+      "name": "\"false\"#2",
       "source": "game/_strings.js"
     },
     "$МIoOН": {
@@ -17043,7 +17043,7 @@
       "source": "game/_strings.js"
     },
     "$МOAМо": {
-      "name": "\"gun_vehgun\"",
+      "name": "\"gun_vehgun\"#2",
       "source": "game/_strings.js"
     },
     "$МOH0": {
@@ -17075,11 +17075,11 @@
       "source": "names/map.jsonl"
     },
     "$МOМo": {
-      "name": "\"crossfire_sentinel_welcome2\"",
+      "name": "\"crossfire_sentinel_welcome2\"#2",
       "source": "game/_strings.js"
     },
     "$МTHO": {
-      "name": "\"gun_defibrillator\"",
+      "name": "\"gun_defibrillator\"#2",
       "source": "game/_strings.js"
     },
     "$МTMTp": {
@@ -17119,7 +17119,7 @@
       "source": "item"
     },
     "$МTМН": {
-      "name": "\"t_switch2\"",
+      "name": "\"t_switch2\"#2",
       "source": "game/_strings.js"
     },
     "$МTНHе": {
@@ -17151,7 +17151,7 @@
       "source": "game/_strings.js"
     },
     "$МcMМ": {
-      "name": "\"silk_enemy_down_eliminatedB\"",
+      "name": "\"silk_enemy_down_eliminatedB\"#2",
       "source": "game/_strings.js"
     },
     "$МcpcT": {
@@ -17295,7 +17295,7 @@
       "source": "game/_strings.js"
     },
     "$МoeМ": {
-      "name": "\"|\"",
+      "name": "\"|\"#2",
       "source": "game/_strings.js"
     },
     "$МolМр": {
@@ -17319,7 +17319,7 @@
       "source": "game/_strings.js"
     },
     "$МpTТ": {
-      "name": "\"civilian_male_hurt1\"",
+      "name": "\"civilian_male_hurt1\"#2",
       "source": "game/_strings.js"
     },
     "$МpcMМ": {
@@ -17347,7 +17347,7 @@
       "source": "game/_strings.js"
     },
     "$МpМHо": {
-      "name": "\" / \"",
+      "name": "\" / \"#2",
       "source": "game/_strings.js"
     },
     "$МpМl": {
@@ -17367,7 +17367,7 @@
       "source": "game/_strings.js"
     },
     "$МАH1O": {
-      "name": "\"10\"",
+      "name": "\"10\"#2",
       "source": "game/_strings.js"
     },
     "$МАH1р": {
@@ -17379,7 +17379,7 @@
       "source": "manual"
     },
     "$МАIIМ": {
-      "name": "\"fp_pain4\"",
+      "name": "\"fp_pain4\"#2",
       "source": "game/_strings.js"
     },
     "$МАIOе": {
@@ -17463,7 +17463,7 @@
       "source": "game/_strings.js"
     },
     "$ММpT": {
-      "name": "\"crossfire_sentinel_death3\"",
+      "name": "\"crossfire_sentinel_death3\"#2",
       "source": "game/_strings.js"
     },
     "$ММОA": {
@@ -17575,7 +17575,7 @@
       "source": "item"
     },
     "$МОHМо": {
-      "name": "\"coop_defeat\"",
+      "name": "\"coop_defeat\"#2",
       "source": "game/_strings.js"
     },
     "$МОIМ0": {
@@ -17591,7 +17591,7 @@
       "source": "game/_strings.js"
     },
     "$МОT0р": {
-      "name": "\"final_place2\"",
+      "name": "\"final_place2\"#2",
       "source": "game/_strings.js"
     },
     "$МОTМ": {
@@ -17599,7 +17599,7 @@
       "source": "game/_strings.js"
     },
     "$МОeТH": {
-      "name": "\"veh_drone\"",
+      "name": "\"veh_drone\"#2",
       "source": "game/_strings.js"
     },
     "$МОleo": {
@@ -17631,7 +17631,7 @@
       "source": "game/_strings.js"
     },
     "$МОсеO": {
-      "name": "\"bot 0\"",
+      "name": "\"bot 0\"#2",
       "source": "game/_strings.js"
     },
     "$МТ1pТ": {
@@ -17647,7 +17647,7 @@
       "source": "game/_strings.js"
     },
     "$МТooA": {
-      "name": "\"reakhohsha_welcome2\"",
+      "name": "\"reakhohsha_welcome2\"#2",
       "source": "game/_strings.js"
     },
     "$МТpIс": {
@@ -17679,7 +17679,7 @@
       "source": "game/_strings.js"
     },
     "$МТрА": {
-      "name": "\"TDM\"",
+      "name": "\"TDM\"#2",
       "source": "game/_strings.js"
     },
     "$МТсAе": {
@@ -17707,7 +17707,7 @@
       "source": "prose"
     },
     "$МеlоО": {
-      "name": "\"crossfire_sentinel_welcome1\"",
+      "name": "\"crossfire_sentinel_welcome1\"#2",
       "source": "game/_strings.js"
     },
     "$МеoМA": {
@@ -17899,7 +17899,7 @@
       "source": "game/_strings.js"
     },
     "$Н0oНр": {
-      "name": "\"\\\\\"",
+      "name": "\"\\\\\"#2",
       "source": "game/_strings.js"
     },
     "$Н0ННА": {
@@ -17907,7 +17907,7 @@
       "source": "game/_strings.js"
     },
     "$Н0Т1": {
-      "name": "\"\\\"\"",
+      "name": "\"\\\"\"#2",
       "source": "game/_strings.js"
     },
     "$Н0ТTc": {
@@ -18051,7 +18051,7 @@
       "source": "item"
     },
     "$НHТeМ": {
-      "name": "\"coop_time_warning\"",
+      "name": "\"coop_time_warning\"#2",
       "source": "game/_strings.js"
     },
     "$НHеI1c": {
@@ -18131,7 +18131,7 @@
       "source": "game/_strings.js"
     },
     "$НIlр": {
-      "name": "\"menu\"",
+      "name": "\"menu\"#2",
       "source": "game/_strings.js"
     },
     "$НIo1р": {
@@ -18155,7 +18155,7 @@
       "source": "names/map.jsonl"
     },
     "$НIеOТ": {
-      "name": "\"gun_minigun\"",
+      "name": "\"gun_minigun\"#2",
       "source": "game/_strings.js"
     },
     "$НIррI": {
@@ -18211,7 +18211,7 @@
       "source": "game/_strings.js"
     },
     "$НMА0l": {
-      "name": "\"proxy_enemy_down_got_oneD\"",
+      "name": "\"proxy_enemy_down_got_oneD\"#2",
       "source": "game/_strings.js"
     },
     "$НMАcе": {
@@ -18499,7 +18499,7 @@
       "source": "game/_strings.js"
     },
     "$НlAТ": {
-      "name": "\"c\"",
+      "name": "\"c\"#2",
       "source": "game/_strings.js"
     },
     "$НlHеA": {
@@ -18555,7 +18555,7 @@
       "source": "game/_strings.js"
     },
     "$Нo1МA": {
-      "name": "\"proxy_hurt15\"",
+      "name": "\"proxy_hurt15\"#2",
       "source": "game/_strings.js"
     },
     "$Нo1О0": {
@@ -18571,7 +18571,7 @@
       "source": "game/_strings.js"
     },
     "$НoIpo": {
-      "name": "\"android_miner_die\"",
+      "name": "\"android_miner_die\"#2",
       "source": "game/_strings.js"
     },
     "$НoIеТ": {
@@ -18587,7 +18587,7 @@
       "source": "names/map.jsonl"
     },
     "$НooAА": {
-      "name": "\"ray_right\"",
+      "name": "\"ray_right\"#2",
       "source": "game/_strings.js"
     },
     "$Нopc": {
@@ -18623,11 +18623,11 @@
       "source": "game/_strings.js"
     },
     "$Нp11": {
-      "name": "\"gun_rl\"",
+      "name": "\"gun_rl\"#2",
       "source": "game/_strings.js"
     },
     "$НpATl": {
-      "name": "\"ic\"",
+      "name": "\"ic\"#2",
       "source": "game/_strings.js"
     },
     "$НpAоо": {
@@ -18763,7 +18763,7 @@
       "source": "game/_strings.js"
     },
     "$ННIo": {
-      "name": "\"proxy_dyingC\"",
+      "name": "\"proxy_dyingC\"#2",
       "source": "game/_strings.js"
     },
     "$ННMoo": {
@@ -18939,7 +18939,7 @@
       "source": "game/_strings.js"
     },
     "$НоАМН": {
-      "name": "\"reakhohsha_death3\"",
+      "name": "\"reakhohsha_death3\"#2",
       "source": "game/_strings.js"
     },
     "$НоОA": {
@@ -18983,15 +18983,15 @@
       "source": "game/_strings.js"
     },
     "$НрO": {
-      "name": "\"coop_draw\"",
+      "name": "\"coop_draw\"#2",
       "source": "game/_strings.js"
     },
     "$НрcM": {
-      "name": "\"civilian_male_celebrate2\"",
+      "name": "\"civilian_male_celebrate2\"#2",
       "source": "game/_strings.js"
     },
     "$Нрe": {
-      "name": "\"g_pain2\"",
+      "name": "\"g_pain2\"#2",
       "source": "game/_strings.js"
     },
     "$НрpА": {
@@ -19007,7 +19007,7 @@
       "source": "game/_strings.js"
     },
     "$НррlА": {
-      "name": "\"silk_alert_there_is_oneA\"",
+      "name": "\"silk_alert_there_is_oneA\"#2",
       "source": "game/_strings.js"
     },
     "$Нс1lOI": {
@@ -19067,7 +19067,7 @@
       "source": "names/map.jsonl"
     },
     "$О0Ao0": {
-      "name": "\"\\n\"",
+      "name": "\"\\n\"#2",
       "source": "game/_strings.js"
     },
     "$О0IТе": {
@@ -19079,7 +19079,7 @@
       "source": "game/_strings.js"
     },
     "$О0OН": {
-      "name": "\"plazmaburst2.com\"",
+      "name": "\"plazmaburst2.com\"#2",
       "source": "game/_strings.js"
     },
     "$О0eM": {
@@ -19087,7 +19087,7 @@
       "source": "game/_strings.js"
     },
     "$О0l1": {
-      "name": "\"/\"",
+      "name": "\"/\"#2",
       "source": "game/_strings.js"
     },
     "$О0oН1": {
@@ -19103,7 +19103,7 @@
       "source": "game/_strings.js"
     },
     "$О11p": {
-      "name": "\"helm_proxy_hurt15\"",
+      "name": "\"helm_proxy_hurt15\"#2",
       "source": "game/_strings.js"
     },
     "$О1HIН": {
@@ -19159,7 +19159,7 @@
       "source": "game/_strings.js"
     },
     "$ОAeрр": {
-      "name": "\"android_miner_enemy_down\"",
+      "name": "\"android_miner_enemy_down\"#2",
       "source": "game/_strings.js"
     },
     "$ОAlMН": {
@@ -19167,7 +19167,7 @@
       "source": "game/_strings.js"
     },
     "$ОAlT": {
-      "name": "\"helm_proxy_alert_over_hereB\"",
+      "name": "\"helm_proxy_alert_over_hereB\"#2",
       "source": "game/_strings.js"
     },
     "$ОAlро": {
@@ -19251,7 +19251,7 @@
       "source": "names/map.jsonl"
     },
     "$ОITAe": {
-      "name": "\"b\"",
+      "name": "\"b\"#2",
       "source": "game/_strings.js"
     },
     "$ОIce": {
@@ -19267,7 +19267,7 @@
       "source": "game/_strings.js"
     },
     "$ОIlс": {
-      "name": "\"true\"",
+      "name": "\"true\"#2",
       "source": "game/_strings.js"
     },
     "$ОIo1o": {
@@ -19327,11 +19327,11 @@
       "source": "game/_strings.js"
     },
     "$ОMМHе": {
-      "name": "\"bar_orange\"",
+      "name": "\"bar_orange\"#2",
       "source": "game/_strings.js"
     },
     "$ОMМc0": {
-      "name": "\"s\"",
+      "name": "\"s\"#2",
       "source": "game/_strings.js"
     },
     "$ОMНlI": {
@@ -19363,7 +19363,7 @@
       "source": "names/map.jsonl"
     },
     "$ОOH": {
-      "name": "\"silk_enemy_down_minus_oneB\"",
+      "name": "\"silk_enemy_down_minus_oneB\"#2",
       "source": "game/_strings.js"
     },
     "$ОOHlc": {
@@ -19491,7 +19491,7 @@
       "source": "game/_strings.js"
     },
     "$ОcMТ": {
-      "name": "\"loading\"",
+      "name": "\"loading\"#2",
       "source": "game/_strings.js"
     },
     "$ОceTА": {
@@ -19543,7 +19543,7 @@
       "source": "game/_strings.js"
     },
     "$ОeНIpo": {
-      "name": "key_fall",
+      "name": "key_fall#2",
       "source": "names/map.jsonl"
     },
     "$ОeрoT": {
@@ -19567,7 +19567,7 @@
       "source": "game/_strings.js"
     },
     "$ОlMp": {
-      "name": "\"o\"",
+      "name": "\"o\"#2",
       "source": "game/_strings.js"
     },
     "$ОlOHe": {
@@ -19595,11 +19595,11 @@
       "source": "game/_strings.js"
     },
     "$ОlоTe": {
-      "name": "\"main\"",
+      "name": "\"main\"#2",
       "source": "game/_strings.js"
     },
     "$ОlсрA": {
-      "name": "\"vulture_celebrate2\"",
+      "name": "\"vulture_celebrate2\"#2",
       "source": "game/_strings.js"
     },
     "$Оo1Tе": {
@@ -19607,7 +19607,7 @@
       "source": "game/_strings.js"
     },
     "$Оo1ТI": {
-      "name": "\"veh_corvette\"",
+      "name": "\"veh_corvette\"#2",
       "source": "game/_strings.js"
     },
     "$ОoAоl": {
@@ -19719,7 +19719,7 @@
       "source": "game/_strings.js"
     },
     "$Оpе1T": {
-      "name": "\" seconds\"",
+      "name": "\" seconds\"#2",
       "source": "game/_strings.js"
     },
     "$Оpрl": {
@@ -19775,7 +19775,7 @@
       "source": "game/_strings.js"
     },
     "$ОАМoo": {
-      "name": "volume",
+      "name": "volume#2",
       "source": "prose"
     },
     "$ОАММс": {
@@ -19811,7 +19811,7 @@
       "source": "game/_strings.js"
     },
     "$ОМlАAА": {
-      "name": "team",
+      "name": "team#2",
       "source": "item"
     },
     "$ОМНMA": {
@@ -19819,11 +19819,11 @@
       "source": "game/_strings.js"
     },
     "$ОМНоT": {
-      "name": "\"vehicle\"",
+      "name": "\"vehicle\"#2",
       "source": "game/_strings.js"
     },
     "$ОМТ1р": {
-      "name": "\"BAD LUCK, YOU DIED.\"",
+      "name": "\"BAD LUCK, YOU DIED.\"#2",
       "source": "game/_strings.js"
     },
     "$ОМе1": {
@@ -19859,7 +19859,7 @@
       "source": "names/map.jsonl"
     },
     "$ОНAcp": {
-      "name": "\"item_grenade\"",
+      "name": "\"item_grenade\"#2",
       "source": "game/_strings.js"
     },
     "$ОНHT": {
@@ -19891,7 +19891,7 @@
       "source": "game/_strings.js"
     },
     "$ОНА": {
-      "name": "\"civilian_male_hurt2\"",
+      "name": "\"civilian_male_hurt2\"#2",
       "source": "game/_strings.js"
     },
     "$ОНМlр": {
@@ -19999,7 +19999,7 @@
       "source": "names/map.jsonl"
     },
     "$ОТр1": {
-      "name": "\"^\"",
+      "name": "\"^\"#2",
       "source": "game/_strings.js"
     },
     "$ОТсTl": {
@@ -20027,7 +20027,7 @@
       "source": "game/_strings.js"
     },
     "$ОеMoО": {
-      "name": "\"veh_hh\"",
+      "name": "\"veh_hh\"#2",
       "source": "game/_strings.js"
     },
     "$ОеOcO": {
@@ -20059,11 +20059,11 @@
       "source": "game/_strings.js"
     },
     "$Оеpl": {
-      "name": "\"vulture_welcome1\"",
+      "name": "\"vulture_welcome1\"#2",
       "source": "game/_strings.js"
     },
     "$ОеОO1": {
-      "name": "\"[\"",
+      "name": "\"[\"#2",
       "source": "game/_strings.js"
     },
     "$ОеОcH": {
@@ -20071,7 +20071,7 @@
       "source": "game/_strings.js"
     },
     "$Оеоe0": {
-      "name": "\"gun_railgun2\"",
+      "name": "\"gun_railgun2\"#2",
       "source": "game/_strings.js"
     },
     "$ОерI": {
@@ -20131,7 +20131,7 @@
       "source": "game/_strings.js"
     },
     "$ОрeTе": {
-      "name": "\"antigravity\"",
+      "name": "\"antigravity\"#2",
       "source": "game/_strings.js"
     },
     "$ОрlНр": {
@@ -20139,11 +20139,11 @@
       "source": "game/_strings.js"
     },
     "$ОрpА": {
-      "name": "\"DM\"",
+      "name": "\"DM\"#2",
       "source": "game/_strings.js"
     },
     "$Орpо": {
-      "name": "\"crossfire_sentinel_celebrate1\"",
+      "name": "\"crossfire_sentinel_celebrate1\"#2",
       "source": "game/_strings.js"
     },
     "$ОрОAA": {
@@ -20175,7 +20175,7 @@
       "source": "game/_strings.js"
     },
     "$ОсМI": {
-      "name": "\"proxy_enemy_down_niceC\"",
+      "name": "\"proxy_enemy_down_niceC\"#2",
       "source": "game/_strings.js"
     },
     "$ОсНo1": {
@@ -20211,7 +20211,7 @@
       "source": "game/_strings.js"
     },
     "$Т0OН": {
-      "name": "\"helm_proxy_dyingF\"",
+      "name": "\"helm_proxy_dyingF\"#2",
       "source": "game/_strings.js"
     },
     "$Т0Tlс": {
@@ -20223,7 +20223,7 @@
       "source": "names/map.jsonl"
     },
     "$Т0TpА": {
-      "name": "mcc",
+      "name": "mcc#2",
       "source": "prose"
     },
     "$Т0eTO": {
@@ -20231,7 +20231,7 @@
       "source": "game/_strings.js"
     },
     "$Т0eМ": {
-      "name": "\"helm_proxy_death3\"",
+      "name": "\"helm_proxy_death3\"#2",
       "source": "game/_strings.js"
     },
     "$Т0eр": {
@@ -20327,7 +20327,7 @@
       "source": "names/map.jsonl"
     },
     "$Т1ррl": {
-      "name": "\"Team \"",
+      "name": "\"Team \"#2",
       "source": "game/_strings.js"
     },
     "$ТA0OОl": {
@@ -20339,7 +20339,7 @@
       "source": "game/_strings.js"
     },
     "$ТAAeО": {
-      "name": "\"back_lamp_horizontal_on\"",
+      "name": "\"back_lamp_horizontal_on\"#2",
       "source": "game/_strings.js"
     },
     "$ТATcp": {
@@ -20495,7 +20495,7 @@
       "source": "game/_strings.js"
     },
     "$ТMel": {
-      "name": "\"g_death2\"",
+      "name": "\"g_death2\"#2",
       "source": "game/_strings.js"
     },
     "$ТMeТM": {
@@ -20531,7 +20531,7 @@
       "source": "game/_strings.js"
     },
     "$ТOA": {
-      "name": "\"android_enemy_down1\"",
+      "name": "\"android_enemy_down1\"#2",
       "source": "game/_strings.js"
     },
     "$ТOAоp": {
@@ -20551,7 +20551,7 @@
       "source": "game/_strings.js"
     },
     "$ТOIM": {
-      "name": "\"proxy_death4\"",
+      "name": "\"proxy_death4\"#2",
       "source": "game/_strings.js"
     },
     "$ТOMAс": {
@@ -20571,7 +20571,7 @@
       "source": "game/_strings.js"
     },
     "$ТOle0": {
-      "name": "\"eq\"",
+      "name": "\"eq\"#2",
       "source": "game/_strings.js"
     },
     "$ТOo1О": {
@@ -20579,7 +20579,7 @@
       "source": "game/_strings.js"
     },
     "$ТOoo1": {
-      "name": "\"gun_pistol\"",
+      "name": "\"gun_pistol\"#2",
       "source": "game/_strings.js"
     },
     "$ТOАAT": {
@@ -20707,7 +20707,7 @@
       "source": "game/_strings.js"
     },
     "$ТcАсТ": {
-      "name": "\"#FF0000\"",
+      "name": "\"#FF0000\"#2",
       "source": "game/_strings.js"
     },
     "$ТcО0": {
@@ -20807,7 +20807,7 @@
       "source": "game/_strings.js"
     },
     "$Тl1ОО": {
-      "name": "\"gun_shotgun_b\"",
+      "name": "\"gun_shotgun_b\"#2",
       "source": "game/_strings.js"
     },
     "$ТlOlТ": {
@@ -20835,11 +20835,11 @@
       "source": "game/_strings.js"
     },
     "$ТlМe": {
-      "name": "\"0\"",
+      "name": "\"0\"#2",
       "source": "game/_strings.js"
     },
     "$ТlТMp": {
-      "name": "\"column_red\"",
+      "name": "\"column_red\"#2",
       "source": "game/_strings.js"
     },
     "$ТlТН": {
@@ -20891,7 +20891,7 @@
       "source": "game/_strings.js"
     },
     "$ТoсМ": {
-      "name": "\"proxy_hurt14\"",
+      "name": "\"proxy_hurt14\"#2",
       "source": "game/_strings.js"
     },
     "$Тp0": {
@@ -20959,7 +20959,7 @@
       "source": "names/map.jsonl"
     },
     "$ТАMОe": {
-      "name": "\"gun_glock\"",
+      "name": "\"gun_glock\"#2",
       "source": "game/_strings.js"
     },
     "$ТАelI": {
@@ -20979,7 +20979,7 @@
       "source": "manual"
     },
     "$ТМcA": {
-      "name": "\"=\"",
+      "name": "\"=\"#2",
       "source": "game/_strings.js"
     },
     "$ТМcеО": {
@@ -21079,11 +21079,11 @@
       "source": "game/_strings.js"
     },
     "$ТНоОH": {
-      "name": "\"gun_vehcannon\"",
+      "name": "\"gun_vehcannon\"#2",
       "source": "game/_strings.js"
     },
     "$ТНсI": {
-      "name": "\"gun_pistol2\"",
+      "name": "\"gun_pistol2\"#2",
       "source": "game/_strings.js"
     },
     "$ТНсcoс": {
@@ -21107,7 +21107,7 @@
       "source": "game/_strings.js"
     },
     "$ТОlе": {
-      "name": "\",\"",
+      "name": "\",\"#2",
       "source": "game/_strings.js"
     },
     "$ТОlсН": {
@@ -21119,11 +21119,11 @@
       "source": "names/map.jsonl"
     },
     "$ТОoНe": {
-      "name": "\"proxy_dyingF\"",
+      "name": "\"proxy_dyingF\"#2",
       "source": "game/_strings.js"
     },
     "$ТОpAl": {
-      "name": "\"gun_rifle\"",
+      "name": "\"gun_rifle\"#2",
       "source": "game/_strings.js"
     },
     "$ТОАpр": {
@@ -21251,7 +21251,7 @@
       "source": "game/_strings.js"
     },
     "$ТеoА": {
-      "name": "\"vulture_death2\"",
+      "name": "\"vulture_death2\"#2",
       "source": "game/_strings.js"
     },
     "$ТеАеTр": {
@@ -21339,7 +21339,7 @@
       "source": "game/_strings.js"
     },
     "$ТрOAe": {
-      "name": "\"gun_m4a1\"",
+      "name": "\"gun_m4a1\"#2",
       "source": "game/_strings.js"
     },
     "$ТрМОО": {
@@ -21379,15 +21379,15 @@
       "source": "game/_strings.js"
     },
     "$Тсlр": {
-      "name": "\"LOW\"",
+      "name": "\"LOW\"#2",
       "source": "game/_strings.js"
     },
     "$ТсА": {
-      "name": "\"civilian_male_death2\"",
+      "name": "\"civilian_male_death2\"#2",
       "source": "game/_strings.js"
     },
     "$ТсМАl": {
-      "name": "\"pending nickname...\"",
+      "name": "\"pending nickname...\"#2",
       "source": "game/_strings.js"
     },
     "$ТсО0": {
@@ -21419,7 +21419,7 @@
       "source": "names/map.jsonl"
     },
     "$е00о": {
-      "name": "\"gun_real_rifle\"",
+      "name": "\"gun_real_rifle\"#2",
       "source": "game/_strings.js"
     },
     "$е00оT": {
@@ -21531,11 +21531,11 @@
       "source": "game/_strings.js"
     },
     "$е1А0A": {
-      "name": "\"proxy_alert_up_thereA\"",
+      "name": "\"proxy_alert_up_thereA\"#2",
       "source": "game/_strings.js"
     },
     "$е1орО": {
-      "name": "\"helm_proxy_hurt4\"",
+      "name": "\"helm_proxy_hurt4\"#2",
       "source": "game/_strings.js"
     },
     "$еA0оl": {
@@ -21575,7 +21575,7 @@
       "source": "names/map.jsonl"
     },
     "$еAТ0": {
-      "name": "\"Empty\"",
+      "name": "\"Empty\"#2",
       "source": "game/_strings.js"
     },
     "$еAр1M": {
@@ -21847,7 +21847,7 @@
       "source": "manual"
     },
     "$еcAМ": {
-      "name": "\"k\"",
+      "name": "\"k\"#2",
       "source": "game/_strings.js"
     },
     "$еcMMМ": {
@@ -21879,7 +21879,7 @@
       "source": "game/_strings.js"
     },
     "$еcОс": {
-      "name": "\"civilian_male_celebrate1\"",
+      "name": "\"civilian_male_celebrate1\"#2",
       "source": "game/_strings.js"
     },
     "$еcеA": {
@@ -21911,7 +21911,7 @@
       "source": "names/map.jsonl"
     },
     "$еeHo": {
-      "name": "\"helm_proxy_enemy_down_niceC\"",
+      "name": "\"helm_proxy_enemy_down_niceC\"#2",
       "source": "game/_strings.js"
     },
     "$еeIAо": {
@@ -21919,7 +21919,7 @@
       "source": "game/_strings.js"
     },
     "$еeoТТ": {
-      "name": "\"crossfire_sentinel_dying\"",
+      "name": "\"crossfire_sentinel_dying\"#2",
       "source": "game/_strings.js"
     },
     "$еep1o": {
@@ -22007,7 +22007,7 @@
       "source": "game/_strings.js"
     },
     "$еlеc": {
-      "name": "\"1\"",
+      "name": "\"1\"#2",
       "source": "game/_strings.js"
     },
     "$еlеle": {
@@ -22035,7 +22035,7 @@
       "source": "game/_strings.js"
     },
     "$еoOM": {
-      "name": "\"\\\" wasn't found.\"",
+      "name": "\"\\\" wasn't found.\"#2",
       "source": "game/_strings.js"
     },
     "$еol1М": {
@@ -22079,7 +22079,7 @@
       "source": "game/_strings.js"
     },
     "$еppA": {
-      "name": "\"ok\"",
+      "name": "\"ok\"#2",
       "source": "game/_strings.js"
     },
     "$еpНрT": {
@@ -22099,7 +22099,7 @@
       "source": "game/_strings.js"
     },
     "$еАMAO": {
-      "name": "\"proxy_hurt12\"",
+      "name": "\"proxy_hurt12\"#2",
       "source": "game/_strings.js"
     },
     "$еАOе": {
@@ -22119,7 +22119,7 @@
       "source": "manual"
     },
     "$еАo0": {
-      "name": "\"helm_proxy_hurt8\"",
+      "name": "\"helm_proxy_hurt8\"#2",
       "source": "game/_strings.js"
     },
     "$еААH": {
@@ -22127,7 +22127,7 @@
       "source": "game/_strings.js"
     },
     "$еАН": {
-      "name": "\"crossfire_sentinel_hurt1\"",
+      "name": "\"crossfire_sentinel_hurt1\"#2",
       "source": "game/_strings.js"
     },
     "$еАНTl": {
@@ -22151,7 +22151,7 @@
       "source": "names/map.jsonl"
     },
     "$еАоАА": {
-      "name": "\"</font><font color=\\\"#FFFFFF\\\">: \"",
+      "name": "\"</font><font color=\\\"#FFFFFF\\\">: \"#2",
       "source": "game/_strings.js"
     },
     "$еМHо": {
@@ -22243,7 +22243,7 @@
       "source": "game/_strings.js"
     },
     "$еО1p": {
-      "name": "\", Action #\"",
+      "name": "\", Action #\"#2",
       "source": "game/_strings.js"
     },
     "$еОA1": {
@@ -22319,7 +22319,7 @@
       "source": "game/_strings.js"
     },
     "$еТOOe": {
-      "name": "\"fp_death2\"",
+      "name": "\"fp_death2\"#2",
       "source": "game/_strings.js"
     },
     "$еТOTс": {
@@ -22427,7 +22427,7 @@
       "source": "game/_strings.js"
     },
     "$ееоАН": {
-      "name": "side",
+      "name": "side#3",
       "source": "names/map.jsonl"
     },
     "$ео1T0": {
@@ -22451,7 +22451,7 @@
       "source": "names/map.jsonl"
     },
     "$еоc1": {
-      "name": "\"proxy_hurt4\"",
+      "name": "\"proxy_hurt4\"#2",
       "source": "game/_strings.js"
     },
     "$еоceo": {
@@ -22487,7 +22487,7 @@
       "source": "game/_strings.js"
     },
     "$ер10": {
-      "name": "\"proxy_hurt9\"",
+      "name": "\"proxy_hurt9\"#2",
       "source": "game/_strings.js"
     },
     "$ер1Oр": {
@@ -22523,7 +22523,7 @@
       "source": "game/_strings.js"
     },
     "$ерОll": {
-      "name": "\"civilian_male_hurt4\"",
+      "name": "\"civilian_male_hurt4\"#2",
       "source": "game/_strings.js"
     },
     "$ероАТ": {
@@ -22539,7 +22539,7 @@
       "source": "item"
     },
     "$есIl1": {
-      "name": "\"force-cache\"",
+      "name": "\"force-cache\"#2",
       "source": "game/_strings.js"
     },
     "$есMMp": {
@@ -22551,7 +22551,7 @@
       "source": "game/_strings.js"
     },
     "$есOН": {
-      "name": "\"g_pain1\"",
+      "name": "\"g_pain1\"#2",
       "source": "game/_strings.js"
     },
     "$есOНТA": {
@@ -22567,7 +22567,7 @@
       "source": "names/map.jsonl"
     },
     "$есАТO": {
-      "name": "\"back_lamp_vertical_on\"",
+      "name": "\"back_lamp_vertical_on\"#2",
       "source": "game/_strings.js"
     },
     "$есНI0": {
@@ -22603,7 +22603,7 @@
       "source": "names/map.jsonl"
     },
     "$о00о": {
-      "name": "\"<\"",
+      "name": "\"<\"#2",
       "source": "game/_strings.js"
     },
     "$о01lc": {
@@ -22623,7 +22623,7 @@
       "source": "game/_strings.js"
     },
     "$о0TрМ": {
-      "name": "\"gun_plasmacannon\"",
+      "name": "\"gun_plasmacannon\"#2",
       "source": "game/_strings.js"
     },
     "$о0eрT": {
@@ -22639,7 +22639,7 @@
       "source": "names/map.jsonl"
     },
     "$о0ТHo": {
-      "name": "\"achiv\"",
+      "name": "\"achiv\"#2",
       "source": "game/_strings.js"
     },
     "$о0ТOА": {
@@ -22651,7 +22651,7 @@
       "source": "game/_strings.js"
     },
     "$о0рТр": {
-      "name": "\"hexagon_pain4\"",
+      "name": "\"hexagon_pain4\"#2",
       "source": "game/_strings.js"
     },
     "$о11lА": {
@@ -22703,7 +22703,7 @@
       "source": "game/_strings.js"
     },
     "$о1еIc": {
-      "name": "\"gun_rayrifle\"",
+      "name": "\"gun_rayrifle\"#2",
       "source": "game/_strings.js"
     },
     "$о1еlО": {
@@ -22735,7 +22735,7 @@
       "source": "names/map.jsonl"
     },
     "$оAHo0": {
-      "name": "\" :: \"",
+      "name": "\" :: \"#2",
       "source": "game/_strings.js"
     },
     "$оAIeH": {
@@ -22759,7 +22759,7 @@
       "source": "game/_strings.js"
     },
     "$оAМo": {
-      "name": "\"silk_enemy_down_brilliantC\"",
+      "name": "\"silk_enemy_down_brilliantC\"#2",
       "source": "game/_strings.js"
     },
     "$оAМр1": {
@@ -22767,7 +22767,7 @@
       "source": "game/_strings.js"
     },
     "$оAОl": {
-      "name": "\"helm_proxy_enemy_down_fantasticA\"",
+      "name": "\"helm_proxy_enemy_down_fantasticA\"#2",
       "source": "game/_strings.js"
     },
     "$оAеeе": {
@@ -22871,7 +22871,7 @@
       "source": "names/map.jsonl"
     },
     "$оIМll": {
-      "name": "\"[i]\"",
+      "name": "\"[i]\"#2",
       "source": "game/_strings.js"
     },
     "$оIОеT": {
@@ -22887,7 +22887,7 @@
       "source": "game/_strings.js"
     },
     "$оM1е": {
-      "name": "\"vulture_welcome3\"",
+      "name": "\"vulture_welcome3\"#2",
       "source": "game/_strings.js"
     },
     "$оMAоM": {
@@ -22903,7 +22903,7 @@
       "source": "game/_strings.js"
     },
     "$оMo0": {
-      "name": "\"silk_hurt2B\"",
+      "name": "\"silk_hurt2B\"#2",
       "source": "game/_strings.js"
     },
     "$оMoНо": {
@@ -22931,7 +22931,7 @@
       "source": "game/_strings.js"
     },
     "$оOOс": {
-      "name": "\": Character with ID \\\"\"",
+      "name": "\": Character with ID \\\"\"#2",
       "source": "game/_strings.js"
     },
     "$оOc0A": {
@@ -23027,7 +23027,7 @@
       "source": "game/_strings.js"
     },
     "$оTМI0": {
-      "name": "\"#AAFFAA\"",
+      "name": "\"#AAFFAA\"#2",
       "source": "game/_strings.js"
     },
     "$оTМpо": {
@@ -23043,7 +23043,7 @@
       "source": "names/map.jsonl"
     },
     "$оTорp": {
-      "name": "\"--\"",
+      "name": "\"--\"#2",
       "source": "game/_strings.js"
     },
     "$оTрсрp": {
@@ -23059,7 +23059,7 @@
       "source": "game/_strings.js"
     },
     "$оcHOН": {
-      "name": "\"gun_sp_sh\"",
+      "name": "\"gun_sp_sh\"#2",
       "source": "game/_strings.js"
     },
     "$оcMlO": {
@@ -23119,7 +23119,7 @@
       "source": "game/_strings.js"
     },
     "$оeeоO": {
-      "name": "\"ray_ceil\"",
+      "name": "\"ray_ceil\"#2",
       "source": "game/_strings.js"
     },
     "$оeoce": {
@@ -23235,7 +23235,7 @@
       "source": "game/_strings.js"
     },
     "$оo1pO": {
-      "name": "hurt",
+      "name": "hurt#2",
       "source": "names/map.jsonl"
     },
     "$оo1рр": {
@@ -23307,7 +23307,7 @@
       "source": "game/_strings.js"
     },
     "$оp0Нc": {
-      "name": "play_sound",
+      "name": "play_sound#2",
       "source": "names/map.jsonl"
     },
     "$оp0Т": {
@@ -23339,7 +23339,7 @@
       "source": "item"
     },
     "$оpMс": {
-      "name": "\"proxy_enemy_down_niceA\"",
+      "name": "\"proxy_enemy_down_niceA\"#2",
       "source": "game/_strings.js"
     },
     "$оpOOT": {
@@ -23507,7 +23507,7 @@
       "source": "game/_strings.js"
     },
     "$оНHOH": {
-      "name": "\"[eq]\"",
+      "name": "\"[eq]\"#2",
       "source": "game/_strings.js"
     },
     "$оНOoМ": {
@@ -23551,7 +23551,7 @@
       "source": "game/_strings.js"
     },
     "$оНо0o": {
-      "name": "\"www.\"",
+      "name": "\"www.\"#2",
       "source": "game/_strings.js"
     },
     "$оНрОр": {
@@ -23659,7 +23659,7 @@
       "source": "names/map.jsonl"
     },
     "$оеTТ": {
-      "name": "\"silk_alert_contactA\"",
+      "name": "\"silk_alert_contactA\"#2",
       "source": "game/_strings.js"
     },
     "$оеeе": {
@@ -23675,7 +23675,7 @@
       "source": "game/_strings.js"
     },
     "$оеНТp": {
-      "name": "\"YOUR TEAM IS DEAD.\"",
+      "name": "\"YOUR TEAM IS DEAD.\"#2",
       "source": "game/_strings.js"
     },
     "$оерc": {
@@ -23683,7 +23683,7 @@
       "source": "game/_strings.js"
     },
     "$оесАМ": {
-      "name": "\"wall_lamp_left_on\"",
+      "name": "\"wall_lamp_left_on\"#2",
       "source": "game/_strings.js"
     },
     "$оо1eо": {
@@ -23787,7 +23787,7 @@
       "source": "game/_strings.js"
     },
     "$осO01": {
-      "name": "\"veh_rope\"",
+      "name": "\"veh_rope\"#2",
       "source": "game/_strings.js"
     },
     "$осpНо": {
@@ -23899,7 +23899,7 @@
       "source": "game/_strings.js"
     },
     "$р1рТ": {
-      "name": "\"helm_proxy_death5\"",
+      "name": "\"helm_proxy_death5\"#2",
       "source": "game/_strings.js"
     },
     "$р1роТ": {
@@ -23915,7 +23915,7 @@
       "source": "game/_strings.js"
     },
     "$рAHHН": {
-      "name": "\"crossfire_sentinel_celebrate2\"",
+      "name": "\"crossfire_sentinel_celebrate2\"#2",
       "source": "game/_strings.js"
     },
     "$рAMHc": {
@@ -23975,7 +23975,7 @@
       "source": "game/_strings.js"
     },
     "$рHOI": {
-      "name": "\")\"",
+      "name": "\")\"#2",
       "source": "game/_strings.js"
     },
     "$рHeIH": {
@@ -24003,7 +24003,7 @@
       "source": "names/map.jsonl"
     },
     "$рHОМMM": {
-      "name": "botaction",
+      "name": "botaction#2",
       "source": "item"
     },
     "$рHТpМ": {
@@ -24211,7 +24211,7 @@
       "source": "names/map.jsonl"
     },
     "$рTAМA": {
-      "name": "\"gun_arifle2\"",
+      "name": "\"gun_arifle2\"#2",
       "source": "game/_strings.js"
     },
     "$рTIep": {
@@ -24223,7 +24223,7 @@
       "source": "game/_strings.js"
     },
     "$рToc1": {
-      "name": "\"player\"",
+      "name": "\"player\"#2",
       "source": "game/_strings.js"
     },
     "$рTТА": {
@@ -24267,7 +24267,7 @@
       "source": "game/_strings.js"
     },
     "$рcTeH": {
-      "name": "\"lazyrain_alien_laser_rifle2\"",
+      "name": "\"lazyrain_alien_laser_rifle2\"#2",
       "source": "game/_strings.js"
     },
     "$рcl0": {
@@ -24335,7 +24335,7 @@
       "source": "names/map.jsonl"
     },
     "$рeНpТ": {
-      "name": "\"veh_jeep\"",
+      "name": "\"veh_jeep\"#2",
       "source": "game/_strings.js"
     },
     "$рeО0pA": {
@@ -24351,7 +24351,7 @@
       "source": "game/_strings.js"
     },
     "$рeТce": {
-      "name": "\"hexagon_welcome1\"",
+      "name": "\"hexagon_welcome1\"#2",
       "source": "game/_strings.js"
     },
     "$рeТo0М": {
@@ -24375,7 +24375,7 @@
       "source": "game/_strings.js"
     },
     "$рl0р": {
-      "name": "\"~\"",
+      "name": "\"~\"#2",
       "source": "game/_strings.js"
     },
     "$рlHТ": {
@@ -24383,11 +24383,11 @@
       "source": "game/_strings.js"
     },
     "$рlT0": {
-      "name": "\"DOT\"",
+      "name": "\"DOT\"#2",
       "source": "game/_strings.js"
     },
     "$рlTMМ": {
-      "name": "\"wall_lamp_right_on\"",
+      "name": "\"wall_lamp_right_on\"#2",
       "source": "game/_strings.js"
     },
     "$рlcMc": {
@@ -24439,7 +24439,7 @@
       "source": "names/map.jsonl"
     },
     "$рoHOH": {
-      "name": "\"gun_sharkgun\"",
+      "name": "\"gun_sharkgun\"#2",
       "source": "game/_strings.js"
     },
     "$рoMН1": {
@@ -24467,7 +24467,7 @@
       "source": "game/_strings.js"
     },
     "$рooT": {
-      "name": "\"silk_hurt5\"",
+      "name": "\"silk_hurt5\"#2",
       "source": "game/_strings.js"
     },
     "$рopT": {
@@ -24535,7 +24535,7 @@
       "source": "manual"
     },
     "$рpоTT": {
-      "name": "\"post\"",
+      "name": "\"post\"#2",
       "source": "game/_strings.js"
     },
     "$рА0OA": {
@@ -24563,7 +24563,7 @@
       "source": "game/_strings.js"
     },
     "$рАOoe": {
-      "name": "\"antigravity_right\"",
+      "name": "\"antigravity_right\"#2",
       "source": "game/_strings.js"
     },
     "$рАOОМ": {
@@ -24571,7 +24571,7 @@
       "source": "game/_strings.js"
     },
     "$рАTp": {
-      "name": "\"g_pain3\"",
+      "name": "\"g_pain3\"#2",
       "source": "game/_strings.js"
     },
     "$рАTpН": {
@@ -24647,7 +24647,7 @@
       "source": "game/_strings.js"
     },
     "$рМAрО": {
-      "name": "\"proxy_hurt8\"",
+      "name": "\"proxy_hurt8\"#2",
       "source": "game/_strings.js"
     },
     "$рМAсOp": {
@@ -24667,7 +24667,7 @@
       "source": "game/_strings.js"
     },
     "$рМАcOp": {
-      "name": "projectile_sync_counter",
+      "name": "projectile_sync_counter#2",
       "source": "manual"
     },
     "$рМММ1": {
@@ -24679,7 +24679,7 @@
       "source": "game/_strings.js"
     },
     "$рМсlО": {
-      "name": "\"proxy_hurt17\"",
+      "name": "\"proxy_hurt17\"#2",
       "source": "game/_strings.js"
     },
     "$рН0OН": {
@@ -24695,7 +24695,7 @@
       "source": "names/map.jsonl"
     },
     "$рНelO": {
-      "name": "\"veh_walker\"",
+      "name": "\"veh_walker\"#2",
       "source": "game/_strings.js"
     },
     "$рНlоc": {
@@ -24703,7 +24703,7 @@
       "source": "game/_strings.js"
     },
     "$рНpcМ": {
-      "name": "\"name_prompt\"",
+      "name": "\"name_prompt\"#2",
       "source": "game/_strings.js"
     },
     "$рННр0T": {
@@ -24711,11 +24711,11 @@
       "source": "names/map.jsonl"
     },
     "$рННрА": {
-      "name": "\"gun_vgun\"",
+      "name": "\"gun_vgun\"#2",
       "source": "game/_strings.js"
     },
     "$рНОH": {
-      "name": "\"Match browser\"",
+      "name": "\"Match browser\"#2",
       "source": "game/_strings.js"
     },
     "$рНТpA": {
@@ -24759,7 +24759,7 @@
       "source": "names/map.jsonl"
     },
     "$рОeО": {
-      "name": "\"g\"",
+      "name": "\"g\"#2",
       "source": "game/_strings.js"
     },
     "$рОoМIН": {
@@ -24923,7 +24923,7 @@
       "source": "names/map.jsonl"
     },
     "$роoc": {
-      "name": "\"helm_proxy_alert_up_thereA\"",
+      "name": "\"helm_proxy_alert_up_thereA\"#2",
       "source": "game/_strings.js"
     },
     "$роО0р": {
@@ -24935,7 +24935,7 @@
       "source": "names/map.jsonl"
     },
     "$рооес": {
-      "name": "\"w\"",
+      "name": "\"w\"#2",
       "source": "game/_strings.js"
     },
     "$ррAН": {
@@ -25095,7 +25095,7 @@
       "source": "game/_strings.js"
     },
     "$с0ТII": {
-      "name": "\"6\"",
+      "name": "\"6\"#2",
       "source": "game/_strings.js"
     },
     "$с0ТTl": {
@@ -25111,7 +25111,7 @@
       "source": "game/_strings.js"
     },
     "$с1Hр": {
-      "name": "\"proxy_hurt11\"",
+      "name": "\"proxy_hurt11\"#2",
       "source": "game/_strings.js"
     },
     "$с1TI1е": {
@@ -25119,7 +25119,7 @@
       "source": "prose"
     },
     "$с1Tel": {
-      "name": "\"custom\"",
+      "name": "\"custom\"#2",
       "source": "game/_strings.js"
     },
     "$с1Tо": {
@@ -25147,11 +25147,11 @@
       "source": "game/_strings.js"
     },
     "$с1ОсH": {
-      "name": "\"hexagon_death2\"",
+      "name": "\"hexagon_death2\"#2",
       "source": "game/_strings.js"
     },
     "$с1еoA": {
-      "name": "\"silk_hurt1B\"",
+      "name": "\"silk_hurt1B\"#2",
       "source": "game/_strings.js"
     },
     "$с1о0l": {
@@ -25179,7 +25179,7 @@
       "source": "manual"
     },
     "$сAAO": {
-      "name": "\"screen\"",
+      "name": "\"screen\"#2",
       "source": "game/_strings.js"
     },
     "$сAAро": {
@@ -25295,7 +25295,7 @@
       "source": "game/_strings.js"
     },
     "$сIМcI": {
-      "name": "\"helm_proxy_hurt17\"",
+      "name": "\"helm_proxy_hurt17\"#2",
       "source": "game/_strings.js"
     },
     "$сIМрO": {
@@ -25423,7 +25423,7 @@
       "source": "item"
     },
     "$сOHoН": {
-      "name": "\"sd_hurt2\"",
+      "name": "\"sd_hurt2\"#2",
       "source": "game/_strings.js"
     },
     "$сOOpс": {
@@ -25435,7 +25435,7 @@
       "source": "game/_strings.js"
     },
     "$сOTМ1": {
-      "name": "\"gun\"",
+      "name": "\"gun\"#2",
       "source": "game/_strings.js"
     },
     "$сOeIA": {
@@ -25519,7 +25519,7 @@
       "source": "game/_strings.js"
     },
     "$сTopе": {
-      "name": "\"crossfire_sentinel_hurt2\"",
+      "name": "\"crossfire_sentinel_hurt2\"#2",
       "source": "game/_strings.js"
     },
     "$сToоe": {
@@ -25551,7 +25551,7 @@
       "source": "game/_strings.js"
     },
     "$сTррс": {
-      "name": "\"options\"",
+      "name": "\"options\"#2",
       "source": "game/_strings.js"
     },
     "$сTс0eс": {
@@ -25559,7 +25559,7 @@
       "source": "prose"
     },
     "$сcAOО": {
-      "name": "\"$\"",
+      "name": "\"$\"#2",
       "source": "game/_strings.js"
     },
     "$сcATl": {
@@ -25615,11 +25615,11 @@
       "source": "game/_strings.js"
     },
     "$сeHеc": {
-      "name": "\"gun_pistol_b\"",
+      "name": "\"gun_pistol_b\"#2",
       "source": "game/_strings.js"
     },
     "$сeHре": {
-      "name": "\"sky\"",
+      "name": "\"sky\"#2",
       "source": "game/_strings.js"
     },
     "$сeIHОA": {
@@ -25647,7 +25647,7 @@
       "source": "game/_strings.js"
     },
     "$сeОM": {
-      "name": "\"helm_proxy_death4\"",
+      "name": "\"helm_proxy_death4\"#2",
       "source": "game/_strings.js"
     },
     "$сeоHе": {
@@ -25655,11 +25655,11 @@
       "source": "game/_strings.js"
     },
     "$сeорo": {
-      "name": "\"reakhohsha_hurt3\"",
+      "name": "\"reakhohsha_hurt3\"#2",
       "source": "game/_strings.js"
     },
     "$сeрTo": {
-      "name": "\"-1\"",
+      "name": "\"-1\"#2",
       "source": "game/_strings.js"
     },
     "$сeрсp": {
@@ -25667,7 +25667,7 @@
       "source": "game/_strings.js"
     },
     "$сeсoМ": {
-      "name": "\"falkok_ship3\"",
+      "name": "\"falkok_ship3\"#2",
       "source": "game/_strings.js"
     },
     "$сl": {
@@ -25687,7 +25687,7 @@
       "source": "manual"
     },
     "$сllсl": {
-      "name": "no_psi",
+      "name": "no_psi#2",
       "source": "names/map.jsonl"
     },
     "$сloТ": {
@@ -25727,7 +25727,7 @@
       "source": "game/_strings.js"
     },
     "$сlсlp": {
-      "name": "\"bot 1\"",
+      "name": "\"bot 1\"#2",
       "source": "game/_strings.js"
     },
     "$сoHHТc": {
@@ -25807,7 +25807,7 @@
       "source": "game/_strings.js"
     },
     "$сpАОе": {
-      "name": "\"5\"",
+      "name": "\"5\"#2",
       "source": "game/_strings.js"
     },
     "$сpМAoО": {
@@ -25819,7 +25819,7 @@
       "source": "game/_strings.js"
     },
     "$сpН1А": {
-      "name": "\"3\"",
+      "name": "\"3\"#2",
       "source": "game/_strings.js"
     },
     "$сpНеH": {
@@ -25835,7 +25835,7 @@
       "source": "game/_strings.js"
     },
     "$сА0lе": {
-      "name": "\"wall_lamp_up_on\"",
+      "name": "\"wall_lamp_up_on\"#2",
       "source": "game/_strings.js"
     },
     "$сАATo": {
@@ -25859,7 +25859,7 @@
       "source": "game/_strings.js"
     },
     "$сАToo": {
-      "name": "\"column_green\"",
+      "name": "\"column_green\"#2",
       "source": "game/_strings.js"
     },
     "$сАeрM": {
@@ -26127,15 +26127,15 @@
       "source": "game/_strings.js"
     },
     "$сТО1": {
-      "name": "\"hexagon_pain2\"",
+      "name": "\"hexagon_pain2\"#2",
       "source": "game/_strings.js"
     },
     "$сТОI": {
-      "name": "\"fp_pain3\"",
+      "name": "\"fp_pain3\"#2",
       "source": "game/_strings.js"
     },
     "$сТОp": {
-      "name": "\"silk_death2B\"",
+      "name": "\"silk_death2B\"#2",
       "source": "game/_strings.js"
     },
     "$сТТНр": {
@@ -26159,7 +26159,7 @@
       "source": "game/_strings.js"
     },
     "$сеOcН": {
-      "name": "is_open",
+      "name": "is_open#2",
       "source": "manual"
     },
     "$сеTM1": {
@@ -26251,11 +26251,11 @@
       "source": "names/map.jsonl"
     },
     "$соТО": {
-      "name": "\"-\"",
+      "name": "\"-\"#2",
       "source": "game/_strings.js"
     },
     "$ср0I": {
-      "name": "\"string\"",
+      "name": "\"string\"#2",
       "source": "game/_strings.js"
     },
     "$ср1cс": {
@@ -26307,7 +26307,7 @@
       "source": "game/_strings.js"
     },
     "$срАc": {
-      "name": "\"</font>\"",
+      "name": "\"</font>\"#2",
       "source": "game/_strings.js"
     },
     "$срМ": {

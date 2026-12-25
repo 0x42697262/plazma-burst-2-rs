@@ -159,3 +159,20 @@ export function stringValue(literal: string) {
 export function stringNames(text: string): [string, string][] {
   return [...text.matchAll(STRING_CONSTANT)].map((match) => [match[1], JSON.stringify(stringValue(match[2]))]);
 }
+
+/**
+ * The names made unique, as the replays read a capture's keys by them: in the
+ * order of the identifiers, a name already taken gets `#2`, `#3`, … (several
+ * string constants hold the same text, and two identifiers may read alike).
+ */
+export function uniqueNames(names: [string, { name: string; source: string }][]) {
+  const taken = new Map<string, number>();
+  return [...names]
+    .sort(([left], [right]) => (left < right ? -1 : 1))
+    .map(([identifier, entry]): [string, { name: string; source: string }] => {
+      const count = (taken.get(entry.name) ?? 0) + 1;
+      taken.set(entry.name, count);
+      if (count === 1) return [identifier, entry];
+      return [identifier, { ...entry, name: entry.name + "#" + count }];
+    });
+}

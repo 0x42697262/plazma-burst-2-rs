@@ -4,7 +4,7 @@ import { dirname } from "node:path";
 import { outline, type DocBlock } from "#mapping/outline";
 import { splitCitations, type Citation, type FlashCitation } from "#mapping/citations";
 import { rewriteLines, type ProseContext } from "#mapping/prose";
-import { emptyTable, flashAliases, harnessNames, identifiers, itemNames, offer, proseAliases, stringNames, type NameTable } from "#mapping/names";
+import { emptyTable, flashAliases, harnessNames, identifiers, itemNames, offer, proseAliases, stringNames, uniqueNames, type NameTable } from "#mapping/names";
 import {
   BUILD,
   MANIFEST,
@@ -267,7 +267,7 @@ if (import.meta.main) {
   if (existsSync(NAMES)) for (const [obfuscated, entry] of Object.entries(JSON.parse(readFileSync(NAMES, "utf8")).names)) kept.set(obfuscated, entry as { name: string; source: string });
   for (const [obfuscated, entry] of result.table.names) if (!kept.has(obfuscated) || entry.source === "manual") kept.set(obfuscated, entry);
   const names: Record<string, { name: string; source: string }> = {};
-  for (const [obfuscated, entry] of [...kept].sort(([left], [right]) => (left < right ? -1 : 1))) names[obfuscated] = entry;
+  for (const [obfuscated, entry] of uniqueNames([...kept].map(([key, entry]) => [key, { ...entry, name: entry.name.replace(/#\d+$/u, "") }]))) names[obfuscated] = entry;
   if (write) {
     for (const [file, module] of result.modules) {
       const path = mappingPath(file);

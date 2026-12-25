@@ -390,7 +390,7 @@ fn set_str(state: &mut State, text: String) {
 /// assignment replaces the first with the same value.
 #[expect(
     unused_assignments,
-    reason = "The original assigns the text's start twice (Campaign.js:587–588)"
+    reason = "The original assigns the text's start twice"
 )]
 fn show_score(state: &mut State, events: &mut Events) {
     let (ticks_per_second, sixty, two_digits) = TIME_UNITS;

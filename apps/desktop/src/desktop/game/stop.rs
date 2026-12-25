@@ -47,20 +47,20 @@ impl fmt::Display for Stop {
                 write!(formatter, "stopped at {script}:{line} (StartGame value)")
             }
             Self::Start(StartError::Load(LoadError::Untranslated(line))) => {
-                write!(formatter, "stopped at frame2.js:{line} (LoadMap)")
+                write!(formatter, "stopped at game:{line} (LoadMap)")
             }
             Self::Start(StartError::Load(LoadError::Unrepresentable(line))) => {
-                write!(formatter, "stopped at frame2.js:{line} (LoadMap value)")
+                write!(formatter, "stopped at game:{line} (LoadMap value)")
             }
             Self::Start(StartError::Load(LoadError::Thrown(line))) => {
-                write!(formatter, "stopped at frame2.js:{line} (LoadMap threw)")
+                write!(formatter, "stopped at game:{line} (LoadMap threw)")
             }
             Self::Start(StartError::Load(LoadError::Trigger(case, line)))
             | Self::Trigger(case, line) => {
                 let label = case.map_or_else(|| String::from("?"), |case| case.to_string());
                 write!(
                     formatter,
-                    "stopped at actions.js:{line} (trigger action {label})"
+                    "stopped at triggers:{line} (trigger action {label})"
                 )
             }
             Self::Start(StartError::Load(LoadError::Xml(_))) => {
@@ -68,7 +68,7 @@ impl fmt::Display for Stop {
             }
             Self::FrameChange => write!(formatter, "stopped: a frame change is not translated"),
             Self::Timeout => write!(formatter, "stopped: a page timeout is not translated"),
-            Self::TimerLists => write!(formatter, "stopped at frame2.js:42106 (timer lists)"),
+            Self::TimerLists => write!(formatter, "stopped at game:42106 (timer lists)"),
             Self::KeyHandler(code) => {
                 write!(
                     formatter,

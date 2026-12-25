@@ -60,7 +60,7 @@ fn rebuild_team_buttons(state: &mut State) -> Result<(), StartError> {
     if !state.mp_mode {
         return Ok(());
     }
-    Err(StartError::Untranslated("screens/GameScene.js", 1071))
+    Err(StartError::Untranslated("game_scene", 1071))
 }
 
 /// The hint bar `hint_bar` is a new clip: shown and opaque, its text

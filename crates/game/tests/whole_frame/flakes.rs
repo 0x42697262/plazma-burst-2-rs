@@ -14,9 +14,9 @@ use serde_json::Value;
 /// The modeled properties of a flake, by recorded name.
 fn flake_slot<'target>(flake: &'target mut Flake, key: &str) -> Option<Slot<'target>> {
     Some(match key {
-        "$oIToр" => Slot::Number(&mut flake.flake_horizontal),
-        "$НМIAТ" => Slot::Number(&mut flake.flake_vertical),
-        "$HoТp0" => Slot::Number(&mut flake.depth),
+        "@_x" => Slot::Number(&mut flake.flake_horizontal),
+        "@_y" => Slot::Number(&mut flake.flake_vertical),
+        "@_z" => Slot::Number(&mut flake.depth),
         "hit" => Slot::Flag(&mut flake.hit),
         "alpha" => Slot::Number(&mut flake.alpha),
         "s_alpha" => Slot::Number(&mut flake.s_alpha),

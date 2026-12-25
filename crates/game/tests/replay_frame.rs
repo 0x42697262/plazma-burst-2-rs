@@ -13,6 +13,7 @@
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
 mod evidence;
+mod names;
 
 use pb2_game::atom::{AtomPosition, Barrel, BarrelClip, Vehicle, World};
 use pb2_game::contact::{Event, Events, Player, State, Subject};
@@ -32,11 +33,11 @@ use std::{error::Error, path::Path, process::Command};
 
 type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
 
-fn samples(line: u32) -> ReplayResult<Vec<Value>> {
+fn samples(root: &str) -> ReplayResult<Vec<Value>> {
     let output = Command::new("node")
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
         .arg("tools/oracle/replay-values.ts")
-        .arg(line.to_string())
+        .arg(root)
         .output()?;
     if evidence::is_missing(&output)? {
         return Ok(Vec::new());
@@ -48,7 +49,7 @@ fn samples(line: u32) -> ReplayResult<Vec<Value>> {
     );
     let rows = String::from_utf8(output.stdout)?;
     rows.lines()
-        .map(|row| Ok(serde_json::from_str(row)?))
+        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
         .collect()
 }
 
@@ -216,7 +217,7 @@ fn player_slot<'target>(player: &'target mut Player, key: &str) -> Option<Slot<'
         "sit" => Slot::Number(&mut player.sit),
         "scale" => Slot::Number(&mut player.scale),
         "key_fall" => Slot::Flag(&mut player.key_fall),
-        "$ОMррe" => Slot::Number(&mut player.holding_vehicle),
+        "@holding_vehicle" => Slot::Number(&mut player.holding_vehicle),
         "alpha" => Slot::Number(&mut player.alpha),
         "hea" => Slot::Number(&mut player.hea),
         "ang" => Slot::Number(&mut player.ang),
@@ -243,7 +244,7 @@ fn vehicle_slot<'target>(vehicle: &'target mut Vehicle, key: &str) -> Option<Slo
         "attached" => Slot::Number(&mut vehicle.attached),
         "resttim" => Slot::Number(&mut vehicle.resttim),
         "idd" => Slot::Number(&mut vehicle.idd),
-        "$peрНo" => Slot::Flag(&mut vehicle.shown),
+        "@shown" => Slot::Flag(&mut vehicle.shown),
         _ => return None,
     })
 }
@@ -398,41 +399,41 @@ fn flare_json(found: &Flare, before: &Value) -> ReplayResult<Value> {
 /// The modeled globals of the state, by recorded name.
 fn state_slot<'target>(state: &'target mut State, key: &str) -> Option<Slot<'target>> {
     Some(match key {
-        "$AMAеМ" => Slot::Flag(&mut state.fire_press_pending),
-        "$IlMНM" => Slot::Flag(&mut state.is_fire_held),
-        "$1p0pМ" => Slot::Flag(&mut state.key_up_pending),
+        "@fire_press_pending" => Slot::Flag(&mut state.fire_press_pending),
+        "@is_fire_held" => Slot::Flag(&mut state.is_fire_held),
+        "@key_up_pending" => Slot::Flag(&mut state.key_up_pending),
         "key_up" => Slot::Flag(&mut state.key_up),
         "key_down" => Slot::Flag(&mut state.key_down),
         "key_left" => Slot::Flag(&mut state.key_left),
         "key_right" => Slot::Flag(&mut state.key_right),
         "key_fall" => Slot::Flag(&mut state.key_fall),
         "key_pick" => Slot::Flag(&mut state.key_pick),
-        "$НT1оl" => Slot::Flag(&mut state.key_shift),
+        "@key_shift" => Slot::Flag(&mut state.key_shift),
         "allow_unlag_fps" => Slot::Flag(&mut state.allow_unlag_fps),
         "inlag" => Slot::Flag(&mut state.frame_rate.inlag),
         "mp_get_done_hap" => Slot::Flag(&mut state.mp_get_done_hap),
         "mp_mode" => Slot::Flag(&mut state.mp_mode),
         "mp_spectator" => Slot::Flag(&mut state.mp_spectator),
         "mp_force_disconnect" => Slot::Flag(&mut state.mp_force_disconnect),
-        "$TOрОT" => Slot::Flag(&mut state.reconnect_on_lost_connection),
+        "@reconnect_on_lost_connection" => Slot::Flag(&mut state.reconnect_on_lost_connection),
         "mp_ping1" => Slot::Number(&mut state.mp_ping1),
         "mouse_x" => Slot::Number(&mut state.mouse_x),
         "mouse_y" => Slot::Number(&mut state.mouse_y),
         "c_sim_rt" => Slot::Number(&mut state.c_sim_rt),
         "c_sim_rt2" => Slot::Number(&mut state.c_sim_rt2),
-        "$TАeр1" => Slot::Flag(&mut state.firstframe),
+        "@firstframe" => Slot::Flag(&mut state.firstframe),
         "system_non_stop" => Slot::Flag(&mut state.system_non_stop),
-        "$1oOАA" => Slot::Number(&mut state.screen_min_x),
-        "$Mc0Tc" => Slot::Number(&mut state.screen_min_y),
-        "$Ocpp0" => Slot::Number(&mut state.screen_max_x),
-        "$АААTo" => Slot::Number(&mut state.screen_max_y),
+        "@screen_min_x" => Slot::Number(&mut state.screen_min_x),
+        "@screen_min_y" => Slot::Number(&mut state.screen_min_y),
+        "@screen_max_x" => Slot::Number(&mut state.screen_max_x),
+        "@screen_max_y" => Slot::Number(&mut state.screen_max_y),
         "game_scale" => Slot::Number(&mut state.game_scale),
         "lgame_scale" => Slot::Number(&mut state.lgame_scale),
         "screen_x" => Slot::Number(&mut state.screen_x),
         "screen_y" => Slot::Number(&mut state.screen_y),
         "hscreen_x" => Slot::Number(&mut state.hscreen_x),
         "hscreen_y" => Slot::Number(&mut state.hscreen_y),
-        "$оМОlо" => Slot::Flag(&mut state.freeze_offscreen_entities),
+        "@freeze_offscreen_entities" => Slot::Flag(&mut state.freeze_offscreen_entities),
         "render_min_x" => Slot::Number(&mut state.render_min_x),
         "render_min_y" => Slot::Number(&mut state.render_min_y),
         "render_max_x" => Slot::Number(&mut state.render_max_x),
@@ -455,9 +456,9 @@ fn state_slot<'target>(state: &'target mut State, key: &str) -> Option<Slot<'tar
         "xx2" => Slot::Number(&mut state.xx2),
         "yy2" => Slot::Number(&mut state.yy2),
         "shakeammout" => Slot::Number(&mut state.shakeammout),
-        "$ОMOTе" => Slot::Number(&mut state.death_cam),
+        "@death_cam" => Slot::Number(&mut state.death_cam),
         "playerstotal" => Slot::Number(&mut state.playerstotal),
-        "$рpHсH" => Slot::Flag(&mut state.soft_screen),
+        "@SOFT_SCREEN" => Slot::Flag(&mut state.soft_screen),
         "ok" => Slot::Flag(&mut state.ok),
         "i3" => Slot::Number(&mut state.i3),
         "gunstotal" => Slot::Number(&mut state.gunstotal),
@@ -517,7 +518,7 @@ fn state_slot<'target>(state: &'target mut State, key: &str) -> Option<Slot<'tar
         "anonymous_mode" => Slot::Flag(&mut state.anonymous_mode),
         "lastcurx" => Slot::Number(&mut state.tooltip.lastcurx),
         "lastcury" => Slot::Number(&mut state.tooltip.lastcury),
-        "$HАTeр" => Slot::Number(&mut state.tooltip.rest_time),
+        "@rest_time" => Slot::Number(&mut state.tooltip.rest_time),
         "tooltip_updated" => Slot::Flag(&mut state.tooltip.tooltip_updated),
         "watertotal" => Slot::Number(&mut state.watertotal),
         "chat_i" => Slot::Number(&mut state.chat.chat_i),
@@ -534,18 +535,18 @@ fn local_slot<'target>(
     Some(match key {
         "i" => &mut locals.loop_index,
         "i2" => &mut locals.second_loop_index,
-        "$HIсооо" => &mut locals.look_horizontal,
-        "$pО0АIp" => &mut locals.look_vertical,
+        "@look_horizontal" => &mut locals.look_horizontal,
+        "@look_vertical" => &mut locals.look_vertical,
         "old_x" => &mut locals.old_horizontal,
         "old_y" => &mut locals.old_vertical,
-        "$оpМ1IМ" => &mut locals.discretion_horizontal,
-        "$MМeОpA" => &mut locals.discretion_vertical,
-        "$ерoеoТ" => &mut locals.door_speed_horizontal,
-        "$HH1eeр" => &mut locals.door_speed_vertical,
+        "@discretion_horizontal" => &mut locals.discretion_horizontal,
+        "@discretion_vertical" => &mut locals.discretion_vertical,
+        "@door_speed_horizontal" => &mut locals.door_speed_horizontal,
+        "@door_speed_vertical" => &mut locals.door_speed_vertical,
         "dx" => &mut locals.ledge_move_horizontal,
         "dy" => &mut locals.ledge_move_vertical,
-        "$cТеМM" => &mut locals.ledge_speed,
-        "$НАpОА1" => &mut locals.chat_target_alpha,
+        "@distance" => &mut locals.ledge_speed,
+        "@chat_target_alpha" => &mut locals.chat_target_alpha,
         _ => return None,
     })
 }
@@ -598,13 +599,13 @@ fn load(
         *slot = optional(value)?;
         return Ok(true);
     }
-    if key == "$eMpсp" {
+    if key == "@whitness" {
         let alpha = number(field(value, "alpha")?)?;
         replayed.state.whitness_alpha = alpha;
         replayed.state.whitness_visible = alpha != 0.0;
         return Ok(true);
     }
-    if key == "$AH0cоI" {
+    if key == "@allow_reload" {
         replayed.locals.allow_reload = match value.as_bool() {
             Some(found) => Some(found),
             None if is_undefined(value) => None,
@@ -669,9 +670,11 @@ fn load(
                 })
                 .collect();
         }
-        "myCursor" if value.get("$1opOMН").is_some() => load_cursor(&mut replayed.state, value)?,
+        "myCursor" if value.get("@cursor_frame").is_some() => {
+            load_cursor(&mut replayed.state, value)?;
+        }
         "mc2" => replayed.state.mc2 = recorded_subject(value, globals),
-        "$pОеlО" => load_chat(&mut replayed.state, value)?,
+        "@chat_clip" => load_chat(&mut replayed.state, value)?,
         "str" => {
             replayed.state.str_value = match value {
                 found if is_undefined(found) => None,
@@ -731,7 +734,7 @@ fn load(
                 .iter_mut()
                 .zip(value.as_array().ok_or("vehicles")?)
             {
-                if let Some(riders) = recorded.get("$TIcоAe") {
+                if let Some(riders) = recorded.get("@riders") {
                     for rider in riders.as_array().ok_or("riders")? {
                         vehicle.riders.push(character_slot(rider, mens)?);
                     }
@@ -761,8 +764,8 @@ fn load(
                 }
             };
         }
-        "$lHеeе" => replayed.state.spectator_speed.0 = number(value)?,
-        "$0оНеc" => replayed.state.spectator_speed.1 = number(value)?,
+        "@spectator_speed_x" => replayed.state.spectator_speed.0 = number(value)?,
+        "@spectator_speed_y" => replayed.state.spectator_speed.1 = number(value)?,
         "surf_lnk_to" => replayed.state.surf_lnk_to = numbers(value)?,
         "atom_pos_buffer" => {
             replayed.world.atom_pos_buffer = value
@@ -795,12 +798,12 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
     if let Some(slot) = local_slot(&mut replayed.locals, key) {
         return Ok(Some(optional_json(*slot)));
     }
-    if key == "$eMpсp" {
+    if key == "@whitness" {
         let mut fields = object(recorded)?.clone();
         fields.insert("alpha".to_owned(), hex(replayed.state.whitness_alpha));
         return Ok(Some(Value::Object(fields)));
     }
-    if key == "$AH0cоI" {
+    if key == "@allow_reload" {
         return Ok(Some(
             replayed
                 .locals
@@ -876,8 +879,10 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
                 .collect(),
         ),
         "mens" => dump_objects(recorded, &mut replayed.world.mens, player_slot)?,
-        "myCursor" if recorded.get("$1opOMН").is_some() => cursor_json(&replayed.state, recorded)?,
-        "$pОеlО" => chat_json(&replayed.state, recorded)?,
+        "myCursor" if recorded.get("@cursor_frame").is_some() => {
+            cursor_json(&replayed.state, recorded)?
+        }
+        "@chat_clip" => chat_json(&replayed.state, recorded)?,
         "str" => match &replayed.state.str_value {
             None => json!(["undefined"]),
             Some(pb2_game::contact::StrValue::Text(text)) if text.starts_with(UNWRITTEN_TEXT) => {
@@ -932,13 +937,13 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
                 .iter_mut()
                 .zip(&replayed.world.vehicles)
             {
-                if fields.get("$TIcоAe").is_some() {
+                if fields.get("@riders").is_some() {
                     let riders = vehicle
                         .riders
                         .iter()
                         .map(|rider| recorded_rider(replayed, *rider))
                         .collect::<ReplayResult<Vec<_>>>()?;
-                    fields["$TIcоAe"] = Value::Array(riders);
+                    fields["@riders"] = Value::Array(riders);
                 }
             }
             dumped
@@ -965,8 +970,8 @@ fn dump(replayed: &mut Replayed, key: &str, recorded: &Value) -> ReplayResult<Op
             Value::Object(fields)
         }
         "lock_camera_region" => recorded.clone(),
-        "$lHеeе" => hex(replayed.state.spectator_speed.0),
-        "$0оНеc" => hex(replayed.state.spectator_speed.1),
+        "@spectator_speed_x" => hex(replayed.state.spectator_speed.0),
+        "@spectator_speed_y" => hex(replayed.state.spectator_speed.1),
         "surf_lnk_to" => hexes(&replayed.state.surf_lnk_to),
         "atom_pos_buffer" => Value::Array(
             replayed
@@ -1011,12 +1016,12 @@ fn barrel_numbers(found: &mut Barrel) -> Vec<(&'static str, &mut f64)> {
         ("position_horizontal", &mut found.position_horizontal),
         ("position_vertical", &mut found.position_vertical),
         ("hea", &mut found.hea),
-        ("$еIОТсo", left2),
-        ("$АО1OоА", right2),
-        ("$p00АMО", cross3),
-        ("$1еОeАН", cross4),
-        ("$MAeoA0", mid1),
-        ("$0cI0НI", mid2),
+        ("@ch_left2", left2),
+        ("@ch_right2", right2),
+        ("@ch_cross3", cross3),
+        ("@ch_cross4", cross4),
+        ("@ch_mid1", mid1),
+        ("@ch_mid2", mid2),
     ]
 }
 
@@ -1185,23 +1190,23 @@ fn recorded_rider(replayed: &Replayed, rider: usize) -> ReplayResult<Value> {
 const KEPT: [&str; 22] = [
     "globalThis",
     "stage",
-    "$1Mpео",
+    "@lag_panel",
     "mp_ping_last",
     "mp_ping_rl",
     "mp_app",
     "timeshiftch",
-    "$МHТрMо",
+    "@slow_up",
     "vol",
-    "$eMpсp",
+    "@whitness",
     "myCursor",
     "new_active",
-    "$oOeAо",
+    "@heal_hint",
     "surf_lnk",
     "Math",
     "getTimer",
     "mouseX",
     "mouseY",
-    "$оIeHeТ",
+    "@PlayerLogic",
     "mc",
     "graphics_3d",
     "graphics_3d_front",
@@ -1216,12 +1221,12 @@ fn checked_display(key: &str) -> bool {
 /// Replay `line` with `run`, which gets the clock and the stage mouse of
 /// the sample. Returns the number of samples replayed.
 fn replay(
-    line: u32,
+    root: &str,
     kept: &[&str],
     run: impl Fn(&mut Replayed, &mut dyn FnMut() -> f64, FrameInput) -> Option<()>,
 ) -> ReplayResult<usize> {
     let mut count = 0;
-    for sample in samples(line)? {
+    for sample in samples(root)? {
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         if !flag(field(&sample, "complete")?)? {
             continue;
@@ -1361,7 +1366,7 @@ fn check_layers(replayed: &Replayed, key: &str, after: &Value) -> ReplayResult<(
 /// The held buttons of every sampled tick.
 #[test]
 fn replay_frame_buttons() -> ReplayResult<()> {
-    let count = replay(38282, &[], |replayed, _, _| {
+    let count = replay("take_pressed_buttons", &[], |replayed, _, _| {
         pb2_game::frame::take_pressed_buttons(&mut replayed.state);
         Some(())
     })?;
@@ -1373,7 +1378,7 @@ fn replay_frame_buttons() -> ReplayResult<()> {
 /// The frame start with the recorded clock and stage mouse.
 #[test]
 fn replay_frame_start() -> ReplayResult<()> {
-    let count = replay(38300, &[], |replayed, clock, input| {
+    let count = replay("start_frame", &[], |replayed, clock, input| {
         pb2_game::frame::start_frame(
             &mut replayed.state,
             &mut replayed.events,
@@ -1390,7 +1395,7 @@ fn replay_frame_start() -> ReplayResult<()> {
 /// The render bounds, time shift and overlay.
 #[test]
 fn replay_prepare_world_step() -> ReplayResult<()> {
-    let count = replay(38395, &[], |replayed, _, _| {
+    let count = replay("prepare_world_step", &[], |replayed, _, _| {
         pb2_game::frame::prepare_world_step(
             &mut replayed.state,
             &replayed.world,
@@ -1405,7 +1410,7 @@ fn replay_prepare_world_step() -> ReplayResult<()> {
 /// The camera with the recorded clock.
 #[test]
 fn replay_camera() -> ReplayResult<()> {
-    let count = replay(38504, &[], |replayed, clock, _| {
+    let count = replay("update_camera", &[], |replayed, clock, _| {
         let mut call = || clock();
         pb2_game::camera::update_camera(
             &mut replayed.state,
@@ -1424,7 +1429,7 @@ fn replay_camera() -> ReplayResult<()> {
 /// positions follow `game`.
 #[test]
 fn replay_view() -> ReplayResult<()> {
-    let count = replay(38655, &[], |replayed, clock, _| {
+    let count = replay("update_view", &[], |replayed, clock, _| {
         let time = clock();
         pb2_game::camera::update_view(
             &mut replayed.state,
@@ -1442,7 +1447,7 @@ fn replay_view() -> ReplayResult<()> {
 /// `UpdateAtomPathCache` with the recorded clock.
 #[test]
 fn replay_update_atom_path_cache() -> ReplayResult<()> {
-    let count = replay(18019, &[], |replayed, clock, _| {
+    let count = replay("update_atom_path_cache", &[], |replayed, clock, _| {
         pb2_game::frame::update_atom_path_cache(&replayed.state, &mut replayed.world, clock())
     })?;
     assert!(count > 0 || evidence::skipped(), "no samples");
@@ -1456,7 +1461,7 @@ fn replay_update_atom_path_cache() -> ReplayResult<()> {
 const VEHICLE_CALLEE_GLOBALS: [&str; 74] = [
     "gunstotal",
     "mc2",
-    "$OТMHep",
+    "@steel_hard",
     "arad",
     "amat",
     "around",
@@ -1469,13 +1474,13 @@ const VEHICLE_CALLEE_GLOBALS: [&str; 74] = [
     "y3",
     "x4",
     "n2",
-    "$с1TI1е",
-    "$есOНТA",
-    "$IpсH0Н",
-    "$ТecA1H",
-    "$eТIAIО",
-    "$ТеАеTр",
-    "$eTIIo",
+    "@walker_die",
+    "@walker_phase1",
+    "@walker_phase2",
+    "@box_die",
+    "@drone_die",
+    "@corvett_die",
+    "@walking_zoom",
     "vehhp",
     "i6",
     "watertotal",
@@ -1486,9 +1491,9 @@ const VEHICLE_CALLEE_GLOBALS: [&str; 74] = [
     "wa_friction",
     "super_computer",
     "c_sim_stress",
-    "$оolОpН",
-    "$e01oМТ",
-    "$е1cMOс",
+    "@explode1",
+    "@explode2",
+    "@explode_underwater",
     "cr_i4",
     "i5",
     "chtotal",
@@ -1534,17 +1539,21 @@ const VEHICLE_CALLEE_GLOBALS: [&str; 74] = [
 /// without a door or a rider.
 #[test]
 fn replay_vehicles() -> ReplayResult<()> {
-    let count = replay(38754, &VEHICLE_CALLEE_GLOBALS, |replayed, clock, _| {
-        let time = clock();
-        pb2_game::vehicle::update_vehicles(
-            &mut replayed.state,
-            &mut replayed.world,
-            &mut replayed.events,
-            &mut replayed.locals,
-            time,
-            &mut || clock(),
-        )
-    })?;
+    let count = replay(
+        "update_vehicles",
+        &VEHICLE_CALLEE_GLOBALS,
+        |replayed, clock, _| {
+            let time = clock();
+            pb2_game::vehicle::update_vehicles(
+                &mut replayed.state,
+                &mut replayed.world,
+                &mut replayed.events,
+                &mut replayed.locals,
+                time,
+                &mut || clock(),
+            )
+        },
+    )?;
     assert!(count > 0 || evidence::skipped(), "no samples");
     eprintln!("replay_vehicles: {count} samples");
     Ok(())
@@ -1554,7 +1563,7 @@ fn replay_vehicles() -> ReplayResult<()> {
 #[test]
 fn replay_min_max() -> ReplayResult<()> {
     let mut count = 0;
-    for sample in samples(5415)? {
+    for sample in samples("min_max")? {
         let args = field(field(&sample, "input")?, "args")?
             .as_array()
             .ok_or("args")?;
@@ -1577,7 +1586,7 @@ fn replay_min_max() -> ReplayResult<()> {
 #[test]
 fn replay_snap_bone() -> ReplayResult<()> {
     let mut count = 0;
-    for sample in samples(17868)? {
+    for sample in samples("snap_bone")? {
         let input = field(&sample, "input")?;
         let args = numbers(field(input, "args")?)?;
         let [atom, horizontal, vertical, anchor] =
@@ -1607,9 +1616,9 @@ fn replay_snap_bone() -> ReplayResult<()> {
 const GUN_CALLEE_GLOBALS: [&str; 27] = [
     "mc2",
     "MAX_INTERPOLATION_MORPH",
-    "$e1eoО",
-    "$OelМA",
-    "$АсM10",
+    "@weapon_bar",
+    "@wea_pickup",
+    "@network_report",
     "a",
     "b",
     "tmp2",
@@ -1638,7 +1647,7 @@ const GUN_CALLEE_GLOBALS: [&str; 27] = [
 /// pistols held, reloading, picked up and lying.
 #[test]
 fn replay_guns() -> ReplayResult<()> {
-    let count = replay(40525, &GUN_CALLEE_GLOBALS, |replayed, clock, _| {
+    let count = replay("update_guns", &GUN_CALLEE_GLOBALS, |replayed, clock, _| {
         let time = clock();
         replayed.state.draws = replayed.draws.iter().copied().collect();
         pb2_game::gun_loop::update_guns(
@@ -1659,7 +1668,7 @@ fn replay_guns() -> ReplayResult<()> {
 /// The timer loop: no captured map has a timer.
 #[test]
 fn replay_timers() -> ReplayResult<()> {
-    let count = replay(41073, &[], |replayed, _, _| {
+    let count = replay("update_timers", &[], |replayed, _, _| {
         pb2_game::timer_loop::update_timers(
             &mut replayed.state,
             &mut replayed.world,
@@ -1685,8 +1694,8 @@ const BARREL_CALLEE_GLOBALS: [&str; 188] = [
     "way",
     "wah",
     "wa_friction",
-    "$ОIрIM1",
-    "$IlAeрс",
+    "@glass1",
+    "@glass2",
     "mp_myspecials_total",
     "mp_myspecials",
     "mp_specials",
@@ -1725,7 +1734,7 @@ const BARREL_CALLEE_GLOBALS: [&str; 188] = [
     "shnades_total",
     "shnades",
     "mp_spectator",
-    "$АсM10",
+    "@network_report",
     "vehicles",
     "owner_base_vehicles",
     "lampstotal",
@@ -1734,15 +1743,15 @@ const BARREL_CALLEE_GLOBALS: [&str; 188] = [
     "lamps_y",
     "i6",
     "maximum_hit_delay_time",
-    "$еоpАMр",
+    "@retry_delay",
     "apply_remote_impulses",
     "effcolor",
     "screen_effects",
-    "$eMpсp",
+    "@whitness",
     "mp_allow_client_side_kills",
     "naive_hit_confirmation",
-    "$TрTМM",
-    "$p1ceМ",
+    "@swords",
+    "@no_model",
     "gunstotal",
     "guns",
     "mp_ping2",
@@ -1770,9 +1779,9 @@ const BARREL_CALLEE_GLOBALS: [&str; 188] = [
     "b",
     "tmp2",
     "owner_range",
-    "$eoТАHO",
-    "$oIpО1A",
-    "$е1cMOс",
+    "@barrel",
+    "@barrel2",
+    "@explode_underwater",
     "nonmute",
     "s_channel",
     "last_channel",
@@ -1786,7 +1795,7 @@ const BARREL_CALLEE_GLOBALS: [&str; 188] = [
     "hit_frame_damage",
     "mp_app",
     "game_mode",
-    "$c1НMT",
+    "@sticker_count",
     "hit_frags",
     "psychoblood_mode",
     "stage",
@@ -1794,12 +1803,12 @@ const BARREL_CALLEE_GLOBALS: [&str; 188] = [
     "hpwarning",
     "hpbeepch",
     "BEEP_ON_DEATH",
-    "$ОАcрcМ",
+    "@hp_dead",
     "BEEP_ON_LOW_HEALTH",
     "hp_warn_max",
     "global_regen_speed",
     "global_regen_delay",
-    "$MOHTT",
+    "@hp_warn",
     "temp_keep_dmg_belows",
     "head_hit",
     "body_hit",
@@ -1810,19 +1819,19 @@ const BARREL_CALLEE_GLOBALS: [&str; 188] = [
     "limb_breaking_allowed",
     "violence",
     "casual_mode",
-    "$HMcоМA",
-    "$еАlIHO",
-    "$lТeо0H",
-    "$lAHНIH",
-    "$ерIlTc",
-    "$eec1Ое",
+    "@metal_gib",
+    "@blood_leg_arm",
+    "@legs_task",
+    "@arms_task",
+    "@blood_body",
+    "@blood_body2",
     "hurt_x4",
     "hurt_y4",
     "hurt_xx2",
     "hurt_yy2",
     "owner_base_players",
-    "$1oIМTе",
-    "$ННТ0р0",
+    "@blood_head",
+    "@blood_head2",
     "strict_mode",
     "darkness",
     "hints",
@@ -1839,28 +1848,28 @@ const BARREL_CALLEE_GLOBALS: [&str; 188] = [
     "shared_empty_atom_hash_cell",
     "badges_enabled",
     "badge_reached",
-    "$Mp0НM",
+    "@badge_custom_map",
     "force_custom_map",
-    "$О0oН1",
+    "@badge_multiplayer",
     "badge_stat",
     "badge_stat_max",
-    "$cМосТ",
-    "$0lесp",
+    "@badge_earned",
+    "@badge_title",
     "last_badge",
     "ok2",
-    "$p1TоА",
+    "@debug_checks",
     "ef",
     "nextef",
-    "$peM1Т",
-    "$MOcеМ",
+    "@kept_kinds",
+    "@maxef",
     "graphics_3d_front",
-    "$АAAНc",
-    "$opеTc",
-    "$ерMM0",
-    "$TlсеН",
+    "@fail_shot",
+    "@water_splash1",
+    "@water_splash2",
+    "@water_splash3",
     "Blending",
-    "$Ap0AА",
-    "$oepМ1",
+    "@teleport_spawn",
+    "@character_text",
     "str",
     "spawn_text_for",
     "eftemp",
@@ -1873,7 +1882,7 @@ const BARREL_CALLEE_GLOBALS: [&str; 188] = [
 /// frame's time stamp.
 #[test]
 fn replay_flares() -> ReplayResult<()> {
-    let count = replay(41202, &[], |replayed, clock, _| {
+    let count = replay("update_flares", &[], |replayed, clock, _| {
         let time = clock();
         pb2_game::flare::update_flares(
             &mut replayed.state,
@@ -1891,18 +1900,22 @@ fn replay_flares() -> ReplayResult<()> {
 /// The barrel loop with the recorded clock as the frame's time stamp.
 #[test]
 fn replay_barrels() -> ReplayResult<()> {
-    let count = replay(41110, &BARREL_CALLEE_GLOBALS, |replayed, clock, _| {
-        let time = clock();
-        replayed.state.draws = replayed.draws.iter().copied().collect();
-        pb2_game::barrel_loop::update_barrels(
-            &mut replayed.state,
-            &mut replayed.world,
-            &mut replayed.events,
-            &mut replayed.locals,
-            time,
-            &|| time,
-        )
-    })?;
+    let count = replay(
+        "update_barrels",
+        &BARREL_CALLEE_GLOBALS,
+        |replayed, clock, _| {
+            let time = clock();
+            replayed.state.draws = replayed.draws.iter().copied().collect();
+            pb2_game::barrel_loop::update_barrels(
+                &mut replayed.state,
+                &mut replayed.world,
+                &mut replayed.events,
+                &mut replayed.locals,
+                time,
+                &|| time,
+            )
+        },
+    )?;
     assert!(count > 0 || evidence::skipped(), "no samples");
     eprintln!("replay_barrels: {count} samples");
     Ok(())
@@ -1911,7 +1924,7 @@ fn replay_barrels() -> ReplayResult<()> {
 /// Globals of the thrown grenade block kept as recorded: the throw's
 /// sound `nade_throw`.
 const HELD_GRENADE_KEPT: [&str; 28] = [
-    "$McАоАM",
+    "@nade_throw",
     "a",
     "a_rectangle_max_x",
     "a_rectangle_max_y",
@@ -1945,13 +1958,17 @@ const HELD_GRENADE_KEPT: [&str; 28] = [
 /// so the block leaves everything as it was.
 #[test]
 fn replay_held_grenade() -> ReplayResult<()> {
-    let count = replay(41362, &HELD_GRENADE_KEPT, |replayed, _, _| {
-        pb2_game::held_grenade::update_held_grenade(
-            &mut replayed.state,
-            &mut replayed.world,
-            &mut replayed.events,
-        )
-    })?;
+    let count = replay(
+        "update_held_grenade",
+        &HELD_GRENADE_KEPT,
+        |replayed, _, _| {
+            pb2_game::held_grenade::update_held_grenade(
+                &mut replayed.state,
+                &mut replayed.world,
+                &mut replayed.events,
+            )
+        },
+    )?;
     assert!(count > 0 || evidence::skipped(), "no samples");
     eprintln!("replay_held_grenade: {count} samples");
     Ok(())
@@ -1961,7 +1978,7 @@ fn replay_held_grenade() -> ReplayResult<()> {
 /// time, which stands still while a tick runs.
 #[test]
 fn replay_get_fps() -> ReplayResult<()> {
-    let count = replay(5535, &[], |replayed, clock, _| {
+    let count = replay("get_fps", &[], |replayed, clock, _| {
         pb2_game::fps::get_fps(&mut replayed.state, &mut || clock())
     })?;
     assert!(count > 0 || evidence::skipped(), "no samples");
@@ -1975,7 +1992,7 @@ fn replay_get_fps() -> ReplayResult<()> {
 /// compared.
 #[test]
 fn replay_end_world_step() -> ReplayResult<()> {
-    let count = replay(41527, &[], |replayed, clock, _| {
+    let count = replay("end_world_step", &[], |replayed, clock, _| {
         pb2_game::frame_end::end_world_step(&mut replayed.state, &mut replayed.world, &mut || {
             clock()
         })
@@ -1989,7 +2006,7 @@ fn replay_end_world_step() -> ReplayResult<()> {
 /// the block only reads `mp_mode`.
 #[test]
 fn replay_show_my_player() -> ReplayResult<()> {
-    let count = replay(41607, &[], |replayed, _, _| {
+    let count = replay("show_my_player", &[], |replayed, _, _| {
         pb2_game::frame_tail::show_my_player(&replayed.state, &mut replayed.world)
     })?;
     assert!(count > 0 || evidence::skipped(), "no samples");
@@ -2004,7 +2021,7 @@ fn replay_show_my_player() -> ReplayResult<()> {
 /// not 0; a shown flash at 0 ends the block at 0 as a hidden one does.
 #[test]
 fn replay_measure_simulation() -> ReplayResult<()> {
-    let count = replay(41628, &[], |replayed, clock, _| {
+    let count = replay("measure_simulation", &[], |replayed, clock, _| {
         pb2_game::frame_tail::measure_simulation(&mut replayed.state, &mut || clock());
         Some(())
     })?;
@@ -2040,7 +2057,7 @@ const UNWRITTEN_TEXT: &str = "\u{0}unwritten number ";
 /// `_htmlText`.
 fn load_cursor(state: &mut State, value: &Value) -> ReplayResult<()> {
     let crosshair = &mut state.crosshair;
-    crosshair.current_frame = number(field(value, "$1opOMН")?)?;
+    crosshair.current_frame = number(field(value, "@cursor_frame")?)?;
     let sprite = field(value, "_sprite")?;
     state.cursor_position = (
         number(field(sprite, "position_horizontal")?)?,
@@ -2076,7 +2093,7 @@ fn load_cursor(state: &mut State, value: &Value) -> ReplayResult<()> {
 fn cursor_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
     let crosshair = &state.crosshair;
     let mut fields = object(recorded)?.clone();
-    fields.insert("$1opOMН".to_owned(), hex(crosshair.current_frame));
+    fields.insert("@cursor_frame".to_owned(), hex(crosshair.current_frame));
     let mut sprite = object(field(recorded, "_sprite")?)?.clone();
     sprite.insert(
         "position_horizontal".to_owned(),
@@ -2148,7 +2165,7 @@ fn chat_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
 /// checked to be a string.
 #[test]
 fn replay_cursor_and_tooltips() -> ReplayResult<()> {
-    let count = replay(41654, &[], |replayed, _, _| {
+    let count = replay("update_crosshair", &[], |replayed, _, _| {
         let shown = pb2_game::crosshair::update_crosshair(&mut replayed.state, &replayed.world)?;
         if shown {
             pb2_game::tooltip::update_tooltip(
@@ -2169,7 +2186,7 @@ fn replay_cursor_and_tooltips() -> ReplayResult<()> {
 /// reads since target/scenes-frame-tail.
 #[test]
 fn replay_chat() -> ReplayResult<()> {
-    let count = replay(41890, &[], |replayed, _, _| {
+    let count = replay("update_chat", &[], |replayed, _, _| {
         pb2_game::chat::update_chat(&mut replayed.state, &mut replayed.locals)
     })?;
     assert!(count > 0 || evidence::skipped(), "no samples");

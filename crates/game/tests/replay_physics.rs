@@ -5,6 +5,7 @@
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
 mod evidence;
+mod names;
 
 use pb2_game::atom::{Barrel, Projectile, Vehicle, World};
 use pb2_game::atom_hash::{AtomHashCell, CellRef, NO_ATOM};
@@ -32,11 +33,11 @@ type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
 /// `var atom_hash_cell_size=200`, never assigned again.
 const ATOM_HASH_CELL_SIZE: f64 = 200.0;
 
-fn samples(line: u32) -> ReplayResult<Vec<Value>> {
+fn samples(root: &str) -> ReplayResult<Vec<Value>> {
     let output = Command::new("node")
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
         .arg("tools/oracle/replay-values.ts")
-        .arg(line.to_string())
+        .arg(root)
         .output()?;
     if evidence::is_missing(&output)? {
         return Ok(Vec::new());
@@ -50,7 +51,7 @@ fn samples(line: u32) -> ReplayResult<Vec<Value>> {
     eprint!("{}", String::from_utf8_lossy(&output.stderr));
     let rows = String::from_utf8(output.stdout)?;
     rows.lines()
-        .map(|row| Ok(serde_json::from_str(row)?))
+        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
         .collect()
 }
 
@@ -995,7 +996,7 @@ fn argument(sample: &Value, side: &str, position: usize) -> ReplayResult<f64> {
 #[test]
 fn replay_physics2() -> ReplayResult<()> {
     let mut count = 0_usize;
-    for sample in samples(25835)? {
+    for sample in samples("physics2")? {
         let label = label(&sample)?;
         let mut state = State::default();
         let mut world = World::default();
@@ -1023,11 +1024,11 @@ fn replay_physics2() -> ReplayResult<()> {
 /// Load the entry globals of a sample and give the state, the world and
 /// the produced globals after `call`, compared with the exit globals.
 fn replay(
-    line: u32,
+    root: &str,
     mut call: impl FnMut(&Value, &str, &mut State, &mut World) -> ReplayResult<()>,
 ) -> ReplayResult<usize> {
     let mut count = 0_usize;
-    for sample in samples(line)? {
+    for sample in samples(root)? {
         let label = label(&sample)?;
         let mut state = State::default();
         let mut world = World::default();
@@ -1049,7 +1050,7 @@ fn replay(
 
 #[test]
 fn replay_atom_hash_key() -> ReplayResult<()> {
-    let count = replay(6912, |sample, label, _, world| {
+    let count = replay("atom_hash_key", |sample, label, _, world| {
         let returned = world
             .atom_hash
             .atom_hash_key(argument(sample, "input", 0)?, argument(sample, "input", 1)?);
@@ -1064,7 +1065,7 @@ fn replay_atom_hash_key() -> ReplayResult<()> {
 
 #[test]
 fn replay_atom_hash_cell() -> ReplayResult<()> {
-    let count = replay(6924, |sample, label, state, world| {
+    let count = replay("atom_hash_cell", |sample, label, state, world| {
         let atom = match arguments(sample, "input")?.get(1) {
             Some(value) => number(value)?,
             None => NO_ATOM,
@@ -1090,7 +1091,7 @@ fn replay_atom_hash_cell() -> ReplayResult<()> {
 
 #[test]
 fn replay_get_atom_original_position() -> ReplayResult<()> {
-    let count = replay(4649, |sample, label, _, world| {
+    let count = replay("get_atom_original_position", |sample, label, _, world| {
         let returned =
             pb2_game::atom_life::get_atom_original_position(world, argument(sample, "input", 0)?);
         let returned = match returned {
@@ -1110,37 +1111,40 @@ fn replay_get_atom_original_position() -> ReplayResult<()> {
 
 #[test]
 fn replay_interpolated_atom_position() -> ReplayResult<()> {
-    let count = replay(25011, |sample, label, state, world| {
-        let target = arguments(sample, "input")?.get(2).ok_or("missing point")?;
-        let mut point = Point {
-            position_horizontal: number(field(target, "position_horizontal")?)?,
-            position_vertical: number(field(target, "position_vertical")?)?,
-        };
-        pb2_game::interpolation::interpolated_atom_position(
-            state,
-            world,
-            argument(sample, "input", 0)?,
-            argument(sample, "input", 1)?,
-            &mut point,
-        )
-        .ok_or_else(|| format!("{label} missing position"))?;
-        let produced = json!({"position_horizontal": hex(point.position_horizontal),
+    let count = replay(
+        "interpolated_atom_position",
+        |sample, label, state, world| {
+            let target = arguments(sample, "input")?.get(2).ok_or("missing point")?;
+            let mut point = Point {
+                position_horizontal: number(field(target, "position_horizontal")?)?,
+                position_vertical: number(field(target, "position_vertical")?)?,
+            };
+            pb2_game::interpolation::interpolated_atom_position(
+                state,
+                world,
+                argument(sample, "input", 0)?,
+                argument(sample, "input", 1)?,
+                &mut point,
+            )
+            .ok_or_else(|| format!("{label} missing position"))?;
+            let produced = json!({"position_horizontal": hex(point.position_horizontal),
             "position_vertical": hex(point.position_vertical)});
-        let exit = arguments(sample, "output")?
-            .get(2)
-            .ok_or("missing exit point")?;
-        compare(label, "argument 2", exit, &produced)?;
-        compare(label, "return", field(sample, "returned")?, &produced)?;
-        for position in 0..2 {
-            compare(
-                label,
-                &format!("argument {position}"),
-                &hex(argument(sample, "output", position)?),
-                &hex(argument(sample, "input", position)?),
-            )?;
-        }
-        Ok(())
-    })?;
+            let exit = arguments(sample, "output")?
+                .get(2)
+                .ok_or("missing exit point")?;
+            compare(label, "argument 2", exit, &produced)?;
+            compare(label, "return", field(sample, "returned")?, &produced)?;
+            for position in 0..2 {
+                compare(
+                    label,
+                    &format!("argument {position}"),
+                    &hex(argument(sample, "output", position)?),
+                    &hex(argument(sample, "input", position)?),
+                )?;
+            }
+            Ok(())
+        },
+    )?;
     assert!(
         count > 0 || evidence::skipped(),
         "no interpolated_atom_position snapshots"
@@ -1150,20 +1154,23 @@ fn replay_interpolated_atom_position() -> ReplayResult<()> {
 
 #[test]
 fn replay_push_atom_interpolation_sample() -> ReplayResult<()> {
-    let count = replay(25779, |sample, label, _, world| {
-        pb2_game::interpolation::push_atom_interpolation_sample(
-            world,
-            argument(sample, "input", 0)?,
-            argument(sample, "input", 1)?,
-        )
-        .ok_or_else(|| format!("{label} missing position"))?;
-        compare(
-            label,
-            "return",
-            field(sample, "returned")?,
-            &json!(["undefined"]),
-        )
-    })?;
+    let count = replay(
+        "push_atom_interpolation_sample",
+        |sample, label, _, world| {
+            pb2_game::interpolation::push_atom_interpolation_sample(
+                world,
+                argument(sample, "input", 0)?,
+                argument(sample, "input", 1)?,
+            )
+            .ok_or_else(|| format!("{label} missing position"))?;
+            compare(
+                label,
+                "return",
+                field(sample, "returned")?,
+                &json!(["undefined"]),
+            )
+        },
+    )?;
     assert!(
         count > 0 || evidence::skipped(),
         "no push_atom_interpolation_sample snapshots"
@@ -1177,41 +1184,44 @@ fn replay_push_atom_interpolation_sample() -> ReplayResult<()> {
 /// recorded.
 #[test]
 fn replay_record_atom_interpolation() -> ReplayResult<()> {
-    let count = replay(25773, |sample, label, state, world| {
-        load_lite(sample, state)?;
-        let calls = field(sample, "calls")?;
-        let pushes = number_of(calls, "count")?;
-        let is_complete = flag(field(calls, "complete")?)?;
-        if pushes > 0 {
-            let first = field(field(calls, "first")?, "globals")?;
-            load(first, state, world)?;
-        }
-        pb2_game::interpolation::record_atom_interpolation(
-            state,
-            world,
-            argument(sample, "input", 0)?,
-        )
-        .ok_or_else(|| format!("{label} missing position"))?;
-        compare(
-            label,
-            "return",
-            field(sample, "returned")?,
-            &json!(["undefined"]),
-        )?;
-        if pushes > 0 && is_complete {
-            let last = field(field(calls, "last")?, "globals")?;
-            let produced = produce(state, world)?;
+    let count = replay(
+        "record_atom_interpolation",
+        |sample, label, state, world| {
+            load_lite(sample, state)?;
+            let calls = field(sample, "calls")?;
+            let pushes = number_of(calls, "count")?;
+            let is_complete = flag(field(calls, "complete")?)?;
+            if pushes > 0 {
+                let first = field(field(calls, "first")?, "globals")?;
+                load(first, state, world)?;
+            }
+            pb2_game::interpolation::record_atom_interpolation(
+                state,
+                world,
+                argument(sample, "input", 0)?,
+            )
+            .ok_or_else(|| format!("{label} missing position"))?;
             compare(
                 label,
-                "atom_interpolation_samples",
-                field(last, "atom_interpolation_samples")?,
-                produced
-                    .get("atom_interpolation_samples")
-                    .ok_or("missing samples")?,
+                "return",
+                field(sample, "returned")?,
+                &json!(["undefined"]),
             )?;
-        }
-        Ok(())
-    })?;
+            if pushes > 0 && is_complete {
+                let last = field(field(calls, "last")?, "globals")?;
+                let produced = produce(state, world)?;
+                compare(
+                    label,
+                    "atom_interpolation_samples",
+                    field(last, "atom_interpolation_samples")?,
+                    produced
+                        .get("atom_interpolation_samples")
+                        .ok_or("missing samples")?,
+                )?;
+            }
+            Ok(())
+        },
+    )?;
     assert!(
         count > 0 || evidence::skipped(),
         "no record_atom_interpolation snapshots"
@@ -1289,7 +1299,7 @@ fn replay_physics() -> ReplayResult<()> {
     let mut breaks = 0_usize;
     let mut count = 0_usize;
     let mut owed = BTreeMap::<String, usize>::new();
-    for sample in samples(25063)? {
+    for sample in samples("physics")? {
         let label = label(&sample)?;
         let mut state = State::default();
         let mut world = World::default();
@@ -1449,7 +1459,7 @@ fn replay_physics() -> ReplayResult<()> {
 
 #[test]
 fn replay_vector_dist2_d() -> ReplayResult<()> {
-    let count = replay(6900, |sample, label, _, _| {
+    let count = replay("vector_dist2_d", |sample, label, _, _| {
         let returned = pb2_game::physics::vector_dist2_d(
             argument(sample, "input", 0)?,
             argument(sample, "input", 1)?,
@@ -1470,7 +1480,7 @@ fn replay_vector_dist2_d() -> ReplayResult<()> {
 /// assignment, `var atom_hash_cell_size=200`.
 #[test]
 fn replay_create_point() -> ReplayResult<()> {
-    let count = replay(6990, |sample, label, state, world| {
+    let count = replay("create_point", |sample, label, state, world| {
         world.atom_hash.atom_hash_cell_size = ATOM_HASH_CELL_SIZE;
         let round = arguments(sample, "input")?.get(5).ok_or("missing round")?;
         let shape = pb2_game::projectile::PointShape {
@@ -1503,7 +1513,7 @@ fn replay_create_point() -> ReplayResult<()> {
 /// projectile slot.
 #[test]
 fn replay_nextpul() -> ReplayResult<()> {
-    let count = replay(6744, |_, label, state, world| {
+    let count = replay("nextpul", |_, label, state, world| {
         let mut events = Events::default();
         pb2_game::projectile::nextpul(state, world, &mut events)
             .ok_or_else(|| format!("{label}: the original would throw"))?;
@@ -1517,7 +1527,7 @@ fn replay_nextpul() -> ReplayResult<()> {
 /// `dispose_projectile` of the slot a firing gun takes over.
 #[test]
 fn replay_dispose_projectile() -> ReplayResult<()> {
-    let count = replay(6725, |sample, label, state, world| {
+    let count = replay("dispose_projectile", |sample, label, state, world| {
         let mut events = Events::default();
         pb2_game::projectile::dispose_projectile(
             state,
@@ -1540,7 +1550,7 @@ fn replay_dispose_projectile() -> ReplayResult<()> {
 /// authored scenes. Its second argument defaults to `true`.
 #[test]
 fn replay_wake_up_atom() -> ReplayResult<()> {
-    let count = replay(7065, |sample, label, _, world| {
+    let count = replay("wake_up_atom", |sample, label, _, world| {
         let timer = match arguments(sample, "input")?.get(1) {
             Some(Value::Bool(false)) => pb2_game::atom_life::SleepTimer::Keep,
             _ => pb2_game::atom_life::SleepTimer::Reset,
@@ -1560,7 +1570,7 @@ fn replay_wake_up_atom() -> ReplayResult<()> {
 /// `force_atom_sleep` in the authored scenes.
 #[test]
 fn replay_force_atom_sleep() -> ReplayResult<()> {
-    let count = replay(7081, |sample, label, _, world| {
+    let count = replay("force_atom_sleep", |sample, label, _, world| {
         pb2_game::atom_life::force_atom_sleep(world, argument(sample, "input", 0)?)
             .ok_or_else(|| format!("{label}: missing atom"))?;
         Ok(())
@@ -1633,7 +1643,7 @@ fn replay_hurt() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut owed = BTreeMap::<String, usize>::new();
     let mut breaks = 0_usize;
-    for sample in samples(16730)? {
+    for sample in samples("hurt")? {
         let label = label(&sample)?;
         assert!(
             flag(field(&sample, "complete")?)?,
@@ -1724,14 +1734,14 @@ fn replay_hurt() -> ReplayResult<()> {
 /// `blood_head`, `blood_head2`), the two experience tasks and the
 /// darkness clip, whose `visible` the samples do not record.
 const NOPAIN_ASIDE: [&str; 9] = [
-    "$HMcоМA",
-    "$еАlIHO",
-    "$ерIlTc",
-    "$eec1Ое",
-    "$1oIМTе",
-    "$ННТ0р0",
-    "$lТeо0H",
-    "$lAHНIH",
+    "@metal_gib",
+    "@blood_leg_arm",
+    "@blood_body",
+    "@blood_body2",
+    "@blood_head",
+    "@blood_head2",
+    "@legs_task",
+    "@arms_task",
     "darkness",
 ];
 
@@ -1773,7 +1783,7 @@ fn replay_hurt_nopain() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut splits = 0_usize;
     let mut events_seen = BTreeMap::<String, usize>::new();
-    for sample in samples(16273)? {
+    for sample in samples("hurt_nopain")? {
         let label = label(&sample)?;
         assert!(
             flag(field(&sample, "complete")?)?,
@@ -1867,7 +1877,7 @@ fn replay_hurt_nopain() -> ReplayResult<()> {
 /// authored scenes.
 #[test]
 fn replay_connect() -> ReplayResult<()> {
-    let count = replay(7128, |sample, label, state, world| {
+    let count = replay("connect", |sample, label, state, world| {
         let link = pb2_game::constraint::Link {
             kind: argument(sample, "input", 2)?,
             length: argument(sample, "input", 3)?,
@@ -1905,16 +1915,16 @@ fn load_view(globals: &Value, state: &mut State) -> ReplayResult<()> {
 }
 
 /// `maxef`, the number of effect slots, by its snapshot name.
-const EFFECT_SLOTS: &str = "$MOcеМ";
+const EFFECT_SLOTS: &str = "@maxef";
 
 /// `effect`'s table of kept kinds, `kept_kinds`, assigned only where it
 /// is declared. A sample records the keys read before and after the
 /// call, so the replay compares the keys both hold.
-const KEPT_KINDS_TABLE: &str = "$peM1Т";
+const KEPT_KINDS_TABLE: &str = "@kept_kinds";
 
 /// The pending spawn text `character_text` by its snapshot
 /// name.
-const SPAWN_TEXT: &str = "$oepМ1";
+const SPAWN_TEXT: &str = "@character_text";
 
 /// The class of an effect clip by its kind.
 fn effect_class(kind: f64) -> ReplayResult<EffectClass> {
@@ -1965,7 +1975,7 @@ fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
     if recorded.is_null() {
         return Ok(None);
     }
-    let kind = number(field(recorded, "$1еp1А")?)?;
+    let kind = number(field(recorded, "@kind")?)?;
     let mut clip = EffectClip {
         class: effect_class(kind)?,
         typ: number(field(recorded, "typ")?)?,
@@ -1982,7 +1992,7 @@ fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
         position_horizontal: number(field(recorded, "position_horizontal")?)?,
         position_vertical: number(field(recorded, "position_vertical")?)?,
         kind: Some(kind),
-        frame_rate: clip_number(recorded, "$OеМIo")?,
+        frame_rate: clip_number(recorded, "@frame_rate")?,
         tox: clip_number(recorded, "tox")?,
         toy: clip_number(recorded, "toy")?,
         toang: clip_number(recorded, "toang")?,
@@ -1996,7 +2006,7 @@ fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
     };
     for key in recorded.as_object().ok_or("clip")?.keys() {
         let known = [
-            "$1еp1А",
+            "@kind",
             "typ",
             "float_frame",
             "rotation",
@@ -2008,7 +2018,7 @@ fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
             "life",
             "position_horizontal",
             "position_vertical",
-            "$OеМIo",
+            "@frame_rate",
             "tox",
             "toy",
             "toang",
@@ -2049,12 +2059,12 @@ fn clip_json(expected: &Value, clip: Option<&EffectClip>) -> ReplayResult<Value>
     };
     let optional = |value: Option<f64>| value.map_or(Value::Null, hex);
     let mut produced = json!({
-        "$1еp1А": optional(clip.kind), "typ": hex(clip.typ), "float_frame": optional(clip.float_frame),
+        "@kind": optional(clip.kind), "typ": hex(clip.typ), "float_frame": optional(clip.float_frame),
         "rotation": hex(clip.rotation), "scale_x": hex(clip.scale_x), "scale_y": hex(clip.scale_y),
         "alpha": hex(clip.alpha), "blending": hex(clip.blending),
         "framespeed": optional(clip.framespeed), "life": optional(clip.life),
         "position_horizontal": hex(clip.position_horizontal),
-        "position_vertical": hex(clip.position_vertical), "$OеМIo": optional(clip.frame_rate),
+        "position_vertical": hex(clip.position_vertical), "@frame_rate": optional(clip.frame_rate),
         "tox": optional(clip.tox), "toy": optional(clip.toy), "toang": optional(clip.toang),
         "attached": optional(clip.attached), "total_frames": hex(clip.total_frames),
     });
@@ -2089,7 +2099,7 @@ fn replay_effect() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut shown = 0_usize;
     let mut kinds = BTreeMap::<String, usize>::new();
-    for sample in samples(6101)? {
+    for sample in samples("effect")? {
         let label = label(&sample)?;
         assert!(
             flag(field(&sample, "complete")?)?,
@@ -2380,12 +2390,12 @@ fn barrel_fields(found: &mut Barrel) -> Vec<(&'static str, &mut f64)> {
         ("position_horizontal", &mut found.position_horizontal),
         ("position_vertical", &mut found.position_vertical),
         ("hea", &mut found.hea),
-        ("$еIОТсo", left2),
-        ("$АО1OоА", right2),
-        ("$p00АMО", cross3),
-        ("$1еОeАН", cross4),
-        ("$MAeoA0", mid1),
-        ("$0cI0НI", mid2),
+        ("@ch_left2", left2),
+        ("@ch_right2", right2),
+        ("@ch_cross3", cross3),
+        ("@ch_cross4", cross4),
+        ("@ch_mid1", mid1),
+        ("@ch_mid2", mid2),
     ]
 }
 
@@ -2415,7 +2425,7 @@ fn replay_hurt_barrel() -> ReplayResult<()> {
     let mut seen = BTreeSet::new();
     let mut count = 0_usize;
     let mut nested = 0_usize;
-    for sample in samples(17546)? {
+    for sample in samples("hurt_barrel")? {
         let label = label(&sample)?;
         let key = (
             text(&sample, "directory")?.to_owned(),
@@ -2587,7 +2597,7 @@ fn hurt_feedback(globals: &Value) -> ReplayResult<HurtFeedback> {
 fn replay_hurt_my_player() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut beeps = BTreeMap::<String, usize>::new();
-    for sample in samples(15581)? {
+    for sample in samples("hurt_my_player")? {
         let label = label(&sample)?;
         let input = globals(&sample, "input")?;
         let mut state = State {

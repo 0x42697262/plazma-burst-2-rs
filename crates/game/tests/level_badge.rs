@@ -56,7 +56,7 @@ fn a_stranded_channel_throws_after_the_badge_is_reached() {
     assert_eq!(
         state.exception,
         Some(Exception {
-            script: "frame2.js",
+            script: "game",
             line: 3735,
         })
     );

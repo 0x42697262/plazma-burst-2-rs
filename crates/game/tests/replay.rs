@@ -2,20 +2,21 @@
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
 mod evidence;
+mod names;
 
 use std::{error::Error, path::Path, process::Command};
 
-fn samples(line: u32) -> Result<String, Box<dyn Error>> {
-    samples_from(line, &[])
+fn samples(root: &str) -> Result<String, Box<dyn Error>> {
+    samples_from(root, &[])
 }
 
-/// Samples of `line`; `options` are passed on to replay-values.ts, such as
+/// Samples of the root named `root` (`mapping/<build>/roots.json`); `options` are passed on to replay-values.ts, such as
 /// `physics` to read a player line from the physics captures.
-fn samples_from(line: u32, options: &[&str]) -> Result<String, Box<dyn Error>> {
+fn samples_from(root: &str, options: &[&str]) -> Result<String, Box<dyn Error>> {
     let output = Command::new("node")
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
         .arg("tools/oracle/replay-values.ts")
-        .arg(line.to_string())
+        .arg(root)
         .args(options)
         .output()?;
     if evidence::is_missing(&output)? {
@@ -30,13 +31,13 @@ fn samples_from(line: u32, options: &[&str]) -> Result<String, Box<dyn Error>> {
     let rows = String::from_utf8(output.stdout)?;
     assert!(
         !rows.is_empty() || evidence::skipped(),
-        "No samples for line {line}"
+        "No samples for {root}"
     );
     Ok(rows)
 }
 
-fn replay_unary(line: u32, function: fn(f64) -> f64) -> Result<(), Box<dyn Error>> {
-    for row in samples(line)?.lines() {
+fn replay_unary(root: &str, function: fn(f64) -> f64) -> Result<(), Box<dyn Error>> {
+    for row in samples(root)?.lines() {
         let mut fields = row.split_whitespace();
         let sample = fields.next().ok_or("missing sample")?;
         let argument = u64::from_str_radix(fields.next().ok_or("missing argument")?, 16)?;
@@ -52,12 +53,12 @@ fn replay_unary(line: u32, function: fn(f64) -> f64) -> Result<(), Box<dyn Error
 
 #[test]
 fn replay_math_abs() -> Result<(), Box<dyn Error>> {
-    replay_unary(5443, pb2_game::physics::math_abs)
+    replay_unary("math_abs", pb2_game::physics::math_abs)
 }
 
 #[test]
 fn replay_math_pow2() -> Result<(), Box<dyn Error>> {
-    replay_unary(5450, pb2_game::physics::math_pow2)
+    replay_unary("math_pow2", pb2_game::physics::math_pow2)
 }
 
 use pb2_game::spatial::SpatialIndex;
@@ -103,8 +104,8 @@ fn indices(value: &Value) -> ReplayResult<Vec<usize>> {
 
 #[test]
 fn replay_get_near_box_bsp_at() -> ReplayResult<()> {
-    for row in samples(10348)?.lines() {
-        let sample: Value = serde_json::from_str(row)?;
+    for row in samples("get_near_box_bsp_at")?.lines() {
+        let sample: Value = names::readable(serde_json::from_str(row)?)?;
         let globals = sample.get("globals").ok_or("missing globals")?;
         let label = sample.get("label").ok_or("missing label")?;
         let grid = SpatialIndex {
@@ -270,11 +271,11 @@ fn compare_number(
     Ok(())
 }
 
-/// Samples of `line` keyed by directory and tick, in call order.
+/// Samples of the root named `root` keyed by directory and tick, in call order.
 fn by_tick(rows: &str) -> ReplayResult<BTreeMap<(String, u64), Vec<Value>>> {
     let mut groups: BTreeMap<(String, u64), Vec<Value>> = BTreeMap::new();
     for row in rows.lines() {
-        let sample: Value = serde_json::from_str(row)?;
+        let sample: Value = names::readable(serde_json::from_str(row)?)?;
         let key = (
             field(&sample, "directory")?
                 .as_str()
@@ -341,7 +342,7 @@ fn numbers_of(globals: &Value, key: &str) -> ReplayResult<Vec<f64>> {
 }
 
 /// `maxef`, the number of effect slots, by its snapshot name.
-const EFFECT_SLOTS: &str = "$MOcеМ";
+const EFFECT_SLOTS: &str = "@maxef";
 
 /// Fill the globals `flow_at` and `effect` read, which Collision's own
 /// snapshot leaves out, from the first calls of the tick: its hard
@@ -512,12 +513,12 @@ fn replay_collision() -> ReplayResult<()> {
     let mut with_callees = 0_usize;
     let mut external = BTreeMap::<String, usize>::new();
     let mut owed = BTreeMap::<String, usize>::new();
-    let hurts = by_tick(&samples(16730)?)?;
-    let bones = by_tick(&samples_from(17783, &["physics"])?)?;
-    let flows = by_tick(&samples(6674)?)?;
-    let shown = by_tick(&samples(6101)?)?;
-    for row in samples(23609)?.lines() {
-        let sample: Value = serde_json::from_str(row)?;
+    let hurts = by_tick(&samples("hurt")?)?;
+    let bones = by_tick(&samples_from("turn_bone", &["physics"])?)?;
+    let flows = by_tick(&samples("flow_at")?)?;
+    let shown = by_tick(&samples("effect")?)?;
+    for row in samples("collision")?.lines() {
+        let sample: Value = names::readable(serde_json::from_str(row)?)?;
         let label = field(&sample, "label")?
             .as_str()
             .ok_or("missing sample label")?;
@@ -942,7 +943,7 @@ fn replay_collision() -> ReplayResult<()> {
 
 #[test]
 fn replay_dist2_d() -> ReplayResult<()> {
-    for row in samples(6896)?.lines() {
+    for row in samples("dist2_d")?.lines() {
         let mut fields = row.split_whitespace();
         let label = fields.next().ok_or("missing label")?;
         let mut argument = || -> ReplayResult<f64> {
@@ -964,7 +965,7 @@ fn replay_dist2_d() -> ReplayResult<()> {
 
 #[test]
 fn replay_get_lite_phys() -> ReplayResult<()> {
-    for row in samples(336)?.lines() {
+    for row in samples("get_lite_phys")?.lines() {
         let mut fields = row.split_whitespace();
         let label = fields.next().ok_or("missing sample")?;
         let setting = fields.next().ok_or("missing setting")?.parse()?;
@@ -1040,8 +1041,8 @@ fn doors(world: &Value) -> ReplayResult<Vec<Door>> {
 
 #[test]
 fn replay_check_cross_simple() -> ReplayResult<()> {
-    for row in samples(19551)?.lines() {
-        let sample: Value = serde_json::from_str(row)?;
+    for row in samples("check_cross_simple")?.lines() {
+        let sample: Value = names::readable(serde_json::from_str(row)?)?;
         let label = field(&sample, "label")?.as_str().ok_or("missing label")?;
         let values = field(field(&sample, "input")?, "globals")?;
         let mut state = State {
@@ -1097,8 +1098,8 @@ fn replay_check_cross_simple() -> ReplayResult<()> {
 
 #[test]
 fn replay_trace_point_no_ragdolls() -> ReplayResult<()> {
-    for row in samples(19660)?.lines() {
-        let sample: Value = serde_json::from_str(row)?;
+    for row in samples("trace_point_no_ragdolls")?.lines() {
+        let sample: Value = names::readable(serde_json::from_str(row)?)?;
         let label = field(&sample, "label")?.as_str().ok_or("missing label")?;
         let input = field(&sample, "input")?;
         let values = field(input, "globals")?;
@@ -1553,8 +1554,8 @@ fn replay_phys_hit() -> ReplayResult<()> {
     let mut skipped = 0_usize;
     let mut owed_samples = 0_usize;
     let mut owed = BTreeMap::<String, usize>::new();
-    for row in samples(24281)?.lines() {
-        let sample: Value = serde_json::from_str(row)?;
+    for row in samples("phys_hit")?.lines() {
+        let sample: Value = names::readable(serde_json::from_str(row)?)?;
         let label = field(&sample, "label")?.as_str().ok_or("missing label")?;
         let draws = field(&sample, "draws")?;
         let draws_nothing = draws.as_array().is_some_and(Vec::is_empty);

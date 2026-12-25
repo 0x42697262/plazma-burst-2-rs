@@ -211,7 +211,7 @@ fn a_missing_local_player_throws_in_single_player() {
     assert_eq!(
         state.exception,
         Some(Exception {
-            script: "flash.js",
+            script: "flash_api",
             line: 1952
         })
     );
@@ -314,7 +314,7 @@ fn a_nan_head_model_throws_in_the_frame_logic() {
     assert_eq!(
         exception,
         Some(Exception {
-            script: "spritesheets.js",
+            script: "sprite_sheets",
             line: 364,
         })
     );

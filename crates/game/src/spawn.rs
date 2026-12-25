@@ -17,7 +17,7 @@ const COLOR_FRIENDLY: &str = "#FFFF22";
 const COLOR_ENEMY: &str = "#FF8888";
 
 /// The script of the text field's `textColor` setter.
-const FLASH_SCRIPT: &str = "flash.js";
+const FLASH_SCRIPT: &str = "flash_api";
 
 /// `throw new Error('CSS color string expected')` of the `textColor`
 /// setter, for a color that is no text.

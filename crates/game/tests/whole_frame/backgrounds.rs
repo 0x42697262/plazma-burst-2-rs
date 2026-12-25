@@ -12,7 +12,7 @@ use pb2_game::map_load::level::Background;
 use serde_json::Value;
 
 /// `backgrounds_total`: the number of backgrounds.
-pub(crate) const BACKGROUNDS_TOTAL: &str = "$о01lc";
+pub(crate) const BACKGROUNDS_TOTAL: &str = "@backgrounds_total";
 
 /// A background before the loader fills it.
 fn empty() -> Background {

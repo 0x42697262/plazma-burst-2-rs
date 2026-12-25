@@ -9,7 +9,7 @@ use pb2_game::contact::State;
 use serde_json::{Map, Value, json};
 
 /// The recorded name of the chat clip.
-pub(crate) const CHAT_CLIP: &str = "$pОеlО";
+pub(crate) const CHAT_CLIP: &str = "@chat_clip";
 
 /// The recorded name of line `position`.
 fn line_key(position: usize) -> String {

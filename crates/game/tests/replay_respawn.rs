@@ -10,6 +10,7 @@
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
 mod evidence;
+mod names;
 
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, LevelEnd, Player, Sound, State};
@@ -20,11 +21,11 @@ use std::{error::Error, path::Path, process::Command};
 
 type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
 
-fn samples(line: u32) -> ReplayResult<Vec<Value>> {
+fn samples(root: &str) -> ReplayResult<Vec<Value>> {
     let output = Command::new("node")
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
         .arg("tools/oracle/replay-values.ts")
-        .arg(line.to_string())
+        .arg(root)
         .output()?;
     if evidence::is_missing(&output)? {
         return Ok(Vec::new());
@@ -36,7 +37,7 @@ fn samples(line: u32) -> ReplayResult<Vec<Value>> {
     );
     let rows = String::from_utf8(output.stdout)?;
     rows.lines()
-        .map(|row| Ok(serde_json::from_str(row)?))
+        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
         .collect()
 }
 
@@ -85,7 +86,7 @@ fn is_undefined(value: &Value) -> bool {
 /// The sound objects of the original that `damage_sound_logic` names and
 /// the page never defines (recorded as `{}`): it passes them to
 /// `play_sound_full`, whose calls are the events checked instead.
-const DAMAGE_SOUNDS: [&str; 3] = ["$ОoАоA", "$pHеpe", "$pсМНl"];
+const DAMAGE_SOUNDS: [&str; 3] = ["@hit_dmg3", "@hit_dmg2", "@hit_dmg"];
 
 /// `damage_sound_logic` with its argument `gspeed`. The cleared slot
 /// `cleared` reads `undefined` until the first call with hit sounds
@@ -94,7 +95,7 @@ const DAMAGE_SOUNDS: [&str; 3] = ["$ОoАоA", "$pHеpe", "$pсМНl"];
 fn replay_damage_sound_logic() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut with_sounds = 0_usize;
-    for sample in samples(4453)? {
+    for sample in samples("damage_sound_logic")? {
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         if sample.get("complete") != Some(&json!(true)) {
             continue;
@@ -114,11 +115,11 @@ fn replay_damage_sound_logic() -> ReplayResult<()> {
                 "hit_frags_timer" => sounds.hit_frags_timer = number(value)?,
                 "hit_frags" => sounds.hit_frags = numbers(value)?,
                 "hit_frame_damage" => sounds.hit_frame_damage = number(value)?,
-                "$IIlMM" => {
+                "@cleared" => {
                     sounds.cleared = match value {
                         found if is_undefined(found) => false,
                         Value::Null => true,
-                        found => return Err(format!("{label}: $IIlMM {found}").into()),
+                        found => return Err(format!("{label}: @cleared {found}").into()),
                     };
                 }
                 found if DAMAGE_SOUNDS.contains(&found) => {}
@@ -138,8 +139,8 @@ fn replay_damage_sound_logic() -> ReplayResult<()> {
                 "hit_frags_timer" => hex(sounds.hit_frags_timer),
                 "hit_frags" => hexes(&sounds.hit_frags),
                 "hit_frame_damage" => hex(sounds.hit_frame_damage),
-                "$IIlMM" if sounds.cleared => Value::Null,
-                "$IIlMM" => json!(["undefined"]),
+                "@cleared" if sounds.cleared => Value::Null,
+                "@cleared" => json!(["undefined"]),
                 _ => value.clone(),
             };
             actual.insert(key.clone(), dumped);
@@ -214,8 +215,8 @@ fn level_end_json(value: LevelEnd) -> Value {
 /// respawn and its level end read, or that no path writes: kept as
 /// recorded, so a change the original makes to one fails the replay.
 const RESPAWN_KEPT: &[&str] = &[
-    "$0рAОТ1",
-    "$pcОсlH",
+    "@frame_guard",
+    "@load_count",
     "g_minx",
     "g_maxx",
     "g_miny",
@@ -246,22 +247,22 @@ const RESPAWN_KEPT: &[&str] = &[
 /// labels, the server's message and field names) and the property names
 /// it reads by a computed key: constants.
 const RESPAWN_TEXTS: &[&str] = &[
-    "$Аcle",
-    "$Аo1O",
-    "$c0еТ",
-    "$е1cA",
-    "$OpНpp",
-    "$TA1Т1",
-    "$НОНАМ",
-    "$AoHoМ",
-    "$AoООА",
-    "$0сp1",
-    "$OрHAH",
-    "$АТОТ",
-    "$ОcMТ",
-    "$соOO",
-    "$НcОoН",
-    "$cpeT",
+    "@\"\"#2",
+    "@\"credits\"",
+    "@\"complete\"",
+    "@\"exit\"",
+    "@\"match_details\"",
+    "@\"respawn_model\"",
+    "@\"v2\"",
+    "@\"RELIABLE_ENTER_RESPAWN_QUEUE\"",
+    "@\"L2()\"",
+    "@\"MPLobby\"",
+    "@\"campaign\"",
+    "@\"restart\"",
+    "@\"loading\"#2",
+    "@\"failed\"",
+    "@\"main\"",
+    "@\"channel\"",
     "team",
     "hunt",
     "position_horizontal",
@@ -283,10 +284,10 @@ fn load_respawn(found: &mut Respawned, key: &str, value: &Value) -> ReplayResult
     let state = &mut found.state;
     match key {
         "respawn_logic_last_addr" => state.respawn.respawn_logic_last_addr = number(value)?,
-        "$TeIOl" => state.frame_close.menu_shown = clip(value)?.1,
+        "@menu_panel" => state.frame_close.menu_shown = clip(value)?.1,
         "darkness" => (state.darkness_alpha, state.darkness_visible) = clip(value)?,
-        "$A1Hpe" => (state.respawn.fade_alpha, state.respawn.fade_visible) = clip(value)?,
-        "$eMpсp" => (state.whitness_alpha, state.whitness_visible) = clip(value)?,
+        "@fade_clip" => (state.respawn.fade_alpha, state.respawn.fade_visible) = clip(value)?,
+        "@whitness" => (state.whitness_alpha, state.whitness_visible) = clip(value)?,
         "mens" => {
             found.world.mens = value
                 .as_array()
@@ -322,9 +323,9 @@ fn load_respawn(found: &mut Respawned, key: &str, value: &Value) -> ReplayResult
             found.level.multiplayer_repsawn_timer_speed = number(value)?;
         }
         "game_mode" => state.game_mode = number(value)?,
-        "$HHcМlH" => state.respawn.room_players = number(value)?,
+        "@room_players" => state.respawn.room_players = number(value)?,
         "system_non_stop" => state.system_non_stop = flag(value)?,
-        "$ОMOTе" => state.death_cam = number(value)?,
+        "@death_cam" => state.death_cam = number(value)?,
         "level_end_force" => state.level_end_force = level_end(value)?,
         "music_volume" => state.sound_mix.music_volume = number(value)?,
         "fx_volume" => state.sound_mix.fx_volume = number(value)?,
@@ -337,13 +338,13 @@ fn dump_respawn(found: &Respawned, key: &str, recorded: &Value) -> ReplayResult<
     let state = &found.state;
     Ok(match key {
         "respawn_logic_last_addr" => hex(state.respawn.respawn_logic_last_addr),
-        "$TeIOl" => clip_json(recorded, (clip(recorded)?.0, state.frame_close.menu_shown))?,
+        "@menu_panel" => clip_json(recorded, (clip(recorded)?.0, state.frame_close.menu_shown))?,
         "darkness" => clip_json(recorded, (state.darkness_alpha, state.darkness_visible))?,
-        "$A1Hpe" => clip_json(
+        "@fade_clip" => clip_json(
             recorded,
             (state.respawn.fade_alpha, state.respawn.fade_visible),
         )?,
-        "$eMpсp" => clip_json(recorded, (state.whitness_alpha, state.whitness_visible))?,
+        "@whitness" => clip_json(recorded, (state.whitness_alpha, state.whitness_visible))?,
         "mens" => {
             let mut list = recorded.as_array().ok_or("mens")?.clone();
             for (entry, player) in list.iter_mut().zip(&found.world.mens) {
@@ -361,9 +362,9 @@ fn dump_respawn(found: &Respawned, key: &str, recorded: &Value) -> ReplayResult<
         "spawn" => json!(state.spawn),
         "multiplayer_repsawn_timer_speed" => hex(found.level.multiplayer_repsawn_timer_speed),
         "game_mode" => hex(state.game_mode),
-        "$HHcМlH" => hex(state.respawn.room_players),
+        "@room_players" => hex(state.respawn.room_players),
         "system_non_stop" => json!(state.system_non_stop),
-        "$ОMOTе" => hex(state.death_cam),
+        "@death_cam" => hex(state.death_cam),
         "level_end_force" => level_end_json(state.level_end_force),
         "music_volume" => hex(state.sound_mix.music_volume),
         "fx_volume" => hex(state.sound_mix.fx_volume),
@@ -379,7 +380,7 @@ fn dump_respawn(found: &Respawned, key: &str, recorded: &Value) -> ReplayResult<
 fn replay_respawn() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut darkened = 0_usize;
-    for sample in samples(42163)? {
+    for sample in samples("handle_respawn_and_level_end")? {
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         if sample.get("complete") != Some(&json!(true)) {
             continue;
@@ -454,8 +455,8 @@ fn channel_name(sound: LoopSound) -> &'static str {
     match sound {
         LoopSound::Gravitator => "gravitatorch",
         LoopSound::Music => "musch",
-        LoopSound::AmbientWind => "$lТ0Ol",
-        LoopSound::AmbientBase => "$АсМАl",
+        LoopSound::AmbientWind => "@wind_channel",
+        LoopSound::AmbientBase => "@base_channel",
         LoopSound::MainSong => "main_song_ch",
     }
 }
@@ -464,13 +465,13 @@ fn channel_name(sound: LoopSound) -> &'static str {
 /// plays (`play` only), `Event`, the label `"gaming"` and the property
 /// names it reads by a computed key; kept as recorded.
 const GRAVITATOR_KEPT: &[&str] = &[
-    "$IМleTM",
-    "$ооМHHc",
-    "$pОpIO",
-    "$lНc0l",
-    "$lelНlM",
+    "@gravitator2",
+    "@gameplay_song",
+    "@am_wind",
+    "@am_base",
+    "@main_song",
     "Event",
-    "$АОеe",
+    "@\"gaming\"#2",
     "position_horizontal",
     "position_vertical",
     "hunt",
@@ -498,7 +499,7 @@ fn load_mix(found: &mut Mixed, key: &str, value: &Value) -> ReplayResult<bool> {
         "am_wind_working" => mix.am_wind_working = flag(value)?,
         "am_base_working" => mix.am_base_working = flag(value)?,
         "main_song_working" => mix.main_song_working = flag(value)?,
-        "$popТо" => mix.no_wind = flag(value)?,
+        "@no_wind" => mix.no_wind = flag(value)?,
         "wind_base" => mix.wind_base = number(value)?,
         "music_volume" => mix.music_volume = number(value)?,
         "fx_volume" => mix.fx_volume = number(value)?,
@@ -509,7 +510,7 @@ fn load_mix(found: &mut Mixed, key: &str, value: &Value) -> ReplayResult<bool> {
         }
         "smod" => mix.smod = optional(value)?,
         "smod2" => mix.smod2 = optional(value)?,
-        "$0HНTI" => mix.main_song_started = optional(value)?,
+        "@main_song_started" => mix.main_song_started = optional(value)?,
         "vol" => mix.master_volume = number(field(value, "_volume")?)?,
         "gravitator_transform" => mix.gravitator_transform = transform(value)?,
         "mus_transform" => mix.mus_transform = transform(value)?,
@@ -518,9 +519,11 @@ fn load_mix(found: &mut Mixed, key: &str, value: &Value) -> ReplayResult<bool> {
         "main_song_transform" => mix.main_song_transform = transform(value)?,
         "gravitatorch" => mix.has_gravitator_channel = !value.is_null() && !is_undefined(value),
         "musch" => mix.has_music_channel = !value.is_null() && !is_undefined(value),
-        "main_song_ch" | "$lТ0Ol" | "$АсМАl" => {}
-        "$ТeНMl" => {
-            let members = field(value, "values")?.as_array().ok_or("$ТeНMl")?;
+        "main_song_ch" | "@wind_channel" | "@base_channel" => {}
+        "@gravitator_decors" => {
+            let members = field(value, "values")?
+                .as_array()
+                .ok_or("@gravitator_decors")?;
             if !members.is_empty() {
                 return Err(
                     "a gravitator decoration, which these samples record without decors".into(),
@@ -615,13 +618,13 @@ fn dump_mix(
         "am_wind_working" => json!(mix.am_wind_working),
         "am_base_working" => json!(mix.am_base_working),
         "main_song_working" => json!(mix.main_song_working),
-        "$popТо" => json!(mix.no_wind),
+        "@no_wind" => json!(mix.no_wind),
         "wind_base" => hex(mix.wind_base),
         "music_volume" => hex(mix.music_volume),
         "fx_volume" => hex(mix.fx_volume),
         "smod" => optional_json(mix.smod),
         "smod2" => optional_json(mix.smod2),
-        "$0HНTI" => optional_json(mix.main_song_started),
+        "@main_song_started" => optional_json(mix.main_song_started),
         "vol" => {
             let mut fields = object(recorded)?.clone();
             fields.insert("_volume".to_owned(), hex(mix.master_volume));
@@ -658,7 +661,7 @@ fn dump_mix(
 fn replay_update_gravitator_vol() -> ReplayResult<()> {
     let mut count = 0_usize;
     let mut mixed = 0_usize;
-    for sample in samples(43213)? {
+    for sample in samples("update_gravitator_vol")? {
         let label = field(&sample, "label")?.as_str().ok_or("label")?.to_owned();
         if sample.get("complete") != Some(&json!(true)) {
             continue;

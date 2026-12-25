@@ -10,12 +10,12 @@
 use crate::contact::State;
 
 /// The script of the game loop and the functions it calls.
-pub(crate) const FRAME_SCRIPT: &str = "frame2.js";
+pub(crate) const FRAME_SCRIPT: &str = "game";
 
 /// Where the original threw: the script and the line of the statement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Exception {
-    /// The script, by its path among the game's scripts.
+    /// The script, by the stable name the mapping's `scripts.json` gives it.
     pub script: &'static str,
     /// The line.
     pub line: u32,

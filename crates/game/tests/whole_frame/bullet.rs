@@ -8,7 +8,7 @@ use serde_json::{Map, Value};
 
 /// The recorded name of `pb2_bullet.hit_fraction`, which
 /// [`BulletGlobals::hit_fraction`] holds.
-const HIT_FRACTION: &str = "$ОTАpА";
+const HIT_FRACTION: &str = "@hit_fraction";
 
 /// The property of `pb2_bullet` by recorded name, besides
 /// `hit_fraction`.
@@ -17,23 +17,23 @@ fn sweep_slot<'target>(
     key: &str,
 ) -> Option<&'target mut Option<f64>> {
     Some(match key {
-        "$e0оpМO" => &mut sweep.start_horizontal,
-        "$oОТеcA" => &mut sweep.start_vertical,
-        "$TОАМНА" => &mut sweep.step_horizontal,
-        "$eHеTМО" => &mut sweep.step_vertical,
+        "@start_horizontal" => &mut sweep.start_horizontal,
+        "@start_vertical" => &mut sweep.start_vertical,
+        "@step_horizontal" => &mut sweep.step_horizontal,
+        "@step_vertical" => &mut sweep.step_vertical,
         "csolver_maxx" => &mut sweep.right_edge,
         "csolver_minx" => &mut sweep.left_edge,
         "csolver_maxy" => &mut sweep.bottom_edge,
         "csolver_miny" => &mut sweep.top_edge,
-        "$оlОooM" => &mut sweep.radius_squared,
-        "$cсOоOc" => &mut sweep.atom_start_horizontal,
-        "$pАоAеp" => &mut sweep.atom_start_vertical,
-        "$МOlОМl" => &mut sweep.atom_step_horizontal,
-        "$cсTеАе" => &mut sweep.atom_step_vertical,
-        "$pсoOОо" => &mut sweep.relative_horizontal,
-        "$ррАpIс" => &mut sweep.relative_vertical,
-        "$10cIeO" => &mut sweep.relative_step_horizontal,
-        "$loeТTT" => &mut sweep.relative_step_vertical,
+        "@radius_squared" => &mut sweep.radius_squared,
+        "@atom_start_horizontal" => &mut sweep.atom_start_horizontal,
+        "@atom_start_vertical" => &mut sweep.atom_start_vertical,
+        "@atom_step_horizontal" => &mut sweep.atom_step_horizontal,
+        "@atom_step_vertical" => &mut sweep.atom_step_vertical,
+        "@relative_horizontal" => &mut sweep.relative_horizontal,
+        "@relative_vertical" => &mut sweep.relative_vertical,
+        "@relative_step_horizontal" => &mut sweep.relative_step_horizontal,
+        "@relative_step_vertical" => &mut sweep.relative_step_vertical,
         _ => return None,
     })
 }
@@ -81,7 +81,7 @@ pub(crate) fn vector_slot<'target>(
         "P" => &mut globals.segment_point,
         "A" => &mut globals.segment_start,
         "B" => &mut globals.segment_end,
-        "$АеAОIО" => &mut globals.segment_closest,
+        "@segment_closest" => &mut globals.segment_closest,
         _ => return None,
     })
 }

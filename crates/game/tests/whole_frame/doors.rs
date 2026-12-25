@@ -49,12 +49,12 @@ fn door_slot<'target>(door: &'target mut DoorPair, key: &str) -> Option<Slot<'ta
         "maxspeed" => Slot::Number(&mut clip.maxspeed),
         "onshot" => Slot::Number(&mut clip.onshot),
         "playsounds" => Slot::Flag(&mut clip.playsounds),
-        "$MМАНcН" => Slot::Number(&mut clip.start_horizontal),
-        "$pIАlМ" => Slot::Number(&mut clip.start_vertical),
-        "$1НOМAM" => Slot::Flag(&mut clip.start_moving),
-        "$IlHlH" => Slot::Number(&mut clip.start_tarx),
-        "$еТрcО" => Slot::Number(&mut clip.start_tary),
-        "$0еТНl1" => Slot::Number(&mut clip.start_maxspeed),
+        "@door_start_horizontal" => Slot::Number(&mut clip.start_horizontal),
+        "@door_start_vertical" => Slot::Number(&mut clip.start_vertical),
+        "@start_moving" => Slot::Flag(&mut clip.start_moving),
+        "@start_tarx" => Slot::Number(&mut clip.start_tarx),
+        "@start_tary" => Slot::Number(&mut clip.start_tary),
+        "@start_maxspeed" => Slot::Number(&mut clip.start_maxspeed),
         _ => return None,
     })
 }
@@ -141,7 +141,7 @@ fn region_slot<'target>(region: &'target mut Region, key: &str) -> Option<Slot<'
 }
 
 /// `switch_state`: the state the switch clip's redraw received.
-const SWITCH_STATE: &str = "$plс1Ac";
+const SWITCH_STATE: &str = "@switch_state";
 
 /// A region's recorded switch clip `mc`, whose library symbol follows
 /// the region's `use_on` at the load: 1, 9 or 10.
@@ -320,7 +320,7 @@ pub(crate) fn forget_occlusion_radius(clip: &mut Map<String, Value>) {
     let Some(cache) = clip.get_mut("userData").and_then(Value::as_object_mut) else {
         return;
     };
-    for key in ["radius", "$сpOp1р"] {
+    for key in ["radius", "@occlusion_radius"] {
         if cache.get(key).is_some_and(|found| !is_undefined(found)) {
             cache.insert(key.to_owned(), json!(["undefined"]));
         }

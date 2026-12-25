@@ -168,14 +168,14 @@ fn a_single_player_death_fails_the_level_after_two_draws() {
     );
     assert_eq!(
         state.hint.current_hint, "Try not to kill yourself.",
-        "set_hint (frame2.js:43641) writes current_hint"
+        "set_hint writes current_hint"
     );
     assert!(state.draws.is_empty());
     assert_eq!(state.game_horizontal, (0.25 * PI * 2.0).sin() * 200.0);
     assert_eq!(
         state.xx,
         pb2_js_number::js_atan2(1.0, 2.0),
-        "the redraw's spine angle (frame2.js:8003) replaces the death's xx"
+        "the redraw's spine angle replaces the death's xx"
     );
     assert_eq!(state.level_end_force, LevelEnd::Failed);
     assert!(state.darkness_visible);

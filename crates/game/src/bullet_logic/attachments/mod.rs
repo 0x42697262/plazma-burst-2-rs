@@ -44,10 +44,7 @@ const WATER_TYPE: f64 = 5.0;
 
 /// The object an attachment moves, its `child`.
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[expect(
-    dead_code,
-    reason = "The map loader does not resolve attachments yet (frame2.js:12957–12991)"
-)]
+#[expect(dead_code, reason = "The map loader does not resolve attachments yet")]
 pub(crate) enum AttachedChild {
     /// `doors[index]`, pushed with `type` 0; both copies of it,
     /// [`State::doors`] and [`Level::doors`].

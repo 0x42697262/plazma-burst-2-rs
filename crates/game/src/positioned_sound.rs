@@ -47,10 +47,10 @@ const EAR_OFFSET: f64 = 300.0;
 const EAR_HEIGHT: f64 = 200.0;
 
 /// The script of `play_sound` and `play_sound_full`.
-const SOUND_SCRIPT: &str = "frame2.js";
+const SOUND_SCRIPT: &str = "game";
 
 /// The script of the audio player.
-const AUDIO_SCRIPT: &str = "libs/audio.js";
+const AUDIO_SCRIPT: &str = "audio";
 
 /// `vol3d[last_channel].volume=vol.volume` of `play_sound`, which calls a
 /// stranded callback.

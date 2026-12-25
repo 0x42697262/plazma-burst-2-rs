@@ -12,6 +12,7 @@
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
 mod evidence;
+mod names;
 mod whole_frame;
 
 use pb2_game::contact::{Event, Events};
@@ -23,12 +24,12 @@ use std::{path::Path, process::Command};
 use whole_frame::{Game, ReplayResult, field, flag, number, object};
 
 /// The samples of the whole frame, one JSON object per line of
-/// `replay-values.ts 38276 whole`.
+/// `replay-values.ts on_enter_frame whole`.
 fn samples() -> ReplayResult<Vec<Value>> {
     let output = Command::new("node")
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
         .arg("tools/oracle/replay-values.ts")
-        .arg("38276")
+        .arg("on_enter_frame")
         .arg("whole")
         .output()?;
     if evidence::is_missing(&output)? {
@@ -42,7 +43,7 @@ fn samples() -> ReplayResult<Vec<Value>> {
     eprint!("{}", String::from_utf8_lossy(&output.stderr));
     let rows = String::from_utf8(output.stdout)?;
     rows.lines()
-        .map(|row| Ok(serde_json::from_str(row)?))
+        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
         .collect()
 }
 
@@ -325,7 +326,7 @@ fn replay_on_enter_frame() -> ReplayResult<()> {
 }
 
 /// The samples of the trigger runner, one JSON object per line of
-/// `replay-values.ts actions.js:47`.
+/// `replay-values.ts exec_trigger`.
 fn trigger_samples() -> ReplayResult<Vec<Value>> {
     let output = Command::new("node")
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
@@ -343,13 +344,13 @@ fn trigger_samples() -> ReplayResult<Vec<Value>> {
     eprint!("{}", String::from_utf8_lossy(&output.stderr));
     let rows = String::from_utf8(output.stdout)?;
     rows.lines()
-        .map(|row| Ok(serde_json::from_str(row)?))
+        .map(|row| Ok(names::readable(serde_json::from_str(row)?)?))
         .collect()
 }
 
 /// The sample key of the trigger runner `exec_trigger`
 /// (tools/oracle/physics-scope.ts `sampleKey`).
-const TRIGGER_RUNNER_KEY: &str = "actions.js:47";
+const TRIGGER_RUNNER_KEY: &str = "exec_trigger";
 
 /// The runner's parameters `a` and `unused_parameter` and its `var`
 /// locals, by the name `replay-values.ts` gives them: the sampler reads
@@ -358,54 +359,54 @@ const TRIGGER_RUNNER_KEY: &str = "actions.js:47";
 /// neither loaded nor compared, as [`whole_frame::FRAME_LOCALS`].
 const RUNNER_LOCALS: [&str; 49] = [
     "a",
-    "$e1o1А",
+    "@unused_parameter",
     "model",
     "id",
-    "$HAАOН",
+    "@color_value",
     "red",
     "green",
     "blue",
-    "$MеОрc",
-    "$MММ1е",
+    "@wants_sight",
+    "@regions_see_each_other",
     "power",
     "accuracy",
     "c",
     "key",
-    "$рpТlе",
-    "$HMТTТ",
+    "@array_name",
+    "@array_key",
     "mc",
     "palette",
-    "$сОHl1",
-    "$AMIрA",
+    "@request_url",
+    "@loader",
     "request",
-    "$ТТсМ",
-    "$HOoНМ",
+    "@url_variables",
+    "@alpha_numerator",
     "diff",
-    "$оАepp",
-    "$1oОTМ",
-    "$OcНAM",
-    "$HОТOo",
+    "@inventory_text",
+    "@weapon_list_text",
+    "@color_text",
+    "@color_number",
     "r",
     "g",
     "b",
     "str",
-    "$lMeОТ",
-    "$НТI1Т",
-    "$AОp1М",
-    "$00оТе",
-    "$р0ОIl",
+    "@parsed_number",
+    "@sound_to_play",
+    "@view_width",
+    "@view_height",
+    "@decor_index",
     "r1",
     "r2",
-    "$еMТTТ",
-    "$рTIep",
-    "$O1ОlН",
-    "$cHHНT",
-    "$еTAAс",
-    "$АеTcc",
-    "$р11еA",
-    "$HоHpМ",
-    "$THоH0",
-    "$МHО0с",
+    "@color_transform",
+    "@custom_image",
+    "@region_matrix",
+    "@gun_index_485",
+    "@gun_485",
+    "@box_index_487",
+    "@box_index_488",
+    "@box_index_491",
+    "@box_index_hits",
+    "@box_hit",
 ];
 
 /// `currentLabel` of a sample as the main timeline's frame: the runner
@@ -511,7 +512,7 @@ fn replay_trigger_sample(sample: &Value, caches: &mut PageCaches) -> ReplayResul
 
 /// The level logic error list `error_log`, which only the error screen
 /// reads.
-const ERROR_LOG: &str = "$pТоAеА";
+const ERROR_LOG: &str = "@error_log";
 
 /// The longest the error list grows.
 const ERROR_LOG_LIMIT: usize = 32;
@@ -652,11 +653,12 @@ fn script_of(label: &str) -> String {
         .to_owned()
 }
 
-/// Replay one line of `replay-values.ts 38276 input-script`: its label,
+/// Replay one line of `replay-values.ts on_enter_frame input-script`: its label,
 /// tick and outcome, errors as text so a worker thread can send them.
 fn replay_script_line(row: &str) -> (String, u64, Result<Outcome, String>) {
-    let parsed: Result<Value, String> =
-        serde_json::from_str(row).map_err(|error| error.to_string());
+    let parsed: Result<Value, String> = serde_json::from_str(row)
+        .map_err(|error| error.to_string())
+        .and_then(names::readable);
     let sample = match parsed {
         Ok(sample) => sample,
         Err(error) => return (String::from("?"), 0, Err(error)),
@@ -689,7 +691,7 @@ fn replay_input_scripts() -> ReplayResult<()> {
         .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
         .arg(SCRIPT_HEAP)
         .arg("tools/oracle/replay-values.ts")
-        .arg("38276")
+        .arg("on_enter_frame")
         .arg("input-script")
         .stdout(std::process::Stdio::piped())
         .spawn()?;

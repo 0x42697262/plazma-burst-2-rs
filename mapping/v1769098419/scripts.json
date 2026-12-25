@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "build": "v1769098419",
+  "note": "A stable name for each game script the Rust code refers to (an exception's script, a replay's sample source); the path is under game/scripts/.",
+  "scripts": {
+    "audio": "libs/audio.js",
+    "campaign_screen": "screens/Campaign.js",
+    "confirm": "screens/Confirm.js",
+    "connection": "connection.js",
+    "credits": "screens/Credits.js",
+    "errors": "libs/errors.js",
+    "esc_menu": "screens/EscMenu.js",
+    "flash_api": "flash.js",
+    "game": "frame2.js",
+    "game_scene": "screens/GameScene.js",
+    "graphics": "graphics.js",
+    "guns": "guns.js",
+    "hud": "screens/HUD.js",
+    "interface": "ui.js",
+    "level_start": "frame18.js",
+    "main": "main.js",
+    "mission_failed": "screens/MissionFailed.js",
+    "mission_failed_frame": "frame17.js",
+    "multiplayer": "libs/flash.js",
+    "page_start": "frame1.js",
+    "quick_save": "quicksave.js",
+    "sounds": "sounds.js",
+    "sprite_sheets": "spritesheets.js",
+    "tools": "libs/tools.js",
+    "triggers": "actions.js",
+    "xml": "libs/xml.js"
+  }
+}

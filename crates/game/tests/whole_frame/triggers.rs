@@ -21,13 +21,13 @@ use pb2_game::region::{Timer, Trigger, UseTarget};
 use serde_json::{Map, Value, json};
 
 /// `execute`: run once when the map starts.
-const EXECUTE: &str = "$1lTcТе";
+const EXECUTE: &str = "@execute";
 /// `start_maxcalls`: the starting `maxcalls`.
-const START_MAXCALLS: &str = "$оpMМ0";
+const START_MAXCALLS: &str = "@start_maxcalls";
 /// `action_types`: the action types.
-const ACTION_TYPES: &str = "$НT0еM";
+const ACTION_TYPES: &str = "@action_types";
 /// `start_delay`: a timer's starting `ddelay`.
-const START_DELAY: &str = "$pAopоH";
+const START_DELAY: &str = "@start_delay";
 
 /// Whether a recorded list element is an absent element.
 fn is_absent(value: &Value) -> bool {

@@ -144,7 +144,7 @@ fn a_region_starts_its_timer() {
     assert_eq!(
         state.i2.to_bits(),
         0.0_f64.to_bits(),
-        "the pushers loop (frame2.js:35948) reuses i2 after the regions"
+        "the pushers loop reuses i2 after the regions"
     );
 }
 

@@ -63,13 +63,13 @@ fn a_catch_takes_the_exception_once() {
     let mut state = State::default();
     assert_eq!(catch(&mut state), None);
     state.exception = Some(Exception {
-        script: "frame2.js",
+        script: "game",
         line: 25574,
     });
     assert_eq!(
         catch(&mut state),
         Some(Exception {
-            script: "frame2.js",
+            script: "game",
             line: 25574
         })
     );

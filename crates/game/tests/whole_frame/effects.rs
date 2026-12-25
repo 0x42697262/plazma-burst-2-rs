@@ -65,7 +65,7 @@ pub(crate) fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
             return Err(format!("effect clip property {key} is not loaded yet").into());
         }
     }
-    let kind = clip_number(recorded, "$1еp1А")?;
+    let kind = clip_number(recorded, "@kind")?;
     let class = effect_class(kind.ok_or("a half-made effect clip records no kind, so no class")?)?;
     let total_frames = number(field(recorded, "total_frames")?)?;
     let assembled = pb2_game::effect::assembled_total_frames(class).ok_or("part not loaded")?;
@@ -90,7 +90,7 @@ pub(crate) fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
         position_horizontal: number(field(recorded, "position_horizontal")?)?,
         position_vertical: number(field(recorded, "position_vertical")?)?,
         kind,
-        frame_rate: clip_number(recorded, "$OеМIo")?,
+        frame_rate: clip_number(recorded, "@frame_rate")?,
         tox: clip_number(recorded, "tox")?,
         toy: clip_number(recorded, "toy")?,
         toang: clip_number(recorded, "toang")?,
@@ -113,7 +113,7 @@ const NORMAL_BLENDING: f64 = 1.0;
 fn modeled(clip: &EffectClip) -> Vec<(&'static str, Option<Value>)> {
     let optional = |value: Option<f64>| value.map(hex);
     vec![
-        ("$1еp1А", optional(clip.kind)),
+        ("@kind", optional(clip.kind)),
         ("typ", Some(hex(clip.typ))),
         ("float_frame", optional(clip.float_frame)),
         ("rotation", Some(hex(clip.rotation))),
@@ -124,7 +124,7 @@ fn modeled(clip: &EffectClip) -> Vec<(&'static str, Option<Value>)> {
         ("life", optional(clip.life)),
         ("position_horizontal", Some(hex(clip.position_horizontal))),
         ("position_vertical", Some(hex(clip.position_vertical))),
-        ("$OеМIo", optional(clip.frame_rate)),
+        ("@frame_rate", optional(clip.frame_rate)),
         ("tox", optional(clip.tox)),
         ("toy", optional(clip.toy)),
         ("toang", optional(clip.toang)),

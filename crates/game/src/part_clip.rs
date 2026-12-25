@@ -12,7 +12,7 @@ use crate::script_value::ScriptValue;
 use pb2_js_number::js_floor;
 
 /// The script of the sprite sheets.
-const SPRITE_SHEETS_SCRIPT: &str = "spritesheets.js";
+const SPRITE_SHEETS_SCRIPT: &str = "sprite_sheets";
 
 /// The line where the frame logic reads the size of the frame's sheet
 /// entry, `part_frames_entry.frame_count`, which throws when the entry

@@ -11,11 +11,11 @@ use pb2_game::atom::{IgnoredTarget, Projectile};
 use serde_json::{Map, Value};
 
 /// The list's property on a projectile.
-const IGNORED: &str = "$Аp0ре0";
+const IGNORED: &str = "@ignored";
 
 /// An entry's kind and index properties, and its time's name.
-const KIND: &str = "$T1c1lT";
-const INDEX: &str = "$0AАеeA";
+const KIND: &str = "@ignore_kind";
+const INDEX: &str = "@ignore_index";
 const TIME: &str = "tim";
 
 /// The kind texts.

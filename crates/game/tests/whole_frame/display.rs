@@ -26,9 +26,9 @@ const CHARACTER_PARTS: [&str; 11] = [
     "toe",
     "body",
     "head",
-    "$еТMТН",
-    "$оНeMТ",
-    "$рAТTе",
+    "@animated_parts",
+    "@skin_animation_time",
+    "@skin_animating",
 ];
 
 /// Take the expected value of every display field an event of the frame
@@ -281,7 +281,7 @@ fn set_projectile_alpha(actual: &mut Value, bullet: f64, alpha: f64) {
 /// The weapon bar `weapon_bar`, which the display part of `update_weps`
 /// redraws: its clips, their frames and texts, and its height; display
 /// only, so it takes its recorded value.
-const WEAPON_BAR: &str = "$e1eoО";
+const WEAPON_BAR: &str = "@weapon_bar";
 
 /// The recorded value after the frame of a display global the frame's
 /// event redraws.
@@ -676,7 +676,7 @@ fn recorded_effect_layers(input: &Map<String, Value>) -> Vec<Option<Layer>> {
     slots
         .iter()
         .map(|slot| {
-            let kind = slot.get("$1еp1А").and_then(Value::as_str)?;
+            let kind = slot.get("@kind").and_then(Value::as_str)?;
             let bits = u64::from_str_radix(kind, 16).ok()?;
             Some(kind_layer(bits))
         })

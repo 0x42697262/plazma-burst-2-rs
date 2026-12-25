@@ -31,32 +31,34 @@ fn scalar_slots<'game>(
     key: &str,
 ) -> Vec<Slot<'game>> {
     match key {
-        "$AMAеМ" => vec![Slot::Flag(&mut state.fire_press_pending)],
-        "$IlMНM" => vec![Slot::Flag(&mut state.is_fire_held)],
-        "$1p0pМ" => vec![Slot::Flag(&mut state.key_up_pending)],
+        "@fire_press_pending" => vec![Slot::Flag(&mut state.fire_press_pending)],
+        "@is_fire_held" => vec![Slot::Flag(&mut state.is_fire_held)],
+        "@key_up_pending" => vec![Slot::Flag(&mut state.key_up_pending)],
         "key_up" => vec![Slot::Flag(&mut state.key_up)],
         "allow_unlag_fps" => vec![Slot::Flag(&mut state.allow_unlag_fps)],
         "mp_get_done_hap" => vec![Slot::Flag(&mut state.mp_get_done_hap)],
         "mp_mode" => vec![Slot::Flag(&mut state.mp_mode)],
         "mp_force_disconnect" => vec![Slot::Flag(&mut state.mp_force_disconnect)],
-        "$TOрОT" => vec![Slot::Flag(&mut state.reconnect_on_lost_connection)],
+        "@reconnect_on_lost_connection" => {
+            vec![Slot::Flag(&mut state.reconnect_on_lost_connection)]
+        }
         "mp_ping1" => vec![Slot::Number(&mut state.mp_ping1)],
         "mouse_x" => vec![Slot::Number(&mut state.mouse_x)],
         "mouse_y" => vec![Slot::Number(&mut state.mouse_y)],
         "c_sim_rt" => vec![Slot::Number(&mut state.c_sim_rt)],
         "c_sim_rt2" => vec![Slot::Number(&mut state.c_sim_rt2)],
-        "$TАeр1" => vec![Slot::Flag(&mut state.firstframe)],
+        "@firstframe" => vec![Slot::Flag(&mut state.firstframe)],
         "system_non_stop" => vec![Slot::Flag(&mut state.system_non_stop)],
         "mp_app" => vec![Slot::Flag(&mut state.mp_app)],
         "inlag" => vec![Slot::Flag(&mut state.frame_rate.inlag)],
         "game_scale" => vec![Slot::Number(&mut state.game_scale)],
-        "$1oOАA" => vec![Slot::Number(&mut state.screen_min_x)],
-        "$Mc0Tc" => vec![Slot::Number(&mut state.screen_min_y)],
+        "@screen_min_x" => vec![Slot::Number(&mut state.screen_min_x)],
+        "@screen_min_y" => vec![Slot::Number(&mut state.screen_min_y)],
         "screen_x" => vec![Slot::Number(&mut state.screen_x)],
-        "$Ocpp0" => vec![Slot::Number(&mut state.screen_max_x)],
+        "@screen_max_x" => vec![Slot::Number(&mut state.screen_max_x)],
         "screen_y" => vec![Slot::Number(&mut state.screen_y)],
-        "$АААTo" => vec![Slot::Number(&mut state.screen_max_y)],
-        "$оМОlо" => vec![Slot::Flag(&mut state.freeze_offscreen_entities)],
+        "@screen_max_y" => vec![Slot::Number(&mut state.screen_max_y)],
+        "@freeze_offscreen_entities" => vec![Slot::Flag(&mut state.freeze_offscreen_entities)],
         "render_min_x" => vec![Slot::Number(&mut state.render_min_x)],
         "render_min_y" => vec![Slot::Number(&mut state.render_min_y)],
         "render_max_x" => vec![Slot::Number(&mut state.render_max_x)],
@@ -83,14 +85,14 @@ fn scalar_slots<'game>(
         "shakeammout" => vec![Slot::Number(&mut state.shakeammout)],
         "yy" => vec![Slot::Number(&mut state.yy)],
         "mp_spectator" => vec![Slot::Flag(&mut state.mp_spectator)],
-        "$ОMOTе" => vec![Slot::Number(&mut state.death_cam)],
+        "@death_cam" => vec![Slot::Number(&mut state.death_cam)],
         "playerstotal" => vec![Slot::Number(&mut state.playerstotal)],
-        "$рpHсH" => vec![Slot::Flag(&mut state.soft_screen)],
+        "@SOFT_SCREEN" => vec![Slot::Flag(&mut state.soft_screen)],
         "ax" => vec![Slot::Numbers(&mut world.atoms.ax)],
         "hscreen_x" => vec![Slot::Number(&mut state.hscreen_x)],
         "ay" => vec![Slot::Numbers(&mut world.atoms.ay)],
         "hscreen_y" => vec![Slot::Number(&mut state.hscreen_y)],
-        "$НT1оl" => vec![Slot::Flag(&mut state.key_shift)],
+        "@key_shift" => vec![Slot::Flag(&mut state.key_shift)],
         "key_right" => vec![Slot::Flag(&mut state.key_right)],
         "key_left" => vec![Slot::Flag(&mut state.key_left)],
         "key_down" => vec![Slot::Flag(&mut state.key_down)],
@@ -142,11 +144,11 @@ fn scalar_slots<'game>(
         "upd_weps_i" => vec![Slot::Number(&mut state.upd_weps_i)],
         "fun_damage_taken" => vec![Slot::Number(&mut state.fun_damage_taken)],
         "fun_damage_made" => vec![Slot::Number(&mut state.fun_damage_made)],
-        "$р0ТoI" => vec![Slot::Number(&mut state.fun_headshots_made)],
-        "$poTMc" => vec![Slot::Number(&mut state.fun_nice_bullets)],
+        "@fun_headshots_made" => vec![Slot::Number(&mut state.fun_headshots_made)],
+        "@fun_nice_bullets" => vec![Slot::Number(&mut state.fun_nice_bullets)],
         "i7" => vec![Slot::Number(&mut state.i7)],
         "upd_weps_i2" => vec![Slot::Number(&mut state.upd_weps_i2)],
-        "$MOcеМ" => vec![Slot::Number(&mut state.maxef)],
+        "@maxef" => vec![Slot::Number(&mut state.maxef)],
         "super_computer" => vec![Slot::Flag(&mut state.super_computer)],
         "c_sim_stress" => vec![Slot::Flag(&mut state.c_sim_stress)],
         "meat_mode" => vec![Slot::Flag(&mut state.meat_mode)],
@@ -188,15 +190,15 @@ fn scalar_slots<'game>(
         "way" => vec![Slot::Numbers(&mut world.water.way)],
         "wah" => vec![Slot::Numbers(&mut world.water.wah)],
         "wadamage" => vec![Slot::Numbers(&mut world.water.wadamage)],
-        "$HАTeр" => vec![Slot::Number(&mut state.tooltip.rest_time)],
-        "$рloоl" => vec![Slot::MaybeText(&mut state.tooltip.water_name)],
-        "$pTТcе" => vec![Slot::MaybeText(&mut state.tooltip.acid_name)],
+        "@rest_time" => vec![Slot::Number(&mut state.tooltip.rest_time)],
+        "@water_name" => vec![Slot::MaybeText(&mut state.tooltip.water_name)],
+        "@acid_name" => vec![Slot::MaybeText(&mut state.tooltip.acid_name)],
         "chat_i" => vec![Slot::Number(&mut state.chat.chat_i)],
         "chat_i2" => vec![Slot::Number(&mut state.chat.chat_i2)],
         "chat_i3" => vec![Slot::Number(&mut state.chat.chat_i3)],
         "chat_xx" => vec![Slot::Number(&mut state.chat.chat_xx)],
-        "$МTМpсI" => vec![Slot::Flag(&mut state.chat.is_traced)],
-        "$OOсlM" => vec![Slot::Flag(&mut state.censoreship)],
+        "@is_traced" => vec![Slot::Flag(&mut state.chat.is_traced)],
+        "@censoreship" => vec![Slot::Flag(&mut state.censoreship)],
         "badges_enabled" => vec![Slot::Flag(
             &mut state.main_timeline.level_start.badges_enabled,
         )],
@@ -204,9 +206,9 @@ fn scalar_slots<'game>(
         "badge_stat" => vec![Slot::Numbers(&mut state.badges.badge_stat)],
         "badge_stat_max" => vec![Slot::Numbers(&mut state.badges.badge_stat_max)],
         "levels_passed" => vec![Slot::Number(&mut state.campaign.levels_passed)],
-        "$lсосТ" => vec![Slot::Number(&mut state.campaign.cmpg_this_level)],
-        "$0eосA" => vec![Slot::Flag(&mut state.campaign.award)],
-        "$М1оAО" => vec![Slot::Text(
+        "@cmpg_this_level" => vec![Slot::Number(&mut state.campaign.cmpg_this_level)],
+        "@award" => vec![Slot::Flag(&mut state.campaign.award)],
+        "@GAMEPLAY_MODIFICATIONS" => vec![Slot::Text(
             &mut state.main_timeline.load_input.match_settings,
         )],
         "skin_color_head" => vec![Slot::Scripts(&mut state.main_timeline.skin_color_head)],
@@ -214,8 +216,8 @@ fn scalar_slots<'game>(
         "skin_color_arms" => vec![Slot::Scripts(&mut state.main_timeline.skin_color_arms)],
         "skin_color_legs" => vec![Slot::Scripts(&mut state.main_timeline.skin_color_legs)],
         "LEVEL_POINTER" => vec![Slot::Number(&mut state.campaign.level_pointer)],
-        "$cррсО" | "cmpg_money" => vec![Slot::Number(&mut state.campaign.cmpg_money)],
-        "$MоTl0" => vec![Slot::Flag(&mut state.campaign.game_beaten)],
+        "@cmpg_money" | "cmpg_money" => vec![Slot::Number(&mut state.campaign.cmpg_money)],
+        "@game_beaten" => vec![Slot::Flag(&mut state.campaign.game_beaten)],
         "c_i" => vec![Slot::MaybeNumber(&mut state.c_i)],
         "c_i2" => vec![Slot::MaybeNumber(&mut state.c_i2)],
         "display_chat" => vec![Slot::Number(&mut state.chat.display_chat)],
@@ -394,8 +396,8 @@ fn scalar_slots<'game>(
         "CAMPAIGN_ABILITY" => vec![Slot::Number(&mut state.frame_rate.campaign_ability)],
         "sp_unlimit_framerate" => vec![Slot::Flag(&mut state.frame_rate.sp_unlimit_framerate)],
         "grav_working" => vec![Slot::Flag(&mut state.sound_mix.grav_working)],
-        "$popТо" => vec![Slot::Flag(&mut state.sound_mix.no_wind)],
-        "$0HНTI" => vec![Slot::MaybeNumber(&mut state.sound_mix.main_song_started)],
+        "@no_wind" => vec![Slot::Flag(&mut state.sound_mix.no_wind)],
+        "@main_song_started" => vec![Slot::MaybeNumber(&mut state.sound_mix.main_song_started)],
         "mus_working" => vec![Slot::Flag(&mut state.sound_mix.mus_working)],
         "am_wind_working" => vec![Slot::Flag(&mut state.sound_mix.am_wind_working)],
         "am_base_working" => vec![Slot::Flag(&mut state.sound_mix.am_base_working)],
@@ -468,7 +470,7 @@ fn scalar_slots<'game>(
         "mp_allow_leaderboard_details" => vec![Slot::Flag(&mut state.mp_allow_leaderboard_details)],
         "guest_access" => vec![Slot::Flag(&mut state.guest_access)],
         "def_login" => vec![Slot::Text(&mut state.def_login)],
-        "$1еT1Н" => vec![Slot::Text(&mut state.main_timeline.load_input.nickname)],
+        "@nickname" => vec![Slot::Text(&mut state.main_timeline.load_input.nickname)],
         "mp_room_name" => vec![Slot::Text(&mut state.mp_room_name)],
         "can_get_exp_for_level" => vec![Slot::Flag(
             &mut state.main_timeline.level_start.can_get_exp_for_level,
@@ -537,7 +539,7 @@ const SYNONYM_UID: &str = "synonym_uid";
 /// `lightmap_cache`, the cached light map
 /// ([`pb2_game::contact::State::lightmap_cache`]): a bitmap, whose drawing is not
 /// modeled and keeps its recorded value, or `null`.
-const LIGHTMAP_CACHE: &str = "$ее1оАТ";
+const LIGHTMAP_CACHE: &str = "@lightmap_cache";
 
 /// ([`pb2_game::map_load::level::Level::sky_frame`]).
 const SKY: &str = "sky";
@@ -628,7 +630,7 @@ pub(crate) fn load_global(
 
 /// The trigger runner's profile `action_times`
 /// ([`pb2_game::trigger::ActionTimes`]).
-pub(crate) const ACTION_TIMES: &str = "$АТII1";
+pub(crate) const ACTION_TIMES: &str = "@action_times";
 
 /// The guns a hero keeps, `inventory_a` and `inventory_b`.
 fn inventory_of<'state>(
@@ -683,7 +685,7 @@ fn dump_action_times(times: &ActionTimes) -> Value {
 /// The gravitator decorations `gravitator_decors`, a Set of clips whose
 /// places [`pb2_game::gravitator_sound::update_gravitator_vol`] mixes the
 /// hum from, writing `smod` and `smod2` for each.
-pub(crate) const GRAVITATOR_DECORS: &str = "$ТeНMl";
+pub(crate) const GRAVITATOR_DECORS: &str = "@gravitator_decors";
 
 /// The recorded gravitator decorations, in the Set's order, by their
 /// place in the recorded `decors`; a clip that is no decoration is not

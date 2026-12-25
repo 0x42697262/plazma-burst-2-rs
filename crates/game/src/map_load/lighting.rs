@@ -270,7 +270,7 @@ pub(crate) fn light(
     stop_address::note("L-map 1301");
     #[expect(
         clippy::no_effect_underscore_binding,
-        reason = "The original's local `$0oAH0р` is assigned and never read"
+        reason = "The original's local `lighting_unused_local` is assigned and never read"
     )]
     let _lamps_before = state.lampstotal;
     add_ambient_lamps(state, level, ambient, (deadline, &mut *date_now), events)?;
