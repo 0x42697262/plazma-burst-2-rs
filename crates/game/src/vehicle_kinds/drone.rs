@@ -7,6 +7,7 @@ use crate::atom::World;
 use crate::bone::turn_bone3;
 use crate::contact::{Event, Events, State, Subject};
 use crate::frame::FrameLocals;
+use crate::level_variables::VariableValue;
 use crate::line_trace::trace_line;
 use crate::script_value::ScriptValue;
 use crate::vehicle_kinds::blast::physics_explosion;
@@ -168,7 +169,7 @@ fn aim_gun(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     let (gun_index, master, side, anchor) = (flier.wep0, flier.master, flier.side, flier.b_c2);
     let health = flier.hea;
     hold_gun_subject(state, gun_index)?;
-    gun_mut(world, gun_index)?.clip.scale_y = side;
+    gun_mut(world, gun_index)?.clip.scale_y = VariableValue::Number(side);
     if master != -1.0 && health > 0.0 {
         state.yy = character(world, master)?.ang;
         character_mut(world, master)?.curwea = gun_index;

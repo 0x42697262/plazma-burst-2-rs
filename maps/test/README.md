@@ -183,6 +183,7 @@ which reads every own key of the level's variables (physics-scope.ts
 | inputs | entry, 6 ticks | As models, with the enemy on team 1; trigger 1 counts the ticks and calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Cases 186 (the enemy's team) and 247 (the player's horizontal input); 368 on the local player (the zoom 1.5) and on the enemy (nothing); then 186 and 247 on character 9, which throw |
 | gun_lengths | entry, 6 ticks | As kinds: `gun_pistol` `#gun*1` on the enemy, which takes it in hand, `gun_rifle` `#gun*2` on the floor; trigger 1 counts the ticks and calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Case 306 gives the rifle `len2` 25 and the held pistol 7.5, each constraint `ch_ch1` joined again at \|`len1`−`len2`\| (`re_connect`); on gun 9, which does not exist, it throws at 3971; then `abc` gives the rifle a NaN `len2` and rest length |
 | rebuild | entry, 10 ticks | As gun_lengths; trigger 1 calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Case 306 as in gun_lengths, then cases 287 and 296 rebuild the floor's rifle as a shotgun and then a pistol (from a variable) and the held pistol as a rifle, models that are no class or no string make nothing, and 287 on gun 9 makes the class's clip and throws (frame2.js:8993). The global `mc`, which held the rifle since the load, still holds the replaced rifle (`ClipRef::FormerGun`), and a new gun clip has no `$оАH1e` until `place_from_atoms` writes it |
+| parts | entry, 8 ticks | As gun_lengths, with a `hakase` decoration `#decor*1` (an `on_move`) and a `stone` `#decor*2`; trigger 1 calls triggers 2 to 6 one a tick (timer `maxcalls` 6) | Case 268 stretches the `hakase` to 2.5 down and the stone to `abc` (NaN); 470 gives the rifle the scale `"1.5"` as the text the variable holds and 473 the held pistol -1 and the rifle `"1.5"`; 142, 143 and 144 hurt the enemy's arms, body and legs (`abc`, NaN) and 142 the player's; then 268, 470 and 144 on decoration, gun and character 9, which throw |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -235,7 +236,7 @@ voice: its character has no pain lines), the part_models map into
 `target/custom-trigger43`, the gun_values map into `target/custom-trigger44`, the
 inputs map into `target/custom-trigger45`, the rebuild map into
 `target/custom-trigger46`, the gun_lengths map into
-`target/custom-trigger47`. Where a computed
+`target/custom-trigger47`, the parts map into `target/custom-trigger48`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

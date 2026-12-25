@@ -4,6 +4,7 @@
 
 use pb2_game::contact::Hit;
 use pb2_game::last_shot_by_gun::LastShotByGun;
+use pb2_game::level_variables::VariableValue;
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
 use serde_json::{Map, Value, json};
@@ -105,6 +106,10 @@ pub(crate) enum Slot<'target> {
     Target(&'target mut UseTarget),
     Hit(&'target mut Hit),
     LastGun(&'target mut LastShotByGun),
+    /// A value a level variable can hold, copied as it is: `undefined`, a
+    /// number or a text (an array, whose identity a sample drops, is not
+    /// loaded).
+    Plain(&'target mut VariableValue),
 }
 
 /// The bits an `undefined` number loads as, a NaN no arithmetic makes:
@@ -183,6 +188,14 @@ pub(crate) fn load_slot(slot: Slot<'_>, value: &Value) -> ReplayResult<()> {
                 _ => LastShotByGun::Number(number(value)?),
             };
         }
+        Slot::Plain(target) => {
+            *target = match value {
+                found if is_undefined(found) => VariableValue::Undefined,
+                found if is_number(found) => VariableValue::Number(number(found)?),
+                Value::String(text) => VariableValue::Text(text.clone()),
+                _ => return Err(format!("expected a plain value, got {value}").into()),
+            };
+        }
     }
     Ok(())
 }
@@ -212,6 +225,12 @@ pub(crate) fn dump_slot(slot: Slot<'_>) -> Value {
         Slot::LastGun(target) => match target {
             LastShotByGun::Number(found) => hex(*found),
             LastShotByGun::Text(found) => json!(*found),
+        },
+        Slot::Plain(target) => match target {
+            VariableValue::Undefined => json!(["undefined"]),
+            VariableValue::Number(found) => hex(*found),
+            VariableValue::Text(found) => json!(found.clone()),
+            VariableValue::Array(found) => json!(["array", found.0]),
         },
     }
 }

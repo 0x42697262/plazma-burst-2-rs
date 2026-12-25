@@ -1,5 +1,5 @@
-//! Actions that hit characters: one through its head, or every character
-//! in a region through its balance.
+//! Actions that hit characters: one through its head, arms, body or
+//! legs, or every character in a region through its balance.
 use crate::hurt::{DEFAULT_HURT_POWER, hurt};
 use crate::trigger::characters::{is_inside, looped, region, standing_point};
 use crate::trigger::target::{Side, parse_integer, parse_number};
@@ -41,19 +41,53 @@ pub(crate) fn shake_in_region(game: &mut Game, action: Action) -> Result<(), Sto
     Ok(())
 }
 
-/// Case 141: character A's head loses B health, `hp_head`, and the
-/// character takes the hit (`Hurt`, with its default strength). A
-/// character that does not exist throws.
+/// The part of a character cases 141 to 144 hit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum HitPart {
+    /// Case 141: `hp_head`.
+    Head,
+    /// Case 142: `hp_arms`.
+    Arms,
+    /// Case 143: `hp_body`.
+    Body,
+    /// Case 144: `hp_legs`.
+    Legs,
+}
+
+/// The first line of the case of `part`: its first target is converted
+/// there, its second the line after, its part written two lines after
+/// and `Hurt` called two lines after that.
+fn hit_line(part: HitPart) -> u32 {
+    match part {
+        HitPart::Head => 2512,
+        HitPart::Arms => 2520,
+        HitPart::Body => 2528,
+        HitPart::Legs => 2536,
+    }
+}
+
+/// Cases 141 to 144: character A's head (`hp_head`), arms (`hp_arms`),
+/// body (`hp_body`) or legs (`hp_legs`) lose `parseFloat(B)` health, and
+/// the character takes the hit (`Hurt`, with its default strength). Both
+/// targets are converted and written back. A character that does not
+/// exist throws.
 ///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2511–2518
-pub(crate) fn hurt_head(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let first = parse_integer(game.level, action, Side::First, 2512)?;
-    let damage = parse_number(game.level, action, Side::Second, 2513)?;
+/// Original: `$pАTIТ`, game/scripts/actions.js:2511–2542
+pub(crate) fn hurt_part(game: &mut Game, action: Action, part: HitPart) -> Result<(), Stop> {
+    let line = hit_line(part);
+    let first = parse_integer(game.level, action, Side::First, line)?;
+    let damage = parse_number(game.level, action, Side::Second, line + 1)?;
     let target = first
         .slot()
         .and_then(|at| game.world.mens.get_mut(at))
-        .ok_or(Stop::Thrown(2515))?;
-    target.hp_head -= damage;
+        .ok_or(Stop::Thrown(line + 3))?;
+    let health = match part {
+        HitPart::Head => &mut target.hp_head,
+        HitPart::Arms => &mut target.hp_arms,
+        HitPart::Body => &mut target.hp_body,
+        HitPart::Legs => &mut target.hp_legs,
+    };
+    *health -= damage;
     hurt(
         game.state,
         game.world,
@@ -62,5 +96,5 @@ pub(crate) fn hurt_head(game: &mut Game, action: Action) -> Result<(), Stop> {
         DEFAULT_HURT_POWER,
         game.clock.0,
     )
-    .ok_or(Stop::Untranslated(2517))
+    .ok_or(Stop::Untranslated(line + 5))
 }

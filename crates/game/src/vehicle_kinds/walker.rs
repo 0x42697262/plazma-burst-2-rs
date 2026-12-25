@@ -5,6 +5,7 @@
 use crate::atom::World;
 use crate::contact::{Event, Events, State, js_max, js_min};
 use crate::frame::FrameLocals;
+use crate::level_variables::VariableValue;
 use crate::physics::dist2_d;
 use crate::script_value::ScriptValue;
 use crate::vehicle_kinds::blast::{explosion_sound, physics_explosion};
@@ -171,16 +172,16 @@ fn aim_gun(state: &mut State, world: &mut World, events: &mut Events, index: f64
         state.yy = driver.ang;
         driver.curwea = gun_index;
         if js_sin(state.yy) > 0.0 {
-            gun_mut(world, gun_index)?.clip.scale_y = 1.0;
+            gun_mut(world, gun_index)?.clip.scale_y = VariableValue::Number(1.0);
         } else {
-            gun_mut(world, gun_index)?.clip.scale_y = -1.0;
+            gun_mut(world, gun_index)?.clip.scale_y = VariableValue::Number(-1.0);
         }
         hold_gun(state, world, gun_index, middle, state.yy, Aim::Along)?;
         if character(world, master)?.dead {
             putout_car(state, world, events, index, SeatCheck::Checked)?;
         }
     } else {
-        gun_mut(world, gun_index)?.clip.scale_y = side;
+        gun_mut(world, gun_index)?.clip.scale_y = VariableValue::Number(side);
         hold_gun(state, world, gun_index, middle, state.xx, Aim::Against)?;
     }
     Some(())

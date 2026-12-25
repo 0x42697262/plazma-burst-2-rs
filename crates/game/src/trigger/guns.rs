@@ -466,7 +466,8 @@ pub(crate) fn set_gun_side(game: &mut Game, action: Action) -> Result<(), Stop> 
         .and_then(|at| game.world.guns.get(at))
         .ok_or(Stop::Thrown(4262))?
         .clip
-        .scale_y;
+        .scale_y
+        .to_number(&game.state.level_variables.arrays);
     let side = if scale > 0.0 {
         FACING_RIGHT
     } else {
@@ -596,4 +597,41 @@ fn model_text_of_variable(
         VariableValue::Text(text) => Some(text),
         VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Array(_) => None,
     })
+}
+
+/// Which scale of a gun's clip cases 470 and 473 set.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum GunScale {
+    /// Case 470: `scaleX`.
+    Across,
+    /// Case 473: `scaleY`.
+    Down,
+}
+
+/// Cases 470 and 473: the clip of gun A takes variable B as it is for
+/// its `scaleX` (470) or `scaleY` (473): a text stays a text, which the
+/// tests of a scale read as a number. A and B are the values the runner
+/// read before the `switch`, A not converted, so a text that is not an
+/// index names no gun and throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:5210–5212
+/// Original: `$pАTIТ`, game/scripts/actions.js:5219–5221
+pub(crate) fn set_gun_scale(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+    scale: GunScale,
+) -> Result<(), Stop> {
+    let line = match scale {
+        GunScale::Across => 5211,
+        GunScale::Down => 5220,
+    };
+    let (first, second) = targets;
+    gun_mut(game, first, line)?;
+    let value = crate::trigger::variables::variable_of(game, second, line)?;
+    let clip = &mut gun_mut(game, first, line)?.clip;
+    match scale {
+        GunScale::Across => clip.scale_x = value,
+        GunScale::Down => clip.scale_y = value,
+    }
+    Ok(())
 }

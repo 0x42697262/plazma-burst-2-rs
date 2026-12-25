@@ -1407,7 +1407,7 @@ fn guns(world: &World, level: &Level) -> Value {
                     ("mouse_enabled", json!(record.mouse_enabled)),
                     ("current_frame", hex(gun.current_frame)),
                     ("alpha", hex(gun.clip.alpha)),
-                    ("scale_y", hex(gun.clip.scale_y)),
+                    ("scale_y", scale_json(&gun.clip.scale_y)),
                     ("rotation", hex(gun.rotation)),
                 ]);
                 if let Value::Object(fields) = &mut object {
@@ -2296,3 +2296,13 @@ const UNASSIGNED_GLOBALS: [&str; 42] = [
     "v",
     "vtr_i2",
 ];
+
+/// A gun clip's scale as the sample records it.
+fn scale_json(scale: &pb2_game::level_variables::VariableValue) -> Value {
+    match scale {
+        pb2_game::level_variables::VariableValue::Number(found) => hex(*found),
+        pb2_game::level_variables::VariableValue::Undefined => json!(["undefined"]),
+        pb2_game::level_variables::VariableValue::Text(found) => json!(found),
+        pb2_game::level_variables::VariableValue::Array(found) => json!(["array", found.0]),
+    }
+}

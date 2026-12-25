@@ -12,6 +12,7 @@ use crate::constraint::{Link, NOT_GIVEN, connect};
 use crate::contact::{Event, Events, State};
 use crate::gun_pickup::set_picken_by;
 use crate::integration::Gun;
+use crate::level_variables::VariableValue;
 use crate::map_load::attributes::Attributes;
 use crate::map_load::events::MapEvent;
 use crate::map_load::first_pass::push_synonym;
@@ -582,8 +583,8 @@ fn take_place(
     gun.position_horizontal = previous.position_horizontal;
     gun.position_vertical = previous.position_vertical;
     gun.rotation = previous.rotation;
-    gun.clip.scale_x = previous.clip.scale_x;
-    gun.clip.scale_y = previous.clip.scale_y;
+    gun.clip.scale_x = previous.clip.scale_x.clone();
+    gun.clip.scale_y = previous.clip.scale_y.clone();
     called.0.push(Event::RemoveGunClip(previous.idd));
     if state.mc == ClipRef::Gun(at) {
         state.mc = ClipRef::FormerGun;
@@ -628,8 +629,8 @@ fn make_clip(
         ..Gun::default()
     };
     gun.clip.alpha = 1.0;
-    gun.clip.scale_x = 1.0;
-    gun.clip.scale_y = 1.0;
+    gun.clip.scale_x = VariableValue::Number(1.0);
+    gun.clip.scale_y = VariableValue::Number(1.0);
     gun.clip.visible = true;
     run_first_frame(class, &mut gun);
     let record = GunRecord {

@@ -180,6 +180,12 @@ pub(crate) fn stretch(game: &mut Game, index: f64, width: f64) -> Result<(), Sto
     run_on_move(game, index, 3547)
 }
 
+/// `mc.scaleY=height`, then its `on_move` (case 268, actions.js:3555–3558).
+pub(crate) fn heighten(game: &mut Game, index: f64, height: f64) -> Result<(), Stop> {
+    decor_mut(game, index, 3555)?.scale_y = height;
+    run_on_move(game, index, 3557)
+}
+
 /// Case 233: decoration A is scaled by `parseFloat(B)` both ways. A is
 /// converted and not written back.
 ///
@@ -316,7 +322,11 @@ pub(crate) fn follow_gun(game: &mut Game, action: Action) -> Result<(), Stop> {
         gun.clip.atom_vertical,
         gun.clip.atom_rotation.ok_or(Stop::Untranslated(3926))?,
     );
-    let sides = (gun.clip.scale_x, gun.clip.scale_y);
+    let arrays = &game.state.level_variables.arrays;
+    let sides = (
+        gun.clip.scale_x.to_number(arrays),
+        gun.clip.scale_y.to_number(arrays),
+    );
     let record = decor_mut(game, index, 3924)?;
     record.position_horizontal = place.0;
     record.position_vertical = place.1;

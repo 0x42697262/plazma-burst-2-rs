@@ -10,6 +10,7 @@ use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::bone::turn_bone;
 use crate::contact::{Event, Events, State};
 use crate::integration::Gun;
+use crate::level_variables::VariableValue;
 use crate::map_load::level::ClipRef;
 use crate::projectile::spawn_held_grenade;
 use crate::script_value::ScriptValue;
@@ -208,7 +209,7 @@ fn remove_taken(state: &State, world: &mut World, events: &mut Events, index: f6
     if !state.mp_mode {
         gun.position_horizontal = AWAY;
         gun.position_vertical = AWAY;
-        gun.clip.scale_y = 0.0;
+        gun.clip.scale_y = VariableValue::Number(0.0);
         events.push(Event::RemoveGunClip(index));
         *gun = Gun {
             is_plain_object: true,

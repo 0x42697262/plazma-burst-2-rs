@@ -168,8 +168,8 @@ fn player_slot<'target>(player: &'target mut Player, key: &str) -> Option<Slot<'
 fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> {
     Some(match key {
         "alpha" => Slot::Number(&mut gun.clip.alpha),
-        "scale_y" => Slot::Number(&mut gun.clip.scale_y),
-        "scale_x" => Slot::Number(&mut gun.clip.scale_x),
+        "scale_y" => Slot::Plain(&mut gun.clip.scale_y),
+        "scale_x" => Slot::Plain(&mut gun.clip.scale_x),
         "$eТAeр" => Slot::Number(&mut gun.clip.atom_horizontal),
         "$IHAOp" => Slot::Number(&mut gun.clip.atom_vertical),
         "$оАH1e" => Slot::MaybeNumber(&mut gun.clip.atom_rotation),

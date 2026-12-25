@@ -20,6 +20,7 @@ use pb2_game::flare::Flare;
 use pb2_game::frame::{FrameInput, FrameLocals};
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::InterpolationSample;
+use pb2_game::level_variables::VariableValue;
 use pb2_game::map_load::character::CharacterRecord;
 use pb2_game::map_load::level::ClipRef;
 use pb2_game::map_load::level::{Level, VehicleRecord};
@@ -136,6 +137,8 @@ enum Slot<'target> {
     Flag(&'target mut bool),
     Text(&'target mut String),
     Target(&'target mut UseTarget),
+    /// A clip's scale, a number here.
+    Scale(&'target mut VariableValue),
 }
 
 fn load_slot(slot: Slot<'_>, value: &Value) -> ReplayResult<()> {
@@ -151,6 +154,7 @@ fn load_slot(slot: Slot<'_>, value: &Value) -> ReplayResult<()> {
                 .clone_into(target);
         }
         Slot::Target(target) => *target = UseTarget::Index(number(value)?),
+        Slot::Scale(target) => *target = VariableValue::Number(number(value)?),
     }
     Ok(())
 }
@@ -164,6 +168,12 @@ fn dump_slot(slot: Slot<'_>) -> Value {
         Slot::Target(target) => match target {
             UseTarget::Index(found) => hex(*found),
             UseTarget::Name(found) => json!(found.clone()),
+        },
+        Slot::Scale(target) => match target {
+            VariableValue::Number(found) => hex(*found),
+            VariableValue::Undefined => json!(["undefined"]),
+            VariableValue::Text(found) => json!(found.clone()),
+            VariableValue::Array(found) => json!(["array", found.0]),
         },
     }
 }
@@ -264,7 +274,7 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
         "stat_averange_min" => Slot::Number(&mut gun.clip.stat_averange_min),
         "stat_averange_substract" => Slot::Number(&mut gun.clip.stat_averange_substract),
         "stat_cursor" => Slot::Number(&mut gun.clip.stat_cursor),
-        "scale_y" => Slot::Number(&mut gun.clip.scale_y),
+        "scale_y" => Slot::Scale(&mut gun.clip.scale_y),
         "alpha" => Slot::Number(&mut gun.clip.alpha),
         "ch_ch1" => Slot::Number(&mut gun.clip.ch_ch1),
         "zpos" => Slot::Number(&mut gun.clip.zpos),

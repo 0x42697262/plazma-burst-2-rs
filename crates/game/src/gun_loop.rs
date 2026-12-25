@@ -14,6 +14,7 @@ use crate::gun_pickup::{
 };
 use crate::gun_script::think_now;
 use crate::integration::Gun;
+use crate::level_variables::VariableValue;
 use crate::line_trace::trace_line;
 use crate::map_load::level::{ClipRef, Level};
 use crate::physics::dist2_d;
@@ -458,7 +459,7 @@ fn follow_holder(
     state.mc2 = Some(Subject::Character(holder_slot));
     let mc2 = world.mens.get(holder_slot)?.clone();
     let mc = gun_mut(world, index)?;
-    mc.clip.scale_y = mc2.side;
+    mc.clip.scale_y = VariableValue::Number(mc2.side);
     if mc.clip.alpha != mc2.alpha {
         mc.clip.alpha = mc2.alpha;
     }

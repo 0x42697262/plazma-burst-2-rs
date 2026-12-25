@@ -131,8 +131,10 @@ pub struct GunClip {
     /// Opacity of the clip, `alpha`: it follows the holder's and fades a
     /// dropped gun out until it is removed (frame2.js:40817–40827).
     pub alpha: f64,
-    /// Vertical scale of the clip, `scaleY`: the holder's side.
-    pub scale_y: f64,
+    /// Vertical scale of the clip, `scaleY`: the holder's side, or what
+    /// a level variable held where case 473 copied it as it is (a text
+    /// stays a text).
+    pub scale_y: crate::level_variables::VariableValue,
     /// The clip is shown, `visible`.
     pub visible: bool,
     /// Ticks the gun lay unheld, `deadtim`.
@@ -197,8 +199,9 @@ pub struct GunClip {
     pub curbullets: f64,
     /// Horizontal scale of the clip, `scaleX`: 1 when it is made
     /// (flash.js:654–712), set to 1 again at frame2.js:16140 and copied
-    /// to the clip that rebuilds the gun (9110).
-    pub scale_x: f64,
+    /// to the clip that rebuilds the gun (9110), or what a level variable
+    /// held where case 470 copied it as it is.
+    pub scale_x: crate::level_variables::VariableValue,
 }
 
 /// Pusher regions by pusher index.

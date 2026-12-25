@@ -12,6 +12,7 @@
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Player, State};
 use pb2_game::integration::Gun;
+use pb2_game::level_variables::VariableValue;
 use pb2_game::map_load::LoadError;
 use pb2_game::map_load::events::MapEvent;
 use pb2_game::map_load::gun::{GunRecord, rebuild_gun_by_class};
@@ -48,8 +49,8 @@ fn scene() -> (State, World, Level) {
     };
     pistol.clip.upg = 2.0;
     pistol.clip.ch_ch1 = 0.0;
-    pistol.clip.scale_x = 1.0;
-    pistol.clip.scale_y = -1.0;
+    pistol.clip.scale_x = VariableValue::Number(1.0);
+    pistol.clip.scale_y = VariableValue::Number(-1.0);
     pistol.clip.owner_slot = -1.0;
     world.guns = vec![pistol];
     world.atoms.arad = vec![5.0, 4.0];
@@ -112,7 +113,10 @@ fn a_rifle_takes_the_place_of_a_pistol() {
         (100.0, 50.0)
     );
     assert_eq!(rifle.rotation, 30.0);
-    assert_eq!((rifle.clip.scale_x, rifle.clip.scale_y), (1.0, -1.0));
+    assert_eq!(
+        (&rifle.clip.scale_x, &rifle.clip.scale_y),
+        (&VariableValue::Number(1.0), &VariableValue::Number(-1.0))
+    );
     assert_eq!(rifle.clip.upg, 2.0);
     assert_eq!(rifle.command, 1.0);
     assert_eq!(rifle.speed_multiplier, 1.5);

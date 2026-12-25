@@ -1,0 +1,16 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="-800" y="-500" w="40" h="500" m="1" />
+<box x="760" y="-500" w="40" h="500" m="1" />
+<player uid="#player*1" x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<enemy uid="#player*2" x="300" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="-1" incar="-1" char="5" ondeath="-1" />
+<gun uid="#gun*1" x="300" y="-80" model="gun_pistol" command="-1" upg="0" />
+<gun uid="#gun*2" x="-300" y="-10" model="gun_rifle" command="-1" upg="0" />
+<decor uid="#decor*1" model="hakase" x="100" y="-200" />
+<decor uid="#decor*2" model="stone" x="-100" y="-200" />
+<trigger uid="#trigger*1" x="0" y="-220" enabled="true" maxcalls="-1" actions_1_type="101" actions_1_targetA="v_t" actions_1_targetB="0" actions_2_type="102" actions_2_targetA="v_t" actions_2_targetB="1" actions_3_type="123" actions_3_targetA="v_t" actions_3_targetB="2" actions_4_type="99" actions_4_targetA="#trigger*2" actions_4_targetB="-1" actions_5_type="123" actions_5_targetA="v_t" actions_5_targetB="3" actions_6_type="99" actions_6_targetA="#trigger*3" actions_6_targetB="-1" actions_7_type="123" actions_7_targetA="v_t" actions_7_targetB="4" actions_8_type="99" actions_8_targetA="#trigger*4" actions_8_targetB="-1" actions_9_type="123" actions_9_targetA="v_t" actions_9_targetB="5" actions_10_type="99" actions_10_targetA="#trigger*5" actions_10_targetB="-1" actions_11_type="123" actions_11_targetA="v_t" actions_11_targetB="6" actions_12_type="99" actions_12_targetA="#trigger*6" actions_12_targetB="-1" />
+<trigger uid="#trigger*2" x="0" y="-240" enabled="true" maxcalls="-1" actions_1_type="268" actions_1_targetA="#decor*1" actions_1_targetB="2.5" actions_2_type="268" actions_2_targetA="#decor*2" actions_2_targetB="abc" actions_3_type="100" actions_3_targetA="v_s" actions_3_targetB="1.5" actions_4_type="470" actions_4_targetA="#gun*2" actions_4_targetB="v_s" actions_5_type="100" actions_5_targetA="v_d" actions_5_targetB="-1" actions_6_type="473" actions_6_targetA="#gun*1" actions_6_targetB="v_d" actions_7_type="473" actions_7_targetA="#gun*2" actions_7_targetB="v_s" />
+<trigger uid="#trigger*3" x="0" y="-260" enabled="true" maxcalls="-1" actions_1_type="142" actions_1_targetA="#player*2" actions_1_targetB="10" actions_2_type="143" actions_2_targetA="#player*2" actions_2_targetB="20.5" actions_3_type="144" actions_3_targetA="#player*2" actions_3_targetB="abc" actions_4_type="142" actions_4_targetA="#player*1" actions_4_targetB="5" />
+<trigger uid="#trigger*4" x="0" y="-280" enabled="true" maxcalls="-1" actions_1_type="268" actions_1_targetA="9" actions_1_targetB="2" actions_2_type="100" actions_2_targetA="v_after" actions_2_targetB="1" />
+<trigger uid="#trigger*5" x="0" y="-300" enabled="true" maxcalls="-1" actions_1_type="470" actions_1_targetA="9" actions_1_targetB="v_s" actions_2_type="100" actions_2_targetA="v_after" actions_2_targetB="2" />
+<trigger uid="#trigger*6" x="0" y="-320" enabled="true" maxcalls="-1" actions_1_type="144" actions_1_targetA="9" actions_1_targetB="5" actions_2_type="100" actions_2_targetA="v_after" actions_2_targetB="3" />
+<timer uid="#timer*1" x="0" y="-180" enabled="true" maxcalls="6" target="#trigger*1" delay="0" />

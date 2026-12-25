@@ -82,6 +82,7 @@ export const maps = [
   "nan_bullets",
   "rebuild",
   "gun_lengths",
+  "parts",
 ];
 
 /**

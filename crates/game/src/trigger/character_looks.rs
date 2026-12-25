@@ -287,6 +287,18 @@ pub(crate) fn set_decor_width(game: &mut Game, action: Action) -> Result<(), Sto
     crate::trigger::decor_looks::stretch(game, index, width)
 }
 
+/// Case 268: decoration A is stretched to `parseFloat(B)` down, then its
+/// `on_move` runs. A is converted and not written back.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3551–3560
+pub(crate) fn set_decor_height(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, 3553)?
+        .parse_integer()
+        .to_number();
+    let height = read(game.level, action, Side::Second, 3555)?.parse_float();
+    crate::trigger::decor_looks::heighten(game, index, height)
+}
+
 /// Case 523: the character variable A names, floored (`$НpНoс`), bleeds
 /// the color B: `String(B)` with every `#` made `0x` (`split`, `join`),
 /// read by `$eАеА0`'s decimal `parseInt`, each byte giving a channel

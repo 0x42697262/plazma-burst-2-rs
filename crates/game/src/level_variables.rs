@@ -40,10 +40,11 @@ use alloc::vec::Vec;
 
 /// A value a trigger action stores in a level variable: `undefined`, a
 /// number, a text or an array (game/scripts/actions.js).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub enum VariableValue {
     /// `undefined`: what a variable that does not exist, or a target that
-    /// is a hole, gives.
+    /// is a hole, gives; and a property not yet set.
+    #[default]
     Undefined,
     /// A number, written as `String(number)` gives it.
     Number(f64),
