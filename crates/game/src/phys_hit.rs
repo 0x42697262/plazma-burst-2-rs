@@ -28,7 +28,7 @@ pub struct Obstacle {
     pub surface_horizontal: f64,
     /// Vertical speed of the surface; zero for world boxes.
     pub surface_vertical: f64,
-    /// Point the atom is held at, from frame2.js:25621. Not read here.
+    /// Point the atom is held at. Not read here.
     pub anchor: Option<(f64, f64)>,
     /// Horizontal start of the swept segment.
     pub previous_horizontal: f64,
@@ -66,9 +66,6 @@ fn is_zero(flag: Option<&Option<f64>>) -> bool {
 /// Returns `None` where the original
 /// would throw on a missing object, or where geometry or random draws are
 /// missing.
-///
-/// Original: `$pllсTc`, game/scripts/frame2.js:24281–24928
-/// Flash: `PhysHit`, `flash/pb2_re34_fla/MainTimeline.as:22448`
 #[expect(
     clippy::collapsible_if,
     clippy::collapsible_else_if,

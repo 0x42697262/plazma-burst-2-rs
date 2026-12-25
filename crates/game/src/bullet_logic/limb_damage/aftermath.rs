@@ -11,73 +11,48 @@ use crate::heal::heal_gun_applied;
 use crate::hurt::{DEFAULT_HURT_POWER, hurt};
 use crate::line_trace::trace_line;
 
-/// The match state while the match runs, `$ММ.$ОeрoT`.
-///
-/// Original: `$ММ.$ОeрoT`, game/scripts/libs/flash.js:41–41
+/// The match state while the match runs,
+/// `multiplayer.match_playing`.
 const MATCH_RUNNING: f64 = 0.0;
 
 /// The frame of a projectile that leaves damage over time.
-///
-/// Original: literal in `$eМcМlТ`, game/scripts/frame2.js:32798–32798
 const DAMAGE_OVER_TIME_FRAME: f64 = 48.0;
 
 /// Share of the power the damage over time does.
-///
-/// Original: literal in `$eМcМlТ`, game/scripts/frame2.js:32805–32805
 const DAMAGE_OVER_TIME_SHARE: f64 = 0.5;
 
 /// Ticks the damage over time lasts.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32805, 32807
 const DAMAGE_OVER_TIME_DURATION: f64 = 110.0;
 
 /// Horizontal and vertical reach within which allies notice the victim
 /// go down.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32826–32829
 const ALLY_REACH: (f64, f64) = (500.0, 300.0);
 
 /// Height above the feet at which allies look at the victim.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32830–32830
 const EYE_HEIGHT: f64 = 50.0;
 
 /// An ally's contact clock is at most the victim's plus this.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32840–32842
 const CONTACT_LEAD: f64 = 10.0;
 
 /// The ally aims back along the projectile's speed times this.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32846–32847
 const AIM_BACK: f64 = 6.0;
 
 /// The ally's aim, horizontal: offset and random spread.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32846–32846
 const AIM_HORIZONTAL: (f64, f64) = (100.0, 200.0);
 
 /// The ally's aim, vertical: offset and random spread.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32847–32847
 const AIM_VERTICAL: (f64, f64) = (50.0, 100.0);
 
 /// Badge for killing a dying enemy with swords.
-///
-/// Original: literal in `$eМcМlТ`, game/scripts/frame2.js:32866–32866
 const SWORD_KILL_BADGE: f64 = 7.0;
 
 /// Badge for a headshot that kills an enemy.
-///
-/// Original: literal in `$eМcМlТ`, game/scripts/frame2.js:32871–32871
 const HEADSHOT_KILL_BADGE: f64 = 2.0;
 
 /// The end of a hit: returns the projectile's power left, 0 after the
 /// heal gun. `clock` is `getTimer()`: the hurt and the heal gun each get
 /// one call. `None` where the original throws on a missing character, a
 /// draw is missing, or a callee returns `None`.
-///
-/// Original: block in `$eМcМlТ`, game/scripts/frame2.js:32778–32886
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -181,8 +156,7 @@ pub(crate) fn after_hit(
 
 /// The loop over every character (the global `i5`) that alerts the
 /// victim's living allies near it who see it and hunt nobody, and points
-/// them at its last shooter: frame2.js:32818–32857 of [`after_hit`]'s
-/// block.
+/// them at its last shooter: `after_hit` of [`after_hit`]'s block.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -257,7 +231,7 @@ fn alert_allies(
 
 /// One ally who sees the victim: alerted if it lost contact, and pointed
 /// near where the projectile came from if its contact clock is behind
-/// the victim's: frame2.js:32836–32852 of [`after_hit`]'s block.
+/// the victim's: `after_hit` of [`after_hit`]'s block.
 fn alert_ally(
     state: &mut State,
     world: &mut World,

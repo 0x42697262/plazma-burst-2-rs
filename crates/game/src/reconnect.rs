@@ -1,5 +1,4 @@
-//! `re_connect` (`$loсАТ`, frame2.js:7191–7209): an existing constraint
-//! joins two other atoms.
+//! `re_connect`: an existing constraint joins two other atoms.
 use crate::atom::{World, slot};
 use crate::barrel::number_at;
 use crate::constraint::NOT_GIVEN;
@@ -8,19 +7,15 @@ use crate::projectile::put;
 use crate::script_value::{ScriptValue, write};
 
 /// Stiffness of a constraint given without one.
-///
-/// Original: literal in `$loсАТ`, game/scripts/frame2.js:7202–7202
 const FULL_STIFFNESS: f64 = 1.0;
 
 /// `re_connect(undefined, undefined, undefined, kind, length, stiffness)`,
-/// which case 306 calls for the plain object a thrown grenade leaves
-/// (actions.js:3973): every array of the constraints gets the property
-/// `"undefined"` ([`crate::constraint::ChainAtUndefined`]), the atoms
-/// `undefined`, a rest length of [`NOT_GIVEN`] the distance of atoms
-/// `undefined` (NaN), and the rest as [`re_connect`] writes them. Nothing
-/// can stop between the writes, so they are made at once.
-///
-/// Original: `$loсАТ`, game/scripts/frame2.js:7191–7209
+/// which case 306 calls for the plain object a thrown grenade leaves:
+/// every array of the constraints gets the property `"undefined"`
+/// ([`crate::constraint::ChainAtUndefined`]), the atoms `undefined`, a
+/// rest length of [`NOT_GIVEN`] the distance of atoms `undefined` (NaN),
+/// and the rest as [`re_connect`] writes them. Nothing can stop between
+/// the writes, so they are made at once.
 pub fn re_connect_undefined(world: &mut World, kind: f64, length: f64, stiffness: f64) {
     let rest = if length == NOT_GIVEN {
         let at_undefined = crate::script_value::UNDEFINED_NUMBER;
@@ -47,9 +42,6 @@ pub fn re_connect_undefined(world: &mut World, kind: f64, length: f64, stiffness
 /// length `length` (or [`NOT_GIVEN`] for their distance) and stiffness
 /// `stiffness` (or [`NOT_GIVEN`] for 1), and wake it. `None` where the
 /// constraint index names no array element.
-///
-/// Original: `$loсАТ`, game/scripts/frame2.js:7191–7209
-/// Flash: `ReConnect`, `flash/pb2_re34_fla/MainTimeline.as:9692`
 pub fn re_connect(
     world: &mut World,
     chain: f64,

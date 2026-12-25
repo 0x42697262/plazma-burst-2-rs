@@ -1,8 +1,7 @@
-//! The level's variables `level_variables` (`$ррAН`, frame2.js:14880):
-//! a plain object the map loader empties (frame2.js:10572) and the
-//! trigger actions fill (game/scripts/actions.js). `set_hint` puts a text
-//! through `replace_with_variables`, which writes each variable's value
-//! in place of its name.
+//! The level's variables `level_variables`: a plain object the map loader
+//! empties and the trigger actions fill. `set_hint` puts a text through
+//! `replace_with_variables`, which writes each variable's value in place
+//! of its name.
 //!
 //! # NaN bits
 //! A script cannot tell NaNs apart, but the samples read every number's
@@ -39,7 +38,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 /// A value a trigger action stores in a level variable: `undefined`, a
-/// number, a text or an array (game/scripts/actions.js).
+/// number, a text or an array.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub enum VariableValue {
     /// `undefined`: what a variable that does not exist, or a target that
@@ -223,14 +222,14 @@ pub fn read_variable(variables: &LevelVariables, name: &str) -> Option<VariableV
 const CANONICAL_NAN: u64 = 0x7FF8_0000_0000_0000;
 
 /// `level_variables[name]=value` by the keyed store at `site`, the line of
-/// game/scripts/actions.js that stores: an own property keeps its place
-/// in the order of properties, a new one comes last; `__proto__` is left
-/// alone. A NaN keeps its bits unless V8's runtime stores it into a field
-/// it keeps as a double ([`Field::store`]): where the property is new,
-/// where the field was written once or must change its representation,
-/// or where the site's cache misses ([`StoreCaches::look_up`]). An array
-/// index names an element, which V8 keeps as any value, and a dictionary
-/// keeps any value too.
+/// the original that stores: an own property keeps its place in the order
+/// of properties, a new one comes last; `__proto__` is left alone. A NaN
+/// keeps its bits unless V8's runtime stores it into a field it keeps as a
+/// double ([`Field::store`]): where the property is new, where the field
+/// was written once or must change its representation, or where the site's
+/// cache misses ([`StoreCaches::look_up`]). An array index names an
+/// element, which V8 keeps as any value, and a dictionary keeps any value
+/// too.
 pub fn write_variable(state: &mut State, site: u32, name: String, value: VariableValue) {
     if name == PROTOTYPE_NAME {
         return;
@@ -320,8 +319,8 @@ enum SiteCache {
 }
 
 /// The caches of the trigger runner's keyed stores into the variables,
-/// by line of game/scripts/actions.js, and the maps the variables object
-/// went through. Not an original global: V8 keeps them in the runner's
+/// by line of the original, and the maps the variables object went
+/// through. Not an original global: V8 keeps them in the runner's
 /// feedback vector for the whole page, so a level start does not empty
 /// them. A store whose site's cache does not hold the object's map and
 /// the name runs in the runtime (tools/oracle/nan-stores.ts, `sites`:
@@ -552,9 +551,9 @@ impl Field {
     }
 }
 
-/// The level's variables `$ррAН` and how V8 keeps them: an object made by
-/// `{}` at each level start (frame2.js:10572), with fast properties until
-/// a keyed store adds its 20th.
+/// The level's variables `level_variables` and how V8 keeps them: an
+/// object made by `{}` at each level start, with fast properties until a
+/// keyed store adds its 20th.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct LevelVariables {
     /// The own properties, in the order they were added.
@@ -568,7 +567,7 @@ pub struct LevelVariables {
     /// The arrays the variables hold or held, by [`ArrayId`]: an array
     /// stays here while the level runs, as no variable's array can be
     /// told from a freed one, and goes with the object at the next level
-    /// start (frame2.js:10572).
+    /// start.
     pub arrays: Vec<ScriptArray>,
 }
 
@@ -695,19 +694,15 @@ fn split_join(text: &str, separator: &str, replacement: &str) -> String {
     String::from_utf16_lossy(&joined)
 }
 
-/// Replace the name of every level variable in `text` with its value,
-/// the longer names first. The parameter is always a text here, so the
-/// original's `if(typeof str!=="string") str+=""` (frame2.js:43648–43649)
-/// never applies.
-///
-/// Original: `$рITАM`, game/scripts/frame2.js:43646–43687
-/// Flash: `ReplaceWithVariables`
+/// Replace the name of every level variable in `text` with its value, the
+/// longer names first. The parameter is always a text here, so the
+/// original's `if(typeof str!=="string") str+=""` never applies.
 ///
 /// # Quirk
 /// A found name is pushed once before the loop that inserts it before the
-/// first shorter name (43656 and 43660–43673), so every found name is
-/// listed twice; the second replacement finds nothing left to replace
-/// unless a value holds the name.
+/// first shorter name, so every found name is listed twice; the second
+/// replacement finds nothing left to replace unless a value holds the
+/// name.
 #[must_use]
 pub fn replace_with_variables(variables: &LevelVariables, text: &str) -> String {
     let mut text = String::from(text);
@@ -746,9 +741,6 @@ pub fn replace_with_variables(variables: &LevelVariables, text: &str) -> String 
 
 /// Show `text` as the next hint: `current_hint` takes it with the level
 /// variables written in.
-///
-/// Original: `$TНoIА`, game/scripts/frame2.js:43641–43644
-/// Flash: `SetHint`
 pub fn set_hint(state: &mut State, text: &str) {
     state.hint.current_hint = replace_with_variables(&state.level_variables, text);
 }

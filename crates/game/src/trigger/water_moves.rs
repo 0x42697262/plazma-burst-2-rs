@@ -26,8 +26,6 @@ fn store(list: &mut Vec<f64>, at: usize, value: f64, line: u32) -> Result<(), St
 /// `way` were written. A water that is no array index (NaN or below 0)
 /// names a property of `wax` that is no element, which is not kept: it
 /// stops.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4649–4656
 pub(crate) fn move_to_region(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),

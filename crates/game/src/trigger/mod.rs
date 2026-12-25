@@ -1,6 +1,6 @@
-//! The trigger runner `exec_trigger` of game/scripts/actions.js: a stack
-//! of `[trigger, action position]` pairs, run from the top, one action
-//! per step. An action that calls another trigger pushes it with the
+//! The trigger runner `exec_trigger` of the original: a stack of
+//! `[trigger, action position]` pairs, run from the top, one action per
+//! step. An action that calls another trigger pushes it with the
 //! runner's inner `exec_trigger`, so the called trigger runs to its end
 //! before the caller's next action. Each action is one case of a
 //! `switch` on its type; [`run_action`] is that `switch`, and its arms
@@ -10,12 +10,10 @@
 //! in [`crate::region::Trigger`] (`World::triggers`), its actions in
 //! [`crate::map_load::level::TriggerRecord`] (`Level::triggers`).
 //!
-//! The module's other declarations: `$АТII1`, the time each action type
-//! took (actions.js:3–4), [`ActionTimes`]; `$pOMol`, the depth the error message names, never changed from 0
-//! (actions.js:6); `$НOoАO`, the unknown types already traced
-//! (actions.js:7), [`crate::contact::State::unknown_trigger_actions`];
-//! `$oepМ1` (actions.js:9), [`crate::map_load::level::Level::trigger_pair`];
-//! `$НpНoс`, `$о1cрI` and `Number` (actions.js:12–23), the `Math.floor`,
+//! The module's other declarations: `action_times`, the time each action type took, [`ActionTimes`];
+//! `error_depth`, the depth the error message names, never changed from 0; `unknown_trigger_actions`, the
+//! unknown types already traced, [`crate::contact::State::unknown_trigger_actions`]; `character_text`,
+//! [`crate::map_load::level::Level::trigger_pair`]; `to_int`, `to_number` and `Number`, the `Math.floor`,
 //! `Math.max(0,Math.floor(v))` and `parseFloat` the later cases use.
 use crate::atom::World;
 use crate::contact::{Event, Events, State};
@@ -83,10 +81,10 @@ pub struct Game<'call> {
 /// The game's clock, `getTimer()`, in milliseconds.
 pub struct Clock<'call>(pub &'call dyn Fn() -> f64);
 
-/// `$АТII1`, the milliseconds each action type took, summed by type: the
-/// array the runner adds to after each action whose `performance.now()`
-/// moved (actions.js:6462–6468), holes `undefined`. `null` where it is
-/// declared (actions.js:3), an empty array from the next line on (4).
+/// `action_times`, the milliseconds each action type took, summed by
+/// type: the array the runner adds to after each action whose
+/// `performance.now()` moved, holes `undefined`. `null` where it is
+/// declared, an empty array from the next line on (4).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ActionTimes(pub Option<Vec<crate::script_value::ScriptValue>>);
 
@@ -112,7 +110,8 @@ pub(crate) fn shared_clock<Output>(
     body(&|| (shared.borrow_mut())())
 }
 
-/// The action being run: `triggers[a]` and its position `$рМHо`.
+/// The action being run: `triggers[a]` and its position
+/// `action_index`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Action {
     /// The trigger's slot.
@@ -124,36 +123,28 @@ pub(crate) struct Action {
 /// Where an action ends before its last statement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Stop {
-    /// The original throws at this line of actions.js, and the runner's
-    /// `catch` takes it.
+    /// The original throws at this line of the trigger runner, and the
+    /// runner's `catch` takes it.
     Thrown(u32),
-    /// The translation ends at this line of actions.js: the case, or a
-    /// callee that returned `None` there, is not translated or throws
-    /// where no `catch` of the runner can be followed.
+    /// The translation ends at this line of the trigger runner: the case, or
+    /// a callee that returned `None` there, is not translated or
+    /// throws where no `catch` of the runner can be followed.
     Untranslated(u32),
 }
 
 /// The deepest the stack grows before an action throws.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:83–83
 const STACK_LIMIT: usize = 2048;
 
 /// `maxcalls` of a trigger that runs any number of times.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:112–112
 const UNLIMITED_CALLS: f64 = -1.0;
 
 /// The local `a` before the loop reads the stack.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:71–71
 const START_TRIGGER: f64 = -48.0;
 
-/// The local `$рМHо` before the loop reads the stack.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:72–72
+/// The local `action_index` before the loop reads the stack.
 const START_POSITION: f64 = -55.0;
 
-/// One element of the stack `$оoTсO`: `[trigger, position]`.
+/// One element of the stack `stack`: `[trigger, position]`.
 #[derive(Debug, Clone, PartialEq)]
 struct Entry {
     /// `ptr[0]`.
@@ -162,22 +153,20 @@ struct Entry {
     position: f64,
 }
 
-/// The stack and the runner's locals `a` and `$рМHо`.
+/// The stack and the runner's locals `a` and `action_index`.
 #[derive(Debug)]
 pub(crate) struct Runner {
-    /// `$оoTсO`.
+    /// `stack`.
     stack: Vec<Entry>,
     /// `a`.
     trigger: UseTarget,
-    /// `$рМHо`.
+    /// `action_index`.
     position: f64,
 }
 
 impl Runner {
     /// The runner's inner `exec_trigger`, which actions call: push
     /// `[target, 0]`.
-    ///
-    /// Original: `$pАTIТ`, game/scripts/actions.js:74–77
     pub(crate) fn push(&mut self, target: UseTarget) {
         self.stack.push(Entry {
             trigger: target,
@@ -194,17 +183,13 @@ impl Runner {
 /// ([`crate::thrown`]), such as a character's line at a NaN place, is
 /// caught as the original catches it.
 ///
-/// The second parameter, `$e1o1А`, is read by nothing and not kept.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:47–78 and 6494–6504
-/// Flash: `EXEC_TRIGGER`, `flash/pb2_re34_fla/MainTimeline.as:31494`
+/// The second parameter, `unused_parameter`, is read by nothing and
+/// not kept.
 ///
 /// # Incomplete
-/// Translated: the runner (actions.js:47–138, 6450–6504) and the cases
-/// [`run_action`] lists. The other cases stop with
-/// [`TriggerEvent::Stopped`] at their first line: actions.js:244–384,
-/// 406–498, 573–653, 697–714, 1293–1316, 1354–1387,
-/// 1401–2267 and 2272–6449.
+/// Translated: the runner and the cases [`run_action`] lists. The
+/// other cases stop with [`TriggerEvent::Stopped`] at their first
+/// line: `complete_level`.
 pub fn exec_trigger(game: &mut Game, target: &UseTarget) -> Option<bool> {
     let is_gaming =
         FrameLabel::from_frame(game.state.main_timeline_frame) == Some(FrameLabel::Gaming);
@@ -238,8 +223,8 @@ pub fn exec_trigger(game: &mut Game, target: &UseTarget) -> Option<bool> {
     Some(true)
 }
 
-/// `$АТII1 ? performance.now() : 0` (actions.js:133, 6464). A read the
-/// caller supplied no value for stops at `line`.
+/// `action_times ? performance.now() : 0`. A read the caller supplied
+/// no value for stops at `line`.
 fn profile_clock(state: &mut State, line: u32) -> Result<f64, Stop> {
     if state.action_times.0.is_some() {
         state.performance_now().ok_or(Stop::Untranslated(line))
@@ -248,8 +233,8 @@ fn profile_clock(state: &mut State, line: u32) -> Result<f64, Stop> {
     }
 }
 
-/// `$АТII1[type]=($АТII1[type]||0)+took` (actions.js:6467). A type that
-/// is not an array index names a property of the array, which is not
+/// `action_times[type]=(action_times[type]||0)+took`. A type that is
+/// not an array index names a property of the array, which is not
 /// modeled, and stops there.
 fn add_action_time(times: &mut ActionTimes, kind: f64, took: f64) -> Result<(), Stop> {
     let Some(list) = times.0.as_mut() else {
@@ -292,8 +277,6 @@ fn action_kind(level: &Level, runner: &Runner) -> Option<f64> {
 /// error with the trigger's `uid` and the action's number, then drop the
 /// top of the stack. `None` where `triggers[a]` does not exist, so that
 /// reading its `uid` throws out of the runner.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:6486–6493
 fn catch(game: &mut Game, runner: &mut Runner, line: u32) -> Option<()> {
     crate::thrown::catch(game.state);
     let at = runner.trigger.slot()?;
@@ -314,8 +297,6 @@ fn catch(game: &mut Game, runner: &mut Runner, line: u32) -> Option<()> {
 
 /// One pass of the loop's `try`: the top of the stack runs its next
 /// action, or ends.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:79–138 and 6450–6485
 fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
     if runner.stack.len() > STACK_LIMIT {
         return Err(Stop::Thrown(86));
@@ -453,11 +434,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// settings' module); 286 (the level end's module); 312 (the characters'
 /// module); 157 and 158 (the variables' module); 8, 17, the conversions alone.
 ///
-/// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
-/// two targets as they were before the `switch` (actions.js:126–127),
-/// which the later cases read.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:137–138 and 6450–6456
+/// `targets` are the runner's `let` locals `target_a` and `target_b`,
+/// the two targets as they were before the `switch`, which the later
+/// cases read.
 fn run_action(
     game: &mut Game,
     runner: &mut Runner,
@@ -870,8 +849,6 @@ fn case_number(kind: f64) -> Option<u32> {
 }
 
 /// The highest case label of the `switch`.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:6389–6389
 const LAST_CASE: u32 = 559;
 
 /// A case not translated stops at its first line; a label no case has
@@ -885,8 +862,6 @@ fn untranslated(game: &mut Game, case: u32, kind: f64) -> Result<(), Stop> {
 }
 
 /// The `default`: trace the type the first time it is seen.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:6450–6456
 fn unknown(game: &mut Game, kind: f64) {
     let is_known = game
         .state
@@ -900,14 +875,12 @@ fn unknown(game: &mut Game, kind: f64) {
     }
 }
 
-/// `$lcAОТ`: whether triggers may set a character's health; not in a
-/// match whose details force the players' health.
+/// `may_set_health`: whether triggers may set a character's health;
+/// not in a match whose details force the players' health.
 ///
 /// # Errors
 /// [`Stop::Untranslated`] at `line` in a match with details, whose
 /// `force_player_health` the state does not hold.
-///
-/// Original: `$lcAОТ`, game/scripts/actions.js:37–45
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn may_set_health(state: &State, line: u32) -> Result<bool, Stop> {
     if state.mp_mode {

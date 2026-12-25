@@ -11,44 +11,28 @@ use crate::physics::math_abs;
 use crate::projectile::{projectile, projectile_mut};
 
 /// Number of parts the loop tests, the bound of `i4`.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29626, 29669
 const PART_COUNT: f64 = 7.0;
 
 /// Part number of `b_c` (car) or `b_p1` (walker).
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29632, 29675
 const FIRST_BODY_PART: f64 = 2.0;
 
 /// Part number of `b_c2` (car) or `b_p2` (walker).
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29634, 29677
 const SECOND_BODY_PART: f64 = 3.0;
 
 /// Part number of `b_c3` (car) or `b_p3` (walker).
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29636, 29679
 const THIRD_BODY_PART: f64 = 4.0;
 
 /// Part number of `b_w1b`.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29638, 29681
 const FIRST_WHEEL_SECOND_PART: f64 = 5.0;
 
 /// Part number of `b_w2b`.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29640, 29683
 const SECOND_WHEEL_SECOND_PART: f64 = 6.0;
 
 /// Share of a part's radius its box reaches.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29643–29689
 const REACH_SHARE: f64 = 0.8;
 
 /// Weight of the part's speed against the projectile's push, and the
 /// divisor's base the projectile's power adds to.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29650–29694
 const PUSH_WEIGHTS: (f64, f64) = (40.0, 39.0);
 
 /// Which vehicle the parts belong to: the three body parts differ.
@@ -64,10 +48,6 @@ pub(crate) enum Frame {
 /// `i2` takes the part's atom, `b_w1` only when `i4` equals `mp_myid`
 /// (the original compares with `mp_myid`, not 0), else it keeps its
 /// value. `None` where the original throws.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29625–29646
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29667–29689
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29709–29709
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -153,9 +133,6 @@ pub(crate) fn hit_parts(
 
 /// The part's atom takes the push, wakes up, the vehicle loses health,
 /// the projectile hides and sparks fly.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29647–29666
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29690–29708
 fn hit_part(
     state: &mut State,
     world: &mut World,
@@ -186,9 +163,8 @@ fn hit_part(
 }
 
 /// `effect` kind 1 with the projectile's power, then three metal sparks
-/// against its direction, at its position (frame2.js:29660–29664,
-/// 29702–29706, 29821–29825). `None` where an effect fails or the
-/// projectile is missing.
+/// against its direction, at its position. `None` where an effect fails
+/// or the projectile is missing.
 pub(crate) fn spray_sparks(
     state: &mut State,
     world: &mut World,

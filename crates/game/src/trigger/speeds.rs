@@ -1,8 +1,7 @@
 //! Actions that read a character's speed into a variable or set it, with
-//! the speeds of the atoms it owns, from a variable (cases 425 to 432,
-//! 434 and 435). A and B are the values the runner read before the `switch`
-//! (`$ОIo1o`, `$сp0pН`); `$НpНoс` is `Math.floor` and `Number` is
-//! `parseFloat` (actions.js:12–23).
+//! the speeds of the atoms it owns, from a variable (cases 425 to 432, 434
+//! and 435). A and B are the values the runner read before the `switch`;
+//! `to_int` is `Math.floor` and `Number` is `parseFloat`.
 use crate::contact::Player;
 use crate::level_variables::{VariableValue, write_variable};
 use crate::script_value::ScriptValue;
@@ -21,8 +20,6 @@ pub(crate) enum Axis {
 }
 
 /// The exponent of `Math.pow(v,2)`.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:4928–4928
 const SQUARE: f64 = 2.0;
 
 /// `mens[index]`; `undefined` there throws at `line`.
@@ -51,7 +48,7 @@ fn speed_of(character: &Player, axis: Axis) -> f64 {
     }
 }
 
-/// `$НpНoс(level_variables[v])`: the variable a target names, floored.
+/// `to_int(level_variables[v])`: the variable a target names, floored.
 fn floored_variable(game: &Game, target: &TargetValue, line: u32) -> Result<f64, Stop> {
     let arrays = &game.state.level_variables.arrays;
     let value = variable_of(game, target, line)?;
@@ -66,9 +63,7 @@ fn parsed_variable(game: &Game, target: &TargetValue, line: u32) -> Result<f64, 
 }
 
 /// Cases 425 and 426: variable A takes `tox` (425) or `toy` (426) of
-/// character `$НpНoс(B)`; a character that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4882–4887
+/// character `to_int(B)`; a character that does not exist throws.
 pub(crate) fn read_speed(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -89,8 +84,6 @@ pub(crate) fn read_speed(
 /// Cases 427 and 428: variable A takes `tox` (427) or `toy` (428) of
 /// the character variable B names, floored; a character that does not
 /// exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4888–4893
 pub(crate) fn read_speed_by_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -121,8 +114,6 @@ struct SetLines {
 }
 
 /// The lines of cases 429, 430, 431 and 432.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4894–4923
 const SET_LINES: [SetLines; 4] = [
     SetLines {
         test: 4897,
@@ -150,9 +141,9 @@ const SET_LINES: [SetLines; 4] = [
 /// variable A names (431, 432).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Owner {
-    /// `$НpНoс(A)`.
+    /// `to_int(A)`.
     Target,
-    /// `$НpНoс(level_variables[A])`.
+    /// `to_int(level_variables[A])`.
     Variable,
 }
 
@@ -164,8 +155,6 @@ pub(crate) enum Owner {
 /// their own ([`crate::double_elements::ElementStoreSites`]). The owner is
 /// read anew at each test and the value at each store; a character that
 /// does not exist throws after the loop.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4894–4923
 #[expect(
     clippy::float_cmp,
     reason = "The original compares loosely, both numbers"
@@ -220,11 +209,9 @@ pub(crate) fn set_speed(
 }
 
 /// Cases 434 and 435: variable A takes the speed of character
-/// `$НpНoс(B)` (434) or of the character variable B names (435),
+/// `to_int(B)` (434) or of the character variable B names (435),
 /// `Math.sqrt(Math.pow(tox,2)+Math.pow(toy,2))`; a character that does
 /// not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4927–4932
 pub(crate) fn read_speed_length(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),

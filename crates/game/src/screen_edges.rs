@@ -1,71 +1,48 @@
 //! The red screen edges, the stage clips `stage["pb"+n]` for `n` 0 to 4:
-//! `hurt_my_player` fades them in and the game loop fades them out
-//! (frame2.js:41527–41591). Their `visible` and `alpha` are plain clip
-//! state (game/scripts/flash.js:622–630), but the game loop reads the local
-//! player only for an edge that is shown with an opacity above 0, so where
-//! that player is missing the original throws only then: the edges are kept
-//! here so that the translation stops where the original does.
+//! `hurt_my_player` fades them in and the game loop fades them out. Their
+//! `visible` and `alpha` are plain clip state, but the game loop reads the
+//! local player only for an edge that is shown with an opacity above 0, so
+//! where that player is missing the original throws only then: the edges
+//! are kept here so that the translation stops where the original does.
 use crate::atom::{World, slot};
 use crate::contact::State;
 use crate::physics::math_abs;
 use crate::script_value::ScriptValue;
 
 /// Edge clips `pb0` to `pb4`.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:41541, 41564
 const EDGE_TOTAL: usize = 5;
 
 /// The edge clips the soft modes use, and with the overlay `pb4`.
-///
-/// Original: literals in `$1ОHоОА` and `$cHIIH`, game/scripts/frame2.js:15603, 15632, 41541, 41564
 const EDGE_COUNTS: (f64, f64) = (4.0, 5.0);
 
 /// `psychoblood_mode` values with four edges, and the one with five.
-///
-/// Original: literals in `$1ОHоОА` and `$cHIIH`, game/scripts/frame2.js:15586, 15613, 41529, 41562
 const MODES: (f64, f64, f64) = (1.0, 3.0, 2.0);
 
 /// The edges toward the hit, left, right, below and above, and the
 /// overlay `pb4`.
-///
-/// Original: literals in `$1ОHоОА`, game/scripts/frame2.js:15591–15600, 15631–15643
 const EDGE_SIDES: (f64, f64, f64, f64, f64) = (0.0, 1.0, 2.0, 3.0, 4.0);
 
 /// Opacity per damage of the hit edge in the soft modes and in mode 2,
 /// and of every edge.
-///
-/// Original: literals in `$1ОHоОА`, game/scripts/frame2.js:15591, 15618, 15605, 15631
 const HURT_FADE_IN: (f64, f64, f64) = (0.1, 0.3, 0.015);
 
 /// Most opacity of an edge after a hit.
-///
-/// Original: literal in `$1ОHоОА`, game/scripts/frame2.js:15608–15609
 const HURT_MOST: f64 = 0.9;
 
 /// Share of the most health above which an edge fades quickly.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:41546, 41569
 const HEALTHY_SHARE: f64 = 0.5;
 
 /// `global_regen_delay` from which an edge fades quickly.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:41548, 41571
 const SLOW_REGEN_DELAY: f64 = 10.0;
 
 /// Fade per tick of `gspeed2` in the soft modes.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:41549–41549
 const SOFT_FADE: f64 = 0.05;
 
 /// Fades per tick of `gspeed2` in mode 2: quick, alive, and below 0
 /// health.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:41572–41577
 const STRONG_FADES: (f64, f64, f64) = (0.02, 0.01, 0.005);
 
 /// Most opacity of an edge while it fades.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:41554–41555, 41583–41584
 const FADE_MOST: f64 = 0.6;
 
 /// One edge clip's `visible` and `alpha`.
@@ -78,8 +55,8 @@ pub struct ScreenEdge {
 }
 
 /// The edges `pb0` to `pb4`. The default is how `load_map` leaves them:
-/// `$HAoТAl` hides every shown edge (frame2.js:10639, 20532–20565) and
-/// every opacity is set to 0 (10664–10665).
+/// `reset_blood_overlays` hides every shown edge and every opacity is
+/// set to 0.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct ScreenEdges {
     /// `pb0` to `pb4`.
@@ -96,8 +73,6 @@ impl ScreenEdges {
 
 /// The edges `hurt_my_player` fades in for a hit from `direction` with
 /// `power`; the loop variable is the global `hurt_i4`.
-///
-/// Original: block in `$1ОHоОА`, game/scripts/frame2.js:15586–15648
 #[expect(clippy::float_cmp, reason = "The original compares the mode exactly")]
 pub(crate) fn show_hurt_edges(state: &mut State, direction: (f64, f64), power: f64) -> Option<()> {
     let (first_soft, second_soft, strong) = MODES;
@@ -133,8 +108,6 @@ pub(crate) fn show_hurt_edges(state: &mut State, direction: (f64, f64), power: f
 
 /// The edge on the side of the hit gains `amount`: the left or right one
 /// where the hit is more horizontal, else the lower or upper one.
-///
-/// Original: blocks in `$1ОHоОА`, game/scripts/frame2.js:15588–15601, 15615–15628
 fn fade_in_hit_edge(state: &mut State, direction: (f64, f64), amount: f64) -> Option<()> {
     let (horizontal, vertical) = direction;
     let (left, right, below, above, _) = EDGE_SIDES;
@@ -154,8 +127,6 @@ fn fade_in_hit_edge(state: &mut State, direction: (f64, f64), amount: f64) -> Op
 
 /// `for(hurt_i4=0;hurt_i4<count;hurt_i4++)`: the overlay `pb4` is shown and
 /// each edge is kept at most 0.9.
-///
-/// Original: loops in `$1ОHоОА`, game/scripts/frame2.js:15632–15637, 15641–15646
 fn show_overlay(state: &mut State, count: f64) -> Option<()> {
     let overlay = EDGE_SIDES.4;
     let mut edge = 0.0;
@@ -176,8 +147,6 @@ fn show_overlay(state: &mut State, count: f64) -> Option<()> {
 /// variable is the global `i4`. `None` where a shown edge with an opacity
 /// above 0 reads the local player and there is none: the original throws
 /// there.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41529–41590
 #[expect(clippy::float_cmp, reason = "The original compares the mode exactly")]
 pub(crate) fn fade_screen_edges(state: &mut State, world: &World) -> Option<()> {
     let (first_soft, second_soft, strong) = MODES;
@@ -200,8 +169,6 @@ pub(crate) fn fade_screen_edges(state: &mut State, world: &World) -> Option<()> 
 }
 
 /// One edge `i4` of the soft modes.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41542–41558
 fn fade_soft_edge(state: &mut State, world: &World) -> Option<()> {
     let edge = state.i4;
     if !state.screen_edges.edge(edge)?.visible {
@@ -223,8 +190,6 @@ fn fade_soft_edge(state: &mut State, world: &World) -> Option<()> {
 }
 
 /// One edge `i4` of mode 2.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41565–41587
 fn fade_strong_edge(state: &mut State, world: &World) -> Option<()> {
     let (quick, alive, below_zero) = STRONG_FADES;
     let edge = state.i4;
@@ -250,8 +215,6 @@ fn fade_strong_edge(state: &mut State, world: &World) -> Option<()> {
 }
 
 /// The slower fade of mode 2: alive at 0 health or more, else below zero.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41573–41577
 fn alive_or_below_zero(health: f64, alive: f64, below_zero: f64) -> f64 {
     if health >= 0.0 {
         alive
@@ -262,8 +225,6 @@ fn alive_or_below_zero(health: f64, alive: f64, below_zero: f64) -> f64 {
 
 /// A dead local player's edge goes out unless the camera watches another
 /// player, and an edge stays at most 0.6.
-///
-/// Original: blocks in `$cHIIH`, game/scripts/frame2.js:41551–41555, 41579–41584
 #[expect(clippy::float_cmp, reason = "The original compares with `!=`")]
 fn settle_edge(state: &mut State, world: &World) -> Option<()> {
     let edge = state.i4;

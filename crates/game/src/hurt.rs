@@ -9,18 +9,12 @@ use crate::spawn::spawn_player_immediately;
 use pb2_js_number::js_floor;
 
 /// Strength of a hit when the caller passes none.
-///
-/// Original: default `$ррpОео=1` in `$оo1pO`, game/scripts/frame2.js:16730–16730
 pub const DEFAULT_HURT_POWER: f64 = 1.0;
 
 /// Minimum alpha of a ghost that is hurt.
-///
-/// Original: literal in `$оo1pO`, game/scripts/frame2.js:16750–16751
 const GHOST_HURT_ALPHA: f64 = 0.3;
 
 /// Stability of a dying character after a hit.
-///
-/// Original: literal in `$оo1pO`, game/scripts/frame2.js:16950–16950
 const DYING_STABILITY: f64 = -2.0;
 
 /// Add to one element of an atom array; `None` where the original would
@@ -38,8 +32,7 @@ fn subtract(list: &mut [f64], atom: impl ElementKey, amount: f64) -> Option<()> 
     Some(())
 }
 
-/// Jolt the limbs of a character away from the region last hit,
-/// frame2.js:16877–16935.
+/// Jolt the limbs of a character away from the region last hit.
 fn jolt(state: &State, atoms: &mut Atoms, player: &Player, power: f64) -> Option<()> {
     let side = player.side;
     if player.lastshot.loosely_equals_number(state.head_hit) {
@@ -81,17 +74,13 @@ fn jolt(state: &State, atoms: &mut Atoms, player: &Player, power: f64) -> Option
     Some(())
 }
 
-/// React to a hit on the character `player_index` with strength `power`
-/// (1 by default in the original). `clock` is `Date.now()`, read where
-/// the original reads it (frame2.js:16873) and passed on. Returns `None` where the original would
-/// throw on a missing character or write outside the atom arrays, or where
-/// a random draw is missing.
+/// React to a hit on the character `player_index` with strength `power` (1 by default in the
+/// original). `clock` is `Date.now()`, read where the original reads it and passed on. Returns
+/// `None` where the original would throw on a missing character or write outside the atom arrays,
+/// or where a random draw is missing.
 ///
-/// `say` (frame2.js:6811), which only plays the line and writes its own
-/// time stamp, is emitted as an event in call order.
-///
-/// Original: `$оo1pO`, game/scripts/frame2.js:16730–16952
-/// Flash: `Hurt`, `flash/pb2_re34_fla/MainTimeline.as:16421`
+/// `say`, which only plays the line and writes its own time stamp, is
+/// emitted as an event in call order.
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,

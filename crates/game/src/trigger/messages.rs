@@ -8,35 +8,23 @@ use crate::trigger::{Action, Game, Stop};
 use alloc::format;
 use alloc::string::String;
 
-/// The speaker of the colors `"0"` to `"4"`; `$ooo1T`, the declared
-/// value of the global, which nothing assigns.
-///
-/// Original: `$IAHе`, game/scripts/frame2.js:2394–2394
+/// The speaker of the colors `"0"` to `"4"`; `computer_name`, the
+/// declared value of the global, which nothing assigns.
 const COMPUTER_NAME: &str = "Battlesuit AI Module";
 
 /// The player's name in a match or when it has none.
-///
-/// Original: literal in `dialog_say`, game/scripts/frame2.js:43734–43734
 const MARINE_NAME: &str = "Marine";
 
-/// `noir_name` (`$O0рсc`), never assigned after its declaration.
-///
-/// Original: `$O0рсc`, game/scripts/frame2.js:2395–2395
+/// `noir_name`, never assigned after its declaration.
 const NOIR_NAME: &str = "Noir Lime";
 
-/// `proxy_name` (`$0АIcc`), never assigned after its declaration.
-///
-/// Original: `$0АIcc`, game/scripts/frame2.js:2396–2396
+/// `proxy_name`, never assigned after its declaration.
 const PROXY_NAME: &str = "Proxy";
 
 /// The speaker of color `"4"`.
-///
-/// Original: literal in `dialog_say`, game/scripts/frame2.js:43751–43751
 const CIVIL_SECURITY_NAME: &str = "Civil Security";
 
 /// The colors `"0"` to `"4"` and their text colors.
-///
-/// Original: literals in `dialog_say`, game/scripts/frame2.js:43725–43751
 const COLORS: [(&str, &str); 5] = [
     ("0", "#AADDFF"),
     ("1", "#AAFFAA"),
@@ -47,8 +35,6 @@ const COLORS: [(&str, &str); 5] = [
 
 /// Case 9: the mission fails with text A, which `last_error` takes with
 /// the level variables written in; a match is left.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:389–405
 pub(crate) fn fail_mission(game: &mut Game, action: Action) -> Result<(), Stop> {
     game.state.darkness_visible = true;
     let first = read(game.level, action, Side::First, 397)?;
@@ -64,19 +50,15 @@ pub(crate) fn fail_mission(game: &mut Game, action: Action) -> Result<(), Stop> 
     Ok(())
 }
 
-/// `$оeoce(str)` of a target: its first statement makes the value text
-/// (`str+""`), then [`crate::map_load::decor::decoded_text`] turns the
-/// entities back.
-///
-/// Original: `$оeoce`, game/scripts/libs/tools.js:556–557
+/// `unescape(str)` of a target: its first statement makes the value
+/// text (`str+""`), then [`crate::map_load::decor::decoded_text`]
+/// turns the entities back.
 fn unescape(value: &TargetValue, line: u32) -> Result<String, Stop> {
     let text = value.to_text().ok_or(Stop::Untranslated(line))?;
     Ok(crate::map_load::decor::decoded_text(&text))
 }
 
 /// Case 42: the dialog line A, spoken in color B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1317–1320
 pub(crate) fn say(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, 1318)?;
     let text = unescape(&first, 1318)?;
@@ -89,9 +71,6 @@ pub(crate) fn say(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// `"4"` name a speaker and a color; the global `str` keeps the line,
 /// which [`crate::chat_message::chat_new_message`] shows. `None` where the
 /// original throws.
-///
-/// Original: `$оеIТМ`, game/scripts/frame2.js:43718–43767
-/// Flash: `DialogSay`
 pub(crate) fn dialog_say(
     state: &mut State,
     events: &mut Events,
@@ -138,8 +117,6 @@ fn speaker_of(state: &State, code: usize) -> String {
 
 /// Case 43: the hint becomes A, or none for `"0"`; with hints off, only
 /// a custom map shows it.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1321–1328
 pub(crate) fn hint(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, 1323)?;
     if first.loosely_equals_text("0") {
@@ -152,29 +129,19 @@ pub(crate) fn hint(game: &mut Game, action: Action) -> Result<(), Stop> {
 }
 
 /// The level of the switch voice of case 41, level 41.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1297
 const SWITCH_LEVEL: f64 = 40.0;
 
 /// The voice line after which the switch nearest the player lights up.
-///
-/// Original: `$lMMA`, game/_strings.js
 const SWITCH_LINE: &str = "t_switch2";
 
 /// The region a pressed switch has, `use_on` 1.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1303
 const SWITCH_REGION: f64 = 1.0;
 
 /// The state a lit switch takes.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1313
 const LIT_SWITCH: f64 = 3.0;
 
 /// `dialog_talk(name)`: with sound on, the voice line `name` plays; the
 /// voice channel it writes is sound only.
-///
-/// Original: `$TОIAM`, game/scripts/frame2.js:43689–43716
 fn dialog_talk(game: &mut Game, name: String) {
     if game.state.sound_mix.nonmute {
         game.events.push(Event::Trigger(TriggerEvent::Voice(name)));
@@ -184,8 +151,6 @@ fn dialog_talk(game: &mut Game, name: String) {
 /// Case 41: the voice line A plays; on level 41 of the campaign, the line
 /// `t_switch2` lights the switch region (`use_on` 1) nearest the local
 /// player, and throws without one.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1293–1316
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn talk(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, 1294)?;

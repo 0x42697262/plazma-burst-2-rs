@@ -1,8 +1,8 @@
-//! The heal and starter actions of the trigger runner
-//! (game/scripts/actions.js) on hand-built triggers with no character,
-//! where each throws: case 79 reads the starter's place, 254 the
-//! starter's `io` and 255 character A's `io`. The rest is replayed from
-//! the `heals` test map (maps/test/README.md).
+//! The heal and starter actions of the trigger runner on hand-built
+//! triggers with no character, where each throws: case 79 reads the
+//! starter's place, 254 the starter's `io` and 255 character A's `io`.
+//! The rest is replayed from the `heals` test map
+//! (maps/test/README.md).
 #![expect(clippy::indexing_slicing, reason = "Hand-built worlds of fixed size")]
 
 use pb2_game::atom::World;
@@ -63,8 +63,8 @@ fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<u
 }
 
 /// No starter and no character: case 79 throws where it reads the
-/// starter's `x` (2057), 254 where it reads the starter's `io` (3412),
-/// 255 where it reads character A's `io` (3428).
+/// starter's `x`, 254 where it reads the starter's `io`, 255 where it
+/// reads character A's `io`.
 #[test]
 fn missing_characters_throw() {
     let index = ActionTarget::Decoded(UseTarget::Index(2.0));
@@ -136,9 +136,8 @@ fn run_started(actions: &[(f64, &str, &str)], health: f64) -> (State, World, Eve
 }
 
 /// Case 254 heals the starter by `parseFloat(A)` up to its most health,
-/// and a gain to 30 or more ends its dying (actions.js:3414–3419); case
-/// 79 then centers region 0 on it, the loop index taking the starter
-/// (2055–2058).
+/// and a gain to 30 or more ends its dying; case 79 then centers region
+/// 0 on it, the loop index taking the starter.
 #[test]
 fn the_starter_is_healed_and_a_region_centered_on_it() {
     let (state, world, _) = run_started(&[(254.0, "25", "0"), (79.0, "0", "0")], 20.0);
@@ -159,8 +158,7 @@ fn the_starter_is_healed_and_a_region_centered_on_it() {
 }
 
 /// A starter at its most health is not healed and case 254 skips the
-/// rest of the trigger (actions.js:3421–3422): case 79 after it does not
-/// run.
+/// rest of the trigger: case 79 after it does not run.
 #[test]
 fn a_starter_at_full_health_skips_the_rest() {
     let (_, world, _) = run_started(&[(254.0, "25", "0"), (79.0, "0", "0")], 100.0);

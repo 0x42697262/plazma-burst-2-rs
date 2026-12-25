@@ -35,8 +35,8 @@ fn gun(model: &str) -> Gun {
     }
 }
 
-/// `$clО0Aр` of `lazyrain_alien_laser_rifle` (guns.js:3493–3507) counts
-/// `fire_tim` down, then refills 60 shots with a sound.
+/// `think_now` of `lazyrain_alien_laser_rifle` counts `fire_tim` down,
+/// then refills 60 shots with a sound.
 #[test]
 fn think_now_refills_after_the_cooldown() {
     let mut rifle = gun("lazyrain_alien_laser_rifle");
@@ -75,8 +75,8 @@ fn think_now_refills_after_the_cooldown() {
     assert_eq!(rifle.shots_left, 60.0);
 }
 
-/// `$0TlIcM` (frame2.js:9077–9085) makes the gun ready at frame 2, and
-/// the `looped` script of `gun_m4a1` (guns.js:6797–6802) moves its hands.
+/// `finish_reload` makes the gun ready at frame 2, and the `looped`
+/// script of `gun_m4a1` moves its hands.
 #[test]
 fn finish_reload_runs_the_looped_script() {
     let mut world = World::default();
@@ -94,10 +94,10 @@ fn finish_reload_runs_the_looped_script() {
     assert_eq!(events.0, [Event::RifleStatusVisible(0.0, true)]);
 }
 
-/// Entering frame 8 of `gun_glock` runs its script (guns.js:886–904):
-/// in the level, an empty magazine sends it to frame 14 to reload;
-/// `nextFrame` past the end wraps to frame 1; `gotoAndStop` clamps to
-/// the clip's frames.
+/// Entering frame 8 of `gun_glock` runs its script: in the level, an
+/// empty magazine sends it to frame 14 to reload; `nextFrame` past
+/// the end wraps to frame 1; `gotoAndStop` clamps to the clip's
+/// frames.
 #[test]
 fn frame_changes_follow_the_movie_clip() {
     let mut world = World::default();
@@ -123,10 +123,10 @@ fn frame_changes_follow_the_movie_clip() {
     assert_eq!(world.guns[0].current_frame, 30.0);
 }
 
-/// Frame 25 of `gun_rl` (guns.js:1831–1861): in the level, a launcher
-/// nobody holds goes back to frame 23; a held one is loaded and plays
-/// `rl_reload`. Frame 14 of `gun_gl` (guns.js:443–447) makes the gun
-/// ready at frame 2 outside multiplayer.
+/// Frame 25 of `gun_rl`: in the level, a launcher nobody holds goes
+/// back to frame 23; a held one is loaded and plays `rl_reload`.
+/// Frame 14 of `gun_gl` makes the gun ready at frame 2 outside
+/// multiplayer.
 #[test]
 fn rocket_and_grenade_launcher_scripts_run() {
     let mut world = World::default();
@@ -170,8 +170,7 @@ fn rocket_and_grenade_launcher_scripts_run() {
     assert_eq!(world.guns[0].current_frame, 2.0);
 }
 
-/// `$oОHМp` (frame2.js:8269–8295) takes the gun out of use and disposes of
-/// its atoms.
+/// `destroy_gun` takes the gun out of use and disposes of its atoms.
 #[test]
 fn destroy_gun_disposes_of_its_atoms() {
     let mut world = World::default();
@@ -202,9 +201,9 @@ fn destroy_gun_disposes_of_its_atoms() {
     assert_eq!(events.0.last(), Some(&Event::RemoveGunClip(0.0)));
 }
 
-/// The `picken_by` setter (frame2.js:8868–8981): a new holder with the
-/// weapon slot free owns the gun; a later holder frees the slot and
-/// empties the owner's hands.
+/// The `picken_by` setter: a new holder with the weapon slot free owns
+/// the gun; a later holder frees the slot and empties the owner's
+/// hands.
 #[test]
 fn picken_by_moves_the_ownership() {
     let mut world = World::default();
@@ -261,7 +260,7 @@ fn picken_by_moves_the_ownership() {
     assert_eq!(world.guns[0].picken_by, -1.0);
 }
 
-/// `$pНОoM` (frame2.js:2207–2220) refuses a gun dropped under a second
+/// `ignore_gun_pick_temp_can_i` refuses a gun dropped under a second
 /// ago and forgets an older entry.
 #[test]
 fn a_dropped_gun_waits_a_second() {
@@ -276,9 +275,9 @@ fn a_dropped_gun_waits_a_second() {
     assert!(state.temp_ignore_gun_pick.is_empty());
 }
 
-/// The timer loop (frame2.js:41073–41108) counts `gspeed` ticks, uses a
-/// call after the delay and stops at the last; a timer with a trigger
-/// runs it: trigger 3 does not exist, which the runner reports.
+/// The timer loop counts `gspeed` ticks, uses a call after the delay
+/// and stops at the last; a timer with a trigger runs it: trigger 3
+/// does not exist, which the runner reports.
 #[test]
 fn timers_count_down_their_calls() {
     let mut world = World::default();

@@ -1,8 +1,8 @@
-//! The camera and the view of the game loop (frame2.js:38504–38752): the
-//! camera follows a locked region, a dead player's or spectator's target,
-//! or the local player toward the cursor; then the shake decays, the
-//! banners and the heal hint are placed, a zoom change is applied and the
-//! display layers follow `game`.
+//! The camera and the view of the game loop: the camera follows a locked
+//! region, a dead player's or spectator's target, or the local player
+//! toward the cursor; then the shake decays, the banners and the heal
+//! hint are placed, a zoom change is applied and the display layers
+//! follow `game`.
 use crate::atom::{World, element, index_value, slot};
 use crate::bone::morph_with_time_scale;
 use crate::contact::{CameraLock, Event, Events, Player, State};
@@ -12,58 +12,36 @@ use crate::physics::{dist2_d, min_max};
 use pb2_js_number::{js_round, js_sin};
 
 /// Factor of `getTimer()` in the shake's sine.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38513–38513
 const SHAKE_RATE: f64 = 0.05;
 
 /// Ticks of `GSPEED2` the soft camera keeps of its position.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38574–38575
 const SOFT_KEEP: f64 = 10.0;
 
 /// Keep of the spectator camera's speed per tick of `WSPEED`.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38601–38602
 const SPECTATOR_KEEP: f64 = 0.8;
 
 /// Spectator camera acceleration with and without Shift.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38604–38604
 const SPECTATOR_ACCELERATION: (f64, f64) = (18.0, 6.0);
 
 /// Spectator zooms toggled by the fall key.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38616–38619
 const SPECTATOR_ZOOM: (f64, f64) = (1.0, 0.25);
 
 /// Opacity of the death screen from which a click moves the death camera.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38624–38624
 const DEATH_CAM_DARKNESS: f64 = 0.25;
 
 /// Shake below which it stops, its decay factor and its limit.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38655–38660
 const SHAKE_DECAY: (f64, f64, f64) = (0.05, 0.93, 30.0);
 
 /// Height of the team switch banner above the local player.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38670–38670
 const NEW_ACTIVE_HEIGHT: f64 = 90.0;
 
 /// Distance within which a fallen teammate can be revived.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38688–38688
 const REVIVE_RANGE: f64 = 350.0;
 
 /// Weapon class of the defibrillator.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38681–38681
 const DEFIBRILLATOR_CLASS: f64 = 7.0;
 
 /// Height of the heal hint above the teammate's body.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38702–38702
 const HEAL_HINT_HEIGHT: f64 = 41.0;
 
 fn character(world: &World, index: f64) -> Option<&Player> {
@@ -77,8 +55,6 @@ fn shake(state: &State, clock: &mut impl FnMut() -> f64) -> f64 {
 
 /// Move the camera: toward the locked region, with the death camera in
 /// multiplayer or as a spectator, or with the local player.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38504–38653
 pub fn update_camera(
     state: &mut State,
     world: &mut World,
@@ -100,16 +76,12 @@ pub fn update_camera(
 
 /// The line that reads the locked region's `x`, which throws where
 /// `lock_camera_region` is `null` or `undefined`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38512–38512
 const LOCK_READ_LINE: u32 = 38512;
 
 /// The camera moves toward the locked region by its intensity, one unit
 /// of the scale more when the rounded position would not move. The
 /// region is read where it is now; `null` or `undefined` throws at its
 /// `x`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38506–38533
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the rounded position strictly"
@@ -160,8 +132,6 @@ fn lock_camera(state: &mut State, world: &World, clock: &mut impl FnMut() -> f64
 /// player, or a spectator's free camera moves with the arrow keys; the
 /// fall key toggles a spectator's zoom and a click moves to the next
 /// living player.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38539–38638
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -218,8 +188,6 @@ fn watch(
 /// Follow the watched player: a spectator looks at its aim and takes its
 /// view, a dead player looks at the cursor; a spectator's cursor follows.
 /// The loop of the team colors uses the frame's local `i`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38543–38588
 #[expect(
     clippy::float_cmp,
     clippy::manual_midpoint,
@@ -322,8 +290,6 @@ fn key_value(is_held: bool) -> f64 {
 
 /// The spectator's free camera slows down and moves with the arrow keys,
 /// faster with Shift.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38590–38611
 fn move_free_camera(state: &mut State) {
     let (speed_horizontal, speed_vertical) = state.spectator_speed;
     let mut horizontal = morph_with_time_scale(speed_horizontal, 0.0, SPECTATOR_KEEP, state.wspeed);
@@ -344,8 +310,6 @@ fn move_free_camera(state: &mut State) {
 
 /// The camera follows the local player toward the cursor, eased by
 /// `SOFT_SCREEN`; the death camera is the local player.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38641–38651
 fn follow_local_player(
     state: &mut State,
     world: &World,
@@ -393,8 +357,6 @@ fn follow_local_player(
 
 /// The shake decays; the banner, the heal hint, the zoom and the display
 /// layers follow.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38655–38752
 pub fn update_view(
     state: &mut State,
     world: &World,
@@ -420,7 +382,7 @@ pub fn update_view(
     place_surface_links(state, events, locals, frame_time)
 }
 
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38655–38663
+/// The screen shake fades: by a step, then by a share, and never past its most.
 fn decay_shake(state: &mut State) {
     let (least, keep, most) = SHAKE_DECAY;
     if state.shakeammout > least {
@@ -439,8 +401,6 @@ fn decay_shake(state: &mut State) {
 /// no broken limb while it holds a defibrillator. `mc` is the local
 /// player and `ok` whether the hint is shown; the teammate loop uses the
 /// frame's local `i2`, the gun loop the global `i3`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38673–38711
 #[expect(clippy::float_cmp, reason = "The original compares numbers loosely")]
 fn show_heal_hint(
     state: &mut State,
@@ -476,8 +436,6 @@ fn show_heal_hint(
 }
 
 /// One teammate of the heal hint's loop.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38684–38705
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -515,8 +473,6 @@ fn look_at_teammate(
 }
 
 /// The gun loop of the heal hint, over the global `i3`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38692–38703
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -554,8 +510,6 @@ fn find_defibrillator(
 
 /// A new zoom scales `game` and the layers and moves `game` to the local
 /// player's toe against the cursor.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38715–38738
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the zooms loosely, both numbers"
@@ -583,8 +537,6 @@ fn apply_zoom(state: &mut State, world: &World, events: &mut Events) -> Option<(
 
 /// Each surface link follows its door; the loop uses the frame's local
 /// `i`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38747–38752
 fn place_surface_links(
     state: &State,
     events: &mut Events,

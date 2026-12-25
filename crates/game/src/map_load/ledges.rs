@@ -13,15 +13,10 @@ use alloc::vec::Vec;
 use pb2_js_number::{js_ceil, js_floor, parse_float_of_number};
 
 /// Margin in world units around a box when it enters the grid.
-///
-/// Original: literal in `$0cоAHo`, game/scripts/frame2.js:10309–10309
 const BOX_MARGIN: f64 = 100.0;
 
 /// How far below a box's top the corner test looks: the loader's own
-/// `var $HОpcl` (frame2.js:14089), which shadows the global `xx` of
-/// that name.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:11508–11508
+/// `var xx`, which shadows the global `xx` of that name.
 const LEDGE_DEPTH: f64 = 75.0;
 
 /// Add box `index` to every grid cell its rectangle, widened by 100
@@ -30,10 +25,7 @@ const LEDGE_DEPTH: f64 = 75.0;
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the original throws: a reversed range
-/// (10326, 10336) or a cell outside the grid (10342).
-///
-/// Original: `$0cоAHo`, game/scripts/frame2.js:10299–10344
-/// Flash: `addNearBoxBSP`, `flash/pb2_re34_fla/MainTimeline.as:12112`
+/// or a cell outside the grid.
 pub(crate) fn add_near_box_bsp(state: &mut State, index: f64) -> Result<(), LoadError> {
     let margin_cells = 0.0;
     let spatial = &mut state.spatial;
@@ -114,8 +106,6 @@ fn hand_holder(
 /// Every box enters the grid; a top corner with open space beside it
 /// down to 75 below the top, and open space above it, gets a hand holder
 /// facing away from the box. The loop variable is the function's `i`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11501–11535
 pub(crate) fn place_box_ledges(
     state: &mut State,
     world: &mut World,
@@ -162,8 +152,6 @@ pub(crate) fn place_box_ledges(
 
 /// A visible door gets a hand holder at each top corner, attached to it,
 /// with its origin marker hidden.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11551–11583
 pub(crate) fn place_door_ledges(
     state: &mut State,
     world: &mut World,
@@ -210,12 +198,10 @@ pub(crate) fn place_door_ledges(
     Ok(())
 }
 
-/// The door order `$MММA0l`, then `fixed=true` on every grid cell, which
-/// stores nothing: `Array.prototype.fixed` is an accessor whose setter
-/// ignores the value (game/scripts/flash.js:4274). The loop variables are
-/// the function's `i` and the global `i2`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11584–11658
+/// The door order `door_order`, then `fixed=true` on every grid cell,
+/// which stores nothing: `Array.prototype.fixed` is an accessor whose
+/// setter ignores the value. The loop variables are the function's `i`
+/// and the global `i2`.
 pub(crate) fn fix_grid(state: &mut State, level: &mut Level) {
     level.door_order = Vec::new();
     state.i2 = 0.0;

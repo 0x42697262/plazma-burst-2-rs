@@ -1,6 +1,6 @@
-//! Actions on the level's variables `level_variables` (`$ррAН`,
-//! frame2.js:14880): set, copy and compute a variable, and compare
-//! variables to skip the next action or the rest of the trigger.
+//! Actions on the level's variables `level_variables`: set, copy
+//! and compute a variable, and compare variables to skip the next
+//! action or the rest of the trigger.
 //!
 //! A variable is a property of a plain object, named by the text of a
 //! target (`""+v`); [`crate::level_variables::read_variable`] reads an
@@ -14,9 +14,7 @@ use alloc::string::String;
 use pb2_js_number::{js_floor, js_round};
 
 /// The position a jump to another trigger leaves, which the runner's
-/// `$рМHо++` makes its first action.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:4459–4459
+/// `action_index++` makes its first action.
 const GO_TO_START: f64 = -1.0;
 
 /// The property name a target gives, `ToPropertyKey(v)`: its text. A
@@ -53,7 +51,7 @@ pub(crate) fn variable_at(
 }
 
 /// `level_variables[v]` for a value `v` the runner read before the
-/// `switch` (`$ОIo1o` or `$сp0pН`).
+/// `switch` (`target_a` or `target_b`).
 pub(crate) fn variable_of(
     game: &Game,
     target: &TargetValue,
@@ -76,8 +74,8 @@ pub(crate) fn set_first(
     Ok(())
 }
 
-/// `$рМHо=triggers[a].actions_total`: the rest of the trigger is
-/// skipped (cases 110 to 117 and 254).
+/// `action_index=triggers[a].actions_total`: the rest of the
+/// trigger is skipped (cases 110 to 117 and 254).
 pub(crate) fn skip_rest(
     game: &Game,
     action: Action,
@@ -94,8 +92,6 @@ pub(crate) fn skip_rest(
 }
 
 /// Case 100: variable A takes B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2273–2276
 pub(crate) fn set_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let second = read(game.level, action, Side::Second, 2274)?;
     let value = value_of(&second, 2274)?;
@@ -103,8 +99,6 @@ pub(crate) fn set_variable(game: &mut Game, action: Action) -> Result<(), Stop> 
 }
 
 /// Case 101: variable A takes B where it is `undefined`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2277–2281
 pub(crate) fn set_variable_once(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2278)?;
     if current == VariableValue::Undefined {
@@ -116,8 +110,6 @@ pub(crate) fn set_variable_once(game: &mut Game, action: Action) -> Result<(), S
 }
 
 /// Case 102: variable A becomes `parseFloat(A)+parseFloat(B)`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2282–2285
 pub(crate) fn add_number(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2283)?;
     let second = read(game.level, action, Side::Second, 2283)?;
@@ -126,8 +118,6 @@ pub(crate) fn add_number(game: &mut Game, action: Action) -> Result<(), Stop> {
 }
 
 /// Case 103: variable A is multiplied by `parseFloat(B)`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2286–2289
 pub(crate) fn multiply_number(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2287)?;
     let second = read(game.level, action, Side::Second, 2287)?;
@@ -137,8 +127,6 @@ pub(crate) fn multiply_number(game: &mut Game, action: Action) -> Result<(), Sto
 
 /// Case 104: variable A `+=` `parseFloat` of variable B: a text A takes
 /// the number's text at its end.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2290–2293
 pub(crate) fn add_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2291)?;
     let added = variable_at(game, action, Side::Second, 2291)?
@@ -148,8 +136,6 @@ pub(crate) fn add_variable(game: &mut Game, action: Action) -> Result<(), Stop> 
 }
 
 /// Case 105: variable A is multiplied by `parseFloat` of variable B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2294–2297
 pub(crate) fn multiply_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2295)?;
     let factor = variable_at(game, action, Side::Second, 2295)?
@@ -159,8 +145,6 @@ pub(crate) fn multiply_variable(game: &mut Game, action: Action) -> Result<(), S
 }
 
 /// Case 106: variable A takes `Math.random()*parseFloat(B)`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2298–2301
 pub(crate) fn set_random(game: &mut Game, action: Action) -> Result<(), Stop> {
     let draw = game.state.random().ok_or(Stop::Untranslated(2299))?;
     let second = read(game.level, action, Side::Second, 2299)?;
@@ -169,8 +153,6 @@ pub(crate) fn set_random(game: &mut Game, action: Action) -> Result<(), Stop> {
 }
 
 /// Case 107: variable A takes `Math.floor(Math.random()*parseFloat(B))`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2302–2305
 pub(crate) fn set_random_integer(game: &mut Game, action: Action) -> Result<(), Stop> {
     let draw = game.state.random().ok_or(Stop::Untranslated(2303))?;
     let second = read(game.level, action, Side::Second, 2303)?;
@@ -179,8 +161,6 @@ pub(crate) fn set_random_integer(game: &mut Game, action: Action) -> Result<(), 
 }
 
 /// Case 108: variable A is rounded, `Math.round`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2306–2309
 pub(crate) fn round_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2307)?;
     let value = js_round(current.to_number(&game.state.level_variables.arrays));
@@ -188,8 +168,6 @@ pub(crate) fn round_variable(game: &mut Game, action: Action) -> Result<(), Stop
 }
 
 /// Case 109: variable A is rounded down, `Math.floor`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2310–2313
 pub(crate) fn floor_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2311)?;
     let value = js_floor(current.to_number(&game.state.level_variables.arrays));
@@ -198,8 +176,6 @@ pub(crate) fn floor_variable(game: &mut Game, action: Action) -> Result<(), Stop
 
 /// Case 110: the rest of the trigger runs where variable A is greater
 /// than variable B, both through `parseFloat`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2314–2322
 pub(crate) fn continue_if_greater(
     game: &mut Game,
     runner: &mut Runner,
@@ -218,8 +194,6 @@ pub(crate) fn continue_if_greater(
 
 /// Case 111: the rest of the trigger runs where variable A is less than
 /// variable B, both through `parseFloat`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2323–2331
 pub(crate) fn continue_if_less(
     game: &mut Game,
     runner: &mut Runner,
@@ -238,8 +212,6 @@ pub(crate) fn continue_if_less(
 
 /// Case 112: the rest of the trigger runs where variable A is strictly
 /// equal to variable B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2332–2340
 pub(crate) fn continue_if_equal(
     game: &mut Game,
     runner: &mut Runner,
@@ -256,8 +228,6 @@ pub(crate) fn continue_if_equal(
 
 /// Case 113: the rest of the trigger runs where variable A is not
 /// strictly equal to variable B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2341–2349
 #[expect(clippy::if_not_else, reason = "Keep the original test")]
 pub(crate) fn continue_if_not_equal(
     game: &mut Game,
@@ -275,8 +245,6 @@ pub(crate) fn continue_if_not_equal(
 
 /// Case 114: the rest of the trigger runs where variable A is greater
 /// than B, both through `parseFloat`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2350–2358
 pub(crate) fn continue_if_greater_than_value(
     game: &mut Game,
     runner: &mut Runner,
@@ -294,8 +262,6 @@ pub(crate) fn continue_if_greater_than_value(
 
 /// Case 115: the rest of the trigger runs where variable A is less than
 /// B, both through `parseFloat`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2359–2367
 pub(crate) fn continue_if_less_than_value(
     game: &mut Game,
     runner: &mut Runner,
@@ -313,8 +279,6 @@ pub(crate) fn continue_if_less_than_value(
 
 /// Case 116: the rest of the trigger runs where variable A is strictly
 /// equal to B: a number variable never equals a text target.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2368–2376
 pub(crate) fn continue_if_equal_to_value(
     game: &mut Game,
     runner: &mut Runner,
@@ -332,8 +296,6 @@ pub(crate) fn continue_if_equal_to_value(
 
 /// Case 117: the rest of the trigger runs where variable A is not
 /// strictly equal to B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2377–2385
 #[expect(clippy::if_not_else, reason = "Keep the original test")]
 pub(crate) fn continue_if_not_equal_to_value(
     game: &mut Game,
@@ -352,8 +314,6 @@ pub(crate) fn continue_if_not_equal_to_value(
 
 /// Case 123: the next action is skipped unless the text of variable A,
 /// `""+v`, equals the text of B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2411–2422
 pub(crate) fn skip_unless_text_equals(
     game: &mut Game,
     runner: &mut Runner,
@@ -371,8 +331,6 @@ pub(crate) fn skip_unless_text_equals(
 }
 
 /// Case 124: variable A becomes `parseFloat(A)%parseFloat(B)`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2423–2426
 pub(crate) fn remainder_number(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2424)?;
     let second = read(game.level, action, Side::Second, 2424)?;
@@ -382,8 +340,6 @@ pub(crate) fn remainder_number(game: &mut Game, action: Action) -> Result<(), St
 
 /// Case 127: variable A becomes `parseFloat` of itself modulo `parseFloat`
 /// of variable B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2450–2452
 pub(crate) fn remainder_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2451)?;
     let divisor = variable_at(game, action, Side::Second, 2451)?;
@@ -396,8 +352,6 @@ pub(crate) fn remainder_variable(game: &mut Game, action: Action) -> Result<(), 
 /// variable's value written in place of its name
 /// (`replace_with_variables`, which reads a number as its text). A method
 /// stops at the line.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3859–3863 and 4171–4175
 pub(crate) fn set_replaced_text(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let line = if case == REPLACED_TEXT {
         3861
@@ -414,13 +368,9 @@ pub(crate) fn set_replaced_text(game: &mut Game, action: Action, case: u32) -> R
 
 /// The first of the two cases with the body of case 295; 326 is the
 /// other.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3859–3859
 const REPLACED_TEXT: u32 = 295;
 
 /// Case 125: variable A takes the value of variable B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2427–2430
 pub(crate) fn copy_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let value = variable_at(game, action, Side::Second, 2428)?;
     set_first(game, action, value, 2428)
@@ -429,8 +379,6 @@ pub(crate) fn copy_variable(game: &mut Game, action: Action) -> Result<(), Stop>
 /// Case 361: the next action is skipped where the texts of variables A
 /// and B, `String(v)`, are equal. A and B are the values the runner read
 /// before the `switch`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4453–4456
 pub(crate) fn skip_if_texts_equal(
     game: &mut Game,
     runner: &mut Runner,
@@ -446,9 +394,7 @@ pub(crate) fn skip_if_texts_equal(
 
 /// Case 362: the runner goes on with the trigger variable A names, from
 /// its first action, in place of this one: `a=Math.floor(v)`,
-/// `$рМHо=-1`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4457–4460
+/// `action_index=-1`.
 pub(crate) fn go_to_trigger_in_variable(
     game: &mut Game,
     runner: &mut Runner,
@@ -464,8 +410,6 @@ pub(crate) fn go_to_trigger_in_variable(
 
 /// Case 363: the runner goes on with trigger A, from its first action,
 /// in place of this one.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4461–4464
 pub(crate) fn go_to_trigger(runner: &mut Runner, targets: &(TargetValue, TargetValue)) {
     runner.trigger = UseTarget::Index(js_floor(targets.0.to_number()));
     runner.position = GO_TO_START;
@@ -473,8 +417,6 @@ pub(crate) fn go_to_trigger(runner: &mut Runner, targets: &(TargetValue, TargetV
 
 /// Case 364: the next action is skipped where variable A is greater than
 /// variable B, both through the runner's `Number`, which is `parseFloat`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4465–4468
 pub(crate) fn skip_if_greater(
     game: &mut Game,
     runner: &mut Runner,
@@ -492,8 +434,6 @@ pub(crate) fn skip_if_greater(
 
 /// Case 365: the next action is skipped where variable A is less than
 /// variable B, both through the runner's `Number`, which is `parseFloat`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4469–4472
 pub(crate) fn skip_if_less(
     game: &mut Game,
     runner: &mut Runner,
@@ -510,8 +450,6 @@ pub(crate) fn skip_if_less(
 }
 
 /// Case 131: variable A is divided by `parseFloat(B)`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2481–2483
 pub(crate) fn divide_number(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2482)?;
     let second = read(game.level, action, Side::Second, 2482)?;
@@ -520,8 +458,6 @@ pub(crate) fn divide_number(game: &mut Game, action: Action) -> Result<(), Stop>
 }
 
 /// Case 132: variable A is divided by `parseFloat` of variable B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2484–2486
 pub(crate) fn divide_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2485)?;
     let divisor = variable_at(game, action, Side::Second, 2485)?
@@ -531,16 +467,12 @@ pub(crate) fn divide_variable(game: &mut Game, action: Action) -> Result<(), Sto
 }
 
 /// Case 137: variable A takes `mp_myid`, the local character's slot.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2499–2501
 pub(crate) fn set_my_id(game: &mut Game, action: Action) -> Result<(), Stop> {
     let value = VariableValue::Number(game.state.mp_myid);
     set_first(game, action, value, 2500)
 }
 
 /// Case 154: variable A changes its sign, `-v`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2604–2607
 pub(crate) fn negate_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let current = variable_at(game, action, Side::First, 2606)?;
     let value = VariableValue::Number(-current.to_number(&game.state.level_variables.arrays));
@@ -548,24 +480,18 @@ pub(crate) fn negate_variable(game: &mut Game, action: Action) -> Result<(), Sto
 }
 
 /// Case 155: variable A takes `gspeed`, the game speed of this tick.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2609–2611
 pub(crate) fn set_game_speed(game: &mut Game, action: Action) -> Result<(), Stop> {
     let value = VariableValue::Number(game.state.gspeed);
     set_first(game, action, value, 2610)
 }
 
 /// Case 180: variable A takes `trigger_player_initiator`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2886–2888
 pub(crate) fn set_initiator(game: &mut Game, action: Action) -> Result<(), Stop> {
     let value = VariableValue::Number(game.state.trigger_player_initiator);
     set_first(game, action, value, 2887)
 }
 
 /// Case 181: variable A takes `trigger_player_killer`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2890–2892
 pub(crate) fn set_killer(game: &mut Game, action: Action) -> Result<(), Stop> {
     let value = VariableValue::Number(game.state.trigger_player_killer);
     set_first(game, action, value, 2891)
@@ -575,8 +501,6 @@ pub(crate) fn set_killer(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// the name `nick` (147) of the character that started the trigger,
 /// `trigger_player_initiator`, in play or not; with no starter (-1)
 /// `mens[-1]` is `undefined` and reading it throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2561–2566
 pub(crate) fn set_initiator_name(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let line = if case == INITIATOR_LOGIN_CASE {
         2562
@@ -600,16 +524,12 @@ pub(crate) fn set_initiator_name(game: &mut Game, action: Action, case: u32) -> 
 }
 
 /// The case that stores the starter's login; 147 stores its name.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2561–2561
 const INITIATOR_LOGIN_CASE: u32 = 146;
 
 /// Case 337: variable A takes the side `side` (-1 or 1, where the
 /// character faces) of character `Math.floor(B)`; A and B are the values
 /// the runner read before the `switch`. A character that does not exist
 /// throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4265–4274
 pub(crate) fn set_side_of(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -627,8 +547,6 @@ pub(crate) fn set_side_of(
 
 /// Case 177: variable A takes the multiplayer game mode, `MP_type`
 /// (`game_mode`), in a match and 0 elsewhere.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2836–2838
 pub(crate) fn set_game_mode(game: &mut Game, action: Action) -> Result<(), Stop> {
     let mode = if game.state.mp_mode {
         game.state.game_mode
@@ -639,15 +557,11 @@ pub(crate) fn set_game_mode(game: &mut Game, action: Action) -> Result<(), Stop>
 }
 
 /// What case 177 stores outside a match.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2837–2837
 const NO_GAME_MODE: f64 = 0.0;
 
-/// Case 331: variable A takes the match settings `$М1оAО`, the text the
-/// server or the campaign's mode gives (libs/flash.js:3362,
-/// screens/Campaign.js:565), `""` where it is declared (frame2.js:370).
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4216–4218
+/// Case 331: variable A takes the match settings
+/// `GAMEPLAY_MODIFICATIONS`, the text the server or the campaign's mode
+/// gives, `""` where it is declared.
 pub(crate) fn set_match_settings(game: &mut Game, action: Action) -> Result<(), Stop> {
     let settings = game.state.main_timeline.load_input.match_settings.clone();
     set_first(game, action, VariableValue::Text(settings), 4217)
@@ -688,22 +602,15 @@ fn character_by_value(game: &Game, value: &VariableValue) -> Option<usize> {
 
 /// The values case 495 stores for a character that fires and one that
 /// does not.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:5442–5442
 const FIRING: f64 = 1.0;
 
 /// See [`FIRING`].
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:5442–5442
 const NOT_FIRING: f64 = 0.0;
 
 /// Cases 187, 188, 189 and 495 to 497: variable A takes the login, the
 /// name, the team, whether it fires, or the horizontal or vertical input
 /// ([`CharacterField`]) of the character whose index variable B holds, in
 /// play or not. A character that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2911–2919
-/// Original: `$pАTIТ`, game/scripts/actions.js:5441–5449
 pub(crate) fn set_character_field(
     game: &mut Game,
     action: Action,
@@ -755,8 +662,6 @@ pub(crate) fn set_character_field(
 /// Case 376: variable A takes character B's `stability`. A and B are the
 /// values the runner read before the `switch`, B not converted; a
 /// character that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4559–4561
 pub(crate) fn set_stability_of(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -774,8 +679,6 @@ pub(crate) fn set_stability_of(
 
 /// Case 148: variable A takes the match's room name `MP_room_name`, `""`
 /// outside a match.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2567–2569
 pub(crate) fn set_room_name(game: &mut Game, action: Action) -> Result<(), Stop> {
     let name = game.state.mp_room_name.clone();
     set_first(game, action, VariableValue::Text(name), 2568)
@@ -784,8 +687,6 @@ pub(crate) fn set_room_name(game: &mut Game, action: Action) -> Result<(), Stop>
 /// Cases 159 and 160: variable A takes who said the line that ran the
 /// chat trigger, `user_says_id` (159), or the line, `user_says_text`
 /// (160), as they are.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2632–2637
 pub(crate) fn set_user_says(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let (value, line) = if case == USER_SAYS_ID_CASE {
         (game.state.user_says_id.clone(), 2633)
@@ -796,13 +697,9 @@ pub(crate) fn set_user_says(game: &mut Game, action: Action, case: u32) -> Resul
 }
 
 /// The case that stores who said the line; 160 stores the line.
-///
-/// Original: case label of `$pАTIТ`, game/scripts/actions.js:2632–2632
 const USER_SAYS_ID_CASE: u32 = 159;
 
 /// Case 294: variable A takes the variable that variable B names.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3854–3858
 pub(crate) fn copy_named_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let name =
         variable_at(game, action, Side::Second, 3856)?.to_text(&game.state.level_variables.arrays);
@@ -812,8 +709,6 @@ pub(crate) fn copy_named_variable(game: &mut Game, action: Action) -> Result<(),
 
 /// Case 342: the variable that variable A names takes variable B. A and
 /// B are the values the runner read before the `switch`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4299–4301
 pub(crate) fn set_named_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -824,16 +719,13 @@ pub(crate) fn set_named_variable(
     Ok(())
 }
 
-/// What cases 184 and 185 store for a character not in the match, `$Мelе`.
-///
-/// Original: `$Мelе`, game/_strings.js
+/// What cases 184 and 185 store for a character not in the match,
+/// `no_character`.
 const NO_CHARACTER: &str = "Empty";
 
 /// Cases 184 and 185: variable A takes the login (184) or the name (185)
 /// of character B, or `"Empty"` where it is not in the match. B is
 /// converted and not written back.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2901–2906
 pub(crate) fn set_character_name(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let line = if case == LOGIN_CASE {
         2902
@@ -866,8 +758,6 @@ fn character_text(record: &crate::map_load::character::CharacterRecord, case: u3
 }
 
 /// The case that stores the login; 185 stores the name.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2901–2901
 const LOGIN_CASE: u32 = 184;
 
 /// `regions[v]`.
@@ -884,8 +774,6 @@ fn region_of<'world>(
 
 /// Cases 118 and 119: variable A takes region B's left (118) or top
 /// (119).
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2386–2394
 pub(crate) fn set_region_corner(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let lines = if case == REGION_LEFT_CASE {
         (2387, 2388)
@@ -903,14 +791,10 @@ pub(crate) fn set_region_corner(game: &mut Game, action: Action, case: u32) -> R
 }
 
 /// The case that reads a region's left; 119 reads its top.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2386–2386
 const REGION_LEFT_CASE: u32 = 118;
 
 /// Cases 120 and 121: region A's left (120) or top (121) becomes
 /// `parseFloat` of variable B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2396–2404
 pub(crate) fn move_region_to_variable(
     game: &mut Game,
     action: Action,
@@ -934,13 +818,9 @@ pub(crate) fn move_region_to_variable(
 }
 
 /// The case that sets a region's left; 121 sets its top.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2396–2396
 const REGION_LEFT_SET_CASE: u32 = 120;
 
 /// Case 122: variable A takes character B's health.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2406–2409
 pub(crate) fn set_health_of(game: &mut Game, action: Action) -> Result<(), Stop> {
     let second = parse_integer(game.level, action, Side::Second, 2407)?;
     let health = second
@@ -951,21 +831,20 @@ pub(crate) fn set_health_of(game: &mut Game, action: Action) -> Result<(), Stop>
     set_first(game, action, VariableValue::Number(health), 2408)
 }
 
-/// What `$HрТМc[user_says_id]||mens[user_says_id]` gives cases 157 and
-/// 158.
+/// What `placeholder_players[user_says_id]||mens[user_says_id]` gives
+/// cases 157 and 158.
 enum Speaker {
     /// Neither holds one: `undefined`.
     Nobody,
-    /// The stand-in of a multiplayer slot (frame2.js:8239–8257), which has
-    /// no login or name.
+    /// The stand-in of a multiplayer slot, which has no login or name.
     StandIn,
     /// The character at this slot.
     Character(usize),
 }
 
-/// `$HрТМc[user_says_id]||mens[user_says_id]`. A `user_says_id` that is
-/// a text or an array, which only a chat line of a match gives, stops at
-/// `line`.
+/// `placeholder_players[user_says_id]||mens[user_says_id]`. A
+/// `user_says_id` that is a text or an array, which only a chat line of
+/// a match gives, stops at `line`.
 fn speaker(game: &Game, line: u32) -> Result<Speaker, Stop> {
     let at = match &game.state.user_says_id {
         VariableValue::Undefined => None,
@@ -987,19 +866,15 @@ fn speaker(game: &Game, line: u32) -> Result<Speaker, Stop> {
     Ok(Speaker::Nobody)
 }
 
-/// What case 157 stores where nobody said the line, `$оТTp`.
-///
-/// Original: `$оТTp`, game/_strings.js
+/// What case 157 stores where nobody said the line,
+/// `nobody_login`.
 const NOBODY_LOGIN: &str = ".nobody";
 
-/// What case 158 stores where nobody said the line, `$Мelе`.
-///
-/// Original: `$Мelе`, game/_strings.js
+/// What case 158 stores where nobody said the line,
+/// `no_character`.
 const NOBODY_NAME: &str = "Empty";
 
 /// The case that stores the speaker's login; 158 stores its name.
-///
-/// Original: case label of `$pАTIТ`, game/scripts/actions.js:2618–2618
 const SPEAKER_LOGIN_CASE: u32 = 157;
 
 /// Cases 157 and 158: variable A takes the login `login_name` (157) or
@@ -1007,8 +882,6 @@ const SPEAKER_LOGIN_CASE: u32 = 157;
 /// `user_says_id`: the stand-in of its slot, which has neither
 /// (`undefined`), or the character; with neither, `.nobody` (157) or
 /// `Empty` (158). `player` is a `let` local of the case.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2618–2631
 pub(crate) fn set_speaker_name(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let is_login = case == SPEAKER_LOGIN_CASE;
     let line = if is_login {

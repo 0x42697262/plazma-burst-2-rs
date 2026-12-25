@@ -22,7 +22,7 @@ pub(crate) enum Stop {
     /// The key handler of this key code returned `None`.
     KeyHandler(u32),
     /// The trigger runner stopped at an action it does not translate: the
-    /// action's case label and its line of game/scripts/actions.js.
+    /// action's case label and its line of the original.
     Trigger(Option<u32>, u32),
     /// `onEnterFrame` returned `None` in this callee, whose original starts
     /// at this line of this script.

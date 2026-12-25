@@ -1,17 +1,17 @@
 //! The globals of `bullet_logic` the whole frame records as objects: the
-//! object `pb2_bullet` (`$TeMpeI`, frame2.js:17956) and the scratch
-//! vectors `P`, `A`, `B` and `$АеAОIО` of the class `$AlIНlТ`
-//! (frame2.js:18238–18241).
+//! object `pb2_bullet` and the scratch vectors `P`, `A`, `B` and
+//! `segment_closest` of the class `Point`.
 
 use crate::whole_frame::values::{ReplayResult, hex, number, object};
 use pb2_game::bullet_logic::globals::{BulletGlobals, Pb2Bullet, ScratchVector};
 use serde_json::{Map, Value};
 
-/// The recorded name of `pb2_bullet.$ОTАpА`, which
+/// The recorded name of `pb2_bullet.hit_fraction`, which
 /// [`BulletGlobals::hit_fraction`] holds.
 const HIT_FRACTION: &str = "$ОTАpА";
 
-/// The property of `pb2_bullet` by recorded name, besides `$ОTАpА`.
+/// The property of `pb2_bullet` by recorded name, besides
+/// `hit_fraction`.
 fn sweep_slot<'target>(
     sweep: &'target mut Pb2Bullet,
     key: &str,

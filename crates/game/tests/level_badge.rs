@@ -1,9 +1,9 @@
-//! The badge timer every map load sets (frame2.js:10597–10607,
-//! `pb2_game::badge::award_level_badge`) on states built by hand: badge 24
+//! The badge timer every map load sets
+//! (`pb2_game::badge::award_level_badge`) on states built by hand: badge 24
 //! in a forced custom map, and its sound throwing on a stranded channel.
-//! The whole-frame captures show both between two samples: the stranded
-//! map (target/frame-whole-nan-sounds) has badge 24 counted and reached
-//! between ticks 38 and 39 with `LAST_BADGE` still 0, the `nan_bullets` map
+//! The whole-frame captures show both between two samples: the stranded map
+//! (target/frame-whole-nan-sounds) has badge 24 counted and reached between
+//! ticks 38 and 39 with `LAST_BADGE` still 0, the `nan_bullets` map
 //! (target/frame-whole-nan-bullets) between ticks 21 and 40 with
 //! `LAST_BADGE` at the clock.
 #![cfg(feature = "physics")]
@@ -45,8 +45,8 @@ fn a_custom_map_counts_its_badge() {
 }
 
 /// On a stranded channel the badge's sound throws when it writes the
-/// master volume (frame2.js:3735) after the badge was counted and
-/// reached: no chat line, no `LAST_BADGE`, no save.
+/// master volume after the badge was counted and reached: no chat
+/// line, no `LAST_BADGE`, no save.
 #[test]
 fn a_stranded_channel_throws_after_the_badge_is_reached() {
     let mut state = custom_map();

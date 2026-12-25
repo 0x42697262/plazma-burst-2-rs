@@ -1,13 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { partFrames, resourceParts, rustFile } from "#oracle/sprite-frames";
+import { mappingFile, partFrames, resourceParts, rustFile } from "#oracle/sprite-frames";
+import { mappingPath } from "#mapping/mapping";
 
 const hasSource = existsSync("game/scripts/spritesheets.js") && existsSync("game/flash_export/effects.js")
   && existsSync("game/_strings.js");
 
 test("sprite_sheet/frames.rs is generated from game/flash_export", { skip: !hasSource }, () => {
   assert.equal(readFileSync("crates/game/src/sprite_sheet/frames.rs", "utf8"), rustFile());
+  assert.equal(readFileSync(mappingPath("crates/game/src/sprite_sheet/frames.rs"), "utf8"), mappingFile());
 });
 
 test("every effect class and the cursor have a loaded part", { skip: !hasSource }, () => {

@@ -1,12 +1,11 @@
 //! The property `"undefined"` of the arrays of numbers the game writes at
 //! an `undefined` index: the constraint arrays and the atom radii, which
 //! `re_connect` and a trigger's rebuild of a thrown grenade's plain object
-//! write (frame2.js:7191–7209, 9095–9100). `JSON.stringify` drops a
-//! property of an array that is no index, so `replay-values.ts` gives
-//! each as a global of its own, `<array>.undefined`: here
-//! [`pb2_game::constraint::Chains::at_undefined`] and
-//! [`pb2_game::atom::Atoms::arad_at_undefined`]. A clip at `guns.undefined`
-//! is an object, which `replay-values.ts` does not give.
+//! write. `JSON.stringify` drops a property of an array that is no index,
+//! so `replay-values.ts` gives each as a global of its own,
+//! `<array>.undefined`: here [`pb2_game::constraint::Chains::at_undefined`]
+//! and [`pb2_game::atom::Atoms::arad_at_undefined`]. A clip at
+//! `guns.undefined` is an object, which `replay-values.ts` does not give.
 
 use crate::whole_frame::Game;
 use crate::whole_frame::values::{ReplayResult, hex, number, script_json, script_value};

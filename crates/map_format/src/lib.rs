@@ -14,8 +14,7 @@ pub enum Error {
     Number,
 }
 
-/// Tag names from `game/scripts/frame2.js:10633–14566` and
-/// `flash/pb2_re34_fla/MainTimeline.as:12396–13991`.
+/// Tag names.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Kind {
     /// The `box` element.
@@ -122,8 +121,6 @@ impl Element {
 }
 
 /// Read flat tags in file order. Quoted values may contain tag delimiters.
-/// `game/scripts/libs/xml.js:8–145`, `game/scripts/frame2.js:10612–10634`
-/// and `flash/pb2_re34_fla/MainTimeline.as:12389–12403`.
 /// # Errors
 /// Rejects malformed or oversized documents before returning records.
 pub fn decode(source: &str) -> Result<Vec<Element>, Error> {

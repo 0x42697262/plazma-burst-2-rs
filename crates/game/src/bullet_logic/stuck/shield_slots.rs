@@ -1,5 +1,5 @@
-//! The shield slots `shnades` (frame2.js:4839–4841): making one, finding
-//! a free one, and exploding a shield.
+//! The shield slots `shnades`: making one, finding a free one, and
+//! exploding a shield.
 use crate::atom::{World, slot};
 use crate::contact::{Events, Shnade, Sound, State};
 use crate::effect::effect;
@@ -8,19 +8,13 @@ use core::f64::consts::PI;
 use pb2_js_number::{js_cos, js_sin};
 
 /// Effect kinds of an exploding shield: the flash and the sparks.
-///
-/// Original: literals in `$HсТoТ`, game/scripts/frame2.js:5147, 5150
 const EXPLODE_EFFECTS: (f64, f64) = (6.0, 8.0);
 
 /// Angle step of the exploding shield's sparks, their spread (twice) and
 /// speed (twice).
-///
-/// Original: literals in `$HсТoТ`, game/scripts/frame2.js:5149–5150
 const EXPLODE_SPARKS: (f64, f64, f64, f64, f64) = (0.25, 5.0, 5.0, 15.0, 15.0);
 
 /// The angle loop's bound `Math.PI*2`.
-///
-/// Original: literal in `$HсТoТ`, game/scripts/frame2.js:5149–5149
 const FULL_TURN: f64 = 2.0;
 
 /// The number element of an atom array; `None` for a key that is not an
@@ -55,8 +49,6 @@ pub(crate) fn put_shield(state: &mut State, key: f64, shield: Shnade) -> Option<
 /// Explode a shield: a sound, a flash and a ring of sparks at its center.
 /// `None` where the original throws: no shield at `key`, or a missing
 /// draw.
-///
-/// Original: `$HсТoТ`, game/scripts/frame2.js:5144–5151
 pub(crate) fn explode_shield(
     state: &mut State,
     world: &mut World,
@@ -111,8 +103,6 @@ pub(crate) fn explode_shield(
 /// Point `shnades_next` at the first free shield slot, or past the last
 /// one when all are taken (counting the new slot in `shnades_total`).
 /// `None` where the original throws on a missing slot.
-///
-/// Original: `$оpHНI`, game/scripts/frame2.js:6793–6809
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub(crate) fn find_next_shield_slot(state: &mut State) -> Option<()> {
     if state.bullet_logic.shnades_next == state.shnades_total {

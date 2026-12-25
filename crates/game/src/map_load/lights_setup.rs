@@ -14,8 +14,6 @@ use alloc::vec::Vec;
 
 /// The decorations that light the map: a lamp is added at each, and an
 /// earlier lamp within [`LAMP_MERGE_DISTANCE`] is removed.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12813–12831
 const LIT_LABELS: [&str; 19] = [
     "antigravity",
     "antigravity_left",
@@ -39,49 +37,31 @@ const LIT_LABELS: [&str; 19] = [
 ];
 
 /// The labels whose lamp sits above the decoration.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12851–12855
 const LAMP_ABOVE: [&str; 4] = ["antigravity", "teleport", "ray_floor", "wall_lamp_up_on"];
 
 /// The labels whose lamp sits below it.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12857–12861
 const LAMP_BELOW: [&str; 4] = ["teleport2", "final_place2", "ray_ceil", "wall_lamp_down_on"];
 
 /// The labels whose lamp sits to its right.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12863–12866
 const LAMP_RIGHT: [&str; 3] = ["ray_left", "antigravity_right", "wall_lamp_right_on"];
 
 /// The labels whose lamp sits to its left.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12868–12871
 const LAMP_LEFT: [&str; 3] = ["ray_right", "antigravity_left", "wall_lamp_left_on"];
 
 /// The distance from a decoration to its lamp.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:12855–12871
 const LAMP_OFFSET: f64 = 20.0;
 
 /// A lamp nearer than this, in the sum of both axes, to a lit
 /// decoration is removed.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:12835–12835
 const LAMP_MERGE_DISTANCE: f64 = 40.0;
 
 /// The power of a decoration's lamp.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:12876–12876
 const DECOR_LAMP_POWER: f64 = 0.45;
 
 /// `lamps_power2` of a lamp without a flare, and of one with.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:12877–12889
 const LAMP_FLARES: (f64, f64) = (-1.0, 2.0);
 
 /// The divisor of the map's size in the midpoint scratch values.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:12941–12942
 const BOUNDS_DIVISOR: f64 = 20.0;
 
 /// Each lit decoration removes the lamps near it and adds its own; the
@@ -90,8 +70,6 @@ const BOUNDS_DIVISOR: f64 = 20.0;
 /// # Errors
 /// [`LoadError::Thrown`] where a decoration does not exist;
 /// [`LoadError::Unrepresentable`] where a lamp index is not an index.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12808–12882
 pub(crate) fn add_decor_lamps(state: &mut State, level: &mut Level) -> Result<(), LoadError> {
     stop_address::note("L-map 6");
     let mut index = 0.0;
@@ -134,8 +112,6 @@ pub(crate) fn add_decor_lamps(state: &mut State, level: &mut Level) -> Result<()
 /// removed by shifting the later ones down; the loop goes on at the
 /// next index, so the lamp shifted into the removed one's place is not
 /// tested.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12833–12846
 fn remove_near_lamps(
     state: &mut State,
     level: &mut Level,
@@ -191,8 +167,6 @@ fn store(list: &mut Vec<f64>, index: usize, value: f64) -> Result<(), LoadError>
 
 /// A lens flare for each lamp with a flare, at the lamp, transparent,
 /// fading in to power 1. Its `no_mouse` is a screen property.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12884–12902
 pub(crate) fn add_flares(
     state: &mut State,
     world: &mut World,
@@ -238,10 +212,8 @@ pub(crate) fn add_flares(
 /// Without a fast computer the light map's step doubles; the map's
 /// bounds are those of its boxes (`undefined`, held as NaN, without
 /// boxes), and `cx`, `cy` a twentieth of its size. The light map's
-/// shape is added to the screen (12947–12949). The locals `$cсс1МO`,
-/// `col` and `len` (12916–12925) are not read before 13145.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12906–12949
+/// shape is added to the screen. The locals `half_light_size`, `col`
+/// and `len` are not read before 13145.
 pub(crate) fn set_bounds(state: &mut State, level: &mut Level, events: &mut Vec<MapEvent>) {
     stop_address::note("L-map 8");
     if !state.super_computer {

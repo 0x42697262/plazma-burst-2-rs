@@ -61,47 +61,46 @@ use alloc::vec::Vec;
 /// (tools/oracle/load-map.ts).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Checkpoint {
-    /// The call before the second pass over the elements
-    /// (frame2.js:11659).
+    /// The call before the second pass over the elements.
     SecondPass,
-    /// The call after the second pass (frame2.js:12664).
+    /// The call after the second pass.
     AfterSecondPass,
-    /// The first local of the third pass (frame2.js:12682).
+    /// The first local of the third pass.
     ThirdPass,
-    /// The loop that puts characters in vehicles (frame2.js:12770).
+    /// The loop that puts characters in vehicles.
     Vehicles,
-    /// The call before the decorations' lamps (frame2.js:12808).
+    /// The call before the decorations' lamps.
     Decorations,
-    /// The call before the light map's step (frame2.js:12906).
+    /// The call before the light map's step.
     Lamps,
-    /// The call before the box edges (frame2.js:13145).
+    /// The call before the box edges.
     BoxEdges,
-    /// The call after the box edges (frame2.js:13375).
+    /// The call after the box edges.
     AfterBoxEdges,
-    /// The call before the light block (frame2.js:13818).
+    /// The call before the light block.
     Light,
-    /// The first statement after the light block and the snow shape
-    /// (frame2.js:14306).
+    /// The first statement after the light block and the snow
+    /// shape.
     AfterLight,
-    /// The end of the loader: its `return true` (frame2.js:14564). The
-    /// `return false` of the `catch` (14550) is [`load_map`]'s, after
-    /// [`load_map_to`] returns [`LoadError::Thrown`].
+    /// The end of the loader: its `return true`. The `return false` of
+    /// the `catch` is [`load_map`]'s, after [`load_map_to`] returns
+    /// [`LoadError::Thrown`].
     Return,
 }
 
 /// Why [`load_map`] stopped.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadError {
-    /// The original throws at this line; its `catch` (frame2.js:14455–14551)
-    /// reports the error and returns `false`.
+    /// The original throws at this line; its `catch` reports the error and
+    /// returns `false`.
     Thrown(u32),
     /// The reader of the map text failed.
     Xml(XmlError),
     /// The original reaches this line, which is not translated yet.
     Untranslated(u32),
-    /// A trigger that runs at the start (frame2.js:14437) reached an
-    /// action the trigger runner does not translate: the action's case
-    /// label and its line of game/scripts/actions.js.
+    /// A trigger that runs at the start reached an action the trigger
+    /// runner does not translate: the action's case label and its line
+    /// of the original.
     Trigger(Option<u32>, u32),
     /// The original writes a value at this line that this crate's types
     /// cannot hold, such as an array element at an index that is not an
@@ -127,52 +126,48 @@ impl From<XmlError> for LoadError {
     reason = "Independent globals and switches of the original"
 )]
 pub struct LoadInput {
-    /// `root.$НМcрТр`: the map text as received.
+    /// `root.packed_text`: the map text as received.
     pub map_text: alloc::string::String,
-    /// `$1еT1Н`: the player's name (frame2.js:2393).
+    /// `nickname`: the player's name.
     pub nickname: alloc::string::String,
-    /// `stage.pb0` exists (frame2.js:20535).
+    /// `stage.pb0` exists.
     pub has_blood_overlays: bool,
-    /// `$Аlоoe` (frame1.js:476): declared `false` and never assigned, so
-    /// the background branch that reads it is a dead candidate.
+    /// `background_check`: declared `false` and never assigned, so the
+    /// background branch that reads it is a dead candidate.
     pub background_check: bool,
-    /// `$p1TоА` (frame2.js:8): a `let` declared `false` and never
-    /// assigned, so the regions' NaN tracking is a dead candidate.
+    /// `debug_checks`: a `let` declared `false` and never assigned,
+    /// so the regions' NaN tracking is a dead candidate.
     pub nan_tracking: bool,
-    /// `$рHоеН` (`skin_model`, frame2.js:2475): the player's chosen
-    /// characters, read by the `player` element (12342–12400) and
-    /// `update_char_props`.
+    /// `skin_model`: the player's chosen characters, read by the
+    /// `player` element and `update_char_props`.
     pub skin_model: Vec<crate::map_load::character::CharacterValue>,
-    /// `armorA` (frame2.js:2494), loaded from the save (2869).
+    /// `armorA`, loaded from the save.
     pub armor_a: f64,
-    /// `armorB` (frame2.js:2495).
+    /// `armorB`.
     pub armor_b: f64,
-    /// `$ОoAоl` (`cur_loading`, frame2.js:19954): the name of the level
-    /// being loaded.
+    /// `cur_loading`: the name of the level being loaded.
     pub cur_loading: alloc::string::String,
-    /// `$М1оAО` (frame2.js:370): the match settings, comma-separated
-    /// `key=value` entries the server sends (libs/flash.js:3362), read
-    /// by the `gun` element in a server's match (11857–11890).
+    /// `match_settings`: the match settings, comma-separated
+    /// `key=value` entries the server sends, read by the `gun` element
+    /// in a server's match.
     pub match_settings: alloc::string::String,
-    /// `inventoryA` (`$ll11o`, frame2.js:2494): the first hero's guns,
-    /// read by an `inf` element's `hero1_guns` (12088–12099).
+    /// `inventoryA`: the first hero's guns, read by an `inf` element's
+    /// `hero1_guns`.
     pub inventory_a: Vec<crate::map_load::info::InventoryItem>,
-    /// `inventoryB` (`$AАcco`, frame2.js:2495): the second hero's guns.
+    /// `inventoryB`: the second hero's guns.
     pub inventory_b: Vec<crate::map_load::info::InventoryItem>,
-    /// `IM_A_CHEATER` (`$TccHО`, frame2.js:2406), set by the cheats
-    /// (26436–26796); read at 14377.
+    /// `IM_A_CHEATER`, set by the cheats; read at 14377.
     pub im_a_cheater: bool,
-    /// `MP_login_name` (`$МоОcl`, frame2.js:1285), set by the lobby
-    /// (screens/MPLobby.js:176); read at 14351.
+    /// `MP_login_name`, set by the lobby; read at 14351.
     pub login_name: alloc::string::String,
-    /// `$ММ.$АТcoTl.length`: the network messages queued while the map
-    /// loads (libs/flash.js:3549, 4079), handled at 14365–14366.
+    /// `multiplayer.queued_messages.length`: the network messages
+    /// queued while the map loads, handled at 14365–14366.
     pub queued_messages: usize,
-    /// `$ММ.$HТIeН||$ММ.$eA0рc` is an object: the connection the loader
-    /// tells that it is ready (14370–14371).
+    /// `multiplayer.pending_connection||multiplayer.connection` is an
+    /// object: the connection the loader tells that it is ready.
     pub has_connection: bool,
-    /// `$ММ.match_details.force_player_health` (14395–14403); `None`
-    /// where `$ММ.match_details` is falsy.
+    /// `multiplayer.match_details.force_player_health`; `None` where
+    /// `multiplayer.match_details` is falsy.
     pub force_player_health: Option<crate::script_value::ScriptValue>,
 }
 
@@ -187,36 +182,32 @@ pub struct LoadInput {
 /// this crate cannot hold, and [`LoadError::Xml`] where the reader fails.
 ///
 /// # Incomplete
-/// Translated: frame2.js:10515–14565, every block of the `try`, the
-/// `catch` and the end. Not translated, so this returns
+/// Translated: `load_map`, every block of the `try`, the `catch`
+/// and the end. Not translated, so this returns
 /// [`LoadError::Untranslated`] where the original reaches it:
-/// - a `barrel` (11339) or `vehicle` (11405) whose model matches no
-///   class: the original then writes the element's properties on
-///   whatever object the global `mc` holds, so one object would sit in
-///   two of this crate's lists;
-/// - a trigger that runs at the start (frame2.js:14437) and reaches an
-///   action [`crate::trigger::exec_trigger`] does not translate
+/// - a `barrel` or `vehicle` whose model matches no class: the
+///   original then writes the element's properties on whatever object
+///   the global `mc` holds, so one object would sit in two of this
+///   crate's lists;
+/// - a trigger that runs at the start and reaches an action
+///   [`crate::trigger::exec_trigger`] does not translate
 ///   ([`LoadError::Trigger`]);
-/// - in multiplayer, the network messages queued while loading
-///   (14365–14366), which the message handler `$c0рlc`
-///   (libs/flash.js:1864) handles.
+/// - in multiplayer, the network messages queued while loading,
+///   which the message handler `handle_message` handles.
 ///
-/// The local stop address `$Мe0ТIp` is [`level::Level::stop_address`],
-/// set at each step as the original sets it, and the empty function
-/// `$еАT1ее` is [`stop_address::note`], called at each of its sites
-/// ([`stop_address`]). The `Original:` line below cites the declaration
-/// only; each translated block cites its own lines.
+/// The local stop address `stop_address` is
+/// [`level::Level::stop_address`], set at each step as the original
+/// sets it, and the empty function `note` is [`stop_address::note`],
+/// called at each of its sites ([`stop_address`]). The `Original:` line
+/// below cites the declaration only; each translated block cites its
+/// own lines.
 ///
-/// The `catch` (14455–14551) is translated here: where [`load_map_to`]
-/// returns [`LoadError::Thrown`], the error is reported
+/// The `catch` is translated here: where [`load_map_to`] returns
+/// [`LoadError::Thrown`], the error is reported
 /// ([`crate::map_load::lighting::LightEvent::LoadFailed`]) and this
-/// returns `Ok(false)`, the original's `return false`; its `return
-/// true` (14564) is `Ok(true)`. Other errors are this crate's, not the
+/// returns `Ok(false)`, the original's `return false`; its
+/// `return true` is `Ok(true)`. Other errors are this crate's, not the
 /// original's, and are returned.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10515–10516
-/// Original: `return true` of `$ееААT`, game/scripts/frame2.js:14564
-/// Flash: `LoadMap`, `flash/pb2_re34_fla/MainTimeline.as:12238`
 pub fn load_map(
     state: &mut State,
     world: &mut World,
@@ -251,15 +242,6 @@ pub fn load_map(
 /// # Errors
 /// As [`load_map`], for what runs before `stop`, and
 /// [`LoadError::Thrown`] where the original throws inside its `try`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10515–10516
-/// Original: `$ееААT`, game/scripts/frame2.js:10558–10558
-/// Original: `$ееААT`, game/scripts/frame2.js:12768–12768
-/// Original: `$ееААT`, game/scripts/frame2.js:12807–12807
-/// Original: `$ееААT`, game/scripts/frame2.js:12905–12905
-/// Original: `$ееААT`, game/scripts/frame2.js:13144–13144
-/// Original: `$ееААT`, game/scripts/frame2.js:13374–13374
-/// Original: `$ееААT`, game/scripts/frame2.js:13817–13817
 pub fn load_map_to(
     state: &mut State,
     world: &mut World,

@@ -1,7 +1,6 @@
-//! The part of `StartGame` from the map on (game/scripts/frame18.js:1109–1773):
-//! the map loads, the clock starts, the panels show the level, the
-//! level's listeners are added, and a map that did not load sends the
-//! player back.
+//! The part of `StartGame` from the map on: the map loads, the clock starts,
+//! the panels show the level, the level's listeners are added, and a map that
+//! did not load sends the player back.
 use crate::contact::{Event, Events, State};
 use crate::main_timeline::events::ScreenEvent;
 use crate::main_timeline::start_game::StartError;
@@ -9,14 +8,10 @@ use crate::main_timeline::{PageTimeout, PageTimeoutCall};
 
 /// Milliseconds after which the darkness shrinks without screen fade
 /// effects.
-///
-/// Original: literal in `StartGame`, game/scripts/frame18.js:1117–1117
 const DARKNESS_DELAY: f64 = 100.0;
 
 /// Milliseconds after which a level that did not load sends the player
 /// back.
-///
-/// Original: literal in `StartGame`, game/scripts/frame18.js:1767–1767
 const FAILED_LEVEL_DELAY: f64 = 0.0;
 
 /// After the map: the clock of the last server answer, the darkness's
@@ -24,9 +19,7 @@ const FAILED_LEVEL_DELAY: f64 = 0.0;
 ///
 /// # Errors
 /// [`StartError::Untranslated`] in multiplayer, where the hero list is
-/// built (frame18.js:1122–1237).
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:1110–1124
+/// built.
 pub(crate) fn after_map(
     state: &mut State,
     clock: &mut dyn FnMut() -> f64,
@@ -46,8 +39,6 @@ pub(crate) fn after_map(
 }
 
 /// The darkness's timeout.
-///
-/// Original: anonymous function in `StartGame`, game/scripts/frame18.js:1113–1117
 pub fn shrink_darkness(events: &mut Events) {
     events.push(Event::Screen(ScreenEvent::DarknessShrunk));
 }
@@ -57,9 +48,7 @@ pub fn shrink_darkness(events: &mut Events) {
 ///
 /// # Errors
 /// [`StartError::Untranslated`] in multiplayer, where the hero panel's
-/// texts are set (frame18.js:1247–1252).
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:1240–1260
+/// texts are set.
 pub(crate) fn show_level(
     state: &mut State,
     events: &mut Events,
@@ -78,10 +67,6 @@ pub(crate) fn show_level(
 
 /// The rating stars, the layers' mouse, the clips' interpolation and the
 /// screenshot function.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:1269–1270
-/// Original: block in `StartGame`, game/scripts/frame18.js:1337–1346
-/// Original: block in `StartGame`, game/scripts/frame18.js:1354, 1362, 1367, 1375, 1383, 1389, 1397, 1405, 1411, 1419, 1427, 1433, 1441, 1449, 1473–1494 and 1724
 pub(crate) fn add_menu_parts(state: &State, events: &mut Events) {
     let is_rated = state.force_custom_map || state.mp_mode;
     events.push(Event::Screen(ScreenEvent::RatingShown(is_rated)));
@@ -95,10 +80,8 @@ pub(crate) fn add_menu_parts(state: &State, events: &mut Events) {
 ///
 /// # Errors
 /// [`StartError::Untranslated`] where a forced custom map in single
-/// player is played, which reads the map's id `$рTТА` and calls the
-/// experience task `exp_task` (frame2.js), not translated.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:1726–1737
+/// player is played, which reads the map's id `map_id` and calls
+/// the experience task `exp_task`, not translated.
 pub(crate) fn allow_experience(state: &mut State) -> Result<(), StartError> {
     state.main_timeline.level_start.can_get_exp_for_level = true;
     if state.force_custom_map && !state.mp_mode {
@@ -114,8 +97,6 @@ pub(crate) fn allow_experience(state: &mut State) -> Result<(), StartError> {
 /// # Errors
 /// [`StartError::Thrown`] where `StopGame` or the pointer lock reads the
 /// multiplayer log panel while it does not exist.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:1740–1772
 pub(crate) fn add_listeners(
     state: &mut State,
     level: &mut crate::map_load::level::Level,

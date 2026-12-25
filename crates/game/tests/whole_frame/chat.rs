@@ -1,7 +1,7 @@
-//! The chat clip `$pОеlО` of the whole frame: its lines `item0` to
+//! The chat clip `chat_clip` of the whole frame: its lines `item0` to
 //! `item10` are [`pb2_game::chat::Chat::lines`]. `ChatNewMsg` reads the
-//! clip as `globalThis.$pОеlО` (frame2.js:19788), so the sample records it
-//! twice, once under `globalThis`.
+//! clip as `globalThis.chat_clip`, so the sample records it twice, once
+//! under `globalThis`.
 
 use crate::whole_frame::values::{ReplayResult, field, flag, hex, number, object};
 use pb2_game::chat::{CHAT_LINES, ChatLine};
@@ -36,7 +36,7 @@ pub(crate) fn load_chat(state: &mut State, clip: &Value) -> ReplayResult<()> {
 }
 
 /// The recorded chat clip with the lines after the frame; `visible` is a
-/// getter over `_visible` (flash.js:622–633), so both are written.
+/// getter over `_visible`, so both are written.
 pub(crate) fn dump_chat(state: &State, before: &Value) -> ReplayResult<Value> {
     let mut clip = object(before)?.clone();
     for (position, line) in state.chat.lines.iter().enumerate() {

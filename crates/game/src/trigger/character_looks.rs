@@ -11,13 +11,9 @@ use crate::trigger::{Action, Game, Stop};
 use alloc::string::String;
 
 /// The first unit of a color `TextField.is6DigitHexCode` accepts.
-///
-/// Original: literal in `TextField.is6DigitHexCode`, game/scripts/flash.js:1881–1881
 const COLOR_PREFIX: char = '#';
 
 /// The length of a color `TextField.is6DigitHexCode` accepts.
-///
-/// Original: literal in `TextField.is6DigitHexCode`, game/scripts/flash.js:1886–1886
 const COLOR_LENGTH: usize = 7;
 
 /// `target=""+target`, written back, then the text. A method stops at
@@ -36,8 +32,6 @@ fn to_text_written(game: &mut Game, action: Action, line: u32) -> Result<String,
 }
 
 /// `TextField.is6DigitHexCode(text)`: `#` and six hexadecimal digits.
-///
-/// Original: `TextField.is6DigitHexCode`, game/scripts/flash.js:1873–1899
 fn is_six_digit_hex_code(text: &str) -> bool {
     if !crate::script_text::starts_with_unit(text, COLOR_PREFIX) {
         return false;
@@ -50,8 +44,6 @@ fn is_six_digit_hex_code(text: &str) -> bool {
 
 /// Case 52: character A is named B, unless it is a player in a match;
 /// its label shows its name ([`TriggerEvent::NickLabel`]).
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1442–1450
 pub(crate) fn set_nickname(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 1443)?;
     let name = to_text_written(game, action, 1444)?;
@@ -81,10 +73,8 @@ pub(crate) fn set_nickname(game: &mut Game, action: Action) -> Result<(), Stop> 
 
 /// Case 71: the surface link that follows door A shows color B where B
 /// is a color `#rrggbb`: the first operation of its drawing takes it
-/// ([`TriggerEvent::SurfaceLinkColor`]). `$MеpНl` and `$AсоoН` are
-/// locals of the case.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1873–1896
+/// ([`TriggerEvent::SurfaceLinkColor`]). `surface_color` and
+/// `surface_index` are locals of the case.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -122,8 +112,6 @@ pub(crate) fn color_surface_link(game: &mut Game, action: Action) -> Result<(), 
 
 /// Case 218: gun A's projectiles push B times as hard. The gun goes to
 /// the global `mcc`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3058–3065
 pub(crate) fn set_knockback(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 3059)?;
     let push = parse_number(game.level, action, Side::Second, 3060)?;
@@ -138,9 +126,7 @@ pub(crate) fn set_knockback(game: &mut Game, action: Action) -> Result<(), Stop>
 
 /// Case 220: character A takes scale B (`set_player_scale`). A character
 /// that does not exist throws in it, unless a multiplayer app leaves it
-/// first (frame2.js:7212–7214).
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3074–3081
+/// first.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn set_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 3076)?;
@@ -170,33 +156,23 @@ pub(crate) fn set_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
 }
 
 /// The text case 90 turns a color's `#` into before it reads the color.
-///
-/// Original: `$TlAp` and `$pе1M`, game/_strings.js
 const COLOR_PREFIXES: (&str, &str) = ("#", "0x");
 
 /// The masks and shifts of a color's red, green and blue bytes.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:2139–2141
 const COLOR_BYTES: [(i32, u32); 3] = [(0x00FF_0000, 16), (0x0000_FF00, 8), (0x0000_00FF, 0)];
 
 /// The largest byte, which a blood color's channel is a share of.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2154–2156
 const BYTE_MAX: f64 = 255.0;
 
 /// The blood color channels' scale.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2154–2156
 const BLOOD_SCALE: f64 = 2.0;
 
 /// Case 90: character A bleeds the color B, `""+B` written back: its
-/// first `#` becomes `0x` and the text is read by `$eАеА0`, a decimal
-/// `parseInt` (so `#ff0000` and `0xff0000` read as 0, and 0 where it
-/// reads no digits); each byte of the number, an int32, gives a channel
-/// `byte/255*2`. The bytes are `var` locals of the runner. A character
-/// that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2133–2158
+/// first `#` becomes `0x` and the text is read by `parse_integer`, a
+/// decimal `parseInt` (so `#ff0000` and `0xff0000` read as 0, and 0
+/// where it reads no digits); each byte of the number, an int32, gives
+/// a channel `byte/255*2`. The bytes are `var` locals of the runner. A
+/// character that does not exist throws.
 pub(crate) fn set_blood_color(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 2134)?;
     let text = to_text_written(game, action, 2135)?;
@@ -216,8 +192,8 @@ pub(crate) fn set_blood_color(game: &mut Game, action: Action) -> Result<(), Sto
 
 /// The number `set_player_scale` goes on with for the variable value
 /// `value`: a number as it is, 0.001 for any other value below 0.001
-/// (`scale<0.001`, frame2.js:7216–7217, `ToNumber` of its text); `None`
-/// for any other value, which it would keep as the character's `scale`.
+/// (`scale<0.001`, `ToNumber` of its text); `None` for any other value,
+/// which it would keep as the character's `scale`.
 fn held_scale(value: &VariableValue, arrays: &[ScriptArray]) -> Option<f64> {
     if let VariableValue::Number(number) = value {
         return Some(*number);
@@ -230,12 +206,10 @@ fn held_scale(value: &VariableValue, arrays: &[ScriptArray]) -> Option<f64> {
 
 /// Case 221: character A takes the scale variable B holds
 /// (`set_player_scale`, as case 220). A value that is not a number and
-/// not below 0.001 would be stored as the character's `scale`
-/// (frame2.js:7221), which holds only numbers here, and stops; before it
-/// a multiplayer app leaves, and a character that does not exist throws
-/// where its scale is read (7219).
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3082–3089
+/// not below 0.001 would be stored as the character's `scale`, which
+/// holds only numbers here, and stops; before it a multiplayer app
+/// leaves, and a character that does not exist throws where its scale is
+/// read.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 3084)?;
@@ -277,8 +251,6 @@ pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result
 
 /// Case 267: decoration A is stretched to `parseFloat(B)` across, then
 /// its `on_move` runs. A is converted and not written back.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3541–3550
 pub(crate) fn set_decor_width(game: &mut Game, action: Action) -> Result<(), Stop> {
     let index = read(game.level, action, Side::First, 3543)?
         .parse_integer()
@@ -289,8 +261,6 @@ pub(crate) fn set_decor_width(game: &mut Game, action: Action) -> Result<(), Sto
 
 /// Case 268: decoration A is stretched to `parseFloat(B)` down, then its
 /// `on_move` runs. A is converted and not written back.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3551–3560
 pub(crate) fn set_decor_height(game: &mut Game, action: Action) -> Result<(), Stop> {
     let index = read(game.level, action, Side::First, 3553)?
         .parse_integer()
@@ -299,14 +269,12 @@ pub(crate) fn set_decor_height(game: &mut Game, action: Action) -> Result<(), St
     crate::trigger::decor_looks::heighten(game, index, height)
 }
 
-/// Case 533: the character variable A names, floored (`$НpНoс`), takes
-/// the scale `Number` of variable B, which the runner's script redefines
-/// as `parseFloat` (actions.js:20–23), as case 220 gives one
-/// (`set_player_scale`). A and B are the values the runner read before
-/// the `switch`. A character that does not exist throws where its scale
-/// is read (frame2.js:7219), unless a multiplayer app leaves first.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:6040–6044
+/// Case 533: the character variable A names, floored, takes the scale
+/// `Number` of variable B, which the runner's script redefines as
+/// `parseFloat`, as case 220 gives one (`set_player_scale`). A and B are
+/// the values the runner read before the `switch`. A character that does
+/// not exist throws where its scale is read, unless a multiplayer app
+/// leaves first.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn set_scale_by_variables(
     game: &mut Game,
@@ -339,14 +307,12 @@ pub(crate) fn set_scale_by_variables(
     .ok_or(Stop::Untranslated(6043))
 }
 
-/// Case 523: the character variable A names, floored (`$НpНoс`), bleeds
-/// the color B: `String(B)` with every `#` made `0x` (`split`, `join`),
-/// read by `$eАеА0`'s decimal `parseInt`, each byte giving a channel
+/// Case 523: the character variable A names, floored, bleeds the color B:
+/// `String(B)` with every `#` made `0x` (`split`, `join`), read by
+/// `parse_integer`'s decimal `parseInt`, each byte giving a channel
 /// `byte/255*2` as in case 90. A and B are the values the runner read
-/// before the `switch`; `$HAАOН`, `red`, `green` and `blue` are its `var`
-/// locals. A character that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:5927–5937
+/// before the `switch`; `color_value`, `red`, `green` and `blue` are its
+/// `var` locals. A character that does not exist throws.
 pub(crate) fn set_blood_color_by_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),

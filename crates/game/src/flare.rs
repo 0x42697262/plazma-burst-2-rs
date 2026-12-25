@@ -1,10 +1,9 @@
-//! The lens flares of the game loop (frame2.js:41202–41264) and the steps
-//! after them (41266–41274). A flare is a clip `load_map` puts at each lamp
-//! with a flare (12887–12902); on screen it fades in to its power and its
-//! five ghosts `f2`–`f6` line up with the screen's center, off screen it
-//! fades out and hides. Only the display reads the flares, but the loop
-//! leaves the frame's `i` at `flarestotal` and the global `mc` at the last
-//! flare.
+//! The lens flares of the game loop and the steps after them. A flare is a
+//! clip `load_map` puts at each lamp with a flare; on screen it fades in to
+//! its power and its five ghosts `f2`–`f6` line up with the screen's
+//! center, off screen it fades out and hides. Only the display reads the
+//! flares, but the loop leaves the frame's `i` at `flarestotal` and the
+//! global `mc` at the last flare.
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, State};
 use crate::frame::FrameLocals;
@@ -16,18 +15,12 @@ pub const GHOSTS: usize = 5;
 
 /// How far each ghost lies along the line from the flare to the screen's
 /// center, `f2` to `f6`.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:41227–41240
 const GHOST_REACH: [f64; GHOSTS] = [0.4, 0.8, 1.4, 1.8, 1.5];
 
 /// Opacity under which a fading flare hides.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:41218–41218
 const HIDDEN_BELOW: f64 = 0.05;
 
 /// The opacity a flare keeps of its last one each tick: halves.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:41211, 41217
 const FADE_DIVISOR: f64 = 2.0;
 
 /// A ghost clip of a flare, `f2` to `f6`.
@@ -51,7 +44,7 @@ impl Default for FlareGhost {
     }
 }
 
-/// A `lens_flare` clip, an element of `flare` (`$Alcсe`).
+/// A `lens_flare` clip, an element of `flare`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Flare {
     /// Horizontal position, the property `x`.
@@ -81,21 +74,19 @@ impl Default for Flare {
 /// The flares of the level.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Flares {
-    /// `flarestotal` (`$IАccH`).
+    /// `flarestotal`.
     pub flarestotal: f64,
-    /// `flare` (`$Alcсe`).
+    /// `flare`.
     pub flare: alloc::vec::Vec<Flare>,
-    /// `flare_power` (`$рHoеH`): the opacity each flare fades in to.
+    /// `flare_power`: the opacity each flare fades in to.
     pub flare_power: alloc::vec::Vec<f64>,
 }
 
 /// Fade each flare in or out and line its ghosts up; the loop variable
 /// is the frame's local `i`, the flare the global `mc`. `frame_time` is
-/// the frame's time stamp `$оIeHeТ`, given to the ghosts' interpolation
-/// ([`Event::FlareInterpolation`]). `None` where a flare is missing and
-/// the original throws.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41202–41264
+/// the frame's time stamp `PlayerLogic`, given to the ghosts'
+/// interpolation ([`Event::FlareInterpolation`]). `None` where a flare
+/// is missing and the original throws.
 #[expect(clippy::collapsible_else_if, reason = "Keep the original nested tests")]
 pub fn update_flares(
     state: &mut State,
@@ -155,8 +146,6 @@ pub fn update_flares(
 
 /// `mc` within the screen: `x` and `y` strictly inside the view in world
 /// units.
-///
-/// Original: condition in `$cHIIH`, game/scripts/frame2.js:41206–41209
 fn is_on_screen(state: &State, flare: &Flare) -> bool {
     let scale = state.game_scale;
     flare.position_horizontal > -state.game_horizontal / scale
@@ -166,14 +155,11 @@ fn is_on_screen(state: &State, flare: &Flare) -> bool {
 }
 
 /// The clips triggers asked to interpolate
-/// ([`State::interpolated_decors`], filled at actions.js:3941) take the
-/// frame's time stamp, a display step
-/// ([`Event::InterpolateTriggerClips`]), and the set is emptied; then the
-/// atoms' interpolation samples are recorded, and the fading clip copies
-/// of `$0oоАlc` (17036–17052) fade by `gspeed`, a display step
-/// ([`Event::FadeClipCopies`]).
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41266–41274
+/// ([`State::interpolated_decors`], filled) take the frame's time stamp,
+/// a display step ([`Event::InterpolateTriggerClips`]), and the set is
+/// emptied; then the atoms' interpolation samples are recorded, and the
+/// fading clip copies of `fade_clip_copies` fade by `gspeed`, a display
+/// step ([`Event::FadeClipCopies`]).
 pub fn record_interpolation(
     state: &mut State,
     world: &mut World,

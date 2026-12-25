@@ -1,7 +1,7 @@
-//! The part of `player_logic` before a shot (frame2.js:35427–35509): the
-//! gun drop with `ignore_gun_pick_temp` and the sword's recovery, on
-//! worlds built by hand. No player snapshot drops a gun, so these pin the
-//! order of writes.
+//! The part of `player_logic` before a shot: the gun drop with
+//! `ignore_gun_pick_temp` and the sword's recovery, on worlds built by
+//! hand. No player snapshot drops a gun, so these pin the order of
+//! writes.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::indexing_slicing,

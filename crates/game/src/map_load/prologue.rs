@@ -13,36 +13,27 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 /// Slots of `dm_slots_on_spawn` in the multiplayer app.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:10589–10589
 const APP_SPAWN_SLOTS: [f64; 9] = [6.0, 1.0, 4.0, 2.0, 3.0, 8.0, 5.0, 9.0, 7.0];
 
 /// Seconds the loader may take in multiplayer, and in single player.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:10695–10695
 const DEADLINE_SECONDS: (f64, f64) = (11.0, 15.0);
 
 /// Opening and closing tags the loader wraps the map in.
-///
-/// Original: `$MTep`, `$TOАТ` in `$ееААT`, game/scripts/frame2.js:10633–10633
 const WRAPPER: (&str, &str) = ("<r>", "</r>");
 
-/// `$oITOo` (libs/tools.js:117–126): open the protected arrays. Its
-/// reload, taken only when a console runs it (`new Error().stack`
-/// holding `at <anonymous>:`), is a dead candidate here.
-///
-/// Original: `$oITOo`, game/scripts/libs/tools.js:117–126
+/// `open_protected_arrays`: open the protected arrays. Its reload,
+/// taken only when a console runs it (`new Error().stack` holding
+/// `at <anonymous>:`), is a dead candidate here.
 pub(crate) fn open_protected_arrays(level: &mut Level) {
     if !level.protected_arrays_open {
         level.protected_arrays_open = true;
     }
 }
 
-/// Resets before the `try`, with the local `$Мe0ТIp`, the stop address the
-/// `catch` reports ([`crate::map_load::stop_address`]); the empty function
-/// `$еАT1ее` it declares is [`crate::map_load::stop_address::note`].
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10517–10557
+/// Resets before the `try`, with the local `stop_address`, the stop
+/// address the `catch` reports ([`crate::map_load::stop_address`]); the
+/// empty function `note` it declares is
+/// [`crate::map_load::stop_address::note`].
 pub(crate) fn begin(state: &mut State, level: &mut Level) {
     open_protected_arrays(level);
     level.quicksave_flag = true;
@@ -73,15 +64,13 @@ pub(crate) fn begin(state: &mut State, level: &mut Level) {
 /// The settings the `try` starts with, the badge timer, and the map text:
 /// packed text is unpacked in place. The stop address records the first
 /// three characters of the text, whether it is packed, the synonym count
-/// of the unpacker (`$реTOр`, libs/xml.js:148, 83 after the page's
-/// calls at 180–262) and each step.
+/// of the unpacker (`unpack_count`, 83 after the page's calls) and each
+/// step.
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] at 10609 where the text's third UTF-16
 /// unit is the first half of a pair: `slice(0,3)` then ends in a lone
 /// surrogate, which a Rust string cannot hold.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10561–10632
 pub(crate) fn start(
     state: &mut State,
     level: &mut Level,
@@ -137,18 +126,14 @@ pub(crate) fn start(
     Ok(())
 }
 
-/// `"; "`, the separator of the stop address's notes (`$АMсpT`).
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:10609–10610
+/// `"; "`, the separator of the stop address's notes.
 const SEPARATOR: &str = "; ";
 
 /// `slice(0,3)` of the map text.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:10609–10612
 const PREFIX_UNITS: usize = 3;
 
-/// `$реTOр`: the synonym pairs the unpacker's table holds, one per call
-/// of `$HМ1OТТ` or `$oНоeH1` when the page loads (libs/xml.js:148–262).
+/// `unpack_count`: the synonym pairs the unpacker's table holds, one
+/// per call of `unpack_text` or `unpack_xml` when the page loads.
 fn synonym_count() -> f64 {
     let count = u32::try_from(crate::map_xml::unpack::PAIRS.len()).unwrap_or(u32::MAX);
     f64::from(count)
@@ -172,9 +157,8 @@ fn utf16_prefix(text: &str, units: usize) -> Option<String> {
     Some(prefix)
 }
 
-/// `new $сАеMО("<r>"+root.$НМcрТр+"</r>")`, then the stop address 1004.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10633–10634
+/// `new read_xml("<r>"+root.packed_text+"</r>")`, then the stop address
+/// 1004.
 pub(crate) fn parse(level: &mut Level) -> Result<Vec<XmlElement>, LoadError> {
     let wrapped: String = format!("{}{}{}", WRAPPER.0, level.map_text, WRAPPER.1);
     let elements = read_xml(&wrapped)?;
@@ -200,8 +184,6 @@ pub(crate) struct OverlayFrames {
 /// `has_blood_overlays` is whether `stage.pb0` exists; without it
 /// nothing happens and `None` is returned, as for a blood mode the
 /// function does not test. `psychoblood_mode` is the blood mode.
-///
-/// Original: `$HAoТAl`, game/scripts/frame2.js:20532–20566
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub(crate) fn reset_blood_overlays(
     state: &mut State,
@@ -243,13 +225,9 @@ pub(crate) fn reset_blood_overlays(
 }
 
 /// The overlay clip `pb4`.
-///
-/// Original: literal in `$HAoТAl`, game/scripts/frame2.js:20550–20551
 const OVERLAY: usize = 4;
 
 /// `if(edge.visible){edge.alpha=0; edge.visible=false;}`.
-///
-/// Original: `$HAoТAl`, game/scripts/frame2.js:20543–20547
 fn hide_edge(state: &mut State, index: f64) {
     let edge = crate::atom::slot(index).and_then(|at| state.screen_edges.edges.get_mut(at));
     if let Some(edge) = edge.filter(|edge| edge.visible) {
@@ -263,8 +241,6 @@ fn hide_edge(state: &mut State, index: f64) {
 /// # Errors
 /// [`LoadError::Thrown`] without the clips, whose `alpha` the original
 /// sets on `undefined`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10664–10665
 fn fade_edges(state: &mut State, input: &LoadInput) -> Result<(), LoadError> {
     if !input.has_blood_overlays {
         return Err(LoadError::Thrown(10665));
@@ -276,12 +252,10 @@ fn fade_edges(state: &mut State, input: &LoadInput) -> Result<(), LoadError> {
 }
 
 /// The blood overlays, the counters, the background shapes and the
-/// deadline; returns the deadline `$TcAТсA`.
+/// deadline; returns the deadline `load_deadline`.
 ///
 /// # Errors
 /// As `fade_edges`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10635–10695
 pub(crate) fn prepare(
     state: &mut State,
     level: &mut Level,
@@ -325,13 +299,11 @@ pub(crate) fn prepare(
     Ok(started + seconds * 1000.0)
 }
 
-/// `$р1оOAT`: throw once `Date.now()` passes the deadline, closing the
-/// connection first in multiplayer.
+/// `check_deadline`: throw once `Date.now()` passes the deadline,
+/// closing the connection first in multiplayer.
 ///
 /// # Errors
-/// [`LoadError::Thrown`] at frame2.js:10712.
-///
-/// Original: `$р1оOAT` in `$ееААT`, game/scripts/frame2.js:10697–10715
+/// [`LoadError::Thrown`].
 pub(crate) fn check_deadline(
     state: &State,
     deadline: f64,
@@ -352,6 +324,4 @@ pub(crate) fn check_deadline(
 }
 
 /// The `throw` of the deadline check.
-///
-/// Original: `$р1оOAT` in `$ееААT`, game/scripts/frame2.js:10712–10712
 const DEADLINE_LINE: u32 = 10712;

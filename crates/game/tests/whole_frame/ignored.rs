@@ -1,10 +1,10 @@
-//! A projectile's list of targets it passes through, `$Аp0ре0`
-//! (frame2.js:31455, filled by `$сOо01Т` at 31521–31528 and emptied by
-//! `$AМ1clр` at 31458–31520): entries `{$T1c1lT: kind, $0AАеeA: index,
-//! $HсIclM: target, time}`. The whole scope records the kind and the
-//! index since the input-script captures (tools/oracle/physics-scope.ts);
-//! `time` reads as `tim` (names/map.jsonl). An entry recorded without its
-//! kind (older captures) is not loaded.
+//! A projectile's list of targets it passes through, `ignored` (filled by
+//! `ignore_target` and emptied by `is_ignored`): entries
+//! `{ignore_kind: kind, ignore_index: index, ignore_entry_target: target, time}`.
+//! The whole scope records the kind and the index since the input-script
+//! captures (tools/oracle/physics-scope.ts); `time` reads as `tim`
+//! (names/map.jsonl). An entry recorded without its kind (older captures)
+//! is not loaded.
 
 use crate::whole_frame::values::{ReplayResult, hex, number};
 use pb2_game::atom::{IgnoredTarget, Projectile};
@@ -18,7 +18,7 @@ const KIND: &str = "$T1c1lT";
 const INDEX: &str = "$0AАеeA";
 const TIME: &str = "tim";
 
-/// The kind texts (frame2.js `$Hоlрр`, `$cМНp1`, `$AАТрТ`, `$TAHо`).
+/// The kind texts.
 const KINDS: [&str; 4] = ["player", "bullet", "gun", "barrel"];
 
 /// Load the ignored targets of every recorded projectile whose entries

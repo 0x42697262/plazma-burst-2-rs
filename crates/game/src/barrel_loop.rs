@@ -1,7 +1,7 @@
-//! The barrel loop of the game loop (frame2.js:41110–41200): a barrel
-//! near the screen is active; an intact one follows its four atoms and
-//! breaks when they fold flat, a broken one places its halves and its
-//! debris, whose pieces fade out once their atoms sleep.
+//! The barrel loop of the game loop: a barrel near the screen is
+//! active; an intact one follows its four atoms and breaks when they
+//! fold flat, a broken one places its halves and its debris, whose
+//! pieces fade out once their atoms sleep.
 use crate::atom::{World, slot};
 use crate::atom_life::dispose_atom;
 use crate::barrel::{BarrelBlow, BarrelSync, DEBRIS_COUNT, atom_state, hurt_barrel, number_at};
@@ -14,29 +14,19 @@ use core::f64::consts::PI;
 use pb2_js_number::js_atan2;
 
 /// Degrees of a half turn.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:41131–41131
 const HALF_TURN: f64 = 180.0;
 
 /// The four corner atoms' average.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:41128–41128
 const CORNERS: f64 = 4.0;
 
 /// Half of the triangle's perimeter (Heron's formula).
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:41138–41138
 const HALF: f64 = 0.5;
 
 /// Degrees a debris piece turns per unit of its horizontal position, and
 /// per piece.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:41167–41167
 const DEBRIS_TURN: (f64, f64) = (3.0, 60.0);
 
 /// Opacity a debris piece gains or loses per tick.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:41172–41172
 const DEBRIS_FADE: f64 = 0.1;
 
 /// Whether a point lies within a screen around the view in each
@@ -51,11 +41,9 @@ fn is_near_view(state: &State, horizontal: f64, vertical: f64) -> bool {
 
 /// Run each barrel; the loop variable is the frame's local `i`, the
 /// barrel the global `mc`. `frame_time` is the frame's time stamp
-/// `$оIeHeТ`; `clock` is `getTimer()`, which a breaking barrel's
+/// `PlayerLogic`; `clock` is `getTimer()`, which a breaking barrel's
 /// callees read. `None` where the original throws, or where a breaking
 /// barrel's `hurt_barrel` reaches code not translated.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41110–41200
 pub fn update_barrels(
     state: &mut State,
     world: &mut World,
@@ -119,8 +107,6 @@ pub fn update_barrels(
 /// side; when an atom is awake and the triangle of three corners has no
 /// area left (Heron's formula in the globals `u`, `v`, `yy` and `xx`), its
 /// health drops to 0 and it breaks.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41126–41148
 fn follow_intact(
     state: &mut State,
     world: &mut World,
@@ -196,8 +182,6 @@ fn follow_intact(
 /// left sides; each shown debris piece follows its atom and fades out
 /// once the atom sleeps, then its atom is disposed of. The loop variable
 /// is the global `n2`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41150–41188
 fn place_broken(state: &mut State, world: &mut World, barrel_slot: usize) -> Option<()> {
     let atoms = &world.atoms;
     let found = world.barrels.get(barrel_slot)?;
@@ -251,8 +235,6 @@ fn place_broken(state: &mut State, world: &mut World, barrel_slot: usize) -> Opt
 }
 
 /// Debris piece `n2` of a broken barrel.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41162–41187
 #[expect(clippy::collapsible_else_if, reason = "Keep the original branches")]
 fn place_debris(state: &mut State, world: &mut World, barrel_slot: usize) -> Option<()> {
     let piece = slot(state.n2)?;

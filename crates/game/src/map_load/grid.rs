@@ -10,13 +10,9 @@ use pb2_js_number::{js_ceil, js_sqrt, to_int32};
 
 /// Smallest cell size, and the share of the larger side of the boxes'
 /// bounds a cell takes.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:11446–11446
 const CELL: (f64, f64) = (100.0, 64.0);
 
 /// Cells of margin around the boxes in multiplayer and in single player.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:11460–11460
 const MARGIN_CELLS: (f64, f64) = (3.0, 1.0);
 
 /// `~~value`: `ToInt32` as a number.
@@ -52,8 +48,6 @@ fn array_length(value: f64, line: u32) -> Result<usize, LoadError> {
 
 /// The cell size, the margin, the cell counts and the empty cells; the
 /// loop variables are the function's `i` and the global `i2`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11446–11500
 pub(crate) fn size_grid(
     state: &mut State,
     level: &mut Level,

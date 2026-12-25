@@ -10,8 +10,6 @@ use crate::projectile::{projectile, projectile_mut};
 
 /// Lowest `netcode` at which the server synchronizes projectiles; below
 /// it each pass is remembered for the shooter's checks.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28444–28444
 const SYNCED_NETCODE: f64 = 3.0;
 
 /// Start pass `pass.index` of a projectile: remember it below netcode 3
@@ -20,8 +18,6 @@ const SYNCED_NETCODE: f64 = 3.0;
 /// game speed. The `let` locals of 28442 and 28452–28454 are
 /// [`Pass::new`], made by the caller. `clock` is `getTimer()`. `None`
 /// where the original throws on a missing projectile.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:28441–28460
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub(crate) fn start_pass(
     state: &mut State,

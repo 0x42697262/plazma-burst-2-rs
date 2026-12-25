@@ -1,10 +1,9 @@
 //! The flakes of snow of the whole frame, the clips `flakes` that
-//! `gen_flakes` makes (frame2.js:5764–5847) and `think_of_flakes`
-//! moves (5848–5981), into [`pb2_game::flakes::Flakes`]. A clip's
-//! `visible` is an accessor over `_visible` (game/scripts/flash.js:622–625);
-//! the sampler records both. Which layer a flake was added to
+//! `gen_flakes` makes and `think_of_flakes` moves, into
+//! [`pb2_game::flakes::Flakes`]. A clip's `visible` is an accessor over
+//! `_visible`; the sampler records both. Which layer a flake was added to
 //! ([`Flake::front`]) is not recorded: it is the sign of its depth, which
-//! `gen_flakes` only scales by a positive factor (5776, 5836).
+//! `gen_flakes` only scales by a positive factor.
 
 use crate::whole_frame::Game;
 use crate::whole_frame::objects::{dump_elements, load_elements};
@@ -36,7 +35,7 @@ fn flake_slot<'target>(flake: &'target mut Flake, key: &str) -> Option<Slot<'tar
 }
 
 /// The recorded flakes; none where `flakes` is still `undefined`, as it
-/// is declared (frame2.js:5723) until it first snows.
+/// is declared until it first snows.
 pub(crate) fn load_flakes(game: &mut Game, value: &Value) -> ReplayResult<()> {
     if is_undefined(value) {
         game.state.flakes.flakes.clear();

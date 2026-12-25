@@ -15,43 +15,27 @@ pub(crate) mod grenades;
 
 /// Half the length of the segment across a plasma ball that a rail
 /// crosses.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28482–28486
 const PLASMA_HALF_WIDTH: f64 = 10.0;
 
 /// Slack of the bounding box tests of the crossing.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28514–28522
 const CROSS_SLACK: f64 = 1.0;
 
-/// `$сI0рp` of a projectile that started inside a wall.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28524–28524
+/// `started_inside` of a projectile that started inside a wall.
 const STARTED_INSIDE: f64 = -2.0;
 
 /// Share of the rail's power the plasma ball loses.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28535–28535
 const PLASMA_LOSS: f64 = 0.5;
 
 /// Power the rail loses per unit of the plasma ball's power.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28538–28538
 const RAIL_LOSS: f64 = 3.0;
 
 /// Power below which a projectile of the clash is spent.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28540–28546
 const SPENT_POWER: f64 = 0.5;
 
 /// Share of the speed the sparks of the clash start behind the crossing.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28552–28554
 const CLASH_BACK: f64 = 0.1;
 
 /// Speed of the sparks of the clash per unit of speed and power.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28552–28554
 const CLASH_SPARK_SPEED: f64 = 0.06;
 
 /// `(first<second ?first:second)`: the second when they compare
@@ -94,8 +78,6 @@ pub(crate) fn master_team(world: &World, index: f64) -> Option<f64> {
 /// The globals `xx2`, `yy2` take `lx`, `ly`, which are `undefined`
 /// before the rail's first step; they hold `Number(undefined)`, NaN, as
 /// no use of `xx2` or `yy2` in the original tells `undefined` from NaN.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:28462–28556
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -129,7 +111,7 @@ pub(crate) fn rail_clash(
     Some(())
 }
 
-/// The body of [`rail_clash`] for plasma ball `other`, frame2.js:
+/// The body of [`rail_clash`] for plasma ball `other`:
 /// 28472–28555.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn cross_plasma(
@@ -190,8 +172,8 @@ fn cross_plasma(
 }
 
 /// `undefined==rx||dist2_d(rx,ry,lx,ly)>dist2_d(retux,retuy,lx,ly)`:
-/// no hit yet, or the crossing is nearer the step's start than the hit
-/// (frame2.js:28525–28527).
+/// no hit yet, or the crossing is nearer the step's start than the
+/// hit.
 fn is_nearer_hit(state: &State, world: &World, pass: &Pass) -> Option<bool> {
     if pass.rx.is_loosely_null() {
         return Some(true);
@@ -210,7 +192,7 @@ fn is_nearer_hit(state: &State, world: &World, pass: &Pass) -> Option<bool> {
 }
 
 /// The rail and plasma ball `other` take each other's power at the
-/// crossing (frame2.js:28528–28555).
+/// crossing.
 fn spend_clash(
     state: &mut State,
     world: &mut World,

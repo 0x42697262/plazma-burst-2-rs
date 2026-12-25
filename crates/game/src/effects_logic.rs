@@ -1,13 +1,13 @@
-//! `effects_logic` (frame2.js:33002–33267): the effect slots `ef` that
-//! [`crate::effect::effect`] fills. Each shown clip ages by `GSPEED`, steps
-//! to the frame its age gives and is released past its last; then it moves
-//! by its motion kind `typ`: blood drops and metal sparks fly until a box
-//! stops them and slow in water (a metal spark there is released), bubbles
-//! rise while in water outside boxes, fire sparks fly and stop on a box,
-//! sprite drops slow and fade on a box, and a text follows its character's
-//! head and fades. The loop variable is the global `i`; the box and water
-//! loops use the globals `i2` and `ok`. Frame changes, the end callback
-//! and the interpolation sample are events; the numbers are state.
+//! `effects_logic`: the effect slots `ef` that [`crate::effect::effect`]
+//! fills. Each shown clip ages by `GSPEED`, steps to the frame its age
+//! gives and is released past its last; then it moves by its motion kind
+//! `typ`: blood drops and metal sparks fly until a box stops them and slow
+//! in water (a metal spark there is released), bubbles rise while in water
+//! outside boxes, fire sparks fly and stop on a box, sprite drops slow and
+//! fade on a box, and a text follows its character's head and fades. The
+//! loop variable is the global `i`; the box and water loops use the globals
+//! `i2` and `ok`. Frame changes, the end callback and the interpolation
+//! sample are events; the numbers are state.
 use crate::atom::{ElementKey, World, index_value, slot};
 use crate::contact::{Event, Events, State, js_min};
 use crate::effect::{EffectClip, release_effect};
@@ -16,90 +16,59 @@ use core::f64::consts::PI;
 use pb2_js_number::{js_atan2, js_ceil, js_pow, to_int32};
 
 /// `typ` of a clip that only plays.
-///
-/// Original: literal in `$роIсАА`, game/scripts/frame2.js:33032–33032
 const PLAYING: f64 = 0.0;
 
 /// `typ` of a blood drop.
-///
-/// Original: literal in `$роIсАА`, game/scripts/frame2.js:33050–33050
 const BLOOD_DROP: f64 = 1.0;
 
 /// `typ` of a rising bubble.
-///
-/// Original: literal in `$роIсАА`, game/scripts/frame2.js:33122–33122
 const RISING: f64 = 2.0;
 
 /// `typ` of a flying fire spark.
-///
-/// Original: literal in `$роIсАА`, game/scripts/frame2.js:33157–33157
 const FLYING: f64 = 3.0;
 
 /// `typ` of a flying metal spark.
-///
-/// Original: literal in `$роIсАА`, game/scripts/frame2.js:33050–33050
 const METAL_SPARK: f64 = 4.0;
 
 /// `typ` of a blood sprite drop.
-///
-/// Original: literal in `$роIсАА`, game/scripts/frame2.js:33193–33193
 const SPRITE_DROP: f64 = 5.0;
 
 /// `typ` of a text that follows a character.
-///
-/// Original: literal in `$роIсАА`, game/scripts/frame2.js:33242–33242
 const FOLLOWING_TEXT: f64 = 6.0;
 
 /// Every effect clip has `_onEndReached` set: `AssembleEffectMovieClip`
-/// sets it on each class (game/scripts/spritesheets.js:459–462) and the
-/// spawn text sets its own (frame2.js:6508–6511), so the `else 8;`
-/// branch (33022–33023), a bare number, is never reached.
-///
-/// Original: block in `AssembleEffectMovieClip`, game/scripts/spritesheets.js:459–462
+/// sets it on each class and the spawn text sets its own, so the
+/// `else 8;` branch, a bare number, is never reached.
 const HAS_ON_END_REACHED: bool = true;
 
 /// Share of its speed a drop keeps per tick in water, and the share of
 /// `gravity` that lifts it there.
-///
-/// Original: literals in `$роIсАА`, game/scripts/frame2.js:33090–33094
 const WATER_DRAG: (f64, f64) = (0.9, 1.1);
 
 /// Spread and half spread of a bubble's sideways step, and the share of
 /// `gravity` it rises by.
-///
-/// Original: literals in `$роIсАА`, game/scripts/frame2.js:33124–33125
 const BUBBLE_STEP: (f64, f64, f64) = (2.0, 1.0, 5.0);
 
 /// Share of its speed a sprite drop keeps per tick on a box, and the
 /// alpha it loses per tick there.
-///
-/// Original: literals in `$роIсАА`, game/scripts/frame2.js:33210–33213
 const SPRITE_STOP: (f64, f64) = (0.5, 50.0);
 
 /// Distance from its character's head within which a text follows it,
 /// and the height above the head it follows at.
-///
-/// Original: literals in `$роIсАА`, game/scripts/frame2.js:33244–33248
 const FOLLOW: (f64, f64) = (200.0, 30.0);
 
 /// Weight of a text's own position as it follows.
-///
-/// Original: literal in `$роIсАА`, game/scripts/frame2.js:33247–33248
 const FOLLOW_WEIGHT: f64 = 5.0;
 
 /// Frames below which a text fades, the frames it shows before, the
 /// frames per character, and its fade per tick.
-///
-/// Original: literals in `$роIсАА`, game/scripts/frame2.js:33251–33254
 const TEXT_FADE: (f64, f64, f64, f64) = (90.0, 20.0, 2.0, 0.1);
 
 /// A half turn in degrees, for a metal spark's heading.
-///
-/// Original: literal in `$роIсАА`, game/scripts/frame2.js:33072–33072
 const HALF_TURN: f64 = 180.0;
 
 /// What the loop does after a slot's body: go on to the next statement of
-/// the slot, or `continue $ееАIрO` after a release.
+/// the slot, or `continue effect_loop` after a release.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Flow {
     /// The slot's body went on.
@@ -135,7 +104,7 @@ fn clip(state: &mut State) -> Option<&mut EffectClip> {
     state.ef.get_mut(index)?.as_mut()
 }
 
-/// Release slot `i`: `$рНе01(i)`.
+/// Release slot `i`: `release_effect(i)`.
 fn release(state: &mut State, events: &mut Events) -> Option<Flow> {
     let index = state.loop_index;
     release_effect(state, events, index)?;
@@ -146,9 +115,6 @@ fn release(state: &mut State, events: &mut Events) -> Option<Flow> {
 /// global `i`. `time` is the frame's `Date.now()` the interpolation
 /// samples take. `None` where the original throws (an attached character
 /// is missing, a text clip has no text).
-///
-/// Original: `$роIсАА`, game/scripts/frame2.js:33002–33267
-/// Flash: `EffectsLogic`
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn effects_logic(
     state: &mut State,
@@ -171,8 +137,8 @@ pub fn effects_logic(
     Some(())
 }
 
-/// The body for a shown clip in slot `i` up to the interpolation sample,
-/// frame2.js:33010–33261; `Released` where it `continue`s.
+/// The body for a shown clip in slot `i` up to the interpolation sample;
+/// `Released` where it `continue`s.
 fn update_slot(state: &mut State, world: &World, events: &mut Events) -> Option<Flow> {
     if step_frame(state, events)? == Flow::Released {
         return Some(Flow::Released);
@@ -208,9 +174,8 @@ fn update_slot(state: &mut State, world: &World, events: &mut Events) -> Option<
 }
 
 /// The clip's age and frame: past its last frame it calls its end
-/// callback and is released, frame2.js:33010–33030. A half-made clip's
-/// `undefined` life and rate make the frame `1+~~NaN`, 1, and its life
-/// NaN.
+/// callback and is released. A half-made clip's `undefined` life and
+/// rate make the frame `1+~~NaN`, 1, and its life NaN.
 #[expect(clippy::float_cmp, reason = "The original compares with `!==`")]
 fn step_frame(state: &mut State, events: &mut Events) -> Option<Flow> {
     let gspeed = state.gspeed;
@@ -236,15 +201,13 @@ fn step_frame(state: &mut State, events: &mut Events) -> Option<Flow> {
     Some(Flow::Next)
 }
 
-/// `Math.max(1,value)` of `gotoAndStop` (game/scripts/flash.js:1011).
+/// `Math.max(1,value)` of `gotoAndStop`.
 fn js_max_one(value: f64) -> f64 {
     crate::contact::js_max(1.0, value)
 }
 
 /// `for(i2 of get_near_box_bsp_at(ef[i].x,ef[i].y))`, which throws on an
 /// `undefined` cell (a NaN row).
-///
-/// Original: loop in `$роIсАА`, game/scripts/frame2.js:33054–33054
 const CELL_LOOP_LINE: u32 = 33054;
 
 /// A point strictly inside a nearby box: the global `i2` takes each box
@@ -297,7 +260,7 @@ fn position(state: &mut State) -> Option<(f64, f64)> {
 
 /// A blood drop or metal spark: it moves while outside every nearby box,
 /// turning or heading along its speed; in water a drop slows and rises and
-/// a spark is released, frame2.js:33052–33120.
+/// a spark is released.
 #[expect(clippy::needless_ifs, reason = "Keep the original empty test")]
 fn fly_drop(state: &mut State, world: &World, events: &mut Events) -> Option<Flow> {
     state.ok = true;
@@ -344,7 +307,7 @@ fn fly_drop(state: &mut State, world: &World, events: &mut Events) -> Option<Flo
 }
 
 /// A bubble: it wobbles and rises, and is released unless it is in a
-/// water with friction outside every nearby box, frame2.js:33124–33155.
+/// water with friction outside every nearby box.
 fn rise_bubble(state: &mut State, world: &World, events: &mut Events) -> Option<Flow> {
     let (spread, half, rise) = BUBBLE_STEP;
     let step = -half + state.random()? * spread;
@@ -375,11 +338,11 @@ fn rise_bubble(state: &mut State, world: &World, events: &mut Events) -> Option<
 }
 
 /// A fire spark: it flies and falls, is released in a water with
-/// friction, and stops on a nearby box, frame2.js:33159–33190.
+/// friction, and stops on a nearby box.
 ///
 /// # Quirk
-/// `ok=false` after the `continue` (frame2.js:33174) is never reached: a
-/// dead candidate, kept after the return.
+/// `ok=false` after the `continue` is never reached: a dead candidate,
+/// kept after the return.
 #[expect(
     unreachable_code,
     reason = "Keep the original statement after `continue`"
@@ -412,7 +375,7 @@ fn fly_spark(state: &mut State, world: &World, events: &mut Events) -> Option<Fl
 }
 
 /// A sprite drop: on a nearby box it slows and fades, released below no
-/// opacity; then it flies and falls, frame2.js:33195–33240.
+/// opacity; then it flies and falls.
 fn drop_sprite(state: &mut State, events: &mut Events) -> Option<Flow> {
     state.ok = false;
     let (horizontal, vertical) = position(state)?;
@@ -437,15 +400,14 @@ fn drop_sprite(state: &mut State, events: &mut Events) -> Option<Flow> {
     Some(Flow::Next)
 }
 
-/// A text: near its character's head it eases toward a point above it;
-/// a short clip past its reading time fades and is released below no
-/// opacity, frame2.js:33244–33260. `None` where the character or the text
-/// is missing, on which the original throws.
+/// A text: near its character's head it eases toward a point above it; a
+/// short clip past its reading time fades and is released below no
+/// opacity. `None` where the character or the text is missing, on which
+/// the original throws.
 ///
 /// # Quirk
-/// The spawn text, the only clip of `typ` 6, has 90 frames
-/// (frame2.js:6507), so the fade under 90 frames never runs: a dead
-/// candidate.
+/// The spawn text, the only clip of `typ` 6, has 90 frames, so the
+/// fade under 90 frames never runs: a dead candidate.
 fn follow_text(state: &mut State, world: &World, events: &mut Events) -> Option<Flow> {
     let gspeed = state.gspeed;
     let (reach, above) = FOLLOW;
@@ -486,8 +448,7 @@ fn follow_text(state: &mut State, world: &World, events: &mut Events) -> Option<
 
 /// `mens[ef[i].attached].b_head_start`, read anew at each use as the
 /// original does: `undefined` (the inner `None`) once the character's
-/// corpse is removed (frame2.js:37811); `None` where the character is
-/// missing.
+/// corpse is removed; `None` where the character is missing.
 #[expect(
     clippy::option_option,
     reason = "The outer `None` is a missing object, the inner the original's `undefined`"

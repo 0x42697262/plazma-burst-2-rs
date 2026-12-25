@@ -1,8 +1,8 @@
-//! `spawn_player_immediately` (frame2.js:24126–24272) on worlds built by
-//! hand. The samplers record no call of it (no scene spawns a character
-//! late or mends a broken limb), so these pin its writes and the order of
-//! its display steps, and where a part model's frame change throws
-//! (`pb2_game::part_clip`, spritesheets.js:364 and 1494).
+//! `spawn_player_immediately` on worlds built by hand. The samplers
+//! record no call of it (no scene spawns a character late or mends a
+//! broken limb), so these pin its writes and the order of its display
+//! steps, and where a part model's frame change throws
+//! (`pb2_game::part_clip`).
 #![cfg(feature = "physics")]
 #![expect(
     clippy::indexing_slicing,
@@ -217,10 +217,10 @@ fn a_missing_local_player_throws_in_single_player() {
     );
 }
 
-/// `update_team_color` (frame2.js:24108–24124) through the spawn: a
-/// character of the local player's team takes the ally's color, of
-/// another team the enemy's, the local player its own; where
-/// `mens[mp_myid]` does not exist another character keeps its color.
+/// `update_team_color` through the spawn: a character of the local
+/// player's team takes the ally's color, of another team the
+/// enemy's, the local player its own; where `mens[mp_myid]` does not
+/// exist another character keeps its color.
 #[test]
 fn the_spawn_sets_the_name_color_by_team() {
     let mut state = State {
@@ -301,10 +301,10 @@ fn steps_to_models() -> Vec<Event> {
     ]
 }
 
-/// A NaN head model: the head goes to frame NaN (`Math.max(1,
-/// Math.min(150, NaN))`), whose sheet entry `arr[NaN]` is `undefined`,
-/// and the frame logic throws reading its size (spritesheets.js:364):
-/// no `changed_gun`, no `redraw_psi`.
+/// A NaN head model: the head goes to frame NaN
+/// (`Math.max(1, Math.min(150, NaN))`), whose sheet entry `arr[NaN]`
+/// is `undefined`, and the frame logic throws reading its size: no
+/// `changed_gun`, no `redraw_psi`.
 #[test]
 fn a_nan_head_model_throws_in_the_frame_logic() {
     let mut models = PartModels::all(&CharacterValue::number(3.0));
@@ -341,8 +341,7 @@ fn only_a_whole_frame_has_a_sheet_entry() {
 }
 
 /// `undefined`, `null` and a boolean have no `substring` and throw in the
-/// replaced `gotoAndStop` (spritesheets.js:1494); a custom skin's text
-/// does not.
+/// replaced `gotoAndStop`; a custom skin's text does not.
 #[test]
 fn a_model_that_is_no_number_nor_text_throws_at_its_skin_id() {
     for value in [

@@ -2,8 +2,8 @@
 //! the stop of an untranslated case.
 
 /// `(label, line)` of every `case` of the `switch`, by label; labels that
-/// share a body (28 and 53, …) each give their own line. Read from
-/// game/scripts/actions.js; this cites no translation.
+/// share a body (28 and 53, …) each give their own line. Read; this cites
+/// no translation.
 pub(crate) const CASE_LINES: [(u32, u32); 557] = [
     (0, 139),
     (0, 4315),

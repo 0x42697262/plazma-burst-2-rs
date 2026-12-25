@@ -1,5 +1,4 @@
-//! Regions used from `player_logic` (frame2.js:33720–33839), on worlds
-//! built by hand.
+//! Regions used from `player_logic`, on worlds built by hand.
 #![cfg(feature = "physics")]
 
 use pb2_game::atom::{Atoms, World};
@@ -40,8 +39,8 @@ fn character(index: f64) -> Player {
 }
 
 /// The atoms sit at the characters' position (50, 100): a character of
-/// stability 0 takes its toe's position and its legs' height
-/// (frame2.js:36882–36883), which leaves it in place.
+/// stability 0 takes its toe's position and its legs' height, which
+/// leaves it in place.
 fn world(players: u32, place: Region) -> World {
     let zeros = vec![0.0; ATOMS];
     World {
@@ -61,8 +60,8 @@ fn world(players: u32, place: Region) -> World {
     }
 }
 
-/// The local player draws the hunt scan chance each call
-/// (frame2.js:33902); this draw starts no scan.
+/// The local player draws the hunt scan chance each call; this
+/// draw starts no scan.
 const SCAN_DRAW: f64 = 0.5;
 
 fn state(players: f64) -> State {
@@ -100,8 +99,8 @@ fn region(use_on: f64, uses_timer: bool) -> Region {
     }
 }
 
-/// The events of the blocks before the appearance (frame2.js:37485–37835),
-/// whose redraw, health bar and skin events `player_appearance.rs` pins.
+/// The events of the blocks before the appearance, whose redraw, health
+/// bar and skin events `player_appearance.rs` pins.
 fn without_appearance(events: Vec<Event>) -> Vec<Event> {
     events
         .into_iter()
@@ -299,10 +298,10 @@ fn a_disabled_trigger_runs_nothing() {
     assert_eq!(state.trigger_player_initiator.to_bits(), 0.0_f64.to_bits());
 }
 
-/// The teammate is a turret (`botaction` 4), so the bot control
-/// (frame2.js:33949), which writes `i4` itself, leaves the count alone.
-/// The contacts of each living character clear `ok2` afterwards
-/// (frame2.js:36073), so the timer shows whether it held.
+/// The teammate is a turret (`botaction` 4), so the bot control, which
+/// writes `i4` itself, leaves the count alone. The contacts of each
+/// living character clear `ok2` afterwards, so the timer shows whether
+/// it held.
 #[test]
 fn rule_seven_counts_the_team_inside() {
     let mut world = world(2, region(7.0, true));

@@ -9,27 +9,26 @@ use crate::script_value::ScriptValue;
 
 /// One voice of `voices`: the number of sounds of each list.
 ///
-/// A list written with the builder `$ceНсМ(volume, [...])`
-/// (frame2.js:4379–4385) is the same array, each sound replaced by its
-/// sound source with `custom_volume` set to `volume`: its length is the
-/// number of sounds written, and the volume is only heard, so it is not
-/// kept.
+/// A list written with the builder `voice_list(volume, [...])` is the
+/// same array, each sound replaced by its sound source with
+/// `custom_volume` set to `volume`: its length is the number of sounds
+/// written, and the volume is only heard, so it is not kept.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Voice {
-    /// `_name`, the voice's key (frame2.js:4364–4368).
+    /// `_name`, the voice's key.
     pub name: &'static str,
-    /// Length of `death` (`$оOc0A`).
+    /// Length of `death`.
     pub death: f64,
-    /// Length of `enemy_down` (`$MpMрo`).
+    /// Length of `enemy_down`.
     pub enemy_down: f64,
-    /// Length of `enemy_spotted` (`$соMер`).
+    /// Length of `enemy_spotted`.
     pub enemy_spotted: f64,
-    /// Length of `hurt` (`$IАсTl`).
+    /// Length of `hurt`.
     pub hurt: f64,
-    /// Length of `dying` (`$loАoM`).
+    /// Length of `dying`.
     pub dying: f64,
-    /// `enemy_down_sp_chance` (`$ОOеоH`); `undefined` where the voice
-    /// leaves it out.
+    /// `enemy_down_sp_chance`; `undefined` where the voice leaves it
+    /// out.
     pub enemy_down_sp_chance: ScriptValue,
 }
 
@@ -50,14 +49,10 @@ const fn plain(name: &'static str, lengths: [f64; 5]) -> Voice {
 }
 
 /// `enemy_down_sp_chance` of the voice `android`.
-///
-/// Original: literal in `$pОplH`, game/scripts/frame2.js:4241–4241
 const ANDROID_ENEMY_DOWN_CHANCE: f64 = 0.333;
 
 /// The voices in the original's order, each with the lengths of its
 /// lists as written in the table.
-///
-/// Original: `$pОplH`, game/scripts/frame2.js:4183–4363
 pub const VOICES: [Voice; 22] = [
     plain("mute", [0.0, 0.0, 0.0, 0.0, 0.0]),
     plain("marine", [2.0, 0.0, 3.0, 4.0, 0.0]),
@@ -92,8 +87,6 @@ pub const VOICES: [Voice; 22] = [
 ];
 
 /// `voices[name]`; `None` for a key the table does not hold.
-///
-/// Original: `$pОplH`, game/scripts/frame2.js:4183–4363
 #[must_use]
 pub fn voice(name: &str) -> Option<Voice> {
     VOICES.iter().find(|entry| entry.name == name).copied()
@@ -103,8 +96,6 @@ pub fn voice(name: &str) -> Option<Voice> {
 /// and the chance the simulation reads to the character. `None` for a
 /// key the table does not hold, where the original would store
 /// `undefined`.
-///
-/// Original: `$pОplH`, game/scripts/frame2.js:4183–4363
 pub(crate) fn assign_voice(
     player: &mut Player,
     record: &mut CharacterRecord,

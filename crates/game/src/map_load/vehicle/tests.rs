@@ -1,6 +1,5 @@
 //! The first pass's `vehicle` element and `create_vehicle` for each kind,
-//! checked against values worked out by hand from frame2.js:11357–11433
-//! and 15158–15578.
+//! checked against values worked out by hand.
 use crate::atom::World;
 use crate::contact::State;
 use crate::map_load::LoadError;

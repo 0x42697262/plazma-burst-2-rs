@@ -1,8 +1,7 @@
 //! Actions that end a campaign level: case 7, the level is complete, and
 //! case 47, the game is beaten. Each keeps the heroes' guns or counts the
 //! level passed, gives the badges the level earned, saves and starts the
-//! fade of the death screen; the main loop then ends the level
-//! (frame2.js:42199).
+//! fade of the death screen; the main loop then ends the level.
 use crate::badge::inc_badge;
 use crate::campaign::{add_item_to_hero1, add_item_to_hero2, update_cur_gun};
 use crate::contact::{Event, LevelEnd, Sound};
@@ -11,20 +10,14 @@ use crate::trigger::{Action, Game, Stop};
 use pb2_js_number::js_ceil;
 
 /// The marine and Noir Lime, whose guns a completed level keeps.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:262–289
 const HEROES: (f64, f64) = (1.0, 3.0);
 
 /// The fewest barrels for the badge of blowing up every barrel.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:308
 const BARREL_BADGE_LEAST: f64 = 5.0;
 
 /// The badges a level's end counts: every barrel blown up, level 42
 /// beaten above Easy, the pro bots, no shots above Easy, no kills, five
 /// times the damage taken.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:316–356
 const LEVEL_BADGES: LevelBadges = LevelBadges {
     barrels: 6.0,
     last_level: 12.0,
@@ -36,49 +29,32 @@ const LEVEL_BADGES: LevelBadges = LevelBadges {
 
 /// The badges of beating the game: above Easy, on Hard with pro bots, and
 /// every level.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:1362–1368
 const GAME_BADGES: (f64, f64, f64) = (14.0, 13.0, 11.0);
 
 /// The level whose end gives 10000 and no money cap: level 42.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:323–358
 const LAST_LEVEL: f64 = 41.0;
 
 /// The money of beating level 42 above Easy, and of beating the game.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:328 and 1380
 const BIG_AWARD: f64 = 10000.0;
 
 /// The money of a level with no shot, no damage taken or no kill.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:338
 const MODEST_AWARD: f64 = 300.0;
 
 /// Money per kill, and per hundredth of the ratio of damage made to taken.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:349
 const AWARD_FACTORS: (f64, f64) = (8.0, 80.0);
 
 /// The damage made from which the damage badge counts, and the factor it
 /// must exceed the damage taken by.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:352–353
 const DAMAGE_BADGE: (f64, f64) = (100.0, 5.0);
 
 /// The most money of a level other than 42.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:357–359
 const MONEY_CAP: f64 = 500.0;
 
-/// The experience task of a completed level, `$МТНОc`.
-///
-/// Original: `$МТНОc`, game/scripts/frame2.js:43795
+/// The experience task of a completed level,
+/// `level_complete_task`.
 const LEVEL_COMPLETE_TASK: f64 = 8.0;
 
 /// `mp_fps` at a level's end.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:375 and 1370
 const ENDING_MP_FPS: f64 = 1.0;
 
 /// The badges of [`LEVEL_BADGES`].
@@ -110,8 +86,6 @@ fn character_number(game: &Game, index: f64) -> Result<f64, Stop> {
 /// the inventory of its hero empties where it is the local player or the
 /// local player is another hero, and each gun it holds that is not a
 /// vehicle's is added.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:254–292
 #[expect(clippy::float_cmp, reason = "The original compares with == and ===")]
 fn keep_guns(game: &mut Game, index: f64) -> Result<(), Stop> {
     let (marine, noir) = HEROES;
@@ -159,8 +133,6 @@ fn badge(game: &mut Game, id: f64, line: u32) -> Result<(), Stop> {
 
 /// `levels_passed` grows when the level played is the next one, and the
 /// level pointer moves on.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:299–304 and 1373–1378
 #[expect(clippy::float_cmp, reason = "The original compares with ==")]
 fn pass_level(game: &mut Game) {
     let campaign = &mut game.state.campaign;
@@ -180,8 +152,6 @@ fn fade_out(game: &mut Game) {
 
 /// The badge of a level whose barrels are all blown up, with at least
 /// five barrels.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:306–315
 fn count_barrels(game: &mut Game) -> Result<(), Stop> {
     if game.state.barrelstotal >= BARREL_BADGE_LEAST {
         game.state.ok = true;
@@ -203,8 +173,6 @@ fn count_barrels(game: &mut Game) -> Result<(), Stop> {
 }
 
 /// The money of the level in `i4`, and its badges.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:317–359
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn reckon(game: &mut Game) -> Result<(), Stop> {
     game.state.i4 = 0.0;
@@ -258,8 +226,6 @@ fn reckon(game: &mut Game) -> Result<(), Stop> {
 /// the campaign awards it, the game is saved, the next level is chosen,
 /// `level_end_force` becomes `"complete"` and the death screen starts to
 /// fade in with the mission sound. Its second target is not read.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:244–384
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn complete_level(game: &mut Game, action: Action) -> Result<(), Stop> {
     parse_integer(game.level, action, Side::First, 246)?;
@@ -308,8 +274,6 @@ pub(crate) fn complete_level(game: &mut Game, action: Action) -> Result<(), Stop
 /// counted, the death screen starts to fade in, the level is passed with
 /// 10000 money, the game is saved and the next level is chosen. Neither
 /// target is read.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1354–1384
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn beat_game(game: &mut Game) -> Result<(), Stop> {
     if !game.state.force_custom_map {
@@ -337,8 +301,6 @@ pub(crate) fn beat_game(game: &mut Game) -> Result<(), Stop> {
 /// Case 286: where the local player started the trigger
 /// (`trigger_player_initiator===mp_myid`), the level is done for
 /// experience ([`crate::limb_break::exp_level_done`]).
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3794–3800
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 pub(crate) fn level_done_by_starter(game: &mut Game) {
     if game.state.trigger_player_initiator == game.state.mp_myid {

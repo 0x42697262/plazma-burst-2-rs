@@ -146,8 +146,7 @@ pub(crate) fn apply_display(
 }
 
 /// `clearMCInterpolationData()` of `game`, `graphics_3d` and
-/// `graphics_3d_front` (frame2.js:35221–35223, actions.js:1838–1840):
-/// their interpolation samples are dropped.
+/// `graphics_3d_front`: their interpolation samples are dropped.
 fn clear_view_interpolation(actual: &mut Value) {
     for layer in ["game", "graphics_3d", "graphics_3d_front"] {
         let clip = actual.get_mut(layer).and_then(Value::as_object_mut);
@@ -159,9 +158,8 @@ fn clear_view_interpolation(actual: &mut Value) {
     }
 }
 
-/// `mens[character].gui.txt1.textColor=color` (frame2.js:24124), recorded
-/// as `color` (the setter's field, flash.js:1949–1960), where the sample
-/// holds it.
+/// `mens[character].gui.txt1.textColor=color`, recorded as `color` (the
+/// setter's field), where the sample holds it.
 fn color_nick(actual: &mut Value, character: f64, color: &str) {
     let Some(slot) = pb2_game::atom::slot(character) else {
         return;
@@ -179,8 +177,8 @@ fn color_nick(actual: &mut Value, character: f64, color: &str) {
     }
 }
 
-/// `mens[character].gui.txt1.text=text` (actions.js:1449), recorded as
-/// `_text` under the label, where the sample holds it.
+/// `mens[character].gui.txt1.text=text`, recorded as `_text` under the
+/// label, where the sample holds it.
 fn show_nick(actual: &mut Value, character: f64, text: &str) {
     let Some(slot) = pb2_game::atom::slot(character) else {
         return;
@@ -198,8 +196,8 @@ fn show_nick(actual: &mut Value, character: f64, text: &str) {
     }
 }
 
-/// `$pОеlО.item<line>.txt.htmlText=text` (frame2.js:19832), recorded as
-/// `_htmlText` under the clip, `globalThis` and `root`.
+/// `chat_clip.item<line>.txt.htmlText=text`, recorded as `_htmlText`
+/// under the clip, `globalThis` and `root`.
 fn show_chat_text(actual: &mut Value, line: f64, text: &str) {
     let Some(slot) = pb2_game::atom::slot(line) else {
         return;
@@ -267,8 +265,8 @@ fn turn_clip(fields: &mut Map<String, Value>, limb: &str, part: &str, rotation: 
     }
 }
 
-/// `puls[i].alpha` of a projectile's clip: 0 when a shot makes it
-/// (frame2.js:31756), 1 at its first step (28749–28750).
+/// `puls[i].alpha` of a projectile's clip: 0 when a shot makes
+/// it, 1 at its first step.
 fn set_projectile_alpha(actual: &mut Value, bullet: f64, alpha: f64) {
     let fields = pb2_game::atom::slot(bullet)
         .and_then(|position| actual.get_mut("puls")?.get_mut(position))
@@ -280,9 +278,9 @@ fn set_projectile_alpha(actual: &mut Value, bullet: f64, alpha: f64) {
     }
 }
 
-/// The weapon bar `$e1eoО`, which the display part of `update_weps`
-/// redraws (frame2.js:4953–5125): its clips, their frames and texts, and
-/// its height (5121–5124); display only, so it takes its recorded value.
+/// The weapon bar `weapon_bar`, which the display part of `update_weps`
+/// redraws: its clips, their frames and texts, and its height; display
+/// only, so it takes its recorded value.
 const WEAPON_BAR: &str = "$e1eoО";
 
 /// The recorded value after the frame of a display global the frame's
@@ -295,12 +293,12 @@ fn take_expected(actual: &mut Value, expected: &Value, key: &str) {
 }
 
 /// The bar's place above its vehicle, and the fade of an empty bar per
-/// `gspeed` (frame2.js:40476–40495).
+/// `gspeed`.
 const VEHICLE_BAR: (f64, f64, f64) = (0.0, -150.0, 0.1);
 
-/// A vehicle's health bar `gui` (frame2.js:40476–40495): while shown it
-/// sits above the vehicle and its fill `h.scaleX` is the share of health;
-/// at no health it empties and fades by 0.1 times `gspeed`, then hides.
+/// A vehicle's health bar `gui`: while shown it sits above the vehicle
+/// and its fill `h.scaleX` is the share of health; at no health it
+/// empties and fades by 0.1 times `gspeed`, then hides.
 fn update_vehicle_health_bar(
     actual: &mut Value,
     vehicle: f64,
@@ -361,8 +359,7 @@ fn update_vehicle_health_bar(
     }
 }
 
-/// `vehhp.visible` (frame2.js:14769, 14800), recorded as `visible` and
-/// `_visible`.
+/// `vehhp.visible`, recorded as `visible` and `_visible`.
 fn show_vehicle_health(actual: &mut Value, shown: bool) {
     let Some(fields) = actual.get_mut("vehhp").and_then(Value::as_object_mut) else {
         return;
@@ -375,10 +372,10 @@ fn show_vehicle_health(actual: &mut Value, shown: bool) {
 }
 
 /// The capsule's cap clips, in the order [`Event::PlaceCapsuleCaps`]
-/// gives them (frame2.js:39477–39495).
+/// gives them.
 const CAPSULE_CAPS: [&str; 4] = ["cap_b", "cap_t", "cap_l", "cap_r"];
 
-/// The capsule's caps placed and turned (frame2.js:39477–39495).
+/// The capsule's caps placed and turned.
 fn place_caps(actual: &mut Value, vehicle: f64, caps: &[[f64; 3]; 4]) {
     let fields = pb2_game::atom::slot(vehicle)
         .and_then(|position| actual.get_mut("vehicles")?.get_mut(position))
@@ -395,8 +392,8 @@ fn place_caps(actual: &mut Value, vehicle: f64, caps: &[[f64; 3]; 4]) {
     }
 }
 
-/// `flare[i].scaleX=scale`: 0 for a broken lamp's flare (frame2.js:10241),
-/// 1 for one a trigger switched on (10257).
+/// `flare[i].scaleX=scale`: 0 for a broken lamp's flare, 1 for one a
+/// trigger switched on.
 fn scale_flare(actual: &mut Value, flare: f64, scale: f64) {
     let fields = pb2_game::atom::slot(flare)
         .and_then(|position| actual.get_mut("flare")?.get_mut(position))
@@ -408,7 +405,7 @@ fn scale_flare(actual: &mut Value, flare: f64, scale: f64) {
     }
 }
 
-/// `vehicles[i].rotation` (frame2.js:39509, 39682).
+/// `vehicles[i].rotation`.
 fn turn_vehicle(actual: &mut Value, vehicle: f64, rotation: f64) {
     let fields = pb2_game::atom::slot(vehicle)
         .and_then(|position| actual.get_mut("vehicles")?.get_mut(position))
@@ -420,11 +417,10 @@ fn turn_vehicle(actual: &mut Value, vehicle: f64, rotation: f64) {
     }
 }
 
-/// `vehicles[i].gui.txt1.textColor=color` (frame2.js:14772–14779 when a
-/// character gets in, 14815 when it gets out), which flash.js keeps as
-/// the field's `color` (flash.js:1949–1960): the colors `color_player`,
-/// `color_friendly`, `color_enemy` and `$oe0То` (frame2.js:4165–4168,
-/// game/_strings.js `$АlTТH`, `$TeОсе`, `$о1lА`, `$OМОOН`).
+/// `vehicles[i].gui.txt1.textColor=color` (when a character gets in
+/// when it gets out), which the original keeps as the field's `color`:
+/// the colors `color_player`, `color_friendly`, `color_enemy` and
+/// `no_driver`.
 fn color_vehicle_name(actual: &mut Value, vehicle: f64, color: NameColor) {
     let text = match color {
         NameColor::Player => "#AAFFAA",
@@ -455,10 +451,9 @@ fn color_vehicle_name(actual: &mut Value, vehicle: f64, color: NameColor) {
     }
 }
 
-/// `game.removeChild(mc)` of a removed corpse (frame2.js:37820) or a
-/// destroyed gun (8290): the clip is marked removed and its children go
-/// with it (game/scripts/flash.js:1037–1068), in the list and in its copies
-/// under `globalThis` and `root`.
+/// `game.removeChild(mc)` of a removed corpse or a destroyed gun: the clip
+/// is marked removed and its children go with it, in the list and in its
+/// copies under `globalThis` and `root`.
 fn mark_removed(actual: &mut Value, list: &str, index: f64) {
     let Some(position) = pb2_game::atom::slot(index) else {
         return;
@@ -481,8 +476,8 @@ fn mark_removed(actual: &mut Value, list: &str, index: f64) {
     }
 }
 
-/// `vehicles[i].visible=shown` (frame2.js:40518–40519), the field the
-/// sampler records as `visible` and `_visible`.
+/// `vehicles[i].visible=shown`, the field the sampler records as
+/// `visible` and `_visible`.
 fn show_vehicle(actual: &mut Value, vehicle: f64, shown: bool) {
     let fields = pb2_game::atom::slot(vehicle)
         .and_then(|position| actual.get_mut("vehicles")?.get_mut(position))
@@ -498,8 +493,7 @@ fn show_vehicle(actual: &mut Value, vehicle: f64, shown: bool) {
 }
 
 /// `barrels[i].gotoAndPlay(frame)` or `gotoAndStop(frame)`: the clip's
-/// `currentFrame` becomes the frame within 1 and `totalFrames`
-/// (game/scripts/flash.js:993–1015).
+/// `currentFrame` becomes the frame within 1 and `totalFrames`.
 fn show_barrel_frame(actual: &mut Value, barrel: f64, frame: f64) {
     let fields = pb2_game::atom::slot(barrel)
         .and_then(|position| actual.get_mut("barrels")?.get_mut(position))
@@ -519,7 +513,7 @@ fn show_barrel_frame(actual: &mut Value, barrel: f64, frame: f64) {
     fields.insert("current_frame".to_owned(), hex(shown));
 }
 
-/// `surf_lnk[i].x` and `.y` at its door's position (frame2.js:38749–38750).
+/// `surf_lnk[i].x` and `.y` at its door's position.
 fn place_surface_link(actual: &mut Value, link: f64, horizontal: f64, vertical: f64) {
     let fields = pb2_game::atom::slot(link)
         .and_then(|position| actual.get_mut("surf_lnk")?.get_mut(position))
@@ -593,9 +587,9 @@ impl Layer {
     }
 }
 
-/// Effect kinds whose clip `effect` adds to `game` (frame2.js:6146–6597):
-/// blood 0, bubble 2, splash 3, blood sprite 10 and the spawn text 20;
-/// every other kind goes to `graphics_3d_front`.
+/// Effect kinds whose clip `effect` adds to `game`: blood 0, bubble 2,
+/// splash 3, blood sprite 10 and the spawn text 20; every other kind goes
+/// to `graphics_3d_front`.
 const GAME_EFFECT_KINDS: [f64; 5] = [0.0, 2.0, 3.0, 10.0, 20.0];
 
 /// The layer of an effect clip by its class.
@@ -638,16 +632,15 @@ fn kind_layer(bits: u64) -> Layer {
     Layer::Front
 }
 
-/// Gun classes whose projectile clip goes to `graphics_3d_front`
-/// (frame2.js:31704).
+/// Gun classes whose projectile clip goes to
+/// `graphics_3d_front`.
 const FRONT_CLIP_CLASSES: [f64; 3] = [0.0, 5.0, 2.0];
 
-/// Projectile frame whose clip goes to `graphics_3d_front`
-/// (frame2.js:31704).
+/// Projectile frame whose clip goes to `graphics_3d_front`.
 const FRONT_CLIP_BULLETS: f64 = 9.0;
 
 /// The layer of each projectile slot's clip recorded before the frame,
-/// by the rule of frame2.js:31704: its gun class `cclass` and its frame.
+/// by the rule of `shoot_bullet`: its gun class `cclass` and its frame.
 fn recorded_projectile_layers(input: &Map<String, Value>) -> Vec<Option<Layer>> {
     let Some(slots) = input.get("puls").and_then(Value::as_array) else {
         return Vec::new();
@@ -690,14 +683,13 @@ fn recorded_effect_layers(input: &Map<String, Value>) -> Vec<Option<Layer>> {
         .collect()
 }
 
-/// `numChildren` of `game` and `graphics_3d_front` after the clips the
-/// frame's events add and remove: [`Event::EffectPlaced`] adds its clip
-/// to the layer of its class, [`Event::RemoveEffect`] removes the clip of its
-/// slot from that clip's layer. [`Event::AddProjectileClip`] adds the
-/// `lazer` clip to its layer and, as the clip library assembles it, its
-/// glow `rot_glow` to `graphics_3d_front` (game/scripts/spritesheets.js:1632);
-/// [`Event::RemoveProjectileClip`] removes both, the glow through the
-/// clip's `onRemove` (spritesheets.js:1645–1651, flash.js:1051).
+/// `numChildren` of `game` and `graphics_3d_front` after the clips the frame's
+/// events add and remove: [`Event::EffectPlaced`] adds its clip to the layer
+/// of its class, [`Event::RemoveEffect`] removes the clip of its slot from
+/// that clip's layer. [`Event::AddProjectileClip`] adds the `lazer` clip to
+/// its layer and, as the clip library assembles it, its glow `rot_glow` to
+/// `graphics_3d_front`; [`Event::RemoveProjectileClip`] removes both, the glow
+/// through the clip's `onRemove`.
 fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Value) {
     let mut slots = recorded_effect_layers(input);
     let mut projectiles = recorded_projectile_layers(input);

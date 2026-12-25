@@ -1,14 +1,12 @@
-//! The character's redraw `$OМoMА` (frame2.js:7891–8119), an HTML5-only
-//! method that places the health bar, leg, arm, body and head clips of a
-//! character at the interpolated positions of its atoms; Flash draws them
-//! inline in `PlayerLogic` (MainTimeline.as:33514). The leg and arm bones
-//! it calls write the globals `trans` and `minus_trans`
-//! ([`crate::limb_bone`]). Two of its other writes are read outside the
-//! display: each interpolated position stamps the newest
-//! sample of its atom with the draw time (frame2.js:25033), which the next
-//! sample copies, and the angle of the spine goes to the global `xx`
-//! (8000–8003). Those run here; the clips are placed by the display on
-//! [`Event::RedrawCharacter`].
+//! The character's redraw `redraw_character`, an HTML5-only method that
+//! places the health bar, leg, arm, body and head clips of a character at
+//! the interpolated positions of its atoms; Flash draws them inline in
+//! `PlayerLogic`. The leg and arm bones it calls write the globals `trans`
+//! and `minus_trans` ([`crate::limb_bone`]). Two of its other writes are
+//! read outside the display: each interpolated position stamps the newest
+//! sample of its atom with the draw time, which the next sample copies,
+//! and the angle of the spine goes to the global `xx`. Those run here; the
+//! clips are placed by the display on [`Event::RedrawCharacter`].
 use crate::atom::{ElementKey, World, index_value};
 use crate::contact::{Event, Events, Player, State, js_max, js_min};
 use crate::interpolation::{Point, interpolated_atom_position};
@@ -24,33 +22,21 @@ fn position(state: &State, world: &mut World, atom: impl ElementKey, time: f64) 
 }
 
 /// A leg's bend at its full length.
-///
-/// Original: literals in `$OМoMА`, game/scripts/frame2.js:7934–7945
 const LEG_FULL_PHASE: f64 = 120.0;
 
 /// The distance of a leg's atoms at its full bend.
-///
-/// Original: literal in `$OМoMА`, game/scripts/frame2.js:7944–7946
 const LEG_LENGTH: f64 = 31.0;
 
 /// An arm's bend at its full length.
-///
-/// Original: literals in `$OМoMА`, game/scripts/frame2.js:7951–7958
 const ARM_FULL_PHASE: f64 = 60.0;
 
 /// The distance of an arm's atoms at its full bend.
-///
-/// Original: literal in `$OМoMА`, game/scripts/frame2.js:7957–7959
 const ARM_LENGTH: f64 = 30.0;
 
 /// The smallest bend of a limb.
-///
-/// Original: literal in `$OМoMА`, game/scripts/frame2.js:7943–7958
 const LEAST_PHASE: f64 = 1.0;
 
 /// The model of `mdl_leg1_upper` whose legs bend the other way.
-///
-/// Original: literal in `$OМoMА`, game/scripts/frame2.js:7940
 const BENT_LEG_MODEL: f64 = 34.0;
 
 /// `Math.max(1,Math.min(full,Dist2D(from,to)/length*full/mc.scale))`.
@@ -66,8 +52,6 @@ fn phase(from: Point, to: Point, (length, full): (f64, f64), scale: f64) -> f64 
 
 /// Bend the legs and arms of `mover` from the interpolated positions of
 /// its toe, legs, body and arms: broken legs or arms are bent fully.
-///
-/// Original: block in `$OМoMА`, game/scripts/frame2.js:7932–7960
 fn bend_limbs(state: &mut State, mover: &Player, points: [Point; 6]) -> LimbBones {
     let [toe, leg1, leg2, body, arm1, arm2] = points;
     let mut bones = LimbBones::default();
@@ -102,8 +86,6 @@ fn bend_limbs(state: &mut State, mover: &Player, points: [Point; 6]) -> LimbBone
 /// The leg and arm bones it calls ([`leg_bone`] and [`arm_bone`]) write
 /// the globals `trans` and `minus_trans`; the clips they place go to the
 /// display in [`Event::LimbBones`].
-///
-/// Original: `$OМoMА`, game/scripts/frame2.js:7891–8119
 pub(crate) fn redraw_character(
     state: &mut State,
     world: &mut World,

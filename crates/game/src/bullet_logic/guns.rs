@@ -16,29 +16,20 @@ use crate::projectile::projectile;
 use crate::trace::check_cross;
 
 /// Half the side of the box around the gun the projectile must be in.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29900–29903
 const GUN_REACH: f64 = 100.0;
 
 /// Push of a gun's atom per unit of the projectile's speed times its
 /// power and the other end's share of the distance.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29927–29930
 const GUN_PUSH: f64 = 0.1;
 
 /// Speed of the metal spark per unit of the projectile's speed times its
 /// power, against its direction.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29943–29943
 const SPARK_SPEED: f64 = 0.04;
 
 /// Every gun not ignored by the projectile, unless it is a hand grenade;
 /// the loop variable is `bullet_logic`'s local `i2`, the gun tested goes
 /// to the global `mc2`. `None` where the original throws: a missing
 /// projectile or gun, a NaN position, or a failing effect.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29889–29899
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29952–29952
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -74,9 +65,6 @@ pub(crate) fn gun_hits(
 
 /// The gun in `mc2`, slot `gun` numbered `number`: the box test, then
 /// the crossing tests in order until one holds.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29900–29910
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29951–29951
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
@@ -132,8 +120,6 @@ fn hit_gun(
 /// the gun (the globals `xx` and `xx2` hold the projectile's distance to
 /// the front and the rear, as shares of their sum `u` when it is above
 /// 1) takes the push by the other end's share and wakes; sparks fly.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29911–29950
 fn push_gun(
     state: &mut State,
     world: &mut World,

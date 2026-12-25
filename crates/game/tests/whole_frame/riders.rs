@@ -1,8 +1,8 @@
-//! The players hanging on a ledge vehicle, `$TIcоAe` (frame2.js:15509,
-//! 15533, 15547): a list of the character objects themselves, which the
-//! sampler records as copies of `mens` entries. [`load_riders`] reads each
-//! entry's `idd` as its slot; [`apply_riders`] writes each rider as the
-//! character it is after the frame.
+//! The players hanging on a ledge vehicle, `riders`: a list of the
+//! character objects themselves, which the sampler records as copies of
+//! `mens` entries. [`load_riders`] reads each entry's `idd` as its slot;
+//! [`apply_riders`] writes each rider as the character it is after the
+//! frame.
 
 use crate::whole_frame::values::{ReplayResult, number};
 use pb2_game::atom::World;

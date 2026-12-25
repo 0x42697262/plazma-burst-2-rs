@@ -1,8 +1,7 @@
 //! The explosions of rockets and plasma balls in a pass of
-//! `bullet_logic` (frame2.js:30602–30690): a rocket speeds up and, once
-//! hidden, explodes with its sound; a hidden plasma ball explodes without
-//! a sprite, with its effect and sound, and a flying BFG ball hurts
-//! around it ([`plasma`]).
+//! `bullet_logic`: a rocket speeds up and, once hidden, explodes with its
+//! sound; a hidden plasma ball explodes without a sprite, with its effect
+//! and sound, and a flying BFG ball hurts around it ([`plasma`]).
 pub(crate) mod plasma;
 
 use crate::atom::World;
@@ -15,28 +14,20 @@ use crate::vehicle_kinds::blast::{explosion_sound, physics_explosion};
 use pb2_js_number::js_pow;
 
 /// A rocket's speed grows by this factor to the power of the step.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30604–30605
 const ROCKET_ACCELERATION: f64 = 1.02;
 
 /// Share of the speed an explosion is moved back by.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30611–30665
 pub(crate) const HALF_STEP: f64 = 0.5;
 
 /// Size, power and damage of a rocket's explosion per unit of
 /// `maxpower`.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30611–30619
 const ROCKET_BLAST: (f64, f64, f64) = (50.0, 5.0, 40.0);
 
 /// Rocket and plasma explosions of the pass. `clock` is `getTimer()`,
 /// read once per explosion as the time the explosion credits its hits
 /// at. `None` where the original throws: a missing projectile, a hit
-/// point that is not a number (frame2.js:30616, 30652), or an
-/// explosion's own throw, missing draw or untranslated code.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30602–30690
+/// point that is not a number, or an explosion's own throw, missing
+/// draw or untranslated code.
 pub(crate) fn explode(
     state: &mut State,
     world: &mut World,
@@ -68,7 +59,7 @@ pub(crate) fn hit_point(pass: &Pass) -> Option<(f64, f64)> {
 
 /// A rocket speeds up; once hidden, it explodes at its position moved
 /// back half a step, or at the hit point moved back half a step, and its
-/// sound plays a whole step back (frame2.js:30602–30626).
+/// sound plays a whole step back.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn explode_rocket(
     state: &mut State,

@@ -1,11 +1,9 @@
-//! Standing of `PlayerLogic` (frame2.js:36386–36900) on worlds built by
-//! hand, for the branches no finished scene capture reaches: every
-//! captured map has one character, so the push between characters
-//! (36414–36559) never runs; no capture is in multiplayer (the
-//! `verift_mp` checks), moves faster than 20 units per tick (36572–36578),
-//! walks as a robot (36816–36829), clamps the back leg in the air
-//! (36865–36869) or wraps the sway (36618). The expected values are
-//! worked out from the original's statements.
+//! Standing of `PlayerLogic` on worlds built by hand, for the branches no
+//! finished scene capture reaches: every captured map has one character,
+//! so the push between characters never runs; no capture is in multiplayer
+//! (the `verift_mp` checks), moves faster than 20 units per tick, walks as
+//! a robot, clamps the back leg in the air or wraps the sway. The expected
+//! values are worked out from the original's statements.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::indexing_slicing,
@@ -106,7 +104,7 @@ fn run_with_center(state: &mut State, world: &mut World) -> (Events, Center) {
 
 /// Side by side, the horizontal distance times 2.5 exceeds the vertical
 /// one: both move 15 from their middle 10 and part from their shared
-/// speed (2·1 − 1·1)/2 = 0.5 by 0.1 (36441–36450).
+/// speed (2·1 − 1·1)/2 = 0.5 by 0.1.
 #[test]
 fn characters_side_by_side_are_pushed_apart() {
     let mut mover = character(0, 0.0, 100.0);
@@ -127,7 +125,7 @@ fn characters_side_by_side_are_pushed_apart() {
 }
 
 /// `mc` on the right: the other one takes the left place and the slower
-/// speed (36452–36458).
+/// speed.
 #[test]
 fn the_character_on_the_right_takes_the_right_place() {
     let mover = character(0, 20.0, 100.0);
@@ -141,7 +139,7 @@ fn the_character_on_the_right_takes_the_right_place() {
     assert_eq!(world.mens[0].tox, 0.1);
 }
 
-/// Characters of team 0 do not push each other (36420).
+/// Characters of team 0 do not push each other.
 #[test]
 fn teammates_of_team_zero_pass_through() {
     let mover = character(0, 0.0, 100.0);
@@ -158,7 +156,7 @@ fn teammates_of_team_zero_pass_through() {
 /// `mc` falls onto the other one: both meet at the middle of their
 /// heights, u = (30 − 41 + 100 − 41)/2 = 24, share the vertical speed
 /// 1.5, and `mc` lands, taking a sixth of the other's speed 2 and then
-/// 1.5 more (36467–36504).
+/// 1.5 more.
 #[test]
 fn a_falling_character_lands_on_the_one_below() {
     let mut mover = character(0, 0.0, 30.0);
@@ -179,7 +177,7 @@ fn a_falling_character_lands_on_the_one_below() {
 }
 
 /// The other one falls onto `mc`: it lands at u = 24 and takes `mc`'s
-/// speed, `mc` drops to u + 82 (36507–36545).
+/// speed, `mc` drops to u + 82.
 #[test]
 fn a_character_falling_onto_mc_lands_on_it() {
     let mover = character(0, 0.0, 100.0);
@@ -198,7 +196,7 @@ fn a_character_falling_onto_mc_lands_on_it() {
 }
 
 /// At a squared speed above 400 the stability keeps 0.9 per tick and
-/// loses 0.05 (36572–36578).
+/// loses 0.05.
 #[test]
 fn a_fast_character_loses_stability() {
     let mut mover = character(0, 0.0, 100.0);
@@ -226,7 +224,7 @@ fn multiplayer_checks_zero_a_broken_atom() {
 }
 
 /// A robot (`armored` 2) walking right past −π of its step phase plays
-/// the robot step of the draw: parseInt(0.6·4) = 2 (36806–36829).
+/// the robot step of the draw: parseInt(0.6·4) = 2.
 #[test]
 fn a_robot_steps_with_robot_sounds() {
     let mut mover = character(0, 0.0, 100.0);
@@ -252,7 +250,7 @@ fn a_robot_steps_with_robot_sounds() {
 
 /// In the air at speed (14, 14) the back leg reaches u = 0.2·14·14 =
 /// 39.2 sideways and v = 21 down, beyond a leg's length 31, so both are
-/// scaled to it (36862–36869).
+/// scaled to it.
 #[test]
 fn the_back_leg_in_the_air_is_clamped_to_a_leg() {
     let mut mover = character(0, 0.0, 100.0);
@@ -268,7 +266,7 @@ fn the_back_leg_in_the_air_is_clamped_to_a_leg() {
     assert_eq!(state.vertical_contact, 21.0 / (length / 31.0));
 }
 
-/// The sway wraps at 2π (36617–36618).
+/// The sway wraps at 2π.
 #[test]
 fn the_sway_wraps_at_two_pi() {
     let mut mover = character(0, 0.0, 100.0);

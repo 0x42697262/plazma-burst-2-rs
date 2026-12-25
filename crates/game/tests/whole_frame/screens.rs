@@ -12,10 +12,9 @@ use pb2_game::map_load::character::CharacterValue;
 use pb2_game::script_value::ScriptValue;
 use serde_json::{Value, json};
 
-/// `stage.props.__previousFrame` and `____previousFrameLabel` are not
-/// recorded. No frame change runs when a tick starts, and each one ends
-/// by storing the stage's frame and its label (game/scripts/flash.js:3550–3551),
-/// so they hold the recorded frame.
+/// `stage.props.__previousFrame` and `____previousFrameLabel` are not recorded.
+/// No frame change runs when a tick starts, and each one ends by storing the
+/// stage's frame and its label, so they hold the recorded frame.
 pub(crate) fn settle_frame_change(state: &mut State) {
     let timeline = &mut state.main_timeline;
     timeline.previous_frame = state.main_timeline_frame;
@@ -66,7 +65,7 @@ fn character_json(value: &CharacterValue) -> Value {
 /// A global of the frame change after the frame; `None` for any other.
 /// `stage` (the main timeline, also recorded as `game.parent`) takes its
 /// frame; `currentLabel` and `currentFrameLabel` are the label of that
-/// frame (flash.js:952–971).
+/// frame.
 pub(crate) fn dump_screen_global(
     game: &Game,
     key: &str,
@@ -105,10 +104,10 @@ pub(crate) fn with_current_frame(state: &State, before: &Value) -> Value {
     fields
 }
 
-/// The level's HUD clips `HUD.$сОplp` removes, by recorded name
-/// (game/scripts/screens/GameScene.js:869–906): the sticker panel, the log
-/// and pause panels, the bars, the weapon bar, the buttons, the menu and
-/// hint panels, the chat clip, the five blood overlays and the others.
+/// The level's HUD clips `HUD.dispose_game_screen` removes, by recorded
+/// name: the sticker panel, the log and pause panels, the bars, the weapon
+/// bar, the buttons, the menu and hint panels, the chat clip, the five
+/// blood overlays and the others.
 const GAME_HUD: [&str; 28] = [
     "$Teрр0",
     "$сcТAс",
@@ -175,13 +174,12 @@ fn set_visible(clip: Option<&mut Value>, shown: bool) {
     }
 }
 
-/// `MovieClip.RemoveIfPossible` of each HUD clip (flash.js:1095–1099): a
-/// clip that has a parent leaves it, and `RemoveUnlistedMC`
-/// (flash.js:1037–1068) marks it removed and removes its children the
-/// same way, each left with no children. Which clips have a parent is not
-/// recorded, so a clip counts as one when the sample shows it removed; its
-/// children then follow the rule. How many children the stage loses is not
-/// recorded either: its count takes the recorded value.
+/// `MovieClip.RemoveIfPossible` of each HUD clip: a clip that has a parent
+/// leaves it, and `RemoveUnlistedMC` marks it removed and removes its
+/// children the same way, each left with no children. Which clips have a
+/// parent is not recorded, so a clip counts as one when the sample shows
+/// it removed; its children then follow the rule. How many children the
+/// stage loses is not recorded either: its count takes the recorded value.
 fn remove_game_hud(actual: &mut Value, expected: &Value) {
     for name in GAME_HUD {
         let paths = [

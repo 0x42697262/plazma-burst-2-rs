@@ -12,55 +12,36 @@ use core::f64::consts::PI;
 use pb2_js_number::js_atan2;
 
 /// `wep` of a grenade.
-///
-/// Original: literal in `$cTоpeо`, game/scripts/frame2.js:15032–15032
 pub(crate) const GRENADE_WEAPON: f64 = -2.0;
 
 /// The `nadekind` of frag, portal and shield grenades.
-///
-/// Original: literals in `$cTоpeо`, game/scripts/frame2.js:15048–15056
 pub(crate) const GRENADE_KINDS: (f64, f64, f64) = (1.0, 2.0, 3.0);
 
 /// Grenades of a kind the local player can carry.
-///
-/// Original: literal in `$cTоpeо`, game/scripts/frame2.js:15049–15049
 const MOST_GRENADES: f64 = 6.0;
 
-/// `$ММ.$ОeрoT`, the match state while it plays.
-///
-/// Original: `$ММ.$ОeрoT`, game/scripts/libs/flash.js:41–41
+/// `multiplayer.match_playing`, the match state while it plays.
 const PLAYING_GAMESTATE: f64 = 0.0;
 
-/// `$ММ.$оорoсH`, which the pickup tests for truth.
-///
-/// Original: `$ММ.$оорoсH`, game/scripts/libs/flash.js:42–42
+/// `multiplayer.match_state_one`, which the pickup tests for
+/// truth.
 const SECOND_GAMESTATE: f64 = 1.0;
 
 /// Milliseconds a gun the local player dropped is not picked up again.
-///
-/// Original: literal in `$pНОoM`, game/scripts/frame2.js:2212–2212
 const IGNORE_PICK_TIME: f64 = 1000.0;
 
 /// `char` of a character whose first chosen gun is `curA`, and of one
 /// whose second is `curB`.
-///
-/// Original: literals in `$cTоpeо`, game/scripts/frame2.js:15107–15107
 const CHOSEN_GUN_CHARACTERS: (f64, f64) = (1.0, 3.0);
 
 /// The weapon slots the HUD shows, from `0` to `9`.
-///
-/// Original: literals in `$cTоpeо`, game/scripts/frame2.js:15118–15119
 const WEAPON_SLOTS: (f64, f64) = (0.0, 9.0);
 
 /// Frame of a weapon slot icon of a gun not taken in hand.
-///
-/// Original: literal in `$cTоpeо`, game/scripts/frame2.js:15120–15120
 const NEW_GUN_SLOT_FRAME: f64 = 2.0;
 
 /// Degrees in half a turn, and the quarter turn the clip rotation is
 /// shifted by.
-///
-/// Original: literals in `$еАеО1`, game/scripts/frame2.js:9069–9069
 const DEGREES: (f64, f64) = (180.0, 90.0);
 
 fn gun(world: &World, index: f64) -> Option<&Gun> {
@@ -74,9 +55,6 @@ fn gun_mut(world: &mut World, index: f64) -> Option<&mut Gun> {
 /// Whether the local player may pick gun `gun` up: not within a second
 /// of dropping it. An entry older than that is removed. `clock` is
 /// `getTimer()`, called once when an entry is found.
-///
-/// Original: `$pНОoM`, game/scripts/frame2.js:2207–2220
-/// Flash: `IgnoreGunPickTempCanI`, `flash/pb2_re34_fla/MainTimeline.as:6926`
 pub fn ignore_gun_pick_temp_can_i(
     state: &mut State,
     gun: usize,
@@ -107,8 +85,6 @@ pub fn ignore_gun_pick_temp_can_i(
 /// bot takes the gun in hand when it ranks higher than the one it holds;
 /// the local player when the setting `auto_pick_new_weps` holds or it is
 /// the gun chosen in the menu. `clock` is `getTimer()`.
-///
-/// Original: `$cTоpeо`, game/scripts/frame2.js:15018–15125
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -223,8 +199,6 @@ pub fn pick_up_gun(
 }
 
 /// A bot takes the gun in hand when it holds none or ranks it higher.
-///
-/// Original: block in `$cTоpeо`, game/scripts/frame2.js:15097–15104
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -256,8 +230,6 @@ fn take_if_better(
 /// The local player takes the gun in hand with `auto_pick_new_weps`, or
 /// at the first frame when it is the gun chosen in the menu; otherwise
 /// its weapon slot icon shows a new gun.
-///
-/// Original: block in `$cTоpeо`, game/scripts/frame2.js:15107–15121
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -298,9 +270,6 @@ fn take_if_chosen(
 /// Remove gun `index`: it is no longer in use or shown, its atoms are
 /// disposed of, and its clip leaves the scene (an event).
 ///
-/// Original: `$oОHМp`, game/scripts/frame2.js:8269–8295
-/// Flash: `DestroyGun`, `flash/pb2_re34_fla/MainTimeline.as:9989`
-///
 /// # Quirk
 /// The gun's `b_p1` and `b_p2` become `undefined`, held here as NaN,
 /// which names no atom.
@@ -332,8 +301,6 @@ pub fn destroy_gun(
 /// The clip of gun `index` at its front atom, turned along its two atoms,
 /// as drawn at `time`; the global `mc`, the gun at this call, keeps the
 /// atoms' own position and angle.
-///
-/// Original: `$орООр` of `$еАеО1`, game/scripts/frame2.js:9062–9075
 pub fn place_from_atoms(state: &State, world: &mut World, index: f64, time: f64) -> Option<()> {
     let (half_turn, quarter_turn) = DEGREES;
     let front_atom = gun(world, index)?.b_p1;
@@ -373,8 +340,6 @@ pub fn place_from_atoms(state: &State, world: &mut World, index: f64, time: f64)
 
 /// The gun has reloaded: it is ready at its second frame, and its class's
 /// `looped` script runs.
-///
-/// Original: `$0TlIcM` of `$еАеО1`, game/scripts/frame2.js:9077–9085
 pub fn finish_reload(
     state: &mut State,
     world: &mut World,
@@ -395,15 +360,12 @@ pub(crate) fn is_reduced_mode(game_mode: f64) -> bool {
     game_mode == FIRST_REDUCED_MODE || game_mode == crate::contact::SECOND_REDUCED_MODE
 }
 
-/// `$ММ.$pTcHМ`, no character or no gun.
-///
-/// Original: `$ММ.$pTcHМ`, game/scripts/libs/flash.js:251–251
+/// `multiplayer.nobody`, no character or no gun.
 pub(crate) const NOBODY: f64 = -1.0;
 
 /// First and last weapon slot a character owns a gun in,
-/// `$ММ.$НeеIА` and `$ММ.$АTlcI`.
-///
-/// Original: `$ММ.$НeеIА`, game/scripts/libs/flash.js:213–214
+/// `multiplayer.first_owned_slot` and
+/// `multiplayer.last_owned_slot`.
 const OWNED_SLOTS: (f64, f64) = (0.0, 9.0);
 
 /// The setter of `picken_by` that every gun has: a new holder first
@@ -411,8 +373,6 @@ const OWNED_SLOTS: (f64, f64) = (0.0, 9.0);
 /// (the local player also stops firing), then a character with that slot
 /// free becomes the owner. `None` where the original throws: an owner
 /// whose slot holds another gun outside a quick save load.
-///
-/// Original: setter of `picken_by` in `$еАеО1`, game/scripts/frame2.js:8868–8981
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

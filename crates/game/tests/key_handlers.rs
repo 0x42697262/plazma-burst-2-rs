@@ -105,8 +105,8 @@ fn keys_write_the_original_globals() {
     assert!(!game.0.key_fall);
 }
 
-/// G starts a frag grenade throw (frame2.js:27221–27226): throw 0 at
-/// phase 0, kind 1 pressed, and the grenade key held.
+/// G starts a frag grenade throw: throw 0 at phase 0, kind 1
+/// pressed, and the grenade key held.
 #[test]
 fn g_starts_a_grenade_throw() {
     let mut game = level();
@@ -119,7 +119,7 @@ fn g_starts_a_grenade_throw() {
 
 /// 2 takes the slot 2 gun, Q goes back to the bare hands, 0 with bare
 /// hands changes nothing, and 2 again then 0 puts the gun away and
-/// remembers it (frame2.js:27306–27332, 27555–27595).
+/// remembers it.
 #[test]
 fn weapon_keys_switch_guns() {
     let mut game = level();
@@ -139,7 +139,7 @@ fn weapon_keys_switch_guns() {
 }
 
 /// P pauses and resumes a single-player level; the resume restarts the
-/// frame clock (frame2.js:27363–27389).
+/// frame clock.
 #[test]
 fn p_pauses_and_resumes() {
     let mut game = level();

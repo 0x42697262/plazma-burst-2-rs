@@ -57,7 +57,7 @@ pub struct Atlas {
 type Record = (u32, u32, u32, u32, u32, f64, f64);
 
 /// Read the frame array as data, retaining the original registration precision.
-/// Port of game/scripts/spritesheets.js:2542–2595 for unscaled RGBA exports.
+/// Port of the original for unscaled RGBA exports.
 fn declarations(
     metadata: &str,
     image_name: &str,
@@ -180,7 +180,7 @@ impl Atlas {
     }
 
     /// Resolve the one-based currentFrame used by the original player.
-    /// Port of game/scripts/spritesheets.js:345–364.
+    /// Port of `assembled_total_frames`.
     #[must_use]
     pub fn frame(&self, symbol: &str, current: usize) -> Option<Frame> {
         self.parts
@@ -191,8 +191,8 @@ impl Atlas {
             .copied()
     }
 
-    /// Extract unmodified source pixels for a visible timeline frame.
-    /// Port of game/scripts/spritesheets.js:364–389, source rectangle only.
+    /// Extract unmodified source pixels for a visible timeline frame. Port
+    /// of `change_frame`, source rectangle only.
     ///
     /// # Errors
     /// Returns an error if the frame is outside this atlas or encoding fails.

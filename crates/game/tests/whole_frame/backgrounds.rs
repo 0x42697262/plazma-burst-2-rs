@@ -1,7 +1,7 @@
 //! The backgrounds of the whole frame: the columns `bgx`, `bgy`, `bgw`
-//! and `bgh` that `load_map` fills (frame2.js:10815–10830) and `trace_bg`
-//! reads (9146–9157), into [`Level::backgrounds`], and their count
-//! `$о01lc` into [`Level::backgrounds_total`].
+//! and `bgh` that `load_map` fills and `trace_bg` reads, into
+//! [`Level::backgrounds`], and their count `backgrounds_total` into
+//! [`Level::backgrounds_total`].
 //!
 //! [`Level::backgrounds`]: pb2_game::map_load::level::Level::backgrounds
 //! [`Level::backgrounds_total`]: pb2_game::map_load::level::Level::backgrounds_total
@@ -11,7 +11,7 @@ use crate::whole_frame::values::{ReplayResult, hex, list, number};
 use pb2_game::map_load::level::Background;
 use serde_json::Value;
 
-/// `$о01lc`: the number of backgrounds.
+/// `backgrounds_total`: the number of backgrounds.
 pub(crate) const BACKGROUNDS_TOTAL: &str = "$о01lc";
 
 /// A background before the loader fills it.

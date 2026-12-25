@@ -529,14 +529,14 @@ fn dump_key_binds(binds: &[(BindKey, ScriptValue)]) -> Value {
     Value::Object(fields)
 }
 
-/// The uids `decode_uid` looks up (frame2.js:10410), which the trigger
-/// runner's cases read and none writes.
+/// The uids `decode_uid` looks up, which the trigger runner's cases
+/// read and none writes.
 const SYNONYM_UID: &str = "synonym_uid";
 
 /// The sky clip, whose frame the map's `sky` setting and case 192 choose
-/// `$ее1оАТ`, the cached light map ([`pb2_game::contact::State::lightmap_cache`]):
-/// a bitmap, whose drawing is not modeled and keeps its recorded value,
-/// or `null`.
+/// `lightmap_cache`, the cached light map
+/// ([`pb2_game::contact::State::lightmap_cache`]): a bitmap, whose drawing is not
+/// modeled and keeps its recorded value, or `null`.
 const LIGHTMAP_CACHE: &str = "$ее1оАТ";
 
 /// ([`pb2_game::map_load::level::Level::sky_frame`]).
@@ -626,11 +626,11 @@ pub(crate) fn load_global(
     objects::load_object_global(game, key, value, input)
 }
 
-/// The trigger runner's profile `$АТII1` (actions.js:3–4,
-/// [`pb2_game::trigger::ActionTimes`]).
+/// The trigger runner's profile `action_times`
+/// ([`pb2_game::trigger::ActionTimes`]).
 pub(crate) const ACTION_TIMES: &str = "$АТII1";
 
-/// The guns a hero keeps, `inventory_a` and `inventory_b` (frame2.js:2485–2486).
+/// The guns a hero keeps, `inventory_a` and `inventory_b`.
 fn inventory_of<'state>(
     state: &'state mut State,
     key: &str,
@@ -680,9 +680,9 @@ fn dump_action_times(times: &ActionTimes) -> Value {
     })
 }
 
-/// The gravitator decorations `$ТeНMl` (frame2.js:43212), a Set of clips
-/// whose places [`pb2_game::gravitator_sound::update_gravitator_vol`]
-/// mixes the hum from, writing `smod` and `smod2` for each (43237–43238).
+/// The gravitator decorations `gravitator_decors`, a Set of clips whose
+/// places [`pb2_game::gravitator_sound::update_gravitator_vol`] mixes the
+/// hum from, writing `smod` and `smod2` for each.
 pub(crate) const GRAVITATOR_DECORS: &str = "$ТeНMl";
 
 /// The recorded gravitator decorations, in the Set's order, by their
@@ -720,7 +720,7 @@ pub(crate) fn dump_gravitator_decors(game: &Game, actual: &mut Map<String, Value
     );
 }
 
-/// The global object `pb2_bullet` (`$TeMpeI`).
+/// The global object `pb2_bullet`.
 const PB2_BULLET: &str = "pb2_bullet";
 
 /// The main timeline `root`, on which the game sets globals too, as on

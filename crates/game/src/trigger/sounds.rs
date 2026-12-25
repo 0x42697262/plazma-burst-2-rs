@@ -12,11 +12,9 @@ use crate::trigger::{Action, Game, Stop};
 /// first; with sound on and the game shown, a sound the library does not
 /// hold or a place that is not a number throws in `play_sound`
 /// ([`place_sound`]), and so does every sound after a place that is not a
-/// number stranded its channel. `DefineSoundSource` only makes an
-/// object (flash.js:87–124), so the `catch` (3777–3779) never runs and
-/// the sound `$орIo0` the local starts with (3768) is never played.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3763–3788
+/// number stranded its channel. `DefineSoundSource` only makes an object,
+/// so the `catch` never runs and the sound `t_switch_denied` the local
+/// starts with is never played.
 pub(crate) fn play_named_sound(game: &mut Game, action: Action) -> Result<(), Stop> {
     let second = parse_integer(game.level, action, Side::Second, 3766)?;
     let name = read(game.level, action, Side::First, 3775)?.to_text();

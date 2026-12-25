@@ -1,88 +1,60 @@
-//! Arms of a character (frame2.js:37239–37289), part of the limb poses of
-//! `PlayerLogic` ([`crate::limb_pose`]): a gun is held along the aim by
-//! both hands, or by the front hand while the local player pulls with
-//! the kinetic key; without a gun, firing swings the psi blade and idle
-//! arms hang swaying with the speed.
+//! Arms of a character, part of the limb poses of `PlayerLogic`
+//! ([`crate::limb_pose`]): a gun is held along the aim by both hands, or
+//! by the front hand while the local player pulls with the kinetic key;
+//! without a gun, firing swings the psi blade and idle arms hang swaying
+//! with the speed.
 use crate::atom::{World, element, slot};
 use crate::contact::{Player, State};
 use crate::standing::turn;
 use pb2_js_number::{js_cos, js_sin};
 
 /// `curwea` of a character holding no gun.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37239–37239
 const NO_GUN: f64 = -1.0;
 
 /// Share of the arms' turn kept while firing a gun.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37242–37242
 const FIRING_SHARE: f64 = 0.7;
 
 /// Factor of the arms' turn holding a gun.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37246–37253
 const GUN_TURN: f64 = 1.5;
 
 /// Reach of a hand along the aim, times the gun's `xpos1` or `xpos2`, in
 /// units of the scale.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37246–37248
 const GUN_REACH: f64 = 30.0;
 
 /// Reach of the front hand along the aim, and its drop, while the other
 /// hand pulls, in units of the scale.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37253–37253
 const PULLING_REACH: (f64, f64) = (15.0, 15.0);
 
 /// Strength of the arms' turn swinging the psi blade.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37261–37261
 const SWING_TURN: f64 = 0.6;
 
 /// Share of the swing's turn kept without the psi blade.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37265–37265
 const BARE_SWING_SHARE: f64 = 0.9;
 
 /// Middle reach of the arms and its swing with `melee_ani` without the psi
 /// blade (the globals `u` and `v`).
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37266–37267
 const BARE_SWING_REACH: (f64, f64) = (30.0, 15.0);
 
 /// Middle reach of the arms and its swing with `melee_ani` with the psi
 /// blade.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37271–37272
 const BLADE_SWING_REACH: (f64, f64) = (25.0, 20.0);
 
 /// Longest reach of an arm in a swing.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37275–37278
 const SWING_REACH_MAX: f64 = 30.0;
 
 /// Angle of each arm from the aim in a swing, and the share of the swing
 /// phase added to it.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37279–37280
 const SWING_ANGLE: (f64, f64) = (0.1, 0.3);
 
 /// Horizontal offset of each idle hand from the body, its swing per unit
 /// of horizontal speed, and the rate of the idle phase.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37284 and 37287
 const IDLE_HAND: (f64, f64, f64) = (5.0, 2.0, 0.5);
 
 /// Drop of each idle hand below the body, and its share of the vertical
 /// speed, in units of the scale.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37284 and 37287
 const IDLE_DROP: (f64, f64) = (25.0, 1.0);
 
 /// Share of the arms' turn of idle arms.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37284 and 37287
 const IDLE_TURN: f64 = 0.3;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
@@ -91,8 +63,6 @@ fn character<'world>(state: &State, world: &'world World) -> Option<&'world Play
 
 /// Pose the arms of `mc`, player `player_index`, with the strength `xx`.
 /// `None` where the original throws.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37239–37289
 #[expect(
     clippy::float_cmp,
     clippy::if_not_else,
@@ -119,8 +89,6 @@ pub(crate) fn pose_arms(state: &mut State, world: &mut World, player_index: f64)
 /// Both hands along the aim at the gun's reaches; while the local player
 /// pulls with the kinetic key and does not fire, the front hand only,
 /// nearer and lower.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37244–37254
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the player index exactly"
@@ -179,8 +147,6 @@ fn hand_on_gun(state: &State, world: &World, hand: Hand) -> Option<(Option<f64>,
 
 /// Swing both arms with the melee phase `melee_ani`, wider with the psi
 /// blade; the reaches are the globals `u` and `v`.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37261–37280
 fn swing_blade(state: &mut State, world: &mut World) -> Option<()> {
     state.xx = SWING_TURN;
     let mover = character(state, world)?;
@@ -227,8 +193,6 @@ fn swing_blade(state: &mut State, world: &mut World) -> Option<()> {
 /// Idle arms hang below the body, swaying with the speed and the idle
 /// phase; the back arm only when the local player does not pull with the
 /// kinetic key.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37284–37287
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the player index exactly"

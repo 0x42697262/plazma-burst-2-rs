@@ -15,35 +15,23 @@ use crate::map_load::vehicle::{
 use alloc::vec::Vec;
 use pb2_js_number::to_int32;
 
-/// The line of `no_mouse` (`$сOoНН`), which throws on `mc` still
+/// The line of `no_mouse`, which throws on `mc` still
 /// `undefined`.
-///
-/// Original: block in `$сOoНН`, game/scripts/frame2.js:3787–3787
 const NO_MOUSE_LINE: u32 = 3787;
 
 /// The kind of a model no test matches, `var n=-1`.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:11359–11359
 const NO_KIND: f64 = -1.0;
 
-/// Pieces of a crate clip, `$Т1cоO1`.
-///
-/// Original: literal in `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1886–1886
+/// Pieces of a crate clip, `debris_count`.
 const CRATE_PIECES: u32 = 10;
 
 /// Position of the jeep clip's wheel `w1`, set by its assembly.
-///
-/// Original: block in `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1939–1940
 const WHEEL_W1: (f64, f64) = (-51.1, 45.35);
 
-/// Position of the jeep clip's wheel `w2` (`$рАеIo0`).
-///
-/// Original: block in `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1942–1943
+/// Position of the jeep clip's wheel `w2`.
 const WHEEL_W2: (f64, f64) = (90.1, 45.35);
 
 /// The rope clip's named links `ch0` to `ch8`.
-///
-/// Original: literal in `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1981–1983
 const ROPE_LINKS: [&str; 9] = [
     "ch0", "ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7", "ch8",
 ];
@@ -52,8 +40,8 @@ const ROPE_LINKS: [&str; 9] = [
 /// part clips.
 #[derive(Debug, Default)]
 struct ClipParts {
-    /// `$Т1cоO1`: a crate's number of pieces; NaN, `undefined`, on the
-    /// other clips.
+    /// `debris_count`: a crate's number of pieces; NaN, `undefined`,
+    /// on the other clips.
     debris_count: f64,
     /// `g0` to `g9` of a crate.
     pieces: Vec<CratePiece>,
@@ -63,8 +51,6 @@ struct ClipParts {
 
 /// The models the element tests, in the original's order, with the
 /// kind each makes.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11361–11404
 const MODELS: [(&str, f64); 8] = [
     ("veh_jeep", JEEP),
     ("veh_walker", WALKER),
@@ -82,11 +68,10 @@ const MODELS: [(&str, f64); 8] = [
 /// percent, by a quarter outside the arcade mode, and by another quarter
 /// for a corvette with reduced health in single player.
 ///
-/// A hand holder model also runs `origin.visible=false` without hints
-/// (11396–11397): `origin` is no clip there but the page's
-/// `window.origin` text, and the assignment to a property of a string
-/// is dropped in the script's sloppy mode, so it does nothing; a dead
-/// candidate.
+/// A hand holder model also runs `origin.visible=false` without
+/// hints: `origin` is no clip there but the page's `window.origin`
+/// text, and the assignment to a property of a string is dropped in
+/// the script's sloppy mode, so it does nothing; a dead candidate.
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where no model matches and `mc` is still
@@ -97,11 +82,9 @@ const MODELS: [(&str, f64); 8] = [
 /// # Incomplete
 /// A model that no test matches keeps the previous `mc`, a door, switch,
 /// barrel or vehicle clip, which then becomes `vehicles[vehiclestotal]`
-/// too (11405–11432): one object in two arrays, which the per-kind
-/// vectors of [`World`] and [`Level`] cannot hold. That case stops with
+/// too: one object in two arrays, which the per-kind vectors of
+/// [`World`] and [`Level`] cannot hold. That case stops with
 /// [`LoadError::Untranslated`] at 11405.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11357–11433
 pub(crate) fn add_vehicle(
     state: &mut State,
     world: &mut World,
@@ -178,11 +161,10 @@ pub(crate) fn add_vehicle(
 }
 
 /// `origin.visible=false` on the page's `window.origin` text: dropped
-/// in sloppy mode, so it does nothing (frame2.js:11396–11397).
+/// in sloppy mode, so it does nothing.
 const fn assign_to_window_origin() {}
 
-/// What a vehicle clip's assembly makes (game/scripts/flash.js:212–216,
-/// game/scripts/spritesheets.js:1859–2025): after the label `gui`, each
+/// What a vehicle clip's assembly makes: after the label `gui`, each
 /// model's named part clips at their parents' origin, the jeep's wheels
 /// at their places; a crate draws random numbers for its pieces. The
 /// frame logic, sprites and the hand holder's animated marker are
@@ -238,8 +220,6 @@ fn assemble_clip(state: &mut State, kind: f64) -> Result<ClipParts, LoadError> {
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] when the random draws run out.
-///
-/// Original: block in `AssembleVehicleMovieClip`, game/scripts/spritesheets.js:1884–1916
 fn assemble_crate(state: &mut State) -> Result<Vec<CratePiece>, LoadError> {
     let mut pieces = Vec::new();
     for _ in 0..CRATE_PIECES {

@@ -1,28 +1,22 @@
-//! The original's own XML reader `$сАеMО` (game/scripts/libs/xml.js:8–140)
-//! and map unpacking, translated for the text the map loader feeds them.
-//! The reader is not an XML parser: it reads `<name key="value" …/>`
-//! elements by a small state machine, and every element is a plain object
-//! whose own keys are the tag name, a `name` method, an `attributes` method
-//! and then the attributes as they were read.
+//! The original's own XML reader `read_xml` and map unpacking, translated
+//! for the text the map loader feeds them. The reader is not an XML parser:
+//! it reads `<name key="value" …/>` elements by a small state machine, and
+//! every element is a plain object whose own keys are the tag name, a
+//! `name` method, an `attributes` method and then the attributes as they
+//! were read.
 pub mod unpack;
 
 use alloc::string::String;
 use alloc::vec::Vec;
 
 /// Key of the tag name in an element object; the original writes the
-/// property `$1leНАo` by its source name.
-///
-/// Original: `$1leНАo`, game/scripts/libs/xml.js:104–104
+/// property `tag_key` by its source name.
 pub const TAG_KEY: &str = "$1leНАo";
 
-/// Key of the element's name method, the value of `$оIlО`.
-///
-/// Original: `$оIlО`, game/scripts/libs/xml.js:105–105
+/// Key of the element's name method, the value of `name_key`.
 pub const NAME_KEY: &str = "name";
 
 /// Key of the element's attribute list method.
-///
-/// Original: literal in `$сАеMО`, game/scripts/libs/xml.js:106–106
 pub const ATTRIBUTES_KEY: &str = "attributes";
 
 /// A property value of an element object.
@@ -52,10 +46,9 @@ pub struct XmlElement {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum XmlError {
     /// An empty tag name with no `>` after it: the original sets the
-    /// position to `-1 + 1` (libs/xml.js:99) and reads the text again
-    /// from the start, forever. Its `throw new Error()` (xml.js:92) never
-    /// runs, because the end of a tag name is `Infinity`, never -1, when
-    /// nothing ends it.
+    /// position to `-1 + 1` and reads the text again from the start,
+    /// forever. Its `throw new Error()` never runs, because the end of a
+    /// tag name is `Infinity`, never -1, when nothing ends it.
     NeverEnds,
     /// An attribute replaced the `name` or `attributes` method, so calling
     /// it throws a `TypeError`.
@@ -90,7 +83,7 @@ impl XmlElement {
             .map(|(_, value)| value)
     }
 
-    /// `element[$оIlО]()`.
+    /// `element[name_key]()`.
     ///
     /// # Errors
     /// [`XmlError::NotAFunction`] when an attribute replaced the method.
@@ -172,8 +165,6 @@ fn text_of(units: &[u16]) -> String {
 ///
 /// # Errors
 /// [`XmlError::NeverEnds`] where the original loops forever.
-///
-/// Original: `$сАеMО`, game/scripts/libs/xml.js:8–140
 #[expect(
     clippy::unnecessary_semicolon,
     reason = "cargo xtask lint reads an if chain ending a block as a value"

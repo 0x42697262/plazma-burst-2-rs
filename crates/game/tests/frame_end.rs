@@ -1,7 +1,6 @@
-//! Hand-built checks of `get_fps` (frame2.js:5535–5637) and the end of the
-//! frame's world step (41527–41605) with the screen edges of
-//! `hurt_my_player` (15586–15648). Each
-//! expected value is the original's arithmetic written out.
+//! Hand-built checks of `get_fps` and the end of the frame's world step
+//! with the screen edges of `hurt_my_player`. Each expected value is the
+//! original's arithmetic written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,
@@ -145,7 +144,7 @@ fn the_world_step_ends() {
 }
 
 /// Mode 2 fades quickly while the player has more than half the health:
-/// `0.02*gspeed2` (frame2.js:41569–41572).
+/// `0.02*gspeed2`.
 #[test]
 fn a_shown_edge_fades() {
     let mut state = State {
@@ -182,8 +181,8 @@ fn a_shown_edge_fades() {
 }
 
 /// Without a character at `mp_myid`, the original reads `hea` of
-/// `undefined` at a shown edge with an opacity above 0 (frame2.js:41546)
-/// and throws before `get_fps`; with every edge hidden it goes on.
+/// `undefined` at a shown edge with an opacity above 0 and throws before
+/// `get_fps`; with every edge hidden it goes on.
 #[test]
 fn a_missing_player_throws_at_a_shown_edge() {
     let mut state = State {
@@ -217,7 +216,7 @@ fn a_missing_player_throws_at_a_shown_edge() {
 
 /// A hit from the left in mode 1 fades in `pb0` by a tenth of the damage
 /// and every edge by 0.015 of it, shows the four edges and leaves
-/// `hurt_i4` at 4 (frame2.js:15586–15610).
+/// `hurt_i4` at 4.
 #[test]
 fn a_hit_shows_the_edges() {
     let mut state = State::default();

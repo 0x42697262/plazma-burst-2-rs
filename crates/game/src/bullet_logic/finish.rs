@@ -1,7 +1,7 @@
 //! The ends of `bullet_logic`'s passes: after the hit tests the wall hit
-//! closure runs and a projectile the server placed moves there
-//! (frame2.js:30584–30599); after the inner loop a hidden projectile is
-//! disposed and a shown one samples its clip (31008–31017).
+//! closure runs and a projectile the server placed moves there; after
+//! the inner loop a hidden projectile is disposed and a shown one
+//! samples its clip.
 use crate::atom::World;
 use crate::bullet_logic::events::BulletEvent;
 use crate::bullet_logic::kinds::RAIL;
@@ -9,12 +9,11 @@ use crate::bullet_logic::pass::Pass;
 use crate::contact::{Event, Events, State};
 use crate::projectile::{dispose_projectile, projectile, projectile_mut, tracked};
 
-/// The wall hit closure `$AeеolО` runs once if the pass made it, and is
-/// dropped. Then a projectile other than a rail with a server position
-/// `$НОеppТ` moves there and hides. `None` where the original throws: a
-/// missing projectile, or a position the tracked `x` and `y` refuse.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30584–30599
+/// The wall hit closure `has_wall_hit` runs once if the pass made it,
+/// and is dropped. Then a projectile other than a rail with a server
+/// position `server_position` moves there and hides. `None` where the
+/// original throws: a missing projectile, or a position the tracked `x`
+/// and `y` refuse.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn finish_hits(
     state: &mut State,
@@ -39,10 +38,8 @@ pub(crate) fn finish_hits(
 }
 
 /// After the inner loop, a hidden projectile is disposed and the outer
-/// loop goes on with the next one (`continue $ТНOAMО`); a shown one
-/// samples its clip at `time`. `None` where the projectile is missing.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:31008–31017
+/// loop goes on with the next one; a shown one samples its clip at
+/// `time`. `None` where the projectile is missing.
 pub(crate) fn end_projectile(
     state: &mut State,
     world: &mut World,

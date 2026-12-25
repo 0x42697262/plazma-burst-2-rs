@@ -18,19 +18,13 @@ use pb2_js_number::to_int32;
 
 /// The first statement that reads the character, `mc[nick]`; a missing
 /// character fails here.
-///
-/// Original: `$pНTс1`, game/scripts/frame2.js:9176–9176
 const CHARACTER_LINE: u32 = 9176;
 
 /// The name a custom character shows while its skin loads.
-///
-/// Original: `$0lepc`, game/_strings.js
 const LOADING_NAME: &str = "Loading...";
 
 /// The requesting user of a custom skin before a login is found:
 /// `"!Error[2]:"` and the `typeof` of `login_name`.
-///
-/// Original: `$ОlOHe`, game/_strings.js
 const LOGIN_ERROR: &str = "!Error[2]:";
 
 /// The `typeof` of `login_name`, which [`CharacterRecord::login_name`]
@@ -51,166 +45,107 @@ pub enum Blending {
 /// What `update_char_props` reads that [`State`] does not hold.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CharPropsInput {
-    /// Elements 0 and 1 of the global `skin_model` (`$рHоеН`,
-    /// frame2.js:2475): the head model the player chose for the marine
-    /// and for the proxy; an element never set is `undefined`, which the
-    /// part models then hold and which compares with no number.
+    /// Elements 0 and 1 of the global `skin_model`: the head model the
+    /// player chose for the marine and for the proxy; an element never
+    /// set is `undefined`, which the part models then hold and which
+    /// compares with no number.
     pub skin_model: [CharacterValue; 2],
 }
 
 /// The blood color factors `blood_red`, `blood_green` and `blood_blue`
 /// of red blood.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9319–9321
 const RED_BLOOD: [f64; 3] = [1.0, 0.0, 0.0];
 
 /// Blood of the Usurpation Destroyer.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9340–9342
 const USURPATION_DESTROYER_BLOOD: [f64; 3] = [1.0, 2.0, 0.0];
 
 /// Blood of the Usurpation Soldier Major.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9349–9351
 const SOLDIER_MAJOR_BLOOD: [f64; 3] = [0.2, 0.9, 1.0];
 
 /// Blood of the Usurpation Ranger and Soldier.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9358–9360
 const USURPATION_BLOOD: [f64; 3] = [0.3, 1.3, 2.0];
 
 /// No blood, of the androids.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9456–9458
 const NO_BLOOD: [f64; 3] = [0.0, 0.0, 0.0];
 
 /// Blood of the Advanced Usurpation Soldier.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9510–9512
 const ADVANCED_USURPATION_BLOOD: [f64; 3] = [0.1, 0.8, 1.0];
 
 /// Blood of the Civil Security Ghost.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9661–9663
 const GHOST_BLOOD: [f64; 3] = [1.0, 0.8, 0.8];
 
 /// Blood of character 38.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9828–9830
 const YELLOW_BLOOD: [f64; 3] = [2.0, 2.0, 0.0];
 
 /// Blood of the Falkoks.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9911–9913
 const FALKOK_BLOOD: [f64; 3] = [0.31, 0.62, 1.88];
 
 /// Blood of the Reakhohsha Operative.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9934–9936
 const REAKHOHSHA_BLOOD: [f64; 3] = [222.0 / 127.0, 129.0 / 127.0, 223.0 / 127.0];
 
 /// Blood of the Grubs.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9962–9964
 const GRUB_BLOOD: [f64; 3] = [1.8, 1.5, 0.4];
 
 /// Mobility of the marine with a chosen skin model of 49 or more.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9299–9299
 const SKIN_MOBILITY: f64 = 0.75;
 
 /// Mobility of the Civil Security Heavy.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9526–9526
 const HEAVY_MOBILITY: f64 = 0.5;
 
 /// The usual mobility.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9620–9620
 const NORMAL_MOBILITY: f64 = 1.0;
 
 /// Mobility of the Civil Security Ghost.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9652–9652
 const GHOST_MOBILITY: f64 = 1.25;
 
 /// Mobility of character 9, an Android SLC-56.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9752–9752
 const FAST_ANDROID_MOBILITY: f64 = 2.0;
 
 /// Mobility of character 13, Noir Lime.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9820–9820
 const NOIR_MOBILITY: f64 = 0.85;
 
 /// Mobility of the Falkoks.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9906–9906
 const FALKOK_MOBILITY: f64 = 0.6;
 
 /// Mobility of the Reakhohsha Operative.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9929–9929
 const REAKHOHSHA_MOBILITY: f64 = 0.9;
 
 /// Mobility of the Grubs.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9960–9960
 const GRUB_MOBILITY: f64 = 0.6;
 
 /// Radius of a heavy character's body atom.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9306–9306
 const HEAVY_BODY_RADIUS: f64 = 8.0 * 2.0;
 
 /// Radius of a heavy character's toe atom.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9307–9307
 const HEAVY_TOE_RADIUS: f64 = 7.0 * 2.0;
 
 /// Radius of a heavy character's arm atoms.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9310–9311
 const HEAVY_ARM_RADIUS: f64 = 3.0 * 1.5;
 
 /// Radius of a heavy character's head atoms.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9312–9313
 const HEAVY_HEAD_RADIUS: f64 = 8.0 * 1.5;
 
 /// The skin the proxy's colors are set to, written to the global `i3`.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9425–9425
 const PROXY_SKIN: f64 = 1.0;
 
 /// The head model whose proxy speaks without a helmet.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9418–9418
 const HELMETLESS_HEAD: f64 = 61.0;
 
 /// The first chosen skin model that also sets the body, legs and arms
 /// and makes the marine heavier.
-///
-/// Original: literal in `$pНTс1`, game/scripts/frame2.js:9280–9280
 const FULL_SKIN_MODEL: f64 = 49.0;
 
-/// `$ММ.$рocoТ`, the game mode in which a multiplayer character keeps
-/// the mobility and ghost state of its character number.
-///
-/// Original: `$ММ.$рocoТ`, game/scripts/libs/flash.js:38–38
+/// `multiplayer.team_mode`, the game mode in which a multiplayer
+/// character keeps the mobility and ghost state of its character
+/// number.
 const TEAM_MODE: f64 = 2.0;
 
-/// The global `proxy_name` (`$0АIcc`), never assigned after its
+/// The global `proxy_name`, never assigned after its
 /// declaration.
-///
-/// Original: `$0АIcc`, game/scripts/frame2.js:2396–2396
 const PROXY_NAME: &str = "Proxy";
 
-/// The global `noir_name` (`$O0рсc`), never assigned after its
+/// The global `noir_name`, never assigned after its
 /// declaration.
-///
-/// Original: `$O0рсc`, game/scripts/frame2.js:2395–2395
 const NOIR_NAME: &str = "Noir Lime";
 
 /// The character `mc` of `update_char_props` and what its writes reach.
@@ -322,8 +257,8 @@ impl Target<'_> {
         self.radius(arm2, HEAVY_ARM_RADIUS, first_line + 5)
     }
 
-    /// `mc.$Hpc1е(blending)`: the blending of the clips on both lower
-    /// arms (frame2.js:7577–7590), display only.
+    /// `mc.set_blending(blending)`: the blending of the clips on both
+    /// lower arms, display only.
     fn blending(&mut self, blending: Blending) {
         self.events.push(MapEvent::ArmBlending {
             character: self.index,
@@ -333,8 +268,6 @@ impl Target<'_> {
 }
 
 /// `typeof mc.char === "string" && mc.char.charAt(0) === "c"`.
-///
-/// Original: `$pНTс1`, game/scripts/frame2.js:9181–9181
 fn is_custom_character(character: &CharacterValue) -> bool {
     match character {
         CharacterValue::Text(text) => crate::script_text::starts_with_unit(text, 'c'),
@@ -347,17 +280,14 @@ fn is_custom_character(character: &CharacterValue) -> bool {
 /// `char`, then undo the mobility and ghost state of a character the
 /// player chose or of a multiplayer character outside the team mode, and
 /// give a player back its own name in multiplayer or when it chose its
-/// character. `custom_check` is the parameter `$сA1pс`, read only by the
-/// custom character branch ([`custom_character`]), which chooses with it
-/// the login whose image it loads (frame2.js:9188–9197).
+/// character. `custom_check` is the parameter `custom_check`, read only
+/// by the custom character branch ([`custom_character`]), which chooses
+/// with it the login whose image it loads.
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] where the character, its record or an
 /// atom it sizes is missing, or `redraw_psi` reads a missing character;
 /// [`LoadError::Thrown`] where a custom skin is past the image limit.
-///
-/// Original: `$pНTс1`, game/scripts/frame2.js:9172–10051
-/// Flash: `UpdateCharProps`, `flash/pb2_re34_fla/MainTimeline.as:10885`
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn update_char_props(
     state: &mut State,
@@ -408,8 +338,6 @@ pub(crate) fn update_char_props(
 ///
 /// # Errors
 /// As [`find_or_request_skin_image`].
-///
-/// Original: `$pНTс1`, game/scripts/frame2.js:9182–9251
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 fn custom_character(
     target: &mut Target<'_>,
@@ -444,9 +372,9 @@ fn custom_character(
     Ok(())
 }
 
-/// The callback a custom character queued on its skin's image
-/// (frame2.js:9208–9250), which the image's load handler runs with the
-/// skin properties `img.$OAAМ1()` read
+/// The callback a custom character queued on its skin's image, which
+/// the image's load handler runs with the skin properties
+/// `img.read_skin_properties()` read
 /// ([`crate::map_load::first_pass::skin_properties::skin_properties`]):
 /// if the character still shows skin `c` and `id`, its armor, its name
 /// while it is `Loading...`, its voice where the skin names one in
@@ -456,8 +384,6 @@ fn custom_character(
 /// # Errors
 /// [`LoadError::Unrepresentable`] where the character or its record is
 /// missing.
-///
-/// Original: `$pНTс1`, game/scripts/frame2.js:9209–9249
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 pub fn custom_character_loaded(
     world: &mut World,
@@ -521,8 +447,6 @@ fn is_one_of(character: f64, numbers: &[f64]) -> bool {
 ///
 /// # Errors
 /// As [`update_char_props`].
-///
-/// Original: `$pНTс1`, game/scripts/frame2.js:9252–10026
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

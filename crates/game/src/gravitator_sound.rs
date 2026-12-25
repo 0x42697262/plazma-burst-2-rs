@@ -1,10 +1,10 @@
-//! `update_gravitator_vol` (frame2.js:43213–43522): the looping sounds of a
-//! level. The gravitator decorations near the screen set the gravitator
-//! hum's stereo volume through the globals `xx`, `yy`, `xx2` and `yy2`;
-//! enemies hunting or near the local player raise the music, which the
-//! wind and the base ambience make room for. The sound channels are
-//! events; the globals the function leaves (`xx`, `yy`, `xx2`, `yy2`,
-//! `smod`, `smod2`, `ok`, `ok2`, `i`, `i3` and the music's) are state.
+//! `update_gravitator_vol`: the looping sounds of a level. The gravitator
+//! decorations near the screen set the gravitator hum's stereo volume
+//! through the globals `xx`, `yy`, `xx2` and `yy2`; enemies hunting or near
+//! the local player raise the music, which the wind and the base ambience
+//! make room for. The sound channels are events; the globals the function
+//! leaves (`xx`, `yy`, `xx2`, `yy2`, `smod`, `smod2`, `ok`, `ok2`, `i`,
+//! `i3` and the music's) are state.
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, State};
 use crate::explosion::dist3_dm;
@@ -13,92 +13,64 @@ use crate::physics::dist2_d;
 use crate::script_value::UNDEFINED_NUMBER;
 
 /// Frame of the main timeline labeled `gaming`, `startup` and
-/// `name_prompt` (game/scripts/flash.js:3384, 3386, 3401).
-///
-/// Original: literals in `frame_to_label`, game/scripts/flash.js:3384–3401
+/// `name_prompt`.
 const FRAMES: (f64, f64, f64) = (18.0, 1.0, 3.0);
 
 /// Offsets of the two ears from the screen's corner: the middle 400, the
 /// ears 300 to either side, the height 200.
-///
-/// Original: literals in `$рTоОc`, game/scripts/frame2.js:43237–43238
 const EARS: (f64, f64, f64) = (400.0, 300.0, 200.0);
 
 /// Share of each decoration's loudness in an ear, and what it adds to the
 /// crossed channels.
-///
-/// Original: literals in `$рTоОc`, game/scripts/frame2.js:43240–43244
 const DECOR_SHARE: (f64, f64) = (0.5, 0.0);
 
 /// Loudness below which every channel is silenced.
-///
-/// Original: literal in `$рTоОc`, game/scripts/frame2.js:43248–43251
 const QUIET: f64 = 0.1;
 
 /// Loudest volume of a channel.
-///
-/// Original: literal in `$рTоОc`, game/scripts/frame2.js:43264–43267
 const LOUDEST: f64 = 1.0;
 
 /// `hunt` of a character hunting no one.
-///
-/// Original: literal in `$рTоОc`, game/scripts/frame2.js:43298–43298
 const NO_HUNT: f64 = -1.0;
 
 /// Distance within which an enemy makes the music play.
-///
-/// Original: literal in `$рTоОc`, game/scripts/frame2.js:43311–43311
 const NEAR_ENEMY: f64 = 400.0;
 
 /// Ticks of calm after which the music fades, and its fade per tick.
-///
-/// Original: literals in `$рTоОc`, game/scripts/frame2.js:43323–43327
 const CALM: (f64, f64) = (100.0, 0.01);
 
 /// The music's rise while hunted, the share of the full volume it rises
 /// to otherwise, and that rise.
-///
-/// Original: literals in `$рTоОc`, game/scripts/frame2.js:43333–43336
 const MUSIC_RISE: (f64, f64, f64) = (0.04, 0.4, 0.02);
 
 /// Height above the local player's position at which the wind tests the
 /// backgrounds, and the wind's step.
-///
-/// Original: literals in `$рTоОc`, game/scripts/frame2.js:43355–43363
 const WIND: (f64, f64) = (41.0, 0.1);
 
 /// The wind's bounds.
-///
-/// Original: literals in `$рTоОc`, game/scripts/frame2.js:43365–43368
 const WIND_BOUNDS: (f64, f64) = (1.0, 0.0);
 
 /// `fx_volume` and `music_volume` where they are declared.
-///
-/// Original: literals, game/scripts/frame2.js:2417–2418
 const VOLUMES: (f64, f64) = (0.5, 0.5);
 
 /// `CUSTOM_MUSIC_VOLUME` where it is declared.
-///
-/// Original: literal, game/scripts/frame2.js:2419–2419
 const CUSTOM_MUSIC_VOLUME: f64 = 0.5;
 
 /// A channel's `volume` at the function's end.
-///
-/// Original: literals in `$рTоОc`, game/scripts/frame2.js:43516–43520
 const FULL_VOLUME: f64 = 1.0;
 
 /// The looping sounds of a level.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoopSound {
-    /// The gravitator hum `$IМleTM` on `gravitatorch`.
+    /// The gravitator hum `gravitator2` on `gravitatorch`.
     Gravitator,
-    /// The music `$ооМHHc` on `musch`.
+    /// The music `gameplay_song` on `musch`.
     Music,
-    /// The wind `$pОpIO` on `$lТ0Ol`.
+    /// The wind `am_wind` on `wind_channel`.
     AmbientWind,
-    /// The base ambience `$lНc0l` on `$АсМАl`.
+    /// The base ambience `am_base` on `base_channel`.
     AmbientBase,
-    /// The menu song `$lelНlM` on `main_song_ch`.
+    /// The menu song `main_song` on `main_song_ch`.
     MainSong,
 }
 
@@ -119,7 +91,7 @@ pub struct SoundTransform {
 
 impl SoundTransform {
     /// `new SoundTransform(volume)`: the plain stereo mix at `volume`
-    /// (game/scripts/flash.js `SoundTransform`).
+    /// (`SoundTransform`).
     #[must_use]
     pub fn new(volume: f64) -> Self {
         Self {
@@ -150,70 +122,69 @@ pub enum LoopSoundAction {
     reason = "Each flag is a global of the original"
 )]
 pub struct SoundMix {
-    /// Sound is on, `nonmute` (`$0cо0l`): `true` unless a channel could
-    /// not be made (frame2.js:3600–3610).
+    /// Sound is on, `nonmute`: `true` unless a channel could not be
+    /// made.
     pub nonmute: bool,
     /// A sound's `play` returns a channel: the page's sound system, an
     /// input.
     pub sound_plays: bool,
     /// The transform of the slot `last_channel`, `vol3d[last_channel]`,
     /// holds the update callback of a sound whose volume was not finite,
-    /// with that volume (libs/audio.js:225–234): every later change of
-    /// the transform throws, so every later `play_sound` and
-    /// `play_sound_full` throws on it (frame2.js:3667, 3735) and
+    /// with that volume: every later change of the transform throws, so
+    /// every later `play_sound` and `play_sound_full` throws on it and
     /// `last_channel` never moves on ([`crate::positioned_sound`]). Not an
     /// original global: the state of the object `vol3d[last_channel]`.
     pub stranded_callback: bool,
-    /// `grav_working` (`$l0ТрОр`), `true` where it is declared (43104).
+    /// `grav_working`, `true` where it is declared.
     pub grav_working: bool,
-    /// `mus_working` (`$1leppр`), `true` (43105).
+    /// `mus_working`, `true`.
     pub mus_working: bool,
-    /// `am_base_working` (`$eeАеcМ`), `true` (43106).
+    /// `am_base_working`, `true`.
     pub am_base_working: bool,
-    /// `am_wind_working` (`$M1МlсН`), `true` (43107).
+    /// `am_wind_working`, `true`.
     pub am_wind_working: bool,
-    /// `main_song_working` (`$epооH0`), `true` (43108).
+    /// `main_song_working`, `true`.
     pub main_song_working: bool,
-    /// `gravitatorch` (`$AAOОo`) holds a channel: a new channel where it
-    /// is declared (4097), `null` where `play` returns none (43282).
+    /// `gravitatorch` holds a channel: a new channel where it is
+    /// declared, `null` where `play` returns none.
     pub has_gravitator_channel: bool,
-    /// `musch` (`$р01AA`) holds a channel: a new channel (4102).
+    /// `musch` holds a channel: a new channel.
     pub has_music_channel: bool,
-    /// `gravitator_transform` (`$OНOНpe`), `new SoundTransform(0)` (43099).
+    /// `gravitator_transform`, `new SoundTransform(0)`.
     pub gravitator_transform: SoundTransform,
-    /// `mus_transform` (`$OТосоO`) (43100).
+    /// `mus_transform`.
     pub mus_transform: SoundTransform,
-    /// `am_base_transform` (`$е0lНА`) (43101).
+    /// `am_base_transform`.
     pub am_base_transform: SoundTransform,
-    /// `am_wind_transform` (`$TоМрO`) (43102).
+    /// `am_wind_transform`.
     pub am_wind_transform: SoundTransform,
-    /// `main_song_transform` (`$cеАoМH`) (43103).
+    /// `main_song_transform`.
     pub main_song_transform: SoundTransform,
-    /// `smod` (`$еT0oT`): the left ear's loudness of the last decoration;
+    /// `smod`: the left ear's loudness of the last decoration;
     /// `undefined` (`None`) until the first, as it is never declared.
     pub smod: Option<f64>,
-    /// `smod2` (`$рОIОр`): the right ear's, `undefined` until the first.
+    /// `smod2`: the right ear's, `undefined` until the first.
     pub smod2: Option<f64>,
-    /// `vol.volume` (`$ТрОТе`, `new SoundTransform(fx_volume)` at 3615).
+    /// `vol.volume` (`volume`, `new SoundTransform(fx_volume)`).
     pub master_volume: f64,
-    /// The setting `fx_volume` (`$АHсее`), 0.5 (2417).
+    /// The setting `fx_volume`, 0.5.
     pub fx_volume: f64,
-    /// The setting `music_volume` (`$cI0ее`), 0.5 (2418).
+    /// The setting `music_volume`, 0.5.
     pub music_volume: f64,
-    /// `$popТо`: the map has no wind, `false` (2358), set by the map
-    /// (11993).
+    /// `no_wind`: the map has no wind, `false`, set by the map.
     pub no_wind: bool,
-    /// `wind_base` (`$peccс`), 0 (4100).
+    /// `wind_base`, 0.
     pub wind_base: f64,
-    /// `$0HНTI`: when the menu song last started, never declared.
+    /// `main_song_started`: when the menu song last started, never
+    /// declared.
     pub main_song_started: Option<f64>,
-    /// `vol2.volume` (`$ОАМoo`, `new SoundTransform(music_volume)` at
-    /// 3616), the music's transform; sound only.
+    /// `vol2.volume` (`volume`, `new SoundTransform(music_volume)`),
+    /// the music's transform; sound only.
     pub vol2_volume: f64,
-    /// `vol2_custom.volume` (`$eАolА`, `new
-    /// SoundTransform(CUSTOM_MUSIC_VOLUME)` at 3617); sound only.
+    /// `vol2_custom.volume` (`volume`,
+    /// `new SoundTransform(CUSTOM_MUSIC_VOLUME)`); sound only.
     pub vol2_custom_volume: f64,
-    /// The setting `CUSTOM_MUSIC_VOLUME`, 0.5 (2419).
+    /// The setting `CUSTOM_MUSIC_VOLUME`, 0.5.
     pub custom_music_volume: f64,
 }
 
@@ -251,9 +222,7 @@ impl Default for SoundMix {
     }
 }
 
-/// `$ееlTO`: `value` held within 0 and 1.
-///
-/// Original: `$ееlTO`, game/scripts/frame2.js:5424–5431
+/// `zero_one`: `value` held within 0 and 1.
 #[must_use]
 pub fn zero_one(value: f64) -> f64 {
     if value > 1.0 {
@@ -265,10 +234,8 @@ pub fn zero_one(value: f64) -> f64 {
     value
 }
 
-/// `$АHAАp`: the main timeline is past the start and the name prompt, so
-/// the menu song may play.
-///
-/// Original: `$АHAАp`, game/scripts/frame2.js:3871–3874
+/// `menu_song_allowed`: the main timeline is past the start and the name
+/// prompt, so the menu song may play.
 #[expect(clippy::float_cmp, reason = "The original compares with `!==`")]
 fn menu_song_allowed(state: &State) -> bool {
     let (_, startup, name_prompt) = FRAMES;
@@ -277,8 +244,6 @@ fn menu_song_allowed(state: &State) -> bool {
 
 /// `trace_bg`: a background holds the point; the loop variable is the
 /// global `i3`.
-///
-/// Original: `$Оoеe1`, game/scripts/frame2.js:9146–9157
 pub fn trace_bg(state: &mut State, level: &Level, horizontal: f64, vertical: f64) -> Option<bool> {
     state.i3 = 0.0;
     while state.i3 < level.backgrounds_total {
@@ -307,8 +272,6 @@ pub fn trace_bg(state: &mut State, level: &Level, horizontal: f64, vertical: f64
 /// Mix the looping sounds for this frame. `clock` is `getTimer()`. `None`
 /// where the original throws: the local player's slot is missing while
 /// the characters are not empty.
-///
-/// Original: `$рTоОc`, game/scripts/frame2.js:43213–43522
 #[expect(clippy::float_cmp, reason = "The original compares with `==`")]
 pub fn update_gravitator_vol(
     state: &mut State,
@@ -347,8 +310,6 @@ pub fn update_gravitator_vol(
 }
 
 /// The gravitator hum's mix from the decorations around the screen.
-///
-/// Original: block in `$рTоОc`, game/scripts/frame2.js:43219–43275
 #[expect(clippy::float_cmp, reason = "The original compares with `==`")]
 fn mix_gravitator(state: &mut State, level: &Level, events: &mut Events) -> Option<()> {
     state.xx = 0.0;
@@ -420,8 +381,6 @@ fn mix_gravitator(state: &mut State, level: &Level, events: &mut Events) -> Opti
 /// The frame labels of the gravitator decorations: `antigravity`,
 /// `antigravity_left`, `antigravity_right`, `doomwrath_rapier_active`,
 /// `doomwrath_rapier_active2`, `falkok_ship3` and `falkok_ship6`.
-///
-/// Original: `$cAIоo`, `$cAHOр`, `$pТОM0`, `$А1Оер`, `$cАесН`, `$1Н1AT` and `$АоMpА` in `$оTрсрp`, game/scripts/spritesheets.js:810–816
 const GRAVITATOR_LABELS: [&str; 7] = [
     "antigravity",
     "antigravity_left",
@@ -433,14 +392,11 @@ const GRAVITATOR_LABELS: [&str; 7] = [
 ];
 
 /// After a frame change of decoration `at` (its clip's
-/// `afterFrameChange`, spritesheets.js:858–864): on a gravitator frame it
-/// joins the set [`Level::gravitator_decors`] unless it is in it, on any
-/// other frame it leaves it. The clip's flag `$НHеI1c`, which the
-/// original tests, is whether it is in the set: only the set's `clear` at
-/// a level start (frame18.js:63) leaves a flag set, on a clip of the level
-/// before.
-///
-/// Original: `$оTрсрp`, game/scripts/spritesheets.js:808–832
+/// `afterFrameChange`): on a gravitator frame it joins the set
+/// [`Level::gravitator_decors`] unless it is in it, on any other frame it
+/// leaves it. The clip's flag `frame_logic_running`, which the original
+/// tests, is whether it is in the set: only the set's `clear` at a level
+/// start leaves a flag set, on a clip of the level before.
 pub(crate) fn follow_gravitator_frame(level: &mut Level, at: usize) {
     let Some(decor) = level.decors.get(at) else {
         return;
@@ -456,8 +412,6 @@ pub(crate) fn follow_gravitator_frame(level: &mut Level, at: usize) {
 }
 
 /// A stopped gravitator hum plays again.
-///
-/// Original: block in `$рTоОc`, game/scripts/frame2.js:43278–43288
 fn restart_gravitator(state: &mut State, events: &mut Events) {
     let mix = &mut state.sound_mix;
     if mix.has_gravitator_channel {
@@ -478,8 +432,6 @@ fn restart_gravitator(state: &mut State, events: &mut Events) {
 
 /// In a level: the music rises with danger, the wind follows the open
 /// sky, and the menu song is silent.
-///
-/// Original: block in `$рTоОc`, game/scripts/frame2.js:43294–43395
 fn mix_level(state: &mut State, world: &World, level: &mut Level) -> Option<()> {
     sense_danger(state, world)?;
     pace_music(state, level);
@@ -524,8 +476,6 @@ fn mix_level(state: &mut State, world: &World, level: &mut Level) -> Option<()> 
 }
 
 /// The music's cool-down and volume.
-///
-/// Original: block in `$рTоОc`, game/scripts/frame2.js:43317–43345
 fn pace_music(state: &State, level: &mut Level) {
     let (calm, fade) = CALM;
     let (hunted_rise, quiet_share, quiet_rise) = MUSIC_RISE;
@@ -556,8 +506,6 @@ fn pace_music(state: &State, level: &mut Level) {
 }
 
 /// The wind and the base ambience share what the music leaves.
-///
-/// Original: block in `$рTоОc`, game/scripts/frame2.js:43369–43394
 fn mix_ambience(state: &mut State, current: f64) {
     let darkness = state.darkness_alpha;
     let mix = &mut state.sound_mix;
@@ -587,8 +535,6 @@ fn mix_ambience(state: &mut State, current: f64) {
 
 /// Outside a level: the level's sounds are silent and the menu song
 /// plays at the music volume.
-///
-/// Original: block in `$рTоОc`, game/scripts/frame2.js:43396–43429
 fn mix_menu(state: &mut State, events: &mut Events, clock: &mut impl FnMut() -> f64) {
     let allowed = menu_song_allowed(state);
     let mix = &mut state.sound_mix;
@@ -621,8 +567,6 @@ fn mix_menu(state: &mut State, events: &mut Events, clock: &mut impl FnMut() -> 
 }
 
 /// The channels take their mixes.
-///
-/// Original: block in `$рTоОc`, game/scripts/frame2.js:43430–43435
 fn apply_mixes(state: &State, events: &mut Events) {
     let mix = &state.sound_mix;
     if mix.has_music_channel {
@@ -647,8 +591,6 @@ fn apply_mixes(state: &State, events: &mut Events) {
 
 /// A looping sound that stopped plays again; the menu song only past the
 /// start and the name prompt.
-///
-/// Original: block in `$рTоОc`, game/scripts/frame2.js:43437–43493
 fn restart_loops(state: &mut State, events: &mut Events) {
     let allowed = menu_song_allowed(state);
     let mix = &mut state.sound_mix;
@@ -705,8 +647,6 @@ fn restart_loops(state: &mut State, events: &mut Events) {
 
 /// Whose the music is: `ok2` when the local player hunts or an enemy is
 /// near, `ok` when an enemy hunts the local player.
-///
-/// Original: block in `$рTоОc`, game/scripts/frame2.js:43294–43315
 #[expect(clippy::float_cmp, reason = "The original compares with `==`")]
 fn sense_danger(state: &mut State, world: &World) -> Option<()> {
     state.ok2 = false;

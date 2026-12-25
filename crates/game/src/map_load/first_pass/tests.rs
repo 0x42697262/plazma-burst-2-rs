@@ -1,7 +1,6 @@
 //! The first pass's `image` element, a background showing a custom
 //! image, the skin properties of a custom character and its branch of
-//! `update_char_props`, checked against values worked out by hand from
-//! frame2.js:403–702, 9182–9251 and 10781–10987.
+//! `update_char_props`, checked against values worked out by hand.
 use crate::atom::World;
 use crate::contact::{Player, State};
 use crate::map_load::char_props::{

@@ -234,5 +234,5 @@ pub(crate) fn campaign_maps() -> Vec<PathBuf> {
         .collect()
 }
 
-/// The campaign's levels (frame2.js:2369).
+/// The campaign's levels.
 const CAMPAIGN_LEVELS: u32 = 42;

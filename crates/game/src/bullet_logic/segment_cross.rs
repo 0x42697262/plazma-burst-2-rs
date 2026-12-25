@@ -1,37 +1,28 @@
 //! Whether a projectile's step touches the limb between two atoms of a
-//! character, both moving during the tick: `$0ОНHMе` and its solver
-//! (frame2.js:18153–18334).
+//! character, both moving during the tick: `bullet_hits_segment` and
+//! its solver.
 use crate::atom::{AtomPosition, ElementKey, World, slot};
 use crate::barrel::number_at;
 use crate::bullet_logic::globals::{BulletGlobals, ScratchVector};
 use crate::contact::{State, js_max, js_min};
 use crate::projectile::projectile;
 
-/// `globalThis.$НHНlcH`: a debug switch no script writes, so it reads
-/// `undefined` and the retry of a missed crossing never runs.
-///
-/// Original: `$НHНlcH`, game/scripts/frame2.js:18192–18192
+/// `globalThis.retries_missed_crossing`: a debug switch no script
+/// writes, so it reads `undefined` and the retry of a missed crossing
+/// never runs.
 const RETRIES_MISSED_CROSSING: bool = false;
 
 /// Bias per unit of the step that makes the search prefer the earliest
 /// of equally close times.
-///
-/// Original: literal in `$oОMOО0`, game/scripts/frame2.js:18303–18303
 const EARLY_BIAS: f64 = 0.0001;
 
 /// Width of the time interval at which the search stops.
-///
-/// Original: literal in `$oОMOО0`, game/scripts/frame2.js:18310–18310
 const SEARCH_PRECISION: f64 = 0.001;
 
 /// The search cuts the interval into thirds.
-///
-/// Original: literals in `$oОMOО0`, game/scripts/frame2.js:18314–18315
 const THIRDS: f64 = 3.0;
 
 /// How far beyond the radius squared the found distance squared may be.
-///
-/// Original: literal in `$oОMOО0`, game/scripts/frame2.js:18330–18330
 const TOUCH_TOLERANCE: f64 = 0.001;
 
 /// A point moving straight during the tick, from its position before
@@ -62,9 +53,7 @@ impl Path {
 /// without a buffered position is never hit. `None` where the
 /// projectile is missing, on which the original throws.
 ///
-/// The statement `8;` of the retry (frame2.js:18196) does nothing.
-///
-/// Original: `$0ОНHMе`, game/scripts/frame2.js:18153–18218
+/// The statement `8;` of the retry does nothing.
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
@@ -182,11 +171,9 @@ fn highest(first: f64, second: f64, third: f64, fourth: f64) -> f64 {
 /// The squared distance from `P` to the segment from `A` to `B`, the
 /// globals [`BulletGlobals::segment_point`],
 /// [`BulletGlobals::segment_start`] and [`BulletGlobals::segment_end`];
-/// the closest point goes into the global `$АеAОIО`
+/// the closest point goes into the global `segment_closest`
 /// ([`BulletGlobals::segment_closest`]) through `Set` and the copy
-/// method `$MIОеТM` of `$AlIНlТ` (frame2.js:18226–18236).
-///
-/// Original: `$ТMTOM`, game/scripts/frame2.js:18242–18269
+/// method `copy` of `Point`.
 fn distance2_to_segment(globals: &mut BulletGlobals) -> f64 {
     let point = globals.segment_point;
     let start = globals.segment_start;
@@ -224,8 +211,8 @@ fn distance2_to_segment(globals: &mut BulletGlobals) -> f64 {
 }
 
 /// A point's position before the tick and its move during it: the
-/// constants `$Оllрро` to `$осТМIМ` of `$oОMOО0` (frame2.js:18275–18280)
-/// with the start they are added to.
+/// constants `segment_dx` to `segment_dy_end` of `earliest_touch` with
+/// the start they are added to.
 #[derive(Debug, Clone, Copy)]
 struct Motion {
     /// Position before the tick.
@@ -244,10 +231,10 @@ impl Motion {
     }
 }
 
-/// The closure `$МlТp01(t, biased)` of `$oОMOО0` (frame2.js:18281–18307):
-/// it places `A`, `B` and `P` at time `time`, in that order, and returns
-/// the squared distance from `P` to the segment, at least the radius
-/// squared, plus a small bias toward early times when `is_biased`.
+/// The closure `touch_at(t, biased)` of `earliest_touch`: it places `A`,
+/// `B` and `P` at time `time`, in that order, and returns the squared
+/// distance from `P` to the segment, at least the radius squared, plus a
+/// small bias toward early times when `is_biased`.
 fn distance2_at(
     globals: &mut BulletGlobals,
     motions: (Motion, Motion, Motion),
@@ -275,8 +262,6 @@ fn distance2_at(
 /// clamped below at the radius; `None` (`null`) when it never comes
 /// that close. `(left+right)/2` is [`f64::midpoint`], which divides the
 /// sum by two for these values.
-///
-/// Original: `$oОMOО0`, game/scripts/frame2.js:18270–18334
 fn earliest_touch(
     globals: &mut BulletGlobals,
     step: Path,

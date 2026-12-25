@@ -1,7 +1,7 @@
-//! `$eМОAOН` (frame2.js:42813–42961): the local player respawns at a
-//! point. Its clip leaves a copy behind; it is healed and moved there
-//! with its atoms, gets its starting grenades and guns, and the server
-//! hears of it. Four timers give it guns again later.
+//! `respawn_at`: the local player respawns at a point. Its clip leaves
+//! a copy behind; it is healed and moved there with its atoms, gets
+//! its starting grenades and guns, and the server hears of it. Four
+//! timers give it guns again later.
 use crate::atom::{World, element, slot};
 use crate::contact::{Event, Events, Player, State};
 use crate::last_shot_by_gun::LastShotByGun;
@@ -9,35 +9,23 @@ use crate::map_load::level::Level;
 use crate::respawn::{RESPAWN_MODEL_V2, Timeout, TimeoutCall};
 use pb2_js_number::js_round;
 
-/// `lastshotbygun` of a respawned player, `$oеAIН`, which
+/// `lastshotbygun` of a respawned player, `no_gun`, which
 /// `lastshotbygun_name` reads as `"nothing"`.
-///
-/// Original: `$oеAIН`, game/scripts/frame2.js:4793–4793
 const NOTHING: f64 = -16.0;
 
 /// `lastshotby` of a player no one has shot.
-///
-/// Original: literal in `$eМОAOН`, game/scripts/frame2.js:42844–42844
 const NO_SHOOTER: f64 = -1.0;
 
 /// `curwea` of a player holding no gun.
-///
-/// Original: literal in `$eМОAOН`, game/scripts/frame2.js:42869–42869
 const NO_GUN: f64 = -1.0;
 
 /// `tnds` after a respawn.
-///
-/// Original: literal in `$eМОAOН`, game/scripts/frame2.js:42916–42916
 const RESPAWN_TNDS: f64 = 10.0;
 
 /// The effect a respawn shows, and its two arguments.
-///
-/// Original: literals in `$eМОAOН`, game/scripts/frame2.js:42925–42925
 const RESPAWN_EFFECT: (f64, f64, f64) = (14.0, 0.0, 0.0);
 
 /// Milliseconds after which each timer gives guns again.
-///
-/// Original: literals in `$eМОAOН`, game/scripts/frame2.js:42936–42960
 const GUN_TIMERS: [f64; 4] = [500.0, 1000.0, 1500.0, 2000.0];
 
 /// The local player.
@@ -49,11 +37,9 @@ fn me<'world>(state: &State, world: &'world mut World) -> Option<&'world mut Pla
 /// when there is none. `clock` is `getTimer()`, `date_now` is
 /// `Date.now()` for `hurt_nopain`.
 ///
-/// Original: `$eМОAOН`, game/scripts/frame2.js:42813–42961
-///
 /// # Incomplete
-/// A remembered respawn point of the model `"v2"` (frame2.js:42832), an
-/// object `$рp1cAс` ([`Level::timed_entries`]) cannot hold, is not
+/// A remembered respawn point of the model `"v2"`, an object
+/// `timed_entries` ([`Level::timed_entries`]) cannot hold, is not
 /// translated: this returns `None` there.
 pub fn respawn_at(
     state: &mut State,
@@ -137,8 +123,6 @@ pub fn respawn_at(
 
 /// The player forgets who shot it, is healed and stands still at the
 /// point, out of water and without effects.
-///
-/// Original: block in `$eМОAOН`, game/scripts/frame2.js:42844–42857
 fn heal_and_move(
     state: &State,
     world: &mut World,
@@ -163,8 +147,6 @@ fn heal_and_move(
 
 /// Each atom of the local player moves to the point, at rest and
 /// without blood. The loop variable is a local `i4`.
-///
-/// Original: block in `$eМОAOН`, game/scripts/frame2.js:42884–42915
 fn move_atoms(state: &State, world: &mut World, (horizontal, vertical): (f64, f64)) -> Option<()> {
     let mut atom = 0.0;
     while atom < state.atotal {
@@ -187,8 +169,6 @@ fn move_atoms(state: &State, world: &mut World, (horizontal, vertical): (f64, f6
 /// `setTimeout` of the game: `call` runs once `getTimer()` reaches `t`
 /// milliseconds from now.
 ///
-/// Original: `$ТMО1e`, game/scripts/frame2.js:42152–42161
-///
 /// # Quirk
 /// In a multiplayer match the original first looks for a cheat tool in
 /// the page's call stack (`new Error().stack`, 42154–42156), which this
@@ -205,8 +185,6 @@ pub fn set_timeout(
 
 /// The timer of a respawn: unless the drop key is held, a living local
 /// player gets guns again where it stands.
-///
-/// Original: anonymous function in `$eМОAOН`, game/scripts/frame2.js:42930–42936
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn spawn_guns_later(
     state: &mut State,

@@ -7,8 +7,6 @@ use crate::trigger::{Action, Game, Runner, Stop};
 
 /// The type of the case that goes on where the middles do not see each
 /// other; 96 goes on where they do.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2219–2219
 const BLIND_CASE: f64 = 95.0;
 
 /// The middle `x+w/2`, `y+h/2` of region `value`, which throws at `line`
@@ -25,10 +23,8 @@ fn middle(game: &Game, value: &TargetValue, line: u32) -> Result<(f64, f64), Sto
 /// the line between them misses every wall and door
 /// (`trace_line_f_nopushers`) and neither middle is inside one
 /// (`trace_point_no_ragdolls`); case 95 skips the rest of the trigger
-/// where they see each other, case 96 where they do not. `$MеОрc` and
-/// `$MММ1е` are `var` locals of the runner.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2214–2247
+/// where they see each other, case 96 where they do not. `wants_sight`
+/// and `regions_see_each_other` are `var` locals of the runner.
 #[expect(
     clippy::needless_late_init,
     clippy::needless_bool_assign,

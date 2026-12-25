@@ -30,29 +30,21 @@ use alloc::format;
 use alloc::vec::Vec;
 
 /// The line that calls an element's `name` method.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10722–10722
 pub const ELEMENT_NAME_LINE: u32 = 10722;
 
 /// The line that calls an element's `attributes` method.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10727–10727
 const ATTRIBUTES_LINE: u32 = 10727;
 
-/// Highest action number of a trigger, `$lcMА0Т`.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:11284–11284
+/// Highest action number of a trigger, `trigger_actions`.
 const TRIGGER_ACTIONS: u32 = 100;
 
-/// Materials of a background with a library tile, `"0"` to `"16"`
-/// (frame2.js:10891–10940).
+/// Materials of a background with a library tile, `"0"` to
+/// `"16"`.
 const LIBRARY_MATERIALS: [&str; 17] = [
     "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16",
 ];
 
 /// Name the background check compares the player's name with.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:11058–11058
 const AUTHOR_NAME: &str = ".:Eric Gurt:.";
 
 /// The loop over the elements: the deadline, the element's name and
@@ -64,8 +56,6 @@ const AUTHOR_NAME: &str = ".:Eric Gurt:.";
 /// throws, [`LoadError::Untranslated`] where a barrel or vehicle with an
 /// unknown model reuses an earlier clip, [`LoadError::Unrepresentable`]
 /// where a value cannot be stored.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10718–10736
 #[expect(
     clippy::too_many_arguments,
     reason = "The loop reads the loader's own inputs"
@@ -130,8 +120,6 @@ fn store(list: &mut Vec<f64>, index: f64, value: f64, line: u32) -> Result<(), L
 }
 
 /// `push_synonym(uid, id)`: a `#` name is kept with its index.
-///
-/// Original: `$рlТеlO`, game/scripts/frame2.js:10413–10420
 pub(crate) fn push_synonym(level: &mut Level, uid: &MapText, id: f64) -> Result<(), LoadError> {
     if *uid != MapText::Undefined && uid.starts_with('#', 10415)? {
         if let MapText::Text(text) = uid {
@@ -144,8 +132,6 @@ pub(crate) fn push_synonym(level: &mut Level, uid: &MapText, id: f64) -> Result<
 
 /// A box: its edges and material, and the bounds of all boxes; a box
 /// with a value that is not a number is reported and not counted.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10737–10779
 fn add_box(
     state: &mut State,
     level: &mut Level,
@@ -207,10 +193,6 @@ fn add_box(
 /// # Errors
 /// [`LoadError::Thrown`] where a custom image is not found;
 /// [`LoadError::Untranslated`] for a method as material.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10787–10946
-/// Original: `$ееААT`, game/scripts/frame2.js:10947–10987
-/// Original: `$ееААT`, game/scripts/frame2.js:10988–11073
 fn add_background(
     state: &mut State,
     level: &mut Level,
@@ -327,8 +309,6 @@ fn add_background(
 
 /// A pusher: its rectangle as left, top, right and bottom, its push,
 /// stability loss and damage, its name and its attachment.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11074–11095
 fn add_pusher(
     state: &mut State,
     world: &mut World,
@@ -384,8 +364,6 @@ fn add_pusher(
 
 /// A water area: its clip, attachment, rectangle, damage and friction;
 /// with reduced health the damage is scaled from 800 to 130.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11096–11121
 fn add_water(
     state: &mut State,
     world: &mut World,
@@ -447,8 +425,6 @@ fn add_water(
 
 /// A door: its clip, position, size, movement, target, speed, name,
 /// sounds and attachment.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11122–11183
 fn add_door(
     state: &mut State,
     level: &mut Level,
@@ -530,8 +506,6 @@ fn add_door(
 /// A region: its rectangle, timer switch, target and use rule; rules 1,
 /// 9 and 10 get a switch clip; the rules 8, 11, 12 and 15 are mapped to
 /// 1, 9, 10 and a silent 1; then its name and attachments.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11184–11264
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn add_region(
     state: &mut State,
@@ -628,8 +602,6 @@ fn add_region(
 }
 
 /// The trigger action setter: append one action to a trigger.
-///
-/// Original: `$HpAlоН`, game/scripts/frame2.js:14734–14740
 fn add_trigger_action(
     record: &mut TriggerRecord,
     target_a: MapText,
@@ -643,8 +615,6 @@ fn add_trigger_action(
 }
 
 /// A trigger: its switches, calls, up to 100 actions and its name.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11265–11295
 fn add_trigger(
     world: &mut World,
     level: &mut Level,
@@ -687,8 +657,6 @@ fn add_trigger(
 }
 
 /// A timer: its switch, calls, target and delay, and its name.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11296–11322
 fn add_timer(
     state: &mut State,
     world: &mut World,
@@ -733,19 +701,16 @@ fn add_timer(
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the model is none of the three barrels
-/// and `mc` is still `undefined` or `null` (`no_mouse`, frame2.js:3787);
+/// and `mc` is still `undefined` or `null` (`no_mouse`);
 /// [`LoadError::Unrepresentable`] where a slot, an atom or a constraint
 /// cannot be made.
 ///
 /// # Incomplete
 /// A model that is none of the three barrels keeps the previous `mc`, a
 /// door, switch, barrel or vehicle clip, which then gets the barrel's
-/// properties and becomes `barrels[barrelstotal]` too (11339–11349): one
-/// object in two arrays, which the per-kind vectors of [`World`] and
-/// [`Level`] cannot hold. That case stops with
-/// [`LoadError::Untranslated`] at 11339.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11325–11355
+/// properties and becomes `barrels[barrelstotal]` too: one object in two
+/// arrays, which the per-kind vectors of [`World`] and [`Level`] cannot
+/// hold. That case stops with [`LoadError::Untranslated`] at 11339.
 fn add_barrel(
     state: &mut State,
     world: &mut World,

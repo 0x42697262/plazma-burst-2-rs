@@ -1,10 +1,8 @@
-//! Flash's `Keyboard` class as the page defines it (game/scripts/flash.js:
-//! 3983): a plain object of key names and their key codes, which trigger
-//! actions 288 and 289 read by a name the map gives.
+//! Flash's `Keyboard` class as the page defines it: a plain object of key
+//! names and their key codes, which trigger actions 288 and 289 read by a
+//! name the map gives.
 
 /// The own properties of `Keyboard`, in their order.
-///
-/// Original: `Keyboard`, game/scripts/flash.js:3983–3983
 const KEY_CODES: [(&str, f64); 134] = [
     ("A", 65.0),
     ("ALTERNATE", 18.0),

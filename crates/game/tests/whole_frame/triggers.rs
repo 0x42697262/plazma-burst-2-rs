@@ -1,10 +1,10 @@
 //! The triggers and timers of a sample. A trigger is one object of the
 //! original that this crate keeps twice: its switches `enabledd` and
-//! `maxcalls` in [`World::triggers`] and its actions in [`Level::triggers`]
-//! (frame2.js:11265–11295); a timer keeps its running values in
-//! [`World::timers`] and its starting values in [`Level::timers`]
-//! (11296–11322). One recorded object loads into both, and after the call
-//! each recorded property is read back from the copy that holds it.
+//! `maxcalls` in [`World::triggers`] and its actions in
+//! [`Level::triggers`]; a timer keeps its running values in
+//! [`World::timers`] and its starting values in [`Level::timers`]. One
+//! recorded object loads into both, and after the call each recorded
+//! property is read back from the copy that holds it.
 //!
 //! [`World::triggers`]: pb2_game::atom::World::triggers
 //! [`World::timers`]: pb2_game::atom::World::timers
@@ -20,13 +20,13 @@ use pb2_game::map_load::level::{ActionTarget, MapText, TimerRecord, TriggerRecor
 use pb2_game::region::{Timer, Trigger, UseTarget};
 use serde_json::{Map, Value, json};
 
-/// `$1lTcТе`: run once when the map starts.
+/// `execute`: run once when the map starts.
 const EXECUTE: &str = "$1lTcТе";
-/// `$оpMМ0`: the starting `maxcalls`.
+/// `start_maxcalls`: the starting `maxcalls`.
 const START_MAXCALLS: &str = "$оpMМ0";
-/// `$НT0еM`: the action types.
+/// `action_types`: the action types.
 const ACTION_TYPES: &str = "$НT0еM";
-/// `$pAopоH`: a timer's starting `ddelay`.
+/// `start_delay`: a timer's starting `ddelay`.
 const START_DELAY: &str = "$pAopоH";
 
 /// Whether a recorded list element is an absent element.

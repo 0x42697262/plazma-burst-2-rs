@@ -1,6 +1,6 @@
-//! The debris of a dead gun box (vehicle kind 3): its count `$Т1cоO1`,
-//! its clips `g0`, `g1`, … and their atoms `b_g0`, `b_g1`, … (`"g"+n2`,
-//! `"b_g"+n2`, frame2.js:39540–39600), which the box's loop moves, fades
+//! The debris of a dead gun box (vehicle kind 3): its count
+//! `debris_count`, its clips `g0`, `g1`, … and their atoms `b_g0`,
+//! `b_g1`, … (`"g"+n2`, `"b_g"+n2`), which the box's loop moves, fades
 //! and disposes. Recorded like a barrel's debris
 //! ([`crate::whole_frame::barrels`]).
 
@@ -44,7 +44,7 @@ pub(crate) fn load_box_debris(world: &mut World, recorded: &Value) -> ReplayResu
 /// Write the debris of every vehicle into `dumped` (the vehicles after the
 /// frame), where the capture records it, over the recorded clips before
 /// the frame or, for a piece the frame made, after it; and `b_c`, which a
-/// dead box sets to `undefined` (frame2.js:39540).
+/// dead box sets to `undefined`.
 pub(crate) fn dump_box_debris(
     world: &World,
     dumped: &mut Value,

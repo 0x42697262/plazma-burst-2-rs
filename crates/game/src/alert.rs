@@ -11,12 +11,9 @@ use pb2_js_number::js_floor;
 
 /// Wake the character in slot `index` of `mens`: reset its contact clock
 /// and, when it hunts nobody, say an `enemy_spotted` line, `say` reading
-/// `clock` (frame2.js:6813). A player of
-/// another team in multiplayer is left alone. `None` where the original
-/// reads a property of a missing character or a draw is missing.
-///
-/// Original: `$Hерoоe`, game/scripts/frame2.js:15710–15817
-/// Flash: `Alerted`, `flash/pb2_re34_fla/MainTimeline.as:16068`
+/// `clock`. A player of another team in multiplayer is left alone.
+/// `None` where the original reads a property of a missing character or
+/// a draw is missing.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -56,10 +53,7 @@ pub fn alerted(
 
 /// Cheer for a downed enemy: a living character says an `enemy_down`
 /// line, in single player only with the voice's chance when it has one;
-/// `say` reads `clock` (frame2.js:6813).
-///
-/// Original: `$оAAАМТ`, game/scripts/frame2.js:16695–16721
-/// Flash: `MakeHappy`, `flash/pb2_re34_fla/MainTimeline.as:16404`
+/// `say` reads `clock`.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn make_happy(
     state: &mut State,
@@ -94,18 +88,12 @@ pub fn make_happy(
 }
 
 /// Distance within which a noise always wakes an idle bot.
-///
-/// Original: literal in `$TMOср`, game/scripts/frame2.js:17943–17943
 const ALERT_RANGE: f64 = 250.0;
 
 /// Height above the feet from which a bot looks for a noise.
-///
-/// Original: literal in `$TMOср`, game/scripts/frame2.js:17943–17943
 const ALERT_EYE_HEIGHT: f64 = 40.0;
 
 /// `botaction` of a bot that has heard a noise.
-///
-/// Original: literal in `$TMOср`, game/scripts/frame2.js:17951–17951
 const ALERTED_ACTION: f64 = 3.0;
 
 /// A noise at a point: every steady, living bot after the first character
@@ -113,9 +101,6 @@ const ALERTED_ACTION: f64 = 3.0;
 /// with a clear line, turns toward it, and an idle one starts to look.
 /// The globals `alert_i5` and `alert_tes` are the loop variable and the
 /// distance. `None` where the original reads a missing object.
-///
-/// Original: `$TMOср`, game/scripts/frame2.js:17934–17954
-/// Flash: `PAlert`, `flash/pb2_re34_fla/MainTimeline.as:17097`
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

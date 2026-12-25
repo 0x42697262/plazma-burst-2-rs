@@ -1,8 +1,8 @@
-//! Characters pushing each other apart (frame2.js:36414–36559), part of
-//! the standing block of `PlayerLogic` ([`crate::standing`]): a stable,
-//! living character whose box overlaps `mc`'s is moved apart from it
-//! sideways, sharing their speed by mobility, or, when they overlap more
-//! in height, one stands on the other.
+//! Characters pushing each other apart, part of the standing block of
+//! `PlayerLogic` ([`crate::standing`]): a stable, living character whose
+//! box overlaps `mc`'s is moved apart from it sideways, sharing their
+//! speed by mobility, or, when they overlap more in height, one stands
+//! on the other.
 use crate::atom::{World, slot};
 use crate::contact::{Player, State, Subject, js_max};
 use crate::physics::math_abs;
@@ -10,50 +10,30 @@ use crate::player_logic::Center;
 use crate::script_value::ScriptValue;
 
 /// Half the width of a character of scale 1 as `mc` tests the overlap.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36424–36425
 const OWN_HALF_WIDTH: f64 = 10.0;
 
 /// Half the width of a character of scale 1 as the other one is tested.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36424–36425
 const OTHER_HALF_WIDTH: f64 = 20.0;
 
 /// Height of a character of scale 1.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36426–36427,
-/// 36433, 36463, 36474 and 36514
 const CHARACTER_HEIGHT: f64 = 82.0;
 
 /// Factor of the horizontal distance against the vertical one.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36430–36430
 const SIDEWAYS_WEIGHT: f64 = 2.5;
 
 /// Depth below the other's top within which `mc` stands on it.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36433–36433
 const STANDING_DEPTH: f64 = 32.0;
 
 /// Distance each of the two keeps from their middle.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36445–36457
 const HALF_GAP: f64 = 15.0;
 
 /// Speed each of the two keeps away from their shared speed.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36448–36457
 const PART_SPEED: f64 = 0.1;
 
 /// Ticks over which the one on top takes the speed of the one below.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36495 and 36535
 const CARRY_TICKS: f64 = 6.0;
 
 /// Most speed per tick the one on top gains toward the one below.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36497–36503
-/// and 36537–36543 (`0.5*3`)
 const CARRY_STEP: f64 = 0.5 * 3.0;
 
 fn player(world: &World, index: usize) -> Option<&Player> {
@@ -67,8 +47,6 @@ fn player_mut(world: &mut World, index: usize) -> Option<&mut Player> {
 /// Push `mc`, player `player_index`, apart from every other character in
 /// use; the loop runs on the global `i2` and leaves each candidate in
 /// `mc2`. `None` where the original throws.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36415–36558
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -105,8 +83,6 @@ pub(crate) fn push_players(
 }
 
 /// The boxes of `mover` and `pushed` overlap.
-///
-/// Original: conditions in `$0Мpеol`, game/scripts/frame2.js:36424–36427
 fn overlaps(state: &State, mover: &Player, pushed: &Player) -> bool {
     let sitmax = state.sitmax;
     mover.position_horizontal + OWN_HALF_WIDTH * mover.scale
@@ -122,8 +98,6 @@ fn overlaps(state: &State, mover: &Player, pushed: &Player) -> bool {
 /// Push `mc` and `mens[other]` apart: sideways where the weighted
 /// horizontal distance `cx` exceeds the vertical one `cy`, else one on
 /// top of the other.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36428–36555
 fn push_pair(
     state: &mut State,
     world: &mut World,
@@ -155,8 +129,6 @@ fn push_pair(
 
 /// Both move 15 units of the scale from their middle and part with
 /// their speed shared by mobility.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36439–36459
 #[expect(
     clippy::manual_midpoint,
     reason = "The original adds and halves; midpoint rounds differently"
@@ -188,8 +160,6 @@ fn push_sideways(state: &mut State, world: &mut World, other: usize) -> Option<(
 /// meet at the middle of their heights `u` with their vertical speed
 /// shared by mobility `v`, and the one on top, landing, takes the
 /// horizontal speed of the one below (`x4`).
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36461–36546
 #[expect(
     clippy::collapsible_else_if,
     reason = "Keep the original if-else of who is on top"
@@ -246,9 +216,6 @@ fn stack(state: &mut State, world: &mut World, other: usize) -> Option<()> {
 
 /// `mens[rider]`'s horizontal speed moves a sixth of the way toward `x4`,
 /// then at most 1.5 per tick more, else it takes `x4`.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36495–36503 and
-/// 36535–36543
 fn carry(state: &State, world: &mut World, rider: usize) -> Option<()> {
     let target = state.x4;
     let speed = state.thispulspeed;

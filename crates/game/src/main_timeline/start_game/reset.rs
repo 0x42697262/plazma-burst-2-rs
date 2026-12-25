@@ -1,6 +1,5 @@
-//! The first part of `StartGame` (game/scripts/frame18.js:32–341): the
-//! level's rules take their defaults and every list and count of the last
-//! level is emptied.
+//! The first part of `StartGame`: the level's rules take their defaults
+//! and every list and count of the last level is emptied.
 use crate::atom::World;
 use crate::contact::{Event, Events, State};
 use crate::main_timeline::events::ScreenEvent;
@@ -8,8 +7,6 @@ use crate::main_timeline::start_game::StartError;
 use crate::map_load::level::Level;
 
 /// The rules of a level, before its map sets its own.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:32–58
 pub(crate) fn reset_rules(
     state: &mut State,
     level: &mut Level,
@@ -48,8 +45,6 @@ fn app_rule(is_app: bool, app: f64, other: f64) -> f64 {
 /// The key binds of triggers, the switches a map may set, the damage and
 /// regeneration rules, and the lists of the last map's images, songs and
 /// timeouts.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:60–102
 pub(crate) fn reset_switches(state: &mut State, level: &mut Level) {
     let start = &mut state.main_timeline.level_start;
     start.trigger_to_key_binds_down.clear();
@@ -87,8 +82,6 @@ pub(crate) fn reset_switches(state: &mut State, level: &mut Level) {
 /// The water and acid names, the hint bar, the bad words count, the
 /// links between objects, the level title, the team switch banner and the
 /// multiplayer counts.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:104–156
 pub(crate) fn reset_names(state: &mut State, level: &mut Level, events: &mut Events) {
     state.main_timeline.level_start.allow_screenshoting = true;
     state.tooltip.water_name = Some("Water".into());
@@ -127,11 +120,9 @@ pub(crate) fn reset_names(state: &mut State, level: &mut Level, events: &mut Eve
 /// Every list of the last map's objects is emptied, the projectile slots
 /// are made anew and the lamps are forgotten. A list this crate keeps as
 /// two lists, the simulation's in [`World`] and the loader's in
-/// [`Level`], empties both. `bg_cast` is a new array (frame18.js:172), no
-/// longer the `null` the last map's light map left
+/// [`Level`], empties both. `bg_cast` is a new array, no longer the
+/// `null` the last map's light map left
 /// ([`crate::map_load::lighting::Lighting::bg_cast_released`]).
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:158–235
 ///
 /// # Errors
 /// As [`reset_projectile_slots`].
@@ -208,8 +199,6 @@ pub(crate) fn empty_lists(
 }
 
 /// The water's and the atoms' lists.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:183–203
 fn empty_water_and_atoms(world: &mut World) {
     let water = &mut world.water;
     water.wax.clear();
@@ -236,10 +225,9 @@ fn empty_water_and_atoms(world: &mut World) {
     atoms.aactive.clear();
 }
 
-/// `$TсТMp()`: `puls` takes `pulsmax` slots, then slots 0 to `pulsmax`
-/// are set to `null`, the last of them one past the length set.
-///
-/// Original: `$TсТMp`, game/scripts/frame2.js:4805–4810
+/// `reset_projectile_slots()`: `puls` takes `pulsmax` slots, then
+/// slots 0 to `pulsmax` are set to `null`, the last of them one past
+/// the length set.
 ///
 /// # Errors
 /// [`StartError::Unrepresentable`] where `pulsmax` is not an array
@@ -260,12 +248,9 @@ pub fn reset_projectile_slots(state: &State, world: &mut World) -> Result<(), St
 /// The debug screen comes to the top, the level's modes and counts start
 /// over, every key is up and the energy is full.
 ///
-/// Original: block in `StartGame`, game/scripts/frame18.js:238–341
-///
 /// # Errors
 /// [`StartError::Untranslated`] where the chat input was open when the
-/// last level ended: the chat's reopening `$НоHA1` (frame2.js:3935) is not
-/// translated.
+/// last level ended: the chat's reopening `open_chat` is not translated.
 pub(crate) fn reset_counts(
     state: &mut State,
     world: &mut World,
@@ -308,8 +293,6 @@ pub(crate) fn reset_counts(
 }
 
 /// The match's counts and the level's object counts.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:275–310
 fn reset_match(state: &mut State, level: &mut Level) {
     state.mp_force_disconnect = false;
     let start = &mut state.main_timeline.level_start;
@@ -350,8 +333,6 @@ fn reset_match(state: &mut State, level: &mut Level) {
 
 /// Every key is up, nothing is held by the kinetic module, the energy is
 /// full and the effect and tracer counters start over.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:311–341
 fn reset_keys(state: &mut State, world: &mut World, events: &mut Events) {
     state.key_left = false;
     state.key_right = false;

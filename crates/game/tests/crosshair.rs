@@ -1,7 +1,7 @@
-//! Hand-built checks of the crosshair (frame2.js:41654–41697) and the
-//! simulation timer (41628–41650); `replay_cursor_and_tooltips` in
-//! `tests/replay_frame.rs` replays the crosshair against captures. Each
-//! expected value is the original's arithmetic written out.
+//! Hand-built checks of the crosshair and the simulation timer;
+//! `replay_cursor_and_tooltips` in `tests/replay_frame.rs` replays the
+//! crosshair against captures. Each expected value is the original's
+//! arithmetic written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,
@@ -46,9 +46,9 @@ fn aiming(curwea: f64) -> (State, World) {
 }
 
 /// A gun with `stat_cursor` 1 shows the third line, frame 8 of the
-/// cursor's clip, through `ch3`'s setter (ui.js:540); its spread above the
-/// least, times 4, is `xx`, which fades the lines to `0.5/(xx+1)` and is
-/// kept at most 1 for the size `xx*xx+0.5`.
+/// cursor's clip, through `ch3`'s setter; its spread above the least,
+/// times 4, is `xx`, which fades the lines to `0.5/(xx+1)` and is kept at
+/// most 1 for the size `xx*xx+0.5`.
 #[test]
 fn the_gun_sets_the_lines() {
     let (mut state, world) = aiming(0.0);
@@ -87,8 +87,7 @@ fn no_gun_and_no_aim() {
     assert_eq!(idle.mc2, None);
 }
 
-/// While the cursor aims, a missing local player or gun throws
-/// (frame2.js:41656, 41659).
+/// While the cursor aims, a missing local player or gun throws.
 #[test]
 fn a_missing_player_or_gun_throws() {
     let (mut state, mut world) = aiming(3.0);

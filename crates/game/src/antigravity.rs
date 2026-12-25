@@ -1,9 +1,8 @@
-//! The antigravity field of a character (frame2.js:37650–37750): a living
-//! character whose `antigravity` is set pushes the bodies of the living
-//! characters on foot within its `antigravity_radius` away and is pushed
-//! back, throws the grenades in it off their atoms, turns the other
-//! projectiles in it away and makes them its own when they belong to the
-//! other team.
+//! The antigravity field of a character: a living character whose
+//! `antigravity` is set pushes the bodies of the living characters on
+//! foot within its `antigravity_radius` away and is pushed back, throws
+//! the grenades in it off their atoms, turns the other projectiles in it
+//! away and makes them its own when they belong to the other team.
 use crate::atom::{ElementKey, World, element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::contact::{Events, Player, State};
@@ -15,61 +14,44 @@ use core::f64::consts::PI;
 use pb2_js_number::js_atan2;
 
 /// Factor of the separation's distance before it divides the push.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37675 and 37706
 const DISTANCE_FACTOR: f64 = 1.5;
 
 /// Divisor of a projectile's separation distance.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37707–37707
 const PROJECTILE_DISTANCE_DIVISOR: f64 = 7.5;
 
 /// Factor of the push on the two bodies over the push on the characters.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37676–37679
 const BODY_PUSH: f64 = 6.0;
 
 /// A draw above this shows the kinetic sparks of a push.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37686, 37721
-/// and 37736
 const SPARK_CHANCE: f64 = 0.7;
 
-/// The `cclass` values of the projectiles that ride an atom, `$НТIТo`
-/// and `$АМeеM`: the separation pushes their atom.
-///
-/// Original: game/scripts/frame2.js:4785 and 4783
+/// The `cclass` values of the projectiles that ride an atom,
+/// `hand_grenade` and `launched_grenade`: the separation pushes their
+/// atom.
 const RIDING_KINDS: (f64, f64) = (6.0, 4.0);
 
 /// Share of a riding projectile's and of another projectile's push the
 /// character takes.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37716 and 37733
 const RECOIL_SHARES: (f64, f64) = (0.2, 0.1);
 
 /// Rotation of a projectile clip, in degrees, of the direction 0.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37731–37731
 const ROTATION_OFFSET: f64 = 270.0;
 
 /// Degrees in a half turn.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37731–37731
 const HALF_TURN_DEGREES: f64 = 180.0;
 
-/// The `var` locals `dx`, `dy` and `$cТеМM` (Flash `di`) of
-/// `PlayerLogic` (frame2.js:37664–37666, 37700–37702): the separation of
-/// the body from the other body or the projectile, and its distance. Each
-/// is `undefined` until a player's field first reaches them and keeps its
-/// value for the next players; every read follows a write in the same
-/// pass.
+/// The `var` locals `dx`, `dy` and `distance` (Flash `di`) of
+/// `PlayerLogic`: the separation of the body from the other body or the
+/// projectile, and its distance. Each is `undefined` until a player's
+/// field first reaches them and keeps its value for the next players;
+/// every read follows a write in the same pass.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Separation {
     /// `dx`.
     pub horizontal: ScriptValue,
     /// `dy`.
     pub vertical: ScriptValue,
-    /// `$cТеМM`.
+    /// `distance`.
     pub distance: ScriptValue,
 }
 
@@ -99,8 +81,6 @@ fn speed_mut(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
 /// the game is not the multiplayer app: the characters, then the
 /// projectiles, with the global `i2` as the loop variable. `None` where
 /// the original throws or a draw is missing.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37650–37750
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn push_by_antigravity(
     state: &mut State,
@@ -130,8 +110,6 @@ pub fn push_by_antigravity(
 /// Character `i2`, when it is in use, not `mc`, on foot and alive, and
 /// its body is within the radius but not on `mc`'s: both bodies and both
 /// characters are pushed apart, with sparks three draws in ten.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37657–37691
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -197,8 +175,6 @@ fn push_character(
 /// woken, another projectile turns away; `mc` takes a share of the push,
 /// with sparks three draws in ten, and takes over a projectile of the
 /// other team.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37696–37747
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -250,8 +226,6 @@ fn push_projectile(
 
 /// The grenade's atom, the global `i3`, is pushed away and woken; `mc`
 /// takes a fifth of the push.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37710–37726
 fn push_riding_atom(
     state: &mut State,
     world: &mut World,
@@ -280,8 +254,6 @@ fn push_riding_atom(
 
 /// Another projectile's speed is pushed away and its clip turned along
 /// it; `mc` takes a tenth of the push.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37728–37741
 fn turn_projectile(
     state: &mut State,
     world: &mut World,

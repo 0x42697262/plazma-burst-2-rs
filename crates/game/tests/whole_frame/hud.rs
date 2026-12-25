@@ -1,6 +1,6 @@
 //! The health box `hp_box`, a display global the loader keeps as
 //! recorded: the frame's one plain write to it, the trailing bar's `x`
-//! (`hp_box.hp_over.x = hp_box.hp.x`, frame2.js:41316), comes from
+//! (`hp_box.hp_over.x = hp_box.hp.x`), comes from
 //! [`pb2_game::hud::Hud::health_trail_horizontal`].
 
 use crate::whole_frame::values::{ReplayResult, script_json, script_value};

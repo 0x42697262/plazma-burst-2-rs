@@ -15,13 +15,12 @@ pub(crate) enum KeyEvent {
 }
 
 /// Cases 288 and 289: the key `Keyboard[B]` names runs trigger
-/// `$eАеА0(A)` when pressed (288) or released (289). Neither target is
-/// written back; the test of `Keyboard[B]` against `undefined` leads to
-/// the empty statement `8;`. A name `Keyboard` lacks gives the key
-/// `"undefined"`, which no key code reads; a name of `Object.prototype`
-/// reads a method, whose source text the key would be: it stops.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3807–3822
+/// `parse_integer(A)` when pressed (288) or released (289). Neither
+/// target is written back; the test of `Keyboard[B]` against
+/// `undefined` leads to the empty statement `8;`. A name `Keyboard`
+/// lacks gives the key `"undefined"`, which no key code reads; a name
+/// of `Object.prototype` reads a method, whose source text the key
+/// would be: it stops.
 pub(crate) fn bind_key(game: &mut Game, action: Action, event: KeyEvent) -> Result<(), Stop> {
     let (test, store) = match event {
         KeyEvent::Down => (3809, 3812),

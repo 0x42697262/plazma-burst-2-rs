@@ -4771,7 +4771,7 @@
       "source": "game/_strings.js"
     },
     "$HсIclM": {
-      "name": "ignore_target",
+      "name": "ignore_entry_target",
       "source": "manual"
     },
     "$HсIlН": {
@@ -6035,7 +6035,7 @@
       "source": "game/_strings.js"
     },
     "$M10eAо": {
-      "name": "key_down",
+      "name": "key_down_handler",
       "source": "manual"
     },
     "$M10еo": {
@@ -6867,8 +6867,8 @@
       "source": "game/_strings.js"
     },
     "$MМАНcН": {
-      "name": "start_horizontal",
-      "source": "item"
+      "name": "door_start_horizontal",
+      "source": "manual"
     },
     "$MМАрр": {
       "name": "tracer_i5",
@@ -14487,8 +14487,8 @@
       "source": "game/_strings.js"
     },
     "$pIАlМ": {
-      "name": "start_vertical",
-      "source": "item"
+      "name": "door_start_vertical",
+      "source": "manual"
     },
     "$pIАp0": {
       "name": "\"Width not specified for Esc menu buttons\"",
@@ -18755,8 +18755,8 @@
       "source": "game/_strings.js"
     },
     "$НМееec": {
-      "name": "acid",
-      "source": "item"
+      "name": "acid_color",
+      "source": "manual"
     },
     "$ННAlH": {
       "name": "\"c27a\"",

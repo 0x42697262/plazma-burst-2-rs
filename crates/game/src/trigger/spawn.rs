@@ -12,60 +12,37 @@ use crate::trigger::{Action, Game, Stop};
 use alloc::vec::Vec;
 
 /// The case that places the copy in a random point of region B.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:771–771
 const RANDOM_PLACE_CASE: f64 = 53.0;
 
 /// Tries of a random place before the copy takes the last one.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:781–781
 const MOST_TRIES: f64 = 10000.0;
 
 /// How far below a free point the floor must be.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:793–793
 const FLOOR_DEPTH: f64 = 100.0;
 
 /// How far from water a place must be.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:800–803
 const WATER_MARGIN: f64 = 100.0;
 
 /// How near an enemy copy may appear to the local player before a new
 /// place is drawn.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:809–809
 const PLAYER_MARGIN: f64 = 400.0;
 
 /// Places too near the local player redrawn at most.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:811–811
 const MOST_REDRAWS: f64 = 10.0;
 
 /// Height above the copy of the effect it appears with.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:899–899
 const EFFECT_HEIGHT: f64 = 41.0;
 
-/// `$1cМоо.$АMHоA`, the effect kind `eff_teleport`.
-///
-/// Original: `$1cМоо`, game/scripts/frame2.js:6068–6068
+/// `effect_kinds.teleport`, the effect kind `eff_teleport`.
 const TELEPORT_EFFECT: f64 = 14.0;
 
 /// How far ahead of the copy it faces.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:853–853
 const TARGET_DISTANCE: f64 = 100.0;
 
-/// The copy is a new `player` clip (actions.js:752), which starts shown
-/// (game/scripts/flash.js:666).
-///
-/// Original: `MovieClip`, game/scripts/flash.js:666–666
+/// The copy is a new `player` clip, which starts shown.
 const NEW_CLIP_VISIBLE: bool = true;
 
-/// A new clip's opacity (game/scripts/flash.js:695).
-///
-/// Original: `MovieClip`, game/scripts/flash.js:695–695
+/// A new clip's opacity.
 const NEW_CLIP_ALPHA: f64 = 1.0;
 
 /// `parseFloat(number)`: the number through its text.
@@ -86,8 +63,6 @@ fn parse_number(number: f64) -> f64 {
 /// `undefined`; its record holds 0. A character's arms always hold a psi
 /// blade clip, so the tests `arm1.lower.psi!=null` (884, 886) hold and
 /// the blades' visibility is copied.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:741–941
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn copy_character(game: &mut Game, action: Action, kind: f64) -> Result<(), Stop> {
@@ -201,8 +176,6 @@ fn region_at(game: &Game, index: f64, line: u32) -> Result<crate::region::Region
 
 /// The water loop on the global `i2`: whether the point is within 100 of
 /// a water area, each such area tracing " but in water".
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:799–807
 fn is_near_water(game: &mut Game, horizontal: f64, vertical: f64) -> bool {
     let mut is_near = false;
     game.state.i2 = 0.0;
@@ -235,8 +208,6 @@ fn is_near_water(game: &mut Game, horizontal: f64, vertical: f64) -> bool {
 /// Make the copy: `create_player` with the source's health, its scale,
 /// the properties it copies, the effect, `spawn_player_immediately`, then
 /// the gun.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:822–938
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn make_copy(
     game: &mut Game,
@@ -358,8 +329,6 @@ fn slot_number(at: usize) -> Result<f64, Stop> {
 /// The copy `mens[i7]` takes a gun of the class and model of the source's
 /// gun, made where the copy stands (`xx`, `yy`) and holding the source
 /// gun's statistics.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:903–938
 fn copy_gun(game: &mut Game, source: &Player, copy_at: usize) -> Result<(), Stop> {
     let copy = game
         .world

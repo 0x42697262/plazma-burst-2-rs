@@ -54,8 +54,6 @@ enum Point {
 
 /// Case 80: region A's middle goes to character B, which the global
 /// `action_loop_index` holds.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2061–2070
 pub(crate) fn center_on_character(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 2062)?;
     let second = parse_integer(game.level, action, Side::Second, 2063)?;
@@ -72,8 +70,6 @@ pub(crate) fn center_on_character(game: &mut Game, action: Action) -> Result<(),
 
 /// Case 259: region A's middle goes to where character B aims, which
 /// the global `action_loop_index` holds.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3479–3488
 pub(crate) fn center_on_character_aim(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 3480)?;
     let second = parse_integer(game.level, action, Side::Second, 3481)?;
@@ -89,8 +85,6 @@ pub(crate) fn center_on_character_aim(game: &mut Game, action: Action) -> Result
 }
 
 /// Case 83: region A moves B to the right.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2083–2088
 pub(crate) fn move_right(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 2084)?;
     let offset = parse_number(game.level, action, Side::Second, 2085)?;
@@ -99,8 +93,6 @@ pub(crate) fn move_right(game: &mut Game, action: Action) -> Result<(), Stop> {
 }
 
 /// Case 84: region A moves B down.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2089–2094
 pub(crate) fn move_down(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 2090)?;
     let offset = parse_number(game.level, action, Side::Second, 2091)?;
@@ -110,8 +102,6 @@ pub(crate) fn move_down(game: &mut Game, action: Action) -> Result<(), Stop> {
 
 /// Case 87: region A's middle goes to where the character that started
 /// the trigger aims; `action_loop_index` takes that character.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2107–2116
 pub(crate) fn center_on_aim(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 2108)?;
     parse_integer(game.level, action, Side::Second, 2109)?;
@@ -127,8 +117,6 @@ pub(crate) fn center_on_aim(game: &mut Game, action: Action) -> Result<(), Stop>
 }
 
 /// Case 323: region A's middle goes to gun B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4151–4159
 pub(crate) fn center_on_gun(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 4153)?;
     let second = parse_integer(game.level, action, Side::Second, 4154)?;
@@ -148,8 +136,6 @@ pub(crate) fn center_on_gun(game: &mut Game, action: Action) -> Result<(), Stop>
 /// Case 353: region A's middle goes to character B's toe atom, each
 /// value through the runner's `Number`, which is `parseFloat`. A and B
 /// are the values the runner read before the `switch`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4404–4407
 pub(crate) fn center_on_toe(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -177,10 +163,8 @@ pub(crate) fn center_on_toe(
 }
 
 /// Case 424: region A's middle goes to the toe atom of the character
-/// variable B names, floored (`$НpНoс`), each value through the runner's
-/// `Number`, which is `parseFloat`; as case 353 otherwise.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4878–4881
+/// variable B names, floored, each value through the runner's `Number`,
+/// which is `parseFloat`; as case 353 otherwise.
 pub(crate) fn center_on_toe_by_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -199,7 +183,7 @@ pub(crate) fn center_on_toe_by_variable(
     Ok(())
 }
 
-/// `mens[$НpНoс(level_variables[v])].b_toe`; a character that does not
+/// `mens[to_int(level_variables[v])].b_toe`; a character that does not
 /// exist throws at `line`.
 fn toe_of_variable(game: &Game, target: &TargetValue, line: u32) -> Result<Option<f64>, Stop> {
     let value = crate::trigger::variables::variable_of(game, target, line)?;
@@ -210,19 +194,13 @@ fn toe_of_variable(game: &Game, target: &TargetValue, line: u32) -> Result<Optio
         .ok_or(Stop::Thrown(line))
 }
 
-/// The text case 373 splits B at, `$HcеА`.
-///
-/// Original: `$HcеА`, game/scripts/actions.js:4551–4551
+/// The text case 373 splits B at, `region_pair_separator`.
 const REGION_PAIR_SEPARATOR: &str = ", ";
 
 /// Degrees in half a turn, which the angle is scaled to and shifted by.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:4551–4551
 const HALF_TURN_DEGREES: f64 = 180.0;
 
-/// The prefix of a uid, `$TlAp`, as `decode_uid` reads it.
-///
-/// Original: `$TlAp`, game/scripts/frame2.js:10428–10428
+/// The prefix of a uid, `uid_prefix`, as `decode_uid` reads it.
 const UID_PREFIX: char = '#';
 
 /// Case 373: variable A takes the angle in degrees, 0 to 360, from the
@@ -230,8 +208,6 @@ const UID_PREFIX: char = '#';
 /// their top left corners: `atan2(dy,dx)/PI*180+180`. Each region is read
 /// anew through `decode_uid` of B's parts; B that is no text throws at its
 /// `split`, a part that names no region throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4550–4552
 pub(crate) fn set_region_angle(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -279,28 +255,20 @@ fn pair_region(game: &Game, pair: &TargetValue, part: usize) -> Result<Region, S
     }
 }
 
-/// The text case 398 drops once from B, `$lсcе`.
-///
-/// Original: `$lсcе`, game/scripts/actions.js:4675–4675
+/// The text case 398 drops once from B, `region_list_space`.
 const REGION_LIST_SPACE: &str = " ";
 
-/// The text case 398 splits B at, `$ТОlе`.
-///
-/// Original: `$ТОlе`, game/scripts/actions.js:4675–4675
+/// The text case 398 splits B at, `region_list_separator`.
 const REGION_LIST_SEPARATOR: &str = ",";
 
 /// The exponent of `Math.pow(v,2)`.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:4680–4680
 const SQUARE: f64 = 2.0;
 
 /// Case 398: variable A takes the distance between the top left corners
 /// of the two regions B lists: a text loses its first space and is split
 /// at commas, each part read through `decode_uid`, and B becomes the two
 /// regions; a B that is no text, or a part that names no region, throws
-/// at the distance (`$сp0pН[0][x]`).
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4673–4681
+/// at the distance.
 pub(crate) fn set_region_distance(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -366,8 +334,6 @@ fn toe_coordinate(list: &[f64], toe: Option<f64>) -> f64 {
 /// Case 396: region A moves to the view's corner, `-game.x/game_scale`
 /// and `-game.y/game_scale`. A is the value the runner read before the
 /// `switch`, not converted; a region that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4666–4669
 pub(crate) fn move_to_view(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -389,8 +355,6 @@ pub(crate) fn move_to_view(
 /// (481) by `Number` (`parseFloat`) of variable B. A and B are the values
 /// the runner read before the `switch`; a region that does not exist
 /// throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:5272–5277
 pub(crate) fn move_by_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -419,6 +383,4 @@ pub(crate) fn move_by_variable(
 }
 
 /// The case that moves a region right; 481 moves it down.
-///
-/// Original: case label of `$pАTIТ`, game/scripts/actions.js:5272–5272
 const MOVE_RIGHT_CASE: u32 = 480;

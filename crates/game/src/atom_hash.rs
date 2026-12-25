@@ -6,13 +6,9 @@ use alloc::vec::Vec;
 use pb2_js_number::js_floor;
 
 /// Multiplier of the cell row in a cell key.
-///
-/// Original: literal in `$Т0leo`, game/scripts/frame2.js:6916–6916
 const ROW_STRIDE: f64 = 10000.0;
 
 /// Default of the second parameter of `atom_hash_cell`: add no atom.
-///
-/// Original: `$О1Aе0=-1` in `$О1р0Т`, game/scripts/frame2.js:6924–6924
 pub const NO_ATOM: f64 = -1.0;
 
 /// One cell object.
@@ -143,8 +139,6 @@ impl AtomHash {
     }
 
     /// Key of the cell containing a point: row times 10000 plus column.
-    ///
-    /// Original: `$Т0leo`, game/scripts/frame2.js:6912–6919
     #[must_use]
     #[expect(clippy::let_and_return, reason = "Keep the original local")]
     pub fn atom_hash_key(&self, horizontal: f64, vertical: f64) -> f64 {
@@ -158,8 +152,6 @@ impl AtomHash {
     /// atom is added; otherwise the shared empty cell is returned. `None`
     /// where the original would call `add` on the shared cell, which has
     /// none.
-    ///
-    /// Original: `$О1р0Т`, game/scripts/frame2.js:6924–6986
     pub fn atom_hash_cell(&mut self, hash: f64, atom: f64, fps_last: f64) -> Option<CellRef> {
         let cell;
         match self.get(hash) {
@@ -192,8 +184,6 @@ impl AtomHash {
     }
 
     /// Append an atom to a cell.
-    ///
-    /// Original: `add`, game/scripts/frame2.js:6945–6948
     pub fn add(&mut self, cell: usize, atom: f64) -> Option<()> {
         self.cells.get_mut(cell)?.atoms.push(atom);
         Some(())
@@ -202,9 +192,6 @@ impl AtomHash {
     /// Remove the last occurrence of an atom from a cell; a cell left empty
     /// joins `emptied_atom_hash_cells`. The shared empty cell's `delete`
     /// does nothing.
-    ///
-    /// Original: `delete`, game/scripts/frame2.js:6950–6967
-    /// Original: anonymous function, game/scripts/frame2.js:6922–6922
     #[expect(clippy::float_cmp, reason = "lastIndexOf compares strictly")]
     pub fn delete(&mut self, cell: CellRef, atom: f64) -> Option<()> {
         let CellRef::Cell(index) = cell else {

@@ -1,7 +1,8 @@
-//! The skin properties of a custom character image, `img.$OAAМ1()`: a
-//! JSON text hidden in the bits of the image's top left 16 by 128 pixels,
-//! read over defaults. The values are JavaScript values, so they are
-//! [`SkinValue`]s, with the conversions the callers apply to them.
+//! The skin properties of a custom character image,
+//! `img.read_skin_properties()`: a JSON text hidden in the bits of the
+//! image's top left 16 by 128 pixels, read over defaults. The values are
+//! JavaScript values, so they are [`SkinValue`]s, with the conversions
+//! the callers apply to them.
 use crate::number_text::number_to_string;
 use crate::script_text::parse_float;
 use crate::script_value::string_to_number;
@@ -9,14 +10,10 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 /// Bytes of the pixels the skin text is read from: a 16 by 128 canvas,
-/// four bytes a pixel (frame2.js:466–467).
-///
-/// Original: literal in `$НcpОc`, game/scripts/frame2.js:466–467
+/// four bytes a pixel.
 pub const SKIN_PIXEL_BYTES: usize = 16 * 128 * 4;
 
 /// The defaults the skin's JSON is read over, in their order.
-///
-/// Original: `$НcpОc`, game/scripts/frame2.js:449–456
 const DEFAULTS: [(&str, &str); 6] = [
     ("name", "?"),
     ("alive_frames", "1"),
@@ -27,13 +24,9 @@ const DEFAULTS: [(&str, &str); 6] = [
 ];
 
 /// The key prefix of each alive frame's duration.
-///
-/// Original: `$pМНH`, game/_strings.js
 const ALIVE_DURATION: &str = "alive_duration";
 
 /// The key prefix of each dead frame's duration.
-///
-/// Original: `$pНОр`, game/_strings.js
 const DEAD_DURATION: &str = "dead_duration";
 
 /// A JavaScript value of the skin's properties: what `JSON.parse` makes,
@@ -126,18 +119,19 @@ impl SkinValue {
     }
 }
 
-/// The skin's properties: the object `$OAAМ1` caches in `img.$сToоe`.
+/// The skin's properties: the object `read_skin_properties` caches in
+/// `img.skin_properties`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SkinProperties {
     /// Its keys and values, in order.
     pub entries: Vec<(String, SkinValue)>,
-    /// `$e00АТ`: the sum of the alive frames' durations.
+    /// `alive_total`: the sum of the alive frames' durations.
     pub alive_total: SkinValue,
-    /// `$eTеeM`: the sum of the dead frames' durations.
+    /// `dead_total`: the sum of the dead frames' durations.
     pub dead_total: SkinValue,
-    /// `img.$eеo0о`: the hidden text was read; false where reading it
-    /// threw, which `spawn_level_logic_error_if_needed` reports
-    /// (frame2.js:535–537).
+    /// `img.hidden_text_read`: the hidden text was read; false where
+    /// reading it threw, which `spawn_level_logic_error_if_needed`
+    /// reports.
     pub is_parsed: bool,
 }
 
@@ -165,21 +159,19 @@ fn assign(entries: &mut Vec<(String, SkinValue)>, key: String, value: SkinValue)
     }
 }
 
-/// `img.$OAAМ1()` the first time, from `pixels`, the RGBA bytes
-/// `getImageData` returns after the image is drawn at the origin of a 16
-/// by 128 canvas with the `copy` operation. Each pixel gives three bits,
-/// set where its red, green and blue byte exceeds 127; each eight bits
-/// give a character code, up to the first zero; the text is JSON, whose
-/// own keys are copied over the defaults. Then every value whose text
-/// equals the text of its `parseFloat` becomes that number, and the
-/// durations of the alive and dead frames are summed. The clock reads
-/// (463–523) only time the steps and are never used.
+/// `img.read_skin_properties()` the first time, from `pixels`, the RGBA
+/// bytes `getImageData` returns after the image is drawn at the origin
+/// of a 16 by 128 canvas with the `copy` operation. Each pixel gives
+/// three bits, set where its red, green and blue byte exceeds 127; each
+/// eight bits give a character code, up to the first zero; the text is
+/// JSON, whose own keys are copied over the defaults. Then every value
+/// whose text equals the text of its `parseFloat` becomes that number,
+/// and the durations of the alive and dead frames are summed. The clock
+/// reads only time the steps and are never used.
 ///
 /// Where the pixels are not as many as the canvas holds, or the text is
 /// no JSON, the original's `try` fails: the defaults stay and the image
 /// is marked as not parsed.
-///
-/// Original: `$НcpОc`, game/scripts/frame2.js:449–557
 #[must_use]
 pub fn skin_properties(pixels: &[u8]) -> SkinProperties {
     let mut entries: Vec<(String, SkinValue)> = DEFAULTS
@@ -253,9 +245,9 @@ fn own_entries(value: SkinValue) -> Vec<(String, SkinValue)> {
     }
 }
 
-/// The text the pixels hide (frame2.js:482–516): three bits a pixel,
-/// eight bits a character, ending at the first zero; `None` where the
-/// pixels are not the canvas's.
+/// The text the pixels hide: three bits a pixel, eight bits a
+/// character, ending at the first zero; `None` where the pixels are
+/// not the canvas's.
 fn hidden_text(pixels: &[u8]) -> Option<String> {
     if pixels.len() != SKIN_PIXEL_BYTES {
         return None;

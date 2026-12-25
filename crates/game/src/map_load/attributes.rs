@@ -1,6 +1,6 @@
 //! The object `b` the loader fills from an element's attributes, keyed
-//! `"#" + name` (frame2.js:10724–10736, 11674–11681), and the JavaScript
-//! operations the loader applies to its values.
+//! `"#" + name`, and the JavaScript operations the loader applies to its
+//! values.
 use crate::map_load::LoadError;
 use crate::map_load::level::MapText;
 use crate::map_xml::XmlElement;
@@ -9,9 +9,7 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-/// Prefix of every key of `b`, `$IHTe`.
-///
-/// Original: `$IHTe` in `$ееААT`, game/scripts/frame2.js:10729–10729
+/// Prefix of every key of `b`, `key_prefix`.
 const KEY_PREFIX: &str = "#";
 
 /// The attributes of one element.
@@ -82,8 +80,8 @@ impl Attributes {
     }
 
     /// `b[key]!=="-1"&&b[key]!==""&&b[key]!==undefined`, the test of an
-    /// attachment; the loose `!=` form of the water (11099) gives the same
-    /// result for every value an element holds.
+    /// attachment; the loose `!=` form of the water gives the same result
+    /// for every value an element holds.
     #[must_use]
     pub fn names_parent(&self, name: &str) -> bool {
         let value = self.get(name);

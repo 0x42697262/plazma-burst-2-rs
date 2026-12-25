@@ -1,6 +1,6 @@
-//! The fire block of `PlayerLogic` (frame2.js:35510–35911): a held gun
-//! shoots, a defibrillator heals, the psi blade boosts and swings, and
-//! the weapon pause runs down while the trigger is up.
+//! The fire block of `PlayerLogic`: a held gun shoots, a defibrillator
+//! heals, the psi blade boosts and swings, and the weapon pause runs
+//! down while the trigger is up.
 use crate::alert::p_alert;
 use crate::atom::{ElementKey, World, element, slot};
 use crate::contact::{Event, Events, Player, Sound, State, Subject, js_max, js_min};
@@ -21,48 +21,31 @@ use core::f64::consts::PI;
 use pb2_js_number::{js_cos, js_sin};
 
 /// `curwea` of a character holding no gun.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35512–35512
 const NO_GUN: f64 = -1.0;
 
 /// `netcode` from which a remote player's shots are not simulated here.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35520–35520
 const SYNCED_NETCODE: f64 = 3.0;
 
 /// `stat_class` of the defibrillator.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35521–35521
 const DEFIBRILLATOR: f64 = 7.0;
 
 /// Milliseconds a shot correction from the server stays usable.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35589–35589
 const SHOT_CORRECTION_AGE: f64 = 1000.0;
 
 /// Milliseconds between the start points tried along the shooter's path.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35606–35606
 const CORRECTION_STEP: f64 = 16.0;
 
-/// Multiplier of a heal's power in its network message, `$ММ.$Мссe1o`.
-///
-/// Original: `$ММ.$Мссe1o`, game/scripts/libs/flash.js:191–191
+/// Multiplier of a heal's power in its network message,
+/// `multiplayer.network_power_scale`.
 const NETWORK_POWER_SCALE: f64 = 100.0;
 
 /// Frame a gun's clip shows after a shot.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35726–35727
 const FIRED_FRAME: f64 = 2.0;
 
 /// Lifetime of a sword swing in ticks.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35871–35871
 const SWORD_LIFE: f64 = 6.0;
 
 /// Projectile class of a sword swing.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35876–35876
 const SWORD_CLASS: f64 = 3.0;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
@@ -77,12 +60,9 @@ fn atom_speed(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
     list.get_mut(slot(atom)?)
 }
 
-/// The fire block for `mc`, player `player_index`. `clock` is
-/// `getTimer()`, read where the original reads it. `None` where the original throws, and where the trigger
-/// runner [`crate::trigger::exec_trigger`] stops in a gun's `onshot`
-/// trigger (frame2.js:35540).
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35510–35911
+/// The fire block for `mc`, player `player_index`. `clock` is `getTimer()`, read where the original reads
+/// it. `None` where the original throws, and where the trigger runner [`crate::trigger::exec_trigger`]
+/// stops in a gun's `onshot` trigger.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -121,8 +101,7 @@ pub fn update_fire(
 }
 
 /// `!mp_mode||netcode<3||!isplayer||(idd===mp_myid&&!mp_spectator)`:
-/// the shot is simulated here, as the original tests it at
-/// frame2.js:35520 and 35677.
+/// the shot is simulated here, as the original tests it.
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 fn is_simulated_here(state: &State, mover: &Player) -> bool {
     !state.mp_mode
@@ -134,8 +113,6 @@ fn is_simulated_here(state: &State, mover: &Player) -> bool {
 /// The held gun `guns[curwea]`, now `mc2`, fires when it is ready, its
 /// script allows it, it suits being on foot or in a vehicle, the shot is
 /// simulated here and a defibrillator's holder lives.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35515–35733
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -180,8 +157,6 @@ fn fire_gun(
 /// The shot: wake bots near the muzzle, run the gun's trigger, spread the
 /// aim, fire each bullet, send them, recoil, heal for a defibrillator,
 /// and start the reload with the firing sound.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35522–35731
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -309,13 +284,11 @@ fn shoot(
 /// a remote player, or in favor-the-shooter matches at the position the
 /// server sent when the shooter could have been there.
 ///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35580–35662
-///
 /// # Quirk
 /// Where the shooter is a remote player with a fresh correction and
 /// both health values are above zero, the original reads the loop's
-/// `let $сНc0OМ` (frame2.js:35640) before its declaration at 35664 and
-/// throws a `ReferenceError`; this returns `None` there.
+/// `let angle` before its declaration at 35664 and throws a
+/// `ReferenceError`; this returns `None` there.
 #[expect(
     clippy::float_cmp,
     clippy::unnecessary_semicolon,
@@ -377,8 +350,6 @@ fn bullet_start(
 /// it with a clear line, else 60 units from the muzzle toward it. The
 /// function's `var` locals (`step`, the side, the distance, the limit and
 /// the flag) are written before they are read.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35600–35633
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -451,8 +422,6 @@ fn start_on_path(
 /// The defibrillator heals every character whose body is near the
 /// shooter's first arm, and tells the server in multiplayer. The global
 /// `i3` is the loop variable.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35680–35723
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn heal_touched(
     state: &mut State,
@@ -492,8 +461,6 @@ fn heal_touched(
 }
 
 /// Heal character `i3` and report the heal.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35689–35722
 #[expect(
     clippy::float_cmp,
     clippy::nonminimal_bool,
@@ -548,8 +515,6 @@ fn heal_one(
 
 /// The unarmed character's psi blade: a boost upward in the air, the
 /// swing timers, and a swing when enough time has passed.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35739–35901
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn swing_psi_blade(
     state: &mut State,
@@ -586,8 +551,6 @@ fn swing_psi_blade(
 
 /// The blade's boost: the charge pushes the character and its upper
 /// atoms along the aim.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35748–35799
 fn boost(state: &mut State, world: &mut World) -> Option<()> {
     let speed = state.thispulspeed;
     state.xx2 = 0.33;
@@ -624,8 +587,6 @@ fn boost(state: &mut State, world: &mut World) -> Option<()> {
 
 /// The next swing sound: the one after `last_psi`, then the draw picks
 /// which of the other two comes next.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35813–35837
 #[expect(
     clippy::float_cmp,
     reason = "The original compares loosely, both numbers"
@@ -677,8 +638,6 @@ fn swing_sound(state: &mut State, events: &mut Events, position: (f64, f64)) -> 
 
 /// A swing: the sound, and a short-lived sword projectile in slot
 /// `pulscur` from the body along the aim.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35811–35899
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 fn swing(
     state: &mut State,

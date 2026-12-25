@@ -10,38 +10,24 @@ use crate::weapon::changed_gun;
 use pb2_js_number::js_floor;
 
 /// Milliseconds after a dying line during which pain lines are quiet.
-///
-/// Original: literal in `$Нес1p`, game/scripts/frame2.js:16689–16689
 const DYING_LINE_QUIET: f64 = 64.0;
 
 /// Revivals after which a revival in the multiplayer app may fail.
-///
-/// Original: literal in `$еHТТе`, game/scripts/frame2.js:5247–5247
 const FREE_REVIVALS: f64 = 7.0;
 
 /// Health below which a revival sets a fixed health.
-///
-/// Original: literal in `$еHТТе`, game/scripts/frame2.js:5273–5273
 const LOW_HEALTH: f64 = 5.0;
 
 /// Health of a revival from low health, times the power when above one.
-///
-/// Original: literal in `$еHТТе`, game/scripts/frame2.js:5274–5274
 const REVIVED_HEALTH: f64 = 10.0;
 
 /// Health a revival adds per unit of power.
-///
-/// Original: literal in `$еHТТе`, game/scripts/frame2.js:5276–5276
 const HEALTH_PER_POWER: f64 = 15.0;
 
 /// Damage the defibrillator deals an enemy per unit of power.
-///
-/// Original: literal in `$еHТТе`, game/scripts/frame2.js:5385–5385
 const DAMAGE_PER_POWER: f64 = 30.0;
 
 /// Health below which a shocked enemy starts dying.
-///
-/// Original: literal in `$еHТТе`, game/scripts/frame2.js:5387–5387
 const SHOCK_DYING_HEALTH: f64 = 200.0;
 
 /// One entry of [`State::temp_keep_dmg_belows`]: `{mc, timer, hea,
@@ -62,11 +48,7 @@ pub struct KeptHealth {
 
 /// Lower the kept health of character `character` to `hea`, raise its
 /// floor to `min_hp` but not above `hea`, and keep a dying flag; add an
-/// entry when it has none. `clock` is `getTimer()`, read at the write
-/// (frame2.js:2233, 2250).
-///
-/// Original: `$TlTе1`, game/scripts/frame2.js:2228–2255
-/// Flash: `ApplyLoweredHP`, `flash/pb2_re34_fla/MainTimeline.as:6945`
+/// entry when it has none. `clock` is `getTimer()`, read at the write.
 #[expect(clippy::float_cmp, reason = "The original compares objects strictly")]
 pub fn apply_lowered_hp(
     state: &mut State,
@@ -100,11 +82,8 @@ pub fn apply_lowered_hp(
 
 /// A living character that is not dying yet starts dying, with a dying
 /// line when its voice has one. `clock` is `Date.now()`, read by `say`
-/// (6813) and at 16689. `None` where
-/// the original reads a missing character or a draw is missing.
-///
-/// Original: `$Нес1p`, game/scripts/frame2.js:16656–16694
-/// Flash: `MakeDying`, `flash/pb2_re34_fla/MainTimeline.as:16389`
+/// and at 16689. `None` where the original reads a missing character
+/// or a draw is missing.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn make_dying(
     state: &mut State,
@@ -161,9 +140,6 @@ fn revival_ceiling(hmax: f64, is_forced: bool) -> f64 {
 /// is the gun's `stat_power`, `is_forced` revives a living teammate too,
 /// `gun` is the shooter's gun for `lastshotbygun` and `clock` is
 /// `getTimer()`. `None` where the original reads a missing object.
-///
-/// Original: `$еHТТе`, game/scripts/frame2.js:5222–5411
-/// Flash: `HealGunApplied`, `flash/pb2_re34_fla/MainTimeline.as:8363`
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -255,8 +231,6 @@ pub fn heal_gun_applied(
 /// The revival itself: count it and clear the effects of a dead
 /// character, give health as the broken limbs allow, and show the
 /// character's name again.
-///
-/// Original: block in `$еHТТе`, game/scripts/frame2.js:5248–5367
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -306,9 +280,8 @@ fn revive(
     Some(())
 }
 
-/// Broken legs (frame2.js:5269–5286) or broken arms (5288–5304), the same
-/// statements: health, then a living character is no longer dead, starts
-/// dying and redraws its gun.
+/// Broken legs or broken arms, the same statements: health, then a living
+/// character is no longer dead, starts dying and redraws its gun.
 fn revive_broken(
     state: &mut State,
     world: &mut World,
@@ -329,11 +302,9 @@ fn revive_broken(
 }
 
 /// An unbroken character: a dead one is set on its feet at its toe and
-/// redrawn at the clock (`$OМoMА()` takes `Date.now()` by default), then
-/// health never lower than before, and a living one is neither dead nor
-/// dying and redraws its gun.
-///
-/// Original: block in `$еHТТе`, game/scripts/frame2.js:5306–5347
+/// redrawn at the clock (`redraw_character()` takes `Date.now()` by
+/// default), then health never lower than before, and a living one is
+/// neither dead nor dying and redraws its gun.
 fn revive_whole(
     state: &mut State,
     world: &mut World,

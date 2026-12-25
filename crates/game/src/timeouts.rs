@@ -1,18 +1,16 @@
-//! The game's own timers. `set_timeout` (`$ТMО1e`,
-//! [`crate::respawn::respawn_at::set_timeout`]) and the pause menu's
-//! `$рOcT0o` (game/scripts/screens/EscMenu.js:361–364) put a call and the
-//! `getTimer()` it is due at into one of two lists; a listener of the
-//! stage's `ENTER_FRAME`, added when frame2.js loads and so before the
-//! frame handler `onEnterFrame` of a level, runs the due calls on every
-//! dispatch, inside the anti-tamper check's start and end.
+//! The game's own timers. `set_timeout`
+//! ([`crate::respawn::respawn_at::set_timeout`]) and the pause menu's
+//! `pause_timeout` put a call and the `getTimer()` it is due at into one
+//! of two lists; a listener of the stage's `ENTER_FRAME`, added when the
+//! original loads and so before the frame handler `onEnterFrame` of a
+//! level, runs the due calls on every dispatch, inside the anti-tamper
+//! check's start and end.
 use crate::atom::World;
 use crate::contact::{Event, Events, State};
 use crate::map_load::level::Level;
 use crate::respawn::{Timeout, TimeoutCall};
 
-/// `t` of an entry whose `cancel` ran (frame2.js:42158).
-///
-/// Original: literal in `$ТMО1e`, game/scripts/frame2.js:42158–42158
+/// `t` of an entry whose `cancel` ran.
 const CANCELLED: f64 = -1.0;
 
 /// The two lists, in the order the listener reads them: `g` 0 and 1.
@@ -21,9 +19,9 @@ const LISTS: [TimeoutList; 2] = [TimeoutList::Game, TimeoutList::Menu];
 /// A list of timers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum TimeoutList {
-    /// `$I1МTl`, which `set_timeout` fills.
+    /// `timeouts`, which `set_timeout` fills.
     Game,
-    /// `$TIcOрТ`, which only the pause menu fills.
+    /// `pause_timeouts`, which only the pause menu fills.
     Menu,
 }
 
@@ -40,8 +38,6 @@ enum TimeoutList {
 /// The list is read into the local `arr` once per pass: a call that put
 /// a new array into the global would leave the pass on the old one, but
 /// no translated call does.
-///
-/// Original: anonymous listener, game/scripts/frame2.js:42106–42141
 pub fn run_timeouts(
     state: &mut State,
     world: &mut World,
@@ -59,8 +55,6 @@ pub fn run_timeouts(
 }
 
 /// The `try` body: the loops over both lists.
-///
-/// Original: anonymous listener, game/scripts/frame2.js:42110–42132
 fn run_due(
     state: &mut State,
     world: &mut World,

@@ -4,7 +4,7 @@
 //! the original, each citing its line range; the blocks after the per-tick
 //! systems live in [`crate::camera`] and the later modules. The original
 //! runs its body inside `try`: a `throw` there is caught, reported, and the
-//! respawn logic still runs (frame2.js:42075–42089).
+//! respawn logic still runs.
 use crate::atom::{AtomPosition, World, element, slot};
 use crate::contact::{Event, Events, State};
 use crate::integration::physics;
@@ -16,46 +16,30 @@ use alloc::vec::Vec;
 use core::cell::RefCell;
 
 /// Frame of the main timeline while a level plays.
-///
-/// Original: literal in `$pМоcT`, game/scripts/frame2.js:38017–38017
 const LEVEL_TIMELINE_FRAME: f64 = 18.0;
 
 /// Milliseconds without a server answer after which the dead reconnect
 /// check would ask again.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38318–38318
 const RECONNECT_AFTER: f64 = 3500.0;
 
 /// The condition `if(false)` around the reconnect check.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38316–38316
 const RECONNECT_CHECK: bool = false;
 
 /// Margin around the screen, horizontal and vertical, within which
 /// entities keep running while `FREEZE_OFFSCREEN_ENTITIES` holds.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38402–38405
 const RENDER_MARGIN: (f64, f64) = (300.0, 200.0);
 
 /// Render bounds without freezing.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38409–38412
 const RENDER_UNBOUNDED: f64 = 100_000.0;
 
 /// Energy gained and spent per tick of `GSPEED2` by the time shift.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38436–38442
 const TIMESHIFT_ENERGY: (f64, f64) = (0.2, 0.4);
 
 /// Opacity the overlay fades in to, and its step per tick of `GSPEED2`.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38447–38449
 const OVERLAY_FADE: (f64, f64) = (0.9, 0.01);
 
 /// Milliseconds after which a cached atom position is retaken whole, and
 /// the distance beyond which it is.
-///
-/// Original: literals in `$IАрlсl`, game/scripts/frame2.js:18030–18031
 const PATH_CACHE_LIMITS: (f64, f64) = (200.0, 250.0);
 
 /// How the `try` body of the frame ended.
@@ -63,10 +47,10 @@ const PATH_CACHE_LIMITS: (f64, f64) = (200.0, 250.0);
 pub(crate) enum FrameEnd {
     /// It ran to its end.
     Finished,
-    /// It threw: `throw new Error()` while a server answer waits
-    /// (frame2.js:38308), or a callee threw an exception the translation
-    /// knows ([`crate::thrown::catch`]), such as physics at an atom
-    /// whose place is NaN (25574).
+    /// It threw: `throw new Error()` while a server answer waits, or a
+    /// callee threw an exception the translation knows
+    /// ([`crate::thrown::catch`]), such as physics at an atom whose
+    /// place is NaN.
     Thrown,
 }
 
@@ -74,39 +58,42 @@ pub(crate) enum FrameEnd {
 /// function) that its blocks share; `None` while `undefined`.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct FrameLocals {
-    /// Loop variable `i` (`var` at frame2.js:38554).
+    /// Loop variable `i` (`var`).
     pub loop_index: Option<f64>,
-    /// Loop variable `i2` (`var` at frame2.js:40540).
+    /// Loop variable `i2` (`var`).
     pub second_loop_index: Option<f64>,
-    /// Where the death camera looks, horizontal, `$HIсооо` (38543).
+    /// Where the death camera looks, horizontal, `look_horizontal`.
     pub look_horizontal: Option<f64>,
-    /// Where the death camera looks, vertical, `$pО0АIp` (38544).
+    /// Where the death camera looks, vertical, `look_vertical`.
     pub look_vertical: Option<f64>,
-    /// `game.x` before the death camera moved, `old_x` (38546).
+    /// `game.x` before the death camera moved, `old_x`.
     pub old_horizontal: Option<f64>,
-    /// `game.y` before the death camera moved, `old_y` (38547).
+    /// `game.y` before the death camera moved, `old_y`.
     pub old_vertical: Option<f64>,
-    /// Rounding step of the death camera, horizontal, `$оpМ1IМ` (38569).
+    /// Rounding step of the death camera, horizontal,
+    /// `discretion_horizontal`.
     pub discretion_horizontal: Option<f64>,
-    /// Rounding step of the death camera, vertical, `$MМeОpA` (38570).
+    /// Rounding step of the death camera, vertical,
+    /// `discretion_vertical`.
     pub discretion_vertical: Option<f64>,
-    /// Horizontal speed of a ledge's door, `$ерoеoТ` (40150).
+    /// Horizontal speed of a ledge's door, `door_speed_horizontal`.
     pub door_speed_horizontal: Option<f64>,
-    /// Vertical speed of a ledge's door, `$HH1eeр` (40151).
+    /// Vertical speed of a ledge's door, `door_speed_vertical`.
     pub door_speed_vertical: Option<f64>,
-    /// A ledge's move along its door, horizontal, `dx` (40155).
+    /// A ledge's move along its door, horizontal, `dx`.
     pub ledge_move_horizontal: Option<f64>,
-    /// A ledge's move along its door, vertical, `dy` (40156).
+    /// A ledge's move along its door, vertical, `dy`.
     pub ledge_move_vertical: Option<f64>,
-    /// A ledge's speed along its door, `$cТеМM` (40174).
+    /// A ledge's speed along its door, `distance`.
     pub ledge_speed: Option<f64>,
     /// Whether an unheld gun of a multiplayer match may be made anew,
-    /// `$AH0cоI` (`var` at 40539).
+    /// `allow_reload` (`var` at 40539).
     pub allow_reload: Option<bool>,
     /// Loop variable `e` over the local player's effects (`var` at
     /// 41277).
     pub effect_index: Option<f64>,
-    /// The opacity a chat line fades toward, `$НАpОА1` (`var` at 41910).
+    /// The opacity a chat line fades toward, `chat_target_alpha` (`var`
+    /// at 41910).
     pub chat_target_alpha: Option<f64>,
 }
 
@@ -118,33 +105,32 @@ pub struct FrameInput {
 }
 
 /// Run one frame of the game. `clock` is `getTimer()` (which is
-/// `Date.now()`, flash.js:3625): it is called once per read of the
-/// original, in source order; [`player_logic`] and [`physics`], which take
-/// the time as a value, get one call each. `None` where the original would
-/// throw outside its `try`, or reaches code not translated yet.
+/// `Date.now()`): it is called once per read of the original, in source
+/// order; [`player_logic`] and [`physics`], which take the time as a
+/// value, get one call each. `None` where the original would throw outside
+/// its `try`, or reaches code not translated yet.
 ///
 /// # Incomplete
 /// Not translated, so this returns `None` where the original runs them:
-/// - the anti-tamper checks of multiplayer, frame2.js:38031–38122 (in
-///   [`var_change_prevent_start`]), and the stack test of its getter,
-///   16725–16726;
+/// - the anti-tamper checks of multiplayer,
+///   `var_change_prevent_start` (in [`var_change_prevent_start`]),
+///   and the stack test of its getter, 16725–16726;
 /// - the lag display of multiplayer, 38354–38389;
 /// - in `door_logic` ([`crate::door_logic::door_logic`]), a door's
 ///   trigger and, for a level with attachments, their resolution after
-///   loading (12957–12991);
+///   loading;
 /// - in `bullet_logic` ([`crate::bullet_logic::bullet_logic`]), a
 ///   door's `onshot` trigger (`exec_trigger`, called at 29312) and the
-///   retry of a refused hit in `apply_limb_damage_to_player`
-///   (32403–32413);
+///   retry of a refused hit in `apply_limb_damage_to_player`;
 /// - in `effects_logic` ([`crate::effects_logic::effects_logic`]), an
 ///   effect clip whose frame count the sprite sheets give;
 /// - in the vehicle loop ([`crate::vehicle::update_vehicles`]), the health
 ///   fix of multiplayer, 38768–38774, and the kinds other than the ledge,
 ///   38776–40147;
 /// - in the gun loop ([`crate::gun_loop::update_guns`]), the remaking of
-///   an unheld gun in a multiplayer app (`$еАеО1`, 8574–9134), a gun's
-///   `onreload` trigger, a gun hung on the body, and the gun frame
-///   scripts of [`crate::gun_frame`] not translated;
+///   an unheld gun in a multiplayer app, a gun's `onreload` trigger, a
+///   gun hung on the body, and the gun frame scripts of
+///   [`crate::gun_frame`] not translated;
 /// - a timer's trigger in the timer loop
 ///   ([`crate::timer_loop::update_timers`]), 41104;
 /// - in the barrel loop ([`crate::barrel_loop::update_barrels`]), what
@@ -160,19 +146,14 @@ pub struct FrameInput {
 ///   frame change at a level end, the screens of the campaign and the
 ///   multiplayer lobby.
 ///
-/// `getTimer()` and `Date.now()` are one clock in the page
-/// (game/scripts/flash.js:3625): `handle_respawn_and_level_end` reads
-/// both from `clock`.
+/// `getTimer()` and `Date.now()` are one clock in the page:
+/// `handle_respawn_and_level_end` reads both from `clock`.
 ///
 /// A callee's `None` is caught as the original catches a throw inside
 /// its `try` only where the callee recorded the exception
 /// ([`crate::thrown`]): the error is reported ([`Event::FrameError`])
 /// and the frame goes on after its `try`. Any other `None` of a callee is
 /// returned.
-///
-/// Original: `$cHIIH`, game/scripts/frame2.js:38276–38281
-/// Original: end of `$cHIIH`, game/scripts/frame2.js:42075–42104
-/// Flash: `onEnterFrame`, `flash/pb2_re34_fla/MainTimeline.as:34146`
 pub fn on_enter_frame(
     state: &mut State,
     world: &mut World,
@@ -211,20 +192,15 @@ pub fn on_enter_frame(
 
 /// The start of the anti-tamper check: only while a level plays, in
 /// multiplayer outside forced custom maps, and not right after the values
-/// were stored. The protected property `$рeOTМ.$рАIpН` is a getter
-/// (frame2.js:16722–16728) that returns `undefined` in single player and
-/// forced custom maps and 0 otherwise, so it never equals the boolean
-/// `vc_fresh`.
-///
-/// Original: `$pМоcT`, game/scripts/frame2.js:38010–38030
-/// Original: end of `$pМоcT`, game/scripts/frame2.js:38123–38123
-/// Flash: `VarChangePreventStart`
+/// were stored. The protected property `protected_values.vc_fresh` is a
+/// getter that returns `undefined` in single player and forced custom
+/// maps and 0 otherwise, so it never equals the boolean `vc_fresh`.
 ///
 /// # Incomplete
-/// The multiplayer checks `var_change_check` of 47 values,
-/// frame2.js:38031–38122, are not translated: where they run this returns
-/// `None`. The getter's stack test (16725–16726) looks for a cheat tool
-/// in the page's call stack, which this crate has no equivalent of.
+/// The multiplayer checks `var_change_check` of 47 values, are not
+/// translated: where they run this returns `None`. The getter's stack
+/// test looks for a cheat tool in the page's call stack, which this crate
+/// has no equivalent of.
 pub(crate) fn var_change_prevent_start(state: &mut State, world: &World) -> Option<()> {
     if state.main_timeline_frame != LEVEL_TIMELINE_FRAME || world.mens.is_empty() {
         return Some(());
@@ -241,11 +217,8 @@ pub(crate) fn var_change_prevent_start(state: &mut State, world: &World) -> Opti
     None
 }
 
-/// The getter of `$рeOTМ.$рАIpН`: `undefined` in single player and forced
-/// custom maps, else 0.
-///
-/// Original: anonymous getter, game/scripts/frame2.js:16722–16724
-/// Original: end of the getter, game/scripts/frame2.js:16727–16728
+/// The getter of `protected_values.vc_fresh`: `undefined` in single
+/// player and forced custom maps, else 0.
 fn protected_vc_fresh(state: &State) -> ScriptValue {
     if !state.mp_mode || state.force_custom_map {
         return ScriptValue::Undefined;
@@ -255,8 +228,6 @@ fn protected_vc_fresh(state: &State) -> ScriptValue {
 
 /// A fire button or jump key pressed and released between two frames
 /// still counts as held for this frame.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38282–38296
 pub fn take_pressed_buttons(state: &mut State) {
     if state.fire_press_pending {
         if state.is_fire_held {
@@ -275,9 +246,6 @@ pub fn take_pressed_buttons(state: &mut State) {
 }
 
 /// The `try` body: the frame start, then the simulation while it runs.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38298–38299
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38393–38394
 fn run_frame(
     state: &mut State,
     world: &mut World,
@@ -323,16 +291,14 @@ fn run_frame(
 /// the mouse, the simulation timer, the first frame's switch and the lag
 /// display. Returns the time stamp, or `None` inside for the throw.
 ///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38300–38353
-///
 /// # Incomplete
-/// The lag display of multiplayer, frame2.js:38354–38389, is not
-/// translated: in multiplayer this returns `None`.
+/// The lag display of multiplayer, is not translated: in
+/// multiplayer this returns `None`.
 ///
 /// # Quirk
-/// `$МOpТI1(mp_get_done_str)` follows `throw new Error()` (38308–38309)
-/// and never runs: it is not translated. The reconnect check sits inside
-/// `if(false)` (38316) and is translated behind [`RECONNECT_CHECK`].
+/// `mp_get_done(mp_get_done_str)` follows `throw new Error()` and never
+/// runs: it is not translated. The reconnect check sits inside
+/// `if(false)` and is translated behind [`RECONNECT_CHECK`].
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn start_frame(
     state: &mut State,
@@ -367,8 +333,6 @@ pub fn start_frame(
 }
 
 /// The reconnect check inside `if(false)`: never runs.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38316–38323
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn check_reconnect(state: &State, events: &mut Events, clock: &mut impl FnMut() -> f64) {
     if RECONNECT_CHECK {
@@ -382,8 +346,6 @@ fn check_reconnect(state: &State, events: &mut Events, clock: &mut impl FnMut() 
 
 /// The world step: render bounds, the time shift's energy, the overlay,
 /// then physics and the per-tick systems up to the effects.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38395–38499
 fn step_world(
     state: &mut State,
     world: &mut World,
@@ -415,8 +377,6 @@ fn step_world(
 }
 
 /// The render bounds, the time shift's energy and the overlay.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38395–38450
 pub fn prepare_world_step(state: &mut State, world: &World, events: &mut Events) -> Option<()> {
     set_render_bounds(state);
     update_timeshift(state, world, events)?;
@@ -425,8 +385,6 @@ pub fn prepare_world_step(state: &mut State, world: &World, events: &mut Events)
 }
 
 /// The screen and render bounds in world units, and the play time.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38395–38415
 fn set_render_bounds(state: &mut State) {
     state.screen_min_x = (-state.game_horizontal) / state.game_scale;
     state.screen_min_y = (-state.game_vertical) / state.game_scale;
@@ -451,8 +409,6 @@ fn set_render_bounds(state: &mut State) {
 
 /// The time shift ends when the energy is out or the local player is
 /// dead; its energy refills while it is off and drains while it runs.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38418–38443
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn update_timeshift(state: &mut State, world: &World, events: &mut Events) -> Option<()> {
     if state.plazma_game && state.allow_timeshift {
@@ -481,9 +437,8 @@ fn update_timeshift(state: &mut State, world: &World, events: &mut Events) -> Op
     Some(())
 }
 
-/// The overlay `globalThis.$OTIoMc` fades in to 0.9 while shown.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38446–38450
+/// The overlay `globalThis.damage_overlay` fades in to 0.9 while
+/// shown.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn fade_overlay(state: &mut State) {
     let (most, step) = OVERLAY_FADE;
@@ -498,9 +453,6 @@ fn fade_overlay(state: &mut State) {
 /// Keep each atom's position and the one before it, with the time it was
 /// taken; a stale entry, or one farther than 250 units from the atom, is
 /// retaken whole.
-///
-/// Original: `$IАрlсl`, game/scripts/frame2.js:18019–18052
-/// Flash: `UpdateAtomPathCache`
 pub fn update_atom_path_cache(state: &State, world: &mut World, time: f64) -> Option<()> {
     let (stale_after, jump) = PATH_CACHE_LIMITS;
     let mut atom = 0.0;
@@ -568,8 +520,6 @@ fn put_entry(
 
 /// Advance the animation of each region's button clip, a display step;
 /// the loop leaves the global `i2` at the region count.
-///
-/// Original: `$оll0рА`, game/scripts/frame2.js:28274–28305
 fn animate_region_buttons(state: &mut State, world: &World, events: &mut Events) -> Option<()> {
     state.i2 = 0.0;
     while state.i2 < state.regionstotal {
@@ -582,8 +532,6 @@ fn animate_region_buttons(state: &mut State, world: &World, events: &mut Events)
 }
 
 /// A press still pending at the end of the frame is released.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:42091–42101
 fn release_pressed_buttons(state: &mut State) {
     if state.fire_press_pending {
         state.is_fire_held = false;
@@ -596,14 +544,10 @@ fn release_pressed_buttons(state: &mut State) {
 }
 
 /// The end of the anti-tamper check: the arrays' snapshot is refreshed
-/// (`$oIeeol`, game/scripts/libs/tools.js:140–155, an event), then, only
-/// while a level plays and not right after the values were stored, the
-/// protected values are hashed into `vc_cache`
+/// (`close_protected_arrays`, an event), then, only while a level plays
+/// and not right after the values were stored, the protected values are
+/// hashed into `vc_cache`
 /// ([`crate::var_change_cache::store_protected_values`]).
-///
-/// Original: `$oеeес`, game/scripts/frame2.js:38142–38159
-/// Original: end of `$oеeес`, game/scripts/frame2.js:38254–38254
-/// Flash: `VarChangePreventEnd`
 pub(crate) fn var_change_prevent_end(
     state: &mut State,
     world: &World,

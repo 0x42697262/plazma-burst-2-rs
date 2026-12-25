@@ -1,10 +1,9 @@
-//! Health effects of `PlayerLogic` (frame2.js:36901–37070) on worlds
-//! built by hand, for the branches no finished scene capture reaches: no
-//! capture has a damage over time effect (36904–36927) or a dying
-//! character (36936–37002), runs bots that regenerate (`pro_bots`,
-//! 37015–37025) or plays in multiplayer (the `verift_mp` checks at
-//! 37057–37067). The expected values are worked out from the original's
-//! statements.
+//! Health effects of `PlayerLogic` on worlds built by hand, for the
+//! branches no finished scene capture reaches: no capture has a damage
+//! over time effect or a dying character, runs bots that regenerate
+//! (`pro_bots`, 37015–37025) or plays in multiplayer (the `verift_mp`
+//! checks at 37057–37067). The expected values are worked out from the
+//! original's statements.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::indexing_slicing,
@@ -122,9 +121,8 @@ fn dot(power: f64, duration: f64) -> StatusEffect {
 }
 
 /// A running effect takes its power per tick, no draw above 0.95 hurts,
-/// the bar shows frame 2 and `e` ends past the one effect (36904–36932);
-/// the player's limbs regain `98*0.9-30` (37008–37011) and its atoms wake
-/// with their timers reset (37048–37055).
+/// the bar shows frame 2 and `e` ends past the one effect; the player's
+/// limbs regain `98*0.9-30` and its atoms wake with their timers reset.
 #[test]
 fn a_running_effect_takes_health_and_shows_the_bar() {
     let mut mover = character(0, 0.0, 100.0);
@@ -165,8 +163,7 @@ fn a_running_effect_takes_health_and_shows_the_bar() {
 }
 
 /// A draw above 0.95 hurts; an effect that runs out hurts again and is
-/// spliced out, `e` steps back, and the next effect takes its index
-/// (36913–36924).
+/// spliced out, `e` steps back, and the next effect takes its index.
 #[test]
 fn a_spent_effect_hurts_and_is_removed() {
     let mut mover = character(0, 0.0, 100.0);
@@ -190,7 +187,7 @@ fn a_spent_effect_hurts_and_is_removed() {
 }
 
 /// Without health the block does nothing: `e` keeps its value, no frame
-/// is shown and no atom wakes (36901).
+/// is shown and no atom wakes.
 #[test]
 fn no_health_skips_the_block() {
     let mut mover = character(0, 0.0, 100.0);
@@ -213,7 +210,7 @@ fn no_health_skips_the_block() {
 /// A dying player in water bubbles at the head on a draw above 0.8,
 /// bleeds 0.1, keeps 1 health in the second reduced mode once the match
 /// is not running, falls to stability -0.2 and writhes; lying with its
-/// feet level, it faces from the toe to the body (36936–37001).
+/// feet level, it faces from the toe to the body.
 #[test]
 fn a_dying_player_bleeds_and_writhes() {
     let mut mover = character(0, 0.0, 100.0);
@@ -289,8 +286,7 @@ fn a_dying_player_bleeds_and_writhes() {
 
 /// A dying bot of the local player's team bleeds 0.01 only more than 600
 /// away from it, an enemy bot 0.05; out of water nothing bubbles and no
-/// draw is taken; a body above its feet keeps its side (36952–36960,
-/// 36989–36990).
+/// draw is taken; a body above its feet keeps its side.
 #[test]
 fn dying_bots_bleed_by_team_and_distance() {
     let mut near_ally = character(1, 100.0, 100.0);
@@ -323,8 +319,7 @@ fn dying_bots_bleed_by_team_and_distance() {
 }
 
 /// While bots regenerate, an enemy bot's limbs regain a twenty-first of
-/// the way to `hea*0.9-30` (37019–37022); without `pro_bots` they keep
-/// their health.
+/// the way to `hea*0.9-30`; without `pro_bots` they keep their health.
 #[test]
 fn enemy_bots_regain_limbs_only_with_pro_bots() {
     let mut enemy = character(1, 100.0, 100.0);
@@ -354,8 +349,8 @@ fn enemy_bots_regain_limbs_only_with_pro_bots() {
     assert_eq!(world.mens[1].hp_body, (80.0 + 80.0 * 20.0) / 21.0);
 }
 
-/// In multiplayer an atom with a NaN speed is zeroed after the wake-up
-/// (37057–37067).
+/// In multiplayer an atom with a NaN speed is zeroed after the
+/// wake-up.
 #[test]
 fn multiplayer_zeroes_broken_atoms() {
     let mut world = world(vec![character(0, 0.0, 100.0)]);

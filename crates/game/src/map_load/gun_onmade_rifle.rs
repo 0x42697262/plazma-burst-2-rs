@@ -6,8 +6,6 @@ use crate::integration::Gun;
 use crate::map_load::gun::GunRecord;
 
 /// The `gun_rifle` class: slot 2, projectile 1, firing sound `wea_rifle`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `gun_rifle`, game/scripts/guns.js:1629–1690
 pub(crate) fn onmade_gun_rifle(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -57,8 +55,6 @@ pub(crate) fn onmade_gun_rifle(state: &State, gun: &mut Gun, record: &mut GunRec
 }
 
 /// The `gun_rifle_b` class: slot 2, projectile 2, firing sound `wea_rifle`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `gun_rifle_b`, game/scripts/guns.js:1697–1758
 pub(crate) fn onmade_gun_rifle_b(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -108,8 +104,6 @@ pub(crate) fn onmade_gun_rifle_b(state: &State, gun: &mut Gun, record: &mut GunR
 }
 
 /// The `gun_real_rifle` class: slot 2, projectile 5, firing sound `wea_real_rifle`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `gun_real_rifle`, game/scripts/guns.js:1480–1538
 pub(crate) fn onmade_gun_real_rifle(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -156,8 +150,6 @@ pub(crate) fn onmade_gun_real_rifle(state: &State, gun: &mut Gun, record: &mut G
 }
 
 /// The `gun_oicw` class: slot 2, projectile 26, firing sound `wea_real_rifle`.
-///
-/// Original: `$ATрIeО` of `gun_oicw`, game/scripts/guns.js:565–607
 pub(crate) fn onmade_gun_oicw(gun: &mut Gun, record: &mut GunRecord) {
     gun.shots_left = 2.0;
     gun.clip.fire_tim = 0.0;
@@ -189,8 +181,6 @@ pub(crate) fn onmade_gun_oicw(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `gun_m4a1` class: slot 2, projectile 15, firing sound `wea_real_rifle`; it fills its magazine.
-///
-/// Original: `$ATрIeО` of `gun_m4a1`, game/scripts/guns.js:6706–6744
 pub(crate) fn onmade_gun_m4a1(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -222,8 +212,6 @@ pub(crate) fn onmade_gun_m4a1(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `gun_pixel_rifle` class: slot 2, projectile 27, firing sound `wea_real_rifle`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `gun_pixel_rifle`, game/scripts/guns.js:949–1007
 pub(crate) fn onmade_gun_pixel_rifle(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -270,8 +258,6 @@ pub(crate) fn onmade_gun_pixel_rifle(state: &State, gun: &mut Gun, record: &mut 
 }
 
 /// The `gun_rayrifle` class: slot 2, projectile 6, firing sound `s_gun_rayrifle`.
-///
-/// Original: `$ATрIeО` of `gun_rayrifle`, game/scripts/guns.js:1410–1473
 pub(crate) fn onmade_gun_rayrifle(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -301,8 +287,6 @@ pub(crate) fn onmade_gun_rayrifle(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `gun_minigun` class: slot 2, projectile 2, firing sound `wea_mingun2`.
-///
-/// Original: `$ATрIeО` of `gun_minigun`, game/scripts/guns.js:525–557
 pub(crate) fn onmade_gun_minigun(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -330,8 +314,6 @@ pub(crate) fn onmade_gun_minigun(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `gun_invisgun` class: slot 2, projectile 6, firing sound `s_gun_rayrifle`; it clears its drawing.
-///
-/// Original: `$ATрIeО` of `gun_invisgun`, game/scripts/guns.js:454–518
 pub(crate) fn onmade_gun_invisgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -362,8 +344,6 @@ pub(crate) fn onmade_gun_invisgun(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `gun_glock` class: slot 1, projectile 15, firing sound `wea_pistol2`; it fills its magazine.
-///
-/// Original: `$ATрIeО` of `gun_glock`, game/scripts/guns.js:844–884
 pub(crate) fn onmade_gun_glock(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 1.0;
     gun.clip.zpos = 7.0;
@@ -396,8 +376,6 @@ pub(crate) fn onmade_gun_glock(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `gun_pistol_b` class: slot 1, projectile 16, firing sound `wea_pistol`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `gun_pistol_b`, game/scripts/guns.js:712–771
 pub(crate) fn onmade_gun_pistol_b(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 1.0;
     gun.clip.zpos = 7.0;

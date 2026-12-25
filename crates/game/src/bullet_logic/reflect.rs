@@ -16,61 +16,39 @@ use core::f64::consts::PI;
 use pb2_js_number::js_atan2;
 
 /// Display frame of a grenade the reflector stops.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28638–28641
 const GRENADE_FRAME: f64 = 14.0;
 
 /// Weight of the reflector's direction in the new direction.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28650–28651
 const REFLECTOR_WEIGHT: f64 = 2.0;
 
 /// Lowest random offset of each component of the new direction.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28650–28651
 const SCATTER_OFFSET: f64 = 0.15;
 
 /// Range of the random offset of each component of the new direction.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28650–28651
 const SCATTER_RANGE: f64 = 0.3;
 
 /// Rotation of a projectile clip, in degrees, of the direction 0.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28665–28665
 const ROTATION_OFFSET: f64 = 270.0;
 
 /// Degrees in a half turn.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28665–28665
 const HALF_TURN_DEGREES: f64 = 180.0;
 
 /// Halves of the sum that gives the midpoint of the two projectiles.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28667–28668
 const MIDPOINT_DIVISOR: f64 = 2.0;
 
 /// Speed of the metal effects per unit of speed and power.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28671–28673
 const SPARK_SPEED: f64 = 0.06;
 
 /// Least `alpha` of a ghost whose reflector turned a projectile.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28678–28679
 const GHOST_LEAST_ALPHA: f64 = 0.3;
 
 /// Badge of the local player turning a projectile with a reflector.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28683–28683
 const REFLECT_BADGE: f64 = 9.0;
 
 /// A reflector turns each visible enemy bullet, or grenade showing
 /// frame 14, closer than `reflect_distance` that does not ignore the
 /// reflector's owner. `None` where the original throws, a draw is
 /// missing or an effect fails.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:28628–28686
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -123,7 +101,7 @@ pub(crate) fn reflect_projectiles(
 /// Bullet `other` takes the reflector's direction, scattered, at its own
 /// speed and the reflector's owner; sparks fly at the midpoint, which
 /// goes to `rx`, `ry`; a ghost owner shows at least at alpha 0.3; the
-/// local player earns badge 9 (frame2.js:28646–28684).
+/// local player earns badge 9.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -219,8 +197,7 @@ fn turn_back(
     Some(())
 }
 
-/// One metal effect at `rx`, `ry` with the given speed
-/// (frame2.js:28671–28673).
+/// One metal effect at `rx`, `ry` with the given speed.
 fn reflect_spark(
     state: &mut State,
     world: &mut World,

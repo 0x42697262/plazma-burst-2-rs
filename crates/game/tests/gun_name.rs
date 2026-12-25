@@ -1,6 +1,6 @@
-//! Every case of the original `switch` in `gun_model_to_gun_name`
-//! (frame2.js:8363–8558), generated from the source with the string
-//! constants resolved, and the `default` branch.
+//! Every case of the original `switch` in `gun_model_to_gun_name`,
+//! generated from the source with the string constants resolved,
+//! and the `default` branch.
 
 use pb2_game::gun_name::gun_model_to_gun_name;
 

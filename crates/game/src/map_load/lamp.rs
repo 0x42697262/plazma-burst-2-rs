@@ -12,35 +12,25 @@ use crate::projectile::put;
 use alloc::vec::Vec;
 
 /// The largest power of a lamp.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:12208–12208
 const MAX_POWER: f64 = 100.0;
 
 /// `lamps_power2` of a lamp with a flare.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:12209–12209
 const FLARE: f64 = 2.0;
 
 /// `lamps_power2` of a lamp without a flare.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:12231–12231
 const NO_FLARE: f64 = -1.0;
 
 /// The line of the lamp's first write.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12206–12206
 const LAMP_LINE: u32 = 12206;
 
-/// A `lamp` element: written at `lampstotal`, and counted when it has a
-/// flare or stands on a background, after the stop address 4004 (12203). The read
-/// `lamps_sprites[lampstotal]` (12210) has no effect: the array exists.
-/// The branch for a lamp with a flare (12213–12229) is empty.
+/// A `lamp` element: written at `lampstotal`, and counted when it has a flare or
+/// stands on a background, after the stop address 4004. The read
+/// `lamps_sprites[lampstotal]` has no effect: the array exists. The branch for a
+/// lamp with a flare is empty.
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] where `lampstotal` is not an index;
 /// as `push_synonym`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12201–12240
 pub(crate) fn add_lamp(
     state: &mut State,
     level: &mut Level,

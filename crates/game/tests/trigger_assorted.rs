@@ -1,7 +1,7 @@
-//! Cases 146 and 147 of the trigger runner (game/scripts/actions.js:
-//! 2561–2566) on a hand-built trigger started by a character out of play,
-//! with a login: the starters map (target/custom-trigger67) starts them
-//! for characters in play, whose offline login is empty.
+//! Cases 146 and 147 of the trigger runner on a hand-built trigger
+//! started by a character out of play, with a login: the starters map
+//! (target/custom-trigger67) starts them for characters in play, whose
+//! offline login is empty.
 
 use pb2_game::atom::World;
 use pb2_game::contact::{Events, Player, State};

@@ -1,8 +1,8 @@
 //! The trigger runner on hand-built triggers: the stack order of a
 //! called trigger, the calls a trigger uses, the `catch` of a throwing
 //! action, the trace of an unknown type and a few cases as the original
-//! reads them (game/scripts/actions.js). No capture records the runner;
-//! these pin the statements read from the source.
+//! reads them. No capture records the runner; these pin the statements
+//! read from the source.
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, LevelEnd, Sound, State};
 use pb2_game::main_timeline::FrameLabel;
@@ -314,7 +314,7 @@ fn level_in_play(eliminated: f64, kind: f64) -> (State, World, Level) {
     game
 }
 
-/// Case 7 (actions.js:244–384): the level is passed and gives
+/// Case 7: the level is passed and gives
 /// `ceil((kills*8+headshots)+(made/taken)*80)` money, 354 here; the next
 /// level is chosen, the level completes and the death screen starts to
 /// fade in. Without a kill the badge "Pass a mission without kills" is
@@ -361,9 +361,9 @@ fn a_level_completes() {
     assert_eq!(game.0.campaign.levels_passed.to_bits(), 3.0_f64.to_bits());
 }
 
-/// Case 47 (actions.js:1354–1384): the game is beaten: the credits come,
-/// the badges of beating it above Easy and of every level count, and the
-/// level is passed with 10000 money.
+/// Case 47: the game is beaten: the credits come, the badges of beating
+/// it above Easy and of every level count, and the level is passed with
+/// 10000 money.
 #[test]
 fn the_game_is_beaten() {
     let mut game = level_in_play(4.0, 47.0);
@@ -382,9 +382,9 @@ fn the_game_is_beaten() {
     assert!(events.0.contains(&Event::SaveGame));
 }
 
-/// Case 41 (actions.js:1293–1316): the voice line plays; on level 41 the
-/// line `t_switch2` lights the switch region nearest the local player,
-/// and without a switch region it throws into the runner's `catch`.
+/// Case 41: the voice line plays; on level 41 the line `t_switch2`
+/// lights the switch region nearest the local player, and without a
+/// switch region it throws into the runner's `catch`.
 #[test]
 fn a_voice_lights_the_nearest_switch() {
     let mut game = game_with(vec![record(&[(41.0, text("t_switch2"), number(0.0))])]);
@@ -422,9 +422,9 @@ fn a_voice_lights_the_nearest_switch() {
     );
 }
 
-/// A level with region 0 at (0, 0) and region 1 at (1000, 500), both
-/// `size` wide and high, and character 0 standing at (50, 60) with its toe
-/// atom 0 at (52, 90) and a second atom 1 owned by nobody.
+/// A level with region 0 at (0, 0) and region 1 at, both `size` wide and
+/// high, and character 0 standing at (50, 60) with its toe atom 0 at (52,
+/// 90) and a second atom 1 owned by nobody.
 fn regions_with_character(kind: f64, size: (f64, f64)) -> (State, World, Level) {
     let mut game = game_with(vec![record(&[(kind, text("0"), text("1"))])]);
     let (state, world, _) = &mut game;
@@ -486,10 +486,10 @@ fn moved_character(world: &World) -> (Pair, Pair, Pair, f64) {
     }
 }
 
-/// Case 30 (actions.js:975–1042): the character inside region A moves its
-/// toe to the center of region B, its atom with it, the view follows the
-/// local player, and the targets become numbers. With regions of the same
-/// size it keeps its place in them.
+/// Case 30: the character inside region A moves its toe to the center of
+/// region B, its atom with it, the view follows the local player, and the
+/// targets become numbers. With regions of the same size it keeps its
+/// place in them.
 #[test]
 fn characters_move_to_another_region() {
     let mut game = regions_with_character(30.0, (200.0, 100.0));
@@ -522,9 +522,9 @@ fn characters_move_to_another_region() {
     assert_eq!(moved_character(&game.1).0, (1050.0, 560.0));
 }
 
-/// Case 31 (actions.js:1043–1108): always to the center of region B, with
-/// the character's `tox`, `side` and its atoms' horizontal speed mirrored.
-/// A region B that does not exist throws into the runner's `catch`.
+/// Case 31: always to the center of region B, with the character's `tox`,
+/// `side` and its atoms' horizontal speed mirrored. A region B that does
+/// not exist throws into the runner's `catch`.
 #[test]
 fn characters_move_mirrored() {
     let mut game = regions_with_character(31.0, (100.0, 100.0));
@@ -549,12 +549,12 @@ fn characters_move_mirrored() {
     assert_eq!(moved_character(&game.1).0, (50.0, 60.0));
 }
 
-/// Case 559 (actions.js:6389–6443): the character whose index variable
-/// `v` holds moves to the middle of region `Math.floor(1.5)`, its own
-/// atoms with it (not atom 1, another owner's), the view with it as the
-/// local player; the vehicles of kinds 5 and 6 it drives lose it, one of
-/// kind 1 keeps it. In a vehicle it calls `$eeМНl`, which no script
-/// defines, and throws into the runner's `catch` after the move.
+/// Case 559: the character whose index variable `v` holds moves to the
+/// middle of region `Math.floor(1.5)`, its own atoms with it (not atom
+/// 1, another owner's), the view with it as the local player; the
+/// vehicles of kinds 5 and 6 it drives lose it, one of kind 1 keeps it.
+/// In a vehicle it calls `remove_vehicle`, which no script defines, and
+/// throws into the runner's `catch` after the move.
 #[test]
 fn a_character_moves_by_variable() {
     let mut game = regions_with_character(559.0, (100.0, 100.0));

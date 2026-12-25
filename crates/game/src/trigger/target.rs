@@ -1,7 +1,7 @@
 //! The two targets of a trigger action, `actions_target_a[position]` and
 //! `actions_target_b[position]`: what the loader left there (a number or
-//! a text from `decode_uid`, frame2.js:12732–12734) and the conversions
-//! the actions apply before they use them, which they write back.
+//! a text from `decode_uid`) and the conversions the actions apply
+//! before they use them, which they write back.
 use crate::atom::slot;
 use crate::map_load::level::{ActionTarget, Level, MapText};
 use crate::number_text::number_to_string;
@@ -50,11 +50,9 @@ impl TargetValue {
         }
     }
 
-    /// `$eАеА0(v)`: a text becomes `parseInt(v,10)`
+    /// `parse_integer(v)`: a text becomes `parseInt(v,10)`
     /// ([`parse_int_decimal`]: `0x10` reads as 0), or 0 where that is NaN;
     /// any other value is returned as it is.
-    ///
-    /// Original: `$eАеА0`, game/scripts/actions.js:25–35
     pub(crate) fn parse_integer(self) -> Self {
         match self {
             Self::Text(text) => {
@@ -206,7 +204,7 @@ pub(crate) fn write(
     .ok_or(Stop::Thrown(line))
 }
 
-/// `triggers[a].actions_target_x[position]=$eАеА0(triggers[a].actions_target_x[position])`,
+/// `triggers[a].actions_target_x[position]=parse_integer(triggers[a].actions_target_x[position])`,
 /// then the value.
 ///
 /// # Errors

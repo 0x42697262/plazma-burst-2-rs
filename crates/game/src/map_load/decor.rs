@@ -2,11 +2,10 @@
 //! `find_custom_image_object` is shared with the first pass, in
 //! [`crate::map_load::first_pass::custom_image`].
 //!
-//! A decoration clip is assembled by `AssembleDecorMovieClip`
-//! (game/scripts/spritesheets.js:548–1218): its frame change logic, the
-//! enter-frame animations it installs and the `on_move` method some
-//! frames define only move and show sprites, so they are
-//! [`MapEvent`]s here. Its frame labels are the table of
+//! A decoration clip is assembled by `AssembleDecorMovieClip`: its
+//! frame change logic, the enter-frame animations it installs and the
+//! `on_move` method some frames define only move and show sprites, so
+//! they are [`MapEvent`]s here. Its frame labels are the table of
 //! [`DECOR_LABELS`].
 #![expect(
     clippy::collapsible_if,
@@ -34,7 +33,7 @@ use alloc::vec::Vec;
     reason = "One field per property of the original clip"
 )]
 pub struct DecorRecord {
-    /// `$pHOpeH`: 0 behind the map, 1 in front of it, 2 in front of the
+    /// `depth`: 0 behind the map, 1 in front of it, 2 in front of the
     /// characters (`graphics_3d_front`).
     pub depth: f64,
     /// `custom_bitmap.x`.
@@ -56,59 +55,51 @@ pub struct DecorRecord {
     /// whatever a trigger copies into it otherwise (cases 252 and 300),
     /// which only the display reads.
     pub rotation: crate::level_variables::VariableValue,
-    /// `scaleX`, a data property of the clip (game/scripts/flash.js:687):
-    /// a number from the loader, whatever variable case 234 copies into it
-    /// otherwise (`undefined`, a text or an array), which the display and
-    /// case 300's `Math.abs` read.
+    /// `scaleX`, a data property of the clip: a number from the loader,
+    /// whatever variable case 234 copies into it otherwise (`undefined`, a
+    /// text or an array), which the display and case 300's `Math.abs`
+    /// read.
     pub scale_x: crate::level_variables::VariableValue,
-    /// `scaleY`, as [`DecorRecord::scale_x`] (flash.js:688).
+    /// `scaleY`, as [`DecorRecord::scale_x`].
     pub scale_y: crate::level_variables::VariableValue,
     /// The frame label `gotoAndStop` went to: the model, or `null` for a
     /// custom image.
     pub label: String,
     /// `txt.text` of a text decoration, decoded: `_text` behind the
-    /// accessor (flash.js:1967–1979), `None` while `undefined`.
+    /// accessor, `None` while `undefined`.
     pub text: Option<String>,
     /// The clip has a text field `txt`: the frame logic of the frames in
     /// [`TEXT_FRAMES`] makes a new one each time the clip goes to one of
-    /// them, and the property stays after the clip leaves it
-    /// (spritesheets.js:837–845, 1023–1052).
+    /// them, and the property stays after the clip leaves it.
     pub has_text_field: bool,
-    /// `txt.textColor`, the text field's `color` (flash.js:1935, 1949–1961).
+    /// `txt.textColor`, the text field's `color`.
     pub text_color: String,
-    /// `alpha`, 1 for a new clip (flash.js:695).
+    /// `alpha`, 1 for a new clip.
     pub alpha: f64,
-    /// `visible`, the clip's `_visible` behind the accessor (flash.js:622–639),
-    /// true for a new clip.
+    /// `visible`, the clip's `_visible` behind the accessor, true for a new
+    /// clip.
     pub visible: bool,
-    /// `on_move` (`$ОIрpА`) is a function, which the frame logic of
+    /// `on_move` is a function, which the frame logic of
     /// [`ON_MOVE_FRAMES`] defines; otherwise `null`, which the logic sets
-    /// before every frame change (game/scripts/spritesheets.js:839).
+    /// before every frame change.
     pub on_move: bool,
-    /// `$eсМeОс` and `$МTо0рo`, the position the `on_move` of frame 76
-    /// (`hakase`) copies (spritesheets.js:1095–1099); `None` while
-    /// `undefined`.
+    /// `moved_from_x` and `moved_from_y`, the position the `on_move`
+    /// of frame 76 (`hakase`) copies; `None` while `undefined`.
     pub moved_position: Option<(f64, f64)>,
-    /// `custom_bitmap.userData.$MHIАl`: the custom image a trigger put
-    /// on the bitmap (actions.js:1176, 1196); `None` while `userData` is
-    /// `null` (the loader leaves it so) or holds no image.
+    /// `custom_bitmap.userData.custom_image_id`: the custom image a
+    /// trigger put on the bitmap; `None` while `userData` is `null` (the
+    /// loader leaves it so) or holds no image.
     pub bitmap_image: Option<f64>,
 }
 
 /// Frames whose frame logic makes a text field `txt` (`text`, `text2`
 /// and `text3`).
-///
-/// Original: block in `AssembleDecorMovieClip`, game/scripts/spritesheets.js:1023–1052
 pub const TEXT_FRAMES: [usize; 3] = [41, 42, 43];
 
 /// The color of a new text field.
-///
-/// Original: literal in `TextField`, game/scripts/flash.js:1935–1935
 pub const TEXT_FIELD_COLOR: &str = "#ffffff";
 
 /// A clip's `alpha` when it is made.
-///
-/// Original: literal in `MovieClip`, game/scripts/flash.js:695–695
 pub const NEW_CLIP_ALPHA: f64 = 1.0;
 
 /// The frame logic of `frame`, where it is a text frame, made a new text
@@ -122,20 +113,14 @@ pub(crate) fn make_text_field(record: &mut DecorRecord, frame: Option<usize>) {
 }
 
 /// Frames whose frame logic defines `on_move`: the ray frames through
-/// `$МTеcHT`, `$pоНAAl` and `$1НеТoH`, and frame 76.
-///
-/// Original: block in `AssembleDecorMovieClip`, game/scripts/spritesheets.js:866–1101
+/// `draw_ray`, `draw_ray_still` and `draw_ray_turned`, and frame 76.
 pub const ON_MOVE_FRAMES: [usize; 13] = [5, 6, 7, 8, 9, 10, 11, 17, 33, 34, 71, 74, 76];
 
 /// The frame whose `on_move` copies the clip's position.
-///
-/// Original: literal in `AssembleDecorMovieClip`, game/scripts/spritesheets.js:1092–1092
 const COPYING_FRAME: usize = 76;
 
 /// The frame labels of a decoration clip in frame order, frame 1 first,
 /// which `label_to_frame` maps to their frames.
-///
-/// Original: block in `AssembleDecorMovieClip`, game/scripts/spritesheets.js:1131–1218
 pub const DECOR_LABELS: [&str; 88] = [
     "",
     "stone",
@@ -228,8 +213,6 @@ pub const DECOR_LABELS: [&str; 88] = [
 ];
 
 /// The models drawn behind the map when the element gives no depth.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11742–11767
 const BACK_MODELS: [&str; 26] = [
     "back_lamp_vertical",
     "back_lamp_horizontal",
@@ -260,45 +243,31 @@ const BACK_MODELS: [&str; 26] = [
 ];
 
 /// The first character of a custom image's model, `c`.
-///
-/// Original: literal in `$pOрс`, game/scripts/frame2.js:11697–11697
 pub(crate) const CUSTOM_PREFIX: char = 'c';
 
 /// The label a decoration showing a custom image goes to.
-///
-/// Original: literal in `$oАTТ`, game/scripts/frame2.js:11815–11815
 const NULL_LABEL: &str = "null";
 
 /// The prefix of a text decoration's model.
-///
-/// Original: literal in `$А1lAA`, game/scripts/frame2.js:11839–11839
 const TEXT_PREFIX: &str = "text";
 
 /// The line of the throw of a missing decoration.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11806–11806
 const MISSING_LINE: u32 = 11806;
 
 /// The line where the decoration is stored.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11823–11823
 const STORE_LINE: u32 = 11823;
 
 /// The entities of a decoration's text and the characters they stand
-/// for, in the order `$оeoce` replaces them.
-///
-/// Original: `$оeoce`, game/scripts/libs/tools.js:559–561
+/// for, in the order `unescape` replaces them.
 const TEXT_ENTITIES: [(&str, &str); 3] = [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\"")];
 
-/// A `decor` element, after the stop address 4001 (11685).
+/// A `decor` element, after the stop address 4001.
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the original throws: a custom image that
-/// does not exist (frame2.js:701), or a model that is not a frame label
-/// (11806); [`LoadError::Unrepresentable`] for a method where the
-/// original reads its source text; as `push_synonym`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11683–11848
+/// does not exist, or a model that is not a frame label;
+/// [`LoadError::Unrepresentable`] for a method where the original reads
+/// its source text; as `push_synonym`.
 pub(crate) fn add_decor(
     level: &mut Level,
     attributes: &Attributes,
@@ -396,10 +365,9 @@ pub(crate) fn frame_of(label: &str) -> Option<usize> {
         .map(|position| position + 1)
 }
 
-/// `mc.on_move()`, run by the frame logic after the frame change
-/// (spritesheets.js:859–863) and by the loader (frame2.js:11825–11826):
-/// frame 76's copies the position; the others move display sprites,
-/// which [`MapEvent::DecorMoved`] reports.
+/// `mc.on_move()`, run by the frame logic after the frame change and by
+/// the loader: frame 76's copies the position; the others move display
+/// sprites, which [`MapEvent::DecorMoved`] reports.
 pub(crate) fn move_decor(record: &mut DecorRecord, frame: Option<usize>) {
     if frame == Some(COPYING_FRAME) {
         record.moved_position = Some((record.position_horizontal, record.position_vertical));
@@ -416,12 +384,10 @@ fn concatenated(value: &MapText, line: u32) -> Result<String, LoadError> {
 }
 
 /// The custom image a model `c` and digits names, whose bitmap is made
-/// and filled once the image is loaded (11712–11719).
+/// and filled once the image is loaded.
 ///
 /// # Errors
 /// As [`find_custom_image_object`](crate::map_load::first_pass::custom_image::find_custom_image_object).
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11694–11722
 fn custom_image(
     level: &Level,
     model: &str,
@@ -443,19 +409,16 @@ fn custom_image(
 }
 
 /// `!isNaN(parseInt(text, 10))`: a decimal digit after the white space
-/// and an optional sign. The original's branch for NaN (11703–11705) is
-/// empty.
+/// and an optional sign. The original's branch for NaN is empty.
 fn has_decimal_digit(text: &str) -> bool {
     let trimmed = text.trim_start_matches(crate::script_text::is_string_space);
     let unsigned = trimmed.strip_prefix(['+', '-']).unwrap_or(trimmed);
     unsigned.starts_with(|character: char| character.is_ascii_digit())
 }
 
-/// `$pHOpeH`: the element's `f` where it has one or shows a custom
+/// `depth`: the element's `f` where it has one or shows a custom
 /// image, otherwise 0 for the models of [`BACK_MODELS`] and 1 for the
 /// rest.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11724–11768
 fn decor_depth(attributes: &Attributes, model: &str, custom_image: Option<f64>) -> f64 {
     let front = attributes.get("f");
     if custom_image.is_some() || front != MapText::Undefined {
@@ -496,15 +459,12 @@ fn scale(attributes: &Attributes, key: &str) -> f64 {
 
 /// `typeof mc.label_to_frame[label] === "number"`: the label is one of
 /// the decoration clip's frame labels.
-///
-/// Original: `$1НО1c`, game/scripts/frame2.js:10444–10457
 pub(crate) fn has_frame_label(label: &str) -> bool {
     DECOR_LABELS.contains(&label)
 }
 
-/// `$оeoce(text)`: the entities `&lt;`, `&gt;` and `&quot;` replaced.
-///
-/// Original: `$оeoce`, game/scripts/libs/tools.js:554–563
+/// `unescape(text)`: the entities `&lt;`, `&gt;` and `&quot;`
+/// replaced.
 pub(crate) fn decoded_text(text: &str) -> String {
     let mut decoded = String::from(text);
     for (entity, character) in TEXT_ENTITIES {

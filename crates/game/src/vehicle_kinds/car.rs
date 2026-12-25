@@ -1,6 +1,6 @@
-//! The car, vehicle kind 0 (frame2.js:38776–38963): two wheels driven by
-//! the driver's walk keys, a gun for vehicles on its body, and a wreck
-//! whose wheels come off when its health runs out.
+//! The car, vehicle kind 0: two wheels driven by the driver's walk keys,
+//! a gun for vehicles on its body, and a wreck whose wheels come off
+//! when its health runs out.
 use crate::atom::{ElementKey, World};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::bone::turn_bone3;
@@ -19,8 +19,6 @@ use crate::vehicle_kinds::{
 use pb2_js_number::{js_atan2, js_cos, js_sin};
 
 /// Reach of a car for guns for vehicles.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38786–38786
 const GUN_REACH: GunReach = GunReach {
     side: 100.0,
     above: 100.0,
@@ -28,68 +26,44 @@ const GUN_REACH: GunReach = GunReach {
 };
 
 /// Frame of a wrecked car's clip.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38833–38833
 const WRECK_FRAME: f64 = 3.0;
 
 /// Height below the body at which the wreck explodes.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38847–38850
 const BLAST_DROP: f64 = 30.0;
 
 /// Size, power and damage of the wreck's explosion.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38850–38850
 const BLAST: (f64, f64, f64) = (300.0, 20.0, 100.0);
 
-/// Source text of the explosion, `$ОМНоT`.
-///
-/// Original: `$ОМНоT`, game/scripts/frame2.js:38850–38850
+/// Source text of the explosion, `vehicle_source`.
 pub(crate) const VEHICLE_SOURCE: &str = "vehicle";
 
 /// Upward kicks of the body atoms and the wheels as the car is wrecked:
 /// `b_c`, `b_c2`, `b_c3`, `b_w1`, `b_w2`.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38852–38857
 const WRECK_KICKS: [f64; 5] = [10.0, 15.0, 5.0, 8.0, 6.0];
 
 /// Material of the loose wheels.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38859–38860
 const LOOSE_WHEEL_MATERIAL: f64 = 4.0;
 
 /// Radius and material of the axles a wreck keeps where its wheels were.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38862–38866
 const AXLE: (f64, f64) = (8.0, 5.0);
 
 /// Push of a wheel per walk key and tick.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38894–38903
 const WHEEL_PUSH: f64 = 3.0;
 
 /// Box around a car in which the local player gets in: to each side,
 /// above and below.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38921–38921
 const ENTRY_REACH: (f64, f64) = (200.0, 100.0);
 
 /// Driver stability while driving.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38882–38882
 pub(crate) const DRIVER_STABILITY: f64 = -0.1;
 
 /// Turn of the body clip at heading 0, in degrees, and degrees per half
 /// turn.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38962–38962
 pub(crate) const BODY_TURN: (f64, f64) = (270.0, 180.0);
 
 /// A car's tick: its heading in the global `xx` from the second wheel to
 /// the first, its gun, its wreck or its driver, then its position and its
 /// clips. `clock` is `getTimer()` for the wreck's explosion.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38776–38963
 #[expect(clippy::float_cmp, reason = "The original compares numbers loosely")]
 pub fn update_car(
     state: &mut State,
@@ -124,8 +98,6 @@ pub fn update_car(
 /// The gun follows the driver's aim and faces the side it aims at; a dead
 /// driver gets out. Without a driver it faces the car's side and points
 /// back along the heading. `mc2` is the gun, `yy` the aim.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38795–38824
 #[expect(
     clippy::float_cmp,
     clippy::if_not_else,
@@ -158,10 +130,8 @@ fn aim_gun(state: &mut State, world: &mut World, events: &mut Events, index: f64
 /// explosion, its atoms kicked up, and loose wheels made where the wheels
 /// were while the axles stay, small and square.
 ///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38831–38870
-///
 /// # Quirk
-/// The second loose wheel takes the first wheel's speed (38860).
+/// The second loose wheel takes the first wheel's speed.
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the driver loosely, both numbers"
@@ -259,8 +229,6 @@ fn wreck(
 /// the wheels on the ground or asleep; the local player's use key gets
 /// it out. Without a driver, the local player gets in with the use key
 /// when it stands near. `mc2` is the driver.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38876–38932
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -336,8 +304,6 @@ fn drive(state: &mut State, world: &mut World, events: &mut Events, index: f64) 
 
 /// A wheel on the ground or asleep is pushed along the heading by the
 /// driver's walk key and woken.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38892–38907
 fn push_wheel(
     state: &State,
     world: &mut World,
@@ -365,8 +331,6 @@ fn push_wheel(
 /// The car takes its body's position; its wheel clips follow the wheels,
 /// or the loose wheels of a wreck, and the body clip turns with the
 /// heading, the global `xx`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38935–38962
 fn place(world: &mut World, events: &mut Events, index: f64, heading: f64) -> Option<()> {
     let body = vehicle(world, index)?.b_c;
     let horizontal = number(&world.atoms.ax, body)?;

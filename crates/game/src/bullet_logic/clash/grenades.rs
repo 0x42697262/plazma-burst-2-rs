@@ -17,34 +17,23 @@ use crate::script_value::ScriptValue;
 use crate::trace::check_cross;
 
 /// Lowest `netcode` at which the server synchronizes projectiles.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28560–28597
 const SYNCED_NETCODE: f64 = 3.0;
 
 /// Half the side of the box around a grenade's atom a projectile hits.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28570–28585
 const GRENADE_HALF_SIDE: f64 = 5.0;
 
-/// Factor of the push `RELIABLE_HIT_GRENADE` sends: `$ММ.$MеМMА`.
-///
-/// Original: `$ММ.$MеМMА`, game/scripts/libs/flash.js:178–178
+/// Factor of the push `RELIABLE_HIT_GRENADE` sends:
+/// `multiplayer.network_speed_scale`.
 const NETWORK_SPEED_SCALE: f64 = 5.0;
 
 /// Speed of the metal effect of a grenade hit per unit of speed and
 /// power.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28614–28614
 const GRENADE_SPARK_SPEED: f64 = 0.04;
 
 /// Power a projectile loses on a grenade.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28617–28617
 const GRENADE_LOSS: f64 = 0.5;
 
 /// Power below which a projectile is spent after a grenade.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28619–28619
 const GRENADE_SPENT_POWER: f64 = 0.4;
 
 /// Each visible grenade, other than the projectile itself, that the
@@ -53,8 +42,6 @@ const GRENADE_SPENT_POWER: f64 = 0.4;
 /// is not a grenade, and in multiplayer only one this machine decides:
 /// a bot's, below netcode 3 or the local player's. `None` where the
 /// original throws or an effect does.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:28559–28625
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -89,9 +76,8 @@ pub(crate) fn hit_grenades(
     Some(())
 }
 
-/// `!mp_mode||!mens[master].isplayer||netcode<3||master===mp_myid`
-/// (frame2.js:28560). `None` where the original throws on a missing
-/// character.
+/// `!mp_mode||!mens[master].isplayer||netcode<3||master===mp_myid`.
+/// `None` where the original throws on a missing character.
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 fn is_decided_here(state: &State, world: &World, index: f64) -> Option<bool> {
     if !state.mp_mode {
@@ -104,8 +90,8 @@ fn is_decided_here(state: &State, world: &World, index: f64) -> Option<bool> {
     Some(state.netcode < SYNCED_NETCODE || master == state.mp_myid)
 }
 
-/// Projectile `index` against grenade `other`, whose atom goes to `i3`
-/// (frame2.js:28568–28624).
+/// Projectile `index` against grenade `other`, whose atom goes to
+/// `i3`.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn hit_grenade(
     state: &mut State,
@@ -138,7 +124,7 @@ fn hit_grenade(
 }
 
 /// `check_cross` of the step with either diagonal of the box around
-/// the atom (frame2.js:28575–28585).
+/// the atom.
 fn crosses_box(
     state: &mut State,
     step: (f64, f64, f64, f64),
@@ -174,7 +160,7 @@ fn crosses_box(
 
 /// The hit itself: the projectile ignores the grenade, pushes its atom
 /// `i3`, tells the server, wakes the atom, makes a spark and a metal
-/// effect and loses power (frame2.js:28588–28623).
+/// effect and loses power.
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 fn push_grenade(
     state: &mut State,

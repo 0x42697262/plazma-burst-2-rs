@@ -1,7 +1,6 @@
-//! Hand-built checks of the vehicle kinds' logic in the vehicle loop
-//! (frame2.js:38776–40147): the car, the walker, the capsule, the gun box,
-//! the drone and the rope. Each expected value is the original's
-//! arithmetic written out.
+//! Hand-built checks of the vehicle kinds' logic in the vehicle loop: the
+//! car, the walker, the capsule, the gun box, the drone and the rope. Each
+//! expected value is the original's arithmetic written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,
@@ -81,7 +80,7 @@ fn driver(legs: (f64, f64), body: f64, toe: f64) -> Player {
 
 /// A car without a gun takes the gun for vehicles within 100 units, then
 /// takes its body's position; its wheel clips and body follow the heading
-/// `atan2(40, 0)` (frame2.js:38778–38962).
+/// `atan2(40, 0)`.
 #[test]
 fn a_driverless_car_takes_a_gun_in_reach_and_places_its_clips() {
     let mut state = state();
@@ -147,8 +146,8 @@ fn a_driverless_car_takes_a_gun_in_reach_and_places_its_clips() {
 }
 
 /// A driver sits on the seat atom and its walk key pushes the wheel on
-/// the ground along the heading, waking it; the wheel in the air is left
-/// (frame2.js:38881–38907).
+/// the ground along the heading, waking it; the wheel in the air is
+/// left.
 #[test]
 fn a_driven_car_pushes_its_wheel_on_the_ground() {
     let mut state = state();
@@ -208,7 +207,7 @@ fn a_driven_car_pushes_its_wheel_on_the_ground() {
 
 /// A car out of health is wrecked: its frame, its sound and an explosion
 /// sound by one draw; the explosion needs the clock, which the vehicle
-/// loop does not give, so it stops there (frame2.js:38831–38850).
+/// loop does not give, so it stops there.
 #[test]
 fn a_wrecked_car_stops_at_the_explosion_without_a_clock() {
     let mut state = state();
@@ -257,8 +256,8 @@ fn a_wrecked_car_stops_at_the_explosion_without_a_clock() {
 }
 
 /// A driven walker standing still settles its stride after computing it
-/// (`x3`, `y3`), keeps its atoms awake, and sets each leg's constraints
-/// to a third of the leg (frame2.js:39123–39137, 39211–39218, 39328–39329).
+/// (`x3`, `y3`), keeps its atoms awake, and sets each leg's constraints to
+/// a third of the leg.
 #[test]
 fn a_driven_walker_at_rest_settles_its_stride() {
     let mut state = state();
@@ -321,8 +320,7 @@ fn a_driven_walker_at_rest_settles_its_stride() {
 }
 
 /// A capsule out of health bursts: its constraints break, its atoms stop
-/// and are kicked apart, and its lid flies off by three draws
-/// (frame2.js:39378–39431).
+/// and are kicked apart, and its lid flies off by three draws.
 #[test]
 fn a_capsule_bursts_by_three_draws() {
     let mut state = state();
@@ -374,7 +372,7 @@ fn a_capsule_bursts_by_three_draws() {
 
 /// A whole box still grabbing takes a loose gun near it into its first
 /// slot, hidden, and holds it between its corners; it turns with its
-/// bottom edge (frame2.js:39601–39682).
+/// bottom edge.
 #[test]
 fn a_box_grabs_a_loose_gun_and_carries_it() {
     let mut state = state();
@@ -438,7 +436,7 @@ fn a_box_grabs_a_loose_gun_and_carries_it() {
 
 /// A box out of health breaks: a debris atom per debris clip by two
 /// draws, its own atoms disposed and forgotten, and its gun let go by
-/// four draws (frame2.js:39506–39561).
+/// four draws.
 #[test]
 fn a_box_breaks_into_debris_and_lets_its_gun_go() {
     let mut state = state();
@@ -529,8 +527,7 @@ fn a_box_breaks_into_debris_and_lets_its_gun_go() {
 
 /// A human's drone hovers: the upper atoms lift and the lower sink, all
 /// slow to 0.9 of their speed, the walk key pushes the front harder than
-/// the back; its driver rides at the front atom
-/// (frame2.js:39809–39879, 39914–39919).
+/// the back; its driver rides at the front atom.
 #[test]
 fn a_human_drone_hovers_and_carries_its_driver() {
     let mut state = state();
@@ -600,10 +597,9 @@ fn a_human_drone_hovers_and_carries_its_driver() {
     );
 }
 
-/// A rested rope is grabbed by the local player whose back hand is within
-/// 40 units of its third atom, the first in reach: the atom jumps to the hand, the holder
-/// hangs there, and the atom's sleep time becomes `true`, 1
-/// (frame2.js:39949–40033).
+/// A rested rope is grabbed by the local player whose back hand is within 40 units of its
+/// third atom, the first in reach: the atom jumps to the hand, the holder hangs there,
+/// and the atom's sleep time becomes `true`, 1.
 #[test]
 fn a_rope_is_grabbed_by_the_local_player() {
     let mut state = state();

@@ -1,6 +1,6 @@
-//! Hand-built checks of `think_of_flakes` (frame2.js:5848–5981) and its
-//! callees `vertical_trace` (5728–5750) and `water_trace` (5751–5762).
-//! Each expected value is the original's arithmetic written out.
+//! Hand-built checks of `think_of_flakes` and its callees
+//! `vertical_trace` and `water_trace`. Each expected value is the
+//! original's arithmetic written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,

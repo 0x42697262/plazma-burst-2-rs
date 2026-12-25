@@ -1,9 +1,7 @@
-//! The last blocks of `LoadMap`: the snow shape (frame2.js:14256–14304),
-//! the counts a restart restores, the flakes, the game timer, the
-//! multiplayer handshake, the cheat warning, the match settings and the
-//! triggers that run at the start (14306–14454), the `catch`
-//! (14455–14551) and the end (14555–14564), with the small functions they
-//! call.
+//! The last blocks of `LoadMap`: the snow shape, the counts a restart
+//! restores, the flakes, the game timer, the multiplayer handshake, the
+//! cheat warning, the match settings and the triggers that run at the
+//! start, the `catch` and the end, with the small functions they call.
 #![expect(clippy::collapsible_if, reason = "Keep the original's nested tests")]
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, State};
@@ -23,8 +21,6 @@ use alloc::vec::Vec;
 /// The match settings whose key turns fall damage off: `no-impact`,
 /// `no-impact-damage`, `noimpact`, `noimpactdamage`, `no-fall-damage`,
 /// `nofalldamage`.
-///
-/// Original: `$cToOН`, `$1OAНс`, `$сMMpM`, `$AMАeМ`, `$МТ1pТ`, `$MleHо` in `$ееААT`, game/scripts/frame2.js:14418–14423
 const NO_IMPACT_KEYS: [&str; 6] = [
     "no-impact",
     "no-impact-damage",
@@ -36,26 +32,18 @@ const NO_IMPACT_KEYS: [&str; 6] = [
 
 /// The separators of the match settings: between entries, and between a
 /// key and its value.
-///
-/// Original: `$eерН`, `$ТМcA` in `$ееААT`, game/scripts/frame2.js:14408–14411
 const SETTING_SEPARATORS: (&str, &str) = (",", "=");
 
 /// The match setting that turns the April 2025 event on.
-///
-/// Original: `$oеHНТ` in `$ееААT`, game/scripts/frame2.js:14557–14557
 const APRIL_2025_SETTING: &str = "APRIL_2025";
 
-/// The local `$0рMOee` (Flash `POST_ERR_CODE`), the empty string where it
-/// is declared (10562) and never assigned.
-///
-/// Original: `$0рMOee` in `$ееААT`, game/scripts/frame2.js:10562–10562
+/// The local `post_error_code` (Flash `POST_ERR_CODE`), the empty string
+/// where it is declared and never assigned.
 const POST_ERROR_CODE: &str = "";
 
-/// The clock read `$IpOlАO` (Flash `traces_end`, 14256), never read again;
-/// with snow, the front edge shape `$oАpеeМ` is added to the screen (its
-/// result `$Tо1Hсе` is a local never read).
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:14253–14304
+/// The clock read `traces_end`, never read again; with snow, the front
+/// edge shape `box_edges_sprite` is added to the screen (its result
+/// `box_edges_child` is a local never read).
 pub(crate) fn add_snow_shape(
     level: &mut Level,
     date_now: &mut dyn FnMut() -> f64,
@@ -73,16 +61,14 @@ pub(crate) fn add_snow_shape(
 /// `POST_ERR_CODE` is always empty, the flakes, the game timer, the
 /// multiplayer handshake or the cheat warning, the multiplayer match's
 /// health and settings, the triggers run at the start, the collector's
-/// pause and the frame clock. The `else` that throws `LAST_ERROR` (14449)
-/// is a dead candidate.
+/// pause and the frame clock. The `else` that throws `LAST_ERROR` is a
+/// dead candidate.
 ///
 /// # Errors
 /// [`LoadError::Untranslated`] where a trigger runs at the start (the
-/// trigger runner of actions.js is not translated) or queued network
-/// messages are handled; [`LoadError::Thrown`] where the original throws;
+/// trigger runner of is not translated) or queued network messages are
+/// handled; [`LoadError::Thrown`] where the original throws;
 /// [`LoadError::Unrepresentable`] where a value cannot be held.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:14306–14454
 pub(crate) fn start_level(
     state: &mut State,
     world: &mut World,
@@ -145,13 +131,10 @@ pub(crate) fn start_level(
 /// for the first synchronization.
 ///
 /// # Errors
-/// [`LoadError::Thrown`] where `mens[mp_myid]` does not exist (14351),
-/// `update_weps` throws, or neither connection exists (14371);
+/// [`LoadError::Thrown`] where `mens[mp_myid]` does not exist,
+/// `update_weps` throws, or neither connection exists;
 /// [`LoadError::Untranslated`] where queued messages are handled by the
-/// message handler `$c0рlc` (libs/flash.js:1864), which is not
-/// translated.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:14345–14374
+/// message handler `handle_message`, which is not translated.
 fn greet_server(
     state: &mut State,
     world: &mut World,
@@ -194,14 +177,12 @@ fn greet_server(
 
 /// In multiplayer: the match's forced health on every player character
 /// unless it is `null`, and fall damage off when a match setting's key
-/// asks for it. The locals `i`, `$HАeOIH`, `$ТHрIIТ` and `$ТМ1H1е` are
-/// the loops'.
+/// asks for it. The locals `i`, `modification_entries`, `entry_index`
+/// and `entry_parts` are the loops'.
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] where the forced health is not a
 /// number, which a character's health cannot hold.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:14393–14431
 fn apply_match(state: &mut State, world: &mut World, input: &LoadInput) -> Result<(), LoadError> {
     if let Some(health) = input.force_player_health {
         if health != ScriptValue::Null {
@@ -232,8 +213,6 @@ fn apply_match(state: &mut State, world: &mut World, input: &LoadInput) -> Resul
 /// [`LoadError::Thrown`] where a trigger below `triggerstotal` does not
 /// exist, or where the runner's `catch` throws; [`LoadError::Trigger`]
 /// where the runner reaches an action it does not translate.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:14434–14438
 fn run_start_triggers(
     state: &mut State,
     world: &mut World,
@@ -273,11 +252,8 @@ fn run_start_triggers(
 }
 
 /// `StartGameTimer`: the root's frame listener `on_enter_frame` and the
-/// stage's right button listener `r_down` (`$TМpc0`) are added, so the
-/// page runs a tick at each frame from now on.
-///
-/// Original: `$НОHAM`, game/scripts/frame2.js:1028–1041
-/// Flash: `StartGameTimer`, `flash/pb2_re34_fla/MainTimeline.as:5659`
+/// stage's right button listener `r_down` are added, so the page runs a
+/// tick at each frame from now on.
 pub fn start_game_timer(state: &mut State) {
     state.main_timeline.listeners.enter_frame = true;
     state.main_timeline.listeners.right_mouse_down = true;
@@ -285,8 +261,6 @@ pub fn start_game_timer(state: &mut State) {
 
 /// `ShowNoAch`: unless a custom map is forced, two chat lines warn that
 /// cheats disable achievements.
-///
-/// Original: `$ОlcТе`, game/scripts/frame2.js:3624–3631
 fn show_no_ach(state: &State, events: &mut Vec<MapEvent>) {
     if !state.force_custom_map {
         events.push(MapEvent::Light(LightEvent::CheatWarning));
@@ -297,15 +271,11 @@ fn show_no_ach(state: &State, events: &mut Vec<MapEvent>) {
 /// game is shown, the chat sound plays on the next of the sound channels,
 /// both ears full. It writes only the sound globals (`s_channel`,
 /// `vol3d`, `last_channel`), which only sound code reads.
-///
-/// Original: `$Аоео0`, game/scripts/frame2.js:3723–3765
 fn play_sound_full(events: &mut Vec<MapEvent>) {
     events.push(MapEvent::Light(LightEvent::ChatSound));
 }
 
 /// The frame clock starts: `fps_last` and `fps_now` are now.
-///
-/// Original: `$poННAо`, game/scripts/frame2.js:14566–14569
 pub(crate) fn start_frame_clock(state: &mut State, date_now: &mut dyn FnMut() -> f64) {
     let now = date_now();
     state.fps_now = now;
@@ -315,8 +285,6 @@ pub(crate) fn start_frame_clock(state: &mut State, date_now: &mut dyn FnMut() ->
 /// The end after the `try`: the gun count a restart restores, the April
 /// 2025 event when the match settings name it, and the protected arrays
 /// closed.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:14555–14562
 pub(crate) fn end(
     state: &mut State,
     level: &mut Level,
@@ -330,12 +298,10 @@ pub(crate) fn end(
     close_protected_arrays(level, events);
 }
 
-/// `$oIeeol`: the protected arrays may no longer change, and the integrity
-/// check copies them. Its reload, taken only when a console runs it
-/// (`new Error().stack` holding `at <anonymous>:`), is a dead candidate
-/// here, as in `open_protected_arrays`.
-///
-/// Original: `$oIeeol`, game/scripts/libs/tools.js:140–155
+/// `close_protected_arrays`: the protected arrays may no longer change,
+/// and the integrity check copies them. Its reload, taken only when a
+/// console runs it (`new Error().stack` holding `at <anonymous>:`), is a
+/// dead candidate here, as in `open_protected_arrays`.
 fn close_protected_arrays(level: &mut Level, events: &mut Vec<MapEvent>) {
     if level.protected_arrays_open {
         level.protected_arrays_open = false;
@@ -350,8 +316,6 @@ fn close_protected_arrays(level: &mut Level, events: &mut Vec<MapEvent>) {
 /// browser's engine text are the page's: [`LightEvent::LoadFailed`]
 /// carries the rest, and [`compose_last_error`] makes the text as the
 /// `catch` does.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:14455–14551
 pub(crate) fn report_error(level: &Level, line: u32, events: &mut Vec<MapEvent>) {
     events.push(MapEvent::Light(LightEvent::LoadFailed {
         line,
@@ -365,34 +329,30 @@ pub(crate) fn report_error(level: &Level, line: u32, events: &mut Vec<MapEvent>)
 pub struct ErrorReport<'text> {
     /// `cur_loading`, the level's name.
     pub cur_loading: &'text str,
-    /// `error.$cM0НОА`, the code some errors of the game carry; `None`
-    /// where it is `undefined`, as on the browser's own errors.
+    /// `error.error_id`, the code some errors of the game carry;
+    /// `None` where it is `undefined`, as on the browser's own errors.
     pub code: Option<&'text str>,
     /// `error.message`.
     pub message: &'text str,
-    /// `String($Мe0ТIp)`, the stop address.
+    /// `String(stop_address)`, the stop address.
     pub stop_address: &'text str,
-    /// `root.$НМcрТр.length`.
+    /// `root.packed_text.length`.
     pub map_length: usize,
     /// `String(this.loaderInfo.parameters.l)`.
     pub viewer: &'text str,
-    /// `$pТАТMо()` (libs/errors.js:51–69): the browser's engine as JSON.
+    /// `engine_info()`: the browser's engine as JSON.
     pub engine: &'text str,
 }
 
 /// The longest line of `LAST_ERROR`, in UTF-16 units; a longer one is
 /// split, the rest becoming the next line.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:14499–14499
 const LAST_ERROR_LINE: usize = 78;
 
-/// `LAST_ERROR` (`$Т1рcН`) as the `catch` makes it: the level, the
-/// error's code and message, the stop address, the map size and viewer,
-/// the engine, then each line longer than [`LAST_ERROR_LINE`] split.
-/// `None` where a split falls inside a surrogate pair, which a Rust
-/// string cannot hold.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:14483–14520
+/// `LAST_ERROR` as the `catch` makes it: the level, the error's code
+/// and message, the stop address, the map size and viewer, the engine,
+/// then each line longer than [`LAST_ERROR_LINE`] split. `None` where a
+/// split falls inside a surrogate pair, which a Rust string cannot
+/// hold.
 #[must_use]
 pub fn compose_last_error(report: &ErrorReport<'_>) -> Option<String> {
     let message_head = match report.code {

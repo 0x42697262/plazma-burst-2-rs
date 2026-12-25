@@ -35,60 +35,59 @@ use pb2_js_number::parse_int_of_number;
 /// a gun that [`Gun`] does not hold.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct GunRecord {
-    /// The class of the clip (`new gun_pistol`…, frame2.js:8581–8847),
-    /// which can differ from the model: `gun_raygun` makes a
-    /// `gun_plasmacannon` (8637–8638).
+    /// The class of the clip (`new gun_pistol`…), which can differ
+    /// from the model: `gun_raygun` makes a `gun_plasmacannon`.
     pub class: &'static str,
-    /// `mouseEnabled` and `mouseChildren`, false after `no_mouse` (8855).
+    /// `mouseEnabled` and `mouseChildren`, false after `no_mouse`.
     pub mouse_enabled: bool,
-    /// `startx` (`$Тссес`, 9027 or 9032).
+    /// `startx` (`startx` or 9032).
     pub startx: f64,
-    /// `starty` (`$I0IНA`, 9028 or 9033).
+    /// `starty` (`starty` or 9033).
     pub starty: f64,
-    /// `size1` (Flash name, `$cMооTc`): the front atom's radius.
+    /// `size1`: the front atom's radius.
     pub size1: f64,
-    /// `size2` (Flash name, `$р0еТIТ`): the rear atom's radius.
+    /// `size2`: the rear atom's radius.
     pub size2: f64,
-    /// `cost` (Flash name, `$IТpAо`): the gun's price in the shop.
+    /// `cost`: the gun's price in the shop.
     pub cost: f64,
-    /// `costupg` (Flash name, `$MoOMрo`): the price of an upgrade.
+    /// `costupg`: the price of an upgrade.
     pub costupg: f64,
-    /// `sou` (`$оТlс0`): the class of the firing sound (game/scripts/sounds.js).
+    /// `sou`: the class of the firing sound.
     pub sou: &'static str,
-    /// The script wrote `sou = null` (`gun_sharkgun`, guns.js:1991) rather
-    /// than leaving it `undefined`; both read as no sound
+    /// The script wrote `sou = null` (`gun_sharkgun`) rather than leaving
+    /// it `undefined`; both read as no sound
     /// ([`crate::integration::Gun::has_sound`]).
     pub is_sound_null: bool,
     /// Horizontal position, `x`, of the `riflestatus` child clip that an
-    /// `onmade` script adds (`this.riflestatus=this.addChild(new
-    /// MovieClip())`, for example guns.js:2182–2183); see
-    /// [`crate::integration::GunClip::has_rifle_status`].
+    /// `onmade` script adds
+    /// (`this.riflestatus=this.addChild(new MovieClip())`, for example);
+    /// see [`crate::integration::GunClip::has_rifle_status`].
     pub rifle_status_horizontal: f64,
     /// Vertical position, `y`, of the `riflestatus` child clip (for
-    /// example guns.js:2184).
+    /// example).
     pub rifle_status_vertical: f64,
     /// The sprite sheet parts `SpriteSheets.recognized_parts[…]` the
     /// script installs on the `riflestatus` clip with
     /// `InstallFrameChangeLogic`, the first one present being used (for
-    /// example guns.js:2185); empty without the clip.
+    /// example); empty without the clip.
     pub rifle_status_parts: &'static [&'static str],
-    /// The frame `riflestatus.gotoAndStop` shows (for example
-    /// guns.js:2191); `None` where the script does not call it.
+    /// The frame `riflestatus.gotoAndStop` shows (for example);
+    /// `None` where the script does not call it.
     pub rifle_status_frame: Option<f64>,
     /// Horizontal position, `x`, of the laser `ray` child clip that an
-    /// `onmade` script adds (for example guns.js:2186–2187); see
+    /// `onmade` script adds (for example); see
     /// [`crate::integration::GunClip::has_ray`].
     pub ray_horizontal: f64,
-    /// Vertical position, `y`, of the `ray` child clip (for example
-    /// guns.js:2188).
+    /// Vertical position, `y`, of the `ray` child clip (for
+    /// example).
     pub ray_vertical: f64,
     /// The sprite sheet parts installed on the `ray` clip, the first one
     /// present being used (`recognized_parts[a]||recognized_parts[b]`,
-    /// for example guns.js:2189); empty without the clip.
+    /// for example); empty without the clip.
     pub ray_parts: &'static [&'static str],
     /// The script cleared the clip's vector drawing: `gun_invisgun`'s
-    /// `$HОeoll.visible=false;` (guns.js:512), which `$АpННAA` rewrites to
-    /// `this.graphics.clear();` (guns.js:6849).
+    /// `hidden_clip.visible=false;`, which `frame_scripts` rewrites to
+    /// `this.graphics.clear();`.
     pub is_graphics_cleared: bool,
 }
 
@@ -118,38 +117,26 @@ pub struct GunParams {
     pub start: Option<(f64, f64)>,
 }
 
-/// With low health on, a `gun_railgun2` (`$МНpМ`) of a team on an
-/// upgrade above 1 becomes a `gun_sniper` (`$IeТIс`).
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:11900–11905
+/// With low health on, a `gun_railgun2` of a team on an upgrade
+/// above 1 becomes a `gun_sniper`.
 const LOW_HEALTH_SNIPER: (&str, &str) = ("gun_railgun2", "gun_sniper");
 
-/// With low health on, a `gun_bfg` (`$eНОp`) of a team on an upgrade
-/// above 0 becomes a [`SHOTGUN_SPECIAL`].
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:11908–11908
+/// With low health on, a `gun_bfg` of a team on an upgrade above 0
+/// becomes a [`SHOTGUN_SPECIAL`].
 const BFG: &str = "gun_bfg";
 
-/// `gun_sp_sh`, `$1eAеА`.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:11912–11912
+/// `gun_sp_sh`, `shotgun_special`.
 const SHOTGUN_SPECIAL: &str = "gun_sp_sh";
 
 /// The level whose `gun_railgun2` keeps its model with low health on,
-/// `$OIATА`.
-///
-/// Original: literal in `$OIATА`, game/scripts/frame2.js:11903–11903
+/// `railgun_level`.
 const RAILGUN_LEVEL: &str = "c41a";
 
-/// The separators of the match settings `$М1оAО`: entries, then key
-/// and value.
-///
-/// Original: literals in `$eерН` and `$ТМcA`, game/scripts/frame2.js:11859–11862
+/// The separators of the match settings `setting_separators`:
+/// entries, then key and value.
 const SETTING_SEPARATORS: (&str, &str) = (",", "=");
 
-/// The models a match setting cannot give a gun (11869–11882).
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11867–11886
+/// The models a match setting cannot give a gun.
 const KEPT_MODELS: [&str; 14] = [
     "gun_invisgun",
     "gun_sharkgun",
@@ -168,8 +155,6 @@ const KEPT_MODELS: [&str; 14] = [
 ];
 
 /// Material of a gun's atoms.
-///
-/// Original: literal in `$еАеО1`, game/scripts/frame2.js:9125–9125
 const GUN_ATOM_MATERIAL: f64 = 2.0;
 
 /// A `gun` element: its model, team and upgrade; in a server's match the
@@ -177,12 +162,10 @@ const GUN_ATOM_MATERIAL: f64 = 2.0;
 /// player on a campaign map, two model swaps; then `make_gun_by_class`,
 /// whose result is the global `mc`.
 ///
-/// The stop address is 4002 (11851), then gets the model (11892).
+/// The stop address is 4002, then gets the model.
 ///
 /// # Errors
 /// As `push_synonym` and [`make_gun_by_class`].
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11849–11942
 pub(crate) fn add_gun(
     state: &mut State,
     world: &mut World,
@@ -245,8 +228,6 @@ pub(crate) fn add_gun(
 
 /// The match settings' `key=value` entries whose key is the model: the
 /// last one whose value is not a kept model gives the model.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11857–11890
 fn replace_model(model: &mut MapText, settings: &str) {
     let (entries, pair) = SETTING_SEPARATORS;
     for entry in settings.split(entries) {
@@ -263,13 +244,14 @@ fn replace_model(model: &mut MapText, settings: &str) {
 
 /// Make a gun of the class `model` names with the properties of
 /// `params`, as `guns[gunstotal]`, and count it; `None` (the original's
-/// `null`) when no class test matches. This is the form with `$THcАОp`
-/// false, which the loader calls; [`rebuild_gun_by_class`] is the other.
+/// `null`) when no class test matches. This is the form with
+/// `class_only` false, which the loader calls; [`rebuild_gun_by_class`]
+/// is the other.
 ///
 /// The clip is stored at `guns[gunstotal]` once the class tests have
 /// made it and the model is known to be text, where 9121 stores it: the
-/// common part (8852–9086) and the `picken_by` setter read it through
-/// that element, and nothing between reads that element otherwise.
+/// common part and the `picken_by` setter read it through that element,
+/// and nothing between reads that element otherwise.
 ///
 /// # Incomplete
 /// A class whose clip and `onmade` script are not translated stops with
@@ -279,10 +261,6 @@ fn replace_model(model: &mut MapText, settings: &str) {
 /// # Errors
 /// [`LoadError::Untranslated`] as above; [`LoadError::Unrepresentable`]
 /// where an atom, a constraint or a slot cannot be made.
-///
-/// Original: `$еАеО1`, game/scripts/frame2.js:8574–9087
-/// Original: `$еАеО1`, game/scripts/frame2.js:9115–9134
-/// Flash: `MakeGunByClass`, `flash/pb2_re34_fla/MainTimeline.as:10313`
 pub(crate) fn make_gun_by_class(
     state: &mut State,
     world: &mut World,
@@ -313,23 +291,22 @@ pub(crate) fn make_gun_by_class(
 }
 
 /// `make_gun_by_class(model, guns[gun], true)`, which only trigger
-/// actions call (game/scripts/actions.js:3804, 3866): a clip of the class
-/// `model` names takes the place of the gun `guns[gun]`, with its
-/// properties, its index, its holder, its atoms and its constraint;
-/// [`Rebuilt::Nothing`] (the original's `null`) when no class test
-/// matches, which a `model` that is not a string (`None`) never does
-/// (`===`, 8580–8849), and the gun is left as it was. Where `guns[gun]`
-/// is the plain object a thrown grenade leaves, the clip goes to
-/// `guns.undefined` instead (`rebuild_plain_object`); the clip was made
-/// for no element ([`ClipRef::UnlistedGun`]).
+/// actions call: a clip of the class `model` names takes the place of the
+/// gun `guns[gun]`, with its properties, its index, its holder, its atoms
+/// and its constraint; [`Rebuilt::Nothing`] (the original's `null`) when
+/// no class test matches, which a `model` that is not a string (`None`)
+/// never does (`===`, 8580–8849), and the gun is left as it was. Where
+/// `guns[gun]` is the plain object a thrown grenade leaves, the clip goes
+/// to `guns.undefined` instead (`rebuild_plain_object`); the clip was
+/// made for no element ([`ClipRef::UnlistedGun`]).
 ///
 /// The common part reads `params`' properties from the gun as
 /// JavaScript does: every gun the constructor made holds `onshot`, the
 /// four multipliers and `startx`/`starty`, so none reads `undefined`.
 /// The new clip is stored at `guns[gun]` once it is made, where 9103
 /// stores it; the old gun is kept aside meanwhile and read from there,
-/// and put back at its element for its own `picken_by` setter (9091),
-/// which may read the guns of its holder.
+/// and put back at its element for its own `picken_by` setter, which
+/// may read the guns of its holder.
 ///
 /// # Errors
 /// - [`LoadError::Thrown`] at 8993 where `guns[gun]` does not exist (an
@@ -343,9 +320,6 @@ pub(crate) fn make_gun_by_class(
 ///   written;
 /// - [`LoadError::Untranslated`] at 9039 for a class whose `onmade`
 ///   script or frame 2 script is not translated.
-///
-/// Original: `$еАеО1`, game/scripts/frame2.js:8574–9114
-/// Original: `$еАеО1`, game/scripts/frame2.js:9132–9134
 pub fn rebuild_gun_by_class(
     state: &mut State,
     world: &mut World,
@@ -416,13 +390,12 @@ pub enum Rebuilt {
 }
 
 /// `make_gun_by_class(model, guns[gun], true)` where `guns[gun]` is the
-/// plain object a thrown grenade leaves (frame2.js:41400–41401), whose
-/// only properties are `io` and those triggers added
-/// ([`PlainObject`]): every other property `params` names reads
-/// `undefined`.
+/// plain object a thrown grenade leaves, whose only properties are `io`
+/// and those triggers added ([`PlainObject`]): every other property
+/// `params` names reads `undefined`.
 ///
-/// The common part gives the new clip `onshot` and `onreload` -1, the
-/// four multipliers 1, its model, `x`, `y`, the atom place, `startx` and
+/// The common part gives the new clip `onshot` and `onreload` -1, the four
+/// multipliers 1, its model, `x`, `y`, the atom place, `startx` and
 /// `starty` and `command` `undefined`, the object's `upg` (`undefined`
 /// where it has none), the class's `onmade` script
 /// ([`crate::map_load::gun_onmade::onmade_unlisted`]), the low health
@@ -436,8 +409,7 @@ pub enum Rebuilt {
 /// clip at `guns[undefined]`, replacing an earlier one there, which stays
 /// on the display; and gives it `ch_ch1`, `x`, `y`, `rotation`, `scaleX`
 /// and `scaleY` `undefined`. `game.removeChild(params)` finds no such
-/// child and runs `debugger`, a statement that does nothing
-/// (game/scripts/flash.js:1105–1112).
+/// child and runs `debugger`, a statement that does nothing.
 ///
 /// [`Gun`] holds each of these `undefined` numbers as `Number(undefined)`
 /// ([`crate::script_value::UNDEFINED_NUMBER`]), the clip's `upg` too
@@ -451,8 +423,6 @@ pub enum Rebuilt {
 ///
 /// # Errors
 /// As [`crate::map_load::gun_onmade::onmade_unlisted`].
-///
-/// Original: `$еАеО1`, game/scripts/frame2.js:8852–9114
 fn rebuild_plain_object(
     state: &State,
     world: &mut World,
@@ -527,23 +497,17 @@ fn rebuild_plain_object(
     Ok(())
 }
 
-/// `$ММ.$pTcHМ`, the `picken_by` of a gun nobody holds: the rebuilt gun
-/// gets it before the new clip takes its holder (frame2.js:9091), and a
-/// new gun gets it at 9119.
-///
-/// Original: `$ММ.$pTcHМ`, game/scripts/libs/flash.js:251–251
+/// `multiplayer.nobody`, the `picken_by` of a gun nobody holds: the
+/// rebuilt gun gets it before the new clip takes its holder, and a new
+/// gun gets it at 9119.
 const NOBODY_PICKS: f64 = -1.0;
 
 /// Kind of the constraint between a gun's atoms.
-///
-/// Original: literal in `$еАеО1`, game/scripts/frame2.js:9100–9100
 const GUN_LINK_KIND: f64 = 0.0;
 
 /// The properties of `params` the common part reads, read from the gun
 /// a trigger rebuilds and its record: each is set on every gun the
 /// constructor made, so none is `undefined`.
-///
-/// Original: `$еАеО1`, game/scripts/frame2.js:8993–9036
 fn params_of(gun: &Gun, record: &GunRecord) -> GunParams {
     GunParams {
         position_horizontal: gun.position_horizontal,
@@ -561,8 +525,6 @@ fn params_of(gun: &Gun, record: &GunRecord) -> GunParams {
 
 /// The class tests: each test whose model names match makes a clip of
 /// its class and adds to its counter; `None` when none matches.
-///
-/// Original: `$еАеО1`, game/scripts/frame2.js:8578–8849
 fn make_class_clip(
     level: &mut Level,
     model: &str,
@@ -589,19 +551,16 @@ fn make_class_clip(
 /// properties from `params`, the class's `onmade` script, the low health
 /// shotgun power, and the fields it is ready with.
 ///
-/// The clip is a `MovieClip` (game/scripts/flash.js:654–712). The setter
-/// of `picken_by` (8863–8982) is [`set_picken_by`]; its closure variables
-/// are [`Gun::picken_by`] and the owner fields of
-/// [`crate::integration::GunClip`]. The methods `place_from_atoms`
-/// (9062–9075) and `finish_reload` (9077–9085) are
+/// The clip is a `MovieClip`. The setter of `picken_by` is
+/// [`set_picken_by`]; its closure variables are [`Gun::picken_by`] and
+/// the owner fields of [`crate::integration::GunClip`]. The methods
+/// `place_from_atoms` and `finish_reload` are
 /// [`crate::gun_pickup::place_from_atoms`] and
-/// [`crate::gun_pickup::finish_reload`]; the two points they reuse
-/// (9060–9061) are scratch values.
+/// [`crate::gun_pickup::finish_reload`]; the two points they reuse are
+/// scratch values.
 ///
 /// # Errors
 /// As [`onmade`].
-///
-/// Original: `$еАеО1`, game/scripts/frame2.js:8852–9086
 fn set_up_clip(
     state: &mut State,
     world: &mut World,
@@ -671,8 +630,6 @@ fn set_up_clip(
 /// # Errors
 /// [`LoadError::Unrepresentable`] where a setter, an atom radius or the
 /// constraint names no array element.
-///
-/// Original: `$еАеО1`, game/scripts/frame2.js:9087–9114
 fn take_place(
     state: &mut State,
     world: &mut World,
@@ -733,8 +690,6 @@ fn take_place(
 }
 
 /// With low health on, a shotgun's power drops by its upgrade.
-///
-/// Original: `$еАеО1`, game/scripts/frame2.js:9045–9051
 #[expect(clippy::float_cmp, reason = "The original compares loosely")]
 fn lower_shotgun_power(gun: &mut Gun) {
     if gun.stat_class == 2.0 {
@@ -748,14 +703,11 @@ fn lower_shotgun_power(gun: &mut Gun) {
 }
 
 /// `new class` added to `game`: the clip of `class` and its record, at
-/// its first frame, shown, opaque, unscaled and unturned at 0, 0
-/// (game/scripts/flash.js:654–712), then the event that shows it as the
-/// gun `guns[at]` it becomes.
+/// its first frame, shown, opaque, unscaled and unturned at 0, 0, then
+/// the event that shows it as the gun `guns[at]` it becomes.
 ///
 /// # Errors
 /// As [`class_frames`].
-///
-/// Original: `$еАеО1`, game/scripts/frame2.js:8581–8581
 fn make_clip(
     class: &'static str,
     reference: ClipRef,
@@ -782,16 +734,12 @@ fn make_clip(
 }
 
 /// Shots a `gun_vehgun` clip starts with.
-///
-/// Original: frame 1 of `gun_vehgun`, game/scripts/guns.js:2409–2409
 const VEHGUN_FIRST_SHOTS: f64 = 3.0;
 
 /// The statements of a class's first frame script besides its function
 /// declarations, which installing the clip's frame logic runs once
-/// (`onFrameChanged`, game/scripts/flash.js:930–944): only `gun_vehgun`
-/// has one (`tools/oracle/gun-scripts.test.ts` lists the frame scripts).
-///
-/// Original: frame 1 of `gun_vehgun`, game/scripts/guns.js:2409–2409
+/// (`onFrameChanged`): only `gun_vehgun` has one
+/// (`tools/oracle/gun-scripts.test.ts` lists the frame scripts).
 fn run_first_frame(class: &str, gun: &mut Gun) {
     if class == "gun_vehgun" {
         gun.shots_left = VEHGUN_FIRST_SHOTS;
@@ -800,8 +748,6 @@ fn run_first_frame(class: &str, gun: &mut Gun) {
 
 /// `idd`, the two atoms at the gun's offsets with the class's sizes, and
 /// the constraint between them.
-///
-/// Original: `$еАеО1`, game/scripts/frame2.js:9121–9127
 fn place_atoms(
     state: &mut State,
     world: &mut World,

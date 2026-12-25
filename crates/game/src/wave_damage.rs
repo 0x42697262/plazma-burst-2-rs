@@ -1,7 +1,6 @@
 //! An explosion's wave on one atom of a character:
-//! `apply_wave_damage_to_player_atom` (`$МсTОlT`, frame2.js:31080–31431)
-//! with the atom lookups it uses (31028–31079) and the multiplayer check
-//! `is_bullet_here_possible` (32184–32349).
+//! `apply_wave_damage_to_player_atom` with the atom lookups it uses and
+//! the multiplayer check `is_bullet_here_possible`.
 use crate::atom::{ElementKey, World, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::barrel::number_at;
@@ -14,55 +13,35 @@ use crate::physics::math_abs;
 use pb2_js_number::js_sqrt;
 
 /// Least root of an atom's radius the push divides by.
-///
-/// Original: literal in `$МсTОlT`, game/scripts/frame2.js:31147–31148
 const LEAST_ROOT: f64 = 5.0;
 
 /// Stability lost per unit of power: `0.1/4`.
-///
-/// Original: literals in `$МсTОlT`, game/scripts/frame2.js:31152–31152
 const STABILITY_LOSS: (f64, f64) = (0.1, 4.0);
 
 /// Push of the atom, and of the blood flow, per unit of strength.
-///
-/// Original: literals in `$МсTОlT`, game/scripts/frame2.js:31159, 31233
 const ATOM_PUSH: f64 = 7.0;
 
 /// A draw times this below the damage makes the hit bleed.
-///
-/// Original: literal in `$МсTОlT`, game/scripts/frame2.js:31227–31227
 const BLEED_CHANCE: f64 = 50.0;
 
 /// Milliseconds after a hit by another during which a hit by oneself
 /// does not take the credit.
-///
-/// Original: literal in `$МсTОlT`, game/scripts/frame2.js:31240–31240
 const CREDIT_TIME: f64 = 7000.0;
 
 /// Share of the damage one's own explosion does, in multiplayer and in
 /// single player.
-///
-/// Original: literals in `$МсTОlT`, game/scripts/frame2.js:31258, 31263
 const OWN_SHARE: (f64, f64) = (0.5, 0.3);
 
 /// The white flash's extra opacity when the victim died.
-///
-/// Original: literal in `$МсTОlT`, game/scripts/frame2.js:31359–31359
 const KILL_MARKER_ALPHA: f64 = 0.5;
 
 /// Damage is health over this divisor, and at least the least loss.
-///
-/// Original: literals in `$МсTОlT`, game/scripts/frame2.js:31270–31270
 const HEALTH_LOSS: (f64, f64) = (6.0, 0.1);
 
 /// Effect kind and drop count of the blood flow.
-///
-/// Original: literals in `$МсTОlT`, game/scripts/frame2.js:31315–31315
 const FLOW: (f64, f64) = (0.0, 2.0);
 
 /// Atom materials of a character.
-///
-/// Original: literals in `$МсTОlT`, game/scripts/frame2.js:31221–31221
 const ATOM_MATERIALS: [f64; 2] = [1.0, 0.0];
 
 /// The wave of an explosion on one atom of a character.
@@ -70,18 +49,18 @@ const ATOM_MATERIALS: [f64; 2] = [1.0, 0.0];
 pub struct ExplosionHit {
     /// Player who made the explosion, or -1.
     pub by: f64,
-    /// Slot in `mens` of the character, the parameter `$olНо0`.
+    /// Slot in `mens` of the character, the parameter `character`.
     pub character: usize,
     /// The atom's number on the character, from
     /// [`global_atom_id_toplayer_local_atom_id`].
     pub local: f64,
     /// The atom's offset from the explosion.
     pub offset: (f64, f64),
-    /// Strength of the wave at the atom, the parameter `$HОpcl`.
+    /// Strength of the wave at the atom, the parameter `strength`.
     pub strength: f64,
     /// Damage of the explosion.
     pub damage: f64,
-    /// The explosion hurts its own team, the parameter `$оT1Te`.
+    /// The explosion hurts its own team, the parameter `hurt_full`.
     pub hurt_full: bool,
     /// Size of the explosion.
     pub size: f64,
@@ -91,16 +70,13 @@ pub struct ExplosionHit {
     pub origin: (f64, f64),
     /// What made the explosion, kept as `lastshotbygun`.
     pub source: crate::last_shot_by_gun::LastShotByGun,
-    /// When the hit was first tried, the parameter `$рссHТM`: -1 for a
-    /// first try, which takes `getTimer()` (frame2.js:31114–31115).
+    /// When the hit was first tried, the parameter `time`: -1 for a
+    /// first try, which takes `getTimer()`.
     pub time: f64,
 }
 
 /// The number of an atom on character `character`: 0 toe, 1 and 2 legs,
 /// 3 and 4 arms, 5 body, 6 and 7 head, 8 and 9 broken parts, else -1.
-///
-/// Original: `$сMIeАН`, game/scripts/frame2.js:31028–31052
-/// Flash: `GlobalAtomIDToPlayerLocalAtomID`, `flash/pb2_re34_fla/MainTimeline.as:28274`
 #[must_use]
 pub fn global_atom_id_toplayer_local_atom_id(
     world: &World,
@@ -118,10 +94,7 @@ pub fn global_atom_id_toplayer_local_atom_id(
 }
 
 /// The atom with number `local` on character `character`, or -1: the
-/// inner `None` is the `undefined` of a removed corpse's atom
-/// (frame2.js:37805–37814).
-///
-/// Original: `$M0eIТО`, game/scripts/frame2.js:31053–31078
+/// inner `None` is the `undefined` of a removed corpse's atom.
 #[must_use]
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 pub fn player_local_atom_id_toglobal_atom_id(
@@ -155,55 +128,44 @@ fn atoms_of(character: &Player) -> [Option<f64>; 10] {
 }
 
 /// The `netcode` from which the server checks hits itself.
-///
-/// Original: literal in `$рТeерО`, game/scripts/frame2.js:32189–32189
 const SERVER_CHECKED_NETCODE: f64 = 3.0;
 
-/// `$p1ceМ`, a cause of `lastshotbygun` that no gun fires.
-///
-/// Original: `$p1ceМ`, game/scripts/frame2.js:4795–4795
+/// `no_model`, a cause of `lastshotbygun` that no gun fires.
 const NO_GUN_CAUSE: f64 = -1.0;
 
 /// A hit this far from the shooter's view needs a free line, and no more
 /// than the reach the pings allow.
-///
-/// Original: literals in `$рТeерО`, game/scripts/frame2.js:32243–32245
 const FAR_HIT: f64 = 200.0;
 
 /// The pings' reach: their sum times the first, at most the second.
-///
-/// Original: literals in `$рТeерО`, game/scripts/frame2.js:32245–32245
 const PING_REACH: (f64, f64) = (1.75, 700.0);
 
 /// A projectile of the shooter registered this near counts, and this
 /// near needs no free line.
-///
-/// Original: literals in `$рТeерО`, game/scripts/frame2.js:32287, 32290
 const NEAR_BULLET: (f64, f64) = (300.0, 50.0);
 
 /// A hit this near the shooter's body counts if its gun is ready.
-///
-/// Original: literal in `$рТeерО`, game/scripts/frame2.js:32324–32324
 const NEAR_SHOOTER: f64 = 200.0;
 
 /// The arguments of `is_bullet_here_possible`, in order.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct BulletCheck {
-    /// `$рlО0Т0`, `$орТTрe`: where the hit is.
+    /// `position`, `puls_y`: where the hit is.
     pub position: (f64, f64),
-    /// `$e1рp0о`: the shooter's slot in `mens`, -1 for none.
+    /// `owner`: the shooter's slot in `mens`, -1 for none.
     pub owner: f64,
-    /// `$l0ТIp0`: the victim's slot; the original does not read it.
+    /// `victim`: the victim's slot; the original does not read it.
     pub victim: f64,
-    /// `$pНAp1c`, `$ТTAHMo`: the position of the atom hit.
+    /// `target`, `hit_y`: the position of the atom hit.
     pub target: (f64, f64),
     /// `currentFrame=-1`: the projectile's frame, -1 for any.
     pub current_frame: f64,
-    /// `$МecHM=-1`: the power; the original does not read it.
+    /// `power=-1`: the power; the original does not read it.
     pub power: f64,
-    /// `$pOHAcM=true`: look for the shooter's recent projectiles.
+    /// `find_recent_projectiles=true`: look for the shooter's
+    /// recent projectiles.
     pub is_recent_checked: bool,
-    /// `$с0IеlH`: what hit, a gun's `thisis` or an explosion's `source`.
+    /// `source`: what hit, a gun's `thisis` or an explosion's `source`.
     pub source: LastShotByGun,
 }
 
@@ -215,13 +177,10 @@ pub struct BulletCheck {
 /// shooter or near the shooter with its gun ready. `None` where the
 /// original reads a property of a missing object.
 ///
-/// Original: `$рТeерО`, game/scripts/frame2.js:32184–32349
-/// Flash: `IsBulletHerePossible`
-///
 /// # Quirk
 /// A projectile's `thisis` is a number and a gun's `model` a text, so
-/// `model===thisis` (32225) never holds: a hit by a gun is refused at
-/// 32234 unless it is a sword's or the cause -1.
+/// `model===thisis` never holds: a hit by a gun is refused at 32234
+/// unless it is a sword's or the cause -1.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -370,16 +329,11 @@ fn subject_ping(state: &State, world: &World) -> Option<f64> {
 /// the original reads it. `None` where the original throws, a draw is
 /// missing, or it reaches code not translated.
 ///
-/// Original: `$МсTОlT`, game/scripts/frame2.js:31080–31431
-/// Flash: `ApplyWaveDamageToPlayerAtom`, `flash/pb2_re34_fla/MainTimeline.as:28364`
-///
 /// # Incomplete
-/// The hit list `$АсM10` of multiplayer, which the only caller passes as
-/// `null` (frame2.js:31169–31209, 31211–31215, 31317–31324, 31381–31394),
-/// the retry of a hit the server would refuse (31120–31144) and the
-/// multiplayer branches that read the server's state (31275) or apply a
-/// favored shooter's hit (31399–31414) are not translated: there this
-/// returns `None`.
+/// The hit list `network_report` of multiplayer, which the only caller
+/// passes as `null`, the retry of a hit the server would refuse and the
+/// multiplayer branches that read the server's state or apply a favored
+/// shooter's hit are not translated: there this returns `None`.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -512,8 +466,6 @@ pub fn apply_wave_damage_to_player_atom(
 /// The damage of a wave that hurts: credit, health, the blood flow, and
 /// the hit marker of the local player's explosion. The damage may be
 /// lessened for one's own explosion.
-///
-/// Original: block in `$МсTОlT`, game/scripts/frame2.js:31226–31366
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -601,8 +553,6 @@ fn hurt_character(
 
 /// Credit the author, lessen one's own explosion and take the health
 /// and the limb's health. Returns the damage after the lessening.
-///
-/// Original: block in `$МсTОlT`, game/scripts/frame2.js:31238–31305
 #[expect(
     clippy::float_cmp,
     reason = "Keep the original exact comparisons and nested tests"
@@ -657,8 +607,6 @@ fn take_damage(
 }
 
 /// The blood flow at the atom, colored as its character.
-///
-/// Original: block in `$МсTОlT`, game/scripts/frame2.js:31314–31315
 fn bleed(
     state: &mut State,
     world: &mut World,

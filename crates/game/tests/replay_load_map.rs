@@ -23,7 +23,7 @@ fn root() -> PathBuf {
 /// `PB2_LOAD_MAP_CHECKPOINTS=12664`; written by
 /// `tools/oracle/load-map-fixture.ts`), then the local ones, the
 /// campaign levels with vehicles (c0a, c6a, c17a, c40a), and the
-/// captures that also record the stop address `$Мe0ТIp`.
+/// captures that also record the stop address `stop_address`.
 const ROOTS: [&str; 4] = [
     "crates/game/tests/fixtures/load-map",
     "target/load-map",
@@ -74,9 +74,9 @@ fn text(value: &Value) -> ReplayResult<&str> {
         .ok_or_else(|| format!("expected text, got {value}").into())
 }
 
-/// The original reader's elements of the text the loader parsed
-/// (frame2.js:10612–10633) equal the Rust reader's, key by key in `for-in`
-/// order; the unpacked text equals `root.$НМcрТр` after `LoadMap`.
+/// The original reader's elements of the text the loader parsed equal the
+/// Rust reader's, key by key in `for-in` order; the unpacked text equals
+/// `root.packed_text` after `LoadMap`.
 #[test]
 fn replay_map_xml() -> ReplayResult<()> {
     let mut count = 0_usize;
@@ -238,7 +238,8 @@ fn holes(length: usize) -> Value {
 }
 
 /// Keys of display objects that only the screen reads; a character's
-/// part clips (`leg1` to `head` and the list `$еТMТН`) among them.
+/// part clips (`leg1` to `head` and the list `animated_parts`) among
+/// them.
 const DISPLAY_KEYS: [&str; 27] = [
     "leg1",
     "leg2",
@@ -270,7 +271,7 @@ const DISPLAY_KEYS: [&str; 27] = [
 ];
 
 /// Globals that only the screen reads, or locals of `LoadMap` the frame
-/// shows: `i` is its `var i` (frame2.js:12957).
+/// shows: `i` is its `var i`.
 const DISPLAY_GLOBALS: [&str; 21] = [
     "temp",
     "graphics_3d_front",
@@ -402,7 +403,7 @@ fn grid_cell(cell: &[usize]) -> Value {
 }
 
 /// The barrel clip's children in `addChild` order: the debris clips `g0`
-/// to `g9`, then the halves `b1` and `b2` (spritesheets.js:1822, 1833).
+/// to `g9`, then the halves `b1` and `b2`.
 fn barrel_children(barrel: &Barrel) -> Value {
     Value::Array(
         barrel
@@ -454,8 +455,7 @@ fn vehicle_parts(vehicle: &Vehicle, record: &VehicleRecord, pairs: &mut Vec<(&st
 /// The atoms, constraints and state of a vehicle's kind that are set:
 /// the others are `undefined`, NaN in the model, and absent from the
 /// sample. A rope's `b_c0` and `b_c4` to `b_c9` are named only by a
-/// computed key (`"b_c"+i`, frame2.js:15420), which the sampler does not
-/// read.
+/// computed key (`"b_c"+i`), which the sampler does not read.
 fn vehicle_kind_fields(vehicle: &Vehicle, pairs: &mut Vec<(&str, Value)>) {
     let [left_top, right_top, left_bottom, right_bottom] =
         vehicle.corners.map(|corner| corner.unwrap_or(f64::NAN));
@@ -1077,8 +1077,8 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     globals
 }
 
-/// The globals of the blocks from frame2.js:13377 to the end of the
-/// loader. `bg_cast` is written again: the light block sets it to `null`.
+/// The globals of the blocks to the end of the loader. `bg_cast` is
+/// written again: the light block sets it to `null`.
 fn lighting_globals(state: &State, level: &Level, put: &mut impl FnMut(&'static str, Value)) {
     let lighting = &level.lighting;
     put("flakes_letitsnow", json!(lighting.flakes_letitsnow));
@@ -1138,8 +1138,8 @@ fn lighting_globals(state: &State, level: &Level, put: &mut impl FnMut(&'static 
     put("APRIL_2025", json!(state.april_2025));
 }
 
-/// The entry values of the globals the blocks from frame2.js:13377 to the
-/// end of the loader read or write.
+/// The entry values of the globals the blocks to the end of the loader
+/// read or write.
 fn lighting_entry(entry: &Value, state: &mut State, level: &mut Level) -> ReplayResult<()> {
     state.hq = truthy(field(entry, "hq")?);
     state.lite_phys = truthy(field(entry, "lite_phys")?);
@@ -1319,11 +1319,10 @@ fn decor_object(record: &DecorRecord) -> Value {
     build_object(pairs)
 }
 
-/// `custom_bitmap.bitmap_data`, beside its `x` and `y` (its `visible` is
-/// an accessor the sampler does not read): a `BitmapData` object, the default one
-/// `new Bitmap()` makes (game/scripts/flash.js:2280) or the custom
-/// image's (frame2.js:11817), none of whose properties the sampler
-/// records.
+/// `custom_bitmap.bitmap_data`, beside its `x` and `y` (its `visible` is an
+/// accessor the sampler does not read): a `BitmapData` object, the default one
+/// `new Bitmap()` makes or the custom image's, none of whose properties the
+/// sampler records.
 fn decor_bitmap_data() -> Value {
     json!({})
 }
@@ -1356,8 +1355,8 @@ fn song_object(song: &CustomSong) -> Value {
 }
 
 /// Every gun with the properties `make_gun_by_class` and the `onmade`
-/// script of its class wrote that the sampler records: those named in
-/// frame2.js's loader and its callees.
+/// script of its class wrote that the sampler records: those named's
+/// loader and its callees.
 fn guns(world: &World, level: &Level) -> Value {
     let function = json!(["function"]);
     let mut sounds: BTreeMap<&str, usize> = BTreeMap::new();
@@ -1431,8 +1430,8 @@ fn guns(world: &World, level: &Level) -> Value {
 }
 
 /// The keys of a gun clip that the `onmade` script of every class writes
-/// (game/scripts/guns.js, read by `tools/oracle/gun-scripts.ts`); a
-/// capture made before the sampler read them holds none of them.
+/// (read by `tools/oracle/gun-scripts.ts`); a capture made before the
+/// sampler read them holds none of them.
 const ONMADE_KEYS: [&str; 12] = [
     "stat_count",
     "stat_averange",
@@ -1451,9 +1450,9 @@ const ONMADE_KEYS: [&str; 12] = [
 /// The keys only some classes' `onmade` scripts write: `cost` and
 /// `costupg` (left out by vehicle guns and miniguns), `shots_left` and
 /// `fire_tim` (rocket launchers), `nadekind` (grenades), and `curbullets`
-/// (`$ocНоHA`) and `maxbullets` (`$рсоM1М`) of `gun_glock` and
-/// `gun_m4a1`. The model holds a number for each; where the original
-/// never wrote one, the model's must be the default.
+/// and `maxbullets` of `gun_glock` and `gun_m4a1`. The model holds a
+/// number for each; where the original never wrote one, the model's must
+/// be the default.
 const SOME_CLASSES_KEYS: [&str; 7] = [
     "cost",
     "costupg",
@@ -2188,8 +2187,8 @@ fn voices_object(level: &Level) -> Value {
     Value::Object(voices)
 }
 
-/// The level start before `LoadMap` (`StartGame`, frame18.js:32–1099),
-/// run on a page that only made its declarations
+/// The level start before `LoadMap` (`StartGame`), run on a page that
+/// only made its declarations
 /// ([`pb2_game::main_timeline::page::declare_page`]), gives every global
 /// `LoadMap`'s first sample records the recorded bits. The inputs are
 /// what the observer's page holds that neither decides: the multiplayer

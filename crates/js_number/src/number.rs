@@ -4,7 +4,7 @@ use crate::constants::{
 };
 
 /// Round to the nearest integer, resolving ties toward positive infinity.
-/// Port of Math.round at game/scripts/frame2.js:20291–20292.
+/// Port of Math.round.
 ///
 /// # Quirk
 /// Negative inputs round to negative zero when their
@@ -27,7 +27,7 @@ pub fn js_round(value: f64) -> f64 {
 }
 
 /// Truncate toward zero and retain the low 32 bits as a signed integer.
-/// Port of double bitwise complement at game/scripts/frame2.js:11446,11453.
+/// Port of double bitwise complement.
 ///
 /// Subunit values truncate to zero. Exponents high enough to shift all
 /// significant bits past the low word include infinities and NaNs.
@@ -54,14 +54,13 @@ pub fn to_int32(value: f64) -> i32 {
 }
 
 /// Round down for grid coordinates, including negative ones.
-/// Port of Math.floor at game/scripts/frame2.js:6914–6915.
+/// Port of Math.floor.
 #[must_use]
 pub fn js_floor(value: f64) -> f64 {
     libm::floor(value)
 }
 
-/// Round up for pressure counters.
-/// Port of Math.ceil at game/scripts/frame2.js:25721,25728.
+/// Round up for pressure counters. Port of Math.ceil.
 ///
 /// # Quirk
 /// Values in (-1, 0) round to negative zero, as in JavaScript.
@@ -71,7 +70,7 @@ pub fn js_ceil(value: f64) -> f64 {
 }
 
 /// Compute the root used when choosing a spatial grid size.
-/// Port of Math.sqrt at game/scripts/frame2.js:11453.
+/// Port of Math.sqrt.
 ///
 /// # Quirk
 /// The recorded browser returns a negative quiet NaN for negative inputs.
@@ -88,28 +87,27 @@ pub fn js_sqrt(value: f64) -> f64 {
     libm::sqrt(value)
 }
 
-/// Angle in radians used by character clip placement.
-/// Port of Math.atan2 at game/scripts/frame2.js:7923,7929,7977,8007,8021,8033,36383.
+/// Angle in radians used by character clip placement. Port of Math.atan2.
 #[must_use]
 pub fn js_atan2(vertical: f64, horizontal: f64) -> f64 {
     crate::angle::atan2(vertical, horizontal)
 }
 
-/// Port of Math.sin at game/scripts/frame2.js:36746–36751.
+/// Port of Math.sin.
 #[must_use]
 pub fn js_sin(angle: f64) -> f64 {
     crate::angle::wave(angle, false)
 }
 
-/// Port of Math.cos at game/scripts/frame2.js:36751–36752.
+/// Port of Math.cos.
 #[must_use]
 pub fn js_cos(angle: f64) -> f64 {
     crate::angle::wave(angle, true)
 }
 
 /// Raise a base to a power with the ECMAScript special cases.
-/// Port of Math.pow at game/scripts/frame2.js:24811,24862 and in
-/// `morph_with_time_scale` at 23593–23597.
+/// Port of Math.pow and in `morph_with_time_scale` at
+/// 23593–23597.
 ///
 /// # Quirk
 /// Unlike C `pow`, a NaN exponent always gives NaN, and a base of magnitude
@@ -167,7 +165,7 @@ pub fn parse_float_of_number(value: f64) -> f64 {
 }
 
 /// Apply `parseInt` to a number, which first converts it to its shortest
-/// decimal string. Port of parseInt at game/scripts/frame2.js:24477.
+/// decimal string. Port of parseInt.
 ///
 /// # Quirk
 /// Magnitudes below 1e-6 or from 1e21 print with an exponent, so only the

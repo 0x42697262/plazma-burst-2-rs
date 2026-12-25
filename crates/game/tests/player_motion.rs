@@ -1,10 +1,10 @@
-//! The step and contacts of `PlayerLogic` (frame2.js:36015–36298) with
-//! doors, barrels and vehicles, on worlds built by hand. The finished
-//! scene captures have no door or barrel and only vehicles of kind 6,
-//! which no contact touches, so these pin the globals each `Collision`
-//! call is given (`cx`, `xx`, `cy`, `yy`, `xx2`, `yy2`, `ok3`, `x4`,
-//! `y4`, the loop variables `i2`, `i3`, `i4` and `mc2`), worked out by
-//! hand from the original's statements.
+//! The step and contacts of `PlayerLogic` with doors, barrels and
+//! vehicles, on worlds built by hand. The finished scene captures have
+//! no door or barrel and only vehicles of kind 6, which no contact
+//! touches, so these pin the globals each `Collision` call is given
+//! (`cx`, `xx`, `cy`, `yy`, `xx2`, `yy2`, `ok3`, `x4`, `y4`, the loop
+//! variables `i2`, `i3`, `i4` and `mc2`), worked out by hand from the
+//! original's statements.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::indexing_slicing,
@@ -150,8 +150,8 @@ fn an_intact_barrel_is_a_box_widened_by_half_its_speed() {
 }
 
 /// A broken barrel's moving upper half: its box's bottom subtracts half
-/// the vertical speed (frame2.js:36152); the slow lower half leaves `x4`
-/// and `y4` at its own means.
+/// the vertical speed; the slow lower half leaves `x4` and `y4` at its
+/// own means.
 #[test]
 fn a_broken_barrel_upper_half_subtracts_its_speed_from_its_bottom() {
     let mut state = state();
@@ -179,8 +179,8 @@ fn a_broken_barrel_upper_half_subtracts_its_speed_from_its_bottom() {
     assert!(!state.ok3);
 }
 
-/// The moving lower half adds half the vertical speed to its bottom
-/// (frame2.js:36164); the slow upper half makes no call.
+/// The moving lower half adds half the vertical speed to its
+/// bottom; the slow upper half makes no call.
 #[test]
 fn a_broken_barrel_lower_half_adds_its_speed_to_its_bottom() {
     let mut state = state();
@@ -304,7 +304,7 @@ fn a_wheeled_vehicle_adds_the_whole_speed_of_seven_atoms() {
 }
 
 /// A rope, a dead kind 3, a vehicle out of use and kind 6 make no call;
-/// `x4` keeps the 0 of frame2.js:36049 and `i4` its earlier value.
+/// `x4` keeps the 0 of `collide` and `i4` its earlier value.
 #[test]
 fn ropes_dead_drones_and_unused_vehicles_are_not_touched() {
     let mut state = state();
@@ -397,11 +397,11 @@ fn unstable_or_driving_characters_skip_the_contacts() {
     }
 }
 
-/// A character at a NaN place throws in the box lookup of its contacts
-/// (frame2.js:36060), before any `Collision`: in `get_near_box_bsp_at`
-/// (10407) for a NaN `x`, at the `for…of` of the `undefined` cell for a
-/// NaN `y` only. No trigger case reaches it: one that moves a character
-/// moves its atoms too, and physics throws at a NaN atom first.
+/// A character at a NaN place throws in the box lookup of its contacts,
+/// before any `Collision`: in `get_near_box_bsp_at` for a NaN `x`, at
+/// the `for…of` of the `undefined` cell for a NaN `y` only. No trigger
+/// case reaches it: one that moves a character moves its atoms too, and
+/// physics throws at a NaN atom first.
 #[test]
 fn a_character_at_a_nan_place_throws_in_the_box_lookup() {
     for (horizontal, vertical, line) in [(f64::NAN, 145.0, 10407), (0.0, f64::NAN, 36060)] {

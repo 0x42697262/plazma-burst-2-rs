@@ -1,52 +1,39 @@
-//! `think_of_flakes` (frame2.js:5848–5981): the flakes of snow or rain.
-//! Each flake keeps a world position `_x`, `_y` and a depth `_z`; one that
-//! leaves the screen by more than `flakes_spreadout` comes back on the
-//! other side at a random place, tested with `vertical_trace` for
-//! whether it starts under a box, a door or water. It falls, slows, is
-//! drawn with parallax by its depth and turns; a shown flake that hits a
-//! wall or water fades out. The flakes are the display's, but their
-//! numbers are state: the random draws and the traces depend on them.
+//! `think_of_flakes`: the flakes of snow or rain. Each flake keeps a world
+//! position `_x`, `_y` and a depth `_z`; one that leaves the screen by
+//! more than `flakes_spreadout` comes back on the other side at a random
+//! place, tested with `vertical_trace` for whether it starts under a box,
+//! a door or water. It falls, slows, is drawn with parallax by its depth
+//! and turns; a shown flake that hits a wall or water fades out. The
+//! flakes are the display's, but their numbers are state: the random draws
+//! and the traces depend on them.
 use crate::atom::slot;
 use crate::contact::{State, js_max};
 use crate::script_value::read;
 use alloc::vec::Vec;
 use pb2_js_number::{js_pow, js_sin};
 
-/// `flakes_spreadout` (`$l1AlМ`) where it is declared: how far past the
-/// screen a flake may go.
-///
-/// Original: `$l1AlМ`, game/scripts/frame2.js:5724–5724
+/// `flakes_spreadout` where it is declared: how far past the screen a
+/// flake may go.
 const FLAKES_SPREADOUT: f64 = 150.0;
 
 /// A full turn in degrees, for the rotation a flake takes back.
-///
-/// Original: literal in `$cMcМT`, game/scripts/frame2.js:5892–5892
 const FULL_TURN: f64 = 360.0;
 
 /// Share of `gravity` a flake falls with.
-///
-/// Original: literal in `$cMcМT`, game/scripts/frame2.js:5940–5940
 const FALL_SHARE: f64 = 0.5;
 
 /// Share of its speed a flake keeps per tick.
-///
-/// Original: literal in `$cMcМT`, game/scripts/frame2.js:5944–5945
 const DRAG: f64 = 0.8;
 
 /// Factors of the turn: the rotation's share in the phase, the phase's
 /// scale, the inner phase's vertical share and scale, and the turn's
 /// size in degrees.
-///
-/// Original: literals in `$cMcМT`, game/scripts/frame2.js:5947–5947
 const TURN: (f64, f64, f64, f64, f64) = (0.1, 0.1, 0.1, 0.001, 3.0);
 
 /// Least fade of a flake that hit, and its fade per tick.
-///
-/// Original: literals in `$cMcМT`, game/scripts/frame2.js:5963–5963
 const FADE: (f64, f64) = (0.01, 0.05);
 
-/// One clip `flake` of `flakes`, made by `gen_flakes` (`$сАТ1О`,
-/// frame2.js:5764–5846).
+/// One clip `flake` of `flakes`, made by `gen_flakes`.
 #[derive(Debug, Clone, Default, PartialEq)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -54,26 +41,26 @@ const FADE: (f64, f64) = (0.01, 0.05);
 )]
 pub struct Flake {
     /// Added to `graphics_3d_front`, in front of the characters, rather
-    /// than behind them in `graphics_3d` (frame2.js:5776–5779).
+    /// than behind them in `graphics_3d`.
     pub front: bool,
-    /// `origin.x` of its clip (5796).
+    /// `origin.x` of its clip.
     pub origin_horizontal: f64,
-    /// `origin.y` (5797).
+    /// `origin.y`.
     pub origin_vertical: f64,
-    /// `origin.rotation` (5799).
+    /// `origin.rotation`.
     pub origin_rotation: f64,
-    /// World horizontal position, `_x` (`$oIToр`).
+    /// World horizontal position, `_x`.
     pub flake_horizontal: f64,
-    /// World vertical position, `_y` (`$НМIAТ`).
+    /// World vertical position, `_y`.
     pub flake_vertical: f64,
-    /// Depth, `_z` (`$HoТp0`): the share of the way to the screen's
-    /// center a flake is drawn at, and the share of its scale it loses.
+    /// Depth, `_z`: the share of the way to the screen's center a flake
+    /// is drawn at, and the share of its scale it loses.
     pub depth: f64,
     /// Under a wall or in water, `hit`.
     pub hit: bool,
     /// `alpha`.
     pub alpha: f64,
-    /// Opacity of a shown flake, `s_alpha` (`$eMо1p`).
+    /// Opacity of a shown flake, `s_alpha`.
     pub s_alpha: f64,
     /// `visible`.
     pub visible: bool,
@@ -93,18 +80,18 @@ pub struct Flake {
     pub scale_x: f64,
     /// `scaleY`.
     pub scale_y: f64,
-    /// Never hits, `neverhit` (`$АО0оl`).
+    /// Never hits, `neverhit`.
     pub neverhit: bool,
 }
 
 /// The flakes and the globals of their loop.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Flakes {
-    /// `flakes` (`$IAcМp`), as many as `flakes_total`.
+    /// `flakes`, as many as `flakes_total`.
     pub flakes: Vec<Flake>,
-    /// `flakes_spreadout` (`$l1AlМ`): 150 where it is declared.
+    /// `flakes_spreadout`: 150 where it is declared.
     pub flakes_spreadout: f64,
-    /// `vtr_i2` (`$pAе0e`), the loop variable of `vertical_trace`.
+    /// `vtr_i2`, the loop variable of `vertical_trace`.
     pub vtr_i2: f64,
 }
 
@@ -128,9 +115,6 @@ fn number_at(list: &[f64], key: f64) -> f64 {
 /// `vertical_trace`: no box, door or water with friction lies under the
 /// point's column, below it; the loop variable is the global `vtr_i2`.
 /// `None` where a door is missing, on which the original throws.
-///
-/// Original: `$c0е0А`, game/scripts/frame2.js:5728–5750
-/// Flash: `VerticalTrace`, `flash/pb2_re34_fla/MainTimeline.as:8690`
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn vertical_trace(
     state: &mut State,
@@ -183,9 +167,6 @@ pub fn vertical_trace(
 
 /// `water_trace`: the point lies inside a water with friction; the loop
 /// variable is the global `i2`.
-///
-/// Original: `$oМMТр`, game/scripts/frame2.js:5751–5762
-/// Flash: `WaterTrace`, `flash/pb2_re34_fla/MainTimeline.as:8743`
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn water_trace(
     state: &mut State,
@@ -220,7 +201,7 @@ fn flake(state: &mut State) -> Option<&mut Flake> {
 }
 
 /// A flake brought back: `hit` where `vertical_trace` fails, else shown
-/// at its own opacity, frame2.js:5857–5867 and its three copies.
+/// at its own opacity, `think_of_flakes` and its three copies.
 #[expect(clippy::if_not_else, reason = "Keep the original branch order")]
 fn retest(state: &mut State, water: &crate::integration::Water) -> Option<()> {
     let (horizontal, vertical) = {
@@ -242,9 +223,6 @@ fn retest(state: &mut State, water: &crate::integration::Water) -> Option<()> {
 /// `water` is the water regions `vertical_trace` and `water_trace` read.
 /// `None` where the original throws: a flake, a door or a draw is
 /// missing.
-///
-/// Original: `$cMcМT`, game/scripts/frame2.js:5848–5981
-/// Flash: `ThinkOfFlakes`, `flash/pb2_re34_fla/MainTimeline.as:8832`
 pub fn think_of_flakes(state: &mut State, water: &crate::integration::Water) -> Option<()> {
     state.loop_index = 0.0;
     while state.loop_index < state.flakes_total {
@@ -294,8 +272,7 @@ pub fn think_of_flakes(state: &mut State, water: &crate::integration::Water) -> 
     Some(())
 }
 
-/// A flake's step, parallax, scale, fall, drag and turn,
-/// frame2.js:5927–5947.
+/// A flake's step, parallax, scale, fall, drag and turn.
 fn move_flake(state: &mut State) -> Option<()> {
     let gspeed = state.gspeed;
     let gravity = state.gravity;
@@ -326,7 +303,7 @@ fn move_flake(state: &mut State) -> Option<()> {
 }
 
 /// A shown flake that hit fades and hides; one that has not tests
-/// whether it hit a wall or water, frame2.js:5955–5979.
+/// whether it hit a wall or water.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn fade_flake(state: &mut State, water: &crate::integration::Water) -> Option<()> {
     if !flake(state)?.neverhit {
@@ -349,8 +326,7 @@ fn fade_flake(state: &mut State, water: &crate::integration::Water) -> Option<()
     Some(())
 }
 
-/// A flake that hit fades while it shows and hides at no opacity,
-/// frame2.js:5962–5965.
+/// A flake that hit fades while it shows and hides at no opacity.
 fn fade_hit_flake(state: &mut State) -> Option<()> {
     let (least, per_tick) = FADE;
     let gspeed = state.gspeed;

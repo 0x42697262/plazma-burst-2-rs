@@ -1,6 +1,6 @@
-//! Hand-built checks of `effects_logic` (frame2.js:33002–33267): the
-//! frame step and release, the fire spark, the bubble and the following
-//! text. Each expected value is the original's arithmetic written out.
+//! Hand-built checks of `effects_logic`: the frame step and release,
+//! the fire spark, the bubble and the following text. Each expected
+//! value is the original's arithmetic written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,
@@ -116,11 +116,11 @@ fn a_clip_past_its_last_frame_ends_and_is_released() {
     );
 }
 
-/// Each class's frame count is its sprite sheet part's
-/// (`game/flash_export/effects.js`, read by
-/// `tools/oracle/sprite-frames.ts`): blood 90, a spark 24 and a blood
-/// sprite 36, as the whole-frame captures record them; the bloodless
-/// blood sets 10 and the plasma explosion shows the fire explosion's 28.
+/// Each class's frame count is its sprite sheet part's (the original,
+/// read by `tools/oracle/sprite-frames.ts`): blood 90, a spark 24 and a
+/// blood sprite 36, as the whole-frame captures record them; the
+/// bloodless blood sets 10 and the plasma explosion shows the fire
+/// explosion's 28.
 #[test]
 fn a_clip_has_its_parts_frame_count() {
     let frames = pb2_game::effect::assembled_total_frames;
@@ -234,10 +234,10 @@ fn a_text_for_a_missing_character_throws() {
     );
 }
 
-/// A clip whose `effect` threw before its setup (frame2.js:6600–6608) has
-/// `undefined` life and rate: its frame is `1+~~(undefined*undefined)`,
-/// 1, its life `undefined+GSPEED`, the quieted NaN of
-/// `Number(undefined)`, and it stays.
+/// A clip whose `effect` threw before its setup has `undefined` life and
+/// rate: its frame is `1+~~(undefined*undefined)`, 1, its life
+/// `undefined+GSPEED`, the quieted NaN of `Number(undefined)`, and it
+/// stays.
 #[test]
 fn a_half_made_clip_stays_on_its_first_frame() {
     let mut state = slots(EffectClip {
@@ -271,10 +271,9 @@ fn a_half_made_clip_stays_on_its_first_frame() {
 }
 
 /// A teleport effect on screen whose sound throws on a stranded channel
-/// (frame2.js:6403–6410, 3667) leaves its clip added but half made: no
-/// place, kind, life or rate, `nextef` not moved on, and the exception
-/// recorded for the caller's `catch`. The next `effect` does not keep it
-/// (`$peM1Т["undefined"]`) and releases it.
+/// leaves its clip added but half made: no place, kind, life or rate,
+/// `nextef` not moved on, and the exception recorded for the caller's
+/// `catch`. The next `effect` does not keep it and releases it.
 #[test]
 fn a_teleport_whose_sound_throws_stays_half_made() {
     let mut state = State::default();
@@ -354,10 +353,10 @@ fn grid(state: &mut State) {
     state.spatial.near_box_bsp = vec![vec![Vec::new(); 10]; 10];
 }
 
-/// A blood drop at a NaN place throws in the box lookup before it moves
-/// (frame2.js:33054): in `get_near_box_bsp_at` (10407) for a NaN `x`,
-/// whose column `near_box_bsp[NaN]` is `undefined`; at the `for…of` of
-/// the `undefined` cell for a NaN `y` only.
+/// A blood drop at a NaN place throws in the box lookup before it
+/// moves: in `get_near_box_bsp_at` for a NaN `x`, whose column
+/// `near_box_bsp[NaN]` is `undefined`; at the `for…of` of the
+/// `undefined` cell for a NaN `y` only.
 #[test]
 fn a_drop_at_a_nan_place_throws_in_the_box_lookup() {
     for (horizontal, vertical, line) in [(f64::NAN, 50.0, 10407), (100.0, f64::NAN, 33054)] {

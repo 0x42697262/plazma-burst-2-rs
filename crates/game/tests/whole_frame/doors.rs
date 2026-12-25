@@ -1,10 +1,9 @@
 //! The doors and regions of the whole frame. A door is one object of the
 //! original that this crate keeps twice: its trace numbers in
-//! [`State::doors`] and its clip's properties in [`Level::doors`]
-//! (frame2.js:11122–11183). One recorded door loads into both copies, and
-//! after the frame the two must agree on what they share. A region loads
-//! into [`World::regions`] and its loader record into [`Level::regions`]
-//! (frame2.js:11184–11264).
+//! [`State::doors`] and its clip's properties in [`Level::doors`]. One
+//! recorded door loads into both copies, and after the frame the two must
+//! agree on what they share. A region loads into [`World::regions`] and
+//! its loader record into [`Level::regions`].
 
 use crate::whole_frame::Game;
 use crate::whole_frame::objects::{dump_elements, load_elements};
@@ -27,7 +26,7 @@ struct DoorPair {
 /// copies hold reads and writes the trace copy; [`share`] copies it to
 /// the clip after loading and [`check_shared`] compares the two after the
 /// frame. The obfuscated names are the starting values `LoadMap` keeps
-/// for a reset (frame2.js:11136–11165).
+/// for a reset.
 fn door_slot<'target>(door: &'target mut DoorPair, key: &str) -> Option<Slot<'target>> {
     let DoorPair { trace, clip } = door;
     Some(match key {
@@ -141,11 +140,11 @@ fn region_slot<'target>(region: &'target mut Region, key: &str) -> Option<Slot<'
     })
 }
 
-/// `$plс1Ac`: the state the switch clip's redraw received.
+/// `switch_state`: the state the switch clip's redraw received.
 const SWITCH_STATE: &str = "$plс1Ac";
 
-/// A region's recorded switch clip `mc` (frame2.js:11210–11230), whose
-/// library symbol follows the region's `use_on` at the load: 1, 9 or 10.
+/// A region's recorded switch clip `mc`, whose library symbol follows
+/// the region's `use_on` at the load: 1, 9 or 10.
 fn load_switch(region: &Value) -> ReplayResult<Option<SwitchClip>> {
     let Some(clip) = region
         .get("mc")
@@ -254,10 +253,8 @@ const FIRST_STATE_FRAME: f64 = 1.0;
 /// Frame a button shows in any other state.
 const OTHER_STATE_FRAME: f64 = 31.0;
 
-/// `$OcОAp(region, state)`: the clip's fraction starts over, it keeps the
-/// state, and goes to frame 1 in state 1, else to frame 31.
-///
-/// Original: `$OcОAp`, game/scripts/frame2.js:37847–37858
+/// `restart_button(region, state)`: the clip's fraction starts over, it
+/// keeps the state, and goes to frame 1 in state 1, else to frame 31.
 #[expect(clippy::float_cmp, reason = "The original compares with `===`")]
 fn restart_button(clip: &mut Map<String, Value>, switch_state: f64) -> ReplayResult<()> {
     clip.insert("float_frame".to_owned(), hex(0.0));
@@ -286,8 +283,6 @@ const RELEASED_FRAMES: f64 = 40.0;
 /// past one, the clip goes to its next frame, which wraps after 30 for a
 /// pressed button and stops after 40 for a released one, where the clip's
 /// last occlusion test showed it.
-///
-/// Original: `$оll0рА`, game/scripts/frame2.js:28281–28302
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn animate_button(clip: &mut Map<String, Value>, speed: f64) -> ReplayResult<()> {
     let mut fraction = number(clip.get("float_frame").ok_or("float_frame")?)?;
@@ -318,9 +313,9 @@ fn animate_button(clip: &mut Map<String, Value>, speed: f64) -> ReplayResult<()>
 }
 
 /// The cached occlusion radius of a clip whose frame changed, which
-/// `SpriteSheets.$сOАMe` (spritesheets.js:435–455, from the frame change
-/// logic at 431) sets back to `undefined` where it is set; the clip's
-/// parents and children are not in the samples.
+/// `SpriteSheets.forget_occlusion` (the frame change logic at 431) sets
+/// back to `undefined` where it is set; the clip's parents and children
+/// are not in the samples.
 pub(crate) fn forget_occlusion_radius(clip: &mut Map<String, Value>) {
     let Some(cache) = clip.get_mut("userData").and_then(Value::as_object_mut) else {
         return;

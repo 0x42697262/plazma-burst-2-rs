@@ -1,8 +1,8 @@
-//! Hand-built checks of `replace_with_variables` and `set_hint`
-//! (frame2.js:43641–43687): no captured scene sets a level variable, as
-//! the trigger actions that do are not translated. Each expected text is
-//! the original's `split(key).join(value)` written out, and agrees with
-//! frame2.js:43646–43687 run in Node on the same variables.
+//! Hand-built checks of `replace_with_variables` and `set_hint`: no
+//! captured scene sets a level variable, as the trigger actions that do
+//! are not translated. Each expected text is the original's
+//! `split(key).join(value)` written out, and agrees with
+//! `replace_with_variables` run in Node on the same variables.
 #![cfg(feature = "physics")]
 
 use pb2_game::contact::State;
@@ -54,8 +54,8 @@ fn array_indices_are_visited_first() {
 }
 
 /// An empty name splits between every character, twice: a found name is
-/// listed twice (frame2.js:43656 and 43671), as the original returns
-/// for `$рITАM({"":"-"}, "abc")` run in Node.
+/// listed twice, as the original returns for
+/// `replace_with_variables({"":"-"}, "abc")` run in Node.
 #[test]
 fn an_empty_name_joins_between_characters_twice() {
     let variables = variables([variable("", VariableValue::Text("-".to_owned()))]);

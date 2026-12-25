@@ -8,63 +8,46 @@ use crate::contact::State;
 use crate::physics::get_lite_phys;
 
 /// Milliseconds in a second.
-///
-/// Original: literal in `$HI1OH`, game/scripts/frame2.js:5549–5551
 const MILLISECONDS: f64 = 1000.0;
 
 /// The frame rate `WSPEED` counts ticks of.
-///
-/// Original: literal in `$HI1OH`, game/scripts/frame2.js:5551–5551
 const WSPEED_RATE: f64 = 30.0;
 
 /// Weight of the old speed against the new one, and their sum.
-///
-/// Original: literals in `$HI1OH`, game/scripts/frame2.js:5549–5551
 const SMOOTHING: (f64, f64) = (3.0, 4.0);
 
 /// `gspeed` and `gspeed2` factors of the time shift with
 /// `CAMPAIGN_ABILITY` 1, and otherwise.
-///
-/// Original: literals in `$HI1OH`, game/scripts/frame2.js:5572–5579
 const TIMESHIFT_FACTORS: ((f64, f64), (f64, f64)) = ((0.25, 0.5), (0.5, 1.0));
 
 /// The `CAMPAIGN_ABILITY` whose time shift is the stronger one.
-///
-/// Original: literal in `$HI1OH`, game/scripts/frame2.js:5569–5569
 const STRONG_TIMESHIFT: f64 = 1.0;
 
 /// Caps of `gspeed` and `gspeed2` in multiplayer or with an unlimited
 /// frame rate, and otherwise.
-///
-/// Original: literals in `$HI1OH`, game/scripts/frame2.js:5589–5618
 const SPEED_CAPS: ((f64, f64), (f64, f64)) = ((4.0, 2.0), (2.0, 2.0));
 
 /// Least `gspeed` and `gspeed2`.
-///
-/// Original: literal in `$HI1OH`, game/scripts/frame2.js:5622–5626
 const LEAST_SPEED: f64 = 0.01;
 
 /// Factor of `gspeed2` while a multiplayer match lags.
-///
-/// Original: literal in `$HI1OH`, game/scripts/frame2.js:5631–5631
 const LAG_FACTOR: f64 = 0.0001;
 
 /// The globals of `get_fps` besides the time stamps and the speeds.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct FrameRate {
-    /// Milliseconds between the last two frames, `fps_delta` (`$HсOМe`):
-    /// 0 where it is declared (frame2.js:4157).
+    /// Milliseconds between the last two frames, `fps_delta`: 0 where it
+    /// is declared.
     pub fps_delta: f64,
-    /// The match's frame rate, `mp_fps` (`$MАTOc`): 30 where it is
-    /// declared (frame2.js:2452), set by triggers and the match.
+    /// The match's frame rate, `mp_fps`: 30 where it is declared,
+    /// set by triggers and the match.
     pub mp_fps: f64,
-    /// `sp_unlimit_framerate` (`$c0pAе`): `false` where it is declared
-    /// (frame2.js:1133).
+    /// `sp_unlimit_framerate`: `false` where it is declared.
     pub sp_unlimit_framerate: bool,
-    /// `CAMPAIGN_ABILITY`: 1 where it is declared (frame2.js:1141).
+    /// `CAMPAIGN_ABILITY`: 1 where it is declared.
     pub campaign_ability: f64,
-    /// The multiplayer match lags, `INLAG` (`$HАHcр`): `false` where it
-    /// is declared (frame2.js:2381), set by the lag display (38362–38383).
+    /// The multiplayer match lags, `INLAG`: `false` where it is declared,
+    /// set by the lag display.
     pub inlag: bool,
 }
 
@@ -82,9 +65,6 @@ impl Default for FrameRate {
 
 /// Take the time stamp `getTimer()` from `clock` and update the tick
 /// speeds. `None` where a speed is NaN and the original throws.
-///
-/// Original: `$HI1OH`, game/scripts/frame2.js:5535–5637
-/// Flash: `GetFPS`
 #[expect(
     clippy::if_same_then_else,
     reason = "Keep both equal branches of the original's lite physics test"

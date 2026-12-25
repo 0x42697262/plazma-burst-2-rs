@@ -22,19 +22,13 @@ use alloc::vec;
 use alloc::vec::Vec;
 use pb2_js_number::parse_int_of_number;
 
-/// `lastshotbygun` of a character nothing has hurt, the global `$oеAIН`.
-///
-/// Original: literal in `$oеAIН`, game/scripts/frame2.js:4793–4793
+/// `lastshotbygun` of a character nothing has hurt, the global `no_gun`.
 const NOTHING: f64 = -16.0;
 
 /// The voice every character starts with, `voices.usurpation`.
-///
-/// Original: literal in `$МНТ01`, game/scripts/frame2.js:7552–7552
 const START_VOICE: &str = "usurpation";
 
-/// The name of a character in multiplayer, `$AеHОМ`.
-///
-/// Original: literal in `$AеHОМ`, game/scripts/frame2.js:7680–7680
+/// The name of a character in multiplayer, `multiplayer_name`.
 const MULTIPLAYER_NAME: &str = "Marine";
 
 /// The start values of the character the caller made (`character` and
@@ -43,27 +37,22 @@ const MULTIPLAYER_NAME: &str = "Marine";
 /// `most_health`; then its atoms and constraints, and the count.
 ///
 /// The closures the original stores on the character (`skin_snapshot`'s
-/// accessor and its parts `$ООMМН` and `$pАрН1`, 7369–7464; the
-/// accessors `slot0` to `slot9`, 7477–7516; `$Hpc1е`, 7577–7590;
-/// `redraw_character`, 7891–8119; `$ОНMIА`, 8121–8135; `$Нc0eМ`,
-/// 8153–8202; `$pHсоH`, 8204–8226) run when called; making them changes
-/// only the closure variables `$оlо1е` and `$оHoНO`, kept in
-/// [`CharacterRecord`]. The local objects of `redraw_character`
-/// (7881–7890) are its own.
+/// accessor and its parts `part_models` and `set_part_models`; the
+/// accessors `slot0` to `slot9`; `set_blending`; `redraw_character`;
+/// `release_holds`; `stop_voice`; `report_health`) run when called;
+/// making them changes only the closure variables `voice_stop_time` and
+/// `report_timer`, kept in [`CharacterRecord`]. The local objects of
+/// `redraw_character` are its own.
 ///
 /// # Quirk
-/// `if(1)` (7322) always stores the health as a number; the accessor in
-/// its `else` (7324–7351) and the one in `if(false)` (7630–7650) are dead
-/// candidates. `aactive[playerstotal]` (7670) writes the atom array at the
-/// character's index, as Flash does (MainTimeline.as:9851).
+/// `if(1)` always stores the health as a number; the accessor in its
+/// `else` and the one in `if(false)` are dead candidates.
+/// `aactive[playerstotal]` writes the atom array at the character's index,
+/// as Flash does.
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] where an atom, a constraint or a slot
 /// cannot be made.
-///
-/// Original: `$cНе0I`, game/scripts/frame2.js:7283–7890
-/// Original: `$cНе0I`, game/scripts/frame2.js:8120–8238
-/// Flash: `create_player`, `flash/pb2_re34_fla/MainTimeline.as:9756`
 #[expect(
     clippy::too_many_lines,
     reason = "One statement per line of the original constructor"
@@ -282,8 +271,6 @@ fn character_at<'world>(
 
 /// A bot's health and most health moved halfway to 300 in single player
 /// with `PRO_BOTS`.
-///
-/// Original: `$cНе0I`, game/scripts/frame2.js:7564–7574
 fn halve_toward_300(player: &mut Player) {
     if player.hmax > 0.0 {
         if player.hmax < 300.0 {
@@ -298,8 +285,6 @@ fn halve_toward_300(player: &mut Player) {
 /// The ten atoms and twenty-two constraints of the body, in the order the
 /// original makes them; each atom's owner is `owner_base_players` plus
 /// the character's index.
-///
-/// Original: `$cНе0I`, game/scripts/frame2.js:7785–7834
 fn make_body(
     state: &mut State,
     world: &mut World,

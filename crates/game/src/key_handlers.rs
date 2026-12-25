@@ -1,18 +1,16 @@
 //! The original's keyboard and mouse handlers, for the statements a level
 //! runs.
 //!
-//! The key-down handler `$M10eAо` (frame2.js:26125–27620), the key-up
-//! handler `k_up` (27768–27837), the mouse-down handler `$1ТoОH`
-//! (27839–28107), `m_release` (28108–28112) and `mouseMoveHandler`
-//! (3808–3811). The branch translated here is the one a level takes while
-//! the chat is closed (27182), with the key binds of triggers
-//! (26351–26358, 27788–27791) before it. Left out, because they touch only
-//! screens or run before a level: the anti-tamper calls at each
-//! handler's start and end (`$pМоcT`, `$oеeес`), the chat, the menu keys
-//! and the sounds the slow motion keys play. Each handler returns `None`
-//! where the original reaches code not translated yet: an action of a
-//! trigger the key is bound to that [`crate::trigger::exec_trigger`] does
-//! not translate, and the grenade keys of a multiplayer match.
+//! The key-down handler `key_down_handler`, the key-up handler `k_up`, the
+//! mouse-down handler `mouse_down`, `m_release` and `mouseMoveHandler`.
+//! The branch translated here is the one a level takes while the chat is
+//! closed, with the key binds of triggers before it. Left out, because
+//! they touch only screens or run before a level: the anti-tamper calls at
+//! each handler's start and end, the chat, the menu keys and the sounds
+//! the slow motion keys play. Each handler returns `None` where the
+//! original reaches code not translated yet: an action of a trigger the
+//! key is bound to that [`crate::trigger::exec_trigger`] does not
+//! translate, and the grenade keys of a multiplayer match.
 use crate::atom::{World, element, slot};
 use crate::contact::{Event, Events, LevelEnd, Player, State};
 use crate::main_timeline::events::ScreenEvent;
@@ -22,58 +20,34 @@ use crate::script_value::{ScriptValue, string_to_number};
 use alloc::string::String;
 
 /// Energy one use of slow motion costs, and the least it needs.
-///
-/// Original: literals in `$M10eAо`, game/scripts/frame2.js:27427–27430
 const TIMESHIFT_COST: f64 = 10.0;
 
 /// Opacity above which the death screen counts as shown.
-///
-/// Original: literal in `$M10eAо`, game/scripts/frame2.js:27200
 const DARKNESS_SHOWN: f64 = 0.02;
 
 /// Atoms smaller than this the kinetic arm can take.
-///
-/// Original: literal in `$M10eAо`, game/scripts/frame2.js:27511
 const KINETIC_RADIUS: f64 = 16.0;
 
 /// Reach of the kinetic arm beyond an atom's radius.
-///
-/// Original: literal in `$M10eAо`, game/scripts/frame2.js:27516
 const KINETIC_REACH: f64 = 40.0;
 
 /// An atom whose owner is active with this value is held by nothing.
-///
-/// Original: literal in `$M10eAо`, game/scripts/frame2.js:27519
 const ACTIVE_HELD: f64 = 1000.0;
 
-/// Slots `$AeАIр` remembers.
-///
-/// Original: literal in `$AeАIр`, game/scripts/frame2.js:4145–4146
+/// Slots `remember_slot` remembers.
 const REMEMBERED_SLOTS: usize = 20;
 
 /// `char` values of the first hero: 1, and 40 to 49.
-///
-/// Original: literals in `$cOToA`, game/scripts/frame2.js:19451
 const FIRST_HERO: (f64, f64, f64) = (1.0, 40.0, 49.0);
 
 /// `char` of the second hero.
-///
-/// Original: literal in `$cOToA`, game/scripts/frame2.js:19459
 const SECOND_HERO: f64 = 3.0;
 
 /// Key codes the weapon keys read besides 48 to 57: `§`, `` ` `` and an
 /// unknown key.
-///
-/// Original: literals in `$M10eAо`, game/scripts/frame2.js:27558–27560
 const NO_WEAPON_KEYS: [u32; 3] = [167, 192, 0];
 
 /// A key went down.
-///
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:26351–26358
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27189–27219
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27302–27303
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27396–27403
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27487–27488
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn key_down(
     state: &mut State,
@@ -142,8 +116,6 @@ pub fn key_down(
 }
 
 /// Space or R after a failed level asks for its restart.
-///
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27196–27211
 fn restart(state: &mut State) {
     let is_over = !matches!(
         state.level_end_force,
@@ -159,11 +131,9 @@ fn restart(state: &mut State) {
 }
 
 /// G or numpad 0 starts a frag grenade throw in single player
-/// (`$HpООАA(0)`, the kind 1 pressed). `None` in a multiplayer match,
-/// whose grenade keys read the connection's match details, not
-/// translated.
-///
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27221–27298
+/// (`start_mini_scenario(0)`, the kind 1 pressed). `None` in a
+/// multiplayer match, whose grenade keys read the connection's match
+/// details, not translated.
 fn grenade_keys(state: &mut State, world: &World, code: u32) -> Option<()> {
     if state.mp_mode {
         return None;
@@ -174,8 +144,8 @@ fn grenade_keys(state: &mut State, world: &World, code: u32) -> Option<()> {
     Some(())
 }
 
-/// The gun of weapon slot `slot` the local player owns, `-1` for none
-/// (`$ММ.$pTcHМ`).
+/// The gun of weapon slot `slot` the local player owns, `-1` for
+/// none.
 fn slot_gun(player: &Player, slot_number: f64) -> Option<f64> {
     let gun = player.weapon_slots.get(slot(slot_number)?)?;
     Some(gun.unwrap_or(-1.0))
@@ -187,8 +157,6 @@ fn slot_gun(player: &Player, slot_number: f64) -> Option<f64> {
 /// switch and the current one change places, if the player still holds
 /// that gun and it is not a grenade without a slot. A missing character or
 /// gun is the original's `TypeError`: `None`.
-///
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27306–27361
 #[expect(
     clippy::float_cmp,
     clippy::if_not_else,
@@ -244,15 +212,11 @@ fn switch_back(state: &mut State, world: &mut World, events: &mut Events) -> Opt
     Some(())
 }
 
-/// Model of a frag grenade lying in the level, `$0lТe`.
-///
-/// Original: `$0lТe`, game/_strings.js
+/// Model of a frag grenade lying in the level, `grenade_model`.
 const GRENADE_MODEL: &str = "item_grenade";
 
 /// The current gun and [`State::last_gun_b4_psi`] change places through
 /// the global `i4`.
-///
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27345–27348
 fn swap_with_last(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
     let myid = state.mp_myid;
     let player = world.mens.get_mut(slot(myid)?)?;
@@ -262,10 +226,8 @@ fn swap_with_last(state: &mut State, world: &mut World, events: &mut Events) -> 
     crate::weapon::changed_gun(state, world, events, myid)
 }
 
-/// `$AeАIр(slot)`: the slot moves to the front of the remembered order,
-/// which keeps 20 slots.
-///
-/// Original: `$AeАIр`, game/scripts/frame2.js:4137–4147
+/// `remember_slot(slot)`: the slot moves to the front of the remembered
+/// order, which keeps 20 slots.
 #[expect(clippy::float_cmp, reason = "indexOf compares with `===`")]
 fn remember_slot(state: &mut State, chosen: f64) {
     let order = &mut state.weapon_slot_order;
@@ -280,8 +242,6 @@ fn remember_slot(state: &mut State, chosen: f64) {
 
 /// P pauses or resumes a single-player level: the pause panel shows while
 /// the local player lives, and a resume restarts the frame clock.
-///
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27363–27389
 fn pause(
     state: &mut State,
     world: &World,
@@ -306,10 +266,8 @@ fn pause(
     Some(())
 }
 
-/// `$cOToA()`: the hero's current gun model, `curA` for the first hero
-/// and `curB` for the second, `""` for the bare hands.
-///
-/// Original: `$cOToA`, game/scripts/frame2.js:19449–19466
+/// `update_cur_gun()`: the hero's current gun model, `curA` for the
+/// first hero and `curB` for the second, `""` for the bare hands.
 #[expect(clippy::float_cmp, reason = "The original compares with `==`")]
 fn update_cur_gun(state: &mut State, world: &World) -> Option<()> {
     let player = world.mens.get(slot(state.mp_myid)?)?;
@@ -336,8 +294,6 @@ fn gun_model(world: &World, index: f64) -> Option<String> {
 /// held gun of that weapon slot, while the local player lives and the
 /// game runs. The loop variable is the global `i`
 /// ([`State::loop_index`]) and the gun the global `mc`.
-///
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27555–27608
 #[expect(
     clippy::float_cmp,
     reason = "The original compares with `===` and `==`"
@@ -386,8 +342,6 @@ fn weapon_keys(state: &mut State, world: &mut World, events: &mut Events, code: 
 }
 
 /// Z toggles slow motion; Page Down ends it and Page Up starts it.
-///
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27405–27486
 fn slow_motion(state: &mut State, world: &World, code: u32) {
     if code == 90 && !state.key_alt && !state.mp_mode {
         state.key_alt = true;
@@ -416,8 +370,6 @@ fn slow_motion(state: &mut State, world: &World, code: u32) {
 /// Slow motion starts when it is allowed, the energy suffices and the
 /// player lives. A missing player is the original's `TypeError`, which
 /// ends the handler: nothing more changes.
-///
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27425–27439
 fn start_timeshift(state: &mut State, world: &World) {
     if !state.allow_timeshift || state.energy <= TIMESHIFT_COST {
         return;
@@ -433,8 +385,6 @@ fn start_timeshift(state: &mut State, world: &World) {
 }
 
 /// The white flash of a slow motion change on high quality.
-///
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27417–27420
 fn flash(state: &mut State) {
     if state.hq && state.screen_effects {
         state.whitness_alpha += 1.0;
@@ -451,8 +401,6 @@ fn flash(state: &mut State) {
 ///
 /// The loop variable `i` is the global `i`, which [`State`] does not hold;
 /// it is left aside.
-///
-/// Original: block in `$M10eAо`, game/scripts/frame2.js:27500–27550
 #[expect(clippy::float_cmp, reason = "The original compares with `==` and `!=`")]
 fn take_kinetic_target(state: &mut State, world: &World) -> Option<()> {
     let player = world.mens.get(slot(state.mp_myid)?)?;
@@ -522,8 +470,7 @@ fn on_foot(character: &Player) -> bool {
 }
 
 /// `trigger_to_key_binds[keyCode]`, where it is not `undefined`: the
-/// trigger a key runs (frame2.js:26352, 27791). The object holds only
-/// numbers and `undefined` (actions.js:3812, 3820).
+/// trigger a key runs. The object holds only numbers and `undefined`.
 #[expect(clippy::float_cmp, reason = "A property key matches exactly")]
 fn bound_trigger(
     binds: &[(crate::main_timeline::level_start::BindKey, ScriptValue)],
@@ -539,9 +486,9 @@ fn bound_trigger(
 }
 
 /// `exec_trigger(trigger_to_key_binds[keyCode])`: the trigger a key is
-/// bound to runs. The key-down handler first clears its locals `$ТTсННI`
-/// and `$AlО0o1` (frame2.js:26355–26356), which only open the chat, a
-/// screen this handler leaves out.
+/// bound to runs. The key-down handler first clears its locals
+/// `is_t_key` and `is_enter_key`, which only open the chat, a screen
+/// this handler leaves out.
 fn run_bound_trigger(
     state: &mut State,
     world: &mut World,
@@ -565,10 +512,6 @@ fn run_bound_trigger(
 
 /// A key went up, while a level plays. `None` where the trigger the key
 /// is bound to stops the trigger runner.
-///
-/// Original: block in `k_up`, game/scripts/frame2.js:27786–27791
-/// Original: block in `k_up`, game/scripts/frame2.js:27793–27815
-/// Original: block in `k_up`, game/scripts/frame2.js:27825–27833
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn key_up(
     state: &mut State,
@@ -629,23 +572,17 @@ pub fn key_up(
 }
 
 /// The fire button went down.
-///
-/// Original: block in `$1ТoОH`, game/scripts/frame2.js:27857–27861
 pub fn mouse_down(state: &mut State) {
     state.is_fire_held = true;
     state.fire_press_pending = true;
 }
 
 /// The fire button went up.
-///
-/// Original: `m_release`, game/scripts/frame2.js:28108–28112
 pub fn mouse_up(state: &mut State) {
     state.is_fire_held = false;
 }
 
 /// The pointer moved.
-///
-/// Original: `mouseMoveHandler`, game/scripts/frame2.js:3808–3811
 pub fn mouse_move(state: &mut State) {
     crate::main_timeline::mouse_move_handler(state);
 }

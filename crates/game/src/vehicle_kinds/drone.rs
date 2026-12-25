@@ -1,8 +1,7 @@
-//! The drone and the corvette, vehicle kinds 4 and 7
-//! (frame2.js:39723–39920): a flying body of four atoms its driver
-//! steers with the walk keys, which turns toward the driver's target, a
-//! bot driver avoiding the ground, and which explodes when its health
-//! runs out.
+//! The drone and the corvette, vehicle kinds 4 and 7: a flying body of
+//! four atoms its driver steers with the walk keys, which turns toward
+//! the driver's target, a bot driver avoiding the ground, and which
+//! explodes when its health runs out.
 use crate::atom::World;
 use crate::bone::turn_bone3;
 use crate::contact::{Event, Events, State, Subject};
@@ -20,18 +19,12 @@ use crate::vehicle_kinds::{
 use pb2_js_number::{js_atan2, js_pow};
 
 /// Kind of the drone.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39724–39724
 const DRONE: f64 = 4.0;
 
 /// Kind of the corvette.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39724–39724
 const CORVETTE: f64 = 7.0;
 
 /// Reach of a drone for guns for vehicles.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39734–39734
 const GUN_REACH: GunReach = GunReach {
     side: 100.0,
     above: 100.0,
@@ -40,59 +33,39 @@ const GUN_REACH: GunReach = GunReach {
 
 /// How far below a bot's drone looks for the ground, how far ahead a
 /// bot's vehicle looks per walk key, and how far up and down.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39784–39795
 const BOT_LOOK: (f64, f64, f64) = (400.0, 200.0, 100.0);
 
 /// Steering factors `u` and `v` of the corvette; the drone's are 1.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39800–39806
 const CORVETTE_STEER: (f64, f64) = (2.0, 1.5);
 
 /// Lift of the upper atoms and weight of the lower ones per tick.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39809–39813
 const HOVER: f64 = 0.8;
 
 /// Share of the atoms' speed kept per tick.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39816–39826
 const DAMPING: f64 = 0.9;
 
 /// Climb per up or down key, push per walk key of the front atoms and of
 /// the back ones.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39828–39835
 const STEER: (f64, f64, f64) = (2.0, 1.0, 0.5);
 
 /// Distance behind the vehicle at which the driver's target turns it.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39847–39847
 const TURN_MARGIN: f64 = 50.0;
 
 /// Frame of a destroyed drone's clip.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39895–39895
 const WRECK_FRAME: f64 = 3.0;
 
 /// Size, power and damage of the drone's explosion and of the
 /// corvette's.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39906–39908
 const BLASTS: ((f64, f64, f64), (f64, f64, f64)) = ((200.0, 8.0, 30.0), (400.0, 11.0, 80.0));
 
 /// Height of the vehicle's position below its front atom, and of the
 /// body clip above it.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39915–39916
 const BODY_DROP: f64 = 100.0;
 
 /// A drone's or corvette's tick: its heading in the global `xx2` from its
 /// back atom to its front, its gun, its driver's flight, its destruction,
 /// then its position and its body clip. `clock` is `getTimer()` for the
 /// explosion.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39723–39920
 ///
 /// # Incomplete
 /// A destroyed vehicle with a driver
@@ -158,8 +131,6 @@ fn heading(state: &mut State, world: &World, index: f64) -> Option<()> {
 /// The gun faces the vehicle's side; it follows a living driver's aim
 /// from `b_c2`, else points back along the heading. `mc2` is the gun,
 /// `yy` the aim.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39746–39767
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the driver loosely, both numbers"
@@ -186,8 +157,6 @@ fn aim_gun(state: &mut State, world: &mut World, index: f64) -> Option<()> {
 /// still. `mc2` is the driver, `u` and `v` the steering factors, `xx`
 /// and `yy` the front atom's position and the frame's local `i2` the
 /// swap.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39773–39880
 #[expect(clippy::float_cmp, reason = "The original compares numbers loosely")]
 fn fly(
     state: &mut State,
@@ -259,8 +228,6 @@ fn fly(
 /// A bot's drone climbs while ground lies within 400 units below; a
 /// bot's corvette climbs when the way up ahead is blocked; either dives
 /// when the way down ahead is blocked.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39783–39798
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn steer_bot(state: &mut State, world: &mut World, index: f64, master: f64) -> Option<()> {
     let (below, ahead, rise) = BOT_LOOK;
@@ -313,8 +280,6 @@ fn steer_bot(state: &mut State, world: &mut World, index: f64, master: f64) -> O
 
 /// The upper atoms lift and the lower sink, all slow down, the up and
 /// down keys climb and the walk keys push, and all four stay awake.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39809–39845
 #[expect(clippy::similar_names, reason = "The original's two keys")]
 fn push_atoms(state: &State, world: &mut World, index: f64, master: f64) -> Option<()> {
     let gspeed = state.gspeed;
@@ -351,8 +316,6 @@ fn push_atoms(state: &State, world: &mut World, index: f64, master: f64) -> Opti
 
 /// The vehicle is destroyed: its driver, the global `mc2`, dies unseen,
 /// its clip and sound, and its explosion at the back atom.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39886–39911
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the kind and driver loosely, both numbers"

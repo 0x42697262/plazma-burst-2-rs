@@ -10,28 +10,18 @@ use alloc::vec::Vec;
 use pb2_js_number::{parse_float_of_number, parse_int_of_number};
 
 /// Most solver passes in one tick.
-///
-/// Original: literal in `$АIрIОе`, game/scripts/frame2.js:25843–25843
 const MAX_STRESS_PASSES: f64 = 4.0;
 
 /// `aactive` value of an atom active regardless of its owner.
-///
-/// Original: literal in `$АIрIОе`, game/scripts/frame2.js:25848–25848
 pub const ALWAYS_ACTIVE: f64 = 1000.0;
 
 /// `-1` for a rest length or a stiffness that is not given.
-///
-/// Original: literal in `$0pHАс`, game/scripts/frame2.js:7146–7146
 pub const NOT_GIVEN: f64 = -1.0;
 
 /// Stiffness of a constraint made without one.
-///
-/// Original: literal in `$0pHАс`, game/scripts/frame2.js:7152–7152
 const DEFAULT_STIFFNESS: f64 = 1.0;
 
 /// `chio` value of a removed constraint.
-///
-/// Original: literal in `$0pHАс`, game/scripts/frame2.js:7133–7133
 const REMOVED: f64 = -1.0;
 
 /// The parameters of `connect` after the two atoms.
@@ -49,9 +39,6 @@ pub struct Link {
 /// Make a constraint from atom `first` to atom `second`; returns its
 /// index. The globals `cr_i4` and `i5` are the slot and the loop
 /// variable. `None` where the original reads a missing atom or constraint.
-///
-/// Original: `$0pHАс`, game/scripts/frame2.js:7128–7190
-/// Flash: `Connect`, `flash/pb2_re34_fla/MainTimeline.as:9650`
 ///
 /// # Quirk
 /// The search for a removed slot runs while `cr_i4` differs from
@@ -216,9 +203,6 @@ fn is_active(world: &World, link: f64) -> Option<bool> {
 /// Solve the distance constraints for up to four passes, while some
 /// constraint stays stressed, then average positions in reduced physics.
 /// `None` where the original would read missing atoms.
-///
-/// Original: `$АIрIОе`, game/scripts/frame2.js:25835–26076
-/// Flash: `Physics2`, `flash/pb2_re34_fla/MainTimeline.as:23500`
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -298,8 +282,8 @@ pub fn physics2(state: &mut State, world: &mut World) -> Option<()> {
 }
 
 /// Body of the first constraint loop of [`physics2`] for one active
-/// constraint, frame2.js:25849–26026. Everything, the pull included, runs
-/// only for a constraint that starts the pass awake or asleep.
+/// constraint. Everything, the pull included, runs only for a constraint
+/// that starts the pass awake or asleep.
 fn solve_link(state: &mut State, world: &mut World, link: f64) -> Option<()> {
     let state_of = |world: &World| read(&world.chains.chio, link);
     let first_state =
@@ -345,9 +329,9 @@ fn solve_link(state: &mut State, world: &mut World, link: f64) -> Option<()> {
     Some(())
 }
 
-/// Body of `if(chio[i2]==true)` inside [`solve_link`],
-/// frame2.js:25886–26005: push or pull the two atoms toward the rest
-/// length, project them onto it, and pull a torn constraint together.
+/// Body of `if(chio[i2]==true)` inside [`solve_link`]: push or pull
+/// the two atoms toward the rest length, project them onto it, and
+/// pull a torn constraint together.
 #[expect(
     clippy::collapsible_if,
     clippy::collapsible_else_if,

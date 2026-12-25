@@ -1,10 +1,10 @@
 //! The logic of the vehicle kinds 0 to 5 and 7 in the vehicle loop of the
-//! game loop (frame2.js:38776–40147): the car (kind 0), the walker
-//! (kind 1), the capsule (kind 2), the gun box (kind 3), the drone and the
-//! corvette (kinds 4 and 7) and the rope (kind 5). Each runs once per tick
-//! for a vehicle in use near the view, from [`crate::vehicle`]; the ledge
-//! (kind 6) lives there. The clips each kind places are events; the atoms,
-//! constraints, guns and drivers it moves are state.
+//! game loop: the car (kind 0), the walker (kind 1), the capsule (kind 2),
+//! the gun box (kind 3), the drone and the corvette (kinds 4 and 7) and
+//! the rope (kind 5). Each runs once per tick for a vehicle in use near
+//! the view, from [`crate::vehicle`]; the ledge (kind 6) lives there. The
+//! clips each kind places are events; the atoms, constraints, guns and
+//! drivers it moves are state.
 //!
 //! Getting in and out of a vehicle (`put_in_car`, `putout_car`) is in
 //! [`seat`], the explosion of a destroyed vehicle in [`blast`].
@@ -28,60 +28,55 @@ pub mod walker_stride;
 
 /// Power passed to every `turn_bone3` of the kinds; `turn_bone3` does not
 /// read it.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38809–39875
 const BONE_POWER: f64 = 1.0;
 
 /// Owner of the vehicle's explosion, `-1`: no player.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38850–39908
 pub(crate) const NO_OWNER: f64 = -1.0;
 
 /// The vehicle kinds' globals the rest of the game does not use.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct VehicleKinds {
-    /// `x3` (frame2.js:4814): the walker's stride, horizontal.
+    /// `x3`: the walker's stride, horizontal.
     pub x3: f64,
-    /// `y3` (`$ОOHТМ`, frame2.js:4814): the walker's stride, vertical.
+    /// `y3`: the walker's stride, vertical.
     pub y3: f64,
 }
 
-/// A sound of [`crate::contact::Event::PlayVehicleSound`], by its class in
-/// game/scripts/sounds.js.
+/// A sound of [`crate::contact::Event::PlayVehicleSound`], by its class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VehicleSound {
-    /// `steel_hard` (`$OТMHep`), sounds.js:75: a car is destroyed.
+    /// `steel_hard`: a car is destroyed.
     SteelHard,
-    /// `walker_die` (`$с1TI1е`), sounds.js:334.
+    /// `walker_die`.
     WalkerDie,
-    /// `walker_phase1` (`$есOНТA`), sounds.js:332: a walker's first step.
+    /// `walker_phase1`: a walker's first step.
     WalkerPhase1,
-    /// `walker_phase2` (`$IpсH0Н`), sounds.js:333: a walker's second step.
+    /// `walker_phase2`: a walker's second step.
     WalkerPhase2,
-    /// `box_die` (`$ТecA1H`), sounds.js:431.
+    /// `box_die`.
     BoxDie,
-    /// `drone_die` (`$eТIAIО`), sounds.js:433.
+    /// `drone_die`.
     DroneDie,
-    /// `corvett_die` (`$ТеАеTр`), sounds.js:15.
+    /// `corvett_die`.
     CorvettDie,
-    /// `explode1` (`$оolОpН`), sounds.js:339.
+    /// `explode1`.
     Explode1,
-    /// `explode2` (`$e01oМТ`), sounds.js:340.
+    /// `explode2`.
     Explode2,
-    /// `explode_underwater` (`$е1cMOс`), sounds.js:424.
+    /// `explode_underwater`.
     ExplodeUnderwater,
 }
 
 /// A text color of [`crate::contact::Event::VehicleNameColor`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NameColor {
-    /// `color_player` (`$Aoppе`, frame2.js:4165): the local player drives.
+    /// `color_player`: the local player drives.
     Player,
-    /// `color_friendly` (`$TНА1l`, frame2.js:4166): a teammate drives.
+    /// `color_friendly`: a teammate drives.
     Friendly,
-    /// `color_enemy` (`$AНMee`, frame2.js:4167): an enemy drives.
+    /// `color_enemy`: an enemy drives.
     Enemy,
-    /// `$oe0То` (frame2.js:4168): nobody drives.
+    /// `no_driver`: nobody drives.
     Empty,
 }
 
@@ -205,8 +200,6 @@ pub(crate) fn snap_bone(
 
 /// The gun's grip on the anchor atom, then its muzzle `len2` away along
 /// `angle`, both with the anchor's speed.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38809–38810
 pub(crate) fn hold_gun(
     state: &State,
     world: &mut World,
@@ -242,8 +235,6 @@ pub(crate) fn hold_gun(
 
 /// A vehicle without a gun takes each free gun for vehicles in reach; the
 /// loop variable is the frame's local `i2`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38782–38792
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

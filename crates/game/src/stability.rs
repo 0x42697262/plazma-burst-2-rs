@@ -1,9 +1,8 @@
-//! Stability of a living character (frame2.js:37374–37484), the last
-//! block inside `if(mc.hea>0)` of `PlayerLogic`: the local player's fall
-//! key throws the character down and rolls it with the movement keys, a
-//! standing character regains its boost, a fallen one slowly gets up when
-//! its toe is still and the floor holds it, and stability stays between
-//! -0.5 and 1.
+//! Stability of a living character, the last block inside `if(mc.hea>0)`
+//! of `PlayerLogic`: the local player's fall key throws the character
+//! down and rolls it with the movement keys, a standing character regains
+//! its boost, a fallen one slowly gets up when its toe is still and the
+//! floor holds it, and stability stays between -0.5 and 1.
 use crate::atom::{ElementKey, World, element, slot};
 use crate::contact::{Player, State, js_max, js_min};
 use crate::line_trace::trace_line;
@@ -12,96 +11,63 @@ use core::f64::consts::PI;
 use pb2_js_number::{js_atan2, js_cos, js_sin, js_sqrt};
 
 /// `MP_type` (the global `game_mode`) in which the fall key is ignored
-/// while the match state is 2: `$ММ.$рocoТ`.
-///
-/// Original: `$ММ.$рocoТ`, game/scripts/libs/flash.js:38–38
+/// while the match state is 2: `multiplayer.team_mode`.
 const GAME_MODE_TWO: f64 = 2.0;
 
-/// Match state in which the fall key is ignored: `$ММ.$ОоcОMH`.
-///
-/// Original: `$ММ.$ОоcОMH`, game/scripts/libs/flash.js:43–43
+/// Match state in which the fall key is ignored:
+/// `multiplayer.match_state_two`.
 const MATCH_STATE_TWO: f64 = 2.0;
 
 /// Share of a positive stability kept, then the amount taken, when the
 /// fall key throws the character down.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37387–37388
 const THROWN_DOWN: (f64, f64) = (0.7, 0.1);
 
 /// Stability of a character the fall key holds down.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37390–37391
 const HELD_DOWN: f64 = -0.1;
 
 /// Divisor of the movement key's roll and of its push on the body.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37396–37415
 const ROLL_DIVISORS: (f64, f64) = (4.0, 2.0);
 
 /// Boost regained per tick while standing.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37420–37420
 const BOOST_GAIN: f64 = 0.4;
 
 /// Recovery factor of a fallen character lying flat and of one whose legs
 /// hang below its body.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37425–37427
 const RECOVERY: (f64, f64) = (1.0, 2.0);
 
 /// Height above the body below which the legs count as lying flat.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37426–37426
 const FLAT_HEIGHT: f64 = 70.0;
 
 /// Toe speed, per recovery factor, below which a fallen character
 /// recovers.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37432–37432
 const STILL_SPEED: f64 = 4.0;
 
 /// Stability a still, fallen character regains per tick.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37435–37435
 const STILL_GAIN: f64 = 0.02;
 
 /// Height above the toe of the trace that finds room to get up.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37439–37439
 const ROOM_HEIGHT: f64 = 20.0;
 
 /// Reach of the two diagonal floor traces from the toe: to the side, and
 /// down and to the other side.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37440–37440
 const FLOOR_REACH: (f64, f64) = (30.0, 60.0);
 
 /// Stability a fallen character on a floor regains per tick, per
 /// recovery factor and mobility.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37443–37443
 const FLOOR_GAIN: f64 = 0.04;
 
 /// Distance below an atom's radius at which a box makes it stand.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37449–37453
 const STAND_MARGIN: f64 = 5.0;
 
 /// Lift of the toe and body, of the arms and head, and spread of the legs
 /// per tick while a box is under one of them.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37455–37467
 const GET_UP: (f64, f64, f64) = (0.5, 1.0, 0.3);
 
 /// Smallest stability the recovery of a standing character grows from,
 /// and its share regained per tick.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37475–37475
 const STANDING_RECOVERY: (f64, f64) = (0.1, 0.1);
 
 /// Lowest stability.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37481–37482
 const LOWEST_STABILITY: f64 = -0.5;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
@@ -118,8 +84,6 @@ fn speed_mut(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
 
 /// Fall key, boost and stability of `mc`, player `player_index`. `None`
 /// where the original throws.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37374–37484
 #[expect(
     clippy::float_cmp,
     clippy::manual_clamp,
@@ -165,8 +129,6 @@ pub fn update_stability(state: &mut State, world: &mut World, player_index: f64)
 /// The fall key throws the character down to -0.1 and the movement keys
 /// roll it about its toe: the angle across its spine goes to the global
 /// `xx`, the head and body move one way and the legs the other.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37384–37416
 fn throw_down(state: &mut State, world: &mut World) -> Option<()> {
     let (kept, taken) = THROWN_DOWN;
     let mover = character_mut(state, world)?;
@@ -205,8 +167,6 @@ fn throw_down(state: &mut State, world: &mut World) -> Option<()> {
 /// one not dying nor held down by the fall key, whose toe is nearly still,
 /// regains stability, crouches where a floor holds its toe, and is lifted
 /// while a box is under one of its limbs.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37424–37470
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -258,8 +218,6 @@ fn recover_fallen(state: &mut State, world: &mut World, player_index: f64) -> Op
 
 /// With room above the toe and a floor along one of the two diagonals
 /// from it, the character regains stability and crouches.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37439–37445
 fn crouch_on_floor(state: &mut State, world: &mut World) -> Option<()> {
     let toe = character(state, world)?.b_toe;
     let toe_horizontal = element(&world.atoms.ax, toe)?;
@@ -310,8 +268,6 @@ fn crouch_on_floor(state: &mut State, world: &mut World) -> Option<()> {
 
 /// A box lies under the first leg, the second leg, an arm or the toe,
 /// tested in that order until one is found.
-///
-/// Original: condition in `$0Мpеol`, game/scripts/frame2.js:37449–37453
 fn is_on_box(state: &mut State, world: &World) -> Option<bool> {
     let mover = character(state, world)?;
     for atom in [
@@ -331,8 +287,6 @@ fn is_on_box(state: &mut State, world: &World) -> Option<bool> {
 }
 
 /// Lift the toe, body and head, turn the arms apart and spread the legs.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37454–37468
 fn lift(state: &State, world: &mut World) -> Option<()> {
     let (low, high, spread) = GET_UP;
     let speed = state.thispulspeed;

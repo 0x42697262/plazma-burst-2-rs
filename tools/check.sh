@@ -45,6 +45,7 @@ fi
 node tools/naming/document.ts
 node tools/inventory/progress.ts
 node tools/inventory/gaps.ts
+node tools/mapping/check.ts
 node tools/inventory/check.ts
 checklist_file=$(mktemp)
 trap 'rm -f "$checklist_file"' EXIT

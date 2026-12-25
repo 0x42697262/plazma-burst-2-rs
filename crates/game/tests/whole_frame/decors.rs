@@ -1,11 +1,10 @@
 //! The decorations of the whole frame, the clips `decors` that
-//! `load_map` makes (frame2.js:11683–11848), into
-//! [`pb2_game::map_load::decor::DecorRecord`]: a clip's place, turn,
-//! scales, opacity and `visible` (an accessor over `_visible`,
-//! game/scripts/flash.js:622–639; the sampler records both), its frame
-//! label from `current_frame`, whether it has an `on_move`, and its text
-//! field `txt` with the text behind the `text` accessor (`_text`,
-//! flash.js:1967–1979) and the `color` behind `textColor`.
+//! `load_map` makes, into [`pb2_game::map_load::decor::DecorRecord`]: a
+//! clip's place, turn, scales, opacity and `visible` (an accessor over
+//! `_visible`; the sampler records both), its frame label from
+//! `current_frame`, whether it has an `on_move`, and its text field
+//! `txt` with the text behind the `text` accessor (`_text`) and the
+//! `color` behind `textColor`.
 
 use crate::whole_frame::Game;
 use crate::whole_frame::values::{
@@ -122,7 +121,7 @@ pub(crate) fn dump_decors(game: &mut Game, before: &Value, after: &Value) -> Rep
     Ok(Value::Array(dumped))
 }
 
-/// The Set `$1еоHA` (frame2.js:38274) of the clips the frame loop
+/// The Set `interpolated_decors` of the clips the frame loop
 /// interpolates, [`pb2_game::contact::State::interpolated_decors`], by
 /// the name `replay-values.ts` gives it.
 pub(crate) const INTERPOLATED_DECORS: &str = "interpolated_decors";
@@ -163,10 +162,9 @@ pub(crate) fn dump_interpolated_decors(game: &Game, actual: &mut Map<String, Val
 }
 
 /// The ray clips the frame logic of a decoration frame adds to
-/// `graphics_3d_front` (`$МTеcHT`, `$pоНAAl` and `$1НеТoH`,
-/// spritesheets.js:582–700, called once by each ray frame and three times
-/// by frames 71 and 74), which its `beforeFrameChange` removes again
-/// (spritesheets.js:841–846).
+/// `graphics_3d_front` (`draw_ray`, `draw_ray_still` and
+/// `draw_ray_turned`, called once by each ray frame and three times by
+/// frames 71 and 74), which its `beforeFrameChange` removes again.
 const RAY_CLIPS: [(usize, f64); 12] = [
     (5, 1.0),
     (6, 1.0),
@@ -203,9 +201,9 @@ fn frame_number(label: &str) -> f64 {
 /// The display of a decoration whose frame a trigger changed (case 34,
 /// [`pb2_game::trigger::events::TriggerEvent::DecorFrame`]): the clip's
 /// `current_frame` and `on_move` after the frame logic, the occlusion
-/// radius `SpriteSheets.$сOАMe` forgets on the clip and its bitmap
-/// (spritesheets.js:435–455), and the ray clips its frame logic removes
-/// and adds in `graphics_3d_front`.
+/// radius `SpriteSheets.forget_occlusion` forgets on the clip and its
+/// bitmap, and the ray clips its frame logic removes and adds in
+/// `graphics_3d_front`.
 #[expect(clippy::float_cmp, reason = "Frames are whole numbers")]
 pub(crate) fn apply_decor_frames(
     game: &Game,

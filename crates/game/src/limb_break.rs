@@ -11,244 +11,150 @@ use crate::script_value::{ScriptValue, write};
 use crate::spawn::spawn_player_immediately;
 
 /// `armored` of a robot, which breaks with a metal sound.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16283–16283
 const ROBOT: f64 = 2.0;
 
 /// Radius factor of a broken leg's atoms.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16317–16317
 const BROKEN_LEG_RADIUS: f64 = 0.3;
 
 /// Length of a broken leg's constraint per unit of scale.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16320–16320
 const BROKEN_LEG_LENGTH: f64 = 20.0;
 
 /// Length of a whole leg's constraint per unit of scale.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16358–16358
 const WHOLE_LEG_LENGTH: f64 = 31.0;
 
 /// `chio` of a removed constraint and `aio` of a disposed atom.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16323–16323
 const REMOVED: f64 = -1.0;
 
 /// Factor of the body's angle constraints while the legs are broken.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16326–16326
 const BROKEN_LEG_BODY_ANGLE: f64 = 0.6;
 
 /// Effect kind of `flow_at`'s blood.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16329–16329
 const BLOOD_FLOW: f64 = 0.0;
 
 /// Height over which a broken leg's blood starts.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16329–16329
 const LEG_BLOOD_HEIGHT: f64 = 20.0;
 
 /// Lowest speed of a broken limb's blood.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16329–16329
 const LIMB_BLOOD_SPEED: f64 = -2.0;
 
 /// Spread of a broken limb's blood speed.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16329–16329
 const LIMB_BLOOD_SPREAD: f64 = 4.0;
 
 /// Drops of a broken leg's or arm's blood.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16329–16329
 const LIMB_BLOOD_DROPS: f64 = 6.0;
 
 /// `exp_task`'s task of breaking an enemy's legs.
-///
-/// Original: `$lТeо0H`, game/scripts/frame2.js:16339–16339
 const LEGS_TASK: f64 = 19.0;
 
 /// `exp_task`'s task of breaking an enemy's arms.
-///
-/// Original: `$lAHНIH`, game/scripts/frame2.js:16433–16433
 const ARMS_TASK: f64 = 20.0;
 
 /// Radius factor of a broken arm's atoms.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16400–16400
 const BROKEN_ARM_RADIUS: f64 = 0.4;
 
 /// Badge of splitting an enemy's body.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16470–16470
 const SPLIT_BADGE: f64 = 15.0;
 
 /// Radius of the atoms between a broken body's halves.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16498–16498
 const SPLIT_ATOM_RADIUS: f64 = 7.0;
 
 /// Material of the atoms between a broken body's halves.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16498–16498
 const SPLIT_ATOM_MATERIAL: f64 = 1.0;
 
 /// Kind of a broken body's constraints, both ways.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16503–16503
 const SPLIT_LINK_KIND: f64 = 0.0;
 
 /// Length of a broken body's constraints as a share of the body's.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16503–16503
 const SPLIT_LINK_LENGTH: f64 = 0.75;
 
 /// Height over which a broken body's blood starts.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16518–16518
 const BODY_BLOOD_HEIGHT: f64 = 15.0;
 
 /// Lowest speed of a broken body's blood.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16518–16518
 const BODY_BLOOD_SPEED: f64 = -6.0;
 
 /// Spread of a broken body's blood speed.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16518–16518
 const BODY_BLOOD_SPREAD: f64 = 12.0;
 
 /// Drops of a broken body's blood and of the head's last spurt.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16518–16518
 const BODY_BLOOD_DROPS: f64 = 7.0;
 
 /// Health of a character whose body or head broke.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16525–16525
 const GIBBED_HEALTH: f64 = -1000.0;
 
 /// Radius factor of a broken head's first atom.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16602–16602
 const BROKEN_HEAD_RADIUS: f64 = 0.5;
 
 /// Radius factor of a broken head's second atom.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16603–16603
 const BROKEN_HEAD_END_RADIUS: f64 = 0.1;
 
 /// Height over which a broken head's blood starts.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16606–16606
 const HEAD_BLOOD_HEIGHT: f64 = 5.0;
 
 /// Lowest speed of a broken head's first two spurts.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16606–16606
 const HEAD_BLOOD_SPEED: f64 = -30.0;
 
 /// Spread of a broken head's first two spurts.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16606–16606
 const HEAD_BLOOD_SPREAD: f64 = 60.0;
 
 /// Upward lift of the head's first spurt.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16606–16606
 const HEAD_BLOOD_LIFT: f64 = 5.0;
 
 /// Upward lift of the head's second and third spurts.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16607–16607
 const HEAD_BLOOD_HIGH_LIFT: f64 = 10.0;
 
 /// Drops of the head's first two spurts.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16606–16606
 const HEAD_BLOOD_DROPS: f64 = 6.0;
 
 /// Lowest speed of the head's third spurt.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16608–16608
 const HEAD_LAST_SPEED: f64 = -40.0;
 
 /// Spread of the head's third spurt.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16608–16608
 const HEAD_LAST_SPREAD: f64 = 80.0;
 
 /// Drops of the head's third spurt.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16608–16608
 const HEAD_LAST_DROPS: f64 = 8.0;
 
 /// Draw above which a sound is the first of two.
-///
-/// Original: literal in `$IHcоТ`, game/scripts/frame2.js:16463–16463
 const FIRST_SOUND_CHANCE: f64 = 0.5;
 
 /// The heroes whose broken limbs fail a level in strict mode (`char` 1,
 /// 3, 13 and 38).
-///
-/// Original: literals in `$IHcоТ`, game/scripts/frame2.js:16629–16629
 const STRICT_HEROES: [f64; 4] = [1.0, 3.0, 13.0, 38.0];
 
 /// `LAST_ERROR` when a hero teammate died.
-///
-/// Original: `$OТclА`, game/_strings.js
 const TEAMMATE_DIED: &str = "YOUR TEAMMATE DIED.";
 
 /// Hint when a hero teammate died.
-///
-/// Original: `$eННHl`, game/_strings.js
 const HINT_TEAMMATE_DIED: &str = "Your teammate died.";
 
 /// `LAST_ERROR` when a hero teammate lost a limb.
-///
-/// Original: `$lATpI`, game/_strings.js
 const TEAMMATE_INJURED: &str = "YOUR TEAMMATE IS CRITICALLY INJURED.";
 
 /// Hint when a hero teammate lost a limb.
-///
-/// Original: `$0OТрО`, game/_strings.js
 const HINT_TEAMMATE_INJURED: &str = "Your teammate is critically injured.";
 
 /// Debug text of the disabled `exp_task`.
-///
-/// Original: `$oeТAО`, game/_strings.js
 const EXP_TASKS_DISABLED: &str = "Experience tasks are currently disabled";
 
-/// `mens[n].team!==mens[mp_myid]` (frame2.js:16337, 16431) compares a
-/// number with a character object strictly, which never holds equal.
+/// `mens[n].team!==mens[mp_myid]` compares a number with a character
+/// object strictly, which never holds equal.
 const TEAM_IS_NOT_A_CHARACTER: bool = true;
 
-/// `exp_task` (`$ОpOc0`): it logs once (`traceOnce`, a debug output) that
-/// experience tasks are disabled and returns; its task and name are
-/// unused.
-///
-/// Original: `$ОpOc0`, game/scripts/frame2.js:44146–44213
-/// Flash: `ExpTask`, `flash/pb2_re34_fla/MainTimeline.as:38985`
+/// `exp_task`: it logs once (`traceOnce`, a debug output) that experience
+/// tasks are disabled and returns; its task and name are unused.
 ///
 /// # Quirk
-/// Every statement after the unconditional `return` at frame2.js:44149
-/// (44153–44212) never runs.
+/// Every statement after the unconditional `return` never runs.
 pub(crate) fn exp_task(events: &mut Events, _task: f64) {
     events.debug_trace(EXP_TASKS_DISABLED);
 }
 
-/// The experience task of a level done, `$рНоlep`.
-///
-/// Original: `$рНоlep`, game/scripts/frame2.js:43791–43791
+/// The experience task of a level done, `level_done_task`.
 const LEVEL_DONE_TASK: f64 = 4.0;
 
-/// `exp_level_done` (`$сАсlО`): experience for the level is taken once,
+/// `exp_level_done`: experience for the level is taken once,
 /// `can_get_exp_for_level` set to false and [`exp_task`] called.
-///
-/// Original: `$сАсlО`, game/scripts/frame2.js:44451–44458
-/// Flash: `ExpLevelDone`, `flash/pb2_re34_fla/MainTimeline.as:39244`
 pub(crate) fn exp_level_done(state: &mut State, events: &mut Events) {
     if state.main_timeline.level_start.can_get_exp_for_level {
         state.main_timeline.level_start.can_get_exp_for_level = false;
@@ -297,9 +203,6 @@ fn character_mut(world: &mut World, index: f64) -> Option<&mut Player> {
 /// atom or constraint, writes outside an array, or a draw is missing.
 ///
 /// The part clips go to the display as [`Event::LimbDisplay`].
-///
-/// Original: `$IHcоТ`, game/scripts/frame2.js:16273–16655
-/// Flash: `Hurt_nopain`, `flash/pb2_re34_fla/MainTimeline.as:16083`
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -410,7 +313,7 @@ fn bleed_below(
 }
 
 /// The experience task of breaking an enemy's limb by the local player in
-/// the multiplayer app, frame2.js:16333–16340 and 16427–16434.
+/// the multiplayer app.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -438,7 +341,7 @@ fn limb_task(
     Some(())
 }
 
-/// The legs, frame2.js:16278–16369.
+/// The legs.
 fn break_legs(
     state: &mut State,
     world: &mut World,
@@ -526,8 +429,8 @@ fn break_legs(
     Some(())
 }
 
-/// The arms, frame2.js:16370–16451. Under violence the arms' psi blades
-/// hide (16392–16395), as every character has them.
+/// The arms. Under violence the arms' psi blades hide, as every
+/// character has them.
 fn break_arms(
     state: &mut State,
     world: &mut World,
@@ -570,7 +473,7 @@ fn break_arms(
 }
 
 /// `flow_at(ax[atom], ay[atom], 0, -2+random*4, -2+random*4, 6)`, the
-/// blood of a broken arm, frame2.js:16420–16421.
+/// blood of a broken arm.
 fn bleed_at(
     state: &mut State,
     world: &mut World,
@@ -637,9 +540,8 @@ fn split_sound(
     Some(())
 }
 
-/// The body, frame2.js:16452–16561. An enemy split in two counts badge 15
-/// through [`crate::badge::inc_badge`], which reads `getTimer()` from
-/// `clock`.
+/// The body. An enemy split in two counts badge 15 through
+/// [`crate::badge::inc_badge`], which reads `getTimer()` from `clock`.
 #[expect(
     clippy::float_cmp,
     clippy::manual_midpoint,
@@ -753,8 +655,7 @@ fn break_body(
     Some(())
 }
 
-/// The two atoms between a broken body's halves and their constraints,
-/// frame2.js:16498–16508.
+/// The two atoms between a broken body's halves and their constraints.
 #[expect(clippy::manual_midpoint, reason = "Keep the original halved sums")]
 fn split_body(state: &mut State, world: &mut World, events: &mut Events, index: f64) -> Option<()> {
     let hurt = character(world, index)?.clone();
@@ -797,7 +698,7 @@ fn split_body(state: &mut State, world: &mut World, events: &mut Events, index: 
     Some(())
 }
 
-/// The head, frame2.js:16563–16625.
+/// The head.
 fn break_head(state: &mut State, world: &mut World, events: &mut Events, index: f64) -> Option<()> {
     let hurt = character(world, index)?;
     if hurt.hp_head <= 0.0 {
@@ -878,9 +779,8 @@ fn break_head(state: &mut State, world: &mut World, events: &mut Events, index: 
     Some(())
 }
 
-/// `flow_at(ax[head], ay[head]-random*5, 0, low+random*spread,
-/// low+random*spread-lift, drops)`, a spurt of a broken head,
-/// frame2.js:16606–16608.
+/// `flow_at(ax[head], ay[head]-random*5, 0, low+random*spread, low+random*spread-lift, drops)`,
+/// a spurt of a broken head.
 fn spurt(
     state: &mut State,
     world: &mut World,

@@ -127,7 +127,15 @@ test("a parenthesis of references alone is removed", () => {
   strictEqual(rewrite("`vtr_i2` (`$pAе0e`), the loop variable."), "`vtr_i2`, the loop variable.");
   strictEqual(rewrite("One entry (`$pAе0e`, frame2.js:2192): a gun."), "One entry: a gun.");
   strictEqual(rewrite("The doors (12957–12991) move."), "The doors move.");
+  strictEqual(rewrite("Saved (1074) at last."), "Saved at last.");
+  strictEqual(rewrite("`vtr_i2` (`$pAе0e`, 4911) ends."), "`vtr_i2` ends.");
+  strictEqual(rewrite("A value (`var x`, 4911) ends."), "A value (`var x`, 4911) ends.");
+  strictEqual(rewrite("The login (157) or the name (158), `$pAе0e`."), "The login (157) or the name (158), `vtr_i2`.");
+  strictEqual(rewrite("Screen width (800)."), "Screen width (800).");
   strictEqual(rewrite("Kept (`$pAе0e`, Flash `puls_spx`)."), "Kept (`vtr_i2`, Flash `puls_spx`).");
+  strictEqual(rewrite("Its flag holds (set by game/scripts/spritesheets.js:1426, 1453), each part"), "Its flag holds, each part");
+  strictEqual(rewrite("`$pAе0e` (Flash `vtr_i2`): the loop."), "`vtr_i2`: the loop.");
+  strictEqual(rewrite("`i7` (`i7`, declared at frame2.js:1090): the index"), "`i7` (declared): the index");
 });
 
 test("a parenthesis keeps its words without the references", () => {
@@ -142,6 +150,10 @@ test("a reference outside parentheses is dropped or named by its function", () =
   strictEqual(rewrite("Set to `[-1,-1]` at frame2.js:10522; triggers write it."), "Set to `[-1,-1]`; triggers write it.");
   strictEqual(rewrite("Until frame2.js:34946 first sets it."), "Until `player_logic` first sets it.");
   strictEqual(rewrite("Port of game/scripts/spritesheets.js:2542–2595 for exports."), "Port of the original for exports.");
+  strictEqual(rewrite("Tag names from `game/scripts/frame2.js:10633–14566` and `flash/x_fla/MainTimeline.as:12396`."), "Tag names.");
+  strictEqual(rewrite("The sound `s_team`, Flash MainTimeline.as:31307."), "The sound `s_team`.");
+  strictEqual(rewrite("Read tags. `game/scripts/libs/xml.js:8–145`, `game/scripts/frame2.js:10612` and `flash/x_fla/MainTimeline.as:12389`."), "Read tags.");
+  strictEqual(rewrite("Until frame2.js:34946, 34950 or 34960 writes it."), "Until `player_logic` writes it.");
 });
 
 test("obfuscated identifiers become their readable names", () => {
@@ -161,6 +173,10 @@ test("paragraphs, list items and headings are told apart", () => {
 test("wrapping keeps code spans whole", () => {
   deepStrictEqual(wrap("one two `three four` five", 12, "", ""), ["one two", "`three four`", "five"]);
   deepStrictEqual(wrap("one two three", 9, "- ", "  "), ["- one two", "  three"]);
+});
+
+test("a paragraph that names nothing of the original is left alone", () => {
+  deepStrictEqual(rewriteLines(["Screen width (800)."], CONTEXT).lines, ["Screen width (800)."]);
 });
 
 test("only changed paragraphs are rewritten, and each keeps its old text", () => {
@@ -237,4 +253,21 @@ test("cited ranges keep the game scripts' lines and leave other game files out",
     ["frame2.js", 10, 12, "math_abs"], ["frame2.js", 20, 20, "math_abs"],
   ]);
   deepStrictEqual(citedRanges([module], "apps/"), []);
+});
+
+test("the check finds mapped items the Rust file no longer documents", async () => {
+  const { problems } = await import("#mapping/check");
+  const module = { schema_version: 1, file: "a.rs", items: [{ item: "kept", kind: "fn", original: [], flash: [], incomplete: [], notes: [] },
+    { item: "renamed", kind: "fn", original: [], flash: [], incomplete: [], notes: [] }] };
+  deepStrictEqual(problems(module, "/// Kept.\nfn kept() {}\n"), ['a.rs: no documented item "renamed" (renamed or removed?)']);
+  strictEqual(problems(module, null).length, 1);
+});
+
+test("cite adds a citation to a documented item in file order", async () => {
+  const { cite } = await import("#mapping/check");
+  const source = "/// First.\nfn first() {}\n/// Second.\nfn second() {}\n";
+  const empty = { schema_version: 1, file: "a.rs", items: [] };
+  const once = cite(empty, source, "second", "block in `$0Мpеol`, game/scripts/frame2.js:120–130 and 140");
+  const twice = cite(once, source, "first", "`$pAе0e`, game/scripts/frame2.js:10");
+  deepStrictEqual(twice.items.map((item) => [item.item, item.original.map((citation) => citation.lines)]), [["first", ["10"]], ["second", ["120–130, 140"]]]);
 });

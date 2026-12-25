@@ -7,13 +7,9 @@ use crate::interpolation::clear_atom_interpolation;
 use crate::script_value::{ScriptValue, read, write};
 
 /// Value of `aio` for a disposed atom.
-///
-/// Original: literal in `$oОI10`, game/scripts/frame2.js:7117–7117
 const DISPOSED: f64 = -1.0;
 
 /// Value of a special's `atom` once its atom is disposed.
-///
-/// Original: literal in `$oОI10`, game/scripts/frame2.js:7101–7101
 const NO_SPECIAL_ATOM: f64 = -1.0;
 
 /// Position recorded for an atom at creation.
@@ -37,7 +33,7 @@ pub struct Special {
     /// State of the special, the property `stat`.
     pub stat: f64,
     /// Grenade kind of the special, the property `nadekind`, which the
-    /// throw reads below netcode 3 (frame2.js:41374).
+    /// throw reads below netcode 3.
     pub nadekind: f64,
 }
 
@@ -52,9 +48,6 @@ pub enum SleepTimer {
 }
 
 /// Mark an atom awake.
-///
-/// Original: `$0Н0Тl`, game/scripts/frame2.js:7065–7080
-/// Flash: `WakeUpAtom`, `flash/pb2_re34_fla/MainTimeline.as:9593`
 ///
 /// # Quirk
 /// The test of a state other than awake or asleep has an empty body in the
@@ -75,9 +68,6 @@ pub fn wake_up_atom(world: &mut World, atom: impl ElementKey, timer: SleepTimer)
 
 /// Mark an atom asleep.
 ///
-/// Original: `$рНсоО`, game/scripts/frame2.js:7081–7088
-/// Flash: `ForceAtomSleep`, `flash/pb2_re34_fla/MainTimeline.as:9605`
-///
 /// # Quirk
 /// As in [`wake_up_atom`], the state test has an empty body.
 #[expect(
@@ -92,9 +82,6 @@ pub fn force_atom_sleep(world: &mut World, atom: f64) -> Option<()> {
 
 /// Record the position an atom starts from, for the first physics step
 /// that reads it back.
-///
-/// Original: `$Нер1с`, game/scripts/frame2.js:4641–4648
-/// Flash: `SetAtomOriginalPosition`, `flash/pb2_re34_fla/MainTimeline.as:8034`
 pub fn set_atom_original_position(world: &mut World, atom: f64, horizontal: f64, vertical: f64) {
     world
         .atom_first_position_corrections
@@ -106,9 +93,6 @@ pub fn set_atom_original_position(world: &mut World, atom: f64, horizontal: f64,
 }
 
 /// Take the first correction recorded for an atom out of the list.
-///
-/// Original: `$МlНMo`, game/scripts/frame2.js:4649–4659
-/// Flash: `GetAtomOriginalPosition`, `flash/pb2_re34_fla/MainTimeline.as:8043`
 pub fn get_atom_original_position(
     world: &mut World,
     atom: impl ElementKey,
@@ -128,9 +112,6 @@ pub fn get_atom_original_position(
 /// Detach an atom from specials, mark it disposed, drop its interpolation
 /// samples and remove it from its hash cell. `None` where the original
 /// would read a property of `undefined`.
-///
-/// Original: `$oОI10`, game/scripts/frame2.js:7089–7126
-/// Flash: `DisposeAtom`, `flash/pb2_re34_fla/MainTimeline.as:9613`
 ///
 /// # Quirk
 /// The hash cell removal passes the function's loop variable, which holds

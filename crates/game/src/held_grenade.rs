@@ -1,6 +1,5 @@
-//! The local player's grenade throw of the game loop (frame2.js:
-//! 41362–41519). A key press starts it (`mini_scenario_cur` 0, frame2.js:
-//! 26081–26092 and 27226–27285); in phase 0 it takes a grenade of the
+//! The local player's grenade throw of the game loop. A key press starts
+//! it (`mini_scenario_cur` 0); in phase 0 it takes a grenade of the
 //! chosen kind from the player's guns, or in multiplayer from the counts,
 //! or ends; in phase 1 the grenade is put in the hand
 //! ([`spawn_held_grenade`]); phases 1 to 7 swing the arms back and forth
@@ -20,59 +19,42 @@ use core::f64::consts::PI;
 use pb2_js_number::{js_cos, js_sin};
 
 /// `mini_scenario_cur` with no throw running, and the throw.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:41362–41366
 const SCENARIO: (f64, f64) = (-1.0, 0.0);
 
 /// The frag, portal and shield grenade kinds.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:41370, 41427, 41437
 const GRENADE_KINDS: (f64, f64, f64) = (1.0, 2.0, 3.0);
 
 /// The `netcode` from which a thrown grenade's kind is the pressed key's.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:41373–41373
 const KEYED_NETCODE: f64 = 3.0;
 
 /// The `wep` of a grenade.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:41389–41389
 const GRENADE_WEAPON: f64 = -2.0;
 
 /// Where a taken grenade's clip is put before it is removed.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:41394–41395
 const AWAY: f64 = -10000.0;
 
 /// The phases: the grenade goes in the hand, the arm swings up until,
 /// swings back until, lets go at, and the throw ends after.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:41454–41510
 const PHASES: (f64, f64, f64, f64, f64) = (1.0, 5.0, 7.0, 7.0, 15.0);
 
 /// Reach of the swung arm from the head, from the body, the second arm's
 /// lift and the grenade's speed share while swung and when let go.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:41463–41503
 const SWING: (f64, f64, f64, f64, f64, f64) = (10.0, 30.0, 25.0, 40.0, 10.0, 15.0);
 
 /// The `power` of the arm pulls.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:41463–41463
 const ARM_PULL: f64 = 1.0;
 
 /// The thrown grenade's state, globals of the original.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct HeldGrenade {
-    /// The scenario running, `mini_scenario_cur` (`$HcT1р`): -1 where it
-    /// is declared (frame2.js:4149) and at a level start (frame18.js:289).
+    /// The scenario running, `mini_scenario_cur`: -1 where it is declared
+    /// and at a level start.
     pub mini_scenario_cur: f64,
-    /// Its phase, `mini_scenario_phase` (`$AcTес`): 0 where it is
-    /// declared (frame2.js:4150).
+    /// Its phase, `mini_scenario_phase`: 0 where it is declared.
     pub mini_scenario_phase: f64,
-    /// Kind of the grenade whose key was pressed, `pressed_grenade_kind`
-    /// (`$lIOo0о`): -1 where it is declared (frame2.js:26077), set by the
-    /// keys at 27226, 27258 and 27282.
+    /// Kind of the grenade whose key was pressed, `pressed_grenade_kind`:
+    /// -1 where it is declared, set by the keys at 27226, 27258 and
+    /// 27282.
     pub pressed_grenade_kind: f64,
 }
 
@@ -88,9 +70,6 @@ impl Default for HeldGrenade {
 
 /// Run one tick of the local player's throw. `None` where the original
 /// reads a missing character, gun, special or atom and throws.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41362–41519
-/// Flash: `onEnterFrame`, `flash/pb2_re34_fla/MainTimeline.as:36907`
 ///
 /// # Incomplete
 /// Where the player's `arm_nade` is not a number (a spectator's throw, as
@@ -134,8 +113,6 @@ pub fn update_held_grenade(
 
 /// Phase 0: take a grenade of kind `i3` from the player's guns, or in
 /// multiplayer from the counts; with none the throw ends.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41383–41451
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -198,11 +175,9 @@ fn take_grenade(state: &mut State, world: &mut World, events: &mut Events) -> Op
 /// slot becomes `new Object()` with only `io` false; in multiplayer it
 /// fades and its slot is freed.
 ///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41392–41407
-///
 /// # Quirk
-/// The removed clip's `scaleX` (41396) is a display property of a clip no
-/// longer shown; this crate keeps no `scaleX` of a gun.
+/// The removed clip's `scaleX` is a display property of a clip no longer
+/// shown; this crate keeps no `scaleX` of a gun.
 #[expect(clippy::if_not_else, reason = "Keep the original branch order")]
 fn remove_taken(state: &State, world: &mut World, events: &mut Events, index: f64) -> Option<()> {
     let gun = world.guns.get_mut(slot(index)?)?;
@@ -225,8 +200,6 @@ fn remove_taken(state: &State, world: &mut World, events: &mut Events, index: f6
 
 /// Phases 1 and on: the grenade goes in the hand, then the arms swing
 /// while the player lives, and phase 7 lets go of the grenade.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:41454–41509
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
 fn swing(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
     let (spawn_at, raise_until, swing_until, release_at, _) = PHASES;
@@ -328,12 +301,10 @@ fn held_atom(arm_nade: ScriptValue) -> Option<f64> {
     }
 }
 
-/// `$HpООАA(n)`: with no throw running, a local player who lives, has
-/// arms and is not a multiplayer spectator starts throw `n` at phase 0;
-/// returns whether it started. A missing local player is the original's
-/// `TypeError`: `None`.
-///
-/// Original: `$HpООАA`, game/scripts/frame2.js:26079–26101
+/// `start_mini_scenario(n)`: with no throw running, a local player who
+/// lives, has arms and is not a multiplayer spectator starts throw `n`
+/// at phase 0; returns whether it started. A missing local player is
+/// the original's `TypeError`: `None`.
 #[expect(clippy::float_cmp, reason = "The original compares with `===`")]
 pub fn start_mini_scenario(state: &mut State, world: &World, scenario: f64) -> Option<bool> {
     let (none, _) = SCENARIO;

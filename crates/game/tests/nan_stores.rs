@@ -20,7 +20,7 @@ const SIGNALING_NAN: u64 = 0xFFF6_FFFF_FFF6_FFFF;
 /// The NaN V8's runtime writes into an array of doubles.
 const CANONICAL_NAN: u64 = 0x7FF8_0000_0000_0000;
 
-/// A site of actions.js.
+/// A site of the original.
 const SITE: u32 = 1020;
 
 /// Another site.

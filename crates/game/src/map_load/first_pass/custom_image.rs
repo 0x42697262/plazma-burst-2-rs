@@ -1,9 +1,9 @@
 //! Custom images: the `image` element, which requests one through
-//! `$НcpОc`, `find_custom_image_object`, which the background and
-//! decoration elements use to find one, and the background material that
-//! names one. The download is network work, so it is a
-//! [`MapEvent::CustomImageRequested`]; the loader keeps each image's id
-//! and size.
+//! `request_custom_image`, `find_custom_image_object`, which the
+//! background and decoration elements use to find one, and the
+//! background material that names one. The download is network work, so
+//! it is a [`MapEvent::CustomImageRequested`]; the loader keeps each
+//! image's id and size.
 use crate::map_load::LoadError;
 use crate::map_load::attributes::Attributes;
 use crate::map_load::events::MapEvent;
@@ -14,44 +14,32 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-/// Most custom images a level holds before the next one throws, `$cАIАp`.
-///
-/// Original: `$cАIАp`, game/scripts/frame2.js:402–402
+/// Most custom images a level holds before the next one throws,
+/// `custom_image_limit`.
 const CUSTOM_IMAGE_LIMIT: usize = 2000;
 
 /// Address of a custom image without its id.
-///
-/// Original: `$0TрН`, game/_strings.js
 const IMAGE_ADDRESS: &str = "https://www.plazmaburst2.com/mimage_cache.php?image_id=";
 
 /// Suffix of the approval check's address.
-///
-/// Original: `$сMТр`, game/_strings.js
 const APPROVED_ONLY: &str = "&approved_status_only=1";
 
 /// The text a missing `c` attribute becomes, `""+undefined`.
-///
-/// Original: `$АMAр`, game/_strings.js
 const UNDEFINED_TEXT: &str = "undefined";
 
 /// Length of a color `#` and six hexadecimal digits, which tints a
 /// custom image.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:10964–10964
 const COLOR_LENGTH: usize = 7;
 
 /// Address part that names the user a skin is requested for.
-///
-/// Original: `$Тll1`, game/_strings.js
 const REQUESTING_USER: &str = "&requesting_user=";
 
 /// Size a skin's image is requested with before its bitmap gives the
 /// real one.
-///
-/// Original: literal in `$сМсlc`, game/scripts/frame2.js:699–699
 const SKIN_REQUEST_SIZE: f64 = 2.0;
 
-/// An argument of `$НcpОc` before its `parseInt`: map text, or a number.
+/// An argument of `request_custom_image` before its `parseInt`: map
+/// text, or a number.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum ImageArgument {
     /// An attribute of an `image` element.
@@ -70,24 +58,25 @@ impl ImageArgument {
     }
 }
 
-/// The optional parameters of `$НcpОc`.
+/// The optional parameters of `request_custom_image`.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub(crate) struct ImageOptions {
-    /// `$оОМlA`: the image takes its bitmap's size once loaded.
+    /// `fits_bitmap`: the image takes its bitmap's size once
+    /// loaded.
     pub(crate) fits_bitmap: bool,
-    /// `$1МоОH`: a skin; past the limit it reports instead of throwing.
+    /// `is_skin`: a skin; past the limit it reports instead of
+    /// throwing.
     pub(crate) is_skin: bool,
-    /// `$Mo1Ip`: the user the image is requested for; `None` while
-    /// `undefined`.
+    /// `requesting_user`: the user the image is requested for;
+    /// `None` while `undefined`.
     pub(crate) requesting_user: Option<String>,
 }
 
-/// An `image` element: `$НcpОc(b["#id"], b["#width"], b["#height"])`.
+/// An `image` element:
+/// `request_custom_image(b["#id"], b["#width"], b["#height"])`.
 ///
 /// # Errors
 /// As [`request_custom_image`].
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10781–10785
 pub(crate) fn add_image(
     level: &mut Level,
     attributes: &Attributes,
@@ -106,17 +95,18 @@ pub(crate) fn add_image(
     Ok(())
 }
 
-/// `$НcpОc(id, width, height, $оОМlA, $1МоОH, $Mo1Ip)`: past
-/// [`CUSTOM_IMAGE_LIMIT`] images it throws, or for a skin reports; then
-/// it counts the request in `$HTрМp`, makes the image object, asks for
-/// the download and the approval check, naming the requesting user when
-/// there is one, appends the image to `custom_images` and returns its id.
+/// `request_custom_image(id, width, height, fits_bitmap, is_skin, requesting_user)`:
+/// past [`CUSTOM_IMAGE_LIMIT`] images it throws, or for a skin reports;
+/// then it counts the request in `custom_images_requested`, makes the
+/// image object, asks for the download and the approval check, naming the
+/// requesting user when there is one, appends the image to
+/// `custom_images` and returns its id.
 ///
-/// The image object's other properties (frame2.js:425–436, 438–577) are
-/// its loading state and the methods `$OAAМ1` (see
-/// [`crate::map_load::first_pass::skin_properties`]), `$1рТ1М` and
-/// `$оlAe0`; the listeners (583–632, 660–677) run when the network
-/// answers, after the loader. `$ТТсМ.load(request)` (680), whose failure
+/// The image object's other properties are its loading state and the
+/// methods `read_skin_properties` (see
+/// [`crate::map_load::first_pass::skin_properties`]), `image` and
+/// `skin_frame_loaded`; the listeners run when the network answers,
+/// after the loader. `url_variables.load(request)` (680), whose failure
 /// would throw at 685, only starts a request.
 ///
 /// # Errors
@@ -127,8 +117,6 @@ pub(crate) fn add_image(
 /// A skin past the limit calls `spawn_level_logic_error_if_needed(e, …)`
 /// (410), where no `e` is declared: reading it throws a `ReferenceError`
 /// before the report, so a skin throws too, one line earlier.
-///
-/// Original: `$НcpОc`, game/scripts/frame2.js:403–691
 pub(crate) fn request_custom_image(
     level: &mut Level,
     [id, width, height]: [ImageArgument; 3],
@@ -176,12 +164,10 @@ pub(crate) fn request_custom_image(
 
 /// `find_custom_image_object(id, true, requesting_user)`: the custom
 /// image of that id, or a new skin image requested for it,
-/// `$НcpОc(id, 2, 2, true, true, requesting_user)`.
+/// `request_custom_image(id, 2, 2, true, true, requesting_user)`.
 ///
 /// # Errors
 /// As [`request_custom_image`].
-///
-/// Original: `$сМсlc`, game/scripts/frame2.js:692–702
 pub(crate) fn find_or_request_skin_image(
     level: &mut Level,
     id: f64,
@@ -236,9 +222,6 @@ fn encode_uri_component(text: &str) -> String {
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where no custom image has the id.
-///
-/// Original: `$сМсlc`, game/scripts/frame2.js:692–702
-/// Flash: `FindCustomImageObject`, `flash/pb2_re34_fla/MainTimeline.as:5386`
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 pub(crate) fn find_custom_image_object(level: &Level, id: f64) -> Result<f64, LoadError> {
     level
@@ -249,20 +232,18 @@ pub(crate) fn find_custom_image_object(level: &Level, id: f64) -> Result<f64, Lo
         .ok_or(LoadError::Thrown(701))
 }
 
-/// A background whose material `text` (already `""+b["#m"]`, longer
-/// than one unit and starting with `c`) names a custom image: the image
-/// is found, the missing image's bitmap is drawn until it loads, and the
-/// callback queued on it (`$1рТ1М`) swaps in its bitmap, tinted by the
-/// color `c` of the background. The image was requested by this load
-/// and is still loading, so the callback is queued, as
-/// [`MapEvent::BackgroundCustomImage`]. `$c1АOcA`, the shape's count of
-/// drawing operations (10955), is read and never used: a dead
+/// A background whose material `text` (already `""+b["#m"]`, longer than
+/// one unit and starting with `c`) names a custom image: the image is
+/// found, the missing image's bitmap is drawn until it loads, and the
+/// callback queued on it swaps in its bitmap, tinted by the color `c` of
+/// the background. The image was requested by this load and is still
+/// loading, so the callback is queued, as
+/// [`MapEvent::BackgroundCustomImage`]. `draw_operation_count`, the
+/// shape's count of drawing operations, is read and never used: a dead
 /// candidate.
 ///
 /// # Errors
 /// As [`find_custom_image_object`].
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10947–10986
 pub(crate) fn background_custom_image(
     level: &Level,
     text: &str,
@@ -280,11 +261,10 @@ pub(crate) fn background_custom_image(
     Ok(())
 }
 
-/// The tint of the callback: `$1AрOАA` is `""+b["#c"]`; when it is not
-/// `"undefined"` and is seven units long, `parseInt($1AрOАA.substr(1),
-/// 16)`. An element's method, the only other value, is longer.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10962–10966
+/// The tint of the callback: `tint_text` is `""+b["#c"]`; when it is
+/// not `"undefined"` and is seven units long,
+/// `parseInt(tint_text.substr(1), 16)`. An element's method, the only
+/// other value, is longer.
 fn tint(color: &MapText) -> Option<f64> {
     match color {
         MapText::Text(text) if text != UNDEFINED_TEXT && utf16_length(text) == COLOR_LENGTH => {

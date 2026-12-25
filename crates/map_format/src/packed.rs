@@ -1,8 +1,6 @@
 //! Campaign substitution table.
 
-/// Registration order from `game/scripts/libs/xml.js:147–262` and
-/// `game/_strings.js:1`, checked against
-/// `flash/pb2_re34_fla/MainTimeline.as:15293–15308,43722–43808`.
+/// Registration order, checked against the original.
 const RULES: &[(&str, &str)] = &[
     ("[^]", "^"),
     ("^0", "\" /><player x=\""),
@@ -96,8 +94,6 @@ const RULES: &[(&str, &str)] = &[
 ];
 
 /// Reverse the substitutions, including nested patterns and the final caret escape.
-/// `game/scripts/frame2.js:10612–10616`, `game/scripts/libs/xml.js:171–178`
-/// and `flash/pb2_re34_fla/MainTimeline.as:12389–12393,15310–15318`.
 pub(crate) fn expand(source: &str) -> Result<String, crate::Error> {
     const MAX_BYTES: usize = 8 * 1024 * 1024;
     if source.len() > MAX_BYTES {

@@ -10,17 +10,12 @@ use crate::script_value::{ScriptValue, read};
 
 /// Halves of the projectile's speed step back to where it left the
 /// water.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29612–29612
 const HALF: f64 = 2.0;
 
 /// The global `ok` ends `false` when the projectile lies in a water
 /// region with friction; `inwater` follows. `i2` is `bullet_logic`'s
 /// local, left at the water count. `None` where the original throws: a
 /// missing projectile or a failing effect.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29588–29594
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29607–29615
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
@@ -80,8 +75,6 @@ pub(crate) fn water_entry(
 /// The body for a water region `water` with friction holding the
 /// projectile: a bubble on a fast computer, `ok` cleared, and a splash
 /// at the surface when it was not in water yet.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29595–29606
 fn enter_water(
     state: &mut State,
     world: &mut World,

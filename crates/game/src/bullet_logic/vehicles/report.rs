@@ -11,24 +11,17 @@ use crate::hit_sound::{damage_report, queue_frag};
 use crate::projectile::projectile;
 
 /// Opacity the hit marker gains more when the vehicle is destroyed.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29870–29870
 const DESTROYED_MARKER: f64 = 0.5;
 
 /// Badge for destroying an enemy's vehicle with a bullet reflected by
 /// swords.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29884–29884
 const REFLECTED_VEHICLE_BADGE: f64 = 17.0;
 
 /// When a part was hit (`ok`) and the vehicle has a driver and is not
-/// destroyed. The hit marker `$eMpсp` is the white flash
+/// destroyed. The hit marker `whitness` is the white flash
 /// [`State::whitness_alpha`], which the frame's tail fades. `None` where
 /// the original throws: a missing projectile, vehicle or character, or a
 /// missing draw.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29847–29863
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29878–29885
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -83,8 +76,6 @@ pub(crate) fn report_hit(
 /// The local player's hit: the hit marker with high quality and screen
 /// effects, `damage_report`, and `frag_report` when the vehicle is
 /// destroyed, whose second argument is the driver's character.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29864–29877
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn report_own_hit(state: &mut State, world: &World, events: &mut Events, index: f64) -> Option<()> {
     let power = projectile(world, index)?.power;

@@ -2,9 +2,8 @@
 //! `gun_model_to_gun_name` picks it with a `switch` on the model.
 
 /// The name of a vehicle gun and of a gun with no name of its own: the
-/// empty string `$Аcle`, which the original also starts its result with.
-///
-/// Original: $Аcle in `$еMpll`, game/scripts/frame2.js:8365–8365
+/// empty string `no_name`, which the original also starts its result
+/// with.
 const NO_NAME: &str = "";
 
 /// Picks the shown name of the gun model `model`, one arm per `case` of
@@ -13,8 +12,6 @@ const NO_NAME: &str = "";
 ///
 /// Every case ends in `break` and no label repeats, so no case falls
 /// through and the first matching arm is the only one.
-///
-/// Original: $еMpll, game/scripts/frame2.js:8363–8558
 #[must_use]
 #[expect(
     clippy::match_same_arms,

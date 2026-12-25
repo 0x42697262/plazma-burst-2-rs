@@ -1,8 +1,8 @@
-//! The vehicle loop of the game loop (frame2.js:38754–40520): each
-//! vehicle in use near the view, driven or in multiplayer a ledge, runs
-//! the logic of its kind, then its health bar and visibility follow.
-//! Kinds 0 to 5 and 7 are cars, walkers, boxes, drones and ropes; kind 6
-//! is a ledge players hang on and climb.
+//! The vehicle loop of the game loop: each vehicle in use near the view,
+//! driven or in multiplayer a ledge, runs the logic of its kind, then
+//! its health bar and visibility follow. Kinds 0 to 5 and 7 are cars,
+//! walkers, boxes, drones and ropes; kind 6 is a ledge players hang on
+//! and climb.
 use crate::atom::{ElementKey, Vehicle, World, element, slot};
 use crate::contact::{Event, Events, Player, State, Subject, js_max, js_min};
 use crate::frame::FrameLocals;
@@ -12,50 +12,32 @@ use crate::script_value::{ScriptValue, read, write};
 use pb2_js_number::{js_pow, js_sqrt};
 
 /// Margin around the render bounds within which a vehicle runs.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:38759–38762
 const VEHICLE_MARGIN: f64 = 400.0;
 
 /// Kind of a ledge.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:40148–40148
 const LEDGE: f64 = 6.0;
 
 /// Speed of a ledge's door above which its riders fall off, and the rest
 /// that follows.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40175–40178
 const LEDGE_JERK: (f64, f64) = (50.0, 30.0);
 
 /// Distance from the ledge within which a body is grabbed, and the
 /// largest speed difference from the ledge's.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40204–40208
 const GRAB_REACH: (f64, f64) = (50.0, 14.0);
 
 /// Least vertical speed, above the ledge's, of a body that is grabbed.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:40210–40210
 const GRAB_FALL_SPEED: f64 = 0.2;
 
 /// Offset of the two box tests of a ledge on a door.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40212–40212
 const LEDGE_PROBE: f64 = 5.0;
 
 /// Stability a rider is held at most.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:40239–40240
 const RIDER_STABILITY: f64 = -0.1;
 
 /// Stability below which a rider lets go.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:40266–40266
 const LET_GO_STABILITY: f64 = -0.3;
 
 /// Rest after a rider lets go, and after one climbs up.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40275, 40340
 const LEDGE_REST: (f64, f64) = (60.0, 30.0);
 
 /// Fields of a rider other than its atoms, read together.
@@ -121,14 +103,10 @@ fn atom_mut(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
 
 /// Run each vehicle in use; the loop variable is the frame's local `i`.
 ///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38754–38767
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40476–40520
-///
 /// # Incomplete
-/// The health fix of multiplayer (38768–38774) is not translated: in
-/// multiplayer a vehicle that runs returns `None`. `clock` is
-/// `getTimer()`, which the explosions of a destroyed car (38850), walker
-/// (39068), drone or corvette (39906–39908) read.
+/// The health fix of multiplayer is not translated: in multiplayer a
+/// vehicle that runs returns `None`. `clock` is `getTimer()`, which the
+/// explosions of a destroyed car, walker, drone or corvette read.
 pub fn update_vehicles(
     state: &mut State,
     world: &mut World,
@@ -150,9 +128,6 @@ pub fn update_vehicles(
 }
 
 /// The loop body for a vehicle in use.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38756–38767
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40476–40520
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the driver loosely, both numbers"
@@ -211,8 +186,6 @@ fn update_vehicle(
 /// capsule to the ledge.
 ///
 /// `clock` is `getTimer()`, which the kinds' explosions read.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38776–40148
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the kind loosely, both numbers"
@@ -251,8 +224,6 @@ fn run_kind(
 /// A ledge follows its door; a jerk of the door drops its riders. Once
 /// rested it grabs falling players beside it, then it holds, lifts and
 /// lets go of its riders.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40149–40475
 fn update_ledge(
     state: &mut State,
     world: &mut World,
@@ -283,8 +254,6 @@ fn update_ledge(
 /// A ledge on a door takes the door's edge on its side and its speed; a
 /// move of more than 50 units per tick drops the riders and rests it.
 /// Returns the door's speed, 0 without a door.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40150–40188
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the door and the side loosely, both numbers"
@@ -334,14 +303,12 @@ fn follow_door(
     Some(door_speed)
 }
 
-/// `$AeA1Оe(player)`: a player not yet on the list is added, and holds
-/// the ledge.
-///
-/// Original: anonymous method, game/scripts/frame2.js:15511–15536
+/// `hold_player(player)`: a player not yet on the list is added, and
+/// holds the ledge.
 ///
 /// # Quirk
-/// A player already holding a vehicle (15513–15526) or on the list
-/// (15530–15531) runs only the statement `8;`.
+/// A player already holding a vehicle or on the list runs only the
+/// statement `8;`.
 fn add_rider(world: &mut World, index: f64, rider_slot: usize) -> Option<()> {
     let ledge = vehicle_mut(world, index)?;
     if !ledge.riders.contains(&rider_slot) {
@@ -352,13 +319,12 @@ fn add_rider(world: &mut World, index: f64, rider_slot: usize) -> Option<()> {
     Some(())
 }
 
-/// `$oАOТТI(player)`: the player leaves the list and holds nothing.
-///
-/// Original: anonymous method, game/scripts/frame2.js:15538–15552
+/// `release_player(player)`: the player leaves the list and holds
+/// nothing.
 ///
 /// # Quirk
-/// A player holding another vehicle (15540–15543) or not on the list
-/// (15548–15549) runs only the statement `8;`.
+/// A player holding another vehicle or not on the list runs only the
+/// statement `8;`.
 pub(crate) fn remove_rider(world: &mut World, index: f64, rider_slot: usize) -> Option<()> {
     let ledge = vehicle_mut(world, index)?;
     if let Some(position) = ledge.riders.iter().position(|found| *found == rider_slot) {
@@ -368,9 +334,7 @@ pub(crate) fn remove_rider(world: &mut World, index: f64, rider_slot: usize) -> 
     Some(())
 }
 
-/// `$НоH0lM()`: every rider is removed, first to last.
-///
-/// Original: anonymous method, game/scripts/frame2.js:15554–15558
+/// `release_all()`: every rider is removed, first to last.
 fn drop_riders(world: &mut World, index: f64) -> Option<()> {
     while let Some(first) = vehicle(world, index)?.riders.first().copied() {
         remove_rider(world, index, first)?;
@@ -383,8 +347,6 @@ fn drop_riders(world: &mut World, index: f64) -> Option<()> {
 /// pressing up, falls faster than the ledge, and holds nothing; on a door
 /// both box probes must hit. The use key keeps the local player from
 /// grabbing. The loop variable is the frame's local `i2`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40191–40229
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -417,8 +379,6 @@ fn grab_players(
 }
 
 /// The nested tests of one player of [`grab_players`], in their order.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40198–40214
 #[expect(
     clippy::float_cmp,
     clippy::neg_cmp_op_on_partial_ord,
@@ -518,8 +478,6 @@ fn may_grab(
 /// toward the ledge or is a bot, or is pressed against it; its body is
 /// pulled level with the ledge and kept behind the edge. `mc2` is the
 /// rider and `xx2`, `yy2` and `u` the time factors.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40235–40473
 #[expect(
     clippy::float_cmp,
     reason = "The original compares numbers loosely and strictly"
@@ -582,8 +540,6 @@ fn hold_rider(
 /// A rider pushing toward the ledge, a bot, or the local player with the
 /// use key climbs while its toe is behind the edge, else its toe is
 /// pushed to it.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40283–40395
 #[expect(
     clippy::float_cmp,
     reason = "The original compares numbers loosely and strictly"
@@ -642,8 +598,6 @@ fn climb(
 }
 
 /// The toe and body rise.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40287–40296
 fn lift(state: &State, world: &mut World, rider: &Rider) -> Option<()> {
     let speed = state.xx2;
     let step = state.horizontal_contact;
@@ -661,8 +615,6 @@ fn lift(state: &State, world: &mut World, rider: &Rider) -> Option<()> {
 
 /// With a leg slow, the body, toe and head slow down and rise, leaning
 /// over the ledge.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40301–40335
 fn raise_body(state: &State, world: &mut World, rider: &Rider, ledge_side: f64) -> Option<()> {
     let speed = state.xx2;
     let step = state.horizontal_contact;
@@ -699,8 +651,6 @@ fn raise_body(state: &State, world: &mut World, rider: &Rider, ledge_side: f64) 
 /// The rider is on top: it leaves the list, the ledge rests, and it
 /// stands crouched on the ledge with the door's speed; its clips move by
 /// the same offset (`u`, `v`).
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40339–40383
 fn climb_up(
     state: &mut State,
     world: &mut World,
@@ -736,8 +686,6 @@ fn climb_up(
 }
 
 /// The front hand and the body are pulled level with the ledge.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40397–40407
 fn pull_level(state: &State, world: &mut World, rider: &Rider, ledge_vertical: f64) -> Option<()> {
     let speed = state.xx2;
     let atoms = &mut world.atoms;
@@ -761,8 +709,6 @@ fn pull_level(state: &State, world: &mut World, rider: &Rider, ledge_vertical: f
 
 /// The body is pulled under the ledge and the legs swing; the toe, body
 /// and legs are kept behind the edge with no speed past the door's.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40411–40472
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the side loosely, both numbers"

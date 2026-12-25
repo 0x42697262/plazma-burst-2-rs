@@ -1,7 +1,6 @@
-//! The lamps' light sprites of `LoadMap`'s light block
-//! (frame2.js:13986–14198): for each lamp a radial gradient over the
-//! outline its rays trace to the first box edge each one crosses. The
-//! sprites are screen objects, kept in
+//! The lamps' light sprites of `LoadMap`'s light block: for each lamp a
+//! radial gradient over the outline its rays trace to the first box edge
+//! each one crosses. The sprites are screen objects, kept in
 //! [`crate::map_load::lighting::Lighting::lamps_sprites`]; the rays write
 //! the globals `i2`, `i4`, `xx2`, `yy2`, `v`, `retux` and `retuy`.
 #![expect(
@@ -23,53 +22,36 @@ use pb2_js_number::{js_cos, js_sin};
 
 /// The gradient's ratios run from 0 to 1 in steps of a tenth, summed as
 /// the original sums them.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13988–13992
 const RATIO_STEP: f64 = 0.1;
 
 /// The last ratio.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:13988–13988
 const RATIO_END: f64 = 1.0;
 
 /// An alpha is `1/(ratio*10+0.1)` times the lamp's power.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:14015–14017
 const ALPHA_SCALE: (f64, f64) = (10.0, 0.1);
 
-/// The local `$HOoНМ`, the numerator of each alpha.
-///
-/// Original: `$HOoНМ` in `$ееААT`, game/scripts/frame2.js:14009–14009
+/// The local `alpha_numerator`, the numerator of each alpha.
 const ALPHA_NUMERATOR: f64 = 1.0;
 
 /// A lamp's light diameter is its power times these three factors, in
 /// this order.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:14029–14029
 const DIAMETER_FACTORS: (f64, f64, f64) = (200.0, 20.0, 1.4);
 
 /// The angle between rays of a lamp without a flare, and of other lamps,
 /// in parts of π.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:14079–14079
 const RAY_STEPS: (f64, f64) = (0.1, 0.05);
 
 /// `lamps_power2` of a lamp without a flare.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:14079–14079
 const NO_FLARE: f64 = -1.0;
 
 /// For each lamp below `i5`, its sprite: the gradient, then each ray from
 /// the lamp cut at the nearest box edge it crosses. The ratios and their
-/// colors `clrs` (the local `$ММТp1`) and the alphas are the gradient's;
-/// the sprite's `Graphics(false)` is made because the local `$1oоТе` is a
-/// `let` that is always `false` (10547). The matrix `$IТМlHН` (14025) is
-/// never read.
+/// colors `clrs` and the alphas are the gradient's; the sprite's
+/// `Graphics(false)` is made because the local `light_sprite_debug` is a
+/// `let` that is always `false`. The matrix `light_matrix` is never read.
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] where a lamp index is not one.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13986–14198
 pub(crate) fn make_lamp_sprites(state: &mut State, level: &mut Level) -> Result<(), LoadError> {
     let mut ratios = Vec::new();
     let mut colors = Vec::new();
@@ -135,13 +117,11 @@ pub(crate) fn make_lamp_sprites(state: &mut State, level: &mut Level) -> Result<
 
 /// The outline of a lamp's light: for each angle from 0 below 2π, a ray
 /// of half the diameter from the lamp, cut at the nearest crossing with
-/// an edge of a box whose bounds overlap it. The locals `$HОpcl`,
-/// `$llМTO` (`xx`, `yy`) are the ray's end and `$еTсоTО` its length; the
+/// an edge of a box whose bounds overlap it. The locals `xx`, `yy`
+/// (`xx`, `yy`) are the ray's end and `ray_half_length` its length; the
 /// globals `xx2`, `yy2` are the lamp, `v` the distance to a crossing and
-/// `i2` the box loop's variable. The statement `v;` (14101) reads the
-/// declared global and does nothing.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:14085–14179
+/// `i2` the box loop's variable. The statement `v;` reads the declared
+/// global and does nothing.
 fn trace_outline(
     state: &mut State,
     address: &mut StopAddress,
@@ -204,13 +184,9 @@ fn trace_outline(
 
 /// The stop address before the test of each side: top, bottom, left,
 /// right.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:14112–14148
 const SIDE_ADDRESSES: [f64; 4] = [1324.0, 1325.0, 1326.0, 1327.0];
 
 /// The stop address after the four sides.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:14161–14161
 const AFTER_SIDES_ADDRESS: f64 = 1328.0;
 
 /// Box `index`'s left, top, right and bottom edges, as the original sums

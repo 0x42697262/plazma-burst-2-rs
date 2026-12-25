@@ -1,12 +1,12 @@
 //! Replay the frame's last callees against the Chrome snapshots of
-//! `tools/oracle/player-capture.sh`: `damage_sound_logic` (frame2.js:
-//! 4453–4491) from `target/scenes-frame-tail` and
-//! `target/scenes-frame-whole`, and `handle_respawn_and_level_end`
-//! (42163–43096) from `target/scenes-frame-whole`, whose samples hold the
-//! clips' `_visible` field (`PB2_SCOPE=whole`). Every recorded global is
-//! loaded by name or named here as one the call does not write and kept as
-//! recorded; after the call the whole recording is compared by bits. A
-//! recorded global this file does not know fails the replay.
+//! `tools/oracle/player-capture.sh`: `damage_sound_logic` from
+//! `target/scenes-frame-tail` and `target/scenes-frame-whole`, and
+//! `handle_respawn_and_level_end` from `target/scenes-frame-whole`, whose
+//! samples hold the clips' `_visible` field (`PB2_SCOPE=whole`). Every
+//! recorded global is loaded by name or named here as one the call does
+//! not write and kept as recorded; after the call the whole recording is
+//! compared by bits. A recorded global this file does not know fails the
+//! replay.
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
 mod evidence;
@@ -82,14 +82,14 @@ fn is_undefined(value: &Value) -> bool {
     value == &json!(["undefined"])
 }
 
-/// The sound objects of sounds.js that `damage_sound_logic` names and the
-/// page never defines (recorded as `{}`): it passes them to
+/// The sound objects of the original that `damage_sound_logic` names and
+/// the page never defines (recorded as `{}`): it passes them to
 /// `play_sound_full`, whose calls are the events checked instead.
 const DAMAGE_SOUNDS: [&str; 3] = ["$ОoАоA", "$pHеpe", "$pсМНl"];
 
 /// `damage_sound_logic` with its argument `gspeed`. The cleared slot
-/// `$IIlMM` reads `undefined` until the first call with hit sounds on
-/// sets it to `null`.
+/// `cleared` reads `undefined` until the first call with hit sounds
+/// on sets it to `null`.
 #[test]
 fn replay_damage_sound_logic() -> ReplayResult<()> {
     let mut count = 0_usize;
@@ -186,7 +186,7 @@ fn clip_json(recorded: &Value, (alpha, visible): (f64, bool)) -> ReplayResult<Va
     Ok(Value::Object(fields))
 }
 
-/// `level_end_force` from its text (game/_strings.js).
+/// `level_end_force` from its text.
 fn level_end(value: &Value) -> ReplayResult<LevelEnd> {
     Ok(match value.as_str() {
         Some("") => LevelEnd::Continue,
@@ -242,7 +242,7 @@ const RESPAWN_KEPT: &[&str] = &[
     "last_error",
 ];
 
-/// The texts of game/_strings.js the function names (level ends, frame
+/// The texts of the original the function names (level ends, frame
 /// labels, the server's message and field names) and the property names
 /// it reads by a computed key: constants.
 const RESPAWN_TEXTS: &[&str] = &[
@@ -372,9 +372,9 @@ fn dump_respawn(found: &Respawned, key: &str, recorded: &Value) -> ReplayResult<
 }
 
 /// `handle_respawn_and_level_end` with the recorded clock as `getTimer()`
-/// and `Date.now()` (one clock in the page, flash.js:3625). The samples
-/// record the clips' `_visible` field, which the menu, the death screen,
-/// the fade and the white flash are shown by.
+/// and `Date.now()` (one clock in the page). The samples record the
+/// clips' `_visible` field, which the menu, the death screen, the fade
+/// and the white flash are shown by.
 #[test]
 fn replay_respawn() -> ReplayResult<()> {
     let mut count = 0_usize;
@@ -477,7 +477,7 @@ const GRAVITATOR_KEPT: &[&str] = &[
     "team",
 ];
 
-/// The main timeline's frame of the label `gaming` (flash.js:3389–3409).
+/// The main timeline's frame of the label `gaming`.
 const GAMING_FRAME: f64 = 18.0;
 
 /// One sample's state for `update_gravitator_vol`.

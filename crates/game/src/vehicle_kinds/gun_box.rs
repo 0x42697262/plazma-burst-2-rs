@@ -1,7 +1,6 @@
-//! The gun box, vehicle kind 3 (frame2.js:39499–39722): a crate that
-//! grabs up to three loose guns while its grab time lasts and carries
-//! them, and breaks into debris that lets them go when its health runs
-//! out.
+//! The gun box, vehicle kind 3: a crate that grabs up to three loose
+//! guns while its grab time lasts and carries them, and breaks into
+//! debris that lets them go when its health runs out.
 use crate::atom::{World, slot};
 use crate::atom_life::dispose_atom;
 use crate::contact::{Event, Events, State};
@@ -16,40 +15,26 @@ use crate::vehicle_kinds::{
 use pb2_js_number::{js_atan2, js_sin};
 
 /// Frame of a broken box's clip.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39511–39511
 const BROKEN_FRAME: f64 = 2.0;
 
 /// Frame of a whole box's clip.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39675–39675
 const WHOLE_FRAME: f64 = 1.0;
 
 /// Range of a debris atom's speed around 0, its radius and its material.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39517–39519
 const DEBRIS_POINT: (f64, f64, f64) = (20.0, 0.0, 9.0);
 
 /// Least speed of a released gun's atoms and the range a draw adds.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39556–39559
 const RELEASE_SPEED: (f64, f64) = (-3.0, 6.0);
 
 /// Reach of a box for loose guns to each side, above and below.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39611–39611
 const GRAB_REACH: f64 = 100.0;
 
 /// Turn of the box clip at heading 0, in degrees, and degrees per half
 /// turn.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39682–39682
 const BOX_TURN: (f64, f64) = (180.0, 180.0);
 
 /// Turn of a debris clip per unit of its atom's speed, the speed below
 /// which it settles, how fast it settles, and its fade per tick.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39695–39718
 const DEBRIS_TURN: (f64, f64, f64, f64) = (4.0, 1.0, 10.0, 0.01);
 
 /// One of the box's three guns.
@@ -98,8 +83,6 @@ fn corner(world: &World, index: f64, number: usize) -> Option<Option<f64>> {
 /// A box's tick: it breaks or grabs and carries its guns; a whole box
 /// takes its middle atom's position and its heading, a broken one moves
 /// its debris.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39499–39722
 pub fn update_gun_box(
     state: &mut State,
     world: &mut World,
@@ -121,8 +104,6 @@ pub fn update_gun_box(
 /// draws from each debris clip, its own atoms disposed and forgotten, and
 /// its guns let go by four draws each. The global `n2` and the frame's
 /// local `i2` are the loop variables.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39506–39596
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the guns loosely, both numbers"
@@ -202,11 +183,8 @@ fn break_open(
 }
 
 /// The broken frame's logic, which `gotoAndStop(2)` runs before it
-/// returns (game/scripts/flash.js:993–1017, spritesheets.js:420–421):
-/// its drawing is cleared and each debris clip `"g"+i` below `$Т1cоO1`
-/// shows; a missing clip throws.
-///
-/// Original: frame 2 of the box's frame logic, game/scripts/spritesheets.js:1894–1900
+/// returns: its drawing is cleared and each debris clip `"g"+i` below
+/// `debris_count` shows; a missing clip throws.
 fn show_debris(world: &mut World, index: f64) -> Option<()> {
     let found = vehicle_mut(world, index)?;
     let mut piece = 0.0;
@@ -219,8 +197,6 @@ fn show_debris(world: &mut World, index: f64) -> Option<()> {
 
 /// A gun of the broken box is free again, awake and shown, its atoms
 /// thrown by four draws.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39548–39561
 fn release(state: &mut State, world: &mut World, gun_index: f64) -> Option<()> {
     let freed = gun_mut(world, gun_index)?;
     freed.picken_by = -1.0;
@@ -242,8 +218,6 @@ fn release(state: &mut State, world: &mut World, gun_index: f64) -> Option<()> {
 /// While its grab time lasts, the box takes the first loose gun near it
 /// into its first empty slot, hidden; then each gun it holds lies
 /// between its top left and bottom right corners. `mc2` is each gun.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39601–39672
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the guns loosely, both numbers"
@@ -282,8 +256,6 @@ fn grab_guns(
 /// The first loose gun, not for vehicles, within 100 units goes into the
 /// slot, hidden and marked for vehicles. The loop variable is the
 /// frame's local `i2`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39607–39619
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -330,8 +302,6 @@ fn grab_gun(
 /// turning it with its speed and settling it when slow, and fades out the
 /// pieces at rest, disposing their atoms. `xx2` is the heading; the
 /// global `n2` the loop variable.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39675–39721
 fn place(state: &mut State, world: &mut World, events: &mut Events, index: f64) -> Option<()> {
     if vehicle(world, index)?.current_frame == WHOLE_FRAME {
         let body = vehicle(world, index)?.b_c;
@@ -362,8 +332,6 @@ fn place(state: &mut State, world: &mut World, events: &mut Events, index: f64) 
 }
 
 /// Debris piece `n2` of a broken box.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39687–39720
 #[expect(clippy::collapsible_else_if, reason = "Keep the original branches")]
 fn move_debris(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     let piece = crate::atom::slot(state.n2)?;

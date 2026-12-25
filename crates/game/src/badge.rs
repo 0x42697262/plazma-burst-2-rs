@@ -1,15 +1,13 @@
-//! The achievements ("badges", frame2.js:1249–1325): each has a count, the
-//! count that reaches it, a title, and whether it counts only in a custom
-//! map or only in a match. `inc_badge` counts one and, at the last count,
-//! announces it in the chat and saves.
+//! The achievements ("badges"): each has a count, the count that reaches
+//! it, a title, and whether it counts only in a custom map or only in a
+//! match. `inc_badge` counts one and, at the last count, announces it in
+//! the chat and saves.
 use crate::contact::{Event, Events, Sound, State};
 use alloc::string::String;
 use alloc::vec::Vec;
 
 /// The badges the script's top level adds, in order: title, the count
 /// that reaches it, only in a match, only in a custom map.
-///
-/// Original: block at the top level of frame2.js, game/scripts/frame2.js:1300–1324
 const BADGES: [(&str, f64, bool, bool); 25] = [
     ("Kill 100 enemies", 100.0, false, false),
     ("Kill 30 enemies using swords", 30.0, false, false),
@@ -95,8 +93,6 @@ const BADGES: [(&str, f64, bool, bool); 25] = [
 
 /// The chat line of a reached badge: before and after its title, and its
 /// color.
-///
-/// Original: `$О1рМ`, `$loTe` and `$НОoM`, game/_strings.js
 const REACHED_LINE: (&str, &str, &str) = ("Achievement unlocked ''", "''", "#00FF00");
 
 /// The badge globals; `badges_enabled` is
@@ -104,27 +100,27 @@ const REACHED_LINE: (&str, &str, &str) = ("Achievement unlocked ''", "''", "#00F
 /// `last_badge` [`crate::respawn::Respawn::last_badge`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct Badges {
-    /// `badges_total` (`$lМlос`): 25 after the top level (frame2.js:1325).
+    /// `badges_total`: 25 after the top level.
     pub badges_total: f64,
-    /// `badge_stat` (`$рМ1ее`): each badge's count.
+    /// `badge_stat`: each badge's count.
     pub badge_stat: Vec<f64>,
-    /// `badge_stat_max` (`$MAосT`): the count that reaches each badge.
+    /// `badge_stat_max`: the count that reaches each badge.
     pub badge_stat_max: Vec<f64>,
-    /// `badge_title` (`$0lесp`).
+    /// `badge_title`.
     pub badge_title: Vec<String>,
-    /// `badge_reached` (`$МНc0O`).
+    /// `badge_reached`.
     pub badge_reached: Vec<bool>,
-    /// `$О0oН1`: the badge counts only in a match (`mp_mode` must equal
-    /// it).
+    /// `badge_multiplayer`: the badge counts only in a match (`mp_mode`
+    /// must equal it).
     pub badge_multiplayer: Vec<bool>,
-    /// `$Mp0НM`: the badge counts only in a custom map
+    /// `badge_custom_map`: the badge counts only in a custom map
     /// (`force_custom_map` must equal it).
     pub badge_custom_map: Vec<bool>,
 }
 
 impl Default for Badges {
-    /// The globals as the script's top level leaves them: declared
-    /// (frame2.js:1287–1298), then the 25 badges added (1300–1325).
+    /// The globals as the script's top level leaves them: declared,
+    /// then the 25 badges added.
     fn default() -> Self {
         let mut badges = Self {
             badges_total: 0.0,
@@ -146,8 +142,6 @@ impl Default for Badges {
 impl Badges {
     /// Add the next badge: count 0, not reached. The badges are added in
     /// order, so the next index is the length.
-    ///
-    /// Original: `$AMТНI`, game/scripts/frame2.js:1253–1261
     fn add_badge(&mut self, title: &str, maximum: f64, multiplayer: bool, custom_map: bool) {
         self.badge_stat.push(0.0);
         self.badge_stat_max.push(maximum);
@@ -163,8 +157,6 @@ impl Badges {
 /// reached: the badge sound plays, the chat says so and `last_badge`
 /// takes the time. The game is then saved ([`Event::SaveGame`]). `None`
 /// where the original throws.
-///
-/// Original: `$роHlс`, game/scripts/frame2.js:1262–1283
 pub fn inc_badge(
     state: &mut State,
     events: &mut Events,
@@ -205,29 +197,20 @@ pub fn inc_badge(
 
 /// The badge a match counts once it has played two seconds, "Play
 /// multiplayer".
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:10600–10600
 const MATCH_BADGE: f64 = 23.0;
 
 /// The badge a forced custom map counts once it has played two seconds.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:10605–10605
 const CUSTOM_MAP_BADGE: f64 = 24.0;
 
 /// The delay of the map load's badge timer, in milliseconds.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:10607–10607
 pub(crate) const LEVEL_BADGE_DELAY: f64 = 2000.0;
 
-/// The timer every map load sets (frame2.js:10597): in a match it counts
-/// badge 23, in a forced custom map badge 24 ([`inc_badge`]). It runs as
-/// a task of the page, outside any `try` of the game: where the badge
-/// sound throws on a stranded channel, `None` with the exception recorded
-/// is an error the page reports (`window.onerror`, libs/errors.js:137),
-/// and the badge stays counted and reached with no chat line, no
-/// `last_badge` and no save.
-///
-/// Original: block in `$ееААT`, game/scripts/frame2.js:10597–10607
+/// The timer every map load sets: in a match it counts badge 23, in a
+/// forced custom map badge 24 ([`inc_badge`]). It runs as a task of the
+/// page, outside any `try` of the game: where the badge sound throws on a
+/// stranded channel, `None` with the exception recorded is an error the
+/// page reports (`window.onerror`), and the badge stays counted and
+/// reached with no chat line, no `last_badge` and no save.
 pub fn award_level_badge(
     state: &mut State,
     events: &mut Events,

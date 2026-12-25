@@ -1,7 +1,7 @@
 //! Hand-built checks of where the cell lookup `get_near_box_bsp_at`
-//! (frame2.js:10348–10408) meets a NaN coordinate and of the throws a
-//! `catch` takes ([`catch`]); the `jump_nan` test map replays both in
-//! the game loop (target/frame-whole-jump-nan, `replay_on_enter_frame`).
+//! meets a NaN coordinate and of the throws a `catch` takes ([`catch`]);
+//! the `jump_nan` test map replays both in the game loop
+//! (target/frame-whole-jump-nan, `replay_on_enter_frame`).
 #![cfg(feature = "physics")]
 
 use pb2_game::contact::State;

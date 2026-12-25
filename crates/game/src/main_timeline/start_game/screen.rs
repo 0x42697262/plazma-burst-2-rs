@@ -1,41 +1,29 @@
-//! The part of `StartGame` between the counts and the map
-//! (game/scripts/frame18.js:343–1099): the cursor, the panels, the screen
-//! overlays, the settings screen, the volumes, the statistics and the
-//! multiplayer specials.
+//! The part of `StartGame` between the counts and the map: the cursor,
+//! the panels, the screen overlays, the settings screen, the volumes, the
+//! statistics and the multiplayer specials.
 use crate::atom::World;
 use crate::contact::{Event, Events, LevelEnd, State};
 use crate::main_timeline::events::ScreenEvent;
 use crate::main_timeline::screens::{CursorFrame, cursor_go_to_and_stop};
 use crate::main_timeline::start_game::StartError;
 
-/// `$М0AНс`, a getter of `globalThis` that always returns 30.
-///
-/// Original: anonymous getter, game/scripts/frame2.js:2443–2451
+/// `default_fps`, a getter of `globalThis` that always returns
+/// 30.
 const DEFAULT_FPS: f64 = 30.0;
 
 /// Effect slots with `HQ` and without.
-///
-/// Original: literals in `StartGame`, game/scripts/frame18.js:404–407
 const EFFECT_SLOTS: (f64, f64) = (224.0, 128.0);
 
 /// Blood overlays `stage["pb"+i4]` the level start hides.
-///
-/// Original: literal in `StartGame`, game/scripts/frame18.js:409–409
 const OVERLAYS: f64 = 4.0;
 
 /// Weapon icons of the weapon bar.
-///
-/// Original: literal in `StartGame`, game/scripts/frame18.js:364–364
 const WEAPON_ICONS: f64 = 10.0;
 
 /// Lines of the chat clip.
-///
-/// Original: literal in `StartGame`, game/scripts/frame18.js:415–415
 const CHAT_ITEMS: f64 = 11.0;
 
 /// The cursor, the frame rate, the panels and the level end.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:343–373
 pub(crate) fn show_level_screen(state: &mut State, events: &mut Events) {
     cursor_go_to_and_stop(state, events, CursorFrame::Gaming);
     if !state.mp_mode {
@@ -63,9 +51,6 @@ pub(crate) fn show_level_screen(state: &mut State, events: &mut Events) {
 /// The vehicle, pause and lag panels hide, the stage's quality follows
 /// `HQ`, the zoom is reset, the darkness covers the screen, the white
 /// flash hides, and the effect slots follow `HQ`.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:375–397
-/// Original: block in `StartGame`, game/scripts/frame18.js:404–407
 pub(crate) fn reset_overlays(state: &mut State, events: &mut Events) {
     events.push(Event::Screen(ScreenEvent::HideVehicleBar));
     events.push(Event::Screen(ScreenEvent::HidePauseAndLagPanels));
@@ -92,8 +77,6 @@ pub(crate) fn reset_overlays(state: &mut State, events: &mut Events) {
 ///
 /// # Errors
 /// [`StartError::Thrown`] where an overlay or a chat line is missing.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:409–434
 pub(crate) fn hide_overlays_and_chat(
     state: &mut State,
     events: &mut Events,
@@ -123,8 +106,6 @@ pub(crate) fn hide_overlays_and_chat(
 
 /// The settings screen's buttons show the settings and get their
 /// handlers.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:442
 pub(crate) fn show_settings(events: &mut Events) {
     events.push(Event::Screen(ScreenEvent::SettingsScreenShown));
 }
@@ -133,8 +114,6 @@ pub(crate) fn show_settings(events: &mut Events) {
 /// statistics start over, the fade clip hides, badges are on, the
 /// multiplayer grenades and specials are forgotten and two HUD buttons
 /// rewind.
-///
-/// Original: block in `StartGame`, game/scripts/frame18.js:1047–1099
 pub(crate) fn reset_statistics(state: &mut State, world: &mut World, events: &mut Events) {
     state.sound_mix.master_volume = state.sound_mix.fx_volume;
     state.sound_mix.vol2_volume = state.sound_mix.music_volume;

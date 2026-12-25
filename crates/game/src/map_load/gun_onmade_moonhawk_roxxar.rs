@@ -6,8 +6,6 @@ use crate::integration::Gun;
 use crate::map_load::gun::GunRecord;
 
 /// The `moonhawk_phantom` class: slot 2, projectile 1, firing sound `wea_vehminigun`.
-///
-/// Original: `$ATрIeО` of `moonhawk_phantom`, game/scripts/guns.js:3723–3756
 pub(crate) fn onmade_moonhawk_phantom(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -35,8 +33,6 @@ pub(crate) fn onmade_moonhawk_phantom(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `moonhawk_phantom2` class: slot 2, projectile 1, firing sound `wea_vehminigun`.
-///
-/// Original: `$ATрIeО` of `moonhawk_phantom2`, game/scripts/guns.js:3756–3789
 pub(crate) fn onmade_moonhawk_phantom2(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -64,8 +60,6 @@ pub(crate) fn onmade_moonhawk_phantom2(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `moonhawk_smg` class: slot 1, projectile 33, firing sound `wea_moonhawk_smg2`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `moonhawk_smg`, game/scripts/guns.js:3789–3851
 pub(crate) fn onmade_moonhawk_smg(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 1.0;
     gun.clip.zpos = 3.0 + 2.5;
@@ -115,8 +109,6 @@ pub(crate) fn onmade_moonhawk_smg(state: &State, gun: &mut Gun, record: &mut Gun
 }
 
 /// The `moonhawk_crossfire` class: slot 5, projectile 37, firing sound `wea_crossfire2`.
-///
-/// Original: `$ATрIeО` of `moonhawk_crossfire`, game/scripts/guns.js:4128–4191
 pub(crate) fn onmade_moonhawk_crossfire(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 5.0;
     gun.clip.zpos = 3.0;
@@ -146,8 +138,6 @@ pub(crate) fn onmade_moonhawk_crossfire(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `moonhawk_railgun` class: slot 4, projectile 40, firing sound `wea_moonhawk_railgun`.
-///
-/// Original: `$ATрIeО` of `moonhawk_railgun`, game/scripts/guns.js:4878–4941
 pub(crate) fn onmade_moonhawk_railgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.clip.zpos = 3.0;
@@ -177,8 +167,6 @@ pub(crate) fn onmade_moonhawk_railgun(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `moonhawk_railgun2` class: slot 4, projectile 40, firing sound `wea_moonhawk_railgun`.
-///
-/// Original: `$ATрIeО` of `moonhawk_railgun2`, game/scripts/guns.js:4941–5004
 pub(crate) fn onmade_moonhawk_railgun2(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.clip.zpos = 3.0;
@@ -208,8 +196,6 @@ pub(crate) fn onmade_moonhawk_railgun2(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `roxxar_marksman_rifle` class: slot 4, projectile 36, firing sound `wea_railgun`.
-///
-/// Original: `$ATрIeО` of `roxxar_marksman_rifle`, game/scripts/guns.js:3911–3947
 pub(crate) fn onmade_roxxar_marksman_rifle(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.clip.zpos = 4.0;
@@ -239,8 +225,6 @@ pub(crate) fn onmade_roxxar_marksman_rifle(gun: &mut Gun, record: &mut GunRecord
 }
 
 /// The `roxxar_pistol` class: slot 1, projectile 35, firing sound `wea_vehminigun`.
-///
-/// Original: `$ATрIeО` of `roxxar_pistol`, game/scripts/guns.js:3952–3991
 pub(crate) fn onmade_roxxar_pistol(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 1.0;
     gun.clip.zpos = 7.0;
@@ -270,8 +254,6 @@ pub(crate) fn onmade_roxxar_pistol(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `roxxar_rifle` class: slot 3, projectile 34, firing sound `wea_roxxar_rifle`.
-///
-/// Original: `$ATрIeО` of `roxxar_rifle`, game/scripts/guns.js:3992–4034
 pub(crate) fn onmade_roxxar_rifle(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 3.0;
     gun.clip.zpos = 3.0;
@@ -303,8 +285,6 @@ pub(crate) fn onmade_roxxar_rifle(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `roxxar_shotgun` class: slot 5, projectile 45, firing sound `wea_shotgun`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `roxxar_shotgun`, game/scripts/guns.js:4065–4128
 pub(crate) fn onmade_roxxar_shotgun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 5.0;
     gun.clip.zpos = 5.0;
@@ -352,8 +332,6 @@ pub(crate) fn onmade_roxxar_shotgun(state: &State, gun: &mut Gun, record: &mut G
 }
 
 /// The `roxxar_android_railgun` class: slot 4, projectile 1, firing sound `wea_android_railgun`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `roxxar_android_railgun`, game/scripts/guns.js:6642–6702
 pub(crate) fn onmade_roxxar_android_railgun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.clip.zpos = 3.0;

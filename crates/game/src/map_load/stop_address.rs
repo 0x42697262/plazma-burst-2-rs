@@ -1,5 +1,5 @@
-//! `LoadMap`'s local stop address `$Мe0ТIp` and the empty function
-//! `$еАT1ее` it calls beside it. The loader sets the address to a number
+//! `LoadMap`'s local stop address `stop_address` and the empty function
+//! `note` it calls beside it. The loader sets the address to a number
 //! before each step and appends notes as text; the `catch` puts it into
 //! the error text ([`crate::map_load::finish::compose_last_error`]).
 //! JavaScript's `+=` on a number and a string makes a string, so the
@@ -10,18 +10,16 @@ use crate::number_text::number_to_string;
 use alloc::format;
 use alloc::string::String;
 
-/// The value of `$Мe0ТIp`.
+/// The value of `stop_address`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum StopAddress {
-    /// A number, as `$Мe0ТIp=1004` leaves it.
+    /// A number, as `stop_address=1004` leaves it.
     Number(f64),
     /// Text, as the declaration and every `+=` leave it.
     Text(String),
 }
 
-/// `var $Мe0ТIp=$MpoО;`: the string `"0"`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:10543–10543
+/// `var stop_address="0";`: the string `"0"`.
 pub(crate) const INITIAL: &str = "0";
 
 impl Default for StopAddress {
@@ -31,7 +29,8 @@ impl Default for StopAddress {
 }
 
 impl StopAddress {
-    /// The address as `String($Мe0ТIp)`, which the `catch` concatenates.
+    /// The address as `String(stop_address)`, which the `catch`
+    /// concatenates.
     #[must_use]
     pub fn to_text(&self) -> String {
         match self {
@@ -41,26 +40,24 @@ impl StopAddress {
     }
 }
 
-/// `$Мe0ТIp=<value>`.
+/// `stop_address=<value>`.
 pub(crate) fn set(address: &mut StopAddress, value: f64) {
     *address = StopAddress::Number(value);
 }
 
-/// `$Мe0ТIp+=<text>`: the address becomes text.
+/// `stop_address+=<text>`: the address becomes text.
 pub(crate) fn append(address: &mut StopAddress, text: &str) {
     let mut joined = address.to_text();
     joined.push_str(text);
     *address = StopAddress::Text(joined);
 }
 
-/// `$еАT1ее(s)`: declared in `LoadMap` with an empty body and called with
-/// a step's name (`"L-map 1"` and on) beside the stop address.
-///
-/// Original: `$еАT1ее`, game/scripts/frame2.js:10554–10556
+/// `note(s)`: declared in `LoadMap` with an empty body and called with a
+/// step's name (`"L-map 1"` and on) beside the stop address.
 pub(crate) fn note(_step: &str) {}
 
-/// `$Мe0ТIp+=<prefix>+<attribute>`: an attribute's text, `"undefined"`
-/// where the element lacks it.
+/// `stop_address+=<prefix>+<attribute>`: an attribute's text,
+/// `"undefined"` where the element lacks it.
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] at `line` where the attribute is one of

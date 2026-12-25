@@ -1,9 +1,9 @@
-//! `bullet_logic` (`$еНcОсI`, frame2.js:28390–31026): each visible
-//! projectile flies one tick. A rail or a sword's swing runs passes while
-//! it is visible, a strong bullet two, anything else one; each pass is one
-//! run of the inner loop's body (28441–30996), translated in source order
-//! by the modules below, one per contiguous block of the original. After
-//! the inner loop a hidden projectile is disposed (31008–31017).
+//! `bullet_logic`: each visible projectile flies one tick. A rail or a
+//! sword's swing runs passes while it is visible, a strong bullet two,
+//! anything else one; each pass is one run of the inner loop's body,
+//! translated in source order by the modules below, one per contiguous
+//! block of the original. After the inner loop a hidden projectile is
+//! disposed.
 //!
 //! The function's `var` locals (`i`, `i2`, `iter`, `tx`, …) are hoisted to
 //! the whole call; each block that uses one assigns it before it reads it,
@@ -52,10 +52,6 @@ pub(crate) mod water;
 /// projectile clips take an interpolation sample at; `clock` is
 /// `getTimer()`, called once per read of the original. `None` where the
 /// original throws or reaches code not translated.
-///
-/// Original: `$еНcОсI`, game/scripts/frame2.js:28390–28410
-/// Original: end of `$еНcОсI`, game/scripts/frame2.js:31024–31026
-/// Flash: `BulletLogic`, `flash/pb2_re34_fla/MainTimeline.as:25944`
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub fn bullet_logic(
     state: &mut State,
@@ -101,8 +97,6 @@ pub fn bullet_logic(
 /// out of water or has water ticks left, a sword's swing while it is visible;
 /// anything else runs once, a bullet of power above 4 twice, and a
 /// projectile showing frame 15 while it is visible.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:28411–28440
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn runs_again(state: &State, world: &World, index: f64) -> Option<bool> {
     let bullet = projectile(world, index)?;
@@ -120,12 +114,11 @@ fn runs_again(state: &State, world: &World, index: f64) -> Option<bool> {
     )
 }
 
-/// One pass of the inner loop's body, by block in source order. `i2` is
-/// the function's `var i2` (frame2.js:28561), which the vehicle block reads
-/// before it writes it (29628) where `i4` is not `mp_myid`: it holds what
-/// the water loop (29589) or, for a launched grenade, the shields loop
-/// (28916) left, so those blocks share it. The
-/// body is frame2.js:28441–30996; each callee cites its block.
+/// One pass of the inner loop's body, by block in source order. `i2` is the
+/// function's `var i2`, which the vehicle block reads before it writes it
+/// where `i4` is not `mp_myid`: it holds what the water loop or, for a
+/// launched grenade, the shields loop left, so those blocks share it. The
+/// body is `start_pass`; each callee cites its block.
 fn run_pass(
     state: &mut State,
     world: &mut World,

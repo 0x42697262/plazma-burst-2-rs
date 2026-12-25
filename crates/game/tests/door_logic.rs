@@ -1,7 +1,7 @@
-//! Hand-built checks of `door_logic` (frame2.js:28196–28272): a door
-//! stepping toward its target and waking atoms, a door stopping with its
-//! sound, and the untranslated trigger and attachment calls. Each
-//! expected value is the original's arithmetic written out.
+//! Hand-built checks of `door_logic`: a door stepping toward its target
+//! and waking atoms, a door stopping with its sound, and the
+//! untranslated trigger and attachment calls. Each expected value is the
+//! original's arithmetic written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,

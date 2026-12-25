@@ -1,6 +1,6 @@
-//! A homing rocket (frame2.js:30235–30312): a projectile showing frame 43
-//! or 54, or any projectile on April 1 2025, turns toward the nearest
-//! enemy in sight, leading the enemy's motion, and keeps its speed.
+//! A homing rocket: a projectile showing frame 43 or 54, or any
+//! projectile on April 1 2025, turns toward the nearest enemy in sight,
+//! leading the enemy's motion, and keeps its speed.
 use crate::atom::{World, slot};
 use crate::barrel::number_at;
 use crate::bone::morph_with_time_scale;
@@ -14,55 +14,35 @@ use core::f64::consts::PI;
 use pb2_js_number::js_atan2;
 
 /// The clip frames of the homing rockets.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30235–30235
 const HOMING_FRAMES: (f64, f64) = (43.0, 54.0);
 
 /// The speed a homing rocket keeps, before `rocket_speed_mult`; on April
 /// 1 2025 also the least such speed.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30237–30242
 const HOMING_SPEED: f64 = 25.0;
 
 /// Share of its speed a homing rocket keeps per tick of time scale while
 /// it turns.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30238–30238
 const KEPT_SHARE: f64 = 0.95;
 
 /// [`KEPT_SHARE`] on April 1 2025.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30246–30246
 const APRIL_KEPT_SHARE: f64 = 0.9;
 
 /// No target found yet.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30249–30273
 const NO_TARGET: f64 = -1.0;
 
 /// Range within which a target is sought.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30250–30250
 const SIGHT_RANGE: f64 = 600.0;
 
 /// `incar` of a character on foot.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30254–30254
 const ON_FOOT: f64 = -1.0;
 
 /// Rounds of leading the target's motion by the flight time.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30280–30280
 const AIM_ROUNDS: f64 = 3.0;
 
 /// Offset of the clip's rotation from the speed's angle, in degrees.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30304–30304
 const ROTATION_OFFSET: f64 = 270.0;
 
 /// Degrees in half a turn.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30304–30304
 const HALF_TURN: f64 = 180.0;
 
 /// The toe of the character the global `mc2` holds; this block only
@@ -82,9 +62,6 @@ fn held_character_toe(state: &State, world: &World) -> Option<Option<f64>> {
 /// Turn projectile `pass.index` toward the nearest enemy when it homes.
 /// On April 1 2025 every projectile homes, at its own speed of at least
 /// 25, turning faster. `None` where the original throws.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30235–30250
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30312–30312
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub(crate) fn steer_homing(state: &mut State, world: &mut World, pass: &Pass) -> Option<()> {
     let bullet = pass.index;
@@ -120,8 +97,6 @@ pub(crate) fn steer_homing(state: &mut State, world: &mut World, pass: &Pass) ->
 /// closer than 600, each candidate held in `mc2`; the loop variable is
 /// `bullet_logic`'s local `i2`. Returns the target's index, -1 for none,
 /// and its distance, 600 for none.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30251–30272
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 #[expect(
     clippy::collapsible_if,
@@ -179,8 +154,6 @@ fn find_target(state: &mut State, world: &World, bullet: f64) -> Option<(f64, f6
 /// be when the projectile arrives (three rounds of flight time), turn
 /// the speed toward that point, bring it back to the homing speed, turn
 /// the clip along it and drag the atom the projectile rides.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30273–30311
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"

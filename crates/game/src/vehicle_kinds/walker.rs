@@ -1,6 +1,6 @@
-//! The walker, vehicle kind 1 (frame2.js:38964–39366): a body on two legs
-//! that strides while its driver walks, a gun for vehicles on its back,
-//! and a wreck that may explode and fades away. The stride itself is in
+//! The walker, vehicle kind 1: a body on two legs that strides while its
+//! driver walks, a gun for vehicles on its back, and a wreck that may
+//! explode and fades away. The stride itself is in
 //! [`crate::vehicle_kinds::walker_stride`].
 use crate::atom::World;
 use crate::contact::{Event, Events, State, js_max, js_min};
@@ -20,8 +20,6 @@ use crate::vehicle_kinds::{
 use pb2_js_number::{js_atan2, js_round, js_sin};
 
 /// Reach of a walker for guns for vehicles.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38975–38975
 const GUN_REACH: GunReach = GunReach {
     side: 200.0,
     above: 100.0,
@@ -29,47 +27,31 @@ const GUN_REACH: GunReach = GunReach {
 };
 
 /// Least distance ahead of a walker at which its driver aims.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:38991–38997
 const AIM_AHEAD: f64 = 300.0;
 
 /// Rest length of `ch_cross2` once the walker is dead.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39054–39054
 const DEAD_CROSS: f64 = 70.0;
 
 /// Health below which a dead walker explodes.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39064–39064
 const EXPLODING_HEALTH: f64 = -100.0;
 
 /// Height below the top at which the walker explodes, and size, power
 /// and damage of the explosion.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39066–39068
 const BLAST: (f64, (f64, f64, f64)) = (30.0, (300.0, 20.0, 100.0));
 
 /// Kicks of the explosion: `b_p2` up, `b_p1` and `b_p3` forward, `b_w1`
 /// and `b_w2` back.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39070–39076
 const BLAST_KICKS: (f64, f64, f64, f64) = (10.0, 5.0, 10.0, 5.0);
 
 /// Ticks after death before the walker fades, and the count per tick.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39082, 39105
 const FADE_AFTER: (f64, f64) = (1000.0, 10.0);
 
 /// Opacity the fade starts from, its step per tick and the opacity below
 /// which the walker is removed.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39086–39091
 const FADE: (f64, f64, f64) = (0.7, 0.05, 0.3);
 
 /// Length per leg frame, the frames of a leg clip and the tolerance of
 /// `set_mc_frame`.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39339–39339
 const LEG_FRAMES: (f64, f64, f64) = (210.0, 100.0, 5.0);
 
 /// The leg and foot clips of a walker, for
@@ -83,8 +65,8 @@ pub struct WalkerLegs {
     /// Positions of the feet `leg1b` and `leg2b` relative to the walker.
     pub feet: [(f64, f64); 2],
     /// Whether each foot settles, its rotation decreased by
-    /// `Math.sin(rotation/180*Math.PI)*25*gspeed` (frame2.js:39355,
-    /// 39360); otherwise it takes its leg's rotation.
+    /// `Math.sin(rotation/180*Math.PI)*25*gspeed`; otherwise it
+    /// takes its leg's rotation.
     pub settles: [bool; 2],
     /// `gspeed` of the settling.
     pub gspeed: f64,
@@ -93,8 +75,6 @@ pub struct WalkerLegs {
 /// A walker's tick: its heading in the global `xx` from its middle to its
 /// top, its gun, its death, fade or driver, then its legs' lengths, its
 /// position and its clips. `clock` is `getTimer()` for the explosion.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38964–39366
 #[expect(clippy::float_cmp, reason = "The original compares numbers loosely")]
 pub fn update_walker(
     state: &mut State,
@@ -148,8 +128,6 @@ pub fn update_walker(
 /// from the middle atom and faces the side it aims at; a dead driver gets
 /// out. Without a driver the gun faces the walker's side and points back
 /// along the heading. `mc2` is the gun, `yy` the aim.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:38983–39023
 #[expect(
     clippy::float_cmp,
     clippy::if_not_else,
@@ -190,8 +168,6 @@ fn aim_gun(state: &mut State, world: &mut World, events: &mut Events, index: f64
 /// The walker dies: its clips face its side, its sound, its cross
 /// constraint lengthens, the driver gets out, and below -100 health it
 /// explodes and is thrown apart.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39029–39077
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the driver loosely, both numbers"
@@ -258,8 +234,6 @@ fn die(
 
 /// A dead walker in use counts its time; after 1000 it fades from 0.7,
 /// and below 0.3 its atoms are disposed and its slot freed.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39081–39106
 fn fade(state: &State, world: &mut World, index: f64) -> Option<()> {
     let (after, per_tick) = FADE_AFTER;
     let (start, step, gone) = FADE;
@@ -293,8 +267,6 @@ fn fade(state: &State, world: &mut World, index: f64) -> Option<()> {
 
 /// Each leg's two constraints take a third of the distance from the top
 /// to its foot; the lower is set first, as the chained assignment does.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39328–39329
 fn stretch_legs(world: &mut World, index: f64) -> Option<()> {
     let walker = vehicle(world, index)?;
     let [leg1_upper, leg1_lower, leg2_upper, leg2_lower] = walker.ch_legs;
@@ -319,8 +291,6 @@ fn stretch_legs(world: &mut World, index: f64) -> Option<()> {
 /// The leg clips turn toward the feet and show their length; the feet
 /// follow their atoms and settle while on the ground, unless the walker
 /// is dead.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39338–39362
 fn place_legs(state: &State, world: &World, events: &mut Events, index: f64) -> Option<()> {
     let walker = vehicle(world, index)?;
     let (top, feet) = (walker.b_p1, [walker.b_w1, walker.b_w2]);

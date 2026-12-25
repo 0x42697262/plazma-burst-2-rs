@@ -1,6 +1,6 @@
-//! Snow: the drifts `LoadMap` lays on the top edges of the boxes
-//! (frame2.js:13776–13803) and `gen_flakes`, which makes the falling
-//! flakes into [`crate::flakes::Flakes`]; both find open sky with
+//! Snow: the drifts `LoadMap` lays on the top edges of the boxes and
+//! `gen_flakes`, which makes the falling flakes into
+//! [`crate::flakes::Flakes`]; both find open sky with
 //! [`crate::flakes::vertical_trace`]. The drifts and flakes are screen
 //! objects; their random draws and the global loop variables `vtr_i2` and
 //! `i` are kept.
@@ -17,81 +17,51 @@ use core::f64::consts::PI;
 use pb2_js_number::{js_cos, js_sin};
 
 /// The column width of the top edges, the unit of a drift's position.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13782–13794
 const COLUMN: f64 = 10.0;
 
 /// A drift's flakes start and end this many columns from the strip's
 /// ends, and are this far apart.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13781–13781
 const DRIFT_SPACING: (f64, f64) = (0.25, 0.0625);
 
 /// A flake's test point is this far above the edge, plus a random offset
 /// in this range, plus this much more.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13782–13782
 const DRIFT_PROBE: (f64, f64, f64) = (10.0, 6.0, 5.0);
 
 /// Half of [`DRIFT_PROBE`]'s random range: the offset is centered.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:13782–13795
 const JITTER_CENTER: f64 = 3.0;
 
 /// A flake's size: this, plus a random part up to the second value.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13784–13784
 const DRIFT_SIZE: (f64, f64) = (9.0, 4.0);
 
 /// Flakes within this many columns of a strip's end shrink.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13787–13791
 const DRIFT_TAPER: f64 = 3.0;
 
 /// A flake rises by this share of its size.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:13795–13795
 const DRIFT_RISE: f64 = 0.8;
 
 /// `flakes_total` when it snows.
-///
-/// Original: literal in `$сАТ1О`, game/scripts/frame2.js:5768–5768
 const FLAKES_TOTAL: f64 = 300.0;
 
 /// A flake's depth: a random part up to the first value, less the second.
-///
-/// Original: literals in `$сАТ1О`, game/scripts/frame2.js:5773–5773
 const FLAKE_DEPTH: (f64, f64) = (200.0, 70.0);
 
 /// A flake's origin offset: a random part up to the first value, less the
 /// second.
-///
-/// Original: literals in `$сАТ1О`, game/scripts/frame2.js:5794–5794
 const ORIGIN_RADIUS: (f64, f64) = (30.0, 10.0);
 
 /// A full turn in degrees.
-///
-/// Original: literals in `$сАТ1О`, game/scripts/frame2.js:5799–5800
 const TURN: f64 = 360.0;
 
 /// The alpha `(1-(130-depth)*0.002)*0.6`.
-///
-/// Original: literals in `$сАТ1О`, game/scripts/frame2.js:5803–5803
 const FLAKE_ALPHA: (f64, f64, f64) = (130.0, 0.002, 0.6);
 
 /// Flakes deeper than this never hit anything.
-///
-/// Original: literal in `$сАТ1О`, game/scripts/frame2.js:5810–5810
 const NEVERHIT_DEPTH: f64 = 100.0;
 
 /// A flake's scale: a random part up to the first value, plus the second.
-///
-/// Original: literals in `$сАТ1О`, game/scripts/frame2.js:5834–5834
 const FLAKE_SCALE: (f64, f64) = (0.4, 0.2);
 
 /// The factor the depth is scaled by at the end.
-///
-/// Original: literal in `$сАТ1О`, game/scripts/frame2.js:5836–5836
 const DEPTH_SCALE: f64 = 0.002;
 
 /// A box edge the drift lies on: the box's left edge and top, as
@@ -107,14 +77,12 @@ pub(crate) struct DriftEdge {
 /// The drift on a strip of `length` columns from column `i2`: a flake
 /// every sixteenth of a column where the sky above is open, smaller near
 /// the strip's ends, in a sprite that is precached and added to the
-/// front edge shape. The local `$HОpcl` (`xx`) is the flake's column.
+/// front edge shape. The local `xx` is the flake's column.
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] where a random draw is missing;
-/// [`LoadError::Thrown`] where [`vertical_trace`] meets a missing door
-/// (5737); as [`precache`].
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13778–13802
+/// [`LoadError::Thrown`] where [`vertical_trace`] meets a missing
+/// door; as [`precache`].
 pub(crate) fn draw_drift(
     state: &mut State,
     world: &World,
@@ -152,14 +120,12 @@ pub(crate) fn draw_drift(
     Ok(())
 }
 
-/// `$oАlМН(clip)`: throw unless the clip's graphics can be precached. A
-/// new sprite's `Graphics` always has `attemptPrecaching` (flash.js), so
-/// the throw is a dead candidate; the empty branch does nothing.
+/// `precache(clip)`: throw unless the clip's graphics can be precached.
+/// A new sprite's `Graphics` always has `attemptPrecaching`, so the
+/// throw is a dead candidate; the empty branch does nothing.
 ///
 /// # Errors
 /// [`LoadError::Thrown`] at 5659 where precaching is missing.
-///
-/// Original: `$oАlМН`, game/scripts/frame2.js:5651–5678
 fn precache() -> Result<(), LoadError> {
     let has_precaching = true;
     if !has_precaching {
@@ -176,11 +142,8 @@ fn precache() -> Result<(), LoadError> {
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] where a random draw is missing;
-/// [`LoadError::Thrown`] where [`vertical_trace`] meets a missing door
-/// (5737).
-///
-/// Original: `$сАТ1О`, game/scripts/frame2.js:5764–5847
-/// Flash: `GenFlakes`, `flash/pb2_re34_fla/MainTimeline.as:8769`
+/// [`LoadError::Thrown`] where [`vertical_trace`] meets a missing
+/// door.
 pub(crate) fn gen_flakes(
     state: &mut State,
     world: &World,
@@ -202,8 +165,6 @@ pub(crate) fn gen_flakes(
 }
 
 /// The loop of [`gen_flakes`], filling `flakes` at `i`.
-///
-/// Original: `$сАТ1О`, game/scripts/frame2.js:5770–5841
 fn make_flakes(
     state: &mut State,
     world: &World,
@@ -286,15 +247,13 @@ fn make_flakes(
 
 /// `x`, `y` and `scaleX`, `scaleY` of a new clip, which `gen_flakes`
 /// leaves to `think_of_flakes`.
-///
-/// Original: `MovieClip`, game/scripts/flash.js:687–690
 const NEW_CLIP: (f64, f64, f64) = (0.0, 0.0, 1.0);
 
 /// `vertical_trace(x, y)`.
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where a door below `doorstotal` does not exist,
-/// whose position the original reads on `undefined` (5737).
+/// whose position the original reads on `undefined`.
 fn trace(
     state: &mut State,
     world: &World,

@@ -22,8 +22,8 @@ pub(crate) struct Game {
     pub(crate) timeouts: Vec<(f64, PageTimeoutCall)>,
 }
 
-/// The name the player types in the name prompt (`$1еT1Н`, declared `""`
-/// at game/scripts/frame2.js:2393); the window has no name prompt.
+/// The name the player types in the name prompt (`nickname`, declared
+/// `""`); the window has no name prompt.
 const NICKNAME: &str = "Player";
 
 /// Load `map_text` into a new game. `clock` is `getTimer()`; random draws

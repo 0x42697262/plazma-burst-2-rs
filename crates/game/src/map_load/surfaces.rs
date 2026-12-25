@@ -20,40 +20,26 @@ use crate::script_text::{starts_with_unit, utf16_length};
 use alloc::vec::Vec;
 
 /// `type` of a water attachment and of a pusher attachment.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:12970–12976
 const KINDS: (f64, f64) = (5.0, 3.0);
 
 /// `type` of a background attachment, whose sprite is added to the
 /// screen.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:12990–12990
 const BACKGROUND_KIND: f64 = 1.0;
 
 /// The divisor of a size in a clip's scale.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13011–13012
 const SCALE_DIVISOR: f64 = 100.0;
 
 /// The frames of a water clip: acid, water, recolored.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13027–13051
 const WATER_FRAMES: (f64, f64, f64) = (1.0, 2.0, 3.0);
 
 /// The length of a color text, `#` and six digits.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:13032–13032
 const COLOR_LENGTH: usize = 7;
 
 /// How far each water is widened after it is shown: its left edge moves
 /// left, its width and height grow.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13054–13057
 const WATER_GROWTH: (f64, f64, f64) = (10.0, 20.0, 10.0);
 
 /// The size of the textures around the map's edges, and twice it.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13075–13102
 const EDGE: (f64, f64) = (1000.0, 2000.0);
 
 /// Each attachment's parent becomes the door its uid names, and its
@@ -64,8 +50,6 @@ const EDGE: (f64, f64) = (1000.0, 2000.0);
 /// # Errors
 /// [`LoadError::Thrown`] where the deadline passed or the door does not
 /// exist (the original reads its position); as [`decode_uid`].
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12957–12994
 pub(crate) fn bind_attachments(
     state: &State,
     world: &World,
@@ -223,8 +207,6 @@ fn child_position(
 /// [`LoadError::Thrown`] where the deadline passed or a shown water has
 /// no clip; [`LoadError::Unrepresentable`] where a water index is not
 /// an index.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13000–13058
 pub(crate) fn show_water(
     state: &State,
     world: &mut World,
@@ -314,8 +296,6 @@ fn grow(list: &mut Vec<f64>, at: usize, amount: f64) -> Result<(), LoadError> {
 /// # Errors
 /// [`LoadError::Thrown`] where the deadline passed or a door does not
 /// exist; [`LoadError::Unrepresentable`] where an index is not one.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13064–13135
 pub(crate) fn add_textures(
     state: &mut State,
     level: &mut Level,
@@ -397,8 +377,6 @@ pub(crate) fn add_textures(
 
 /// `link_surface(clip, door)`: the clip and its door are appended to
 /// `surf_lnk` and `surf_lnk_to` at `i7`.
-///
-/// Original: `$ААAoH`, game/scripts/frame2.js:5713–5718
 fn link_surface(
     state: &mut State,
     level: &mut Level,

@@ -12,7 +12,8 @@ struct PartHit {
     limb_health: f64,
     /// Health `hea` lost.
     health: f64,
-    /// `$HMHОТl` (Flash `dmg_scaler`): the damage report's factor.
+    /// `damage_scale` (Flash `dmg_scaler`): the damage report's
+    /// factor.
     damage_scale: f64,
     /// Blood added to the part's atom.
     blood: f64,
@@ -25,8 +26,6 @@ struct PartHit {
 }
 
 /// A hit on the body.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32536–32551
 const BODY_HIT: PartHit = PartHit {
     limb_health: 25.0,
     health: 25.0,
@@ -38,8 +37,6 @@ const BODY_HIT: PartHit = PartHit {
 };
 
 /// A hit on the head.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32562–32580
 const HEAD_HIT: PartHit = PartHit {
     limb_health: 25.0,
     health: 55.0,
@@ -51,8 +48,6 @@ const HEAD_HIT: PartHit = PartHit {
 };
 
 /// A hit on the legs.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32591–32609
 const LEGS_HIT: PartHit = PartHit {
     limb_health: 25.0,
     health: 30.0,
@@ -64,8 +59,6 @@ const LEGS_HIT: PartHit = PartHit {
 };
 
 /// A hit on the arms.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32620–32638
 const ARMS_HIT: PartHit = PartHit {
     limb_health: 25.0,
     health: 20.0,
@@ -78,21 +71,15 @@ const ARMS_HIT: PartHit = PartHit {
 
 /// Share of a limb's health loss on an ally of the local player with low
 /// health on: alive, and dying.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32514, 32516
 const ALLY_LIMB_SHARE: (f64, f64) = (0.2, 0.4);
 
 /// A draw above this bleeds the first leg or arm, else the second.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32597, 32626
 const FIRST_LIMB_CHANCE: f64 = 0.5;
 
 /// The part's health, blood and stability, as the part `hit.part`
-/// decides; returns `$HMHОТl`, 0 for no part. `damage` is `v`,
-/// `limb_share` `$lOМlTp`. `None` where the original throws on a
-/// negative damage, writes outside the atom arrays, or a draw is missing.
-///
-/// Original: block in `$eМcМlТ`, game/scripts/frame2.js:32526–32646
+/// decides; returns `damage_scale`, 0 for no part. `damage` is `v`,
+/// `limb_share` `physhit`. `None` where the original throws on a negative
+/// damage, writes outside the atom arrays, or a draw is missing.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -221,11 +208,9 @@ fn add_blood(world: &mut World, atom: impl ElementKey, amount: f64) -> Option<()
     Some(())
 }
 
-/// `$lOМlTp` (Flash `physhit`): the share of a limb's health a hit takes,
-/// less on an ally of the local player in single player with low health
-/// and strict mode on.
-///
-/// Original: block in `$eМcМlТ`, game/scripts/frame2.js:32505–32517
+/// `physhit`: the share of a limb's health a hit takes, less on an ally
+/// of the local player in single player with low health and strict mode
+/// on.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

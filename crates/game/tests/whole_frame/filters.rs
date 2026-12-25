@@ -1,10 +1,10 @@
-//! The implicit global `color_filter` (`$lI1ol`), the `ColorMatrixFilter`
-//! the color filter cases make
-//! ([`pb2_game::trigger::filters::ColorFilter`]): `undefined`, or an object
-//! whose `matrix` is an array of numbers or the level variable's value it
-//! was made of. A sample copies the array a variable shares with the
-//! filter; `replay-values.ts` adds `color_filter_alias`, the first variable
-//! in text order that holds the filter's matrix.
+//! The implicit global `color_filter`, the `ColorMatrixFilter` the color
+//! filter cases make ([`pb2_game::trigger::filters::ColorFilter`]):
+//! `undefined`, or an object whose `matrix` is an array of numbers or the
+//! level variable's value it was made of. A sample copies the array a
+//! variable shares with the filter; `replay-values.ts` adds
+//! `color_filter_alias`, the first variable in text order that holds the
+//! filter's matrix.
 use crate::whole_frame::Game;
 use crate::whole_frame::values::{ReplayResult, hex, is_number, is_undefined, list, number};
 use pb2_game::level_variables::VariableValue;
@@ -20,12 +20,12 @@ pub(crate) const ALIAS: &str = "color_filter_alias";
 /// The filter's matrix.
 const MATRIX: &str = "matrix";
 
-/// `isColorMatrixFilter`, which the constructor sets true (flash.js:518)
-/// and a sample records where its keys list it.
+/// `isColorMatrixFilter`, which the constructor sets true and a sample
+/// records where its keys list it.
 const KIND_FLAG: &str = "isColorMatrixFilter";
 
-/// The class's method `clone` (flash.js:522–525), which a sample records
-/// as a function where its keys list it.
+/// The class's method `clone`, which a sample records as a function
+/// where its keys list it.
 const CLONE: &str = "clone";
 
 /// The variable of `level_variables` named `name`.

@@ -29,9 +29,6 @@ fn greater(first: f64, second: f64) -> f64 {
 /// `v` ([`State::vertical_contact`]) and the crossing to `retux` and `retuy`.
 /// Both segments are widened by one unit in each axis.
 ///
-/// Original: `$AOIoTO`, game/scripts/frame2.js:19551–19569
-/// Flash: `CheckCrossSimple`, `flash/pb2_re34_fla/MainTimeline.as:18002`
-///
 /// # Quirk
 /// The final `return false` follows a nested chain whose innermost body is
 /// `return true`; there is no other path to `true`.
@@ -65,9 +62,6 @@ pub fn check_cross_simple(
 
 /// [`check_cross_simple`] with a ninth parameter the body never reads; the
 /// two bodies are the same statements.
-///
-/// Original: `$TОpе0р`, game/scripts/frame2.js:19505–19550
-/// Flash: `CheckCross`, `flash/pb2_re34_fla/MainTimeline.as:17943`
 pub fn check_cross(
     state: &mut State,
     first_horizontal: f64,
@@ -99,8 +93,6 @@ pub fn check_cross(
 
 /// The body shared by [`check_cross`] and [`check_cross_simple`]; each
 /// segment is horizontal and vertical of its first end, then of its second.
-///
-/// Original: body of `$AOIoTO`, game/scripts/frame2.js:19553–19568
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the eight original nested boundary tests"
@@ -149,8 +141,6 @@ fn cross_segments(state: &mut State, first: [f64; 4], second: [f64; 4]) -> bool 
 /// [`check_cross_simple`] after a test of the two segments' bounding
 /// boxes: segments whose boxes do not overlap return `false` and leave
 /// `v`, `retux` and `retuy` unchanged.
-///
-/// Original: `$oе1AеН`, game/scripts/frame2.js:19570–19602
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the four original bounding box tests separate"
@@ -186,22 +176,15 @@ pub fn check_cross_simple_opti(state: &mut State, first: [f64; 4], second: [f64;
 
 /// `for(i2 of get_near_box_bsp_at(x,y))` of `TracePoint`, which throws
 /// on an `undefined` cell.
-///
-/// Original: loop in `$рeHТрT`, game/scripts/frame2.js:19606–19606
 const POINT_CELL_LINE: u32 = 19606;
 
 /// `for(i3 of get_near_box_bsp_at(x,y))` of `TracePointNoRagdolls`,
 /// which throws on an `undefined` cell.
-///
-/// Original: loop in `$0oеcН`, game/scripts/frame2.js:19663–19663
 const NO_RAGDOLLS_CELL_LINE: u32 = 19663;
 
 /// Whether a point lies outside every nearby world box and every door,
 /// with inclusive edges. The loop variable is the global `i3`.
 /// Missing geometry returns `None`.
-///
-/// Original: `$0oеcН`, game/scripts/frame2.js:19660–19678
-/// Flash: `TracePointNoRagdolls`, `flash/pb2_re34_fla/MainTimeline.as:18167`
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the four original boundary tests separate"
@@ -251,9 +234,6 @@ pub fn trace_point_no_ragdolls(state: &mut State, horizontal: f64, vertical: f64
 /// with atom collisions on, every awake or sleeping atom larger than 5
 /// units. The global `i2` is the loop variable: the box loop leaves it at
 /// the last box id it visited.
-///
-/// Original: `$рeHТрT`, game/scripts/frame2.js:19603–19634
-/// Flash: `TracePoint`, `flash/pb2_re34_fla/MainTimeline.as:18080`
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original boundary tests separate"
@@ -312,8 +292,6 @@ pub fn trace_point(
 
 /// Atom `i2` is larger than 5 units, awake or asleep, and its square
 /// holds the point, edges excluded.
-///
-/// Original: block in `$рeHТрT`, game/scripts/frame2.js:19624–19630
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn is_solid_atom_at(state: &State, world: &World, horizontal: f64, vertical: f64) -> Option<bool> {
     let atoms = &world.atoms;
@@ -338,22 +316,15 @@ fn is_solid_atom_at(state: &State, world: &World, horizontal: f64, vertical: f64
 
 /// Rectangles at most this wide or high are skipped by
 /// [`trace_line_f_nopushers`] when asked to.
-///
-/// Original: `$pTcАер`, game/scripts/frame2.js:18934–18934
 const THIN_RECTANGLE_LIMIT: f64 = 60.0 * 1.0 * 0.816;
 
 /// Smallest horizontal extent for which the segment is treated as a line
 /// of finite slope.
-///
-/// Original: literal in `$0АO0o`, game/scripts/frame2.js:19005–19005
 const VERTICAL_SEGMENT_LIMIT: f64 = 0.000_000_1;
 
 /// Whether the segment between two points misses every world box and
 /// door, clipping it against each rectangle. Thin rectangles are ignored
 /// with [`ThinRectangles::Skip`]. `None` where geometry is missing.
-///
-/// Original: `$0АO0o`, game/scripts/frame2.js:18935–19040
-/// Flash: `TraceLineF_nopushers`, `flash/pb2_re34_fla/MainTimeline.as:17399`
 #[expect(
     clippy::collapsible_if,
     clippy::neg_cmp_op_on_partial_ord,

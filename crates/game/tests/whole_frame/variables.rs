@@ -1,10 +1,9 @@
-//! The level's variables `level_variables` (`$ррAН`) as the samples record
-//! them. A sample copies each object a variable holds, which drops which
-//! variables hold the same array; `replay-values.ts` adds
-//! `level_variable_aliases`, which names for each variable holding an
-//! object the first name, in text order, of the variables holding the
-//! same one, and this module loads one array for each and compares the
-//! same names after the call.
+//! The level's variables `level_variables` as the samples record them. A
+//! sample copies each object a variable holds, which drops which variables
+//! hold the same array; `replay-values.ts` adds `level_variable_aliases`,
+//! which names for each variable holding an object the first name, in text
+//! order, of the variables holding the same one, and this module loads one
+//! array for each and compares the same names after the call.
 use crate::whole_frame::values::{ReplayResult, hex, is_number, is_undefined, number, object};
 use pb2_game::level_variables::{ArrayId, LevelVariables, VariableValue};
 use serde_json::{Map, Value, json};

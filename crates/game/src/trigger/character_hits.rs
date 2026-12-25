@@ -6,17 +6,13 @@ use crate::trigger::target::{Side, parse_integer, parse_number};
 use crate::trigger::{Action, Game, Stop};
 
 /// The share of A each character in the region loses from its balance.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:420–420
 const BALANCE_SHARE: f64 = 0.1;
 
 /// Case 10: every character in region B loses `A*0.1` of its balance
 /// `stability`: one that stands (`stability>0&&hea>0`) is tested by its
 /// position, any other by its toe atom. The loop index is the global
-/// `$Осрcр`; region B is read for each character tested, and a region
-/// that does not exist throws there.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:406–434
+/// `action_loop_index`; region B is read for each character tested, and
+/// a region that does not exist throws there.
 pub(crate) fn shake_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 407)?;
     let second = parse_integer(game.level, action, Side::Second, 408)?;
@@ -71,8 +67,6 @@ fn hit_line(part: HitPart) -> u32 {
 /// the character takes the hit (`Hurt`, with its default strength). Both
 /// targets are converted and written back. A character that does not
 /// exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2511–2542
 pub(crate) fn hurt_part(game: &mut Game, action: Action, part: HitPart) -> Result<(), Stop> {
     let line = hit_line(part);
     let first = parse_integer(game.level, action, Side::First, line)?;

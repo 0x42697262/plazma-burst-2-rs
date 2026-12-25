@@ -1,7 +1,7 @@
-//! A grenade riding its atom (frame2.js:28773–28904): it follows the atom,
-//! a hand grenade arms itself, and a shield grenade opens its shield, keeps
-//! it up while it has health and explodes it when it runs out. The shields
-//! live in [`crate::contact::State::shnades`].
+//! A grenade riding its atom: it follows the atom, a hand grenade arms
+//! itself, and a shield grenade opens its shield, keeps it up while it has
+//! health and explodes it when it runs out. The shields live in
+//! [`crate::contact::State::shnades`].
 use crate::atom::{World, element, slot};
 use crate::atom_life::dispose_atom;
 use crate::bullet_logic::atoms::reset_sleep_time;
@@ -19,79 +19,51 @@ use crate::script_value::ScriptValue;
 pub(crate) mod shield_slots;
 
 /// A grenade showing this frame skips the arming and the shield.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28780–28780
 const SKIPPED_FRAME: f64 = 14.0;
 
 /// Life after which a hand grenade arms itself.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28784–28784
 const ARM_LIFE: f64 = 50.0;
 
 /// `nadekind` of a high explosive, a teleport and a shield grenade.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:28792, 28797, 28802, 28809
 const GRENADE_KINDS: (f64, f64, f64) = (1.0, 2.0, 3.0);
 
 /// Frame an armed high explosive, teleport and shield grenade shows.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:28794, 28799, 28804
 const ARMED_FRAMES: (f64, f64, f64) = (13.0, 18.0, 20.0);
 
 /// Life after which a shield grenade opens its shield.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28810–28810
 const OPEN_LIFE: f64 = 60.0;
 
 /// Radius at which the shield clip has scale 1.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28826–28826
 const UNIT_SCALE_RADIUS: f64 = 100.0;
 
 /// Radius a shield grows toward, and the easing weight of its radius over
 /// the game speed.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:28828–28828
 const SHIELD_GROWTH: (f64, f64) = (150.0, 4.0);
 
 /// Lost health forgotten per unit of game speed.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28833–28833
 const LOST_HEALTH_DECAY: f64 = 10.0;
 
 /// Health a shield regains per unit of game speed, from `heapo`.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:28839–28840
 const HEALTH_REGAIN: f64 = 5.0;
 
 /// The outer ring's alpha: gain, full radius, share of the radius and of
 /// the lost health, and full health (twice).
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:28843–28843
 const OUTER_RING: (f64, f64, f64, f64, f64, f64) = (3.0, 150.0, 0.1, 0.1, 100.0, 100.0);
 
 /// The inner ring's alpha: full radius, gain, and the `heapo` scale
 /// (three times).
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:28845–28845
 const INNER_RING: (f64, f64, f64, f64, f64) = (150.0, 10.0, 90.0, 90.0, 90.0);
 
 /// Fall speed per unit of game speed given to the atom of a spent shield
 /// grenade.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28865–28865
 const SPENT_DROP: f64 = 2.0;
 
 /// Frame of an open shield grenade.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28880–28880
 const OPEN_FRAME: f64 = 21.0;
 
 /// A launched or hand grenade follows its atom; a hand grenade arms
 /// itself after its first 50 ticks, and a shield grenade opens its shield
 /// after 60. `None` where the original throws.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:28773–28904
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

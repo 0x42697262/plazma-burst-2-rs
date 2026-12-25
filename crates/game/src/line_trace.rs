@@ -9,8 +9,6 @@ use crate::script_value::read;
 
 /// Smallest horizontal extent for which the segment is treated as a line
 /// of finite slope.
-///
-/// Original: literal in `$МАрМcl`, game/scripts/frame2.js:18808–18808
 const VERTICAL_SEGMENT_LIMIT: f64 = 0.000_000_1;
 
 /// The four parameters of a trace.
@@ -24,8 +22,6 @@ struct Segment {
 
 /// Both ends lie beyond one side of the rectangle in the globals
 /// `a_rectangle_*`: the four `continue` tests of every trace.
-///
-/// Original: tests in `$МАрМcl`, game/scripts/frame2.js:18764–18778
 fn is_beside(state: &State, segment: Segment) -> bool {
     (segment.first_horizontal < state.a_rectangle_min_x
         && segment.second_horizontal < state.a_rectangle_min_x)
@@ -38,8 +34,6 @@ fn is_beside(state: &State, segment: Segment) -> bool {
 }
 
 /// Clip the segment to the rectangle and report whether anything is left.
-///
-/// Original: block in `$МАрМcl`, game/scripts/frame2.js:18780–18839
 fn is_clipped_inside(state: &mut State, segment: Segment) -> bool {
     if segment.first_horizontal > segment.second_horizontal {
         state.min_x = segment.second_horizontal;
@@ -84,8 +78,6 @@ fn meets_rectangle(state: &mut State, segment: Segment) -> bool {
 
 /// Load box `tracer_i4`, or door `tracer_i4-boxestotal`, into the
 /// rectangle globals.
-///
-/// Original: block in `$МАрМcl`, game/scripts/frame2.js:18749–18762
 fn load_box_or_door(state: &mut State) -> Option<()> {
     if state.tracer_i4 < state.boxestotal {
         let current = slot(state.tracer_i4)?;
@@ -117,9 +109,6 @@ fn number_at(list: &[f64], key: f64) -> f64 {
 /// Whether the segment misses every world box, door and the large atoms
 /// of destroyed vehicles still in use. `None` where the original reads a
 /// property of a missing object.
-///
-/// Original: `$МАрМcl`, game/scripts/frame2.js:18745–18933
-/// Flash: `TraceLine`, `flash/pb2_re34_fla/MainTimeline.as:17202`
 pub fn trace_line(
     state: &mut State,
     world: &World,
@@ -155,8 +144,6 @@ pub fn trace_line(
 /// Atom `tracer_i4` of a destroyed vehicle in use, larger than 40 units,
 /// meets the segment. Each rectangle edge is written just before its test,
 /// as the original does.
-///
-/// Original: block in `$МАрМcl`, game/scripts/frame2.js:18843–18929
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original nested tests and their order of writes"
@@ -209,9 +196,6 @@ fn wreck_atom_meets(state: &mut State, world: &World, segment: Segment) -> Optio
 /// Whether the segment misses every world box, door and pusher. A
 /// pusher's rectangle is its stored edges, `pushw` and `pushh` being the
 /// right and bottom edges.
-///
-/// Original: `$МIMlMО`, game/scripts/frame2.js:19042–19151
-/// Flash: `TraceLineF`, `flash/pb2_re34_fla/MainTimeline.as:17499`
 pub fn trace_line_f(
     state: &mut State,
     world: &World,
@@ -252,9 +236,6 @@ pub fn trace_line_f(
 /// does not hunt and that does not hunt it, and every live barrel a
 /// teammate stands within 150 units of. Teams are ignored with team 0 or
 /// `pro_bots`, barrels only with team 0.
-///
-/// Original: `$АОlTО1`, game/scripts/frame2.js:19245–19447
-/// Flash: `TraceAllyLine`, `flash/pb2_re34_fla/MainTimeline.as:17696`
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -315,8 +296,6 @@ pub fn trace_ally_line(
 
 /// Barrel `tracer_i4` has a teammate of `by` within 150 units, the global
 /// `tracer_ok`, is alive and meets the segment.
-///
-/// Original: block in `$АОlTО1`, game/scripts/frame2.js:19341–19443
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

@@ -12,14 +12,10 @@ use crate::vehicle_kinds::blast::{explosion_sound, physics_explosion};
 use pb2_js_number::js_floor;
 
 /// The longest name and value text a variable may have to be sent.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3109–3111
 const SYNC_LIMIT: usize = 2048;
 
 /// The kind of value each case sends, after its label and its first line:
-/// `$MITp`, `$oloе`, `$eТоM`, `$рpe0` and `$0cрО`.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:3107–3191
+/// `"r"`, `"d"`, `position_horizontal`, `"n"` and `"l"`.
 const SYNC_KINDS: [(u32, u32, &str); 5] = [
     (223, 3107, "r"),
     (224, 3124, "d"),
@@ -28,20 +24,14 @@ const SYNC_KINDS: [(u32, u32, &str); 5] = [
     (227, 3175, "l"),
 ];
 
-/// The source an explosion of a trigger names, `$AMec`.
-///
-/// Original: `$AMec`, game/scripts/actions.js:707–707
+/// The source an explosion of a trigger names, `level_source`.
 const LEVEL_SOURCE: &str = "level";
 
 /// The no one an explosion of a trigger is set off by.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:706–706
 const NOBODY: f64 = -1.0;
 
 /// The size, push and damage of a trigger's explosion per unit of its
 /// strength A: `Math.abs(A*5)`, `A*0.6`, `Math.max(0,A*10)`.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:704–706
 const BLAST_PER_STRENGTH: (f64, f64, f64) = (5.0, 0.6, 10.0);
 
 /// Cases 223 to 227: the match is told variable A's value as the kind of
@@ -49,8 +39,6 @@ const BLAST_PER_STRENGTH: (f64, f64, f64) = (5.0, 0.6, 10.0);
 /// throws, and so does a map without the `var_sync` mark. Only in a
 /// match is the value sent ([`TriggerEvent::SyncVariable`]); an array,
 /// whose encoding in the message the event does not hold, stops there.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3107–3191
 pub(crate) fn sync_variable(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let (_, first_line, kind) = SYNC_KINDS
         .iter()
@@ -97,8 +85,6 @@ fn region_middle(game: &Game, value: &TargetValue, line: u32) -> Result<(f64, f6
 
 /// Case 24: an explosion of strength A in the middle of region B, set off
 /// by no one, with its sound where A is not below 0.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:697–714
 pub(crate) fn explode_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 698)?;
     let second = parse_integer(game.level, action, Side::Second, 699)?;
@@ -130,9 +116,7 @@ pub(crate) fn explode_in_region(game: &mut Game, action: Action) -> Result<(), S
 }
 
 /// Case 126: as case 24, of the strength `parseFloat` of variable A, the
-/// runner's `var` local `$МecHM`; B is converted and written back.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2431–2448
+/// runner's `var` local `power`; B is converted and written back.
 pub(crate) fn explode_by_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let strength = crate::trigger::variables::variable_at(game, action, Side::First, 2432)?
         .parse_float(&game.state.level_variables.arrays);
@@ -175,8 +159,6 @@ fn number_text_float(value: f64) -> f64 {
 /// (`horizontal_contact`, `vertical_contact`), the loop index to `i4`. A
 /// and B are the values the runner read before the `switch`; variable A
 /// is read again at each use, the same value each time.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4379–4400
 #[expect(
     clippy::float_cmp,
     reason = "The original compares loosely, both numbers"
@@ -221,7 +203,7 @@ pub(crate) fn move_to_region_by_variable(
 }
 
 /// The atoms whose owner `aof` is `index` move by `u`, `v`, their last
-/// places too (actions.js:4391–4397); the loop index is the global `i4`.
+/// places too; the loop index is the global `i4`.
 #[expect(clippy::float_cmp, reason = "The original compares loosely")]
 fn move_owned_atoms(game: &mut Game, index: f64) -> Result<(), Stop> {
     let (offset_horizontal, offset_vertical) =

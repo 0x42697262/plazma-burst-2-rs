@@ -1,10 +1,9 @@
-//! The stage's listener of the game's timer lists (frame2.js:42106–42141)
-//! on hand-built states. In single player nothing translated puts an
-//! entry in either list (multiplayer respawns, retries and reports do,
-//! and the pause menu), so no capture holds one: V8 coverage of the
-//! captures shows only the loops running over empty lists on every
-//! dispatch. These pin which entries leave, which call runs and in which
-//! order.
+//! The stage's listener of the game's timer lists on hand-built states.
+//! In single player nothing translated puts an entry in either list
+//! (multiplayer respawns, retries and reports do, and the pause menu), so
+//! no capture holds one: V8 coverage of the captures shows only the loops
+//! running over empty lists on every dispatch. These pin which entries
+//! leave, which call runs and in which order.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,

@@ -1,8 +1,8 @@
-//! The variable actions of the trigger runner (game/scripts/actions.js) on
-//! hand-built triggers, for what no authored map reaches: names a plain
-//! object inherits from `Object.prototype`, a target that is a method of
-//! the map element, and a jump to a trigger that does not exist. The rest
-//! is replayed from the `variables` test map (maps/test/README.md).
+//! The variable actions of the trigger runner on hand-built triggers, for
+//! what no authored map reaches: names a plain object inherits from
+//! `Object.prototype`, a target that is a method of the map element, and a
+//! jump to a trigger that does not exist. The rest is replayed from the
+//! `variables` test map (maps/test/README.md).
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, State};
 use pb2_game::level_variables::{LevelVariable, LevelVariables, VariableValue};

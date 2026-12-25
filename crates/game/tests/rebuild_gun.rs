@@ -1,7 +1,7 @@
 //! Hand-built checks of the gun constructor's rebuild branch
-//! (`make_gun_by_class(model, guns[i], true)`, frame2.js:9087–9114),
-//! which only trigger actions call, so no captured map load reaches it.
-//! Each expected value is the original's arithmetic written out.
+//! (`make_gun_by_class(model, guns[i], true)`), which only trigger
+//! actions call, so no captured map load reaches it. Each expected
+//! value is the original's arithmetic written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::indexing_slicing,
@@ -81,9 +81,9 @@ fn scene() -> (State, World, Level) {
 }
 
 /// A rifle replaces the pistol in place: same index, atoms resized to
-/// the rifle's sizes 7 and 6 (guns.js:1683–1684), the constraint
-/// rejoined at |0−25|, the pistol's placement and `params` properties
-/// kept, no new gun counted, and the pistol's clip removed last.
+/// the rifle's sizes 7 and 6, the constraint rejoined at |0−25|, the
+/// pistol's placement and `params` properties kept, no new gun
+/// counted, and the pistol's clip removed last.
 #[test]
 fn a_rifle_takes_the_place_of_a_pistol() {
     let (mut state, mut world, mut level) = scene();
@@ -134,8 +134,8 @@ fn a_rifle_takes_the_place_of_a_pistol() {
     );
 }
 
-/// The pistol's holder lets it go (its slot 1 freed, its hands emptied,
-/// frame2.js:8868–8981) and then holds the rifle in the rifle's slot 2.
+/// The pistol's holder lets it go (its slot 1 freed, its hands emptied)
+/// and then holds the rifle in the rifle's slot 2.
 #[test]
 fn the_holder_moves_to_the_new_clip() {
     let (mut state, mut world, mut level) = scene();
@@ -201,7 +201,7 @@ fn an_unknown_model_leaves_the_gun() {
 }
 
 /// A missing gun: the class test still makes and counts the grenade
-/// pickup, then reading `params.onshot` of `undefined` throws (8993).
+/// pickup, then reading `params.onshot` of `undefined` throws.
 #[test]
 fn a_missing_gun_throws_after_counting() {
     let (mut state, mut world, mut level) = scene();
@@ -221,7 +221,7 @@ fn a_missing_gun_throws_after_counting() {
 }
 
 /// A gun index below 0 names no element either: the clip is made and
-/// counted, off every list, then the read of `params` throws (8993).
+/// counted, off every list, then the read of `params` throws.
 #[test]
 fn a_negative_index_throws_after_counting() {
     let (mut state, mut world, mut level) = scene();
@@ -244,7 +244,7 @@ fn a_negative_index_throws_after_counting() {
 /// with the object's `upg` (2: the pistol's power 1.3 times 0.9), its
 /// numbers from `params` `undefined`, and writes its radii (`size1` 5,
 /// then `size2` 4) and the constraint arrays (rest |0-15|, stiffness 1)
-/// at `undefined` (frame2.js:9014–9113).
+/// at `undefined`.
 #[test]
 fn a_plain_object_gives_its_clip_to_undefined() {
     let (mut state, mut world, mut level) = scene();
@@ -342,9 +342,9 @@ fn a_second_rebuild_replaces_the_clip_at_undefined() {
 }
 
 /// Where the global `mc` held the replaced gun, it still holds that
-/// object, now in no list: the pistol, let go of (`picken_by` -1,
-/// frame2.js:9093). Where it held another clip, it is left alone. A
-/// model that is not a string makes nothing.
+/// object, now in no list: the pistol, let go of (`picken_by` -1).
+/// Where it held another clip, it is left alone. A model that is
+/// not a string makes nothing.
 #[test]
 fn mc_keeps_the_replaced_gun() {
     let (mut state, mut world, mut level) = scene();

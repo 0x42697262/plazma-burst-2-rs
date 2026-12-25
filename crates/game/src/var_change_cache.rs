@@ -13,13 +13,9 @@ use alloc::vec::Vec;
 use pb2_js_number::js_sin;
 
 /// Factor, angle step and offset of the hash of a number.
-///
-/// Original: literals in `$pcМТlс`, game/scripts/frame2.js:37893–37893
 const NUMBER_HASH: (f64, f64, f64) = (1.223, 0.775, 31.101);
 
 /// The digits a text's hash puts after each character count modulo 10.
-///
-/// Original: literal in `$pcМТlс`, game/scripts/frame2.js:37889–37889
 const DIGITS: f64 = 10.0;
 
 /// Scale and position of a clip, `scaleX`, `scaleY`, `x` and `y`.
@@ -36,7 +32,7 @@ pub struct ClipPlacement {
 }
 
 impl Default for ClipPlacement {
-    /// A new clip: scale 1 at the origin (game/scripts/flash.js:687–690).
+    /// A new clip: scale 1 at the origin.
     fn default() -> Self {
         Self {
             scale_x: 1.0,
@@ -70,9 +66,6 @@ pub enum CachedValue {
 /// The hash of a value at slot `index`: a text interleaves its characters
 /// with `(index + position + salt) % 10`; anything else becomes the
 /// number `value * (1.223 + sin(index * 0.775)) + index * 31.101`.
-///
-/// Original: `$pcМТlс`, game/scripts/frame2.js:37883–37894
-/// Flash: `VarHash`
 #[must_use]
 pub fn var_hash(value: ProtectedValue<'_>, index: f64, salt: f64) -> CachedValue {
     match value {
@@ -98,9 +91,6 @@ pub fn var_hash(value: ProtectedValue<'_>, index: f64, salt: f64) -> CachedValue
 /// `vc_cache[index] = var_hash(value, index)`; a slot past the end grows
 /// the array as a script array grows. The stores write the slots in order
 /// from 0, so no hole is ever made.
-///
-/// Original: `$TIМope`, game/scripts/frame2.js:37996–37999
-/// Flash: `VarChangeCache`
 pub fn var_change_cache(state: &mut State, value: ProtectedValue<'_>, index: f64) -> Option<()> {
     let hashed = var_hash(value, index, state.vs_salt);
     let position = slot(index)?;
@@ -112,13 +102,13 @@ pub fn var_change_cache(state: &mut State, value: ProtectedValue<'_>, index: f64
     Some(())
 }
 
-/// The summands of `$O0рo1I`: `onshot`, `onreload`, three multipliers,
-/// `idd`, `command`, `stat_power`, `floatframe` and `picken_by`.
-///
-/// Original: `$O0рo1I`, game/scripts/frame2.js:38128–38137
+/// The summands of `plain_gun_summands`: `onshot`, `onreload`, three
+/// multipliers, `idd`, `command`, `stat_power`, `floatframe` and
+/// `picken_by`.
 const PLAIN_GUN_SUMMANDS: usize = 10;
 
-/// A value of the sum `$O0рo1I` adds up, as script addition sees it.
+/// A value of the sum `plain_gun_summands` adds up, as script
+/// addition sees it.
 #[derive(Debug, Clone, PartialEq)]
 enum Summand {
     /// A number.
@@ -155,14 +145,12 @@ fn target_summand(target: &UseTarget) -> Summand {
     }
 }
 
-/// The checksum of gun `index`: the sum of its triggers, multipliers,
-/// index, command, power, frame and holder, or 0 for no gun. The plain
-/// object a taken grenade leaves ([`crate::integration::Gun::plain_object`])
-/// is a gun too, whose first nine properties read `undefined`, each added
-/// as `Number(undefined)`, and whose `picken_by` is `undefined` until a
-/// trigger rebuilds the object (frame2.js:9091).
-///
-/// Original: `$O0рo1I`, game/scripts/frame2.js:38124–38141
+/// The checksum of gun `index`: the sum of its triggers, multipliers, index,
+/// command, power, frame and holder, or 0 for no gun. The plain object a
+/// taken grenade leaves ([`crate::integration::Gun::plain_object`]) is a gun
+/// too, whose first nine properties read `undefined`, each added as
+/// `Number(undefined)`, and whose `picken_by` is `undefined` until a trigger
+/// rebuilds the object.
 fn gun_checksum(world: &World, index: f64) -> Option<Summand> {
     let Some(gun) = world.guns.get(slot(index)?) else {
         return Some(Summand::Number(0.0));
@@ -210,8 +198,6 @@ fn boolean(value: bool) -> ProtectedValue<'static> {
 /// `login_name` and `nick` are its record in [`Level::characters`];
 /// `None` where it is missing, where the original throws. Only `vc_cache`
 /// changes, and no value read here is read from it.
-///
-/// Original: block in `$oеeес`, game/scripts/frame2.js:38160–38253
 pub(crate) fn store_protected_values(
     state: &mut State,
     world: &World,

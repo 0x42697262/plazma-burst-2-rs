@@ -9,9 +9,6 @@ use crate::physics::dist2_d;
 /// while reloading, raised for an idle holder and adjusted for the
 /// holder's aim distance `cwp_d`. A gun without a holder keeps `cwp_d`
 /// from an earlier call. `None` where the original reads a missing object.
-///
-/// Original: `$еTорl`, game/scripts/frame2.js:5153–5218
-/// Flash: `CalcWepPriority`, `flash/pb2_re34_fla/MainTimeline.as:8296`
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -79,9 +76,6 @@ pub fn calc_wep_priority(state: &mut State, world: &World, gun: f64) -> Option<f
 /// Player `index` changed its gun: a living character waits one tick to
 /// fire, the local player's weapon bar is redrawn, and the psi blade is
 /// shown or hidden.
-///
-/// Original: `$o0MIс`, game/scripts/frame2.js:19739–19755
-/// Flash: `ChangedGun`, `flash/pb2_re34_fla/MainTimeline.as:18257`
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the index loosely, both numbers"
@@ -108,9 +102,6 @@ pub fn changed_gun(
 /// Show the psi blade of a living, unarmed player `index` unless psi is
 /// off for everyone or for it, or it is a dying enemy bot in easy mode;
 /// hide it otherwise. Then set the clip scales, a display event.
-///
-/// Original: `$о1eНp`, game/scripts/frame2.js:19680–19738
-/// Flash: `RedrawPsi`, `flash/pb2_re34_fla/MainTimeline.as:18206`
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

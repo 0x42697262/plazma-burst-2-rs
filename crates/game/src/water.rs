@@ -1,8 +1,7 @@
-//! Water, facing and aim of a living character (frame2.js:36300–36385), the
-//! second block inside `if(mc.hea>0)` of `PlayerLogic`: the first water
-//! its toe is in makes it stand or float, unstable, and hurts it with the
-//! water's damage; then the network check, the side it faces and the
-//! angle of its aim.
+//! Water, facing and aim of a living character, the second block inside
+//! `if(mc.hea>0)` of `PlayerLogic`: the first water its toe is in makes it
+//! stand or float, unstable, and hurts it with the water's damage; then the
+//! network check, the side it faces and the angle of its aim.
 use crate::atom::{World, element};
 use crate::bone::verift_mp;
 use crate::contact::{Events, Hit, Player, State};
@@ -12,63 +11,41 @@ use crate::trace::{ThinRectangles, trace_line_f_nopushers, trace_point_no_ragdol
 use pb2_js_number::js_atan2;
 
 /// Checkpoint number `verift_mp` receives after the water.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36349–36356
 const CHECKPOINT_WATER: f64 = -1.0;
 
-/// `lastshotbygun` of a character hurt by water, `$1сс0М`; Flash writes
-/// `"acid"` at the same statement (MainTimeline.as:32509), and
-/// `lastshotbygun_name` (frame2.js:8349) reads it by name.
-///
-/// Original: `$1сс0М`, game/scripts/frame2.js:4791–4791
+/// `lastshotbygun` of a character hurt by water, `acid`; Flash writes
+/// `"acid"` at the same statement, and `lastshotbygun_name` reads it by
+/// name.
 const ACID: f64 = -14.0;
 
 /// Margin around a water's sides and top within which the toe is in it.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36304–36306
 const WATER_MARGIN: f64 = 10.0;
 
 /// Margin below a water's bottom within which the toe is in it.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36307–36307
 const WATER_BOTTOM_MARGIN: f64 = 40.0;
 
 /// Depth below a water's top, besides the crouch, within which the toe
 /// stands.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36313–36313
 const STANDING_DEPTH: f64 = 50.0;
 
 /// Stability of a character in water, at most.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36319–36320
 const WATER_STABILITY: f64 = -0.1;
 
 /// A draw above this makes the water's damage hurt.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36336–36336
 const HURT_CHANCE: f64 = 0.95;
 
 /// Share of the water's damage each of the four screen edges shows.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36340–36343
 const EDGE_SHARE: f64 = 4.0;
 
 /// Stability above which a player faces its aim.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36361–36361
 const PLAYER_FACING_STABILITY: f64 = -0.1;
 
 /// Stability from which any character faces its aim.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36361–36361
 const FACING_STABILITY: f64 = 0.3;
 
 /// `ax[mc.b_p2]` and `ay[mc.b_p2]` of a character: only guns and vehicles
-/// have a `b_p2` (frame2.js:9126, 15239), so the read is `undefined`,
-/// which compares and adds as NaN.
-///
-/// Original: reads in `$0Мpеol`, game/scripts/frame2.js:36373–36373
+/// have a `b_p2`, so the read is `undefined`, which compares and adds as
+/// NaN.
 const NO_ATOM_POSITION: f64 = f64::NAN;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
@@ -80,11 +57,9 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 }
 
 /// Water, network check, facing and aim of `mc`, player `player_index`.
-/// `water_friction` is the function's local `$0с0Мlс` (`var` at
-/// frame2.js:36301), which later blocks read (36937, 37312). `clock`
-/// is `getTimer()`, passed to `hurt`. `None` where the original throws.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36300–36385
+/// `water_friction` is the function's local `water_friction` (`var`),
+/// which later blocks read. `clock` is `getTimer()`, passed to `hurt`.
+/// `None` where the original throws.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn update_water_and_aim(
     state: &mut State,
@@ -136,8 +111,6 @@ pub fn update_water_and_aim(
 /// Water `i2`: with the toe inside it, the character is in water, takes
 /// its friction, stands where its toe is shallow above ground, loses its
 /// stability, and takes the water's damage.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36304–36346
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -192,8 +165,6 @@ fn wade(
 /// The water's damage: health, the hit and its cause, unless another
 /// client controls the player; the regeneration restarts; one tick in
 /// twenty a pain reaction; the local player's screen edges.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36323–36345
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn take_damage(
     state: &mut State,
@@ -238,8 +209,6 @@ fn take_damage(
 /// The aim angle from the body to the aim point; a remote player's aim
 /// is moved by its network offset, which is dropped when a wall lies
 /// along it.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36371–36383
 ///
 /// # Quirk
 /// The wall test traces from `ax[mc.b_p2]`, which a character does not

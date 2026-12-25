@@ -9,8 +9,6 @@ use pb2_js_number::js_pow;
 
 /// Blend from `current` toward `target`, keeping `base` to the power of
 /// `exponent` of `current`.
-///
-/// Original: `$TTМсcН`, game/scripts/frame2.js:23593–23597
 #[must_use]
 pub fn morph_with_time_scale(current: f64, target: f64, base: f64, exponent: f64) -> f64 {
     let kept = js_pow(base, exponent);
@@ -20,9 +18,6 @@ pub fn morph_with_time_scale(current: f64, target: f64, base: f64, exponent: f64
 /// Zero the position and speed of an atom whose position or speed is NaN.
 /// `position` is the caller's checkpoint number, unread here. `None` where
 /// the atom does not name an array element.
-///
-/// Original: `$ОHe1AO`, game/scripts/frame2.js:17682–17711
-/// Flash: `VeriftMP`
 pub fn verift_mp(world: &mut World, atom: impl ElementKey, position: f64) -> Option<()> {
     let _ = position;
     let atoms = &mut world.atoms;
@@ -58,8 +53,6 @@ pub struct NetworkPull {
 /// Move an atom toward its network position where the path is clear, else
 /// steer its speed toward it; then blend its speed toward the network
 /// speed and wake it. `None` where the atom or geometry is missing.
-///
-/// Original: `$сMccТс`, game/scripts/frame2.js:17742–17781
 pub fn turn_mp_bone2(
     state: &mut State,
     world: &mut World,
@@ -154,9 +147,6 @@ pub fn turn_mp_bone2(
 /// halved, scaled by the owner's tick speed and capped at 1. Returns that
 /// share, the value the original leaves in its `power` parameter; `None`
 /// where the atom or the owner is missing.
-///
-/// Original: `$ОOАTрА`, game/scripts/frame2.js:17783–17849
-/// Flash: `TurnBone`
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -211,9 +201,6 @@ pub fn turn_bone(
 /// tick speed, moving its position and its speed (and its previous
 /// position with reduced physics when the share is above 0.2). `None`
 /// where the atom does not name an array element.
-///
-/// Original: `$АННМlН`, game/scripts/frame2.js:17850–17867
-/// Flash: `TurnBone4`
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn turn_bone4(
     state: &State,
@@ -243,8 +230,6 @@ pub fn turn_bone4(
 /// Put atom `atom` at `target` with the speed of atom `anchor`, and shift
 /// its previous position by the same move, so its own speed is kept by
 /// reduced physics. `None` where an atom does not name an array element.
-///
-/// Original: `$ММеOlI`, game/scripts/frame2.js:17868–17881
 pub fn snap_bone(
     world: &mut World,
     atom: impl ElementKey,
@@ -270,9 +255,6 @@ pub fn snap_bone(
 /// Put atom `atom` at `target` with speed `speed`, and its previous
 /// position there too with reduced physics. `power` is unread. `None`
 /// where the atom does not name an array element.
-///
-/// Original: `$1еTАIM`, game/scripts/frame2.js:17918–17931
-/// Flash: `TurnBone3`
 pub fn turn_bone3(
     state: &State,
     world: &mut World,

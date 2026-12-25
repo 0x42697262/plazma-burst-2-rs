@@ -1,10 +1,10 @@
-//! `apply_limb_damage_to_player` (`$eМcМlТ`, frame2.js:32350–32889): a
-//! projectile's hit on one part of a character. It plays the hit sound,
-//! takes the health of the part, bleeds, pushes the character and its
-//! atoms, reports the hit, alerts the victim's allies and returns what is
-//! left of the projectile's power. The parts: [`parts`] takes the health,
-//! [`impact`] bleeds and pushes, [`aftermath`] runs what follows every
-//! hit, [`sound`] holds the small callees.
+//! `apply_limb_damage_to_player`: a projectile's hit on one part of a
+//! character. It plays the hit sound, takes the health of the part,
+//! bleeds, pushes the character and its atoms, reports the hit, alerts
+//! the victim's allies and returns what is left of the projectile's
+//! power. The parts: [`parts`] takes the health, [`impact`] bleeds and
+//! pushes, [`aftermath`] runs what follows every hit, [`sound`] holds the
+//! small callees.
 use crate::atom::World;
 use crate::atom::slot;
 use crate::barrel::number_at;
@@ -18,83 +18,55 @@ pub(crate) mod impact;
 pub(crate) mod parts;
 pub(crate) mod sound;
 
-/// The head, `str` value `$AН1ОН`.
-///
-/// Original: `$AН1ОН`, game/scripts/frame2.js:4797–4797
+/// The head, `str` value `head`.
 pub(crate) const HEAD: f64 = 0.0;
 
-/// The arms, `str` value `$сМАМc`.
-///
-/// Original: `$сМАМc`, game/scripts/frame2.js:4798–4798
+/// The arms, `str` value `arms`.
 pub(crate) const ARMS: f64 = 1.0;
 
-/// The legs, `str` value `$TМАoМ`.
-///
-/// Original: `$TМАoМ`, game/scripts/frame2.js:4799–4799
+/// The legs, `str` value `legs`.
 pub(crate) const LEGS: f64 = 2.0;
 
-/// The body, `str` value `$АAНHe`.
-///
-/// Original: `$АAНHe`, game/scripts/frame2.js:4800–4800
+/// The body, `str` value `body`.
 pub(crate) const BODY: f64 = 3.0;
 
 /// Milliseconds after the hit during which a hit the server would refuse
-/// is tried again, `maximum_hit_delay_time` (`$ATpА0с`), a global never
-/// written again.
-///
-/// Original: `$ATpА0с`, game/scripts/frame2.js:31427–31427
+/// is tried again, `maximum_hit_delay_time`, a global never written
+/// again.
 const MAXIMUM_HIT_DELAY_TIME: f64 = 125.0;
 
 /// The most power and knockback a hit takes.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32373–32375, 32392–32394
 const MOST_POWER: f64 = 100_000.0;
 
 /// The heal gun's projectile frame, which does no damage.
-///
-/// Original: literal in `$eМcМlТ`, game/scripts/frame2.js:32447–32447
 pub(crate) const HEAL_FRAME: f64 = 41.0;
 
 /// Share of the projectile's speed in the speed difference `u`.
-///
-/// Original: literal in `$eМcМlТ`, game/scripts/frame2.js:32450–32450
 const SPEED_SHARE: f64 = 0.3;
 
 /// A speed difference above the first adds it times the second to the
 /// damage: times 0, so nothing.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32453–32454
 const FAST_HIT: (f64, f64) = (25.0, 0.00);
 
 /// Damage factor on a player holding no gun.
-///
-/// Original: literal in `$eМcМlТ`, game/scripts/frame2.js:32463–32463
 const UNARMED_FACTOR: f64 = 1.5;
 
 /// Damage factor on a teammate in multiplayer.
-///
-/// Original: literal in `$eМcМlТ`, game/scripts/frame2.js:32471–32471
 const TEAMMATE_FACTOR: f64 = 0.1;
 
 /// Health above which a character still counts as a target.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32478, 32511
 pub(crate) const LEAST_TARGET_HEALTH: f64 = -50.0;
 
 /// Milliseconds after a hit by another during which a hit by oneself
 /// does not take the credit.
-///
-/// Original: literal in `$eМcМlТ`, game/scripts/frame2.js:32494–32494
 const CREDIT_TIME: f64 = 7000.0;
 
 /// Least damage of a hit.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32519–32520
 const LEAST_DAMAGE: f64 = 0.01;
 
 /// A projectile's hit on one part of a character, the arguments of
-/// `$eМcМlТ` in order. The first argument, the character object
-/// `mens[i2]`, is `mens[character]`.
+/// `apply_limb_damage_to_player` in order. The first argument, the
+/// character object `mens[i2]`, is `mens[character]`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -102,42 +74,44 @@ const LEAST_DAMAGE: f64 = 0.01;
 )]
 pub(crate) struct LimbHit {
     /// `i2`, the character's slot in `mens`; the first argument
-    /// `$eMOАе` is `mens[i2]`.
+    /// `character` is `mens[i2]`.
     pub character: f64,
     /// `str`: the part hit, [`HEAD`], [`ARMS`], [`LEGS`] or [`BODY`].
     pub part: f64,
-    /// `$e1рp0о` (Flash `puls_i_master`): the shooter's slot in `mens`.
+    /// `owner` (Flash `puls_i_master`): the shooter's slot in `mens`.
     pub owner: f64,
-    /// `$00сpo` (Flash `puls_power`): the projectile's power, NaN where
+    /// `power` (Flash `puls_power`): the projectile's power, NaN where
     /// the caller passes `undefined`.
     pub power: f64,
-    /// `$Н01ТМ` (Flash `puls_knockback_multiplier`).
+    /// `knockback_multiplier` (Flash `puls_knockback_multiplier`).
     pub knockback_multiplier: f64,
-    /// `$ОТ0ОО` (Flash `puls_frame`): the projectile's frame.
+    /// `frame` (Flash `puls_frame`): the projectile's frame.
     pub frame: f64,
-    /// `$рlО0Т0`, `$орТTрe` (Flash `puls_x`, `puls_y`): where it hit.
+    /// `position`, `puls_y` (Flash `puls_x`, `puls_y`): where it hit.
     pub position: (f64, f64),
-    /// `$MMeссА`, `$еТcpОА` (Flash `puls_spx`, `puls_spy`): its speed.
+    /// `speed`, `puls_spy` (Flash `puls_spx`, `puls_spy`): its speed.
     pub speed: (f64, f64),
-    /// `$IAООАe` (Flash `puls_cclass`): its class.
+    /// `cclass` (Flash `puls_cclass`): its class.
     pub cclass: f64,
-    /// `$IсрHсH` (Flash `puls_thisis`): the gun that fired it, kept as
+    /// `thisis` (Flash `puls_thisis`): the gun that fired it, kept as
     /// `lastshotbygun`.
     pub thisis: f64,
-    /// `$HA1cоT` (Flash `show_damage`): the hit takes effect here.
+    /// `applies_hit` (Flash `show_damage`): the hit takes effect
+    /// here.
     pub is_applied: bool,
-    /// `$Нс1lOI` (Flash `target_was_alive`): the victim was alive.
+    /// `target_was_alive`: the victim was alive.
     pub was_alive: bool,
-    /// `$сcoТеM` (Flash `send_admit_damage_event`): passed to `flow_at`
-    /// as its `sync`, so the blood flow is sent to the server.
+    /// `local_player_hit` (Flash `send_admit_damage_event`): passed to
+    /// `flow_at` as its `sync`, so the blood flow is sent to the
+    /// server.
     pub is_mine: bool,
-    /// `$0ОoHс` (Flash `i3`): the atom hit.
+    /// `atom` (Flash `i3`): the atom hit.
     pub atom: f64,
-    /// `$ТcIpОО=true` (Flash `apply_hitpoint_damage`): the health is
-    /// taken.
+    /// `apply_hitpoint_damage=true` (Flash `apply_hitpoint_damage`):
+    /// the health is taken.
     pub flag: bool,
-    /// `$рссHТM=-1` (Flash `event_time`): the `getTimer()` of the hit,
-    /// -1 for now.
+    /// `event_time=-1` (Flash `event_time`): the `getTimer()` of the
+    /// hit, -1 for now.
     pub time: f64,
 }
 
@@ -146,17 +120,11 @@ pub(crate) struct LimbHit {
 /// the time gets one call. `None` where the original throws, a draw is
 /// missing or it reaches code not translated.
 ///
-/// Original: `$eМcМlТ`, game/scripts/frame2.js:32350–32504
-/// Original: block in `$eМcМlТ`, game/scripts/frame2.js:32518–32525
-/// Original: block in `$eМcМlТ`, game/scripts/frame2.js:32775–32777
-/// Original: block in `$eМcМlТ`, game/scripts/frame2.js:32887–32889
-/// Flash: `ApplyLimbDamageToPlayer`, `flash/pb2_re34_fla/MainTimeline.as:28717`
-///
 /// # Incomplete
-/// The retry of a hit the server would refuse, `$ТMО1e` scheduling this
-/// function again after `$еоpАMр`=16 ms (frame2.js:32403–32413), needs a
-/// timer call of [`crate::respawn::TimeoutCall`] that does not exist:
-/// there this returns `None`.
+/// The retry of a hit the server would refuse, `set_timeout` scheduling
+/// this function again after `retry_delay`=16 ms, needs a timer call of
+/// [`crate::respawn::TimeoutCall`] that does not exist: there this
+/// returns `None`.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

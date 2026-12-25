@@ -1,5 +1,4 @@
-//! Projectiles breaking lamps (frame2.js:29954–30000); the lamp's
-//! break is [`light`].
+//! Projectiles breaking lamps; the lamp's break is [`light`].
 use crate::atom::World;
 use crate::barrel::number_at;
 use crate::bullet_logic::kinds::HAND_GRENADE;
@@ -15,20 +14,14 @@ pub(crate) mod light;
 
 /// Half the side of a lamp's square: the reach test and both diagonals
 /// the projectile's step must cross.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29959–29974
 const LAMP_REACH: f64 = 20.0;
 
 /// The halving of the projectile's speed that steps back to where the
 /// sparks fly.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29981–29987
 const HALF: f64 = 2.0;
 
 /// Speeds of the six metal sparks of a broken lamp per unit of the
 /// projectile's speed times its power, horizontal and vertical.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29981–29987
 const SPARK_SPEEDS: [(f64, f64); 6] = [
     (0.04, 0.04),
     (0.05, 0.05),
@@ -39,13 +32,9 @@ const SPARK_SPEEDS: [(f64, f64); 6] = [
 ];
 
 /// Power a projectile loses breaking a lamp.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29989–29989
 const LAMP_POWER_COST: f64 = 1.5;
 
 /// Power under which a projectile stops at the lamp.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29991–29991
 const LEAST_POWER: f64 = 0.4;
 
 /// With lamps breakable, every lit lamp near the projectile's step is
@@ -53,9 +42,6 @@ const LEAST_POWER: f64 = 0.4;
 /// `bullet_logic`'s local `i2`. `clock` is `getTimer()`, which the light
 /// map redraw reads. `None` where the original throws: a missing
 /// projectile or flare, a failing effect, or a missing draw.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29954–29963
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29998–30000
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
@@ -99,8 +85,6 @@ pub(crate) fn lamp_hits(
 /// When the step crosses either diagonal of the lamp's square, sparks
 /// fly, the projectile loses power and stops when little is left, and
 /// the lamp breaks.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29964–29997
 fn break_lamp(
     state: &mut State,
     world: &mut World,

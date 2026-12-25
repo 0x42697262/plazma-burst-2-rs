@@ -1,8 +1,8 @@
-//! The character model actions of the trigger runner
-//! (game/scripts/actions.js) on hand-built triggers, for the throws no
-//! authored map reaches without stopping its own trigger: a character
-//! that does not exist and a model `int` cannot read. The rest is
-//! replayed from the `models` test map (maps/test/README.md).
+//! The character model actions of the trigger runner on hand-built
+//! triggers, for the throws no authored map reaches without stopping
+//! its own trigger: a character that does not exist and a model `int`
+//! cannot read. The rest is replayed from the `models` test map
+//! (maps/test/README.md).
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, State};
 use pb2_game::main_timeline::FrameLabel;
@@ -59,7 +59,7 @@ fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<u
 }
 
 /// A missing character throws where its first property is written; a
-/// model that is `undefined` throws in `int` (frame2.js:710) first.
+/// model that is `undefined` throws in `int` first.
 #[test]
 fn missing_characters_and_models_throw() {
     let character = ActionTarget::Decoded(UseTarget::Index(3.0));

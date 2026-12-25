@@ -1,6 +1,6 @@
-//! A hurt barrel: `hurt_barrel` (`$AАoIр`, frame2.js:17546–17681) alerts
-//! the bots, tells the server, and either breaks the barrel in two halves
-//! with flying debris and an explosion, or shows its damage.
+//! A hurt barrel: `hurt_barrel` alerts the bots, tells the server, and
+//! either breaks the barrel in two halves with flying debris and an
+//! explosion, or shows its damage.
 use crate::alert::p_alert;
 use crate::atom::{ElementKey, World, slot};
 use crate::constraint::{Link, NOT_GIVEN, connect};
@@ -13,80 +13,50 @@ use crate::script_value::{ScriptValue, read};
 use pb2_js_number::{js_ceil, js_round, js_sqrt};
 
 /// Frame the barrel's clip plays from once it breaks.
-///
-/// Original: literal in `$AАoIр`, game/scripts/frame2.js:17573–17573
 const BROKEN_FRAME: f64 = 5.0;
 
 /// Radius of the atoms of a broken barrel's halves.
-///
-/// Original: literal in `$AАoIр`, game/scripts/frame2.js:17587–17587
 const HALF_RADIUS: f64 = 5.0;
 
 /// Material of a barrel's atoms.
-///
-/// Original: literal in `$AАoIр`, game/scripts/frame2.js:17587–17587
 const BARREL_MATERIAL: f64 = 3.0;
 
 /// Length of the side constraints of a broken barrel's halves.
-///
-/// Original: literal in `$AАoIр`, game/scripts/frame2.js:17607–17607
 const SIDE_LENGTH: f64 = 13.0;
 
 /// `100+169`, the squared length of the cross constraints.
-///
-/// Original: literal in `$AАoIр`, game/scripts/frame2.js:17610–17610
 const CROSS_LENGTH_SQUARED: (f64, f64) = (100.0, 169.0);
 
 /// Length of the middle constraints of a broken barrel's halves.
-///
-/// Original: literal in `$AАoIр`, game/scripts/frame2.js:17619–17619
 const MIDDLE_LENGTH: f64 = 10.0;
 
 /// Number of debris pieces `g0` to `g9`.
-///
-/// Original: literal in `$AАoIр`, game/scripts/frame2.js:17623–17623
 pub(crate) const DEBRIS_COUNT: f64 = 10.0;
 
 /// Speed of a debris piece per unit of the barrel's `dist` and of the
 /// random draw less a half.
-///
-/// Original: literal in `$AАoIр`, game/scripts/frame2.js:17629–17629
 const DEBRIS_SPEED: f64 = 10.0;
 
 /// Half of a random draw, the offset of the debris speed.
-///
-/// Original: literal in `$AАoIр`, game/scripts/frame2.js:17629–17629
 const HALF: f64 = 0.5;
 
 /// Explosion size, power and damage per unit of the barrel's `dist`.
-///
-/// Original: literals in `$AАoIр`, game/scripts/frame2.js:17641–17641
 const EXPLOSION_PER_DIST: (f64, f64, f64) = (50.0, 3.0, 30.0);
 
 /// Effect size divisor of the explosion effect.
-///
-/// Original: literal in `$AАoIр`, game/scripts/frame2.js:17660–17660
 const EFFECT_SIZE_DIVISOR: f64 = 100.0;
 
 /// Effect kinds of a barrel's explosion: fire for orange and red, the
 /// blue barrel's, and under water.
-///
-/// Original: literals in `$AАoIр`, game/scripts/frame2.js:17660–17667
 const EXPLOSION_EFFECTS: (f64, f64, f64) = (4.0, 18.0, 15.0);
 
 /// The barrel models with a fire explosion and the blue one.
-///
-/// Original: `$АНpo`, `$clрc` and `$lТА1`, game/_strings.js
 const MODELS: (&str, &str, &str) = ("bar_orange", "bar_red", "bar_blue");
 
-/// Source of the explosion, `$TAHо`.
-///
-/// Original: `$TAHо`, game/_strings.js
+/// Source of the explosion, `explosion_source`.
 const EXPLOSION_SOURCE: &str = "barrel";
 
 /// Frames of damage shown per 25 health, from the intact frame 4.
-///
-/// Original: literals in `$AАoIр`, game/scripts/frame2.js:17675–17675
 const DAMAGE_FRAMES: (f64, f64, f64) = (4.0, 25.0, 2.0);
 
 /// Whether `hurt_barrel` tells the server, its second parameter `sync`.
@@ -98,7 +68,7 @@ pub enum BarrelSync {
     Send,
 }
 
-/// What hurt the barrel, the third parameter `$АMIос`.
+/// What hurt the barrel, the third parameter `hurt_cause`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BarrelBlow {
     /// `false`, the default.
@@ -125,9 +95,6 @@ fn position(world: &World, index: usize) -> Option<(f64, f64)> {
 /// damage. `clock` is `getTimer()`, which the callees read.
 /// `None` where the original throws, a draw is missing, or a callee
 /// reaches code not translated.
-///
-/// Original: `$AАoIр`, game/scripts/frame2.js:17546–17681
-/// Flash: `HurtBarrel`, `flash/pb2_re34_fla/MainTimeline.as:16858`
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn hurt_barrel(
     state: &mut State,
@@ -179,8 +146,6 @@ pub fn hurt_barrel(
 }
 
 /// `RELIABLE_BARREL` unless an explosion of another player hurt it.
-///
-/// Original: block in `$AАoIр`, game/scripts/frame2.js:17552–17568
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn send_barrel(
     state: &State,
@@ -248,8 +213,6 @@ fn half_point(
 
 /// The barrel breaks: two halves joined anew, debris, the explosion, its
 /// effect and its sound.
-///
-/// Original: block in `$AАoIр`, game/scripts/frame2.js:17572–17672
 fn break_barrel(
     state: &mut State,
     world: &mut World,
@@ -288,10 +251,7 @@ fn break_barrel(
 /// through the clip's frame change before `hurt_barrel` goes on: the
 /// clip's drawing is cleared, a display write sent with
 /// [`Event::BarrelFrame`], and the ten debris clips and both halves are
-/// shown. The barrel loop moves only the debris that shows
-/// (frame2.js:41162).
-///
-/// Original: frame script 5 in `AssembleBarrelMovieClip`, game/scripts/spritesheets.js:1842–1852
+/// shown. The barrel loop moves only the debris that shows.
 fn show_broken_parts(world: &mut World, index: usize) -> Option<()> {
     let found = world.barrels.get_mut(index)?;
     for piece in &mut found.debris {
@@ -303,8 +263,6 @@ fn show_broken_parts(world: &mut World, index: usize) -> Option<()> {
 }
 
 /// The four atoms of the halves and their constraints.
-///
-/// Original: block in `$AАoIр`, game/scripts/frame2.js:17581–17620
 fn split_barrel(state: &mut State, world: &mut World, index: usize, owner: f64) -> Option<()> {
     let found = world.barrels.get(index)?;
     let (left_top, left_bottom) = (found.b_left_top, found.b_left_bottom);
@@ -384,8 +342,6 @@ fn split_barrel(state: &mut State, world: &mut World, index: usize, owner: f64) 
 
 /// Each debris piece gets an atom with a random speed in high quality,
 /// else it is hidden; the loop variable is the global `n2`.
-///
-/// Original: block in `$AАoIр`, game/scripts/frame2.js:17623–17637
 fn throw_debris(state: &mut State, world: &mut World, index: usize, owner: f64) -> Option<()> {
     state.n2 = 0.0;
     while state.n2 < DEBRIS_COUNT {
@@ -424,8 +380,6 @@ fn throw_debris(state: &mut State, world: &mut World, index: usize, owner: f64) 
 /// Whether the point lies in water with friction; the loop variable is a
 /// `let` of the block. Sets the global `xx` to 1 when it does, after
 /// setting it to 0.
-///
-/// Original: block in `$AАoIр`, game/scripts/frame2.js:17646–17656
 fn mark_in_water(state: &mut State, world: &World, horizontal: f64, vertical: f64) {
     state.xx = 0.0;
     let water = &world.water;
@@ -444,8 +398,6 @@ fn mark_in_water(state: &mut State, world: &World, horizontal: f64, vertical: f6
 }
 
 /// The explosion effect by model, or under water.
-///
-/// Original: block in `$AАoIр`, game/scripts/frame2.js:17646–17668
 fn show_explosion(
     state: &mut State,
     world: &mut World,
@@ -502,9 +454,6 @@ fn show_explosion(
 /// A barrel's explosion sound, or the one under water; the loop variable
 /// is the global `i6`, and the global `xx` is 1 in water with friction.
 /// `None` where a draw is missing.
-///
-/// Original: `$0АeT0М`, game/scripts/frame2.js:17464–17488
-/// Flash: `ExplosionSoundBarrel`, `flash/pb2_re34_fla/MainTimeline.as:16757`
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"

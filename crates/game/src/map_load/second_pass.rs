@@ -35,60 +35,42 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 /// The line of the second pass that calls an element's `name` method.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11672–11672
 const ELEMENT_NAME_LINE: u32 = 11672;
 
 /// The line of the second pass that calls an element's `attributes`
 /// method.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11677–11677
 const ATTRIBUTES_LINE: u32 = 11677;
 
-/// The palette text of the blue team, `$MHсA`.
-///
-/// Original: literal in `$MHсA`, game/scripts/frame2.js:12355–12355
+/// The palette text of the blue team, `blue`.
 const BLUE: &str = "B";
 
-/// The palette text of the red team, `$eНOc`.
-///
-/// Original: literal in `$eНOc`, game/scripts/frame2.js:12364–12364
+/// The palette text of the red team, `red`.
 const RED: &str = "R";
 
 /// The level whose hero keeps 10000 health with low health on,
-/// `$HTHОo`.
-///
-/// Original: literal in `$HTHОo`, game/scripts/frame2.js:12627–12627
+/// `boss_level`.
 const BOSS_LEVEL: &str = "c38a";
 
-/// `$ММ.$IсОeо`, `$ММ.$рocoТ` and `$ММ.$eHTНT`: the game modes the
-/// loader tests.
-///
-/// Original: `$ММ`, game/scripts/libs/flash.js:37–39
+/// `multiplayer.first_reduced_mode`, `multiplayer.team_mode` and
+/// `multiplayer.second_reduced_mode`: the game modes the loader
+/// tests.
 const GAME_MODE_ONE: f64 = 1.0;
 /// See [`GAME_MODE_ONE`].
-///
-/// Original: `$ММ`, game/scripts/libs/flash.js:38–38
 const GAME_MODE_TWO: f64 = 2.0;
 /// See [`GAME_MODE_ONE`].
-///
-/// Original: `$ММ`, game/scripts/libs/flash.js:39–39
 const GAME_MODE_THREE: f64 = 3.0;
 
 /// The second loop over the elements: decorations, guns, songs,
 /// settings, lamps and characters; it returns the loader's locals
-/// `$eMс1TТ` and `$НМееec` (11661–11662), which start as `""` and which
-/// only an `inf` element writes.
+/// `water` and `acid_color`, which start as `""` and which only an
+/// `inf` element writes.
 ///
 /// # Incomplete
-/// A `gun` of a class whose `onmade` script is not translated stops at
-/// frame2.js:9039 (see [`crate::map_load::gun::make_gun_by_class`]).
+/// A `gun` of a class whose `onmade` script is not translated stops
+/// (see [`crate::map_load::gun::make_gun_by_class`]).
 ///
 /// # Errors
 /// As the blocks of each kind.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11659–11682
-/// Original: `$ееААT`, game/scripts/frame2.js:12660–12663
 #[expect(
     clippy::too_many_arguments,
     reason = "The loop reads the loader's own inputs"
@@ -138,8 +120,8 @@ pub(crate) fn second_pass(
     Ok(colors)
 }
 
-/// The value of `int(text)` (`$Нecрl`): a number, or a custom
-/// character's `c` text.
+/// The value of `int(text)`: a number, or a custom character's
+/// `c` text.
 pub(crate) enum CharacterNumber {
     /// A number.
     Number(f64),
@@ -151,8 +133,6 @@ pub(crate) enum CharacterNumber {
 /// own text (`"NaN"` included), the text of a custom character `c` and
 /// an integer, otherwise 1. Reading `charAt` of `undefined` or of a
 /// method's value throws.
-///
-/// Original: `$Нecрl`, game/scripts/frame2.js:703–719
 fn int(value: &MapText) -> Result<CharacterNumber, LoadError> {
     let MapText::Text(text) = value else {
         return Err(LoadError::Thrown(710));
@@ -163,8 +143,6 @@ fn int(value: &MapText) -> Result<CharacterNumber, LoadError> {
 /// `int(value)` of a value whose text, `value+''`, is `text`: a value
 /// that is not text is a number here, whose text never starts with `c`,
 /// so the custom character's value is the text itself.
-///
-/// Original: `$Нecрl`, game/scripts/frame2.js:705–718
 pub(crate) fn int_of_text(text: &str) -> CharacterNumber {
     let number = parse_int(text);
     if *text == integer_text(number) {
@@ -212,13 +190,13 @@ fn character_at<'world>(
     Ok((player, record))
 }
 
-/// `$рHоеН[index]`: `undefined` past the end.
+/// `skin_model[index]`: `undefined` past the end.
 fn skin_model(input: &LoadInput, index: usize) -> CharacterValue {
     input.skin_model.get(index).cloned().unwrap_or_default()
 }
 
-/// `$рHоеН[0]>=49`; `null` reads as 0 and `undefined` as NaN, both
-/// false.
+/// `skin_model[0]>=49`; `null` reads as 0 and `undefined` as NaN,
+/// both false.
 fn chose_proxy(input: &LoadInput) -> bool {
     skin_model(input, 0).to_number() >= 49.0
 }
@@ -231,15 +209,13 @@ fn chose_proxy(input: &LoadInput) -> bool {
 /// multiplayer bot keeps for its next spawn.
 ///
 /// A custom character's `char` (`int` returns `c` and digits, 12315)
-/// and a missing `$рHоеН` entry (`undefined`) are kept in
+/// and a missing `skin_model` entry (`undefined`) are kept in
 /// [`Player::char_value`]; an `incar` that names a vehicle with `#`
-/// (12303) in [`Player::incar_text`].
+/// in [`Player::incar_text`].
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the original reads `charAt` of a missing
 /// attribute or a missing character.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12241–12433
 #[expect(
     clippy::too_many_lines,
     clippy::float_cmp,
@@ -389,8 +365,6 @@ fn add_character(
 /// The local player's character: the chosen character of the game mode,
 /// and in a two-team match the team, its palette and the first
 /// character's health.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12336–12408
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn local_character(
     state: &State,
@@ -449,8 +423,6 @@ fn paint(record: &mut CharacterRecord, color: &str) {
 /// After `isplayer`: `update_char_props`, the label, the name color and
 /// armor, the spawn, the mobility of mode 1, the low-health limit and
 /// what a multiplayer bot keeps.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12434–12659
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn finish_character(
     state: &mut State,
@@ -516,8 +488,6 @@ fn finish_character(
 }
 
 /// The name color, and in single player the local character's armor.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12467–12545
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn name_color(
     state: &mut State,
@@ -585,8 +555,6 @@ fn name_color(
 
 /// A player character's name color in multiplayer when it is not the
 /// local one: an ally on team 0 outside mode 1, otherwise an enemy.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12492–12495
 fn team_zero_color(state: &State, team: f64) -> NameColor {
     if team == 0.0 && state.game_mode != GAME_MODE_ONE {
         NameColor::Friendly
@@ -596,8 +564,6 @@ fn team_zero_color(state: &State, team: f64) -> NameColor {
 }
 
 /// The health limit of single player with low health on, by character.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12572–12643
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn limit_health(player: &mut Player, input: &LoadInput) {
     let character = character_value(player).to_number();
@@ -643,7 +609,7 @@ fn limit_health(player: &mut Player, input: &LoadInput) {
     }
 }
 
-/// `$рHоеН[0]==value`, with the loose equality of a number.
+/// `skin_model[0]==value`, with the loose equality of a number.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn first_skin_is(input: &LoadInput, value: f64) -> bool {
     match skin_model(input, 0) {

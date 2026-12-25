@@ -1,6 +1,5 @@
-//! The capsule, vehicle kind 2 (frame2.js:39367–39498): a box of eight
-//! atoms its driver rides inside, which bursts open when its health runs
-//! out.
+//! The capsule, vehicle kind 2: a box of eight atoms its driver rides
+//! inside, which bursts open when its health runs out.
 use crate::atom::World;
 use crate::bone::turn_bone3;
 use crate::contact::{Event, Events, State};
@@ -15,40 +14,26 @@ use crate::vehicle_kinds::{
 use pb2_js_number::js_atan2;
 
 /// Frame of a burst capsule's clip.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39380–39380
 const BURST_FRAME: f64 = 3.0;
 
 /// Kicks of the burst: `b_lb2` and `b_lt2` to the left, `b_rb2` and
 /// `b_rt2` to the right.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39419–39423
 const BURST_KICKS: (f64, f64, f64, f64) = (5.0, 10.0, 5.0, 10.0);
 
 /// Least upward kick of the top corners, and the range a draw adds.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39425–39426
 const LID_RISE: (f64, f64) = (2.0, 10.0);
 
 /// Least sideways kick of the top corners, and the range a draw adds.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39429–39429
 const LID_SLIDE: (f64, f64) = (3.0, 4.0);
 
 /// Stability of the driver thrown out.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39438–39438
 const THROWN_STABILITY: f64 = -1.0;
 
 /// Height of the driver's legs below and of its head above the middle.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39463–39468
 const RIDER_HEIGHT: f64 = 30.0;
 
 /// Turns of the bottom, top and left cap clips at heading 0, in degrees,
 /// and degrees per half turn; the right cap's is its negated heading.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39478–39493
 const CAP_TURNS: ([f64; 3], f64) = ([270.0, 90.0, 180.0], 180.0);
 
 /// The corner atom `b_lt`, `b_rt`, `b_lb` or `b_rb` (0 to 3); `None`
@@ -63,8 +48,6 @@ fn corner(world: &World, index: f64, number: usize) -> Option<Option<f64>> {
 
 /// A capsule's tick: its middle in the globals `xx` and `yy`, its burst
 /// or its driver, then its position and its cap clips.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39367–39498
 #[expect(
     clippy::float_cmp,
     clippy::manual_midpoint,
@@ -97,8 +80,6 @@ pub fn update_capsule(
 /// and are kicked apart, the lid flies off by two draws, and the driver
 /// is thrown out at the middle. `xx2` is the lid's slide; the frame's
 /// local `i2` the driver.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39378–39443
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the driver loosely, both numbers"
@@ -165,8 +146,6 @@ fn burst(
 /// The driver rides at the capsule's last position, still, its legs
 /// below and its head above the middle. `mc2` is the driver, `xx2` and
 /// `yy2` the speed given.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39448–39471
 fn ride(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     let capsule = vehicle(world, index)?;
     let (master, side) = (capsule.master, capsule.side);
@@ -199,8 +178,6 @@ fn ride(state: &mut State, world: &mut World, index: f64) -> Option<()> {
 
 /// The cap clips take the turn and the middle of their two corners,
 /// relative to the capsule. `xx2` is each turn.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39477–39495
 #[expect(clippy::manual_midpoint, reason = "The original halves sums")]
 fn place_caps(state: &mut State, world: &World, events: &mut Events, index: f64) -> Option<()> {
     let capsule = vehicle(world, index)?;

@@ -1,9 +1,8 @@
-//! The end of the visible branch of `PlayerLogic` (frame2.js:37485–37835)
-//! and the redraw it calls (7891–8119), on worlds built by hand, for what
-//! no finished scene capture reaches or records: the redraw's `xx`, a
-//! split body's redraw, a ghost (37630–37641), model 5 (37642–37648), the
-//! antigravity field (37650–37750) with the kinetic sparks' `ok2` and
-//! draws, and a dead bot's corpse (37754–37833).
+//! The end of the visible branch of `PlayerLogic` and the redraw it
+//! calls, on worlds built by hand, for what no finished scene capture
+//! reaches or records: the redraw's `xx`, a split body's redraw, a ghost,
+//! model 5, the antigravity field with the kinetic sparks' `ok2` and
+//! draws, and a dead bot's corpse.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::indexing_slicing,

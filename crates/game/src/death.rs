@@ -12,38 +12,30 @@ use alloc::vec::Vec;
 use core::f64::consts::PI;
 use pb2_js_number::{js_cos, js_floor, js_sin};
 
-/// Gun index `lastshotbygun` holds after a sword kill: `$TрTМM`, Flash
+/// Gun index `lastshotbygun` holds after a sword kill: `swords`, Flash
 /// `"swords"`.
-///
-/// Original: `$TрTМM`, game/scripts/frame2.js:4788–4788
 pub(crate) const SWORDS: f64 = -11.0;
 
 /// Milliseconds after a hit within which its shooter gets the kill.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35273–35273
 const KILL_CREDIT_TIME: f64 = 7000.0;
 
 /// Number of April grenades.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35133–35133
 const APRIL_GRENADES: f64 = 3.0;
 
 /// Highest limb health kept at death.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35248–35258
 const LIMB_HEALTH_LIMIT: f64 = 100.0;
 
-/// Text `$lНoMА`.
+/// Text `your_team_is_dead`.
 const YOUR_TEAM_IS_DEAD: &str = "YOUR TEAM IS DEAD.";
-/// Text `$оOоеe`.
+/// Text `hint_team_is_dead`.
 const HINT_TEAM_IS_DEAD: &str = "Your team is dead.";
-/// Text `$ОoО1О`.
+/// Text `bad_luck`.
 const BAD_LUCK: &str = "BAD LUCK, YOU DIED.";
-/// Text `$MМОAI`.
+/// Text `hint_bad_luck`.
 const HINT_BAD_LUCK: &str = "Try not to kill yourself.";
-/// Text `$1eMМI`.
+/// Text `you_are_dead`.
 const YOU_ARE_DEAD: &str = "YOU ARE DEAD.";
-/// Text `$TМНОc`.
+/// Text `hint_you_are_dead`.
 const HINT_YOU_ARE_DEAD: &str = "You are dead.";
 
 fn character(state: &State, world: &World) -> Option<Player> {
@@ -61,9 +53,7 @@ fn player(world: &World, index: f64) -> Option<&Player> {
 /// Kill `mc` (player `index`) when its confirmed health ran out and it is
 /// not dead yet. `clock` is `getTimer()`. `None` where the original
 /// throws, and where the trigger runner [`crate::trigger::exec_trigger`]
-/// stops in the death trigger `ondeath` (frame2.js:35405).
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35007–35411
+/// stops in the death trigger `ondeath`.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn update_death(
     state: &mut State,
@@ -131,8 +121,6 @@ fn die(
 
 /// The death line, and on the April build three grenades around the
 /// local player.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35120–35150
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -172,8 +160,6 @@ fn say_death_line(
 
 /// Three grenades in the local player's hand, each with a later fuse and
 /// thrown in a random direction from the body.
-///
-/// Original: loop in `$0Мpеol`, game/scripts/frame2.js:35133–35147
 fn throw_april_grenades(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
     let mut grenade = 0.0;
     while grenade < APRIL_GRENADES {
@@ -213,8 +199,6 @@ fn set_arm_nade(list: &mut [f64], arm_nade: &ScriptValue, value: f64) -> Option<
 
 /// Casual rules: the local player takes over the nearest living teammate;
 /// with none, the screen darkens and the level fails.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35156–35209
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -283,9 +267,6 @@ fn switch_to_teammate(
 /// Move the view by 200 units in a random direction, a tenth of a turn
 /// wide in multiplayer; the global `xx` holds the angle. The move is an
 /// event too ([`Event::ShakeView`]): sounds after it read the new place.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35196–35200 and
-/// 35216–35220
 fn shake_view(state: &mut State, events: &mut Events) -> Option<()> {
     state.xx = state.random()? * PI * 2.0;
     if state.mp_mode {
@@ -299,8 +280,6 @@ fn shake_view(state: &mut State, events: &mut Events) -> Option<()> {
 
 /// The local player died: the screen darkens and a single player level
 /// fails, with a text that depends on who shot last.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35212–35242
 #[expect(clippy::float_cmp, reason = "The original compares the index")]
 fn fail_level(state: &mut State, world: &World, events: &mut Events) -> Option<()> {
     state.darkness_visible = true;
@@ -326,7 +305,7 @@ fn fail_level(state: &mut State, world: &World, events: &mut Events) -> Option<(
     Some(())
 }
 
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35248–35258
+/// Each limb's health is cut down to the limit a dying character keeps.
 fn cap_limb_health(mover: &mut Player) {
     if mover.hp_legs > LIMB_HEALTH_LIMIT {
         mover.hp_legs = LIMB_HEALTH_LIMIT;
@@ -346,12 +325,10 @@ fn cap_limb_health(mover: &mut Player) {
 /// shooter, send the pose of the body when the server is in step, and
 /// hide the death screen.
 ///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35263–35344
-///
 /// # Quirk
-/// The two `try` blocks (35271–35282, 35304–35316) hold a number
-/// comparison and an assignment, which cannot throw, so their `catch`
-/// blocks are `dead_candidate`s and not translated as reachable code.
+/// The two `try` blocks hold a number comparison and an assignment,
+/// which cannot throw, so their `catch` blocks are `dead_candidate`s
+/// and not translated as reachable code.
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 fn report_death(
     state: &mut State,
@@ -401,8 +378,6 @@ fn report_death(
 
 /// An enemy of the local player died: count it, and award the badges of
 /// a kill by the local player.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35359–35388
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -448,8 +423,6 @@ fn count_kill(
 
 /// Run the death trigger, then let a bot of a multiplayer match report
 /// its health.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35397–35409
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

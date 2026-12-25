@@ -305,8 +305,7 @@ fn fast_firing_counts_reload_frames_per_bullet() {
 }
 
 /// A remote player's fresh shot correction with both health values above
-/// zero reads `let $сНc0OМ` before its declaration (frame2.js:35640):
-/// the original throws.
+/// zero reads `let angle` before its declaration: the original throws.
 #[test]
 fn a_remote_shot_with_a_fresh_correction_throws() {
     let mut world = world(character(8.0, 1.0));

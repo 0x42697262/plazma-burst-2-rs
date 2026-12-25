@@ -1,7 +1,7 @@
-//! Hand-built checks of the local player's grenade throw (frame2.js:
-//! 41362–41519), which no captured scene starts: `replay_held_grenade`
-//! covers the block with no throw running. Each expected value is the
-//! original's arithmetic written out.
+//! Hand-built checks of the local player's grenade throw, which no
+//! captured scene starts: `replay_held_grenade` covers the block with
+//! no throw running. Each expected value is the original's arithmetic
+//! written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,

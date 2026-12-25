@@ -34,67 +34,47 @@ use core::f64::consts::PI;
 use pb2_js_number::{js_atan2, js_cos, js_sin, js_sqrt};
 
 /// Match state in which dead players are not corrected.
-///
-/// Original: `$ММ.$оорoсH`, game/scripts/libs/flash.js:42–42
 const MATCH_STATE_ONE: f64 = 1.0;
 
 /// Match state while the match runs.
-///
-/// Original: `$ММ.$ОeрoT`, game/scripts/libs/flash.js:41–41
 const MATCH_STATE_ZERO: f64 = 0.0;
 
 /// Match state in which the local player's movement keys are ignored.
-///
-/// Original: `$ММ.$ОоcОMH`, game/scripts/libs/flash.js:43–43
 const MATCH_STATE_TWO: f64 = 2.0;
 
 /// A draw above this starts the hunt scan in a tick without fire.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:33902–33902
 const HUNT_SCAN_CHANCE: f64 = 0.97;
 
 /// Distance from the aim point within which an enemy becomes the hunt.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:33908–33908
 const HUNT_RANGE: f64 = 150.0;
 
 /// Distance from the aim point beyond which the hunt is dropped.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:33935–33935
 const HUNT_LOST_RANGE: f64 = 250.0;
 
 /// Checkpoint number `verift_mp` receives before the network correction.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:33369–33376
 const CHECKPOINT_BEFORE: f64 = -7.0;
 
 /// Checkpoint number `verift_mp` receives after the network correction.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:33707–33714
 const CHECKPOINT_AFTER: f64 = -6.0;
 
 /// Checkpoint number `verift_mp` receives after the death block.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35417–35424
 const CHECKPOINT_AFTER_DEATH: f64 = -4.0;
 
 /// Checkpoint number `verift_mp` receives after the controls.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:34996–35003
 const CHECKPOINT_CONTROLLED: f64 = -5.0;
 
 /// Locals of `PlayerLogic` that are hoisted to the whole function. A
 /// local not yet assigned is `undefined` in the original. Each field is
 /// written before every read on every path, so the starting NaN is never
 /// observed; the evidence is on each field. The globals the function
-/// writes (`u`, `v`, `xx`, `xx2`, `u2`, `v2`, declared at frame2.js:4725)
-/// live in [`State`].
+/// writes (`u`, `v`, `xx`, `xx2`, `u2`, `v2`, declared) live in
+/// [`State`].
 #[derive(Debug, Clone, PartialEq)]
 struct Frame {
-    /// Loop variable `i` (frame2.js:33271), set to 0 before the loop.
+    /// Loop variable `i`, set to 0 before the loop.
     player_index: f64,
-    /// Body minus toe of the network position, horizontal; `var` at
-    /// frame2.js:33398, read at 33400 and 33408 in the same block.
+    /// Body minus toe of the network position, horizontal; `var`,
+    /// read at 33400 and 33408 in the same block.
     network_span_horizontal: f64,
     /// Body minus toe of the network position, vertical; `var` at 33399,
     /// read in the same block.
@@ -120,21 +100,21 @@ struct Frame {
     /// Correction length above which atoms are pulled, not slowed; `var`
     /// at 33543, read below it in the same block.
     correction_distance: f64,
-    /// The local `e`, the loop variable of the effects loop (`var` at
-    /// frame2.js:36904): `undefined` until a player reaches that loop,
-    /// then a number. Read by [`start_target`].
+    /// The local `e`, the loop variable of the effects loop (`var`):
+    /// `undefined` until a player reaches that loop, then a number.
+    /// Read by [`start_target`].
     effect_index: ScriptValue,
-    /// The local `$АеpOМТ`, the bot's fire button before its control
-    /// cleared it; `var` at 33958 and read at 34986 in the same block.
+    /// The local `was_firing`, the bot's fire button before its
+    /// control cleared it; `var` at 33958 and read at 34986 in the
+    /// same block.
     was_firing: bool,
-    /// The local `$0с0Мlс`, Flash `water_friction`: `true` (`var` at
-    /// frame2.js:36301), or the friction of the water the toe is in
-    /// (36311), read at 36937 and 37312 by the same player. Set before
-    /// those reads on every path that reaches them.
+    /// The local `water_friction`, Flash `water_friction`: `true`
+    /// (`var`), or the friction of the water the toe is in, read at
+    /// 36937 and 37312 by the same player. Set before those reads on
+    /// every path that reaches them.
     water_friction: ScriptValue,
-    /// The locals `dx`, `dy` and `$cТеМM` of the antigravity field (`var`
-    /// at frame2.js:37664–37666 and 37700–37702), written before every
-    /// read in the same pass.
+    /// The locals `dx`, `dy` and `distance` of the antigravity field
+    /// (`var`), written before every read in the same pass.
     separation: Separation,
 }
 
@@ -159,11 +139,11 @@ impl Frame {
     }
 }
 
-/// The function's own `var cx, cy` (frame2.js:33405–33406), one pair for
-/// every block of `PlayerLogic` and its closure `rotate` (33423–33436):
-/// they hide the globals [`State::cx`] and [`State::cy`] there, which the
-/// callees, such as `Collision`, use. `undefined` when the call starts;
-/// each block writes them before it reads them.
+/// The function's own `var cx, cy`, one pair for every block of
+/// `PlayerLogic` and its closure `rotate`: they hide the globals
+/// [`State::cx`] and [`State::cy`] there, which the callees, such as
+/// `Collision`, use. `undefined` when the call starts; each block writes
+/// them before it reads them.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Center {
     /// `cx`.
@@ -186,16 +166,12 @@ fn atom_mut(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
 
 /// Update every player in slot order. `None` where the original would
 /// throw on a missing object. `clock` is `getTimer()`, which is
-/// `Date.now()` (flash.js:3625), read where the original reads it;
-/// `tick_time` is the function's
-/// argument `$оIeHeТ`, the `Date.now()` its caller took at the start of
-/// the frame (frame2.js:38302) and passes on (38489), which only the
-/// character redraw reads (37495). `None` also where the trigger runner
-/// [`crate::trigger::exec_trigger`], run from a region (frame2.js:33818),
-/// a death (35405) or a gun's `onshot` (35540), stops.
-///
-/// Original: `$0Мpеol`, game/scripts/frame2.js:33269–37846
-/// Flash: `PlayerLogic`, `flash/pb2_re34_fla/MainTimeline.as:29656`
+/// `Date.now()`, read where the original reads it; `tick_time` is the
+/// function's argument `PlayerLogic`, the `Date.now()` its caller took at
+/// the start of the frame and passes on, which only the character redraw
+/// reads. `None` also where the trigger runner
+/// [`crate::trigger::exec_trigger`], run from a region, a death or a
+/// gun's `onshot`, stops.
 pub fn player_logic(
     state: &mut State,
     world: &mut World,
@@ -216,8 +192,6 @@ pub fn player_logic(
 }
 
 /// Loop body for a player whose slot is in use.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33275–37845
 fn update_player(
     state: &mut State,
     world: &mut World,
@@ -236,8 +210,6 @@ fn update_player(
 }
 
 /// Choose the tick speed and regenerate health.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33276–33324
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -294,7 +266,7 @@ fn regenerate(
 }
 
 /// One regeneration step of `steps` times the regeneration speed, as each
-/// branch of frame2.js:33296–33320 writes it.
+/// branch of `regenerate` writes it.
 fn regain(
     state: &State,
     world: &mut World,
@@ -325,8 +297,6 @@ fn is_atom_in_view(state: &State, world: &World, atom: impl ElementKey) -> Optio
 /// The view test: a body or toe atom on screen, the character position on
 /// screen, a player, a hunter, a bot told to act, or a driver of an active
 /// vehicle. Short-circuits as the original does.
-///
-/// Original: condition in `$0Мpеol`, game/scripts/frame2.js:33327–33350
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -365,8 +335,6 @@ fn is_in_view(state: &State, world: &World, frame: &Frame) -> Option<bool> {
 }
 
 /// The player is out of view: mark it inactive and hide it.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37836–37844
 fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
     write(
         &mut world.atoms.aactive,
@@ -384,8 +352,6 @@ fn hide_player(world: &mut World, frame: &Frame) -> Option<()> {
 /// Visible branch: activation, network correction, regions and
 /// controls, death, fire, surroundings, the living branch and the
 /// appearance. `tick_time` is `PlayerLogic`'s argument.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33352–37835
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
 fn update_visible_player(
     state: &mut State,
@@ -454,8 +420,6 @@ fn update_visible_player(
 
 /// The branch of a living character, `if(mc.hea>0)`: its blocks run in
 /// source order.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36010–37484
 fn update_living_player(
     state: &mut State,
     world: &mut World,
@@ -500,8 +464,6 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 
 /// Movement keys, the aim point, the fire button and the hunted enemy of
 /// the local player.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33849–33945
 #[expect(
     clippy::collapsible_if,
     clippy::collapsible_else_if,
@@ -559,8 +521,6 @@ fn control_local_player(
 /// alerting the character when the target changes. The global `i2` is
 /// the loop variable; a find sets it to `playerstotal`, which ends the
 /// loop after its increment.
-///
-/// Original: loop in `$0Мpеol`, game/scripts/frame2.js:33903–33917
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -606,8 +566,6 @@ fn find_hunted_enemy(
 
 /// Drop the hunted enemy once it is dead, with a happy line, or farther
 /// than 250 units from the aim point; report a hunted index out of range.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33921–33945
 #[expect(clippy::float_cmp, reason = "The original compares the index exactly")]
 fn keep_hunted_enemy(
     state: &mut State,
@@ -646,7 +604,7 @@ fn keep_hunted_enemy(
 }
 
 /// The character the global `mc` names; [`activate`] set it to this
-/// player at frame2.js:33357.
+/// player.
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
     world.mens.get(state.mc.character()?)
 }
@@ -662,9 +620,6 @@ fn trigger<'world>(world: &'world World, target: &UseTarget) -> Option<&'world T
 }
 
 /// The character stands inside the region, feet 41 units above `y`.
-///
-/// Original: tests in `$0Мpеol`, game/scripts/frame2.js:33722–33725 and
-/// 33759–33762
 fn is_inside(character: &Player, region: &Region) -> bool {
     character.position_horizontal > region.position_horizontal
         && character.position_horizontal < region.position_horizontal + region.width
@@ -674,8 +629,6 @@ fn is_inside(character: &Player, region: &Region) -> bool {
 
 /// Use every region the living character stands in, in slot order, with
 /// the global `i2` as the loop variable.
-///
-/// Original: loop in `$0Мpеol`, game/scripts/frame2.js:33720–33839
 fn use_regions(
     state: &mut State,
     world: &mut World,
@@ -700,8 +653,6 @@ fn use_regions(
 /// rules 1, 9 and 10, on foot or in a vehicle for 2 and 3, always for 4,
 /// a living player for 6 and 7, a team for 13 and 14, a living bot for 17
 /// and an enemy bot for 18. Short-circuits as the original does.
-///
-/// Original: condition in `$0Мpеol`, game/scripts/frame2.js:33727–33748
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn is_region_used(state: &State, world: &World, frame: &Frame) -> Option<bool> {
     let place = region(world, state.i2)?;
@@ -746,8 +697,6 @@ fn is_region_used(state: &State, world: &World, frame: &Frame) -> Option<bool> {
 /// Rule 7: `ok2` stays true only while every living teammate of the
 /// character with model 1, 3 or 13 stands in the region; `i4` counts
 /// them. The global `i3` is the loop variable.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33750–33768
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -778,8 +727,6 @@ fn count_team_in_region(state: &mut State, world: &World) -> Option<()> {
 /// Use region `i2`: count a team for rule 7, then, when its rule allows
 /// it and it has a target, play the switch sound and clear the use key,
 /// tell the server, start the timer or the trigger, and show the button.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33749–33838
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -856,13 +803,11 @@ fn use_region(
 /// Record the initiator, then start the region's timer, report a missing
 /// one, or run its trigger.
 ///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33801–33820
-///
 /// # Quirk
-/// The report reads `e.stack` and `e.message` (frame2.js:14842) of the
-/// function's local `e`, which only the effects loop at 36904 sets to a
-/// number: before any player reached that loop, `e` is `undefined` and
-/// the report throws. Pinned by `missing_timer_throws_while_e_is_undefined`.
+/// The report reads `e.stack` and `e.message` of the function's local `e`,
+/// which only the effects loop at 36904 sets to a number: before any player
+/// reached that loop, `e` is `undefined` and the report throws. Pinned by
+/// `missing_timer_throws_while_e_is_undefined`.
 fn start_target(
     state: &mut State,
     world: &mut World,
@@ -905,8 +850,6 @@ fn start_target(
 
 /// Mark the player active, keep its confirmed health, spawn it when due
 /// and repair NaN atoms and health in multiplayer.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33355–33382
 #[expect(clippy::float_cmp, reason = "The original compares the index strictly")]
 fn activate(
     state: &mut State,
@@ -938,9 +881,6 @@ fn activate(
 }
 
 /// `verift_mp` on the eight atoms of `mc`, in the original order.
-///
-/// Original: calls in `$0Мpеol`, game/scripts/frame2.js:33369–33376,
-/// 33707–33714 and 34996–35003
 fn verify_atoms(state: &State, world: &mut World, checkpoint: f64) -> Option<()> {
     let character = world.mens.get(state.mc.character()?)?;
     let atoms = [
@@ -960,8 +900,6 @@ fn verify_atoms(state: &State, world: &mut World, checkpoint: f64) -> Option<()>
 }
 
 /// Turn and pull a player toward the position the network last sent.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33389–33703
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn correct_network_position(
     state: &mut State,
@@ -984,8 +922,6 @@ fn correct_network_position(
 /// Rotate the character about its middle toward the network body-to-toe
 /// direction when it is more than a quarter turn off, then turn the arms
 /// back about the body.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33397–33454
 #[expect(
     clippy::manual_midpoint,
     reason = "The original adds and halves; midpoint rounds differently"
@@ -1043,8 +979,6 @@ fn turn_toward_network_span(state: &State, world: &mut World, frame: &mut Frame)
 
 /// Rotate one atom by minus [`Frame::turn`] about the frame's center,
 /// adding half the move to its speed.
-///
-/// Original: `rotate`, game/scripts/frame2.js:33423–33436
 fn rotate(world: &mut World, frame: &Frame, atom: impl ElementKey) -> Option<()> {
     let cosine = js_cos(-frame.turn);
     let sine = js_sin(-frame.turn);
@@ -1070,14 +1004,11 @@ fn rotate(world: &mut World, frame: &Frame, atom: impl ElementKey) -> Option<()>
 /// test, the correction clock and the decision between pulling and
 /// moving.
 ///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33458–33702
-///
 /// # Quirk
-/// The extrapolation at frame2.js:33481–33497 sits under `if(false)`; it is
-/// translated in [`extrapolate_network_position`] and never runs. The
-/// glitch test's `u==undefined` and `v==undefined` (frame2.js:33522) are
-/// kept and never hold: `u` and `v` are differences assigned at
-/// 33458–33459, so always numbers.
+/// The extrapolation sits under `if(false)`; it is translated in
+/// [`extrapolate_network_position`] and never runs. The glitch test's
+/// `u==undefined` and `v==undefined` are kept and never hold: `u` and `v`
+/// are differences assigned at 33458–33459, so always numbers.
 ///
 /// The `mp_*2` values and `mp_time` are read with
 /// [`ScriptValue::to_number`], which is the original's conversion; they
@@ -1148,8 +1079,6 @@ fn pull_toward_network_position(
 }
 
 /// Dead extrapolation by the network speed over the correction clock.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33483–33496
 #[expect(
     clippy::if_not_else,
     clippy::manual_midpoint,
@@ -1176,8 +1105,6 @@ fn extrapolate_network_position(state: &mut State, character: &Player) {
 
 /// Pull the legs and then the upper body toward the network position, or
 /// slow them where the correction is short.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33533–33614
 fn pull_atoms(
     state: &mut State,
     world: &mut World,
@@ -1246,9 +1173,6 @@ fn pull_atoms(
 }
 
 /// Multiply the speed of each atom by 0.8, horizontal then vertical.
-///
-/// Original: blocks in `$0Мpеol`, game/scripts/frame2.js:33574–33581 and
-/// 33597–33612
 fn slow_atoms(world: &mut World, atoms: &[Option<f64>]) -> Option<()> {
     for atom in atoms {
         *atom_mut(&mut world.atoms.atox, *atom)? *= 0.8;
@@ -1259,8 +1183,6 @@ fn slow_atoms(world: &mut World, atoms: &[Option<f64>]) -> Option<()> {
 
 /// Wake every atom and move it by the whole correction, the split atoms
 /// too, and the reduced-physics positions with them.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33616–33701
 fn move_atoms(state: &State, world: &mut World, character: &Player) -> Option<()> {
     for atom in [
         character.b_toe,
@@ -1284,9 +1206,6 @@ fn move_atoms(state: &State, world: &mut World, character: &Player) -> Option<()
 
 /// Add the toe correction to the leg atoms and the body correction to the
 /// upper atoms, in the original order, on one pair of position arrays.
-///
-/// Original: blocks in `$0Мpеol`, game/scripts/frame2.js:33626–33659 and
-/// 33665–33698
 fn move_by_correction(
     state: &State,
     horizontal: &mut [f64],

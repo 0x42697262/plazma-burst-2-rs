@@ -12,24 +12,19 @@ use crate::trigger::{Action, Game, Stop};
 use alloc::string::String;
 use pb2_js_number::js_floor;
 
-/// The palette text that leaves a part its own colors, `$соТО`.
-///
-/// Original: `$соТО`, game/_strings.js
+/// The palette text that leaves a part its own colors,
+/// `no_color`.
 const NO_COLOR: &str = "-";
 
-/// The palette text case 347 gives every entry, `$ApоM`, the same `-` as
-/// [`NO_COLOR`] under another name.
-///
-/// Original: `$ApоM`, game/_strings.js
+/// The palette text case 347 gives every entry, `dash_color`, the same
+/// `-` as [`NO_COLOR`] under another name.
 const DASH_COLOR: &str = "-";
 
 /// The entries of `palette` an action sets, `palette[0]` to `palette[3]`.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1528–1528
 const PALETTE_ENTRIES: usize = 4;
 
-/// `int(v)` of a target (`$Нecрl`, frame2.js:703–719): `undefined` and a
-/// method have no `charAt` and throw at `line`.
+/// `int(v)` of a target: `undefined` and a method have no `charAt` and
+/// throw at `line`.
 fn int(value: &TargetValue, line: u32) -> Result<CharacterValue, Stop> {
     let text = match value {
         TargetValue::Number(number) => crate::number_text::number_to_string(*number),
@@ -90,9 +85,8 @@ fn update_char_props(game: &mut Game, at: usize, line: u32) -> Result<(), Stop> 
 /// Case 58: character A becomes character number B, `int(B)`: its
 /// palette is cleared, every part takes the number, it shows, its
 /// properties are set again and it spawns at once, keeping the pause
-/// before its next shot. `B` and `$рАlpO` are locals of the case.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1520–1555
+/// before its next shot. `B` and `previous_model` are locals of the
+/// case.
 pub(crate) fn set_character(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 1523)?;
     let second = read(game.level, action, Side::Second, 1524)?;
@@ -121,15 +115,13 @@ pub(crate) fn set_character(game: &mut Game, action: Action) -> Result<(), Stop>
     Ok(())
 }
 
-/// Case 347: the character variable A names, floored (`$НpНoс`), becomes
-/// character number `Math.floor` of variable B, as case 58 makes one
-/// (palette cleared, every part the number, shown, its properties set
-/// again and spawned at once), without keeping the pause before its next
-/// shot. The character goes into `mc`, the runner's `var` local; a
-/// character that does not exist throws at its palette. A and B are the
-/// values the runner read before the `switch`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4349–4369
+/// Case 347: the character variable A names, floored, becomes character
+/// number `Math.floor` of variable B, as case 58 makes one (palette
+/// cleared, every part the number, shown, its properties set again and
+/// spawned at once), without keeping the pause before its next shot. The
+/// character goes into `mc`, the runner's `var` local; a character that
+/// does not exist throws at its palette. A and B are the values the
+/// runner read before the `switch`.
 pub(crate) fn set_character_by_variables(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -164,7 +156,8 @@ pub(crate) fn set_character_by_variables(
         .ok_or(Stop::Untranslated(4368))
 }
 
-/// `triggers[a].actions_target_a[$рМHо]=Math.floor(...)`, then the value.
+/// `triggers[a].actions_target_a[action_index]=Math.floor(...)`, then the
+/// value.
 fn floor_first(game: &mut Game, action: Action, line: u32) -> Result<TargetValue, Stop> {
     let value = read(game.level, action, Side::First, line)?;
     let floored = TargetValue::Number(js_floor(value.to_number()));
@@ -176,9 +169,7 @@ fn floor_first(game: &mut Game, action: Action, line: u32) -> Result<TargetValue
 /// units of B's text (`charAt`, an empty text past its end), and its
 /// part clips the colors ([`TriggerEvent::PlayerColors`]). A is floored
 /// in place (a uid gives NaN); a character that does not exist throws.
-/// `mc` and `$Нр01I` are `var` locals of the runner.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2693–2704
+/// `mc` and `palette` are `var` locals of the runner.
 ///
 /// # Quirk
 /// A lone surrogate cannot be held by a Rust [`String`] and becomes
@@ -211,14 +202,11 @@ pub(crate) fn set_palette(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
-/// Case 359: the character variable A names, floored (`$НpНoс`), takes
-/// the first four UTF-16 code units of variable B's text as its palette,
-/// as case 168 does, and its part clips the colors
-/// ([`TriggerEvent::PlayerColors`]). A and B are the values the runner read
-/// before the `switch`; `mc` and `$Нр01I` are the runner's `var` locals. A
-/// character that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4433–4441
+/// Case 359: the character variable A names, floored, takes the first four
+/// UTF-16 code units of variable B's text as its palette, as case 168 does,
+/// and its part clips the colors ([`TriggerEvent::PlayerColors`]). A and B
+/// are the values the runner read before the `switch`; `mc` and `palette`
+/// are the runner's `var` locals. A character that does not exist throws.
 ///
 /// # Quirk
 /// A lone surrogate cannot be held by a Rust [`String`] and becomes
@@ -258,8 +246,6 @@ pub(crate) fn set_palette_by_variables(
 /// Case 88: character A moves with mobility `parseFloat(B)`; both are
 /// converted and written back, and a character that does not exist
 /// throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2117–2124
 pub(crate) fn set_mobility(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 2118)?;
     let mobility = crate::trigger::target::parse_number(game.level, action, Side::Second, 2119)?;
@@ -267,11 +253,10 @@ pub(crate) fn set_mobility(game: &mut Game, action: Action) -> Result<(), Stop> 
     Ok(())
 }
 
-/// Case 89: character A's armor `armored` becomes `$eАеА0(B)`; both are
-/// converted and written back. A value that is not a number, which the
-/// field cannot hold, stops; a character that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2125–2132
+/// Case 89: character A's armor `armored` becomes `parse_integer(B)`;
+/// both are converted and written back. A value that is not a number,
+/// which the field cannot hold, stops; a character that does not exist
+/// throws.
 pub(crate) fn set_armor(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 2126)?;
     let second = parse_integer(game.level, action, Side::Second, 2127)?;
@@ -284,8 +269,6 @@ pub(crate) fn set_armor(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// Case 297: character A jumps `parseFloat(B)` times as high
 /// (`jump_scale`); both are converted and written back, and a character
 /// that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3869–3878
 pub(crate) fn set_jump_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 3871)?;
     let scale = crate::trigger::target::parse_number(game.level, action, Side::Second, 3872)?;
@@ -294,15 +277,11 @@ pub(crate) fn set_jump_scale(game: &mut Game, action: Action) -> Result<(), Stop
 }
 
 /// The opacity case 274 gives a character it makes solid again.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3650–3650
 const SOLID: f64 = 1.0;
 
 /// Cases 273 and 274: character A becomes a ghost (`is_ghost`), or
 /// solid again at full opacity. A is converted and written back; a
 /// character that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3623–3661
 pub(crate) fn set_ghost(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let lines = if case == GHOST {
         (3625, 3630)
@@ -321,22 +300,16 @@ pub(crate) fn set_ghost(game: &mut Game, action: Action, case: u32) -> Result<()
 }
 
 /// The case that makes a ghost; 274 makes a character solid.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3623–3623
 const GHOST: u32 = 273;
 
 /// The voice a character takes in case 272 where `voices` has no own
 /// key B, `voices.mute`.
-///
-/// Original: `$AАеI`, game/_strings.js
 const MUTE_VOICE: &str = "mute";
 
 /// Case 272: character A speaks with voice B where `voices` has B as an
-/// own key (`hasOwnProperty`, the 22 voices of frame2.js:4183–4363), else
-/// with `mute`. B is written back as it is; a method's source text names
-/// no voice. A character that does not exist throws at the write.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3601–3622
+/// own key (`hasOwnProperty`, the 22 voices of), else with `mute`. B is
+/// written back as it is; a method's source text names no voice. A
+/// character that does not exist throws at the write.
 pub(crate) fn set_voice(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 3603)?;
     let second = read(game.level, action, Side::Second, 3604)?;
@@ -367,8 +340,6 @@ pub(crate) fn set_voice(game: &mut Game, action: Action) -> Result<(), Stop> {
 
 /// Case 164: character A's head becomes model `int(B)`, and it spawns at
 /// once.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2650–2657
 pub(crate) fn set_head_model(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = floor_first(game, action, 2652)?;
     let second = read(game.level, action, Side::Second, 2654)?;
@@ -379,8 +350,6 @@ pub(crate) fn set_head_model(game: &mut Game, action: Action) -> Result<(), Stop
 
 /// Case 165: character A's body becomes model `int(B)`, and it spawns at
 /// once.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2658–2665
 pub(crate) fn set_body_model(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = floor_first(game, action, 2660)?;
     let second = read(game.level, action, Side::Second, 2662)?;
@@ -391,8 +360,6 @@ pub(crate) fn set_body_model(game: &mut Game, action: Action) -> Result<(), Stop
 
 /// Case 166: character A's arms become model `int(B)`, and it spawns at
 /// once. `B` is a local of the case.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2666–2677
 pub(crate) fn set_arm_models(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = floor_first(game, action, 2668)?;
     let second = read(game.level, action, Side::Second, 2669)?;
@@ -407,8 +374,6 @@ pub(crate) fn set_arm_models(game: &mut Game, action: Action) -> Result<(), Stop
 
 /// Case 167: character A's legs and toe become model `int(B)`, and it
 /// spawns at once. `B` is a local of the case.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2678–2692
 pub(crate) fn set_leg_models(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = floor_first(game, action, 2680)?;
     let second = read(game.level, action, Side::Second, 2681)?;
@@ -449,15 +414,12 @@ fn model_lines(parts: ModelParts) -> (u32, u32) {
     }
 }
 
-/// Cases 356, 357, 358 and 360: the character variable A names, floored
-/// (`$НpНoс`), gets the model variable B names, floored, for its head
-/// (356), body (357), arms (358) or legs and toe (360), each part reading
-/// the variable anew, and spawns at once. A and B are the values the
-/// runner read before the `switch`; `mc` is the runner's `var` local. A
+/// Cases 356, 357, 358 and 360: the character variable A names, floored,
+/// gets the model variable B names, floored, for its head (356), body
+/// (357), arms (358) or legs and toe (360), each part reading the
+/// variable anew, and spawns at once. A and B are the values the runner
+/// read before the `switch`; `mc` is the runner's `var` local. A
 /// character that does not exist throws at its first part.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4415–4432
-/// Original: `$pАTIТ`, game/scripts/actions.js:4442–4452
 pub(crate) fn set_models_by_variables(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -518,18 +480,12 @@ pub(crate) fn set_models_by_variables(
 }
 
 /// The arm parts case 358 sets: upper and lower of each arm.
-///
-/// Original: literal count of `$pАTIТ`, game/scripts/actions.js:4427–4430
 const ARM_PARTS: u32 = 4;
 
 /// The leg parts case 360 sets: three of each leg and the toe.
-///
-/// Original: literal count of `$pАTIТ`, game/scripts/actions.js:4444–4450
 const LEG_PARTS: u32 = 7;
 
 /// Case 318: character A cannot be hit. `mc` is the runner's local.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4090–4098
 pub(crate) fn make_unhittable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 4092)?;
     character_mut(game, &first, 4096)?.can_be_hit = false;
@@ -537,8 +493,6 @@ pub(crate) fn make_unhittable(game: &mut Game, action: Action) -> Result<(), Sto
 }
 
 /// Case 319: character A can be hit. `mc` is the runner's local.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4099–4107
 pub(crate) fn make_hittable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 4101)?;
     character_mut(game, &first, 4105)?.can_be_hit = true;
@@ -547,8 +501,6 @@ pub(crate) fn make_hittable(game: &mut Game, action: Action) -> Result<(), Stop>
 
 /// Cases 321 and 322: character A cannot drop its guns (321) or can
 /// (322). `mc` is the runner's local.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4133–4150
 pub(crate) fn set_gun_drops(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let lines = if case == NO_GUN_DROPS {
         (4135, 4139)
@@ -561,15 +513,11 @@ pub(crate) fn set_gun_drops(game: &mut Game, action: Action, case: u32) -> Resul
 }
 
 /// The case that keeps a character's guns; 322 lets it drop them.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:4133–4133
 const NO_GUN_DROPS: u32 = 321;
 
 /// Case 374: character A's stability becomes B, through the runner's
 /// `Number`, which is `parseFloat`. A and B are the values the runner
 /// read before the `switch`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4553–4555
 pub(crate) fn set_stability(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -587,11 +535,9 @@ pub(crate) fn set_stability(
 /// one). A character that does not exist throws at the write.
 ///
 /// # Incomplete
-/// A key `voices` does not own (frame2.js:4183–4363) gives `undefined`, or
-/// a method of `Object.prototype`, which a character's voice cannot hold
-/// here: it stops.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:6072–6077
+/// A key `voices` does not own gives `undefined`, or a method of
+/// `Object.prototype`, which a character's voice cannot hold here: it
+/// stops.
 pub(crate) fn set_voice_by_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),

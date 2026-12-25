@@ -21,13 +21,9 @@ use crate::vehicle_kinds::seat::{SeatCheck, put_in_car};
 use alloc::vec::Vec;
 
 /// `incar` of a character who looks for the nearest free vehicle.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:12773–12773
 const NEAREST_VEHICLE: f64 = -2.0;
 
 /// How near a free vehicle must be.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:12782–12782
 const VEHICLE_REACH: f64 = 100.0;
 
 /// `incar` as JavaScript holds it: the text a map gave, or a number.
@@ -51,11 +47,9 @@ fn set_incar(player: &mut Player, value: UseTarget) {
 }
 
 /// The statements after the second pass: a spectator takes player id 0
-/// and the multiplayer interface is reset (`$оTpТо`, frame2.js:1230–1245,
-/// which only calls `HUD.$ТНООH`, a screen function), between the steps
-/// of the stop address.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12664–12680
+/// and the multiplayer interface is reset (`reset_multiplayer_interface`,
+/// which only calls `HUD.make_coop_timer`, a screen function), between
+/// the steps of the stop address.
 pub(crate) fn after_second_pass(state: &mut State, level: &mut Level, events: &mut Vec<MapEvent>) {
     stop_address::note("L-map 5");
     if state.mp_spectator {
@@ -75,8 +69,6 @@ pub(crate) fn after_second_pass(state: &mut State, level: &mut Level, events: &m
 /// element whose `name` or `attributes` is not a function, or an object
 /// that does not exist; [`LoadError::Unrepresentable`] for a method's
 /// source text.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12682–12766
 pub(crate) fn third_pass(
     state: &State,
     world: &mut World,
@@ -146,8 +138,6 @@ pub(crate) fn third_pass(
 }
 
 /// Each action target of trigger `at` through `decode_uid`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12723–12737
 fn decode_trigger(level: &mut Level, at: usize) -> Result<(), LoadError> {
     stop_address::set(&mut level.stop_address, 5010.0);
     let total = level
@@ -173,9 +163,9 @@ fn decode_trigger(level: &mut Level, at: usize) -> Result<(), LoadError> {
 /// `actions_target_a` or `actions_target_b`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ActionSide {
-    /// `actions_target_a` (12732).
+    /// `actions_target_a`.
     First,
-    /// `actions_target_b` (12734).
+    /// `actions_target_b`.
     Second,
 }
 
@@ -228,8 +218,6 @@ fn set_action(
 /// # Errors
 /// [`LoadError::Thrown`] where a character or vehicle does not exist; as
 /// [`enter_vehicle`].
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12770–12803
 pub(crate) fn place_in_vehicles(
     state: &mut State,
     world: &mut World,
@@ -289,20 +277,20 @@ pub(crate) fn place_in_vehicles(
     Ok(())
 }
 
-/// `put_in_car(a, b)` with `$еeрIОM` false, its only form in the loader,
-/// run by [`crate::vehicle_kinds::seat::put_in_car`]: character `a` gets
-/// into vehicle `b`, unless it is a player in multiplayer. Its events
-/// are [`MapEvent::Simulation`]. A vehicle `#` name the third pass left
-/// as text (`UseTarget::Name`) names no vehicle: `vehicles[b]` is
-/// `undefined`, passed as NaN, and the call stops where the original
-/// throws, after `changed_gun` (14754).
+/// `put_in_car(a, b)` with `from_network` false, its only form in the
+/// loader, run by [`crate::vehicle_kinds::seat::put_in_car`]: character
+/// `a` gets into vehicle `b`, unless it is a player in multiplayer. Its
+/// events are [`MapEvent::Simulation`]. A vehicle `#` name the third
+/// pass left as text (`UseTarget::Name`) names no vehicle: `vehicles[b]`
+/// is `undefined`, passed as NaN, and the call stops where the original
+/// throws, after `changed_gun`.
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the character (14745 in multiplayer, else
-/// 14748) or the vehicle (14755) does not exist, or `mens[mp_myid]`
-/// does not (14776); [`LoadError::Unrepresentable`] where a callee
-/// cannot run. A callee that cannot run before the missing vehicle is
-/// reached is reported as the vehicle's throw.
+/// 14748) or the vehicle does not exist, or `mens[mp_myid]` does not;
+/// [`LoadError::Unrepresentable`] where a callee cannot run. A callee
+/// that cannot run before the missing vehicle is reached is reported as
+/// the vehicle's throw.
 fn enter_vehicle(
     state: &mut State,
     world: &mut World,

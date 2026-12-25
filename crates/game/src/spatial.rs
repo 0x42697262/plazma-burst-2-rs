@@ -18,14 +18,12 @@ pub struct Door {
     pub tox: f64,
     /// Vertical speed.
     pub toy: f64,
-    /// Travelling to its target, `moving` (`$1TIeе`).
+    /// Travelling to its target, `moving`.
     pub moving: bool,
 }
 
 /// `near_box_bsp[column][row]` where the column is not in the grid, a
 /// NaN: `undefined[row]` throws a `TypeError`.
-///
-/// Original: line of `$о001lO`, game/scripts/frame2.js:10407–10407
 pub const NEAR_BOX_COLUMN_LINE: u32 = 10407;
 
 /// Parallel arrays and cell lists used to select nearby world boxes.
@@ -65,9 +63,6 @@ impl SpatialIndex {
     /// `undefined`, which this returns as `Some(None)` and on which every
     /// caller throws. An infinity fails a bound test and reads the empty
     /// list.
-    ///
-    /// Original: `$о001lO`, game/scripts/frame2.js:10348–10408
-    /// Flash: `GetNearBoxBSP_at`, `flash/pb2_re34_fla/MainTimeline.as:12139`
     #[must_use]
     pub fn get_near_box_bsp_at(
         &self,
@@ -121,9 +116,6 @@ impl SpatialIndex {
     }
 
     /// Test inclusive box boundaries in cell iteration order.
-    ///
-    /// Original: `$ТНOМНI`, game/scripts/frame2.js:19636–19647
-    /// Flash: `TracePointOnlyBoxes`, `flash/pb2_re34_fla/MainTimeline.as:18146`
     #[expect(
         clippy::collapsible_if,
         reason = "Keep the four original boundary tests separate"

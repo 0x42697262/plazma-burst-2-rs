@@ -1,9 +1,9 @@
-//! The main timeline's frame change `stage._onFrameChanged`
-//! (game/scripts/flash.js:3414–3559): each `gotoAndStop` of the stage to
-//! a label stops the game when it leaves `gaming`, then builds the screen
-//! of the new label and disposes of the old one. The globals it and its
-//! callees write that [`State`] did not hold are in [`MainTimeline`]; what
-//! they show is [`crate::main_timeline::events::ScreenEvent`].
+//! The main timeline's frame change `stage._onFrameChanged`: each
+//! `gotoAndStop` of the stage to a label stops the game when it leaves
+//! `gaming`, then builds the screen of the new label and disposes of the
+//! old one. The globals it and its callees write that [`State`] did not
+//! hold are in [`MainTimeline`]; what they show is
+//! [`crate::main_timeline::events::ScreenEvent`].
 use crate::atom::World;
 use crate::contact::{Event, Events, State};
 use crate::main_timeline::events::ScreenEvent;
@@ -21,8 +21,6 @@ pub mod stop_game;
 
 /// A label of the main timeline, a key of `frame_to_label`, which the
 /// stage's `label_to_frame` is.
-///
-/// Original: literals, game/scripts/flash.js:3383–3412
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FrameLabel {
     /// `startup`, frame 1.
@@ -80,7 +78,7 @@ pub enum FrameLabel {
 }
 
 impl FrameLabel {
-    /// Every label, in the order of flash.js:3384–3409.
+    /// Every label, in the order of `FrameLabel::frame`.
     const ALL: [Self; 26] = [
         Self::Startup,
         Self::Intro,
@@ -111,8 +109,6 @@ impl FrameLabel {
     ];
 
     /// `label_to_frame[label]`.
-    ///
-    /// Original: `frame_to_label`, game/scripts/flash.js:3384–3409
     #[must_use]
     pub fn frame(self) -> f64 {
         match self {
@@ -147,8 +143,6 @@ impl FrameLabel {
 
     /// The label's text, the key of `frame_to_label`, which
     /// `stage.currentFrameLabel` returns.
-    ///
-    /// Original: `frame_to_label`, game/scripts/flash.js:3384–3409
     #[must_use]
     pub fn name(self) -> &'static str {
         match self {
@@ -183,9 +177,7 @@ impl FrameLabel {
 
     /// `stage.currentFrameLabel`: the label whose frame is `frame`, `None`
     /// for `undefined`. The getter inverts `label_to_frame` once into
-    /// `frame_to_label` (flash.js:954–961); no two labels share a frame.
-    ///
-    /// Original: `get currentFrameLabel`, game/scripts/flash.js:952–967
+    /// `frame_to_label`; no two labels share a frame.
     #[must_use]
     #[expect(clippy::float_cmp, reason = "A property key matches exactly")]
     pub fn from_frame(frame: f64) -> Option<Self> {
@@ -197,7 +189,7 @@ impl FrameLabel {
 /// the `currentFrameLabel` of the last frame change.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PreviousLabel {
-    /// `'?'` (flash.js:3419).
+    /// `'?'`.
     #[default]
     Placeholder,
     /// `undefined`: the frame had no label.
@@ -216,11 +208,10 @@ impl PreviousLabel {
     }
 }
 
-/// Which listeners of the level are registered: none at page load; the
-/// level start `StartGame` adds the six of the stage
-/// (game/scripts/frame18.js:1740–1748, [`crate::main_timeline::start_game`])
-/// and `StartGameTimer` (`$НОHAM`, frame2.js:1028–1041,
-/// [`crate::map_load::finish`]) the frame handler and the right button.
+/// Which listeners of the level are registered: none at page load; the level
+/// start `StartGame` adds the six of the stage
+/// ([`crate::main_timeline::start_game`]) and `StartGameTimer`
+/// ([`crate::map_load::finish`]) the frame handler and the right button.
 /// [`crate::main_timeline::stop_game`] removes them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[expect(
@@ -228,40 +219,40 @@ impl PreviousLabel {
     reason = "Each flag is one listener of the original"
 )]
 pub struct StageListeners {
-    /// `MOUSE_DOWN` with `$1ТoОH` (frame2.js:27839).
+    /// `MOUSE_DOWN` with `mouse_down`.
     pub mouse_down: bool,
-    /// `MOUSE_UP` with `m_release` (`$МAсAT`, frame2.js:28108).
+    /// `MOUSE_UP` with `m_release`.
     pub mouse_up: bool,
-    /// `MOUSE_WHEEL` with `$ТeMeI` (frame2.js:27625).
+    /// `MOUSE_WHEEL` with `mouse_wheel`.
     pub mouse_wheel: bool,
-    /// `MOUSE_OVER` with `mov2` (`$AА1Нl`, frame2.js:28113).
+    /// `MOUSE_OVER` with `mov2`.
     pub mouse_over: bool,
-    /// `ACTIVATE` with `mouse_move_listener` (`$eTОрH`, frame2.js:28146).
+    /// `ACTIVATE` with `mouse_move_listener`.
     pub activate: bool,
-    /// `DEACTIVATE` with `mouse_leave_listener` (`$pрOсО`, frame2.js:28120).
+    /// `DEACTIVATE` with `mouse_leave_listener`.
     pub deactivate: bool,
-    /// The root's `ENTER_FRAME` with the frame handler `on_enter_frame`
-    /// (`$cHIIH`): whether the page runs [`crate::frame::on_enter_frame`].
+    /// The root's `ENTER_FRAME` with the frame handler `on_enter_frame`:
+    /// whether the page runs [`crate::frame::on_enter_frame`].
     pub enter_frame: bool,
-    /// The stage's `RIGHT_MOUSE_DOWN` with `r_down` (`$TМpc0`).
+    /// The stage's `RIGHT_MOUSE_DOWN` with `r_down`.
     pub right_mouse_down: bool,
 }
 
 /// A function the page's `setTimeout` runs later.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PageTimeoutCall {
-    /// The anonymous function of game/scripts/frame17.js:31–39, translated
+    /// The anonymous function of `start_level_after_loading`, translated
     /// as [`crate::main_timeline::screens::start_level_after_loading`].
     StartLevelAfterLoading,
-    /// The anonymous function of game/scripts/frame18.js:1113–1117, which
-    /// a level start without screen fade effects sets 100 milliseconds
-    /// ahead: [`crate::main_timeline::events::ScreenEvent::DarknessShrunk`].
+    /// The anonymous function of `start_game`, which a level start without
+    /// screen fade effects sets 100 milliseconds ahead:
+    /// [`crate::main_timeline::events::ScreenEvent::DarknessShrunk`].
     ShrinkDarkness,
-    /// The anonymous function of frame18.js:1757–1767, which a level that
-    /// did not load sets 0 milliseconds ahead, translated as
+    /// The anonymous function of `start_game`, which a level that did not
+    /// load sets 0 milliseconds ahead, translated as
     /// [`crate::main_timeline::start_game::leave_failed_level`].
     LeaveFailedLevel,
-    /// The anonymous function of frame2.js:10597–10607, which every map
+    /// The anonymous function of `award_level_badge`, which every map
     /// load sets 2 seconds ahead, translated as
     /// [`crate::badge::award_level_badge`].
     AwardLevelBadge,
@@ -286,36 +277,34 @@ pub struct PageTimeout {
     reason = "Each flag is a global of the original"
 )]
 pub struct MainTimeline {
-    /// `stage.props.__previousFrame`: -1 where it is set up
-    /// (flash.js:3418), then the frame of the last frame change.
+    /// `stage.props.__previousFrame`: -1 where it is set up, then
+    /// the frame of the last frame change.
     pub previous_frame: f64,
     /// `stage.props.____previousFrameLabel`.
     pub previous_frame_label: PreviousLabel,
-    /// `frame_change_locked`: `false` where it is declared (flash.js:3421),
-    /// `true` while a frame change runs.
+    /// `frame_change_locked`: `false` where it is declared, `true` while a
+    /// frame change runs.
     pub frame_change_locked: bool,
-    /// `game.visible`, read by the sound code (frame2.js:3655, 3726): a
-    /// display object starts shown (flash.js:666).
+    /// `game.visible`, read by the sound code: a display object starts
+    /// shown.
     pub game_visible: bool,
-    /// `momove` (`$AlОIО`): the mouse moved since the stage's frame
-    /// listener last looked (frame2.js:3878–3880); `false` where it is
-    /// declared (3807).
+    /// `momove`: the mouse moved since the stage's frame listener last
+    /// looked; `false` where it is declared.
     pub momove: bool,
     /// The level's listeners.
     pub listeners: StageListeners,
-    /// `$1IHOН`: a multiplayer level started, so the position reports of
-    /// game/scripts/libs/flash.js:441 are sent; `false` where it is
-    /// declared (frame2.js:10514), `true` at 14374.
+    /// `mp_level_started`: a multiplayer level started, so the position
+    /// reports of the original are sent; `false` where it is declared,
+    /// `true` at 14374.
     pub mp_level_started: bool,
-    /// `globalThis.$Teрр0`, the sticker panel the Alt key shows
-    /// (frame2.js:26150–26153, GameScene.js:256–303): `None` while it is
-    /// `undefined` or `null`, else its `visible`.
+    /// `globalThis.sticker_panel`, the sticker panel the Alt key shows:
+    /// `None` while it is `undefined` or `null`, else its `visible`.
     pub sticker_panel: Option<bool>,
-    /// `globalThis.$сcТAс.visible`, the multiplayer log panel
-    /// (GameScene.js:594–595, 163): `None` while the global is
-    /// `undefined`, before the level's HUD is made.
+    /// `globalThis.log_panel.visible`, the multiplayer log panel:
+    /// `None` while the global is `undefined`, before the level's
+    /// HUD is made.
     pub mp_logs_shown: Option<bool>,
-    /// The setting `LOCK_CURSOR`: 0 where it is declared (frame2.js:1144).
+    /// The setting `LOCK_CURSOR`: 0 where it is declared.
     pub lock_cursor: f64,
     /// The page's pending `setTimeout` calls.
     pub page_timeouts: Vec<PageTimeout>,
@@ -324,24 +313,22 @@ pub struct MainTimeline {
     /// The globals `LoadMap` reads that no other field holds, which the
     /// level start passes it.
     pub load_input: crate::map_load::LoadInput,
-    /// `globalThis.$cМТpТо.visible`, the campaign screen's score panel
-    /// (Flash `camp_score`), which the keys Escape, Space, Enter and R read
-    /// (game/scripts/main.js:1415, 1440): `None` while the global is
-    /// `undefined`, before the first campaign screen
-    /// (screens/Campaign.js:472).
+    /// `globalThis.camp_score.visible`, the campaign screen's score panel
+    /// (Flash `camp_score`), which the keys Escape, Space, Enter and R
+    /// read: `None` while the global is `undefined`, before the first
+    /// campaign screen.
     pub camp_score_shown: Option<bool>,
     /// `globalThis.char1` exists: the second hero's name text, made by the
-    /// first campaign screen built with 30 levels passed
-    /// (screens/Campaign.js:364, 430) and read at Campaign.js:710.
+    /// first campaign screen built with 30 levels passed and read.
     pub has_char1: bool,
-    /// `skin_color_head` (frame2.js:2476): the heroes' head colors, an
-    /// index of `clrs` each, from the save (2902).
+    /// `skin_color_head`: the heroes' head colors, an index of `clrs`
+    /// each, from the save.
     pub skin_color_head: Vec<crate::script_value::ScriptValue>,
-    /// `skin_color_body` (frame2.js:2477).
+    /// `skin_color_body`.
     pub skin_color_body: Vec<crate::script_value::ScriptValue>,
-    /// `skin_color_arms` (frame2.js:2478).
+    /// `skin_color_arms`.
     pub skin_color_arms: Vec<crate::script_value::ScriptValue>,
-    /// `skin_color_legs` (frame2.js:2479).
+    /// `skin_color_legs`.
     pub skin_color_legs: Vec<crate::script_value::ScriptValue>,
 }
 
@@ -372,14 +359,10 @@ impl Default for MainTimeline {
 }
 
 /// `stage.props.__previousFrame` before any frame change.
-///
-/// Original: literal, game/scripts/flash.js:3418–3418
 const NO_PREVIOUS_FRAME: f64 = -1.0;
 
 /// `gotoAndStop(label)` of the stage: it takes the label's frame, then
 /// runs its frame change. `clock` is `getTimer()`.
-///
-/// Original: `MovieClip.gotoAndStop`, game/scripts/flash.js:993–1007
 ///
 /// # Incomplete
 /// See [`on_frame_changed`].
@@ -400,23 +383,21 @@ pub fn go_to_and_stop(
 /// disposes of the old one's, then marks the mouse as moved. `None` where
 /// the original throws: a frame change inside a frame change.
 ///
-/// Original: `stage._onFrameChanged`, game/scripts/flash.js:3423–3559
-///
 /// # Incomplete
 /// Not translated, so this returns `None` where the original reaches
 /// them (none on leaving `gaming` for `main`, `channel`, `loading` or
 /// `credits`):
-/// - on entering `startup`, `onFrame1` (flash.js:3435);
-/// - on entering `gaming`, the parts of `StartGame` (frame18.js:11–1773)
+/// - on entering `startup`, `onFrame1`;
+/// - on entering `gaming`, the parts of `StartGame`
 ///   [`crate::main_timeline::start_game::start_game`] does not translate;
 /// - on entering `difch`, `custom`, `eq`, `eq2`, `achiv`, `name_prompt`,
 ///   `menu`, `options`, `MPLobby` or `MPCreateMatch`, its
 ///   `HUD.Create…Screen` or `HUD.CreateSettings`;
 /// - on leaving `custom`, `menu`, `options`, `MPLobby` or `MPCreateMatch`,
 ///   its `HUD.Dispose…Screen` or `HUD.DisposeSettings`, which close the
-///   alert screen (`HUD.$ТTTсH1`), save the settings or remove listeners;
+///   alert screen, save the settings or remove listeners;
 /// - on entering `loginform`, `nologinform` or `controls`,
-///   `HUD.CreateAlertScreen` (screens/Confirm.js:19–130).
+///   `HUD.CreateAlertScreen`.
 #[expect(clippy::float_cmp, reason = "The original compares with `!==`")]
 pub fn on_frame_changed(
     state: &mut State,
@@ -501,8 +482,6 @@ pub fn on_frame_changed(
 
 /// The screens of the labels `custom` to `MPCreateMatch`, between the
 /// mission failed screen and the credits.
-///
-/// Original: block in `stage._onFrameChanged`, game/scripts/flash.js:3467–3510
 fn change_menu_screens(
     events: &mut Events,
     current: Option<FrameLabel>,
@@ -566,9 +545,6 @@ fn change_menu_screens(
 }
 
 /// `mouseMoveHandler()`: the mouse counts as moved.
-///
-/// Original: `mouseMoveHandler`, game/scripts/frame2.js:3808–3811
-/// Flash: `mouseMoveHandler`
 pub fn mouse_move_handler(state: &mut State) {
     state.main_timeline.momove = true;
 }

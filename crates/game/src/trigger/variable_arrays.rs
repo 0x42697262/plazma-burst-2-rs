@@ -1,6 +1,6 @@
-//! Actions that make, read and fill arrays in the level's variables
-//! (`$ррAН`, frame2.js:14880), and that search a variable's text or
-//! array. A variable holds an array by reference
+//! Actions that make, read and fill arrays in the level's variables,
+//! and that search a variable's text or array. A variable holds an
+//! array by reference
 //! ([`crate::level_variables::VariableValue::Array`]): a copy of the
 //! variable (case 125) holds the same array, and a `push` through one
 //! name shows through the other.
@@ -14,9 +14,8 @@ use alloc::string::String;
 use alloc::vec::Vec;
 use pb2_js_number::js_floor;
 
-/// What `indexOf` (actions.js:2573 and 2581) looks for in a variable's
-/// text or array: the raw target B of case 149, or variable B's value in
-/// case 150.
+/// What `indexOf` looks for in a variable's text or array: the raw
+/// target B of case 149, or variable B's value in case 150.
 #[derive(Debug, Clone, Copy)]
 enum Search<'value> {
     /// A target as the runner holds it.
@@ -73,12 +72,10 @@ fn holds(
 
 /// What cases 149 and 150 store where the search finds its value, and
 /// where not.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:2574–2576
 const FOUND: (f64, f64) = (1.0, 0.0);
 
-/// `if(holds) $ррAН[key]=1; else $ррAН[key]=0;` at `lines`: the store of
-/// each branch is a store site of its own.
+/// `if(holds) level_variables[key]=1; else level_variables[key]=0;` at
+/// `lines`: the store of each branch is a store site of its own.
 fn store_found(game: &mut Game, key: String, is_found: bool, lines: (u32, u32)) {
     if is_found {
         write_variable(game.state, lines.0, key, VariableValue::Number(FOUND.0));
@@ -88,10 +85,8 @@ fn store_found(game: &mut Game, key: String, is_found: bool, lines: (u32, u32)) 
 }
 
 /// Case 149: variable A becomes 1 where its text holds B, or its array
-/// an element that is B, else 0. `key` and `$рpТlе` are `var` locals of
-/// the runner.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2570–2577
+/// an element that is B, else 0. `key` and `array_name` are `var`
+/// locals of the runner.
 pub(crate) fn find_target(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, 2571)?;
     let second = read(game.level, action, Side::Second, 2572)?;
@@ -109,10 +104,8 @@ pub(crate) fn find_target(game: &mut Game, action: Action) -> Result<(), Stop> {
 
 /// Case 150: variable A becomes 1 where its text holds variable B's
 /// text, or its array an element that is variable B, else 0. `undefined`
-/// throws before B is read, a number after. `key` and `$HMТTТ` are `var`
-/// locals of the runner.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2578–2585
+/// throws before B is read, a number after. `key` and `array_key` are
+/// `var` locals of the runner.
 pub(crate) fn find_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, 2579)?;
     let second = read(game.level, action, Side::Second, 2580)?;
@@ -135,10 +128,8 @@ pub(crate) fn find_variable(game: &mut Game, action: Action) -> Result<(), Stop>
 
 /// Case 151: variable A takes the length of variable B: the UTF-16 length
 /// of a text, the number of elements of an array, `undefined` for a
-/// number; `undefined` has no length and throws. `key` and `$HMТTТ` are
-/// `var` locals of the runner.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2586–2591
+/// number; `undefined` has no length and throws. `key` and `array_key`
+/// are `var` locals of the runner.
 pub(crate) fn set_length(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, 2587)?;
     let second = read(game.level, action, Side::Second, 2588)?;
@@ -205,8 +196,6 @@ fn split(text: &str, separator: &TargetValue, line: u32) -> Result<Vec<String>, 
 /// Case 349: variable A becomes the array of the parts of its text split
 /// at B. A number, `undefined` or an array has no `split` and throws. A
 /// and B are the values the runner read before the `switch`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4373–4375
 pub(crate) fn split_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -227,8 +216,6 @@ pub(crate) fn split_variable(
 /// unit, an array's element, or `undefined` past either end, at an index
 /// that is no integer and for a number. `undefined` has no elements and
 /// throws. A and B are the values the runner read before the `switch`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4376–4378
 pub(crate) fn take_element(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -273,8 +260,6 @@ fn code_unit(text: &str, index: f64) -> VariableValue {
 /// Case 352: B with the variables written in is pushed onto variable
 /// A's array. A text, a number or `undefined` has no `push` and throws.
 /// A and B are the values the runner read before the `switch`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4401–4403
 pub(crate) fn push_text(game: &mut Game, targets: &(TargetValue, TargetValue)) -> Result<(), Stop> {
     let name = name_of(&targets.0, 4402)?;
     let current = variable(game, &name, 4402)?;
@@ -298,8 +283,6 @@ pub(crate) fn push_text(game: &mut Game, targets: &(TargetValue, TargetValue)) -
 
 /// Case 354: variable A takes a new empty array. A is the value the
 /// runner read before the `switch`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4408–4410
 pub(crate) fn make_array(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -316,8 +299,6 @@ pub(crate) fn make_array(
 /// text gives a text, an array a new array. A number or `undefined` has
 /// no `slice` and throws. A and B are the values the runner read before
 /// the `switch`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4543–4549
 pub(crate) fn slice_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),

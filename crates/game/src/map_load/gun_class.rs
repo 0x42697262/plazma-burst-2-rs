@@ -1,27 +1,22 @@
 //! The gun classes `make_gun_by_class` makes a gun of: the model names
-//! each class test compares (frame2.js:8580–8849), and the frame count
-//! of each class's clip.
+//! each class test compares, and the frame count of each class's clip.
 //!
-//! A gun clip is a `MovieClip` assembled by `AssembleGunMovieClip`
-//! (game/scripts/spritesheets.js:1744–1791): setting its frame logic runs
-//! it once (`onFrameChanged`, game/scripts/flash.js:930–944), which sets
-//! `totalFrames` to the frame count of the class's sprite sheet
-//! (spritesheets.js:345–349) and runs the class's first frame script,
-//! which declares its functions. The sprite sheet of each class is
-//! loaded from `game/flash_export` (spritesheets.js:2542–2617), one frame
-//! per entry of the symbol's `frames` array.
+//! A gun clip is a `MovieClip` assembled by `AssembleGunMovieClip`:
+//! setting its frame logic runs it once (`onFrameChanged`), which sets
+//! `totalFrames` to the frame count of the class's sprite sheet and runs
+//! the class's first frame script, which declares its functions. The
+//! sprite sheet of each class is loaded from `game/flash_export`, one
+//! frame per entry of the symbol's `frames` array.
 //!
 //! # Incomplete
 //! `CLASS_FRAMES` holds the frame count of every class of
 //! `Guns.gun_class_scripts` (all the classes of `CLASS_TESTS`); the
 //! stub `AssembleGunMovieClip` installs when a class's sprite sheet is
-//! missing (spritesheets.js:1748–1775) is not translated.
+//! missing is not translated.
 use crate::map_load::LoadError;
 
 /// The line where `make_gun_by_class` calls the class's `onmade`
 /// script, at which a class whose script is not translated stops.
-///
-/// Original: `$еАеО1`, game/scripts/frame2.js:9039–9039
 pub(crate) const ONMADE_LINE: u32 = 9039;
 
 /// The pickup counter a class test adds one to after making its clip.
@@ -29,11 +24,11 @@ pub(crate) const ONMADE_LINE: u32 = 9039;
 pub(crate) enum ItemCount {
     /// None.
     Nothing,
-    /// `mxnds1` (frame2.js:8838).
+    /// `mxnds1`.
     Grenades,
-    /// `mxnds2` (frame2.js:8843).
+    /// `mxnds2`.
     PortalGrenades,
-    /// `mxnds3` (frame2.js:8848).
+    /// `mxnds3`.
     ShieldGrenades,
 }
 
@@ -41,9 +36,7 @@ pub(crate) enum ItemCount {
 /// names a test compares with `===` (each through [`cet`]), the class it
 /// makes a clip of, and the counter it adds to. Every test runs; a model
 /// both `gun_raygun` and `gun_plasmacannon` name makes a
-/// `gun_plasmacannon` clip (8637–8638).
-///
-/// Original: `$еАеО1`, game/scripts/frame2.js:8578–8851
+/// `gun_plasmacannon` clip.
 pub(crate) const CLASS_TESTS: [(&[&str], &str, ItemCount); 100] = [
     (&["gun_rifle"], "gun_rifle", ItemCount::Nothing),
     (&["gun_rifle_b"], "gun_rifle_b", ItemCount::Nothing),
@@ -357,117 +350,13 @@ pub(crate) const CLASS_TESTS: [(&[&str], &str, ItemCount); 100] = [
 
 /// `cet(str, hash, len)`: the text itself; the hash and the length are
 /// not read.
-///
-/// Original: `$pTсHO`, game/scripts/frame2.js:309–334
 pub(crate) const fn cet(text: &'static str) -> &'static str {
     text
 }
 
 /// The frame count of the sprite sheet of each class: the length of the
-/// `frames` array of the symbol `SpriteSheets.$АllеIH` names for it
-/// (spritesheets.js:106–168, or the class name with `_` as spaces,
-/// 171–181).
-///
-/// Original: frames of `pistol_instance_1`, `game/flash_export/guns.js:335`
-/// Original: frames of `Shotgun_instance_1`, `game/flash_export/guns.js:159`
-/// Original: frames of `pistol2_instance_1`, `game/flash_export/guns.js:346`
-/// Original: frames of `Grenader_instance_1`, `game/flash_export/guns.js:16`
-/// Original: frames of `Rocket_Launcher_instance_1`, `game/flash_export/guns.js:137`
-/// Original: frames of `defibrillator_instance_1`, `game/flash_export/guns.js:225`
-/// Original: frames of `PlasmaGun_instance_1`, `game/flash_export/guns.js:60`
-/// Original: frames of `Rifle_instance_1`, `game/flash_export/guns.js:104`
-/// Original: frames of `RifleB_instance_1`, `game/flash_export/guns.js:126`
-/// Original: frames of `Rifle_real_instance_1`, `game/flash_export/guns.js:115`
-/// Original: frames of `gun_oicw_instance_1`, `game/flash_export/guns.js:313`
-/// Original: frames of `gun_m4a1_instance_1`, `game/flash_export/guns.js:291`
-/// Original: frames of `pixel_rifle_instance_1`, `game/flash_export/guns.js:368`
-/// Original: frames of `RayRifle_instance_1`, `game/flash_export/guns.js:93`
-/// Original: frames of `gun_minigun_instance_1`, `game/flash_export/guns.js:302`
-/// Original: frames of `invisgun_instance_1`, `game/flash_export/guns.js:324`
-/// Original: frames of `gun_glock_instance_1`, `game/flash_export/guns.js:280`
-/// Original: frames of `pistolB_instance_1`, `game/flash_export/guns.js:357`
-/// Original: frames of `alien-gun_instance_1`, `game/flash_export/guns.js:192`
-/// Original: frames of `alien-rifle_instance_1`, `game/flash_export/guns.js:203`
-/// Original: frames of `alien-rifle-advanced_instance_1`, `game/flash_export/guns.js:214`
-/// Original: frames of `Virus_Gun_instance_1`, `game/flash_export/guns.js:181`
-/// Original: frames of `BFG9000_instance_1`, `game/flash_export/guns.js:5`
-/// Original: frames of `Plasma_Cannon_instance_1`, `game/flash_export/guns.js:49`
-/// Original: frames of `sharkgun_instance_1`, `game/flash_export/guns.js:577`
-/// Original: frames of `Rocket_Launcher_old_instance_1`, `game/flash_export/guns.js:148`
-/// Original: frames of `pixel_rl_instance_1`, `game/flash_export/guns.js:379`
-/// Original: frames of `Railgun_instance_1`, `game/flash_export/guns.js:71`
-/// Original: frames of `Railgun2_instance_1`, `game/flash_export/guns.js:82`
-/// Original: frames of `sniper_instance_1`, `game/flash_export/guns.js:588`
-/// Original: frames of `sp_sh_instance_1`, `game/flash_export/guns.js:599`
-/// Original: frames of `real-shotgun_instance_1`, `game/flash_export/guns.js:511`
-/// Original: frames of `ShotgunB_instance_1`, `game/flash_export/guns.js:170`
-/// Original: frames of `rl_instance_1`, `game/flash_export/guns.js:555`
-/// Original: frames of `vehcannon_instance_1`, `game/flash_export/guns.js:610`
-/// Original: frames of `Minigl_instance_1`, `game/flash_export/guns.js:27`
-/// Original: frames of `Minigun_instance_1`, `game/flash_export/guns.js:38`
-/// Original: frames of `fttp_vehgun_instance_1`, `game/flash_export/guns.js:236`
-/// Original: frames of `grenade_pickable_instance_1`, `game/flash_export/guns.js:247`
-/// Original: frames of `grenade_port_instance_1`, `game/flash_export/guns.js:258`
-/// Original: frames of `grenade_shield_instance_1`, `game/flash_export/guns.js:269`
-/// Original: frames of `darkstar_1_assault_rifle_instance_1`, `game/flash_export/fanart_guns.js:27`
-/// Original: frames of `darkstar_1_gauss_rifle_instance_1`, `game/flash_export/fanart_guns.js:71`
-/// Original: frames of `darkstar_1_minigun_instance_1`, `game/flash_export/fanart_guns.js:82`
-/// Original: frames of `darkstar_1_phanx_rifle_instance_1`, `game/flash_export/fanart_guns.js:126`
-/// Original: frames of `darkstar_1_usniper_instance_1`, `game/flash_export/fanart_guns.js:170`
-/// Original: frames of `darkstar_1_cs_ragequit_instance_1`, `game/flash_export/fanart_guns.js:60`
-/// Original: frames of `darkstar_1_owo_rl_instance_1`, `game/flash_export/fanart_guns.js:115`
-/// Original: frames of `darkstar_1_railgun_instance_1`, `game/flash_export/fanart_guns.js:137`
-/// Original: frames of `darkstar_1_railgun2_instance_1`, `game/flash_export/fanart_guns.js:148`
-/// Original: frames of `darkstar_1_alien_rail_sg_instance_1`, `game/flash_export/fanart_guns.js:16`
-/// Original: frames of `darkstar_1_nade_c9_instance_1`, `game/flash_export/fanart_guns.js:93`
-/// Original: frames of `darkstar_1_nade_c9b_instance_1`, `game/flash_export/fanart_guns.js:104`
-/// Original: frames of `darkstar_1_rl_instance_1`, `game/flash_export/fanart_guns.js:159`
-/// Original: frames of `darkstar_1_bison_instance_1`, `game/flash_export/fanart_guns.js:49`
-/// Original: frames of `darkstar_1_auto_sg_instance_1`, `game/flash_export/fanart_guns.js:38`
-/// Original: frames of `lazyrain_alien_laser_rifle_instance_1`, `game/flash_export/fanart_guns.js:280`
-/// Original: frames of `lazyrain_alien_laser_rifle2_instance_1`, `game/flash_export/fanart_guns.js:291`
-/// Original: frames of `lazyrain_cannon_instance_1`, `game/flash_export/fanart_guns.js:302`
-/// Original: frames of `lazyrain_cannon2_instance_1`, `game/flash_export/fanart_guns.js:313`
-/// Original: frames of `lazyrain_psi_cutter_instance_1`, `game/flash_export/fanart_guns.js:379`
-/// Original: frames of `lazyrain_heal_pistol_instance_1`, `game/flash_export/fanart_guns.js:346`
-/// Original: frames of `lazyrain_gravy_rl_instance_1`, `game/flash_export/fanart_guns.js:324`
-/// Original: frames of `lazyrain_gravy_rl2_instance_1`, `game/flash_export/fanart_guns.js:335`
-/// Original: frames of `lazyrain_acid_gl_instance_1`, `game/flash_export/fanart_guns.js:269`
-/// Original: frames of `lazyrain_plasma_smg_instance_1`, `game/flash_export/fanart_guns.js:357`
-/// Original: frames of `lazyrain_plasma_smg2_instance_1`, `game/flash_export/fanart_guns.js:368`
-/// Original: frames of `moonhawk_phantom_instance_1`, `game/flash_export/fanart_guns.js:456`
-/// Original: frames of `moonhawk_phantom2_instance_1`, `game/flash_export/fanart_guns.js:467`
-/// Original: frames of `moonhawk_smg_instance_1`, `game/flash_export/fanart_guns.js:500`
-/// Original: frames of `moonhawk_crossfire_instance_1`, `game/flash_export/fanart_guns.js:445`
-/// Original: frames of `moonhawk_railgun_instance_1`, `game/flash_export/fanart_guns.js:478`
-/// Original: frames of `moonhawk_railgun2_instance_1`, `game/flash_export/fanart_guns.js:489`
-/// Original: frames of `roxxar_marksman_rifle_instance_1`, `game/flash_export/fanart_guns.js:588`
-/// Original: frames of `roxxar_pistol_instance_1`, `game/flash_export/fanart_guns.js:599`
-/// Original: frames of `roxxar_rifle_instance_1`, `game/flash_export/fanart_guns.js:610`
-/// Original: frames of `roxxar_shotgun_instance_1`, `game/flash_export/fanart_guns.js:621`
-/// Original: frames of `roxxar_android_railgun_instance_1`, `game/flash_export/fanart_guns.js:577`
-/// Original: frames of `phsc_aug_instance_1`, `game/flash_export/fanart_guns.js:533`
-/// Original: frames of `phsc_plasma_shotgun_instance_1`, `game/flash_export/fanart_guns.js:566`
-/// Original: frames of `phsc_android_shotgun_instance_1`, `game/flash_export/fanart_guns.js:522`
-/// Original: frames of `phsc_ph01_instance_1`, `game/flash_export/fanart_guns.js:544`
-/// Original: frames of `phsc_ph01b_instance_1`, `game/flash_export/fanart_guns.js:555`
-/// Original: frames of `ditzy_energy_rifle_instance_1`, `game/flash_export/fanart_guns.js:203`
-/// Original: frames of `ditzy_cs_ik_instance_1`, `game/flash_export/fanart_guns.js:181`
-/// Original: frames of `ditzy_cs_ik2_instance_1`, `game/flash_export/fanart_guns.js:192`
-/// Original: frames of `ditzy_focus_beam_instance_1`, `game/flash_export/fanart_guns.js:214`
-/// Original: frames of `lostmydollar_av135_instance_1`, `game/flash_export/fanart_guns.js:390`
-/// Original: frames of `lostmydollar_needle_instance_1`, `game/flash_export/fanart_guns.js:401`
-/// Original: frames of `lostmydollar_qccv50_instance_1`, `game/flash_export/fanart_guns.js:412`
-/// Original: frames of `lostmydollar_rmk36_instance_1`, `game/flash_export/fanart_guns.js:423`
-/// Original: frames of `lostmydollar_rpg_instance_1`, `game/flash_export/fanart_guns.js:434`
-/// Original: frames of `incompetence_cr30_instance_1`, `game/flash_export/fanart_guns.js:236`
-/// Original: frames of `incompetence_archetype_27xx_instance_1`, `game/flash_export/fanart_guns.js:225`
-/// Original: frames of `incompetence_glhf_instance_1`, `game/flash_export/fanart_guns.js:247`
-/// Original: frames of `incompetence_glhf2_instance_1`, `game/flash_export/fanart_guns.js:258`
-/// Original: frames of `thetoppestkek_shotgun_nxs25_instance_1`, `game/flash_export/fanart_guns.js:643`
-/// Original: frames of `thetoppestkek_scavenger_sg_instance_1`, `game/flash_export/fanart_guns.js:632`
-/// Original: frames of `mrjaksnes_android_sniper_instance_1`, `game/flash_export/fanart_guns.js:511`
-/// Original: frames of `boom5_revolver_instance_1`, `game/flash_export/fanart_guns.js:5`
+/// `frames` array of the symbol `SpriteSheets.symbol_frames` names for
+/// it (or the class name with `_` as spaces).
 pub(crate) const CLASS_FRAMES: [(&str, f64); 100] = [
     ("gun_pistol", 9.0),
     ("gun_shotgun", 20.0),
@@ -573,9 +462,7 @@ pub(crate) const CLASS_FRAMES: [(&str, f64); 100] = [
 
 /// The class `make_gun_by_class` makes the clip of a gun of `model`
 /// from: the class of the first test that names it; `None` for a model
-/// no test names, whose constructor returns `null` (frame2.js:8578).
-///
-/// Original: block in `$еАеО1`, game/scripts/frame2.js:8580–8849
+/// no test names, whose constructor returns `null`.
 pub(crate) fn class_of(model: &str) -> Option<&'static str> {
     CLASS_TESTS
         .iter()

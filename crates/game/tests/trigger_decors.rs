@@ -1,8 +1,7 @@
-//! The decoration actions of the trigger runner (game/scripts/actions.js)
-//! on hand-built triggers, for the throws no authored map reaches: a
-//! decoration, gun or region that does not exist, and a color that is
-//! `undefined`. The rest is replayed from the `decors` test map
-//! (maps/test/README.md).
+//! The decoration actions of the trigger runner on hand-built triggers,
+//! for the throws no authored map reaches: a decoration, gun or region
+//! that does not exist, and a color that is `undefined`. The rest is
+//! replayed from the `decors` test map (maps/test/README.md).
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, State};
 use pb2_game::main_timeline::FrameLabel;

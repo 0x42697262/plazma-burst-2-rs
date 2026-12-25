@@ -1,26 +1,21 @@
-//! Getting into and out of a vehicle: `put_in_car` and `putout_car`
-//! (frame2.js:14742–14816).
+//! Getting into and out of a vehicle: `put_in_car` and
+//! `putout_car`.
 use crate::contact::{Event, Events, State};
 use crate::vehicle_kinds::{NameColor, character, character_mut, vehicle, vehicle_mut};
 
 /// Zoom while the local player drives a car (kind 0) and a walker
 /// (kind 1).
-///
-/// Original: literals in `$OcАe1`, game/scripts/frame2.js:14763–14766
 const DRIVING_ZOOM: (f64, f64) = (0.75, 0.5);
 
-/// Zoom after the local player gets out, `$eTIIo`, which nothing
-/// changes.
-///
-/// Original: `$eTIIo`, game/scripts/frame2.js:4176–4176
+/// Zoom after the local player gets out, `walking_zoom`, which
+/// nothing changes.
 const WALKING_ZOOM: f64 = 1.0;
 
 /// Height above the vehicle at which the driver gets out.
-///
-/// Original: literal in `$МTMcе`, game/scripts/frame2.js:14804–14804
 const GET_OUT_HEIGHT: f64 = 50.0;
 
-/// Whether a call checks multiplayer first, the parameter `$еeрIОM`.
+/// Whether a call checks multiplayer first, the parameter
+/// `from_network`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SeatCheck {
     /// `false`, the default: in multiplayer a human player is left alone.
@@ -35,12 +30,9 @@ pub enum SeatCheck {
 /// `index`, so a `#` name the map gave it ([`crate::contact::Player::incar_text`])
 /// is dropped.
 ///
-/// Original: `$OcАe1`, game/scripts/frame2.js:14742–14783
-/// Flash: `PutInCar`, `flash/pb2_re34_fla/MainTimeline.as:15378`
-///
 /// # Quirk
-/// A player already driving another vehicle (14749–14753) runs only the
-/// statement `8;`.
+/// A player already driving another vehicle runs only the statement
+/// `8;`.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -98,9 +90,6 @@ pub fn put_in_car(
 /// `putout_car(b, force)`: the driver of vehicle `index` gets out 50
 /// units above it, standing, still and shown, with the gun it had; the
 /// local player zooms back in and hides the vehicle's health bar.
-///
-/// Original: `$МTMcе`, game/scripts/frame2.js:14785–14816
-/// Flash: `PutoutCar`, `flash/pb2_re34_fla/MainTimeline.as:15424`
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the driver loosely, both numbers"

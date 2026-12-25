@@ -1,6 +1,6 @@
-//! What the map does to a character after the fire block of `PlayerLogic`
-//! (frame2.js:35915–36008): the network check, the kill below the map or
-//! outside its sides, and the pushers the character's atoms overlap.
+//! What the map does to a character after the fire block of
+//! `PlayerLogic`: the network check, the kill below the map or outside
+//! its sides, and the pushers the character's atoms overlap.
 use crate::atom::{World, element, slot};
 use crate::bone::verift_mp;
 use crate::contact::{Events, Hit, Player, State, js_max, js_min};
@@ -10,35 +10,22 @@ use crate::player_logic::Center;
 use crate::script_value::ScriptValue;
 
 /// Checkpoint number `verift_mp` receives after the fire block.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35919–35926
 const CHECKPOINT_AFTER_FIRE: f64 = -3.0;
 
 /// `lastshotbygun` of a character killed outside the map's sides or by a
-/// pusher, `$oеAIН`; `lastshotbygun_name` (frame2.js:8352) reads it as
-/// `"nothing"`.
-///
-/// Original: `$oеAIН`, game/scripts/frame2.js:4793–4793
+/// pusher, `no_gun`; `lastshotbygun_name` reads it as `"nothing"`.
 const NOTHING: f64 = -16.0;
 
-/// `lastshotbygun` of a character that fell below the map, `$оoАсН`.
-///
-/// Original: `$оoАсН`, game/scripts/frame2.js:4794–4794
+/// `lastshotbygun` of a character that fell below the map, `fell`.
 const FELL: f64 = -17.0;
 
 /// Distance around a pusher within which its overlap is tested.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35949–35951
 const PUSHER_NEAR: f64 = 150.0;
 
 /// Distance below a pusher within which its overlap is tested.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35952–35952
 const PUSHER_NEAR_BELOW: f64 = 240.0;
 
 /// Margin around the character's atoms for the pusher overlap.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35955–35959
 const PUSHER_MARGIN: f64 = 10.0;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
@@ -52,8 +39,6 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 /// From the fire block's end to the pushers, for `mc`, player
 /// `player_index`. `clock` is `getTimer()`. `None` where the original
 /// throws.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35915–36008
 pub fn update_surroundings(
     state: &mut State,
     world: &mut World,
@@ -89,8 +74,6 @@ pub fn update_surroundings(
 
 /// Below the map's bottom, or, unless its top is open, above its top or
 /// beyond a side, the character's health is gone.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35929–35946
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn kill_outside_map(state: &State, world: &mut World) -> Option<()> {
     let body_hit = state.body_hit;
@@ -117,8 +100,6 @@ fn kill_outside_map(state: &State, world: &mut World) -> Option<()> {
 /// the original's `Math.min` of the body and the toe inside the maxima
 /// and its one-argument `Math.min` and `Math.max` of the toe.
 ///
-/// Original: statements in `$0Мpеol`, game/scripts/frame2.js:35955–35959
-///
 /// # Quirk
 /// The right and bottom edges take the smaller of the body and the toe
 /// (`Math.max(...,Math.min($Il[b_body],Math.max($Il[b_toe])))`), so they
@@ -138,8 +119,6 @@ fn atom_box(list: &[f64], mover: &Player) -> Option<(f64, f64)> {
 /// it, takes stability and, unless it is dead, does its damage: a
 /// negative damage also bleeds at a random point inside the pusher and
 /// always hurts, a positive one hurts one tick in twenty.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35949–36007
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn push(
     state: &mut State,
@@ -214,8 +193,6 @@ fn push(
 
 /// Blood at a random point near the character, kept inside the pusher;
 /// a dead local player or a dead enemy loses its body health first.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35979–36002
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn bleed(
     state: &mut State,

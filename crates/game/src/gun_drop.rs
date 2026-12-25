@@ -7,18 +7,15 @@ use crate::script_value::ScriptValue;
 use crate::weapon::changed_gun;
 use pb2_js_number::{js_cos, js_sin};
 
-/// Factor of the speeds `RELIABLE_THROW_GUN` sends: `$ММ.$MеМMА`.
-///
-/// Original: `$ММ.$MеМMА`, game/scripts/libs/flash.js:178–178
+/// Factor of the speeds `RELIABLE_THROW_GUN` sends:
+/// `multiplayer.network_speed_scale`.
 const NETWORK_SPEED_SCALE: f64 = 5.0;
 
 /// Milliseconds a shot the server announced is still fired.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:35505–35505
 const MUST_SHOOT_TIME: f64 = 500.0;
 
-/// One entry of `temp_ignore_gun_pick` (`$1pTМc`, frame2.js:2192): a
-/// gun the local player dropped and the `getTimer()` of the drop.
+/// One entry of `temp_ignore_gun_pick`: a gun the local player
+/// dropped and the `getTimer()` of the drop.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct IgnoredGunPick {
     /// Index of the gun in `guns`, the object the entry's `mc` holds.
@@ -36,9 +33,6 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 }
 
 /// Keep the local player from picking `gun` up again for a second.
-///
-/// Original: `$OOcoA`, game/scripts/frame2.js:2193–2206
-/// Flash: `IgnoreGunPickTemp`, `flash/pb2_re34_fla/MainTimeline.as:6908`
 pub(crate) fn ignore_gun_pick_temp(state: &mut State, gun: usize, clock: &dyn Fn() -> f64) {
     for entry in &mut state.temp_ignore_gun_pick {
         if entry.gun == gun {
@@ -52,17 +46,14 @@ pub(crate) fn ignore_gun_pick_temp(state: &mut State, gun: usize, clock: &dyn Fn
     });
 }
 
-/// From the pending shot to the sword's recovery, for `mc`, player
-/// `index`. `clock` is `getTimer()`. Returns whether the original goes
-/// on to the fire block at frame2.js:35510, which sits in the same
-/// `if(!brk_arms)` block as the recovery. `None` where the original throws.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35427–35509
+/// From the pending shot to the sword's recovery, for `mc`, player `index`.
+/// `clock` is `getTimer()`. Returns whether the original goes on to the
+/// fire block, which sits in the same `if(!brk_arms)` block as the
+/// recovery. `None` where the original throws.
 ///
 /// # Quirk
-/// `fire_pending` (`$pо1НО`) is only ever set `false` (frame2.js:7312,
-/// 8903, 35431), so the shot at 35427–35432 never fires: a
-/// `dead_candidate`, translated as it stands.
+/// `fire_pending` is only ever set `false`, so the shot at 35427–35432
+/// never fires: a `dead_candidate`, translated as it stands.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -110,8 +101,6 @@ pub fn prepare_shot(
 /// ||!mp_mode`, where `mc2` is whatever the global holds: a gun or a
 /// barrel has no `isplayer`. `None` while `mc2` holds a value this crate does not
 /// model, where reading `isplayer` of `undefined` would throw.
-///
-/// Original: condition in `$0Мpеol`, game/scripts/frame2.js:35441–35441
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 fn may_drop(state: &State, world: &World, mover: &Player) -> Option<bool> {
     let subject_is_player = match state.mc2? {
@@ -127,8 +116,6 @@ fn may_drop(state: &State, world: &World, mover: &Player) -> Option<bool> {
 
 /// Let go of the gun in hand, throwing it along the aim unless the arms
 /// are cut off, and tell the server when it is the local player's.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35442–35488
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 fn drop_gun(
     state: &mut State,
@@ -183,8 +170,6 @@ fn add(list: &mut [f64], atom: impl ElementKey, amount: f64) -> Option<()> {
 
 /// Recharge the sword swing, faster in single player, and fire a shot
 /// the server announced in the last half second.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:35492–35508
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn recover_sword(state: &State, world: &mut World, clock: &dyn Fn() -> f64) -> Option<()> {
     let speed = state.thispulspeed;

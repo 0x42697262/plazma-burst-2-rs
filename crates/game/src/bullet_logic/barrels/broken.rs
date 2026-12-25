@@ -1,6 +1,6 @@
-//! A projectile against the two halves of a broken barrel
-//! (frame2.js:30143–30231): each half is a square around its clip that
-//! the step's segment crosses on a diagonal.
+//! A projectile against the two halves of a broken barrel: each half
+//! is a square around its clip that the step's segment crosses on a
+//! diagonal.
 use crate::atom::{BarrelClip, World};
 use crate::bullet_logic::barrels::{HIDDEN_POWER, held_barrel, push_atom, throw_sparks, wake};
 use crate::bullet_logic::ignore::{BARREL_KIND, ignore_target};
@@ -10,13 +10,9 @@ use crate::projectile::{projectile, projectile_mut};
 use crate::trace::check_cross;
 
 /// The last half, `b2`, of the loop over the halves `b1` and `b2`.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30143–30143
 const LAST_HALF: f64 = 2.0;
 
 /// Half the side of the square around a half's clip.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30149–30209
 const HALF_SIDE: f64 = 10.0;
 
 /// `mc2["b"+i3]`: the clip of half `half`; `None` for another number,
@@ -48,9 +44,6 @@ fn half_center(state: &State, world: &World) -> Option<(f64, f64)> {
 /// `bullet`, for each half; the loop variable is the global `i3`.
 /// `None` where the original throws or a callee reaches code not
 /// translated.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30143–30148
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30231–30231
 pub(crate) fn hit_broken_barrel(
     state: &mut State,
     world: &mut World,
@@ -70,9 +63,6 @@ pub(crate) fn hit_broken_barrel(
 /// half's square and the step crosses one of its diagonals, the
 /// projectile passes the barrel from now on and pushes the half's four
 /// atoms.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30149–30152
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30230–30230
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
@@ -105,8 +95,6 @@ fn hit_half(
 
 /// The two `check_cross` tests of the step against the half's rising,
 /// then falling diagonal; the second runs only when the first misses.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30153–30162
 fn crosses_half(state: &mut State, world: &World, bullet: f64) -> Option<bool> {
     let current = projectile(world, bullet)?;
     let (next_horizontal, next_vertical) = (current.nx, current.ny);
@@ -152,8 +140,6 @@ fn crosses_half(state: &mut State, world: &World, bullet: f64) -> Option<bool> {
 /// `b_right_top`, `b_right1`, `b_left1`; the lower half's `b_left2`,
 /// `b_right2`, `b_right_bottom`, `b_left_bottom`), throws sparks from the
 /// step's start clamped into the square, and hides when it is spent.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30163–30229
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn push_half(
     state: &mut State,

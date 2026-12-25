@@ -1,5 +1,5 @@
 //! A bullet, rail or other projectile that is not a grenade hitting a
-//! shield (frame2.js:28980–29108).
+//! shield.
 use crate::atom::{World, slot};
 use crate::bullet_logic::events::BulletEvent;
 use crate::bullet_logic::kinds::{BULLET, RAIL};
@@ -14,60 +14,38 @@ use pb2_js_number::{js_atan2, js_ceil, js_cos, js_round, js_sin, js_sqrt};
 
 /// A bullet glances off when minus the cosine of its incidence is below
 /// `1/2`.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:28992–28992
 const GLANCE_COSINE: f64 = 1.0 / 2.0;
 
 /// Share of its power a glancing projectile spends on the shield.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29006–29006
 const GLANCE_SHARE: f64 = 0.5;
 
 /// Frames of rails with their own hit effect: 29, 51, 40, then 48 or
 /// 22.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29010–29019
 const RAIL_FRAMES: (f64, f64, f64, f64, f64) = (29.0, 51.0, 40.0, 48.0, 22.0);
 
 /// The hit effects of those frames, in the same order.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29011–29020
 const RAIL_FRAME_EFFECTS: (f64, f64, f64, f64) = (21.0, 24.0, 22.0, 23.0);
 
 /// A rail of maximum power below this shows effect 5, else effect 17.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29023–29026
 const RAIL_POWER_EFFECTS: (f64, f64, f64) = (5.0, 5.0, 17.0);
 
 /// Effect at the point the rail met the shield.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29028–29028
 const SHIELD_POINT_EFFECT: f64 = 6.0;
 
 /// The sparks: effect kind, count factor of the root of the power, least
 /// count, and speed factor (twice).
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29035–29041
 const SPARKS: (f64, f64, f64, f64, f64) = (8.0, 2.0, 3.0, 0.03, 0.03);
 
 /// Shield damage per unit of spent power.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29065–29065
 const DAMAGE_PER_POWER: f64 = 8.0;
 
 /// Spent power above which the hit sounds loud.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29095–29095
 const LOUD_HIT: f64 = 1.2;
 
 /// A projectile below this power is spent.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29104–29104
 const SPENT_POWER: f64 = 0.4;
 
 /// The rotation `270-atan2(spx,spy)/PI*180` in degrees.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29107–29107
 const ROTATION: (f64, f64) = (270.0, 180.0);
 
 /// A bullet, rail or other projectile hits the shield: a glancing bullet

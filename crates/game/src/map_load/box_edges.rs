@@ -1,9 +1,8 @@
 //! The block of `LoadMap` that draws the panels under the bottom edge of
-//! each box where no other box covers it (frame2.js:13147–13371). The
-//! drawing is screen work, [`MapEvent::Panel`]s; the loops write the
-//! global loop variables `i2` and `i3`, the local `col` keeps its
-//! values from one box to the next, and the corner tests write
-//! `tracep`.
+//! each box where no other box covers it. The drawing is screen work,
+//! [`MapEvent::Panel`]s; the loops write the global loop variables `i2`
+//! and `i3`, the local `col` keeps its values from one box to the next,
+//! and the corner tests write `tracep`.
 #![expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -19,19 +18,13 @@ use crate::map_load::stop_address;
 use alloc::vec::Vec;
 
 /// The width of a column of the panel test.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13162–13186
 const COLUMN: f64 = 10.0;
 
 /// The height of a panel strip.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13194–13197
 const STRIP: f64 = 16.0;
 
 /// The panel texture of each material, tested in source order; material
 /// 0 and 18 share one.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13191–13312
 const STRIPS: [(&[f64], &str); 10] = [
     (&[0.0, 18.0], "panel_bottom"),
     (&[3.0], "panel2_bottom"),
@@ -46,19 +39,13 @@ const STRIPS: [(&[f64], &str); 10] = [
 ];
 
 /// The materials whose strips get corner pieces.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13314–13314
 const CORNERED: [f64; 6] = [3.0, 0.0, 10.0, 11.0, 13.0, 18.0];
 
 /// The shortest strip that gets corner pieces.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:13316–13316
 const CORNERED_LENGTH: f64 = 20.0;
 
 /// The corner pieces: the default pair, then the pair of materials 10,
 /// 11 and 13.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13318–13335
 const CORNERS: [(f64, (&str, &str)); 3] = [
     (10.0, ("usurper_bottom_left", "usurper_bottom_right")),
     (
@@ -72,34 +59,26 @@ const CORNERS: [(f64, (&str, &str)); 3] = [
 ];
 
 /// The default corner pieces.
-///
-/// Original: literals in `$рIHНp` and `$сТМ0c`, game/scripts/frame2.js:13318–13319
 const DEFAULT_CORNERS: (&str, &str) = ("panel_bottom_left", "panel_bottom_right");
 
 /// The width of a corner piece.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:13344–13344
 const CORNER_WIDTH: f64 = 12.0;
 
 /// How far from a strip's end its corner test looks.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:13338–13338
 const CORNER_PROBE: f64 = 5.0;
 
 /// The box edges: for each box, the columns of its bottom edge that no
 /// other box overlapping its bottom covers are joined into strips, each
 /// drawn with its material's texture and, when long enough, corner
 /// pieces where the box's corner is free. The shapes `m_shape` and
-/// `$oАpеeМ` are made new (13149–13150); the test of the local
-/// `$AНIeIT`, a `let` that is always `true` (10545), never makes their
-/// graphics (13152–13156): a dead candidate.
+/// `box_edges_sprite` are made new; the test of the local
+/// `box_edges_enabled`, a `let` that is always `true`, never makes
+/// their graphics: a dead candidate.
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the deadline passed;
 /// [`LoadError::Unrepresentable`] where a corner test cannot read the
 /// grid.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13145–13371
 #[expect(
     unused_assignments,
     reason = "The original sets len to 0 (13180) before the loop that sets it again"
@@ -197,8 +176,6 @@ fn set_column(col: &mut Vec<Option<bool>>, at: f64, value: bool) -> Result<(), L
 /// Each other box whose top is above this box's bottom edge and whose
 /// bottom is below it, overlapping it horizontally, clears the columns
 /// it covers.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13165–13179
 fn mark_covered(
     state: &mut State,
     level: &Level,
@@ -237,8 +214,6 @@ fn mark_covered(
 
 /// One strip of `length` columns from column `i2`: its texture, then
 /// its corner pieces.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13191–13361
 fn draw_strip(
     state: &mut State,
     own: &BoxEdges,
@@ -302,8 +277,6 @@ fn draw_strip(
 
 /// `T(x, bottom-5) || (!T(x, bottom+5) && !T(x, bottom-5))` with
 /// `trace_point_only_boxes` as `T`, which writes `tracep`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13338–13338
 fn corner_is_free(state: &mut State, horizontal: f64, bottom: f64) -> Result<bool, LoadError> {
     let mut tracep = state.tracep;
     let trace = |vertical: f64, tracep: &mut usize| {

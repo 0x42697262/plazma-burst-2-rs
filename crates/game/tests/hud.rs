@@ -1,6 +1,6 @@
-//! Hand-built checks of the health and energy bars (frame2.js:
-//! 41276–41341), which no capture records: the bars are display clips.
-//! Each expected value is the original's arithmetic written out.
+//! Hand-built checks of the health and energy bars, which no capture
+//! records: the bars are display clips. Each expected value is the
+//! original's arithmetic written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,

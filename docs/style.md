@@ -73,9 +73,9 @@ let speed = if crouching { CROUCH } else if running { RUN } else { WALK };
 - A doc comment says what the name cannot: why, units, invariants, the original it ports, the
   errors it returns (`# Errors`). It never restates the name ("Returns the speed" on `speed()`)
   **(review)**.
-- A ported function or constant names its origin on its own line:
-  `Original: <identifier>, <file>:<start>–<end>`. Every `const` in a `tuning.rs` has
-  one (`cargo xtask lint`).
+- A ported function or constant names its origin in `mapping/<build>/`, never in the Rust: no
+  obfuscated identifier, script or Flash file name or original line in any `.rs` file. Every `const` in a `tuning.rs` has a citation there
+  (`cargo xtask lint`).
 - A kept quirk of the original says so under `# Quirk`, with the test that pins it.
 - Links between items are intra-doc links (`[`World::tick`]`), checked by rustdoc.
 - Examples in doc comments are doctests and must pass; they follow every rule here.

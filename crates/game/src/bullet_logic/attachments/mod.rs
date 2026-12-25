@@ -1,18 +1,16 @@
-//! The attachments routine `$оМoОНI` (frame2.js:28307–28385), which
-//! `door_logic` calls for each moving door (28269): everything attached
-//! to the door follows it.
+//! The attachments routine `move_attachments`, which `door_logic` calls
+//! for each moving door: everything attached to the door follows it.
 //!
 //! The routine reads `attachments` as the loader leaves it after
-//! resolving it (12957–12991), described by [`ResolvedAttachment`]. The
-//! map loader must provide, for each element of `attachments` in order:
+//! resolving it, described by [`ResolvedAttachment`]. The map loader
+//! must provide, for each element of `attachments` in order:
 //! - [`ResolvedAttachment::parent`]: the door index
-//!   `decode_uid(parent)` names (12967); the loader throws where it
-//!   names no door, at 12972, 12978 or 12985;
+//!   `decode_uid(parent)` names; the loader throws where it names
+//!   no door, at 12972, 12978 or 12985;
 //! - [`ResolvedAttachment::kind`]: the property `type` as pushed;
 //! - [`ResolvedAttachment::child`]: what `child` is, by the line that
-//!   pushed it (10874, 11091, 11100, 11178, 11255, 11259, 11835), with
-//!   the pusher's `$АрAеoН` and `$Ap0АА` (12980–12981) and the water's
-//!   `id` (11102);
+//!   pushed it, with the pusher's `right_offset` and `bottom_offset`
+//!   and the water's `id`;
 //! - [`ResolvedAttachment::dx`] and [`ResolvedAttachment::dy`]: the
 //!   offsets of 12972–12973 (water), 12978–12979 (pusher) or 12985–12986
 //!   (any other child), from the parent's `x` and `y` at that time;
@@ -30,28 +28,18 @@ use crate::physics::math_abs;
 use crate::script_value::{ScriptValue, read};
 
 /// Margin around an attached door's path within which it wakes atoms.
-///
-/// Original: literal in `$оМoОНI`, game/scripts/frame2.js:28323–28326
 const WAKE_MARGIN: f64 = 10.0;
 
 /// `type` of an attached door.
-///
-/// Original: literal in `$оМoОНI`, game/scripts/frame2.js:28313–28313
 const DOOR_TYPE: f64 = 0.0;
 
 /// `type` of a background sprite, of a clip, and of a region.
-///
-/// Original: literals in `$оМoОНI`, game/scripts/frame2.js:28334–28334
 const FOLLOWING_TYPES: (f64, f64, f64) = (1.0, 2.0, 4.0);
 
 /// `type` of a pusher.
-///
-/// Original: literal in `$оМoОНI`, game/scripts/frame2.js:28360–28360
 const PUSHER_TYPE: f64 = 3.0;
 
 /// `type` of a water.
-///
-/// Original: literal in `$оМoОНI`, game/scripts/frame2.js:28375–28375
 const WATER_TYPE: f64 = 5.0;
 
 /// The object an attachment moves, its `child`.
@@ -61,39 +49,38 @@ const WATER_TYPE: f64 = 5.0;
     reason = "The map loader does not resolve attachments yet (frame2.js:12957–12991)"
 )]
 pub(crate) enum AttachedChild {
-    /// `doors[index]`, pushed with `type` 0 (frame2.js:11178); both
-    /// copies of it, [`State::doors`] and [`Level::doors`].
+    /// `doors[index]`, pushed with `type` 0; both copies of it,
+    /// [`State::doors`] and [`Level::doors`].
     Door(usize),
-    /// A background's sprite, pushed with `type` 1 (10874); display only.
+    /// A background's sprite, pushed with `type` 1; display only.
     BackgroundSprite,
-    /// The switch clip `mc` of `regions[index]`, pushed with `type` 2
-    /// (11259); [`Level::regions`] keeps its position.
+    /// The switch clip `mc` of `regions[index]`, pushed with `type`
+    /// 2; [`Level::regions`] keeps its position.
     Switch(usize),
-    /// A decoration `decors[index]`, pushed with `type` 2 (11835);
-    /// display only.
+    /// A decoration `decors[index]`, pushed with `type` 2; display
+    /// only.
     Decoration(usize),
-    /// Pusher `index`, pushed with `type` 3 (11091), with
-    /// `$АрAеoН` (`pushw[index]` minus the parent's `x`) and `$Ap0АА`
+    /// Pusher `index`, pushed with `type` 3, with `right_offset`
+    /// (`pushw[index]` minus the parent's `x`) and `bottom_offset`
     /// (`pushh[index]` minus the parent's `y`), set at 12980–12981.
     Pusher {
         /// The pusher index, `child`.
         index: f64,
-        /// `$АрAеoН`.
+        /// `right_offset`.
         right_offset: f64,
-        /// `$Ap0АА`.
+        /// `bottom_offset`.
         bottom_offset: f64,
     },
-    /// `regions[index]`, pushed with `type` 4 (11255): a plain object,
-    /// without the clip methods of interpolation.
+    /// `regions[index]`, pushed with `type` 4: a plain object, without
+    /// the clip methods of interpolation.
     Region(usize),
-    /// The water clip of water `id`, pushed with `type` 5 and that `id`
-    /// (11100–11105); the clip is display only, the water's numbers are
+    /// The water clip of water `id`, pushed with `type` 5 and that
+    /// `id`; the clip is display only, the water's numbers are
     /// [`crate::integration::Water`].
     Water(f64),
 }
 
-/// One element of `attachments` after the loader resolved it
-/// (frame2.js:12957–12991).
+/// One element of `attachments` after the loader resolved it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct ResolvedAttachment {
     /// `parent`: the index of the door it follows.
@@ -107,30 +94,28 @@ pub(crate) struct ResolvedAttachment {
     pub(crate) dx: f64,
     /// `dy`: the child's vertical offset from the parent.
     pub(crate) dy: f64,
-    /// The attachment's own `x`, which the door branch reads (28323) and
-    /// no script writes: `undefined`.
+    /// The attachment's own `x`, which the door branch reads and no
+    /// script writes: `undefined`.
     pub(crate) position_horizontal: ScriptValue,
-    /// Its own `y` (28324): `undefined`.
+    /// Its own `y`: `undefined`.
     pub(crate) position_vertical: ScriptValue,
-    /// Its own `w` (28325): `undefined`.
+    /// Its own `w`: `undefined`.
     pub(crate) width: ScriptValue,
-    /// Its own `h` (28326): `undefined`.
+    /// Its own `h`: `undefined`.
     pub(crate) height: ScriptValue,
-    /// Its own `tox` (28323): `undefined`.
+    /// Its own `tox`: `undefined`.
     pub(crate) tox: ScriptValue,
-    /// Its own `toy` (28324): `undefined`.
+    /// Its own `toy`: `undefined`.
     pub(crate) toy: ScriptValue,
 }
 
-/// `$оМoОНI(i, yy2, time)`: each attachment of door `door` follows it.
-/// `door_speed` is the parameter `$MрIеО` (the caller's `yy2`), `time`
-/// the frame's time, 0 by default. The loop variable is a `var` of the
-/// routine; the global `i2` is the loop variable of the door branch's
-/// atom loop. `None` where the original throws (a door, region,
-/// pusher, water or atom is missing) or where a child does not match
-/// its `type`, which the loader never pushes.
-///
-/// Original: `$оМoОНI`, game/scripts/frame2.js:28307–28385
+/// `move_attachments(i, yy2, time)`: each attachment of door `door`
+/// follows it. `door_speed` is the parameter `yy2` (the caller's
+/// `yy2`), `time` the frame's time, 0 by default. The loop variable is
+/// a `var` of the routine; the global `i2` is the loop variable of the
+/// door branch's atom loop. `None` where the original throws (a door,
+/// region, pusher, water or atom is missing) or where a child does not
+/// match its `type`, which the loader never pushes.
 ///
 /// # Quirk
 /// The door branch tests the atoms against the attachment's own `x`,
@@ -186,8 +171,7 @@ pub(crate) fn parent_position(state: &State, door: f64) -> Option<(f64, f64)> {
 
 /// An attached door stops its own move and takes the parent's position
 /// plus the offset and the parent's speed, in both of its copies; then
-/// each sleeping atom is tested against the attachment's own box
-/// (frame2.js:28315–28331).
+/// each sleeping atom is tested against the attachment's own box.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn move_door(
     state: &mut State,

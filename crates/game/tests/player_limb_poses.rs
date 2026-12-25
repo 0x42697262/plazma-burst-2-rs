@@ -1,10 +1,9 @@
-//! Limb poses of `PlayerLogic` (frame2.js:37071–37373) on worlds built by
-//! hand, for the branches no finished scene capture reaches: no capture
-//! pulls with the kinetic key (37088–37237), holds a gun while firing or
-//! pulling (37241–37254), swings without the psi blade (37263–37268), is
-//! dying (37078–37086), swims (37308–37370) or has fallen flat (37071).
-//! The arms' targets go through the translated `turn_bone` on a copy of
-//! the world; the rest is worked out from the original's statements.
+//! Limb poses of `PlayerLogic` on worlds built by hand, for the branches
+//! no finished scene capture reaches: no capture pulls with the kinetic
+//! key, holds a gun while firing or pulling, swings without the psi
+//! blade, is dying, swims or has fallen flat. The arms' targets go
+//! through the translated `turn_bone` on a copy of the world; the rest is
+//! worked out from the original's statements.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::indexing_slicing,
@@ -28,7 +27,7 @@ use std::collections::VecDeque;
 /// characters: the gun's atom.
 const GUN_ATOM: usize = 16;
 
-/// The original's diagonal share of the stroke (frame2.js:37327).
+/// The original's diagonal share of the stroke.
 #[expect(clippy::approx_constant, reason = "The original writes 0.7071")]
 const DIAGONAL_SHARE: f64 = 0.7071;
 
@@ -166,8 +165,7 @@ fn turn(state: &State, world: &mut World, atom: u32, target: (f64, f64), power: 
 /// the pull of `cx`, `cy` moves the body, a quarter of it pushes the
 /// player back, the enemy flies, loses stability in the air, is alerted
 /// and hunts the player; a draw below 0.3 shows both effects, and the
-/// atom wakes (37088–37205). The back arm then stays as the pull left it
-/// (37286).
+/// atom wakes. The back arm then stays as the pull left it.
 #[test]
 fn the_kinetic_pull_moves_an_enemy_and_alerts_it() {
     let mut mover = character(0, 0.0, 100.0);
@@ -254,7 +252,7 @@ fn the_kinetic_pull_moves_an_enemy_and_alerts_it() {
 /// A pulled gun held by a teammate who may drop guns leaves its hands
 /// (`curwea` and `picken_by` -1, `ok` false) and stays held; held by an
 /// enemy it is let go (`cinetic_target` -1); an atom whose `aactive` is
-/// 1000 neither pushes back nor frees its gun (37159, 37209–37231).
+/// 1000 neither pushes back nor frees its gun.
 #[test]
 fn the_kinetic_pull_takes_a_gun_from_a_teammate_only() {
     for (team, active, taken) in [
@@ -295,7 +293,7 @@ fn the_kinetic_pull_takes_a_gun_from_a_teammate_only() {
 }
 
 /// A bot firing a gun holds it with both hands at the gun's reaches, at
-/// 0.7 of the strength times 1.5 (37241–37248).
+/// 0.7 of the strength times 1.5.
 #[test]
 fn a_firing_bot_holds_its_gun_with_both_hands() {
     let mut bot = character(1, 300.0, 100.0);
@@ -332,7 +330,7 @@ fn a_firing_bot_holds_its_gun_with_both_hands() {
 
 /// The local player pulling with the kinetic key and holding a gun
 /// without firing holds it with the front hand only, half as far and 15
-/// lower, after the pull's back arm (37090, 37251–37254).
+/// lower, after the pull's back arm.
 #[test]
 fn a_pulling_player_holds_its_gun_with_the_front_hand() {
     let mut mover = character(0, 0.0, 100.0);
@@ -363,7 +361,7 @@ fn a_pulling_player_holds_its_gun_with_the_front_hand() {
 }
 
 /// Without the psi blade the swing is 0.9 as strong and reaches
-/// `30±sin(melee_ani)*15`, the longer arm held to 30 (37263–37280).
+/// `30±sin(melee_ani)*15`, the longer arm held to 30.
 #[test]
 fn a_swing_without_the_psi_blade_is_shorter() {
     let mut mover = character(0, 0.0, 100.0);
@@ -403,8 +401,7 @@ fn a_swing_without_the_psi_blade_is_shorter() {
 }
 
 /// A dying player turns its arms at 0.9 of the strength, a dying bot at
-/// 0.7 of a fallen character's 0.8 (37074–37086); below stability -1 no
-/// limb moves (37071).
+/// 0.7 of a fallen character's 0.8; below stability -1 no limb moves.
 #[test]
 fn dying_and_fallen_characters_turn_weaker_or_not_at_all() {
     for (isplayer, stability, strength) in [
@@ -429,7 +426,7 @@ fn dying_and_fallen_characters_turn_weaker_or_not_at_all() {
 /// In water without friction the stroke is 0.36, times 0.7071 on a
 /// diagonal; right and up push the body, toe and head, the idle phase
 /// gains 0.1, the legs kick, and standing on the bottom with up held
-/// leaps at -8 with stability 0.7 (37308–37369).
+/// leaps at -8 with stability 0.7.
 #[test]
 fn swimming_without_friction_leaps_from_the_bottom() {
     let mut mover = character(0, 0.0, 100.0);
@@ -463,7 +460,7 @@ fn swimming_without_friction_leaps_from_the_bottom() {
 
 /// In a multiplayer game not of the team mode the stroke in water with
 /// friction is 1; left and down push the other way, and in the air there
-/// is no leap (37318–37320, 37338–37359).
+/// is no leap.
 #[test]
 fn swimming_in_multiplayer_strokes_at_one() {
     let mut mover = character(0, 0.0, 100.0);

@@ -293,8 +293,8 @@ fn same_number(value: &Value, expected: f64) -> bool {
 
 /// The state Collision's own snapshot leaves out, for the calls that reach
 /// `hurt` or `turn_bone`: the `hurt` sample of the same tick and player
-/// and the two `turn_bone` calls on the legs with strength 1 at
-/// frame2.js:23999–24000, recorded by the physics captures.
+/// and the two `turn_bone` calls on the legs with strength 1, recorded by
+/// the physics captures.
 struct Callees<'data> {
     hurt: Option<&'data Value>,
     legs: Option<(&'data Value, &'data Value)>,
@@ -345,8 +345,8 @@ const EFFECT_SLOTS: &str = "$MOcеМ";
 
 /// Fill the globals `flow_at` and `effect` read, which Collision's own
 /// snapshot leaves out, from the first calls of the tick: its hard
-/// landings call `flow_at` (frame2.js:23829–23831, 23956–23958). They
-/// change nothing a call without a flow reads.
+/// landings call `flow_at`. They change nothing a call without a flow
+/// reads.
 fn load_flow(
     flows: &BTreeMap<(String, u64), Vec<Value>>,
     shown: &BTreeMap<(String, u64), Vec<Value>>,
@@ -496,14 +496,13 @@ fn compare_callees(
     Ok(())
 }
 
-/// Collision draws for its `flow_at` arguments from the tick's queue at
-/// frame2.js:23829, 23831, 23956 and 23958, and for the pain line of the
-/// `hurt` it calls (16875), in call order, so every call of a tick must be
-/// sampled. A call that reaches `hurt` or `turn_bone` needs the atoms and
-/// the character fields Collision's snapshot leaves out: it is replayed
-/// again with them from the callees' own snapshots of the same tick (see
-/// [`Callees`]), and their exit snapshots are compared too.
-/// `hurt_my_player`, `inc_badge` and `say` only touch the screen, the
+/// Collision draws for its `flow_at` arguments from the tick's queue, and
+/// for the pain line of the `hurt` it calls, in call order, so every call
+/// of a tick must be sampled. A call that reaches `hurt` or `turn_bone`
+/// needs the atoms and the character fields Collision's snapshot leaves
+/// out: it is replayed again with them from the callees' own snapshots of
+/// the same tick (see [`Callees`]), and their exit snapshots are compared
+/// too. `hurt_my_player`, `inc_badge` and `say` only touch the screen, the
 /// achievements and the sound; they are counted, as are the other events
 /// of `hurt`.
 #[test]
@@ -1412,13 +1411,12 @@ fn is_replayed_boundary(event: &Event) -> bool {
 }
 
 /// What the `hurt`, `hurt_nopain`, `flow_at` and `hurt_my_player` of a
-/// hard landing (frame2.js:24787–24800) read and the `phys_hit` samples do
-/// not record: the globals, chains, atom flags and character properties of
-/// the landing's own `hurt` and `hurt_nopain` calls (`landing`), and the
-/// settings of the tick's first `hurt_my_player` call. Without them limb
-/// breaking stays off, and a broken leg keeps its radius where the
-/// original scales it (16317–16318) before `phys_hit` sets the atom on the
-/// surface with it (24913).
+/// hard landing read and the `phys_hit` samples do not record: the
+/// globals, chains, atom flags and character properties of the landing's
+/// own `hurt` and `hurt_nopain` calls (`landing`), and the settings of the
+/// tick's first `hurt_my_player` call. Without them limb breaking stays
+/// off, and a broken leg keeps its radius where the original scales it
+/// before `phys_hit` sets the atom on the surface with it.
 fn load_landing(sample: &Value, state: &mut State, world: &mut World) -> ReplayResult<()> {
     let callees = field(sample, "callees")?;
     let landing = field(callees, "landing")?;
@@ -1539,17 +1537,15 @@ fn landing_character(player: &mut Player, values: &Value) -> ReplayResult<()> {
     Ok(())
 }
 
-/// A tick whose calls were only partly sampled cannot place a sample in the
-/// tick's draw queue, so its samples are skipped unless the tick drew
-/// nothing at the random sites of `phys_hit`. A hard landing calls
-/// `flow_at`, `hurt` and `hurt_my_player`, whose inputs come from the
-/// tick's other samples ([`load_landing`]); its draws are the
-/// tick's at their sites. `hurt_my_player`'s screen edges and beeps are
-/// display and audio events, counted. A hard hit calls `p_alert` (frame2.js:24465), whose
-/// loop over the bots runs up to `playerstotal`; these samples record
-/// neither it nor `p_alert`'s loop globals, and the `p_alert` samples
-/// (17934) of these scenes hold one character, so the loop runs no bot
-/// and `playerstotal` keeps its default.
+/// A tick whose calls were only partly sampled cannot place a sample in the tick's draw
+/// queue, so its samples are skipped unless the tick drew nothing at the random sites of
+/// `phys_hit`. A hard landing calls `flow_at`, `hurt` and `hurt_my_player`, whose inputs
+/// come from the tick's other samples ([`load_landing`]); its draws are the tick's at
+/// their sites. `hurt_my_player`'s screen edges and beeps are display and audio events,
+/// counted. A hard hit calls `p_alert`, whose loop over the bots runs up to
+/// `playerstotal`; these samples record neither it nor `p_alert`'s loop globals, and the
+/// `p_alert` samples of these scenes hold one character, so the loop runs no bot and
+/// `playerstotal` keeps its default.
 #[test]
 fn replay_phys_hit() -> ReplayResult<()> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();

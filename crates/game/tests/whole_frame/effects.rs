@@ -12,7 +12,7 @@ use pb2_game::contact::{Event, Events};
 use pb2_game::effect::{EffectClass, EffectClip};
 use serde_json::{Map, Value};
 
-/// The class of an effect clip by its kind (frame2.js:6146–6597).
+/// The class of an effect clip by its kind.
 fn effect_class(kind: f64) -> ReplayResult<EffectClass> {
     let classes = [
         EffectClass::Blood,
@@ -104,8 +104,8 @@ pub(crate) fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
     }))
 }
 
-/// `Blending.NORMAL` (game/scripts/flash.js:545), a clip's blend mode
-/// when the sampler records none.
+/// `Blending.NORMAL`, a clip's blend mode when the sampler records
+/// none.
 const NORMAL_BLENDING: f64 = 1.0;
 
 /// The modeled properties of a clip by recorded name; `None` for a

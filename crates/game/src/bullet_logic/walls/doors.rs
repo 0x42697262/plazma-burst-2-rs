@@ -1,8 +1,7 @@
-//! The doors' half of a projectile's wall crossing (frame2.js:29232–29356):
-//! like the boxes, but the side loop runs on the global `i3`, the
-//! projectile remembers a door as `lastinbox` `-1-i2`, and a door with an
-//! `onshot` trigger that the local player's projectile (or any projectile
-//! in single player) hits runs it.
+//! The doors' half of a projectile's wall crossing: like the boxes, but the
+//! side loop runs on the global `i3`, the projectile remembers a door as
+//! `lastinbox` `-1-i2`, and a door with an `onshot` trigger that the local
+//! player's projectile (or any projectile in single player) hits runs it.
 use crate::atom::{World, slot};
 use crate::bullet_logic::pass::Pass;
 use crate::bullet_logic::walls::{
@@ -17,13 +16,9 @@ use crate::script_value::ScriptValue;
 use crate::trigger::events::TriggerEvent;
 
 /// `onshot` of a door without a trigger.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29307–29307
 const NO_TRIGGER: f64 = -1.0;
 
 /// `-1-i2`: the `lastinbox` value of door `i2`, which no box index takes.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29233–29353
 const FIRST_DOOR_MARK: f64 = -1.0;
 
 /// Door `index`'s left, top, width and height; `None` where the original
@@ -44,9 +39,7 @@ fn rectangle(state: &State, index: f64) -> Option<(f64, f64, f64, f64)> {
 /// yet, a step starting inside the door hits it there.
 ///
 /// A door with an `onshot` trigger runs it with the trigger runner
-/// [`crate::trigger::exec_trigger`] (29312); `None` where that stops.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29232–29356
+/// [`crate::trigger::exec_trigger`]; `None` where that stops.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn cross_doors(
@@ -164,7 +157,7 @@ fn cross_door_sides(
 /// `onshot` trigger hit by the local player's projectile, or by any in
 /// single player, runs it; when it ran, the local player's projectile in
 /// a match sends `RELIABLE_EXEC_TRIGGER` with the trigger and its power
-/// times 100 (29313–29327), [`TriggerEvent::SendDoorTrigger`].
+/// times 100, [`TriggerEvent::SendDoorTrigger`].
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn hit_door(

@@ -1,9 +1,9 @@
-//! The leg and arm bones `$с0сеО` and `$МOocM` (frame2.js:20415–20530),
-//! which the character's redraw calls for each leg and arm: from a phase,
-//! the distance of the limb's atoms scaled to 1 to 120 (legs) or 1 to 60
-//! (arms), they bend the limb's clips. They write the globals `trans`
-//! (`$еlIpcO`) and `minus_trans` (`$el0eOc`), which only they read; the
-//! clips they place go to the display in [`LimbBones`].
+//! The leg and arm bones `leg_bone` and `arm_bone`, which the character's
+//! redraw calls for each leg and arm: from a phase, the distance of the
+//! limb's atoms scaled to 1 to 120 (legs) or 1 to 60 (arms), they bend
+//! the limb's clips. They write the globals `trans` and `minus_trans`,
+//! which only they read; the clips they place go to the display in
+//! [`LimbBones`].
 use crate::contact::State;
 
 /// The `x`, `y` and `rotation` a bone gives one clip of a limb.
@@ -38,7 +38,7 @@ pub struct LegBone {
 }
 
 /// The bones of one redraw: `leg1`, `leg2`, `arm1` and `arm2`, in the
-/// order the redraw bends them (frame2.js:7932–7960).
+/// order the redraw bends them.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct LimbBones {
     /// `leg1` and `leg2`.
@@ -48,48 +48,32 @@ pub struct LimbBones {
 }
 
 /// An arm's phase per half of its bend.
-///
-/// Original: literals in `$МOocM`, game/scripts/frame2.js:20421–20434
 const ARM_HALF: f64 = 30.0;
 
 /// The first half of an arm's bend: `lower.x`, `lower.y`,
 /// `lower.rotation` and `upper.rotation`, each `(a, b)` of
 /// `a*minus_trans ∓ b*trans`.
-///
-/// Original: literals in `$МOocM`, game/scripts/frame2.js:20426–20430
 const ARM_FIRST_HALF: [(f64, f64); 4] = [(-14.6, 13.1), (3.5, 7.5), (-63.3, 54.3), (61.3, 42.3)];
 
 /// The second half of an arm's bend: `lower.x` and `lower.y` as above,
 /// then the factors of `minus_trans` of `lower.rotation` and
 /// `upper.rotation`.
-///
-/// Original: literals in `$МOocM`, game/scripts/frame2.js:20437–20441
 const ARM_SECOND_HALF: ([(f64, f64); 2], f64, f64) = ([(-13.1, 3.05), (7.5, 13.7)], -54.3, 42.3);
 
 /// A leg's phase per third of its bend after the first two.
-///
-/// Original: literals in `$с0сеО`, game/scripts/frame2.js:20479–20512
 const LEG_THIRD: f64 = 30.0;
 
 /// A leg's phase at the end of its first part, which is two thirds.
-///
-/// Original: literal in `$с0сеО`, game/scripts/frame2.js:20479–20481
 const LEG_FIRST_PART: f64 = 60.0;
 
 /// A leg's phase at the end of its second part.
-///
-/// Original: literal in `$с0сеО`, game/scripts/frame2.js:20495
 const LEG_SECOND_PART: f64 = 90.0;
 
 /// The thirds subtracted from the phase in the second and third part.
-///
-/// Original: literals in `$с0сеО`, game/scripts/frame2.js:20497 and 20512
 const LEG_PART_OFFSETS: (f64, f64) = (2.0, 3.0);
 
 /// The locals of the middle clip of a straight leg: `x`, `y` and
 /// `rotation` at the phases 90, 60 and 0, and the side factor.
-///
-/// Original: literals in `$с0сеО`, game/scripts/frame2.js:20446–20457
 const STRAIGHT_LEG: LegLocals = LegLocals {
     at_ninety: (5.35, 8.95, 40.4),
     at_sixty: (8.7, 6.75, 65.0),
@@ -98,8 +82,6 @@ const STRAIGHT_LEG: LegLocals = LegLocals {
 };
 
 /// The same locals of a bent leg.
-///
-/// Original: literals in `$с0сеО`, game/scripts/frame2.js:20459–20473
 const BENT_LEG: LegLocals = LegLocals {
     at_ninety: (-4.4, 6.25, -4.6),
     at_sixty: (-5.0, 0.35, -3.2),
@@ -110,22 +92,16 @@ const BENT_LEG: LegLocals = LegLocals {
 /// The first part of a leg's bend: `lower.x`, `lower.y` and
 /// `lower.rotation`, each `(a, b)` of `a*minus_trans ∓ b*trans`, and the
 /// factor of `upper.rotation`.
-///
-/// Original: literals in `$с0сеО`, game/scripts/frame2.js:20484–20492
 const LEG_FIRST: ([(f64, f64); 3], f64) = ([(-8.35, 7.9), (9.75, 13.25), (3.4, 14.0)], 55.4);
 
 /// The second part, as [`LEG_FIRST`], and the two factors of
 /// `upper.rotation`.
-///
-/// Original: literals in `$с0сеО`, game/scripts/frame2.js:20500–20508
 const LEG_SECOND: ([(f64, f64); 3], (f64, f64)) =
     ([(-7.9, 6.9), (13.25, 20.75), (14.0, 6.8)], (-55.4, 39.4));
 
 /// The third part: `lower.x` and `lower.y` as above, the factor of
 /// `lower.rotation`, the `middle` ends at phase 120 and the factors of
 /// `upper.rotation`.
-///
-/// Original: literals in `$с0сеО`, game/scripts/frame2.js:20515–20523
 const LEG_THIRD_PART: LegEnd = LegEnd {
     lower: [(-6.9, 4.35), (20.75, 29.95)],
     lower_rotation: 6.8,
@@ -133,17 +109,16 @@ const LEG_THIRD_PART: LegEnd = LegEnd {
     upper: (8.5, 39.4),
 };
 
-/// The `var` locals of the leg bone that a bent leg changes
-/// (frame2.js:20446–20473).
+/// The `var` locals of the leg bone that a bent leg changes.
 #[derive(Debug, Clone, Copy)]
 struct LegLocals {
-    /// `$pTТо0е`, `$M1оlIр`, `$lAо1TT`.
+    /// `at_ninety`, `arm_ninety_scale`, `arm_ninety_angle`.
     at_ninety: (f64, f64, f64),
-    /// `$pHoеАс`, `$0АIHpA`, `$M1Н1lM`.
+    /// `at_sixty`, `arm_sixty_scale`, `arm_sixty_angle`.
     at_sixty: (f64, f64, f64),
-    /// `$срlOHр`, `$сAAсAe`, `$cМIHМТ`.
+    /// `at_zero`, `arm_zero_scale`, `arm_zero_angle`.
     at_zero: (f64, f64, f64),
-    /// `$oI1орe`.
+    /// `side`.
     side: f64,
 }
 
@@ -161,8 +136,7 @@ struct LegEnd {
     upper: (f64, f64),
 }
 
-/// Set `trans` and `minus_trans` (`$еlIpcO=…; $el0eOc=1-$еlIpcO;`) and
-/// return both.
+/// Set `trans` and `minus_trans` and return both.
 fn set_trans(state: &mut State, trans: f64) -> (f64, f64) {
     state.trans = Some(trans);
     let minus_trans = 1.0 - trans;
@@ -172,9 +146,6 @@ fn set_trans(state: &mut State, trans: f64) -> (f64, f64) {
 
 /// Bend an arm to `phase` (1 to 60): the first half lowers the forearm,
 /// the second straightens it.
-///
-/// Original: `$МOocM`, game/scripts/frame2.js:20418–20443
-/// Flash: `ArmBone`
 pub(crate) fn arm_bone(state: &mut State, phase: f64) -> ArmBone {
     let mut bone = ArmBone::default();
     if phase < ARM_HALF {
@@ -199,9 +170,6 @@ pub(crate) fn arm_bone(state: &mut State, phase: f64) -> ArmBone {
 /// (`is_bent`, the model 34 of `mdl_leg1_upper`) turns its middle and
 /// upper clips the other way. The fourth parameter, the character's
 /// `stand`, is not read.
-///
-/// Original: `$с0сеО`, game/scripts/frame2.js:20444–20530
-/// Flash: `LegBone`
 pub(crate) fn leg_bone(state: &mut State, phase: f64, is_bent: bool) -> LegBone {
     let mut locals = STRAIGHT_LEG;
     if is_bent {

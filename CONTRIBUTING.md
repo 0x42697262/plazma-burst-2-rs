@@ -34,9 +34,12 @@ The rules that bind are in [AGENTS.md](AGENTS.md), [docs/style.md](docs/style.md
   name and understand it. Docs are not a specification.
 - **Translate statement by statement.** One original function becomes one Rust function with the
   same statement order, every branch and every call, including code that looks dead.
-- **Cite every line.** The doc comment says `Original: <obfuscated name>,
-  game/scripts/<file>:<start>–<end>`. `node tools/inventory/gaps.ts` fails on any line of a
-  translated function that no citation covers, unless a `# Incomplete` section declares it.
+- **Cite every line, in the mapping.** The Rust names nothing of the original (no obfuscated
+  name, no script, no line): `mapping/v1769098419/rust/<file>.json` says which original lines
+  each Rust item translates (see [mapping/README.md](mapping/README.md)).
+  `node tools/inventory/gaps.ts` fails on any line of a translated function that no citation
+  covers, unless the item's `incomplete` list declares it; its doc comment then says in words,
+  under `# Incomplete`, what is left out.
 - **Never fit.** No value, branch or order is chosen to make a replay pass. A mismatch means the
   translation or the evidence is wrong: find which.
 - **Replay against the oracle.** Chrome runs the original game and records the inputs and outputs
@@ -62,9 +65,10 @@ The worked example is `math_abs` (`frame2.js:5443–5448`): see `crates/game/src
    `names/map.jsonl` ([docs/names.md](docs/names.md) lists them with where each lives in Rust).
 2. Put the Rust function in the module of the thing it works on. A new module gets a
    `pub mod <name>;` in `crates/game/src/lib.rs`; `node tools/inventory/split.ts --write` sorts it.
-3. Translate it statement by statement, with the `Original:` line in its doc comment. A name the
-   map lacks goes in `names/manual/<kind>/<Rust name>.json` with its evidence (copy a file there);
-   then `node tools/naming/propose.ts --write`.
+3. Translate it statement by statement, with a doc comment that says what it does, and cite it:
+   `node tools/mapping/check.ts cite crates/game/src/physics.rs math_abs "`$сTpНО`, game/scripts/frame2.js:5443–5448"`.
+   A name the map lacks goes in `names/manual/<kind>/<Rust name>.json` with its evidence (copy a
+   file there); then `node tools/naming/propose.ts --write`.
 4. Test it: a unit test in `crates/game/tests/<module>.rs` for each branch, and a replay of the
    oracle's samples (section 5). A replay passes as skipped where no fixture or capture holds
    its samples: its reader asks `evidence::is_missing` and its "no samples" assertion reads

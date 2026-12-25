@@ -1,24 +1,23 @@
-//! The gun frame scripts of `game/scripts/guns.js` that `PlayerLogic`
-//! calls. A gun class keeps its frame scripts as text
-//! (`Guns.gun_class_scripts`), which `$АpННAA` (guns.js:6825–6880) turns
-//! into functions; one Rust function here stands for one such script,
-//! read from the text, never run. `tools/oracle/gun-scripts.ts` parses
-//! guns.js and checks that this list names every class that defines one.
+//! The gun frame scripts of the original that `PlayerLogic` calls. A gun
+//! class keeps its frame scripts as text (`Guns.gun_class_scripts`),
+//! which `frame_scripts` turns into functions; one Rust function here
+//! stands for one such script, read from the text, never run.
+//! `tools/oracle/gun-scripts.ts` parses the original and checks that
+//! this list names every class that defines one.
 use crate::contact::{Events, Sound, State};
 use crate::integration::Gun;
 
-/// A gun class whose first frame defines `CanShoot` (`$lOMO1I`). A gun
-/// of any other class has none, and `PlayerLogic` reads `undefined`
-/// (frame2.js:35518).
+/// A gun class whose first frame defines `CanShoot`. A gun of any
+/// other class has none, and `PlayerLogic` reads `undefined`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CanShootScript {
-    /// `lazyrain_alien_laser_rifle`, guns.js:3420.
+    /// `lazyrain_alien_laser_rifle`.
     LazyrainAlienLaserRifle,
-    /// `lazyrain_alien_laser_rifle2`, guns.js:3520.
+    /// `lazyrain_alien_laser_rifle2`.
     LazyrainAlienLaserRifle2,
-    /// `darkstar_1_owo_rl`, guns.js:5280.
+    /// `darkstar_1_owo_rl`.
     Darkstar1OwoRl,
-    /// `ditzy_focus_beam`, guns.js:6225.
+    /// `ditzy_focus_beam`.
     DitzyFocusBeam,
 }
 
@@ -34,72 +33,56 @@ pub fn can_shoot(script: CanShootScript, gun: &Gun) -> bool {
 }
 
 /// The gun has shots left before it cools down.
-///
-/// Original: `$lOMO1I` of `lazyrain_alien_laser_rifle`, game/scripts/guns.js:3488–3491
 fn can_shoot_lazyrain_alien_laser_rifle(gun: &Gun) -> bool {
     gun.shots_left > 0.0
 }
 
 /// The gun has shots left before it cools down.
-///
-/// Original: `$lOMO1I` of `lazyrain_alien_laser_rifle2`, game/scripts/guns.js:3588–3591
 fn can_shoot_lazyrain_alien_laser_rifle2(gun: &Gun) -> bool {
     gun.shots_left > 0.0
 }
 
 /// The gun has rockets left before it reloads.
-///
-/// Original: `$lOMO1I` of `darkstar_1_owo_rl`, game/scripts/guns.js:5344–5347
 fn can_shoot_darkstar_1_owo_rl(gun: &Gun) -> bool {
     gun.shots_left > 0.0
 }
 
 /// The gun has shots left before it cools down.
-///
-/// Original: `$lOMO1I` of `ditzy_focus_beam`, game/scripts/guns.js:6293–6296
 fn can_shoot_ditzy_focus_beam(gun: &Gun) -> bool {
     gun.shots_left > 0.0
 }
 
-/// A gun class whose first frame defines `ThinkNow` (`$clО0Aр`), which
-/// the gun loop calls each tick with the tick speed (frame2.js:40529). A
-/// gun of any other class has none, and the gun loop reads `undefined`.
+/// A gun class whose first frame defines `ThinkNow`, which the gun loop
+/// calls each tick with the tick speed. A gun of any other class has
+/// none, and the gun loop reads `undefined`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ThinkNowScript {
-    /// `gun_oicw`, guns.js:608.
+    /// `gun_oicw`.
     GunOicw,
-    /// `lazyrain_alien_laser_rifle`, guns.js:3493.
+    /// `lazyrain_alien_laser_rifle`.
     LazyrainAlienLaserRifle,
-    /// `lazyrain_alien_laser_rifle2`, guns.js:3593.
+    /// `lazyrain_alien_laser_rifle2`.
     LazyrainAlienLaserRifle2,
-    /// `roxxar_rifle`, guns.js:4036.
+    /// `roxxar_rifle`.
     RoxxarRifle,
-    /// `incompetence_cr30`, guns.js:4447.
+    /// `incompetence_cr30`.
     IncompetenceCr30,
-    /// `darkstar_1_owo_rl`, guns.js:5349.
+    /// `darkstar_1_owo_rl`.
     Darkstar1OwoRl,
-    /// `ditzy_focus_beam`, guns.js:6298.
+    /// `ditzy_focus_beam`.
     DitzyFocusBeam,
 }
 
 /// Shots a two-shot rifle is refilled to.
-///
-/// Original: literal in `$clО0Aр` of `gun_oicw`, game/scripts/guns.js:613–614
 const TWO_SHOTS: f64 = 2.0;
 
 /// Shots an alien laser rifle is refilled to.
-///
-/// Original: literal in `$clО0Aр` of `lazyrain_alien_laser_rifle`, game/scripts/guns.js:3501–3503
 const LASER_SHOTS: f64 = 60.0;
 
 /// Rockets `darkstar_1_owo_rl` is refilled to.
-///
-/// Original: literal in `$clО0Aр` of `darkstar_1_owo_rl`, game/scripts/guns.js:5357–5359
 const OWO_ROCKETS: f64 = 4.0;
 
 /// Shots `ditzy_focus_beam` is refilled to.
-///
-/// Original: literal in `$clО0Aр` of `ditzy_focus_beam`, game/scripts/guns.js:6306–6308
 const FOCUS_BEAM_SHOTS: f64 = 20.0;
 
 /// Run the `ThinkNow` script of the gun's class on the gun with the tick
@@ -130,8 +113,6 @@ pub fn think_now(
 }
 
 /// Refill two shots once the cooldown is over.
-///
-/// Original: `$clО0Aр` of `gun_oicw`, game/scripts/guns.js:608–615
 fn think_now_gun_oicw(gun: &mut Gun, speed: f64) {
     if gun.clip.fire_tim > 0.0 {
         gun.clip.fire_tim -= speed;
@@ -141,8 +122,6 @@ fn think_now_gun_oicw(gun: &mut Gun, speed: f64) {
 }
 
 /// Refill 60 shots with a recharge sound once the cooldown is over.
-///
-/// Original: `$clО0Aр` of `lazyrain_alien_laser_rifle`, game/scripts/guns.js:3493–3507
 fn think_now_lazyrain_alien_laser_rifle(
     state: &mut State,
     gun: &mut Gun,
@@ -165,8 +144,6 @@ fn think_now_lazyrain_alien_laser_rifle(
 }
 
 /// Refill 60 shots with a recharge sound once the cooldown is over.
-///
-/// Original: `$clО0Aр` of `lazyrain_alien_laser_rifle2`, game/scripts/guns.js:3593–3607
 fn think_now_lazyrain_alien_laser_rifle2(
     state: &mut State,
     gun: &mut Gun,
@@ -189,8 +166,6 @@ fn think_now_lazyrain_alien_laser_rifle2(
 }
 
 /// Refill two shots once the cooldown is over.
-///
-/// Original: `$clО0Aр` of `roxxar_rifle`, game/scripts/guns.js:4036–4043
 fn think_now_roxxar_rifle(gun: &mut Gun, speed: f64) {
     if gun.clip.fire_tim > 0.0 {
         gun.clip.fire_tim -= speed;
@@ -200,8 +175,6 @@ fn think_now_roxxar_rifle(gun: &mut Gun, speed: f64) {
 }
 
 /// Refill two shots once the cooldown is over.
-///
-/// Original: `$clО0Aр` of `incompetence_cr30`, game/scripts/guns.js:4447–4454
 fn think_now_incompetence_cr30(gun: &mut Gun, speed: f64) {
     if gun.clip.fire_tim > 0.0 {
         gun.clip.fire_tim -= speed;
@@ -211,8 +184,6 @@ fn think_now_incompetence_cr30(gun: &mut Gun, speed: f64) {
 }
 
 /// Refill four rockets with a reload sound once the cooldown is over.
-///
-/// Original: `$clО0Aр` of `darkstar_1_owo_rl`, game/scripts/guns.js:5349–5363
 fn think_now_darkstar_1_owo_rl(
     state: &mut State,
     gun: &mut Gun,
@@ -235,8 +206,6 @@ fn think_now_darkstar_1_owo_rl(
 }
 
 /// Refill 20 shots with a recharge sound once the cooldown is over.
-///
-/// Original: `$clО0Aр` of `ditzy_focus_beam`, game/scripts/guns.js:6298–6312
 fn think_now_ditzy_focus_beam(
     state: &mut State,
     gun: &mut Gun,

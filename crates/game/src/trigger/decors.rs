@@ -12,9 +12,9 @@ use alloc::string::String;
 
 /// `stage.currentFrameLabel` of a decoration's clip: the label it went to
 /// with `gotoAndStop`, where the clip has it; otherwise the clip never
-/// left frame 1 (flash.js:676), whose label is the first of
-/// [`DECOR_LABELS`]: `gotoAndStop` with a label the clip lacks keeps the
-/// frame (flash.js:995–1006), as for a custom image's `"null"`.
+/// left frame 1, whose label is the first of [`DECOR_LABELS`]:
+/// `gotoAndStop` with a label the clip lacks keeps the frame, as for a
+/// custom image's `"null"`.
 fn current_label(label: &str) -> &str {
     if has_frame_label(label) {
         return label;
@@ -40,16 +40,13 @@ fn differs_from_label(value: &TargetValue, label: &str) -> bool {
 /// Case 34: decoration A shows the frame labeled B, or, for a model
 /// `c<id>`, the custom image `id` on its bitmap.
 ///
-/// `$ОApеl`, which the case calls where the decoration has it
-/// (actions.js:1154–1155), is assigned nowhere in game/scripts: it is
-/// always `undefined`, and the call never runs. The bitmap's new
-/// `BitmapData`, its smoothing and the image's callback that fills it
-/// (1186–1201), and `SpriteSheets.$сOАMe`, which clears the cached
-/// occlusion radius of the clip, its parents and children
-/// (spritesheets.js:435–455), are display: [`TriggerEvent::DecorBitmap`]
-/// and [`TriggerEvent::DecorShapes`].
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1140–1214
+/// `on_decor_change`, which the case calls where the decoration has it,
+/// is assigned nowhere in the original: it is always `undefined`, and
+/// the call never runs. The bitmap's new `BitmapData`, its smoothing and
+/// the image's callback that fills it, and
+/// `SpriteSheets.forget_occlusion`, which clears the cached occlusion
+/// radius of the clip, its parents and children, are display:
+/// [`TriggerEvent::DecorBitmap`] and [`TriggerEvent::DecorShapes`].
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn set_decor_model(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, 1143)?.parse_integer();
@@ -106,10 +103,8 @@ pub(crate) fn set_decor_model(game: &mut Game, action: Action) -> Result<(), Sto
 }
 
 /// The custom image `id` on decoration `at`'s bitmap, unless it already
-/// shows it; an id that is not a number throws (actions.js:1178–1181),
-/// and so does an id no custom image has (`$сМсlc`, frame2.js:692–702).
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1172–1203
+/// shows it; an id that is not a number throws, and so does an id no
+/// custom image has.
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 fn set_bitmap_image(game: &mut Game, at: usize, index: f64, id: f64) -> Result<(), Stop> {
     let record = game.level.decors.get(at).ok_or(Stop::Thrown(1174))?;

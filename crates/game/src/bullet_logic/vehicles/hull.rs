@@ -17,56 +17,37 @@ use crate::projectile::{projectile, projectile_mut};
 use crate::script_value::{ScriptValue, write};
 
 /// Reach of the gun box's center atom box around the projectile's end.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29714–29717
 const BOX_REACH: f64 = 30.0;
 
 /// Share by which the box's outline grows away from its center for the
 /// crossing test.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29718–29718
 const BOX_OUTLINE_MORPH: f64 = -0.5;
 
 /// Push of each box atom per unit of the projectile's speed times its
 /// power.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29725–29738
 const BOX_PUSH: f64 = 0.03;
 
 /// Half width and half height of a drone's box.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29771–29772
 const DRONE_REACH: (f64, f64) = (20.0, 20.0);
 
 /// Half width and half height of a corvette's box.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29776–29777
 const CORVETTE_REACH: (f64, f64) = (75.0, 50.0);
 
 /// Push of a drone's atoms per unit of the projectile's speed times its
 /// power.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29788–29789
 const DRONE_PUSH: f64 = 0.05;
 
 /// Push of a corvette's atoms per unit of the projectile's speed times
 /// its power.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:29793–29794
 const CORVETTE_PUSH: f64 = 0.01;
 
 /// A draw above this plays the first capsule hit sound.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29834–29834
 const SOUND_CHOICE: f64 = 0.5;
 
 /// A living gun box: when the projectile's end lies near its center atom
 /// `b_c` (into `i2`) and its step crosses the box's widened outline, the
 /// crossing point (`retux`, `retuy`) is where the sparks fly. `None`
 /// where the original throws.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29710–29724
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29763–29764
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
@@ -116,8 +97,6 @@ pub(crate) fn hit_gun_box(
 /// `hit` and the box sounds. The corners are `undefined` only once a
 /// dead box disposed them, which its positive health rules out here;
 /// `None` there, and where the original throws.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29725–29762
 fn push_gun_box(
     state: &mut State,
     world: &mut World,
@@ -209,9 +188,6 @@ fn add_speed(
 /// `i2`), half sizes in the globals `u` and `v`, widened by the
 /// projectile's step, holds the projectile. `None` where the original
 /// throws.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29765–29782
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29845–29846
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
@@ -263,8 +239,6 @@ pub(crate) fn hit_flier(
 /// The flier's atoms `b_c` and `b_c1` to `b_c3` take the push (in `u`
 /// and `v`) and wake, it loses health, the projectile hides, sparks fly
 /// and it sounds: a drone also says it is hurt while alive.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29783–29844
 fn push_flier(
     state: &mut State,
     world: &mut World,

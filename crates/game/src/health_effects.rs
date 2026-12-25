@@ -1,9 +1,8 @@
-//! Health effects of a living character (frame2.js:36901–37070), the
-//! fourth block inside `if(mc.hea>0)` of `PlayerLogic`: damage over time
-//! effects take health and hurt, the health bar shows whether one runs, a
-//! dying character bleeds and writhes ([`crate::dying_pose`]) while a
-//! healthy ally regains its limbs' health, and every atom of the character
-//! wakes up.
+//! Health effects of a living character, the fourth block inside
+//! `if(mc.hea>0)` of `PlayerLogic`: damage over time effects take health
+//! and hurt, the health bar shows whether one runs, a dying character
+//! bleeds and writhes ([`crate::dying_pose`]) while a healthy ally regains
+//! its limbs' health, and every atom of the character wakes up.
 use crate::atom::{World, index_value, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::contact::{EffectKind, Events, Player, State, js_max};
@@ -13,30 +12,20 @@ use crate::script_value::ScriptValue;
 use crate::standing::verify_character_atoms;
 
 /// A draw above this makes a damage over time effect hurt in a tick.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36913–36913
 const HURT_CHANCE: f64 = 0.95;
 
 /// Frame of the health bar without and with a damage over time effect.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:36928–36930
 const GUI_FRAMES: (f64, f64) = (1.0, 2.0);
 
 /// Share of the health and the amount below it that a limb's health
 /// regains to, written `hea*0.9-30`.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37008–37022
 const LIMB_HEALTH: (f64, f64) = (0.9, 30.0);
 
 /// Weight of a bot's limb health against its regained value, written
 /// `(regained+limb*20)/21`.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37019–37022
 const BOT_LIMB_WEIGHT: (f64, f64) = (20.0, 21.0);
 
 /// Checkpoint number `verift_mp` receives after the wake-up.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37059–37066
 const CHECKPOINT_AWAKE: f64 = 3.0;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
@@ -49,12 +38,10 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 
 /// Effects, health bar, dying or limb health, and the wake-up of `mc`,
 /// player `player_index`, while it has health. `water_friction` is the
-/// local `$0с0Мlс` (frame2.js:36301); `effect_index` is the local `e` of
-/// the effects loop (`var` at 36904), which a later region reads
-/// (14842). `clock` is `getTimer()`, passed to `hurt`. `None` where
-/// the original throws or a draw is missing.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36901–37070
+/// local `water_friction`; `effect_index` is the local `e` of the
+/// effects loop (`var` at 36904), which a later region reads. `clock` is
+/// `getTimer()`, passed to `hurt`. `None` where the original throws or a
+/// draw is missing.
 pub fn update_health_effects(
     state: &mut State,
     world: &mut World,
@@ -85,9 +72,7 @@ pub fn update_health_effects(
 /// Each damage over time effect takes its power from the health per tick
 /// and hurts one tick in twenty; when it runs out or the character has
 /// no health left, it hurts and is removed. Returns whether one ran (the
-/// local `$lHIOНА`, Flash `dot_effects`).
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36903–36927
+/// local `dot_effects`, Flash `dot_effects`).
 fn apply_effects(
     state: &mut State,
     world: &mut World,
@@ -151,8 +136,6 @@ fn hurt_character(
 /// The limbs of a character on the local player's team, or of a player,
 /// regain health up to `hea*0.9-30` at once; an enemy bot's regain a
 /// twenty-first of the way while bots regenerate (`pro_bots`).
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37005–37026
 #[expect(clippy::float_cmp, reason = "The original compares the teams strictly")]
 fn regain_limbs(state: &State, world: &mut World) -> Option<()> {
     let local_team = world.mens.get(slot(state.mp_myid)?)?.team;
@@ -179,8 +162,6 @@ fn regain_limbs(state: &State, world: &mut World) -> Option<()> {
 }
 
 /// Wake the eight atoms of the character, then the network check.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37028–37068
 fn wake_character(state: &State, world: &mut World) -> Option<()> {
     let mover = character(state, world)?;
     let atoms = [

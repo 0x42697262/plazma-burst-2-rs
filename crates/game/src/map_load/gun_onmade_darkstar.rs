@@ -6,8 +6,6 @@ use crate::integration::Gun;
 use crate::map_load::gun::GunRecord;
 
 /// The `darkstar_1_assault_rifle` class: slot 2, projectile 1, firing sound `wea_mingun`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `darkstar_1_assault_rifle`, game/scripts/guns.js:2803–2865
 pub(crate) fn onmade_darkstar_1_assault_rifle(
     state: &State,
     gun: &mut Gun,
@@ -61,8 +59,6 @@ pub(crate) fn onmade_darkstar_1_assault_rifle(
 }
 
 /// The `darkstar_1_gauss_rifle` class: slot 4, projectile 37, firing sound `wea_rail_alt`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `darkstar_1_gauss_rifle`, game/scripts/guns.js:2865–2930
 #[expect(
     clippy::if_not_else,
     reason = "Keep the original's tests and branch order as written"
@@ -116,8 +112,6 @@ pub(crate) fn onmade_darkstar_1_gauss_rifle(state: &State, gun: &mut Gun, record
 }
 
 /// The `darkstar_1_minigun` class: slot 2, projectile 5, firing sound `wea_lmg`.
-///
-/// Original: `$ATрIeО` of `darkstar_1_minigun`, game/scripts/guns.js:2930–2963
 pub(crate) fn onmade_darkstar_1_minigun(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0 + 2.0;
@@ -145,8 +139,6 @@ pub(crate) fn onmade_darkstar_1_minigun(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `darkstar_1_phanx_rifle` class: slot 2, projectile 5, firing sound `wea_phanx`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `darkstar_1_phanx_rifle`, game/scripts/guns.js:2963–3023
 pub(crate) fn onmade_darkstar_1_phanx_rifle(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -193,8 +185,6 @@ pub(crate) fn onmade_darkstar_1_phanx_rifle(state: &State, gun: &mut Gun, record
 }
 
 /// The `darkstar_1_usniper` class: slot 4, projectile 4, firing sound `charged_explosion`; it adds a `riflestatus` lamp and a laser `ray`.
-///
-/// Original: `$ATрIeО` of `darkstar_1_usniper`, game/scripts/guns.js:3023–3074
 pub(crate) fn onmade_darkstar_1_usniper(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.clip.zpos = 3.0;
@@ -233,8 +223,6 @@ pub(crate) fn onmade_darkstar_1_usniper(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `darkstar_1_cs_ragequit` class: slot 4, projectile 5, firing sound `wea_sniper`; it adds a `riflestatus` lamp and a laser `ray`.
-///
-/// Original: `$ATрIeО` of `darkstar_1_cs_ragequit`, game/scripts/guns.js:4539–4586
 pub(crate) fn onmade_darkstar_1_cs_ragequit(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.clip.zpos = 3.0;
@@ -273,8 +261,6 @@ pub(crate) fn onmade_darkstar_1_cs_ragequit(gun: &mut Gun, record: &mut GunRecor
 }
 
 /// The `darkstar_1_owo_rl` class: slot 5, projectile 44, firing sound `wea_m202`.
-///
-/// Original: `$ATрIeО` of `darkstar_1_owo_rl`, game/scripts/guns.js:5281–5342
 pub(crate) fn onmade_darkstar_1_owo_rl(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 5.0;
     gun.clip.zpos = 3.0;
@@ -306,8 +292,6 @@ pub(crate) fn onmade_darkstar_1_owo_rl(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `darkstar_1_railgun` class: slot 4, projectile 48, firing sound `wea_rail_toxic2`.
-///
-/// Original: `$ATрIeО` of `darkstar_1_railgun`, game/scripts/guns.js:5729–5789
 pub(crate) fn onmade_darkstar_1_railgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.clip.zpos = 5.0;
@@ -337,8 +321,6 @@ pub(crate) fn onmade_darkstar_1_railgun(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `darkstar_1_railgun2` class: slot 4, projectile 48, firing sound `wea_rail_toxic2`.
-///
-/// Original: `$ATрIeО` of `darkstar_1_railgun2`, game/scripts/guns.js:5789–5849
 pub(crate) fn onmade_darkstar_1_railgun2(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.clip.zpos = 5.0;
@@ -368,8 +350,6 @@ pub(crate) fn onmade_darkstar_1_railgun2(gun: &mut Gun, record: &mut GunRecord) 
 }
 
 /// The `darkstar_1_alien_rail_sg` class: slot 3, projectile 4, firing sound `wea_alien_rail_sg`.
-///
-/// Original: `$ATрIeО` of `darkstar_1_alien_rail_sg`, game/scripts/guns.js:5849–5909
 pub(crate) fn onmade_darkstar_1_alien_rail_sg(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 3.0;
     gun.clip.zpos = 7.0;
@@ -399,8 +379,6 @@ pub(crate) fn onmade_darkstar_1_alien_rail_sg(gun: &mut Gun, record: &mut GunRec
 }
 
 /// The `darkstar_1_nade_c9` class: slot 5, projectile 49, firing sound `wea_rifle_nade`.
-///
-/// Original: `$ATрIeО` of `darkstar_1_nade_c9`, game/scripts/guns.js:5910–5972
 pub(crate) fn onmade_darkstar_1_nade_c9(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 5.0;
     gun.clip.zpos = 5.0;
@@ -432,8 +410,6 @@ pub(crate) fn onmade_darkstar_1_nade_c9(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `darkstar_1_nade_c9b` class: slot 5, projectile 55, firing sound `wea_rifle_nade`.
-///
-/// Original: `$ATрIeО` of `darkstar_1_nade_c9b`, game/scripts/guns.js:5992–6054
 pub(crate) fn onmade_darkstar_1_nade_c9b(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 5.0;
     gun.clip.zpos = 5.0;
@@ -465,8 +441,6 @@ pub(crate) fn onmade_darkstar_1_nade_c9b(gun: &mut Gun, record: &mut GunRecord) 
 }
 
 /// The `darkstar_1_rl` class: slot 5, projectile 50, firing sound `wea_darkstar_rl3`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `darkstar_1_rl`, game/scripts/guns.js:6073–6132
 pub(crate) fn onmade_darkstar_1_rl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 5.0;
     gun.clip.zpos = 3.0;
@@ -514,8 +488,6 @@ pub(crate) fn onmade_darkstar_1_rl(state: &State, gun: &mut Gun, record: &mut Gu
 }
 
 /// The `darkstar_1_bison` class: slot 2, projectile 5, firing sound `wea_bison`.
-///
-/// Original: `$ATрIeО` of `darkstar_1_bison`, game/scripts/guns.js:6132–6165
 pub(crate) fn onmade_darkstar_1_bison(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -543,8 +515,6 @@ pub(crate) fn onmade_darkstar_1_bison(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `darkstar_1_auto_sg` class: slot 3, projectile 5, firing sound `wea_auto_sg2`.
-///
-/// Original: `$ATрIeО` of `darkstar_1_auto_sg`, game/scripts/guns.js:6165–6225
 pub(crate) fn onmade_darkstar_1_auto_sg(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 3.0;
     gun.clip.zpos = 6.0;

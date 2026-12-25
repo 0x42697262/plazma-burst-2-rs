@@ -1,9 +1,8 @@
-//! Hand-built checks of `handle_respawn_and_level_end`
-//! (frame2.js:42163–43096): the death screen of a living player, of a
-//! dead player in single player and in a multiplayer match, the level
-//! end, the multiplayer respawn search, the respawn itself and the guns
-//! of `dm_slots_on_spawn` (14886–15016). Each expected value is the
-//! original's arithmetic written out.
+//! Hand-built checks of `handle_respawn_and_level_end`: the death
+//! screen of a living player, of a dead player in single player and in
+//! a multiplayer match, the level end, the multiplayer respawn search,
+//! the respawn itself and the guns of `dm_slots_on_spawn`. Each
+//! expected value is the original's arithmetic written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,
@@ -168,8 +167,8 @@ fn a_dark_restart_goes_to_the_loading_screen() {
 
 /// An exit in single player stops the talker, clears the time spent and
 /// leaves for the campaign, whose screen then hides its score panel, as
-/// the time spent is under 3 ticks (screens/Campaign.js:567–568), and
-/// saves the game (1074); the page call is never made.
+/// the time spent is under 3 ticks, and saves the game; the page call
+/// is never made.
 #[test]
 fn a_dark_exit_goes_to_the_campaign() {
     let (mut state, mut world, mut level) = shown(1.0);

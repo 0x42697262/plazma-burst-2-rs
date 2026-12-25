@@ -7,19 +7,13 @@ use crate::region::Region;
 use crate::trigger::target::{Side, TargetValue, parse_integer, read};
 use crate::trigger::{Action, Game, Stop, may_set_health};
 
-/// `lastshot` of a character a region hurts: the body, `$АAНHe`.
-///
-/// Original: `$АAНHe`, game/scripts/frame2.js:4800–4800
+/// `lastshot` of a character a region hurts: the body, `body`.
 const BODY: f64 = 3.0;
 
-/// `lastshotbygun` of a character a region hurts, `$oеAIН`.
-///
-/// Original: `$oеAIН`, game/scripts/frame2.js:4793–4793
+/// `lastshotbygun` of a character a region hurts, `no_gun`.
 const NO_GUN: f64 = -16.0;
 
 /// `hunt` of a character that hunts nobody.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:958–958
 const NOBODY: f64 = -1.0;
 
 /// `mens[v]`, copied.
@@ -91,8 +85,6 @@ pub(crate) fn standing_point(game: &Game, character: &Player) -> (f64, f64, bool
 
 /// Case 3: vehicle A's health becomes B percent of its share of its
 /// maximum, `hea/hmax*100*B`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:177–182
 pub(crate) fn scale_vehicle_health(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 178)?;
     let second = parse_integer(game.level, action, Side::Second, 179)?;
@@ -106,8 +98,6 @@ pub(crate) fn scale_vehicle_health(game: &mut Game, action: Action) -> Result<()
 
 /// Case 4: character A's health becomes B percent of its maximum, unless
 /// it is dead or the match forces the health.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:183–192
 pub(crate) fn set_health_percent(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 184)?;
     let second = parse_integer(game.level, action, Side::Second, 185)?;
@@ -125,9 +115,7 @@ pub(crate) fn set_health_percent(game: &mut Game, action: Action) -> Result<(), 
 /// last hit the body; only the local player, or characters that are not
 /// players, in a match. A character down on the floor is tested by its
 /// toe and keeps its `lastshotbygun`. The loop index is the global
-/// `$Осрcр`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:199–243
+/// `action_loop_index`.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub(crate) fn damage_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 200)?;
@@ -163,8 +151,6 @@ pub(crate) fn damage_in_region(game: &mut Game, action: Action) -> Result<(), St
 }
 
 /// Case 23: character A's health becomes B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:691–696
 pub(crate) fn set_health(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 692)?;
     let second = parse_integer(game.level, action, Side::Second, 693)?;
@@ -176,9 +162,7 @@ pub(crate) fn set_health(game: &mut Game, action: Action) -> Result<(), Stop> {
 
 /// Case 29: every character of another team than character A that
 /// stands in region B and hunts nobody hunts A. The loop index is the
-/// global `$Осрcр`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:942–974
+/// global `action_loop_index`.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub(crate) fn hunt_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 943)?;
@@ -211,8 +195,6 @@ pub(crate) fn hunt_in_region(game: &mut Game, action: Action) -> Result<(), Stop
 }
 
 /// Case 32: character A's bot action becomes B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1109–1119
 pub(crate) fn set_bot_action(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 1110)?;
     let second = parse_integer(game.level, action, Side::Second, 1111)?;
@@ -225,8 +207,6 @@ pub(crate) fn set_bot_action(game: &mut Game, action: Action) -> Result<(), Stop
 /// Case 33: character A joins team B: its character properties again,
 /// spawned at once, and every character's team color. The loop index
 /// `i4` is a local of the case.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1120–1139
 pub(crate) fn set_team(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 1122)?;
     let second = parse_integer(game.level, action, Side::Second, 1123)?;
@@ -277,15 +257,13 @@ fn respawn_on_team(game: &mut Game, at: usize, lines: (u32, u32)) -> Result<(), 
         .ok_or(Stop::Untranslated(lines.1))
 }
 
-/// Case 507: the character variable A names, floored (`$НpНoс`), joins
-/// team `Math.floor(B)`: its character properties again, spawned at once,
-/// and the team color of every character in play, as case 33 but on any
-/// character and with the global loop index `i4` (`$AMTT1`). A and B are
-/// the runner's locals, which it writes back floored for the case's later
+/// Case 507: the character variable A names, floored, joins team
+/// `Math.floor(B)`: its character properties again, spawned at once, and
+/// the team color of every character in play, as case 33 but on any
+/// character and with the global loop index `i4`. A and B are the
+/// runner's locals, which it writes back floored for the case's later
 /// reads (here `index` and `team`); a character that does not exist
 /// throws where its team is written.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:5542–5557
 pub(crate) fn set_team_by_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -319,8 +297,6 @@ pub(crate) fn set_team_by_variable(
 /// `Number` (the runner's `parseFloat`) of variable B. A and B are the
 /// values the runner read before the `switch`, A not converted, so a text
 /// that is not an index names no character and throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:5004–5006
 pub(crate) fn set_sword_life(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -336,12 +312,10 @@ pub(crate) fn set_sword_life(
     Ok(())
 }
 
-/// Case 521: the character variable A names, floored (`$НpНoс`), takes
-/// the mobility `Number` (`parseFloat`) of variable B. A and B are the
+/// Case 521: the character variable A names, floored, takes the
+/// mobility `Number` (`parseFloat`) of variable B. A and B are the
 /// runner's locals, which it writes back converted for the case's later
 /// read; a character that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:5917–5921
 pub(crate) fn set_mobility_by_variables(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -363,8 +337,6 @@ pub(crate) fn set_mobility_by_variables(
 /// Case 97: character A hunts character B, its `hunt` taking B's `idd`,
 /// where B is an index from 0 up to `playerstotal`; both are converted
 /// and written back. A character A that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2250–2257
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn set_hunt(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 2251)?;
@@ -386,8 +358,6 @@ pub(crate) fn set_hunt(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// Case 375: character A's `stability` becomes `Number` (`parseFloat`)
 /// of variable B. A and B are the values the runner read before the
 /// `switch`, A not converted; a character that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4556–4558
 pub(crate) fn set_stability_by_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -403,13 +373,10 @@ pub(crate) fn set_stability_by_variable(
     Ok(())
 }
 
-/// Case 541: the character variable A names, floored (`$НpНoс`), takes
-/// the jump scale `jump_scale` `Number` (`parseFloat`) of variable B,
-/// through the runner's `var` local `mc`. A and B are the runner's
-/// locals, written back converted; a character that does not exist
-/// throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:6094–6099
+/// Case 541: the character variable A names, floored, takes the jump
+/// scale `jump_scale` `Number` (`parseFloat`) of variable B, through
+/// the runner's `var` local `mc`. A and B are the runner's locals,
+/// written back converted; a character that does not exist throws.
 pub(crate) fn set_jump_scale_by_variables(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -429,12 +396,10 @@ pub(crate) fn set_jump_scale_by_variables(
 }
 
 /// Case 145: variable A takes how many characters in play and alive have
-/// their toe atom strictly inside region B, the global `$Осрcр` the loop
-/// index and the runner's `var` local `c` the count. B is converted and
-/// written back; a region that does not exist throws at the first
-/// character in play and alive.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2543–2560
+/// their toe atom strictly inside region B, the global
+/// `action_loop_index` the loop index and the runner's `var` local `c`
+/// the count. B is converted and written back; a region that does not
+/// exist throws at the first character in play and alive.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn count_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
     let second = parse_integer(game.level, action, Side::Second, 2544)?;
@@ -468,8 +433,6 @@ pub(crate) fn count_in_region(game: &mut Game, action: Action) -> Result<(), Sto
 /// Case 484: variable A takes the gun in hand `curwea` of character
 /// `Math.floor(A)`, A naming both. A is the value the runner read before
 /// the `switch`; a character that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:5306–5308
 pub(crate) fn store_gun_in_hand(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -492,8 +455,6 @@ pub(crate) fn store_gun_in_hand(
 
 /// The direction a positive, negative or zero target gives case 91's
 /// `act_movex` and case 92's `act_movey`: `B>0?1:B<0?-1:0`.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:2173–2175
 const DIRECTIONS: (f64, f64, f64) = (1.0, -1.0, 0.0);
 
 /// `B>0?1:B<0?-1:0` of a target, compared as a number.
@@ -512,8 +473,6 @@ fn direction(value: &TargetValue) -> f64 {
 /// Cases 91 and 92: character A walks right (B above 0), left (below
 /// 0) or not (`act_movex`), or up and down (`act_movey`), as its input
 /// would ask; a character that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2160–2193
 pub(crate) fn set_walk(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let lines = if case == HORIZONTAL_WALK {
         (2161, 2162, 2172)
@@ -533,20 +492,14 @@ pub(crate) fn set_walk(game: &mut Game, action: Action, case: u32) -> Result<(),
 }
 
 /// The case that sets `act_movex`; 92 sets `act_movey`.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2160–2160
 const HORIZONTAL_WALK: u32 = 91;
 
 /// The target that makes case 93's character fire, `B===1`.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2203–2203
 const FIRING: f64 = 1.0;
 
 /// Case 93: character A holds its fire button (`act_fire`) where B is
 /// strictly the number 1, as its input would; a character that does not
 /// exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2194–2204
 pub(crate) fn set_fire(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 2195)?;
     let second = parse_integer(game.level, action, Side::Second, 2196)?;
@@ -561,8 +514,6 @@ pub(crate) fn set_fire(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// character that does not exist throws. The loop index is the global
 /// `i4`; the stores into the atom arrays are keyed stores of their own
 /// ([`crate::double_elements::ElementStoreSites`]).
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1656–1689
 #[expect(clippy::float_cmp, reason = "The original compares loosely")]
 pub(crate) fn scale_speed(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 1658)?;
@@ -605,10 +556,8 @@ fn scale_atom_speed(game: &mut Game, factor: f64, sites: (u32, u32)) -> Result<(
 /// times as fast, as case 61 does to one: the speeds of the atoms it owns
 /// (`aof==idd`), then its `tox` and `toy`. Both targets are converted and
 /// written back; the factor is the `let` local `u`. The loop index is the
-/// global `$Осрcр`, the character goes to the global `mcc`; a region
-/// that does not exist throws at the first character in play.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1915–1972
+/// global `action_loop_index`, the character goes to the global `mcc`; a
+/// region that does not exist throws at the first character in play.
 #[expect(clippy::float_cmp, reason = "The original compares loosely")]
 pub(crate) fn scale_speed_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 1917)?;
@@ -649,8 +598,6 @@ pub(crate) fn scale_speed_in_region(game: &mut Game, action: Action) -> Result<(
 /// Case 94: character A aims at a random point of region B, `tarx` and
 /// `tary` each from one draw. A region that does not exist throws before
 /// the draw, a character after it.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2205–2212
 pub(crate) fn aim_into_region(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 2206)?;
     let second = parse_integer(game.level, action, Side::Second, 2207)?;
@@ -667,8 +614,6 @@ pub(crate) fn aim_into_region(game: &mut Game, action: Action) -> Result<(), Sto
 
 /// Case 48: character A's health and maximum health are scaled by B
 /// percent, unless it is dead or the match forces the health.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1388–1400
 pub(crate) fn scale_health(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 1389)?;
     let second = parse_integer(game.level, action, Side::Second, 1390)?;
@@ -684,25 +629,17 @@ pub(crate) fn scale_health(game: &mut Game, action: Action) -> Result<(), Stop> 
 }
 
 /// `death_cam` when no character is followed.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:538–538
 const NO_DEATH_CAM: f64 = -1.0;
 
 /// The height of a fallen character's toe above where it lands.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:530–530
 const TOE_HEIGHT: f64 = 40.0;
 
 /// The share of its speed and stability a teleported character keeps in
 /// single player.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:559–568
 const KEPT: f64 = 0.9;
 
 /// The share of 1 a teleported character's speed and stability take in
 /// single player.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:566–568
 const EASED: f64 = 0.1;
 
 /// Case 14: character A, alive, moves to the middle of region B (in
@@ -710,8 +647,6 @@ const EASED: f64 = 0.1;
 /// atom it owns, by the globals `u` and `v`; the local player's camera
 /// follows. In single player its speed and stability ease toward 1. The
 /// global `mcc` holds it and `i4` is the atom loop's index.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:499–572
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn teleport(game: &mut Game, action: Action) -> Result<(), Stop> {
@@ -768,8 +703,6 @@ pub(crate) fn teleport(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// Each atom whose owner is `owner` moves by `u` and `v`, its last
 /// position too; in single player its speed keeps 0.9. The loop index is
 /// the global `i4`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:548–562
 #[expect(
     clippy::float_cmp,
     reason = "The original compares loosely, as numbers"
@@ -808,15 +741,14 @@ fn move_owned_atoms(game: &mut Game, owner: f64, is_single_player: bool) -> Resu
     Ok(())
 }
 
-/// The health at or above which a healed character stops dying, `$еHApT`
-/// (30 where it is declared; no script writes it again).
-///
-/// Original: `$еHApT`, game/scripts/frame2.js:4044–4044
+/// The health at or above which a healed character stops dying,
+/// `dying_recovery_health` (30 where it is declared; no script writes it
+/// again).
 const DYING_RECOVERY_HEALTH: f64 = 30.0;
 
 /// `mc.hea=Math.min(mc.hea+amount,mc.hmax)`, then a gain above 0 that
 /// brings it to [`DYING_RECOVERY_HEALTH`] or more ends its dying (cases
-/// 254 and 255, actions.js:3415–3419 and 3431–3435).
+/// 254 and 255).
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn heal_living(target: &mut Player, amount: f64) {
     target.hea = crate::contact::js_min(target.hea + amount, target.hmax);
@@ -837,8 +769,6 @@ fn is_healable(target: &Player) -> bool {
 /// `trigger_player_initiator`, gains `parseFloat(A)` health as case 255
 /// does; one that cannot be healed skips the rest of the trigger. A
 /// starter that does not exist throws where `io` is read.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3409–3424
 pub(crate) fn heal_starter(
     game: &mut Game,
     runner: &mut crate::trigger::Runner,
@@ -864,8 +794,6 @@ pub(crate) fn heal_starter(
 /// it to 30 or more ends its dying (`dying`). A is converted and not
 /// written back. A character that does not exist throws where `io` is
 /// read.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3425–3440
 pub(crate) fn heal(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first =
         crate::trigger::target::read(game.level, action, Side::First, 3427)?.parse_integer();
@@ -883,17 +811,15 @@ pub(crate) fn heal(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
-/// Case 312: character `$eАеА0(A)`'s weapon in hand `curwea` becomes
-/// `$eАеА0(B)`, as it is: no gun is taken or let go. Then its psi blade is
-/// redrawn ([`crate::weapon::redraw_psi`]). Neither target is written
-/// back; A is converted at each read. A character that does not exist
-/// throws at the write.
+/// Case 312: character `parse_integer(A)`'s weapon in hand `curwea`
+/// becomes `parse_integer(B)`, as it is: no gun is taken or let go. Then
+/// its psi blade is redrawn ([`crate::weapon::redraw_psi`]). Neither
+/// target is written back; A is converted at each read. A character that
+/// does not exist throws at the write.
 ///
 /// # Quirk
-/// A second `case 312` (actions.js:5330–5345) follows in the same
-/// `switch`; the first label matches, so it never runs.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4035–4041
+/// A second `case 312` follows in the same `switch`; the first
+/// label matches, so it never runs.
 pub(crate) fn set_weapon_in_hand(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, 4037)?.parse_integer();
     let weapon = read(game.level, action, Side::Second, 4037)?

@@ -5,8 +5,6 @@ use crate::contact::State;
 use crate::physics::math_abs;
 
 /// Smallest horizontal extent for which the segment's slope is used.
-///
-/// Original: literal in `$OM1МеА`, game/scripts/frame2.js:19206–19206
 const VERTICAL_EPSILON: f64 = 0.000_000_1;
 
 /// `true` when the segment from (`from_horizontal`, `from_vertical`) to
@@ -14,9 +12,6 @@ const VERTICAL_EPSILON: f64 = 0.000_000_1;
 /// tested. The loop variable `tracer_i4`, the box bounds, the clipped
 /// segment and the globals `dx`, `a`, `b` and `tmp2` keep the values the
 /// original leaves in them. `None` where a box index reads `undefined`.
-///
-/// Original: `$OM1МеА`, game/scripts/frame2.js:19154–19241
-/// Flash: `TraceLine_no_doors`, `flash/pb2_re34_fla/MainTimeline.as:17606`
 #[must_use]
 pub fn trace_line_no_doors(
     state: &mut State,

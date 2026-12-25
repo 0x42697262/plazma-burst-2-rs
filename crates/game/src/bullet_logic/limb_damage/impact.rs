@@ -14,63 +14,41 @@ use pb2_js_number::js_sqrt;
 
 /// The blood flow's speed is the projectile's times the root of its
 /// power over this.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32672, 32680, 32702, 32708
 const FLOW_SPEED_DIVISOR: f64 = 2.0;
 
 /// Effect kind of the blood flow.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32672, 32680, 32702, 32708
 const FLOW_KIND: f64 = 0.0;
 
 /// Drops of the blood flow per unit of power: head, and other parts.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32672, 32680, 32702, 32708
 const FLOW_DROPS: (f64, f64) = (5.0, 2.0);
 
 /// Most drops of a living character's blood flow.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32672, 32680
 const MOST_FLOW_DROPS: f64 = 7.0;
 
 /// Push per unit of speed and root of power.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32688–32689, 32728–32734
 const PUSH: f64 = 0.05;
 
 /// Extra factor of the character's push.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32688–32689
 const CHARACTER_PUSH: f64 = 0.66;
 
 /// Damage of the local player's hurt per unit of damage.
-///
-/// Original: literal in `$eМcМlТ`, game/scripts/frame2.js:32717–32717
 const HURT_FACTOR: f64 = 10.0;
 
 /// Square of the distance within which atoms of the character move with
 /// the one hit.
-///
-/// Original: literal in `$eМcМlТ`, game/scripts/frame2.js:32726–32726
 const PUSH_RANGE_SQUARED: f64 = 900.0;
 
 /// The hit marker's opacity per unit of power over the most health, at
 /// least the second.
-///
-/// Original: literals in `$eМcМlТ`, game/scripts/frame2.js:32754–32754
 const MARKER_ALPHA: (f64, f64) = (50.0, 0.3);
 
 /// The hit marker's extra opacity when the victim died.
-///
-/// Original: literal in `$eМcМlТ`, game/scripts/frame2.js:32758–32758
 const KILL_MARKER_ALPHA: f64 = 0.5;
 
 /// Blood flow, push of the character and its atoms, the local player's
 /// hurt and hit marker, and the atom woken. `damage` is `v`,
-/// `damage_scale` `$HMHОТl`. `None` where the original throws, a draw is
-/// missing, or a callee returns `None`.
-///
-/// Original: block in `$eМcМlТ`, game/scripts/frame2.js:32647–32774
+/// `damage_scale`. `None` where the original throws, a
+/// draw is missing, or a callee returns `None`.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -173,7 +151,7 @@ pub(crate) fn bleed_and_push(
 
 /// The loop over every atom (the global `i4`) that moves the atoms of
 /// the character near the one hit, where the move is free, and wakes
-/// them: frame2.js:32723–32744 of [`bleed_and_push`]'s block.
+/// them: `bleed_and_push` of [`bleed_and_push`]'s block.
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
 fn push_atoms(state: &mut State, world: &mut World, hit: &LimbHit) -> Option<()> {
     let character = slot(hit.character)?;
@@ -246,8 +224,8 @@ fn push_atoms(state: &mut State, world: &mut World, hit: &LimbHit) -> Option<()>
 }
 
 /// The local player's hit on a living other: the hit marker, the damage
-/// report, and the frag report of a bot that died: frame2.js:32752–32764
-/// of [`bleed_and_push`]'s block.
+/// report, and the frag report of a bot that died: `bleed_and_push` of
+/// [`bleed_and_push`]'s block.
 #[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
 fn report_hit(
     state: &mut State,

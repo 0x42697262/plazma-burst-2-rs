@@ -1,7 +1,6 @@
-//! A limb hit applies (frame2.js:30408–30579): the part moves off broken
-//! limbs, who applies the damage is settled for multiplayer, the hit is
-//! announced, the limb takes the damage and the projectile stops or
-//! loses power.
+//! A limb hit applies: the part moves off broken limbs, who applies the
+//! damage is settled for multiplayer, the hit is announced, the limb
+//! takes the damage and the projectile stops or loses power.
 use crate::atom::{World, index_value, slot};
 use crate::bullet_logic::characters::sync::{allow_extra_bullet_class_sync, r2};
 use crate::bullet_logic::characters::{ARMS, BODY, HEAD, LEGS, set_part, subject, subject_index};
@@ -15,51 +14,33 @@ use crate::wave_damage::global_atom_id_toplayer_local_atom_id;
 
 /// Lowest `match_details.netcode` that sends `RELIABLE_HIT_PLAYER`
 /// instead of the text event.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30473–30473
 const SYNCED_NETCODE: f64 = 3.0;
 
 /// Factor of the power and knockback `RELIABLE_HIT_PLAYER` sends.
-///
-/// Original: `$ММ.$Мссe1o`, game/scripts/libs/flash.js:191–191
 const NETWORK_POWER_SCALE: f64 = 100.0;
 
 /// Factor of the speeds `RELIABLE_HIT_PLAYER` sends.
-///
-/// Original: `$ММ.$MеМMА`, game/scripts/libs/flash.js:178–178
 const NETWORK_SPEED_SCALE: f64 = 5.0;
 
 /// Position of the health taken in the values of
 /// [`BulletEvent::SendHitPlayer`]: 13 in the original's array, which
 /// starts with the message name.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30527–30527
 const DAMAGE_ENTRY: usize = 12;
 
 /// Factor of the health taken in `RELIABLE_HIT_PLAYER`.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30527–30527
 const DAMAGE_SCALE: f64 = 100.0;
 
 /// Health a living character the shooter's client hit keeps at least
 /// when the server does not allow client side kills.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30538–30538
 const MIN_KEPT_HEALTH: f64 = 10.0;
 
 /// Share of its power a bullet keeps through a living character.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30565–30565
 const POWER_KEPT_THROUGH_LIVING: f64 = 0.3;
 
 /// Share of its power a bullet keeps through a dead character.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30568–30568
 const POWER_KEPT_THROUGH_DEAD: f64 = 0.6;
 
 /// A bullet below this power stops.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30573–30573
 const MIN_POWER: f64 = 0.4;
 
 /// Projectile and character of `pair` (`i`, `i2`): the hit at `position`
@@ -182,10 +163,10 @@ pub(crate) fn apply_hit(
     Some(())
 }
 
-/// The part moves off broken limbs (frame2.js:30410–30434): broken arms
-/// to the body, a broken body to the head or, with broken arms too, the
-/// arms; broken legs to the body; a broken head to the body or, with a
-/// broken body, the arms. Each move writes `str`.
+/// The part moves off broken limbs: broken arms to the body, a broken
+/// body to the head or, with broken arms too, the arms; broken legs to
+/// the body; a broken head to the body or, with a broken body, the
+/// arms. Each move writes `str`.
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
@@ -223,9 +204,9 @@ fn move_off_broken_limbs(state: &mut State, world: &World, found: f64) -> Option
     Some(part)
 }
 
-/// Who applies the hit (frame2.js:30436–30465): `$HA1cоT` (the damage
-/// applies on this client), `$сcoТеM` (the local player was hit) and
-/// `$Нс1lOI` (the character was alive), in that order.
+/// Who applies the hit: `applies_hit` (the damage applies on this
+/// client), `local_player_hit` (the local player was hit) and
+/// `target_was_alive` (the character was alive), in that order.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 #[expect(
     clippy::collapsible_if,
@@ -269,10 +250,9 @@ fn settle_applier(
 }
 
 /// The projectile after the hit, unless another client synchronizes it
-/// (the empty branch at frame2.js:30551–30553; this is 30555–30576): a
-/// rocket, launched grenade or plasma stops; anything else keeps part of
-/// its power, passes through the character from now on, and stops below
-/// 0.4.
+/// (the empty branch; this is): a rocket, launched grenade or plasma
+/// stops; anything else keeps part of its power, passes through the
+/// character from now on, and stops below 0.4.
 fn pass_through(state: &State, world: &mut World, index: f64, character: f64) -> Option<()> {
     let cclass = projectile(world, index)?.cclass;
     if cclass == kinds::ROCKET || cclass == kinds::LAUNCHED_GRENADE || cclass == kinds::PLASMA {

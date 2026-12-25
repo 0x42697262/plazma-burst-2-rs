@@ -1,8 +1,8 @@
-//! The death block of `player_logic` (frame2.js:35007–35411) and the
-//! held grenade of `$1МHНTM` with `create_point`, `nextpul` and the
-//! projectile slot disposal it calls, on worlds built by hand. No player
-//! snapshot has a death, a projectile spawn or a new atom, so these tests
-//! pin the order of writes and random draws.
+//! The death block of `player_logic` and the held grenade of
+//! `spawn_held_grenade` with `create_point`, `nextpul` and the projectile
+//! slot disposal it calls, on worlds built by hand. No player snapshot
+//! has a death, a projectile spawn or a new atom, so these tests pin the
+//! order of writes and random draws.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::unwrap_used,
@@ -130,8 +130,8 @@ fn run(state: &mut State, world: &mut World, date_now: f64) -> (Option<()>, Vec<
     (result, without_appearance(events.0))
 }
 
-/// The events of the blocks before the appearance (frame2.js:37485–37835),
-/// whose redraw, health bar and skin events `player_appearance.rs` pins.
+/// The events of the blocks before the appearance, whose redraw, health
+/// bar and skin events `player_appearance.rs` pins.
 fn without_appearance(events: Vec<Event>) -> Vec<Event> {
     events
         .into_iter()
@@ -260,10 +260,9 @@ fn casual_rules_without_a_teammate_fail_the_team() {
     assert_eq!(state.game_vertical, PI.cos() * 200.0);
 }
 
-/// The kill counts badges 0, 19, 1, 18, 4 and 5 through `inc_badge`
-/// (frame2.js:1262–1283): badge 4 ("when you are dying", one count) is
-/// reached at the clock's time and said in the chat; each count saves the
-/// game.
+/// The kill counts badges 0, 19, 1, 18, 4 and 5 through `inc_badge`:
+/// badge 4 ("when you are dying", one count) is reached at the clock's
+/// time and said in the chat; each count saves the game.
 #[test]
 fn a_sword_kill_of_an_enemy_awards_its_badges() {
     let mut players = vec![character(0, 1.0, true), character(1, 2.0, false)];

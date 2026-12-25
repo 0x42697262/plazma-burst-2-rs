@@ -1,6 +1,6 @@
 //! Actions that change how a decoration looks: its text and text color,
 //! its tint, scale and opacity, and its place, on a region or on a gun.
-//! Each reads the decoration into a `let` of the case, `$Т0TpA`, which
+//! Each reads the decoration into a `let` of the case, `mcc`, which
 //! shadows the global `mcc` and leaves it alone; a decoration that does
 //! not exist throws where its first property is written.
 use crate::contact::Event;
@@ -13,34 +13,24 @@ use crate::trigger::{Action, Game, Stop};
 use alloc::string::String;
 
 /// The length of a color text `#rrggbb` that case 232 reads.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3226–3226
 const COLOR_LENGTH: usize = 7;
 
 /// The masks and shifts of a color's red, green and blue bytes.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:3229–3231
 const CHANNELS: [(i32, u32); 3] = [(0x00FF_0000, 16), (0x0000_FF00, 8), (0x0000_00FF, 0)];
 
 /// A channel's byte over this is its multiplier; case 232 doubles it, so
 /// a byte of half of it leaves the channel as it is.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3233–3233
 const CHANNEL_FULL: f64 = 255.0;
 
 /// How much case 232 brightens: the multiplier is the byte over
 /// [`CHANNEL_FULL`] times this, and the text's color byte the byte times
 /// this.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3233–3256
 const BRIGHTEN: f64 = 2.0;
 
-/// The prefix of a text color, `$TlAp`.
-///
-/// Original: `$TlAp`, game/scripts/actions.js:3256–3256
+/// The prefix of a text color, `color_prefix`.
 const COLOR_PREFIX: &str = "#";
 
-/// `$НpНoс(v)`: `Math.floor(v)`, the number a decoration's index is read
+/// `to_int(v)`: `Math.floor(v)`, the number a decoration's index is read
 /// as by cases 298, 299 and 345.
 fn floored(value: &TargetValue) -> f64 {
     pb2_js_number::js_floor(value.to_number())
@@ -80,10 +70,8 @@ fn variable(game: &Game, name: &TargetValue, line: u32) -> Result<VariableValue,
 }
 
 /// Case 231: decoration A shows text B with the level's variables
-/// written in and its entities turned back, `$оeoce`. A is converted and
-/// not written back; a decoration with no text field throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3213–3219
+/// written in and its entities turned back, `unescape`. A is converted
+/// and not written back; a decoration with no text field throws.
 pub(crate) fn set_text(game: &mut Game, action: Action) -> Result<(), Stop> {
     let index = read(game.level, action, Side::First, 3215)?
         .parse_integer()
@@ -100,10 +88,8 @@ pub(crate) fn set_text(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
-/// `$eеоA1(n)`: the channel as two lowercase hexadecimal digits, between
-/// 0 and 255.
-///
-/// Original: `$eеоA1`, game/scripts/actions.js:3247–3254
+/// `hex_byte(n)`: the channel as two lowercase hexadecimal digits,
+/// between 0 and 255.
 fn hex_byte(value: f64) -> String {
     let clamped = crate::contact::js_min(CHANNEL_FULL, crate::contact::js_max(0.0, value));
     let digits = alloc::format!("{:x}", pb2_js_number::to_int32(clamped));
@@ -118,12 +104,10 @@ fn hex_byte(value: f64) -> String {
 /// Case 232: decoration A and its children are tinted with color B, a
 /// text `#rrggbb`: each channel multiplied by twice its byte over 255; a
 /// text field takes the color of the doubled bytes. Any other B does
-/// nothing; `undefined` throws when its length is read. `$OcНAM`,
-/// `$HОТOo`, `r`, `g` and `b` are `var` locals of the runner. The tint,
-/// `transform.colorTransform` and `_use_color_transform` of the clip and
-/// of each child, is display: [`TriggerEvent::DecorTint`].
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3221–3260
+/// nothing; `undefined` throws when its length is read. `color_text`,
+/// `color_number`, `r`, `g` and `b` are `var` locals of the runner. The
+/// tint, `transform.colorTransform` and `_use_color_transform` of the
+/// clip and of each child, is display: [`TriggerEvent::DecorTint`].
 pub(crate) fn set_color(game: &mut Game, action: Action) -> Result<(), Stop> {
     let index = read(game.level, action, Side::First, 3223)?
         .parse_integer()
@@ -174,13 +158,13 @@ fn scale(game: &mut Game, index: f64, value: VariableValue, line: u32) -> Result
     run_on_move(game, index, line + 2)
 }
 
-/// `mc.scaleX=width`, then its `on_move` (case 267, actions.js:3545–3548).
+/// `mc.scaleX=width`, then its `on_move` (case 267).
 pub(crate) fn stretch(game: &mut Game, index: f64, width: f64) -> Result<(), Stop> {
     decor_mut(game, index, 3545)?.scale_x = VariableValue::Number(width);
     run_on_move(game, index, 3547)
 }
 
-/// `mc.scaleY=height`, then its `on_move` (case 268, actions.js:3555–3558).
+/// `mc.scaleY=height`, then its `on_move` (case 268).
 pub(crate) fn heighten(game: &mut Game, index: f64, height: f64) -> Result<(), Stop> {
     decor_mut(game, index, 3555)?.scale_y = VariableValue::Number(height);
     run_on_move(game, index, 3557)
@@ -188,8 +172,6 @@ pub(crate) fn heighten(game: &mut Game, index: f64, height: f64) -> Result<(), S
 
 /// Case 233: decoration A is scaled by `parseFloat(B)` both ways. A is
 /// converted and not written back.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3262–3271
 pub(crate) fn set_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
     let index = read(game.level, action, Side::First, 3264)?
         .parse_integer()
@@ -200,12 +182,9 @@ pub(crate) fn set_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
 }
 
 /// Case 234: decoration A is scaled both ways by variable B as it is:
-/// `undefined`, a text or an array stays what it is, as the clip's
-/// `scaleX` and `scaleY` are data properties (game/scripts/flash.js:687–688)
-/// that only the display and case 300 read. A is converted and not
-/// written back.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3273–3282
+/// `undefined`, a text or an array stays what it is, as the clip's `scaleX`
+/// and `scaleY` are data properties that only the display and case 300 read.
+/// A is converted and not written back.
 pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let index = read(game.level, action, Side::First, 3275)?
         .parse_integer()
@@ -219,8 +198,6 @@ pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result
 /// Case 252: decoration A turns to the value of variable B as it is (a
 /// text, an array or `undefined` too, which only the display reads), then
 /// its `on_move` runs. A is converted and not written back.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3389–3398
 pub(crate) fn set_turn_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
     let index = read(game.level, action, Side::First, 3391)?
         .parse_integer()
@@ -234,8 +211,6 @@ pub(crate) fn set_turn_from_variable(game: &mut Game, action: Action) -> Result<
 /// Case 253: decoration A turns to `parseFloat(B)` degrees, then its
 /// `on_move` runs. Neither target is written back; a decoration that does
 /// not exist throws at the turn.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3399–3408
 pub(crate) fn set_turn(game: &mut Game, action: Action) -> Result<(), Stop> {
     let index = read(game.level, action, Side::First, 3401)?
         .parse_integer()
@@ -258,8 +233,6 @@ fn fade(game: &mut Game, index: f64, value: f64, line: u32) -> Result<(), Stop> 
 /// Case 298: decoration `Math.floor(A)` takes opacity `parseFloat(B)`
 /// (the runner's `Number`) and is hidden at none. A and B are the values
 /// the runner read before the `switch`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3880–3896
 pub(crate) fn set_opacity(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -271,8 +244,6 @@ pub(crate) fn set_opacity(
 }
 
 /// Case 299: as case 298, with the opacity `parseFloat` of variable B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3897–3914
 pub(crate) fn set_opacity_from_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -287,14 +258,11 @@ pub(crate) fn set_opacity_from_variable(
 /// Case 300: decoration A takes gun B's place and turn, and turns its
 /// scales to the gun's sides; the frame loop interpolates it with the
 /// atoms: it joins the set [`crate::contact::State::interpolated_decors`]
-/// unless it is in it (frame2.js:38274 and 41266–41270). B is converted
-/// and written back. A gun that `place_from_atoms` has not placed since
-/// it was made has no `$оАH1e` (frame2.js:9074): the decoration's
-/// rotation becomes `undefined`. `Math.abs` reads the decoration's
-/// scales as numbers, so a text or `undefined` case 234 put there
-/// becomes a number.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:3915–3943
+/// unless it is in it. B is converted and written back. A gun that
+/// `place_from_atoms` has not placed since it was made has no
+/// `atom_rotation`: the decoration's rotation becomes `undefined`.
+/// `Math.abs` reads the decoration's scales as numbers, so a text or
+/// `undefined` case 234 put there becomes a number.
 pub(crate) fn follow_gun(game: &mut Game, action: Action) -> Result<(), Stop> {
     let index = read(game.level, action, Side::First, 3917)?
         .parse_integer()
@@ -343,7 +311,7 @@ pub(crate) fn follow_gun(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
-/// `gun.scaleX>0 ? Math.abs(scale) : -Math.abs(scale)` (actions.js:3928–3936).
+/// `gun.scaleX>0 ? Math.abs(scale) : -Math.abs(scale)`.
 fn side_of(gun_scale: f64, scale: f64) -> f64 {
     if gun_scale > 0.0 {
         scale.abs()
@@ -355,8 +323,6 @@ fn side_of(gun_scale: f64, scale: f64) -> f64 {
 /// Case 345: decoration `Math.floor(A)` goes to the corner of region
 /// `Math.floor(B)`. A and B are the values the runner read before the
 /// `switch`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4342–4345
 pub(crate) fn move_to_region(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -374,28 +340,20 @@ pub(crate) fn move_to_region(
 
 /// The length of a color text `#` and six hexadecimal digits, the only
 /// one case 193 reads.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2931–2931
 const SKY_COLOR_LENGTH: usize = 7;
 
 /// The channel masks and shifts of a color number, red, green and blue.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:2934–2936
 const SKY_CHANNELS: [(i32, i32); 3] = [(0x00FF_0000, 16), (0x0000_FF00, 8), (0x0000_00FF, 0)];
 
 /// A channel's largest value and the multiplier it gives at it.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:2938–2938
 const SKY_CHANNEL_SCALE: (f64, f64) = (255.0, 2.0);
 
 /// Case 193: target A, a color text of seven code units (`#` and six
 /// hexadecimal digits), tints the sky: each channel `c` multiplies by
-/// `c/255*2`. The digits are read by `$eАеА0`'s `parseInt(…,16)`, NaN
-/// giving 0. Another length does nothing, a number's is `undefined`;
-/// `undefined` throws at its length. The runner's `var` locals `$OcНAM`,
-/// `$HОТOo`, `r`, `g` and `b` hold the steps.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2929–2940
+/// `c/255*2`. The digits are read by `parse_integer`'s `parseInt(…,16)`,
+/// NaN giving 0. Another length does nothing, a number's is `undefined`;
+/// `undefined` throws at its length. The runner's `var` locals
+/// `color_text`, `color_number`, `r`, `g` and `b` hold the steps.
 pub(crate) fn set_sky_color(game: &mut Game, action: Action) -> Result<(), Stop> {
     let color = read(game.level, action, Side::First, 2930)?;
     let text = match color {
@@ -433,14 +391,12 @@ pub(crate) enum DecorScale {
     Down,
 }
 
-/// Cases 466 and 467: the global `mcc` (`$Т0TpA`, not a `let` here)
-/// takes decoration `Math.floor(A)`, whose `scaleX` (466) or `scaleY`
-/// (467) becomes `Number` (the runner's `parseFloat`) of variable B, then
-/// its `on_move` runs. A decoration that does not exist leaves `mcc`
+/// Cases 466 and 467: the global `mcc` (not a `let` here) takes
+/// decoration `Math.floor(A)`, whose `scaleX` (466) or `scaleY` (467)
+/// becomes `Number` (the runner's `parseFloat`) of variable B, then its
+/// `on_move` runs. A decoration that does not exist leaves `mcc`
 /// `undefined` and throws at the write. A and B are the values the runner
 /// read before the `switch`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:5188–5203
 pub(crate) fn set_scale_axis_by_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -466,20 +422,16 @@ pub(crate) fn set_scale_axis_by_variable(
 
 /// The labels of case 343's `switch`: the view's middle, top left, top
 /// right, bottom right and bottom left.
-///
-/// Original: case labels in `$pАTIТ`, game/scripts/actions.js:4315–4331
 const VIEW_PLACES: [f64; 5] = [0.0, 1.0, 2.0, 3.0, 4.0];
 
 /// Case 343: decoration `Math.floor(A)` goes to a place on the view by
 /// `Math.floor(B)` ([`VIEW_PLACES`]: its middle, top left, top right,
 /// bottom right or bottom left; any other value, the `default`, nowhere).
 /// The view's size in world units is `screenX/game_scale` by
-/// `screenY/game_scale`, the runner's `var` locals `$AОp1М` and `$00оТе`,
-/// and `$р0ОIl` holds the index. A and B are the values the runner read
-/// before the `switch`; a decoration that does not exist throws where its
-/// `x` is written. The `on_move` does not run.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4302–4338
+/// `screenY/game_scale`, the runner's `var` locals `view_width` and
+/// `view_height`, and `decor_index` holds the index. A and B are the
+/// values the runner read before the `switch`; a decoration that does not
+/// exist throws where its `x` is written. The `on_move` does not run.
 #[expect(clippy::float_cmp, reason = "The switch compares strictly")]
 pub(crate) fn move_to_view_place(
     game: &mut Game,
@@ -514,8 +466,6 @@ pub(crate) fn move_to_view_place(
 /// it is (a number, or whatever a trigger copied into it). A and B are
 /// the values the runner read before the `switch`; a decoration that does
 /// not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4339–4341
 pub(crate) fn read_rotation(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -528,14 +478,12 @@ pub(crate) fn read_rotation(
     Ok(())
 }
 
-/// Case 379: the children of flare `Math.floor(A)` (`flare`, `$Alcсe`)
-/// are tinted by B with the level's variables written in, where the flare
-/// exists and B has seven code units: `$eАеА0(B.substr(1),16)`, floored,
-/// gives each channel `c` the multiplier `c/255*2`, as case 193 tints the
-/// sky. The runner's `var` locals `$HОТOo`, `r`, `g` and `b` hold the
-/// steps; display only.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4583–4598
+/// Case 379: the children of flare `Math.floor(A)` (`flare`, `flare`) are
+/// tinted by B with the level's variables written in, where the flare
+/// exists and B has seven code units: `parse_integer(B.substr(1),16)`,
+/// floored, gives each channel `c` the multiplier `c/255*2`, as case 193
+/// tints the sky. The runner's `var` locals `color_number`, `r`, `g` and
+/// `b` hold the steps; display only.
 pub(crate) fn set_flare_color(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -570,12 +518,10 @@ pub(crate) fn set_flare_color(
     Ok(())
 }
 
-/// Case 192: the sky shows frame `$eАеА0(A)` (`sky.gotoAndStop`, a number
-/// clamped to the sky's frames, game/scripts/flash.js:1011); A is
-/// converted and not written back. A value that is no number, `undefined`
-/// or a method, leaves the frame NaN.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2926–2928
+/// Case 192: the sky shows frame `parse_integer(A)` (`sky.gotoAndStop`, a
+/// number clamped to the sky's frames); A is converted and not written
+/// back. A value that is no number, `undefined` or a method, leaves the
+/// frame NaN.
 pub(crate) fn set_sky_frame(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, 2927)?.parse_integer();
     game.level.sky_frame = crate::map_load::info::sky_frame(first.to_number());

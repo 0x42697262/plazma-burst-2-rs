@@ -1,6 +1,6 @@
-//! Compensated angle reduction for game/scripts/frame2.js:36383.
-//! A rounded quotient followed by atan and subtraction from pi loses
-//! a bit on the second sample in the pointer replay.
+//! Compensated angle reduction for `aim`. A rounded quotient
+//! followed by atan and subtraction from pi loses a bit on the
+//! second sample in the pointer replay.
 use core::f64::consts::PI;
 
 /// High part and rounding residual of a finite value.
@@ -81,11 +81,10 @@ pub(crate) fn atan2(vertical: f64, horizontal: f64) -> f64 {
     angle.0.copysign(vertical)
 }
 
-/// Reduced sine and cosine for ordinary player angles at game/scripts/frame2.js:36694–36696.
-/// The idle swing at game/scripts/frame2.js:35906 grows by a quarter turn
-/// per tick. Subtract complete turns with the residual of pi before reducing
-/// quadrants. Reserve at least 76 bits of absolute precision in this step.
-/// The first omitted term at pi/4 is smaller than 2^-100.
+/// Reduced sine and cosine for ordinary player angles. The idle swing grows by a quarter
+/// turn per tick. Subtract complete turns with the residual of pi before reducing quadrants.
+/// Reserve at least 76 bits of absolute precision in this step. The first omitted term at
+/// pi/4 is smaller than 2^-100.
 pub(crate) fn wave(angle: f64, cosine: bool) -> f64 {
     use core::f64::consts::{FRAC_PI_2, FRAC_PI_4, TAU};
     const WAVE_TERMS: u32 = 15;

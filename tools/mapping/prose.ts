@@ -43,7 +43,7 @@ export const OBFUSCATED = /\$[A-Za-z0-9_\u0400-\u04FF]+/gu;
 const CYRILLIC = /[\u0400-\u04FF]/u;
 const OBFUSCATED_ALPHABET = /^\$[01AHIMOTcelopАМНОТсеор]{3,}$/u;
 const NUMBER_ITEM = String.raw`\d+(?:\s*[–-]\s*\d+)?`;
-const NUMBER_LIST = String.raw`${NUMBER_ITEM}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)\d{3,}(?:\s*[–-]\s*\d+)?(?![\d.]*\s*(?:ms|px|ticks?|frames?|units?|times|calls?|values?|%)))*`;
+const NUMBER_LIST = String.raw`${NUMBER_ITEM}(?:(?:\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+)\d{3,}(?:\s*[–-]\s*\d+)?(?![\d.]*\s*(?:ms|px|ticks?|frames?|units?|times|calls?|values?|%)))*`;
 const SCRIPT_PATH = String.raw`(?:game\/scripts\/|game\/|flash\/[\w.-]+\/)?(?:[\w.-]+\/)*[\w-]+(?:\.[\w-]+)*\.(?:js|as)\b`;
 const SCRIPT_REFERENCE = new RegExp(String.raw`${SCRIPT_PATH}(?::${NUMBER_LIST})?`, "gu");
 const WHOLE_REFERENCE = new RegExp(String.raw`^${SCRIPT_PATH}(?::${NUMBER_LIST})?[.,]?$`, "u");
@@ -51,12 +51,19 @@ const CODE_SPAN = /`[^`]+`/gu;
 const MASK_START = "\u0001";
 const MASK_END = "\u0002";
 const MASKED = /\u0001(\d+)\u0002/gu;
-const BARE_LIST = new RegExp(String.raw`^\s*(?:lines?\s+)?\d{3,}(?:\s*[–-]\s*\d+)?(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)\d{2,}(?:\s*[–-]\s*\d+)?)*\s*$`, "u");
-const JOINING = String.raw`(?:\s*[,;]\s*|\s+)(?:(?:at|in|see|from|on|near|cf\.|and)\s+)?`;
+/**
+ * A parenthesis of bare line numbers: a range of two numbers of three digits
+ * or more, or a number of four digits or more, then more of either. A single
+ * number of three digits stays: it may be a value or a case (`(157)`).
+ */
+const BARE_ITEM = String.raw`(?:\d{3,}\s*[–-]\s*\d{3,}|\d{4,})`;
+const BARE_LIST = new RegExp(String.raw`^\s*(?:lines?\s+)?${BARE_ITEM}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)(?:${BARE_ITEM}|\d{3}))*\s*$`, "u");
+const JOINING = String.raw`(?:\s*[,;]\s*|\s+)(?:(?:at|in|see|from|on|near|by|cf\.|and)\s+)?`;
 const LEADING_JOINING = /^(?:\s*[,;:]\s*|\s*(?:at|in|see|from|on|near|and)\s+)+/u;
 const TRAILING_JOINING = /(?:\s*[,;:]\s*|\s+(?:at|in|see|from|on|near|and))+\s*$/u;
 const LINE_RANGE_AFTER = /(?:\s*[,;]\s*|\s+)(?:(?:at|in|see|from|on|near)\s+)?(?:lines?\s+)?\d{3,}\s*[–-]\s*\d{3,}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)\d{3,}(?:\s*[–-]\s*\d+)?)*/gu;
-const PREPOSITION_REFERENCE = /(?:\s+|^)(?:at|in|see|from|on|near)\s+(?:lines?\s+)?$/u;
+const PREPOSITION_REFERENCE = /(?:\s+|^)(?:at|in|see|from|on|near|Flash)\s+(?:lines?\s+)?$/u;
+const LIST_JOINER = /^\s*(?:,\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+)$/u;
 const CLAUSE_END = /^\s*(?:[.;:)]|,(?!\s*(?:and|or)\b)|$)/u;
 
 interface Masked {
@@ -113,6 +120,7 @@ function strippedContent(content: string, spans: string[]) {
       return match;
     })
     .replace(/\bFlash(?:'s)?\b/gu, "")
+    .replace(new RegExp(BARE_ITEM, "gu"), "")
     .replace(/\b(?:the\s+)?(?:globals?|locals?|properties|property|names?|lines?|and|at|in|see|from|on|near|cf\.)\b/gu, "")
     .replace(/[\s,;:.–-]+/gu, "");
 }
@@ -136,6 +144,7 @@ function cleanContent(content: string, spans: string[]) {
     return match;
   });
   if (hadReference) cleaned = cleaned.replace(LINE_RANGE_AFTER, "");
+  cleaned = cleaned.replace(new RegExp(String.raw`(?:\s*[,;]\s*|\s+(?:at|in|see|from|on|near|and)\s+)${BARE_ITEM}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)(?:${BARE_ITEM}|\d{3}))*`, "gu"), "");
   return cleaned.replace(LEADING_JOINING, "").replace(TRAILING_JOINING, "").trim();
 }
 
@@ -155,7 +164,7 @@ function rewriteParentheses(text: string, spans: string[]) {
       if (!holdsReference) return space + "\u0003" + content + "\u0004";
       if (BARE_LIST.test(content) || strippedContent(content, spans) === "") return "";
       const cleaned = cleanContent(content, spans);
-      if (cleaned === "") return "";
+      if (cleaned === "" || /^[A-Za-z]+$/u.test(cleaned)) return "";
       return space + "\u0003" + cleaned + "\u0004";
     });
     if (!changed) break;
@@ -168,6 +177,7 @@ function rewriteInline(text: string, spans: string[], context: ProseContext) {
   const pattern = new RegExp(String.raw`(\s*,\s*)?(` + SCRIPT_REFERENCE.source + "|" + MASK_START + String.raw`\d+` + MASK_END + ")", "gu");
   let result = "";
   let last = 0;
+  let removedAt = -1;
   for (const match of text.matchAll(pattern)) {
     const [whole, comma, reference] = match;
     const start = match.index ?? 0;
@@ -181,11 +191,16 @@ function rewriteInline(text: string, spans: string[], context: ProseContext) {
     let before = text.slice(last, start);
     const after = text.slice(start + whole.length);
     const preposition = before.match(PREPOSITION_REFERENCE);
-    if (comma && CLAUSE_END.test(after)) {
+    const continuesRemoved = removedAt === last && LIST_JOINER.test(before + (comma ?? ""));
+    if (continuesRemoved) {
+      removedAt = start + whole.length;
+    } else if (comma && CLAUSE_END.test(after)) {
       result += before;
+      removedAt = start + whole.length;
     } else if (preposition) {
       before = before.slice(0, before.length - preposition[0].length);
       result += before + (comma ?? "");
+      removedAt = start + whole.length;
     } else {
       const found = referenceTarget(target);
       let name: string | undefined;
@@ -225,15 +240,41 @@ function tidyText(text: string) {
     .trim();
 }
 
+/** Rule 0: a sentence made of references alone, such as `` `a.js:1–2` and `b.as:3`. ``, is removed. */
+function dropReferenceSentences(text: string, spans: string[]) {
+  return text
+    .split(/(?<=\.)\s+/u)
+    .filter((sentence) => {
+      const rest = sentence
+        .replace(SCRIPT_REFERENCE, "")
+        .replace(MASKED, (match, index) => {
+          if (isReferenceSpan(spans[Number(index)])) return "";
+          return match;
+        })
+        .replace(/\b(?:and|or)\b/gu, "")
+        .replace(/[\s,;.]+/gu, "");
+      return rest !== "" || sentence.trim() === "";
+    })
+    .join(" ");
+}
+
 /** Rewrites one paragraph's text. */
 export function rewriteText(text: string, context: ProseContext, unresolved: Set<string>) {
   const masked = mask(text);
-  let current = rewriteParentheses(masked.text, masked.spans);
+  let current = dropReferenceSentences(masked.text, masked.spans);
+  current = rewriteParentheses(current, masked.spans);
   current = rewriteInline(current, masked.spans, context);
   current = tidyText(current);
   const spans = masked.spans.map((span) => renameIdentifiers(span, context, unresolved));
   current = renameIdentifiers(current, context, unresolved);
-  return unmask(current, spans);
+  return dropRepeatedNames(unmask(current, spans));
+}
+
+/** A name repeated in the parenthesis after it, as renaming leaves `` `a` (`a`) `` or `` `a` (Flash `a`) ``, is said once. */
+export function dropRepeatedNames(text: string) {
+  return text
+    .replace(/(`[^`]+`) \((?:Flash )?\1\)/gu, "$1")
+    .replace(/(`[^`]+`) \((?:Flash )?\1(?:,|;) /gu, "$1 (");
 }
 
 interface Unit {
@@ -307,6 +348,18 @@ export function wrap(text: string, width: number, first: string, rest: string) {
 
 const MINIMUM_WIDTH = 60;
 
+/**
+ * Whether a text names a script or Flash file, an obfuscated identifier or
+ * holds a parenthesis of bare line numbers: only such text is rewritten.
+ */
+export function refersToOriginal(text: string) {
+  SCRIPT_REFERENCE.lastIndex = 0;
+  const named = SCRIPT_REFERENCE.test(text);
+  SCRIPT_REFERENCE.lastIndex = 0;
+  const bare = [...text.matchAll(/\(([^()]*)\)/gu)].some((match) => BARE_LIST.test(match[1]));
+  return named || bare || [...text.matchAll(OBFUSCATED)].some((match) => isObfuscated(match[0]));
+}
+
 /** Rewrites the prose lines of one doc block. */
 export function rewriteLines(lines: string[], context: ProseContext): Rewritten {
   const unresolved = new Set<string>();
@@ -328,6 +381,10 @@ export function rewriteLines(lines: string[], context: ProseContext): Rewritten 
       if (index === 0) return line.slice(unit.first.length);
       return line.trim();
     }).join(" ");
+    if (!refersToOriginal(joined)) {
+      output.push(...unit.lines);
+      continue;
+    }
     const rewritten = rewriteText(joined, context, unresolved);
     if (rewritten === joined.trim()) {
       output.push(...unit.lines);

@@ -1,10 +1,10 @@
-//! The light block of `LoadMap` (frame2.js:13818–14251): ambient lamps
-//! where backgrounds end, the bounds widened around the light map, the
-//! light map's matrix and bitmaps, the shadows backgrounds cast and the
-//! lamps' sprites; and [`Lighting`], the loader globals of the blocks
-//! from frame2.js:13377 to the end that [`crate::contact::State`] does not
-//! hold. The pixels of the bitmaps are screen output, [`LightEvent`]s;
-//! every global and loop variable the block writes is kept.
+//! The light block of `LoadMap`: ambient lamps where backgrounds end, the
+//! bounds widened around the light map, the light map's matrix and
+//! bitmaps, the shadows backgrounds cast and the lamps' sprites; and
+//! [`Lighting`], the loader globals of the blocks to the end that
+//! [`crate::contact::State`] does not hold. The pixels of the bitmaps are
+//! screen output, [`LightEvent`]s; every global and loop variable the
+//! block writes is kept.
 #![expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -21,51 +21,49 @@ use crate::projectile::put;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-/// Loader globals of the blocks from frame2.js:13377 to the end of
-/// `LoadMap` that [`State`] and [`crate::atom::World`] do not hold, and
-/// the properties the loader writes on the screen objects it makes there.
+/// Loader globals of the blocks to the end of `LoadMap` that [`State`]
+/// and [`crate::atom::World`] do not hold, and the properties the loader
+/// writes on the screen objects it makes there.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "Independent globals of the original"
 )]
 pub struct Lighting {
-    /// `flakes_letitsnow` (`$1сpAe`): snow falls and lies on the boxes.
+    /// `flakes_letitsnow`: snow falls and lies on the boxes.
     pub flakes_letitsnow: bool,
-    /// `lightmap_ma` (`$НcсрТО`); `None` while it is `undefined`.
+    /// `lightmap_ma`; `None` while it is `undefined`.
     pub lightmap_ma: Option<LightmapMatrix>,
-    /// `bg_cast` (`$cОpOО`) was set to `null` (13947), until `StartGame`
-    /// makes it a new array (frame18.js:172). The first pass's write of
-    /// `bg_cast[i]` (11068) would throw while it is `null`; the translated
-    /// first pass does not read this flag, as `StartGame` always runs
-    /// before it.
+    /// `bg_cast` was set to `null`, until `StartGame` makes it a new
+    /// array. The first pass's write of `bg_cast[i]` would throw while it
+    /// is `null`; the translated first pass does not read this flag, as
+    /// `StartGame` always runs before it.
     pub bg_cast_released: bool,
-    /// `$lAрНрH` holds a bitmap: the light map being drawn.
+    /// `light_bitmap` holds a bitmap: the light map being drawn.
     pub light_bitmap: bool,
-    /// `$lорМ1` holds a bitmap: the light map with only the shadows, the
-    /// base each update starts from.
+    /// `light_base` holds a bitmap: the light map with only the shadows,
+    /// the base each update starts from.
     pub light_base: bool,
-    /// `$01clp1`: the map text the cached light map belongs to; `None`
-    /// for `null`.
+    /// `lightmap_cache_key`: the map text the cached light map belongs
+    /// to; `None` for `null`.
     pub lightmap_cache_key: Option<String>,
-    /// `lamps_sprites` (`$ОАcIp`): the lamps' light sprites by lamp index;
-    /// `None` for a hole or `null`.
+    /// `lamps_sprites`: the lamps' light sprites by lamp index; `None` for
+    /// a hole or `null`.
     pub lamps_sprites: Vec<Option<LampSprite>>,
-    /// `shadowbmp` (`$ОoIoА`): the bitmap that shows the light map, once
-    /// made.
+    /// `shadowbmp`: the bitmap that shows the light map, once made.
     pub shadow_bitmap: Option<ShadowBitmap>,
-    /// `$МАHре` (Flash `startatotal`): `atotal` when the map started,
-    /// which a restart restores (frame2.js:15841).
+    /// `start_atotal` (Flash `startatotal`): `atotal` when the map
+    /// started, which a restart restores.
     pub start_atotal: f64,
-    /// `$оTМрH` (Flash `startchtotal`): `chtotal` when the map started
-    /// (frame2.js:15842).
+    /// `start_chtotal` (Flash `startchtotal`): `chtotal` when the map
+    /// started.
     pub start_chtotal: f64,
-    /// `$ТMТlр0` (Flash `MP_start_guns_total`): `gunstotal` when the map
-    /// started (frame2.js:16112, 16195).
+    /// `mp_start_guns_total` (Flash `MP_start_guns_total`): `gunstotal`
+    /// when the map started.
     pub mp_start_guns_total: f64,
 }
 
-/// `lightmap_ma`, a `Matrix(a, b, c, d, tx, ty)` (13884).
+/// `lightmap_ma`, a `Matrix(a, b, c, d, tx, ty)`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LightmapMatrix {
     /// `a`: the horizontal scale.
@@ -82,8 +80,8 @@ pub struct LightmapMatrix {
     pub translate_y: f64,
 }
 
-/// A lamp's light sprite (13998–14193): a radial gradient filled over
-/// the outline its rays trace to the boxes they hit, blurred.
+/// A lamp's light sprite: a radial gradient filled over the outline
+/// its rays trace to the boxes they hit, blurred.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LampSprite {
     /// The gradient's center, `lamps_x[i4]` and `lamps_y[i4]`.
@@ -99,7 +97,7 @@ pub struct LampSprite {
 }
 
 /// `shadowbmp` and the display object `addChildAt` returns for it,
-/// `temp` (14201–14241).
+/// `temp`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -124,65 +122,64 @@ pub struct ShadowBitmap {
     pub updated: bool,
 }
 
-/// What the blocks of `LoadMap` from frame2.js:13377 to its end do on
-/// screen, in the user interface, on the network and in sound.
+/// What the blocks of `LoadMap` to its end do on screen, in the user
+/// interface, on the network and in sound.
 #[derive(Debug, Clone, PartialEq)]
 pub enum LightEvent {
-    /// `temp=graphics_3d.addChildAt(m_shape,…)` (13811): the shape with
-    /// the box edges is added to the screen.
+    /// `temp=graphics_3d.addChildAt(m_shape,…)`: the shape with the box
+    /// edges is added to the screen.
     EdgeShapeAdded,
     /// A snow sprite of round rectangles, each its left, top and size, is
-    /// precached and added to the front edge shape `$oАpеeМ`
-    /// (13778–13802).
+    /// precached and added to the front edge shape `box_edges_sprite`.
     Snow(Vec<(f64, f64, f64)>),
-    /// The light map `$lAрНрH` is made with this width and height (13898).
+    /// The light map `light_bitmap` is made with this width and height.
     LightBitmapMade(f64, f64),
     /// A background's shadow rectangle, its left, top, width and height,
-    /// is drawn into the shadow sprite (13929–13938).
+    /// is drawn into the shadow sprite.
     ShadowRect([f64; 4]),
     /// The shadow sprite is drawn into the light map, which is inverted
-    /// and copied to `$lорМ1` (13952–13965).
+    /// and copied to `light_base`.
     ShadowsDrawn,
-    /// The light map starts again from `$lорМ1` (10168).
+    /// The light map starts again from `light_base`.
     LightMapCleared,
-    /// The sprite of lamp `i4` is drawn into the light map (10179–10183).
+    /// The sprite of lamp `i4` is drawn into the light map.
     LampDrawn(f64),
-    /// The light map is inverted and shown by `shadowbmp` (10187–10190).
+    /// The light map is inverted and shown by `shadowbmp`.
     LightMapShown,
-    /// The light map is copied to the cache `$ее1оАТ` (10195).
+    /// The light map is copied to the cache `lightmap_cache`.
     LightMapCached,
-    /// The light map takes the cached one's pixels (10208).
+    /// The light map takes the cached one's pixels.
     LightMapRestored,
     /// `trace("Gave up updating lightmap, calculation took …")` with the
-    /// milliseconds, and `$lорМ1` disposed (10220–10222).
+    /// milliseconds, and `light_base` disposed.
     LightMapAbandoned(f64),
-    /// `shadowbmp` is made and added to `graphics_3d_front` (14201–14241).
+    /// `shadowbmp` is made and added to `graphics_3d_front`.
     ShadowBitmapShown(ShadowBitmap),
-    /// The front edge shape `$oАpеeМ` with the snow is added to
-    /// `graphics_3d` (14301).
+    /// The front edge shape `box_edges_sprite` with the snow is
+    /// added to `graphics_3d`.
     SnowShapeAdded,
     /// Snowflake `index` is made, in front of the characters or behind
-    /// them (5777–5779), with its mouse events off (5838).
+    /// them, with its mouse events off.
     FlakeMade {
         /// Its index in `flakes`.
         index: f64,
         /// It is added to `graphics_3d_front`.
         front: bool,
     },
-    /// The queue of network messages is emptied (14368) and the server is
-    /// told `RELIABLE_CLIENT_READY_FOR_FIRST_SYNC` (14370–14371).
+    /// The queue of network messages is emptied and the server is told
+    /// `RELIABLE_CLIENT_READY_FOR_FIRST_SYNC`.
     ReadyForFirstSync,
-    /// `ShowNoAch` (`$ОlcТе`, frame2.js:3624–3631): two chat lines warn
-    /// that cheats disable achievements.
+    /// `ShowNoAch`: two chat lines warn that cheats disable
+    /// achievements.
     CheatWarning,
-    /// `play_sound_full(s_chat)` (`$Аоео0`, frame2.js:3723–3765): the chat
-    /// sound on the next sound channel.
+    /// `play_sound_full(s_chat)`: the chat sound on the next sound
+    /// channel.
     ChatSound,
-    /// `$oIeeol` (game/scripts/libs/tools.js:140–155) copies the protected
-    /// arrays for the integrity check.
+    /// `close_protected_arrays` copies the protected arrays for the
+    /// integrity check.
     ProtectedArraysCopied,
-    /// The `catch` (14455–14551): the error is traced and reported, and
-    /// `LAST_ERROR` composed for the alert screen
+    /// The `catch`: the error is traced and reported, and `LAST_ERROR`
+    /// composed for the alert screen
     /// ([`crate::map_load::finish::compose_last_error`]) from the map's
     /// name, the error's code and message, the stop address, the map
     /// text's length and the engine's name, broken into lines of 78
@@ -190,18 +187,16 @@ pub enum LightEvent {
     LoadFailed {
         /// The line that threw.
         line: u32,
-        /// `root.$НМcрТр.length`, in UTF-16 code units.
+        /// `root.packed_text.length`, in UTF-16 code units.
         map_length: usize,
-        /// The stop address `$Мe0ТIp` as text, which the `catch` puts
-        /// into `LAST_ERROR` (frame2.js:14487, 14489).
+        /// The stop address `stop_address` as text, which the `catch`
+        /// puts into `LAST_ERROR`.
         stop_address: String,
     },
 }
 
 /// The ambient light of each sky frame; frames not listed keep
 /// [`DEFAULT_AMBIENT`].
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13826–13839
 const SKY_AMBIENT: [(f64, f64); 11] = [
     (1.0, 0.52),
     (2.0, 0.8),
@@ -217,61 +212,43 @@ const SKY_AMBIENT: [(f64, f64); 11] = [
 ];
 
 /// The ambient light before the sky's frame is tested.
-///
-/// Original: `$ТTАоoр` in `$ееААT`, game/scripts/frame2.js:13824–13824
 const DEFAULT_AMBIENT: f64 = 0.85;
 
 /// How far beyond the bounds ambient lamps are tried, and the falloff
-/// distance of the outer background test (`$НpоТ0`).
-///
-/// Original: `$НpоТ0` in `$ееААT`, game/scripts/frame2.js:13845–13845
+/// distance of the outer background test.
 const AMBIENT_REACH: f64 = 100.0;
 
-/// The grid step of the ambient lamps (`$TМHМсT`), and the falloff of
-/// the inner background test.
-///
-/// Original: `$TМHМсT` in `$ееААT`, game/scripts/frame2.js:13846–13857
+/// The grid step of the ambient lamps, and the falloff of the inner
+/// background test.
 const AMBIENT_STEP: f64 = 50.0;
 
 /// An ambient lamp's power is this times the ambient light.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:13863–13863
 const AMBIENT_POWER: f64 = 0.8;
 
 /// `lamps_power2` of an ambient lamp: no flare.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:13865–13865
 const NO_FLARE: f64 = -1.0;
 
 /// The light map's margin in steps: the left and top edges move out by
 /// the first, the right and bottom edges by the second.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13875–13878
 const MARGIN_STEPS: (f64, f64) = (2.0, 4.0);
 
 /// The smallest width and height of the light map.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13891–13892
 const MIN_BITMAP_SIZE: f64 = 1.0;
 
 /// Half a pixel of the light map, in its matrix's scale: added to each
 /// shadow rectangle's size.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:13916–13917
 const HALF_PIXEL: f64 = 0.5;
 
 /// The light block: unless the graphics are low, ambient lamps where
 /// backgrounds end, the bounds widened by the light map's margin, its
 /// matrix and bitmaps with the backgrounds' shadows, a sprite per lamp,
 /// the light map drawn and shown, and the bounds narrowed back. The clock
-/// read `$сpМAoО` (13820) is never read again; the local `$0oAH0р`
-/// (13848) neither.
+/// read `lighting_clock` is never read again; the local
+/// `lighting_unused_local` neither.
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the deadline passed or a callee throws;
 /// [`LoadError::Unrepresentable`] where an index is not one.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13818–14251
 pub(crate) fn light(
     state: &mut State,
     level: &mut Level,
@@ -322,10 +299,8 @@ pub(crate) fn light(
 
 /// A lamp at each point of a grid over the bounds that is near a
 /// background (within [`AMBIENT_REACH`]) but not close to one (within
-/// [`AMBIENT_STEP`]) and outside every box. The locals `$HОpcl` and
-/// `$llМTO` (`xx`, `yy`) are the grid's coordinates.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13850–13870
+/// [`AMBIENT_STEP`]) and outside every box. The locals `xx` and `yy`
+/// (`xx`, `yy`) are the grid's coordinates.
 fn add_ambient_lamps(
     state: &mut State,
     level: &mut Level,
@@ -372,8 +347,6 @@ fn store(list: &mut Vec<f64>, index: usize, value: f64) -> Result<(), LoadError>
 /// included; the global loop variable `i3` is left at the background
 /// found, or at the count. A background past the end of the lists reads
 /// `undefined`, which no test passes.
-///
-/// Original: `$НoОIoс`, game/scripts/frame2.js:9158–9169
 pub(crate) fn trace_bg_falloff(
     state: &mut State,
     level: &Level,
@@ -401,21 +374,17 @@ pub(crate) fn trace_bg_falloff(
 }
 
 /// The test of `bg_cast[i3]`, which throws once `bg_cast` is `null`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13923–13923
 const BG_CAST_LINE: u32 = 13923;
 
 /// The light map's matrix and bitmap, the shadows of the backgrounds that
 /// cast them (with `i3` as the loop variable), `bg_cast` released, and the
 /// counters the lamp sprites use: `i5` the lamp count, `i7` the door
-/// count, with `doorstotal` 0 until the light map is shown, and `cx`,
-/// `cy` the light map's size. The shadow sprite's `Graphics(false)` is
-/// made because the local `$сleТe` is a `let` that is always `false`
-/// (10546). The local `$НOIHA` (13972) is declared and never assigned.
-/// `bg_cast` released by an earlier load is `null`, whose element the
-/// test reads and throws.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:13884–13980
+/// count, with `doorstotal` 0 until the light map is shown, and `cx`, `cy`
+/// the light map's size. The shadow sprite's `Graphics(false)` is made
+/// because the local `lighting_debug` is a `let` that is always `false`.
+/// The local `lighting_unassigned_local` is declared and never assigned.
+/// `bg_cast` released by an earlier load is `null`, whose element the test
+/// reads and throws.
 fn make_light_map(
     state: &mut State,
     level: &mut Level,

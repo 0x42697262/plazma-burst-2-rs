@@ -1,8 +1,7 @@
-//! The bot control of `player_logic` (frame2.js:33948–34992) and its
-//! callees `changed_gun`, `redraw_psi`, `calc_wep_priority`,
-//! `check_cross` and `trace_point`, on worlds built by hand. No player
-//! snapshot has a bot, so these pin the translated order of draws and
-//! writes.
+//! The bot control of `player_logic` and its callees `changed_gun`,
+//! `redraw_psi`, `calc_wep_priority`, `check_cross` and `trace_point`,
+//! on worlds built by hand. No player snapshot has a bot, so these pin
+//! the translated order of draws and writes.
 #![cfg(feature = "physics")]
 
 use pb2_game::atom::{Atoms, Projectile, World};
@@ -92,7 +91,7 @@ fn second(world: &World) -> Player {
 /// The local player (slot 0) draws its scan chance first; the bot then
 /// draws its weapon roll, the look angle, the body atom and the two head
 /// offsets, spots the local player as an enemy and hunts it. With no
-/// floor under its toe it jumps (frame2.js:34883–34888).
+/// floor under its toe it jumps.
 #[test]
 fn a_bot_spots_an_enemy_ahead_and_jumps_a_gap() {
     let mut world = world(vec![
@@ -151,7 +150,7 @@ fn a_turret_is_not_controlled() {
 }
 
 /// A bot without draws left throws where the original calls
-/// `Math.random()`: the weapon roll at frame2.js:34075.
+/// `Math.random()`: the weapon roll.
 #[test]
 fn a_missing_draw_stops_the_bot() {
     let mut world = world(vec![
@@ -175,7 +174,7 @@ fn a_missing_draw_stops_the_bot() {
 }
 
 /// An enemy bullet whose next ten ticks cross the bot's legs makes it
-/// jump and hunt the shooter (frame2.js:34808–34820).
+/// jump and hunt the shooter.
 #[test]
 fn a_bot_jumps_a_bullet_and_hunts_the_shooter() {
     let mut world = world(vec![

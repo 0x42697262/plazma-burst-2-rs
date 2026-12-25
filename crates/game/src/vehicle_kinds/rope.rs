@@ -1,8 +1,8 @@
-//! The rope, vehicle kind 5 (frame2.js:39921–40147): a chain of ten atoms
-//! hanging from the vehicle's position. Once rested, the local player
-//! grabs the atom its back hand touches; the holder swings it with the
-//! walk keys, climbs with the up and down keys, and lets go with the use
-//! key, the fall key or death, jumping off with a walk key held.
+//! The rope, vehicle kind 5: a chain of ten atoms hanging from the
+//! vehicle's position. Once rested, the local player grabs the atom its
+//! back hand touches; the holder swings it with the walk keys, climbs
+//! with the up and down keys, and lets go with the use key, the fall key
+//! or death, jumping off with a walk key held.
 use crate::atom::World;
 use crate::contact::{Event, Events, State, js_max, js_min};
 use crate::frame::FrameLocals;
@@ -16,43 +16,27 @@ use crate::vehicle_kinds::{
 use pb2_js_number::{js_atan2, js_ceil, js_cos, js_floor, js_round, js_sin};
 
 /// Segments of the rope, each from atom `n` to atom `n+1`.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39934–39934
 const SEGMENTS: f64 = 9.0;
 
 /// `scaleY` of a segment clip per unit of length.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39947–39947
 const SEGMENT_SCALE: f64 = 0.01;
 
 /// Reach of the local player's back hand for a rope atom.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39956–39956
 const GRAB_REACH: f64 = 40.0;
 
 /// `gspeed` above which reduced physics doubles the holder's pull.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39983–39984
 const FAST_TICK: (f64, f64) = (1.25, 2.0);
 
 /// Share of the pull in a swing, and per climb key.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40024–40029
 const SWING: (f64, f64) = (0.5, 0.25);
 
 /// Lowest and highest place along the rope.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40029–40029
 const CLIMB_RANGE: (f64, f64) = (0.5, 8.0);
 
 /// Least speed of a holder jumping off, sideways and up.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40067–40076
 const JUMP_OFF: f64 = 25.0;
 
 /// Rest after the holder lets go.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:40141–40141
 const LET_GO_REST: f64 = 40.0;
 
 /// The rope's atom `"b_c"+number` for `number` 0 to 9; the inner `None`
@@ -78,15 +62,12 @@ fn rope_atom(world: &World, index: f64, number: f64) -> Option<Option<f64>> {
 /// A rope's tick: its first atom holds still at the rope's position, it
 /// counts down its rest, places each segment, lets the local player grab
 /// and its holder swing and climb, carries the holder, and lets it go.
-/// The loop variable is the frame's local `i2`; `$HТolp1` is
+/// The loop variable is the frame's local `i2`; `rope_found` is
 /// `lets_go`.
 ///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39921–40147
-///
 /// # Quirk
-/// A swinging holder's atom gets `atim[atom]=true` (40033), the boolean,
-/// which the physics adds `gspeed` to as 1 (25420, 25440) and never finds
-/// strictly equal to 0 (25341–25342).
+/// A swinging holder's atom gets `atim[atom]=true`, the boolean, which
+/// the physics adds `gspeed` to as 1 and never finds strictly equal to 0.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -151,8 +132,6 @@ pub fn update_rope(
 
 /// Segment clip `"ch"+segment` follows its atom, turned and stretched
 /// toward the next one; the atom stays awake.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39936–39947
 fn place_segment(world: &mut World, events: &mut Events, index: f64, segment: f64) -> Option<()> {
     let atom = rope_atom(world, index, segment)?;
     let rope = vehicle(world, index)?;
@@ -185,8 +164,6 @@ fn place_segment(world: &mut World, events: &mut Events, index: f64, segment: f6
 /// A free rope is grabbed by the local player, on foot, not pressing the
 /// use key and holding nothing, whose back hand is within 40 units of the
 /// atom: the atom jumps to the hand.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39949–39971
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -231,8 +208,6 @@ fn grab(state: &State, world: &mut World, index: f64, segment: f64) -> Option<()
 /// The holder's atom: the walk keys swing it across the rope, the up and
 /// down keys move the holder along it, and the use key, the holder's
 /// fall key or its death make it let go.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39977–40041
 #[expect(clippy::similar_names, reason = "The original's two keys")]
 fn swing(
     state: &State,
@@ -278,8 +253,6 @@ fn swing(
 /// with a walk key throws it at least 25 units sideways and up; its body
 /// hangs below the rope's top and its toe the other way. The holder's
 /// own tick speed is `gspeed2`, another's `gspeed`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40046–40129
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the holder strictly, both numbers"

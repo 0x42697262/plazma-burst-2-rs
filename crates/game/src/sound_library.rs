@@ -1,13 +1,10 @@
 //! The sounds of the game's library `library_sounds`: the entries of
 //! `game/flash_export/just_sounds_and_bitmaps.html` whose `src` names an
-//! `.mp3` or `.ogg` file, by `id` (game/scripts/graphics.js:114–138),
-//! each `src` and `id` the text `game/_strings.js` gives the identifier the
-//! entry names. A sound a trigger names by text plays only if the
-//! library holds it.
+//! `.mp3` or `.ogg` file, by `id`, each `src` and `id` the text the
+//! original gives the identifier the entry names. A sound a trigger names
+//! by text plays only if the library holds it.
 
 /// The ids of `library_sounds`, in the order of the library file.
-///
-/// Original: `library_sounds`, game/scripts/graphics.js:114–138
 pub const LIBRARY_SOUNDS: [&str; 380] = [
     "am_base",
     "am_wind",

@@ -10,8 +10,6 @@ use crate::trigger::{Action, Game, Stop};
 use crate::weapon_bar::update_weps;
 
 /// How far each atom of a gun case 15 places lies from its middle.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:594–594
 const ATOM_SPREAD: f64 = 10.0;
 
 /// `mcc=guns[v]`: the global `mcc` takes the gun, `undefined` where it
@@ -97,8 +95,6 @@ fn place_atom(
 /// Case 15: gun A is let go by its holder, who no longer has it in hand
 /// where it had, and lies still in the middle of region B, its two atoms
 /// 10 to each side. The gun goes to the global `mcc`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:573–611
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub(crate) fn move_to_region(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 574)?;
@@ -135,9 +131,7 @@ pub(crate) fn move_to_region(game: &mut Game, action: Action) -> Result<(), Stop
 /// Case 78: gun A takes weapon slot B. A holder lets go of it first and
 /// takes it back after, with the gun it had in hand, and the local
 /// player's weapon bar is drawn again. The gun goes to the global `mcc`;
-/// `$IМIHА` and `$HcOpМ` are locals of the case.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2018–2050
+/// `old_slot` and `new_slot` are locals of the case.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -186,22 +180,19 @@ pub(crate) fn set_slot(game: &mut Game, action: Action) -> Result<(), Stop> {
 /// What one of cases 60 and 519 reads and where.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum DropSource {
-    /// Case 60: character `$eАеА0(A)`, held in a `let` of the case.
+    /// Case 60: character `parse_integer(A)`, held in a `let` of
+    /// the case.
     Target,
     /// Case 519: the character variable A names, floored, held in the
-    /// global `i3` (`$0ОoHс`).
+    /// global `i3`.
     Variable,
 }
 
 /// The grenade kinds a held grenade item counts down when the local
 /// player drops it: frag, portal and shield (`nadekind` 1 to 3).
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:1636–1646
 const GRENADE_KINDS: (f64, f64, f64) = (1.0, 2.0, 3.0);
 
 /// `wep` of a grenade item.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1634–1634
 const GRENADE_ITEM: f64 = -2.0;
 
 /// Cases 60 and 519: a character drops every gun: its `curwea` becomes
@@ -212,9 +203,6 @@ const GRENADE_ITEM: f64 = -2.0;
 /// any are left. The plain object a thrown grenade leaves has no
 /// `picken_by` and is skipped. A character that does not exist throws
 /// where its `curwea` is written.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1615–1655
-/// Original: `$pАTIТ`, game/scripts/actions.js:5855–5896
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -288,8 +276,6 @@ pub(crate) fn drop_all_guns(
 /// gun that does not exist throws at its `picken_by`, a character that
 /// does not exist at its `curwea`; the plain object a thrown grenade
 /// leaves is held by nobody.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:6197–6207
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the numbers with =="

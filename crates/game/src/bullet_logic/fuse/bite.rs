@@ -1,5 +1,5 @@
-//! A crawling grenade's bite (frame2.js:30795–30839, inside the block
-//! of [`crate::bullet_logic::fuse::fuse`]).
+//! A crawling grenade's bite (inside the block of
+//! [`crate::bullet_logic::fuse::fuse`]).
 use crate::atom::{World, slot};
 use crate::barrel::number_at;
 use crate::bullet_logic::fuse::crawl::CHARACTER_MIDDLE;
@@ -15,34 +15,24 @@ use crate::spawn::spawn_player_immediately;
 
 /// Weight of the body's speed against the grenade's when it clings, and
 /// their sum.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30798–30799
 const CLING_WEIGHTS: (f64, f64) = (3.0, 4.0);
 
 /// Chance per unit of `gspeed` that a clinging grenade bites.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30801–30801
 const BITE_CHANCE: f64 = 0.2;
 
 /// The white flash's extra opacity when the bitten character died.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30825–30825
 const KILL_MARKER_ALPHA: f64 = 0.5;
 
 /// Damage of a bite per unit of power.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30808–30838
 const BITE_DAMAGE: f64 = 15.0;
 
 /// Blood flows of a bite.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30813–30813
 const BITE_FLOWS: f64 = 2.0;
 
 /// A touched enemy: spawned first if it was not, the grenade's speed
 /// moves toward its body's, and by a draw it is bitten for 15 times the
 /// power, with the credit, blood, the local player's hit reports, `hurt`
-/// and the local player's own hurt feedback (frame2.js:30795–30839).
+/// and the local player's own hurt feedback.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

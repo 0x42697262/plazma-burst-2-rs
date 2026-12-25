@@ -1,20 +1,16 @@
-//! The packed map text and its unpacking, `$сOAМpO` of the original XML
+//! The packed map text and its unpacking, `unpack` of the original XML
 //! library. Packed text starts with `<q.`; each replacement pair turns a
 //! short code back into the text it stands for.
 use alloc::string::String;
 
-/// Prefix of packed map text, `$M1Aop`.
-///
-/// Original: `$M1Aop`, game/scripts/libs/xml.js:262–262
+/// Prefix of packed map text, `packed_prefix`.
 pub const PACKED_PREFIX: &str = "<q.";
 
 /// The replacement pairs in the order the library registers them, each
-/// as (text, code). The first escapes the code marker (`$oНоeH1`,
-/// libs/xml.js:180); the 81 that follow (`$HМ1OТТ`, 181–261) take the
-/// code `^` and the next character of `$Арlо1`; the last removes the
-/// packed prefix (262).
-///
-/// Original: `$OIIТTo`, game/scripts/libs/xml.js:130–262
+/// as (text, code). The first escapes the code marker; the 81 that
+/// follow take the code `^` and the next character of
+/// `"0123456789abcdefghijklmnopqrstuwxyzABCDEFGHIJKLMNOPQRSTUWXYZ_()$@~!.,*-+;:?<>/#%&"`;
+/// the last removes the packed prefix (262).
 pub const PAIRS: [(&str, &str); 83] = [
     ("^", "[^]"),
     ("\" /><player x=\"", "^0"),
@@ -111,8 +107,6 @@ pub const PAIRS: [(&str, &str); 83] = [
 /// first; `split(code).join(text)` replaces the non-overlapping matches
 /// from the left, as [`str::replace`] does. The loop variable is the
 /// global `i`, left at -1.
-///
-/// Original: `$сOAМpO`, game/scripts/libs/xml.js:171–178
 #[must_use]
 pub fn unpack(text: &str) -> String {
     let mut unpacked = String::from(text);

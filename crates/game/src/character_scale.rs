@@ -5,8 +5,6 @@ use crate::contact::{Events, State};
 use crate::map_load::level::Level;
 
 /// The smallest scale a character takes.
-///
-/// Original: literal in `$ТTTTH`, game/scripts/frame2.js:7216–7217
 pub(crate) const SMALLEST_SCALE: f64 = 0.001;
 
 /// `list[index]*=ratio`; `None` where `index` names no element, which
@@ -21,9 +19,6 @@ fn scale_element(list: &mut [f64], index: impl ElementKey, ratio: f64) -> Option
 /// scale to the old, then its psi blades. A multiplayer app leaves it.
 /// `None` where the character, a constraint or an atom it names is
 /// missing, or `redraw_psi` returns `None`.
-///
-/// Original: `$ТTTTH`, game/scripts/frame2.js:7210–7257
-/// Flash: `SetPlayerScale`, `flash/pb2_re34_fla/MainTimeline.as:9716`
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn set_player_scale(
     state: &mut State,

@@ -1,5 +1,6 @@
 //! Making and removing projectiles and their atoms: `create_point`, the
-//! projectile slot functions and the held grenade of `$1МHНTM`.
+//! projectile slot functions and the held grenade of
+//! `spawn_held_grenade`.
 use crate::atom::{ElementKey, IgnoredTarget, Projectile, World, element, slot};
 use crate::atom_life::dispose_atom;
 use crate::contact::{Event, Events, Sound, State};
@@ -9,23 +10,15 @@ use core::f64::consts::PI;
 use pb2_js_number::{js_round, parse_float_of_number, parse_int_of_number};
 
 /// Kind text of an ignored character.
-///
-/// Original: `$Hоlрр`, game/_strings.js
 pub(crate) const PLAYER_KIND: &str = "player";
 
 /// `aactive` of an atom that is always active.
-///
-/// Original: literal in `$1МHНTM`, game/scripts/frame2.js:32126–32126
 const ALWAYS_ACTIVE: f64 = 1000.0;
 
 /// Lowest `netcode` at which projectiles are numbered and synchronized.
-///
-/// Original: literal in `$ссссol`, game/scripts/frame2.js:31580–31580
 const SYNCED_NETCODE: f64 = 3.0;
 
 /// Debug text of `nextpul` when every slot is in use.
-///
-/// Original: `$рАHАe`, game/_strings.js
 const BULLETS_INCREASED: &str = "bullets inc";
 
 /// The display layer a projectile's clip `lazer` is added to.
@@ -87,12 +80,9 @@ pub struct PointShape {
 /// still name it, or in a new slot; returns its index. `None` where the
 /// original throws on a negative owner.
 ///
-/// Original: `$0ТсTо`, game/scripts/frame2.js:6990–7064
-/// Flash: `CreatePoint`, `flash/pb2_re34_fla/MainTimeline.as:9528`
-///
 /// # Quirk
-/// A point made in water stores its own index as its water shape
-/// (frame2.js:7059), not the index of the water; Flash does the same.
+/// A point made in water stores its own index as its water shape, not
+/// the index of the water; Flash does the same.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -217,8 +207,6 @@ fn is_synced(state: &State, bullet: &Projectile) -> bool {
 
 /// Tell the server a numbered projectile of the local player is gone,
 /// rounding its position first.
-///
-/// Original: `$АТ0Тe`, game/scripts/frame2.js:31611–31627
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn send_projectile_remove(
     state: &mut State,
@@ -243,8 +231,6 @@ fn send_projectile_remove(
 
 /// Empty projectile slot `index`: report it, dispose its atom, hide it
 /// and clear the slot. A slot that holds no object is left alone.
-///
-/// Original: `$HOНОO`, game/scripts/frame2.js:6725–6741
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 pub fn dispose_projectile(
     state: &mut State,
@@ -268,9 +254,6 @@ pub fn dispose_projectile(
 
 /// Advance `pulscur` to the next empty slot, emptying the first hidden
 /// one on the way; with none, grow the slot count.
-///
-/// Original: `$HeI1с`, game/scripts/frame2.js:6744–6789
-/// Flash: `nextpul`, `flash/pb2_re34_fla/MainTimeline.as:9404`
 pub fn nextpul(state: &mut State, world: &mut World, events: &mut Events) -> Option<()> {
     state.pulscur += 1.0;
     if state.pulscur > state.pulsmax {
@@ -307,7 +290,7 @@ pub fn nextpul(state: &mut State, world: &mut World, events: &mut Events) -> Opt
     Some(())
 }
 
-/// The message of one shot's bullets, `$рH0cНр` (frame2.js:35569–35575):
+/// The message of one shot's bullets, `shot_message`:
 /// `[RELIABLE_PROJECTILE_CREATE, curwea]` and then the network id,
 /// position and angle of each numbered bullet. `values` holds what
 /// follows the message name, which is there when `is_named` holds.
@@ -332,8 +315,6 @@ impl ProjectileBatch {
 /// `batch` when there is one, else in its own message. `angle` is in
 /// radians. `None` where the original throws on a projectile without a
 /// network kind.
-///
-/// Original: `$ссссol`, game/scripts/frame2.js:31576–31610
 #[expect(
     clippy::collapsible_if,
     clippy::unnecessary_semicolon,
@@ -399,17 +380,13 @@ pub(crate) fn inwater_at(world: &World, atom: impl ElementKey) -> Option<ScriptV
 const TOOLS_SCRIPT: &str = "libs/tools.js";
 
 /// The line where a guarded property's setter throws.
-///
-/// Original: block in `TrackNaNProperty`, game/scripts/libs/tools.js:351–351
 const TRACKED_THROW_LINE: u32 = 351;
 
-/// A write to a property `TrackNaNProperty` (game/scripts/libs/tools.js:
-/// 331–355) guards: `None` where its setter throws because the value is
-/// NaN or not finite, with the exception recorded ([`crate::thrown`]);
-/// the property keeps its value. The setter's first throw also warns in
-/// the console (347–350), which is the page's.
-///
-/// Original: block in `TrackNaNProperty`, game/scripts/libs/tools.js:341–354
+/// A write to a property `TrackNaNProperty` guards: `None` where its
+/// setter throws because the value is NaN or not finite, with the
+/// exception recorded ([`crate::thrown`]); the property keeps its value.
+/// The setter's first throw also warns in the console, which is the
+/// page's.
 pub(crate) fn tracked(state: &mut State, value: f64) -> Option<f64> {
     if value.is_finite() {
         return Some(value);
@@ -417,10 +394,8 @@ pub(crate) fn tracked(state: &mut State, value: f64) -> Option<f64> {
     crate::thrown::throw(state, TOOLS_SCRIPT, TRACKED_THROW_LINE)
 }
 
-/// `$сOо01Т(kind, index)`: the projectile ignores character `index`.
-/// `None` where the original throws on a missing character.
-///
-/// Original: `$сOо01Т`, game/scripts/frame2.js:31521–31535
+/// `ignore_target(kind, index)`: the projectile ignores character
+/// `index`. `None` where the original throws on a missing character.
 pub(crate) fn ignore_character(
     state: &State,
     world: &mut World,
@@ -436,32 +411,26 @@ pub(crate) fn ignore_character(
     Some(())
 }
 
-/// The part a projectile's `lazer` clip shows (`$oНMoО`).
-///
-/// Original: literal in `AssembleProjectileMovieClip`, game/scripts/spritesheets.js:1740–1740
+/// The part a projectile's `lazer` clip shows.
 const PROJECTILE_PART: &str = "lazer copy";
 
 /// `gotoAndStop(frame)` of a projectile's `lazer` clip: the frame within
 /// 1 and the clip's frame count, which `AssembleProjectileMovieClip`
-/// sets by installing the frame logic of its part (spritesheets.js:1740,
-/// 343–353). The frame handlers it installs with it draw the glow and
-/// the animated children, which are the display's. `None` where the part
-/// is not loaded, on which the original throws.
-///
-/// Original: `MovieClip.gotoAndStop`, game/scripts/flash.js:1011–1015
+/// sets by installing the frame logic of its part. The frame handlers it
+/// installs with it draw the glow and the animated children, which are
+/// the display's. `None` where the part is not loaded, on which the
+/// original throws.
 pub(crate) fn go_to_and_stop(bullet: &mut Projectile, frame: f64) -> Option<()> {
     let total_frames = crate::sprite_sheet::part_frames(PROJECTILE_PART)?;
     bullet.current_frame = crate::contact::js_max(1.0, crate::contact::js_min(total_frames, frame));
     Some(())
 }
 
-/// The fields a new `lazer` clip and `new_bullet` give a projectile.
-/// The `TrackNaNProperty` calls (31434–31441) make a later write of a
-/// value that is NaN or not finite to `x`, `y`, `nx`, `ny` and four more
-/// properties throw; [`tracked`] checks those writes. The closure
-/// `$AМ1clр` (31458–31520) is only stored here.
-///
-/// Original: `$MeMe1А`, game/scripts/frame2.js:31432–31542
+/// The fields a new `lazer` clip and `new_bullet` give a projectile. The
+/// `TrackNaNProperty` calls make a later write of a value that is NaN or
+/// not finite to `x`, `y`, `nx`, `ny` and four more properties throw;
+/// [`tracked`] checks those writes. The closure `is_ignored` is only
+/// stored here.
 pub(crate) fn new_bullet() -> Projectile {
     Projectile {
         current_frame: 1.0,
@@ -483,8 +452,6 @@ pub(crate) fn new_bullet() -> Projectile {
 /// Give character `holder` a grenade of kind `nadekind` in its hand: a
 /// projectile in slot `pulscur` riding a new atom at the second arm.
 /// `None` where the original throws.
-///
-/// Original: `$1МHНTM`, game/scripts/frame2.js:32052–32147
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

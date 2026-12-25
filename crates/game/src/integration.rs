@@ -17,23 +17,23 @@ use crate::trace::{ThinRectangles, trace_line_f_nopushers, trace_point_no_ragdol
 use alloc::vec::Vec;
 use pb2_js_number::{js_ceil, js_pow};
 
-/// The `new Object()` a thrown grenade leaves in a gun's slot
-/// (frame2.js:41400–41401), whose only property is `io`, `false` (the
-/// gun's [`Gun::io`]), until a trigger adds one.
+/// The `new Object()` a thrown grenade leaves in a gun's slot, whose
+/// only property is `io`, `false` (the gun's [`Gun::io`]), until a
+/// trigger adds one.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct PlainObject {
-    /// `len2` (`$eHоНс`), which case 306 adds (actions.js:3971); `None`
-    /// while the object does not have it.
+    /// `len2`, which case 306 adds; `None` while the object does not
+    /// have it.
     pub len2: Option<f64>,
-    /// `stat_cursor` (`$OMоlН`), which case 355 adds (actions.js:4413);
-    /// `None` while the object does not have it.
+    /// `stat_cursor`, which case 355 adds; `None` while the object does
+    /// not have it.
     pub stat_cursor: Option<f64>,
-    /// `upg`, which case 377 adds (actions.js:4563); `None` while the
-    /// object does not have it.
+    /// `upg`, which case 377 adds; `None` while the object does not
+    /// have it.
     pub upg: Option<f64>,
     /// `picken_by`, a data property here: `make_gun_by_class` sets it to
-    /// -1 when a trigger rebuilds the object (frame2.js:9091); `None`
-    /// while the object does not have it.
+    /// -1 when a trigger rebuilds the object; `None` while the object
+    /// does not have it.
     pub picken_by: Option<f64>,
 }
 
@@ -75,10 +75,10 @@ pub struct Gun {
     /// Added spread.
     pub av: f64,
     /// Front atom of the gun, the property `b_p1`; `None` for the
-    /// `undefined` that `destroy_gun` writes (frame2.js:8282).
+    /// `undefined` that `destroy_gun` writes.
     pub b_p1: Option<f64>,
     /// Rear atom of the gun, where shots start, the property `b_p2`;
-    /// `None` for `undefined` (frame2.js:8283).
+    /// `None` for `undefined`.
     pub b_p2: Option<f64>,
     /// Gun index sent to the server, the property `idd`.
     pub idd: f64,
@@ -87,7 +87,7 @@ pub struct Gun {
     /// Spread added to `av` by each shot, `stat_averange_add`.
     pub stat_averange_add: f64,
     /// Display rotation in degrees; the shot follows it while the holder
-    /// is unstable (frame2.js:35561).
+    /// is unstable.
     pub rotation: f64,
     /// Projectile frame, `stat_bullets`: `9` is a fast rocket, `14` a
     /// bouncing grenade, `19` a sticky grenade.
@@ -111,46 +111,42 @@ pub struct Gun {
     pub floatframe: f64,
     /// The gun has a firing sound: its `sou` is not `null` or `undefined`.
     pub has_sound: bool,
-    /// The `CanShoot` script of the gun's class (`$lOMO1I`), `None` where
-    /// the class defines none.
+    /// The `CanShoot` script of the gun's class, `None` where the class
+    /// defines none.
     pub can_shoot: Option<crate::gun_script::CanShootScript>,
-    /// Shots before the gun cools down, `$ААMlМI`, which only the classes
-    /// with a `CanShoot` script set and read.
+    /// Shots before the gun cools down, `shots_left`, which only the
+    /// classes with a `CanShoot` script set and read.
     pub shots_left: f64,
     /// Reach of the front hand along the aim, as a share of 30 units of
-    /// the scale, `$loHcM` (Flash `xpos1`): set by the gun's class
-    /// (game/scripts/guns.js) and a trigger (actions.js:3956); read by the
-    /// arm pose of `PlayerLogic` (frame2.js:37246, 37253).
+    /// the scale, `xpos1`: set by the gun's class and a trigger; read by
+    /// the arm pose of `PlayerLogic`.
     pub xpos1: f64,
-    /// Reach of the back hand along the aim, as [`Gun::xpos1`], `$HОеHр`
-    /// (Flash `xpos2`): set by the gun's class and a trigger
-    /// (actions.js:3961); read at frame2.js:37248.
+    /// Reach of the back hand along the aim, as [`Gun::xpos1`], `xpos2`:
+    /// set by the gun's class and a trigger; read.
     pub xpos2: f64,
     /// The fields the gun loop of the game loop reads and writes.
     pub clip: GunClip,
     /// The slot holds the `new Object()` that a thrown grenade leaves for
-    /// the gun it took (frame2.js:41400–41401), with the properties a
-    /// trigger adds to it: `io`, `false`, is set and every other property
-    /// reads `undefined`; `None` for a gun clip. The loops over the guns
-    /// test `io` first (for example 4959, 27574, 40525).
+    /// the gun it took, with the properties a trigger adds to it: `io`,
+    /// `false`, is set and every other property reads `undefined`; `None`
+    /// for a gun clip. The loops over the guns test `io` first (for
+    /// example 4959, 27574, 40525).
     pub plain_object: Option<PlainObject>,
-    /// The front atom's offset along the gun, `len1` (`$ТHoМс`): set by
-    /// the gun's class and read by the constructor (frame2.js:9102,
-    /// 9125, 9127) and a trigger (actions.js:3973).
+    /// The front atom's offset along the gun, `len1`: set by the gun's
+    /// class and read by the constructor and a trigger.
     pub len1: f64,
-    /// Length of the gun from its grip to its muzzle atom, `len2`
-    /// (`$eHоНс`): set by the gun's class and a trigger (actions.js:3971)
-    /// and read by the constructor (frame2.js:9102, 9126) and by the
-    /// vehicles that aim it (38810–39766).
+    /// Length of the gun from its grip to its muzzle atom, `len2`: set by
+    /// the gun's class and a trigger and read by the constructor and by
+    /// the vehicles that aim it.
     pub len2: f64,
 }
 
-/// Fields of a gun read and written by the gun loop of `onEnterFrame`
-/// (frame2.js:40525–41071), its pickup and its removal.
+/// Fields of a gun read and written by the gun loop of
+/// `onEnterFrame`, its pickup and its removal.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct GunClip {
     /// Opacity of the clip, `alpha`: it follows the holder's and fades a
-    /// dropped gun out until it is removed (frame2.js:40817–40827).
+    /// dropped gun out until it is removed.
     pub alpha: f64,
     /// Vertical scale of the clip, `scaleY`: the holder's side, or what
     /// a level variable held where case 473 copied it as it is (a text
@@ -176,8 +172,8 @@ pub struct GunClip {
     pub stat_averange_max: f64,
     /// Least spread, `stat_averange_min`.
     pub stat_averange_min: f64,
-    /// Which crosshair lines the gun shows, `stat_cursor` (`$OMоlН`), set
-    /// by its class (guns.js:49): 0 two lines, 1 the third, 2 the fourth.
+    /// Which crosshair lines the gun shows, `stat_cursor`, set by its
+    /// class: 0 two lines, 1 the third, 2 the fourth.
     pub stat_cursor: f64,
     /// Spread lost per tick, `stat_averange_substract`.
     pub stat_averange_substract: f64,
@@ -195,33 +191,30 @@ pub struct GunClip {
     /// The gun has a `riflestatus` clip.
     pub has_rifle_status: bool,
     /// Horizontal position of the front atom when the clip was last
-    /// placed from its atoms; a trigger reads it (actions.js:3924).
+    /// placed from its atoms; a trigger reads it.
     pub atom_horizontal: f64,
-    /// Vertical position of the front atom then (actions.js:3925).
+    /// Vertical position of the front atom then.
     pub atom_vertical: f64,
-    /// Rotation of the atoms then, in degrees (actions.js:3926); `None`
-    /// while it is `undefined`: only `place_from_atoms` sets it
-    /// (frame2.js:9074), not the gun's constructor.
+    /// Rotation of the atoms then, in degrees; `None` while it is
+    /// `undefined`: only `place_from_atoms` sets it, not the gun's
+    /// constructor.
     pub atom_rotation: Option<f64>,
     /// The character that owns the gun in its weapon slot, `owner` of the
-    /// `picken_by` setter's closure (frame2.js:8860); `None` for `null`.
+    /// `picken_by` setter's closure; `None` for `null`.
     pub owner: Option<usize>,
-    /// The weapon slot the owner keeps the gun in, `$АeATо` of the same
-    /// closure (frame2.js:8861); `-1` with no owner.
+    /// The weapon slot the owner keeps the gun in, `owner_slot` of the
+    /// same closure; `-1` with no owner.
     pub owner_slot: f64,
-    /// Magazine size, `$рсоM1М` (Flash `maxbullets`): set by the `onmade`
-    /// scripts of `gun_glock` (guns.js:869) and `gun_m4a1` (guns.js:6729);
-    /// their frame scripts refill [`GunClip::curbullets`] from it
-    /// (guns.js:939, 6795).
+    /// Magazine size, `maxbullets`: set by the `onmade` scripts of
+    /// `gun_glock` and `gun_m4a1`; their frame scripts refill
+    /// [`GunClip::curbullets`] from it.
     pub maxbullets: f64,
-    /// Rounds left in the magazine, `$ocНоHA` (Flash `curbullets`): set
-    /// with [`GunClip::maxbullets`] (guns.js:870, 6730), one taken per shot
-    /// by the frame scripts (guns.js:886, 6746).
+    /// Rounds left in the magazine, `curbullets`: set with
+    /// [`GunClip::maxbullets`], one taken per shot by the frame scripts.
     pub curbullets: f64,
-    /// Horizontal scale of the clip, `scaleX`: 1 when it is made
-    /// (flash.js:654–712), set to 1 again at frame2.js:16140 and copied
-    /// to the clip that rebuilds the gun (9110), or what a level variable
-    /// held where case 470 copied it as it is.
+    /// Horizontal scale of the clip, `scaleX`: 1 when it is made, set to
+    /// 1 again and copied to the clip that rebuilds the gun, or what a
+    /// level variable held where case 470 copied it as it is.
     pub scale_x: crate::level_variables::VariableValue,
 }
 
@@ -265,24 +258,16 @@ pub struct Water {
 }
 
 /// Milliseconds an emptied hash cell is kept after its last lookup.
-///
-/// Original: literal in `$lMoе0е`, game/scripts/frame2.js:25096–25096
 const EMPTIED_CELL_LIFETIME: f64 = 300.0;
 
 /// Ticks between blood emissions.
-///
-/// Original: literal in `$lMoе0е`, game/scripts/frame2.js:25073–25073
 const BLOOD_EFFECT_INTERVAL: f64 = 2.0;
 
 /// Vertical speed of the metal sparks an armored atom bleeds.
-///
-/// Original: literal in `$lMoе0е`, game/scripts/frame2.js:25554–25554
 const METAL_BLEED_SPEED: f64 = -2.0;
 
 /// `mp_gamestate` in which atoms do not collide with each other in
 /// multiplayer.
-///
-/// Original: `$ММ.$ОоcОMH`, game/scripts/libs/flash.js:43–43
 const NO_RAGDOLL_COLLIDE_GAMESTATE: f64 = 2.0;
 
 /// Advance every atom by one tick, then solve the constraints with
@@ -291,9 +276,6 @@ const NO_RAGDOLL_COLLIDE_GAMESTATE: f64 = 2.0;
 /// [`hurt`] among them. `None` where the original
 /// would read a property of `undefined` or `null`, or where geometry or
 /// random draws are missing.
-///
-/// Original: `$lMoе0е`, game/scripts/frame2.js:25063–25772
-/// Flash: `Physics`, `flash/pb2_re34_fla/MainTimeline.as:23034`
 #[expect(clippy::float_cmp, reason = "Preserve the original exact comparisons")]
 pub fn physics(
     state: &mut State,
@@ -387,7 +369,7 @@ pub fn physics(
 }
 
 /// Drop emptied cells that hold atoms again, and forget cells not looked
-/// up since `oldest_touch`, frame2.js:25097–25116.
+/// up since `oldest_touch`.
 fn prune_emptied_cells(hash: &mut AtomHash, oldest_touch: f64) -> Option<()> {
     let mut position = 0;
     while position < hash.emptied_atom_hash_cells.len() {
@@ -409,9 +391,9 @@ fn prune_emptied_cells(hash: &mut AtomHash, oldest_touch: f64) -> Option<()> {
     Some(())
 }
 
-/// One live atom in a full tick, frame2.js:25175–25756: its step speed,
-/// then the active-atom update or, for an inactive owner, damping while
-/// unsupported and sleep once resting.
+/// One live atom in a full tick: its step speed, then the active-atom
+/// update or, for an inactive owner, damping while unsupported and
+/// sleep once resting.
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -494,7 +476,7 @@ fn is_on_foot_or_not_player(state: &State, world: &World, owner: f64) -> Option<
 }
 
 /// Push an atom apart from overlapping atoms of other owners in the nine
-/// hash cells around it, and wake or sleep both, frame2.js:25201–25369.
+/// hash cells around it, and wake or sleep both.
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -568,8 +550,7 @@ enum Pair {
     Skipped,
 }
 
-/// Body of the overlap test of [`collide_with_neighbours`] for one pair,
-/// frame2.js:25231–25363.
+/// Body of the overlap test of [`collide_with_neighbours`] for one pair.
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -623,7 +604,7 @@ fn push_pair(
 }
 
 /// Push and blend the speeds of two touching atoms unless a projectile
-/// meets its own shooter, frame2.js:25247–25364.
+/// meets its own shooter.
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -755,8 +736,7 @@ fn set_collided(list: &mut Vec<Option<f64>>, atom: usize, value: f64) -> Option<
 }
 
 /// Integrate an awake atom: speed, pushers, the floor of the map, sleep,
-/// water, blood, contacts with boxes and doors, and crushing,
-/// frame2.js:25374–25733.
+/// water, blood, contacts with boxes and doors, and crushing.
 #[expect(
     clippy::collapsible_if,
     clippy::collapsible_else_if,
@@ -899,14 +879,10 @@ fn move_awake_atom(
 
 /// `atom_near_boxes.length` when the cell lookup read `undefined` (a NaN
 /// row): it throws a `TypeError`.
-///
-/// Original: loop test in `$lMoе0е`, game/scripts/frame2.js:25574–25574
 const NEAR_BOX_LENGTH_LINE: u32 = 25574;
 
 /// `atom_near_boxes.length`, the loop test the original reads anew at
 /// each step: it throws where the cell lookup read `undefined`.
-///
-/// Original: loop test in `$lMoе0е`, game/scripts/frame2.js:25574–25574
 fn near_box_count(state: &mut State) -> Option<usize> {
     match state.atom_near_boxes.as_ref() {
         Some(near) => Some(near.len()),
@@ -915,7 +891,7 @@ fn near_box_count(state: &mut State) -> Option<usize> {
 }
 
 /// Find the water region holding an atom, splash on entry and exit, and
-/// apply buoyancy and drag or plain gravity, frame2.js:25459–25518.
+/// apply buoyancy and drag or plain gravity.
 #[expect(
     clippy::collapsible_if,
     clippy::collapsible_else_if,
@@ -1018,8 +994,7 @@ fn float_in_water(
     Some(())
 }
 
-/// Count down an atom's blood and emit it on blood ticks,
-/// frame2.js:25522–25557.
+/// Count down an atom's blood and emit it on blood ticks.
 fn bleed(
     state: &mut State,
     world: &mut World,
@@ -1077,7 +1052,7 @@ fn bleed(
 }
 
 /// Resolve an atom against the boxes of its grid cell and every door when
-/// its material and owner allow, frame2.js:25595–25663.
+/// its material and owner allow.
 #[expect(clippy::float_cmp, reason = "Preserve the original exact comparisons")]
 fn touch_world(
     state: &mut State,
@@ -1170,8 +1145,7 @@ fn touch_world(
     Some(())
 }
 
-/// A dropped gun, a gun on the ground or the gun its holder is using,
-/// frame2.js:25602–25607.
+/// A dropped gun, a gun on the ground or the gun its holder is using.
 #[expect(clippy::float_cmp, reason = "Preserve the original strict comparisons")]
 fn is_free_gun(
     state: &State,
@@ -1194,7 +1168,7 @@ fn is_free_gun(
     )
 }
 
-/// A body atom of a character on foot, frame2.js:25608–25608.
+/// A body atom of a character on foot.
 #[expect(clippy::float_cmp, reason = "Preserve the original strict comparisons")]
 fn is_body_on_foot(world: &World, material: f64, owner: f64) -> Option<bool> {
     if !(material == 1.0 || material == 0.0) {
@@ -1204,9 +1178,9 @@ fn is_body_on_foot(world: &World, material: f64, owner: f64) -> Option<bool> {
 }
 
 /// Crush a character pressed from two opposite sides: lose balance, then
-/// lose health once crushed long enough; ease off otherwise,
-/// frame2.js:25673–25730. A crushed enemy counts badge 8 through
-/// [`crate::badge::inc_badge`], which reads `getTimer()` from `clock`.
+/// lose health once crushed long enough; ease off otherwise. A crushed
+/// enemy counts badge 8 through [`crate::badge::inc_badge`], which reads
+/// `getTimer()` from `clock`.
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -1286,7 +1260,7 @@ fn crush(
     Some(())
 }
 
-/// `atim[atom]`, a number or `true` (frame2.js:40033).
+/// `atim[atom]`, a number or `true`.
 fn sleep_time(list: &[ScriptValue], atom: usize) -> Option<ScriptValue> {
     list.get(atom).copied()
 }

@@ -1,11 +1,10 @@
-//! The local player's kinetic pull (frame2.js:37088–37237), part of the
-//! limb poses of `PlayerLogic` ([`crate::limb_pose`]): the back arm
-//! reaches along the aim, and the held atom (`cinetic_target`) is pulled
-//! toward the aim point at the arm's distance from the aim, capped at
-//! `kinetic_range`. A loose atom pushes the player back and both lose
-//! stability; a character it belongs to is alerted. A gun held by a
-//! teammate who may drop it is pulled from its hands; any other held gun
-//! is let go.
+//! The local player's kinetic pull, part of the limb poses of
+//! `PlayerLogic` ([`crate::limb_pose`]): the back arm reaches along the
+//! aim, and the held atom (`cinetic_target`) is pulled toward the aim
+//! point at the arm's distance from the aim, capped at `kinetic_range`.
+//! A loose atom pushes the player back and both lose stability; a
+//! character it belongs to is alerted. A gun held by a teammate who may
+//! drop it is pulled from its hands; any other held gun is let go.
 use crate::alert::alerted;
 use crate::atom::{ElementKey, World, element, slot};
 use crate::contact::{Events, Player, State, js_max, js_min};
@@ -19,100 +18,62 @@ use pb2_js_number::{js_cos, js_sin};
 
 /// Angle of the back arm from the aim toward the side, and its reach in
 /// units of the scale.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37090–37090
 const ARM_REACH: (f64, f64) = (0.2, 30.0);
 
 /// Strength of the back arm's turn.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37090–37090
 const ARM_TURN: f64 = 1.0;
 
 /// Weapon pause while pulling, at least.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37091–37092
 const PULL_PAUSE: f64 = 1.0;
 
 /// Distance below which an empty test runs.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37097–37097
 const NEAR_AIM: f64 = 70.0;
 
 /// `cinetic_target` with no atom held.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37107–37107
 const NO_TARGET: f64 = -1.0;
 
 /// Speed of the body, or difference of the body's and the atom's speeds,
 /// below which the atom is pulled.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37110–37110
 const PULL_SPEED_LIMIT: f64 = 8.0;
 
 /// Distance beyond `kinetic_range` within which the atom is pulled.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37111–37111
 const RANGE_MARGIN: f64 = 50.0;
 
 /// Shortest reach of the pull.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37113–37114
 const MIN_REACH: f64 = 10.0;
 
 /// Pull per unit of the atom's distance from its goal over the reach.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37118–37119
 const PULL_GAIN: f64 = 4.0;
 
 /// Pull strength, at least, by which the pull is divided.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37123–37124
 const MIN_PULL: f64 = 50.0;
 
 /// Pull speed at full strength, and the strength from which it is full.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37129–37130
 const PULL_SPEED: (f64, f64) = (100.0, 30.0);
 
 /// `aactive` of an atom that does not push back: 1000.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37159 and 37209
 const STATIC_ATOM: f64 = 1000.0;
 
 /// Share of the pull that pushes the player back.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37161–37162
 const RECOIL_SHARE: f64 = 0.25;
 
 /// Divisor of the push back given to a character's speed.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37167–37181
 const SPEED_SHARE: f64 = 6.0;
 
 /// Stability the pull leaves, at most, and its loss per unit of speed
 /// difference.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37171–37178
 const PULL_STABILITY: (f64, f64) = (-0.1, 0.025);
 
 /// Owners below this are characters.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37174–37174
 const CHARACTER_OWNERS: f64 = 100.0;
 
 /// `incar` of a character on foot.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37174–37174
 const ON_FOOT: f64 = -1.0;
 
 /// Chance per tick of the pull's effects.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37198–37198
 const EFFECT_CHANCE: f64 = 0.3;
 
 /// `picken_by` of a gun nobody holds, and `curwea` of empty hands.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37213–37225
 const NOBODY: f64 = -1.0;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
@@ -130,8 +91,6 @@ fn atom(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
 /// Reach with the back arm and pull the held atom. The arm's distance
 /// from the aim is the global `u`; `events` receives the effects. `None`
 /// where the original throws or a draw is missing.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37088–37237
 #[expect(
     clippy::needless_ifs,
     clippy::collapsible_if,
@@ -221,8 +180,6 @@ fn is_slow_enough(state: &State, world: &World, held: f64) -> Option<bool> {
 
 /// Pull the held atom toward the aim point at the reach `u`, with the
 /// push back, the effects, the wake-up and the gun taken from its holder.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37112–37236
 fn pull(
     state: &mut State,
     world: &mut World,
@@ -316,8 +273,6 @@ fn pull(
 /// loses stability in the air or pulling down; a character on foot the
 /// atom belongs to takes the push, loses stability in the air or pulled
 /// up, and an enemy of the local player hunts it.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37160–37193
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -395,8 +350,6 @@ fn speed_difference(state: &State, world: &World, held: f64) -> Option<f64> {
 /// A held gun is let go (`cinetic_target` back to -1) unless it is for
 /// cars or held by the local player, or its holder is a teammate who may
 /// drop guns: that holder lets it go and empties its hands if it held it.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37213–37231
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,

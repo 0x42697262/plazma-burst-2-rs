@@ -1,7 +1,7 @@
-//! A teleport grenade going off (frame2.js:30871–30922, inside the block
-//! of [`crate::bullet_logic::fuse::fuse`]): its thrower, if alive, moves
-//! to it with every atom it owns or carries, keeps the grenade's speed,
-//! and lets go of what it holds ([`release_holds`]).
+//! A teleport grenade going off (inside the block of
+//! [`crate::bullet_logic::fuse::fuse`]): its thrower, if alive, moves to
+//! it with every atom it owns or carries, keeps the grenade's speed, and
+//! lets go of what it holds ([`release_holds`]).
 use crate::atom::{World, slot};
 use crate::barrel::number_at;
 use crate::bullet_logic::pass::Pass;
@@ -13,13 +13,9 @@ use crate::physics::get_lite_phys;
 use crate::projectile::projectile;
 
 /// Height above a character's position of its teleport effect.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30913–30918
 const EFFECT_HEIGHT: f64 = 41.0;
 
 /// Effect kind of a teleport (`eff_teleport`).
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30913–30918
 const TELEPORT_EFFECT: f64 = 14.0;
 
 /// The thrower `mens[master]`, kept in the global `mcc`, moves by the
@@ -104,9 +100,8 @@ pub(crate) fn teleport(
     Some(())
 }
 
-/// Whether atom `i4` belongs to the thrower or to a gun it holds
-/// (frame2.js:30896–30897). `None` where an owner in the gun range names
-/// no gun.
+/// Whether atom `i4` belongs to the thrower or to a gun it holds. `None`
+/// where an owner in the gun range names no gun.
 #[expect(clippy::float_cmp, reason = "The original compares strictly")]
 fn is_carried(state: &State, world: &World, thrower: usize) -> Option<bool> {
     let owner = number_at(&world.atoms.aof, state.i4);
@@ -122,8 +117,7 @@ fn is_carried(state: &State, world: &World, thrower: usize) -> Option<bool> {
 }
 
 /// Atom `i4` moves back by `u`, `v` (its last position too under light
-/// physics), takes the grenade's speed, and drops its interpolation
-/// (frame2.js:30899–30911).
+/// physics), takes the grenade's speed, and drops its interpolation.
 fn move_atom(state: &State, world: &mut World, pass: &Pass) -> Option<()> {
     let atom = slot(state.i4)?;
     let (offset_horizontal, offset_vertical) = (state.horizontal_contact, state.vertical_contact);
@@ -140,14 +134,13 @@ fn move_atom(state: &State, world: &mut World, pass: &Pass) -> Option<()> {
     clear_atom_interpolation(world, state.i4)
 }
 
-/// The character's method `$ОНMIА`: it lets go of the ledge or rope it
-/// holds, calling that vehicle's `$oАOТТI` when the vehicle has it
-/// ([`crate::vehicle::remove_rider`]), and leaves its vehicle. `None`
-/// where the original throws: a missing character, or a character in a
-/// vehicle, whose exit calls `$eeМНl`, a function no script defines
-/// (`PutOutCar` in the Flash game, `$МTMcе` in this build).
-///
-/// Original: `$ОНMIА`, game/scripts/frame2.js:8121–8135
+/// The character's method `release_holds`: it lets go of the ledge or
+/// rope it holds, calling that vehicle's `release_player` when the
+/// vehicle has it ([`crate::vehicle::remove_rider`]), and leaves its
+/// vehicle. `None` where the original throws: a missing character, or
+/// a character in a vehicle, whose exit calls `remove_vehicle`, a
+/// function no script defines (`PutOutCar` in the Flash game,
+/// `putout_car` in this build).
 ///
 /// # Quirk
 /// A teleported thrower in a vehicle makes the original throw a

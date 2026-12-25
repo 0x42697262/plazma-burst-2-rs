@@ -1,8 +1,7 @@
-//! A bullet's wall hit (frame2.js:29378–29487): a spark, then a bullet
-//! that grazes the wall (or a bouncing bullet, frame 38) ricochets off it
-//! and loses power; any other goes through the wall when there is open
-//! space within its reach behind it, throwing metal debris on both sides,
-//! and vanishes otherwise.
+//! A bullet's wall hit: a spark, then a bullet that grazes the wall (or a
+//! bouncing bullet, frame 38) ricochets off it and loses power; any other
+//! goes through the wall when there is open space within its reach behind
+//! it, throwing metal debris on both sides, and vanishes otherwise.
 use crate::atom::World;
 use crate::bullet_logic::atoms::math_sign;
 use crate::bullet_logic::events::BulletEvent;
@@ -17,60 +16,40 @@ use crate::trace::trace_point_no_ragdolls;
 use core::f64::consts::PI;
 use pb2_js_number::js_atan2;
 
-/// Effect kind `$1cМоо.$oоopM`: a spark.
-///
-/// Original: `$1cМоо.$oоopM`, game/scripts/frame2.js:6055–6055
+/// Effect kind `effect_kinds.spark`: a spark.
 const SPARK_KIND: f64 = 1.0;
 
-/// Effect kind `$1cМоо.$pAеоо`: metal debris.
-///
-/// Original: `$1cМоо.$pAеоо`, game/scripts/frame2.js:6062–6062
+/// Effect kind `effect_kinds.metal`: metal debris.
 const METAL_KIND: f64 = 8.0;
 
 /// A bullet grazes a wall when its speed into the wall is below its speed
 /// along it divided by this.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29392–29392
 const GRAZE_RATIO: f64 = 2.0;
 
 /// `currentFrame` of a bouncing bullet, which ricochets off any wall.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29392–29405
 const BOUNCING_FRAME: f64 = 38.0;
 
 /// Power a bouncing bullet keeps at each bounce.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29408–29408
 const BOUNCE_POWER_KEPT: f64 = 0.75;
 
 /// Power a bullet keeps when it ricochets.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29424–29424
 const RICOCHET_POWER_KEPT: f64 = 0.5;
 
 /// Reach through a wall per unit of power, times
 /// `weapon_penetration_factor`.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29439–29439
 const REACH_PER_POWER: f64 = 0.57;
 
 /// The longest reach through a wall, times `weapon_penetration_factor`.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29440–29441
 const MAX_REACH: f64 = 0.816;
 
 /// Step of the search for where the bullet comes out of the wall, as a
 /// share of its reach.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29458–29458
 const PROBE_STEP: f64 = 0.1;
 
 /// Power a bullet keeps when it goes through a wall.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29479–29479
 const PENETRATION_POWER_KEPT: f64 = 0.7;
 
-/// A bullet hit a wall: part of the closure `$AeеolО` (see
+/// A bullet hit a wall: part of the closure `has_wall_hit` (see
 /// [`crate::bullet_logic::wall_hit::run_wall_hit`], which cites it).
 /// `xx` and `yy` keep its speeds along and into the wall, `xx` then its
 /// reach through the wall.
@@ -154,7 +133,7 @@ fn ricochet(state: &mut State, world: &mut World, events: &mut Events, pass: &Pa
 }
 
 /// `x`, `y` become the hit point moved one unit along each speed's sign,
-/// and the clip turns along its speed (29416–29419, 29430–29433).
+/// and the clip turns along its speed.
 fn step_off(state: &mut State, world: &mut World, pass: &Pass) -> Option<()> {
     let speed_horizontal = projectile(world, pass.index)?.spx;
     projectile_mut(world, pass.index)?.position_horizontal =
@@ -222,7 +201,7 @@ fn go_through(
 }
 
 /// Metal debris flying on along the speed where the bullet leaves the
-/// wall (29469, 29470).
+/// wall.
 fn throw_exit_debris(
     state: &mut State,
     world: &mut World,
@@ -244,7 +223,7 @@ fn throw_exit_debris(
     )
 }
 
-/// Metal debris flying back where the bullet hit (29475, 29476).
+/// Metal debris flying back where the bullet hit.
 fn throw_entry_debris(
     state: &mut State,
     world: &mut World,

@@ -1,9 +1,9 @@
-//! The multiplayer respawn once the death screen is dark
-//! (frame2.js:42257–42811): in the two reduced game modes, unless a
-//! respawn is already pending, random points are drawn until one is
-//! accepted. The local `ok` holds while the search goes on: a point clear
-//! above with a floor below clears it, the tests of enemies or guns near
-//! it and of water, pushers or enemies that see it set it again.
+//! The multiplayer respawn once the death screen is dark: in the two
+//! reduced game modes, unless a respawn is already pending, random points
+//! are drawn until one is accepted. The local `ok` holds while the search
+//! goes on: a point clear above with a floor below clears it, the tests
+//! of enemies or guns near it and of water, pushers or enemies that see
+//! it set it again.
 use crate::atom::{World, element, slot};
 use crate::contact::{Events, FIRST_REDUCED_MODE, SECOND_REDUCED_MODE, State};
 use crate::line_trace::trace_line;
@@ -14,70 +14,46 @@ use crate::trace::trace_point_no_ragdolls;
 
 /// Tries of the search, and the tries below which it tests enemies or
 /// guns near the point.
-///
-/// Original: literals in `$АрH0рс`, game/scripts/frame2.js:42733–42753
 const TRIES: (f64, f64) = (3000.0, 1500.0);
 
 /// Margin kept from the level's edges.
-///
-/// Original: literals in `$АрH0рс`, game/scripts/frame2.js:42738–42739
 const EDGE_MARGIN: (f64, f64) = (100.0, 200.0);
 
 /// Height above and below the point of the wall and floor tests, and
 /// their horizontal offsets.
-///
-/// Original: literals in `$АрH0рс`, game/scripts/frame2.js:42741–42746
 const CLEARANCE: (f64, f64) = (50.0, 10.0);
 
 /// Half the tries, past which an enemy that hunts counts too.
-///
-/// Original: literal in `$АрH0рс`, game/scripts/frame2.js:42762–42762
 const HALF_TRIES_DIVISOR: f64 = 2.0;
 
 /// `hunt` of a character hunting no one.
-///
-/// Original: literal in `$АрH0рс`, game/scripts/frame2.js:42762–42762
 const NO_HUNT: f64 = -1.0;
 
 /// The distance of the enemy test. The original compares its square with
 /// the sum of the two distances along the axes.
-///
-/// Original: literals in `$АрH0рс`, game/scripts/frame2.js:42764–42764
 const ENEMY_DISTANCE: f64 = 500.0;
 
 /// The distance of the gun test, squared as [`ENEMY_DISTANCE`].
-///
-/// Original: literals in `$АрH0рс`, game/scripts/frame2.js:42776–42776
 const GUN_DISTANCE: f64 = 300.0;
 
 /// Margin around water and pushers within which a point is drawn again.
-///
-/// Original: literals in `$АрH0рс`, game/scripts/frame2.js:42786–42796
 const AREA_MARGIN: f64 = 100.0;
 
 /// The distance of the test of enemies that see the point, squared as
 /// [`ENEMY_DISTANCE`].
-///
-/// Original: literals in `$АрH0рс`, game/scripts/frame2.js:42803–42803
 const SEEN_DISTANCE: f64 = 1500.0;
 
 /// `System.pauseForGCIfCollectionImminent(0.1)`, which the page defines
-/// as a function that does nothing (game/scripts/flash.js:3974).
-///
-/// Original: `$ОНAMр`, game/scripts/frame2.js:358–361
-/// Flash: `GCTime`
+/// as a function that does nothing.
 pub fn gc_time() {}
 
 /// The respawn of the local player in the two reduced game modes,
-/// unless one is pending (`$0рAОТ1`). The copy `$1MАТAО` of the maps
-/// loaded (frame2.js:42270) only the model `"v2"` reads.
-///
-/// Original: block in `$АрH0рс`, game/scripts/frame2.js:42257–42811
+/// unless one is pending. The copy `loaded_maps_copy` of the maps
+/// loaded only the model `"v2"` reads.
 ///
 /// # Incomplete
 /// The respawn model `"v2"`, its server queue request and the search in
-/// its answer (frame2.js:42274–42724), is not translated: this returns
-/// `None` there.
+/// its answer, is not translated: this returns `None` there.
 pub fn respawn(
     state: &mut State,
     world: &mut World,
@@ -121,8 +97,6 @@ fn random_position(state: &mut State) -> Option<(f64, f64)> {
 
 /// Random points while `ok` holds and tries remain; the last one drawn
 /// is the respawn point.
-///
-/// Original: block in `$АрH0рс`, game/scripts/frame2.js:42728–42808
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn search_point(state: &mut State, world: &World) -> Option<(f64, f64)> {
     let mut ok = true;
@@ -163,8 +137,6 @@ fn search_point(state: &mut State, world: &World) -> Option<(f64, f64)> {
 /// reduced mode by a living enemy near the point (before half of those
 /// tries only one that hunts no one), in the first by a lying gun with
 /// power near it.
-///
-/// Original: block in `$АрH0рс`, game/scripts/frame2.js:42754–42780
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -219,8 +191,6 @@ fn test_neighbors(
 
 /// The new `ok`: set near water or a pusher, else when a living enemy
 /// near the point sees it from its chest or its aim.
-///
-/// Original: block in `$АрH0рс`, game/scripts/frame2.js:42783–42808
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn accept_fallbacks(
     state: &mut State,
@@ -277,8 +247,6 @@ fn accept_fallbacks(
 
 /// Whether character `index`, a living enemy near the point, sees the
 /// point's chest from its chest or from its aim.
-///
-/// Original: block in `$АрH0рс`, game/scripts/frame2.js:42801–42806
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the teams with `!=`"

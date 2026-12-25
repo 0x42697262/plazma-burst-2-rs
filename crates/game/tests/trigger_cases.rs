@@ -1,7 +1,7 @@
 //! Every case label of the trigger runner's `switch` (0 to 559) on a
 //! hand-built trigger: a label `pb2_game::trigger::is_case_translated`
-//! does not list stops at its first line of game/scripts/actions.js, a
-//! listed one runs past it. This keeps the coverage tools' list
+//! does not list stops at its first line of the original, a listed one
+//! runs past it. This keeps the coverage tools' list
 //! (`cargo run -p pb2_game --example campaign_actions -- <folder>`) equal
 //! to the runner.
 use pb2_game::atom::World;
@@ -11,7 +11,7 @@ use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Timer, Trigger, UseTarget};
 use pb2_game::trigger::{Clock, Game, exec_trigger, is_case_translated, stop_of};
 
-/// The highest case label (actions.js:6389).
+/// The highest case label.
 const LAST_CASE: u32 = 559;
 
 /// `performance.now()` reads given to one run.

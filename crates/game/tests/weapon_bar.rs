@@ -1,7 +1,6 @@
-//! Hand-built checks of `update_weps` (frame2.js:4953–5125): no captured
-//! scene records `grenades_total` around it, and none plays the
-//! multiplayer app. Each expected value is the original's arithmetic
-//! written out.
+//! Hand-built checks of `update_weps`: no captured scene records
+//! `grenades_total` around it, and none plays the multiplayer app. Each
+//! expected value is the original's arithmetic written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,
@@ -44,10 +43,10 @@ fn world_with(guns: Vec<Gun>) -> World {
 }
 
 /// In single player the bar counts the frag grenades the local player
-/// holds, at most six, into `grenades_total` (frame2.js:5013–5027); a
-/// grenade held by another character or for a vehicle is not counted.
-/// The loop variables are globals: the grenade loop leaves `upd_weps_i2`
-/// at `gunstotal`, and the last icon loop (5080) `upd_weps_i` at 6.
+/// holds, at most six, into `grenades_total`; a grenade held by another
+/// character or for a vehicle is not counted. The loop variables are
+/// globals: the grenade loop leaves `upd_weps_i2` at `gunstotal`, and
+/// the last icon loop `upd_weps_i` at 6.
 #[test]
 fn single_player_recounts_the_frag_grenades() {
     let mut vehicle_grenade = grenade(0.0);
@@ -77,7 +76,7 @@ fn single_player_recounts_the_frag_grenades() {
 }
 
 /// In the multiplayer app the local player's health is capped at `hmax`
-/// (frame2.js:5074–5075) and `grenades_total` is kept.
+/// and `grenades_total` is kept.
 #[test]
 fn multiplayer_app_caps_the_health() {
     let mut world = world_with(vec![grenade(0.0)]);
@@ -95,7 +94,7 @@ fn multiplayer_app_caps_the_health() {
     assert_eq!(world.mens.first().map(|me| me.hea), Some(100.0));
 }
 
-/// A missing local player throws at its `curwea` (frame2.js:4981).
+/// A missing local player throws at its `curwea`.
 #[test]
 fn a_missing_local_player_throws() {
     let mut world = World::default();

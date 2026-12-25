@@ -60,20 +60,19 @@ pub enum ClipRef {
     Gun(usize),
     /// `decors[index]`.
     Decor(usize),
-    /// `flares[index]`, which the flare loop names (frame2.js:41204).
+    /// `flares[index]`, which the flare loop names.
     Flare(usize),
     /// `null`, what the gun constructor returns for a model no class
-    /// test matches (frame2.js:8578, 9133).
+    /// test matches.
     Null,
     /// A gun clip a trigger replaced (`make_gun_by_class` with its third
-    /// argument, frame2.js:9087–9114): in no list and off the display,
-    /// the object [`crate::contact::State::former_gun`].
+    /// argument): in no list and off the display, the object
+    /// [`crate::contact::State::former_gun`].
     FormerGun,
-    /// A gun clip `make_gun_by_class` made for no element of `guns`
-    /// (frame2.js:8578–8849): added to the display and in no list, for an
-    /// element that does not exist, where the call throws right after
-    /// (8993), or for the plain object a thrown grenade leaves, where it
-    /// goes to `guns.undefined` (9103).
+    /// A gun clip `make_gun_by_class` made for no element of `guns`:
+    /// added to the display and in no list, for an element that does not
+    /// exist, where the call throws right after, or for the plain object
+    /// a thrown grenade leaves, where it goes to `guns.undefined`.
     UnlistedGun,
 }
 
@@ -129,8 +128,8 @@ impl ClipRef {
     }
 }
 
-/// What an attachment moves with its parent door, `attachments[i]`
-/// (frame2.js:10874, 11091, 11100, 11178, 11255, 11259).
+/// What an attachment moves with its parent door,
+/// `attachments[i]`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum AttachmentChild {
     /// An object: a door, a background sprite, a region, a switch clip or
@@ -154,12 +153,12 @@ pub struct Attachment {
     pub id: Option<f64>,
     /// The background's `foreground` flag of a background attachment.
     pub foreground: Option<bool>,
-    /// What the loader writes once the doors exist (frame2.js:12967–12986).
+    /// What the loader writes once the doors exist.
     pub resolved: AttachmentResolved,
 }
 
-/// What the loader writes on an attachment once the doors exist
-/// (frame2.js:12967–12986); `None` where it has not written it.
+/// What the loader writes on an attachment once the doors
+/// exist; `None` where it has not written it.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct AttachmentResolved {
     /// `parent` replaced by `doors[decode_uid(parent)]`: a door, or
@@ -169,13 +168,15 @@ pub struct AttachmentResolved {
     pub dx: Option<f64>,
     /// `dy`.
     pub dy: Option<f64>,
-    /// `$АрAеoН`: a pusher's right edge offset from the door's left.
+    /// `right_offset`: a pusher's right edge offset from the door's
+    /// left.
     pub width_offset: Option<f64>,
-    /// `$Ap0АА`: a pusher's bottom edge offset from the door's top.
+    /// `bottom_offset`: a pusher's bottom edge offset from the
+    /// door's top.
     pub height_offset: Option<f64>,
 }
 
-/// A door clip as the loader leaves it (frame2.js:11122–11183).
+/// A door clip as the loader leaves it.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -192,9 +193,9 @@ pub struct DoorClip {
     pub position_horizontal: f64,
     /// `y`.
     pub position_vertical: f64,
-    /// `$MМАНcН`: the starting `x`.
+    /// `door_start_horizontal`: the starting `x`.
     pub start_horizontal: f64,
-    /// `$pIАlМ`: the starting `y`.
+    /// `door_start_vertical`: the starting `y`.
     pub start_vertical: f64,
     /// `scaleX`.
     pub scale_x: f64,
@@ -210,15 +211,15 @@ pub struct DoorClip {
     pub toy: f64,
     /// `moving`.
     pub moving: bool,
-    /// `$1НOМAM`: the starting `moving`.
+    /// `start_moving`: the starting `moving`.
     pub start_moving: bool,
     /// `tarx`.
     pub tarx: f64,
     /// `tary`.
     pub tary: f64,
-    /// `$IlHlH`: the starting `tarx`.
+    /// `start_tarx`: the starting `tarx`.
     pub start_tarx: f64,
-    /// `$еТрcО`: the starting `tary`.
+    /// `start_tary`: the starting `tary`.
     pub start_tary: f64,
     /// `use_target`.
     pub use_target: f64,
@@ -226,7 +227,7 @@ pub struct DoorClip {
     pub use_on: f64,
     /// `maxspeed`.
     pub maxspeed: f64,
-    /// `$0еТНl1`: the starting `maxspeed`.
+    /// `start_maxspeed`: the starting `maxspeed`.
     pub start_maxspeed: f64,
     /// `onshot`.
     pub onshot: f64,
@@ -234,7 +235,7 @@ pub struct DoorClip {
     pub playsounds: bool,
 }
 
-/// The switch clip of a region (frame2.js:11210–11230).
+/// The switch clip of a region.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct SwitchClip {
     /// The library symbol: `use_on` 1 `switchh`, 9 `switchh_red`, 10
@@ -244,16 +245,16 @@ pub struct SwitchClip {
     pub position_horizontal: f64,
     /// `y`.
     pub position_vertical: f64,
-    /// `float_frame`, set by the redraw (37851).
+    /// `float_frame`, set by the redraw.
     pub float_frame: f64,
-    /// `$plс1Ac`, the state the redraw received (37852).
+    /// `switch_state`, the state the redraw received.
     pub switch_state: f64,
-    /// The frame the redraw stopped at (37855, 37857).
+    /// The frame the redraw stopped at.
     pub frame: f64,
 }
 
-/// What the loader writes on a region besides [`crate::region::Region`]
-/// (frame2.js:11184–11264).
+/// What the loader writes on a region besides
+/// [`crate::region::Region`].
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct RegionRecord {
     /// `use_target` as the map gives it.
@@ -262,8 +263,8 @@ pub struct RegionRecord {
     pub switch: Option<SwitchClip>,
 }
 
-/// A trigger action's target: the map text, until `decode_uid` reads it
-/// (frame2.js:12732–12734).
+/// A trigger action's target: the map text, until `decode_uid` reads
+/// it.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ActionTarget {
     /// The value the map gave.
@@ -272,15 +273,15 @@ pub enum ActionTarget {
     Decoded(UseTarget),
 }
 
-/// A trigger as the loader makes it (frame2.js:11265–11295), besides
-/// `enabledd` and `maxcalls`, which are [`crate::region::Trigger`].
+/// A trigger as the loader makes it, besides `enabledd` and
+/// `maxcalls`, which are [`crate::region::Trigger`].
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct TriggerRecord {
-    /// `$1lTcТе`: run once when the map starts (14434–14438).
+    /// `execute`: run once when the map starts.
     pub execute: bool,
     /// `s_enabledd`: the starting `enabledd`.
     pub s_enabledd: bool,
-    /// `$оpMМ0`: the starting `maxcalls`.
+    /// `start_maxcalls`: the starting `maxcalls`.
     pub start_maxcalls: f64,
     /// `actions_total`.
     pub actions_total: f64,
@@ -288,64 +289,65 @@ pub struct TriggerRecord {
     pub actions_target_a: Vec<ActionTarget>,
     /// `actions_target_b`.
     pub actions_target_b: Vec<ActionTarget>,
-    /// `$НT0еM`: the action types, `parseInt` of the map text.
+    /// `action_types`: the action types, `parseInt` of the map
+    /// text.
     pub actions_type: Vec<f64>,
     /// `uid`.
     pub uid: MapText,
 }
 
-/// What the loader writes on a timer besides [`crate::region::Timer`]
-/// (frame2.js:11296–11322): the starting values a restart restores.
+/// What the loader writes on a timer besides
+/// [`crate::region::Timer`]: the starting values a restart restores.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TimerRecord {
     /// `s_enabledd`.
     pub s_enabledd: bool,
-    /// `$оpMМ0`: the starting `maxcalls`.
+    /// `start_maxcalls`: the starting `maxcalls`.
     pub start_maxcalls: f64,
-    /// `$pAopоH`: the starting `ddelay`.
+    /// `start_delay`: the starting `ddelay`.
     pub start_delay: f64,
 }
 
 /// What the loader writes on a barrel clip besides
-/// [`crate::atom::Barrel`] (frame2.js:11325–11350, 15127–15157).
+/// [`crate::atom::Barrel`].
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct BarrelRecord {
     /// `tox`.
     pub tox: f64,
     /// `toy`.
     pub toy: f64,
-    /// `$сIeоеО`: the top edge constraint.
+    /// `ch_top`: the top edge constraint.
     pub ch_top: f64,
-    /// `$соoIMО`: the bottom edge constraint.
+    /// `ch_bottom`: the bottom edge constraint.
     pub ch_bottom: f64,
-    /// The frame `gotoAndStop(2)` shows (frame2.js:15130).
+    /// The frame `gotoAndStop(2)` shows.
     pub frame: f64,
 }
 
 /// What `create_vehicle` writes on a vehicle clip besides
-/// [`crate::atom::Vehicle`] (frame2.js:15158–15578).
+/// [`crate::atom::Vehicle`].
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct VehicleRecord {
     /// `nick`.
     pub nickname: String,
     /// `voice_channel` is `null`.
     pub voice_channel_null: bool,
-    /// A hand holder's methods `$AeA1Оe`, `$oАOТТI` and `$НоH0lM`
-    /// (15509–15558) are set.
+    /// A hand holder's methods `hold_player`, `release_player` and
+    /// `release_all` are set.
     pub holder_methods: bool,
-    /// `tox`, which the first pass sets on its vehicle clips
-    /// (frame2.js:11409); `None` while `undefined`, as on a hand holder.
+    /// `tox`, which the first pass sets on its vehicle clips; `None`
+    /// while `undefined`, as on a hand holder.
     pub tox: Option<f64>,
-    /// `toy` (frame2.js:11410), as [`VehicleRecord::tox`].
+    /// `toy`, as [`VehicleRecord::tox`].
     pub toy: Option<f64>,
     /// The frames the wooden pieces `g0` to `g9` of a crate clip,
-    /// `veh_crate`, asked for (game/scripts/spritesheets.js:1912), as
-    /// [`CratePiece::frame`]; their places, turns and visibility are
+    /// `veh_crate`, asked for, as [`CratePiece::frame`]; their
+    /// places, turns and visibility are
     /// [`crate::atom::Vehicle::debris`]. Empty for other kinds.
     pub crate_piece_frames: Vec<f64>,
-    /// The named part clips the clip's assembly adds after its label
-    /// `gui`, in `addChild` order (game/scripts/spritesheets.js:1859–2025);
-    /// empty for a hand holder of the box and door corners.
+    /// The named part clips the clip's assembly adds after its label `gui`,
+    /// in `addChild` order; empty for a hand holder of the box and door
+    /// corners.
     pub parts: Vec<VehiclePart>,
 }
 
@@ -362,7 +364,7 @@ pub struct VehiclePart {
 }
 
 /// One wooden piece `g0` to `g9` of a crate clip, placed by its assembly
-/// from four random draws (game/scripts/spritesheets.js:1907–1912).
+/// from four random draws.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct CratePiece {
     /// `x`: `(Math.random()-0.5)*240/4`.
@@ -372,22 +374,22 @@ pub struct CratePiece {
     /// `rotation`: `~~(Math.random()*4)*90`.
     pub rotation: f64,
     /// The frame `gotoAndStop(1+~~(Math.random()*3))` asked for, before
-    /// the clip limits it to its frame count (game/scripts/flash.js:1011).
+    /// the clip limits it to its frame count.
     pub frame: f64,
     /// `visible`, which the crate's frame logic sets: hidden on frame 1,
-    /// shown on frame 2 (spritesheets.js:1889–1900).
+    /// shown on frame 2.
     pub visible: bool,
 }
 
-/// A water clip, `new water()` (frame2.js:11098): at 0, 0 when made.
+/// A water clip, `new water()`: at 0, 0 when made.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct WaterClipState {
     /// `x`: where the loader shows it, or case 392 moves it.
     pub position_horizontal: f64,
     /// `y`.
     pub position_vertical: f64,
-    /// What the loader writes on a clip it shows (frame2.js:13007–13051);
-    /// `None` for one it does not show.
+    /// What the loader writes on a clip it shows; `None` for one it does
+    /// not show.
     pub look: Option<WaterClipLook>,
 }
 
@@ -405,7 +407,7 @@ pub struct WaterClipLook {
 }
 
 /// A `texture_front0` clip the loader adds over a door, a box or the
-/// map's edges (frame2.js:13068–13133).
+/// map's edges.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct TextureClip {
     /// `x`.
@@ -418,8 +420,7 @@ pub struct TextureClip {
     pub scale_y: f64,
 }
 
-/// A barrel of a multiplayer map, kept for the server's start
-/// (frame2.js:11353).
+/// A barrel of a multiplayer map, kept for the server's start.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StartBarrel {
     /// `x`.
@@ -435,7 +436,7 @@ pub struct StartBarrel {
 }
 
 /// A background's placement in `bgx`, `bgy`, `bgw`, `bgh` and
-/// `bg_cast` (frame2.js:11064–11068).
+/// `bg_cast`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Background {
     /// `bgx`.
@@ -457,36 +458,33 @@ pub struct Background {
     reason = "Independent flags of the original"
 )]
 pub struct Level {
-    /// `$0АсАMM`: the protected arrays may change; set by `$oITOo`
-    /// (libs/tools.js:117–126) and cleared by `$oIeeol` (140–155). A
-    /// top-level `let` of libs/tools.js (112–114), which the debugger's
+    /// `protected_arrays_open`: the protected arrays may change; set by
+    /// `open_protected_arrays` and cleared by `close_protected_arrays`.
+    /// A top-level `let` of the original, which the debugger's
     /// evaluation in the loader's frame does not reach, so no capture
     /// holds it.
     pub protected_arrays_open: bool,
-    /// `$ОcHесl.$ppс0сО`, a flag of the quicksave class (quicksave.js:11),
-    /// set at frame2.js:10519.
+    /// `QuickSave.quick_save_ready`, a flag of the quicksave class, set.
     pub quicksave_flag: bool,
-    /// `$oepМ1`, set to `[-1,-1]` at 10522; triggers write it
-    /// (actions.js:5279–5280).
+    /// `character_text`, set to `[-1,-1]` at 10522; triggers write
+    /// it.
     pub trigger_pair: Vec<f64>,
-    /// `$THАMТ`, set at 10523; a trigger sets it (actions.js:5284).
+    /// `trigger_flag`, set at 10523; a trigger sets it.
     pub trigger_flag: bool,
     /// `reflect_distance`.
     pub reflect_distance: f64,
-    /// `$НсAОМ`, a new empty object at 10531: sprites triggers make by
-    /// name (actions.js:4611–4617); its keys.
+    /// `trigger_sprites`, a new empty object at 10531: sprites
+    /// triggers make by name; its keys.
     pub trigger_sprites: Vec<String>,
-    /// `$0рAОТ1`, set false at 10535; a guard of frame2.js:42263–42290.
+    /// `frame_guard`, set false at 10535; a guard of `respawn`.
     pub frame_guard: bool,
-    /// `$рp1cAс`, a new empty array at 10536; timed entries
-    /// (frame2.js:42322–42326).
+    /// `timed_entries`, a new empty array at 10536; timed entries.
     pub timed_entries: Vec<ScriptValue>,
-    /// `$pТоAеА`, a new empty array at 10537: the error log
-    /// (frame2.js:14838–14844).
+    /// `error_log`, a new empty array at 10537: the error log.
     pub error_log: Vec<ScriptValue>,
-    /// `$1c10О`, a new sprite at frame2.js:10533.
+    /// `overlay_sprite_made`, a new sprite.
     pub overlay_sprite_made: bool,
-    /// `$pcОсlH`: maps loaded, incremented at 10538.
+    /// `load_count`: maps loaded, incremented at 10538.
     pub load_count: f64,
     /// `tnds`.
     pub tnds: f64,
@@ -514,20 +512,19 @@ pub struct Level {
     pub multiplayer_repsawn_timer_speed: f64,
     /// `enable_level_logic_errors`.
     pub enable_level_logic_errors: bool,
-    /// `root.$НМcрТр`: the map text, unpacked by the loader.
+    /// `root.packed_text`: the map text, unpacked by the loader.
     pub map_text: String,
-    /// `$Мe0ТIp`, `LoadMap`'s local stop address, which its `catch` puts
-    /// into the error text; a local, so no capture holds it.
+    /// `stop_address`, `LoadMap`'s local stop address, which its `catch`
+    /// puts into the error text; a local, so no capture holds it.
     pub stop_address: crate::map_load::stop_address::StopAddress,
-    /// The global `i` the unpacking leaves (libs/xml.js:173); `None`
-    /// while the loader has not unpacked.
+    /// The global `i` the unpacking leaves; `None` while the loader
+    /// has not unpacked.
     pub unpack_index: Option<f64>,
-    /// `$о01lc`: the background count.
+    /// `backgrounds_total`: the background count.
     pub backgrounds_total: f64,
     /// `bgx`, `bgy`, `bgw`, `bgh`, `bg_cast`.
     pub backgrounds: Vec<Background>,
-    /// Sprites a background with an attachment or far texture made
-    /// (10870, 10882).
+    /// Sprites a background with an attachment or far texture made.
     pub background_sprites: Vec<bool>,
     /// `boxmat`: box materials by box index.
     pub boxmat: Vec<f64>,
@@ -541,10 +538,10 @@ pub struct Level {
     pub synonym_id: Vec<f64>,
     /// `attachments`.
     pub attachments: Vec<Attachment>,
-    /// `water_clips` (`$НсОТе`): the water clips, one per water element
-    /// (`new water()`, frame2.js:11098), emptied at a level load (10521).
+    /// `water_clips`: the water clips, one per water element
+    /// (`new water()`), emptied at a level load.
     pub water_clips: Vec<WaterClipState>,
-    /// `surf_lnk` (`$1МIОc`): the door texture clips.
+    /// `surf_lnk`: the door texture clips.
     pub surf_lnk: Vec<TextureClip>,
     /// Door clips by door index.
     pub doors: Vec<DoorClip>,
@@ -569,56 +566,54 @@ pub struct Level {
     /// The record of [`crate::atom::World::gun_at_undefined`], `None`
     /// while there is none.
     pub gun_record_at_undefined: Option<crate::map_load::gun::GunRecord>,
-    /// `$MММA0l`: the door indices in order (frame2.js:11585–11588).
+    /// `door_order`: the door indices in order.
     pub door_order: Vec<f64>,
     /// `near_box_bsp`'s grid was made: `near_box_bsp_stepsize` and the
     /// cell counts are in [`crate::spatial::SpatialIndex`].
     pub grid_made: bool,
-    /// `step_size` (`$1Hсcр`), set by `shadowmap_size` (11976).
+    /// `step_size`, set by `shadowmap_size`.
     pub step_size: f64,
     /// `sky.currentFrame`: the sky's frame, which a `sky` setting sets
-    /// (11972) and the snow and light blocks read (13387, 13826).
+    /// and the snow and light blocks read.
     pub sky_frame: f64,
-    /// `$HHMНe`: quick saves are allowed; `no_quick_save` clears it
-    /// (12076).
+    /// `quick_save`: quick saves are allowed; `no_quick_save`
+    /// clears it.
     pub quick_save: bool,
-    /// `force_snow` (`$АeTAO`, 12053).
+    /// `force_snow`.
     pub force_snow: bool,
-    /// `allow_var_sync` (`$eАeОl`, 12062).
+    /// `allow_var_sync`.
     pub allow_var_sync: bool,
-    /// `$оОpeeМ`: the last gun a hero setting made (12092–12175).
+    /// `inventory_gun`: the last gun a hero setting made.
     pub inventory_gun: ClipRef,
-    /// `lamps_power` (`$elррo`).
+    /// `lamps_power`.
     pub lamps_power: Vec<f64>,
-    /// `decors` (`$AAрlТ`).
+    /// `decors`.
     pub decors: Vec<crate::map_load::decor::DecorRecord>,
-    /// The gravitator decorations `$ТeНMl` (frame2.js:43212), by slot in
+    /// The gravitator decorations `gravitator_decors`, by slot in
     /// [`Level::decors`] in the order they joined: a Set of the clips
     /// whose frame is a gravitator's
     /// ([`crate::gravitator_sound::follow_gravitator_frame`]), cleared at
-    /// a level start (frame18.js:63), whose places
+    /// a level start, whose places
     /// [`crate::gravitator_sound::update_gravitator_vol`] reads each tick.
     pub gravitator_decors: Vec<usize>,
-    /// `decorstotal` (`$OОоНo`).
+    /// `decorstotal`.
     pub decorstotal: f64,
-    /// `custom_songs` (`$peс1e`), whose length the music mix reads
-    /// (frame2.js:43344).
+    /// `custom_songs`, whose length the music mix reads.
     pub custom_songs: Vec<crate::map_load::song::CustomSong>,
-    /// The ids of `custom_images` (`$роeАе`), which `image` elements
-    /// fill.
+    /// The ids of `custom_images`, which `image` elements fill.
     pub custom_images: Vec<f64>,
     /// `width` and `height` of each element of `custom_images`, beside
-    /// [`Level::custom_images`] (frame2.js:579–580).
+    /// [`Level::custom_images`].
     pub custom_image_sizes: Vec<(f64, f64)>,
-    /// `$HTрМp`: custom images requested, counted by each `image`
-    /// element (frame2.js:423) and compared with the loaded ones by the
-    /// loading screen (frame18.js:1499).
+    /// `custom_images_requested`: custom images requested, counted by
+    /// each `image` element and compared with the loaded ones by the
+    /// loading screen.
     pub custom_images_requested: f64,
-    /// `$ММ.$ppO0l.uid`: the connection's user id (frame2.js:9193);
-    /// `None` where `$ММ.$ppO0l` is not set, [`MapText::Undefined`] for a
-    /// user without one.
+    /// `multiplayer.connection_user.uid`: the connection's user id;
+    /// `None` where `multiplayer.connection_user` is not set,
+    /// [`MapText::Undefined`] for a user without one.
     pub connection_user_uid: Option<MapText>,
-    /// The globals of the blocks from frame2.js:13377 to the end of the
-    /// loader: snow, the light map and the counts a restart restores.
+    /// The globals of the blocks to the end of the loader: snow, the
+    /// light map and the counts a restart restores.
     pub lighting: crate::map_load::lighting::Lighting,
 }

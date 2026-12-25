@@ -1,7 +1,7 @@
-//! The stride of the walker, vehicle kind 1 (frame2.js:39110–39326):
-//! with a driver its walk keys swing the legs, its up and down keys lower
-//! and raise the body, and a gap ahead lifts the steps; without one it
-//! stands, and the local player gets in with the use key.
+//! The stride of the walker, vehicle kind 1: with a driver its walk keys
+//! swing the legs, its up and down keys lower and raise the body, and a
+//! gap ahead lifts the steps; without one it stands, and the local player
+//! gets in with the use key.
 use crate::atom::{ElementKey, World};
 use crate::bone::turn_bone4;
 use crate::contact::{Event, Events, State};
@@ -17,78 +17,52 @@ use pb2_js_number::{js_cos, js_sin};
 
 /// Swing of a driven stride, horizontal, and its height per stride
 /// height, and above a stride height of 1 the height, offset and factor.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39123–39127
 const DRIVEN_SWING: (f64, f64, (f64, f64, f64)) = (30.0, 10.0, (40.0, 0.75, 2.0));
 
 /// Stride height below which it drops to 0, and its step per tick.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39134–39137
 const SETTLE: (f64, f64) = (0.05, 0.05);
 
 /// Least and most body height, its step down and up per tick, the height
 /// it rests at, and its rest step.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39142–39185
 const BODY_HEIGHT: (f64, f64, f64, f64, f64) = (60.0, 100.0, 5.0, 90.0, 1.0);
 
 /// Push down on each atom per tick as the body lowers, and up as it
 /// rises.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39147–39166
 const BODY_PUSH: (f64, f64) = (1.0, 2.0);
 
 /// Forward push of `b_p1`, `b_p2`, `b_p3`, `b_w1` and `b_w2` per walk key
 /// as the body rises.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39171–39175
 const RISE_PUSH: [f64; 5] = [3.0, 1.0, 2.0, 1.0, 2.0];
 
 /// Half the width between the top and the middle atom while driven, and
 /// while standing with its drop.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39205, 39315
 const HIPS: (f64, f64, f64) = (25.0, 23.0, 10.0);
 
 /// Phase step per walk key, and its stride height factor.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39223–39225
 const PHASE_STEP: (f64, f64) = (0.08, 2.0);
 
 /// Push of the top atom per walk key on the ground.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:39253–39253
 const WALK_PUSH: f64 = 1.5;
 
 /// Stride height below which a walk raises it, and the step.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39255–39256
 const RAISE: (f64, f64) = (0.95, 0.05);
 
 /// How far ahead a walker looks for an obstacle, then the stride height
 /// below which an obstacle raises it, the height it is set to beyond, and
 /// the height above which a free way lowers it.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39264–39274
 const LOOK_AHEAD: (f64, f64, f64, f64) = (150.0, 1.45, 1.5, 1.05);
 
 /// Swing of a standing walker, horizontal and per stride height, the
 /// height of its body and the offset of its second leg.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39290–39308
 const STANDING_SWING: (f64, f64, f64, f64) = (25.0, 10.0, 90.0, 10.0);
 
 /// Box around a walker in which the local player gets in: to each side,
 /// above and below.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:39319–39319
 const ENTRY_REACH: (f64, f64, f64) = (200.0, 100.0, 300.0);
 
 /// The driver sits in the walker; the stride follows its keys; the local
 /// player's use key gets it out. `mc2` is the driver, `x3`, `y3` the
 /// stride, `x4` the pull and `xx2`, `yy2` the middle of two atoms.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39110–39284
 #[expect(clippy::float_cmp, reason = "The original compares numbers loosely")]
 pub(crate) fn walk(
     state: &mut State,
@@ -152,11 +126,9 @@ pub(crate) fn walk(
 /// ground; the down key raises it up to 100, pushing it up and forward;
 /// otherwise it returns to 90.
 ///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39140–39186
-///
 /// # Quirk
-/// Lowering pushes `b_w1` twice and `b_w2` not at all (39150–39151);
-/// raising adds 5 without the tick speed (39160).
+/// Lowering pushes `b_w1` twice and `b_w2` not at all; raising adds
+/// 5 without the tick speed.
 #[expect(
     clippy::float_cmp,
     clippy::similar_names,
@@ -222,9 +194,6 @@ enum PoseHeights {
 /// The legs are pulled to the stride about the middle of the top and each
 /// foot, and the top and the middle atom apart along the side. `xx2` and
 /// `yy2` are each middle.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39188–39206
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39298–39316
 fn pose_legs(state: &mut State, world: &mut World, index: f64, heights: PoseHeights) -> Option<()> {
     let walker = vehicle(world, index)?;
     let (top, middle, side) = (walker.b_p1, walker.b_p2, walker.side);
@@ -298,11 +267,9 @@ fn middle_of(
 /// top; the stride rises, and higher where the point 150 units ahead is
 /// inside a wall. `xx2` is the phase step.
 ///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39222–39275
-///
 /// # Quirk
-/// The point ahead is taken from the middle of `b_w1` and itself
-/// (39264).
+/// The point ahead is taken from the middle of `b_w1` and
+/// itself.
 #[expect(clippy::manual_midpoint, reason = "The original halves sums")]
 fn step_forward(
     state: &mut State,
@@ -420,11 +387,9 @@ fn step_forward(
 /// player gets in with the use key while it stands near. `x3`, `y3` are
 /// the stride and `x4` the pull.
 ///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:39288–39326
-///
 /// # Quirk
 /// It puts player 0 in, not the local player, and leaves the use key
-/// pressed (39324); the stride settles without the tick speed (39294).
+/// pressed; the stride settles without the tick speed.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn stand(
     state: &mut State,

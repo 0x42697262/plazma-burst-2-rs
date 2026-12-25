@@ -1,7 +1,6 @@
-//! Hand-built checks of the flare loop (frame2.js:41202–41264) where the
-//! captured scene, played at high quality, does not reach: the ghosts
-//! hide at low quality. Each expected value is the original's arithmetic
-//! written out.
+//! Hand-built checks of the flare loop where the captured scene, played
+//! at high quality, does not reach: the ghosts hide at low quality. Each
+//! expected value is the original's arithmetic written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,

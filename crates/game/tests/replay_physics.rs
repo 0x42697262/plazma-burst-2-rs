@@ -29,7 +29,7 @@ use std::{
 
 type ReplayResult<Item> = Result<Item, Box<dyn Error>>;
 
-/// `var atom_hash_cell_size=200`, frame2.js:6909, never assigned again.
+/// `var atom_hash_cell_size=200`, never assigned again.
 const ATOM_HASH_CELL_SIZE: f64 = 200.0;
 
 fn samples(line: u32) -> ReplayResult<Vec<Value>> {
@@ -873,7 +873,7 @@ fn produce(state: &mut State, world: &mut World) -> ReplayResult<Map<String, Val
 }
 
 /// A clip's display parent, which `dispose_projectile` removes the clip
-/// from (frame2.js:6738): display only.
+/// from: display only.
 const DISPLAY_PARENT: &str = "parent";
 
 /// Compare a recorded value with a produced one, reporting the path, the
@@ -1269,20 +1269,20 @@ fn merge_objects(caller: &Value, recorded: &Value, key: &str) -> ReplayResult<Op
     Ok(Some(Value::Array(merged)))
 }
 
-/// Lines of `effect` (frame2.js:6101–6672) and `flow_at` (6707) that call
-/// `Math.random`: the bullets, which run after physics in the same tick,
-/// draw there too, so physics may leave such draws in the queue.
+/// Lines of `effect` and `flow_at` that call `Math.random`: the bullets,
+/// which run after physics in the same tick, draw there too, so physics
+/// may leave such draws in the queue.
 const LATER_EFFECT_SITES: [u64; 33] = [
     6154, 6155, 6184, 6211, 6212, 6225, 6227, 6230, 6233, 6236, 6253, 6307, 6325, 6358, 6395, 6439,
     6474, 6620, 6622, 6623, 6628, 6630, 6631, 6636, 6641, 6642, 6649, 6650, 6652, 6656, 6658, 6659,
     6707,
 ];
 
-/// Physics draws first in a tick (frame2.js:38462): its queue holds the
-/// draws at `phys_hit`'s sites and the pain line, and those at the sites of
-/// `effect` and `flow_at` before `player_logic`'s first. The bullets
-/// (28390) run between them and call `effect` too: a sample may leave
-/// those of its draws, at [`LATER_EFFECT_SITES`] only.
+/// Physics draws first in a tick: its queue holds the draws at `phys_hit`'s
+/// sites and the pain line, and those at the sites of `effect` and
+/// `flow_at` before `player_logic`'s first. The bullets run between them
+/// and call `effect` too: a sample may leave those of its draws, at
+/// [`LATER_EFFECT_SITES`] only.
 #[test]
 fn replay_physics() -> ReplayResult<()> {
     let mut later_flows = 0_usize;
@@ -1467,7 +1467,7 @@ fn replay_vector_dist2_d() -> ReplayResult<()> {
 /// bot and death scenes make. The atom hash cells it fills are not
 /// recorded, so only their keys are compared. The cell size is read by the
 /// key function, not by `create_point`: it is the value of its only
-/// assignment, `var atom_hash_cell_size=200` at frame2.js:6909.
+/// assignment, `var atom_hash_cell_size=200`.
 #[test]
 fn replay_create_point() -> ReplayResult<()> {
     let count = replay(6990, |sample, label, state, world| {
@@ -1574,13 +1574,13 @@ fn replay_force_atom_sleep() -> ReplayResult<()> {
 }
 
 /// A character's limb, head or body health went from above zero to zero
-/// or below during the call, or the atom arrays grew. `hurt_nopain`
-/// (frame2.js:16273–16655), which hurt calls at 16947, then breaks it: it
-/// scales the limb's atom radius (16317–16318), changes its chains and
-/// makes atoms, which the sample records. The physics samples record none
-/// of its globals (`limb_breaking_allowed` first), so the replay runs it
-/// with limb breaking off and skips such a sample; `replay_hurt_nopain`
-/// replays the breaks.
+/// or below during the call, or the atom arrays grew. `hurt_nopain`,
+/// which hurt calls at 16947, then breaks it: it scales the limb's atom
+/// radius, changes its chains and makes atoms, which the sample records.
+/// The physics samples record none of its globals
+/// (`limb_breaking_allowed` first), so the replay runs it with limb
+/// breaking off and skips such a sample; `replay_hurt_nopain` replays the
+/// breaks.
 fn limb_broke(input: &Value, output: &Value) -> bool {
     let length = |globals: &Value| globals.get("ax").and_then(Value::as_array).map(Vec::len);
     if length(input) != length(output) {
@@ -1619,14 +1619,14 @@ fn without_voice(globals: &Value) -> Value {
     globals
 }
 
-/// Hurt draws the index of its pain line from the tick's queue at
-/// frame2.js:16875, so every call of a tick must be sampled. `say` is an
-/// event. Hurt makes no atom itself (no `create_point` call in
-/// frame2.js:16730–16952); a call after which the atom arrays are longer
-/// reached `hurt_nopain` (16273, called at 16947), which splits a body.
-/// Hurt's samples record none of its globals (`limb_breaking_allowed`
-/// first), so the replay runs it with limb breaking off: such a call is
-/// counted and not compared, and `replay_hurt_nopain` replays the breaks.
+/// Hurt draws the index of its pain line from the tick's queue, so every
+/// call of a tick must be sampled. `say` is an event. Hurt makes no atom
+/// itself (no `create_point` call); a call after which the atom arrays
+/// are longer reached `hurt_nopain` (16273, called at 16947), which
+/// splits a body. Hurt's samples record none of its globals
+/// (`limb_breaking_allowed` first), so the replay runs it with limb
+/// breaking off: such a call is counted and not compared, and
+/// `replay_hurt_nopain` replays the breaks.
 #[test]
 fn replay_hurt() -> ReplayResult<()> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
@@ -1763,11 +1763,10 @@ fn hurt_points(state: &mut State) -> [(&'static str, &mut f64); 4] {
 /// `hurt_nopain` in the authored bot and death scenes and the movement
 /// scenes: bodies split into halves joined by two new atoms and two
 /// constraints. Its draws are the tick's draws at its sites and at
-/// `make_dying`'s (16688), in sample order. The samples do not record
-/// `chtotal` or `atotal`, which `connect` and `create_point` read:
-/// `connect` adds every constraint at the end (frame2.js:7131), so
-/// `chtotal` is the length of `chdef` (the `connect` samples agree), and
-/// `atotal` is the length of `ax`.
+/// `make_dying`'s, in sample order. The samples do not record `chtotal`
+/// or `atotal`, which `connect` and `create_point` read: `connect` adds
+/// every constraint at the end, so `chtotal` is the length of `chdef`
+/// (the `connect` samples agree), and `atotal` is the length of `ax`.
 #[test]
 fn replay_hurt_nopain() -> ReplayResult<()> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
@@ -1890,8 +1889,8 @@ fn replay_connect() -> ReplayResult<()> {
 }
 
 /// The view `effect` tests its point against and its slot count: the
-/// position of `game`, `game_scale`, `screen_x`, `screen_y` and `maxef`
-/// (`$MOcеМ`). They do not change while a tick runs, so physics, which
+/// position of `game`, `game_scale`, `screen_x`, `screen_y` and
+/// `maxef`. They do not change while a tick runs, so physics, which
 /// does not record them, takes them from the first `effect` call of the
 /// tick.
 fn load_view(globals: &Value, state: &mut State) -> ReplayResult<()> {
@@ -1908,15 +1907,16 @@ fn load_view(globals: &Value, state: &mut State) -> ReplayResult<()> {
 /// `maxef`, the number of effect slots, by its snapshot name.
 const EFFECT_SLOTS: &str = "$MOcеМ";
 
-/// `effect`'s table of kept kinds, `$peM1Т` (frame2.js:6083–6098),
-/// assigned only where it is declared. A sample records the keys read
-/// before and after the call, so the replay compares the keys both hold.
+/// `effect`'s table of kept kinds, `kept_kinds`, assigned only where it
+/// is declared. A sample records the keys read before and after the
+/// call, so the replay compares the keys both hold.
 const KEPT_KINDS_TABLE: &str = "$peM1Т";
 
-/// The pending spawn text `$oepМ1` by its snapshot name.
+/// The pending spawn text `character_text` by its snapshot
+/// name.
 const SPAWN_TEXT: &str = "$oepМ1";
 
-/// The class of an effect clip by its kind (frame2.js:6146–6597).
+/// The class of an effect clip by its kind.
 fn effect_class(kind: f64) -> ReplayResult<EffectClass> {
     let classes = [
         EffectClass::Blood,
@@ -2216,8 +2216,8 @@ fn replay_effect() -> ReplayResult<()> {
 /// Globals the `hurt_barrel` samples record that only the audio and the
 /// display write and read: `play_sound`'s channel and pitch. The low
 /// health beep's channel `hpbeepch` and `hurt_i4`, the loop variable of
-/// the screen edges' fade in `hurt_my_player` (frame2.js:15580–15645),
-/// are compared as [`HurtFeedback`], not by value.
+/// the screen edges' fade in `hurt_my_player`, are compared as
+/// [`HurtFeedback`], not by value.
 const BARREL_AUDIO: [&str; 5] = ["last_channel", "smod", "smod2", "hpbeepch", "hurt_i4"];
 
 /// Display properties of an effect clip made during the call that the

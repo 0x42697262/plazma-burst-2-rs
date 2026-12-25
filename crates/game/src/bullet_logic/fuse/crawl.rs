@@ -1,8 +1,8 @@
 //! A living crawling grenade (frame 14) in a pass of `bullet_logic`
-//! (frame2.js:30740–30843, inside the block of
-//! [`crate::bullet_logic::fuse::fuse`]): it spins and stays awake; in the
-//! air it sometimes leaps at the nearest enemy it sees, or slows down;
-//! on the ground it clings to each enemy it touches and sometimes bites.
+//! (inside the block of [`crate::bullet_logic::fuse::fuse`]): it spins
+//! and stays awake; in the air it sometimes leaps at the nearest enemy it
+//! sees, or slows down; on the ground it clings to each enemy it touches
+//! and sometimes bites.
 use crate::atom::{World, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::bullet_logic::fuse::bite::bite;
@@ -14,44 +14,28 @@ use crate::projectile::{projectile, projectile_mut};
 use crate::trace::trace_point_no_ragdolls;
 
 /// How far below the grenade the ground test looks.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30746–30746
 const GROUND_PROBE: f64 = 10.0;
 
 /// Chance per unit of `gspeed` that a grenade in the air leaps.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30748–30748
 const LEAP_CHANCE: f64 = 0.5;
 
 /// How far above the grenade its line of sight starts.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30758–30792
 const GRENADE_SIGHT: f64 = 20.0;
 
 /// Height of a character's middle above its position: where the line of
 /// sight and the touch test aim, and where a bite comes from.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30758–30838
 pub(crate) const CHARACTER_MIDDLE: f64 = 40.0;
 
 /// Least distance of a target the grenade leaps at.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30770–30770
 const LEAST_LEAP_DISTANCE: f64 = 1.0;
 
 /// Speed of a leap, its horizontal and vertical shares, and the lift.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30772–30773
 const LEAP: (f64, f64, f64, f64) = (15.0, 0.8, 1.3, 4.0);
 
 /// Share of its speed a grenade in the air keeps when it sees no enemy.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30779–30780
 const AIR_DRAG: f64 = 0.5;
 
 /// Vertical scale of the touch test and its reach.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30791–30791
 const TOUCH: (f64, f64) = (0.5, 25.0);
 
 /// The living crawling grenade's turn. `clock` is `getTimer()`, read
@@ -84,8 +68,7 @@ pub(crate) fn crawl(
 /// The nearest enemy in sight, in the globals `i3` (-1 for none) and
 /// `xx` (its distance), each candidate in `mc2` and its distance in
 /// `yy`; the loop variable is `bullet_logic`'s local `i2`. The grenade
-/// leaps at an enemy farther than 1, or slows down without one
-/// (frame2.js:30752–30781).
+/// leaps at an enemy farther than 1, or slows down without one.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -165,8 +148,7 @@ fn leap(state: &mut State, world: &mut World, events: &mut Events, pass: &Pass) 
 
 /// Each living enemy with health whose position, halved vertically, is
 /// within 25 of the grenade's and in sight takes the grenade along and
-/// may be bitten; the loop variable is `bullet_logic`'s local `i2`
-/// (frame2.js:30786–30842).
+/// may be bitten; the loop variable is `bullet_logic`'s local `i2`.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

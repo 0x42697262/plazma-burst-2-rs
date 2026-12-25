@@ -1,5 +1,4 @@
-//! Which limb of the character in `mc2` a projectile hits
-//! (frame2.js:30329–30395).
+//! Which limb of the character in `mc2` a projectile hits.
 use crate::atom::World;
 use crate::bullet_logic::atom_cross::bullet_hits_atom;
 use crate::bullet_logic::characters::{ARMS, BODY, HEAD, LEGS, set_part, subject};

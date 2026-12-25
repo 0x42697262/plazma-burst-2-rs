@@ -165,9 +165,9 @@ fn campaign_maps_run_long() -> Result<(), String> {
 }
 
 /// The loader's frame change of a decoration on a gravitator frame puts
-/// it in the set `$ТeНMl` (spritesheets.js:808–832), where the capture of
-/// the gravitator test map finds it at the first tick
-/// (target/frame-whole-gravitator2); the stone does not join.
+/// it in the set `gravitator_decors`, where the capture of the gravitator
+/// test map finds it at the first tick (target/frame-whole-gravitator2);
+/// the stone does not join.
 #[test]
 fn a_gravitator_decoration_joins_its_set() -> Result<(), String> {
     let text = map("test/gravitator.xml")?;

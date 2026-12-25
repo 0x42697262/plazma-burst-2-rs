@@ -12,20 +12,15 @@ use alloc::vec::Vec;
 use pb2_js_number::js_sqrt;
 
 /// Glass pieces of a barrel clip.
-///
-/// Original: literal in `AssembleBarrelMovieClip`, game/scripts/spritesheets.js:1820–1820
 const GLASS_PIECES: u32 = 10;
 
-/// The glass pieces of a barrel clip, placed when the clip is made
-/// (game/scripts/flash.js:206–210): each piece draws its horizontal, then
-/// its vertical offset. The rest of the assembly (spritesheets.js:1794–1819,
-/// 1830–1842) picks sprite parts and hides them; it is shown by the event
-/// and draws nothing.
+/// The glass pieces of a barrel clip, placed when the clip is made: each
+/// piece draws its horizontal, then its vertical offset. The rest of the
+/// assembly picks sprite parts and hides them; it is shown by the event and
+/// draws nothing.
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] when the random draws run out.
-///
-/// Original: block in `AssembleBarrelMovieClip`, game/scripts/spritesheets.js:1820–1829
 pub(crate) fn make_barrel_clip(
     state: &mut State,
     index: f64,
@@ -47,10 +42,9 @@ pub(crate) fn make_barrel_clip(
 }
 
 /// The halves `b1` and `b2` of a new barrel clip: a new clip at its
-/// parent's origin, unturned and opaque (game/scripts/flash.js:686–695),
-/// hidden by the assembly (game/scripts/spritesheets.js:1839–1840).
-/// `gotoAndStop(2)` (frame2.js:15130) shows none of them: the assembly's
-/// only frame callback is frame 5's (spritesheets.js:1843–1853).
+/// parent's origin, unturned and opaque, hidden by the assembly.
+/// `gotoAndStop(2)` shows none of them: the assembly's only frame
+/// callback is frame 5's.
 const HIDDEN_PART: BarrelClip = BarrelClip {
     position_horizontal: 0.0,
     position_vertical: 0.0,
@@ -60,8 +54,8 @@ const HIDDEN_PART: BarrelClip = BarrelClip {
 };
 
 /// The debris clips `g0` to `g9` of a new barrel clip: placed at the
-/// glass offsets the assembly drew (spritesheets.js:1823–1824) and hidden
-/// (1828), otherwise as [`HIDDEN_PART`].
+/// glass offsets the assembly drew and hidden, otherwise as
+/// [`HIDDEN_PART`].
 fn debris_clips(glass: &[(f64, f64)]) -> [BarrelClip; 10] {
     let mut clips = [HIDDEN_PART; 10];
     for (clip, (horizontal, vertical)) in clips.iter_mut().zip(glass) {
@@ -72,18 +66,14 @@ fn debris_clips(glass: &[(f64, f64)]) -> [BarrelClip; 10] {
 }
 
 /// Make a barrel's atoms and constraints and count it. `place` holds the
-/// clip's `x`, `y`, `tox` and `toy`; `model` is `mdl` (frame2.js:11340),
-/// `master` is -1 (11345) and `rotation` and `visible` are a new clip's
-/// (game/scripts/flash.js:666, 692). The atoms `b_left1`, `b_left2`,
-/// `b_right1`, `b_right2`, `b_g0` to `b_g9` and the broken barrel's
-/// constraints are `undefined` until it breaks (17583–17620).
+/// clip's `x`, `y`, `tox` and `toy`; `model` is `mdl`, `master` is -1
+/// and `rotation` and `visible` are a new clip's. The atoms `b_left1`,
+/// `b_left2`, `b_right1`, `b_right2`, `b_g0` to `b_g9` and the broken
+/// barrel's constraints are `undefined` until it breaks.
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] where an atom or constraint cannot be
 /// made.
-///
-/// Original: `$oМТHТ`, game/scripts/frame2.js:15127–15157
-/// Flash: `create_barrel`, `flash/pb2_re34_fla/MainTimeline.as:15658`
 pub(crate) fn create_barrel(
     state: &mut State,
     world: &mut World,

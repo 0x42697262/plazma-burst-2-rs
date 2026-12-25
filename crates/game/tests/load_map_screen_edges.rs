@@ -1,5 +1,5 @@
 //! Hand-built checks of the screen edges the map loader resets:
-//! `$HAoТAl` (frame2.js:20532–20566), called at 10639, and the fade at
+//! `reset_blood_overlays`, called at 10639, and the fade at
 //! 10664–10665. The loader's sampler cannot read the stage clips `pb0`
 //! to `pb4`, so no capture replays them. Each expected value is the
 //! original's code written out.
@@ -80,7 +80,7 @@ fn strong_mode_hides_five_edges() {
 }
 
 /// Blood mode 0 leaves the edges shown, but the loader still makes them
-/// transparent (10664–10665).
+/// transparent.
 #[test]
 fn mode_zero_only_fades() {
     let (state, events, result) = load(0.0, true);
@@ -92,8 +92,8 @@ fn mode_zero_only_fades() {
     assert!(frames(&events).is_empty());
 }
 
-/// Without the edge clips `$HAoТAl` returns, and setting `alpha` on the
-/// missing `pb0` throws at 10665.
+/// Without the edge clips `reset_blood_overlays` returns, and setting
+/// `alpha` on the missing `pb0` throws at 10665.
 #[test]
 fn missing_clips_throw() {
     let (_, _, result) = load(1.0, false);

@@ -16,8 +16,6 @@ use core::f64::consts::PI;
 use pb2_js_number::{js_cos, js_round, js_sin};
 
 /// Models whose reload counts as one frame for [`is_fast_firing`].
-///
-/// Original: `$eО1oT`, `$рcTeH` and `$A0OсМ`, game/_strings.js
 const BEAM_MODELS: [&str; 3] = [
     "lazyrain_alien_laser_rifle",
     "lazyrain_alien_laser_rifle2",
@@ -25,70 +23,44 @@ const BEAM_MODELS: [&str; 3] = [
 ];
 
 /// Frames per bullet below which a gun counts as fast firing.
-///
-/// Original: literal in `$0lMMpH`, game/scripts/frame2.js:31644–31644
 const FAST_FIRING_FRAMES: f64 = 5.0;
 
 /// Gun classes whose projectile clip goes to `graphics_3d_front`, in the
 /// order the original tests them; any other goes to `game`.
-///
-/// Original: literals in `$I0cAoс`, game/scripts/frame2.js:31704–31704
 const FRONT_CLIP_CLASSES: [f64; 3] = [0.0, 5.0, 2.0];
 
 /// Projectile frame (`stat_bullets`) whose clip goes to
 /// `graphics_3d_front` whatever the gun class.
-///
-/// Original: literal in `$I0cAoс`, game/scripts/frame2.js:31704–31704
 const FRONT_CLIP_BULLETS: f64 = 9.0;
 
 /// `stat_class` of a grenade launcher, whose bullets carry no lag.
-///
-/// Original: literal in `$I0cAoс`, game/scripts/frame2.js:31713–31713
 const GRENADE_CLASS: f64 = 4.0;
 
 /// Milliseconds a debug line of a bullet's start stays.
-///
-/// Original: literal in `$I0cAoс`, game/scripts/frame2.js:31781–31782
 const DEBUG_LINE_TIME: f64 = 2000.0;
 
 /// Distance from the body beyond which a bullet starts at the body.
-///
-/// Original: literal in `$I0cAoс`, game/scripts/frame2.js:31832–31833
 const START_LIMIT: f64 = 350.0;
 
 /// Milliseconds between two announced first bullets.
-///
-/// Original: literal in `$I0cAoс`, game/scripts/frame2.js:31850–31850
 const CLEAR_SHOT_INTERVAL: f64 = 150.0;
 
 /// `netcode` from which projectiles are synchronized one by one.
-///
-/// Original: literal in `$I0cAoс`, game/scripts/frame2.js:31848–31848
 const SYNCED_NETCODE: f64 = 3.0;
 
 /// `aactive` of an atom that is always active.
-///
-/// Original: literal in `$I0cAoс`, game/scripts/frame2.js:31968–31968
 const ALWAYS_ACTIVE: f64 = 1000.0;
 
 /// `stat_bullets` of a fast rocket.
-///
-/// Original: literal in `$I0cAoс`, game/scripts/frame2.js:31704–31704
 const FAST_ROCKET: f64 = 9.0;
 
 /// `stat_bullets` of a bouncing grenade.
-///
-/// Original: literal in `$I0cAoс`, game/scripts/frame2.js:31955–31955
 const BOUNCING_GRENADE: f64 = 14.0;
 
 /// `stat_bullets` of a sticky grenade.
-///
-/// Original: literal in `$I0cAoс`, game/scripts/frame2.js:31978–31978
 const STICKY_GRENADE: f64 = 19.0;
 
 /// `stat_bullets` of a long-lived grenade.
-///
-/// Original: literal in `$I0cAoс`, game/scripts/frame2.js:31994–31994
 const LONG_GRENADE: f64 = 45.0;
 
 fn gun(world: &World, index: usize) -> Option<&Gun> {
@@ -102,8 +74,6 @@ fn atom_speed(list: &mut [f64], atom: impl ElementKey) -> Option<&mut f64> {
 /// The gun fires every few frames: its reload, one frame for the beam
 /// guns, per speed multiplier and bullet is below five frames. Always
 /// `false` while the connection flag is set, which nothing sets.
-///
-/// Original: `$0lMMpH`, game/scripts/frame2.js:31628–31645
 #[must_use]
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn is_fast_firing(state: &State, gun: &Gun) -> bool {
@@ -122,8 +92,6 @@ pub fn is_fast_firing(state: &State, gun: &Gun) -> bool {
 /// Push the shooter `shooter` (a slot of `mens`) back from a shot at
 /// `angle` and cut its stability, unless it stands and the gun is weak
 /// for its mobility.
-///
-/// Original: `$MAНрOA`, game/scripts/frame2.js:31646–31686
 #[expect(
     clippy::unnecessary_semicolon,
     reason = "The semicolon marks a statement"
@@ -171,11 +139,11 @@ pub fn apply_recoil(world: &mut World, shooter: usize, weapon: usize, angle: f64
 /// Where and how one bullet starts: its angle in radians and position.
 #[derive(Debug, Clone, Copy)]
 pub struct Aim {
-    /// Angle, the parameter `$сНc0OМ`.
+    /// Angle, the parameter `angle`.
     pub angle: f64,
-    /// Horizontal start, `$TMОHp0`.
+    /// Horizontal start, `horizontal`.
     pub horizontal: f64,
-    /// Vertical start, `$eТp1OO`.
+    /// Vertical start, `vertical`.
     pub vertical: f64,
 }
 
@@ -186,8 +154,6 @@ pub struct Aim {
 /// `pulscur` on. `batch` and `is_synced` are the shot's message and the
 /// parameter `sync`; `clock` is `getTimer()`. `None` where the original
 /// throws.
-///
-/// Original: `$I0cAoс`, game/scripts/frame2.js:31688–32050
 #[expect(
     clippy::float_cmp,
     clippy::too_many_lines,
@@ -319,8 +285,6 @@ pub fn shoot_bullet(
 /// A start the line to the body does not reach is moved to the first
 /// corner of their box from which both legs are clear, drawing both
 /// legs for debugging.
-///
-/// Original: block in `$I0cAoс`, game/scripts/frame2.js:31769–31823
 fn pull_start_into_view(
     state: &mut State,
     world: &mut World,
@@ -392,8 +356,6 @@ fn pull_start_into_view(
 
 /// The local player's first bullet in a favor-the-shooter match with an
 /// old netcode is announced at most every 150 ms.
-///
-/// Original: block in `$I0cAoс`, game/scripts/frame2.js:31847–31863
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -426,8 +388,6 @@ fn announce_clear_shot(
 }
 
 /// The recoil of one bullet on the arms, body, toe and head.
-///
-/// Original: block in `$I0cAoс`, game/scripts/frame2.js:31885–31898
 fn kick_atoms(
     world: &mut World,
     character: &crate::contact::Player,
@@ -454,8 +414,6 @@ fn kick_atoms(
 /// Speed and lifetime by gun class: bullets and shotgun pellets fly at
 /// `pspeed` from 25 units ahead, plasma and rockets at their speeds, and
 /// grenades ride a new atom.
-///
-/// Original: block in `$I0cAoс`, game/scripts/frame2.js:31911–32029
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the class and frame exactly"
@@ -505,8 +463,6 @@ fn launch(
 
 /// The grenade's speed and lifetime, its atom, and in favor-the-shooter
 /// matches the thrower's speed added to it.
-///
-/// Original: block in `$I0cAoс`, game/scripts/frame2.js:31955–32020
 fn throw_grenade(
     state: &mut State,
     world: &mut World,

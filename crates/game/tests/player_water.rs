@@ -1,9 +1,8 @@
-//! Water, facing and aim of `PlayerLogic` (frame2.js:36300–36385) on
-//! worlds built by hand: the finished scene captures have no water (the
-//! pool scene is still being captured), so these pin the water's writes,
-//! its damage, the pain reaction one tick in twenty and the screen edges
-//! of the local player, worked out by hand from the original's
-//! statements.
+//! Water, facing and aim of `PlayerLogic` on worlds built by hand: the
+//! finished scene captures have no water (the pool scene is still being
+//! captured), so these pin the water's writes, its damage, the pain
+//! reaction one tick in twenty and the screen edges of the local player,
+//! worked out by hand from the original's statements.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::indexing_slicing,

@@ -1,6 +1,6 @@
-//! Projectiles meeting shields (frame2.js:28907–29112): a projectile that
-//! enters a shield of `shnades` this step turns back, a grenade without
-//! hurting the shield, a bullet or rail by damaging it.
+//! Projectiles meeting shields: a projectile that enters a shield of
+//! `shnades` this step turns back, a grenade without hurting the shield,
+//! a bullet or rail by damaging it.
 use crate::atom::{World, slot};
 use crate::bullet_logic::kinds::{HAND_GRENADE, LAUNCHED_GRENADE};
 use crate::bullet_logic::pass::Pass;
@@ -14,29 +14,19 @@ use pb2_js_number::{js_atan2, js_cos, js_sin};
 pub(crate) mod hit;
 
 /// Margin around a shield's box inside which the exact test runs.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28919–28922
 const BOX_MARGIN: f64 = 100.0;
 
 /// Gap a deflected grenade is put outside the shield's edge.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28955–28956
 const DEFLECT_GAP: f64 = 2.0;
 
 /// Twice the normal speed is taken away to mirror the speed.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28960–28961, 28996–28997
 pub(crate) const MIRROR: f64 = 2.0;
 
 /// Speed above which a deflected grenade makes the shield sound, and the
 /// lost health it adds, `1*8`.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:28963, 28966
 const LOUD_DEFLECTION: (f64, f64) = (4.0, 8.0);
 
 /// A deflected grenade's new speed may exceed the old by this factor.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:28971–28971
 const SPEED_TOLERANCE: f64 = 1.01;
 
 /// A projectile that crosses into a shield this step, from outside at
@@ -44,8 +34,6 @@ const SPEED_TOLERANCE: f64 = 1.01;
 /// function's `var i2`, which leaves `shnades_total` for the vehicle
 /// block of a launched grenade (see [`crate::bullet_logic`]). `None`
 /// where the original throws.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:28907–29112
 #[expect(
     clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
@@ -170,8 +158,6 @@ fn deflect_grenade(
 
 /// The shield grenade `grenade` loses `damage` health; at none its shield
 /// slot frees and the shield explodes. `None` where the original throws.
-///
-/// Original: `$ТеTAo`, game/scripts/frame2.js:5127–5143
 pub(crate) fn damage_shield_grenade(
     state: &mut State,
     world: &mut World,

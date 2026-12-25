@@ -20,9 +20,9 @@ enum Property {
     Damage,
 }
 
-/// `push<property>[i7]=parseFloat(B)` with `i7=$eАеА0(A)`; the pusher
-/// index. `None` where `i7` names no element, which sets a property of
-/// the array that no `Vec` holds.
+/// `push<property>[i7]=parseFloat(B)` with `i7=parse_integer(A)`; the
+/// pusher index. `None` where `i7` names no element, which sets a
+/// property of the array that no `Vec` holds.
 fn set(game: &mut Game, action: Action, property: Property, line: u32) -> Result<f64, Stop> {
     let index = read(game.level, action, Side::First, line)?.parse_integer();
     let value = read(game.level, action, Side::Second, line + 1)?.parse_float();
@@ -39,8 +39,6 @@ fn set(game: &mut Game, action: Action, property: Property, line: u32) -> Result
 }
 
 /// Wake each atom awake or asleep inside pusher `index`; `i6` is a local.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1221–1233 and 1241–1253
 fn wake_inside(game: &mut Game, index: f64, line: u32) -> Result<(), Stop> {
     let mut atom = 0.0;
     while atom < game.state.atotal {
@@ -76,32 +74,24 @@ fn wake_inside(game: &mut Game, index: f64, line: u32) -> Result<(), Stop> {
 }
 
 /// Case 35: pusher A pushes B horizontally, and wakes the atoms inside.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1215–1235
 pub(crate) fn set_push_horizontal(game: &mut Game, action: Action) -> Result<(), Stop> {
     let index = set(game, action, Property::Horizontal, 1218)?;
     wake_inside(game, index, 1231)
 }
 
 /// Case 36: pusher A pushes B vertically, and wakes the atoms inside.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1236–1255
 pub(crate) fn set_push_vertical(game: &mut Game, action: Action) -> Result<(), Stop> {
     let index = set(game, action, Property::Vertical, 1238)?;
     wake_inside(game, index, 1251)
 }
 
 /// Case 37: pusher A takes B stability.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1256–1261
 pub(crate) fn set_push_stability(game: &mut Game, action: Action) -> Result<(), Stop> {
     set(game, action, Property::Stability, 1258)?;
     Ok(())
 }
 
 /// Case 38: pusher A deals B damage.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1262–1267
 pub(crate) fn set_push_damage(game: &mut Game, action: Action) -> Result<(), Stop> {
     set(game, action, Property::Damage, 1264)?;
     Ok(())

@@ -1,7 +1,6 @@
 //! The page's declarations: the values the scripts give the globals this
-//! crate holds when the page loads (game/scripts/frame2.js and
-//! game/scripts/main.js, in the order the page runs them), before the
-//! first level starts.
+//! crate holds when the page loads (the order the page runs them),
+//! before the first level starts.
 //!
 //! A declaration without a value, or with an empty array, gives the
 //! value a new [`State`], [`World`] and [`Level`] already hold, `undefined`
@@ -13,23 +12,17 @@ use crate::map_load::level::Level;
 use alloc::string::String;
 use pb2_js_number::js_floor;
 
-/// `$ММ.$IсОeо`, the connection's game mode a declaration copies
-/// (frame2.js:2383).
-///
-/// Original: literal, game/scripts/libs/flash.js:37–37
+/// `multiplayer.first_reduced_mode`, the connection's game mode
+/// a declaration copies.
 const CONNECTION_GAME_MODE: f64 = 1.0;
 
 /// `vs_salt` takes this many values.
-///
-/// Original: literal, game/scripts/frame2.js:8565–8565
 const SALT_RANGE: f64 = 10.0;
 
-/// The saved models of the heroes, `$рHоеН[0]` to `$рHоеН[2]`, without a
-/// save: the marine's head 40, Proxy's head 60 and the character 2 of
-/// the multiplayer hero. The oracle's fresh profile shows them
-/// (`skin_model` of every load-map capture).
-///
-/// Original: settings `$рHоеН[0]`, `$рHоеН[1]` and `$рHоеН[2]` and their defaults, game/scripts/frame2.js:2865–2867
+/// The saved models of the heroes, `skin_model[0]` to `skin_model[2]`,
+/// without a save: the marine's head 40, Proxy's head 60 and the
+/// character 2 of the multiplayer hero. The oracle's fresh profile shows
+/// them (`skin_model` of every load-map capture).
 const SKIN_MODEL_DEFAULTS: [f64; 3] = [40.0, 60.0, 2.0];
 
 /// Run the page's declarations on a new game. `clock` is `getTimer()`,
@@ -39,11 +32,7 @@ const SKIN_MODEL_DEFAULTS: [f64; 3] = [40.0, 60.0, 2.0];
 /// Without a save, the settings take the defaults they are registered
 /// with; of those this sets the ones no declaration gives: `Q_KEY_ACTION`
 /// and the heroes' models `skin_model`, which the declaration makes an
-/// empty array (frame2.js:2475).
-///
-/// Original: declaration, game/scripts/actions.js:9
-/// Original: declaration, game/scripts/main.js:6
-/// Original: setting `Q_KEY_ACTION` and its default, game/scripts/frame2.js:3012
+/// empty array.
 pub fn declare_page(
     state: &mut State,
     world: &mut World,
@@ -64,14 +53,6 @@ pub fn declare_page(
 }
 
 /// The declarations up to the settings and the network state.
-///
-/// Original: declarations, game/scripts/frame2.js:16, 17, 34, 35, 363, 364, 366, 367, 368, 372,
-/// 373, 374, 375, 379, 380, 382, 384, 385, 386, 389, 390, 391, 997, 1042, 1101, 1105, 1106, 1108,
-/// 1113, 1116, 1117, 1121, 1122, 1123, 1133, 1137, 1287, 1342, 1343, 1344, 1345, 2060, 2135, 2156,
-/// 2158, 2159, 2161, 2162, 2164, 2165, 2167, 2169, 2170, 2174, 2177, 2179, 2222, 2224, 2357, 2359,
-/// 2360, 2361, 2362, 2363, 2365, 2367, 2381, 2383, 2384, 2385, 2386, 2388, 2391, 2393, 2400, 2403, 2406,
-/// 2407, 2408, 2409, 2410, 2412, 2416, 2417, 2418, 2420, 2421, 2422, 2425, 2426, 2427, 2439, 2440,
-/// 2441, 2452 and 2459
 fn declare_settings(state: &mut State, level: &mut Level, clock: &mut dyn FnMut() -> f64) {
     state.dying_weapon_drop = true;
     state.unstable_weapon_drop = true;
@@ -172,14 +153,6 @@ fn declare_settings(state: &mut State, level: &mut Level, clock: &mut dyn FnMut(
 }
 
 /// The declarations of the world, the physics and the effects.
-///
-/// Original: declarations, game/scripts/frame2.js:3600, 3650, 4029, 4036, 4042, 4045, 4065, 4067,
-/// 4072, 4078, 4093, 4095, 4100, 4115, 4116, 4117, 4122, 4123, 4125, 4130, 4132, 4135, 4136, 4149, 4150, 4153,
-/// 4156, 4157, 4174, 4449, 4451, 4493, 4497, 4526, 4554, 4562, 4563, 4564, 4565, 4566, 4568, 4662,
-/// 4663, 4664, 4665, 4666, 4676, 4677, 4685, 4707, 4708, 4709, 4710, 4712, 4714, 4715, 4716, 4717,
-/// 4718, 4719, 4720, 4721, 4733, 4735, 4736, 4737, 4738, 4740, 4742, 4743, 4744, 4745, 4746, 4747,
-/// 4753, 4754, 4755, 4756, 4803, 4804, 4832, 4833, 4840, 4841, 4855, 4890, 4891, 4892, 4893, 4895,
-/// 4896, 4897, 4898, 5720, 5724, 5726, 6909, 8561 and 8565
 fn declare_world(
     state: &mut State,
     world: &mut World,
@@ -292,11 +265,6 @@ fn declare_world(
 }
 
 /// The declarations of the map loader, the tick and the sounds.
-///
-/// Original: declarations, game/scripts/frame2.js:10149, 10286, 10486, 10493, 10494, 10495, 10496,
-/// 10499, 10500, 10502, 10503, 10504, 10505, 10506, 10514, 14836, 14882, 19635, 19679, 20593, 24988,
-/// 25001, 25004, 26077, 38261, 38262, 42162, 43104, 43105, 43106, 43107, 43108, 43623, 43629,
-/// 43632, 43634, 43635, 43636 and 43781
 fn declare_level(state: &mut State, world: &mut World, level: &mut Level) {
     state.optimalupd = true;
     state.spatial.near_box_bsp_stepsize = 100.0;

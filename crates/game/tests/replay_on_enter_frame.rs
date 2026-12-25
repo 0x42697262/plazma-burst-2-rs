@@ -1,5 +1,5 @@
-//! Replay the whole game loop `onEnterFrame` (frame2.js:38276–42104,
-//! [`pb2_game::frame::on_enter_frame`]) against the Chrome snapshots that
+//! Replay the whole game loop `onEnterFrame`
+//! ([`pb2_game::frame::on_enter_frame`]) against the Chrome snapshots that
 //! `tools/oracle/player-capture.sh` takes with `PB2_SCOPE=whole` into
 //! `target/frame-whole`: each sample records, at the frame's entry and
 //! exit, every global the frame and every function it calls name, with the
@@ -7,7 +7,7 @@
 //! (`tools/oracle/physics-scope.ts`). Every global this crate models is
 //! loaded ([`whole_frame`]), the frame runs with the recorded clock
 //! (`getTimer()` and `Date.now()` are one clock, which stands still while
-//! the frame runs) and the tick's `Math.random` draws of frame2.js, and
+//! the frame runs) and the tick's `Math.random` draws of the original, and
 //! every recorded global and every draw is compared by bits after it.
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
@@ -206,7 +206,7 @@ const STANDING_READS: usize = 4096;
 /// its tick in order where the sample lists them (a replay from page
 /// load), else a clock that stands still, as virtual time does while a
 /// tick runs, the sample's `clock` read again and again: the trigger
-/// runner's profile (actions.js:6465) adds only where the clock moved.
+/// runner's profile adds only where the clock moved.
 fn performance_reads(sample: &Value) -> ReplayResult<std::collections::VecDeque<f64>> {
     if let Some(Value::Array(list)) = sample.get("performance") {
         return list.iter().map(number).collect();
@@ -351,7 +351,7 @@ fn trigger_samples() -> ReplayResult<Vec<Value>> {
 /// (tools/oracle/physics-scope.ts `sampleKey`).
 const TRIGGER_RUNNER_KEY: &str = "actions.js:47";
 
-/// The runner's parameters `a` and `$e1o1А` (actions.js:47) and its `var`
+/// The runner's parameters `a` and `unused_parameter` and its `var`
 /// locals, by the name `replay-values.ts` gives them: the sampler reads
 /// each name in the runner's scope, where such a local hides the global of
 /// the same name that callees use (`b`, `str`, `mc`, `r`, `g`). They are
@@ -409,7 +409,7 @@ const RUNNER_LOCALS: [&str; 49] = [
 ];
 
 /// `currentLabel` of a sample as the main timeline's frame: the runner
-/// only asks whether it is `gaming` (actions.js:66).
+/// only asks whether it is `gaming`.
 fn main_timeline_frame(label: &Value) -> ReplayResult<f64> {
     match label.as_str() {
         Some("gaming") => Ok(pb2_game::main_timeline::FrameLabel::Gaming.frame()),
@@ -509,24 +509,23 @@ fn replay_trigger_sample(sample: &Value, caches: &mut PageCaches) -> ReplayResul
     Ok(Outcome::Failed(found.join("\n    ")))
 }
 
-/// The level logic error list `$pТоAеА` (frame2.js:14840–14845), which
-/// only the error screen reads.
+/// The level logic error list `error_log`, which only the error screen
+/// reads.
 const ERROR_LOG: &str = "$pТоAеА";
 
-/// The longest the error list grows (frame2.js:14843).
+/// The longest the error list grows.
 const ERROR_LOG_LIMIT: usize = 32;
 
-/// The start of the line the game loop's `catch` (frame2.js:42075–42079)
-/// puts at the front of the error list for [`Event::FrameError`]:
-/// `$Оc0lс`, then `", Engine Error: "` (game/_strings.js).
+/// The start of the line the game loop's `catch` puts at the front of
+/// the error list for [`Event::FrameError`]: `frame_error_line`, then
+/// `", Engine Error: "`.
 const FRAME_ERROR_LINE: &str = "Level logic error: Some level objects or logic have caused error within game loop, Engine Error: ";
 
-/// The runner's `catch` (actions.js:6486–6493) puts a line at the front of
-/// the error list: `"Level logic error: Trigger "+uid+", Action #"+n+",
-/// Engine Error: "` and the exception's text, which this crate does not
-/// model; the game loop's `catch` puts [`FRAME_ERROR_LINE`] and the
-/// exception's text. For each
-/// [`pb2_game::trigger::events::TriggerEvent::ActionError`] and
+/// The runner's `catch` puts a line at the front of the error list:
+/// `"Level logic error: Trigger "+uid+", Action #"+n+", Engine Error: "`
+/// and the exception's text, which this crate does not model; the game
+/// loop's `catch` puts [`FRAME_ERROR_LINE`] and the exception's text. For
+/// each [`pb2_game::trigger::events::TriggerEvent::ActionError`] and
 /// [`Event::FrameError`], in order, the expected line must start with that
 /// text; it is taken from the expected list.
 fn log_action_errors(events: &Events, actual: &mut Value, wanted: &Value) -> ReplayResult<()> {
@@ -576,13 +575,13 @@ fn log_action_errors(events: &Events, actual: &mut Value, wanted: &Value) -> Rep
     Ok(())
 }
 
-/// Every complete sample of the trigger runner `exec_trigger`
-/// (actions.js:47–6504) passes bit for bit: the captures of
-/// `target/campaign-trigger4` (`PB2_SCOPE=trigger`, c41a and c40a played
-/// with no input for 60 ticks): the cases 0, 25, 26, 28 and 32 with the
-/// draws of the copied character, and 42 with the chat line `dialog_say`
-/// shows. No sample is excluded; a skipped one is counted and printed with
-/// its reason, and a sample at an open gap ([`OPEN_GAPS`]) must fail there.
+/// Every complete sample of the trigger runner `exec_trigger` passes bit
+/// for bit: the captures of `target/campaign-trigger4`
+/// (`PB2_SCOPE=trigger`, c41a and c40a played with no input for 60 ticks):
+/// the cases 0, 25, 26, 28 and 32 with the draws of the copied character,
+/// and 42 with the chat line `dialog_say` shows. No sample is excluded; a
+/// skipped one is counted and printed with its reason, and a sample at an
+/// open gap ([`OPEN_GAPS`]) must fail there.
 ///
 /// `PB2_ONLY=<label end>` replays only the samples whose label ends so.
 #[test]

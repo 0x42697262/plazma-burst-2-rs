@@ -1,7 +1,7 @@
-//! The gun loop of the game loop (frame2.js:40525–41071): each gun in use
-//! thinks, reloads, and near the view or held follows its holder's hand
-//! or hangs on its body, may be dropped, fades out on the ground, is
-//! picked up, and aims its laser ray.
+//! The gun loop of the game loop: each gun in use thinks, reloads, and
+//! near the view or held follows its holder's hand or hangs on its body,
+//! may be dropped, fades out on the ground, is picked up, and aims its
+//! laser ray.
 use crate::atom::{ElementKey, World, element, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::bone::snap_bone;
@@ -26,70 +26,44 @@ use pb2_js_number::{js_atan2, js_cos, js_floor, js_sin};
 
 /// Distance within which a player keeps an unheld gun of a multiplayer
 /// match from being made anew.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:40543–40544
 const RELOAD_GUARD: f64 = 800.0;
 
 /// Distance along the back of a gun hung there, per unit of scale.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:40701–40702
 const BACK_OFFSET: f64 = 15.0;
 
 /// The `attachment` values: toe and leg, back, head, head start, body.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40693–40713
 const ATTACHMENTS: [f64; 5] = [0.0, 1.0, 2.0, 3.0, 4.0];
 
 /// Stability below which an unstable bot may drop its gun.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:40746–40746
 const DROP_STABILITY: f64 = -0.2;
 
 /// Chance per tick of `gspeed` that a dying or unstable bot drops its gun.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:40746–40746
 const DROP_CHANCE: f64 = 0.01;
 
 /// Push of a dead holder's gun, per atom.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40759–40763
 const DROP_PUSH: (f64, f64) = (1.0, 2.0);
 
 /// `amat` of a held gun's atoms, and of an unheld one's.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40793, 40878
 const GUN_MATERIALS: (f64, f64) = (-1.0, 2.0);
 
 /// Ticks after which an unheld gun fades, under stress and otherwise,
 /// and its fade per tick.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40816–40822
 const FADE: [(f64, f64); 2] = [(200.0, 0.4), (400.0, 0.1)];
 
 /// Opacity of a gun lying where it is kept.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:40833–40834
 const OPAQUE: f64 = 1.0;
 
 /// Least stability of a character that picks a gun up.
-///
-/// Original: literal in `$cHIIH`, game/scripts/frame2.js:40865–40865
 const PICK_STABILITY: f64 = -0.5;
 
 /// Reach of a pickup: to the sides, above and below the character.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40869–40872
 const PICK_REACH: (f64, f64, f64) = (40.0, 90.0, 30.0);
 
 /// Length of the laser ray, and the height of a character it hits.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40908–40923
 const RAY: (f64, f64) = (3000.0, 81.0);
 
 /// Blink period of the status lamp in `fps_now` units, its half, and the
 /// lamp frames: off, on and blinking.
-///
-/// Original: literals in `$cHIIH`, game/scripts/frame2.js:40994, 41052
 const LAMP: (f64, f64, [f64; 3]) = (64.0, 32.0, [1.0, 2.0, 3.0]);
 
 fn gun(world: &World, index: f64) -> Option<&Gun> {
@@ -125,14 +99,11 @@ fn gun_speed(state: &State, holder: f64) -> f64 {
 /// Run each gun in use; the loop variable is the frame's local `i`.
 /// `frame_time` is the frame's time stamp; `clock` is `getTimer()`.
 ///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40525–41071
-///
 /// # Incomplete
-/// - Where a multiplayer app would make an unheld gun anew
-///   (frame2.js:40549–40550), `$еАеО1` (8574–9134) is not translated: this
-///   returns `None`.
+/// - Where a multiplayer app would make an unheld gun anew,
+///   `make_gun_by_class` is not translated: this returns `None`.
 /// - Where the trigger runner [`crate::trigger::exec_trigger`] stops in a
-///   gun's `onreload` (40570): this returns `None`.
+///   gun's `onreload`: this returns `None`.
 /// - A gun hung on the body (`attachment` 4, 40715) passes the character
 ///   object as the atom whose speed it takes, so `atox` and `atoy` of its
 ///   atom become `undefined`, which the number arrays of this crate cannot
@@ -162,8 +133,6 @@ pub fn update_guns(
 }
 
 /// The loop body for a gun in use.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40527–41071
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -227,8 +196,6 @@ fn update_gun(
 /// A gun that is not ready: in a multiplayer app an unheld gun far from
 /// every player is made anew, then its clip advances by the tick speed
 /// until it has reloaded.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40532–40602
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -316,8 +283,6 @@ fn reload(
 
 /// `allow_reload` holds unless a player in use is within 800 units; the
 /// loop variable is the frame's local `i2`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40539–40548
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn guard_reload(state: &State, world: &World, locals: &mut FrameLocals, index: f64) -> Option<()> {
     locals.allow_reload = Some(true);
@@ -344,8 +309,6 @@ fn guard_reload(state: &State, world: &World, locals: &mut FrameLocals, index: f
 /// names it, its spread settles, it follows its holder or lies on the
 /// ground, its clip is placed from its atoms and an unheld gun may be
 /// picked up.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40621–40884
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the holder strictly and loosely, both numbers"
@@ -412,8 +375,6 @@ fn update_shown_gun(
 /// A gun that is not a vehicle's: a gun whose holder is gone is let go; a
 /// held gun follows its holder and may be dropped; an unheld one fades
 /// out unless kept.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40645–40837
 #[expect(
     clippy::float_cmp,
     reason = "The original compares loosely, both numbers"
@@ -441,8 +402,6 @@ fn update_character_gun(
 /// A held gun takes its holder's side and opacity, sits in its hand or
 /// hangs on its body, may be dropped, and its atoms wake up as held
 /// material.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40654–40795
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -502,8 +461,6 @@ fn follow_holder(
 /// Whether the holder lets the gun go: it is dead, or a dying or unstable
 /// bot of another team than the local player's on a draw under one
 /// percent of `gspeed`, which is drawn only for such a bot.
-///
-/// Original: condition in `$cHIIH`, game/scripts/frame2.js:40745–40747
 #[expect(
     clippy::float_cmp,
     reason = "The original compares teams loosely, both numbers"
@@ -530,8 +487,6 @@ fn may_drop(state: &mut State, world: &World, mc2: &Player) -> Option<bool> {
 /// The gun in hand: along the arm from the body, its front at the arm
 /// and its rear one constraint length further, unless its holder is a
 /// dying bot in easy mode.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40676–40689
 fn hold_in_hand(state: &mut State, world: &mut World, index: f64, mc2: &Player) -> Option<()> {
     let mc = gun(world, index)?.clone();
     let atoms = &world.atoms;
@@ -562,8 +517,6 @@ fn hold_in_hand(state: &mut State, world: &mut World, index: f64, mc2: &Player) 
 }
 
 /// A held gun not in hand hangs on its holder by its `attachment`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40692–40742
 #[expect(
     clippy::float_cmp,
     reason = "The original compares loosely, both numbers"
@@ -621,8 +574,6 @@ fn snap_to_atom(world: &mut World, moved: impl ElementKey, anchor: impl ElementK
 /// The holder lets the gun go: it no longer holds it in hand, a dead
 /// holder's gun is pushed in a random direction, and the local player
 /// loses the grenade.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40751–40785
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -680,8 +631,6 @@ fn drop_gun(
 /// and at least its upgrade, a gun of another team than the local
 /// player's fades out in single player and is removed; otherwise it is
 /// opaque. The loop variable is the frame's local `i2`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40797–40836
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -747,8 +696,6 @@ fn fade_unheld(
 /// take it: alive, a bot or the local player who is not a spectator, of
 /// its team where it has one, steady and with whole arms. The loop
 /// variable is the frame's local `i2`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40859–40877
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -817,8 +764,6 @@ fn offer_gun(
 /// 3000 units along its holder's aim to the nearest enemy or wall; its
 /// status lamp blinks on a hit, and the ray is shown while it is ready.
 /// The loop variable is the frame's local `i2`.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40895–41070
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -867,8 +812,6 @@ fn aim_ray(
 
 /// In April 2025 the ray's target counts four damage per tick in the
 /// network damage report.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40997–41049
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -896,8 +839,6 @@ fn lamp_frame(fps_now: f64, period: f64, half: f64, (on, blinking): (f64, f64)) 
 /// The trace of the ray: `xx`, `yy` its start, `xx2`, `yy2` its end and
 /// `u` its length, shortened to each enemy it reaches in sight and each
 /// box edge it crosses.
-///
-/// Original: block in `$cHIIH`, game/scripts/frame2.js:40905–40986
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

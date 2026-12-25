@@ -1,7 +1,6 @@
-//! The color filters triggers put on clips: a `ColorMatrixFilter`
-//! (game/scripts/flash.js:512–542) made into the implicit global
-//! `color_filter` (`$lI1ol`, never declared), then given to a clip as its
-//! only filter, which only the display reads.
+//! The color filters triggers put on clips: a `ColorMatrixFilter` made
+//! into the implicit global `color_filter` (never declared), then given
+//! to a clip as its only filter, which only the display reads.
 use crate::level_variables::VariableValue;
 use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::TargetValue;
@@ -29,8 +28,6 @@ pub enum FilterMatrix {
 
 /// The matrix a `ColorMatrixFilter` takes where it is given none, or a
 /// value that is false.
-///
-/// Original: literal in `ColorMatrixFilter`, game/scripts/flash.js:520–520
 pub const IDENTITY_MATRIX: [f64; 20] = [
     1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0,
     0.0,
@@ -49,8 +46,6 @@ fn is_truthy(value: &VariableValue) -> bool {
 
 /// `new ColorMatrixFilter(m)`: `this.isColorMatrixFilter=true` (after
 /// `FilterBase`'s `false`), then `this.matrix=m||[the identity]`.
-///
-/// Original: `ColorMatrixFilter`, game/scripts/flash.js:514–521
 fn color_matrix_filter(value: VariableValue) -> ColorFilter {
     let matrix = if is_truthy(&value) {
         FilterMatrix::Value(value)
@@ -62,15 +57,13 @@ fn color_matrix_filter(value: VariableValue) -> ColorFilter {
 
 /// Case 403: `color_filter` becomes a `ColorMatrixFilter` of the level
 /// variable B names, and gun `Math.floor(A)`'s clip takes it as its only
-/// filter, `filters=new Array(color_filter)`, which only the display
-/// reads ([`TriggerEvent::GunColorFilter`]): a matrix that is no array
-/// makes the display throw at its `join` (flash.js:539) whenever the clip
-/// is drawn (a page error, not the game loop's). A and B are the values the
-/// runner read before the `switch`. A gun that does not exist throws at
-/// its `filters`, after the filter was made; the plain object a thrown
-/// grenade leaves takes the property as a new one, which nothing reads.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:4697–4706
+/// filter, `filters=new Array(color_filter)`, which only the display reads
+/// ([`TriggerEvent::GunColorFilter`]): a matrix that is no array makes the
+/// display throw at its `join` whenever the clip is drawn (a page error,
+/// not the game loop's). A and B are the values the runner read before the
+/// `switch`. A gun that does not exist throws at its `filters`, after the
+/// filter was made; the plain object a thrown grenade leaves takes the
+/// property as a new one, which nothing reads.
 pub(crate) fn set_gun_filter(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),

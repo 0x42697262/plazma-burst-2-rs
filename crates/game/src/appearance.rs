@@ -1,8 +1,8 @@
-//! The end of the visible branch of `PlayerLogic` (frame2.js:37485–37835),
-//! after `if(mc.hea>0)`: a character the view test hid wakes, it is
-//! redrawn ([`crate::character_redraw`]), and while in use its health bar
-//! and skin are shown, it is made visible, a ghost fades, model 5 hides,
-//! its antigravity field pushes ([`crate::antigravity`]) and a dead bot's
+//! The end of the visible branch of `PlayerLogic`, after `if(mc.hea>0)`: a
+//! character the view test hid wakes, it is redrawn
+//! ([`crate::character_redraw`]), and while in use its health bar and skin
+//! are shown, it is made visible, a ghost fades, model 5 hides, its
+//! antigravity field pushes ([`crate::antigravity`]) and a dead bot's
 //! corpse fades and leaves ([`crate::corpse`]).
 use crate::antigravity::{Separation, push_by_antigravity};
 use crate::atom::{World, slot};
@@ -12,23 +12,15 @@ use crate::contact::{Event, Events, Player, State};
 use crate::corpse::fade_corpse;
 
 /// Opacity a ghost loses per tick.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37636–37636
 const GHOST_FADE: f64 = 0.02;
 
 /// Least opacity of a dying ghost, and the range of the draw added to it.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37639–37639
 const DYING_GHOST_ALPHA: (f64, f64) = (0.05, 0.1);
 
 /// Character model that is never shown.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37642–37642
 const HIDDEN_MODEL: f64 = 5.0;
 
 /// Milliseconds of skin animation per unit of tick speed.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37622–37622
 const SKIN_MILLISECONDS: f64 = 33.333_333_3;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
@@ -44,12 +36,10 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 }
 
 /// From the wake-up to the corpse, for `mc`, player `player_index`.
-/// `tick_time` is the argument of `PlayerLogic` (`$оIeHeТ`), the
-/// `Date.now()` the frame took at frame2.js:38302, which the redraw
-/// receives; `separation` holds the antigravity's `var` locals. `None`
-/// where the original throws or a draw is missing.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37485–37835
+/// `tick_time` is the argument of `PlayerLogic`, the `Date.now()` the
+/// frame took, which the redraw receives; `separation` holds the
+/// antigravity's `var` locals. `None` where the original throws or a
+/// draw is missing.
 pub fn update_appearance(
     state: &mut State,
     world: &mut World,
@@ -78,8 +68,6 @@ pub fn update_appearance(
 
 /// The health bar and the skin animation, which only the display reads
 /// and writes, the visibility, a ghost's fading and model 5's hiding.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37500–37648
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn show(
     state: &mut State,

@@ -8,18 +8,15 @@ use crate::script_value::ScriptValue;
 use crate::spatial::{Door, SpatialIndex};
 use alloc::{collections::VecDeque, string::String, vec::Vec};
 
-/// Original: `$ММ.$IсОeо`, game/scripts/libs/flash.js:37–37
+/// The first of the two reduced game modes of a match.
 pub(crate) const FIRST_REDUCED_MODE: f64 = 1.0;
-/// Original: `$ММ.$eHTНT`, game/scripts/libs/flash.js:39–39
+/// The second of the two reduced game modes of a match.
 pub(crate) const SECOND_REDUCED_MODE: f64 = 3.0;
 
 /// The `lastshot` property: a string or a number.
 ///
-/// The spawn function sets it to the empty string `$0OрТ`
-/// (frame2.js:7616; `$0OрТ=''` in game/_strings.js:1), and every
-/// later write stores a region number (frame2.js:5391, 23854, 23996,
-/// 24780, 32491, 35932–35974, 36329; the regions are numbers declared at
-/// 4797–4800).
+/// The spawn function sets it to the empty string `""`, and every later
+/// write stores a region number (the regions are numbers declared).
 #[derive(Debug, Clone, PartialEq)]
 pub enum Hit {
     /// A string value.
@@ -55,33 +52,31 @@ impl Default for Hit {
     }
 }
 
-/// A step of `spawn_player_immediately` (frame2.js:24126–24272) that
-/// only the display carries out; [`crate::spawn::spawn_player_immediately`]
-/// makes the writes the simulation reads.
+/// A step of `spawn_player_immediately` that only the display carries out;
+/// [`crate::spawn::spawn_player_immediately`] makes the writes the
+/// simulation reads.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum SpawnStep {
     /// `gotoAndStop(3)` then `gotoAndStop(2)` of the clip of a character
-    /// that was not spawned (frame2.js:24136–24137).
+    /// that was not spawned.
     Frames,
     /// The health bar's info text: hidden without `info` or with
     /// `SHOW_EXP_BAR` 1, else `info`'s text at alpha 0.75 for the local
-    /// player and 0.5 for others (frame2.js:24140–24147).
+    /// player and 0.5 for others.
     InfoText,
-    /// The nick shown in the health bar (frame2.js:24162), after
+    /// The nick shown in the health bar, after
     /// [`crate::spawn::update_team_color`].
     Nick,
-    /// `update_player_color_sp` (`$0cТeо`, frame2.js:2654) with this skin:
-    /// the part clips' filters.
+    /// `update_player_color_sp` with this skin: the part clips' filters.
     Skin(f64),
-    /// `update_player_color_mp` (`$1loHе`, frame2.js:2786) when the
-    /// palette is set, and the model frames of the legs, arms, toe, body
-    /// and head clips, of the unbroken ones for the breakable parts
-    /// (frame2.js:24215–24265), up to the first whose frame change throws
-    /// ([`crate::part_clip::show_models`]).
+    /// `update_player_color_mp` when the palette is set, and the model
+    /// frames of the legs, arms, toe, body and head clips, of the
+    /// unbroken ones for the breakable parts, up to the first whose frame
+    /// change throws ([`crate::part_clip::show_models`]).
     Models,
 }
 
-/// A list of lines of a character's voice (frame2.js:4183–4363).
+/// A list of lines of a character's voice.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VoiceList {
     /// `hurt`.
@@ -96,22 +91,22 @@ pub enum VoiceList {
     Dying,
 }
 
-/// A value of the global `LEVEL_END_FORCE` (`$AAсAр`, frame2.js:2391),
-/// one of the texts of game/_strings.js.
+/// A value of the global `LEVEL_END_FORCE`, one of the texts of the
+/// original.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum LevelEnd {
-    /// `""` (`$Аcle`): the level goes on.
+    /// `""`: the level goes on.
     Continue,
-    /// `"exit"` (`$е1cA`), the declared value.
+    /// `"exit"`, the declared value.
     #[default]
     Exit,
-    /// `"complete"` (`$c0еТ`).
+    /// `"complete"`.
     Complete,
-    /// `"failed"` (`$соOO`).
+    /// `"failed"`.
     Failed,
-    /// `"restart"` (`$АТОТ`).
+    /// `"restart"`.
     Restart,
-    /// `"credits"` (`$Аo1O`).
+    /// `"credits"`.
     Credits,
 }
 
@@ -120,220 +115,214 @@ pub enum LevelEnd {
 pub enum Sound {
     /// Impact against a wall or floor.
     BodyFall,
-    /// Sound class `chat` (`$AAHoАc`), game/scripts/sounds.js:8.
+    /// Sound class `chat`.
     Chat,
-    /// Sound class `badge_earned` (`$cМосТ`), game/scripts/sounds.js:9.
+    /// Sound class `badge_earned`.
     BadgeEarned,
-    /// Sound class `mission_done` (`$eIрoс`), game/scripts/sounds.js:11.
+    /// Sound class `mission_done`.
     MissionDone,
-    /// Sound class `hint_appear` (`$ТТе0HТ`), game/scripts/sounds.js:19.
+    /// Sound class `hint_appear`.
     HintAppear,
-    /// Sound class `hint_disappear` (`$HoНAрI`), sounds.js:20.
+    /// Sound class `hint_disappear`.
     HintDisappear,
-    /// Sound class `hit_dmg` (`$pсМНl`), sounds.js:148.
+    /// Sound class `hit_dmg`.
     HitDamage,
-    /// Sound class `hit_dmg2` (`$pHеpe`), sounds.js:149.
+    /// Sound class `hit_dmg2`.
     HitDamage2,
-    /// Sound class `hit_dmg3` (`$ОoАоA`), sounds.js:150.
+    /// Sound class `hit_dmg3`.
     HitDamage3,
-    /// Sound class `hit_frag` (`$НоIрА`), sounds.js:151.
+    /// Sound class `hit_frag`.
     HitFrag,
-    /// Sound class `robo_step1`, game/scripts/sounds.js.
+    /// Sound class `robo_step1`.
     RoboStep1,
-    /// Sound class `robo_step2`, game/scripts/sounds.js.
+    /// Sound class `robo_step2`.
     RoboStep2,
-    /// Sound class `robo_step3`, game/scripts/sounds.js.
+    /// Sound class `robo_step3`.
     RoboStep3,
-    /// Sound class `robo_step4`, game/scripts/sounds.js.
+    /// Sound class `robo_step4`.
     RoboStep4,
-    /// Sound class `step1`, game/scripts/sounds.js.
+    /// Sound class `step1`.
     Step1,
-    /// Sound class `step2`, game/scripts/sounds.js.
+    /// Sound class `step2`.
     Step2,
-    /// Sound class `step3`, game/scripts/sounds.js.
+    /// Sound class `step3`.
     Step3,
-    /// Sound class `step4`, game/scripts/sounds.js.
+    /// Sound class `step4`.
     Step4,
-    /// Sound class `metal_hor`, game/scripts/sounds.js.
+    /// Sound class `metal_hor`.
     MetalHor,
-    /// Sound class `metal_ver1`, game/scripts/sounds.js.
+    /// Sound class `metal_ver1`.
     MetalVer1,
-    /// Sound class `metal_ver2`, game/scripts/sounds.js.
+    /// Sound class `metal_ver2`.
     MetalVer2,
-    /// Sound class `metal_ver3`, game/scripts/sounds.js.
+    /// Sound class `metal_ver3`.
     MetalVer3,
-    /// Sound class `body0`, game/scripts/sounds.js.
+    /// Sound class `body0`.
     Body0,
-    /// Sound class `body1`, game/scripts/sounds.js.
+    /// Sound class `body1`.
     Body1,
-    /// Sound class `body2`, game/scripts/sounds.js.
+    /// Sound class `body2`.
     Body2,
-    /// Sound class `body3`, game/scripts/sounds.js.
+    /// Sound class `body3`.
     Body3,
-    /// Sound class `wea1`, game/scripts/sounds.js.
+    /// Sound class `wea1`.
     Wea1,
-    /// Sound class `wea2`, game/scripts/sounds.js.
+    /// Sound class `wea2`.
     Wea2,
-    /// Sound class `steel_hor`, game/scripts/sounds.js.
+    /// Sound class `steel_hor`.
     SteelHor,
-    /// Sound class `steel_low`, game/scripts/sounds.js.
+    /// Sound class `steel_low`.
     SteelLow,
-    /// Sound class `steel_med`, game/scripts/sounds.js.
+    /// Sound class `steel_med`.
     SteelMed,
-    /// Sound class `steel_hard`, game/scripts/sounds.js.
+    /// Sound class `steel_hard`.
     SteelHard,
-    /// Sound class `walker_step`, game/scripts/sounds.js.
+    /// Sound class `walker_step`.
     WalkerStep,
-    /// Sound class `capsule_hit1`, game/scripts/sounds.js.
+    /// Sound class `capsule_hit1`.
     CapsuleHit1,
-    /// Sound class `capsule_hit2`, game/scripts/sounds.js.
+    /// Sound class `capsule_hit2`.
     CapsuleHit2,
-    /// Sound class `grenade_wet`, game/scripts/sounds.js.
+    /// Sound class `grenade_wet`.
     GrenadeWet,
-    /// Sound class `grenade`, game/scripts/sounds.js.
+    /// Sound class `grenade`.
     Grenade,
-    /// Sound class `box_hor`, game/scripts/sounds.js.
+    /// Sound class `box_hor`.
     BoxHor,
-    /// Sound class `box_ver1`, game/scripts/sounds.js.
+    /// Sound class `box_ver1`.
     BoxVer1,
-    /// Sound class `box_ver2`, game/scripts/sounds.js.
+    /// Sound class `box_ver2`.
     BoxVer2,
-    /// Sound class `box_ver3`, game/scripts/sounds.js.
+    /// Sound class `box_ver3`.
     BoxVer3,
-    /// Sound class `robo_bug_hit`, game/scripts/sounds.js.
+    /// Sound class `robo_bug_hit`.
     RoboBugHit,
-    /// Sound class `t_switch2`, game/scripts/sounds.js:46.
+    /// Sound class `t_switch2`.
     TSwitch2,
-    /// Sound class `t_switch_denied`, game/scripts/sounds.js:47.
+    /// Sound class `t_switch_denied`.
     TSwitchDenied,
-    /// Sound class `nade_throw`, game/scripts/sounds.js:423.
+    /// Sound class `nade_throw`.
     NadeThrow,
-    /// The team switch sound `s_team_switch` (`$clpOA`), Flash
-    /// MainTimeline.as:31307.
+    /// The team switch sound `s_team_switch`.
     TeamSwitch,
-    /// The first psi blade swing `s_psi1` (`$leTOIМ`), Flash
-    /// `sou_blade_swing1` (MainTimeline.as:43199).
+    /// The first psi blade swing `s_psi1`, Flash
+    /// `sou_blade_swing1`.
     Psi1,
-    /// The second psi blade swing `s_psi2` (`$lTсОIp`), Flash
-    /// `sou_blade_swing2` (MainTimeline.as:43200).
+    /// The second psi blade swing `s_psi2`, Flash
+    /// `sou_blade_swing2`.
     Psi2,
-    /// The third psi blade swing `s_psi3` (`$MсТНсI`), Flash
-    /// `sou_blade_swing3` (MainTimeline.as:43201).
+    /// The third psi blade swing `s_psi3`, Flash
+    /// `sou_blade_swing3`.
     Psi3,
-    /// Sound class `metal_gib`, game/scripts/sounds.js:70.
+    /// Sound class `metal_gib`.
     MetalGib,
-    /// Sound class `blood_leg_arm`, game/scripts/sounds.js:286.
+    /// Sound class `blood_leg_arm`.
     BloodLegArm,
-    /// Sound class `blood_body`, game/scripts/sounds.js:284.
+    /// Sound class `blood_body`.
     BloodBody,
-    /// Sound class `blood_body2`, game/scripts/sounds.js:285.
+    /// Sound class `blood_body2`.
     BloodBody2,
-    /// Sound class `blood_head`, game/scripts/sounds.js:282.
+    /// Sound class `blood_head`.
     BloodHead,
-    /// Sound class `blood_head2`, game/scripts/sounds.js:283.
+    /// Sound class `blood_head2`.
     BloodHead2,
-    /// Sound class `fail_shot`, game/scripts/sounds.js:271.
+    /// Sound class `fail_shot`.
     FailShot,
-    /// Sound class `water_splash1`, game/scripts/sounds.js:276.
+    /// Sound class `water_splash1`.
     WaterSplash1,
-    /// Sound class `water_splash2`, game/scripts/sounds.js:277.
+    /// Sound class `water_splash2`.
     WaterSplash2,
-    /// Sound class `water_splash3`, game/scripts/sounds.js:278.
+    /// Sound class `water_splash3`.
     WaterSplash3,
-    /// Sound class `teleport_spawn`, game/scripts/sounds.js:106.
+    /// Sound class `teleport_spawn`.
     TeleportSpawn,
-    /// Sound class `wea_pickup`, game/scripts/sounds.js:298.
+    /// Sound class `wea_pickup`.
     WeaPickup,
-    /// Sound class `beam1_rechargeB`, game/scripts/sounds.js:186.
+    /// Sound class `beam1_rechargeB`.
     Beam1RechargeB,
-    /// Sound class `beam5_rechargeB`, game/scripts/sounds.js:188.
+    /// Sound class `beam5_rechargeB`.
     Beam5RechargeB,
-    /// Sound class `rl_reload`, game/scripts/sounds.js:344.
+    /// Sound class `rl_reload`.
     RlReload,
-    /// Sound class `reload` (`$сеАcMе`), game/scripts/sounds.js:343.
+    /// Sound class `reload`.
     Reload,
-    /// Sound class `wea_real_shotgun_r` (`$0АМoHl`), game/scripts/sounds.js:327.
+    /// Sound class `wea_real_shotgun_r`.
     WeaRealShotgunR,
-    /// Sound class `test_sound` (`$MpMOН`), game/scripts/sounds.js:17.
+    /// Sound class `test_sound`.
     TestSound,
-    /// Sound class `glass1`, game/scripts/sounds.js:77.
+    /// Sound class `glass1`.
     Glass1,
-    /// Sound class `glass2`, game/scripts/sounds.js:78.
+    /// Sound class `glass2`.
     Glass2,
-    /// Sound class `barrel`, game/scripts/sounds.js:79.
+    /// Sound class `barrel`.
     Barrel,
-    /// Sound class `barrel2`, game/scripts/sounds.js:80.
+    /// Sound class `barrel2`.
     Barrel2,
-    /// Sound class `explode_underwater`, game/scripts/sounds.js:424.
+    /// Sound class `explode_underwater`.
     ExplodeUnderwater,
-    /// Sound class `grenade_act` (`$lOМclI`), game/scripts/sounds.js:422.
+    /// Sound class `grenade_act`.
     GrenadeAct,
-    /// Sound class `portnade_act2` (`$AHMpТM`), game/scripts/sounds.js:109.
+    /// Sound class `portnade_act2`.
     PortnadeAct2,
-    /// Sound class `shnade_act` (`$IОMHcА`), game/scripts/sounds.js:111.
+    /// Sound class `shnade_act`.
     ShnadeAct,
-    /// Sound class `shnade_explode` (`$ТeоеHp`), game/scripts/sounds.js:112.
+    /// Sound class `shnade_explode`.
     ShnadeExplode,
-    /// Sound class `shnade_hit` (`$lMMеМo`), game/scripts/sounds.js:113.
+    /// Sound class `shnade_hit`.
     ShnadeHit,
-    /// Sound class `shnade_hit_low` (`$1OсpIO`), game/scripts/sounds.js:114.
+    /// Sound class `shnade_hit_low`.
     ShnadeHitLow,
-    /// Sound class `shnade_offline` (`$сTclM`), game/scripts/sounds.js:115,
-    /// at half volume (116).
+    /// Sound class `shnade_offline`, at half volume (116).
     ShnadeOffline,
-    /// Sound class `metal_hit` (`$о1А0M`), game/scripts/sounds.js:290.
+    /// Sound class `metal_hit`.
     MetalHit,
-    /// Sound class `blood_hit_sword` (`$IсlMр`), game/scripts/sounds.js:281.
+    /// Sound class `blood_hit_sword`.
     BloodHitSword,
-    /// Sound class `blood_hit` (`$TсAMT`), game/scripts/sounds.js:280.
+    /// Sound class `blood_hit`.
     BloodHit,
-    /// Sound class `bounce_bullet` (`$МA1Alр`), game/scripts/sounds.js:118.
+    /// Sound class `bounce_bullet`.
     BounceBullet,
-    /// Sound class `explode_bfg` (`$AIlНTT`), game/scripts/sounds.js:341.
+    /// Sound class `explode_bfg`.
     ExplodeBfg,
-    /// Sound class `plasma_explosion` (`$сAсНoe`), game/scripts/sounds.js:425.
+    /// Sound class `plasma_explosion`.
     PlasmaExplosion,
-    /// Sound class `robo_bug_jump` (`$АА0еНc`), game/scripts/sounds.js:25.
+    /// Sound class `robo_bug_jump`.
     RoboBugJump,
-    /// Sound class `portnade_explode` (`$НОolОМ`), game/scripts/sounds.js:108.
+    /// Sound class `portnade_explode`.
     PortnadeExplode,
 }
 
-/// A display change of `hurt_nopain` (frame2.js:16273–16655) to the part
-/// clips of a broken or mended limb: filters (`restore_limb_color`,
-/// `$TlАcо`), frames, visibility and blood color transforms. Only the
-/// display reads them; [`crate::limb_break::hurt_nopain`] makes the
-/// writes the simulation reads.
+/// A display change of `hurt_nopain` to the part clips of a broken or
+/// mended limb: filters (`restore_limb_color`, `restore_limb_color`),
+/// frames, visibility and blood color transforms. Only the display reads
+/// them; [`crate::limb_break::hurt_nopain`] makes the writes the
+/// simulation reads.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LimbChange {
     /// Broken legs: the middle parts' filters restored, the lower parts
-    /// hidden, the middle parts at frame 30 in the blood color
-    /// (frame2.js:16293–16303).
+    /// hidden, the middle parts at frame 30 in the blood color.
     LegsBroken,
-    /// Mended legs: the lower parts shown, the middle parts' color reset
-    /// (frame2.js:16348–16352).
+    /// Mended legs: the lower parts shown, the middle parts' color
+    /// reset.
     LegsMended,
-    /// Broken arms: the lower parts' filters restored and at frame 20
-    /// (frame2.js:16386–16390).
+    /// Broken arms: the lower parts' filters restored and at frame
+    /// 20.
     ArmsBroken,
-    /// The broken arms' lower parts in the blood color
-    /// (frame2.js:16405–16406).
+    /// The broken arms' lower parts in the blood color.
     ArmsBlood,
-    /// Mended arms: the lower parts' color reset (frame2.js:16446–16447).
+    /// Mended arms: the lower parts' color reset.
     ArmsMended,
     /// Broken body: the body's filters restored, the toe's blood shown,
-    /// the body at frame 5 (frame2.js:16476, 16484–16485).
+    /// the body at frame 5.
     BodyBroken,
-    /// The broken body and the toe's blood in the blood color
-    /// (frame2.js:16507–16508).
+    /// The broken body and the toe's blood in the blood color.
     BodyBlood,
-    /// Mended body: the toe's blood hidden, the body's color reset
-    /// (frame2.js:16555–16557).
+    /// Mended body: the toe's blood hidden, the body's color reset.
     BodyMended,
-    /// Broken head: its filters restored, frame 10 in the blood color
-    /// (frame2.js:16583–16586).
+    /// Broken head: its filters restored, frame 10 in the blood
+    /// color.
     HeadBroken,
-    /// Mended head: its color reset (frame2.js:16616).
+    /// Mended head: its color reset.
     HeadMended,
 }
 
@@ -350,63 +339,59 @@ pub enum Event {
     /// A `play_sound` at this position on the slot a sound's throw left
     /// its update callback in: it stopped the slot's channel, set `smod`
     /// and `smod2` and threw when it wrote the master volume
-    /// (frame2.js:3667, [`crate::positioned_sound::place_sound`]); the
-    /// channel does not move on.
+    /// ([`crate::positioned_sound::place_sound`]); the channel does not
+    /// move on.
     SoundOnStrandedChannel(f64, f64),
     /// A `play_sound_full` on that slot: it stopped the slot's channel and
-    /// threw when it wrote the master volume (frame2.js:3735).
+    /// threw when it wrote the master volume.
     FullSoundOnStrandedChannel,
-    /// A call of the trigger runner (game/scripts/actions.js).
+    /// A call of the trigger runner.
     Trigger(crate::trigger::events::TriggerEvent),
-    /// A hit of `hurt_my_player` (frame2.js:15584–15649): horizontal and
-    /// vertical direction and damage, for the display; the edges it fades
-    /// in are [`State::screen_edges`].
+    /// A hit of `hurt_my_player`: horizontal and vertical direction and
+    /// damage, for the display; the edges it fades in are
+    /// [`State::screen_edges`].
     HurtMyPlayer(f64, f64, f64),
-    /// A beep of the low health warning (frame2.js:15664–15696).
+    /// A beep of the low health warning.
     HpBeep(crate::hurt_feedback::HpBeep),
     /// Slot index and class of a new clip of [`crate::effect::effect`]:
-    /// `ef[nextef]` added to `game` or `graphics_3d_front` by its class
-    /// (frame2.js:6150–6590).
+    /// `ef[nextef]` added to `game` or `graphics_3d_front` by its
+    /// class.
     EffectPlaced(f64, crate::effect::EffectClass),
     /// Slot index and new clip of [`crate::effect::effect`] once `effect`
-    /// has set it up (frame2.js:6600–6664); a clip whose setup threw has
-    /// only its [`Event::EffectPlaced`].
+    /// has set it up; a clip whose setup threw has only its
+    /// [`Event::EffectPlaced`].
     Effect(f64, alloc::boxed::Box<crate::effect::EffectClip>),
-    /// `$рНе01(i)` (frame2.js:32986–32993): the clip of this effect slot is
-    /// hidden and leaves the display list; [`crate::effect::effect`]
-    /// empties the slot.
+    /// `release_effect(i)`: the clip of this effect slot is hidden and
+    /// leaves the display list; [`crate::effect::effect`] empties the slot.
     RemoveEffect(f64),
-    /// Network message `RELIABLE_BARREL` of [`crate::barrel::hurt_barrel`]
-    /// (frame2.js:17560–17567): barrel index, its health rounded up and
-    /// at least 0, whether an explosion hurt it, and its position.
+    /// Network message `RELIABLE_BARREL` of
+    /// [`crate::barrel::hurt_barrel`]: barrel index, its health rounded up
+    /// and at least 0, whether an explosion hurt it, and its position.
     SendBarrel(f64, f64, bool, f64, f64),
     /// The clip of this barrel index plays from this frame
-    /// (`gotoAndPlay`, frame2.js:17573) or stops at it (`gotoAndStop`,
-    /// 17675); display only.
+    /// (`gotoAndPlay`) or stops at it (`gotoAndStop`, 17675); display
+    /// only.
     BarrelFrame(f64, f64, bool),
-    /// Network message of `flow_at` (frame2.js:6684–6692): origin, kind,
-    /// speed and drop count.
+    /// Network message of `flow_at`: origin, kind, speed and drop count.
     SendFlow(f64, f64, f64, f64, f64, f64),
-    /// `throwOnce` of an explosion's atom without a character
-    /// (frame2.js:17293): the atom and its owner; only the error report
-    /// reads it.
+    /// `throwOnce` of an explosion's atom without a character: the atom
+    /// and its owner; only the error report reads it.
     ExplosionWithoutCharacter(f64, f64),
-    /// `trace` of a wave on a character's atom number that names no atom
-    /// (frame2.js:31106); debug output only.
+    /// `trace` of a wave on a character's atom number that names no
+    /// atom; debug output only.
     WaveWithoutAtom(f64),
-    /// `MP_custom_events` of a bleeding hit on the local player
-    /// (frame2.js:31340): its index, the atom's position, the flow's
-    /// speed, the author and the damage.
+    /// `MP_custom_events` of a bleeding hit on the local player: its
+    /// index, the atom's position, the flow's speed, the author and
+    /// the damage.
     SendHurtFlow(f64, f64, f64, f64, f64, f64, f64),
-    /// `damage_report` (`$орOeТ`, frame2.js:4387–4393): damage for the hit
-    /// sound's accumulator, which only the sound reads.
+    /// `damage_report`: damage for the hit sound's accumulator, which only
+    /// the sound reads.
     DamageReport(f64),
-    /// `frag_report` (`$сpНеH`, frame2.js:4394): whether the victim was of
-    /// the local player's team, and its index; display and sound only.
+    /// `frag_report`: whether the victim was of the local player's team,
+    /// and its index; display and sound only.
     FragReport(bool, f64),
     /// The clips of this barrel index take an interpolation sample at
-    /// this time (`SetMCInterpolationDataRecursively`, frame2.js:41192);
-    /// display only.
+    /// this time (`SetMCInterpolationDataRecursively`); display only.
     SampleBarrelClips(f64, f64),
     /// Atom index and missing projectile owner from the reported message.
     ThrowOnce(f64, f64),
@@ -416,398 +401,371 @@ pub enum Event {
     /// Character index and a display change of
     /// [`crate::limb_break::hurt_nopain`].
     LimbDisplay(f64, LimbChange),
-    /// `gui.visible` of this character index (frame2.js:24168, 24175,
-    /// 24183, 24195, 24198); display only.
+    /// `gui.visible` of this character index; display only.
     GuiVisible(f64, bool),
     /// Player index and health added by regeneration, for
-    /// `include_regen_in_hp_limit` (frame2.js:2325–2333, owed).
+    /// `include_regen_in_hp_limit`.
     IncludeRegenInHpLimit(f64, f64),
     /// Character index, the voice list, the index into it and the
-    /// character's `x` and `y` when it speaks, for `say` (frame2.js:6811),
-    /// which plays the line unless the character spoke in the last 500 ms;
-    /// it writes its own time stamp `$pсНoТ`, which nothing else reads,
-    /// and the volumes `smod` and `smod2` from that place (6859–6860),
-    /// which only sound code reads. The last value is the `getTimer()`
-    /// `say` reads first (6813), read here in call order.
+    /// character's `x` and `y` when it speaks, for `say`, which plays the
+    /// line unless the character spoke in the last 500 ms; it writes its
+    /// own time stamp `last_say_sound`, which nothing else reads, and the
+    /// volumes `smod` and `smod2` from that place, which only sound code
+    /// reads. The last value is the `getTimer()` `say` reads first, read
+    /// here in call order.
     Say(f64, VoiceList, f64, (f64, f64), f64),
     /// Debug output `trace("mp_x, mp_y glitch:", u, v, "[" + i + "]")`:
     /// both corrections and the player index.
     NetworkPositionGlitch(f64, f64, f64),
     /// Network message `RELIABLE_EXEC_TRIGGER` with the trigger and the
-    /// region index (frame2.js:33788–33797).
+    /// region index.
     SendExecTrigger(UseTarget, f64),
-    /// `spawn_level_logic_error_if_needed` with the message
-    /// "Region <uid> starts non-existing timer" for this region index
-    /// (frame2.js:33812), which only logs and shows the text.
+    /// `spawn_level_logic_error_if_needed` with the message "Region
+    /// <uid> starts non-existing timer" for this region index, which
+    /// only logs and shows the text.
     RegionTimerMissing(f64),
-    /// `MP_custom_events+=";ss|"+mp_myid+"#"+tarx+"#"+tary`
-    /// (frame2.js:33889): the local player started to fire at this point.
+    /// `MP_custom_events+=";ss|"+mp_myid+"#"+tarx+"#"+tary`: the local
+    /// player started to fire at this point.
     AnnounceShot(f64, f64, f64),
-    /// Debug output `trace(hunt+" is hunting target of player is out of
-    /// player ids limit")` (frame2.js:33943).
+    /// Debug output
+    /// `trace(hunt+" is hunting target of player is out of player ids limit")`.
     HuntOutOfRange(f64),
-    /// `$OcОAp(region, frame)`: the button clip of this region index shows
-    /// frame 2 (usable) or 3 (denied) (frame2.js:37847–37858); display only.
+    /// `restart_button(region, frame)`: the button clip of this region index
+    /// shows frame 2 (usable) or 3 (denied); display only.
     RegionButton(f64, f64),
-    /// Debug output `trace(text)` with one of the bot logic's fixed texts
-    /// (game/_strings.js).
+    /// Debug output `trace(text)` with one of the bot logic's fixed
+    /// texts.
     DebugTrace(&'static str),
-    /// The display part of `update_weps` (frame2.js:4953–5125): redraw the
-    /// weapon bar of the local player, its slot and grenade clips and its
-    /// height. [`crate::weapon_bar::update_weps`] makes the writes the
-    /// simulation reads.
+    /// The display part of `update_weps`: redraw the weapon bar of the
+    /// local player, its slot and grenade clips and its height.
+    /// [`crate::weapon_bar::update_weps`] makes the writes the simulation
+    /// reads.
     UpdateWeps,
-    /// The clip scales `redraw_psi` sets for this player index
-    /// (frame2.js:19717–19736): each part's `scaleX` is `side*scale` and
-    /// its `scaleY` is `scale`; display only.
+    /// The clip scales `redraw_psi` sets for this player index: each
+    /// part's `scaleX` is `side*scale` and its `scaleY` is `scale`;
+    /// display only.
     RedrawClipScales(f64),
-    /// `say` with its third argument `true` (frame2.js:6811): the line
-    /// plays even if the character spoke in the last 500 ms. Character
-    /// index, voice list, line, the character's `x` and `y`, and the
-    /// `getTimer()` `say` reads first (6813).
+    /// `say` with its third argument `true`: the line plays even if
+    /// the character spoke in the last 500 ms. Character index, voice
+    /// list, line, the character's `x` and `y`, and the `getTimer()`
+    /// `say` reads first.
     SayAlways(f64, VoiceList, f64, (f64, f64), f64),
-    /// `play_sound_full` (frame2.js:3723): a sound heard everywhere.
+    /// `play_sound_full`: a sound heard everywhere.
     PlaySoundFull(Sound),
-    /// Network message `RELIABLE_PROJECTILE_CREATE` from `$ссссol`
-    /// (frame2.js:31576–31604): the projectile's network kind, its
+    /// Network message `RELIABLE_PROJECTILE_CREATE` from
+    /// `sync_projectile_create`: the projectile's network kind, its
     /// network id, the position and the angle times 1000.
     SendProjectileCreate(f64, f64, f64, f64, f64),
-    /// Network message `RELIABLE_PROJECTILE_REMOVE` from `$АТ0Тe`
-    /// (frame2.js:31605–31617): the network id and the rounded position.
+    /// Network message `RELIABLE_PROJECTILE_REMOVE` from
+    /// `send_projectile_remove`: the network id and the rounded
+    /// position.
     SendProjectileRemove(f64, f64, f64),
     /// `puls[i]=layer.addChildAt(new lazer, place)`: a new clip for this
-    /// projectile slot in this layer (frame2.js:31704–31707, 32059,
-    /// 35845); display only.
+    /// projectile slot in this layer; display only.
     AddProjectileClip(
         f64,
         crate::projectile::ClipLayer,
         crate::projectile::ChildPlace,
     ),
-    /// `puls[i].alpha=0` (frame2.js:31756): a shot's new projectile clip
-    /// starts hidden until its first step shows it
+    /// `puls[i].alpha=0`: a shot's new projectile clip starts hidden
+    /// until its first step shows it
     /// ([`crate::bullet_logic::events::BulletEvent::ShowClip`]); display
     /// only.
     HideProjectileClip(f64),
-    /// `puls[i].parent.removeChild(puls[i])` (frame2.js:6738): the clip of
-    /// this projectile slot leaves its layer; display only.
+    /// `puls[i].parent.removeChild(puls[i])`: the clip of this projectile
+    /// slot leaves its layer; display only.
     RemoveProjectileClip(f64),
-    /// `new_active.visible=true; new_active.gotoAndPlay(1)`
-    /// (frame2.js:35181–35182): the team switch banner; display only.
+    /// `new_active.visible=true; new_active.gotoAndPlay(1)`: the team
+    /// switch banner; display only.
     ShowNewActive,
     /// `clearMCInterpolationData` of `game`, `graphics_3d` and
-    /// `graphics_3d_front` (frame2.js:35221–35223); display only.
+    /// `graphics_3d_front`; display only.
     ClearViewInterpolation,
-    /// `game.x` and `game.y` after the death shake moved them
-    /// (frame2.js:35219–35220): the view moves there, and a sound placed
-    /// after it in the frame reads this position.
+    /// `game.x` and `game.y` after the death shake moved them: the view
+    /// moves there, and a sound placed after it in the frame reads this
+    /// position.
     ShakeView(f64, f64),
     /// `game.x` and `game.y` after a teleport moved the local player's
-    /// view by `u` and `v` (actions.js:540–541, 1009–1010, 1070–1071,
-    /// 1836–1837; frame2.js:30888–30889): the view moves
-    /// there, and a sound placed after it in the frame reads this
-    /// position; display only.
+    /// view by `u` and `v`: the view moves there, and a sound placed
+    /// after it in the frame reads this position; display only.
     MoveView(f64, f64),
-    /// `LAST_ERROR` (`$Т1рcН`) set to this text; read only by the alert
-    /// screen (frame18.js:1764) and error reports (frame2.js:14449–14494).
+    /// `LAST_ERROR` set to this text; read only by the alert screen and
+    /// error reports.
     LastError(&'static str),
-    /// `MP_custom_events+=";dd|"+i+...` (frame2.js:35320–35334): the
-    /// player index and position and speed of each of its ten atoms, which
-    /// the message formats with `r2` (frame2.js:28191).
+    /// `MP_custom_events+=";dd|"+i+...`: the player index and position and
+    /// speed of each of its ten atoms, which the message formats with
+    /// `r2`.
     AnnounceDeathPose(f64, Vec<f64>),
-    /// `GCTime` (`$ОНAMр`, frame2.js:358): asks the runtime to collect
-    /// garbage.
+    /// `GCTime`: asks the runtime to collect garbage.
     GcTime,
-    /// Network message `RELIABLE_THROW_GUN` (frame2.js:35461–35474): the
-    /// gun's `idd`, then position and speed times 5 of its two atoms.
+    /// Network message `RELIABLE_THROW_GUN`: the gun's `idd`, then
+    /// position and speed times 5 of its two atoms.
     SendThrowGun(f64, [f64; 8]),
-    /// `mc.$pHсоH()` (frame2.js:8204–8223): a timer that sends this bot's
-    /// health to the server 200 ms later; it writes only its own handle.
+    /// `mc.report_health()`: a timer that sends this bot's health to the
+    /// server 200 ms later; it writes only its own handle.
     ReportBotHealth(f64),
-    /// `play_sound(mc2.sou, mc2.x, mc2.y)` (frame2.js:35730): the firing
-    /// sound of this gun index at the gun's position.
+    /// `play_sound(mc2.sou, mc2.x, mc2.y)`: the firing sound of this gun
+    /// index at the gun's position.
     PlayGunSound(f64, f64, f64),
     /// Network message `RELIABLE_PROJECTILE_CREATE` sent once for all the
-    /// bullets of a shot (frame2.js:35675): the values after the message
-    /// name, the gun slot and then four per numbered bullet.
+    /// bullets of a shot: the values after the message name, the gun slot
+    /// and then four per numbered bullet.
     SendProjectileBatch(Vec<f64>),
-    /// `MP_custom_events+=";acs|"+[mp_myid,x,y,angle].join("#")`
-    /// (frame2.js:31856–31861): the shooter's first bullet position and
-    /// angle.
+    /// `MP_custom_events+=";acs|"+[mp_myid,x,y,angle].join("#")`: the
+    /// shooter's first bullet position and angle.
     AnnounceClearShot(f64, f64, f64, f64),
-    /// `MP_custom_events+=";heal|"+[mp_myid,target,power,0,model]`
-    /// (frame2.js:35699–35705): the target index and the power of a gun
-    /// index.
+    /// `MP_custom_events+=";heal|"+[mp_myid,target,power,0,model]`: the
+    /// target index and the power of a gun index.
     AnnounceHeal(f64, f64, f64),
-    /// Network message `RELIABLE_HEAL_PLAYER` (frame2.js:35708–35719):
-    /// power times `$ММ.$Мссe1o`, the gun's `idd`, the target index and its
-    /// `respawns`.
+    /// Network message `RELIABLE_HEAL_PLAYER`: power times
+    /// `multiplayer.network_power_scale`, the gun's `idd`, the target index
+    /// and its `respawns`.
     SendHealPlayer(f64, f64, f64, f64),
-    /// Network message `RELIABLE_SWORD_ATTACK` (frame2.js:35853).
+    /// Network message `RELIABLE_SWORD_ATTACK`.
     SendSwordAttack,
-    /// `$A0eAcM` (game/scripts/main.js:347–365): a debug line from the
-    /// first point to the second shown for the given milliseconds while
-    /// debug drawing is on; display only.
+    /// `draw_debug_line`: a debug line from the first point to the
+    /// second shown for the given milliseconds while debug drawing is
+    /// on; display only.
     DebugLine(f64, f64, f64, f64, f64),
-    /// `exp_track_my_healing` (frame2.js:44460–44473) of this character
-    /// index: once per character, a timer that tells the server 7 s later
-    /// that it was healed, if it is alive; it writes only its own list
+    /// `exp_track_my_healing` of this character index: once per
+    /// character, a timer that tells the server 7 s later that it was
+    /// healed, if it is alive; it writes only its own list
     /// `exp_heal_tracked_players`.
     ExpTrackMyHealing(f64),
-    /// `gui.alpha=1; gui.visible=true` of this character index
-    /// (frame2.js:5356–5363); display only.
+    /// `gui.alpha=1; gui.visible=true` of this character index;
+    /// display only.
     ShowGui(f64),
-    /// `redraw_character` (`$OМoMА`, frame2.js:7891–8119) of this
-    /// character index at this time: its gui, leg, arm, body and head clips
-    /// are placed at the interpolated positions of its atoms. Display only:
+    /// `redraw_character` of this character index at this time: its gui,
+    /// leg, arm, body and head clips are placed at the interpolated
+    /// positions of its atoms. Display only:
     /// [`crate::character_redraw::redraw_character`] makes the writes the
     /// simulation reads (the samples' times and `xx`) before it sends this.
     RedrawCharacter(f64, f64),
-    /// The leg and arm bones (frame2.js:20418–20530) the redraw of this
-    /// character index bent (frame2.js:7932–7960): the clips they place.
-    /// Display only; [`crate::limb_bone`] writes the globals.
+    /// The leg and arm bones the redraw of this character index bent:
+    /// the clips they place. Display only; [`crate::limb_bone`] writes
+    /// the globals.
     LimbBones(f64, crate::limb_bone::LimbBones),
-    /// `if(mc.gui.currentFrame!==frame) mc.gui.gotoAndStop(frame)`
-    /// (frame2.js:36931–36932): the health bar of this character index
-    /// shows frame 1, or 2 while a damage over time effect runs. Only
-    /// these lines read or write the bar's frame; display only.
+    /// `if(mc.gui.currentFrame!==frame) mc.gui.gotoAndStop(frame)`:
+    /// the health bar of this character index shows frame 1, or 2
+    /// while a damage over time effect runs. Only these lines read or
+    /// write the bar's frame; display only.
     GuiFrame(f64, f64),
-    /// The health bar of this character index (frame2.js:37500–37523)
-    /// with its `real_hea`, `hea` and `hmax` and the tick speed `gspeed`:
-    /// while the bar is visible, its fill `gui.h.scaleX` is 1.1 above full
-    /// health or the share of health while `real_hea` is above 0, else the
-    /// fill is 0 and the bar fades by 0.1 times `gspeed` until it is
-    /// hidden. Only the display reads the bar's `visible`, `alpha` and
-    /// fill.
+    /// The health bar of this character index with its `real_hea`, `hea`
+    /// and `hmax` and the tick speed `gspeed`: while the bar is visible,
+    /// its fill `gui.h.scaleX` is 1.1 above full health or the share of
+    /// health while `real_hea` is above 0, else the fill is 0 and the bar
+    /// fades by 0.1 times `gspeed` until it is hidden. Only the display
+    /// reads the bar's `visible`, `alpha` and fill.
     UpdateHealthBar(f64, f64, f64, f64, f64),
-    /// The skin animation of this character index (frame2.js:37530–37626)
-    /// advanced by these milliseconds (`thispulspeed*33.3333333`): while its
-    /// flag `$рAТTе` holds (set by game/scripts/spritesheets.js:1426,
-    /// 1453), each animated part of `$еТMТН` is redrawn at the frame of the
-    /// time `$оНeMТ`, which grows by the milliseconds while a part has
-    /// more than one frame, else the flag clears. Only the display and the
-    /// sprite sheets read the flag, the parts and the time.
+    /// The skin animation of this character index advanced by these
+    /// milliseconds (`thispulspeed*33.3333333`): while its flag
+    /// `skin_animating` holds, each animated part of `animated_parts` is
+    /// redrawn at the frame of the time `skin_animation_time`, which grows
+    /// by the milliseconds while a part has more than one frame, else the
+    /// flag clears. Only the display and the sprite sheets read the flag,
+    /// the parts and the time.
     AnimateSkin(f64, f64),
-    /// `game.removeChild(mc)` (frame2.js:37820): the clip of this
-    /// character index leaves the display list after its corpse faded.
+    /// `game.removeChild(mc)`: the clip of this character index leaves
+    /// the display list after its corpse faded.
     RemoveCharacterClip(f64),
-    /// `ReportCaughtError(e)` and `spawn_level_logic_error_if_needed(e,
-    /// "Some level objects or logic have caused error within game loop")`
-    /// (frame2.js:42077–42078, 14840–14851): the error is logged and
-    /// shown; they write only the error list `$pТоAеА` the error screen
-    /// reads.
+    /// `ReportCaughtError(e)` and
+    /// `spawn_level_logic_error_if_needed(e, "Some level objects or logic have caused error within game loop")`:
+    /// the error is logged and shown; they write only the error list
+    /// `error_log` the error screen reads.
     FrameError,
-    /// `ReportCaughtError(e)` and `spawn_level_logic_error_if_needed(e,
-    /// "In-game Timeout callback error: "+e)` (frame2.js:42135–42137,
-    /// 14840–14851): a call of the timer lists threw
+    /// `ReportCaughtError(e)` and
+    /// `spawn_level_logic_error_if_needed(e, "In-game Timeout callback error: "+e)`:
+    /// a call of the timer lists threw
     /// ([`crate::timeouts::run_timeouts`]); they write only the error
-    /// list `$pТоAеА` the error screen reads.
+    /// list `error_log` the error screen reads.
     TimeoutError,
-    /// `talkerch.stop()` (frame2.js:42973): the talker's sound channel
-    /// stops; only sound code reads it.
+    /// `talkerch.stop()`: the talker's sound channel stops; only sound
+    /// code reads it.
     StopTalker,
-    /// `ExternalInterface.call(text)` (frame2.js:43011): a call to the
-    /// page; nothing in the game reads its result.
+    /// `ExternalInterface.call(text)`: a call to the page; nothing in
+    /// the game reads its result.
     CallPage(&'static str),
-    /// `chat.item<line>.txt.htmlText=text` (frame2.js:19832): display
-    /// only.
+    /// `chat.item<line>.txt.htmlText=text`: display only.
     ChatLineText(f64, alloc::string::String),
-    /// The box on the stage that `ChatNewMsg` shows without the chat clip
-    /// (frame2.js:19790–19809): its number, its text, and the time in
-    /// milliseconds after which the host calls
-    /// [`crate::chat_message::remove_chat_box`].
+    /// The box on the stage that `ChatNewMsg` shows without the chat
+    /// clip: its number, its text, and the time in milliseconds after
+    /// which the host calls [`crate::chat_message::remove_chat_box`].
     ChatBox(f64, alloc::string::String, f64),
     /// `trace(text)`: debug output.
     Trace(alloc::string::String),
-    /// `save_game()` (`$IеOАT`, frame2.js:3434–3598): every saved
-    /// setting is written to the browser's storage. It writes no global
-    /// the simulation reads unless the storage fails, where it sets
-    /// `last_error` and shows a screen.
+    /// `save_game()`: every saved setting is written to the browser's
+    /// storage. It writes no global the simulation reads unless the
+    /// storage fails, where it sets `last_error` and shows a screen.
     SaveGame,
-    /// `$сМTОс0(mens[i])` (frame2.js:16955–17035) of this character
-    /// index: a copy of its clip stays behind and fades; display only.
+    /// `interpolate_trigger_clips(mens[i])` of this character index: a
+    /// copy of its clip stays behind and fades; display only.
     CopyCharacterClip(f64),
     /// The blood overlays `pb0` to `pb4` are set to the blood mode's
-    /// frame and hidden (frame2.js:20532–20566); display only.
+    /// frame and hidden; display only.
     BloodOverlaysReset,
-    /// Network message `RELIABLE_RESPAWN` (frame2.js:42923): the respawn
-    /// point and the local player's health.
+    /// Network message `RELIABLE_RESPAWN`: the respawn point and the
+    /// local player's health.
     SendRespawn(f64, f64, f64),
-    /// `mp_get()`: ask the server for its state (frame2.js:38322).
+    /// `mp_get()`: ask the server for its state.
     MpGet,
-    /// `setTimeout` of `play_sound_full` (frame2.js:4468–4471): the sound
-    /// plays after this many milliseconds.
+    /// `setTimeout` of `play_sound_full`: the sound plays after this many
+    /// milliseconds.
     PlaySoundFullLater(Sound, f64),
-    /// `play_sound` of a vehicle's sound at this point
-    /// (frame2.js:38834–39902, 17439–17462); sound only.
+    /// `play_sound` of a vehicle's sound at this point; sound only.
     PlayVehicleSound(crate::vehicle_kinds::VehicleSound, f64, f64),
-    /// `gotoAndStop(frame)` of the clip of this vehicle index
-    /// (frame2.js:38833, 39380, 39511, 39895); [`crate::atom::Vehicle::current_frame`]
-    /// keeps the frame the simulation reads, the shown frame is display
-    /// only.
+    /// `gotoAndStop(frame)` of the clip of this vehicle index;
+    /// [`crate::atom::Vehicle::current_frame`] keeps the frame the simulation reads,
+    /// the shown frame is display only.
     VehicleFrame(f64, f64),
-    /// `rotation` of the clip of this vehicle index (frame2.js:39509,
-    /// 39682); display only.
+    /// `rotation` of the clip of this vehicle index; display only.
     VehicleRotation(f64, f64),
-    /// `carbody.scaleY` of this vehicle index (frame2.js:38836, 39047,
-    /// 39862, 39897); display only.
+    /// `carbody.scaleY` of this vehicle index; display only.
     VehicleBodyScale(f64, f64),
-    /// `carbody.rotation` of this vehicle index in degrees
-    /// (frame2.js:38962, 39336, 39919); display only.
+    /// `carbody.rotation` of this vehicle index in degrees; display
+    /// only.
     VehicleBodyTurn(f64, f64),
-    /// `carbody.y` of this vehicle index (frame2.js:39916); display only.
+    /// `carbody.y` of this vehicle index; display only.
     VehicleBodyLift(f64, f64),
     /// The wheel clips `w1` and `w2` of this car index: position and
-    /// rotation of each (frame2.js:38940–38958); display only.
+    /// rotation of each; display only.
     PlaceCarWheels(f64, [f64; 6]),
-    /// The leg clips `leg1` and `leg2` of this walker index placed at
-    /// (0, 0) and the `scaleX` of `leg1`, `leg2`, `leg1b` and `leg2b` set
-    /// to its side as it dies (frame2.js:39036–39045); display only.
+    /// The leg clips `leg1` and `leg2` of this walker index placed at (0,
+    /// 0) and the `scaleX` of `leg1`, `leg2`, `leg1b` and `leg2b` set to
+    /// its side as it dies; display only.
     WalkerLegsSide(f64, f64),
-    /// The leg and foot clips of this walker index
-    /// (frame2.js:39338–39362); display only.
+    /// The leg and foot clips of this walker index; display only.
     PlaceWalkerLegs(f64, crate::vehicle_kinds::walker::WalkerLegs),
     /// The cap clips `cap_b`, `cap_t`, `cap_l` and `cap_r` of this
-    /// capsule index: position and rotation of each
-    /// (frame2.js:39477–39495); display only.
+    /// capsule index: position and rotation of each; display only.
     PlaceCapsuleCaps(f64, [[f64; 3]; 4]),
     /// The segment clip `"ch"+n` of this rope index: segment number,
-    /// then its position, rotation and `scaleY` (frame2.js:39938–39947);
-    /// display only.
+    /// then its position, rotation and `scaleY`; display only.
     PlaceRopeSegment(f64, f64, [f64; 4]),
-    /// `gui.txt1.textColor` of this vehicle index (frame2.js:14770,
-    /// 14775–14778, 14815); display only.
+    /// `gui.txt1.textColor` of this vehicle index; display only.
     VehicleNameColor(f64, crate::vehicle_kinds::NameColor),
-    /// `vehhp.visible`, the HUD's vehicle health bar
-    /// (frame2.js:14772, 14799); display only.
+    /// `vehhp.visible`, the HUD's vehicle health bar; display only.
     VehicleHealthShown(bool),
-    /// A looping sound's channel of `update_gravitator_vol`
-    /// (frame2.js:43213–43522) stops, plays or takes a mix.
+    /// A looping sound's channel of `update_gravitator_vol` stops,
+    /// plays or takes a mix.
     LoopSound(
         crate::gravitator_sound::LoopSound,
         crate::gravitator_sound::LoopSoundAction,
     ),
-    /// The debug screen `debug_screen` takes the position of `game`
-    /// (frame2.js:42034–42045); display only.
+    /// The debug screen `debug_screen` takes the position of
+    /// `game`; display only.
     PlaceDebugScreen(f64, f64),
-    /// The team buttons of a multiplayer HUD show or hide
-    /// (game/scripts/screens/GameScene.js:1053–1054); display only.
+    /// The team buttons of a multiplayer HUD show or hide; display
+    /// only.
     ShowTeamButtons(bool),
-    /// `_onEndReached()` of the clip in this effect slot (frame2.js:33021):
-    /// `$АAp0O` hides it and takes it off its parent (32994–33000);
-    /// display only.
+    /// `_onEndReached()` of the clip in this effect slot: `visible` hides
+    /// it and takes it off its parent; display only.
     EffectEndReached(f64),
-    /// `gotoAndStop(frame)` of the clip in this effect slot
-    /// (frame2.js:33029); the clip's `current_frame` is state, the shown
-    /// frame display only.
+    /// `gotoAndStop(frame)` of the clip in this effect slot; the clip's
+    /// `current_frame` is state, the shown frame display only.
     EffectFrame(f64, f64),
     /// The child `expl` of the clip in this effect slot steps this many
-    /// frames, at most to its last (frame2.js:33044); display only.
+    /// frames, at most to its last; display only.
     AdvanceEffectExpl(f64, f64),
-    /// `SetMCInterpolationData(time)` of the clip in this effect slot
-    /// (frame2.js:33263): slot, time; display only.
+    /// `SetMCInterpolationData(time)` of the clip in this effect
+    /// slot: slot, time; display only.
     InterpolateEffect(f64, f64),
-    /// `play_sound(t_door1_stop, x, y, door)` (frame2.js:28217–28220) for
-    /// this door index at this point: the sound stops the door's last
-    /// one and becomes its channel; sound only.
+    /// `play_sound(t_door1_stop, x, y, door)` for this door index at this
+    /// point: the sound stops the door's last one and becomes its
+    /// channel; sound only.
     DoorStopSound(f64, f64, f64),
-    /// `timeshiftch=s_slow_up.play(0,0,vol)` (frame2.js:38424): the time
-    /// shift's end sound; only sound code reads the channel.
+    /// `timeshiftch=s_slow_up.play(0,0,vol)`: the time shift's end
+    /// sound; only sound code reads the channel.
     TimeshiftEnd,
-    /// `$оll0рА` (frame2.js:28274–28305) for this region index with this
+    /// `animate_region_buttons` for this region index with this
     /// `gspeed`: the region's button clip counts its animation timer and
     /// steps its frame; only display code reads the clip.
     AnimateRegionButton(f64, f64),
-    /// `$oIeeol()` (game/scripts/libs/tools.js:140–155): the integrity
-    /// check refreshes its copies of the protected arrays; it writes only
-    /// its own flag and map, which only the integrity checks read.
+    /// `close_protected_arrays()`: the integrity check refreshes its
+    /// copies of the protected arrays; it writes only its own flag and
+    /// map, which only the integrity checks read.
     TamperSnapshot,
-    /// `gui.txt1.textColor=nick_color` (frame2.js:24124) of this player
-    /// index, at the end of [`crate::spawn::update_team_color`], with
-    /// the color it sets; display only.
+    /// `gui.txt1.textColor=nick_color` of this player index, at the end
+    /// of [`crate::spawn::update_team_color`], with the color it sets;
+    /// display only.
     UpdateTeamColor(f64, crate::spawn::NameColor),
     /// `myCursor` placed at this stage position; display only.
     PlaceCursor(f64, f64),
-    /// `new_active` placed at this stage position while it is shown
-    /// (frame2.js:38667–38671); display only.
+    /// `new_active` placed at this stage position while it is
+    /// shown; display only.
     PlaceNewActive(f64, f64),
-    /// The heal hint `$oOeAо` shown at this stage position
-    /// (frame2.js:38700–38702); display only.
+    /// The heal hint `heal_hint` shown at this stage position;
+    /// display only.
     ShowHealHint(f64, f64),
-    /// The heal hint `$oOeAо` hidden (frame2.js:38709); display only.
+    /// The heal hint `heal_hint` hidden; display only.
     HideHealHint,
-    /// `graphics_3d` and `graphics_3d_front` scaled to this zoom
-    /// (frame2.js:38725–38726); display only.
+    /// `graphics_3d` and `graphics_3d_front` scaled to this zoom;
+    /// display only.
     ScaleLayers(f64),
-    /// Each interpolated clip forgets its samples
-    /// (frame2.js:38733–38737); display only.
+    /// Each interpolated clip forgets its samples; display only.
     ClearInterpolatedClips,
     /// `graphics_3d` and `graphics_3d_front` placed at `game`'s position
-    /// and the three take an interpolation sample at this time
-    /// (frame2.js:38740–38745); display only.
+    /// and the three take an interpolation sample at this time; display
+    /// only.
     PlaceLayers(f64, f64, f64),
     /// `SetMCInterpolationData(time)` of the five ghosts of this flare
-    /// index (frame2.js:41242–41246); display only.
+    /// index; display only.
     FlareInterpolation(f64, f64),
     /// `SetMCInterpolationData(time)` of each clip a trigger asked to
-    /// interpolate, then the set emptied (frame2.js:41266–41270); display
-    /// only.
+    /// interpolate, then the set emptied; display only.
     InterpolateTriggerClips(f64),
-    /// `$0oоАlc(gspeed)` (frame2.js:17036–17052): the clip copies fade and
-    /// are removed at no opacity; display only.
+    /// `fade_clip_copies(gspeed)`: the clip copies fade and are removed at
+    /// no opacity; display only.
     FadeClipCopies(f64),
     /// Surface link `surf_lnk[i]` placed at its door's position and
-    /// sampled at this time (frame2.js:38749–38751): index, position,
-    /// time; display only.
+    /// sampled at this time: index, position, time; display only.
     PlaceSurfaceLink(f64, f64, f64, f64),
-    /// The health bar of this vehicle index (frame2.js:40476–40495) with
-    /// its `hea`, `hmax` and the tick speed `gspeed`: while the bar is
-    /// shown it sits 150 units above the vehicle and its fill is the share
-    /// of health, else it fades by 0.1 times `gspeed` until hidden. Only
-    /// the display reads the bar.
+    /// The health bar of this vehicle index with its `hea`, `hmax` and the
+    /// tick speed `gspeed`: while the bar is shown it sits 150 units above
+    /// the vehicle and its fill is the share of health, else it fades by
+    /// 0.1 times `gspeed` until hidden. Only the display reads the bar.
     UpdateVehicleHealthBar(f64, f64, f64, f64),
     /// The clips of this vehicle index take an interpolation sample at
-    /// this time (frame2.js:40503); display only.
+    /// this time; display only.
     SampleVehicleClips(f64, f64),
-    /// `vehicles[i].visible` set to this value when it differs
-    /// (frame2.js:40518–40519); only the display and the tooltip read it.
+    /// `vehicles[i].visible` set to this value when it differs; only the
+    /// display and the tooltip read it.
     VehicleVisible(f64, bool),
     /// The clips `gui`, `body`, `head`, `toe`, `arm1`, `arm2`, `leg1` and
     /// `leg2` of this character index moved by this offset as it climbs a
-    /// ledge (frame2.js:40361–40383); display only.
+    /// ledge; display only.
     ShiftCharacterClips(f64, f64, f64),
-    /// The weapon slot icon `gi<wep>` of the HUD goes to this frame
-    /// (frame2.js:15120); display only.
+    /// The weapon slot icon `gi<wep>` of the HUD goes to this
+    /// frame; display only.
     WeaponSlotFrame(f64, f64),
-    /// The `riflestatus` lamp of this gun index goes to this frame
-    /// (frame2.js:40994, 41052); display only.
+    /// The `riflestatus` lamp of this gun index goes to this frame;
+    /// display only.
     RifleStatusFrame(f64, f64),
-    /// `trace("timer", i, enabledd, maxcalls, ticknew, ddelay,
-    /// actions_target)` of this timer index in debug mode
-    /// (frame2.js:41078); only the debug output reads it.
+    /// `trace("timer", i, enabledd, maxcalls, ticknew, ddelay, actions_target)`
+    /// of this timer index in debug mode; only the debug output
+    /// reads it.
     TraceTimer(f64),
     /// The `riflestatus` lamp of this gun index is shown or hidden by a
     /// frame script of its class; display only.
     RifleStatusVisible(f64, bool),
-    /// The clip of this gun index leaves the scene, `game.removeChild`
-    /// (frame2.js:8290); display only.
+    /// The clip of this gun index leaves the scene,
+    /// `game.removeChild`; display only.
     RemoveGunClip(f64),
     /// The laser `ray` of this gun index is shown with this length `u`,
-    /// for the holder's aim angle `ang` (frame2.js:41058–41065): placed
-    /// at 43 units, scaled by `(u-43)/100` and turned by
+    /// for the holder's aim angle `ang`: placed at 43 units, scaled by
+    /// `(u-43)/100` and turned by
     /// `((90-rotation)-ang/PI*180)*sign(scaleY)` of the gun; display only.
     ShowGunRay(f64, f64, f64),
-    /// The laser `ray` of this gun index is hidden (frame2.js:41068).
+    /// The laser `ray` of this gun index is hidden.
     HideGunRay(f64),
     /// Damage of the April 2025 ray to this character index, `4` times
     /// this tick speed, by this gun index, added to the network damage
-    /// report `$АсM10` (frame2.js:41000–41029); only the network reads
-    /// the report.
+    /// report `network_report`; only the network reads the report.
     AprilRayDamage(f64, f64, f64),
     /// What the main timeline's frame change shows, plays or asks of the
-    /// page (game/scripts/flash.js:3423–3559 and its callees).
+    /// page (its callees).
     Screen(crate::main_timeline::events::ScreenEvent),
     /// What `LoadMap` showed, played or asked of the page when the level
-    /// start called it (game/scripts/frame18.js:1109), in order.
+    /// start called it, in order.
     LoadMap(Vec<crate::map_load::events::MapEvent>),
     /// A display, sound or network call of `bullet_logic`.
     Bullet(crate::bullet_logic::events::BulletEvent),
@@ -870,14 +828,14 @@ impl Events {
     }
 }
 
-/// What `lock_camera_region` (`$OcIOО`) holds.
+/// What `lock_camera_region` holds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CameraLock {
     /// `null`.
     #[default]
     Null,
     /// `undefined`: case 245 with an index no region has
-    /// (`regions[parseFloat(A)]`, actions.js:3349).
+    /// (`regions[parseFloat(A)]`).
     Undefined,
     /// `regions[index]`, an object: the camera reads its place each frame,
     /// so it follows the region where a trigger moves it.
@@ -910,10 +868,9 @@ pub struct Player {
     /// Balance remaining after impacts.
     pub stability: f64,
     /// Player-controlled character flag. `undefined` for a character the
-    /// spawn function made (frame2.js:7283–8238 does not set it) until
-    /// frame2.js:8254, 12442 or 26333 writes a boolean. The original only
-    /// tests its truthiness (no `==` or `===` on it in game/scripts), for
-    /// which `undefined` and `false` agree.
+    /// spawn function made (does not set it) until the original writes a
+    /// boolean. The original only tests its truthiness (no `==` or `===`
+    /// on it in the original), for which `undefined` and `false` agree.
     pub isplayer: bool,
     /// Current health.
     pub hea: f64,
@@ -934,7 +891,7 @@ pub struct Player {
     /// First leg atom. This and the other atom ids `b_leg2`, `b_body`,
     /// `b_toe`, `b_head_end`, `b_head_start`, `b_arm1`, `b_arm2`,
     /// `b_brk1` and `b_brk2` are `None` for `undefined`, which the
-    /// original writes when it removes a corpse (frame2.js:37805–37814).
+    /// original writes when it removes a corpse.
     pub b_leg1: Option<f64>,
     /// Second leg bone.
     pub b_leg2: Option<f64>,
@@ -964,13 +921,13 @@ pub struct Player {
     /// `undefined` (see [`crate::map_load::character::CharacterValue`]).
     /// While it is set, [`Player::char`] is not read.
     pub char_value: Option<crate::map_load::character::CharacterValue>,
-    /// The part models `mdl_leg1_upper` to `mdl_head` (frame2.js:7841–7858);
-    /// the redraw reads `mdl_leg1_upper` (frame2.js:7940).
+    /// The part models `mdl_leg1_upper` to `mdl_head`; the redraw reads
+    /// `mdl_leg1_upper`.
     pub models: crate::map_load::character::PartModels,
     /// `incar` when it holds text: the `#` name of a vehicle as the map
-    /// gives it (frame2.js:12301–12303), which a multiplayer player
-    /// keeps when `put_in_car` returns early (14745). While it is set,
-    /// `incar` is that text and [`Player::incar`] is not read.
+    /// gives it, which a multiplayer player keeps when `put_in_car`
+    /// returns early. While it is set, `incar` is that text and
+    /// [`Player::incar`] is not read.
     pub incar_text: Option<alloc::string::String>,
     /// Dead flag.
     pub dead: bool,
@@ -984,10 +941,9 @@ pub struct Player {
     pub curwea: f64,
     /// Team number.
     pub team: f64,
-    /// `nick_color` (`$o0oоI`), the color of the name: `undefined`,
-    /// here `None`, until the map loader or
-    /// [`crate::spawn::update_team_color`] writes one; read only by the
-    /// health bar's text color.
+    /// `nick_color`, the color of the name: `undefined`, here `None`,
+    /// until the map loader or [`crate::spawn::update_team_color`]
+    /// writes one; read only by the health bar's text color.
     pub nick_color: Option<crate::spawn::NameColor>,
     /// Ticks since the last hit, counted up to the regeneration limit.
     pub regentim: f64,
@@ -997,26 +953,26 @@ pub struct Player {
     pub brk_body: bool,
     /// Waiting for `spawn_player_immediately`.
     pub notspawned: bool,
-    /// `$еТр1O`: the entry stands for a player without a character in the
-    /// player list (set at frame2.js:8247); `false` for a character
-    /// (7536). `spawn_player_immediately` leaves such an entry alone.
+    /// `list_only`: the entry stands for a player without a character in
+    /// the player list; `false` for a character.
+    /// `spawn_player_immediately` leaves such an entry alone.
     pub list_only: bool,
     /// Health as the local game last confirmed it.
     pub real_hea: f64,
-    /// A network position update is still being applied. Set `false` by
-    /// the spawn function (frame2.js:7594); set `true` only by the network
-    /// handlers at frame2.js:21562 and 21888, which in the same block write
-    /// [`Player::mp_time`] and parse every `mp_*` position and speed.
+    /// A network position update is still being applied. Set `false` by the
+    /// spawn function; set `true` only by the network handlers, which in
+    /// the same block write [`Player::mp_time`] and parse every `mp_*`
+    /// position and speed.
     pub mp_controlled: bool,
     /// Network toe position, horizontal. A number: the spawn function sets
-    /// 0 (frame2.js:7599) and the network handlers `parseFloat` (21565).
+    /// 0 and the network handlers `parseFloat`.
     pub mp_x: f64,
     /// Network toe position, vertical; a number as [`Player::mp_x`].
     pub mp_y: f64,
     /// Network body position, horizontal. `undefined` until the first
     /// network update (the spawn function does not set it; the player
     /// snapshots have no such property in single player), then
-    /// `parseFloat` (frame2.js:21570, 21895).
+    /// `parseFloat`.
     pub mp_x2: ScriptValue,
     /// Network body position, vertical; as [`Player::mp_x2`].
     pub mp_y2: ScriptValue,
@@ -1029,7 +985,7 @@ pub struct Player {
     /// Network body speed, vertical; as [`Player::mp_x2`].
     pub mp_toy2: ScriptValue,
     /// Milliseconds since the network update. `undefined` until the first
-    /// network update sets 0 (frame2.js:21563, 21889).
+    /// network update sets 0.
     pub mp_time: ScriptValue,
     /// Round trip time in milliseconds.
     pub ping: f64,
@@ -1056,26 +1012,26 @@ pub struct Player {
     /// Display opacity.
     pub alpha: f64,
     /// `Date.now()` after which pain lines may play again; `make_dying`
-    /// sets it 64 ms after the dying line (frame2.js:16689).
+    /// sets it 64 ms after the dying line.
     pub voice_quiet_until: f64,
-    /// `last_say_sound` (`$pсНoТ`): the `getTimer()` of the character's
-    /// last line, `undefined` before it says one ([`crate::positioned_sound::say`]).
+    /// `last_say_sound`: the `getTimer()` of the character's last line, `undefined`
+    /// before it says one ([`crate::positioned_sound::say`]).
     pub last_say_sound: crate::script_value::ScriptValue,
     /// Number of pain lines of the character's voice, `voice.hurt.length`.
     pub voice_hurt_lines: f64,
     /// Character model number, the property `char`.
     pub char: f64,
-    /// Fire held this tick. A boolean: the spawn function sets `false`
-    /// (frame2.js:7746) and every write stores a boolean, so the original's
-    /// `act_fire==false` (33886) is a boolean test.
+    /// Fire held this tick. A boolean: the spawn function sets `false` and
+    /// every write stores a boolean, so the original's `act_fire==false` is
+    /// a boolean test.
     pub act_fire: bool,
     /// The gun of each weapon slot from `0` to `9` that this character
-    /// owns, the data properties `_slot0` to `_slot9` (frame2.js:7473):
-    /// the gun's `idd`, `None` for `$ММ.$pTcHМ`, `-1`, the only other
-    /// value the game stores there.
+    /// owns, the data properties `_slot0` to `_slot9`: the gun's `idd`,
+    /// `None` for `multiplayer.nobody`, `-1`, the only other value the
+    /// game stores there.
     pub weapon_slots: [Option<f64>; 10],
-    /// Aim point, horizontal, in world units; 0 from the spawn function
-    /// (frame2.js:7714).
+    /// Aim point, horizontal, in world units; 0 from the spawn
+    /// function.
     pub tarx: f64,
     /// Aim point, vertical; as [`Player::tarx`].
     pub tary: f64,
@@ -1084,7 +1040,7 @@ pub struct Player {
     /// Number of lines of the voice's `enemy_down` list.
     pub voice_enemy_down_lines: f64,
     /// The voice's `enemy_down_sp_chance`, `undefined` for the voices of
-    /// frame2.js:4183–4363 that leave it out.
+    /// `voice` that leave it out.
     pub voice_enemy_down_chance: ScriptValue,
     /// The head is cut off.
     pub brk_head: bool,
@@ -1093,12 +1049,12 @@ pub struct Player {
     /// A leg is cut off.
     pub brk_legs: bool,
     /// Constraint of the first leg's length, `ch_leg1_max`: 31 times the
-    /// scale while whole, 20 times broken (frame2.js:16320, 16358).
+    /// scale while whole, 20 times broken.
     pub ch_leg1_max: f64,
     /// Constraint of the second leg's length, `ch_leg2_max`.
     pub ch_leg2_max: f64,
     /// Constraint that stiffens the first leg, `ch_leg1_damp`; removed
-    /// while the legs are broken (frame2.js:16323).
+    /// while the legs are broken.
     pub ch_leg1_damp: f64,
     /// Constraint that stiffens the second leg, `ch_leg2_damp`.
     pub ch_leg2_damp: f64,
@@ -1111,7 +1067,7 @@ pub struct Player {
     /// Constraint of the spine, `ch_spine`.
     pub ch_spine: f64,
     /// Constraint from the toe to the lower half of a broken body,
-    /// `ch_brk1`; the spine while whole (frame2.js:16503, 16552).
+    /// `ch_brk1`; the spine while whole.
     pub ch_brk1: f64,
     /// Constraint from the body to its upper half, `ch_brk2`.
     pub ch_brk2: f64,
@@ -1125,82 +1081,80 @@ pub struct Player {
     pub deadtim: f64,
     /// Ticks a bot keeps aiming at its hunted enemy after losing sight.
     pub enemy_vis_tim: f64,
-    /// First random number of a bot's aim, drawn at frame2.js:34077.
+    /// First random number of a bot's aim, drawn.
     pub rand: f64,
-    /// Second random number of a bot's aim, drawn at frame2.js:34078.
+    /// Second random number of a bot's aim, drawn.
     pub rand2: f64,
-    /// Third random number of a bot's aim, drawn at frame2.js:34079.
+    /// Third random number of a bot's aim, drawn.
     pub rand3: f64,
     /// Direction of a bot's idle look, `1`, `-1` or `0` before the first.
     pub randtim: f64,
     /// The psi blade of the first arm is shown: `arm1.lower.psi.visible`.
-    /// The bot logic reads it (frame2.js:34276, 34286, 34871), so it is
-    /// simulation state although it lives on a display clip.
+    /// The bot logic reads it, so it is simulation state although it
+    /// lives on a display clip.
     pub arm1_psi_visible: bool,
     /// The psi blade of the second arm is shown: `arm2.lower.psi.visible`.
     pub arm2_psi_visible: bool,
     /// Ticks before the gun may fire after a change of weapon.
     pub wep_pause: f64,
-    /// The character never shows the psi blade: the property `$сllсl`,
-    /// Flash `no_psi` (`RedrawPsi`, MainTimeline.as:18218).
+    /// The character never shows the psi blade: the property `no_psi`,
+    /// Flash `no_psi` (`RedrawPsi`).
     pub no_psi: bool,
     /// Horizontal position at the last step of a walking bot; `undefined`
-    /// until frame2.js:34946 first sets it.
+    /// until `unstick_walk` first sets it.
     pub walk_x: ScriptValue,
-    /// Time a walking bot has not moved; `undefined` until frame2.js:34936
-    /// or 34945 sets a number.
+    /// Time a walking bot has not moved; `undefined` until `unstick_walk`
+    /// sets a number.
     pub walk_bug: ScriptValue,
     /// Number of lines of the voice's `death` list.
     pub voice_death_lines: f64,
     /// Player index of the last shooter, `-1` for none.
     pub lastshotby: f64,
-    /// `getTimer()` of the last hit, 0 from the spawn function
-    /// (frame2.js:7618).
+    /// `getTimer()` of the last hit, 0 from the spawn function.
     pub whenlastshot: f64,
     /// Trigger run when the character dies, `-1` for none; read from the
-    /// map like a region's target (frame2.js:12278–12281, 12760).
+    /// map like a region's target.
     pub ondeath: UseTarget,
-    /// Atom of the grenade held in the hand, the property `$ОMIНlA`.
-    /// `undefined` until a grenade is taken (frame2.js:23482, 32130): the
-    /// spawn function does not set it.
+    /// Atom of the grenade held in the hand, the property `arm_nade`.
+    /// `undefined` until a grenade is taken: the spawn function does not
+    /// set it.
     pub arm_nade: ScriptValue,
-    /// Aim angle in radians, 0 from the spawn function (frame2.js:7753).
+    /// Aim angle in radians, 0 from the spawn function.
     pub ang: f64,
-    /// A shot waits for the hand to be empty, the property `$pо1НО`;
-    /// only ever set `false` (frame2.js:7312, 8903, 35431).
+    /// A shot waits for the hand to be empty, the property
+    /// `fire_pending`; only ever set `false`.
     pub fire_pending: bool,
     /// The character may still shoot after its health ran out; `false`
-    /// from the spawn function (frame2.js:7534), `true` at 21473.
+    /// from the spawn function, `true` at 21473.
     pub last_shoot_chance: bool,
-    /// The character may drop its gun; `true` from the spawn function
-    /// (frame2.js:7549).
+    /// The character may drop its gun; `true` from the spawn
+    /// function.
     pub can_drop_guns: bool,
-    /// Strength of the next sword swing, 1 from the spawn function
-    /// (frame2.js:7557).
+    /// Strength of the next sword swing, 1 from the spawn function.
     pub sword_spam_strength: f64,
     /// `getTimer()` of a shot the server announced, `undefined` from the
-    /// spawn function (frame2.js:7611) and after the shot.
+    /// spawn function and after the shot.
     pub mp_must_shoot_once: ScriptValue,
     /// Shot correction the server sent for this remote player,
-    /// `mp_shot_correct`; `undefined` from the spawn function
-    /// (frame2.js:7605) and set at 23185.
+    /// `mp_shot_correct`; `undefined` from the spawn function and
+    /// set at 23185.
     pub mp_shot_correct: Option<ShotCorrection>,
     /// Horizontal network offset of the character's drawing,
-    /// `mp_offset_x`; 0 from the spawn function (frame2.js:7608).
+    /// `mp_offset_x`; 0 from the spawn function.
     pub mp_offset_x: f64,
     /// Vertical network offset, `mp_offset_y`.
     pub mp_offset_y: f64,
     /// Charge of the psi blade's boost, `boost`; 0 from the spawn
-    /// function (frame2.js:7539).
+    /// function.
     pub boost: f64,
     /// Phase of the melee animation in radians, `melee_ani`.
     pub melee_ani: f64,
     /// Time since the last sword swing in radians, `melee_tim`.
     pub melee_tim: f64,
     /// Lifetime of the character's sword swings, `sword_life`; `-1` for
-    /// the default (frame2.js:7310).
+    /// the default.
     pub sword_life: f64,
-    /// Effects on the character, `effects` (frame2.js:8231).
+    /// Effects on the character, `effects`.
     pub effects: Vec<StatusEffect>,
     /// Revivals by defibrillator in this match, `defih`.
     pub defih: f64,
@@ -1210,43 +1164,37 @@ pub struct Player {
     pub voice_dying_lines: f64,
     /// Respawns in this match, the property `respawns`, sent with a heal.
     pub respawns: f64,
-    /// Phase of the body's sway, `waiting`: 0 at creation
-    /// (frame2.js:7760), advanced by 0.1 per tick and wrapped at 2π while
-    /// the character stands (36616–36618).
+    /// Phase of the body's sway, `waiting`: 0 at creation, advanced by
+    /// 0.1 per tick and wrapped at 2π while the character stands.
     pub waiting: f64,
-    /// Phase of the legs' cycle, the property `$AА11с` (Flash
-    /// `idle_phase`): 0 at creation (7696), moved by the walk (36746,
-    /// 36800).
+    /// Phase of the legs' cycle, the property `idle_phase`: 0 at
+    /// creation, moved by the walk.
     pub idle_phase: f64,
-    /// Walking speed of the keys, the property `$еМIMО` (Flash
-    /// `moving_speed`): 0 at creation (7697), set every tick the
-    /// character is stable (36712–36734).
+    /// Walking speed of the keys, the property `moving_speed`: 0 at
+    /// creation, set every tick the character is stable.
     pub moving_speed: f64,
-    /// Phase of the step sounds, the property `$сlОI0` (Flash
-    /// `step_sound_phase`): 0 at creation (7688), moved by the walk and
-    /// wrapped at ±π with a step sound (36804–36846).
+    /// Phase of the step sounds, the property `step_sound_phase`: 0 at
+    /// creation, moved by the walk and wrapped at ±π with a step sound.
     pub step_sound_phase: f64,
     /// Vehicle index of the ledge or rope the character hangs on,
-    /// `$ОMррe`, `-1` for none (frame2.js:7756, 15535, 15551, 39963).
+    /// `holding_vehicle`, `-1` for none.
     pub holding_vehicle: f64,
-    /// The fall key holds this character down, the property `$ОeНIpo`:
-    /// `false` at creation (frame2.js:7749) and when it leaves a vehicle
-    /// (40135); the local player copies the global `key_fall` into it
-    /// every living tick (37376). Read at 37382, 37431, 40037 and 40198.
+    /// The fall key holds this character down, the property `key_fall`:
+    /// `false` at creation and when it leaves a vehicle; the local
+    /// player copies the global `key_fall` into it every living tick.
+    /// Read at 37382, 37431, 40037 and 40198.
     pub key_fall: bool,
     /// Strength of the antigravity field around the character, the
-    /// property `antigravity`: 0 at creation (frame2.js:7545), set by
-    /// triggers; a nonzero value pushes nearby characters and projectiles
-    /// away (37650–37750).
+    /// property `antigravity`: 0 at creation, set by triggers; a nonzero
+    /// value pushes nearby characters and projectiles away.
     pub antigravity: f64,
     /// Reach of the antigravity field, the property `antigravity_radius`:
-    /// 200 at creation (frame2.js:7546), set by triggers
-    /// (actions.js:3597, 6070).
+    /// 200 at creation, set by triggers.
     pub antigravity_radius: f64,
 }
 
 /// The shot position and angle the server sent for a remote player,
-/// with the `getTimer()` it arrived at (frame2.js:23185–23190).
+/// with the `getTimer()` it arrived at.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct ShotCorrection {
     /// Horizontal position, `x`.
@@ -1260,8 +1208,7 @@ pub struct ShotCorrection {
 }
 
 /// The `type` of a [`StatusEffect`]: every effect the game pushes is of
-/// type `"DOT"` (`$1oMс`, frame2.js:22183, 32805, 32807 and
-/// actions.js:3734).
+/// type `"DOT"`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum EffectKind {
     /// `"DOT"`: damage over time.
@@ -1281,8 +1228,8 @@ pub struct StatusEffect {
 }
 
 /// What the global `mc2` names: a character or a gun. The bot logic
-/// stores a gun in it while it looks for a gun to pick up
-/// (frame2.js:34462) and then reads properties a gun does not have.
+/// stores a gun in it while it looks for a gun to pick up and then
+/// reads properties a gun does not have.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Subject {
     /// An element of `mens`.
@@ -1290,15 +1237,15 @@ pub enum Subject {
     /// An element of `guns`.
     Gun(usize),
     /// An element of `barrels`: the barrel contacts of `PlayerLogic` store
-    /// each barrel in it (frame2.js:36114). A barrel has no `isplayer`,
-    /// `io`, `dying`, `dead` or `incar`, which read `undefined`.
+    /// each barrel in it. A barrel has no `isplayer`, `io`, `dying`,
+    /// `dead` or `incar`, which read `undefined`.
     Barrel(usize),
     /// An element of `vehicles`: the gun loop stores the vehicle that
-    /// holds a vehicle gun (frame2.js:40842). A vehicle has no `dying` or
-    /// `incar`, which read `undefined`.
+    /// holds a vehicle gun. A vehicle has no `dying` or `incar`, which
+    /// read `undefined`.
     Vehicle(usize),
     /// An element of `decors`: trigger cases 466 and 467 store the
-    /// decoration they scale in `mcc` (actions.js:5189, 5197).
+    /// decoration they scale in `mcc`.
     Decor(usize),
 }
 
@@ -1392,16 +1339,15 @@ pub struct State {
     pub draws: VecDeque<f64>,
     /// The values `performance.now()` returns, supplied by the caller in
     /// original read order, as the draws are: only the trigger runner's
-    /// profile reads them (game/scripts/actions.js:133, 6464).
+    /// profile reads them.
     pub performance_reads: VecDeque<f64>,
     /// The time each action type took, the profile the trigger runner
-    /// fills (`$АТII1`).
+    /// fills.
     pub action_times: crate::trigger::ActionTimes,
     /// Left side was pressed against. `pres_*` are declared without a
-    /// value (frame2.js:1221) and `undefined` before the first physics
-    /// tick; physics assigns `false` (25559, 25561) before every read
-    /// (25669–25679) and `phys_hit` only assigns `true`, so they are
-    /// booleans wherever read.
+    /// value and `undefined` before the first physics tick; physics
+    /// assigns `false` before every read and `phys_hit` only assigns
+    /// `true`, so they are booleans wherever read.
     pub pres_left: bool,
     /// Right side was pressed against.
     pub pres_right: bool,
@@ -1411,33 +1357,31 @@ pub struct State {
     pub pres_bottom: bool,
     /// Some side was pressed against.
     pub pres_ok: bool,
-    /// The badge globals (frame2.js:1287–1325).
+    /// The badge globals.
     pub badges: crate::badge::Badges,
-    /// The campaign globals (frame2.js:1289, 2371–2397, 2485–2486).
+    /// The campaign globals.
     pub campaign: crate::campaign::Campaign,
-    /// The setting `censoreship` (`$OOсlM`, Flash `CENSORESHIP`): the chat
-    /// hides [`State::bad_words`]; `false` where it is declared
-    /// (frame2.js:2414), set by the menu (frame18.js:887–888).
+    /// The setting `censoreship` (Flash `CENSORESHIP`): the chat hides
+    /// [`State::bad_words`]; `false` where it is declared, set by the
+    /// menu.
     pub censoreship: bool,
-    /// The global `bad_words` (`$оpeМH`, frame2.js:1224–1225).
+    /// The global `bad_words`.
     pub bad_words: crate::censor::BadWords,
-    /// The global `c_i` (`$ссМcМ`, frame2.js:1187): the filter's word.
+    /// The global `c_i`: the filter's word.
     pub c_i: Option<f64>,
-    /// The global `c_i2` (`$c0cHH`, frame2.js:1188): where the filter
-    /// found its word, -1 for nowhere.
+    /// The global `c_i2`: where the filter found its word, -1 for
+    /// nowhere.
     pub c_i2: Option<f64>,
-    /// The global `c_str` (`$ТОоНc`, frame2.js:1186): the filtered text
-    /// in lower case.
+    /// The global `c_str`: the filtered text in lower case.
     pub c_str: Option<alloc::string::String>,
-    /// The global `trans` (`$еlIpcO`, frame2.js:20415): the share of the
-    /// limb's bend part a leg or arm bone last reached; `None` while
-    /// `undefined`, before the first bone.
+    /// The global `trans`: the share of the limb's bend part a leg or
+    /// arm bone last reached; `None` while `undefined`, before the first
+    /// bone.
     pub trans: Option<f64>,
-    /// The global `minus_trans` (`$el0eOc`, frame2.js:20416): one minus
-    /// [`State::trans`].
+    /// The global `minus_trans`: one minus [`State::trans`].
     pub minus_trans: Option<f64>,
-    /// The global `xx` (frame2.js:4725): an impact speed, a trace step
-    /// factor, or the toe correction length of `PlayerLogic` (33520).
+    /// The global `xx`: an impact speed, a trace step factor, or the
+    /// toe correction length of `PlayerLogic`.
     pub xx: f64,
     /// Shared scratch value, the impact speed along the contact normal.
     pub yy: f64,
@@ -1516,18 +1460,18 @@ pub struct State {
     pub watertotal: f64,
     /// Blood setting.
     pub violence: bool,
-    /// No box under the atom. Declared without a value (frame2.js:24997);
-    /// physics assigns `true` at 25565 before its reads at 25580.
+    /// No box under the atom. Declared without a value; physics assigns
+    /// `true` at 25565 before its reads at 25580.
     pub f_ok: bool,
     /// Largest downward step that keeps the atom above the boxes. Declared
-    /// without a value (frame2.js:24999); physics assigns a number at
-    /// 25566 before its reads at 25581 and 25588.
+    /// without a value; physics assigns a number at 25566 before its reads
+    /// at 25581 and 25588.
     pub f_min: f64,
     /// Box list of the current atom's grid cell; `None` while `undefined`.
     pub atom_near_boxes: Option<Vec<usize>>,
-    /// The global `mc` (declared at frame2.js:1004): the clip `LoadMap`
-    /// made last, then the character, vehicle, gun, barrel or flare the
-    /// per-tick loops name.
+    /// The global `mc`: the clip `LoadMap` made last, then the
+    /// character, vehicle, gun, barrel or flare the per-tick loops
+    /// name.
     pub mc: crate::map_load::level::ClipRef,
     /// The gun clip [`State::mc`] holds while it is
     /// [`crate::map_load::level::ClipRef::FormerGun`]: a gun a trigger
@@ -1540,9 +1484,8 @@ pub struct State {
     pub grenades_port_total: f64,
     /// Shield grenades the local player carries, `grenades_sh_total`.
     pub grenades_sh_total: f64,
-    /// The level's variables `level_variables` (`$ррAН`, frame2.js:14880),
-    /// emptied by the map loader (10572) and read by
-    /// [`crate::level_variables::set_hint`].
+    /// The level's variables `level_variables`, emptied by the map loader
+    /// and read by [`crate::level_variables::set_hint`].
     pub level_variables: crate::level_variables::LevelVariables,
     /// What the trigger runner's stores into [`State::level_variables`]
     /// have cached, which decides whether V8 keeps a NaN's bits there;
@@ -1558,24 +1501,23 @@ pub struct State {
     /// script engine's pending exception.
     pub exception: Option<crate::thrown::Exception>,
     /// Loop variable of the weapon bar, the global `upd_weps_i`
-    /// (`$НIеMe`, declared without a value at frame2.js:4114):
-    /// [`crate::weapon_bar::update_weps`] and the bar's setup
-    /// (frame18.js:364) assign it before they read it. `NaN` stands for
-    /// `undefined` before its first assignment.
+    /// (declared without a value): [`crate::weapon_bar::update_weps`]
+    /// and the bar's setup assign it before they read it. `NaN` stands
+    /// for `undefined` before its first assignment.
     pub upd_weps_i: f64,
-    /// Inner loop variable of the weapon bar, the global `upd_weps_i2`
-    /// (`$Hp11I`, frame2.js:4114), as [`State::upd_weps_i`].
+    /// Inner loop variable of the weapon bar, the global
+    /// `upd_weps_i2`, as [`State::upd_weps_i`].
     pub upd_weps_i2: f64,
     /// `fps_now`, the time stamp the rifle status lamp blinks by.
     pub fps_now: f64,
     /// A dying bot may drop its gun: the map flag `no_dying_weapon_drop`
-    /// clears it (frame2.js:16, 12080).
+    /// clears it.
     pub dying_weapon_drop: bool,
     /// An unstable bot may drop its gun: the map flag
-    /// `no_unstable_weapon_drop` clears it (frame2.js:17, 12083).
+    /// `no_unstable_weapon_drop` clears it.
     pub unstable_weapon_drop: bool,
-    /// The setting `auto_pick_new_weps` (frame2.js:2408, 2981): the local
-    /// player takes a picked gun in hand.
+    /// The setting `auto_pick_new_weps`: the local player takes a picked
+    /// gun in hand.
     pub auto_pick_new_weps: bool,
     /// `curA`, the model of the first gun chosen in the menu.
     pub cur_a: String,
@@ -1622,15 +1564,15 @@ pub struct State {
     /// Second scratch distance.
     pub xx2: f64,
     /// Body correction toward the network position, horizontal; the
-    /// global `$eОeМо` (frame2.js:4725). `undefined` until `PlayerLogic`
-    /// assigns a difference at 33461, before its reads.
+    /// global `u2`. `undefined` until `PlayerLogic` assigns a difference
+    /// at 33461, before its reads.
     pub u2: f64,
     /// Body correction toward the network position, vertical; the global
-    /// `v2` (frame2.js:4725), `undefined` in the player snapshots until
-    /// `PlayerLogic` assigns a difference at 33462, before its reads.
+    /// `v2`, `undefined` in the player snapshots until `PlayerLogic`
+    /// assigns a difference at 33462, before its reads.
     pub v2: f64,
     /// Apply pain jolts to characters other clients control; never set
-    /// in this build (declared `false` at frame2.js:2225).
+    /// in this build (declared `false`).
     pub apply_remote_impulses: bool,
     /// Health below which a hit makes a character dying.
     pub dying_after: f64,
@@ -1646,18 +1588,18 @@ pub struct State {
     pub key_pick: bool,
     /// Player index of the character that started the running trigger.
     pub trigger_player_initiator: f64,
-    /// `$Осрcр` (frame2.js:4851): the loop index of the trigger actions
-    /// that visit every character (actions.js:203, 947, 980).
+    /// `action_loop_index`: the loop index of the trigger actions that
+    /// visit every character.
     pub action_loop_index: f64,
-    /// `$еТМ0O`, never declared: the loop index over the atoms of trigger
-    /// actions 429 to 432 (actions.js:4896–4920), an implicit global,
-    /// `undefined` until the first of them runs.
+    /// `action_atom_index`, never declared: the loop index over the atoms
+    /// of trigger actions 429 to 432, an implicit global, `undefined`
+    /// until the first of them runs.
     pub action_atom_index: crate::script_value::ScriptValue,
-    /// `$cpОlТ` (frame2.js:4851): the loop index of a completed level's
-    /// characters (actions.js:252).
+    /// `action_player_loop`: the loop index of a completed level's
+    /// characters.
     pub action_player_loop: f64,
-    /// `$НOoАO` (actions.js:7): the action types the trigger runner
-    /// traced as unknown, in the order it met them.
+    /// `unknown_trigger_actions`: the action types the trigger
+    /// runner traced as unknown, in the order it met them.
     pub unknown_trigger_actions: Vec<f64>,
     /// Global counter `i4`.
     pub i4: f64,
@@ -1681,20 +1623,19 @@ pub struct State {
     pub game_vertical: f64,
     /// Zoom of the `game` clip.
     pub game_scale: f64,
-    /// The fire button is held: the global `$IlMНM`, set `true` by the
-    /// mouse-down handler (frame2.js:27859) and `false` by the mouse-up
-    /// handler (28110) and on start (8904).
+    /// The fire button is held: the global `is_fire_held`, set `true`
+    /// by the mouse-down handler and `false` by the mouse-up handler
+    /// and on start.
     pub is_fire_held: bool,
-    /// A quick save is being loaded, `$ОcHесl.$рMl0IН`
-    /// (game/scripts/quicksave.js): the `picken_by` setter then skips its
-    /// ownership test (frame2.js:8884).
+    /// A quick save is being loaded, `QuickSave.loading`: the `picken_by`
+    /// setter then skips its ownership test.
     pub quicksave_loading: bool,
     /// Shots are announced by the shooter's own messages.
     pub mp_favor_the_shooter: bool,
-    /// A bot stands in an enemy's bug swarm this tick: the global `$0сТсp`.
+    /// A bot stands in an enemy's bug swarm this tick: the global `bugs`.
     pub bugs: bool,
     /// A bot is reviving or helping a fallen teammate this tick: the global
-    /// `$ОMНlI`.
+    /// `injured`.
     pub injured: bool,
     /// Easy difficulty.
     pub easy_mode: bool,
@@ -1702,9 +1643,8 @@ pub struct State {
     pub pulsmax: f64,
     /// Casual rules.
     pub casual_mode: bool,
-    /// Bots revive fallen teammates: the global `$оОTоo`, Flash
-    /// `AUTO_REVIVE` (MainTimeline.as:30167); `true` at frame2.js:2360, set
-    /// `false` by a map setting at 12009.
+    /// Bots revive fallen teammates: the global `auto_revive`, Flash
+    /// `AUTO_REVIVE`; `true`, set `false` by a map setting at 12009.
     pub auto_revive: bool,
     /// Gun slot count.
     pub gunstotal: f64,
@@ -1719,17 +1659,16 @@ pub struct State {
     pub force_custom_map: bool,
     /// Ticks without contact after which a bot gives up its hunt.
     pub hunt_lost: f64,
-    /// Half the screen width, the global `$АOTIl` (400 at frame2.js:2158).
+    /// Half the screen width, the global `hscreen_x` (400).
     pub hscreen_x: f64,
     /// Half the screen height.
     pub hscreen_y: f64,
-    /// Screen width, the global `screenX` (800 at frame2.js:2161).
+    /// Screen width, the global `screenX` (800).
     pub screen_x: f64,
-    /// Screen height, the global `screenY` (400 at frame2.js:2162).
+    /// Screen height, the global `screenY` (400).
     pub screen_y: f64,
-    /// No character shows the psi blade: the global `$ToTTT`, Flash
-    /// `NO_PSI` (`RedrawPsi`, MainTimeline.as:18218); `false` at
-    /// frame2.js:19679.
+    /// No character shows the psi blade: the global `no_psi`, Flash
+    /// `NO_PSI` (`RedrawPsi`); `false`.
     pub no_psi: bool,
     /// Result of the last `calc_wep_priority`.
     pub cwp: f64,
@@ -1740,99 +1679,94 @@ pub struct State {
     pub barrelstotal: f64,
     /// Timers in use, `timerstotal`.
     pub timerstotal: f64,
-    /// Vehicle count, `vehiclestotal` (0 at frame2.js:4719).
+    /// Vehicle count, `vehiclestotal` (0).
     pub vehiclestotal: f64,
     /// Collision resolves the contact it tests: the global `ok3`
-    /// (declared without a value at frame2.js:4730), passed as
-    /// `Collision`'s ninth argument; the contacts of `PlayerLogic` assign
-    /// it before every call (36057, 36133, 36140, 36180).
+    /// (declared without a value), passed as `Collision`'s ninth
+    /// argument; the contacts of `PlayerLogic` assign it before every
+    /// call.
     pub ok3: bool,
     /// Horizontal surface speed passed to `Collision`, the global `x4`
-    /// (declared without a value at frame2.js:4814); the contacts of
-    /// `PlayerLogic` assign it before every call (36049 and below). `NaN`
-    /// stands for `undefined` before its first assignment.
+    /// (declared without a value); the contacts of `PlayerLogic` assign
+    /// it before every call (36049 and below). `NaN` stands for
+    /// `undefined` before its first assignment.
     pub x4: f64,
     /// Vertical surface speed passed to `Collision`, the global `y4`, as
     /// [`State::x4`].
     pub y4: f64,
     /// Height passed to `Collision`, the global `yy2` (declared without a
-    /// value at frame2.js:4814); the contacts of `PlayerLogic` assign it
-    /// before every call (36068 and below).
+    /// value); the contacts of `PlayerLogic` assign it before every call
+    /// (36068 and below).
     pub yy2: f64,
     /// A teammate stands near the barrel in `trace_ally_line`.
     pub tracer_ok: bool,
     /// Player loop variable of `trace_ally_line`.
     pub tracer_i5: f64,
-    /// The global `APRIL_2025` (frame2.js:4758): `false`, set `true` at
-    /// 14559 when the date list names today.
+    /// The global `APRIL_2025`: `false`, set `true` at 14559 when the
+    /// date list names today.
     pub april_2025: bool,
     /// The local player waits for its first spawn in multiplayer.
     pub spawn: bool,
-    /// How the level ends; read by the trigger runner (actions.js:249)
-    /// and the main loop (frame2.js:27200, 42173).
+    /// How the level ends; read by the trigger runner and the main
+    /// loop.
     pub level_end_force: LevelEnd,
-    /// The death screen `darkness` (`$Hl1AА`) is shown.
+    /// The death screen `darkness` is shown.
     pub darkness_visible: bool,
     /// Opacity of the death screen, which the main loop reads to end a
-    /// level (frame2.js:42199).
+    /// level.
     pub darkness_alpha: f64,
-    /// Next effect slot, `nextef` (`$НM0МТ`); 0 at frame2.js:4832 and at
-    /// each level start (game/scripts/frame18.js:331).
+    /// Next effect slot, `nextef`; 0 and at each level start.
     pub nextef: f64,
-    /// Effect slots `ef` (frame2.js:4831): `None` for `null` or a slot
-    /// past the end; emptied at each level start (frame18.js:231).
+    /// Effect slots `ef`: `None` for `null` or a slot past the end;
+    /// emptied at each level start.
     pub ef: Vec<Option<crate::effect::EffectClip>>,
-    /// Number of effect slots, `maxef` (`$MOcеМ`); 64 at frame2.js:4833,
-    /// 224 or 128 by the quality setting (frame18.js:405, 407).
+    /// Number of effect slots, `maxef`; 64 by the quality setting.
     pub maxef: f64,
-    /// Share of the given speed a new drop keeps, `eftemp` (`$OIсоI`,
-    /// frame2.js:6620); `undefined` until then.
+    /// Share of the given speed a new drop keeps, `eftemp`;
+    /// `undefined` until then.
     pub eftemp: f64,
-    /// Angle of a new drop's push, `ef_xx` (`$роО0р`, frame2.js:6622).
+    /// Angle of a new drop's push, `ef_xx`.
     pub ef_xx: f64,
-    /// Speed of a new drop's push, `ef_yy` (`$ТОTрM`, frame2.js:6623).
+    /// Speed of a new drop's push, `ef_yy`.
     pub ef_yy: f64,
-    /// `$oepМ1[0]`: the text a trigger asked to show over a character, or
-    /// `None` for -1 (game/scripts/actions.js:5279, 6161).
+    /// `character_text[0]`: the text a trigger asked to show over a
+    /// character, or `None` for -1.
     pub spawn_text: Option<String>,
-    /// `$oepМ1[1]`: the character of that text, or -1.
+    /// `character_text[1]`: the character of that text, or -1.
     pub spawn_text_target: f64,
-    /// Character of the last spawn text, `spawn_text_for` (`$MIНоо`,
-    /// frame2.js:1099); `undefined` until a text names one.
+    /// Character of the last spawn text, `spawn_text_for`;
+    /// `undefined` until a text names one.
     pub spawn_text_for: f64,
-    /// The global `str`: a text where `effect` (frame2.js:6498) and the
-    /// tooltip (41700–41900) set it, a number where `bullet_logic` stores
-    /// a limb part in it (30339 and below); `None` while `undefined`.
+    /// The global `str`: a text where `effect` and the tooltip set it, a
+    /// number where `bullet_logic` stores a limb part in it (30339 and
+    /// below); `None` while `undefined`.
     pub str_value: Option<StrValue>,
-    /// Limbs may break, `limb_breaking_allowed` (`$oАlоO`); `true` at
-    /// frame2.js:10506 and 10530, set by a trigger action
-    /// (game/scripts/actions.js:5205).
+    /// Limbs may break, `limb_breaking_allowed`; `true`, set by a
+    /// trigger action.
     pub limb_breaking_allowed: bool,
     /// A teammate's broken limb fails the level, `strict_mode`.
     pub strict_mode: bool,
-    /// Middle of the toe and the body when a body breaks, `hurt_x4`
-    /// (`$МlHММ`, frame2.js:16489); `undefined` until then.
+    /// Middle of the toe and the body when a body breaks,
+    /// `hurt_x4`; `undefined` until then.
     pub hurt_x4: f64,
-    /// Vertical middle of the toe and the body, `hurt_y4` (`$1еAIH`).
+    /// Vertical middle of the toe and the body, `hurt_y4`.
     pub hurt_y4: f64,
-    /// Mean horizontal speed of the toe and the body, `hurt_xx2`
-    /// (`$lMIеТ`).
+    /// Mean horizontal speed of the toe and the body, `hurt_xx2`.
     pub hurt_xx2: f64,
-    /// Mean vertical speed of the toe and the body, `hurt_yy2`
-    /// (`$MO1pе`).
+    /// Mean vertical speed of the toe and the body, `hurt_yy2`.
     pub hurt_yy2: f64,
-    /// Hints are shown: the global `HINTS` (frame2.js:4067).
+    /// Hints are shown: the global `HINTS`.
     pub hints: bool,
     /// Deaths counted for the death report, `-1` once one was not sent.
     pub mp_enc_deaths: f64,
-    /// Deaths the server confirmed, `$рpТcо` (frame2.js:1106, 22747).
+    /// Deaths the server confirmed, `mp_real_deaths`.
     pub mp_real_deaths: f64,
-    /// Gun held at the last death, `$0IОее`, Flash `MP_gbd`.
+    /// Gun held at the last death, `mp_gbd`, Flash `MP_gbd`.
     pub mp_gbd: f64,
     /// Kills since the last death.
     pub mp_kills_in_a_row: f64,
-    /// Enemies eliminated, `$Мe00о`, Flash `FUN_ELEMINATED`; read by the
-    /// trigger runner (actions.js:333–349).
+    /// Enemies eliminated, `fun_eliminated`, Flash `FUN_ELEMINATED`;
+    /// read by the trigger runner.
     pub fun_eliminated: f64,
     /// Shooter of the character whose death runs a trigger.
     pub trigger_player_killer: f64,
@@ -1846,7 +1780,7 @@ pub struct State {
     pub netcode: f64,
     /// Slot of `mp_myspecials` a new special is assigned to.
     pub mp_assigning_special: f64,
-    /// Next network id of a projectile, `$рМAсOp` (frame2.js:31575).
+    /// Next network id of a projectile, `projectile_sync_counter`.
     pub projectile_sync_counter: f64,
     /// Seconds played, `fun_time_spend`; time stamp of ignore entries.
     pub fun_time_spend: f64,
@@ -1854,21 +1788,23 @@ pub struct State {
     pub cr_i4: f64,
     /// Atom loop variable of `create_point`.
     pub i5: f64,
-    /// `i7` (`$cеНlН`, declared at frame2.js:1090): the index
-    /// `link_surface` writes at, the door count `LoadMap` keeps while
-    /// it counts the doors again (frame2.js:13145, lighting) and the
-    /// loop variable of `bullet_logic`'s inner loop (28411).
+    /// `i7` (declared): the index `link_surface` writes at, the door
+    /// count `LoadMap` keeps while it counts the doors again and the
+    /// loop variable of `bullet_logic`'s inner loop.
     pub i7: f64,
     /// Water loop variable of `create_point`.
     pub crjoint_cycle: f64,
-    /// The drop key is held: the global `$lo0Тр`, Flash `key_grab`.
+    /// The drop key is held: the global `key_grab`, Flash
+    /// `key_grab`.
     pub key_grab: bool,
-    /// Guns the local player dropped, `$1pTМc`, Flash
+    /// Guns the local player dropped, `temp_ignore_gun_pick`, Flash
     /// `temp_ignore_gun_pick`.
     pub temp_ignore_gun_pick: Vec<crate::gun_drop::IgnoredGunPick>,
-    /// Ping to the server in milliseconds, `$сеpМ0`, Flash `MP_ping2`.
+    /// Ping to the server in milliseconds, `mp_ping2`, Flash
+    /// `MP_ping2`.
     pub mp_ping2: f64,
-    /// Milliseconds per simulation tick, `$АТO1o`, Flash `c_sim_rt2`.
+    /// Milliseconds per simulation tick, `c_sim_rt2`, Flash
+    /// `c_sim_rt2`.
     pub c_sim_rt2: f64,
     /// Bullets the local player fired, `FUN_SPENT_BULLETS`.
     pub fun_spent_bullets: f64,
@@ -1895,23 +1831,22 @@ pub struct State {
     pub alert_i5: f64,
     /// Distance `p_alert` measured last, `alert_tes`.
     pub alert_tes: f64,
-    /// Playing in the multiplayer app, `$IHТcc`, Flash `MP_app`; `false`
-    /// at frame2.js:2459.
+    /// Playing in the multiplayer app, `mp_app`, Flash `MP_app`;
+    /// `false`.
     pub mp_app: bool,
     /// Names are hidden, `anonymous_mode`.
     pub anonymous_mode: bool,
     /// The Plazma Burst 2 game itself rather than another game on its
-    /// engine, `plazma_game` (`$HAАсА`); `true` at frame2.js:2359, `false`
-    /// at 11997.
+    /// engine, `plazma_game`; `true`, `false` at 11997.
     pub plazma_game: bool,
     /// The server lets clients kill, `mp_allow_client_side_kills`.
     pub mp_allow_client_side_kills: bool,
-    /// `$ММ.$eA0рc.$сеOcН`: `None` while `$ММ.$eA0рc` is `null`
-    /// (game/scripts/libs/flash.js:155). The connection sets it `false`
-    /// (game/scripts/connection.js:246) and nothing sets it `true`.
+    /// `multiplayer.connection.is_open`: `None` while
+    /// `multiplayer.connection` is `null`. The connection sets it
+    /// `false` and nothing sets it `true`.
     pub connection_flag: Option<bool>,
     /// Health floors kept for characters until the server confirms,
-    /// `temp_keep_dmg_belows` (`$о0MTр`), filled by `apply_lowered_hp`.
+    /// `temp_keep_dmg_belows`, filled by `apply_lowered_hp`.
     pub temp_keep_dmg_belows: Vec<crate::heal::KeptHealth>,
     /// The map has no top edge, `open_top`.
     pub open_top: bool,
@@ -1921,119 +1856,111 @@ pub struct State {
     pub g_minx: f64,
     /// Right edge of the map, `g_maxx`.
     pub g_maxx: f64,
-    /// Characters push each other apart, `$рOНpе` (Flash
-    /// `global_collision`): `true` from the map loader (frame2.js:10529)
-    /// until a trigger of kind 453 sets it (actions.js:5011).
+    /// Characters push each other apart, `global_collision`: `true` from
+    /// the map loader until a trigger of kind 453 sets it.
     pub global_collision: bool,
-    /// Length from toe to body of a character of scale 1, `$1ерТc` (Flash
-    /// `normal_spine_length`), 23 where it is declared (frame2.js:363)
-    /// and never assigned again.
+    /// Length from toe to body of a character of scale 1,
+    /// `normal_spine_length`, 23 where it is declared and never assigned
+    /// again.
     pub normal_spine_length: f64,
-    /// Length from body to head of a character of scale 1, `$TОOАН`
-    /// (Flash `normal_shoulder_length`), 4 where it is declared
-    /// (frame2.js:364) and never assigned again.
+    /// Length from body to head of a character of scale 1,
+    /// `normal_shoulder_length`, 4 where it is declared and never
+    /// assigned again.
     pub normal_shoulder_length: f64,
-    /// The kinetic key is held: the global `$1oOоI`, Flash `key_kinetic`;
-    /// `false` where it is declared (frame2.js:4744), set `true` while the
-    /// local player grabs an atom (27497) and `false` on release (27826,
-    /// 28183, frame18.js:320, quicksave.js:485).
+    /// The kinetic key is held: the global `key_kinetic`, Flash
+    /// `key_kinetic`; `false` where it is declared, set `true` while the
+    /// local player grabs an atom and `false` on release.
     pub key_kinetic: bool,
-    /// Atom the local player holds with the kinetic key, `-1` for none:
-    /// the global `$TpОcA`, Flash `cinetic_target`; `-1` where it is
-    /// declared (frame2.js:4747), set to the grabbed atom at 27545 and back
-    /// to `-1` at 27499, 37230 and 37235.
+    /// Atom the local player holds with the kinetic key, `-1` for none: the
+    /// global `cinetic_target`, Flash `cinetic_target`; `-1` where it is
+    /// declared, set to the grabbed atom at 27545 and back to `-1` at
+    /// 27499, 37230 and 37235.
     pub cinetic_target: f64,
-    /// Farthest reach of the kinetic pull: the global `$c0TMO`, Flash
-    /// `kinetic_range`; 0 where it is declared (frame2.js:10503), 750 from
-    /// the map loader (10527).
+    /// Farthest reach of the kinetic pull: the global `kinetic_range`,
+    /// Flash `kinetic_range`; 0 where it is declared, 750 from the map
+    /// loader.
     pub kinetic_range: f64,
-    /// The kinetic pull needs no clear line: the global `$ocTAТ`, Flash
-    /// `kinetic_through_walls`; `false` from the map loader
-    /// (frame2.js:10526), set by a trigger of kind 441 (actions.js:4971).
+    /// The kinetic pull needs no clear line: the global
+    /// `kinetic_through_walls`, Flash `kinetic_through_walls`; `false`
+    /// from the map loader, set by a trigger of kind 441.
     pub kinetic_through_walls: bool,
     /// The fall key is held: the global `key_fall`; `false` where it is
-    /// declared (frame2.js:4745), `true` while the key is down (27403),
-    /// `false` on release and reset (27807, 28184, 38621, 40138, 40272).
+    /// declared, `true` while the key is down, `false` on release and
+    /// reset.
     pub key_fall: bool,
     /// The fastest graphics setting, `SUPER_COMPUTER`: `false` where it is
-    /// declared (frame2.js:2400), set from the settings menu
-    /// (frame18.js:666–667).
+    /// declared, set from the settings menu.
     pub super_computer: bool,
-    /// High quality graphics, `HQ`: `true` where it is declared
-    /// (frame2.js:2422).
+    /// High quality graphics, `HQ`: `true` where it is declared.
     pub hq: bool,
     /// The simulation is behind, `c_sim_stress`: `false` where it is
-    /// declared (frame2.js:4125), set each frame from the time the
-    /// simulation takes (41632–41634).
+    /// declared, set each frame from the time the simulation takes.
     pub c_sim_stress: bool,
-    /// A map setting, Flash `MEAT_MODE` (MainTimeline.as:33747): `false`
-    /// where it is declared (frame2.js:2362) and on reset (frame18.js:242),
-    /// `true` from the map (frame2.js:12013). Dead bots count `deadtim`
-    /// under it on every quality setting (37761).
+    /// A map setting, Flash `MEAT_MODE`: `false` where it is declared and
+    /// on reset, `true` from the map. Dead bots count `deadtim` under it on
+    /// every quality setting.
     pub meat_mode: bool,
     /// The fire button went down since the last frame: the global
-    /// `$AMAеМ`, `false` where it is declared (frame2.js:34), set `true`
-    /// with the fire button by the mouse-down handler (27860) and `false`
-    /// by the game loop (38285, 42094).
+    /// `fire_press_pending`, `false` where it is declared, set `true`
+    /// with the fire button by the mouse-down handler and `false` by the
+    /// game loop.
     pub fire_press_pending: bool,
-    /// The jump key went down since the last frame: the global `$1p0pМ`,
-    /// `false` where it is declared (frame2.js:35), set `true` with
-    /// `key_up` by the key-down handler (27216) and `false` by the game
-    /// loop (38293, 42100).
+    /// The jump key went down since the last frame: the global
+    /// `key_up_pending`, `false` where it is declared, set `true` with
+    /// `key_up` by the key-down handler and `false` by the game loop.
     pub key_up_pending: bool,
     /// Frame of the main timeline, the root's `currentFrame`: 18 while a
     /// level plays.
     pub main_timeline_frame: f64,
-    /// The protected values were just stored, `vc_fresh` (`$рАIpН`):
-    /// `true` where it is declared (frame2.js:8561), set by the level start
-    /// (frame18.js:32) and `$TpоМНp` (frame2.js:38257), cleared at 38024.
+    /// The protected values were just stored, `vc_fresh`: `true` where it
+    /// is declared, set by the level start and `stop_reconnect`, cleared at
+    /// 38024.
     pub vc_fresh: bool,
-    /// The frame handler may be restarted to unlag, `allow_unlag_fps`
-    /// (`$oсclТ`, frame2.js:1042); set every frame (38300), read and
-    /// cleared by `$ooloе` (1045–1047).
+    /// The frame handler may be restarted to unlag,
+    /// `allow_unlag_fps`; set every frame, read and cleared by
+    /// `unlag_fps`.
     pub allow_unlag_fps: bool,
     /// A server answer waits to be applied, `mp_get_done_hap`.
     pub mp_get_done_hap: bool,
     /// The connection was dropped on purpose, `mp_force_disconnect`.
     pub mp_force_disconnect: bool,
-    /// Flash `RECONNECT_ON_LOST_CONNECTION`, the global `$TOрОT`, read only
-    /// inside `if(false)` (frame2.js:38316–38317).
+    /// Flash `RECONNECT_ON_LOST_CONNECTION`, the global
+    /// `reconnect_on_lost_connection`, read only inside `if(false)`.
     pub reconnect_on_lost_connection: bool,
     /// `getTimer()` of the last server answer, `mp_ping1`.
     pub mp_ping1: f64,
     /// `getTimer()` when the simulation of the frame started, then the
-    /// milliseconds it took, `c_sim_rt` (`$НlOpO`, frame2.js:38338, 41628).
+    /// milliseconds it took, `c_sim_rt`.
     pub c_sim_rt: f64,
-    /// The level has not drawn its first frame yet, Flash `firstframe`
-    /// (`$TАeр1`): `true` where it is declared (frame2.js:4174) and at a
-    /// level start (10626, frame18.js:294), `false` at the end of the
-    /// first frame (41604).
+    /// The level has not drawn its first frame yet, Flash `firstframe`:
+    /// `true` where it is declared and at a level start, `false` at the
+    /// end of the first frame.
     pub firstframe: bool,
-    /// Left edge of the screen in world units, `$1oOАA` (frame2.js:4895),
-    /// read by the on-screen test `$eМорН` (4900–4906).
+    /// Left edge of the screen in world units, `screen_min_x`, read by
+    /// the on-screen test `is_on_screen`.
     pub screen_min_x: f64,
-    /// Top edge of the screen in world units, `$Mc0Tc` (frame2.js:4896).
+    /// Top edge of the screen in world units, `screen_min_y`.
     pub screen_min_y: f64,
-    /// Right edge of the screen in world units, `$Ocpp0` (frame2.js:4897).
+    /// Right edge of the screen in world units, `screen_max_x`.
     pub screen_max_x: f64,
-    /// Bottom edge of the screen in world units, `$АААTo` (frame2.js:4898).
+    /// Bottom edge of the screen in world units, `screen_max_y`.
     pub screen_max_y: f64,
-    /// Flash `FREEZE_OFFSCREEN_ENTITIES`, the global `$оМОlо`: `true`
-    /// where it is declared (frame2.js:382).
+    /// Flash `FREEZE_OFFSCREEN_ENTITIES`, the global
+    /// `freeze_offscreen_entities`: `true` where it is declared.
     pub freeze_offscreen_entities: bool,
-    /// Smoothed frame time in ticks of 1/30 s, `WSPEED` (`$cAATе`): 0.5
-    /// where it is declared (frame2.js:2441), set by `get_fps` (5551).
+    /// Smoothed frame time in ticks of 1/30 s, `WSPEED`: 0.5 where it
+    /// is declared, set by `get_fps`.
     pub wspeed: f64,
-    /// Time shift may be used, `ALLOW_TIMESHIFT` (`$ОopеH`, frame2.js:4756).
+    /// Time shift may be used, `ALLOW_TIMESHIFT`.
     pub allow_timeshift: bool,
-    /// Time shift running, `timeshift` (`$1НeOO`, frame2.js:4753).
+    /// Time shift running, `timeshift`.
     pub timeshift: f64,
-    /// Time shift energy, `energy` (`$еO1Оl`, frame2.js:4755).
+    /// Time shift energy, `energy`.
     pub energy: f64,
-    /// Most time shift energy, `energy_max` (`$сlIоO`, frame2.js:4754).
+    /// Most time shift energy, `energy_max`.
     pub energy_max: f64,
-    /// Flash `SCREEN_EFFECTS`, the global `$00МeI`: `true` where it is
-    /// declared (frame2.js:2410), set from the settings (frame18.js:742–743).
+    /// Flash `SCREEN_EFFECTS`, the global `screen_effects`: `true` where it
+    /// is declared, set from the settings.
     pub screen_effects: bool,
     /// The globals of `hurt_my_player`.
     pub hurt_feedback: crate::hurt_feedback::HurtFeedback,
@@ -2043,91 +1970,84 @@ pub struct State {
     pub held_grenade: crate::held_grenade::HeldGrenade,
     /// The globals of `get_fps` besides the time stamps and the speeds.
     pub frame_rate: crate::fps::FrameRate,
-    /// Opacity of the white screen flash `whitness` (`$eMpсp`); display.
+    /// Opacity of the white screen flash `whitness`; display.
     pub whitness_alpha: f64,
     /// The white screen flash is shown.
     pub whitness_visible: bool,
-    /// Opacity of the overlay `globalThis.$OTIoMc`, which
-    /// game/scripts/libs/flash.js:1219–1222 shows from 0; display.
+    /// Opacity of the overlay `globalThis.damage_overlay`, which
+    /// the original shows from 0; display.
     pub overlay_alpha: f64,
-    /// The overlay `globalThis.$OTIoMc` is shown.
+    /// The overlay `globalThis.damage_overlay` is shown.
     pub overlay_visible: bool,
-    /// Flake count, `flakes_total` (`$lАeАo`).
+    /// Flake count, `flakes_total`.
     pub flakes_total: f64,
-    /// Pull of the camera toward a region, `lock_camera_intensity`
-    /// (`$ННOlе`): 0 where it is declared (frame2.js:2165).
+    /// Pull of the camera toward a region, `lock_camera_intensity`:
+    /// 0 where it is declared.
     pub lock_camera_intensity: f64,
-    /// The region the camera is pulled to, `lock_camera_region`
-    /// (`$OcIOО`): `null` where it is declared (frame2.js:2164) and after
-    /// case 246 (actions.js:3355), a region by reference after case 245.
+    /// The region the camera is pulled to, `lock_camera_region`: `null`
+    /// where it is declared and after case 246, a region by reference
+    /// after case 245.
     pub lock_camera_region: CameraLock,
     /// `game.scaleX` and `game.scaleY`, set to `game_scale` when it
-    /// changes (frame2.js:38722–38723).
+    /// changes.
     pub game_clip_scale: (f64, f64),
-    /// Zoom applied to the clips, `lgame_scale` (`$ОТоM1`): 1 where it is
-    /// declared (frame2.js:2156).
+    /// Zoom applied to the clips, `lgame_scale`: 1 where it is declared.
     pub lgame_scale: f64,
-    /// Screen shake, `SHAKEAMMOUT` (`$МТАеМ`): 0 where it is declared
-    /// (frame2.js:1345).
+    /// Screen shake, `SHAKEAMMOUT`: 0 where it is declared.
     pub shakeammout: f64,
     /// Player the camera follows after death or as a spectator,
-    /// `death_cam` (`$ОMOTе`): -1 where it is declared (frame1.js:622).
+    /// `death_cam`: -1 where it is declared.
     pub death_cam: f64,
-    /// The camera eases toward its target, Flash `SOFT_SCREEN`
-    /// (`$рpHсH`): `true` where it is declared (frame2.js:2409).
+    /// The camera eases toward its target, Flash `SOFT_SCREEN`:
+    /// `true` where it is declared.
     pub soft_screen: bool,
-    /// Speed of the spectator's free camera, the globals `$lHеeе` and
-    /// `$0оНеc`: 0 where they are declared (frame2.js:4749–4750).
+    /// Speed of the spectator's free camera, the globals
+    /// `spectator_speed_x` and `spectator_speed_y`: 0 where they are
+    /// declared.
     pub spectator_speed: (f64, f64),
-    /// Shift is held, the global `$НT1оl`: `true` on key down
-    /// (frame2.js:27488), `false` on key up and reset (27814, 28181).
+    /// Shift is held, the global `key_shift`: `true` on key down,
+    /// `false` on key up and reset.
     pub key_shift: bool,
-    /// The grenade key is down, the global `key_grenade` (`$MрAОО`):
-    /// `false` where it is declared (frame2.js:4741) and at a level start
-    /// (frame18.js:315).
+    /// The grenade key is down, the global `key_grenade`: `false` where
+    /// it is declared and at a level start.
     pub key_grenade: bool,
     /// A slow motion key is down, so holding it toggles once: the global
-    /// `key_alt` (`$eO1Мс`), `false` at a level start (frame18.js:317).
+    /// `key_alt`, `false` at a level start.
     pub key_alt: bool,
     /// The gun the local player held before the last weapon switch,
-    /// `last_gun_b4_psi` (`$ТОoc1`): -1 where it is declared
-    /// (frame2.js:4135); Q switches back to it.
+    /// `last_gun_b4_psi`: -1 where it is declared; Q switches back
+    /// to it.
     pub last_gun_b4_psi: f64,
-    /// `$OНАo1`: the weapon slots in the order the local player last chose
-    /// them, at most 20; `[0]` where it is declared (frame2.js:4136),
-    /// kept by `$AeАIр` (4137–4147) and read by Q (27318–27332).
+    /// `weapon_slot_order`: the weapon slots in the order the local player
+    /// last chose them, at most 20; `[0]` where it is declared, kept by
+    /// `remember_slot` and read by Q.
     pub weapon_slot_order: Vec<f64>,
     /// The setting `Q_KEY_ACTION`: 1 makes Q go through the last chosen
-    /// slots, anything else swaps with
-    /// [`State::last_gun_b4_psi`] (frame2.js:27308).
+    /// slots, anything else swaps with [`State::last_gun_b4_psi`].
     pub q_key_action: f64,
     /// Position of the cursor clip `myCursor` on the stage.
     pub cursor_position: (f64, f64),
     /// Vehicle the local player grabbed last in multiplayer,
-    /// `mp_last_linked` (`$МоТMO`, frame2.js:40225).
+    /// `mp_last_linked`.
     pub mp_last_linked: f64,
-    /// Door each surface link follows, `surf_lnk_to` (`$сHрОT`); the
-    /// links `surf_lnk` are pushed with it (frame2.js:5715–5717).
+    /// Door each surface link follows, `surf_lnk_to`; the links
+    /// `surf_lnk` are pushed with it.
     pub surf_lnk_to: Vec<f64>,
-    /// Loop variable `n2` of the barrel loop and `hurt_barrel`
-    /// (frame2.js:41161, 17623).
+    /// Loop variable `n2` of the barrel loop and `hurt_barrel`.
     pub n2: f64,
-    /// Loop variable `i6` (`$сI0рp`) where it is not declared with `let`
-    /// (frame2.js:17416, 17431, 17467).
+    /// Loop variable `i6` where it is not declared with `let`.
     pub i6: f64,
-    /// Loop variable `is2` (`$0ОAНIр`) of the shield grenades in
-    /// `physics_explosion_no_sprite` (frame2.js:17183).
+    /// Loop variable `is2` of the shield grenades in
+    /// `physics_explosion_no_sprite`.
     pub is2: f64,
-    /// `allow`: no shield grenade covers the atom (frame2.js:17182).
+    /// `allow`: no shield grenade covers the atom.
     pub allow: bool,
-    /// `expl_hurt_full` (`$оT1Te`): an explosion hurts its own team, set
-    /// around a barrel's explosion (frame2.js:17640–17642).
+    /// `expl_hurt_full`: an explosion hurts its own team, set around a
+    /// barrel's explosion.
     pub expl_hurt_full: bool,
-    /// `dist_to_face` (`$ТТMpo`): 600 where it is declared
-    /// (frame2.js:3650).
+    /// `dist_to_face`: 600 where it is declared.
     pub dist_to_face: f64,
-    /// `ALLOW_LIGHT_BREAK` (`$IHОIT`): `true` where it is declared
-    /// (frame2.js:374).
+    /// `ALLOW_LIGHT_BREAK`: `true` where it is declared.
     pub allow_light_break: bool,
     /// Lamp count, `lampstotal`.
     pub lampstotal: f64,
@@ -2147,12 +2067,11 @@ pub struct State {
     pub screen_edges: crate::screen_edges::ScreenEdges,
     /// The cursor clip `myCursor` and its crosshair lines.
     pub crosshair: crate::crosshair::Crosshair,
-    /// The globals of `handle_respawn_and_level_end` (frame2.js:42163–43096)
-    /// and its callees that no other field holds.
+    /// The globals of `handle_respawn_and_level_end` and its callees that no
+    /// other field holds.
     pub respawn: crate::respawn::Respawn,
-    /// Flash `TOOLTIPS`, a setting: `true` where it is declared
-    /// (frame2.js:4066), set from the settings menu (frame18.js:678–679);
-    /// a [`State::default`] has it `false`.
+    /// Flash `TOOLTIPS`, a setting: `true` where it is declared, set from
+    /// the settings menu; a [`State::default`] has it `false`.
     pub tooltips: bool,
     /// The cursor's tooltip and its globals.
     pub tooltip: crate::tooltip::Tooltip,
@@ -2172,108 +2091,97 @@ pub struct State {
     pub frame_close: crate::frame_close::FrameClose,
     /// The globals of the main timeline's frame change and its callees.
     pub main_timeline: crate::main_timeline::MainTimeline,
-    /// Damage the local player made, `$АTсре`, Flash `FUN_DAMAGE_MADE`:
-    /// 0 where it is declared (frame2.js:43632).
+    /// Damage the local player made, `fun_damage_made`, Flash
+    /// `FUN_DAMAGE_MADE`: 0 where it is declared.
     pub fun_damage_made: f64,
-    /// Damage the local player took, `$I0рce`, Flash `FUN_DAMAGE_TAKEN`:
-    /// 0 where it is declared (frame2.js:43634).
+    /// Damage the local player took, `fun_damage_taken`, Flash
+    /// `FUN_DAMAGE_TAKEN`: 0 where it is declared.
     pub fun_damage_taken: f64,
-    /// Headshots the local player made, `$р0ТoI`, Flash
-    /// `FUN_HEADSHOTS_MADE`: 0 where it is declared (frame2.js:43633).
+    /// Headshots the local player made, `fun_headshots_made`, Flash
+    /// `FUN_HEADSHOTS_MADE`: 0 where it is declared.
     pub fun_headshots_made: f64,
-    /// Projectiles of the local player that hit, `$poTMc`, Flash
-    /// `FUN_NICE_BULLETS`: 0 where it is declared (frame2.js:43628).
+    /// Projectiles of the local player that hit, `fun_nice_bullets`,
+    /// Flash `FUN_NICE_BULLETS`: 0 where it is declared.
     pub fun_nice_bullets: f64,
-    /// `$НАоoO`, Flash `weapon_penetration_factor`: how far a bullet
-    /// goes through a wall (frame2.js:29439–29441); 0 where it is declared
-    /// (frame2.js:4663), 1 at each level start (frame18.js:49), set by a
-    /// trigger action (actions.js:1982).
+    /// `weapon_penetration_factor`, Flash `weapon_penetration_factor`: how
+    /// far a bullet goes through a wall; 0 where it is declared, 1 at each
+    /// level start, set by a trigger action.
     pub weapon_penetration_factor: f64,
-    /// `$MppHI`, Flash `TRIGGER_PROJECTILE_POWER`: the power of the
-    /// projectile that runs a door's `onshot` trigger (frame2.js:29311);
-    /// -1 where it is declared (frame2.js:368), read by trigger actions
-    /// (actions.js:3285, 3292).
+    /// `trigger_projectile_power`, Flash `TRIGGER_PROJECTILE_POWER`: the
+    /// power of the projectile that runs a door's `onshot` trigger; -1
+    /// where it is declared, read by trigger actions.
     pub trigger_projectile_power: f64,
-    /// `possible_bullet_data` (`$MOI1А`, frame2.js:31429): where other
-    /// players' projectiles were in the last 3 seconds, filled by
-    /// `register_possible_bullet` (31543–31574) and read by
-    /// `is_bullet_here_possible` (32273–32290); emptied at each level
-    /// start (frame18.js:92).
+    /// `possible_bullet_data`: where other players' projectiles were
+    /// in the last 3 seconds, filled by `register_possible_bullet` and
+    /// read by `is_bullet_here_possible`; emptied at each level start.
     pub possible_bullet_data: Vec<PossibleBullet>,
-    /// The global `mcc` (`$Т0TpА`, frame2.js:1005): the character a
-    /// teleport grenade moves (frame2.js:30875); `None` until set.
+    /// The global `mcc`: the character a teleport grenade moves;
+    /// `None` until set.
     pub mcc: Option<Subject>,
-    /// `$1еоHA` (frame2.js:38274), the Set of clips the frame loop
-    /// interpolates with the atoms and then empties (41266–41270): the
-    /// decorations case 300 follows a gun with (actions.js:3941), by
-    /// index, in the order they were added, each once.
+    /// `interpolated_decors`, the Set of clips the frame loop
+    /// interpolates with the atoms and then empties: the decorations
+    /// case 300 follows a gun with, by index, in the order they were
+    /// added, each once.
     pub interpolated_decors: Vec<f64>,
-    /// Loop variable `a_int` (`$АeМАН`, frame2.js:1003) of the flare loops
-    /// of `$О1ОOA` and `$TTОpс` (frame2.js:10236, 10253, 15888).
+    /// Loop variable `a_int` of the flare loops of `turn_off_lamp` and
+    /// `turn_on_lamp`.
     pub a_int: f64,
-    /// `optimalupd` (`$АelееO`): the light map is redrawn when a lamp
-    /// breaks; `true` where it is declared (frame2.js:10149) and at each
-    /// level load (10561), `false` once a redraw took too long (10212) or
-    /// with light physics (10215–10216); a [`State::default`] has it
+    /// `optimalupd`: the light map is redrawn when a lamp breaks; `true`
+    /// where it is declared and at each level load, `false` once a redraw
+    /// took too long or with light physics; a [`State::default`] has it
     /// `false`.
     pub optimalupd: bool,
-    /// `naive_hit_confirmation` (`$НccрМ`): the server takes every hit;
-    /// `false` where it is declared (frame2.js:375) and at each level
-    /// start (frame18.js:69), `true` when the map loader finds a mark
-    /// named `naive_hit_confirmation` (frame2.js:12070–12072); read by
-    /// `is_bullet_here_possible` (32195).
+    /// `naive_hit_confirmation`: the server takes every hit; `false`
+    /// where it is declared and at each level start, `true` when the
+    /// map loader finds a mark named `naive_hit_confirmation`; read by
+    /// `is_bullet_here_possible`.
     pub naive_hit_confirmation: bool,
-    /// The anti-tamper copies `vc_cache` (`$pс1oМ`, frame2.js:8560), one
-    /// hash per protected value (see
-    /// [`crate::var_change_cache::store_protected_values`]).
+    /// The anti-tamper copies `vc_cache`, one hash per protected value
+    /// (see [`crate::var_change_cache::store_protected_values`]).
     pub vc_cache: Vec<crate::var_change_cache::CachedValue>,
-    /// The salt of the text hashes, `$TolHМA` (Flash `vs_salt`): a digit
-    /// drawn when the script loads (frame2.js:8565).
+    /// The salt of the text hashes, `vs_salt`: a digit drawn when the
+    /// script loads.
     pub vs_salt: f64,
     /// Scale and position of the `game` clip's parent, `game.parent`.
     pub game_parent: crate::var_change_cache::ClipPlacement,
-    /// `KINETIC_MODULE_ENABLED` (`$lесlА`).
+    /// `KINETIC_MODULE_ENABLED`.
     pub kinetic_module_enabled: bool,
-    /// `mp_let_alive_players_hear_dead` (`$0cT11`).
+    /// `mp_let_alive_players_hear_dead`.
     pub mp_let_alive_players_hear_dead: bool,
-    /// `mp_allow_leaderboard_details` (`$lеIIр`).
+    /// `mp_allow_leaderboard_details`.
     pub mp_allow_leaderboard_details: bool,
-    /// `GUEST_ACCESS` (`$есeA`).
+    /// `GUEST_ACCESS`.
     pub guest_access: bool,
-    /// The login of the saved account, `def_login` (`$Oeо0`).
+    /// The login of the saved account, `def_login`.
     pub def_login: String,
-    /// The multiplayer room's name, `MP_room_name` (`$I0Iср`).
+    /// The multiplayer room's name, `MP_room_name`.
     pub mp_room_name: String,
-    /// `user_says_id` (`$p0Аос`): who said the line that ran the chat
-    /// trigger; `undefined` where it is declared (frame2.js:10474), set
-    /// only by `$AH01cр` (10476–10483), which the chat calls and this
-    /// crate does not translate.
+    /// `user_says_id`: who said the line that ran the chat trigger;
+    /// `undefined` where it is declared, set only by `user_says`, which
+    /// the chat calls and this crate does not translate.
     pub user_says_id: crate::level_variables::VariableValue,
-    /// `user_says_text` (`$ТсерО`): the line that ran the chat trigger;
-    /// `undefined` where it is declared (frame2.js:10475), set only by
-    /// `$AH01cр` (10481).
+    /// `user_says_text`: the line that ran the chat trigger;
+    /// `undefined` where it is declared, set only by `user_says`.
     pub user_says_text: crate::level_variables::VariableValue,
-    /// `$ее1оАТ` holds a bitmap: the finished light map kept for the map
-    /// text in [`crate::map_load::lighting::Lighting::lightmap_cache_key`]
-    /// (frame2.js:10196–10200), which a redraw that does not use it lets go
-    /// (10164).
+    /// `lightmap_cache` holds a bitmap: the finished light map kept for the
+    /// map text in
+    /// [`crate::map_load::lighting::Lighting::lightmap_cache_key`], which a
+    /// redraw that does not use it lets go.
     pub lightmap_cache: bool,
-    /// `color_filter` (`$lI1ol`), the implicit global the color filter
-    /// cases make (actions.js:4573, 4704, 4796): `undefined` (`None`) until
-    /// one runs.
+    /// `color_filter`, the implicit global the color filter cases make:
+    /// `undefined` (`None`) until one runs.
     pub color_filter: Option<crate::trigger::filters::ColorFilter>,
-    /// The multiplayer map's name, `MP_map_name` (`$OМMО`).
+    /// The multiplayer map's name, `MP_map_name`.
     pub mp_map_name: String,
-    /// The debug switch of the menus, `$lIТI11` (game/scripts/main.js:6,
-    /// ui.js:117).
+    /// The debug switch of the menus, `main_debug_mode`.
     pub main_debug_mode: bool,
-    /// `match_details` of the multiplayer session (`$ММ[$OpНpp]`) is
-    /// set: then [`State::netcode`] is its `netcode`.
+    /// `match_details` of the multiplayer session is set: then
+    /// [`State::netcode`] is its `netcode`.
     pub match_details_present: bool,
 }
 
-/// One entry of [`State::possible_bullet_data`]: `{x, y, currentFrame,
-/// master, timer}` (frame2.js:31564–31572).
+/// One entry of [`State::possible_bullet_data`]:
+/// `{x, y, currentFrame, master, timer}`.
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct PossibleBullet {
     /// The projectile's `x`.
@@ -2299,8 +2207,8 @@ pub struct Shnade {
     pub position_vertical: f64,
     /// Radius of the shield, `radius`.
     pub radius: f64,
-    /// Index of the grenade projectile that made the shield, `parentish`
-    /// (frame2.js:28897).
+    /// Index of the grenade projectile that made the shield,
+    /// `parentish`.
     pub parentish: f64,
 }
 
@@ -2318,8 +2226,7 @@ impl State {
 /// The NaN `Math.min` and `Math.max` return when an argument is NaN: the
 /// pinned V8's x64 default NaN, whatever NaN came in (`minOfNaNFirst`,
 /// `maxOfNaN` and `optimizedMin` of `tools/oracle/nan-bits.ts`, and a
-/// heal of `parseFloat` of a text, actions.js:3431, in
-/// target/custom-trigger49).
+/// heal of `parseFloat` of a text, in target/custom-trigger49).
 pub(crate) const MIN_MAX_NAN: f64 = f64::from_bits(0xFFF8_0000_0000_0000);
 
 /// `Math.min(first, second)`: NaN where either is NaN
@@ -2372,13 +2279,10 @@ pub struct Contact {
 
 /// Resolve the contact of the character in slot `character` of `mens`,
 /// the original's `mc`, with one box; `contact.player_index` is the
-/// original's `i`, which every caller passes as `mc.idd`
-/// (frame2.js:36071–36286). `clock` is passed to [`hurt`], and is the
-/// `getTimer()` of [`crate::badge::inc_badge`] at the wall jump. Missing
-/// characters, atoms, geometry or random draws return `None`.
-///
-/// Original: Collision, game/scripts/frame2.js:23609–24107
-/// Flash: Collision, `flash/pb2_re34_fla/MainTimeline.as:21919`
+/// original's `i`, which every caller passes as `mc.idd`. `clock` is
+/// passed to [`hurt`], and is the `getTimer()` of
+/// [`crate::badge::inc_badge`] at the wall jump. Missing characters,
+/// atoms, geometry or random draws return `None`.
 #[expect(
     clippy::collapsible_if,
     clippy::collapsible_else_if,

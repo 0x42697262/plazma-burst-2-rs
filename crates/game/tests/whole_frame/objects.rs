@@ -345,9 +345,8 @@ fn projectile_slot<'target>(bullet: &'target mut Projectile, key: &str) -> Optio
 }
 
 /// The `new Object()` with only `io` that a taken grenade leaves in its
-/// gun's slot (frame2.js:41400–41401).
-/// The properties of a gun that the gun constructor and its class's
-/// `onmade` script set and [`Gun`] does not hold
+/// gun's slot. The properties of a gun that the gun constructor and its
+/// class's `onmade` script set and [`Gun`] does not hold
 /// ([`pb2_game::map_load::gun::GunRecord`]), where the sample records
 /// them: the place it started at, its atoms' radii and whether the mouse
 /// reaches it. Its class, price and sound name are not recorded.
@@ -437,10 +436,10 @@ fn plain_json(io: bool, plain: PlainObject) -> Value {
     Value::Object(fields)
 }
 
-/// The vehicles' `nick` (`$оIpl`), which the map loader keeps in the
-/// level's vehicle records and the cursor's tooltip names
-/// (frame2.js:41736): a record per recorded vehicle while each holds a
-/// text, else none, as before the loader ran.
+/// The vehicles' `nick`, which the map loader keeps in the level's
+/// vehicle records and the cursor's tooltip names: a record per
+/// recorded vehicle while each holds a text, else none, as before the
+/// loader ran.
 fn vehicle_names(value: &Value) -> ReplayResult<Vec<pb2_game::map_load::level::VehicleRecord>> {
     let mut records = Vec::new();
     for recorded in value.as_array().ok_or("vehicles")? {
@@ -507,8 +506,8 @@ fn dump_element<Item>(
 
 /// A gun's `sou` after the frame: `null` where it has no sound; where it
 /// has one but the frame began with none, the `DefineSoundSource` object
-/// a trigger gave it (flash.js:87–118), as the sampler records it: its
-/// `play` method and its `custom_volume` 1; else as recorded before.
+/// a trigger gave it, as the sampler records it: its `play` method and
+/// its `custom_volume` 1; else as recorded before.
 fn dump_gun_sound(has_sound: bool, element: &mut Value) {
     let Some(fields) = element.as_object_mut() else {
         return;
@@ -745,8 +744,8 @@ fn cell_json(found: &AtomHashCell) -> Value {
     })
 }
 
-/// The cursor `myCursor`: its frame `$1opOMН`, its clip `_sprite`, the
-/// lines `ch2` to `ch4` and its text's `_htmlText`.
+/// The cursor `myCursor`: its frame `cursor_frame`, its clip
+/// `_sprite`, the lines `ch2` to `ch4` and its text's `_htmlText`.
 fn load_cursor(state: &mut State, value: &Value) -> ReplayResult<()> {
     let crosshair = &mut state.crosshair;
     crosshair.current_frame = number(field(value, "$1opOMН")?)?;
@@ -1041,8 +1040,8 @@ fn load_models(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
     Ok(())
 }
 
-/// The number of lines of each list of a character's voice `voice`
-/// (frame2.js:4183–4363), and its `enemy_down_sp_chance`.
+/// The number of lines of each list of a character's voice
+/// `voice`, and its `enemy_down_sp_chance`.
 fn load_voice(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
     let Some(voice) = recorded.get("voice") else {
         return Ok(());
@@ -1064,7 +1063,7 @@ fn load_voice(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
     Ok(())
 }
 
-/// The recorded name of a character's `nick_color` (`$o0oоI`).
+/// The recorded name of a character's `nick_color`.
 const NICK_COLOR: &str = "nick_color";
 
 /// A character's name color `nick_color`: one of the three color texts,
@@ -1112,12 +1111,12 @@ fn load_psi(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
     Ok(())
 }
 
-/// `$ММ.$pTcHМ`, no gun in a weapon slot and no owner slot
-/// (game/scripts/libs/flash.js:251).
+/// `multiplayer.nobody`, no gun in a weapon slot and no owner
+/// slot.
 const NO_GUN: f64 = -1.0;
 
 /// The property of weapon slot `position` of a character, `_slot0` to
-/// `_slot9` (frame2.js:7476).
+/// `_slot9`.
 fn weapon_slot_key(position: usize) -> String {
     format!("_slot{position}")
 }
@@ -1165,11 +1164,10 @@ fn with_weapon_slots(mut dumped: Value, characters: &[Player]) -> Value {
 }
 
 /// The owner and owner slot of each gun's `picken_by` setter, locals of
-/// its closure (frame2.js:8859–8861) that no sample records: the
-/// character whose weapon slot holds the gun's `idd`, as the setter
-/// alone writes a gun's `idd` there and clears it when the owner is
-/// cleared (frame2.js:8884–8926). Samples without the weapon slots keep
-/// no owner.
+/// its closure that no sample records: the character whose weapon slot
+/// holds the gun's `idd`, as the setter alone writes a gun's `idd`
+/// there and clears it when the owner is cleared. Samples without the
+/// weapon slots keep no owner.
 pub(crate) fn settle_gun_owners(world: &mut pb2_game::atom::World) {
     for gun in &mut world.guns {
         let found = world
@@ -1240,14 +1238,14 @@ fn show_clip(clip: Option<&mut Map<String, Value>>, shown: bool) {
     }
 }
 
-/// The list of a character's skin parts, `$еТMТН`.
+/// The list of a character's skin parts, `animated_parts`.
 const SKIN_PARTS: &str = "$еТMТН";
 
 /// The psi blades of [`PSI_PATHS`] as the skin parts list records them
-/// again, in the order the character's clip pushes its parts
-/// (spritesheets.js:1521–1564, `$M1Аeee` at 1329): the position of the
-/// arm's `lower` clip, whose child `psi` is the blade, and of the blade;
-/// arm2's parts come first (1 and 2), arm1's last (14 and 15).
+/// again, in the order the character's clip pushes its parts: the
+/// position of the arm's `lower` clip, whose child `psi` is the blade,
+/// and of the blade; arm2's parts come first (1 and 2), arm1's last (14
+/// and 15).
 const PART_PSI_POSITIONS: [(usize, usize); 2] = [(14, 15), (1, 2)];
 
 /// Load a global that is a list of objects or a clip this crate keeps;

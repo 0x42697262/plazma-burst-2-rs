@@ -7,8 +7,6 @@ use crate::integration::Gun;
 use crate::map_load::gun::GunRecord;
 
 /// The `lostmydollar_av135` class: slot 2, projectile 5, firing sound `wea_impulse`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `lostmydollar_av135`, game/scripts/guns.js:3081–3140
 pub(crate) fn onmade_lostmydollar_av135(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0 + 3.0;
@@ -55,8 +53,6 @@ pub(crate) fn onmade_lostmydollar_av135(state: &State, gun: &mut Gun, record: &m
 }
 
 /// The `lostmydollar_needle` class: slot 4, projectile 5, firing sound `silenced`.
-///
-/// Original: `$ATрIeО` of `lostmydollar_needle`, game/scripts/guns.js:3140–3178
 pub(crate) fn onmade_lostmydollar_needle(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.clip.zpos = 6.0;
@@ -86,8 +82,6 @@ pub(crate) fn onmade_lostmydollar_needle(gun: &mut Gun, record: &mut GunRecord) 
 }
 
 /// The `lostmydollar_qccv50` class: slot 1, projectile 5, firing sound `wea_pistol2`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `lostmydollar_qccv50`, game/scripts/guns.js:3178–3240
 pub(crate) fn onmade_lostmydollar_qccv50(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 1.0;
     gun.clip.zpos = 3.0 + 3.5;
@@ -137,8 +131,6 @@ pub(crate) fn onmade_lostmydollar_qccv50(state: &State, gun: &mut Gun, record: &
 }
 
 /// The `lostmydollar_rmk36` class: slot 8, projectile 32, firing sound `wea_evil_shot`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `lostmydollar_rmk36`, game/scripts/guns.js:3240–3299
 pub(crate) fn onmade_lostmydollar_rmk36(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 8.0;
     gun.clip.zpos = 3.0 + 4.0;
@@ -186,8 +178,6 @@ pub(crate) fn onmade_lostmydollar_rmk36(state: &State, gun: &mut Gun, record: &m
 }
 
 /// The `lostmydollar_rpg` class: slot 5, projectile 30, firing sound `wea_rocket_launch`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `lostmydollar_rpg`, game/scripts/guns.js:3300–3358
 pub(crate) fn onmade_lostmydollar_rpg(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 5.0;
     gun.clip.zpos = 3.0 + 2.0;
@@ -235,8 +225,6 @@ pub(crate) fn onmade_lostmydollar_rpg(state: &State, gun: &mut Gun, record: &mut
 }
 
 /// The `incompetence_cr30` class: slot 2, projectile 26, firing sound `wea_real_rifle`.
-///
-/// Original: `$ATрIeО` of `incompetence_cr30`, game/scripts/guns.js:4342–4446
 pub(crate) fn onmade_incompetence_cr30(gun: &mut Gun, record: &mut GunRecord) {
     gun.shots_left = 2.0;
     gun.clip.fire_tim = 0.0;
@@ -268,8 +256,6 @@ pub(crate) fn onmade_incompetence_cr30(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `incompetence_archetype_27xx` class: slot 4, projectile 2, firing sound `wea_incompetence_archetype_27xx_fire`; it adds a `riflestatus` lamp and a laser `ray`.
-///
-/// Original: `$ATрIeО` of `incompetence_archetype_27xx`, game/scripts/guns.js:4745–4818
 pub(crate) fn onmade_incompetence_archetype_27xx(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.clip.zpos = 3.0;
@@ -307,8 +293,6 @@ pub(crate) fn onmade_incompetence_archetype_27xx(gun: &mut Gun, record: &mut Gun
 }
 
 /// The `incompetence_glhf` class: slot 5, projectile 42, firing sound `wea_glhf`.
-///
-/// Original: `$ATрIeО` of `incompetence_glhf`, game/scripts/guns.js:5040–5098
 pub(crate) fn onmade_incompetence_glhf(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 5.0;
     gun.clip.zpos = 5.0;
@@ -338,8 +322,6 @@ pub(crate) fn onmade_incompetence_glhf(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `incompetence_glhf2` class: slot 6 in single player on a campaign map, otherwise 5, projectile 42, firing sound `wea_glhf`.
-///
-/// Original: `$ATрIeО` of `incompetence_glhf2`, game/scripts/guns.js:5098–5162
 pub(crate) fn onmade_incompetence_glhf2(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     if !state.mp_mode && !state.force_custom_map {
         gun.wep = 6.0;
@@ -373,8 +355,6 @@ pub(crate) fn onmade_incompetence_glhf2(state: &State, gun: &mut Gun, record: &m
 }
 
 /// The `thetoppestkek_shotgun_nxs25` class: slot 3, projectile 1, firing sound `wea_thetoppestkek_shotgun_nxs25`.
-///
-/// Original: `$ATрIeО` of `thetoppestkek_shotgun_nxs25`, game/scripts/guns.js:4669–4729
 pub(crate) fn onmade_thetoppestkek_shotgun_nxs25(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 3.0;
     gun.clip.zpos = 7.0;
@@ -404,8 +384,6 @@ pub(crate) fn onmade_thetoppestkek_shotgun_nxs25(gun: &mut Gun, record: &mut Gun
 }
 
 /// The `thetoppestkek_scavenger_sg` class: slot 3, projectile 5, firing sound `wea_real_shotgun`.
-///
-/// Original: `$ATрIeО` of `thetoppestkek_scavenger_sg`, game/scripts/guns.js:6386–6447
 pub(crate) fn onmade_thetoppestkek_scavenger_sg(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 3.0;
     gun.clip.zpos = 7.0;
@@ -435,8 +413,6 @@ pub(crate) fn onmade_thetoppestkek_scavenger_sg(gun: &mut Gun, record: &mut GunR
 }
 
 /// The `mrjaksnes_android_sniper` class: slot 4, projectile 39, firing sound `wea_android_sniper`; it adds a `riflestatus` lamp and a laser `ray`.
-///
-/// Original: `$ATрIeО` of `mrjaksnes_android_sniper`, game/scripts/guns.js:4260–4312
 pub(crate) fn onmade_mrjaksnes_android_sniper(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.shots_left = 1.0;
@@ -477,8 +453,6 @@ pub(crate) fn onmade_mrjaksnes_android_sniper(gun: &mut Gun, record: &mut GunRec
 }
 
 /// The `boom5_revolver` class: slot 1, projectile 16, firing sound `wea_revolver5`.
-///
-/// Original: `$ATрIeО` of `boom5_revolver`, game/scripts/guns.js:6325–6385
 pub(crate) fn onmade_boom5_revolver(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 1.0;
     gun.clip.zpos = 7.0;

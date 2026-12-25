@@ -1,30 +1,26 @@
-//! The sound globals of the whole frame after its [`Event::PlaySound`]
-//! events. The crate sends a sound as an event; the sound function
-//! (game/scripts/sounds.js) sets, with sound on (`nonmute`) and the game
-//! visible, the two volumes `smod` and `smod2` from the sound's screen
-//! position and takes the next of `max_channels` channels `last_channel`,
-//! whose `s_channel` entry gains the audio player's handlers. Only the
-//! sound functions read `last_channel` and `s_channel`; the gravitator's
-//! decoration (`update_gravitator_vol`) writes `smod` and `smod2` too,
-//! which [`apply_sounds`] leaves alone in a frame that plays no sound;
-//! in a level with decorations their mix (frame2.js:43237–43238, at the
-//! frame's [`LoopSoundAction::Mix`] of the hum) writes over the volumes of
-//! the sounds before it.
-//! A sound reads `game_scale` and the game clip's position when it plays:
-//! the frame's [`Event::ScaleLayers`] and [`Event::PlaceLayers`] set them
-//! (frame2.js:38725, 38740), and the local player's death shake
+//! The sound globals of the whole frame after its [`Event::PlaySound`] events. The
+//! crate sends a sound as an event; the sound function sets, with sound on
+//! (`nonmute`) and the game visible, the two volumes `smod` and `smod2` from the
+//! sound's screen position and takes the next of `max_channels` channels
+//! `last_channel`, whose `s_channel` entry gains the audio player's handlers. Only
+//! the sound functions read `last_channel` and `s_channel`; the gravitator's
+//! decoration (`update_gravitator_vol`) writes `smod` and `smod2` too, which
+//! [`apply_sounds`] leaves alone in a frame that plays no sound; in a level with
+//! decorations their mix (the frame's [`LoopSoundAction::Mix`] of the hum) writes
+//! over the volumes of the sounds before it. A sound reads `game_scale` and the
+//! game clip's position when it plays: the frame's [`Event::ScaleLayers`] and
+//! [`Event::PlaceLayers`] set them, and the local player's death shake
 //! ([`Event::ShakeView`], 35196–35200 and 35216–35220) and a teleport
 //! ([`Event::MoveView`]) move them. A sound heard everywhere
-//! ([`Event::PlaySoundFull`], `play_sound_full`, frame2.js:3723–3760) takes
-//! the next channel too, with sound on and `game` visible or the main
-//! timeline away from its `gaming` label, and leaves the volumes alone.
-//! A sound that threw on its ear volumes ([`Event::SoundThrew`]) set
-//! them and takes no channel; one on a slot a throw stranded its callback
-//! in ([`Event::SoundOnStrandedChannel`],
-//! [`Event::FullSoundOnStrandedChannel`]) sets only the master volume.
-//! A door's stop sound ([`Event::DoorStopSound`]), and its start sound
-//! when a trigger moves it (`TriggerEvent::DoorStartSound`), plays as a positioned
-//! sound and keeps its channel on the door.
+//! ([`Event::PlaySoundFull`], `play_sound_full`) takes the next channel too, with
+//! sound on and `game` visible or the main timeline away from its `gaming` label,
+//! and leaves the volumes alone. A sound that threw on its ear volumes
+//! ([`Event::SoundThrew`]) set them and takes no channel; one on a slot a throw
+//! stranded its callback in ([`Event::SoundOnStrandedChannel`],
+//! [`Event::FullSoundOnStrandedChannel`]) sets only the master volume. A door's
+//! stop sound ([`Event::DoorStopSound`]), and its start sound when a trigger moves
+//! it (`TriggerEvent::DoorStartSound`), plays as a positioned sound and keeps its
+//! channel on the door.
 
 use crate::whole_frame::globals::{GRAVITATOR_DECORS, gravitator_decors};
 use crate::whole_frame::values::{ReplayResult, field, hex, number};
@@ -38,8 +34,8 @@ use serde_json::{Map, Value};
 /// from it, in pixels.
 const SCREEN_CENTER: (f64, f64) = (400.0, 200.0);
 
-/// The main timeline's label while a level plays, `$АОеe`: away from it
-/// `play_sound_full` (frame2.js:3723–3760) plays even with `game` hidden.
+/// The main timeline's label while a level plays, `gaming_label`: away
+/// from it `play_sound_full` plays even with `game` hidden.
 const GAMING_LABEL: &str = "gaming";
 
 /// Each ear's horizontal distance from the screen's center.
@@ -256,9 +252,8 @@ pub(crate) fn apply_sounds(
     Ok(())
 }
 
-/// The door's `attached_sound` (`$cОMeT`), the channel `play_sound`
-/// keeps on the object it is given (frame2.js:3686–3710): sound only, so
-/// it takes its expected value.
+/// The door's `attached_sound`, the channel `play_sound` keeps on the
+/// object it is given: sound only, so it takes its expected value.
 fn attach_door_sound(fields: &mut Map<String, Value>, expected: &Value, door: f64) {
     let Some(position) = pb2_game::atom::slot(door) else {
         return;
@@ -277,17 +272,18 @@ fn attach_door_sound(fields: &mut Map<String, Value>, expected: &Value, door: f6
     }
 }
 
-/// The property `play_sound` keeps its channel in, `$cОMeT`.
+/// The property `play_sound` keeps its channel in,
+/// `attached_sound`.
 const ATTACHED_SOUND: &str = "attached_sound";
 
-/// The voice channel property of a character, `$1OА0o`.
+/// The voice channel property of a character, `voice_channel`.
 const VOICE_CHANNEL: &str = "voice_channel";
 
-/// `say(mens[speaker], line, always)` (frame2.js:6811–6878) played the
-/// line: the crate drops a quiet line within 500 ms of the last and keeps
-/// `last_say_sound` ([`pb2_game::positioned_sound::say`]); the speaker's
-/// voice channel takes the new line, and the place the event carries sets
-/// the volumes. Returns whether the speaker exists.
+/// `say(mens[speaker], line, always)` played the line: the crate drops a
+/// quiet line within 500 ms of the last and keeps `last_say_sound`
+/// ([`pb2_game::positioned_sound::say`]); the speaker's voice channel
+/// takes the new line, and the place the event carries sets the volumes.
+/// Returns whether the speaker exists.
 fn speak(actual: &Value, speaker: f64, said: &mut Vec<usize>) -> bool {
     let Some(position) = pb2_game::atom::slot(speaker) else {
         return false;
@@ -309,22 +305,21 @@ fn field_of<'value>(input: &'value Map<String, Value>, key: &str) -> ReplayResul
         .ok_or_else(|| format!("missing global {key}").into())
 }
 
-/// What a sound writes into the transform `vol3d[channel]` (`$leoHo`) it
-/// plays with.
+/// What a sound writes into the transform `vol3d[channel]` it plays
+/// with.
 #[derive(Debug, Clone, Copy)]
 enum ChannelMix {
     /// A positioned sound before its place is known.
     Positioned,
-    /// A positioned sound (`play_sound`, frame2.js:3651–3681): the master
-    /// volume, `leftToLeft` the right ear's `smod2` and `rightToRight` the
-    /// left ear's `smod`, the cross pans 0.
+    /// A positioned sound (`play_sound`): the master volume, `leftToLeft`
+    /// the right ear's `smod2` and `rightToRight` the left ear's `smod`,
+    /// the cross pans 0.
     Placed((f64, f64)),
     /// A sound heard everywhere (`play_sound_full`, 3723–3741): the master
     /// volume and the plain mix.
     Full,
     /// A sound that threw when it wrote the master volume into a slot a
-    /// throw stranded its callback in (3667, 3735): the master volume
-    /// only.
+    /// throw stranded its callback in: the master volume only.
     Volume,
 }
 
@@ -379,12 +374,12 @@ fn mix_channels(
 }
 
 /// The update callbacks of the transform `vol3d[slot]`
-/// (`_proxied_update_callback`, flash.js:3645–3653), where the capture
-/// records them: a sound on the slot stops the slot's channel, whose
-/// disposal removes its callback, and its play adds one (libs/audio.js:
-/// 225–234, 278), which stays when the play throws. They are the audio
-/// player's, sound only, so they take their expected value; whether the
-/// slot holds a stranded one is [`is_stranded`], which the crate models.
+/// (`_proxied_update_callback`), where the capture records them: a sound
+/// on the slot stops the slot's channel, whose disposal removes its
+/// callback, and its play adds one, which stays when the play throws.
+/// They are the audio player's, sound only, so they take their expected
+/// value; whether the slot holds a stranded one is [`is_stranded`],
+/// which the crate models.
 fn take_callbacks(fields: &mut Map<String, Value>, expected: &Value, slot: usize) {
     let wanted = expected
         .get("vol3d")
@@ -408,8 +403,7 @@ const GAIN_FIELDS: [&str; 3] = ["_volume", "_leftToLeft", "_rightToRight"];
 
 /// Whether the transform of the slot `last_channel` of `globals` holds an
 /// update callback with a volume that is not finite: a play threw there
-/// and left its callback (libs/audio.js:225–234), so every later change
-/// of the transform throws
+/// and left its callback, so every later change of the transform throws
 /// ([`pb2_game::gravitator_sound::SoundMix::stranded_callback`]). A play
 /// adds its callback after it writes the volumes, so a callback beside a
 /// volume that is not finite is that play's, and a name the library lacks
@@ -452,10 +446,8 @@ pub(crate) fn stranded_difference(
     ))
 }
 
-/// A sound played on a channel slot stops the channel the slot held
-/// (`$oрАТA[$1oсАM].stop()`, frame2.js:3652–3653 and 3728–3729): a door's
-/// channel still in that slot is disposed of, `isPlaying` false
-/// (libs/audio.js:266–273, 295–301).
+/// A sound played on a channel slot stops the channel the slot held: a
+/// door's channel still in that slot is disposed of, `isPlaying` false.
 fn stop_door_channel(fields: &mut Map<String, Value>, door: usize) {
     let sound = fields
         .get_mut("doors")
@@ -478,13 +470,12 @@ const TRANSFORM_FIELDS: [&str; 5] = [
 
 /// A door's sound channel keeps the transform it played with:
 /// `vol3d[channel]` itself, not a copy, for a sound whose `custom_volume`
-/// is 1 (game/scripts/flash.js:95–116, libs/audio.js:303). A later sound
-/// on that channel rewrites `vol3d[channel]`, which the door's channel
-/// then shows. The sample records copies; replay-values.ts reads the
-/// shared slot from the sample's object identities into
-/// `door_sound_slots`, and without it the channel's transform is the one
-/// of `vol3d` whose fields it held before the frame, when exactly one
-/// does.
+/// is 1. A later sound on that channel rewrites `vol3d[channel]`, which
+/// the door's channel then shows. The sample records copies;
+/// replay-values.ts reads the shared slot from the sample's object
+/// identities into `door_sound_slots`, and without it the channel's
+/// transform is the one of `vol3d` whose fields it held before the frame,
+/// when exactly one does.
 fn follow_door_channels(
     fields: &mut Map<String, Value>,
     input: &Map<String, Value>,

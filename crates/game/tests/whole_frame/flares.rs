@@ -1,9 +1,8 @@
 //! The lens flares of the whole frame, the clips `flare` that `load_map`
-//! puts at each lamp with a flare (frame2.js:12887–12902), into
-//! [`pb2_game::flare::Flares`]: a flare's position, opacity and
-//! `visible`, and those of its five ghosts `f2` to `f6`. A clip's
-//! `visible` is an accessor over `_visible` (game/scripts/flash.js:622–625);
-//! the sampler records both.
+//! puts at each lamp with a flare, into [`pb2_game::flare::Flares`]: a
+//! flare's position, opacity and `visible`, and those of its five ghosts
+//! `f2` to `f6`. A clip's `visible` is an accessor over `_visible`; the
+//! sampler records both.
 
 use crate::whole_frame::Game;
 use crate::whole_frame::values::{

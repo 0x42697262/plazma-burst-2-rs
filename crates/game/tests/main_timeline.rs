@@ -1,12 +1,9 @@
 //! Hand-built checks of the main timeline's frame change
-//! `stage._onFrameChanged` (game/scripts/flash.js:3423–3559) for the
-//! labels a level end reaches, of `StopGame` (frame18.js:1775–1794) and
-//! its callees, the loading screen (frame17.js:2–46), the mission failed
-//! screen (screens/MissionFailed.js:7–332), the campaign screen
-//! (screens/Campaign.js:43–156, 165–537, 543–1075), the credits
-//! (screens/Credits.js:181–503), `ResetVol` (frame2.js:43769–43777) and
-//! the cursor's `gotoAndStop` (ui.js:501–528). No capture reaches a level
-//! end, so each expected value is the original's code written out.
+//! `stage._onFrameChanged` for the labels a level end reaches, of
+//! `StopGame` and its callees, the loading screen, the mission failed
+//! screen, the campaign screen, the credits, `ResetVol` and the cursor's
+//! `gotoAndStop`. No capture reaches a level end, so each expected value
+//! is the original's code written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,
@@ -33,7 +30,7 @@ use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
 
 /// Every listener of a level, as `StartGame` and `StartGameTimer` leave
-/// them (frame18.js:1740–1748, frame2.js:1030, 1040).
+/// them.
 const ALL_LISTENERS: StageListeners = StageListeners {
     mouse_down: true,
     mouse_up: true,
@@ -46,10 +43,9 @@ const ALL_LISTENERS: StageListeners = StageListeners {
 };
 
 /// A level playing at `gaming` (frame 18) after a frame change to it,
-/// with its listeners, the sticker panel, the white
-/// flash, the fade clip and the death screen shown, and sound off, so
-/// `ResetVol` and `UpdateGravitatorVol` return at once
-/// (frame2.js:43771, 43215).
+/// with its listeners, the sticker panel, the white flash, the fade
+/// clip and the death screen shown, and sound off, so `ResetVol` and
+/// `UpdateGravitatorVol` return at once.
 fn playing() -> State {
     let mut state = State::default();
     state.main_timeline_frame = 18.0;
@@ -67,8 +63,7 @@ fn playing() -> State {
     state
 }
 
-/// A custom song that has started playing, so it has a channel
-/// (frame2.js:940).
+/// A custom song that has started playing, so it has a channel.
 fn playing_song() -> CustomSong {
     CustomSong {
         url: String::from("https://example.invalid/song.mp3"),
@@ -94,9 +89,9 @@ fn go(state: &mut State, label: FrameLabel) -> (Option<()>, Events) {
     go_in(state, &mut Level::default(), label)
 }
 
-/// The events of `StopGame` with no custom song left: `HUD.$сОplp`
-/// (GameScene.js:869, 872–909, 919, 920), then `$MМc1Т`, which releases
-/// the lock because the label is no longer `gaming` (frame2.js:5499, 5508).
+/// The events of `StopGame` with no custom song left:
+/// `HUD.dispose_game_screen`, then `update_pointer_lock`, which releases
+/// the lock because the label is no longer `gaming`.
 fn stop_game_events() -> [Event; 5] {
     [
         Event::Screen(ScreenEvent::RemoveStickerPanel),
@@ -107,9 +102,8 @@ fn stop_game_events() -> [Event; 5] {
     ]
 }
 
-/// What `StopGame` leaves in the state: no song, no listener
-/// (frame2.js:1018–1026, frame18.js:1779–1789), no sticker panel and a
-/// transparent flash and fade clip (GameScene.js:870, 916–917).
+/// What `StopGame` leaves in the state: no song, no listener, no
+/// sticker panel and a transparent flash and fade clip.
 fn assert_stopped(state: &State) {
     assert_eq!(state.main_timeline.listeners, StageListeners::default());
     assert!(!state.main_timeline.mp_level_started);
@@ -119,7 +113,7 @@ fn assert_stopped(state: &State) {
 }
 
 /// `currentFrameLabel` inverts the label table; frame 19 has no label.
-/// Each label's text is its key there (flash.js:3384–3409).
+/// Each label's text is its key there.
 #[test]
 fn the_label_of_a_frame() {
     assert_eq!(FrameLabel::Campaign.name(), "campaign");
@@ -138,10 +132,10 @@ fn the_label_of_a_frame() {
     assert_eq!(FrameLabel::Main.frame(), 5.0);
 }
 
-/// A failure leaves `gaming` for `main`: the game stops (only the custom
-/// songs that have a channel are stopped, frame2.js:1013–1016), then the mission
-/// failed screen hides the death screen, clears `LAST_ERROR` and picks the
-/// tip `i=Math.floor(0.37*20)=7` (MissionFailed.js:160).
+/// A failure leaves `gaming` for `main`: the game stops (only the custom songs
+/// that have a channel are stopped), then the mission failed screen hides the
+/// death screen, clears `LAST_ERROR` and picks the tip
+/// `i=Math.floor(0.37*20)=7`.
 #[test]
 fn a_failure_stops_the_game_and_shows_the_mission_failed_screen() {
     let mut state = playing();
@@ -218,8 +212,8 @@ fn a_multiplayer_completion_only_stops_the_game() {
 }
 
 /// A restart leaves for `loading`: the game stops, the loading screen is
-/// built, the cursor takes frame 6 (ui.js:505–506) and stops at full
-/// size and opacity, and the level start waits 40 milliseconds.
+/// built, the cursor takes frame 6 and stops at full size and opacity,
+/// and the level start waits 40 milliseconds.
 #[test]
 fn a_restart_builds_the_loading_screen_and_schedules_the_level() {
     let mut state = playing();
@@ -264,11 +258,11 @@ fn a_restart_builds_the_loading_screen_and_schedules_the_level() {
 }
 
 /// The loading screen's timeout: outside a level `VarChangePreventStart`
-/// returns at once (frame2.js:38012), then the frame change to `gaming`
-/// shows the layers and runs `StartGame`, here on a map text that is not
-/// a map: `LoadMap` reports the error and returns `false`, so the level
-/// stops again and the timeout that sends the player back is set
-/// (frame18.js:1753–1767). The frame change then ends.
+/// returns at once, then the frame change to `gaming` shows the layers
+/// and runs `StartGame`, here on a map text that is not a map: `LoadMap`
+/// reports the error and returns `false`, so the level stops again and
+/// the timeout that sends the player back is set. The frame change then
+/// ends.
 #[test]
 fn the_loading_timeout_starts_the_level() {
     let mut state = State::default();
@@ -315,8 +309,7 @@ fn the_credits_stop_the_game_and_build_their_screen() {
 }
 
 /// Leaving the credits for `main`: the mission failed screen is made
-/// (flash.js:3462) before the credits are disposed of (3514), and no
-/// `StopGame` runs.
+/// before the credits are disposed of, and no `StopGame` runs.
 #[test]
 fn leaving_the_credits_disposes_of_them_after_the_new_screen() {
     let mut state = State::default();
@@ -342,8 +335,8 @@ fn leaving_the_credits_disposes_of_them_after_the_new_screen() {
     assert_eq!(state.loop_index, 19.0);
 }
 
-/// Without an earlier frame change the previous label is `'?'`
-/// (flash.js:3419), so leaving `gaming` that way runs no `StopGame`.
+/// Without an earlier frame change the previous label is `'?'`, so
+/// leaving `gaming` that way runs no `StopGame`.
 #[test]
 fn the_first_frame_change_runs_no_stop_game() {
     let mut state = State::default();
@@ -375,14 +368,13 @@ fn level_button(events: &Events, level: f64) -> Option<LevelButton> {
 }
 
 /// A campaign completion after 30 levels passed: the game stops, the 42
-/// level buttons are made in rows of 21 (Campaign.js:298–303), both heroes'
-/// panels show (430–431) with the first hero's model 52 wrapped to 40, the
-/// second's 59 to 61 (67–79) and the head colors 9 and -1 to 0 and 8
-/// (116–119), then the score of a level of 3032.1 ticks shows:
-/// `Math.ceil(3032.1/30)=102`, so `str` is `"0:01:42"` (573–585); the
+/// level buttons are made in rows of 21, both heroes' panels show with the
+/// first hero's model 52 wrapped to 40, the second's 59 to 61 (67–79) and
+/// the head colors 9 and -1 to 0 and 8, then the score of a level of 3032.1
+/// ticks shows: `Math.ceil(3032.1/30)=102`, so `str` is `"0:01:42"`; the
 /// accuracy `Math.round(7/28*1000)/10=25` (597); the money
 /// `Math.ceil((16*8+1)+(1252/347.4)*80)=418` (612), awarded, so the game is
-/// saved (625) and saved again at the end (1074).
+/// saved (625) and saved again at the end.
 #[test]
 fn a_campaign_completion_shows_the_score() {
     let mut state = playing();
@@ -518,11 +510,11 @@ fn a_campaign_completion_shows_the_score() {
     );
 }
 
-/// A level of under 3 ticks hides the score panel (Campaign.js:567–568)
-/// and leaves `xx`, `str` and `i4`; with 5 levels passed only the first
-/// hero shows, level 7 is locked at half opacity and level 12 fades by
-/// one step (296). A level already finished gives no money: shots and
-/// damage taken still become 1 (605–609).
+/// A level of under 3 ticks hides the score panel and leaves `xx`,
+/// `str` and `i4`; with 5 levels passed only the first hero shows,
+/// level 7 is locked at half opacity and level 12 fades by one step
+/// (296). A level already finished gives no money: shots and damage
+/// taken still become 1.
 #[test]
 fn a_short_level_hides_the_score() {
     let mut state = playing();
@@ -578,8 +570,8 @@ fn a_short_level_hides_the_score() {
     );
 }
 
-/// Going to the frame it is at changes nothing (the `debugger` branch,
-/// flash.js:3555–3558).
+/// Going to the frame it is at changes nothing (the `debugger`
+/// branch).
 #[test]
 fn the_same_frame_changes_nothing() {
     let mut state = playing();
@@ -592,7 +584,7 @@ fn the_same_frame_changes_nothing() {
     assert_eq!(state.main_timeline.listeners, ALL_LISTENERS);
 }
 
-/// A frame change inside a frame change throws (flash.js:3427–3428).
+/// A frame change inside a frame change throws.
 #[test]
 fn a_frame_change_inside_a_frame_change_throws() {
     let mut state = playing();
@@ -603,9 +595,10 @@ fn a_frame_change_inside_a_frame_change_throws() {
     assert_eq!(state.main_timeline.listeners, ALL_LISTENERS);
 }
 
-/// `$MМc1Т` in a level: `LOCK_CURSOR` 2 asks for unadjusted movement,
-/// 1 for a plain lock, 0 for none; an open menu releases the lock; a
-/// missing log panel throws only where it is read.
+/// `update_pointer_lock` in a level: `LOCK_CURSOR` 2 asks for
+/// unadjusted movement, 1 for a plain lock, 0 for none; an open menu
+/// releases the lock; a missing log panel throws only where it is
+/// read.
 #[test]
 fn the_pointer_lock_follows_the_level() {
     let mut state = State::default();

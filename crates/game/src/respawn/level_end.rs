@@ -1,6 +1,5 @@
-//! The end of a level once the death screen is dark
-//! (frame2.js:42969–43079): the talker stops and the main timeline goes
-//! to the screen of how the level ended.
+//! The end of a level once the death screen is dark: the talker stops
+//! and the main timeline goes to the screen of how the level ended.
 use crate::atom::World;
 use crate::contact::{Event, Events, LevelEnd, State};
 use crate::main_timeline::FrameLabel;
@@ -9,28 +8,24 @@ use crate::map_load::level::Level;
 /// Frames of the main timeline labeled `main`, `campaign`, `credits`,
 /// `channel`, `loading` and `MPLobby` (`frame_to_label`, the stage's
 /// `label_to_frame`).
-///
-/// Original: literals, game/scripts/flash.js:3389–3409
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MainFrame {
-    /// `main` (`$НcОoН`), frame 5: the mission failed screen.
+    /// `main`, frame 5: the mission failed screen.
     Main,
-    /// `campaign` (`$OрHAH`), frame 6.
+    /// `campaign`, frame 6.
     Campaign,
-    /// `credits` (`$Аo1O`), frame 9.
+    /// `credits`, frame 9.
     Credits,
-    /// `channel` (`$cpeT`), frame 15.
+    /// `channel`, frame 15.
     Channel,
-    /// `loading` (`$ОcMТ`), frame 17.
+    /// `loading`, frame 17.
     Loading,
-    /// `MPLobby` (`$0сp1`), frame 25.
+    /// `MPLobby`, frame 25.
     MultiplayerLobby,
 }
 
 impl MainFrame {
     /// `label_to_frame[label]`.
-    ///
-    /// Original: `frame_to_label`, game/scripts/flash.js:3389–3409
     #[must_use]
     pub fn frame(self) -> f64 {
         match self {
@@ -57,16 +52,11 @@ impl MainFrame {
     }
 }
 
-/// The page function every level end calls, `"L2()"` (`$AoООА`).
-///
-/// Original: `$AoООА`, game/scripts/frame2.js:43011–43011
+/// The page function every level end calls, `"L2()"`.
 pub const PAGE_LEVEL_END_CALL: &str = "L2()";
 
-/// `ExternalInterface.available`: the object of
-/// game/scripts/flash.js:4124–4129 holds only `addCallback`, so the
-/// property reads `undefined`.
-///
-/// Original: `ExternalInterface`, game/scripts/flash.js:4124–4129
+/// `ExternalInterface.available`: the object of the original holds
+/// only `addCallback`, so the property reads `undefined`.
 const EXTERNAL_INTERFACE_AVAILABLE: bool = false;
 
 /// The level ends: the talker stops, then the main timeline leaves for
@@ -74,8 +64,6 @@ const EXTERNAL_INTERFACE_AVAILABLE: bool = false;
 /// restart, the mission failed screen on a failure, the channel or the
 /// campaign on a completion, the credits after them. `clock` is
 /// `getTimer()`.
-///
-/// Original: block in `$АрH0рс`, game/scripts/frame2.js:42970–43079
 ///
 /// # Incomplete
 /// A `gotoAndStop` returns `None` where [`goto_and_stop`] does: for the
@@ -152,8 +140,6 @@ fn mark(state: &mut State, address: u8) {
 /// `try{if(ExternalInterface.available) ExternalInterface.call("L2()");}
 /// catch(e){}`: the property is never there, so nothing is called (a
 /// `dead_candidate`).
-///
-/// Original: block in `$АрH0рс`, game/scripts/frame2.js:43008–43012
 fn call_page(events: &mut Events) {
     if EXTERNAL_INTERFACE_AVAILABLE {
         events.push(Event::CallPage(PAGE_LEVEL_END_CALL));
@@ -164,12 +150,10 @@ fn call_page(events: &mut Events) {
 /// label's frame, then runs its frame change
 /// ([`crate::main_timeline::go_to_and_stop`]).
 ///
-/// Original: `MovieClip.gotoAndStop`, game/scripts/flash.js:993–1007
-///
 /// # Incomplete
 /// The frame change returns `None` on entering `MPLobby`, whose screen
-/// `HUD.CreateMPLobbyScreen` (screens/MPLobby.js:675–831) is not
-/// translated; see [`crate::main_timeline::on_frame_changed`].
+/// `HUD.CreateMPLobbyScreen` is not translated; see
+/// [`crate::main_timeline::on_frame_changed`].
 pub fn goto_and_stop(
     state: &mut State,
     world: &mut World,

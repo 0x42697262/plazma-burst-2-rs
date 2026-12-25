@@ -1,5 +1,5 @@
 //! A plasma ball's explosion in a pass of `bullet_logic`
-//! (frame2.js:30629–30690, inside the block of
+//! (inside the block of
 //! [`crate::bullet_logic::blasts::explode`]).
 use crate::atom::World;
 use crate::bullet_logic::blasts::{HALF_STEP, hit_point};
@@ -11,44 +11,28 @@ use crate::projectile::projectile;
 
 /// Size, power and damage of a plasma ball's explosion per unit of
 /// `maxpower`.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30638–30656
 const PLASMA_BLAST: (f64, f64, f64) = (44.0, 3.0, 35.0);
 
 /// Frames of a BFG ball, which hurts its own team: the big one first.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30633–30679
 const BFG_FRAMES: (f64, f64, f64) = (10.0, 32.0, 22.0);
 
 /// Frames of a plasma ball with the plasma explosion.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30645–30674
 const PLASMA_FRAMES: [f64; 5] = [12.0, 37.0, 46.0, 6.0, 53.0];
 
 /// Effect kind of a BFG explosion (`explosion_bfg`).
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30640–30662
 const BFG_EXPLOSION_EFFECT: f64 = 11.0;
 
 /// Scale of the BFG explosion of the small BFG balls.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30643–30662
 const SMALL_BFG_SCALE: f64 = 0.25;
 
 /// Effect kind of a plasma explosion (`explosion_plasma`).
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30646–30665
 const PLASMA_EXPLOSION_EFFECT: f64 = 16.0;
 
 /// Ticks over the step a flying BFG ball lives before it hurts around it.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30680–30680
 const BFG_ARMING_TICKS: f64 = 3.0;
 
 /// Size of a flying BFG ball's wave, and its power and damage per unit of
 /// `maxpower` and of the step.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30683–30683
 const BFG_WAVE: (f64, f64, f64) = (80.0, 0.5, 15.0);
 
 /// Whether the frame is one of the BFG balls.
@@ -67,7 +51,7 @@ fn is_plasma(frame: f64) -> bool {
 /// A hidden plasma ball explodes a step back, or half a step back from
 /// the hit point, with the effect of its kind, and its sound plays; a BFG
 /// ball hurts its own team. A flying big BFG ball old enough hurts around
-/// it every pass (frame2.js:30629–30690).
+/// it every pass.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -173,7 +157,7 @@ pub(crate) fn explode_plasma(
 }
 
 /// The plasma explosion without a sprite at `center`, with the ball's
-/// strength, owner and kind (frame2.js:30638, 30656).
+/// strength, owner and kind.
 fn plasma_blast(
     state: &mut State,
     world: &mut World,
@@ -205,8 +189,7 @@ fn plasma_blast(
 
 /// The explosion effect of the ball's kind at `at`: the BFG explosion,
 /// small for the small BFG balls, or the plasma explosion. Each test
-/// reads the frame again, as the original does (frame2.js:30639–30646,
-/// 30658–30665).
+/// reads the frame again, as the original does.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn plasma_effects(
     state: &mut State,

@@ -1,8 +1,7 @@
-//! Stability of `PlayerLogic` (frame2.js:37374–37484) on worlds built by
-//! hand, for the branches no finished scene capture reaches: the fall key
-//! in multiplayer's second game mode and match state (37383), a character
-//! under network control (37434, 37442, 37474) or of another player
-//! (37437), and a dying fallen character (37429).
+//! Stability of `PlayerLogic` on worlds built by hand, for the branches
+//! no finished scene capture reaches: the fall key in multiplayer's
+//! second game mode and match state, a character under network control or
+//! of another player, and a dying fallen character.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::indexing_slicing,
@@ -45,7 +44,7 @@ fn character(stability: f64) -> Player {
 }
 
 /// The atoms of a character lying 5 units above a floor box that spans
-/// (-1000, 0) to (1000, 100), still, of radius 2.
+/// (-1000, 0) to, still, of radius 2.
 fn world(player: Player) -> World {
     let horizontal = vec![0.0, 20.0, 15.0, 18.0, -5.0, -8.0, -20.0, -25.0];
     World {

@@ -1,7 +1,6 @@
-//! The gun actions of the trigger runner (game/scripts/actions.js) on
-//! hand-built triggers, for the throws no authored map reaches: a gun or
-//! region that does not exist, and what no sample shows. The rest is replayed from the `gun_moves`
-//! test map (maps/test/README.md).
+//! The gun actions of the trigger runner on hand-built triggers, for the throws no authored map
+//! reaches: a gun or region that does not exist, and what no sample shows. The rest is replayed
+//! from the `gun_moves` test map (maps/test/README.md).
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, State};
 use pb2_game::integration::{Gun, PlainObject};
@@ -89,10 +88,10 @@ fn missing_regions_throw() {
 }
 
 /// Cases 306, 287 and 296 on a gun that does not exist: 306 throws where
-/// it writes `len2` (actions.js:3971); 287 makes the class's clip, then
-/// `make_gun_by_class` reads a property of `undefined` (frame2.js:8993)
-/// and the runner catches it at the case (3804). A model that is not a
-/// string makes nothing: no throw.
+/// it writes `len2`; 287 makes the class's clip, then
+/// `make_gun_by_class` reads a property of `undefined` and the runner
+/// catches it at the case. A model that is not a string makes nothing:
+/// no throw.
 #[test]
 fn length_and_rebuild_of_missing_guns() {
     let gun = ActionTarget::Decoded(UseTarget::Index(2.0));
@@ -107,8 +106,8 @@ fn length_and_rebuild_of_missing_guns() {
 
 /// Case 306 on the plain object a thrown grenade leaves: it gets `len2`,
 /// and `re_connect(undefined, undefined, undefined, 0, NaN, -1)` gives
-/// every constraint array the property `"undefined"` (frame2.js:7193–7207),
-/// which the samples cannot show: `JSON` of an array drops it.
+/// every constraint array the property `"undefined"`, which the samples
+/// cannot show: `JSON` of an array drops it.
 #[test]
 fn a_plain_object_gets_its_length_and_the_arrays_their_undefined() {
     let mut state = State {

@@ -1,9 +1,8 @@
 //! The barrels of the whole frame: each barrel's numbers, the atoms and
-//! constraints its break makes (frame2.js:17580–17635), and its part
-//! clips, the halves `b1` and `b2` and the debris `g0` to `g9`, whose
-//! position, turn, opacity and visibility the break and the barrel loop
-//! (frame2.js:41150–41188) write. A clip's `visible` is an accessor over
-//! `_visible` (game/scripts/flash.js:622–625); the sampler records both.
+//! constraints its break makes, and its part clips, the halves `b1` and
+//! `b2` and the debris `g0` to `g9`, whose position, turn, opacity and
+//! visibility the break and the barrel loop write. A clip's `visible` is
+//! an accessor over `_visible`; the sampler records both.
 
 use crate::whole_frame::objects::{dump_elements, load_elements};
 use crate::whole_frame::values::{ReplayResult, Slot, flag, hex, number, object};

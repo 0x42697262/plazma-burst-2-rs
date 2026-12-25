@@ -5,9 +5,9 @@
 //! tick read; on `None`, [`locate`] runs the frame's public callees one by
 //! one in the frame's order on that copy, with the same clock values, and
 //! names the first one that returns `None`, with the first line of its
-//! original. The anti-tamper checks (frame2.js:38010–38123) and the region
-//! buttons (28274–28305) are private to the frame and not run there; a
-//! `None` none of the callees repeats is reported at the frame itself.
+//! original. The anti-tamper checks and the region buttons are private to
+//! the frame and not run there; a `None` none of the callees repeats is
+//! reported at the frame itself.
 use crate::desktop::game::start::Game;
 use crate::desktop::game::stop::Stop;
 use pb2_game::contact::Events;
@@ -15,8 +15,6 @@ use pb2_game::frame::{FrameInput, FrameLocals};
 use std::cell::RefCell;
 
 /// The frame handler `onEnterFrame`.
-///
-/// Original: `$cHIIH`, game/scripts/frame2.js:38276
 const FRAME: (&str, u32) = ("onEnterFrame", 38276);
 
 /// Run the stage's listener of the game's timer lists, which every
@@ -96,16 +94,6 @@ fn replay(read: &[f64]) -> impl FnMut() -> f64 + '_ {
 
 /// The first callee of the frame that returns `None` on `game`, and the
 /// first line of its original.
-///
-/// Original: `start_frame`, game/scripts/frame2.js:38300
-/// Original: `prepare_world_step`, game/scripts/frame2.js:38395
-/// Original: `physics`, game/scripts/frame2.js:25063
-/// Original: `update_atom_path_cache`, game/scripts/frame2.js:18019
-/// Original: `door_logic`, game/scripts/frame2.js:28196
-/// Original: `bullet_logic`, game/scripts/frame2.js:28390
-/// Original: `player_logic`, game/scripts/frame2.js:33269
-/// Original: `think_of_flakes`, game/scripts/frame2.js:5848
-/// Original: `effects_logic`, game/scripts/frame2.js:33002
 fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32) {
     let clock = &mut replay(read);
     let Game {
@@ -223,18 +211,6 @@ fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, u32
 }
 
 /// The per-tick systems after the effects, in the frame's order.
-///
-/// Original: `update_camera`, game/scripts/frame2.js:38504
-/// Original: `update_view`, game/scripts/frame2.js:38655
-/// Original: `update_vehicles`, game/scripts/frame2.js:38754
-/// Original: `update_guns`, game/scripts/frame2.js:40525
-/// Original: `update_timers`, game/scripts/frame2.js:41073
-/// Original: `update_barrels`, game/scripts/frame2.js:41110
-/// Original: `update_flares`, game/scripts/frame2.js:41202
-/// Original: `record_interpolation`, game/scripts/frame2.js:41266
-/// Original: `update_bars`, game/scripts/frame2.js:41276
-/// Original: `update_held_grenade`, game/scripts/frame2.js:41362
-/// Original: `end_world_step`, game/scripts/frame2.js:41527
 fn locate_systems(
     game: &mut Game,
     locals: &mut FrameLocals,
@@ -311,12 +287,6 @@ fn locate_systems(
 }
 
 /// The end of the frame's `try` body, run whether the world is paused or not.
-///
-/// Original: `show_my_player`, game/scripts/frame2.js:41607
-/// Original: `update_crosshair`, game/scripts/frame2.js:41654
-/// Original: `update_tooltip`, game/scripts/frame2.js:41699
-/// Original: `update_chat`, game/scripts/frame2.js:41890
-/// Original: `close_frame`, game/scripts/frame2.js:42028
 fn locate_tail(
     game: &mut Game,
     locals: &mut FrameLocals,

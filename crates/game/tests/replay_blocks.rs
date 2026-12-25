@@ -466,8 +466,8 @@ fn produce_slots(recorded: &Value, slots: Vec<(&'static str, Slot<'_>)>) -> Repl
 /// whose children change as bullet clips are added, and what only the
 /// display reads and writes through the appearance's events: the health
 /// bar clip `gui` (`RedrawCharacter`, `UpdateHealthBar`) and the skin
-/// animation's parts, time and flag (`$еТMТН`, `$оНeMТ`, `$рAТTе`,
-/// `AnimateSkin`).
+/// animation's parts, time and flag (`animated_parts`,
+/// `skin_animation_time`, `skin_animating`, `AnimateSkin`).
 const DISPLAY_EVENT_KEYS: [&str; 7] = [
     "scale_x",
     "scale_y",
@@ -531,11 +531,11 @@ const SPAWN_ASIDE: [&str; 21] = [
     "transform",
 ];
 
-/// Properties of a character that are no plain field of [`Player`]: its
-/// part clips (the arms' psi blades are read apart), its voice lists, its
-/// death trigger, its clip frame and display data, its methods, what only its spawn
-/// writes ([`SPAWN_ASIDE`]) and the time stamp of `say` (`last_say_sound`,
-/// frame2.js:6823, which only `say` reads).
+/// Properties of a character that are no plain field of [`Player`]: its part clips
+/// (the arms' psi blades are read apart), its voice lists, its death trigger, its
+/// clip frame and display data, its methods, what only its spawn writes
+/// ([`SPAWN_ASIDE`]) and the time stamp of `say` (`last_say_sound`, which only
+/// `say` reads).
 fn is_kept_aside(key: &str, value: &Value) -> bool {
     matches!(
         key,
@@ -738,17 +738,17 @@ fn atom_arrays(world: &mut World) -> Vec<(&'static str, &mut Vec<f64>)> {
     ]
 }
 
-/// `WakeUpAtom` (frame2.js:7065–7080), which the block calls, writes the
-/// state and sleep timer of an atom; the block names neither, so they are
-/// not recorded. Give every recorded atom a slot in both.
+/// `WakeUpAtom`, which the block calls, writes the state and sleep timer
+/// of an atom; the block names neither, so they are not recorded. Give
+/// every recorded atom a slot in both.
 fn fill_unrecorded_atoms(world: &mut World) {
     let count = world.atoms.ax.len();
     world.atoms.aio.resize(count, ScriptValue::Boolean(true));
     world.atoms.atim.resize(count, ScriptValue::Number(0.0));
 }
 
-/// The gun drop and the sword's recovery (frame2.js:35427–35509): every
-/// sample of the authored scenes, including the tick the gun scene holds V.
+/// The gun drop and the sword's recovery: every sample of the authored
+/// scenes, including the tick the gun scene holds V.
 #[test]
 fn replay_prepare_shot() -> ReplayResult<()> {
     let mut count = 0_usize;
@@ -945,10 +945,10 @@ fn with_number(recorded: &Value, key: &str, value: f64) -> ReplayResult<Value> {
     Ok(Value::Object(changed))
 }
 
-/// The death block (frame2.js:35007–35411) for every character of the
-/// authored scenes in every sampled tick, with the death of the local
-/// player to the bot's pistol and to its fall. Its random draws come from
-/// the tick's draws at the block's four sites, in the order of the samples.
+/// The death block for every character of the authored scenes in every
+/// sampled tick, with the death of the local player to the bot's pistol and
+/// to its fall. Its random draws come from the tick's draws at the block's
+/// four sites, in the order of the samples.
 #[test]
 fn replay_update_death() -> ReplayResult<()> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
@@ -1272,7 +1272,7 @@ fn vehicle_slots(vehicle: &mut pb2_game::atom::Vehicle) -> Vec<(&'static str, Sl
 }
 
 /// The boxes, doors and atom slots the first `trace_line` call of the tick
-/// read (frame2.js:18745), which the bot's line traces need.
+/// read, which the bot's line traces need.
 fn load_trace_world(
     label: &str,
     sample: &Value,
@@ -1309,10 +1309,10 @@ fn load_trace_world(
     Ok(())
 }
 
-/// The bot control block (frame2.js:33948–34992) for every character of
-/// the authored scenes in every sampled tick, the bot of the bot scene
-/// above all. Its draws are the tick's draws at the block's sites and in
-/// `random_element` (7261), in sample order.
+/// The bot control block for every character of the authored scenes in
+/// every sampled tick, the bot of the bot scene above all. Its draws are
+/// the tick's draws at the block's sites and in `random_element`, in
+/// sample order.
 #[test]
 fn replay_control_bot() -> ReplayResult<()> {
     let mut queues: BTreeMap<(String, u64), VecDeque<f64>> = BTreeMap::new();
@@ -1639,8 +1639,8 @@ fn replay_changed_gun() -> ReplayResult<()> {
 
 /// `make_dying` of the characters the authored death scenes hurt below
 /// `dying_after`: its argument is the character, loaded into slot 0 of
-/// `mens`. It reads no global; its draw (frame2.js:16688) is taken only
-/// with a dying line, which no sampled character has.
+/// `mens`. It reads no global; its draw is taken only with a dying
+/// line, which no sampled character has.
 #[test]
 fn replay_make_dying() -> ReplayResult<()> {
     let mut count = 0_usize;
@@ -1735,9 +1735,8 @@ fn replay_p_alert() -> ReplayResult<()> {
     Ok(())
 }
 
-/// `var atom_hash_cell_size=200`, frame2.js:6909, never assigned again;
-/// `create_point` reads it through `atom_hash_key`, which the samples do
-/// not name.
+/// `var atom_hash_cell_size=200`, never assigned again; `create_point`
+/// reads it through `atom_hash_key`, which the samples do not name.
 const ATOM_HASH_CELL_SIZE: f64 = 200.0;
 
 /// Number globals of the fire block and its callees by snapshot name.
@@ -1988,12 +1987,12 @@ fn fire_bools(world: &mut World) -> Vec<(&'static str, &mut Vec<bool>)> {
     ]
 }
 
-/// Globals of the fire block a replay leaves as they were: display
-/// objects (but for the number of children of the layers a bullet clip
-/// is added to), sounds, the method table `Event`, the trace's fixed limit,
-/// the water damage's cause `acid` (frame2.js:4791), lists no callee of a
-/// gun or sword shot changes and the interpolation samples, and the `var`
-/// locals of the shot correction, which are written before they are read.
+/// Globals of the fire block a replay leaves as they were: display objects
+/// (but for the number of children of the layers a bullet clip is added
+/// to), sounds, the method table `Event`, the trace's fixed limit, the
+/// water damage's cause `acid`, lists no callee of a gun or sword shot
+/// changes and the interpolation samples, and the `var` locals of the shot
+/// correction, which are written before they are read.
 const FIRE_UNCHANGED: [&str; 18] = [
     "game",
     "graphics_3d_front",
@@ -2015,15 +2014,13 @@ const FIRE_UNCHANGED: [&str; 18] = [
     "error",
 ];
 
-/// Globals of the callees of `hurt` and of the contacts that this crate
-/// emits as events or has not translated, which the samples of the
-/// blocks from 36015 on record: `hurt_my_player`'s screen edges and
-/// beeps (frame2.js:15581), the death screen, `effect`'s slots (6101), whose clips
-/// these samples record without their properties, `inc_badge`'s
-/// stats, and the atom hash of the `create_point` that `hurt_nopain` calls
-/// (6990).
-/// A replay requires them unchanged, so a sample in which the original
-/// ran one of those fails on them.
+/// Globals of the callees of `hurt` and of the contacts that this crate emits as
+/// events or has not translated, which the samples of the blocks from 36015 on
+/// record: `hurt_my_player`'s screen edges and beeps, the death screen, `effect`'s
+/// slots, whose clips these samples record without their properties, `inc_badge`'s
+/// stats, and the atom hash of the `create_point` that `hurt_nopain` calls. A
+/// replay requires them unchanged, so a sample in which the original ran one of
+/// those fails on them.
 const CALLEE_UNCHANGED: [&str; 37] = [
     "BEEP_ON_DEATH",
     "darkness",
@@ -2064,10 +2061,9 @@ const CALLEE_UNCHANGED: [&str; 37] = [
     "vol3d",
 ];
 
-/// `effect`'s table of kinds, `$peM1Т` (frame2.js:6083–6098), assigned
-/// only where it is declared. The walk scene's samples record different
-/// keys of it before and after a block, so a replay compares the keys
-/// both record.
+/// `effect`'s table of kinds, `kept_kinds`, assigned only where it is
+/// declared. The walk scene's samples record different keys of it
+/// before and after a block, so a replay compares the keys both record.
 const EFFECT_KINDS: &str = "$peM1Т";
 
 /// The keys of a constant table both snapshots record, as before.
@@ -2212,8 +2208,8 @@ fn ignored_target(label: &str, entry: &Value) -> ReplayResult<pb2_game::atom::Ig
     })
 }
 
-/// The kind and index of an ignore entry, `$T1c1lT` and `$0AАеeA`
-/// (frame2.js:31534).
+/// The kind and index of an ignore entry, `ignore_kind` and
+/// `ignore_index`.
 const IGNORED_KIND: &str = "$T1c1lT";
 /// The index of an ignore entry.
 const IGNORED_INDEX: &str = "$0AАеeA";
@@ -2287,27 +2283,27 @@ struct BlockReplay {
 /// samples record by these names.
 #[derive(Debug, Clone, Copy)]
 struct BlockLocals {
-    /// `water_friction` (`$0с0Мlс`, frame2.js:36301).
+    /// `water_friction`.
     water_friction: ScriptValue,
-    /// `e`, the effects loop variable (frame2.js:36904).
+    /// `e`, the effects loop variable.
     effect_index: ScriptValue,
-    /// `dx`, `dy` and `$cТеМM` of the antigravity field
-    /// (frame2.js:37664–37666). The samples of every block record these
-    /// `var` locals of `PlayerLogic` under `dx` and `dy`, never the global
-    /// `dx` the line traces write, which the locals shadow.
+    /// `dx`, `dy` and `distance` of the antigravity field. The samples of
+    /// every block record these `var` locals of `PlayerLogic` under `dx`
+    /// and `dy`, never the global `dx` the line traces write, which the
+    /// locals shadow.
     separation: Separation,
-    /// `reflect_distance` of the level (frame2.js:1050), which this crate
-    /// keeps in [`pb2_game::map_load::level::Level`].
+    /// `reflect_distance` of the level, which this crate keeps in
+    /// [`pb2_game::map_load::level::Level`].
     reflect_distance: f64,
-    /// `cx` and `cy`: `PlayerLogic`'s own `var cx, cy` (frame2.js:33405–
-    /// 33406) in a sample of `PlayerLogic` or one of its blocks, which the
-    /// sampler reads in that function's scope; `None` in `bullet_logic`,
-    /// whose `cx` and `cy` are the globals [`State::cx`] and [`State::cy`].
+    /// `cx` and `cy`: `PlayerLogic`'s own `var cx, cy` in a sample of
+    /// `PlayerLogic` or one of its blocks, which the sampler reads in that
+    /// function's scope; `None` in `bullet_logic`, whose `cx` and `cy` are
+    /// the globals [`State::cx`] and [`State::cy`].
     center: Option<Center>,
 }
 
 /// The antigravity field's distance, a `var` local of `PlayerLogic`
-/// (frame2.js:37666) the names map leaves unnamed.
+/// the names map leaves unnamed.
 const SEPARATION_DISTANCE: &str = "$cТеМM";
 
 /// The block's function: state, world, events, player index,
@@ -2442,11 +2438,11 @@ fn box_index(value: &Value) -> ReplayResult<usize> {
     index(number(value)?)
 }
 
-/// The fire block (frame2.js:35510–35911) with every callee, for each
-/// character of the authored scenes in each sampled tick: guns of each
-/// class fired by the local player, the defibrillator on an enemy, the
-/// psi blade's swings and the idle trigger. Its draws are the tick's
-/// draws at the block's sites and in its callees, in sample order.
+/// The fire block with every callee, for each character of the
+/// authored scenes in each sampled tick: guns of each class fired by
+/// the local player, the defibrillator on an enemy, the psi blade's
+/// swings and the idle trigger. Its draws are the tick's draws at the
+/// block's sites and in its callees, in sample order.
 #[test]
 fn replay_update_fire() -> ReplayResult<()> {
     let replayed = replay_world_block(35510, |state, world, events, index, now, _| {
@@ -2474,10 +2470,9 @@ fn replay_update_fire() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The map's bounds and pushers (frame2.js:35915–36008), for each
-/// character of the authored scenes in each sampled tick, the pool's
-/// pusher among them. Its draws are the pushers' and the pain lines of
-/// the hurt they call.
+/// The map's bounds and pushers, for each character of the authored
+/// scenes in each sampled tick, the pool's pusher among them. Its
+/// draws are the pushers' and the pain lines of the hurt they call.
 #[test]
 fn replay_update_surroundings() -> ReplayResult<()> {
     let replayed = replay_world_block(35915, |state, world, events, index, now, locals| {
@@ -2495,11 +2490,11 @@ fn replay_update_surroundings() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The step and the contacts (frame2.js:36015–36298), for each living
-/// character of the finished scenes in each sampled tick: the world
-/// boxes' `Collision` and the vehicle loop with the walk scene's four
-/// vehicles of kind 6, which none of the contacts touches. Its draws are
-/// `Collision`'s and those of the hurt it calls.
+/// The step and the contacts, for each living character of the finished
+/// scenes in each sampled tick: the world boxes' `Collision` and the
+/// vehicle loop with the walk scene's four vehicles of kind 6, which
+/// none of the contacts touches. Its draws are `Collision`'s and those
+/// of the hurt it calls.
 #[test]
 fn replay_update_motion() -> ReplayResult<()> {
     let replayed = replay_world_block(36015, |state, world, events, _, now, locals| {
@@ -2517,10 +2512,9 @@ fn replay_update_motion() -> ReplayResult<()> {
     Ok(())
 }
 
-/// Water, facing and aim (frame2.js:36300–36385), for each living
-/// character of the finished scenes in each sampled tick, with the local
-/// `water_friction` it sets. Its draws are the water damage's and those
-/// of the hurt it calls.
+/// Water, facing and aim, for each living character of the finished
+/// scenes in each sampled tick, with the local `water_friction` it sets.
+/// Its draws are the water damage's and those of the hurt it calls.
 #[test]
 fn replay_update_water_and_aim() -> ReplayResult<()> {
     let replayed = replay_world_block(36300, |state, world, events, index, now, locals| {
@@ -2544,12 +2538,12 @@ fn replay_update_water_and_aim() -> ReplayResult<()> {
     Ok(())
 }
 
-/// Standing (frame2.js:36386–36900), for each living character of the
-/// finished scenes in each sampled tick: the crouch, the sway, the body
-/// and head poses, the legs on foot, in the air, jumping and walking with
-/// the step sounds' draws. Every sample is stable and alone in its map,
-/// so the push, the fall from the toe, the loss at speed and the fallen
-/// branch are pinned by hand in `player_standing.rs`.
+/// Standing, for each living character of the finished scenes in each
+/// sampled tick: the crouch, the sway, the body and head poses, the legs
+/// on foot, in the air, jumping and walking with the step sounds' draws.
+/// Every sample is stable and alone in its map, so the push, the fall
+/// from the toe, the loss at speed and the fallen branch are pinned by
+/// hand in `player_standing.rs`.
 #[test]
 fn replay_update_standing() -> ReplayResult<()> {
     let replayed = replay_world_block(36386, |state, world, events, index, _, locals| {
@@ -2567,12 +2561,11 @@ fn replay_update_standing() -> ReplayResult<()> {
     Ok(())
 }
 
-/// Health effects (frame2.js:36901–37070), for each living character of
-/// the finished scenes in each sampled tick, with the effects loop's `e`
-/// and the local `water_friction`: the health bar's frame, the limbs'
-/// health of the local player and the wake-up of its atoms. No sample has
-/// an effect or is dying, so `player_health_effects.rs` pins those by
-/// hand.
+/// Health effects, for each living character of the finished scenes in
+/// each sampled tick, with the effects loop's `e` and the local
+/// `water_friction`: the health bar's frame, the limbs' health of the
+/// local player and the wake-up of its atoms. No sample has an effect or
+/// is dying, so `player_health_effects.rs` pins those by hand.
 #[test]
 fn replay_update_health_effects() -> ReplayResult<()> {
     let replayed = replay_world_block(36901, |state, world, events, index, now, locals| {
@@ -2597,11 +2590,11 @@ fn replay_update_health_effects() -> ReplayResult<()> {
     Ok(())
 }
 
-/// Limb poses (frame2.js:37071–37373), for each living character of the
-/// finished scenes in each sampled tick: the arms' strength `xx`, the
-/// psi blade's swing (`u`, `v`), idle arms and the head of an unstable
-/// character. No sample pulls with the kinetic key, holds a gun, is dying
-/// or swims, so `player_limb_poses.rs` pins those by hand.
+/// Limb poses, for each living character of the finished scenes in each
+/// sampled tick: the arms' strength `xx`, the psi blade's swing (`u`,
+/// `v`), idle arms and the head of an unstable character. No sample pulls
+/// with the kinetic key, holds a gun, is dying or swims, so
+/// `player_limb_poses.rs` pins those by hand.
 #[test]
 fn replay_update_limb_poses() -> ReplayResult<()> {
     let replayed = replay_world_block(37071, |state, world, events, index, now, locals| {
@@ -2627,11 +2620,10 @@ fn replay_update_limb_poses() -> ReplayResult<()> {
     Ok(())
 }
 
-/// Stability (frame2.js:37374–37484), for each living character of the
-/// finished scenes in each sampled tick: the local player's fall key
-/// copied to `key_fall`, the throw down with its roll, the boost of a
-/// standing character, a fallen one getting up with its traces, and the
-/// clamps.
+/// Stability, for each living character of the finished scenes in each
+/// sampled tick: the local player's fall key copied to `key_fall`, the
+/// throw down with its roll, the boost of a standing character, a
+/// fallen one getting up with its traces, and the clamps.
 #[test]
 fn replay_update_stability() -> ReplayResult<()> {
     let replayed = replay_world_block(37374, |state, world, _, index, _, _| {
@@ -2648,13 +2640,13 @@ fn replay_update_stability() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The end of the visible branch (frame2.js:37485–37835), for each
-/// character of the finished scenes in each sampled tick, alive or dead:
-/// the wake-up of a hidden one, the redraw, the health bar and skin
-/// events, the visibility, the ghost and model 5 tests, the antigravity
-/// and the corpse tests. No sample is a ghost, model 5, has antigravity or
-/// is a dead bot, so `player_appearance.rs` pins those by hand. The
-/// samples record neither `xx` nor the samples' times the redraw writes.
+/// The end of the visible branch, for each character of the finished
+/// scenes in each sampled tick, alive or dead: the wake-up of a hidden
+/// one, the redraw, the health bar and skin events, the visibility, the
+/// ghost and model 5 tests, the antigravity and the corpse tests. No
+/// sample is a ghost, model 5, has antigravity or is a dead bot, so
+/// `player_appearance.rs` pins those by hand. The samples record neither
+/// `xx` nor the samples' times the redraw writes.
 #[test]
 fn replay_update_appearance() -> ReplayResult<()> {
     let replayed = replay_world_block(37485, |state, world, events, index, now, locals| {
@@ -2678,19 +2670,19 @@ fn replay_update_appearance() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The whole of `PlayerLogic` (frame2.js:33269–37846) for each sampled
-/// tick of every player capture, `target/scenes-blocks` included: every
-/// recorded global and property, the argument (the frame's time stamp)
-/// and the clock are loaded, with the tick's draws between the code
-/// before and after it in the game loop (`player-draws.ts`) and the
-/// world its callees read and its samples do not record
-/// (`replay-values.ts`): the globals and object properties the tick's
-/// first block samples record at entry, else the value a finished
-/// `target/scenes-blocks` capture of the same map holds throughout (the
-/// box grid, settings). Every recorded global and property is compared by
-/// bits. Samples without a clock, with draws the trace does not
-/// attribute, without a world, or running a trigger are counted, never
-/// replayed; a failing sample is listed and fails the test.
+/// The whole of `PlayerLogic` for each sampled tick of every player
+/// capture, `target/scenes-blocks` included: every recorded global and
+/// property, the argument (the frame's time stamp) and the clock are
+/// loaded, with the tick's draws between the code before and after it in
+/// the game loop (`player-draws.ts`) and the world its callees read and
+/// its samples do not record (`replay-values.ts`): the globals and object
+/// properties the tick's first block samples record at entry, else the
+/// value a finished `target/scenes-blocks` capture of the same map holds
+/// throughout (the box grid, settings). Every recorded global and
+/// property is compared by bits. Samples without a clock, with draws the
+/// trace does not attribute, without a world, or running a trigger are
+/// counted, never replayed; a failing sample is listed and fails the
+/// test.
 #[test]
 fn replay_player_logic() -> ReplayResult<()> {
     let replayed = replay_world(33269, WorldCall::PlayerLogic)?;
@@ -2713,11 +2705,10 @@ fn replay_player_logic() -> ReplayResult<()> {
     Ok(())
 }
 
-/// `bullet_logic` (frame2.js:28390–31026) in the frame scenes of
-/// `target/scenes-frame-bullet` and the bullet maps of
-/// `target/scenes-frame-bullet-maps`: every recorded global, with the
-/// globals of its callees, is loaded, the call runs with the draws it took
-/// and every global is compared after it.
+/// `bullet_logic` in the frame scenes of `target/scenes-frame-bullet` and
+/// the bullet maps of `target/scenes-frame-bullet-maps`: every recorded
+/// global, with the globals of its callees, is loaded, the call runs with
+/// the draws it took and every global is compared after it.
 #[test]
 fn replay_bullet_logic() -> ReplayResult<()> {
     let replayed = replay_world(28390, WorldCall::BulletLogic)?;
@@ -2744,13 +2735,12 @@ fn replay_bullet_logic() -> ReplayResult<()> {
 enum WorldCall {
     /// A block of `PlayerLogic` for the character its sample names.
     Block(BlockCall),
-    /// The whole of `PlayerLogic` (frame2.js:33269–37846) with its
-    /// argument, the frame's time stamp, for every character in slot
-    /// order.
+    /// The whole of `PlayerLogic` with its argument, the frame's
+    /// time stamp, for every character in slot order.
     PlayerLogic,
-    /// `bullet_logic` (frame2.js:28390–31026) with its argument, the
-    /// frame's time stamp, sampled in the frame scope with the draws its
-    /// call takes (`replay-values.ts`).
+    /// `bullet_logic` with its argument, the frame's time stamp, sampled
+    /// in the frame scope with the draws its call takes
+    /// (`replay-values.ts`).
     BulletLogic,
 }
 
@@ -2774,8 +2764,8 @@ fn player_logic_numbers(state: &mut State) -> Vec<(&'static str, &mut f64)> {
     ]
 }
 
-/// The fire button's global `$IlMНM` ([`State::is_fire_held`]), which
-/// the names map leaves unnamed.
+/// The fire button's global `is_fire_held` ([`State::is_fire_held`]),
+/// which the names map leaves unnamed.
 const FIRE_HELD: &str = "$IlMНM";
 
 /// Boolean globals `PlayerLogic` names that no replayed block names, by
@@ -2877,9 +2867,9 @@ fn flag_slot<'state>(state: &'state mut State, key: &str) -> Option<&'state mut 
         .map(|(_, slot)| slot)
 }
 
-/// Kill causes and hit classes `PlayerLogic` names, `var` at
-/// frame2.js:4779–4794 and assigned nowhere else: each recorded value
-/// must be the declared one, which this crate keeps as a constant.
+/// Kill causes and hit classes `PlayerLogic` names, `var` and
+/// assigned nowhere else: each recorded value must be the declared
+/// one, which this crate keeps as a constant.
 const PLAYER_LOGIC_CONSTANTS: [(&str, f64); 8] = [
     ("$0НА0o", 0.0),
     ("$МA1ре", 1.0),
@@ -2891,12 +2881,12 @@ const PLAYER_LOGIC_CONSTANTS: [(&str, f64); 8] = [
     ("$оoАсН", -17.0),
 ];
 
-/// Whether `key` is a sound source of game/scripts/sounds.js, which
-/// declares one per line as `var name:resource=new resource();` (or
+/// Whether `key` is a sound source of the original, which declares one
+/// per line as `var name:resource=new resource();` (or
 /// `var name=new resource();`) and makes it with `DefineSoundSource`.
 /// `PlayerLogic` and its callees only pass them to `play_sound` and
-/// `$оp0Нc`; this crate plays them through [`Event::PlaySound`]. Display
-/// only: a replay requires them unchanged.
+/// `play_sound`; this crate plays them through [`Event::PlaySound`].
+/// Display only: a replay requires them unchanged.
 fn is_sound_source(key: &str) -> bool {
     static SOURCES: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
     SOURCES
@@ -2914,23 +2904,22 @@ fn is_sound_source(key: &str) -> bool {
         .any(|source| source == key)
 }
 
-/// The names of a character's sight atoms (`$HeMpс`, frame2.js:7274–7281),
-/// assigned only where declared; this crate reads those atoms by field,
-/// so a replay requires the list unchanged.
+/// The names of a character's sight atoms, assigned only where declared;
+/// this crate reads those atoms by field, so a replay requires the list
+/// unchanged.
 const SIGHT_ATOMS: &str = "sight_atoms";
 
 /// Globals of callees that the world of a `PlayerLogic` sample holds and
 /// no translated function reads, so they are not loaded: the projectile
-/// network id counter `$рМАcOp` (frame2.js:31575, 31583, read only by
-/// network messages), `hurt_nopain`'s switch `$oАlоO` (16275), its
-/// constants `$lТeо0H` and `$lAHНIH` (43805–43806) and its scratch
-/// midpoints (4852, 16489–16492), the badge tables of `inc_badge`
-/// (1257–1298), the debug switch `$p1TоА` (line 8), and `effect`'s slot
-/// limit `$MOcеМ` (4833) and kind table `$oepМ1` (6497) — `hurt_nopain`,
-/// `inc_badge` and `effect` are emitted as events — and the interpolation
-/// samples (25779), which only the redraw reads, to stamp the newest
-/// sample with the draw time and to set `xx` (frame2.js:8000–8003),
-/// neither of which `PlayerLogic`'s samples record.
+/// network id counter `projectile_sync_counter` (read only by network
+/// messages), `hurt_nopain`'s switch `limb_breaking_allowed`, its
+/// constants `legs_task` and `arms_task` and its scratch midpoints, the
+/// badge tables of `inc_badge`, the debug switch `debug_checks` (line 8),
+/// and `effect`'s slot limit `maxef` and kind table `character_text` —
+/// `hurt_nopain`, `inc_badge` and `effect` are emitted as events — and
+/// the interpolation samples, which only the redraw reads, to stamp the
+/// newest sample with the draw time and to set `xx`, neither of which
+/// `PlayerLogic`'s samples record.
 const WORLD_UNREAD: [&str; 15] = [
     "$рМАcOp",
     "$oАlоO",
@@ -3049,8 +3038,8 @@ fn load_global(
     Ok(true)
 }
 
-/// The property `$ОTАpА` of `pb2_bullet` (frame2.js:17960), which this
-/// crate keeps as [`pb2_game::bullet_logic::globals::BulletGlobals`]'s
+/// The property `hit_fraction` of `pb2_bullet`, which this crate keeps
+/// as [`pb2_game::bullet_logic::globals::BulletGlobals`]'s
 /// `hit_fraction`.
 const HIT_FRACTION: &str = "$ОTАpА";
 
@@ -3070,7 +3059,8 @@ fn pb2_bullet_properties(
     ]
 }
 
-/// Load `pb2_bullet`: `$ОTАpА` and the properties its sweep wrote.
+/// Load `pb2_bullet`: `hit_fraction` and the properties its sweep
+/// wrote.
 fn load_pb2_bullet(value: &Value, state: &mut State) -> ReplayResult<()> {
     state.bullet_logic.hit_fraction = number(field(value, HIT_FRACTION)?)?;
     for (name, target) in pb2_bullet_properties(&mut state.bullet_logic.pb2_bullet) {
@@ -3079,8 +3069,8 @@ fn load_pb2_bullet(value: &Value, state: &mut State) -> ReplayResult<()> {
     Ok(())
 }
 
-/// `pb2_bullet` after the call: the recorded object with `$ОTАpА` and
-/// the sweep's properties read back.
+/// `pb2_bullet` after the call: the recorded object with
+/// `hit_fraction` and the sweep's properties read back.
 fn pb2_bullet_json(before: &Value, state: &State) -> ReplayResult<Value> {
     let mut produced = with_number(before, HIT_FRACTION, state.bullet_logic.hit_fraction)?;
     let fields = produced.as_object_mut().ok_or("pb2_bullet")?;
@@ -3093,8 +3083,8 @@ fn pb2_bullet_json(before: &Value, state: &State) -> ReplayResult<Value> {
     Ok(produced)
 }
 
-/// The hit marker clip `$eMpсp`, whose `alpha` and `visible` this crate
-/// keeps as `whitness_alpha` and `whitness_visible`.
+/// The hit marker clip `hit_marker`, whose `alpha` and `visible` this
+/// crate keeps as `whitness_alpha` and `whitness_visible`.
 const HIT_MARKER: &str = "$eMpсp";
 
 /// The index of the grenade that made a shield, `parentish`.
@@ -3235,8 +3225,8 @@ fn load_player_logic_global(
 
 /// The slot in `mens` of the recorded `mc` before `PlayerLogic`: the
 /// element it equals, or `None` for another object (the game loop leaves
-/// a gun of its gun loop in `mc`, frame2.js:40750). `PlayerLogic` reads
-/// `mc` only after it assigns `mc=mens[i]` (33356) to a visible player.
+/// a gun of its gun loop in `mc`). `PlayerLogic` reads `mc` only after
+/// it assigns `mc=mens[i]` to a visible player.
 fn recorded_character_slot(recorded: &Value, mens: Option<&Value>) -> Option<usize> {
     mens.and_then(Value::as_array)
         .and_then(|mens| mens.iter().position(|other| other == recorded))
@@ -3270,9 +3260,8 @@ fn with_world_objects(input: &Value, objects: &Value) -> ReplayResult<Value> {
 }
 
 /// A character before `PlayerLogic` with its arm clips as after it: the
-/// redraw (frame2.js:7951–8007) and `changed_gun` (19723–19724) place,
-/// turn and scale them, and no simulation code reads them but the psi
-/// blade's `visible` (21845, 34276, 34286, 34871, 35738), which
+/// redraw and `changed_gun` place, turn and scale them, and no
+/// simulation code reads them but the psi blade's `visible`, which
 /// [`character_json`] still compares from [`Player`].
 fn with_arm_clips_after(before: &Value, after: &Value) -> ReplayResult<Value> {
     let mut shown = object(before)?.clone();
@@ -3342,9 +3331,9 @@ fn replay_world(line: u32, call: WorldCall) -> ReplayResult<BlockReplay> {
 }
 
 /// A frame-scope sample with each clip's `_visible`, the data field
-/// behind the `visible` getter (game/scripts/flash.js:622–625) that the
-/// frame scope records instead of the inherited getter, named `visible`
-/// as the player scope records it.
+/// behind the `visible` getter that the frame scope records instead of
+/// the inherited getter, named `visible` as the player scope records
+/// it.
 fn with_visible_named(value: &Value) -> Value {
     match value {
         Value::Object(fields) => Value::Object(
@@ -3372,17 +3361,16 @@ fn with_visible_named(value: &Value) -> Value {
 /// layer `graphics_3d`, whose children only the display counts.
 const BULLET_LOGIC_UNCHANGED: [&str; 3] = ["globalThis", "maximum_hit_delay_time", "graphics_3d"];
 
-/// `weapon_penetration_factor` (`$НАоoO`) as each level starts
-/// (game/scripts/frame18.js:49); only a trigger action changes it
-/// (actions.js:1982), and the authored maps have none. The wall-hit
-/// closure reads it, which the samples of `target/scenes-frame-bullet/*/fire`
-/// predate; later samples record it.
+/// `weapon_penetration_factor` as each level starts; only a trigger action
+/// changes it, and the authored maps have none. The wall-hit closure reads
+/// it, which the samples of `target/scenes-frame-bullet/*/fire` predate;
+/// later samples record it.
 const LEVEL_PENETRATION_FACTOR: f64 = 1.0;
 
 /// `maxef`, the number of effect slots, by its snapshot name.
 const EFFECT_SLOTS: &str = "$MOcеМ";
 
-/// The class of an effect clip by its kind (frame2.js:6146–6597).
+/// The class of an effect clip by its kind.
 fn effect_class(kind: f64) -> ReplayResult<pb2_game::effect::EffectClass> {
     let classes = [
         pb2_game::effect::EffectClass::Blood,
@@ -3548,8 +3536,8 @@ fn clip_json(expected: &Value, clip: Option<&pb2_game::effect::EffectClip>) -> R
 enum SampleOutcome {
     /// Replayed and compared.
     Replayed,
-    /// `PlayerLogic` would run the trigger runner `$pАTIТ`, which is not
-    /// translated.
+    /// `PlayerLogic` would run the trigger runner `exec_trigger`, which
+    /// is not translated.
     Trigger,
 }
 
@@ -4059,8 +4047,8 @@ fn replay_world_sample(
     Ok(SampleOutcome::Replayed)
 }
 
-/// The sound globals `play_sound` (frame2.js:3652–3722) writes: the
-/// channel `last_channel` and the stereo volumes `smod` and `smod2`.
+/// The sound globals `play_sound` writes: the channel `last_channel`
+/// and the stereo volumes `smod` and `smod2`.
 #[derive(Debug, Clone, Copy)]
 struct SoundGlobals {
     channel: f64,
@@ -4139,14 +4127,12 @@ fn sound_channels(before: &Value, expected: &Value, events: &Events) -> Value {
     before.clone()
 }
 
-/// Health bar frame while a damage over time effect runs
-/// (frame2.js:36930).
+/// Health bar frame while a damage over time effect runs.
 const DOT_FRAME: f64 = 2.0;
 
-/// The frame of the block's [`Event::GuiFrame`]: the local `target_frame`
-/// (`$сTс0eс`, frame2.js:36928), which is 2 exactly when the local
-/// `dot_effects` (`$lHIOНА`, 36903) holds. Both are read only by the
-/// lines that set the bar's frame.
+/// The frame of the block's [`Event::GuiFrame`]: the local
+/// `target_frame`, which is 2 exactly when the local `dot_effects` holds.
+/// Both are read only by the lines that set the bar's frame.
 fn gui_frame(events: &Events) -> Option<f64> {
     events.0.iter().rev().find_map(|event| match *event {
         Event::GuiFrame(_, frame) => Some(frame),

@@ -1,7 +1,7 @@
-//! Count the trigger action types maps use, as the map loader reads them
-//! (game/scripts/frame2.js:11283–11286): for each `trigger` element, the
-//! attributes `actions_<n>_type` for `n` from 1 to 100 that exist and are
-//! not the text `-1`, through `parseInt`.
+//! Count the trigger action types maps use, as the map loader reads them:
+//! for each `trigger` element, the attributes `actions_<n>_type` for `n`
+//! from 1 to 100 that exist and are not the text `-1`, through
+//! `parseInt`.
 //!
 //! `cargo run -p pb2_game --example campaign_actions` prints a Markdown
 //! table of the campaign levels `maps/campaign/c0a.map` to `c41a.map`, the
@@ -19,13 +19,13 @@ use pb2_game::script_text::parse_int;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-/// `$lcMА0Т`: the actions a trigger can hold (frame2.js:11281).
+/// `trigger_actions`: the actions a trigger can hold.
 const TRIGGER_ACTIONS: u32 = 100;
 
 /// Campaign levels `c0a` to `c41a`.
 const LEVELS: u32 = 42;
 
-/// The highest case label of the runner's `switch` (actions.js:6389).
+/// The highest case label of the runner's `switch`.
 const LAST_CASE: u32 = 559;
 
 /// The file extensions of a map: packed campaign text or map XML.

@@ -6,8 +6,6 @@ use crate::integration::Gun;
 use crate::map_load::gun::GunRecord;
 
 /// The `gun_vehgun` class: slot 5, projectile 7, firing sound `wea_rocket_launch`.
-///
-/// Original: `$ATрIeО` of `gun_vehgun`, game/scripts/guns.js:2410–2443
 pub(crate) fn onmade_gun_vehgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 5.0;
     gun.clip.zpos = 3.0;
@@ -35,8 +33,6 @@ pub(crate) fn onmade_gun_vehgun(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `gun_vehcannon` class: slot -2, projectile 9, firing sound `wea_vehcannon`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `gun_vehcannon`, game/scripts/guns.js:2319–2369
 pub(crate) fn onmade_gun_vehcannon(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = -2.0;
     gun.clip.zpos = 3.0;
@@ -76,8 +72,6 @@ pub(crate) fn onmade_gun_vehcannon(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `gun_vehminigl` class: slot -2, projectile 8, firing sound `wea_gl`.
-///
-/// Original: `$ATрIeО` of `gun_vehminigl`, game/scripts/guns.js:2467–2499
 pub(crate) fn onmade_gun_vehminigl(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = -2.0;
     gun.clip.zpos = 3.0;
@@ -105,8 +99,6 @@ pub(crate) fn onmade_gun_vehminigl(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `gun_vehminigun` class: slot -2, projectile 1, firing sound `wea_vehminigun`.
-///
-/// Original: `$ATрIeО` of `gun_vehminigun`, game/scripts/guns.js:2506–2538
 pub(crate) fn onmade_gun_vehminigun(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = -2.0;
     gun.clip.zpos = 3.0;
@@ -136,9 +128,7 @@ pub(crate) fn onmade_gun_vehminigun(gun: &mut Gun, record: &mut GunRecord) {
 /// The `gun_fttp_vehgun` class: slot -2, projectile 1, firing sound `wea_vehminigun`.
 ///
 /// The class is declared twice with the same script; the later
-/// declaration, cited here, replaces the one at guns.js:339–371.
-///
-/// Original: `$ATрIeО` of `gun_fttp_vehgun`, game/scripts/guns.js:4635–4668
+/// declaration, cited here, replaces the one.
 pub(crate) fn onmade_gun_fttp_vehgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = -2.0;
     gun.clip.zpos = 3.0;
@@ -166,8 +156,6 @@ pub(crate) fn onmade_gun_fttp_vehgun(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `item_grenade` class: slot -2, projectile 3, no firing sound.
-///
-/// Original: `$ATрIeО` of `item_grenade`, game/scripts/guns.js:2669–2708
 pub(crate) fn onmade_item_grenade(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = -2.0;
     gun.clip.zpos = 7.0;
@@ -196,8 +184,6 @@ pub(crate) fn onmade_item_grenade(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `item_grenade_port` class: slot -2, projectile 3, no firing sound.
-///
-/// Original: `$ATрIeО` of `item_grenade_port`, game/scripts/guns.js:2715–2753
 pub(crate) fn onmade_item_grenade_port(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = -2.0;
     gun.clip.zpos = 7.0;
@@ -226,8 +212,6 @@ pub(crate) fn onmade_item_grenade_port(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `item_grenade_shield` class: slot -2, projectile 3, no firing sound.
-///
-/// Original: `$ATрIeО` of `item_grenade_shield`, game/scripts/guns.js:2760–2798
 pub(crate) fn onmade_item_grenade_shield(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = -2.0;
     gun.clip.zpos = 7.0;

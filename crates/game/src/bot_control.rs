@@ -1,7 +1,7 @@
 //! The bot and half-bot control of `PlayerLogic`: the `else` of the local
-//! player's controls (frame2.js:33948–34992). It revives teammates,
-//! chooses guns, aims at and chases the hunted enemy, shares the hunt,
-//! wanders, spots enemies, dodges projectiles and keeps its footing.
+//! player's controls. It revives teammates, chooses guns, aims at and
+//! chases the hunted enemy, shares the hunt, wanders, spots enemies,
+//! dodges projectiles and keeps its footing.
 //!
 //! Each private function is one contiguous block of the original, called
 //! in source order. `index` is the player index, the original's `i`, and
@@ -34,45 +34,35 @@ use pb2_js_number::{js_cos, js_pow, js_sin};
 
 /// Match state in which bots stand still and the half-bot's keys are
 /// ignored.
-///
-/// Original: `$ММ.$ОоcОMH`, game/scripts/libs/flash.js:43–43
 const MATCH_STATE_TWO: f64 = 2.0;
 
 /// Display frame of a bug swarm projectile.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:33974–33974
 const BUG_FRAME: f64 = 14.0;
 
 /// Weapon class of the defibrillator.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:33995–33995
 const DEFIBRILLATOR_CLASS: f64 = 7.0;
 
-/// The `cclass` values bots dodge by their path: the globals `$0НА0o`,
-/// `$МA1ре` and `$OeесA`.
-///
-/// Original: game/scripts/frame2.js:4779–4781
+/// The `cclass` values bots dodge by their path: the globals `bullet`,
+/// `rocket` and `rail`.
 const CROSSING_KINDS: [f64; 3] = [0.0, 1.0, 2.0];
 
 /// The `cclass` values bots flee from within 150 units: the globals
-/// `$АМeеM` and `$НТIТo`.
-///
-/// Original: game/scripts/frame2.js:4783 and 4785
+/// `launched_grenade` and `hand_grenade`.
 const AREA_KINDS: [f64; 2] = [4.0, 6.0];
 
-/// Debug texts of the bot logic, `game/_strings.js`.
+/// Debug texts of the bot logic.
 const TRACE_START: &str = ":: 1 h";
-/// Original: `$pOAMТ`, game/_strings.js.
+/// The trace line of a bot that aims at its own team.
 const TRACE_SAME_TEAM: &str = "Attacking same team!";
-/// Original: `$cНoрl`, game/_strings.js.
+/// The trace line of a bot whose target is dead.
 const TRACE_TARGET_DEAD: &str = "Cant is_firing - he is dead!";
-/// Original: `$МА0HА`, game/_strings.js.
+/// The trace line of a bot that aims at itself.
 const TRACE_SELF: &str = "Cant is_firing myself!";
-/// Original: `$eМpeA`, game/_strings.js.
+/// The end of a bot's trace line.
 const TRACE_END: &str = ":: 1 c";
 
 /// The body atoms a bot looks for, the property names in the global
-/// `$HeMpс` (frame2.js:7274–7281): every atom but the arms.
+/// `sight_atoms`: every atom but the arms.
 #[derive(Debug, Clone, Copy)]
 enum BodyAtom {
     Toe,
@@ -96,7 +86,7 @@ impl BodyAtom {
     }
 }
 
-/// Original: `$HeMpс`, game/scripts/frame2.js:7274–7281
+/// The body atoms a bot picks one of at random to look at.
 const SIGHT_ATOMS: [BodyAtom; 6] = [
     BodyAtom::Toe,
     BodyAtom::FirstLeg,
@@ -134,9 +124,7 @@ fn atom_vertical(world: &World, atom: impl ElementKey) -> Option<f64> {
 /// The bot and half-bot control: a character that is not a turret
 /// (`botaction` 4), outside the frozen match state, that is a bot or the
 /// local player driven as a half-bot. `was_firing` is the function's
-/// local `$АеpOМТ`.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33948–34992
+/// local `was_firing`.
 pub fn control_bot(
     state: &mut State,
     world: &mut World,
@@ -185,8 +173,6 @@ pub fn control_bot(
 }
 
 /// Remember the fire button and clear the controls and the tick's flags.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33958–33964
 fn reset_controls(
     state: &mut State,
     world: &mut World,
@@ -206,8 +192,6 @@ fn reset_controls(
 /// Turn the aim halfway toward each enemy bug swarm within 100 units, for
 /// a teammate of the local player or outside easy mode. The global `i2`
 /// is the loop variable.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33967–33981
 fn follow_bugs(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     let team = character(world, index)?.team;
     if team == character(world, state.mp_myid)?.team || !state.easy_mode {
@@ -244,8 +228,6 @@ fn follow_bugs(state: &mut State, world: &mut World, index: f64) -> Option<()> {
 /// fallen, whole teammate within 400 units, or for itself when badly hurt,
 /// and revive it with a defibrillator. The global `i2` is the loop
 /// variable; a revival sets `injured`, which ends the loop.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33983–34048
 fn revive_teammates(
     state: &mut State,
     world: &mut World,
@@ -277,8 +259,6 @@ fn revive_teammates(
 }
 
 /// One candidate `i2` of [`revive_teammates`].
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33987–34047
 fn revive_teammate(
     state: &mut State,
     world: &mut World,
@@ -318,8 +298,6 @@ fn revive_teammate(
 /// Take a held defibrillator into the hands unless one is there already;
 /// the local player in multiplayer only with a one in five draw. The
 /// global `i3` is the loop variable and `ok` ends it.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:33994–34011
 fn take_defibrillator(
     state: &mut State,
     world: &mut World,
@@ -354,8 +332,6 @@ fn take_defibrillator(
 /// With a defibrillator in hand, walk to the fallen teammate `i2`, aim at
 /// it (at its leg for itself) and fire when within 100 units; mark it
 /// revived and set `injured`.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34013–34046
 fn use_defibrillator(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     let held = character(world, index)?.curwea;
     if held != -1.0 {
@@ -401,8 +377,6 @@ fn use_defibrillator(state: &mut State, world: &mut World, index: f64) -> Option
 /// In bugs, drop the gun, or fight them with the psi blade: an enemy of
 /// the local player, a one in twenty draw or `pro_bots` swings, or steps
 /// back while reviving. Then clear `ok`.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34050–34071
 fn react_to_bugs(
     state: &mut State,
     world: &mut World,
@@ -432,8 +406,6 @@ fn react_to_bugs(
 /// Now and then draw new aim offsets and reconsider the gun: drop it near
 /// the aim point while hunting, or take the held gun of highest
 /// [`calc_wep_priority`].
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34075–34113
 fn change_weapon(
     state: &mut State,
     world: &mut World,
@@ -481,8 +453,6 @@ fn change_weapon(
 /// Take gun `i2` when it is held by this character, not a vehicle gun,
 /// not in hand, has a slot and ranks above the gun in hand; a change
 /// ends the loop by setting `i2` to `gunstotal`.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34096–34109
 fn consider_gun(
     state: &mut State,
     world: &mut World,
@@ -513,8 +483,6 @@ fn consider_gun(
 }
 
 /// Chase the hunted enemy while it is in use.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34120–34617
 fn chase_hunted(
     state: &mut State,
     world: &mut World,
@@ -542,8 +510,6 @@ fn chase_hunted(
 /// Aim at the hunted enemy `mc2`: its distance from the arm in `xx`, the
 /// gun class in `i3`, the aim point in `rx` and `ry` with the bot's
 /// random offsets and the lead of its speed, then move the aim there.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34123–34271
 fn aim_at_hunted(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     let hunt = character(world, index)?.hunt;
     state.mc2 = Some(Subject::Character(slot(hunt)?));
@@ -592,8 +558,6 @@ fn aim_at_hunted(state: &mut State, world: &mut World, index: f64) -> Option<()>
 
 /// Lead the aim by the hunted enemy's speed over the bullet travel for
 /// gun classes 0, 1, 4 and 6, and for class 0 aim past cover.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34170–34203
 fn lead_aim(state: &mut State, world: &World, index: f64) -> Option<()> {
     let mover = character(world, index)?;
     let hunted = character(world, mover.hunt)?;
@@ -635,8 +599,6 @@ fn lead_aim(state: &mut State, world: &World, index: f64) -> Option<()> {
 /// reduced health setting in a single player campaign map; otherwise
 /// when facing it, it is visible or driving, and the line is clear, or it
 /// is within 100 units, or this is the local player.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34210–34213
 fn see_hunted(state: &mut State, world: &World, index: f64) -> Option<()> {
     if state.pro_bots && (!state.low_hps || state.force_custom_map || state.mp_mode) {
         state.ok2 = true;
@@ -662,8 +624,6 @@ fn see_hunted(state: &mut State, world: &World, index: f64) -> Option<()> {
 
 /// Share of the aim kept per tick while the enemy is in sight: slow for
 /// the local player in multiplayer and for bots in easy mode.
-///
-/// Original: arguments in `$0Мpеol`, game/scripts/frame2.js:34223–34246
 fn sighted_aim_keep(state: &State, index: f64) -> f64 {
     if index == state.mp_myid && state.mp_mode {
         return 13.0 / 14.0;
@@ -678,8 +638,6 @@ fn sighted_aim_keep(state: &State, index: f64) -> f64 {
 /// on sight, move the aim to `rx`, `ry` and clear `ok`. Out of sight:
 /// move the aim slowly where the line is clear or the aim is far off, and
 /// crouch.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34215–34271
 fn track_hunted(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     let ok2 = state.ok2;
     let speed = state.thispulspeed;
@@ -724,8 +682,6 @@ fn track_hunted(state: &mut State, world: &mut World, index: f64) -> Option<()> 
 /// A ready gun or the psi blade in hand, not dying (outside easy mode a
 /// dying bot sometimes fights) or in a vehicle, and standing or outside
 /// easy mode. Short-circuits as the original does.
-///
-/// Original: condition in `$0Мpеol`, game/scripts/frame2.js:34276–34276
 fn may_attack(state: &mut State, world: &World, index: f64) -> Option<bool> {
     let mover = character(world, index)?;
     let is_armed =
@@ -741,8 +697,6 @@ fn may_attack(state: &mut State, world: &World, index: f64) -> Option<bool> {
 /// Attack: with the enemy in the clear line of fire and no ally in the
 /// way, shoot or swing; otherwise, when healthy enough, look for a spot
 /// with a clear line. `cx` holds the bot's range offset.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34277–34418
 fn attack_hunted(
     state: &mut State,
     world: &mut World,
@@ -783,8 +737,6 @@ fn attack_hunted(
 /// Shoot: with the psi blade, close in and swing when near; with a gun,
 /// hold fire beyond its range, fire when the aim is on `rx`, `ry`, and
 /// keep a distance by health.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34284–34360
 fn fire_at_hunted(
     state: &mut State,
     world: &mut World,
@@ -847,8 +799,6 @@ fn fire_at_hunted(
 /// The gun part of [`fire_at_hunted`]: hold fire beyond range, otherwise
 /// fire when the aim is close to `rx`, `ry`, the enemy is far and the
 /// aim near enough, or the enemy is invisible.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34306–34335
 fn shoot_gun(state: &mut State, world: &mut World, index: f64, center: &mut Center) -> Option<()> {
     let (rx, ry, cx, xx) = (state.rx, state.ry, center.horizontal.to_number(), state.xx);
     let scale = state.game_scale;
@@ -886,8 +836,6 @@ fn shoot_gun(state: &mut State, world: &mut World, index: f64, center: &mut Cent
 /// Try spots around the arm, in the original order, for a clear line to
 /// the aim point with no ally in the way, and move toward the first;
 /// otherwise a random spot; otherwise toward the aim when `cx` is large.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34365–34416
 fn find_line_of_fire(
     state: &mut State,
     world: &mut World,
@@ -1021,8 +969,6 @@ fn choose_line_of_fire(
 
 /// The random spot of [`find_line_of_fire`]: right or left by `rand`, up
 /// when `rand2` is above one half.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34401–34407
 fn random_spot(rand: f64, rand2: f64) -> (Option<f64>, Option<f64>) {
     let movex = if rand > 0.5 {
         1.0
@@ -1039,8 +985,6 @@ fn random_spot(rand: f64, rand2: f64) -> (Option<f64>, Option<f64>) {
 
 /// The last resort of [`find_line_of_fire`]: walk toward the aim when
 /// `cx` is above 80.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34411–34415
 fn toward_aim(cx: f64, tarx: f64, position_horizontal: f64) -> (Option<f64>, Option<f64>) {
     if cx > 80.0 {
         let movex = if tarx > position_horizontal {
@@ -1057,8 +1001,6 @@ fn toward_aim(cx: f64, tarx: f64, position_horizontal: f64) -> (Option<f64>, Opt
 /// arm; unarmed, walk to the nearest free gun within 800 units its team
 /// rule allows. The loop stores each gun in `mc2`, the nearest distance
 /// in `xx` and its index in `i3`.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34420–34484
 fn seek_line_or_gun(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     let mover = character(world, index)?;
     if mover.curwea != -1.0 {
@@ -1081,8 +1023,6 @@ fn seek_line_or_gun(state: &mut State, world: &mut World, index: f64) -> Option<
 
 /// With the line from the body to the enemy's arm clear, try spots that
 /// block it, in the original order.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34424–34453
 fn step_out_of_cover(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     let mover = character(world, index)?;
     let hunted = character(world, mover.hunt)?;
@@ -1154,8 +1094,6 @@ fn step_out_of_cover(state: &mut State, world: &mut World, index: f64) -> Option
 /// Gun `i2`, stored in `mc2`: walk toward it when it is within 800 units,
 /// no vehicle gun, free or held by a weak character, nearer than the best
 /// so far, and its team rule allows it.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34461–34482
 fn walk_to_gun(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     state.mc2 = Some(Subject::Gun(slot(state.i2)?));
     let candidate = gun(world, state.i2)?;
@@ -1201,8 +1139,6 @@ fn walk_to_gun(state: &mut State, world: &mut World, index: f64) -> Option<()> {
 /// idle long, and when its contact is older than this bot's, give it the
 /// hunt, a nearby aim and the shorter sight timer. `i2` is the loop
 /// variable.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34518–34559
 fn share_hunt(
     state: &mut State,
     world: &mut World,
@@ -1223,8 +1159,6 @@ fn share_hunt(
 }
 
 /// One teammate `i2` of [`share_hunt`].
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34523–34557
 fn share_hunt_with(
     state: &mut State,
     world: &mut World,
@@ -1281,9 +1215,9 @@ fn share_hunt_with(
     Some(())
 }
 
-/// What `mc2` reads as at frame2.js:34579: a gun has no `dying`, `hea`,
-/// `incar` or `dead`, and a barrel no `dying`, `io`, `incar` or `dead`,
-/// which read `undefined` (NaN in comparisons).
+/// What `mc2` reads as: a gun has no `dying`, `hea`, `incar` or `dead`,
+/// and a barrel no `dying`, `io`, `incar` or `dead`, which read
+/// `undefined` (NaN in comparisons).
 #[derive(Debug, Clone, Copy)]
 struct HuntedView {
     is_dying: bool,
@@ -1342,8 +1276,6 @@ fn hunted_view(state: &State, world: &World) -> Option<HuntedView> {
 /// Drive toward the hunted enemy in a vehicle; drop a teammate; drop a
 /// dead or gone `mc2` with a cheer; drop itself; drop a hunt without
 /// contact for `hunt_lost` ticks.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34561–34616
 fn drop_hunt(
     state: &mut State,
     world: &mut World,
@@ -1414,8 +1346,6 @@ fn drop_hunt(
 
 /// With `ok` still set: follow the local player as its escort, or look
 /// around while idle and, as a patroller, turn at ledges.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34623–34708
 fn wander(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     let me = character(world, state.mp_myid)?;
     let mover = character(world, index)?;
@@ -1461,8 +1391,6 @@ impl Leader {
 /// Keep beside the local player, ahead of it unless it crouches facing
 /// the same way, swim to its height, crouch with it; aim with it when it
 /// fights, otherwise look around.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34627–34672
 fn follow_leader(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     let me = Leader::of(character(world, state.mp_myid)?);
     let side = character(world, index)?.side;
@@ -1522,8 +1450,6 @@ fn follow_leader(state: &mut State, world: &mut World, index: f64) -> Option<()>
 
 /// Idle: a looking or patrolling bot sweeps its aim and a patroller walks
 /// on where the floor ahead ends below a free wall; others look ahead.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34678–34705
 fn look_around(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     let mover = character_mut(world, index)?;
     if mover.botaction == 2.0 || mover.botaction == 3.0 {
@@ -1564,8 +1490,6 @@ fn look_around(state: &mut State, world: &mut World, index: f64) -> Option<()> {
 /// Without a hunt, or standing idle, look for an enemy on screen in front
 /// (anywhere with `pro_bots`) at a random body atom and hunt it when in
 /// sight, alerting on a new hunt. `mc2` holds each candidate.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34710–34754
 fn spot_enemies(
     state: &mut State,
     world: &mut World,
@@ -1603,8 +1527,6 @@ fn spot_enemies(
 
 /// One candidate `i2` of [`spot_enemies`]; `offset` is the local
 /// `xx`, `yy` pair that moves the looked-at point within the atom.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34720–34753
 fn spot_enemy(
     state: &mut State,
     world: &mut World,
@@ -1664,8 +1586,6 @@ fn spot_enemy(
 /// Unless reviving, count teammates (up) and enemies in sight (down) on
 /// screen in the globals `i4` and `i3`, the last enemy not hunted; when
 /// outnumbered by two, back away from that enemy and stand up.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34756–34793
 fn avoid_crowd(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     if state.injured {
         return Some(());
@@ -1698,8 +1618,6 @@ fn avoid_crowd(state: &mut State, world: &mut World, index: f64) -> Option<()> {
 }
 
 /// One character `i2` of [`avoid_crowd`].
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34764–34781
 fn count_crowd(state: &mut State, world: &World, index: f64) -> Option<()> {
     let other = character(world, state.i2)?;
     let mover = character(world, index)?;
@@ -1740,8 +1658,6 @@ fn count_crowd(state: &mut State, world: &World, index: f64) -> Option<()> {
 /// and hunt their shooters, swing the psi blade at a near projectile,
 /// then keep footing out of water. `ok` turns false and `i4` holds the
 /// projectile when one is dodged.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34796–34925
 fn dodge_projectiles(
     state: &mut State,
     world: &mut World,
@@ -1809,8 +1725,6 @@ fn hunt_shooter(
 }
 
 /// One enemy projectile `i2` of [`dodge_projectiles`].
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34804–34866
 fn react_to_projectile(
     state: &mut State,
     world: &mut World,
@@ -1917,8 +1831,6 @@ fn react_to_projectile(
 
 /// Run from a grenade or mine within 150 units in sight, jump now and
 /// then, and hunt its shooter.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34836–34857
 fn flee_area(
     state: &mut State,
     world: &mut World,
@@ -1961,8 +1873,6 @@ fn flee_area(
 
 /// Jump a gap ahead or turn back from it, step toward the side with
 /// ground when falling, and jump or stop at a wall or when stuck.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34881–34925
 fn keep_footing(state: &mut State, world: &mut World, index: f64) -> Option<()> {
     let mover = character(world, index)?;
     let toe_horizontal = atom_horizontal(world, mover.b_toe)?;
@@ -2054,8 +1964,6 @@ fn keep_footing(state: &mut State, world: &mut World, index: f64) -> Option<()> 
 
 /// An escort walking on dry land that has not moved for more than 5
 /// ticks of time jumps; `walk_x` and `walk_bug` remember the place.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34927–34948
 fn unstick_walk(state: &State, world: &mut World, index: f64) -> Option<()> {
     let mover = character_mut(world, index)?;
     if mover.botaction == 1.0 {
@@ -2084,8 +1992,6 @@ fn unstick_walk(state: &State, world: &mut World, index: f64) -> Option<()> {
 /// held, the keys override the bot's movement, the frozen state stops
 /// it, and in multiplayer the aim is clamped to 800 by 400 units and a
 /// new shot is announced.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:34950–34990
 fn steer_half_bot(
     state: &State,
     world: &mut World,

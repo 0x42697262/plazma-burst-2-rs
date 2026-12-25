@@ -1,8 +1,7 @@
-//! `$MрМсН0` (frame2.js:14886–15016): the guns of the map setting
-//! `dm_slots_on_spawn`. For each slot the player does not hold yet, up to
-//! `dm_max_guns_on_spawn`, a lying gun of that weapon is brought to the
-//! point, preferably one no living player stands near, and the player
-//! picks it up.
+//! `spawn_guns`: the guns of the map setting `dm_slots_on_spawn`. For
+//! each slot the player does not hold yet, up to `dm_max_guns_on_spawn`,
+//! a lying gun of that weapon is brought to the point, preferably one no
+//! living player stands near, and the player picks it up.
 use crate::atom::{ElementKey, World, index_value, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::contact::{Events, State};
@@ -11,32 +10,22 @@ use alloc::vec::Vec;
 use pb2_js_number::js_floor;
 
 /// `picken_by` of a gun no one holds.
-///
-/// Original: literal in `$MрМсН0`, game/scripts/frame2.js:14898–14898
 const NOT_HELD: f64 = -1.0;
 
 /// Milliseconds a dropped gun of the slot keeps the slot taken.
-///
-/// Original: literal in `$MрМсН0`, game/scripts/frame2.js:14923–14923
 const DROP_WAIT: f64 = 1000.0;
 
 /// Distance along each axis within which a living player makes a gun
 /// a worse choice.
-///
-/// Original: literals in `$MрМсН0`, game/scripts/frame2.js:14948–14949
 const NEAR_PLAYER: f64 = 200.0;
 
 /// Height above the point at which the gun is placed, and the offsets of
 /// its front and rear atoms.
-///
-/// Original: literals in `$MрМсН0`, game/scripts/frame2.js:14982–14993
 const GUN_PLACE: (f64, f64) = (50.0, 10.0);
 
 /// Bring guns of the slots of `dm_slots_on_spawn` to `point`, and give
 /// them to character `holder` when there is one. `clock` is
 /// `getTimer()`.
-///
-/// Original: `$MрМсН0`, game/scripts/frame2.js:14886–15016
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub fn spawn_guns(
     state: &mut State,
@@ -99,8 +88,6 @@ pub fn spawn_guns(
 
 /// Whether the holder holds a gun of `weapon` already, or dropped one a
 /// second ago.
-///
-/// Original: block in `$MрМсН0`, game/scripts/frame2.js:14906–14933
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -142,8 +129,6 @@ fn is_slot_taken(
 /// The lying guns of `weapon` no living player stands near, or every
 /// lying gun of `weapon` when there is none. The test uses the global
 /// `ok`.
-///
-/// Original: block in `$MрМсН0`, game/scripts/frame2.js:14935–14967
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -202,8 +187,6 @@ fn candidates(state: &mut State, world: &World, weapon: f64) -> Option<Vec<f64>>
 
 /// Gun `index` is placed above the point with its two atoms at rest and
 /// awake on either side of it.
-///
-/// Original: block in `$MрМсН0`, game/scripts/frame2.js:14971–14996
 fn place_gun(world: &mut World, index: f64, (horizontal, vertical): (f64, f64)) -> Option<()> {
     let (height, offset) = GUN_PLACE;
     let gun = world.guns.get_mut(slot(index)?)?;
@@ -217,8 +200,6 @@ fn place_gun(world: &mut World, index: f64, (horizontal, vertical): (f64, f64)) 
 
 /// `atox[atom]=0; atoy[atom]=0; WakeUpAtom(atom);` and the atom with its
 /// last position at `position`.
-///
-/// Original: block in `$MрМсН0`, game/scripts/frame2.js:14985–14991
 fn rest_atom(
     world: &mut World,
     atom: impl ElementKey,

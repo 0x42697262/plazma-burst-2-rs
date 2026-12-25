@@ -1,5 +1,5 @@
-//! The local player's controls in `player_logic` (frame2.js:33845–33947)
-//! and their callees `alerted` and `make_happy`, on worlds built by hand.
+//! The local player's controls in `player_logic` and their callees
+//! `alerted` and `make_happy`, on worlds built by hand.
 #![cfg(feature = "physics")]
 
 use pb2_game::atom::{Atoms, World};
@@ -81,8 +81,8 @@ fn state(players: f64) -> State {
     }
 }
 
-/// The events of the blocks before the appearance (frame2.js:37485–37835),
-/// whose redraw, health bar and skin events `player_appearance.rs` pins.
+/// The events of the blocks before the appearance, whose redraw, health
+/// bar and skin events `player_appearance.rs` pins.
 fn without_appearance(events: Vec<Event>) -> Vec<Event> {
     events
         .into_iter()
@@ -201,7 +201,7 @@ fn a_new_shot_is_announced_and_skips_the_draw() {
 }
 
 /// A clock past the 500 ms within which `say` keeps a character quiet
-/// after its last line, `undefined` counting as 0 (frame2.js:6815).
+/// after its last line, `undefined` counting as 0.
 const SAID_AT: f64 = 1000.0;
 
 #[test]

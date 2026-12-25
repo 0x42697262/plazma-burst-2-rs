@@ -7,15 +7,15 @@ use alloc::string::String;
 /// The `use_target` property of a region: a trigger or timer index.
 ///
 /// The map loader stores the text of the map when it starts with `#`, and
-/// otherwise `parseInt` of it (frame2.js:11201–11204); after loading,
-/// `$cIсA1` (frame2.js:12715) replaces a known `#` name with its index and
-/// an integer text with the integer, and leaves any other text a string.
+/// otherwise `parseInt` of it; after loading, `decode_uid` replaces a
+/// known `#` name with its index and an integer text with the integer, and
+/// leaves any other text a string.
 #[derive(Debug, Clone, PartialEq)]
 pub enum UseTarget {
     /// A number: an index, `-1` for none, or NaN.
     Index(f64),
     /// Text left unresolved. Such text is never the canonical text of an
-    /// array index, because `$cIсA1` converts those, so it names no
+    /// array index, because `decode_uid` converts those, so it names no
     /// element of `triggers` or `timers`.
     Name(String),
 }
@@ -69,35 +69,32 @@ pub struct Region {
     pub width: f64,
     /// Height, the property `h`.
     pub height: f64,
-    /// Activation rule, `parseInt` of the map value (frame2.js:11206),
-    /// remapped at 11232–11246.
+    /// Activation rule, `parseInt` of the map value, remapped at
+    /// 11232–11246.
     pub use_on: f64,
     /// Trigger or timer the region starts.
     pub use_target: UseTarget,
-    /// Play the switch sound when used; `true` or `false` (frame2.js:11208,
-    /// 11247).
+    /// Play the switch sound when used; `true` or `false`.
     pub play_sound: bool,
     /// Start a timer instead of a trigger; the boolean
-    /// `b["#uses_timer"]==="true"||==="1"` (frame2.js:11193), Flash
-    /// `uses_timer` (MainTimeline.as:12757).
+    /// `b["#uses_timer"]==="true"||==="1"`, Flash `uses_timer`.
     pub uses_timer: bool,
     /// `mc !== undefined`: the region has a button clip, set for the use
-    /// rules 1, 9 and 10 (frame2.js:11210–11228).
+    /// rules 1, 9 and 10.
     pub has_button: bool,
 }
 
 /// Fields of an element of `triggers` that regions read.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Trigger {
-    /// Enabled; a boolean (frame2.js:11268, 11272).
+    /// Enabled; a boolean.
     pub enabledd: bool,
     /// Calls left, `-1` for no limit.
     pub maxcalls: f64,
 }
 
 impl Trigger {
-    /// `enabledd&&(maxcalls>0||maxcalls==-1)`, as frame2.js:33776, 33787
-    /// and 33825 test it.
+    /// `enabledd&&(maxcalls>0||maxcalls==-1)`, as `use_region` test it.
     #[must_use]
     #[expect(clippy::float_cmp, reason = "The original compares exactly")]
     pub fn is_callable(&self) -> bool {
@@ -106,10 +103,10 @@ impl Trigger {
 }
 
 /// Fields of an element of `timers` that regions and the timer loop of
-/// the game loop (frame2.js:41075–41108) read and write.
+/// the game loop read and write.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Timer {
-    /// Running; a boolean (frame2.js:11299–11303).
+    /// Running; a boolean.
     pub enabledd: bool,
     /// Calls left, `maxcalls`; `-1` for no limit.
     pub maxcalls: f64,

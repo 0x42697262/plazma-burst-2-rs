@@ -23,7 +23,7 @@ use alloc::vec::Vec;
 use pb2_js_number::{js_pow, parse_int_of_number};
 
 /// An item of a hero's inventory, `inventoryA[i]` or `inventoryB[i]`
-/// (frame2.js:2494–2495, loaded from the save).
+/// (loaded from the save).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct InventoryItem {
     /// `mdl`: the gun's model.
@@ -32,65 +32,49 @@ pub struct InventoryItem {
     pub upg: ScriptValue,
 }
 
-/// The loader's locals `$eMс1TТ` and `$НМееec` (11661–11662): the color
-/// texts of water and acid a `watercolor` or `acidcolor` setting gives,
-/// read when the water is drawn (13025–13048).
+/// The loader's locals `water` and `acid_color`: the color texts of
+/// water and acid a `watercolor` or `acidcolor` setting gives, read
+/// when the water is drawn.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct MapColors {
-    /// `$eMс1TТ`: the water's color.
+    /// `water`: the water's color.
     pub water: String,
-    /// `$НМееec`: the acid's color.
+    /// `acid_color`: the acid's color.
     pub acid: String,
 }
 
-/// `$p1ceМ`: the model `-1`, which `hero2_guns_nonades` leaves out and
+/// `no_model`: the model `-1`, which `hero2_guns_nonades` leaves out and
 /// `hero2_guns_nades` keeps; it is compared loosely with the model text.
-///
-/// Original: `$p1ceМ`, game/scripts/frame2.js:4795–4795
 const NO_MODEL: f64 = -1.0;
 
 /// The largest value `number_limited` returns.
-///
-/// Original: literal in `$Мс01HН`, game/scripts/frame2.js:10462–10463
 const LIMIT: f64 = 1_000_000_000.0;
 
 /// The base of the power `number_limited` returns for a text that is
 /// not a number's own text.
-///
-/// Original: literal in `$Мс01HН`, game/scripts/frame2.js:10469–10469
 const DECIMAL_BASE: f64 = 10.0;
 
 /// The divisor of `gamescale`, a percentage.
-///
-/// Original: literal in `$ееААT`, game/scripts/frame2.js:12026–12026
 const PERCENT: f64 = 100.0;
 
 /// The bounds of `game_scale`.
-///
-/// Original: literals in `$ееААT`, game/scripts/frame2.js:12029–12032
 const GAME_SCALE_BOUNDS: (f64, f64) = (0.01, 15.0);
 
-/// `$ММ.$рocoТ`, the game mode in which a hero's gun keeps its team in
-/// multiplayer.
-///
-/// Original: `$ММ`, game/scripts/libs/flash.js:38–38
+/// `multiplayer.team_mode`, the game mode in which a hero's gun keeps
+/// its team in multiplayer.
 const GAME_MODE_TWO: f64 = 2.0;
 
 /// The separators of `dm_slots_on_spawn`: spaces are removed, commas
 /// split.
-///
-/// Original: literals in `$cTр0` and `$eерН`, game/scripts/frame2.js:12188–12188
 const SLOT_SEPARATORS: (&str, &str) = (" ", ",");
 
-/// An `inf` element, after the stop address 4003 and its `mark`
-/// (11951–11952).
+/// An `inf` element, after the stop address 4003 and its
+/// `mark`.
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the original throws: a `mark` whose
 /// setting reads a method of an `undefined` value, or a character that
 /// does not exist; as [`make_gun_by_class`] for a hero's gun.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11949–12199
 pub(crate) fn add_info(
     state: &mut State,
     world: &mut World,
@@ -144,26 +128,20 @@ pub(crate) fn add_info(
 
 /// The frame `sky.gotoAndStop(frame)` leaves the sky at: the frame
 /// within 1 and the sky's frame count (`MovieClip.gotoAndStop` with a
-/// number, game/scripts/flash.js:1011).
-///
-/// Original: `gotoAndStop`, game/scripts/flash.js:993–1017
+/// number).
 pub(crate) fn sky_frame(frame: f64) -> f64 {
     js_max(1.0, js_min(sky_frames(), frame))
 }
 
 /// The sky clip's frame count: `AssembleFrameBasedMovieClip(sky,"sky")`
-/// (game/scripts/ui.js:405) installs the frame logic of the part `sky`
-/// when it is loaded with frames, which sets `totalFrames` to its frame
-/// count; otherwise the clip keeps a new clip's 30.
-///
-/// Original: block in `AssembleFrameBasedMovieClip`, game/scripts/spritesheets.js:1618–1624
+/// installs the frame logic of the part `sky` when it is loaded with
+/// frames, which sets `totalFrames` to its frame count; otherwise the
+/// clip keeps a new clip's 30.
 fn sky_frames() -> f64 {
     crate::sprite_sheet::part_frames(SKY_PART).unwrap_or(crate::sprite_sheet::DEFAULT_TOTAL_FRAMES)
 }
 
-/// The sky's resource and part (`$lcAoр`).
-///
-/// Original: literal in `$TМНAoО`, game/scripts/ui.js:405–405
+/// The sky's resource and part.
 const SKY_PART: &str = "sky";
 
 /// `"" + value`: the text, `"undefined"`, or a method's source, which
@@ -177,8 +155,6 @@ fn concatenated(value: &MapText, line: u32) -> Result<String, LoadError> {
 }
 
 /// The settings `casual` to `gamescale`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:11984–12033
 fn apply_modes(
     state: &mut State,
     world: &mut World,
@@ -232,8 +208,6 @@ fn apply_modes(
 
 /// `game_scale` of a `gamescale` setting, a percentage: 1 for a value
 /// that is not a number, otherwise within [`GAME_SCALE_BOUNDS`].
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12026–12032
 fn game_scale(value: &MapText) -> f64 {
     let (lowest, highest) = GAME_SCALE_BOUNDS;
     let mut scale = value.parse_float() / PERCENT;
@@ -254,8 +228,6 @@ fn game_scale(value: &MapText) -> f64 {
 ///
 /// # Errors
 /// As [`number_limited`].
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12034–12050
 fn apply_counts(
     respawn: &mut Respawn,
     level: &mut Level,
@@ -284,9 +256,6 @@ fn apply_counts(
 /// [`LoadError::Thrown`] where `str` is `undefined`, whose `length` the
 /// original reads; [`LoadError::Unrepresentable`] for a method, whose
 /// `length` this crate does not hold.
-///
-/// Original: `$Мс01HН`, game/scripts/frame2.js:10458–10472
-/// Flash: `NumberLimited`, `flash/pb2_re34_fla/MainTimeline.as:12211`
 fn number_limited(value: &MapText) -> Result<f64, LoadError> {
     let number = value.parse_float();
     if number > LIMIT {
@@ -307,8 +276,6 @@ fn number_limited(value: &MapText) -> Result<f64, LoadError> {
 }
 
 /// The settings `snow` to `no_unstable_weapon_drop`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12051–12083
 fn apply_switches(state: &mut State, level: &mut Level, mark: &MapText) {
     if mark.is("snow") {
         level.force_snow = true;
@@ -350,12 +317,10 @@ enum ItemFilter {
 /// In single player, `hero1_guns` makes a gun of every item of the first
 /// hero's inventory at the element, `hero2_guns` of the second's, and
 /// `hero2_guns_nonades` and `hero2_guns_nades` of the second's filtered
-/// by model; the last gun made is `$оОpeeМ`.
+/// by model; the last gun made is `inventory_gun`.
 ///
 /// # Errors
 /// As [`make_gun_by_class`].
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12088–12182
 fn add_hero_guns(
     state: &mut State,
     world: &mut World,
@@ -401,8 +366,6 @@ fn add_hero_guns(
 /// The object a hero's gun is made with: the element's place, the item's
 /// upgrade, and the element's team, or -1 in a multiplayer match of a
 /// game mode other than 2.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12092–12097
 fn hero_gun_params(state: &State, attributes: &Attributes, item: &InventoryItem) -> GunParams {
     let is_teamless = state.mp_mode && state.game_mode != GAME_MODE_TWO;
     let command = if is_teamless {
@@ -447,8 +410,6 @@ fn loosely_equals_number(value: &MapText, number: f64) -> bool {
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the value has no `split`.
-///
-/// Original: `$ееААT`, game/scripts/frame2.js:12188–12190
 fn spawn_slots(value: &MapText) -> Result<Vec<f64>, LoadError> {
     let MapText::Text(text) = value else {
         return Err(LoadError::Thrown(12188));

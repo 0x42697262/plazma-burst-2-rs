@@ -1,8 +1,8 @@
-//! Limb poses of a character that has not fallen flat (frame2.js:
-//! 37071–37373), the fifth block inside `if(mc.hea>0)` of `PlayerLogic`:
-//! the strength of the arms' turn (the global `xx`), the local player's
-//! kinetic pull ([`crate::kinetic`]), the arms holding a gun or swinging
-//! the psi blade ([`crate::arm_pose`]), the head rolled by an unstable
+//! Limb poses of a character that has not fallen flat, the fifth block
+//! inside `if(mc.hea>0)` of `PlayerLogic`: the strength of the arms'
+//! turn (the global `xx`), the local player's kinetic pull
+//! ([`crate::kinetic`]), the arms holding a gun or swinging the psi
+//! blade ([`crate::arm_pose`]), the head rolled by an unstable
 //! character, and swimming ([`crate::swim`]).
 use crate::arm_pose::pose_arms;
 use crate::atom::{World, slot};
@@ -15,19 +15,13 @@ use core::f64::consts::PI;
 use pb2_js_number::{js_cos, js_sin};
 
 /// Stability above which the limbs are posed.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37071–37071
 const POSED_STABILITY: f64 = -1.0;
 
 /// Strength of the arms' turn of a fallen and of a stable or swimming
 /// character.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37074–37076
 const TURN_STRENGTH: (f64, f64) = (0.8, 1.0);
 
 /// Share of the arms' turn a dying player and a dying bot keep.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37082 and 37085
 const DYING_TURN_SHARE: (f64, f64) = (0.9, 0.7);
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
@@ -35,11 +29,9 @@ fn character<'world>(state: &State, world: &'world World) -> Option<&'world Play
 }
 
 /// Pose the limbs of `mc`, player `player_index`, while its stability is
-/// above -1. `water_friction` is the local `$0с0Мlс` (frame2.js:36301);
-/// `events` receives the kinetic pull's effects. `None` where the
-/// original throws or a draw is missing.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37071–37373
+/// above -1. `water_friction` is the local `water_friction`; `events`
+/// receives the kinetic pull's effects. `None` where the original throws
+/// or a draw is missing.
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the player index exactly"
@@ -84,8 +76,6 @@ pub fn update_limb_poses(
 
 /// An unstable character's head turns about its middle, a quarter turn
 /// from the aim toward its side.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37290–37306
 fn roll_head(state: &State, world: &mut World) -> Option<()> {
     let speed = state.thispulspeed;
     let mover = character(state, world)?;

@@ -32,9 +32,9 @@ pub fn is_case_translated(case: u32) -> bool {
     TRANSLATED_CASES.contains(&case)
 }
 
-/// The line of actions.js where case label `case` first appears, where
-/// the runner stops when the case is not translated; `None` where no
-/// case has the label.
+/// The line of the original where case label `case` first appears,
+/// where the runner stops when the case is not translated; `None`
+/// where no case has the label.
 #[must_use]
 pub fn case_first_line(case: u32) -> Option<u32> {
     crate::trigger::case_lines::CASE_LINES

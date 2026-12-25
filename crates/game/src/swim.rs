@@ -1,34 +1,25 @@
-//! Swimming (frame2.js:37308–37370), part of the limb poses of
-//! `PlayerLogic` ([`crate::limb_pose`]): the movement keys push the body,
-//! toe and head through the water (the global `u` is the stroke), the
-//! legs kick with the idle phase, and jumping from the bottom leaves the
-//! water upward.
+//! Swimming, part of the limb poses of `PlayerLogic`
+//! ([`crate::limb_pose`]): the movement keys push the body, toe and head
+//! through the water (the global `u` is the stroke), the legs kick with
+//! the idle phase, and jumping from the bottom leaves the water upward.
 use crate::atom::{World, slot};
 use crate::contact::{Player, State};
 use crate::script_value::ScriptValue;
 use pb2_js_number::js_sin;
 
 /// Stroke in water with friction, and in water without it (the water's
-/// friction 0 makes the local `$0с0Мlс` falsy).
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37310 and 37314
+/// friction 0 makes the local `stroke` falsy).
 const STROKE: (f64, f64) = (0.75, 0.36);
 
 /// Stroke in water with friction in a multiplayer game not of the team
 /// mode.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37320–37320
 const MULTIPLAYER_STROKE: f64 = 1.0;
 
-/// Game mode `$ММ.$рocoТ`.
-///
-/// Original: `$ММ.$рocoТ`, game/scripts/libs/flash.js:38–38
+/// Game mode `multiplayer.team_mode`.
 pub(crate) const TEAM_MODE: f64 = 2.0;
 
 /// Share of the stroke on a diagonal, the original's four digits of
 /// one over the square root of 2.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37327–37327
 #[expect(
     clippy::approx_constant,
     reason = "The original writes 0.7071, not the exact constant"
@@ -36,34 +27,22 @@ pub(crate) const TEAM_MODE: f64 = 2.0;
 const DIAGONAL_SHARE: f64 = 0.7071;
 
 /// Strokes of the body, the toe and each end of the head sideways.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37332–37343
 const SIDEWAYS_STROKES: (f64, f64, f64) = (3.0, 1.0, 1.0);
 
 /// Strokes of the body, the toe and each end of the head up and down.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37348–37358
 const VERTICAL_STROKES: (f64, f64, f64) = (3.0, 2.0, 1.0);
 
 /// Idle phase gained per tick of a sideways stroke.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37336 and 37344
 const STROKE_PHASE: f64 = 0.1;
 
 /// Rate of the kick per unit of idle phase, and its strength per tick.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:37360–37361
 const KICK: (f64, f64) = (2.0, 0.3);
 
 /// Vertical speed of the body and of the character jumping from the
 /// bottom.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37366–37367
 const LEAP_SPEED: f64 = -8.0;
 
 /// Stability after jumping from the bottom.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:37368–37368
 const LEAP_STABILITY: f64 = 0.7;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
@@ -75,9 +54,7 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 }
 
 /// Swim with the movement keys of `mc`. `water_friction` is the local
-/// `$0с0Мlс` (frame2.js:36301, 36311). `None` where an atom is missing.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:37308–37370
+/// `stroke`. `None` where an atom is missing.
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,

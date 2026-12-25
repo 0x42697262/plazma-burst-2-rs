@@ -345,8 +345,8 @@ fn dump_objects<Item>(
 const FLARE_GHOSTS: [&str; pb2_game::flare::GHOSTS] = ["f2", "f3", "f4", "f5", "f6"];
 
 /// A recorded flare: its position, opacity and its ghosts' positions.
-/// The sampler does not record `visible`; a flare starts visible
-/// (frame2.js:12891), and one off screen hides in its first tick.
+/// The sampler does not record `visible`; a flare starts visible, and
+/// one off screen hides in its first tick.
 fn flare(recorded: &Value) -> ReplayResult<Flare> {
     let mut found = Flare {
         position_horizontal: number(field(recorded, "position_horizontal")?)?,
@@ -1022,7 +1022,7 @@ fn barrel_numbers(found: &mut Barrel) -> Vec<(&'static str, &mut f64)> {
 
 /// A recorded barrel clip `b1`, `b2` or a debris piece. `visible` is an
 /// accessor the sampler does not read: a clip starts shown, as every
-/// display object does (game/scripts/flash.js:666).
+/// display object does.
 fn barrel_clip(value: &Value) -> ReplayResult<BarrelClip> {
     Ok(BarrelClip {
         position_horizontal: number(field(value, "position_horizontal")?)?,
@@ -1358,7 +1358,7 @@ fn check_layers(replayed: &Replayed, key: &str, after: &Value) -> ReplayResult<(
     Ok(())
 }
 
-/// The held buttons (frame2.js:38282–38296) of every sampled tick.
+/// The held buttons of every sampled tick.
 #[test]
 fn replay_frame_buttons() -> ReplayResult<()> {
     let count = replay(38282, &[], |replayed, _, _| {
@@ -1370,8 +1370,7 @@ fn replay_frame_buttons() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The frame start (frame2.js:38300–38389) with the recorded clock and
-/// stage mouse.
+/// The frame start with the recorded clock and stage mouse.
 #[test]
 fn replay_frame_start() -> ReplayResult<()> {
     let count = replay(38300, &[], |replayed, clock, input| {
@@ -1388,7 +1387,7 @@ fn replay_frame_start() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The render bounds, time shift and overlay (frame2.js:38395–38450).
+/// The render bounds, time shift and overlay.
 #[test]
 fn replay_prepare_world_step() -> ReplayResult<()> {
     let count = replay(38395, &[], |replayed, _, _| {
@@ -1403,7 +1402,7 @@ fn replay_prepare_world_step() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The camera (frame2.js:38504–38653) with the recorded clock.
+/// The camera with the recorded clock.
 #[test]
 fn replay_camera() -> ReplayResult<()> {
     let count = replay(38504, &[], |replayed, clock, _| {
@@ -1421,8 +1420,8 @@ fn replay_camera() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The view (frame2.js:38655–38752): the shake, the heal hint and the
-/// layers, whose recorded positions follow `game`.
+/// The view: the shake, the heal hint and the layers, whose recorded
+/// positions follow `game`.
 #[test]
 fn replay_view() -> ReplayResult<()> {
     let count = replay(38655, &[], |replayed, clock, _| {
@@ -1440,7 +1439,7 @@ fn replay_view() -> ReplayResult<()> {
     Ok(())
 }
 
-/// `UpdateAtomPathCache` (frame2.js:18019–18052) with the recorded clock.
+/// `UpdateAtomPathCache` with the recorded clock.
 #[test]
 fn replay_update_atom_path_cache() -> ReplayResult<()> {
     let count = replay(18019, &[], |replayed, clock, _| {
@@ -1531,8 +1530,8 @@ const VEHICLE_CALLEE_GLOBALS: [&str; 74] = [
     "tracep",
 ];
 
-/// The vehicle loop (frame2.js:38754–40520): every scene holds four
-/// ledges (kind 6), without a door or a rider.
+/// The vehicle loop: every scene holds four ledges (kind 6),
+/// without a door or a rider.
 #[test]
 fn replay_vehicles() -> ReplayResult<()> {
     let count = replay(38754, &VEHICLE_CALLEE_GLOBALS, |replayed, clock, _| {
@@ -1551,7 +1550,7 @@ fn replay_vehicles() -> ReplayResult<()> {
     Ok(())
 }
 
-/// `min_max` (frame2.js:5415–5422): the returned value of every sample.
+/// `min_max`: the returned value of every sample.
 #[test]
 fn replay_min_max() -> ReplayResult<()> {
     let mut count = 0;
@@ -1573,8 +1572,8 @@ fn replay_min_max() -> ReplayResult<()> {
     Ok(())
 }
 
-/// `$ММеOlI` (frame2.js:17868–17881), the gun loop's bone snap: every
-/// atom array after the call.
+/// `snap_bone`, the gun loop's bone snap: every atom array after the
+/// call.
 #[test]
 fn replay_snap_bone() -> ReplayResult<()> {
     let mut count = 0;
@@ -1635,8 +1634,8 @@ const GUN_CALLEE_GLOBALS: [&str; 27] = [
     "doors",
 ];
 
-/// The gun loop (frame2.js:40525–41071) with the recorded clock as the
-/// frame's time stamp: pistols held, reloading, picked up and lying.
+/// The gun loop with the recorded clock as the frame's time stamp:
+/// pistols held, reloading, picked up and lying.
 #[test]
 fn replay_guns() -> ReplayResult<()> {
     let count = replay(40525, &GUN_CALLEE_GLOBALS, |replayed, clock, _| {
@@ -1657,7 +1656,7 @@ fn replay_guns() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The timer loop (frame2.js:41073–41108): no captured map has a timer.
+/// The timer loop: no captured map has a timer.
 #[test]
 fn replay_timers() -> ReplayResult<()> {
     let count = replay(41073, &[], |replayed, _, _| {
@@ -1869,9 +1868,9 @@ const BARREL_CALLEE_GLOBALS: [&str; 188] = [
     "ef_yy",
 ];
 
-/// The flare loop (frame2.js:41202–41264) in target/scenes-frame-flare
-/// (maps/test/flare.xml): one flare on screen and one off it, with the
-/// recorded clock as the frame's time stamp.
+/// The flare loop in target/scenes-frame-flare (maps/test/flare.xml):
+/// one flare on screen and one off it, with the recorded clock as the
+/// frame's time stamp.
 #[test]
 fn replay_flares() -> ReplayResult<()> {
     let count = replay(41202, &[], |replayed, clock, _| {
@@ -1889,8 +1888,7 @@ fn replay_flares() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The barrel loop (frame2.js:41110–41200) with the recorded clock as
-/// the frame's time stamp.
+/// The barrel loop with the recorded clock as the frame's time stamp.
 #[test]
 fn replay_barrels() -> ReplayResult<()> {
     let count = replay(41110, &BARREL_CALLEE_GLOBALS, |replayed, clock, _| {
@@ -1943,8 +1941,8 @@ const HELD_GRENADE_KEPT: [&str; 28] = [
     "wa_friction",
 ];
 
-/// The thrown grenade block (frame2.js:41362–41519) in the frame scenes:
-/// no throw runs in them, so the block leaves everything as it was.
+/// The thrown grenade block in the frame scenes: no throw runs in them,
+/// so the block leaves everything as it was.
 #[test]
 fn replay_held_grenade() -> ReplayResult<()> {
     let count = replay(41362, &HELD_GRENADE_KEPT, |replayed, _, _| {
@@ -1959,8 +1957,8 @@ fn replay_held_grenade() -> ReplayResult<()> {
     Ok(())
 }
 
-/// `get_fps` (frame2.js:5535–5637) with the recorded clock: `getTimer()`
-/// reads the virtual time, which stands still while a tick runs.
+/// `get_fps` with the recorded clock: `getTimer()` reads the virtual
+/// time, which stands still while a tick runs.
 #[test]
 fn replay_get_fps() -> ReplayResult<()> {
     let count = replay(5535, &[], |replayed, clock, _| {
@@ -1971,10 +1969,10 @@ fn replay_get_fps() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The end of the world step (frame2.js:41527–41605) with `get_fps`. The
-/// sampler cannot read the edge clips `stage["pb"+n]`: every sampled
-/// tick keeps them as `load_map` leaves them, hidden, and the recorded
-/// `i4` and speeds are compared.
+/// The end of the world step with `get_fps`. The sampler cannot read the
+/// edge clips `stage["pb"+n]`: every sampled tick keeps them as
+/// `load_map` leaves them, hidden, and the recorded `i4` and speeds are
+/// compared.
 #[test]
 fn replay_end_world_step() -> ReplayResult<()> {
     let count = replay(41527, &[], |replayed, clock, _| {
@@ -1987,8 +1985,8 @@ fn replay_end_world_step() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The local player of multiplayer (frame2.js:41607–41624); the captures
-/// are single player, so the block only reads `mp_mode`.
+/// The local player of multiplayer; the captures are single player, so
+/// the block only reads `mp_mode`.
 #[test]
 fn replay_show_my_player() -> ReplayResult<()> {
     let count = replay(41607, &[], |replayed, _, _| {
@@ -1999,13 +1997,11 @@ fn replay_show_my_player() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The simulation timer and the white flash (frame2.js:41628–41650). The
-/// sampler records the flash's `alpha` but not its `visible` accessor:
-/// every write that makes the opacity other than 0 shows it (frame2.js:
-/// 16259–16260, 22336–22337, 27419–27481, 29868–29872, 30821–30827) and
-/// only the fade hides it, with the opacity 0 (41646–41647), so a flash
-/// is taken as shown where its opacity is not 0; a shown flash at 0 ends
-/// the block at 0 as a hidden one does.
+/// The simulation timer and the white flash. The sampler records the
+/// flash's `alpha` but not its `visible` accessor: every write that
+/// makes the opacity other than 0 shows it and only the fade hides it,
+/// with the opacity 0, so a flash is taken as shown where its opacity is
+/// not 0; a shown flash at 0 ends the block at 0 as a hidden one does.
 #[test]
 fn replay_measure_simulation() -> ReplayResult<()> {
     let count = replay(41628, &[], |replayed, clock, _| {
@@ -2039,8 +2035,9 @@ fn recorded_nicknames(value: &Value) -> ReplayResult<Vec<String>> {
 /// `str` alone keeps it, and it dumps as recorded.
 const UNWRITTEN_TEXT: &str = "\u{0}unwritten number ";
 
-/// The cursor `myCursor`: its frame `$1opOMН`, its clip `_sprite`, the
-/// data of the lines `ch2` to `ch4` and its text's `_htmlText`.
+/// The cursor `myCursor`: its frame `cursor_frame`, its clip
+/// `_sprite`, the data of the lines `ch2` to `ch4` and its text's
+/// `_htmlText`.
 fn load_cursor(state: &mut State, value: &Value) -> ReplayResult<()> {
     let crosshair = &mut state.crosshair;
     crosshair.current_frame = number(field(value, "$1opOMН")?)?;
@@ -2145,10 +2142,10 @@ fn chat_json(state: &State, recorded: &Value) -> ReplayResult<Value> {
     Ok(Value::Object(fields))
 }
 
-/// The crosshair and the tooltips (frame2.js:41654–41884), with the
-/// cursor's frame, clip and text the sampler reads since
-/// target/scenes-frame-tail. `str` holds a string after a built tooltip,
-/// which the recording drops: there it is checked to be a string.
+/// The crosshair and the tooltips, with the cursor's frame, clip and
+/// text the sampler reads since target/scenes-frame-tail. `str` holds a
+/// string after a built tooltip, which the recording drops: there it is
+/// checked to be a string.
 #[test]
 fn replay_cursor_and_tooltips() -> ReplayResult<()> {
     let count = replay(41654, &[], |replayed, _, _| {
@@ -2168,8 +2165,8 @@ fn replay_cursor_and_tooltips() -> ReplayResult<()> {
     Ok(())
 }
 
-/// The chat lines (frame2.js:41890–41981), with the lines `item0` to
-/// `item10` the sampler reads since target/scenes-frame-tail.
+/// The chat lines, with the lines `item0` to `item10` the sampler
+/// reads since target/scenes-frame-tail.
 #[test]
 fn replay_chat() -> ReplayResult<()> {
     let count = replay(41890, &[], |replayed, _, _| {

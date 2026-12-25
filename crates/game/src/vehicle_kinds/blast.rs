@@ -1,5 +1,5 @@
 //! The explosion of a destroyed vehicle: `explosion_sound` and
-//! `physics_explosion` (frame2.js:17439–17532).
+//! `physics_explosion`.
 use crate::alert::p_alert;
 use crate::atom::World;
 use crate::barrel::number_at;
@@ -11,35 +11,23 @@ use crate::vehicle_kinds::VehicleSound;
 use pb2_js_number::{js_cos, js_sin};
 
 /// Share of the draws that pick `explode1` over `explode2`.
-///
-/// Original: literal in `$AеpАp`, game/scripts/frame2.js:17453–17453
 const HALF: f64 = 0.5;
 
 /// Largest size of the explosion's sparks.
-///
-/// Original: literal in `$рM1lМ`, game/scripts/frame2.js:17497–17498
 const MAX_SIZE: f64 = 1000.0;
 
 /// Effect kinds of the explosion: sparks, fire, bubbles and the blast
 /// under water.
-///
-/// Original: literals in `$рM1lМ`, game/scripts/frame2.js:17516–17528
 const EFFECTS: (f64, f64, f64, f64) = (7.0, 4.0, 2.0, 15.0);
 
 /// Least share of a spark's speed, to which a draw adds.
-///
-/// Original: literal in `$рM1lМ`, game/scripts/frame2.js:17515, 17524
 const SPARK_SPEED: f64 = 0.05;
 
 /// Size per spark step, and the share of a size the fire and blast take.
-///
-/// Original: literals in `$рM1lМ`, game/scripts/frame2.js:17513–17528
 const SPARK_STEP: (f64, f64) = (6.0, 100.0);
 
-/// `$HОpcl` (`xx`) becomes 1 where the point is in water with friction;
-/// the loop variable is the global `i6`.
-///
-/// Original: block in `$AеpАp`, game/scripts/frame2.js:17441–17449
+/// `xx` becomes 1 where the point is in water with friction; the loop
+/// variable is the global `i6`.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn find_water(state: &mut State, world: &World, horizontal: f64, vertical: f64) {
     let water = &world.water;
@@ -64,9 +52,6 @@ fn find_water(state: &mut State, world: &World, horizontal: f64, vertical: f64) 
 
 /// `explosion_sound(x, y)`: one of two explosion sounds, or the one under
 /// water. `None` where a draw is missing.
-///
-/// Original: `$AеpАp`, game/scripts/frame2.js:17439–17462
-/// Flash: `ExplosionSound`, `flash/pb2_re34_fla/MainTimeline.as:16716`
 pub fn explosion_sound(
     state: &mut State,
     world: &World,
@@ -126,9 +111,6 @@ pub fn explosion_sound(
 /// bots near it alerted. The globals `xx` and `yy` are the spark angle
 /// and speed. `clock` is `getTimer()`, which the callees read. `None` where
 /// the push returns `None` or a draw is missing.
-///
-/// Original: `$рM1lМ`, game/scripts/frame2.js:17490–17543
-/// Flash: `PhysicsExplosion`, `flash/pb2_re34_fla/MainTimeline.as:16798`
 #[expect(
     clippy::too_many_arguments,
     reason = "The original's parameters and the clock"

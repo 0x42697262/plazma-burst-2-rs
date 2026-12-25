@@ -1,4 +1,4 @@
-//! The water clips `water_clips` (`$НсОТе`, frame2.js:11098), into
+//! The water clips `water_clips`, into
 //! [`pb2_game::map_load::level::Level::water_clips`]: each clip's `x` and
 //! `y`, which case 392 moves; the rest of a clip keeps its recorded value.
 use crate::whole_frame::Game;

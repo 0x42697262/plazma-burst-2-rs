@@ -1,8 +1,7 @@
-//! The effects of a rail in a pass of `bullet_logic`
-//! (frame2.js:30933–30997): a flying rail alerts the bots near it and
-//! draws the beam of its kind; a stopped one draws its target and metal
-//! sparks; a stopped rail of frame 15 throws three sparks, and a stopped
-//! rail of frame 48 a flow.
+//! The effects of a rail in a pass of `bullet_logic`: a flying rail
+//! alerts the bots near it and draws the beam of its kind; a stopped one
+//! draws its target and metal sparks; a stopped rail of frame 15 throws
+//! three sparks, and a stopped rail of frame 48 a flow.
 use crate::alert::p_alert;
 use crate::atom::World;
 use crate::bullet_logic::kinds::RAIL;
@@ -14,86 +13,54 @@ use crate::projectile::projectile;
 use pb2_js_number::js_sqrt;
 
 /// Frame of a rail that draws no beam.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30935–30935
 const BEAMLESS_FRAME: f64 = 15.0;
 
 /// Frames of the rails with their own beam: the third, sixth, fourth,
 /// and the two of the fifth beam.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30941–30950
 const BEAM_FRAMES: (f64, f64, f64, f64, f64) = (29.0, 51.0, 40.0, 48.0, 22.0);
 
 /// Effect kind of the first rail beam (`rail`).
-///
-/// Original: `$oН1оI`, game/scripts/frame2.js:6059–6059
 const RAIL_EFFECT: f64 = 5.0;
 
 /// Effect kind of a rail's target (`rail_target`).
-///
-/// Original: `$АI1рТ`, game/scripts/frame2.js:6060–6060
 const RAIL_TARGET_EFFECT: f64 = 6.0;
 
 /// Effect kind of the second rail beam (`rail2`).
-///
-/// Original: `$оoоTО`, game/scripts/frame2.js:6071–6071
 const RAIL2_EFFECT: f64 = 17.0;
 
 /// Effect kind of the third rail beam (`rail3`).
-///
-/// Original: `$ОМA0I`, game/scripts/frame2.js:6075–6075
 const RAIL3_EFFECT: f64 = 21.0;
 
 /// Effect kind of the fourth rail beam (`rail4`).
-///
-/// Original: `$оpOOT`, game/scripts/frame2.js:6076–6076
 const RAIL4_EFFECT: f64 = 22.0;
 
 /// Effect kind of the fifth rail beam (`rail5`).
-///
-/// Original: `$о0IcM`, game/scripts/frame2.js:6077–6077
 const RAIL5_EFFECT: f64 = 23.0;
 
 /// Effect kind of the sixth rail beam (`rail6`).
-///
-/// Original: `$0Мосс`, game/scripts/frame2.js:6078–6078
 const RAIL6_EFFECT: f64 = 24.0;
 
 /// `maxpower` from which a rail draws the second beam.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30954–30954
 const STRONG_RAIL_POWER: f64 = 5.0;
 
 /// Divisor of the speed that places a rail's target half a step back.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30962–30962
 const HALF_STEP_DIVISOR: f64 = 2.0;
 
 /// Divisor of `maxpower` plus `power` that gives the spark strength.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30964–30964
 const STRENGTH_DIVISOR: f64 = 2.0;
 
 /// Most sparks, sparks per unit of the strength's root, and least sparks.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30965–30965
 const SPARK_COUNTS: (f64, f64, f64) = (50.0, 2.0, 3.0);
 
 /// Speed of a spark per unit of speed and of strength.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30966–30974
 const SPARK_SPEED: f64 = 0.03;
 
 /// Share of the speed of a frame 48 rail's flow, and its count.
-///
-/// Original: literals in `$еНcОсI`, game/scripts/frame2.js:30983–30983
 const FLOW: (f64, f64) = (0.5, 2.0);
 
 /// The rail effects of the pass; the spark count is in the global `cx`,
 /// the loop variable is `bullet_logic`'s local `i2`. `None` where the
 /// projectile is missing, a draw is missing, or a callee returns `None`.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30933–30997
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -145,7 +112,7 @@ pub(crate) fn trail(
 }
 
 /// A flying rail's beam: the kind of its frame, or the first or second
-/// beam by its `maxpower` (frame2.js:30941–30958).
+/// beam by its `maxpower`.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn draw_beam(state: &mut State, world: &mut World, events: &mut Events, pass: &Pass) -> Option<()> {
     let (third, sixth, fourth, fifth, other_fifth) = BEAM_FRAMES;
@@ -186,7 +153,7 @@ fn beam(
 }
 
 /// One of the three metal sparks of a stopped frame 15 rail, a step back,
-/// with a speed by its `maxpower` (frame2.js:30972–30974).
+/// with a speed by its `maxpower`.
 fn throw_spark(
     state: &mut State,
     world: &mut World,
@@ -212,7 +179,7 @@ fn throw_spark(
 
 /// A stopped rail's target half a step back, then up to 50 metal sparks
 /// a step back, at least 3 and twice the root of the strength `cx`,
-/// with two draws each (frame2.js:30962–30966).
+/// with two draws each.
 fn draw_target(
     state: &mut State,
     world: &mut World,

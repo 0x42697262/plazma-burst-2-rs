@@ -1,13 +1,13 @@
-//! The loader's stop address `$Мe0ТIp` and the `catch`'s error text
-//! (frame2.js:14483–14520). `replay_load_map` compares the address with
-//! the original at each checkpoint where a capture recorded it.
+//! The loader's stop address `stop_address` and the `catch`'s error
+//! text. `replay_load_map` compares the address with the original at
+//! each checkpoint where a capture recorded it.
 #![cfg(feature = "physics")]
 
 use pb2_game::map_load::finish::{ErrorReport, compose_last_error};
 use pb2_game::map_load::stop_address::StopAddress;
 
-/// The address starts as the text `"0"` (frame2.js:10543) and is
-/// written into the text as `String()` writes it.
+/// The address starts as the text `"0"` and is written into the
+/// text as `String()` writes it.
 #[test]
 fn the_address_reads_as_javascript_writes_it() {
     assert_eq!(StopAddress::default().to_text(), "0");

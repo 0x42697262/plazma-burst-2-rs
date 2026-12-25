@@ -1,6 +1,6 @@
-//! The attachments of a moving door other than doors (frame2.js:28336–28382,
-//! inside [`crate::bullet_logic::attachments::move_attachments`]):
-//! background sprites, clips, regions, pushers and waters.
+//! The attachments of a moving door other than doors (inside
+//! [`crate::bullet_logic::attachments::move_attachments`]): background
+//! sprites, clips, regions, pushers and waters.
 use crate::atom::{World, slot};
 use crate::bullet_logic::attachments::{AttachedChild, ResolvedAttachment, parent_position};
 use crate::bullet_logic::events::{BulletEvent, ProtectedArray};
@@ -8,11 +8,11 @@ use crate::contact::{Event, Events, State};
 use crate::map_load::level::Level;
 
 /// A background sprite, clip or region takes the parent's position plus
-/// the offset (frame2.js:28336–28357). A region is a plain object
-/// without `clearMCInterpolationData` or `SetMCInterpolationData`, so
-/// only its position changes; a clip's move, `on_move` and interpolation
-/// are the page's ([`BulletEvent::AttachmentClipFollows`]), and a switch
-/// clip's position is also kept in [`Level::regions`].
+/// the offset. A region is a plain object without
+/// `clearMCInterpolationData` or `SetMCInterpolationData`, so only its
+/// position changes; a clip's move, `on_move` and interpolation are the
+/// page's ([`BulletEvent::AttachmentClipFollows`]), and a switch clip's
+/// position is also kept in [`Level::regions`].
 pub(crate) fn follow(
     world: &mut World,
     level: &mut Level,
@@ -50,8 +50,7 @@ pub(crate) fn follow(
 }
 
 /// The pusher takes the parent's position plus the offsets, and each of
-/// its four numbers is copied for the integrity check
-/// (frame2.js:28362–28372).
+/// its four numbers is copied for the integrity check.
 pub(crate) fn move_pusher(
     state: &State,
     world: &mut World,
@@ -83,7 +82,7 @@ pub(crate) fn move_pusher(
 
 /// The water clip and the water's `wax`, `way` take the parent's
 /// position plus the offset, and both numbers are copied for the
-/// integrity check (frame2.js:28377–28381).
+/// integrity check.
 pub(crate) fn move_water(
     state: &State,
     world: &mut World,

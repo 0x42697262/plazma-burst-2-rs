@@ -1,12 +1,11 @@
 //! The master volume and the looping sounds' transforms of the whole
 //! frame. A `SoundTransform` answers `volume` and the four pans through
 //! getters over the data fields `_volume`, `_leftToLeft`, `_leftToRight`,
-//! `_rightToLeft` and `_rightToRight` (game/scripts/flash.js:3633–3680),
-//! which the whole scope records since the input-script captures
-//! (tools/oracle/physics-scope.ts `soundTransformFields`). The master
-//! volume `vol` (`$ТрОТе`, frame2.js:3615) scales the gravitator's hum
-//! (43260–43263) and every positioned sound. Captures older than that hold
-//! no such field: there these globals are kept as recorded.
+//! `_rightToLeft` and `_rightToRight`, which the whole scope records since
+//! the input-script captures (tools/oracle/physics-scope.ts
+//! `soundTransformFields`). The master volume `vol` scales the
+//! gravitator's hum and every positioned sound. Captures older than that
+//! hold no such field: there these globals are kept as recorded.
 
 use crate::whole_frame::Game;
 use crate::whole_frame::values::{ReplayResult, field, hex, number, object};
@@ -133,11 +132,11 @@ const CHANNEL_TRANSFORM: &str = "sound_transform";
 /// Write the looping sounds' channels of `actual` as the frame's
 /// [`Event::LoopSound`] events leave them, when the capture records the
 /// transforms' fields: a mix makes the channel's `soundTransform` the
-/// transform object itself (frame2.js:43273 and the music's; a channel
-/// keeps it as plain data, game/scripts/libs/audio.js:303), which then
-/// holds the transform's value after the frame; a play or a stop gives
-/// the channel global the audio player's new channel, which only sound
-/// code reads, so it takes its recorded value.
+/// transform object itself (the music's; a channel keeps it as plain
+/// data), which then holds the transform's value after the frame; a
+/// play or a stop gives the channel global the audio player's new
+/// channel, which only sound code reads, so it takes its recorded
+/// value.
 pub(crate) fn apply_loop_sounds(
     events: &Events,
     input: &Map<String, Value>,

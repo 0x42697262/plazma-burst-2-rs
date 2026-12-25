@@ -20,8 +20,8 @@ fn world_with_atom() -> World {
     world
 }
 
-/// `turn_bone3` (frame2.js:17918–17931) puts the atom and its speed, and
-/// its previous position only with reduced physics.
+/// `turn_bone3` puts the atom and its speed, and its previous position
+/// only with reduced physics.
 #[test]
 fn turn_bone3_places_the_atom() {
     let mut world = world_with_atom();
@@ -43,8 +43,8 @@ fn turn_bone3_places_the_atom() {
     assert!(turn_bone3(&state, &mut world, 1.0, (0.0, 0.0), (0.0, 0.0), 1.0).is_none());
 }
 
-/// `turn_bone4` (frame2.js:17850–17867): power 1 at `gspeed` 2 is a share
-/// of 0.5; the speed is pulled after the position, by the new gap.
+/// `turn_bone4`: power 1 at `gspeed` 2 is a share of 0.5; the speed is
+/// pulled after the position, by the new gap.
 #[test]
 fn turn_bone4_pulls_by_a_quarter() {
     let mut world = world_with_atom();
@@ -71,9 +71,9 @@ fn turn_bone4_pulls_by_a_quarter() {
     assert_eq!(world.atoms.lay, [18.0]);
 }
 
-/// `check_cross_simple_opti` (frame2.js:19570–19602): segments whose
-/// boxes do not overlap leave `v` and the crossing untouched; crossing
-/// segments return their crossing.
+/// `check_cross_simple_opti`: segments whose boxes do not overlap
+/// leave `v` and the crossing untouched; crossing segments return
+/// their crossing.
 #[test]
 fn check_cross_simple_opti_tests_the_boxes_first() {
     let mut state = State {

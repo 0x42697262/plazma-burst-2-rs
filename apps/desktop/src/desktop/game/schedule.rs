@@ -5,18 +5,12 @@ use num_traits::ToPrimitive;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Milliseconds in a second.
-///
-/// Original: literal, game/scripts/main.js:140–142
 const SECOND: f64 = 1000.0;
 
 /// Ticks per second for the frame rate settings 1, 2 and others.
-///
-/// Original: literals, game/scripts/main.js:140–142
 const RATES: (f64, f64, f64) = (20.0, 30.0, 60.0);
 
-/// `$e0cо0` (`framerate`): 1 where it is declared.
-///
-/// Original: declaration, game/scripts/frame2.js:1138
+/// `declared_framerate` (`framerate`): 1 where it is declared.
 pub(crate) const DECLARED_FRAMERATE: u8 = 1;
 
 /// `Date.now()`: whole milliseconds since 1970.
@@ -31,12 +25,11 @@ pub(crate) fn date_now() -> f64 {
 /// The tick timer of the page.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Schedule {
-    /// `$OOeрcc`: the time of the next tick, 0 where it is declared
-    /// (main.js:62).
+    /// `next`: the time of the next tick, 0 where it is declared.
     next: f64,
-    /// `$e0cо0`: the frame rate setting, 1 for 20, 2 for 30, else 60
-    /// ticks per second; the options screen sets 1, 2 or 3
-    /// (frame18.js:642–644).
+    /// `declared_framerate`: the frame rate setting, 1 for 20, 2 for
+    /// 30, else 60 ticks per second; the options screen sets 1, 2 or
+    /// 3.
     pub(crate) framerate: u8,
 }
 
@@ -53,9 +46,6 @@ impl Schedule {
     /// Whether the animation frame at `time` runs a tick; when it does,
     /// the next tick time moves past `time` by whole ticks, and not from
     /// more than a second back.
-    ///
-    /// Original: block in `$T0MМAT`, game/scripts/main.js:91
-    /// Original: block in `$T0MМAT`, game/scripts/main.js:139–149
     pub(crate) fn poll(&mut self, time: f64) -> bool {
         if time < self.next {
             return false;

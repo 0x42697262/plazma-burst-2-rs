@@ -1,8 +1,8 @@
-//! Legs of a stable character on foot (frame2.js:36743–36847), the
-//! `if(mc.stand)` branch at the end of the standing block of
-//! `PlayerLogic` ([`crate::standing`]): the legs swing with `idle_phase`
-//! or step apart while crouched, the jump key throws the character up,
-//! and the walk ([`crate::walk`]) moves it with step sounds.
+//! Legs of a stable character on foot, the `if(mc.stand)` branch at the
+//! end of the standing block of `PlayerLogic` ([`crate::standing`]): the
+//! legs swing with `idle_phase` or step apart while crouched, the jump
+//! key throws the character up, and the walk ([`crate::walk`]) moves it
+//! with step sounds.
 use crate::atom::{World, element};
 use crate::contact::{Events, Player, State, js_min};
 use crate::physics::math_abs;
@@ -11,75 +11,47 @@ use crate::walk::walk;
 use pb2_js_number::{js_cos, js_sin};
 
 /// Offset of the idle swing's phase.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36746–36746
 const IDLE_OFFSET: f64 = 0.3;
 
 /// Pull of each leg on foot at no stability and per unit of stability.
-///
-/// Original: literals in `$0Мpеol`, game/scripts/frame2.js:36751–36771
 const FOOT_PULL: (f64, f64) = (0.4, 0.2);
 
 /// Spread of the legs per unit of lost stability, in units of the scale;
 /// the global `xx`.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36750–36750
 const UNSTEADY_SPREAD: f64 = 10.0;
 
 /// Swing of a standing leg, in units of the scale.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36751–36752
 const STANDING_SWING: f64 = 13.0;
 
 /// Height of a foot above the position, in units of the scale.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36751–36771
 const FOOT_HEIGHT: f64 = 3.0;
 
 /// Lift of a foot per unit of walking speed, in units of the scale.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36751–36771
 const FOOT_LIFT: f64 = 5.0;
 
 /// Stance of the crouched legs at rest, in units of the scale.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36765–36766
 const CROUCH_STANCE: f64 = 15.0;
 
 /// Swing and lead of the front crouched leg, in units of the scale.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36770–36771
 const CROUCH_SWING: f64 = 10.0;
 
 /// Lead of the back crouched leg, in units of the scale.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36771–36771
 const CROUCH_BACK_LEAD: f64 = 5.0;
 
 /// Jump speed per unit of stability, mobility, scale and jump scale.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36778–36778
 const JUMP_SPEED: f64 = 8.0;
 
 /// Fastest jump of the mobility.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36778–36778
 const MOBILITY_LIMIT: f64 = 2.0;
 
 /// Extra jump speed of a player without a gun.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36787–36787
 const UNARMED_JUMP: f64 = 2.0;
 
 /// Horizontal speed, along the walk, above which a jump adds the
 /// walking speed.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36790–36790
 const RUNNING_JUMP_SPEED: f64 = 0.3;
 
 /// Spread of the legs in a jump, in units of the scale.
-///
-/// Original: literal in `$0Мpеol`, game/scripts/frame2.js:36795–36796
 const JUMP_SPREAD: f64 = 5.0;
 
 fn character<'world>(state: &State, world: &'world World) -> Option<&'world Player> {
@@ -92,8 +64,6 @@ fn character_mut<'world>(state: &State, world: &'world mut World) -> Option<&'wo
 
 /// Legs of `mc` on foot, the jump and the walk; `events` receives the
 /// step sounds. `None` where the original throws.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36744–36847
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub(crate) fn stride_on_foot(
     state: &mut State,
@@ -121,8 +91,6 @@ pub(crate) fn stride_on_foot(
 
 /// Standing legs swing with `idle_phase`, spread by lost stability (`xx`)
 /// and lifted by the walking speed.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36749–36753
 fn swing_legs(state: &mut State, world: &mut World) -> Option<()> {
     let sitmax = state.sitmax;
     state.xx = (1.0 - character(state, world)?.stability) * UNSTEADY_SPREAD;
@@ -150,8 +118,6 @@ fn swing_legs(state: &mut State, world: &mut World) -> Option<()> {
 /// Crouched legs: the one toward the character's side is the front one
 /// (`i3`), the other the back one (`i2`); at rest they stand apart, else
 /// they step with `idle_phase`.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36755–36773
 fn spread_crouched_legs(state: &mut State, world: &mut World) -> Option<()> {
     let sitmax = state.sitmax;
     let mover = character(state, world)?;
@@ -206,8 +172,6 @@ fn spread_crouched_legs(state: &mut State, world: &mut World) -> Option<()> {
 /// The jump: an upward speed by stability, mobility, scale and jump
 /// scale, more for a player without a gun, the walking speed added when
 /// already running that way, and the legs spread below.
-///
-/// Original: block in `$0Мpеol`, game/scripts/frame2.js:36777–36797
 #[expect(
     clippy::float_cmp,
     clippy::manual_midpoint,

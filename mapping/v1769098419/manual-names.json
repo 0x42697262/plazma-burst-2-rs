@@ -204,7 +204,7 @@
       "evidence": "game/scripts/actions.js:5384: var $HоHpМ=0;"
     },
     "$HсIclM": {
-      "name": "ignore_target",
+      "name": "ignore_entry_target",
       "evidence": "game/scripts/frame2.js:31523: let $HсIclM=null;"
     },
     "$I1ТеH0": {
@@ -236,7 +236,7 @@
       "evidence": "game/scripts/libs/flash.js:37: $ММ.$IсОeо=1;"
     },
     "$M10eAо": {
-      "name": "key_down",
+      "name": "key_down_handler",
       "evidence": "game/scripts/frame2.js:26125: function $M10eAо(event)"
     },
     "$M1Н1lM": {
@@ -270,6 +270,10 @@
     "$McАоАM": {
       "name": "nade_throw",
       "evidence": "game/scripts/sounds.js:423: var $McАоАM:nade_throw=new nade_throw();"
+    },
+    "$MМАНcН": {
+      "name": "door_start_horizontal",
+      "evidence": "game/scripts/frame2.js:11138: mc.$MМАНcН=mc[$eТоM]=parseFloat(b[$оAеeе]); (a door's starting x)"
     },
     "$MММ1е": {
       "name": "regions_see_each_other",
@@ -611,6 +615,10 @@
       "name": "metal",
       "evidence": "game/scripts/frame2.js:6062: $pAеоо: 8,"
     },
+    "$pIАlМ": {
+      "name": "door_start_vertical",
+      "evidence": "game/scripts/frame2.js:11139: mc.$pIАlМ=mc[$рHОМ]=parseFloat(b[$MМеTc]); (a door's starting y)"
+    },
     "$pOHAcM": {
       "name": "find_recent_projectiles",
       "evidence": "game/scripts/frame2.js:32184: $l0ТIp0,$pНAp1c,$ТTAHMo,currentFrame=-1,$МecHM=-1,$pOHAcM=true,$с0IеlH=$0OрТ)"
@@ -810,6 +818,9 @@
     "$НМcрТр": {
       "name": "packed_text",
       "evidence": "game/scripts/frame2.js:10615: root.$НМcрТр=$сOAМpO(root.$НМcрТр);"
+    },
+    "$НМееec": {
+      "name": "acid_color"
     },
     "$ННТ0р0": {
       "name": "blood_head2",

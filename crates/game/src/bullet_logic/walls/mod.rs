@@ -1,8 +1,8 @@
 //! The crossing of a projectile's last step, from `lx, ly` to `nx, ny`,
-//! with the world boxes near it and with the doors (frame2.js:29116–29356):
-//! the nearest crossed side becomes the pass's hit point `rx, ry` and its
-//! side; a step that starts inside a box or door hits it at its start.
-//! [`doors`] is the doors' half.
+//! with the world boxes near it and with the doors: the nearest crossed
+//! side becomes the pass's hit point `rx, ry` and its side; a step that
+//! starts inside a box or door hits it at its start. [`doors`] is the
+//! doors' half.
 use crate::atom::{World, index_value};
 use crate::bullet_logic::kinds::LAUNCHED_GRENADE;
 use crate::bullet_logic::pass::Pass;
@@ -14,44 +14,28 @@ use crate::script_value::ScriptValue;
 
 pub(crate) mod doors;
 
-/// `$сI0рp` of no hit yet.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29195–29359
+/// `no_side` of no hit yet.
 pub(crate) const NO_SIDE: f64 = -1.0;
 
-/// `$сI0рp` of a step that started inside a box or door.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29193–29571
+/// `no_side` of a step that started inside a box or door.
 pub(crate) const INSIDE: f64 = -2.0;
 
 /// Side 0: the top edge, hit when moving down.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29144–29146
 pub(crate) const TOP_SIDE: f64 = 0.0;
 
 /// Side 1: the right edge, hit when moving left.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29144–29153
 pub(crate) const RIGHT_SIDE: f64 = 1.0;
 
 /// Side 2: the left edge, hit when moving right.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29144–29160
 pub(crate) const LEFT_SIDE: f64 = 2.0;
 
 /// Side 3: the bottom edge, hit when moving up.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29144–29144
 pub(crate) const BOTTOM_SIDE: f64 = 3.0;
 
 /// The number of sides of a box.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29143–29143
 pub(crate) const SIDE_COUNT: f64 = 4.0;
 
 /// How far outside the step's bounds and the box a crossing still counts.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:29184–29192
 pub(crate) const CROSSING_TOLERANCE: f64 = 1.0;
 
 /// `first<second ? first : second`, which unlike `Math.min` picks
@@ -115,8 +99,8 @@ pub(crate) fn is_within_step(state: &State) -> bool {
 }
 
 /// Whether the crossing is nearer the step's start `lx, ly` than the
-/// hit found so far, or is the first: `$сI0рp==-1||dist(rx,ry,lx,ly) >
-/// dist(retux,retuy,lx,ly)`.
+/// hit found so far, or is the first:
+/// `no_side==-1||dist(rx,ry,lx,ly) > dist(retux,retuy,lx,ly)`.
 pub(crate) fn is_nearer(state: &State, world: &World, pass: &Pass) -> Option<bool> {
     if pass.side == NO_SIDE {
         return Some(true);
@@ -145,14 +129,11 @@ pub(crate) fn faces_speed(world: &World, index: f64, side: f64) -> Option<bool> 
 
 /// A projectile that is not a launched grenade crosses the boxes near
 /// it, then the doors. Returns whether it is not a launched grenade: the
-/// block this test opens runs on to frame2.js:29615, so the caller runs
-/// the wall hit set up (29359–29365) and the next block inside it only
-/// when this returns `true`. `None` where the original throws, or where
-/// a door's `onshot` trigger stops the trigger runner (see
+/// block this test opens runs on to `water_entry`, so the caller runs
+/// the wall hit set up and the next block inside it only when this
+/// returns `true`. `None` where the original throws, or where a door's
+/// `onshot` trigger stops the trigger runner (see
 /// [`doors::cross_doors`]).
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29116–29123
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29229–29231
 pub(crate) fn cross_walls(
     state: &mut State,
     world: &mut World,
@@ -169,16 +150,14 @@ pub(crate) fn cross_walls(
     Some(false)
 }
 
-/// `$MMMТpT.length` of the box list of the projectile's cell, which
-/// throws where the cell is `undefined` (a NaN row).
-///
-/// Original: loop in `$еНcОсI`, game/scripts/frame2.js:29127–29127
+/// `cell_boxes.length` of the box list of the projectile's cell,
+/// which throws where the cell is `undefined` (a NaN row).
 const CELL_LENGTH_LINE: u32 = 29127;
 
-/// The box list of the grid cell at a point (`$MMMТpT`, frame2.js:29124),
-/// which the loop reads at each step; nothing in the loop changes the
-/// grid. `Err` with the line where the original throws: a NaN column in
-/// `get_near_box_bsp_at`, a NaN row at the list's `length`.
+/// The box list of the grid cell at a point, which the loop reads at each
+/// step; nothing in the loop changes the grid. `Err` with the line where
+/// the original throws: a NaN column in `get_near_box_bsp_at`, a NaN row
+/// at the list's `length`.
 fn near_boxes(state: &State, horizontal: f64, vertical: f64) -> Result<&[usize], u32> {
     let (mut column, mut row) = (horizontal, vertical);
     state
@@ -208,8 +187,6 @@ fn rectangle(state: &State, wall: usize) -> (f64, f64, f64, f64) {
 /// last hit, whose rectangle overlaps the step's bounds: each side facing
 /// the speed that the step crosses becomes the hit if it is the nearest;
 /// with no hit yet, a step starting inside the box hits it there.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:29124–29228
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn cross_boxes(state: &mut State, world: &mut World, pass: &mut Pass) -> Option<()> {
@@ -261,7 +238,7 @@ fn cross_boxes(state: &mut State, world: &mut World, pass: &mut Pass) -> Option<
     Some(())
 }
 
-/// The sides of box `wall` facing the speed, `let $0ОoHс` from 0 to 3:
+/// The sides of box `wall` facing the speed, `let i3` from 0 to 3:
 /// each sets the edge `x3, y3` to `x4, y4`, and a crossing within the
 /// step and the box becomes the hit when it is the nearest.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]

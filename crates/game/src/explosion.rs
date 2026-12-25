@@ -1,8 +1,7 @@
-//! `physics_explosion_no_sprite` (`$рeOАНс`, frame2.js:17097–17438): an
-//! explosion's push and damage without its sprite. It shakes the screen,
-//! pushes the shown flakes, pushes and hurts every character atom and every other atom in its
-//! reach that no wall or shield grenade covers, breaks barrels, damages
-//! vehicles, wakes the bots near it and breaks lamps.
+//! `physics_explosion_no_sprite`: an explosion's push and damage without its sprite. It
+//! shakes the screen, pushes the shown flakes, pushes and hurts every character atom and
+//! every other atom in its reach that no wall or shield grenade covers, breaks barrels,
+//! damages vehicles, wakes the bots near it and breaks lamps.
 use crate::alert::alerted;
 use crate::atom::{World, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
@@ -18,83 +17,54 @@ use crate::wave_damage::{
 use pb2_js_number::js_sqrt;
 
 /// Screen center the shake measures from, horizontal and vertical.
-///
-/// Original: literals in `$рeOАНс`, game/scripts/frame2.js:17117–17117
 const SHAKE_CENTER: (f64, f64) = (400.0, 200.0);
 
 /// Shake per unit of size over 50, times 3, and the share of the
 /// strength that shakes.
-///
-/// Original: literals in `$рeOАНс`, game/scripts/frame2.js:17117–17117
 const SHAKE_FACTORS: (f64, f64, f64) = (50.0, 3.0, 0.2);
 
 /// Share of the size within which a flake is hit.
-///
-/// Original: literal in `$рeOАНс`, game/scripts/frame2.js:17125–17125
 const FLAKE_HIT_SHARE: f64 = 0.75;
 
 /// Push of a flake per unit of distance and of push.
-///
-/// Original: literals in `$рeOАНс`, game/scripts/frame2.js:17133–17134
 const FLAKE_PUSH: f64 = 3.0;
 
 /// Least distance an atom counts at.
-///
-/// Original: literal in `$рeOАНс`, game/scripts/frame2.js:17165–17166
 const LEAST_DISTANCE: f64 = 0.5;
 
 /// Margin of a shield grenade's box and of its radius.
-///
-/// Original: literal in `$рeOАНс`, game/scripts/frame2.js:17186–17198
 const SHIELD_MARGIN: f64 = 5.0;
 
 /// Least root of an atom's radius the push divides by.
-///
-/// Original: literal in `$рeOАНс`, game/scripts/frame2.js:17303–17304
 const LEAST_ROOT: f64 = 5.0;
 
 /// Push of an atom per unit of strength over its radius' root.
-///
-/// Original: literal in `$рeOАНс`, game/scripts/frame2.js:17308–17308
 const ATOM_PUSH: f64 = 7.0;
 
 /// Share of the size within which an atom is hurt.
-///
-/// Original: literal in `$рeOАНс`, game/scripts/frame2.js:17311–17311
 pub(crate) const HURT_SHARE: f64 = 0.75;
 
 /// Share of the damage a barrel takes, and a vehicle.
-///
-/// Original: literals in `$рeOАНс`, game/scripts/frame2.js:17318, 17335
 const DAMAGE_DIVISORS: (f64, f64) = (4.0, 3.0);
 
 /// Atom materials of a character.
-///
-/// Original: literals in `$рeOАНс`, game/scripts/frame2.js:17207–17207
 const CHARACTER_MATERIALS: [f64; 2] = [1.0, 0.0];
 
 /// Atom material of a barrel.
-///
-/// Original: literal in `$рeOАНс`, game/scripts/frame2.js:17313–17313
 const BARREL_MATERIAL: f64 = 3.0;
 
 /// Atom materials of a vehicle.
-///
-/// Original: literals in `$рeOАНс`, game/scripts/frame2.js:17324–17324
 const VEHICLE_MATERIALS: [f64; 5] = [5.0, 4.0, 6.0, 7.0, 9.0];
 
 /// Vehicle kinds an explosion damages.
-///
-/// Original: literals in `$рeOАНс`, game/scripts/frame2.js:17331–17334
 const DAMAGED_KINDS: [f64; 4] = [0.0, 1.0, 3.0, 4.0];
 
 /// Reach beyond the size within which a bot of another team, and of the
 /// same team, hears the explosion.
-///
-/// Original: literals in `$рeOАНс`, game/scripts/frame2.js:17421–17421
 const HEARING: (f64, f64) = (400.0, 20.0);
 
-/// Whether the explosion shakes the screen, the parameter `$cОсIHо`.
+/// Whether the explosion shakes the screen, the parameter
+/// `shakes_screen`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExplosionShake {
     /// `false`.
@@ -104,8 +74,6 @@ pub enum ExplosionShake {
 }
 
 /// `dist3_dm`: the length of a vector in three dimensions.
-///
-/// Original: `$0р1AH`, game/scripts/frame2.js:3642–3645
 #[must_use]
 pub fn dist3_dm(first: f64, second: f64, third: f64) -> f64 {
     js_sqrt(first * first + second * second + third * third)
@@ -117,17 +85,13 @@ pub fn dist3_dm(first: f64, second: f64, third: f64) -> f64 {
 /// among them. `None` where the original throws, a draw is
 /// missing, or it reaches code not translated.
 ///
-/// Original: `$рeOАНс`, game/scripts/frame2.js:17097–17438
-/// Flash: `PhysicsExplosionNoSprite`, `flash/pb2_re34_fla/MainTimeline.as:16501`
-///
 /// # Quirk
-/// The NaN test reads `isNaN(x)||isNaN(x)` (frame2.js:17103): a NaN
-/// vertical position passes.
+/// The NaN test reads `isNaN(x)||isNaN(x)`: a NaN vertical position
+/// passes.
 ///
 /// # Incomplete
 /// Not translated, so this returns `None` where the original runs them:
-/// the hit list of multiplayer with
-/// `mp_favor_the_shooter` (17150–17156, 17237–17267, 17359–17413).
+/// the hit list of multiplayer with `mp_favor_the_shooter`.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -217,8 +181,6 @@ pub fn physics_explosion_no_sprite(
 /// and is pushed away; the global `xx` keeps the last distance and push.
 /// The loop variable is a `let` of the loop. `None` where a flake below
 /// `flakes_total` is missing, on which the original throws.
-///
-/// Original: block in `$рeOАНс`, game/scripts/frame2.js:17120–17137
 fn push_flakes(state: &mut State, explosion: (f64, f64, f64, f64)) -> Option<()> {
     let (horizontal, vertical, size, power) = explosion;
     let mut flake = 0.0;
@@ -250,8 +212,6 @@ fn push_flakes(state: &mut State, explosion: (f64, f64, f64, f64)) -> Option<()>
 /// One atom of the loop: its distance in the global `xx`, then the push
 /// of a character atom or of any other atom. The loop variable is a
 /// `let` of the loop.
-///
-/// Original: block in `$рeOАНс`, game/scripts/frame2.js:17158–17354
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn push_atom(
     state: &mut State,
@@ -311,8 +271,6 @@ fn push_atom(
 
 /// A shield grenade covers the atom when the explosion is outside its
 /// shield and the atom inside; the loop variable is the global `is2`.
-///
-/// Original: block in `$рeOАНс`, game/scripts/frame2.js:17183–17204
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn check_shields(
     state: &mut State,
@@ -358,8 +316,6 @@ fn check_shields(
 
 /// A character's atom: its character takes the wave when it can be hit;
 /// an atom without a character is reported once and skipped.
-///
-/// Original: block in `$рeOАНс`, game/scripts/frame2.js:17207–17296
 fn push_character_atom(
     state: &mut State,
     world: &mut World,
@@ -409,10 +365,8 @@ fn push_character_atom(
 
 /// Whether this client applies the wave to the character `owner`: in
 /// multiplayer the shooter's or the victim's client, or any client when
-/// neither is a player. The original's `false` at the declaration
-/// (frame2.js:17213) is overwritten on every path.
-///
-/// Original: block in `$рeOАНс`, game/scripts/frame2.js:17213–17235
+/// neither is a player. The original's `false` at the declaration is
+/// overwritten on every path.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn may_hurt(state: &State, world: &World, owner: f64, by: f64) -> Option<bool> {
     let mut hits;
@@ -442,8 +396,6 @@ fn may_hurt(state: &State, world: &World, owner: f64, by: f64) -> Option<bool> {
 
 /// Any other atom: woken and pushed; close enough, a barrel's atom
 /// hurts its barrel and a vehicle's atom its vehicle.
-///
-/// Original: block in `$рeOАНс`, game/scripts/frame2.js:17297–17340
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -514,8 +466,6 @@ fn push_other_atom(
 
 /// The bots in hearing of the explosion and in sight of it hunt its
 /// author; the loop variable is the global `i6`.
-///
-/// Original: block in `$рeOАНс`, game/scripts/frame2.js:17415–17428
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,

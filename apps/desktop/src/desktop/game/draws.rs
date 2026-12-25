@@ -69,7 +69,7 @@ impl Draws {
 }
 
 /// `performance.now()` reads kept in the queue: the trigger runner reads
-/// two per action (game/scripts/actions.js:133, 6464).
+/// two per action.
 const PERFORMANCE_QUEUE: usize = 4096;
 
 /// The `performance.now()` the window gives: a clock that stands still,

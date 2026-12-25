@@ -1,9 +1,9 @@
-//! `door_logic` (frame2.js:28196–28272): the moving doors. A door within
-//! one step of its target stops there with its stop sound, and a region
-//! of use rule 5 that matches its rectangle runs its trigger; a door
-//! farther away steps toward it at `maxspeed` and wakes the sleeping atoms
-//! near its path. Then its attachments follow it. The globals `xx2` and
-//! `yy2` keep the last door's distance and speed, `i2` the last loop.
+//! `door_logic`: the moving doors. A door within one step of its target
+//! stops there with its stop sound, and a region of use rule 5 that
+//! matches its rectangle runs its trigger; a door farther away steps
+//! toward it at `maxspeed` and wakes the sleeping atoms near its path.
+//! Then its attachments follow it. The globals `xx2` and `yy2` keep the
+//! last door's distance and speed, `i2` the last loop.
 //!
 //! A door is one object of the original: its trace numbers live in
 //! [`crate::spatial::Door`] (`State::doors`) and its clip's properties in
@@ -18,18 +18,12 @@ use crate::physics::{dist2_d, math_abs};
 use crate::script_value::read;
 
 /// A door stops when its target is no farther than its speed plus this.
-///
-/// Original: literal in `$O11cоc`, game/scripts/frame2.js:28211–28211
 const STOP_MARGIN: f64 = 1.0;
 
 /// Use rule of a region that runs its trigger when a door stops on it.
-///
-/// Original: literal in `$O11cоc`, game/scripts/frame2.js:28230–28230
 const DOOR_STOP_RULE: f64 = 5.0;
 
 /// Margin around a moving door's path within which it wakes atoms.
-///
-/// Original: literal in `$O11cоc`, game/scripts/frame2.js:28255–28258
 const WAKE_MARGIN: f64 = 10.0;
 
 /// The door's position, size and speed from its trace copy.
@@ -77,13 +71,10 @@ fn write(state: &mut State, level: &mut Level, at: usize, field: DoorField, valu
 /// [`crate::trigger::exec_trigger`] (called at 28238 for a region of use
 /// rule 5 under a stopped door) does not translate.
 ///
-/// Original: `$O11cоc`, game/scripts/frame2.js:28196–28272
-/// Flash: `DoorLogic`
-///
 /// # Incomplete
 /// Not translated, so this returns `None` where the original runs it:
-/// - the resolution of the attachments after loading (12957–12991),
-///   which gives the attachment routine
+/// - the resolution of the attachments after loading, which gives the
+///   attachment routine
 ///   ([`crate::bullet_logic::attachments::move_attachments`], called at
 ///   28269) its parents and offsets: when the level has attachments this
 ///   returns `None` before the call; with none the routine runs over an
@@ -203,8 +194,7 @@ pub fn door_logic(
 }
 
 /// Wake each sleeping atom within the door's rectangle grown by its step,
-/// the atom's radius and 10; the loop variable is the global `i2`,
-/// frame2.js:28253–28263.
+/// the atom's radius and 10; the loop variable is the global `i2`.
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn wake_atoms_near(state: &mut State, world: &mut World, at: usize) -> Option<()> {
     state.i2 = 0.0;

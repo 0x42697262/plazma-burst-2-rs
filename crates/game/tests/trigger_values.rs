@@ -1,8 +1,8 @@
 //! The variable, explosion and var sync actions of the trigger runner
-//! (game/scripts/actions.js) on hand-built triggers, for the throws no
-//! authored map reaches: a map without the `var_sync` mark, a name too
-//! long to send, a region or character that does not exist. The rest is
-//! replayed from the `values` test map (maps/test/README.md).
+//! on hand-built triggers, for the throws no authored map reaches: a
+//! map without the `var_sync` mark, a name too long to send, a region
+//! or character that does not exist. The rest is replayed from the
+//! `values` test map (maps/test/README.md).
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, State};
 use pb2_game::main_timeline::FrameLabel;
@@ -99,8 +99,8 @@ fn missing_characters_throw_in_scale_and_teleport() {
 }
 
 /// In a match, a var sync of a variable holding an array stops at the
-/// send (actions.js:3117): the event holds no array. No authored map is
-/// played in a match.
+/// send: the event holds no array. No authored map is played in a
+/// match.
 #[test]
 fn an_array_is_not_sent() {
     let mut state = State {

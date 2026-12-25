@@ -1,10 +1,10 @@
-//! The `onmade` scripts (`$ATрIeО`) of the gun classes, which
-//! `make_gun_by_class` calls once it has placed the clip: each sets the
-//! gun's stats, its upgrade's share of them outside multiplayer, its two
-//! atoms' offsets and sizes, then calls `create_gun` and shows frame 2.
-//! A class keeps the script as the text of its first frame in
-//! `Guns.gun_class_scripts` (game/scripts/guns.js), which `$АpННAA`
-//! (guns.js:6814–6880) turns into a function stored on the clip.
+//! The `onmade` scripts of the gun classes, which `make_gun_by_class`
+//! calls once it has placed the clip: each sets the gun's stats, its
+//! upgrade's share of them outside multiplayer, its two atoms' offsets
+//! and sizes, then calls `create_gun` and shows frame 2. A class keeps
+//! the script as the text of its first frame in
+//! `Guns.gun_class_scripts`, which `frame_scripts` turns into a function
+//! stored on the clip.
 //!
 //! The scripts of the seven first classes live here; those of the other
 //! 93 classes live in the `gun_onmade_*` modules, grouped by kind and
@@ -20,9 +20,9 @@
 //! `crate::map_load::gun_class::CLASS_TESTS`, every class of
 //! `Guns.gun_class_scripts`) has its `onmade` script translated. The
 //! `riflestatus` and `ray` child clips some scripts add and
-//! `gun_invisgun`'s `graphics.clear()` are recorded on
-//! [`GunRecord`] and not drawn. A class with no arm stops at
-//! frame2.js:9039 with [`LoadError::Untranslated`].
+//! `gun_invisgun`'s `graphics.clear()` are recorded on [`GunRecord`]
+//! and not drawn. A class with no arm stops with
+//! [`LoadError::Untranslated`].
 #![expect(clippy::float_cmp, reason = "The original scripts compare exactly")]
 use crate::atom::World;
 use crate::contact::{Events, State};
@@ -34,8 +34,6 @@ use crate::map_load::gun_class::ONMADE_LINE;
 use crate::map_load::level::Level;
 
 /// The frame every `onmade` script shows last.
-///
-/// Original: literal in `$ATрIeО` of `gun_pistol`, game/scripts/guns.js:704–704
 const MADE_FRAME: f64 = 2.0;
 
 /// Run the `onmade` script of the class of gun `at`, then its last two
@@ -43,9 +41,9 @@ const MADE_FRAME: f64 = 2.0;
 /// `this.gotoAndStop(2)`.
 ///
 /// # Errors
-/// [`LoadError::Untranslated`] at frame2.js:9039 for a class whose script
-/// is not translated; [`LoadError::Thrown`] there where its frame 2
-/// script throws; [`LoadError::Unrepresentable`] where the gun is missing.
+/// [`LoadError::Untranslated`] for a class whose script is not translated;
+/// [`LoadError::Thrown`] there where its frame 2 script throws;
+/// [`LoadError::Unrepresentable`] where the gun is missing.
 pub(crate) fn onmade(
     state: &mut State,
     world: &mut World,
@@ -67,9 +65,9 @@ pub(crate) fn onmade(
 }
 
 /// The `onmade` script of a clip that no element of `guns` holds, the one
-/// a trigger makes from the plain object a thrown grenade leaves
-/// (frame2.js:9103): the class's statements, `create_gun(this)` and
-/// `this.gotoAndStop(2)`, whose frame has no script in any class
+/// a trigger makes from the plain object a thrown grenade leaves: the
+/// class's statements, `create_gun(this)` and `this.gotoAndStop(2)`,
+/// whose frame has no script in any class
 /// ([`crate::gun_frame::goto_and_stop_unlisted`]).
 ///
 /// # Errors
@@ -87,8 +85,8 @@ pub(crate) fn onmade_unlisted(
 /// The statements of the `onmade` script of the clip's class.
 ///
 /// # Errors
-/// [`LoadError::Untranslated`] at frame2.js:9039 for a class whose script
-/// is not translated.
+/// [`LoadError::Untranslated`] for a class whose script is not
+/// translated.
 fn class_script(state: &State, gun: &mut Gun, record: &mut GunRecord) -> Result<(), LoadError> {
     match record.class {
         "boom5_revolver" => {
@@ -388,14 +386,9 @@ fn class_script(state: &State, gun: &mut Gun, record: &mut GunRecord) -> Result<
 
 /// `create_gun(gun)`, which every `onmade` script calls: its body is
 /// empty.
-///
-/// Original: `$MО1ОНA`, game/scripts/frame2.js:8568–8572
-/// Flash: `create_gun`, `flash/pb2_re34_fla/MainTimeline.as:9985`
 const fn create_gun() {}
 
 /// The defibrillator heals, has no upgrades and no spread.
-///
-/// Original: `$ATрIeО` of `gun_defibrillator`, game/scripts/guns.js:297–332
 fn onmade_gun_defibrillator(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 6.0;
     gun.clip.zpos = 0.0;
@@ -426,8 +419,6 @@ fn onmade_gun_defibrillator(gun: &mut Gun, record: &mut GunRecord) {
 
 /// The grenade launcher: slot 6 in single player on a campaign map,
 /// otherwise 5; its fourth upgrade fires two grenades with more spread.
-///
-/// Original: `$ATрIeО` of `gun_gl`, game/scripts/guns.js:378–441
 fn onmade_gun_gl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     if !state.mp_mode && !state.force_custom_map {
         gun.wep = 6.0;
@@ -476,8 +467,6 @@ fn onmade_gun_gl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The pistol.
-///
-/// Original: `$ATрIeО` of `gun_pistol`, game/scripts/guns.js:646–705
 fn onmade_gun_pistol(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 1.0;
     gun.clip.zpos = 7.0;
@@ -525,8 +514,6 @@ fn onmade_gun_pistol(state: &State, gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The second pistol.
-///
-/// Original: `$ATрIeО` of `gun_pistol2`, game/scripts/guns.js:778–837
 fn onmade_gun_pistol2(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 1.0;
     gun.clip.zpos = 7.0;
@@ -574,8 +561,6 @@ fn onmade_gun_pistol2(state: &State, gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The plasma gun.
-///
-/// Original: `$ATрIeО` of `gun_plasmagun`, game/scripts/guns.js:1186–1244
 fn onmade_gun_plasmagun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 8.0;
     gun.clip.zpos = 3.0;
@@ -623,8 +608,6 @@ fn onmade_gun_plasmagun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The rocket launcher.
-///
-/// Original: `$ATрIeО` of `gun_rl`, game/scripts/guns.js:1765–1823
 fn onmade_gun_rl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 5.0;
     gun.clip.zpos = 3.0;
@@ -672,8 +655,6 @@ fn onmade_gun_rl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The shotgun: three pellets; its fourth upgrade keeps the spread.
-///
-/// Original: `$ATрIeО` of `gun_shotgun`, game/scripts/guns.js:2014–2074
 fn onmade_gun_shotgun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 3.0;
     gun.clip.zpos = 9.0;

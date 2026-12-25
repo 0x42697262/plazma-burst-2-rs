@@ -1,24 +1,18 @@
-//! `update_weps` (`$pрMТl`, frame2.js:4953–5125): the weapon bar of the
-//! local player. Most of it sets the bar's clips, which only the display
-//! reads; it also recounts the frag grenades the local player holds in
-//! single player and caps the local player's health in the multiplayer
-//! app, which the simulation reads.
+//! `update_weps`: the weapon bar of the local player. Most of it sets
+//! the bar's clips, which only the display reads; it also recounts the
+//! frag grenades the local player holds in single player and caps the
+//! local player's health in the multiplayer app, which the simulation
+//! reads.
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, State};
 
-/// Model of a frag grenade lying in the level, `$0lТe`.
-///
-/// Original: `$0lТe`, game/_strings.js
+/// Model of a frag grenade lying in the level, `grenade_model`.
 const GRENADE_MODEL: &str = "item_grenade";
 
 /// Grenade icons of each kind on the bar.
-///
-/// Original: literals in `$pрMТl`, game/scripts/frame2.js:5006–5018
 const GRENADE_ICONS: f64 = 6.0;
 
 /// Slots of the weapon bar.
-///
-/// Original: literal in `$pрMТl`, game/scripts/frame2.js:4955–4955
 const BAR_SLOTS: f64 = 10.0;
 
 /// Redraw the weapon bar ([`Event::UpdateWeps`]), recount `grenades_total`
@@ -28,13 +22,10 @@ const BAR_SLOTS: f64 = 10.0;
 /// the bar steps, its display loops included. `None` where the original
 /// reads a missing character or gun and throws.
 ///
-/// Original: `$pрMТl`, game/scripts/frame2.js:4953–5125
-/// Flash: `UpdateWeps`
-///
 /// # Quirk
-/// The block under `if(grenades_total>mxnds1||…) if(!$TАeр1)`
-/// (5039–5051) is empty: its test reads only numbers and changes nothing,
-/// so it is not evaluated (a `dead_candidate`).
+/// The block under `if(grenades_total>mxnds1||…) if(!firstframe)` is
+/// empty: its test reads only numbers and changes nothing, so it is not
+/// evaluated (a `dead_candidate`).
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,
@@ -108,14 +99,12 @@ pub fn update_weps(state: &mut State, world: &mut World, events: &mut Events) ->
     Some(())
 }
 
-/// The bar's first loop (4955–4996), whose writes other than the loop
-/// variables are the slot clips' only: each of the ten slots hides its
-/// clip and scans the guns until one of the local player's guns of that
-/// slot shows it, reading the local player's `curwea` then and for the
-/// first slot. Kept for the reads that throw and for the globals
-/// `upd_weps_i` and `upd_weps_i2` it leaves.
-///
-/// Original: block in `$pрMТl`, game/scripts/frame2.js:4955–4996
+/// The bar's first loop, whose writes other than the loop variables are
+/// the slot clips' only: each of the ten slots hides its clip and scans
+/// the guns until one of the local player's guns of that slot shows it,
+/// reading the local player's `curwea` then and for the first slot.
+/// Kept for the reads that throw and for the globals `upd_weps_i` and
+/// `upd_weps_i2` it leaves.
 #[expect(
     clippy::collapsible_if,
     clippy::float_cmp,

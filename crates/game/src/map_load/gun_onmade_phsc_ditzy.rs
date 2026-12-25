@@ -6,8 +6,6 @@ use crate::integration::Gun;
 use crate::map_load::gun::GunRecord;
 
 /// The `phsc_aug` class: slot 2, projectile 5, firing sound `wea_vehminigun`.
-///
-/// Original: `$ATрIeО` of `phsc_aug`, game/scripts/guns.js:4818–4878
 pub(crate) fn onmade_phsc_aug(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 5.0;
@@ -37,8 +35,6 @@ pub(crate) fn onmade_phsc_aug(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `phsc_plasma_shotgun` class: slot 3, projectile 46, firing sound `wea_plasma_shotgun`.
-///
-/// Original: `$ATрIeО` of `phsc_plasma_shotgun`, game/scripts/guns.js:5371–5430
 pub(crate) fn onmade_phsc_plasma_shotgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 3.0;
     gun.clip.zpos = 3.0;
@@ -68,8 +64,6 @@ pub(crate) fn onmade_phsc_plasma_shotgun(gun: &mut Gun, record: &mut GunRecord) 
 }
 
 /// The `phsc_android_shotgun` class: slot 3, projectile 47, firing sound `wea_android_shotgun`.
-///
-/// Original: `$ATрIeО` of `phsc_android_shotgun`, game/scripts/guns.js:5430–5490
 pub(crate) fn onmade_phsc_android_shotgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 3.0;
     gun.clip.zpos = 7.0;
@@ -99,8 +93,6 @@ pub(crate) fn onmade_phsc_android_shotgun(gun: &mut Gun, record: &mut GunRecord)
 }
 
 /// The `phsc_ph01` class: slot 4, projectile 48, firing sound `wea_ph01`.
-///
-/// Original: `$ATрIeО` of `phsc_ph01`, game/scripts/guns.js:5608–5668
 pub(crate) fn onmade_phsc_ph01(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.clip.zpos = 5.0;
@@ -130,8 +122,6 @@ pub(crate) fn onmade_phsc_ph01(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `phsc_ph01b` class: slot 4, projectile 48, firing sound `wea_ph01`.
-///
-/// Original: `$ATрIeО` of `phsc_ph01b`, game/scripts/guns.js:5668–5729
 pub(crate) fn onmade_phsc_ph01b(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.clip.zpos = 5.0;
@@ -161,8 +151,6 @@ pub(crate) fn onmade_phsc_ph01b(gun: &mut Gun, record: &mut GunRecord) {
 }
 
 /// The `ditzy_energy_rifle` class: slot 4, projectile 6, firing sound `wea_ditzy_energy_rifle`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `ditzy_energy_rifle`, game/scripts/guns.js:3851–3910
 pub(crate) fn onmade_ditzy_energy_rifle(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 4.0;
     gun.clip.zpos = 3.0;
@@ -210,8 +198,6 @@ pub(crate) fn onmade_ditzy_energy_rifle(state: &State, gun: &mut Gun, record: &m
 }
 
 /// The `ditzy_cs_ik` class: slot 2, projectile 5, firing sound `wea_ditzy_cs_ik`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `ditzy_cs_ik`, game/scripts/guns.js:5490–5549
 pub(crate) fn onmade_ditzy_cs_ik(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -258,8 +244,6 @@ pub(crate) fn onmade_ditzy_cs_ik(state: &State, gun: &mut Gun, record: &mut GunR
 }
 
 /// The `ditzy_cs_ik2` class: slot 2, projectile 1, firing sound `wea_ditzy_cs_ik2`; outside multiplayer its upgrade scales its stats.
-///
-/// Original: `$ATрIeО` of `ditzy_cs_ik2`, game/scripts/guns.js:5549–5608
 pub(crate) fn onmade_ditzy_cs_ik2(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 2.0;
     gun.clip.zpos = 3.0;
@@ -306,8 +290,6 @@ pub(crate) fn onmade_ditzy_cs_ik2(state: &State, gun: &mut Gun, record: &mut Gun
 }
 
 /// The `ditzy_focus_beam` class: slot 8, projectile 51, firing sound `beam5`.
-///
-/// Original: `$ATрIeО` of `ditzy_focus_beam`, game/scripts/guns.js:6226–6291
 pub(crate) fn onmade_ditzy_focus_beam(gun: &mut Gun, record: &mut GunRecord) {
     gun.wep = 8.0;
     gun.clip.zpos = 3.0;

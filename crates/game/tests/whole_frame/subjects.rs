@@ -14,8 +14,8 @@ use serde_json::{Map, Value};
 /// each.
 const LISTS: [&str; 4] = ["mens", "guns", "barrels", "vehicles"];
 
-/// The lens flares' list, `flare` (`$Alcсe`), whose loop leaves `mc` at
-/// its last flare (frame2.js:41204).
+/// The lens flares' list, `flare`, whose loop leaves `mc` at its last
+/// flare.
 const FLARES: &str = "flare";
 
 /// The element of `input` whose recorded copy is `value`.
@@ -156,10 +156,9 @@ pub(crate) fn apply_subjects(state: &State, actual: &mut Value) {
     }
 }
 
-/// The global `mc` after the frame where it holds a gun a trigger
-/// replaced ([`ClipRef::FormerGun`]): the old gun as [`State::former_gun`]
-/// holds it, over its record before the frame, off the display
-/// (`isRemoved`, frame2.js:9113).
+/// The global `mc` after the frame where it holds a gun a trigger replaced
+/// ([`ClipRef::FormerGun`]): the old gun as [`State::former_gun`] holds
+/// it, over its record before the frame, off the display (`isRemoved`).
 pub(crate) fn apply_former_gun(
     state: &mut State,
     input: &Map<String, Value>,
@@ -208,8 +207,7 @@ pub(crate) fn apply_former_gun(
     }
 }
 
-/// The global `lock_camera_region` (`$OcIOО`), which holds a region by
-/// reference.
+/// The global `lock_camera_region`, which holds a region by reference.
 pub(crate) const LOCK_CAMERA_REGION: &str = "lock_camera_region";
 
 /// Load `lock_camera_region`: `null`, `undefined`, or the element of

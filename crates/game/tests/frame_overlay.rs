@@ -1,8 +1,7 @@
-//! Hand-built checks of the frame's last blocks: the tooltip
-//! (frame2.js:41699–41884), the chat (41890–41981), the hint (41983–42026),
-//! `update_gravitator_vol` (43213–43522), `damage_sound_logic` (4453–4491)
-//! and the team buttons (GameScene.js:1044–1055). Each expected value is
-//! the original's arithmetic or text written out.
+//! Hand-built checks of the frame's last blocks: the tooltip, the chat, the
+//! hint, `update_gravitator_vol`, `damage_sound_logic` and the team
+//! buttons. Each expected value is the original's arithmetic or text
+//! written out.
 #![cfg(feature = "physics")]
 #![expect(
     clippy::float_cmp,

@@ -1,7 +1,7 @@
-//! A projectile against the barrels (frame2.js:30002–30233): an intact
-//! barrel it crosses takes damage and pushes its four atoms; a half of a
-//! broken barrel it crosses ([`broken`]) only pushes its atoms. A hand
-//! grenade passes every barrel.
+//! A projectile against the barrels: an intact barrel it crosses takes
+//! damage and pushes its four atoms; a half of a broken barrel it
+//! crosses ([`broken`]) only pushes its atoms. A hand grenade passes
+//! every barrel.
 use crate::atom::{Barrel, World, slot};
 use crate::barrel::{BarrelBlow, BarrelSync, hurt_barrel};
 use crate::bullet_logic::atom_cross::crosses_polygon;
@@ -18,39 +18,25 @@ pub(crate) mod broken;
 
 /// Margin around an intact barrel's position, widened by the step's
 /// length on each axis, inside which the projectile's end is tested.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30016–30019
 const BOX_MARGIN: f64 = 30.0;
 
 /// The morph of the barrel's four atoms the crossing test reads.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30072–30072
 const POLYGON_MORPH: f64 = -0.75;
 
 /// Weight of an atom's own speed against the projectile's push.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30081–30199
 pub(crate) const SPEED_WEIGHT: f64 = 7.0;
 
 /// Health an intact barrel loses per unit of the projectile's power.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30093–30093
 const DAMAGE_PER_POWER: f64 = 20.0;
 
 /// Factors of the projectile's speed and power of the three metal
 /// sparks thrown back from the hit point.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30109–30225
 pub(crate) const SPARK_SPEEDS: (f64, f64, f64) = (0.04, 0.05, 0.1);
 
 /// Power a projectile loses in a barrel that survives the hit.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30118–30118
 const POWER_LOSS: f64 = 1.5;
 
 /// Power under which the projectile is hidden after a hit.
-///
-/// Original: literal in `$еНcОсI`, game/scripts/frame2.js:30135–30220
 pub(crate) const HIDDEN_POWER: f64 = 0.4;
 
 /// The barrel the global `mc2` holds. Only this block's writes of `mc2`
@@ -125,10 +111,6 @@ pub(crate) fn throw_sparks(
 /// in the global `mc2`. The loop variable is `bullet_logic`'s local `i2`.
 /// `clock` is `getTimer()`, read once for each barrel hurt. `None` where
 /// the original throws or a callee reaches code not translated.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30002–30009
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30139–30142
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30232–30233
 pub(crate) fn hit_barrels(
     state: &mut State,
     world: &mut World,
@@ -160,9 +142,6 @@ pub(crate) fn hit_barrels(
 /// crosses its four atoms, the projectile passes it from now on, pushes
 /// its atoms, hurts it and throws sparks; it loses power in a barrel that
 /// survives, counted for the local player, and hides when it is spent.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30010–30072
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30138–30138
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 #[expect(
     clippy::collapsible_if,
@@ -216,8 +195,6 @@ fn hit_intact_barrel(
 }
 
 /// The step crossed the intact barrel `mc2` at `retux`, `retuy`.
-///
-/// Original: block in `$еНcОсI`, game/scripts/frame2.js:30073–30137
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 fn hurt_crossed_barrel(
     state: &mut State,

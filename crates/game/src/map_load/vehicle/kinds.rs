@@ -14,48 +14,30 @@ use alloc::vec::Vec;
 use core::f64::consts::PI;
 
 /// The jeep's name.
-///
-/// Original: `$рAOOH`, game/_strings.js
 const JEEP_NAME: &str = "Mobile r081-CS";
 
 /// The walker's name.
-///
-/// Original: `$Оеllo`, game/_strings.js
 const WALKER_NAME: &str = "Hound Walker-CS";
 
 /// The life capsule's name.
-///
-/// Original: `$lTМMр`, game/_strings.js
 const CAPSULE_NAME: &str = "Life-Capsule";
 
 /// The empty name of a crate and a rope.
-///
-/// Original: `$Аcle`, game/_strings.js
 const NO_NAME: &str = "";
 
 /// The drone's name.
-///
-/// Original: `$оeсАc`, game/_strings.js
 const DRONE_NAME: &str = "Drone";
 
 /// The label of a hand holder.
-///
-/// Original: `$0HНoA`, game/_strings.js
 const HAND_HOLDER_LABEL: &str = "Hand holder";
 
 /// The corvette's name.
-///
-/// Original: `$рcHрe`, game/_strings.js
 const CORVETTE_NAME: &str = "Corvette";
 
 /// Health of a hand holder.
-///
-/// Original: literal in `$lTHМTM`, game/scripts/frame2.js:15458–15458
 const HAND_HOLDER_HEALTH: f64 = 70.0;
 
 /// A rope's atoms, `"b_c"+i` for `i` from 0 to 9.
-///
-/// Original: literal in `$lTHМTM`, game/scripts/frame2.js:15418–15418
 const ROPE_ATOMS: f64 = 10.0;
 
 /// What a kind's branch works on: the simulation, the vehicle and its
@@ -72,7 +54,7 @@ pub(crate) struct Assembly<'load> {
     pub(crate) record: &'load mut VehicleRecord,
     /// The clip, for the events.
     pub(crate) clip: ClipRef,
-    /// `of`: `owner_base_vehicles` plus the vehicle's index (15181).
+    /// `of`: `owner_base_vehicles` plus the vehicle's index.
     pub(crate) owner: f64,
     /// The loader's events.
     pub(crate) events: &'load mut Vec<MapEvent>,
@@ -184,8 +166,6 @@ impl Assembly<'_> {
 /// [`LoadError::Thrown`] where the clip has no `w1` or `w2`;
 /// [`LoadError::Unrepresentable`] where an atom or constraint cannot be
 /// made.
-///
-/// Original: `$lTHМTM`, game/scripts/frame2.js:15183–15222
 pub(crate) fn make_jeep(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     assembly.name(JEEP_NAME);
     assembly.flip_body();
@@ -252,8 +232,6 @@ pub(crate) fn make_jeep(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
 /// # Errors
 /// [`LoadError::Unrepresentable`] where an atom or constraint cannot be
 /// made.
-///
-/// Original: `$lTHМTM`, game/scripts/frame2.js:15223–15290
 pub(crate) fn make_walker(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     assembly.name(WALKER_NAME);
     assembly.vehicle.hea = 300.0;
@@ -356,8 +334,6 @@ pub(crate) fn make_walker(assembly: &mut Assembly<'_>) -> Result<(), LoadError> 
 /// # Errors
 /// [`LoadError::Unrepresentable`] where an atom or constraint cannot be
 /// made.
-///
-/// Original: `$lTHМTM`, game/scripts/frame2.js:15291–15332
 pub(crate) fn make_capsule(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     assembly.name(CAPSULE_NAME);
     assembly.vehicle.side = 1.0;
@@ -417,16 +393,13 @@ pub(crate) fn make_capsule(assembly: &mut Assembly<'_>) -> Result<(), LoadError>
     Ok(())
 }
 
-/// The crate, kind 3: frame 1, whose frame logic hides its pieces
-/// (game/scripts/spritesheets.js:1889–1893), no name or label, four
-/// corner atoms and a center atom of material 9, and ten links, two of
-/// them repeated.
+/// The crate, kind 3: frame 1, whose frame logic hides its pieces, no
+/// name or label, four corner atoms and a center atom of material 9,
+/// and ten links, two of them repeated.
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] where an atom or constraint cannot be
 /// made.
-///
-/// Original: `$lTHМTM`, game/scripts/frame2.js:15333–15378
 pub(crate) fn make_crate(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     assembly.vehicle.current_frame = 1.0;
     for piece in &mut assembly.vehicle.debris {
@@ -474,8 +447,6 @@ pub(crate) fn make_crate(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
 /// # Errors
 /// [`LoadError::Unrepresentable`] where an atom or constraint cannot be
 /// made.
-///
-/// Original: `$lTHМTM`, game/scripts/frame2.js:15379–15406
 pub(crate) fn make_drone(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     assembly.name(DRONE_NAME);
     assembly.vehicle.ecosystem = true;
@@ -517,8 +488,6 @@ pub(crate) fn make_drone(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
 /// # Errors
 /// [`LoadError::Unrepresentable`] where an atom or constraint cannot be
 /// made.
-///
-/// Original: `$lTHМTM`, game/scripts/frame2.js:15407–15455
 pub(crate) fn make_rope(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     assembly.vehicle.hea = 70.0;
     assembly.vehicle.hmax = 70.0;
@@ -616,8 +585,6 @@ fn rope_atom_mut(vehicle: &mut Vehicle, index: f64) -> Option<&mut Option<f64>> 
 
 /// The hand holder, kind 6: its health, no door, its marker hidden
 /// without hints, its label set and hidden, and no rest.
-///
-/// Original: `$lTHМTM`, game/scripts/frame2.js:15456–15470
 pub(crate) fn make_hand_holder(assembly: &mut Assembly<'_>) {
     assembly.vehicle.hea = HAND_HOLDER_HEALTH;
     assembly.vehicle.hmax = HAND_HOLDER_HEALTH;
@@ -641,8 +608,6 @@ pub(crate) fn make_hand_holder(assembly: &mut Assembly<'_>) {
 /// # Errors
 /// [`LoadError::Unrepresentable`] where an atom or constraint cannot be
 /// made.
-///
-/// Original: `$lTHМTM`, game/scripts/frame2.js:15472–15498
 pub(crate) fn make_corvette(assembly: &mut Assembly<'_>) -> Result<(), LoadError> {
     assembly.name(CORVETTE_NAME);
     assembly.vehicle.ecosystem = true;

@@ -11,7 +11,7 @@ A blank `original_name` marks an anonymous function.
 | `original_name` | Identifier at the declaration, assignment or method |
 | `rust_name` | Rust name from `names/map.jsonl` (functions of `frame2.js`), empty when unnamed |
 | `named` | Evidence for the reviewed mapping |
-| `translated` | Rust function path when every source line is accounted for and its doc comment cites `Original: <original name>, <file>:<start>–<end>` |
+| `translated` | Rust function path when every source line is accounted for and `mapping/<build>/` cites it for that Rust item |
 | `reviewed` | Reference to the review of the full function |
 | `function_checked` | Reference to a passing function-level differential check |
 | `fuzz_checked` | Reference to a passing fuzz check and coverage showing execution |
@@ -51,5 +51,5 @@ to refresh the TSV. Review both diffs together.
 
 `milestones.json` lists, per milestone, the checklist rows (`<script>:<start line>`) it needs
 and any manual items. `node tools/inventory/progress.ts --write` turns it, this checklist and
-the Rust `Original:` citations into [docs/progress.md](../docs/progress.md), and records the
+the citations in `mapping/` into [docs/progress.md](../docs/progress.md), and records the
 game's script lengths in `script-lines.json` so the page can be checked without `game/`.

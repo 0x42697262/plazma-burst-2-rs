@@ -6,9 +6,8 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 /// The JavaScript value of a character's `char` or of a part model: a
-/// number, `undefined` (an element of `skin_model` never set,
-/// frame2.js:9279), or text (a custom character's `c` and digits, from
-/// `int`, frame2.js:712–716).
+/// number, `undefined` (an element of `skin_model` never set), or text
+/// (a custom character's `c` and digits, from `int`).
 #[derive(Debug, Clone, PartialEq)]
 pub enum CharacterValue {
     /// A value that is not text.
@@ -72,34 +71,34 @@ pub fn set_character_value(player: &mut crate::contact::Player, value: Character
 }
 
 /// The part models of a character, the properties `mdl_leg1_upper` to
-/// `mdl_head` (frame2.js:7841–7858): each part's character number.
+/// `mdl_head`: each part's character number.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct PartModels {
-    /// `mdl_leg1_upper` (`$AААH1`).
+    /// `mdl_leg1_upper`.
     pub leg1_upper: CharacterValue,
-    /// `mdl_leg1_middle` (`$сТlAМ`).
+    /// `mdl_leg1_middle`.
     pub leg1_middle: CharacterValue,
-    /// `mdl_leg1_lower` (`$ТIpec`).
+    /// `mdl_leg1_lower`.
     pub leg1_lower: CharacterValue,
-    /// `mdl_leg2_upper` (`$НOоМO`).
+    /// `mdl_leg2_upper`.
     pub leg2_upper: CharacterValue,
-    /// `mdl_leg2_middle` (`$ОIMОo`).
+    /// `mdl_leg2_middle`.
     pub leg2_middle: CharacterValue,
-    /// `mdl_leg2_lower` (`$cHАoс`).
+    /// `mdl_leg2_lower`.
     pub leg2_lower: CharacterValue,
-    /// `mdl_arm1_upper` (`$Hlppе`).
+    /// `mdl_arm1_upper`.
     pub arm1_upper: CharacterValue,
-    /// `mdl_arm1_lower` (`$Аc01о`).
+    /// `mdl_arm1_lower`.
     pub arm1_lower: CharacterValue,
-    /// `mdl_arm2_upper` (`$ТрH0c`).
+    /// `mdl_arm2_upper`.
     pub arm2_upper: CharacterValue,
-    /// `mdl_arm2_lower` (`$ОАOрр`).
+    /// `mdl_arm2_lower`.
     pub arm2_lower: CharacterValue,
-    /// `mdl_toe` (`$A0АоА`).
+    /// `mdl_toe`.
     pub toe: CharacterValue,
-    /// `mdl_body` (`$THMcM`).
+    /// `mdl_body`.
     pub body: CharacterValue,
-    /// `mdl_head` (`$lOeНc`).
+    /// `mdl_head`.
     pub head: CharacterValue,
 }
 
@@ -126,16 +125,16 @@ impl PartModels {
 }
 
 /// What a multiplayer map's bot keeps of its element for its next spawn
-/// (frame2.js:12651–12654, read back at 15928–15931).
+/// (read back).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct SpawnMemory {
-    /// `$ОМlАAА`: the team.
+    /// `team`: the team.
     pub team: f64,
-    /// `$AсоНТ0`: the facing.
+    /// `side`: the facing.
     pub side: f64,
-    /// `$рHОМMM`: the bot action.
+    /// `botaction`: the bot action.
     pub botaction: f64,
-    /// `$OОТpMо`: the character number.
+    /// `char`: the character number.
     pub char: CharacterValue,
 }
 
@@ -143,80 +142,79 @@ pub struct SpawnMemory {
 /// hold.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct CharacterRecord {
-    /// `kills`, 0 at creation (frame2.js:7299).
+    /// `kills`, 0 at creation.
     pub kills: f64,
-    /// `deaths`, 0 at creation (frame2.js:7300).
+    /// `deaths`, 0 at creation.
     pub deaths: f64,
-    /// `info`, `undefined` at creation (frame2.js:7302).
+    /// `info`, `undefined` at creation.
     pub info: ScriptValue,
-    /// `$рAТTе`: a part of the skin still plays an animation, which the
-    /// switch redraw advances (frame2.js:37530–37625).
+    /// `skin_animating`: a part of the skin still plays an animation,
+    /// which the switch redraw advances.
     pub skin_animating: bool,
-    /// `$оНeMТ`: the time of that animation in milliseconds
-    /// (frame2.js:37558, 37622).
+    /// `skin_animation_time`: the time of that animation in
+    /// milliseconds.
     pub skin_animation_time: f64,
-    /// `exp_potential` (Flash name, MainTimeline.as:9764).
+    /// `exp_potential`.
     pub exp_potential: f64,
-    /// `nick` (`$оIpl`): the name shown above the character.
+    /// `nick`: the name shown above the character.
     pub nickname: String,
-    /// `palette` (`$Нр01I`): the four color texts of the skin.
+    /// `palette`: the four color texts of the skin.
     pub palette: Vec<String>,
-    /// `voice` (`$lоАо`): the key of the voice in `voices`
-    /// (frame2.js:4183–4363).
+    /// `voice`: the key of the voice in `voices`.
     pub voice: &'static str,
-    /// `$ОOсоH`: the player whose client sends this bot's position
-    /// (game/scripts/libs/flash.js:760, 775); -1 at creation.
+    /// `sync_owner`: the player whose client sends this bot's
+    /// position; -1 at creation.
     pub sync_owner: f64,
-    /// `mp_packets` (Flash name, MainTimeline.as:9814).
+    /// `mp_packets`.
     pub mp_packets: f64,
-    /// `mp_aliveping` (Flash name, MainTimeline.as:9815).
+    /// `mp_aliveping`.
     pub mp_aliveping: f64,
-    /// `login_name` (`$AHop`).
+    /// `login_name`.
     pub login_name: String,
-    /// `auth_id` (`$ТplpТ`): -1 at creation (frame2.js:7678).
+    /// `auth_id`: -1 at creation.
     pub auth_id: f64,
-    /// `ltox` (Flash name, MainTimeline.as:9885; `$ТoHрM`).
+    /// `ltox`.
     pub ltox: f64,
-    /// `ltoy` (Flash name, MainTimeline.as:9886; `$eрoOlO`).
+    /// `ltoy`.
     pub ltoy: f64,
-    /// `ch_leg1_min` (Flash name, MainTimeline.as:9921; `$рeOоо`).
+    /// `ch_leg1_min`.
     pub ch_leg1_min: f64,
-    /// `ch_leg2_min` (`$AТеОо`).
+    /// `ch_leg2_min`.
     pub ch_leg2_min: f64,
-    /// `ch_arm1_max` (`$сН0АА`).
+    /// `ch_arm1_max`.
     pub ch_arm1_max: f64,
-    /// `ch_arm2_max` (`$Ooс01`).
+    /// `ch_arm2_max`.
     pub ch_arm2_max: f64,
-    /// `ch_arm1_min` (`$1HоAA`).
+    /// `ch_arm1_min`.
     pub ch_arm1_min: f64,
-    /// `ch_arm2_min` (`$leOе0`).
+    /// `ch_arm2_min`.
     pub ch_arm2_min: f64,
-    /// `ch_shoulder` (`$НА1eО`).
+    /// `ch_shoulder`.
     pub ch_shoulder: f64,
-    /// `ch_head` (`$Н10op`).
+    /// `ch_head`.
     pub ch_head: f64,
-    /// `ch_body_ang3` (`$сMepо`).
+    /// `ch_body_ang3`.
     pub ch_body_ang3: f64,
-    /// `ch_body_ang4` (`$MсoTO`).
+    /// `ch_body_ang4`.
     pub ch_body_ang4: f64,
-    /// `ch_body_ang4b` (`$1I0el`).
+    /// `ch_body_ang4b`.
     pub ch_body_ang4b: f64,
-    /// `ch_body_ang5` (`$ToрlI`).
+    /// `ch_body_ang5`.
     pub ch_body_ang5: f64,
-    /// `startx` (`$Тссес`): the element's `x`.
+    /// `startx`: the element's `x`.
     pub startx: f64,
-    /// `starty` (`$I0IНA`): the element's `y`.
+    /// `starty`: the element's `y`.
     pub starty: f64,
-    /// `charset_by_user` (`$lОеMlp`): the character is the one the
-    /// player chose; `undefined`, here `false`, until the loader sets it.
+    /// `charset_by_user`: the character is the one the player chose;
+    /// `undefined`, here `false`, until the loader sets it.
     pub charset_by_user: bool,
     /// What a multiplayer bot keeps for its next spawn; `None` while the
     /// four properties are `undefined`.
     pub spawn_memory: Option<SpawnMemory>,
-    /// The closure variable `$оlо1е` of `$Нc0eМ` (frame2.js:8152): the
+    /// The closure variable `voice_stop_time` of `stop_voice`: the
     /// `Date.now()` of the last position the character's client sent.
     pub position_sent_at: f64,
-    /// The closure variable `$оHoНO` of `$pHсоH` (frame2.js:8203): a
-    /// health report waits in a timer; `null`, here `false`, at creation.
+    /// The closure variable `report_timer` of `report_health`: a health
+    /// report waits in a timer; `null`, here `false`, at creation.
     pub health_report_pending: bool,
 }

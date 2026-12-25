@@ -39,8 +39,6 @@ fn door(game: &Game, value: &TargetValue, line: u32) -> Result<usize, Stop> {
 }
 
 /// Case 0: door A moves to region B's corner, with its start sound.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:139–163
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 pub(crate) fn move_door(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 142)?;
@@ -74,8 +72,6 @@ pub(crate) fn move_door(game: &mut Game, action: Action) -> Result<(), Stop> {
 }
 
 /// Case 1: door A moves at B per tick.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:164–169
 pub(crate) fn set_door_speed(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 165)?;
     let speed = parse_number(game.level, action, Side::Second, 166)?;
@@ -89,8 +85,6 @@ pub(crate) fn set_door_speed(game: &mut Game, action: Action) -> Result<(), Stop
 }
 
 /// Case 2: region A moves to region B's corner.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:170–176
 pub(crate) fn move_region(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 171)?;
     let second = parse_integer(game.level, action, Side::Second, 172)?;
@@ -104,8 +98,6 @@ pub(crate) fn move_region(game: &mut Game, action: Action) -> Result<(), Stop> {
 
 /// Case 18: region A moves so that its corner is region B's middle plus
 /// half of A's own size.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:660–666
 pub(crate) fn center_region(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 661)?;
     let second = parse_integer(game.level, action, Side::Second, 662)?;
@@ -123,10 +115,9 @@ pub(crate) fn center_region(game: &mut Game, action: Action) -> Result<(), Stop>
 
 /// Case 79: region A moves so that its middle is at the character that
 /// started the trigger, `trigger_player_initiator`, which the global loop
-/// index `$Осрcр` takes. Both targets are converted and written back; B
-/// is not read again. A region or a starter that does not exist throws.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2051–2060
+/// index `action_loop_index` takes. Both targets are converted and
+/// written back; B is not read again. A region or a starter that does not
+/// exist throws.
 pub(crate) fn center_region_on_starter(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 2052)?;
     parse_integer(game.level, action, Side::Second, 2053)?;
@@ -140,7 +131,8 @@ pub(crate) fn center_region_on_starter(game: &mut Game, action: Action) -> Resul
     Ok(())
 }
 
-/// `mens[$Осрcр]`; one that does not exist throws at `line`.
+/// `mens[action_loop_index]`; one that does not exist throws at
+/// `line`.
 fn starter_of(game: &Game, line: u32) -> Result<crate::contact::Player, Stop> {
     crate::atom::slot(game.state.action_loop_index)
         .and_then(|at| game.world.mens.get(at))
@@ -149,8 +141,6 @@ fn starter_of(game: &Game, line: u32) -> Result<crate::contact::Player, Stop> {
 }
 
 /// Case 82: a shot at door A calls trigger B.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2077–2082
 pub(crate) fn set_shot_trigger(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, 2078)?;
     let second = parse_integer(game.level, action, Side::Second, 2079)?;
@@ -165,8 +155,6 @@ pub(crate) fn set_shot_trigger(game: &mut Game, action: Action) -> Result<(), St
 }
 
 /// Cases 85 and 86: door A plays its sounds (86) or not (85).
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2095–2106
 pub(crate) fn set_door_sounds(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
     let lines = if case == DOOR_SOUNDS_OFF {
         (2096, 2097, 2099)
@@ -185,6 +173,4 @@ pub(crate) fn set_door_sounds(game: &mut Game, action: Action, case: u32) -> Res
 }
 
 /// The case that silences a door; 86 lets it play.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2095–2095
 const DOOR_SOUNDS_OFF: u32 = 85;

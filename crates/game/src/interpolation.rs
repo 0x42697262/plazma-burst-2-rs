@@ -7,18 +7,12 @@ use crate::script_value::read;
 use alloc::vec::Vec;
 
 /// Samples kept per atom.
-///
-/// Original: `MAX_INTERPOLATION_SAMPLES`, game/scripts/flash.js:60–60
 pub const MAX_INTERPOLATION_SAMPLES: usize = 2;
 
 /// Largest extrapolation factor.
-///
-/// Original: `MAX_INTERPOLATION_MORPH`, game/scripts/flash.js:61–61
 pub const MAX_INTERPOLATION_MORPH: f64 = 2.0;
 
 /// The only sample count the shifting branch supports.
-///
-/// Original: literal in `$АIcОоТ`, game/scripts/frame2.js:25787–25787
 const SUPPORTED_SAMPLES: usize = 2;
 
 /// The NaN V8's runtime writes into a property it adds as a double, the
@@ -74,8 +68,6 @@ fn sample_slot(
 }
 
 /// Forget the samples of an atom.
-///
-/// Original: `$pМ1Аe`, game/scripts/frame2.js:25006–25009
 pub fn clear_atom_interpolation(world: &mut World, atom: impl ElementKey) -> Option<()> {
     *sample_slot(&mut world.atom_interpolation_samples, atom)? = None;
     Some(())
@@ -84,8 +76,6 @@ pub fn clear_atom_interpolation(world: &mut World, atom: impl ElementKey) -> Opt
 /// Write the position of an atom to draw at `time` into `target`: blended
 /// from its last two samples, or its current position. `None` where a
 /// position the original reads is missing.
-///
-/// Original: `$plA0оo`, game/scripts/frame2.js:25011–25052
 pub fn interpolated_atom_position(
     state: &State,
     world: &mut World,
@@ -133,8 +123,6 @@ pub fn interpolated_atom_position(
 /// position. A new sample is an object literal, which holds a NaN as the
 /// canonical one ([`added_property`]); a store into a sample kept from an
 /// earlier tick keeps a NaN's bits.
-///
-/// Original: `$АIcОоТ`, game/scripts/frame2.js:25779–25809
 pub fn push_atom_interpolation_sample(world: &mut World, atom: f64, time: f64) -> Option<()> {
     let horizontal = element(&world.atoms.ax, atom);
     let vertical = element(&world.atoms.ay, atom);
@@ -171,8 +159,6 @@ pub fn push_atom_interpolation_sample(world: &mut World, atom: f64, time: f64) -
 
 /// Record a sample for every live atom, except in the reduced physics
 /// ticks that integrate nothing.
-///
-/// Original: `$ТА01р1`, game/scripts/frame2.js:25773–25830
 pub fn record_atom_interpolation(state: &State, world: &mut World, time: f64) -> Option<()> {
     let tick_time = time;
     if state.unlimited_screen_refresh_rate {

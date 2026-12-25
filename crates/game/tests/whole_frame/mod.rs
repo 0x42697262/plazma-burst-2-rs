@@ -1,7 +1,7 @@
 //! Load and dump the whole game state of a sample of the game loop
-//! `onEnterFrame` (frame2.js:38276–42104) that `tools/oracle/whole.ts`
-//! records with `PB2_SCOPE=whole`: every global the frame and its callees
-//! name, by the name `tools/oracle/replay-values.ts` gives it.
+//! `onEnterFrame` that `tools/oracle/whole.ts` records with
+//! `PB2_SCOPE=whole`: every global the frame and its callees name, by the
+//! name `tools/oracle/replay-values.ts` gives it.
 //!
 //! A global or property this crate models is loaded into [`State`],
 //! [`World`] or [`Level`] and read back after the frame; one it does not
@@ -51,14 +51,14 @@ pub(crate) struct Game {
     pub(crate) level: Level,
 }
 
-/// The `var` locals of `onEnterFrame` (frame2.js:38276–42104) under the
-/// names `replay-values.ts` gives them. The sampler reads each name in the
-/// frame's scope, where such a local hides the global of the same name
-/// that callees use (`i`, `i2`, `e`, `dx`, `dy`): its recorded value is the
-/// local's, `undefined` at the frame's entry, and the local is gone when
-/// the frame returns. They are neither loaded nor compared; nor is
-/// `door_sound_slots`, which replay-values.ts adds: the `vol3d` slot each
-/// door's channel shares (see `sound::follow_door_channels`).
+/// The `var` locals of `onEnterFrame` under the names `replay-values.ts`
+/// gives them. The sampler reads each name in the frame's scope, where such
+/// a local hides the global of the same name that callees use (`i`, `i2`,
+/// `e`, `dx`, `dy`): its recorded value is the local's, `undefined` at the
+/// frame's entry, and the local is gone when the frame returns. They are
+/// neither loaded nor compared; nor is `door_sound_slots`, which
+/// replay-values.ts adds: the `vol3d` slot each door's channel shares (see
+/// `sound::follow_door_channels`).
 pub(crate) const FRAME_LOCALS: [&str; 20] = [
     "$HIсооо",
     "$pО0АIp",
@@ -177,19 +177,19 @@ pub(crate) fn dump(
 /// `JSON.stringify` does.
 const NAN_KEY: &str = "null";
 
-/// The global `action_loop_index` (`$Осрcр`), a computed key of the
-/// trigger runner.
+/// The global `action_loop_index`, a computed key of the trigger
+/// runner.
 const LOOP_INDEX: &str = "action_loop_index";
 
 /// The NaN V8 gives the global `NaN`.
 const GLOBAL_NAN: u64 = 0x7FF8_0000_0000_0000;
 
 /// The sampler reads every object it records at each computed key its
-/// function names (tools/oracle/function-samples.ts, `plan.computed`),
-/// and keeps the keys the object has: where a key such as
-/// `action_loop_index` (`mens[$Осрcр]`, actions.js:6393) is NaN, the global
-/// object has the key, its constant `NaN`. Each global object takes it
-/// then; an `undefined` key reads `undefined`, which it leaves out.
+/// function names (tools/oracle/function-samples.ts, `plan.computed`), and
+/// keeps the keys the object has: where a key such as `action_loop_index`
+/// is NaN, the global object has the key, its constant `NaN`. Each global
+/// object takes it then; an `undefined` key reads `undefined`, which it
+/// leaves out.
 fn read_nan_key(actual: &mut Map<String, Value>) {
     let is_nan = actual
         .get(LOOP_INDEX)
@@ -240,8 +240,8 @@ const UNDEFINED_KEY: &str = "undefined";
 /// The global object's properties that are also recorded as globals are
 /// the same values: `globalThis.guns` is `guns`. Each such property takes
 /// the global's value after the frame. Since the whole frame's scope
-/// follows the trigger runner (actions.js:47), whose callees name
-/// `globalThis.<name>`, the global object records lists such as `guns`.
+/// follows the trigger runner, whose callees name `globalThis.<name>`,
+/// the global object records lists such as `guns`.
 fn share_global_object(actual: &mut Map<String, Value>) {
     for holder in GLOBAL_OBJECTS {
         let Some(Value::Object(global)) = actual.get(holder).cloned() else {

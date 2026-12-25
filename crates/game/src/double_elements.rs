@@ -17,7 +17,7 @@
 //! back canonical, `doubleArray`, a store of the generic handler, keeps
 //! the bits). Case 30 of the nans test map moves a character to a region
 //! whose middle is `Infinity+-Infinity/2`, NaN: the first atom the store
-//! of actions.js:1020 moves reads back canonical, the next seven keep
+//! of `move_atoms` moves reads back canonical, the next seven keep
 //! `fff8000000000000` (target/custom-trigger26).
 //!
 //! The cache is the page's: a site that stored in an earlier tick keeps
@@ -32,11 +32,11 @@
 //!
 //! # Not modeled
 //! - An array that is not of doubles when the store runs: the atom
-//!   arrays are made empty (`[]`, frame2.js:4537) and hold small
-//!   integers until their first fraction; a store into such an array
-//!   changes its kind in the runtime, and a site that cached the old map
-//!   misses again. The model takes every atom array as an array of
-//!   doubles from the level's first tick on.
+//!   arrays are made empty (`[]`) and hold small integers until their
+//!   first fraction; a store into such an array changes its kind in the
+//!   runtime, and a site that cached the old map misses again. The model
+//!   takes every atom array as an array of doubles from the level's
+//!   first tick on.
 //! - The first action of the page, which runs before the runner has its
 //!   feedback vector: V8's generic store takes it and keeps the bits.
 use alloc::collections::BTreeSet;
@@ -51,13 +51,13 @@ const CANONICAL_NAN: u64 = 0x7FF8_0000_0000_0000;
 /// Original: V8 `Float64SilenceNaN`, src/compiler/backend/x64/code-generator-x64.cc:3311–3314
 const QUIET_BIT: u64 = 0x0008_0000_0000_0000;
 
-/// The keyed store sites of the trigger runner, by line of
-/// game/scripts/actions.js, that stored into an array of doubles. Not an
-/// original global: V8 keeps each site's inline cache in the runner's
-/// feedback vector for the whole page, so a level start does not empty
-/// it. The samples record no cache: a replay gives each sample the
-/// caches the samples before it in the same capture left, as a capture
-/// samples every call of the runner in its page.
+/// The keyed store sites of the trigger runner, by line of the original,
+/// that stored into an array of doubles. Not an original global: V8
+/// keeps each site's inline cache in the runner's feedback vector for
+/// the whole page, so a level start does not empty it. The samples
+/// record no cache: a replay gives each sample the caches the samples
+/// before it in the same capture left, as a capture samples every call
+/// of the runner in its page.
 ///
 /// Original: V8 `KeyedStoreIC::Store` and `IC::SetCache`, src/ic/ic.cc
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

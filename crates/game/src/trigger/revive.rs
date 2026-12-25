@@ -12,20 +12,14 @@ use crate::weapon::changed_gun;
 use pb2_js_number::js_floor;
 
 /// `hunt` of a character that hunts nobody.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1582–1582
 const NOBODY: f64 = -1.0;
 
 /// The share of its health a revived character's head, body, legs and
 /// arms can take before they break.
-///
-/// Original: literals in `$pАTIТ`, game/scripts/actions.js:1587–1590
 const PART_SHARES: (f64, f64, f64, f64) = (0.4, 0.6, 0.5, 0.4);
 
 /// The least health a revived character's part can take before it
 /// breaks.
-///
-/// Original: literal in `$pАTIТ`, game/scripts/actions.js:1587–1590
 const PART_FLOOR: f64 = 30.0;
 
 /// Case 59: character A's health and maximum health become B. A
@@ -34,15 +28,13 @@ const PART_FLOOR: f64 = 30.0;
 /// player or of the local player's team, its parts' health set anew from
 /// its health, its broken limbs counted by `hurt_nopain` and the
 /// character spawned at once; the local player who was dead tells the
-/// match it came back and counts a respawn. `$0ОoHс` and `$eeТОН` are
-/// locals of the case.
+/// match it came back and counts a respawn. `i3` and `old_health_shown`
+/// are locals of the case.
 ///
 /// # Quirk
 /// For a character below 0 the case reports that it was not found with
-/// the global `e` (actions.js:1610), which no script declares: the call
-/// throws, and the runner's `catch` logs that instead.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1556–1614
+/// the global `e`, which no script declares: the call throws, and the
+/// runner's `catch` logs that instead.
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -101,10 +93,8 @@ pub(crate) fn set_health_and_maximum(game: &mut Game, action: Action) -> Result<
     Ok(())
 }
 
-/// `$ММ.Event(RELIABLE_RESSURECT, x, y, mens[mp_myid].hea)`, then
+/// `multiplayer.Event(RELIABLE_RESSURECT, x, y, mens[mp_myid].hea)`, then
 /// `mens[mp_myid].respawns++`; the character at `at` is the local player.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:1603–1604
 fn tell_resurrection(game: &mut Game, at: usize) -> Result<(), Stop> {
     let character = game.world.mens.get_mut(at).ok_or(Stop::Thrown(1603))?;
     game.events.push(Event::Trigger(TriggerEvent::SendResurrect(
@@ -143,10 +133,6 @@ pub(crate) enum ReviveSource {
 }
 
 /// The lines of the case of `source`.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:5118–5152
-/// Original: `$pАTIТ`, game/scripts/actions.js:5153–5187
-/// Original: `$pАTIТ`, game/scripts/actions.js:5450–5484
 const fn revive_lines(source: ReviveSource) -> ReviveLines {
     match source {
         ReviveSource::TargetIndex => ReviveLines {
@@ -177,18 +163,14 @@ const fn revive_lines(source: ReviveSource) -> ReviveLines {
 }
 
 /// Cases 464, 465 and 498: the character index ([`ReviveSource`]) goes
-/// into the global `i3` (`$0ОoHс`); its health and maximum health become
-/// the health, and a character left above zero is brought back as case 59
-/// brings one back, without telling the match. An index below 0, or NaN,
-/// is reported with `spawn_level_logic_error_if_needed`
+/// into the global `i3`; its health and maximum health become the health,
+/// and a character left above zero is brought back as case 59 brings one
+/// back, without telling the match. An index below 0, or NaN, is reported
+/// with `spawn_level_logic_error_if_needed`
 /// ([`TriggerEvent::CharacterNotFound`]) and nothing throws; a character
 /// past the end throws where its health is written. A and B are the
 /// values the runner read before the `switch`; 464 and 465 write A back
 /// floored, which the report shows, 498 writes B back converted.
-///
-/// Original: `$pАTIТ`, game/scripts/actions.js:5118–5152
-/// Original: `$pАTIТ`, game/scripts/actions.js:5153–5187
-/// Original: `$pАTIТ`, game/scripts/actions.js:5450–5484
 #[expect(clippy::float_cmp, reason = "The original compares the teams exactly")]
 pub(crate) fn revive_by(
     game: &mut Game,
