@@ -288,3 +288,32 @@ test("names are made unique in the order of their identifiers", () => {
     "$a=x", "$b=x#2", "$c=y", "$d=x#3",
   ]);
 });
+
+test("a new build pairs functions by name, then by signature, and tells what changed", async () => {
+  const { align, functionsOf, identifierPairs, signatureOf } = await import("#mapping/new-build");
+  deepStrictEqual(signatureOf("{if(a.$x)return $y(\"t\",1)}"), ["p:$x", "$y", "s:t"].map((token) => token.replace("p:$x", "$x")));
+  const oldText = [
+    "function $kept(a){return a.$x+$y('one');}",
+    "function $moved(b){$y(b.size);}",
+    "function $edited(c){return c.$x;}",
+    "function $removed(d){return d.$z.$w.$v;}",
+    "function $renamed(e){return e.$q+e.$r+'two';}",
+  ].join("\n");
+  const newText = [
+    "function $added(z){return z.$n.$m;}",
+    "function $kept(z){return z.$x+$y(\"one\")}",
+    "function $moved(z){$y(z.size)}",
+    "function $edited(z){return z.$x+z.$extra}",
+    "function $other(z){return z.$q2+z.$r2+'two'}",
+  ].join("\n");
+  const result = align(functionsOf("frame2.js", oldText), functionsOf("main.js", newText));
+  deepStrictEqual(result.pairs.map((pair) => pair.old.name + ">" + pair.new.name + ":" + pair.status), [
+    "$kept>$kept:moved", "$moved>$moved:moved", "$edited>$edited:changed", "$renamed>$other:changed",
+  ]);
+  deepStrictEqual(result.gone.map((entry) => entry.name), ["$removed"]);
+  deepStrictEqual(result.added.map((entry) => entry.name), ["$added"]);
+  const identifiers = identifierPairs(result.pairs);
+  strictEqual(identifiers.get("$renamed"), "$other");
+  strictEqual(identifiers.get("$q"), "$q2");
+  strictEqual(identifiers.get("$x"), "$x");
+});

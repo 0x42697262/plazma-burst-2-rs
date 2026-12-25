@@ -21,3 +21,24 @@ Tools read it through `tools/mapping/mapping.ts`: `tools/inventory/gaps.ts`, `pr
   item no longer has a doc comment in its file: rename or move its entry with the item.
 - `node tools/mapping/migrate.ts` moved the `Original:` and `Flash:` doc lines and the
   references in the prose here, once; run again it changes nothing.
+
+## A new build of the game
+
+`mapping/<build>/roots.json` names the sample roots the replays read (`effect`,
+`exec_trigger`, `control_bot`, …); `tools/oracle/replay-values.ts` takes those names and finds
+their lines here, and `scripts.json` gives the stable names the Rust code uses for the game's
+scripts (`game`, `triggers`, `level_start`, …).
+
+`node tools/mapping/new-build.ts <new game folder> <build name>` maps another build of the game
+onto this one: it reads every top-level function of both with its signature (the `$` names, the
+properties and the strings, which a minifier keeps; a string constant reads as its text), pairs
+them by name, then by signature, and writes `mapping/<build name>/` with `manifest.json`,
+`functions.json` (each pair, where the new function is and whether its body is the same, moved
+or changed), `names.json` (the readable names carried over through the paired functions),
+`roots.json` (each sample root in the new build) and `report.md` (what changed, what is gone,
+what is new). It reads the new build where it is and copies none of it.
+
+Run on the Sad Burst 2 builds (`game.sadburst/gamelogic`, build 20261030020533, and
+`game.sadburst-erich5/gamelogic`, 20261108195354; minified, the global names kept) it pairs 334
+of the 336 top-level functions of v1769098419 in each; it flags the trigger runner (the root
+`exec_trigger`) and the lobby's `MPLobby` function as gone, and 217 and 205 bodies as changed.
