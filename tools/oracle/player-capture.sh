@@ -104,6 +104,9 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         heals) scene_run heals heals entry 10 ;;
         teams) scene_run teams teams entry 8 ;;
         follow) scene_run follow follow entry 8 ;;
+        plain) scene_run plain plain throw 12 ;;
+        team_variables) scene_run team_variables team_variables entry 8 ;;
+        camera) scene_run camera camera entry 12 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

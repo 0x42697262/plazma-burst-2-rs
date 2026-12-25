@@ -6,7 +6,7 @@
 //! are the same object. The entries of `temp_keep_dmg_belows` and
 //! `temp_ignore_gun_pick` hold a character or a gun in `mc` the same way.
 
-use pb2_game::contact::{State, Subject};
+use pb2_game::contact::{CameraLock, State, Subject};
 use pb2_game::map_load::level::ClipRef;
 use serde_json::{Map, Value};
 
@@ -204,4 +204,47 @@ pub(crate) fn apply_former_gun(
             global.insert("mc".to_owned(), element.clone());
         }
     }
+}
+
+/// The global `lock_camera_region` (`$OcIOО`), which holds a region by
+/// reference.
+pub(crate) const LOCK_CAMERA_REGION: &str = "lock_camera_region";
+
+/// Load `lock_camera_region`: `null`, `undefined`, or the element of
+/// `regions` it equals.
+pub(crate) fn load_camera_lock(
+    state: &mut State,
+    input: &Map<String, Value>,
+    value: &Value,
+) -> crate::whole_frame::values::ReplayResult<()> {
+    let is_undefined = crate::whole_frame::values::is_undefined(value);
+    state.lock_camera_region = match (value.is_null(), is_undefined) {
+        (true, _) => CameraLock::Null,
+        (false, true) => CameraLock::Undefined,
+        (false, false) => {
+            let position = position_in(input, "regions", value)
+                .ok_or("lock_camera_region is no element of regions")?;
+            CameraLock::Region(position)
+        }
+    };
+    Ok(())
+}
+
+/// Write `lock_camera_region` of `actual`: the element of `regions` it
+/// names as that list reads back after the frame.
+pub(crate) fn dump_camera_lock(state: &State, actual: &mut Map<String, Value>) {
+    if !actual.contains_key(LOCK_CAMERA_REGION) {
+        return;
+    }
+    let value = match state.lock_camera_region {
+        CameraLock::Null => Value::Null,
+        CameraLock::Undefined => serde_json::json!(["undefined"]),
+        CameraLock::Region(position) => actual
+            .get("regions")
+            .and_then(Value::as_array)
+            .and_then(|regions| regions.get(position))
+            .cloned()
+            .unwrap_or(Value::Null),
+    };
+    actual.insert(LOCK_CAMERA_REGION.to_owned(), value);
 }

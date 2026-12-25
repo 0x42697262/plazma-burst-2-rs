@@ -12,6 +12,37 @@ use crate::script_value::{ScriptValue, write};
 /// Original: literal in `$loсАТ`, game/scripts/frame2.js:7202–7202
 const FULL_STIFFNESS: f64 = 1.0;
 
+/// `re_connect(undefined, undefined, undefined, kind, length, stiffness)`,
+/// which case 306 calls for the plain object a thrown grenade leaves
+/// (actions.js:3973): every array of the constraints gets the property
+/// `"undefined"` ([`crate::constraint::ChainAtUndefined`]), the atoms
+/// `undefined`, a rest length of [`NOT_GIVEN`] the distance of atoms
+/// `undefined` (NaN), and the rest as [`re_connect`] writes them. Nothing
+/// can stop between the writes, so they are made at once.
+///
+/// Original: `$loсАТ`, game/scripts/frame2.js:7191–7209
+pub fn re_connect_undefined(world: &mut World, kind: f64, length: f64, stiffness: f64) {
+    let rest = if length == NOT_GIVEN {
+        let at_undefined = crate::script_value::UNDEFINED_NUMBER;
+        dist2_d(at_undefined, at_undefined, at_undefined, at_undefined)
+    } else {
+        length
+    };
+    let damping = if stiffness == NOT_GIVEN {
+        FULL_STIFFNESS
+    } else {
+        stiffness
+    };
+    world.chains.at_undefined = Some(crate::constraint::ChainAtUndefined {
+        ch_p: None,
+        ch_c: None,
+        chdef: rest,
+        chdamp: damping,
+        chtypa: kind,
+        chio: ScriptValue::Boolean(true),
+    });
+}
+
 /// Make constraint `chain` join the atoms `atoms` with kind `kind`, rest
 /// length `length` (or [`NOT_GIVEN`] for their distance) and stiffness
 /// `stiffness` (or [`NOT_GIVEN`] for 1), and wake it. `None` where the

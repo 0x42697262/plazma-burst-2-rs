@@ -187,6 +187,9 @@ which reads every own key of the level's variables (physics-scope.ts
 | heals | entry, 10 ticks | Corridor, the player and an enemy at 20 health of 100, `#region*1` and `#region*3` of use rule 2 that call triggers 8 and 9, `#region*2`; trigger 1 calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Case 255 heals the enemy by 15 and -5 and not the player at full health; 533 scales the enemy by the text `"1.5"` of a variable; 80 puts the regions on the player, but triggers 8 and 9 (cases 79 and 254 with a starter) never ran in the capture, so those are pinned on hand-built triggers (`trigger_heals`); 79 with no starter, 533 on character 9 throw; then 255 by `abc` makes the enemy's health `Math.min(NaN, 100)`, V8's NaN `fff8000000000000` (`tools/oracle/nan-bits.ts`), and 533 by a variable that does not exist a NaN scale |
 | teams | entry, 8 ticks | Corridor, the player and an enemy `#player*2` of team 0, an enemy `#player*3` of team 1; trigger 1 calls triggers 2 to 5 one a tick (timer `maxcalls` 5) | Case 33 puts the ally on team 1, the enemy on team `abc` (0) and the player on team 1: `update_char_props`, the spawn and `update_team_color` (frame2.js:24108–24124) for every character, each `nick_color` and its name field's `color` turning from ally to enemy and back; then 33 on character 9, which throws |
 | follow | entry, 8 ticks | As rebuild, with a `hakase` decoration `#decor*1` (an `on_move`) and a `stone` `#decor*2`; trigger 1 calls triggers 2 to 5 one a tick (timer `maxcalls` 5) | Case 287 rebuilds the floor's rifle as a shotgun and case 300 puts the `hakase` on it in the same trigger: the new clip has no `$оАH1e` yet, so the decoration's rotation is `undefined` (actions.js:3926); 300 puts the stone on the held pistol, then on the shotgun once the gun loop placed it; 252 turns the `hakase` by a variable and the stone by one that does not exist (`undefined`); 287 and 296 on gun `-1` make and count their clip (`item_grenade`: `mxnds1`) and throw at frame2.js:8993 |
+| plain | throw, 12 ticks: G on the third | Corridor, the player with `item_grenade` `#gun*1` at its feet, which it takes, and `gun_rifle` `#gun*2` on the floor; trigger 1 calls trigger 2 on the second tick and triggers 3 and 4 on the eighth and ninth (timer `maxcalls` 9) | G throws the grenade, whose slot becomes `new Object()` with `io` false (frame2.js:41400–41401); case 306 then gives that plain object `len2` 7.5 and `abc` (NaN), and `re_connect` the constraint arrays their property `"undefined"` (which a sample's JSON drops, so `trigger_guns` pins it); 306 on the rifle as in gun_lengths |
+| team_variables | entry, 8 ticks | As teams; trigger 1 calls triggers 2 to 5 one a tick (timer `maxcalls` 5) | Case 507 puts the character a variable names (`1`, `2.9`) on team `Math.floor(B)` (`1.7`, `0`) with the global loop index `i4`; then on character 9 and on a variable that does not exist (NaN), which throw where the team is written |
+| camera | entry, 12 ticks, also sampled with `PB2_SCOPE=whole` | Corridor, the player, `#region*1` and `#region*2`; trigger 1 calls triggers 2 to 6 on ticks 2, 4, 6, 7 and 9 (timer `maxcalls` 10) | Case 245 locks the camera on `#region*1` at 0.5; case 83 moves the region, which the camera follows, as it holds the region itself; 245 with `1.5` keeps `undefined` at 0; 246 lets go and 245 locks `#region*2` at `abc` (NaN, no pull); 246, then 245 with region 9 at 2: the camera throws at the `x` of `undefined` (frame2.js:38512) on every later tick, through the game loop's catch, so no later trigger runs |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -241,7 +244,12 @@ inputs map into `target/custom-trigger45`, the rebuild map into
 `target/custom-trigger46`, the gun_lengths map into
 `target/custom-trigger47`, the parts map into `target/custom-trigger48`,
 the heals map into `target/custom-trigger49`, the teams map into
-`target/custom-trigger50`, the follow map into `target/custom-trigger51`. Where a computed
+`target/custom-trigger50`, the follow map into `target/custom-trigger51`, the plain map into
+`target/custom-trigger54` (`target/custom-trigger52` from a version whose player never
+picked up the grenade, `target/custom-trigger53` before the trigger scope read the kind
+of a projectile's ignored targets), the team_variables map into `target/custom-trigger55`,
+the camera map into `target/custom-trigger56` and with the whole scope into
+`target/frame-whole-camera`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

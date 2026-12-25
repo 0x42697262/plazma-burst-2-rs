@@ -5,7 +5,7 @@
 //! display layers follow `game`.
 use crate::atom::{World, element, index_value, slot};
 use crate::bone::morph_with_time_scale;
-use crate::contact::{Event, Events, Player, State};
+use crate::contact::{CameraLock, Event, Events, Player, State};
 use crate::frame::FrameLocals;
 use crate::map_load::level::ClipRef;
 use crate::physics::{dist2_d, min_max};
@@ -87,7 +87,7 @@ pub fn update_camera(
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     if state.lock_camera_intensity > 0.0 {
-        return lock_camera(state, clock);
+        return lock_camera(state, world, clock);
     }
     let is_watching =
         (state.mp_mode && character(world, state.mp_myid)?.dead) || state.mp_spectator;
@@ -98,21 +98,36 @@ pub fn update_camera(
     }
 }
 
+/// The line that reads the locked region's `x`, which throws where
+/// `lock_camera_region` is `null` or `undefined`.
+///
+/// Original: block in `$cHIIH`, game/scripts/frame2.js:38512–38512
+const LOCK_READ_LINE: u32 = 38512;
+
 /// The camera moves toward the locked region by its intensity, one unit
-/// of the scale more when the rounded position would not move.
+/// of the scale more when the rounded position would not move. The
+/// region is read where it is now; `null` or `undefined` throws at its
+/// `x`.
 ///
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38506–38533
 #[expect(
     clippy::float_cmp,
     reason = "The original compares the rounded position strictly"
 )]
-fn lock_camera(state: &mut State, clock: &mut impl FnMut() -> f64) -> Option<()> {
+fn lock_camera(state: &mut State, world: &World, clock: &mut impl FnMut() -> f64) -> Option<()> {
     if state.lock_camera_intensity > 1.0 {
         state.lock_camera_intensity = 1.0;
     }
     state.xx2 = state.game_horizontal;
     state.yy2 = state.game_vertical;
-    let (region_horizontal, region_vertical) = state.lock_camera_region?;
+    let region = match state.lock_camera_region {
+        CameraLock::Region(at) => world.regions.get(at)?,
+        CameraLock::Null | CameraLock::Undefined => {
+            return crate::thrown::throw(state, crate::thrown::FRAME_SCRIPT, LOCK_READ_LINE);
+        }
+    };
+    let (region_horizontal, region_vertical) =
+        (region.position_horizontal, region.position_vertical);
     let (scale_horizontal, scale_vertical) = state.game_clip_scale;
     let intensity = state.lock_camera_intensity;
     state.xx = -region_horizontal * scale_horizontal * intensity

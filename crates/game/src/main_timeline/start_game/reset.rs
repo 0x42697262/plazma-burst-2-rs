@@ -31,7 +31,7 @@ pub(crate) fn reset_rules(
     state.grenade_speed_mult = 1.0;
     state.plasma_speed_mult = 1.0;
     state.freeze_offscreen_entities = true;
-    state.lock_camera_region = None;
+    state.lock_camera_region = crate::contact::CameraLock::Null;
     state.lock_camera_intensity = 0.0;
     Ok(())
 }

@@ -121,7 +121,7 @@ fn declare_settings(state: &mut State, level: &mut Level, clock: &mut dyn FnMut(
     state.hscreen_y = 200.0;
     state.screen_x = 800.0;
     state.screen_y = 400.0;
-    state.lock_camera_region = None;
+    state.lock_camera_region = crate::contact::CameraLock::Null;
     state.lock_camera_intensity = 0.0;
     state.mp_spectator = false;
     state.mp_room_name = String::new();

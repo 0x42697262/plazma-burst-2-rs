@@ -267,11 +267,13 @@ const scopes = {
     // What the whole frame's loader reads besides (whole_frame in the
     // game crate's tests): the cursor, the chat lines, the clips' fields
     // behind their getters and the barrels' debris, and the atoms of the
-    // shared empty atom hash cell.
+    // shared empty atom hash cell; since target/custom-trigger54 the kind
+    // and target index of a projectile's ignored targets, as the whole
+    // scope records them (a thrown grenade's, in the plain map).
     extraProperties: {
       "actions.js:47": [...cursorProperties, ...chatProperties, ...displayFields,
         ...debrisProperties, ...weaponSlotProperties, ...textFieldProperties, ...characterConstraintProperties, "atoms",
-        ...soundTransformFields, ...soundCallbackFields],
+        ...soundTransformFields, ...soundCallbackFields, "$T1c1lT", "$0AАеeA"],
     },
     // The level's variables `$ррAН` (frame2.js:10572, 14880) are named by
     // the map: every own key is read (function-samples.ts `ownKeys`); so

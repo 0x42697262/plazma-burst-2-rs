@@ -363,7 +363,7 @@ pub fn rebuild_gun_by_class(
     };
     let gun = listed.ok_or(LoadError::Thrown(8993))?;
     let replaced = world.guns.get(gun).ok_or(LoadError::Thrown(8993))?;
-    if replaced.is_plain_object {
+    if replaced.plain_object.is_some() {
         return Err(LoadError::Unrepresentable(9014));
     }
     let replaced_record = level

@@ -748,13 +748,18 @@ fn load(
         }
         "darkness" => replayed.state.darkness_alpha = number(field(value, "alpha")?)?,
         "lock_camera_region" => {
-            replayed.state.lock_camera_region = None;
-            if !value.is_null() {
-                replayed.state.lock_camera_region = Some((
-                    number(field(value, "position_horizontal")?)?,
-                    number(field(value, "position_vertical")?)?,
-                ));
-            }
+            replayed.state.lock_camera_region = match (value.is_null(), is_undefined(value)) {
+                (true, _) => pb2_game::contact::CameraLock::Null,
+                (false, true) => pb2_game::contact::CameraLock::Undefined,
+                (false, false) => {
+                    replayed.world.regions.push(pb2_game::region::Region {
+                        position_horizontal: number(field(value, "position_horizontal")?)?,
+                        position_vertical: number(field(value, "position_vertical")?)?,
+                        ..pb2_game::region::Region::default()
+                    });
+                    pb2_game::contact::CameraLock::Region(replayed.world.regions.len() - 1)
+                }
+            };
         }
         "$lHеeе" => replayed.state.spectator_speed.0 = number(value)?,
         "$0оНеc" => replayed.state.spectator_speed.1 = number(value)?,

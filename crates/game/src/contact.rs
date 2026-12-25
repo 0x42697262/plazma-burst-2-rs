@@ -870,6 +870,20 @@ impl Events {
     }
 }
 
+/// What `lock_camera_region` (`$OcIOО`) holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CameraLock {
+    /// `null`.
+    #[default]
+    Null,
+    /// `undefined`: case 245 with an index no region has
+    /// (`regions[parseFloat(A)]`, actions.js:3349).
+    Undefined,
+    /// `regions[index]`, an object: the camera reads its place each frame,
+    /// so it follows the region where a trigger moves it.
+    Region(usize),
+}
+
 /// Player fields accessed during world and atom contact.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[expect(
@@ -2040,10 +2054,10 @@ pub struct State {
     /// Pull of the camera toward a region, `lock_camera_intensity`
     /// (`$ННOlе`): 0 where it is declared (frame2.js:2165).
     pub lock_camera_intensity: f64,
-    /// Position of the region the camera is pulled to,
-    /// `lock_camera_region` (`$OcIOО`): `None` for `null`
-    /// (frame2.js:2164, actions.js:3355).
-    pub lock_camera_region: Option<(f64, f64)>,
+    /// The region the camera is pulled to, `lock_camera_region`
+    /// (`$OcIOО`): `null` where it is declared (frame2.js:2164) and after
+    /// case 246 (actions.js:3355), a region by reference after case 245.
+    pub lock_camera_region: CameraLock,
     /// `game.scaleX` and `game.scaleY`, set to `game_scale` when it
     /// changes (frame2.js:38722–38723).
     pub game_clip_scale: (f64, f64),

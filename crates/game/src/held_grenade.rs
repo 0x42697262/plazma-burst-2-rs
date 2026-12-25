@@ -212,7 +212,7 @@ fn remove_taken(state: &State, world: &mut World, events: &mut Events, index: f6
         gun.clip.scale_y = VariableValue::Number(0.0);
         events.push(Event::RemoveGunClip(index));
         *gun = Gun {
-            is_plain_object: true,
+            plain_object: Some(crate::integration::PlainObject::default()),
             ..Gun::default()
         };
         gun.io = false;

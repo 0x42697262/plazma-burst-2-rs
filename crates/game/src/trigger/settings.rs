@@ -139,3 +139,36 @@ pub(crate) fn set_zoom_by_variable(
     }
     Ok(())
 }
+
+/// Case 245: the camera is pulled to region `parseFloat(A)` with the
+/// intensity `parseFloat(B)` (`lock_camera_region`,
+/// `lock_camera_intensity`). The region is kept by reference; an index no
+/// region has keeps `undefined`, at whose `x` the camera throws while the
+/// intensity is above 0 ([`crate::camera::update_camera`]).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3347–3352
+pub(crate) fn lock_camera(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, 3349)?.parse_float();
+    let region = crate::atom::slot(index).filter(|at| game.world.regions.get(*at).is_some());
+    game.state.lock_camera_region = match region {
+        Some(at) => crate::contact::CameraLock::Region(at),
+        None => crate::contact::CameraLock::Undefined,
+    };
+    let intensity = read(game.level, action, Side::Second, 3350)?.parse_float();
+    game.state.lock_camera_intensity = intensity;
+    Ok(())
+}
+
+/// Case 246: the camera is let go: `lock_camera_region` `null`, its
+/// intensity 0.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3353–3358
+pub(crate) fn unlock_camera(game: &mut Game) {
+    game.state.lock_camera_region = crate::contact::CameraLock::Null;
+    game.state.lock_camera_intensity = UNLOCKED;
+}
+
+/// `lock_camera_intensity` of a camera let go.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3356–3356
+const UNLOCKED: f64 = 0.0;

@@ -137,6 +137,7 @@ pub(crate) fn dump(
         actual.insert(key.clone(), dumped.unwrap_or_else(|| before.clone()));
     }
     crate::whole_frame::decors::dump_interpolated_decors(game, &mut actual);
+    crate::whole_frame::subjects::dump_camera_lock(&game.state, &mut actual);
     crate::whole_frame::decors::apply_decor_frames(game, input, &mut actual)?;
     globals::dump_gravitator_decors(game, &mut actual);
     share_global_object(&mut actual);

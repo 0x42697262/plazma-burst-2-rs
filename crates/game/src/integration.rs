@@ -17,6 +17,16 @@ use crate::trace::{ThinRectangles, trace_line_f_nopushers, trace_point_no_ragdol
 use alloc::vec::Vec;
 use pb2_js_number::{js_ceil, js_pow};
 
+/// The `new Object()` a thrown grenade leaves in a gun's slot
+/// (frame2.js:41400–41401), whose only property is `io`, `false` (the
+/// gun's [`Gun::io`]), until a trigger adds one.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct PlainObject {
+    /// `len2` (`$eHоНс`), which case 306 adds (actions.js:3971); `None`
+    /// while the object does not have it.
+    pub len2: Option<f64>,
+}
+
 /// Gun fields read by atom collisions.
 #[derive(Debug, Default, Clone, PartialEq)]
 #[expect(
@@ -109,10 +119,11 @@ pub struct Gun {
     /// The fields the gun loop of the game loop reads and writes.
     pub clip: GunClip,
     /// The slot holds the `new Object()` that a thrown grenade leaves for
-    /// the gun it took (frame2.js:41400–41401): only `io`, `false`, is
-    /// set and every other property reads `undefined`. The loops over the
-    /// guns test `io` first (for example 4959, 27574, 40525).
-    pub is_plain_object: bool,
+    /// the gun it took (frame2.js:41400–41401), with the properties a
+    /// trigger adds to it: `io`, `false`, is set and every other property
+    /// reads `undefined`; `None` for a gun clip. The loops over the guns
+    /// test `io` first (for example 4959, 27574, 40525).
+    pub plain_object: Option<PlainObject>,
     /// The front atom's offset along the gun, `len1` (`$ТHoМс`): set by
     /// the gun's class and read by the constructor (frame2.js:9102,
     /// 9125, 9127) and a trigger (actions.js:3973).

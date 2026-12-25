@@ -234,32 +234,7 @@ pub(crate) fn set_team(game: &mut Game, action: Action) -> Result<(), Stop> {
         let team = second.to_held_number(1128)?;
         character_mut(game, &first, 1128)?.team = team;
         let at = first.slot().ok_or(Stop::Thrown(1130))?;
-        let input = &game.state.main_timeline.load_input;
-        let skin = crate::map_load::char_props::CharPropsInput {
-            skin_model: [
-                input.skin_model.first().cloned().unwrap_or_default(),
-                input.skin_model.get(1).cloned().unwrap_or_default(),
-            ],
-        };
-        let mut map_events = alloc::vec::Vec::new();
-        crate::map_load::char_props::update_char_props(
-            game.state,
-            game.world,
-            game.level,
-            at,
-            false,
-            &skin,
-            &mut map_events,
-        )
-        .map_err(|_| Stop::Untranslated(1130))?;
-        game.events.push(Event::LoadMap(map_events));
-        crate::spawn::spawn_player_immediately(
-            game.state,
-            game.world,
-            game.events,
-            first.to_number(),
-        )
-        .ok_or(Stop::Untranslated(1132))?;
+        respawn_on_team(game, at, (1130, 1132))?;
         let mut index = 0.0;
         while index < game.state.playerstotal {
             let listed = slot(index)
@@ -271,6 +246,71 @@ pub(crate) fn set_team(game: &mut Game, action: Action) -> Result<(), Stop> {
             }
             index += 1.0;
         }
+    }
+    Ok(())
+}
+
+/// `update_char_props(mens[at])` and `spawn_player_immediately(mens[at])`
+/// of a character that changed team, the lines `lines` of the case.
+fn respawn_on_team(game: &mut Game, at: usize, lines: (u32, u32)) -> Result<(), Stop> {
+    let input = &game.state.main_timeline.load_input;
+    let skin = crate::map_load::char_props::CharPropsInput {
+        skin_model: [
+            input.skin_model.first().cloned().unwrap_or_default(),
+            input.skin_model.get(1).cloned().unwrap_or_default(),
+        ],
+    };
+    let mut map_events = alloc::vec::Vec::new();
+    crate::map_load::char_props::update_char_props(
+        game.state,
+        game.world,
+        game.level,
+        at,
+        false,
+        &skin,
+        &mut map_events,
+    )
+    .map_err(|_| Stop::Untranslated(lines.0))?;
+    game.events.push(Event::LoadMap(map_events));
+    let index = crate::atom::index_value(at).ok_or(Stop::Untranslated(lines.1))?;
+    crate::spawn::spawn_player_immediately(game.state, game.world, game.events, index)
+        .ok_or(Stop::Untranslated(lines.1))
+}
+
+/// Case 507: the character variable A names, floored (`$НpНoс`), joins
+/// team `Math.floor(B)`: its character properties again, spawned at once,
+/// and the team color of every character in play, as case 33 but on any
+/// character and with the global loop index `i4` (`$AMTT1`). A and B are
+/// the runner's locals, which it writes back floored for the case's later
+/// reads (here `index` and `team`); a character that does not exist
+/// throws where its team is written.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:5542–5557
+pub(crate) fn set_team_by_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let arrays = &game.state.level_variables.arrays;
+    let index = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(game, &targets.0, 5543)?.to_number(arrays),
+    );
+    let team = pb2_js_number::js_floor(targets.1.to_number());
+    let at = slot(index)
+        .filter(|at| game.world.mens.get(*at).is_some())
+        .ok_or(Stop::Thrown(5545))?;
+    game.world.mens.get_mut(at).ok_or(Stop::Thrown(5545))?.team = team;
+    respawn_on_team(game, at, (5546, 5547))?;
+    game.state.i4 = 0.0;
+    while game.state.i4 < game.state.playerstotal {
+        let index = game.state.i4;
+        let listed = slot(index)
+            .and_then(|at| game.world.mens.get(at))
+            .ok_or(Stop::Thrown(5551))?;
+        if listed.io {
+            crate::spawn::update_team_color(game.state, game.world, game.events, index)
+                .ok_or(Stop::Untranslated(5553))?;
+        }
+        game.state.i4 += 1.0;
     }
     Ok(())
 }

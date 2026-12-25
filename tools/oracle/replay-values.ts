@@ -719,10 +719,14 @@ const campaignWholeRoots = ["target/campaign-whole2"];
 // inputs map into custom-trigger45, the rebuild map into custom-trigger46,
 // the gun_lengths map into custom-trigger47, the parts map into
 // custom-trigger48, the heals map into custom-trigger49, the teams map into
-// custom-trigger50, the follow map into custom-trigger51, the binds map into
+// custom-trigger50, the follow map into custom-trigger51, the plain map into
+// custom-trigger54 (custom-trigger52 from a version whose player never
+// picked up the grenade, custom-trigger53 before the trigger scope read
+// the kind of a projectile's ignored targets), the team_variables map into
+// custom-trigger55, the camera map into custom-trigger56, the binds map into
 // custom-trigger40
 // (custom- trigger39 before the sampler read every key of the key binds).
-const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger27", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36", "target/custom-trigger38", "target/custom-trigger40", "target/custom-trigger42", "target/custom-trigger43", "target/custom-trigger44", "target/custom-trigger45", "target/custom-trigger46", "target/custom-trigger47", "target/custom-trigger48", "target/custom-trigger49", "target/custom-trigger50", "target/custom-trigger51"];
+const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger27", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36", "target/custom-trigger38", "target/custom-trigger40", "target/custom-trigger42", "target/custom-trigger43", "target/custom-trigger44", "target/custom-trigger45", "target/custom-trigger46", "target/custom-trigger47", "target/custom-trigger48", "target/custom-trigger49", "target/custom-trigger50", "target/custom-trigger51", "target/custom-trigger54", "target/custom-trigger55", "target/custom-trigger56"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";
@@ -764,14 +768,16 @@ const trackedWholeRoot = "target/frame-whole-tracked";
 // target/frame-whole-nans, and the nan_moves and stranded maps in
 // target/frame-whole-nan-sounds, teleport into a NaN place and strand the
 // sound channel there. The nan_bullets map in target/frame-whole-nan-bullets
-// fires bullets of NaN speed, whose x setter throws.
+// fires bullets of NaN speed, whose x setter throws. The camera map in
+// target/frame-whole-camera locks the camera on a region a trigger moves,
+// then on undefined, at whose x the camera throws.
 // Recorded play: the whole frame sampled while replaying a .pb2ml
 // recording (replay-recording.ts --samples) into target/recorded-play/<name>.
 const recordedPlayRoot = "target/recorded-play";
 const localRoots = triggerRunner ? triggerRoots
   : inputScript ? [inputScriptRoot]
   : wholeFrame
-  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-gravitator2", "target/frame-whole-jump-nan", "target/frame-whole-nans", "target/frame-whole-nan-sounds", "target/frame-whole-nan-bullets",
+  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-gravitator2", "target/frame-whole-jump-nan", "target/frame-whole-nans", "target/frame-whole-nan-sounds", "target/frame-whole-nan-bullets", "target/frame-whole-camera",
     ...campaignWholeRoots, recordedPlayRoot]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]

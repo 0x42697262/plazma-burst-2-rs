@@ -13,7 +13,7 @@ use pb2_game::atom::{Atoms, World};
 use pb2_game::atom_life::Special;
 use pb2_game::contact::{Event, Events, Player, State};
 use pb2_game::held_grenade::{HeldGrenade, update_held_grenade};
-use pb2_game::integration::{Gun, GunClip};
+use pb2_game::integration::{Gun, GunClip, PlainObject};
 use pb2_game::map_load::level::ClipRef;
 use pb2_game::script_value::ScriptValue;
 
@@ -65,7 +65,7 @@ fn phase_zero_takes_a_grenade_gun() {
     assert!(world.guns.first().is_some_and(|gun| gun.io));
     let taken = world.guns.get(1).cloned().unwrap_or_default();
     assert!(!taken.io);
-    assert!(taken.is_plain_object);
+    assert_eq!(taken.plain_object, Some(PlainObject::default()));
     assert!(events.0.contains(&Event::RemoveGunClip(1.0)));
     assert!(events.0.contains(&Event::UpdateWeps));
     assert_eq!(state.held_grenade.mini_scenario_cur, 0.0);
@@ -120,7 +120,7 @@ fn multiplayer_takes_the_special_kind() {
     assert_eq!(state.i3, 1.0);
     let faded = world.guns.first().cloned().unwrap_or_default();
     assert!(!faded.io);
-    assert!(!faded.is_plain_object);
+    assert_eq!(faded.plain_object, None);
     assert_eq!(faded.clip.alpha, 0.0);
     assert!(world.guns.get(1).is_some_and(|gun| gun.io));
     assert_eq!(state.grenades_total, 1.0);

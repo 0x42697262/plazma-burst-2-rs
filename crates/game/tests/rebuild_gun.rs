@@ -11,7 +11,7 @@
 
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Player, State};
-use pb2_game::integration::Gun;
+use pb2_game::integration::{Gun, PlainObject};
 use pb2_game::level_variables::VariableValue;
 use pb2_game::map_load::LoadError;
 use pb2_game::map_load::events::MapEvent;
@@ -243,7 +243,7 @@ fn a_negative_index_throws_after_counting() {
 fn a_plain_object_cannot_be_rebuilt() {
     let (mut state, mut world, mut level) = scene();
     world.guns[0] = Gun {
-        is_plain_object: true,
+        plain_object: Some(PlainObject::default()),
         ..Gun::default()
     };
     let mut events = Vec::new();
@@ -256,7 +256,7 @@ fn a_plain_object_cannot_be_rebuilt() {
         &mut events,
     );
     assert_eq!(made, Err(LoadError::Unrepresentable(9014)));
-    assert!(world.guns[0].is_plain_object);
+    assert!(world.guns[0].plain_object.is_some());
 }
 
 /// Where the global `mc` held the replaced gun, it still holds that

@@ -162,6 +162,28 @@ pub struct Chains {
     pub phys_stress: f64,
     /// Some constraint is still far from its rest length.
     pub phys_got_stress: bool,
+    /// The six arrays' property `"undefined"`, which
+    /// [`crate::reconnect::re_connect_undefined`] writes; `None` until
+    /// then. No code reads a constraint array at `undefined`.
+    pub at_undefined: Option<ChainAtUndefined>,
+}
+
+/// What `ch_p`, `ch_c`, `chdef`, `chdamp`, `chtypa` and `chio` hold at
+/// their property `"undefined"`.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct ChainAtUndefined {
+    /// `ch_p.undefined`: the first atom, `undefined` (`None`).
+    pub ch_p: Option<f64>,
+    /// `ch_c.undefined`: the second atom, `undefined` (`None`).
+    pub ch_c: Option<f64>,
+    /// `chdef.undefined`: the rest length.
+    pub chdef: f64,
+    /// `chdamp.undefined`: the stiffness.
+    pub chdamp: f64,
+    /// `chtypa.undefined`: the kind.
+    pub chtypa: f64,
+    /// `chio.undefined`.
+    pub chio: ScriptValue,
 }
 
 /// `ch_p[link]` as an array index; `None` once disposed (`Infinity`).

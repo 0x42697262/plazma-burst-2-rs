@@ -14,7 +14,7 @@ use pb2_game::atom_life::PositionCorrection;
 use pb2_game::contact::{Events, LevelEnd, Player, State, StrValue};
 use pb2_game::gun_drop::IgnoredGunPick;
 use pb2_game::heal::KeptHealth;
-use pb2_game::integration::Gun;
+use pb2_game::integration::{Gun, PlainObject};
 use pb2_game::interpolation::InterpolationSample;
 use pb2_game::map_load::character::{CharacterRecord, CharacterValue};
 use pb2_game::map_load::events::MapEvent;
@@ -393,10 +393,35 @@ fn dump_gun_record(record: &pb2_game::map_load::gun::GunRecord, element: &mut Va
     }
 }
 
-fn is_plain_gun(recorded: &Value) -> bool {
-    recorded
-        .as_object()
-        .is_some_and(|fields| fields.len() == 1 && fields.contains_key("io"))
+/// The plain object a thrown grenade leaves, where a recorded gun is one:
+/// it has `io` and no property besides those [`PLAIN_OBJECT_KEYS`] lists.
+fn plain_object(recorded: &Value) -> ReplayResult<Option<PlainObject>> {
+    let Some(fields) = recorded.as_object() else {
+        return Ok(None);
+    };
+    let is_plain = fields.contains_key("io")
+        && fields
+            .keys()
+            .all(|key| PLAIN_OBJECT_KEYS.contains(&key.as_str()));
+    if !is_plain {
+        return Ok(None);
+    }
+    let len2 = fields.get("len2").map(number).transpose()?;
+    Ok(Some(PlainObject { len2 }))
+}
+
+/// The properties the plain object a thrown grenade leaves can have:
+/// `io`, and `len2`, which case 306 adds.
+const PLAIN_OBJECT_KEYS: [&str; 2] = ["io", "len2"];
+
+/// The plain object as the sampler records it.
+fn plain_json(io: bool, plain: PlainObject) -> Value {
+    let mut fields = Map::new();
+    fields.insert("io".to_owned(), json!(io));
+    if let Some(len2) = plain.len2 {
+        fields.insert("len2".to_owned(), hex(len2));
+    }
+    Value::Object(fields)
 }
 
 /// The vehicles' `nick` (`$оIpl`), which the map loader keeps in the
@@ -1240,7 +1265,7 @@ pub(crate) fn load_object_global(
                 gun.has_sound = recorded
                     .get("sou")
                     .is_some_and(|sound| !sound.is_null() && !is_undefined(sound));
-                gun.is_plain_object = is_plain_gun(recorded);
+                gun.plain_object = plain_object(recorded)?;
             }
             game.level.guns = list(value, gun_record)?;
         }
@@ -1491,8 +1516,8 @@ pub(crate) fn dump_object_global(
                 for (position, (gun, element)) in
                     world.guns.iter().zip(elements.iter_mut()).enumerate()
                 {
-                    if gun.is_plain_object {
-                        *element = json!({"io": gun.io});
+                    if let Some(plain) = gun.plain_object {
+                        *element = plain_json(gun.io, plain);
                     } else {
                         dump_gun_sound(gun.has_sound, element);
                         if let Some(record) = game.level.guns.get(position) {

@@ -595,6 +595,10 @@ pub(crate) fn load_global(
         game.state.action_times = action_times(value)?;
         return Ok(true);
     }
+    if key == crate::whole_frame::subjects::LOCK_CAMERA_REGION {
+        crate::whole_frame::subjects::load_camera_lock(&mut game.state, input, value)?;
+        return Ok(true);
+    }
     if let Some(inventory) = inventory_of(&mut game.state, key) {
         *inventory = load_inventory(value)?;
         return Ok(true);

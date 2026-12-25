@@ -86,6 +86,9 @@ export const maps = [
   "heals",
   "teams",
   "follow",
+  "plain",
+  "team_variables",
+  "camera",
 ];
 
 /**

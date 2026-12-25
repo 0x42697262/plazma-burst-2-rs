@@ -443,7 +443,8 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// variable values' module); 61 and 72 (the characters' module); 76, 77
 /// and 238 (the guns' module); 88 and 89 (the models' module); 69, 237,
 /// 444 and 486 (the guns' module); 252 (the decorations' looks); 314 and
-/// 315 (the variable values' module); 8, 17, the conversions alone.
+/// 315 (the variable values' module); 245 and 246 (the settings'
+/// module); 507 (the characters' module); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the
 /// two targets as they were before the `switch` (actions.js:126–127),
@@ -671,6 +672,12 @@ fn run_action(
         398 => region_moves::set_region_distance(game, targets),
         523 => character_looks::set_blood_color_by_variable(game, targets),
         533 => character_looks::set_scale_by_variables(game, targets),
+        507 => characters::set_team_by_variable(game, targets),
+        245 => settings::lock_camera(game, action),
+        246 => {
+            settings::unlock_camera(game);
+            Ok(())
+        }
         368 => settings::set_zoom_by_variable(game, targets),
         373 => region_moves::set_region_angle(game, targets),
         374 => models::set_stability(game, targets),

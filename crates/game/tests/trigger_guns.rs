@@ -1,12 +1,14 @@
 //! The gun actions of the trigger runner (game/scripts/actions.js) on
 //! hand-built triggers, for the throws no authored map reaches: a gun or
-//! region that does not exist. The rest is replayed from the `gun_moves`
+//! region that does not exist, and what no sample shows. The rest is replayed from the `gun_moves`
 //! test map (maps/test/README.md).
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, State};
+use pb2_game::integration::{Gun, PlainObject};
 use pb2_game::main_timeline::FrameLabel;
 use pb2_game::map_load::level::{ActionTarget, Level, MapText, TriggerRecord};
 use pb2_game::region::{Trigger, UseTarget};
+use pb2_game::script_value::ScriptValue;
 use pb2_game::trigger::events::TriggerEvent;
 use pb2_game::trigger::{Clock, Game, exec_trigger};
 
@@ -101,4 +103,66 @@ fn length_and_rebuild_of_missing_guns() {
     assert_eq!(thrown_line(287.0, gun.clone(), pistol), Some(3804));
     assert_eq!(thrown_line(287.0, gun.clone(), undefined.clone()), None);
     assert_eq!(thrown_line(296.0, gun, undefined), None);
+}
+
+/// Case 306 on the plain object a thrown grenade leaves: it gets `len2`,
+/// and `re_connect(undefined, undefined, undefined, 0, NaN, -1)` gives
+/// every constraint array the property `"undefined"` (frame2.js:7193–7207),
+/// which the samples cannot show: `JSON` of an array drops it.
+#[test]
+fn a_plain_object_gets_its_length_and_the_arrays_their_undefined() {
+    let mut state = State {
+        main_timeline_frame: FrameLabel::Gaming.frame(),
+        performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
+        ..State::default()
+    };
+    let mut world = World {
+        triggers: vec![Some(Trigger {
+            enabledd: true,
+            maxcalls: -1.0,
+        })],
+        guns: vec![Gun {
+            plain_object: Some(PlainObject::default()),
+            ..Gun::default()
+        }],
+        ..World::default()
+    };
+    let mut level = Level {
+        triggers: vec![TriggerRecord {
+            actions_total: 1.0,
+            actions_type: vec![306.0],
+            actions_target_a: vec![ActionTarget::Decoded(UseTarget::Index(0.0))],
+            actions_target_b: vec![ActionTarget::Text(MapText::Text("7.5".to_owned()))],
+            uid: MapText::Text("#t".to_owned()),
+            ..TriggerRecord::default()
+        }],
+        ..Level::default()
+    };
+    let mut events = Events::default();
+    let ran = exec_trigger(
+        &mut Game {
+            state: &mut state,
+            world: &mut world,
+            level: &mut level,
+            events: &mut events,
+            clock: Clock(&|| 0.0),
+        },
+        &UseTarget::Index(0.0),
+    );
+    assert_eq!(ran, Some(true));
+    assert!(events.0.is_empty());
+    assert_eq!(
+        world.guns.first().and_then(|gun| gun.plain_object),
+        Some(PlainObject { len2: Some(7.5) })
+    );
+    let named = world.chains.at_undefined;
+    assert_eq!(
+        named.map(|found| (found.ch_p, found.ch_c, found.chdef.is_nan())),
+        Some((None, None, true))
+    );
+    assert_eq!(
+        named.map(|found| (found.chdamp, found.chtypa, found.chio)),
+        Some((1.0, 0.0, ScriptValue::Boolean(true)))
+    );
+    assert!(world.chains.ch_p.is_empty());
 }

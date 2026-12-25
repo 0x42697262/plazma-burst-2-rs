@@ -497,21 +497,33 @@ const GUN_LINK_KIND: f64 = 0.0;
 /// |`len1`−`len2`| with the stiffness of one not given, 1
 /// ([`crate::reconnect::re_connect`]). A is converted at each of its six
 /// reads and not written back. A gun that does not exist throws at 3971.
-///
-/// # Incomplete
-/// The plain object a thrown grenade leaves (frame2.js:41400–41401) has
-/// no constraint and no atoms: `re_connect` would write the property
-/// `"undefined"` of the constraint arrays, which they cannot hold, and
-/// this stops at 3973.
+/// The plain object a thrown grenade leaves (frame2.js:41400–41401) gets
+/// `len2` as a new property, and having no constraint, atoms or `len1`,
+/// the constraint arrays get their property `"undefined"`, at a rest
+/// length of |`undefined`−`len2`|, NaN
+/// ([`crate::reconnect::re_connect_undefined`]).
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3969–3975
 pub(crate) fn set_gun_length(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = read(game.level, action, Side::First, 3971)?.parse_integer();
     let length = read(game.level, action, Side::Second, 3971)?.parse_float();
-    gun_mut(game, &first, 3971)?.len2 = length;
+    let gun = gun_mut(game, &first, 3971)?;
+    match gun.plain_object.as_mut() {
+        Some(plain) => plain.len2 = Some(length),
+        None => gun.len2 = length,
+    }
     let gun = gun_mut(game, &first, 3973)?;
-    if gun.is_plain_object {
-        return Err(Stop::Untranslated(3973));
+    if let Some(plain) = gun.plain_object {
+        let len1 = crate::script_value::UNDEFINED_NUMBER;
+        let len2 = plain.len2.unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+        let rest = crate::physics::math_abs(len1 - len2);
+        crate::reconnect::re_connect_undefined(
+            game.world,
+            GUN_LINK_KIND,
+            rest,
+            crate::constraint::NOT_GIVEN,
+        );
+        return Ok(());
     }
     let chain = gun.clip.ch_ch1;
     let grip = gun.b_p1.ok_or(Stop::Untranslated(3973))?;

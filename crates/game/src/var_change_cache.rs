@@ -157,7 +157,7 @@ fn target_summand(target: &UseTarget) -> Summand {
 
 /// The checksum of gun `index`: the sum of its triggers, multipliers,
 /// index, command, power, frame and holder, or 0 for no gun. The plain
-/// object a taken grenade leaves ([`crate::integration::Gun::is_plain_object`])
+/// object a taken grenade leaves ([`crate::integration::Gun::plain_object`])
 /// is a gun too, whose ten properties read `undefined`, each added as
 /// `Number(undefined)`.
 ///
@@ -166,7 +166,7 @@ fn gun_checksum(world: &World, index: f64) -> Option<Summand> {
     let Some(gun) = world.guns.get(slot(index)?) else {
         return Some(Summand::Number(0.0));
     };
-    if gun.is_plain_object {
+    if gun.plain_object.is_some() {
         let undefined = Summand::Number(ScriptValue::Undefined.to_number());
         let mut sum = undefined.clone();
         for _ in 1..PLAIN_GUN_SUMMANDS {
