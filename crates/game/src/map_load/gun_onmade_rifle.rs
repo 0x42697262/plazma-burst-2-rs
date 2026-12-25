@@ -49,8 +49,8 @@ pub(crate) fn onmade_gun_rifle(state: &State, gun: &mut Gun, record: &mut GunRec
             gun.stat_averange_add *= 0.7;
         }
     }
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 7.0;
     record.size2 = 6.0;
     gun.forcars = false;
@@ -100,8 +100,8 @@ pub(crate) fn onmade_gun_rifle_b(state: &State, gun: &mut Gun, record: &mut GunR
             gun.stat_averange_add *= 0.7;
         }
     }
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 7.0;
     record.size2 = 6.0;
     gun.forcars = false;
@@ -129,8 +129,8 @@ pub(crate) fn onmade_gun_real_rifle(state: &State, gun: &mut Gun, record: &mut G
     gun.has_sound = true;
     record.sou = "wea_real_rifle";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 38.0;
+    gun.len1 = 0.0;
+    gun.len2 = 38.0;
     record.size1 = 8.0;
     record.size2 = 6.0;
     record.cost = 1200.0;
@@ -181,8 +181,8 @@ pub(crate) fn onmade_gun_oicw(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_cursor = 0.0;
     record.cost = 1300.0;
     record.costupg = 200.0;
-    record.len1 = -6.0;
-    record.len2 = 28.0;
+    gun.len1 = -6.0;
+    gun.len2 = 28.0;
     record.size1 = 10.0;
     record.size2 = 6.0;
     gun.forcars = false;
@@ -214,8 +214,8 @@ pub(crate) fn onmade_gun_m4a1(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.curbullets = 30.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 7.0;
     record.size2 = 5.0;
     gun.forcars = false;
@@ -243,8 +243,8 @@ pub(crate) fn onmade_gun_pixel_rifle(state: &State, gun: &mut Gun, record: &mut 
     gun.has_sound = true;
     record.sou = "wea_real_rifle";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 14.0;
+    gun.len1 = 0.0;
+    gun.len2 = 14.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     record.cost = 1200.0;
@@ -291,8 +291,8 @@ pub(crate) fn onmade_gun_rayrifle(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "s_gun_rayrifle";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 16.0;
+    gun.len1 = 0.0;
+    gun.len2 = 16.0;
     record.size1 = 10.0;
     record.size2 = 6.0;
     record.cost = 1800.0;
@@ -322,8 +322,8 @@ pub(crate) fn onmade_gun_minigun(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_mingun2";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 48.0;
+    gun.len1 = 0.0;
+    gun.len2 = 48.0;
     record.size1 = 8.0;
     record.size2 = 4.0;
     gun.forcars = false;
@@ -351,8 +351,8 @@ pub(crate) fn onmade_gun_invisgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "s_gun_rayrifle";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 5.0;
+    gun.len1 = 0.0;
+    gun.len2 = 5.0;
     record.size1 = 5.0;
     record.size2 = 5.0;
     record.cost = 1800.0;
@@ -388,8 +388,8 @@ pub(crate) fn onmade_gun_glock(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.curbullets = 10.0;
     record.cost = 750.0;
     record.costupg = 125.0;
-    record.len1 = 0.0;
-    record.len2 = 15.0;
+    gun.len1 = 0.0;
+    gun.len2 = 15.0;
     record.size1 = 5.0;
     record.size2 = 4.0;
     gun.forcars = false;
@@ -437,8 +437,8 @@ pub(crate) fn onmade_gun_pistol_b(state: &State, gun: &mut Gun, record: &mut Gun
             gun.stat_power *= 1.0;
         }
     }
-    record.len1 = 0.0;
-    record.len2 = 15.0;
+    gun.len1 = 0.0;
+    gun.len2 = 15.0;
     record.size1 = 5.0;
     record.size2 = 4.0;
     gun.forcars = false;

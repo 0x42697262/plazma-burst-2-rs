@@ -113,10 +113,14 @@ pub struct Gun {
     /// set and every other property reads `undefined`. The loops over the
     /// guns test `io` first (for example 4959, 27574, 40525).
     pub is_plain_object: bool,
+    /// The front atom's offset along the gun, `len1` (`$ТHoМс`): set by
+    /// the gun's class and read by the constructor (frame2.js:9102,
+    /// 9125, 9127) and a trigger (actions.js:3973).
+    pub len1: f64,
     /// Length of the gun from its grip to its muzzle atom, `len2`
-    /// (`$eHоНс`): set by the gun's class and read by the constructor
-    /// (frame2.js:9102, 9126) and by the vehicles that aim it
-    /// (38810–39766).
+    /// (`$eHоНс`): set by the gun's class and a trigger (actions.js:3971)
+    /// and read by the constructor (frame2.js:9102, 9126) and by the
+    /// vehicles that aim it (38810–39766).
     pub len2: f64,
 }
 
@@ -172,8 +176,10 @@ pub struct GunClip {
     pub atom_horizontal: f64,
     /// Vertical position of the front atom then (actions.js:3925).
     pub atom_vertical: f64,
-    /// Rotation of the atoms then, in degrees (actions.js:3926).
-    pub atom_rotation: f64,
+    /// Rotation of the atoms then, in degrees (actions.js:3926); `None`
+    /// while it is `undefined`: only `place_from_atoms` sets it
+    /// (frame2.js:9074), not the gun's constructor.
+    pub atom_rotation: Option<f64>,
     /// The character that owns the gun in its weapon slot, `owner` of the
     /// `picken_by` setter's closure (frame2.js:8860); `None` for `null`.
     pub owner: Option<usize>,

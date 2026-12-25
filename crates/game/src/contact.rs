@@ -1501,6 +1501,11 @@ pub struct State {
     /// made last, then the character, vehicle, gun, barrel or flare the
     /// per-tick loops name.
     pub mc: crate::map_load::level::ClipRef,
+    /// The gun clip [`State::mc`] holds while it is
+    /// [`crate::map_load::level::ClipRef::FormerGun`]: a gun a trigger
+    /// replaced, which only `mc` still holds. Not an original global: the
+    /// object of that reference.
+    pub former_gun: Option<alloc::boxed::Box<crate::integration::Gun>>,
     /// Frag grenades the local player carries, `grenades_total`.
     pub grenades_total: f64,
     /// Portal grenades the local player carries, `grenades_port_total`.

@@ -15,7 +15,7 @@ use pb2_game::integration::Gun;
 use pb2_game::map_load::LoadError;
 use pb2_game::map_load::events::MapEvent;
 use pb2_game::map_load::gun::{GunRecord, rebuild_gun_by_class};
-use pb2_game::map_load::level::{ClipRef, Level, MapText};
+use pb2_game::map_load::level::{ClipRef, Level};
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
 
@@ -42,6 +42,8 @@ fn scene() -> (State, World, Level) {
         projectile_scale: 2.0,
         total_frames: 9.0,
         current_frame: 2.0,
+        len1: 0.0,
+        len2: 15.0,
         ..Gun::default()
     };
     pistol.clip.upg = 2.0;
@@ -62,8 +64,6 @@ fn scene() -> (State, World, Level) {
             class: "gun_pistol",
             startx: 90.0,
             starty: 40.0,
-            len1: 0.0,
-            len2: 15.0,
             size1: 5.0,
             size2: 4.0,
             ..GunRecord::default()
@@ -90,7 +90,7 @@ fn a_rifle_takes_the_place_of_a_pistol() {
         &mut state,
         &mut world,
         &mut level,
-        &MapText::Text(String::from("gun_rifle")),
+        Some("gun_rifle"),
         0,
         &mut events,
     );
@@ -160,7 +160,7 @@ fn the_holder_moves_to_the_new_clip() {
         &mut state,
         &mut world,
         &mut level,
-        &MapText::Text(String::from("gun_rifle")),
+        Some("gun_rifle"),
         0,
         &mut events,
     );
@@ -186,7 +186,7 @@ fn an_unknown_model_leaves_the_gun() {
         &mut state,
         &mut world,
         &mut level,
-        &MapText::Text(String::from("gun_none")),
+        Some("gun_none"),
         0,
         &mut events,
     );
@@ -205,7 +205,7 @@ fn a_missing_gun_throws_after_counting() {
         &mut state,
         &mut world,
         &mut level,
-        &MapText::Text(String::from("item_grenade")),
+        Some("item_grenade"),
         3,
         &mut events,
     );
@@ -228,10 +228,50 @@ fn a_plain_object_cannot_be_rebuilt() {
         &mut state,
         &mut world,
         &mut level,
-        &MapText::Text(String::from("gun_rifle")),
+        Some("gun_rifle"),
         0,
         &mut events,
     );
     assert_eq!(made, Err(LoadError::Unrepresentable(9014)));
     assert!(world.guns[0].is_plain_object);
+}
+
+/// Where the global `mc` held the replaced gun, it still holds that
+/// object, now in no list: the pistol, let go of (`picken_by` -1,
+/// frame2.js:9093). Where it held another clip, it is left alone. A
+/// model that is not a string makes nothing.
+#[test]
+fn mc_keeps_the_replaced_gun() {
+    let (mut state, mut world, mut level) = scene();
+    state.mc = ClipRef::Gun(0);
+    let made = rebuild_gun_by_class(
+        &mut state,
+        &mut world,
+        &mut level,
+        Some("gun_rifle"),
+        0,
+        &mut Vec::new(),
+    );
+    assert_eq!(made, Ok(Some(0)));
+    assert_eq!(state.mc, ClipRef::FormerGun);
+    let former = state.former_gun.as_deref().map(|gun| gun.model.clone());
+    assert_eq!(former.as_deref(), Some("gun_pistol"));
+    assert_eq!(world.guns[0].model, "gun_rifle");
+    assert_eq!(world.guns[0].clip.atom_rotation, None);
+
+    let (mut state, mut world, mut level) = scene();
+    state.mc = ClipRef::Character(0);
+    let made = rebuild_gun_by_class(
+        &mut state,
+        &mut world,
+        &mut level,
+        Some("gun_rifle"),
+        0,
+        &mut Vec::new(),
+    );
+    assert_eq!(made, Ok(Some(0)));
+    assert_eq!(state.mc, ClipRef::Character(0));
+    assert!(state.former_gun.is_none());
+    let made = rebuild_gun_by_class(&mut state, &mut world, &mut level, None, 0, &mut Vec::new());
+    assert_eq!(made, Ok(None));
 }

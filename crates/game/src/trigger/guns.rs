@@ -484,3 +484,116 @@ const FACING_RIGHT: f64 = 1.0;
 ///
 /// Original: literal in `$pАTIТ`, game/scripts/actions.js:4262–4262
 const FACING_LEFT: f64 = -1.0;
+
+/// The kind of the constraint between a gun's atoms that case 306 joins
+/// again.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:3973–3973
+const GUN_LINK_KIND: f64 = 0.0;
+
+/// Case 306: gun A's rear atom offset `len2` becomes `parseFloat(B)`, and
+/// its constraint `ch_ch1` joins its atoms `b_p1` and `b_p2` again at
+/// |`len1`−`len2`| with the stiffness of one not given, 1
+/// ([`crate::reconnect::re_connect`]). A is converted at each of its six
+/// reads and not written back. A gun that does not exist throws at 3971.
+///
+/// # Incomplete
+/// The plain object a thrown grenade leaves (frame2.js:41400–41401) has
+/// no constraint and no atoms: `re_connect` would write the property
+/// `"undefined"` of the constraint arrays, which they cannot hold, and
+/// this stops at 3973.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3969–3975
+pub(crate) fn set_gun_length(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = read(game.level, action, Side::First, 3971)?.parse_integer();
+    let length = read(game.level, action, Side::Second, 3971)?.parse_float();
+    gun_mut(game, &first, 3971)?.len2 = length;
+    let gun = gun_mut(game, &first, 3973)?;
+    if gun.is_plain_object {
+        return Err(Stop::Untranslated(3973));
+    }
+    let chain = gun.clip.ch_ch1;
+    let grip = gun.b_p1.ok_or(Stop::Untranslated(3973))?;
+    let muzzle = gun.b_p2.ok_or(Stop::Untranslated(3973))?;
+    let rest = crate::physics::math_abs(gun.len1 - gun.len2);
+    crate::reconnect::re_connect(
+        game.world,
+        chain,
+        (grip, muzzle),
+        GUN_LINK_KIND,
+        rest,
+        crate::constraint::NOT_GIVEN,
+    )
+    .ok_or(Stop::Untranslated(3973))
+}
+
+/// Cases 287 and 296: gun A becomes a gun of the class the model names,
+/// `make_gun_by_class(model, guns[A], true)`
+/// ([`crate::map_load::gun::rebuild_gun_by_class`]): case 287 takes the
+/// model from target B itself, case 296 from the variable B names. A is
+/// converted and not written back. A model that is not a string makes
+/// nothing. A gun that does not exist throws inside, after the class's
+/// clip was made (frame2.js:8993), through the runner's `catch`.
+///
+/// # Incomplete
+/// A gun index below 0 (`#gun*-1`) names no element either, but the clip
+/// the class tests make would belong to no slot this crate can name: it
+/// stops at `line`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3802–3806
+/// Original: `$pАTIТ`, game/scripts/actions.js:3864–3868
+pub(crate) fn rebuild_gun(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+    let line = if case == REBUILD_BY_VARIABLE {
+        3866
+    } else {
+        3804
+    };
+    let model = if case == REBUILD_BY_VARIABLE {
+        model_text_of_variable(game, action, line)?
+    } else {
+        model_text_of_target(&read(game.level, action, Side::Second, line)?)
+    };
+    let first = read(game.level, action, Side::First, line)?.parse_integer();
+    let gun = first.slot().ok_or(Stop::Untranslated(line))?;
+    let mut map_events = alloc::vec::Vec::new();
+    let rebuilt = crate::map_load::gun::rebuild_gun_by_class(
+        game.state,
+        game.world,
+        game.level,
+        model.as_deref(),
+        gun,
+        &mut map_events,
+    );
+    game.events.push(Event::LoadMap(map_events));
+    match rebuilt {
+        Ok(_) => Ok(()),
+        Err(crate::map_load::LoadError::Thrown(_)) => Err(Stop::Thrown(line)),
+        Err(_) => Err(Stop::Untranslated(line)),
+    }
+}
+
+/// The case that reads its model from a variable.
+///
+/// Original: case label of `$pАTIТ`, game/scripts/actions.js:3864–3864
+const REBUILD_BY_VARIABLE: u32 = 296;
+
+/// The model a target gives where it is a string.
+fn model_text_of_target(target: &TargetValue) -> Option<alloc::string::String> {
+    match target {
+        TargetValue::Text(text) => Some(text.clone()),
+        TargetValue::Undefined | TargetValue::Number(_) | TargetValue::Method => None,
+    }
+}
+
+/// The model the variable target B names holds where it is a string.
+fn model_text_of_variable(
+    game: &Game,
+    action: Action,
+    line: u32,
+) -> Result<Option<alloc::string::String>, Stop> {
+    let value = crate::trigger::variables::variable_at(game, action, Side::Second, line)?;
+    Ok(match value {
+        VariableValue::Text(text) => Some(text),
+        VariableValue::Undefined | VariableValue::Number(_) | VariableValue::Array(_) => None,
+    })
+}

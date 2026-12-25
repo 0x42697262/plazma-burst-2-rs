@@ -181,6 +181,8 @@ which reads every own key of the level's variables (physics-scope.ts
 | part_models | entry, 6 ticks | As models; trigger 1 counts the ticks and calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Cases 356, 357, 358 and 360 give the enemy model 3 from variables, then 358 with `2.7` (2); 356 with a variable that does not exist makes the head's model NaN: the head clip goes to frame NaN, whose sprite sheet entry is `undefined`, and the spawn throws in the part's frame logic (spritesheets.js:364, `part_clip.rs`) through the runner's `catch`; 356 on character 9 throws |
 | gun_values | entry, 8 ticks | As models, with `gun_pistol` `#gun*1` at (100,-10) and `gun_rifle` `#gun*2` at (-100,-10) on the floor, `#region*1` and `#region*2` at (100,-330); trigger 1 counts the ticks and calls triggers 2 to 6 one a tick (timer `maxcalls` 6) | Cases 130 (from `7.5` and from a variable that does not exist, NaN), 239, 324, 336 and 248; 398 with `"#region*1, #region*2"` and without the space; 523 with `#ff8000` (`0xff8000`, which the decimal `parseInt` reads as 0) and `16744448`; then 398 with one uid, 130 on gun 9 and 523 on character 9, which throw |
 | inputs | entry, 6 ticks | As models, with the enemy on team 1; trigger 1 counts the ticks and calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Cases 186 (the enemy's team) and 247 (the player's horizontal input); 368 on the local player (the zoom 1.5) and on the enemy (nothing); then 186 and 247 on character 9, which throw |
+| gun_lengths | entry, 6 ticks | As kinds: `gun_pistol` `#gun*1` on the enemy, which takes it in hand, `gun_rifle` `#gun*2` on the floor; trigger 1 counts the ticks and calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Case 306 gives the rifle `len2` 25 and the held pistol 7.5, each constraint `ch_ch1` joined again at \|`len1`−`len2`\| (`re_connect`); on gun 9, which does not exist, it throws at 3971; then `abc` gives the rifle a NaN `len2` and rest length |
+| rebuild | entry, 10 ticks | As gun_lengths; trigger 1 calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Case 306 as in gun_lengths, then cases 287 and 296 rebuild the floor's rifle as a shotgun and then a pistol (from a variable) and the held pistol as a rifle, models that are no class or no string make nothing, and 287 on gun 9 makes the class's clip and throws (frame2.js:8993). The global `mc`, which held the rifle since the load, still holds the replaced rifle (`ClipRef::FormerGun`), and a new gun clip has no `$оАH1e` until `place_from_atoms` writes it |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -231,7 +233,9 @@ every key of the key binds `$ОТAHе` and `$сIМрO`), the nan_say map into
 `target/custom-trigger42` (`target/custom-trigger41` before it gave the enemy a
 voice: its character has no pain lines), the part_models map into
 `target/custom-trigger43`, the gun_values map into `target/custom-trigger44`, the
-inputs map into `target/custom-trigger45`. Where a computed
+inputs map into `target/custom-trigger45`, the rebuild map into
+`target/custom-trigger46`, the gun_lengths map into
+`target/custom-trigger47`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

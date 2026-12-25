@@ -7,6 +7,8 @@ use pb2_game::bullet_logic::events::BulletEvent;
 use pb2_game::contact::{Event, Events, SpawnStep};
 use pb2_game::effect::EffectClass;
 use pb2_game::limb_bone::{LimbBones, Placement};
+use pb2_game::map_load::events::MapEvent;
+use pb2_game::map_load::level::ClipRef;
 use pb2_game::projectile::ClipLayer;
 use pb2_game::trigger::events::TriggerEvent;
 use pb2_game::vehicle_kinds::NameColor;
@@ -732,6 +734,15 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
                 }
             }
             Event::Trigger(TriggerEvent::NewCharacterClip) => change(Layer::Game, 1),
+            Event::LoadMap(made) => {
+                for event in made {
+                    match event {
+                        MapEvent::ClipMade(ClipRef::Gun(_)) => change(Layer::Game, 1),
+                        MapEvent::Simulation(Event::RemoveGunClip(_)) => change(Layer::Game, -1),
+                        _ => {}
+                    }
+                }
+            }
             Event::RemoveCharacterClip(_) | Event::RemoveGunClip(_) => change(Layer::Game, -1),
             _ => {}
         }

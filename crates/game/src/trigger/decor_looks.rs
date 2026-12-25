@@ -296,6 +296,11 @@ pub(crate) fn set_opacity_from_variable(
 /// unless it is in it (frame2.js:38274 and 41266–41270). B is converted
 /// and written back.
 ///
+/// # Incomplete
+/// A gun that the gun loop has not placed since it was made has no
+/// `$оАH1e` (frame2.js:9074): the decoration's rotation would be
+/// `undefined`, which its record cannot hold, and this stops at 3926.
+///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3915–3943
 pub(crate) fn follow_gun(game: &mut Game, action: Action) -> Result<(), Stop> {
     let index = read(game.level, action, Side::First, 3917)?
@@ -309,7 +314,7 @@ pub(crate) fn follow_gun(game: &mut Game, action: Action) -> Result<(), Stop> {
     let place = (
         gun.clip.atom_horizontal,
         gun.clip.atom_vertical,
-        gun.clip.atom_rotation,
+        gun.clip.atom_rotation.ok_or(Stop::Untranslated(3926))?,
     );
     let sides = (gun.clip.scale_x, gun.clip.scale_y);
     let record = decor_mut(game, index, 3924)?;

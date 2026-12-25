@@ -28,8 +28,8 @@ pub(crate) fn onmade_lostmydollar_av135(state: &State, gun: &mut Gun, record: &m
     gun.has_sound = true;
     record.sou = "wea_impulse";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 38.0;
+    gun.len1 = 0.0;
+    gun.len2 = 38.0;
     record.size1 = 8.0;
     record.size2 = 6.0;
     record.cost = 1200.0;
@@ -78,8 +78,8 @@ pub(crate) fn onmade_lostmydollar_needle(gun: &mut Gun, record: &mut GunRecord) 
     gun.clip.stat_cursor = 0.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
-    record.len1 = 0.0;
-    record.len2 = 40.0;
+    gun.len1 = 0.0;
+    gun.len2 = 40.0;
     record.size1 = 12.0;
     record.size2 = 5.0;
     gun.forcars = false;
@@ -129,8 +129,8 @@ pub(crate) fn onmade_lostmydollar_qccv50(state: &State, gun: &mut Gun, record: &
             gun.stat_averange_add *= 0.7;
         }
     }
-    record.len1 = 0.0;
-    record.len2 = 26.0;
+    gun.len1 = 0.0;
+    gun.len2 = 26.0;
     record.size1 = 7.0;
     record.size2 = 6.0;
     gun.forcars = false;
@@ -158,8 +158,8 @@ pub(crate) fn onmade_lostmydollar_rmk36(state: &State, gun: &mut Gun, record: &m
     gun.has_sound = true;
     record.sou = "wea_evil_shot";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 43.0;
+    gun.len1 = 0.0;
+    gun.len2 = 43.0;
     record.size1 = 10.0;
     record.size2 = 7.0;
     record.cost = 2000.0;
@@ -207,8 +207,8 @@ pub(crate) fn onmade_lostmydollar_rpg(state: &State, gun: &mut Gun, record: &mut
     gun.has_sound = true;
     record.sou = "wea_rocket_launch";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = 0.0;
-    record.len2 = 14.0;
+    gun.len1 = 0.0;
+    gun.len2 = 14.0;
     record.size1 = 14.0;
     record.size2 = 7.0;
     record.cost = 1800.0;
@@ -260,8 +260,8 @@ pub(crate) fn onmade_incompetence_cr30(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_cursor = 0.0;
     record.cost = 1300.0;
     record.costupg = 200.0;
-    record.len1 = -6.0;
-    record.len2 = 28.0;
+    gun.len1 = -6.0;
+    gun.len2 = 28.0;
     record.size1 = 10.0;
     record.size2 = 6.0;
     gun.forcars = false;
@@ -289,8 +289,8 @@ pub(crate) fn onmade_incompetence_archetype_27xx(gun: &mut Gun, record: &mut Gun
     gun.has_sound = true;
     record.sou = "wea_incompetence_archetype_27xx_fire";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 15.0;
+    gun.len1 = 0.0;
+    gun.len2 = 15.0;
     record.size1 = 7.0;
     record.size2 = 3.0;
     record.cost = 1500.0;
@@ -328,8 +328,8 @@ pub(crate) fn onmade_incompetence_glhf(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_glhf";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 38.0;
+    gun.len1 = 0.0;
+    gun.len2 = 38.0;
     record.size1 = 8.0;
     record.size2 = 6.0;
     record.cost = 1600.0;
@@ -363,8 +363,8 @@ pub(crate) fn onmade_incompetence_glhf2(state: &State, gun: &mut Gun, record: &m
     gun.has_sound = true;
     record.sou = "wea_glhf";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 38.0;
+    gun.len1 = 0.0;
+    gun.len2 = 38.0;
     record.size1 = 8.0;
     record.size2 = 6.0;
     record.cost = 1600.0;
@@ -394,8 +394,8 @@ pub(crate) fn onmade_thetoppestkek_shotgun_nxs25(gun: &mut Gun, record: &mut Gun
     gun.has_sound = true;
     record.sou = "wea_thetoppestkek_shotgun_nxs25";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 30.0;
+    gun.len1 = 0.0;
+    gun.len2 = 30.0;
     record.size1 = 7.0;
     record.size2 = 4.0;
     record.cost = 1600.0;
@@ -425,8 +425,8 @@ pub(crate) fn onmade_thetoppestkek_scavenger_sg(gun: &mut Gun, record: &mut GunR
     gun.has_sound = true;
     record.sou = "wea_real_shotgun";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 30.0;
+    gun.len1 = 0.0;
+    gun.len2 = 30.0;
     record.size1 = 7.0;
     record.size2 = 4.0;
     record.cost = 1600.0;
@@ -460,8 +460,8 @@ pub(crate) fn onmade_mrjaksnes_android_sniper(gun: &mut Gun, record: &mut GunRec
     gun.clip.stat_cursor = 0.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
-    record.len1 = 0.0;
-    record.len2 = 43.0;
+    gun.len1 = 0.0;
+    gun.len2 = 43.0;
     record.size1 = 12.0;
     record.size2 = 5.0;
     gun.clip.has_rifle_status = true;
@@ -500,8 +500,8 @@ pub(crate) fn onmade_boom5_revolver(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_cursor = 0.0;
     record.cost = 800.0;
     record.costupg = 200.0;
-    record.len1 = 0.0;
-    record.len2 = 15.0;
+    gun.len1 = 0.0;
+    gun.len2 = 15.0;
     record.size1 = 5.0;
     record.size2 = 4.0;
     gun.forcars = false;

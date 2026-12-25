@@ -100,7 +100,8 @@ pub(crate) fn apply_subjects(state: &State, actual: &mut Value) {
         | ClipRef::BackgroundSprite(_)
         | ClipRef::Region(_)
         | ClipRef::WaterClip(_)
-        | ClipRef::Decor(_) => None,
+        | ClipRef::Decor(_)
+        | ClipRef::FormerGun => None,
     };
     if let Some(element) = mc {
         if fields.contains_key("mc") {
@@ -148,6 +149,58 @@ pub(crate) fn apply_subjects(state: &State, actual: &mut Value) {
             if let (Some(entry), Some(element)) = (entry.as_object_mut(), element) {
                 entry.insert("mc".to_owned(), element);
             }
+        }
+    }
+}
+
+/// The global `mc` after the frame where it holds a gun a trigger
+/// replaced ([`ClipRef::FormerGun`]): the old gun as [`State::former_gun`]
+/// holds it, over its record before the frame, off the display
+/// (`isRemoved`, frame2.js:9113).
+pub(crate) fn apply_former_gun(
+    state: &mut State,
+    input: &Map<String, Value>,
+    wanted: &Value,
+    actual: &mut Value,
+) {
+    if state.mc != ClipRef::FormerGun {
+        return;
+    }
+    let Some(gun) = state.former_gun.as_deref_mut() else {
+        return;
+    };
+    let global_mc = |fields: &Map<String, Value>| {
+        fields.get("mc").cloned().or_else(|| {
+            fields
+                .get("globalThis")
+                .and_then(|global| global.get("mc"))
+                .cloned()
+        })
+    };
+    let before = global_mc(input);
+    let Some(after) = wanted.as_object().and_then(global_mc) else {
+        return;
+    };
+    let mut element = crate::whole_frame::objects::dump_gun(gun, before.as_ref(), &after);
+    if let Some(fields) = element
+        .as_object_mut()
+        .filter(|fields| fields.contains_key("isRemoved"))
+    {
+        fields.insert("isRemoved".to_owned(), Value::Bool(true));
+    }
+    let Some(fields) = actual.as_object_mut() else {
+        return;
+    };
+    if fields.contains_key("mc") {
+        fields.insert("mc".to_owned(), element.clone());
+    }
+    for holder in ["globalThis", "root"] {
+        let global = fields
+            .get_mut(holder)
+            .and_then(Value::as_object_mut)
+            .filter(|global| global.contains_key("mc"));
+        if let Some(global) = global {
+            global.insert("mc".to_owned(), element.clone());
         }
     }
 }

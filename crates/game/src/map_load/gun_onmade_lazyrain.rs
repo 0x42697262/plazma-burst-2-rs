@@ -33,8 +33,8 @@ pub(crate) fn onmade_lazyrain_alien_laser_rifle(gun: &mut Gun, record: &mut GunR
     gun.recoil_multiplier = 0.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 7.0;
     record.size2 = 5.0;
     gun.forcars = false;
@@ -68,8 +68,8 @@ pub(crate) fn onmade_lazyrain_alien_laser_rifle2(gun: &mut Gun, record: &mut Gun
     gun.recoil_multiplier = 0.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 7.0;
     record.size2 = 5.0;
     gun.forcars = false;
@@ -109,8 +109,8 @@ pub(crate) fn onmade_lazyrain_cannon(gun: &mut Gun, record: &mut GunRecord) {
     if gun.clip.upg == 3.0 {
         gun.stat_power = 4.0;
     }
-    record.len1 = 0.0;
-    record.len2 = 84.0;
+    gun.len1 = 0.0;
+    gun.len2 = 84.0;
     record.size1 = 27.0;
     record.size2 = 18.0;
     gun.forcars = true;
@@ -139,8 +139,8 @@ pub(crate) fn onmade_lazyrain_cannon2(gun: &mut Gun, record: &mut GunRecord) {
     record.sou = "wea_vehcannon";
     gun.clip.stat_cursor = 2.0;
     gun.stat_power = 2.2;
-    record.len1 = 0.0;
-    record.len2 = 45.0;
+    gun.len1 = 0.0;
+    gun.len2 = 45.0;
     record.size1 = 10.0;
     record.size2 = 9.0;
     gun.forcars = false;
@@ -168,8 +168,8 @@ pub(crate) fn onmade_lazyrain_psi_cutter(gun: &mut Gun, record: &mut GunRecord) 
     gun.has_sound = true;
     record.sou = "wea_rail_alt2";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = 0.0;
-    record.len2 = 63.0;
+    gun.len1 = 0.0;
+    gun.len2 = 63.0;
     record.size1 = 12.0;
     record.size2 = 5.0;
     record.cost = 2700.0;
@@ -201,8 +201,8 @@ pub(crate) fn onmade_lazyrain_heal_pistol(gun: &mut Gun, record: &mut GunRecord)
     gun.clip.stat_cursor = 2.0;
     record.cost = 500.0;
     record.costupg = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 15.0;
+    gun.len1 = 0.0;
+    gun.len2 = 15.0;
     record.size1 = 8.0;
     record.size2 = 7.0;
     gun.forcars = false;
@@ -230,8 +230,8 @@ pub(crate) fn onmade_lazyrain_gravy_rl(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_lazyrain_gravy_rl";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = 0.0;
-    record.len2 = 30.0;
+    gun.len1 = 0.0;
+    gun.len2 = 30.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     record.cost = 1800.0;
@@ -261,8 +261,8 @@ pub(crate) fn onmade_lazyrain_gravy_rl2(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_lazyrain_gravy_rl";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = 0.0;
-    record.len2 = 30.0;
+    gun.len1 = 0.0;
+    gun.len2 = 30.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     record.cost = 1800.0;
@@ -296,8 +296,8 @@ pub(crate) fn onmade_lazyrain_acid_gl(state: &State, gun: &mut Gun, record: &mut
     gun.has_sound = true;
     record.sou = "wea_acid_gl3";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 15.0;
+    gun.len1 = 0.0;
+    gun.len2 = 15.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     record.cost = 1600.0;
@@ -327,8 +327,8 @@ pub(crate) fn onmade_lazyrain_plasma_smg(gun: &mut Gun, record: &mut GunRecord) 
     gun.has_sound = true;
     record.sou = "wea_plasma_smg";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 10.0;
+    gun.len1 = 0.0;
+    gun.len2 = 10.0;
     record.size1 = 10.0;
     record.size2 = 6.0;
     record.cost = 1800.0;
@@ -358,8 +358,8 @@ pub(crate) fn onmade_lazyrain_plasma_smg2(gun: &mut Gun, record: &mut GunRecord)
     gun.has_sound = true;
     record.sou = "wea_plasma_smg";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 10.0;
+    gun.len1 = 0.0;
+    gun.len2 = 10.0;
     record.size1 = 10.0;
     record.size2 = 6.0;
     record.cost = 1800.0;

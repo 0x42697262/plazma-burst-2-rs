@@ -47,8 +47,8 @@ pub(crate) fn onmade_gun_apistol(state: &State, gun: &mut Gun, record: &mut GunR
             gun.stat_power *= 1.5;
         }
     }
-    record.len1 = 0.0;
-    record.len2 = 3.0;
+    gun.len1 = 0.0;
+    gun.len2 = 3.0;
     record.size1 = 8.0;
     record.size2 = 7.0;
     gun.forcars = false;
@@ -94,8 +94,8 @@ pub(crate) fn onmade_gun_arifle(state: &State, gun: &mut Gun, record: &mut GunRe
             gun.stat_power *= 1.2;
         }
     }
-    record.len1 = 0.0;
-    record.len2 = 30.0;
+    gun.len1 = 0.0;
+    gun.len2 = 30.0;
     record.size1 = 7.0;
     record.size2 = 4.0;
     record.cost = 1400.0;
@@ -143,8 +143,8 @@ pub(crate) fn onmade_gun_arifle2(state: &State, gun: &mut Gun, record: &mut GunR
             gun.stat_power *= 1.0;
         }
     }
-    record.len1 = 0.0;
-    record.len2 = 30.0;
+    gun.len1 = 0.0;
+    gun.len2 = 30.0;
     record.size1 = 7.0;
     record.size2 = 4.0;
     record.cost = 1500.0;
@@ -174,8 +174,8 @@ pub(crate) fn onmade_gun_vgun(state: &State, gun: &mut Gun, record: &mut GunReco
     gun.has_sound = true;
     record.sou = "robo_bug_launch";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     record.cost = 1800.0;
@@ -219,8 +219,8 @@ pub(crate) fn onmade_gun_bfg(state: &State, gun: &mut Gun, record: &mut GunRecor
     gun.has_sound = true;
     record.sou = "wea_evil_shot";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     record.cost = 4000.0;
@@ -268,8 +268,8 @@ pub(crate) fn onmade_gun_plasmacannon(state: &State, gun: &mut Gun, record: &mut
     gun.has_sound = true;
     record.sou = "wea_energy";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 20.0;
+    gun.len1 = 0.0;
+    gun.len2 = 20.0;
     record.size1 = 9.0;
     record.size2 = 8.0;
     record.cost = 2500.0;
@@ -323,8 +323,8 @@ pub(crate) fn onmade_gun_sharkgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_cursor = 0.0;
     record.cost = 500.0;
     record.costupg = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 10.0;
+    gun.len1 = 0.0;
+    gun.len2 = 10.0;
     record.size1 = 10.0;
     record.size2 = 10.0;
     gun.forcars = false;

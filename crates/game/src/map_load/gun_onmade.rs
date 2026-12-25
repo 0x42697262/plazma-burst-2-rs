@@ -389,8 +389,8 @@ fn onmade_gun_defibrillator(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_cursor = 2.0;
     record.cost = 500.0;
     record.costupg = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 15.0;
+    gun.len1 = 0.0;
+    gun.len2 = 15.0;
     record.size1 = 8.0;
     record.size2 = 7.0;
     gun.forcars = false;
@@ -423,8 +423,8 @@ fn onmade_gun_gl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_gl";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 15.0;
+    gun.len1 = 0.0;
+    gun.len2 = 15.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     record.cost = 1600.0;
@@ -489,8 +489,8 @@ fn onmade_gun_pistol(state: &State, gun: &mut Gun, record: &mut GunRecord) {
             gun.stat_power *= 1.0;
         }
     }
-    record.len1 = 0.0;
-    record.len2 = 15.0;
+    gun.len1 = 0.0;
+    gun.len2 = 15.0;
     record.size1 = 5.0;
     record.size2 = 4.0;
     gun.forcars = false;
@@ -538,8 +538,8 @@ fn onmade_gun_pistol2(state: &State, gun: &mut Gun, record: &mut GunRecord) {
             gun.stat_power *= 1.0;
         }
     }
-    record.len1 = 0.0;
-    record.len2 = 15.0;
+    gun.len1 = 0.0;
+    gun.len2 = 15.0;
     record.size1 = 5.0;
     record.size2 = 4.0;
     gun.forcars = false;
@@ -567,8 +567,8 @@ fn onmade_gun_plasmagun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_plasmagun";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     record.cost = 2000.0;
@@ -616,8 +616,8 @@ fn onmade_gun_rl(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_rocket_launch";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     record.cost = 1800.0;
@@ -665,8 +665,8 @@ fn onmade_gun_shotgun(state: &State, gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_shotgun";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 15.0;
+    gun.len1 = 0.0;
+    gun.len2 = 15.0;
     record.size1 = 7.0;
     record.size2 = 3.0;
     record.cost = 1500.0;

@@ -28,8 +28,8 @@ pub(crate) fn onmade_gun_rl0(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_rocket_launch";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = 0.0;
-    record.len2 = 29.0;
+    gun.len1 = 0.0;
+    gun.len2 = 29.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     record.cost = 1800.0;
@@ -59,8 +59,8 @@ pub(crate) fn onmade_gun_pixel_rl(state: &State, gun: &mut Gun, record: &mut Gun
     gun.has_sound = true;
     record.sou = "wea_rocket_launch";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = -11.0;
-    record.len2 = 20.0;
+    gun.len1 = -11.0;
+    gun.len2 = 20.0;
     record.size1 = 7.0;
     record.size2 = 7.0;
     record.cost = 1800.0;
@@ -128,8 +128,8 @@ pub(crate) fn onmade_gun_railgun(state: &State, gun: &mut Gun, record: &mut GunR
             gun.stat_power = 4.0;
         }
     }
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 7.0;
     record.size2 = 5.0;
     gun.forcars = false;
@@ -161,8 +161,8 @@ pub(crate) fn onmade_gun_railgun2(state: &State, gun: &mut Gun, record: &mut Gun
     gun.has_sound = true;
     record.sou = "wea_rail_alt";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 7.0;
     record.size2 = 5.0;
     record.cost = 2700.0;
@@ -214,8 +214,8 @@ pub(crate) fn onmade_gun_sniper(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_cursor = 0.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
-    record.len1 = 0.0;
-    record.len2 = 63.0;
+    gun.len1 = 0.0;
+    gun.len2 = 63.0;
     record.size1 = 12.0;
     record.size2 = 5.0;
     gun.forcars = false;
@@ -252,8 +252,8 @@ pub(crate) fn onmade_gun_sp_sh(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "nade_throw";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 2.0;
+    gun.len1 = 0.0;
+    gun.len2 = 2.0;
     record.size1 = 5.0;
     record.size2 = 5.0;
     gun.forcars = false;
@@ -285,8 +285,8 @@ pub(crate) fn onmade_gun_real_shotgun(state: &State, gun: &mut Gun, record: &mut
     gun.has_sound = true;
     record.sou = "wea_real_shotgun";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 30.0;
+    gun.len1 = 0.0;
+    gun.len2 = 30.0;
     record.size1 = 7.0;
     record.size2 = 4.0;
     record.cost = 1600.0;
@@ -337,8 +337,8 @@ pub(crate) fn onmade_gun_shotgun_b(state: &State, gun: &mut Gun, record: &mut Gu
     gun.has_sound = true;
     record.sou = "wea_shotgun";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 15.0;
+    gun.len1 = 0.0;
+    gun.len2 = 15.0;
     record.size1 = 7.0;
     record.size2 = 3.0;
     record.cost = 1500.0;

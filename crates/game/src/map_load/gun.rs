@@ -25,6 +25,7 @@ use crate::projectile::{PointShape, create_point, put};
 use crate::reconnect::re_connect;
 use crate::region::UseTarget;
 use crate::script_text::trim;
+use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::vec::Vec;
 use pb2_js_number::parse_int_of_number;
@@ -43,10 +44,6 @@ pub struct GunRecord {
     pub startx: f64,
     /// `starty` (`$I0IНA`, 9028 or 9033).
     pub starty: f64,
-    /// `len1` (`$ТHoМс`): the front atom's offset along the gun.
-    pub len1: f64,
-    /// `len2` (`$eHоНс`): the rear atom's offset.
-    pub len2: f64,
     /// `size1` (Flash name, `$cMооTc`): the front atom's radius.
     pub size1: f64,
     /// `size2` (Flash name, `$р0еТIТ`): the rear atom's radius.
@@ -294,11 +291,11 @@ pub(crate) fn make_gun_by_class(
     events: &mut Vec<MapEvent>,
 ) -> Result<Option<usize>, LoadError> {
     let at = slot(state.gunstotal).ok_or(LoadError::Unrepresentable(9121))?;
-    let Some(clip) = make_class_clip(level, model, at, events)? else {
+    let MapText::Text(model) = model else {
         return Ok(None);
     };
-    let MapText::Text(model) = model else {
-        return Err(LoadError::Unrepresentable(9017));
+    let Some(clip) = make_class_clip(level, model, at, events)? else {
+        return Ok(None);
     };
     let (gun, record) = clip;
     put(&mut world.guns, at, Gun::default(), gun).ok_or(LoadError::Unrepresentable(9121))?;
@@ -318,8 +315,9 @@ pub(crate) fn make_gun_by_class(
 /// actions call (game/scripts/actions.js:3804, 3866): a clip of the class
 /// `model` names takes the place of the gun `guns[gun]`, with its
 /// properties, its index, its holder, its atoms and its constraint;
-/// `None` (the original's `null`) when no class test matches, and the
-/// gun is left as it was.
+/// `None` (the original's `null`) when no class test matches, which a
+/// `model` that is not a string (`None`) never does (`===`, 8580–8849),
+/// and the gun is left as it was.
 ///
 /// The common part reads `params`' properties from the gun as
 /// JavaScript does: every gun the constructor made holds `onshot`, the
@@ -335,7 +333,7 @@ pub(crate) fn make_gun_by_class(
 ///   tests made and counted the clip;
 /// - [`LoadError::Unrepresentable`] at 9014 where `guns[gun]` is the
 ///   plain object a thrown grenade leaves (its `x` reads `undefined`);
-///   at 9017 for a model that is not text; at 9105 where the gun's `idd`
+///   at 9105 where the gun's `idd`
 ///   does not name `guns[gun]`, so the new clip would go to another
 ///   element; or where a setter, an atom or the constraint cannot be
 ///   written;
@@ -348,10 +346,13 @@ pub fn rebuild_gun_by_class(
     state: &mut State,
     world: &mut World,
     level: &mut Level,
-    model: &MapText,
+    model: Option<&str>,
     gun: usize,
     events: &mut Vec<MapEvent>,
 ) -> Result<Option<usize>, LoadError> {
+    let Some(model) = model else {
+        return Ok(None);
+    };
     let Some(clip) = make_class_clip(level, model, gun, events)? else {
         return Ok(None);
     };
@@ -364,9 +365,6 @@ pub fn rebuild_gun_by_class(
         .get(gun)
         .ok_or(LoadError::Unrepresentable(9026))?;
     let params = params_of(replaced, replaced_record);
-    let MapText::Text(model) = model else {
-        return Err(LoadError::Unrepresentable(9017));
-    };
     if slot(replaced.idd) != Some(gun) {
         return Err(LoadError::Unrepresentable(9105));
     }
@@ -427,13 +425,13 @@ fn params_of(gun: &Gun, record: &GunRecord) -> GunParams {
 /// Original: `$еАеО1`, game/scripts/frame2.js:8578–8849
 fn make_class_clip(
     level: &mut Level,
-    model: &MapText,
+    model: &str,
     at: usize,
     events: &mut Vec<MapEvent>,
 ) -> Result<Option<(Gun, GunRecord)>, LoadError> {
     let mut made = None;
     for (models, class, count) in CLASS_TESTS {
-        let is_class = models.iter().any(|name| model.is(cet(name)));
+        let is_class = models.iter().any(|name| model == cet(name));
         if is_class {
             made = Some(make_clip(class, at, events)?);
             match count {
@@ -527,7 +525,8 @@ fn set_up_clip(
 /// gun's while the new clip is kept aside, as it is not yet in `guns`;
 /// then the new clip's, whose `picken_by` is -1 from the common part, so
 /// it only reads its own clip and the holder's weapon slots, which the
-/// old gun's setter has just freed.
+/// old gun's setter has just freed. Where the global `mc` held the old
+/// gun, it still holds it: [`ClipRef::FormerGun`].
 ///
 /// # Errors
 /// [`LoadError::Unrepresentable`] where a setter, an atom radius or the
@@ -555,7 +554,7 @@ fn take_place(
     let previous = core::mem::replace(element, built);
     set_picken_by(state, world, called, at, holder).ok_or(LoadError::Unrepresentable(9092))?;
     let (gun, record) = gun_at(world, level, at, 9094)?;
-    let (len1, len2, size1, size2) = (record.len1, record.len2, record.size1, record.size2);
+    let (len1, len2, size1, size2) = (gun.len1, gun.len2, record.size1, record.size2);
     gun.b_p1 = previous.b_p1;
     let b_p1 = gun.b_p1.ok_or(LoadError::Unrepresentable(9095))?;
     let radius = slot(b_p1)
@@ -586,6 +585,10 @@ fn take_place(
     gun.clip.scale_x = previous.clip.scale_x;
     gun.clip.scale_y = previous.clip.scale_y;
     called.0.push(Event::RemoveGunClip(previous.idd));
+    if state.mc == ClipRef::Gun(at) {
+        state.mc = ClipRef::FormerGun;
+        state.former_gun = Some(Box::new(previous));
+    }
     Ok(())
 }
 
@@ -670,7 +673,7 @@ fn place_atoms(
     let (gun, record) = gun_at(world, level, at, 9122)?;
     gun.idd = index;
     let (horizontal, vertical) = (gun.position_horizontal, gun.position_vertical);
-    let (len1, len2, size1, size2) = (record.len1, record.len2, record.size1, record.size2);
+    let (len1, len2, size1, size2) = (gun.len1, gun.len2, record.size1, record.size2);
     let point = |state: &mut State, world: &mut World, offset: f64, radius: f64, line: u32| {
         create_point(
             state,

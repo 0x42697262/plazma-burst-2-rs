@@ -27,8 +27,8 @@ pub(crate) fn onmade_moonhawk_phantom(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_vehminigun";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 38.0;
+    gun.len1 = 0.0;
+    gun.len2 = 38.0;
     record.size1 = 8.0;
     record.size2 = 6.0;
     gun.forcars = false;
@@ -56,8 +56,8 @@ pub(crate) fn onmade_moonhawk_phantom2(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_vehminigun";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 38.0;
+    gun.len1 = 0.0;
+    gun.len2 = 38.0;
     record.size1 = 8.0;
     record.size2 = 6.0;
     gun.forcars = false;
@@ -107,8 +107,8 @@ pub(crate) fn onmade_moonhawk_smg(state: &State, gun: &mut Gun, record: &mut Gun
             gun.stat_averange_add *= 0.7;
         }
     }
-    record.len1 = 0.0;
-    record.len2 = 17.0;
+    gun.len1 = 0.0;
+    gun.len2 = 17.0;
     record.size1 = 7.0;
     record.size2 = 6.0;
     gun.forcars = false;
@@ -138,8 +138,8 @@ pub(crate) fn onmade_moonhawk_crossfire(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_cursor = 2.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
-    record.len1 = -6.0;
-    record.len2 = 28.0;
+    gun.len1 = -6.0;
+    gun.len2 = 28.0;
     record.size1 = 10.0;
     record.size2 = 6.0;
     gun.forcars = false;
@@ -169,8 +169,8 @@ pub(crate) fn onmade_moonhawk_railgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_cursor = 2.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
-    record.len1 = 0.0;
-    record.len2 = 22.0;
+    gun.len1 = 0.0;
+    gun.len2 = 22.0;
     record.size1 = 7.0;
     record.size2 = 4.0;
     gun.forcars = false;
@@ -200,8 +200,8 @@ pub(crate) fn onmade_moonhawk_railgun2(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_cursor = 2.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
-    record.len1 = 0.0;
-    record.len2 = 22.0;
+    gun.len1 = 0.0;
+    gun.len2 = 22.0;
     record.size1 = 7.0;
     record.size2 = 4.0;
     gun.forcars = false;
@@ -231,8 +231,8 @@ pub(crate) fn onmade_roxxar_marksman_rifle(gun: &mut Gun, record: &mut GunRecord
     gun.clip.stat_cursor = 2.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
-    record.len1 = 0.0;
-    record.len2 = 45.0;
+    gun.len1 = 0.0;
+    gun.len2 = 45.0;
     record.size1 = 9.0;
     record.size2 = 5.0;
     gun.forcars = false;
@@ -262,8 +262,8 @@ pub(crate) fn onmade_roxxar_pistol(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_cursor = 0.0;
     record.cost = 800.0;
     record.costupg = 200.0;
-    record.len1 = 0.0;
-    record.len2 = 15.0;
+    gun.len1 = 0.0;
+    gun.len2 = 15.0;
     record.size1 = 5.0;
     record.size2 = 4.0;
     gun.forcars = false;
@@ -295,8 +295,8 @@ pub(crate) fn onmade_roxxar_rifle(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_cursor = 0.0;
     record.cost = 1300.0;
     record.costupg = 200.0;
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 7.0;
     record.size2 = 6.0;
     gun.forcars = false;
@@ -324,8 +324,8 @@ pub(crate) fn onmade_roxxar_shotgun(state: &State, gun: &mut Gun, record: &mut G
     gun.has_sound = true;
     record.sou = "wea_shotgun";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 7.0;
     record.size2 = 6.0;
     record.cost = 1500.0;
@@ -393,8 +393,8 @@ pub(crate) fn onmade_roxxar_android_railgun(state: &State, gun: &mut Gun, record
             gun.stat_power = 4.0;
         }
     }
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 7.0;
     record.size2 = 5.0;
     gun.forcars = false;

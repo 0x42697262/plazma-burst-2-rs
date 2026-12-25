@@ -85,3 +85,20 @@ fn missing_regions_throw() {
     let character = ActionTarget::Decoded(UseTarget::Index(0.0));
     assert_eq!(thrown_line(259.0, region, character), Some(3485));
 }
+
+/// Cases 306, 287 and 296 on a gun that does not exist: 306 throws where
+/// it writes `len2` (actions.js:3971); 287 makes the class's clip, then
+/// `make_gun_by_class` reads a property of `undefined` (frame2.js:8993)
+/// and the runner catches it at the case (3804). A model that is not a
+/// string makes nothing: no throw.
+#[test]
+fn length_and_rebuild_of_missing_guns() {
+    let gun = ActionTarget::Decoded(UseTarget::Index(2.0));
+    let length = ActionTarget::Text(MapText::Text("5".to_owned()));
+    let pistol = ActionTarget::Text(MapText::Text("gun_pistol".to_owned()));
+    let undefined = ActionTarget::Text(MapText::Undefined);
+    assert_eq!(thrown_line(306.0, gun.clone(), length), Some(3971));
+    assert_eq!(thrown_line(287.0, gun.clone(), pistol), Some(3804));
+    assert_eq!(thrown_line(287.0, gun.clone(), undefined.clone()), None);
+    assert_eq!(thrown_line(296.0, gun, undefined), None);
+}

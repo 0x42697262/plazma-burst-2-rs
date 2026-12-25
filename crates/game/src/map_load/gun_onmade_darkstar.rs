@@ -53,8 +53,8 @@ pub(crate) fn onmade_darkstar_1_assault_rifle(
             gun.stat_averange_add *= 0.7;
         }
     }
-    record.len1 = 0.0;
-    record.len2 = 32.0;
+    gun.len1 = 0.0;
+    gun.len2 = 32.0;
     record.size1 = 10.0;
     record.size2 = 9.0;
     gun.forcars = false;
@@ -86,8 +86,8 @@ pub(crate) fn onmade_darkstar_1_gauss_rifle(state: &State, gun: &mut Gun, record
     gun.has_sound = true;
     record.sou = "wea_rail_alt";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = 0.0;
-    record.len2 = 57.0;
+    gun.len1 = 0.0;
+    gun.len2 = 57.0;
     record.size1 = 10.0;
     record.size2 = 6.0;
     record.cost = 2700.0;
@@ -137,8 +137,8 @@ pub(crate) fn onmade_darkstar_1_minigun(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_lmg";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 51.0;
+    gun.len1 = 0.0;
+    gun.len2 = 51.0;
     record.size1 = 8.0;
     record.size2 = 4.0;
     gun.forcars = false;
@@ -166,8 +166,8 @@ pub(crate) fn onmade_darkstar_1_phanx_rifle(state: &State, gun: &mut Gun, record
     gun.has_sound = true;
     record.sou = "wea_phanx";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 38.0;
+    gun.len1 = 0.0;
+    gun.len2 = 38.0;
     record.size1 = 8.0;
     record.size2 = 6.0;
     record.cost = 1200.0;
@@ -216,8 +216,8 @@ pub(crate) fn onmade_darkstar_1_usniper(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.stat_cursor = 2.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
-    record.len1 = 0.0;
-    record.len2 = 64.0;
+    gun.len1 = 0.0;
+    gun.len2 = 64.0;
     record.size1 = 12.0;
     record.size2 = 5.0;
     gun.forcars = false;
@@ -256,8 +256,8 @@ pub(crate) fn onmade_darkstar_1_cs_ragequit(gun: &mut Gun, record: &mut GunRecor
     gun.clip.stat_cursor = 0.0;
     record.cost = 2500.0;
     record.costupg = 850.0;
-    record.len1 = 0.0;
-    record.len2 = 63.0;
+    gun.len1 = 0.0;
+    gun.len2 = 63.0;
     record.size1 = 10.0;
     record.size2 = 14.0;
     gun.forcars = false;
@@ -296,8 +296,8 @@ pub(crate) fn onmade_darkstar_1_owo_rl(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_m202";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = 0.0;
-    record.len2 = 18.0;
+    gun.len1 = 0.0;
+    gun.len2 = 18.0;
     record.size1 = 11.0;
     record.size2 = 11.0;
     record.cost = 1800.0;
@@ -327,8 +327,8 @@ pub(crate) fn onmade_darkstar_1_railgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_rail_toxic2";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = 0.0;
-    record.len2 = 20.0;
+    gun.len1 = 0.0;
+    gun.len2 = 20.0;
     record.size1 = 7.0;
     record.size2 = 4.0;
     record.cost = 1400.0;
@@ -358,8 +358,8 @@ pub(crate) fn onmade_darkstar_1_railgun2(gun: &mut Gun, record: &mut GunRecord) 
     gun.has_sound = true;
     record.sou = "wea_rail_toxic2";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = 0.0;
-    record.len2 = 20.0;
+    gun.len1 = 0.0;
+    gun.len2 = 20.0;
     record.size1 = 7.0;
     record.size2 = 4.0;
     record.cost = 1400.0;
@@ -389,8 +389,8 @@ pub(crate) fn onmade_darkstar_1_alien_rail_sg(gun: &mut Gun, record: &mut GunRec
     gun.has_sound = true;
     record.sou = "wea_alien_rail_sg";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 10.0;
+    gun.len1 = 0.0;
+    gun.len2 = 10.0;
     record.size1 = 7.0;
     record.size2 = 4.0;
     record.cost = 1500.0;
@@ -422,8 +422,8 @@ pub(crate) fn onmade_darkstar_1_nade_c9(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_rifle_nade";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 35.0;
+    gun.len1 = 0.0;
+    gun.len2 = 35.0;
     record.size1 = 8.0;
     record.size2 = 6.0;
     record.cost = 1600.0;
@@ -455,8 +455,8 @@ pub(crate) fn onmade_darkstar_1_nade_c9b(gun: &mut Gun, record: &mut GunRecord) 
     gun.has_sound = true;
     record.sou = "wea_rifle_nade";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 35.0;
+    gun.len1 = 0.0;
+    gun.len2 = 35.0;
     record.size1 = 8.0;
     record.size2 = 6.0;
     record.cost = 1600.0;
@@ -486,8 +486,8 @@ pub(crate) fn onmade_darkstar_1_rl(state: &State, gun: &mut Gun, record: &mut Gu
     gun.has_sound = true;
     record.sou = "wea_darkstar_rl3";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = 0.0;
-    record.len2 = 25.0;
+    gun.len1 = 0.0;
+    gun.len2 = 25.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     record.cost = 1800.0;
@@ -535,8 +535,8 @@ pub(crate) fn onmade_darkstar_1_bison(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_bison";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 43.0;
+    gun.len1 = 0.0;
+    gun.len2 = 43.0;
     record.size1 = 8.0;
     record.size2 = 6.0;
     gun.forcars = false;
@@ -564,8 +564,8 @@ pub(crate) fn onmade_darkstar_1_auto_sg(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_auto_sg2";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 42.0;
+    gun.len1 = 0.0;
+    gun.len2 = 42.0;
     record.size1 = 8.0;
     record.size2 = 6.0;
     record.cost = 1200.0;

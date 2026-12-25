@@ -27,8 +27,8 @@ pub(crate) fn onmade_gun_vehgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_rocket_launch";
     gun.clip.stat_cursor = 2.0;
-    record.len1 = 0.0;
-    record.len2 = 20.0;
+    gun.len1 = 0.0;
+    gun.len2 = 20.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     gun.forcars = true;
@@ -68,8 +68,8 @@ pub(crate) fn onmade_gun_vehcannon(gun: &mut Gun, record: &mut GunRecord) {
     if gun.clip.upg == 3.0 {
         gun.stat_power = 4.0;
     }
-    record.len1 = 0.0;
-    record.len2 = 140.0;
+    gun.len1 = 0.0;
+    gun.len2 = 140.0;
     record.size1 = 27.0;
     record.size2 = 18.0;
     gun.forcars = true;
@@ -97,8 +97,8 @@ pub(crate) fn onmade_gun_vehminigl(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_gl";
     gun.clip.stat_cursor = 1.0;
-    record.len1 = 0.0;
-    record.len2 = 20.0;
+    gun.len1 = 0.0;
+    gun.len2 = 20.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     gun.forcars = true;
@@ -126,8 +126,8 @@ pub(crate) fn onmade_gun_vehminigun(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_vehminigun";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 20.0;
+    gun.len1 = 0.0;
+    gun.len2 = 20.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     gun.forcars = true;
@@ -158,8 +158,8 @@ pub(crate) fn onmade_gun_fttp_vehgun(gun: &mut Gun, record: &mut GunRecord) {
     gun.has_sound = true;
     record.sou = "wea_vehminigun";
     gun.clip.stat_cursor = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 20.0;
+    gun.len1 = 0.0;
+    gun.len2 = 20.0;
     record.size1 = 9.0;
     record.size2 = 7.0;
     gun.forcars = true;
@@ -188,8 +188,8 @@ pub(crate) fn onmade_item_grenade(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.nadekind = 1.0;
     record.cost = 80.0;
     record.costupg = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 3.0;
+    gun.len1 = 0.0;
+    gun.len2 = 3.0;
     record.size1 = 4.0;
     record.size2 = 4.0;
     gun.forcars = false;
@@ -218,8 +218,8 @@ pub(crate) fn onmade_item_grenade_port(gun: &mut Gun, record: &mut GunRecord) {
     gun.clip.nadekind = 2.0;
     record.cost = 200.0;
     record.costupg = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 3.0;
+    gun.len1 = 0.0;
+    gun.len2 = 3.0;
     record.size1 = 4.0;
     record.size2 = 4.0;
     gun.forcars = false;
@@ -248,8 +248,8 @@ pub(crate) fn onmade_item_grenade_shield(gun: &mut Gun, record: &mut GunRecord) 
     gun.clip.nadekind = 3.0;
     record.cost = 200.0;
     record.costupg = 0.0;
-    record.len1 = 0.0;
-    record.len2 = 2.0;
+    gun.len1 = 0.0;
+    gun.len2 = 2.0;
     record.size1 = 5.0;
     record.size2 = 5.0;
     gun.forcars = false;

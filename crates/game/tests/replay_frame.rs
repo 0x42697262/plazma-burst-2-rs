@@ -1291,7 +1291,8 @@ fn replay(
                 | ClipRef::BackgroundSprite(_)
                 | ClipRef::Region(_)
                 | ClipRef::WaterClip(_)
-                | ClipRef::Decor(_) => input.get("mc").cloned(),
+                | ClipRef::Decor(_)
+                | ClipRef::FormerGun => input.get("mc").cloned(),
             };
             actual.insert(
                 "mc".to_owned(),

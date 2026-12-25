@@ -367,7 +367,7 @@ pub fn place_from_atoms(state: &State, world: &mut World, index: f64, time: f64)
     let clip = &mut world.guns.get_mut(mc)?.clip;
     clip.atom_horizontal = front_horizontal;
     clip.atom_vertical = front_vertical;
-    clip.atom_rotation = rotation;
+    clip.atom_rotation = Some(rotation);
     Some(())
 }
 

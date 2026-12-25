@@ -355,6 +355,7 @@ fn clip_path(clip: ClipRef) -> Value {
         ClipRef::Decor(index) => json!(["same", format!("decors.{index}")]),
         ClipRef::Flare(index) => json!(["same", format!("flare.{index}")]),
         ClipRef::Null => Value::Null,
+        ClipRef::FormerGun => json!(["former gun"]),
     }
 }
 
@@ -1388,8 +1389,8 @@ fn guns(world: &World, level: &Level) -> Value {
                     ("stat_power", hex(gun.stat_power)),
                     ("stat_averange_min", hex(gun.clip.stat_averange_min)),
                     ("stat_class", hex(gun.stat_class)),
-                    ("len1", hex(record.len1)),
-                    ("len2", hex(record.len2)),
+                    ("len1", hex(gun.len1)),
+                    ("len2", hex(gun.len2)),
                     ("size1", hex(record.size1)),
                     ("size2", hex(record.size2)),
                     ("forcars", json!(gun.forcars)),

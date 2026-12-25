@@ -65,6 +65,10 @@ pub enum ClipRef {
     /// `null`, what the gun constructor returns for a model no class
     /// test matches (frame2.js:8578, 9133).
     Null,
+    /// A gun clip a trigger replaced (`make_gun_by_class` with its third
+    /// argument, frame2.js:9087–9114): in no list and off the display,
+    /// the object [`crate::contact::State::former_gun`].
+    FormerGun,
 }
 
 impl ClipRef {

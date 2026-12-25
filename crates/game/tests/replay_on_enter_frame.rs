@@ -487,6 +487,7 @@ fn replay_trigger_sample(sample: &Value, caches: &mut PageCaches) -> ReplayResul
     whole_frame::screens::apply_screens(&events, &game.state, &mut actual, &wanted);
     whole_frame::sound::apply_sounds(&events, &input, &mut actual, &wanted)?;
     whole_frame::subjects::apply_subjects(&game.state, &mut actual);
+    whole_frame::subjects::apply_former_gun(&mut game.state, &input, &wanted, &mut actual);
     log_action_errors(&events, &mut actual, &wanted)?;
     let mut found = whole_frame::differences(&wanted, &actual, DIFFERENCES_SHOWN);
     found.extend(whole_frame::sound::stranded_difference(

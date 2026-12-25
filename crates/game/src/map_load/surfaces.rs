@@ -203,6 +203,11 @@ fn child_position(
             .get(at)
             .map(|gun| (gun.position_horizontal, gun.position_vertical))
             .ok_or(missing),
+        ClipRef::FormerGun => state
+            .former_gun
+            .as_deref()
+            .map(|gun| (gun.position_horizontal, gun.position_vertical))
+            .ok_or(missing),
         ClipRef::Flare(at) => world
             .flares
             .flare

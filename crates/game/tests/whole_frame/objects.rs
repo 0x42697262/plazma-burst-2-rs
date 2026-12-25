@@ -17,6 +17,8 @@ use pb2_game::heal::KeptHealth;
 use pb2_game::integration::Gun;
 use pb2_game::interpolation::InterpolationSample;
 use pb2_game::map_load::character::{CharacterRecord, CharacterValue};
+use pb2_game::map_load::events::MapEvent;
+use pb2_game::map_load::level::ClipRef;
 use pb2_game::var_change_cache::{CachedValue, ClipPlacement};
 use serde_json::{Map, Value, json};
 
@@ -170,7 +172,7 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
         "scale_x" => Slot::Number(&mut gun.clip.scale_x),
         "$eТAeр" => Slot::Number(&mut gun.clip.atom_horizontal),
         "$IHAOp" => Slot::Number(&mut gun.clip.atom_vertical),
-        "$оАH1e" => Slot::Number(&mut gun.clip.atom_rotation),
+        "$оАH1e" => Slot::MaybeNumber(&mut gun.clip.atom_rotation),
         "stat_class" => Slot::Number(&mut gun.stat_class),
         "model" => Slot::Text(&mut gun.model),
         "io" => Slot::Flag(&mut gun.io),
@@ -178,6 +180,7 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
         "picken_by" => Slot::Number(&mut gun.picken_by),
         "b_p1" => Slot::MaybeNumber(&mut gun.b_p1),
         "b_p2" => Slot::MaybeNumber(&mut gun.b_p2),
+        "len1" => Slot::Number(&mut gun.len1),
         "len2" => Slot::Number(&mut gun.len2),
         "rotation" => Slot::Number(&mut gun.rotation),
         "deadtim" => Slot::Number(&mut gun.clip.deadtim),
@@ -343,6 +346,53 @@ fn projectile_slot<'target>(bullet: &'target mut Projectile, key: &str) -> Optio
 
 /// The `new Object()` with only `io` that a taken grenade leaves in its
 /// gun's slot (frame2.js:41400–41401).
+/// The properties of a gun that the gun constructor and its class's
+/// `onmade` script set and [`Gun`] does not hold
+/// ([`pb2_game::map_load::gun::GunRecord`]), where the sample records
+/// them: the place it started at, its atoms' radii and whether the mouse
+/// reaches it. Its class, price and sound name are not recorded.
+fn gun_record(recorded: &Value) -> ReplayResult<pb2_game::map_load::gun::GunRecord> {
+    let mut record = pb2_game::map_load::gun::GunRecord::default();
+    let numbers = [
+        ("startx", &mut record.startx),
+        ("starty", &mut record.starty),
+        ("size1", &mut record.size1),
+        ("size2", &mut record.size2),
+    ];
+    for (key, target) in numbers {
+        if let Some(found) = recorded.get(key) {
+            *target = number(found)?;
+        }
+    }
+    if let Some(found) = recorded.get("mouse_enabled") {
+        record.mouse_enabled = flag(found)?;
+    }
+    Ok(record)
+}
+
+/// A gun's record over its recorded element, for the properties the
+/// element holds.
+fn dump_gun_record(record: &pb2_game::map_load::gun::GunRecord, element: &mut Value) {
+    let Some(fields) = element.as_object_mut() else {
+        return;
+    };
+    for (key, value) in [
+        ("startx", record.startx),
+        ("starty", record.starty),
+        ("size1", record.size1),
+        ("size2", record.size2),
+    ] {
+        if fields.contains_key(key) {
+            fields.insert(key.to_owned(), crate::whole_frame::values::hex(value));
+        }
+    }
+    for key in ["mouse_enabled", "mouseChildren"] {
+        if fields.contains_key(key) {
+            fields.insert(key.to_owned(), Value::Bool(record.mouse_enabled));
+        }
+    }
+}
+
 fn is_plain_gun(recorded: &Value) -> bool {
     recorded
         .as_object()
@@ -437,6 +487,55 @@ fn dump_gun_sound(has_sound: bool, element: &mut Value) {
         Value::Null
     };
     fields.insert(String::from("sou"), sound);
+}
+
+/// The guns whose clip the frame made anew (`make_gun_by_class`,
+/// [`MapEvent::ClipMade`]): a trigger's rebuild puts a new clip in an
+/// element that held another.
+fn rebuilt_guns(events: &Events) -> Vec<usize> {
+    events
+        .0
+        .iter()
+        .filter_map(|event| match event {
+            pb2_game::contact::Event::LoadMap(made) => Some(made),
+            _ => None,
+        })
+        .flatten()
+        .filter_map(|event| match event {
+            MapEvent::ClipMade(ClipRef::Gun(at)) => Some(*at),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The guns after the frame, element by element; a gun in `rebuilt` is
+/// a new clip, whose unmodeled properties come from its recorded copy
+/// after the frame.
+fn dump_guns(
+    guns: &mut [Gun],
+    before: &Value,
+    after: &Value,
+    rebuilt: &[usize],
+) -> ReplayResult<Value> {
+    let before = before.as_array().ok_or("expected a list")?;
+    let after = after.as_array().ok_or("expected a list")?;
+    let mut dumped = Vec::new();
+    for (position, gun) in guns.iter_mut().enumerate() {
+        let wanted = after.get(position).unwrap_or(&Value::Null);
+        let base = if rebuilt.contains(&position) {
+            None
+        } else {
+            before.get(position)
+        };
+        dumped.push(dump_element(gun, base, wanted, gun_slot));
+    }
+    Ok(Value::Array(dumped))
+}
+
+/// A gun after the frame over its recorded copies, as an element of
+/// `guns` is dumped.
+pub(crate) fn dump_gun(gun: &mut Gun, before: Option<&Value>, after: &Value) -> Value {
+    dump_element(gun, before, after, gun_slot)
 }
 
 /// A list of objects loaded element by element.
@@ -1106,6 +1205,7 @@ pub(crate) fn load_object_global(
                     .is_some_and(|sound| !sound.is_null() && !is_undefined(sound));
                 gun.is_plain_object = is_plain_gun(recorded);
             }
+            game.level.guns = list(value, gun_record)?;
         }
         "vehicles" => {
             world.vehicles = load_elements(value, vehicle_slot)?;
@@ -1345,13 +1445,19 @@ pub(crate) fn dump_object_global(
             &world.mens,
         ),
         "guns" => {
-            let mut dumped = dump_elements(&mut world.guns, before, after, gun_slot)?;
+            let rebuilt = rebuilt_guns(events);
+            let mut dumped = dump_guns(&mut world.guns, before, after, &rebuilt)?;
             if let Some(elements) = dumped.as_array_mut() {
-                for (gun, element) in world.guns.iter().zip(elements.iter_mut()) {
+                for (position, (gun, element)) in
+                    world.guns.iter().zip(elements.iter_mut()).enumerate()
+                {
                     if gun.is_plain_object {
                         *element = json!({"io": gun.io});
                     } else {
                         dump_gun_sound(gun.has_sound, element);
+                        if let Some(record) = game.level.guns.get(position) {
+                            dump_gun_record(record, element);
+                        }
                     }
                 }
             }
