@@ -24,15 +24,25 @@ while the Rust sources name nothing of it. `crates/game/build/names.rs` lists th
 |---|---|---|---|
 | `TAG_KEY` | `tag_key` | The XML reader keys an element's tag name by it: an attribute of that name replaces the tag name, `attributes()` lists it first (the loader's `b` gets `"#"` and it), and an attribute named `tag_key` is one more attribute | `crates/game/tests/map_xml.rs`, `names_table.rs` (`the_generated_tag_key_is_the_tables_identifier`), `replay_map_xml` compares the captured keys as they are |
 
-Checked and not behavior in the translated code: the skin JSON's `alive_total` and
+Checked and not behavior in the translated code (every `for in`, `hasOwnProperty`, `in`,
+`Object.assign`, `toString`, `.stack`, `.message`, computed key and string that holds an
+identifier of the game in the cited lines): the skin JSON's `alive_total` and
 `dead_total` (written after its only `for in`, read only by name; `SkinProperties` keeps them
-apart), the voices table (quoted keys, `hasOwnProperty` before each read), the sprite sheets'
+apart, `skin_keys_named_like_the_sums_stay_apart`), the voices table (quoted keys, `hasOwnProperty` before each read), the sprite sheets'
 `recognized_parts` and the gun class scripts (keyed by string constants), the level variables
 (a plain `{}` that gets only the map's keys), the stack tests (they look for `at <anonymous>:`
 only) and the anti-tamper hashes (`var_change_cache` hashes values, not names). The error texts
 that hold identifiers (`error.message` of a `TypeError`, `TrackNaNProperty`'s message) and the
 source text of the reader's `attributes` method are not produced: the Rust stops
-(`LoadError::Unrepresentable`) or hands the display only where the error was.
+(`LoadError::Unrepresentable`) or hands the display only where the error was. A key bind's
+name that `Object.prototype` gives would key the bind by the source text of a method, which
+holds identifiers where the game replaced `toString`: the action stops
+(`tests/trigger_variables.rs`, `key_names_of_the_object_prototype_stop`). The lists that
+name properties by their identifier as text (the sight atoms, the character's appearance
+parts, the tracked NaN properties, the getters `setGetterSetter` defines) only pick a
+field of an object no map can add a key to, and the gun class scripts' text is compiled,
+not read. Not translated: the settings' `eval` of a global's name and the error that names
+it.
 
 It writes the `Site` enum from `sites.json` and `scripts.json` too: a site's script, path and
 line are `Site::script`, `Site::file` and `Site::line`, and `Display` gives `<file>:<line>`, which

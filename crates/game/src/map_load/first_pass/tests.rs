@@ -180,6 +180,20 @@ fn skin_text_is_read_over_the_defaults() {
     assert_eq!(skin.dead_total, SkinValue::Number(0.0));
 }
 
+/// The sums of the frame durations are fields of the game's own, written
+/// after the skin's keys are read: a skin text naming them in words is one
+/// more key and leaves the sums alone.
+#[test]
+fn skin_keys_named_like_the_sums_stay_apart() {
+    let skin = skin_properties(&skin_pixels(
+        r#"{"alive_frames":"1","alive_duration0":"4","alive_total":"99","dead_total":"x"}"#,
+    ));
+    assert_eq!(skin.get("alive_total"), SkinValue::Number(99.0));
+    assert_eq!(skin.get("dead_total"), SkinValue::Text(String::from("x")));
+    assert_eq!(skin.alive_total, SkinValue::Number(4.0));
+    assert_eq!(skin.dead_total, SkinValue::Number(0.0));
+}
+
 #[test]
 fn skin_without_json_keeps_the_defaults() {
     let skin = skin_properties(&skin_pixels("not json"));

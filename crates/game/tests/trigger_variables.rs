@@ -198,3 +198,23 @@ fn a_character_not_in_the_match_is_empty() {
         vec![("login", empty.clone()), ("name", empty)]
     );
 }
+
+/// The key binds look a key name up in the plain `Keyboard` table: a name
+/// it holds binds, a name it lacks binds the key `"undefined"`, and a name
+/// `Object.prototype` gives (here `toString`, which the game replaces with
+/// a function of its own, whose source text holds the build's identifiers)
+/// would key the bind by that source text: the action stops instead.
+#[test]
+fn key_names_of_the_object_prototype_stop() {
+    for name in ["A", "no_such_key"] {
+        let (ran, events, _) = run(&[(288.0, number(0.0), text(name))], Vec::new());
+        assert_eq!(ran, Some(true), "{name}");
+        assert_eq!(stop_of(&events), None, "{name}");
+    }
+    let (ran, events, _) = run(&[(288.0, number(0.0), text("toString"))], Vec::new());
+    assert_eq!(ran, None);
+    assert_eq!(stop_of(&events), Some((Some(288), Site::BindKey2)));
+    let (ran, events, _) = run(&[(289.0, number(0.0), text("constructor"))], Vec::new());
+    assert_eq!(ran, None);
+    assert_eq!(stop_of(&events), Some((Some(289), Site::BindKey4)));
+}
