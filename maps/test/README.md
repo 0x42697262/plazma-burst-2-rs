@@ -184,6 +184,7 @@ which reads every own key of the level's variables (physics-scope.ts
 | gun_lengths | entry, 6 ticks | As kinds: `gun_pistol` `#gun*1` on the enemy, which takes it in hand, `gun_rifle` `#gun*2` on the floor; trigger 1 counts the ticks and calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Case 306 gives the rifle `len2` 25 and the held pistol 7.5, each constraint `ch_ch1` joined again at \|`len1`−`len2`\| (`re_connect`); on gun 9, which does not exist, it throws at 3971; then `abc` gives the rifle a NaN `len2` and rest length |
 | rebuild | entry, 10 ticks | As gun_lengths; trigger 1 calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Case 306 as in gun_lengths, then cases 287 and 296 rebuild the floor's rifle as a shotgun and then a pistol (from a variable) and the held pistol as a rifle, models that are no class or no string make nothing, and 287 on gun 9 makes the class's clip and throws (frame2.js:8993). The global `mc`, which held the rifle since the load, still holds the replaced rifle (`ClipRef::FormerGun`), and a new gun clip has no `$оАH1e` until `place_from_atoms` writes it |
 | parts | entry, 8 ticks | As gun_lengths, with a `hakase` decoration `#decor*1` (an `on_move`) and a `stone` `#decor*2`; trigger 1 calls triggers 2 to 6 one a tick (timer `maxcalls` 6) | Case 268 stretches the `hakase` to 2.5 down and the stone to `abc` (NaN); 470 gives the rifle the scale `"1.5"` as the text the variable holds and 473 the held pistol -1 and the rifle `"1.5"`; 142, 143 and 144 hurt the enemy's arms, body and legs (`abc`, NaN) and 142 the player's; then 268, 470 and 144 on decoration, gun and character 9, which throw |
+| heals | entry, 10 ticks | Corridor, the player and an enemy at 20 health of 100, `#region*1` and `#region*3` of use rule 2 that call triggers 8 and 9, `#region*2`; trigger 1 calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Case 255 heals the enemy by 15 and -5 and not the player at full health; 533 scales the enemy by the text `"1.5"` of a variable; 80 puts the regions on the player, but triggers 8 and 9 (cases 79 and 254 with a starter) never ran in the capture, so those are pinned on hand-built triggers (`trigger_heals`); 79 with no starter, 533 on character 9 throw; then 255 by `abc` makes the enemy's health `Math.min(NaN, 100)`, V8's NaN `fff8000000000000` (`tools/oracle/nan-bits.ts`), and 533 by a variable that does not exist a NaN scale |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -236,7 +237,8 @@ voice: its character has no pain lines), the part_models map into
 `target/custom-trigger43`, the gun_values map into `target/custom-trigger44`, the
 inputs map into `target/custom-trigger45`, the rebuild map into
 `target/custom-trigger46`, the gun_lengths map into
-`target/custom-trigger47`, the parts map into `target/custom-trigger48`. Where a computed
+`target/custom-trigger47`, the parts map into `target/custom-trigger48`,
+the heals map into `target/custom-trigger49`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

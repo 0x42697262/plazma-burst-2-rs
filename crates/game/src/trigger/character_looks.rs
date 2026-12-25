@@ -299,6 +299,46 @@ pub(crate) fn set_decor_height(game: &mut Game, action: Action) -> Result<(), St
     crate::trigger::decor_looks::heighten(game, index, height)
 }
 
+/// Case 533: the character variable A names, floored (`$НpНoс`), takes
+/// the scale `Number` of variable B, which the runner's script redefines
+/// as `parseFloat` (actions.js:20–23), as case 220 gives one
+/// (`set_player_scale`). A and B are the values the runner read before
+/// the `switch`. A character that does not exist throws where its scale
+/// is read (frame2.js:7219), unless a multiplayer app leaves first.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:6040–6044
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub(crate) fn set_scale_by_variables(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let arrays = &game.state.level_variables.arrays;
+    let index = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(game, first, 6041)?.to_number(arrays),
+    );
+    let arrays = &game.state.level_variables.arrays;
+    let scale = crate::trigger::variables::variable_of(game, second, 6042)?.parse_float(arrays);
+    let at = crate::atom::slot(index).filter(|at| game.world.mens.get(*at).is_some());
+    let Some(at) = at else {
+        if game.state.mp_mode {
+            if game.state.mp_app {
+                return Ok(());
+            }
+        }
+        return Err(Stop::Thrown(6043));
+    };
+    crate::character_scale::set_player_scale(
+        game.state,
+        game.world,
+        game.level,
+        game.events,
+        at,
+        scale,
+    )
+    .ok_or(Stop::Untranslated(6043))
+}
+
 /// Case 523: the character variable A names, floored (`$НpНoс`), bleeds
 /// the color B: `String(B)` with every `#` made `0x` (`split`, `join`),
 /// read by `$eАеА0`'s decimal `parseInt`, each byte giving a channel

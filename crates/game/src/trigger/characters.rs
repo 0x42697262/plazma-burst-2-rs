@@ -591,3 +591,78 @@ fn move_owned_atoms(game: &mut Game, owner: f64, is_single_player: bool) -> Resu
     }
     Ok(())
 }
+
+/// The health at or above which a healed character stops dying, `$еHApT`
+/// (30 where it is declared; no script writes it again).
+///
+/// Original: `$еHApT`, game/scripts/frame2.js:4044–4044
+const DYING_RECOVERY_HEALTH: f64 = 30.0;
+
+/// `mc.hea=Math.min(mc.hea+amount,mc.hmax)`, then a gain above 0 that
+/// brings it to [`DYING_RECOVERY_HEALTH`] or more ends its dying (cases
+/// 254 and 255, actions.js:3415–3419 and 3431–3435).
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+fn heal_living(target: &mut Player, amount: f64) {
+    target.hea = crate::contact::js_min(target.hea + amount, target.hmax);
+    if amount > 0.0 {
+        if target.hea >= DYING_RECOVERY_HEALTH {
+            target.dying = false;
+        }
+    }
+}
+
+/// Whether case 254 or 255 heals `target`: in play, alive and below its
+/// most health.
+fn is_healable(target: &Player) -> bool {
+    target.io && target.hea > 0.0 && target.hea < target.hmax
+}
+
+/// Case 254: the character that started the trigger,
+/// `trigger_player_initiator`, gains `parseFloat(A)` health as case 255
+/// does; one that cannot be healed skips the rest of the trigger. A
+/// starter that does not exist throws where `io` is read.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3409–3424
+pub(crate) fn heal_starter(
+    game: &mut Game,
+    runner: &mut crate::trigger::Runner,
+    action: Action,
+) -> Result<(), Stop> {
+    let at = slot(game.state.trigger_player_initiator)
+        .filter(|at| game.world.mens.get(*at).is_some())
+        .ok_or(Stop::Thrown(3412))?;
+    let target = game.world.mens.get(at).ok_or(Stop::Thrown(3412))?;
+    if is_healable(target) {
+        let amount =
+            crate::trigger::target::read(game.level, action, Side::First, 3414)?.parse_float();
+        let target = game.world.mens.get_mut(at).ok_or(Stop::Thrown(3415))?;
+        heal_living(target, amount);
+    } else {
+        crate::trigger::variables::skip_rest(game, action, runner, 3422)?;
+    }
+    Ok(())
+}
+
+/// Case 255: character A, in play, alive and below its most health,
+/// gains `parseFloat(B)` health up to `hmax`; a gain above 0 that brings
+/// it to 30 or more ends its dying (`dying`). A is converted and not
+/// written back. A character that does not exist throws where `io` is
+/// read.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3425–3440
+pub(crate) fn heal(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first =
+        crate::trigger::target::read(game.level, action, Side::First, 3427)?.parse_integer();
+    let at = first
+        .slot()
+        .filter(|at| game.world.mens.get(*at).is_some())
+        .ok_or(Stop::Thrown(3428))?;
+    let target = game.world.mens.get(at).ok_or(Stop::Thrown(3428))?;
+    if is_healable(target) {
+        let amount =
+            crate::trigger::target::read(game.level, action, Side::Second, 3430)?.parse_float();
+        let target = game.world.mens.get_mut(at).ok_or(Stop::Thrown(3431))?;
+        heal_living(target, amount);
+    }
+    Ok(())
+}

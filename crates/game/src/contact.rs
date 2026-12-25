@@ -2269,18 +2269,29 @@ impl State {
     }
 }
 
+/// The NaN `Math.min` and `Math.max` return when an argument is NaN: the
+/// pinned V8's x64 default NaN, whatever NaN came in (`minOfNaNFirst`,
+/// `maxOfNaN` and `optimizedMin` of `tools/oracle/nan-bits.ts`, and a
+/// heal of `parseFloat` of a text, actions.js:3431, in
+/// target/custom-trigger49).
+pub(crate) const MIN_MAX_NAN: f64 = f64::from_bits(0xFFF8_0000_0000_0000);
+
+/// `Math.min(first, second)`: NaN where either is NaN
+/// ([`MIN_MAX_NAN`]), -0 below +0.
 pub(crate) fn js_min(first: f64, second: f64) -> f64 {
     if first.is_nan() || second.is_nan() {
-        return f64::NAN;
+        return MIN_MAX_NAN;
     }
     if first == 0.0 && second == 0.0 {
         return f64::from_bits(first.to_bits() | second.to_bits());
     }
     first.min(second)
 }
+/// `Math.max(first, second)`: NaN where either is NaN
+/// ([`MIN_MAX_NAN`]), +0 above -0.
 pub(crate) fn js_max(first: f64, second: f64) -> f64 {
     if first.is_nan() || second.is_nan() {
-        return f64::NAN;
+        return MIN_MAX_NAN;
     }
     if first == 0.0 && second == 0.0 {
         return f64::from_bits(first.to_bits() & second.to_bits());

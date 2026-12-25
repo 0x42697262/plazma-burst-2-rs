@@ -77,8 +77,13 @@ pub(crate) fn set_first(
 }
 
 /// `$рМHо=triggers[a].actions_total`: the rest of the trigger is
-/// skipped (cases 110 to 117).
-fn skip_rest(game: &Game, action: Action, runner: &mut Runner, line: u32) -> Result<(), Stop> {
+/// skipped (cases 110 to 117 and 254).
+pub(crate) fn skip_rest(
+    game: &Game,
+    action: Action,
+    runner: &mut Runner,
+    line: u32,
+) -> Result<(), Stop> {
     runner.position = game
         .level
         .triggers

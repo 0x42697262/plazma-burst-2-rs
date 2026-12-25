@@ -121,6 +121,33 @@ pub(crate) fn center_region(game: &mut Game, action: Action) -> Result<(), Stop>
     Ok(())
 }
 
+/// Case 79: region A moves so that its middle is at the character that
+/// started the trigger, `trigger_player_initiator`, which the global loop
+/// index `$Осрcр` takes. Both targets are converted and written back; B
+/// is not read again. A region or a starter that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2051–2060
+pub(crate) fn center_region_on_starter(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2052)?;
+    parse_integer(game.level, action, Side::Second, 2053)?;
+    game.state.action_loop_index = game.state.trigger_player_initiator;
+    let horizontal = starter_of(game, 2057)?.position_horizontal;
+    let moved = region(game, &first, 2057)?;
+    region_mut(game, &first, 2057)?.position_horizontal = horizontal - moved.width / 2.0;
+    let vertical = starter_of(game, 2058)?.position_vertical;
+    let moved = region(game, &first, 2058)?;
+    region_mut(game, &first, 2058)?.position_vertical = vertical - moved.height / 2.0;
+    Ok(())
+}
+
+/// `mens[$Осрcр]`; one that does not exist throws at `line`.
+fn starter_of(game: &Game, line: u32) -> Result<crate::contact::Player, Stop> {
+    crate::atom::slot(game.state.action_loop_index)
+        .and_then(|at| game.world.mens.get(at))
+        .cloned()
+        .ok_or(Stop::Thrown(line))
+}
+
 /// Case 82: a shot at door A calls trigger B.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:2077–2082

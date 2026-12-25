@@ -83,6 +83,7 @@ export const maps = [
   "rebuild",
   "gun_lengths",
   "parts",
+  "heals",
 ];
 
 /**

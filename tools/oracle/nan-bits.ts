@@ -2,7 +2,9 @@
  * Print the bits of the NaNs the pinned browser's V8 makes: `Number(undefined)`,
  * arithmetic on `undefined`, the sum of ten `undefined` properties and the
  * gun checksum's hash of it (frame2.js:37893, 38124–38141), interpreted and
- * after optimization, and a NaN stored into a double array.
+ * after optimization, `Math.min` and `Math.max` of a NaN (a heal of
+ * `parseFloat` of a text, actions.js:3431), and a NaN stored into a double
+ * array.
  *
  *     PB2_CHROMIUM=<headless shell> node tools/oracle/nan-bits.ts
  *
@@ -38,12 +40,21 @@ try {
       hashOfTen: bits(hash(tenSum(plain), 107)),
       literal: bits(NaN),
       squareRootOfMinusOne: bits(Math.sqrt(-1)),
+      parseFloatOfText: bits(parseFloat("abc")),
+      sumWithParsedText: bits(30 + parseFloat("abc")),
+      minOfNaNFirst: bits(Math.min(30 + parseFloat("abc"), 100)),
+      minOfNaNSecond: bits(Math.min(100, 30 + parseFloat("abc"))),
+      maxOfNaN: bits(Math.max(1, 30 + parseFloat("abc"))),
+      minOfUndefined: bits(Math.min(undefinedValue, 100)),
     };
+    const heal = (health: number, amount: string) => Math.min(health + parseFloat(amount), 100);
+    for (let round = 0; round < 300000; round++) heal(round % 50, "5");
+    const optimizedMin = bits(heal(30, "abc"));
     for (let round = 0; round < 300000; round++) hash(tenSum(plain), 107);
     const optimized = { tenUndefined: bits(tenSum(plain)), hashOfTen: bits(hash(tenSum(plain), 107)) };
     const doubles = [1.5, 2.5];
     doubles[0] = hash(tenSum(plain), 107);
-    return { interpreted, optimized, storedInDoubleArray: bits(doubles[0] ?? 0) };
+    return { interpreted, optimized, optimizedMin, storedInDoubleArray: bits(doubles[0] ?? 0) };
   });
   console.log(JSON.stringify(result, null, 1));
 } finally {
