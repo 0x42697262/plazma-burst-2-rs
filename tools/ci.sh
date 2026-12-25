@@ -3,7 +3,7 @@ set -eu
 cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 cargo xtask lint
-node --test tools/oracle/function-samples.test.ts tools/oracle/gun-scripts.test.ts tools/oracle/sprite-frames.test.ts tools/oracle/test.ts tools/oracle/recording.test.ts tools/oracle/evidence.test.ts tools/inventory/test.ts tools/inventory/split.test.ts tools/inventory/first-functions.test.ts tools/naming/test.ts tools/mapping/test.ts tools/check/test.ts
+node --test tools/oracle/function-samples.test.ts tools/oracle/gun-scripts.test.ts tools/oracle/sprite-frames.test.ts tools/oracle/test.ts tools/oracle/recording.test.ts tools/oracle/evidence.test.ts tools/inventory/test.ts tools/inventory/split.test.ts tools/inventory/first-functions.test.ts tools/naming/test.ts tools/mapping/test.ts tools/check/test.ts tools/assets/test.ts
 node tools/inventory/split.ts
 if test -f game/scripts/frame2.js && test -f flash/pb2_re34_fla/MainTimeline.as; then
     node tools/naming/propose.ts
@@ -14,6 +14,7 @@ node tools/naming/document.ts
 node tools/inventory/progress.ts
 node tools/inventory/gaps.ts
 node tools/mapping/check.ts
+node tools/assets/convert.ts
 node tools/inventory/check.ts
 checklist_file=$(mktemp)
 trap 'rm -f "$checklist_file"' EXIT

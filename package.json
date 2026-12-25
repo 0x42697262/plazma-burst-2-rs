@@ -8,7 +8,8 @@
     "#inventory/*": "./tools/inventory/*.ts",
     "#naming/*": "./tools/naming/*.ts",
     "#mapping/*": "./tools/mapping/*.ts",
-    "#check/*": "./tools/check/*.ts"
+    "#check/*": "./tools/check/*.ts",
+    "#assets/*": "./tools/assets/*.ts"
   },
   "dependencies": {
     "acorn": "8.15.0",

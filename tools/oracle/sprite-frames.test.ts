@@ -4,10 +4,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { mappingFile, partFrames, resourceParts, rustFile } from "#oracle/sprite-frames";
 import { mappingPath } from "#mapping/mapping";
 
-const hasSource = existsSync("game/scripts/spritesheets.js") && existsSync("game/flash_export/effects.js")
+const hasSource = existsSync("game/scripts/spritesheets.js") && existsSync("assets/sheets/effects.json")
   && existsSync("game/_strings.js");
 
-test("sprite_sheet/frames.rs is generated from game/flash_export", { skip: !hasSource }, () => {
+test("sprite_sheet/frames.rs is generated from assets/sheets and the sheet loader", { skip: !hasSource }, () => {
   assert.equal(readFileSync("crates/game/src/sprite_sheet/frames.rs", "utf8"), rustFile());
   assert.equal(readFileSync(mappingPath("crates/game/src/sprite_sheet/frames.rs"), "utf8"), mappingFile());
 });

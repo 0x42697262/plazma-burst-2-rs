@@ -177,3 +177,28 @@ fn a_gravitator_decoration_joins_its_set() -> Result<(), String> {
     assert_eq!(game.level.gravitator_decors, vec![0]);
     Ok(())
 }
+
+/// The window's path: a test map loads, runs ten ticks and is drawn with the
+/// textures of `assets/`, and the drawn frame is not blank.
+#[test]
+fn a_map_runs_and_draws_with_the_assets() -> Result<(), String> {
+    let assets = crate::desktop::media::Assets::load(&crate::desktop::settings::default_assets())?;
+    let mut draws = Draws::from_seed(SEED.0, SEED.1);
+    let mut time = START;
+    let mut game = load(map("test/floor.xml")?, &mut || time, &mut |state| {
+        draws.fill(state);
+    })
+    .map_err(|stop| stop.to_string())?;
+    for _ in 0..10 {
+        time += STEP;
+        draws.fill(&mut game.state);
+        let input = FrameInput {
+            stage_mouse: (0.0, 0.0),
+        };
+        tick(&mut game, input, &mut || time).map_err(|stop| stop.to_string())?;
+    }
+    let mut frame = tiny_skia::Pixmap::new(800, 400).ok_or("no frame")?;
+    crate::desktop::game::draw::draw(&mut frame, &assets, &game);
+    assert!(frame.pixels().iter().any(|pixel| pixel.alpha() > 0));
+    Ok(())
+}

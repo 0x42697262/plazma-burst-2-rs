@@ -11,15 +11,14 @@ checkout, and [CONTRIBUTING.md](CONTRIBUTING.md) walks through translating one f
 ## Build and run on desktop
 
 The desktop window runs `pb2_game`, the statement-by-statement
-translation. Run it from the workspace root with an absolute path to the
-local HTML5 `flash_export` directory; FFmpeg decodes the wall and door
-textures. `PB2_MAP` names a map file; without it, campaign level 25
-(`maps/campaign/c24a.map`) loads.
+translation. It reads the game's media from [assets/](assets), which the
+repository holds, so it needs no download and takes no argument; FFmpeg
+decodes the wall and door textures. `PB2_MAP` names a map file; without it,
+campaign level 25 (`maps/campaign/c24a.map`) loads.
 
 ```sh
-export PB2_ASSETS="$PWD/game/flash_export"
-cargo run --locked --release -p pb2_desktop -- "$PB2_ASSETS"
-PB2_MAP=maps/test/barrel.xml cargo run --locked --release -p pb2_desktop -- "$PB2_ASSETS"
+cargo run --locked --release -p pb2_desktop
+PB2_MAP=maps/test/barrel.xml cargo run --locked --release -p pb2_desktop
 ```
 
 The level starts as the page starts it: the page's declarations, then the
@@ -32,7 +31,8 @@ V grabs, G throws a grenade, Q switches back, 0 to 9 choose a weapon slot,
 P pauses, and the left button fires at the pointer. Ticks run at the
 page's tick times, 20 per second as declared; F1–F3 choose 20, 30 or 60.
 Where the game reaches code that is not translated yet, it stops and the
-window shows "stopped at <file>:<line>". Escape exits.
+window shows "stopped at <script>:<line>", the script by its stable name
+(`mapping/v1769098419/scripts.json`). Escape exits.
 
 ## Verify
 
@@ -47,17 +47,21 @@ Full CI requires Node 26 and Wasmtime 51.0.0 on PATH. It checks Rust style,
 the [function checklist](checklist/README.md) and tests on native and WASI.
 See the [oracle README](tools/oracle/README.md) for browser recordings.
 
-## Original sprite sheets
+## Assets
 
-Run `cargo run --release -p pb2_asset_import_cli -- "$EXPORT"` with
-`EXPORT` set to the absolute path of the original game's `flash_export` folder.
-The tool validates all eleven PNG and metadata pairs locally. To inspect a
-single frame, append the sheet name, original symbol, one-based frame number
-and a new absolute PNG path.
+`assets/` holds the media of the pinned game's `flash_export` folder (the sprite sheets'
+pictures, `images/`, `sky/`, `sounds/`) and each sprite sheet's frame data as JSON
+(`assets/sheets/<sheet>.json`: the picture and, per symbol in order, its frames and the line
+that declared it); no script or page is copied. `node tools/assets/convert.ts --write` builds it
+from `game/flash_export`, deterministically, and writes `assets/manifest.json` with every file's
+SHA-256; `node tools/assets/convert.ts` (run by `tools/ci.sh`) checks it against `game/` when
+`game/` is there.
+
+`cargo run --release -p pb2_asset_import_cli` validates all eleven sheets of `assets/`. To
+inspect a single frame, give the sheet name, original symbol, one-based frame number and a new
+absolute PNG path.
 
 ```sh
-cargo run --release -p pb2_asset_import_cli -- "$EXPORT" skins head_instance_1 1 "$PWD/target/head-preview.png"
+cargo run --release -p pb2_asset_import_cli -- skins head_instance_1 1 "$PWD/target/head-preview.png"
 ```
-
-Extracted sprites are local game data. Keep them outside version control.
 

@@ -21,8 +21,8 @@ pub fn read(path: &Path, limit: u64) -> Result<Vec<u8>, String> {
     }
     Ok(bytes)
 }
-/// Metadata extension.
-pub const METADATA: &str = "js";
+/// Metadata extension: the sheet files of `assets/sheets`.
+pub const METADATA: &str = "json";
 /// Image extension.
 pub const IMAGE: &str = "png";
 /// Maximum metadata bytes.

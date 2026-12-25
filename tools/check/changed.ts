@@ -34,7 +34,7 @@ const WORKSPACE_FILES = new Set(["Cargo.toml", "Cargo.lock", "rust-toolchain.tom
 export const EXTRA_INPUTS: [string, string[]][] = [
   ["mapping/", ["pb2_game", "xtask"]],
   ["maps/", ["pb2_game", "pb2_desktop", "pb2_map_format"]],
-  ["assets/", ["pb2_game", "pb2_desktop"]],
+  ["assets/", ["pb2_desktop", "pb2_asset_import_cli"]],
   ["tools/oracle/", ["pb2_game"]],
 ];
 export const NODE_TESTS = [
@@ -50,6 +50,7 @@ export const NODE_TESTS = [
   "tools/naming/test.ts",
   "tools/mapping/test.ts",
   "tools/check/test.ts",
+  "tools/assets/test.ts",
 ];
 const IMPORT = /^\s*(?:import|export)\s[^;]*?from\s+["']([^"']+)["']/gmu;
 const ALIAS = /^#(oracle|inventory|naming|mapping|check)\/(.+)$/u;

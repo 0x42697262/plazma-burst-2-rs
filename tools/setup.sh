@@ -68,6 +68,16 @@ if test "$system" = Linux; then
         need "install the ALSA headers the desktop app links: sudo apt-get install -y pkg-config libasound2-dev"
     fi
 fi
+if present ffmpeg; then
+    ok "FFmpeg, which decodes the desktop app's textures from assets/"
+else
+    need "install FFmpeg, which decodes the desktop app's textures from assets/ (Debian, Ubuntu, WSL: sudo apt-get install -y ffmpeg)"
+fi
+if test -f assets/manifest.json; then
+    ok "assets/ (the game's media, in the repository)"
+else
+    need "assets/ is missing: check out the repository again (it is tracked)"
+fi
 
 channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
 if ! present rustup; then

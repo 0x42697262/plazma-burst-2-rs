@@ -34,7 +34,7 @@ pub(super) struct Assets {
 }
 
 impl Assets {
-    /// Decode the textures of `root`, the `flash_export` directory.
+    /// Decode the textures of `root`, the `assets/` directory.
     pub(super) fn load(root: &Path) -> Result<Self, String> {
         let texture = |name: &str| {
             let bytes = decode(
@@ -47,5 +47,18 @@ impl Assets {
             panel: texture("panel_tile.jpg")?,
             slider: texture("slider_tile.jpg")?,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// The wall and door textures decode from `assets/`, at their sizes.
+    #[test]
+    fn the_textures_load_from_assets() -> Result<(), String> {
+        let assets =
+            crate::desktop::media::Assets::load(&crate::desktop::settings::default_assets())?;
+        assert!(assets.panel.width() > 0 && assets.panel.height() > 0);
+        assert!(assets.slider.width() > 0 && assets.slider.height() > 0);
+        Ok(())
     }
 }

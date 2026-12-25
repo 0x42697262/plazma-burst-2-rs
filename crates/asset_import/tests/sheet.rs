@@ -6,7 +6,7 @@ use pb2_asset_import::{Atlas, ImportError};
 
 const IMAGE: &str = "scene.png";
 const SYMBOL: &str = "test-part_instance_1";
-const RECORD: &str = r#"test-part_instance_1._SpriteSheet = new SpriteSheet({images: ["scene.png"], frames: [[0,0,0,0,0,0,0],[0,0,1,1,0,0.25,-0.75],[0,0,1,1,0,0.25,-0.75]]});"#;
+const RECORD: &str = r#"{"schema_version": 1, "image": "scene.png", "parts": [{"symbol": "test-part_instance_1", "line": 5, "frames": [[0,0,0,0,0,0,0],[0,0,1,1,0,0.25,-0.75],[0,0,1,1,0,0.25,-0.75]]}]}"#;
 const PIXEL: [u8; 4] = [17, 41, 69, 121];
 
 fn sheet() -> Result<Vec<u8>, png::EncodingError> {

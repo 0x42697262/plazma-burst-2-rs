@@ -132,6 +132,7 @@ Chrome on a 30 GB host, [tools/oracle/README.md](tools/oracle/README.md)).
 
 ## What never to commit
 
-`game/`, `flash/`, `node_modules/`, anything under `target/` (captures, certificates, browsers),
+`game/`, `flash/` (the game's media are committed only as `assets/`, built by
+`node tools/assets/convert.ts --write`), `node_modules/`, anything under `target/` (captures, certificates, browsers),
 recordings (`.pb2ml`), players' maps, settings and credentials. `.gitignore` covers most of them;
 check `git status` before each commit.

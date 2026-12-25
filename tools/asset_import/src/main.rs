@@ -7,21 +7,18 @@ use pb2_preview::read;
 use std::{env, fs::File, io::Write, path::Path, process::ExitCode};
 
 fn run() -> Result<(), String> {
-    let arguments: Vec<_> = env::args_os().skip(1).collect();
-    let [root, options @ ..] = arguments.as_slice() else {
-        return Err(text::USAGE.into());
-    };
-    let directory = Path::new(root);
-    if !directory.is_absolute() {
-        return Err(text::USAGE.into());
-    }
+    let options: Vec<_> = env::args_os().skip(1).collect();
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join(paths::ASSETS);
     let mut total = 0usize;
     for sheet in paths::SHEETS {
         if options.first().is_some_and(|selected| selected != sheet) {
             continue;
         }
         let metadata = read(
-            &directory.join(sheet).with_extension(pb2_preview::METADATA),
+            &directory
+                .join(paths::SHEET_FILES)
+                .join(sheet)
+                .with_extension(pb2_preview::METADATA),
             pb2_preview::MAX_METADATA,
         )?;
         let image = directory.join(sheet).with_extension(pb2_preview::IMAGE);
@@ -46,7 +43,7 @@ fn run() -> Result<(), String> {
         if options.is_empty() {
             continue;
         }
-        let [_, symbol, ordinal, output] = options else {
+        let [_, symbol, ordinal, output] = options.as_slice() else {
             return Err(text::USAGE.into());
         };
         let number = ordinal

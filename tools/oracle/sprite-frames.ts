@@ -1,13 +1,17 @@
 import { parse } from "acorn";
 import { ancestor, base } from "acorn-walk";
 import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { ASSETS, type Sheet } from "#assets/convert";
 import { gunClassNames, stringTable } from "#oracle/gun-scripts";
 import { SCHEMA_VERSION, mappingPath, serializeModule } from "#mapping/mapping";
 
 /**
  * The frame count of every sprite sheet part, read as the page reads it,
  * without running it. `$HHНTH1` (game/scripts/spritesheets.js) loads each
- * `flash_export/<name>.js` its `$1еOAHT` calls name: the text is split into
+ * `flash_export/<name>.js` its `$1еOAHT` calls name, read here from its
+ * conversion `assets/sheets/<name>.json` (tools/assets/convert.ts, which
+ * keeps each declaration's frames and line): the text is split into
  * trimmed lines (`DisassembleStringTrimAndDo`, libs/tools.js:253–265), and
  * each line holding `frames:` adds one frame per entry of the JSON array
  * after it to the part named by the symbol before the first `.`, with `_`
@@ -104,14 +108,9 @@ function loads(tree) {
   return { sheets, images };
 }
 
-/** The text of a sheet file as the page reads it (spritesheets.js:2526–2540). */
-function sheetText(file: string) {
-  const data = readFileSync("game/" + file + ".js", "utf8");
-  if (data.charAt(0) === "(") return data;
-  if (data.charAt(2) !== "(") throw Error("Unreadable sheet " + file);
-  let text = "";
-  for (let index = 2; index < data.length; index += 2) text += data[index];
-  return text;
+/** The sheet data `tools/assets/convert.ts` wrote into `assets/sheets/` for a sheet file such as `flash_export/guns`. */
+function sheetOf(file: string): Sheet {
+  return JSON.parse(readFileSync(join(ASSETS, "sheets", file.split("/").pop() + ".json"), "utf8"));
 }
 
 /** Every part with its frame count after loading, and the first symbol that adds to it. */
@@ -126,24 +125,16 @@ export function partFrames(): Part[] {
   }
   const { sheets, images } = loads(tree);
   for (const { file, everything } of sheets) {
-    const lines = sheetText(file).split("\r").join("").split("\n");
-    lines.forEach((raw, index) => {
-      const line = raw.trim();
-      if (!line.length || (line.charAt(0) === "/" && line.charAt(1) === "/")) return;
-      let start = line.indexOf("frames:");
-      if (start === -1) return;
-      start += "frames:".length;
-      const entries = JSON.parse(line.substring(start, line.indexOf("}", start)));
-      const symbol = line.substring(0, line.indexOf("."));
+    for (const { symbol, line, frames: entries } of sheetOf(file).parts) {
       let name = symbol.split("_").join(" ");
       const cut = name.indexOf(" instance ");
       if (cut !== -1) name = name.substring(0, cut);
-      if (!everything && !parts.has(name)) return;
+      if (!everything && !parts.has(name)) continue;
       if (!parts.has(name)) add(name);
       const part = parts.get(name);
       part.frames += entries.length;
-      part.first ??= { file: "game/" + file + ".js", line: index + 1, symbol };
-    });
+      part.first ??= { file: "game/" + file + ".js", line, symbol };
+    }
   }
   for (const { part, count } of images) {
     if (!parts.has(part)) add(part);

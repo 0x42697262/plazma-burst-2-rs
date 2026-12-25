@@ -1,3 +1,7 @@
+/// The repository's `assets/`, from this tool's folder.
+pub(crate) const ASSETS: &str = "../../assets";
+/// The sheet files' folder under it.
+pub(crate) const SHEET_FILES: &str = "sheets";
 pub(crate) const SHEETS: [&str; 11] = [
     "skins",
     "guns",

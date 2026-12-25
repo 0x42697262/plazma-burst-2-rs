@@ -56,8 +56,21 @@ pub struct Atlas {
 
 type Record = (u32, u32, u32, u32, u32, f64, f64);
 
-/// Read the frame array as data, retaining the original registration precision.
-/// Port of the original for unscaled RGBA exports.
+/// One symbol of a sheet file: its name and frame records.
+fn symbol_of(entry: &serde_json::Value) -> Result<(&str, Vec<Record>), ImportError> {
+    let symbol = entry
+        .get(keys::SYMBOL)
+        .and_then(serde_json::Value::as_str)
+        .ok_or(ImportError::Metadata)?;
+    let frames = entry.get(keys::FRAMES).ok_or(ImportError::Metadata)?;
+    let records: Vec<Record> =
+        serde_json::from_value(frames.clone()).map_err(|_| ImportError::Metadata)?;
+    Ok((symbol, records))
+}
+
+/// Read the frame data of a sheet file of `assets/sheets`, retaining the
+/// original registration precision: its picture and, per symbol in
+/// declaration order, its frame records.
 fn declarations(
     metadata: &str,
     image_name: &str,
@@ -67,12 +80,23 @@ fn declarations(
     if metadata.len() > constants::MAX_METADATA {
         return Err(ImportError::Limit);
     }
+    let sheet: serde_json::Value =
+        serde_json::from_str(metadata).map_err(|_| ImportError::Metadata)?;
+    let image = sheet
+        .get(keys::IMAGE)
+        .and_then(serde_json::Value::as_str)
+        .ok_or(ImportError::Metadata)?;
+    if image != image_name {
+        return Err(ImportError::WrongImage);
+    }
+    let entries = sheet
+        .get(keys::PARTS)
+        .and_then(serde_json::Value::as_array)
+        .ok_or(ImportError::Metadata)?;
     let mut parts = Vec::new();
     let mut total = 0usize;
-    for line in metadata.lines() {
-        let Some((symbol, body)) = line.trim().split_once(keys::DECLARATION) else {
-            continue;
-        };
+    for entry in entries {
+        let (symbol, records) = symbol_of(entry)?;
         if symbol.is_empty()
             || !symbol
                 .bytes()
@@ -86,12 +110,6 @@ fn declarations(
         if parts.iter().any(|part: &Part| part.symbol == symbol) {
             return Err(ImportError::Duplicate);
         }
-        let (image, array) = body.split_once(keys::FRAMES).ok_or(ImportError::Metadata)?;
-        if image != image_name {
-            return Err(ImportError::WrongImage);
-        }
-        let data = array.strip_suffix(keys::END).ok_or(ImportError::Metadata)?;
-        let records: Vec<Record> = serde_json::from_str(data).map_err(|_| ImportError::Metadata)?;
         if records.is_empty() {
             return Err(ImportError::Empty);
         }

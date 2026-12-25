@@ -67,7 +67,9 @@
   [tools/oracle/names.json](tools/oracle/names.json); it agrees with `names/map.jsonl`
   except for older readable aliases (`lite`, `rate`). The source snapshot and generated
   function checklist are documented in [checklist/README.md](checklist/README.md).
-- Read local `game/` and `flash/` without editing them. Serve the exact original
+- `assets/` holds the game's media and sprite sheet data, tracked so the apps need no
+  download; regenerate it only with `node tools/assets/convert.ts --write` (no `.js` or
+  `.html` goes there). Read local `game/` and `flash/` without editing them. Serve the exact original
   bytes during observations. Check `df -h .` before a capture batch. Keep game
   sources, browser binaries, `target/`, settings, credentials and real-map
   traces out of commits. Never print secrets.
