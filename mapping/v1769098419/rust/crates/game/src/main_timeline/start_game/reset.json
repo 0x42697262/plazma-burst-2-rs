@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/start_game/reset.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The first part of `StartGame` (game/scripts/frame18.js:32–341): the\nlevel's rules take their defaults and every list and count of the last\nlevel is emptied."
+      ]
+    },
+    {
+      "item": "reset_rules",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "32–58",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "reset_switches",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "60–102",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "reset_names",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "104–156",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "empty_lists",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "158–235",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Every list of the last map's objects is emptied, the projectile slots\nare made anew and the lamps are forgotten. A list this crate keeps as\ntwo lists, the simulation's in [`World`] and the loader's in\n[`Level`], empties both. `bg_cast` is a new array (frame18.js:172), no\nlonger the `null` the last map's light map left\n([`crate::map_load::lighting::Lighting::bg_cast_released`])."
+      ]
+    },
+    {
+      "item": "empty_water_and_atoms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "183–203",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "reset_projectile_slots",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TсТMp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4805–4810",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$TсТMp()`: `puls` takes `pulsmax` slots, then slots 0 to `pulsmax`\nare set to `null`, the last of them one past the length set."
+      ]
+    },
+    {
+      "item": "reset_counts",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "238–341",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "[`StartError::Untranslated`] where the chat input was open when the\nlast level ended: the chat's reopening `$НоHA1` (frame2.js:3935) is not\ntranslated."
+      ]
+    },
+    {
+      "item": "reset_match",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "275–310",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "reset_keys",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "311–341",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

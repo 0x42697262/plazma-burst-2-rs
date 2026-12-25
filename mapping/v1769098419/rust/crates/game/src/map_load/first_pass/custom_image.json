@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/first_pass/custom_image.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Custom images: the `image` element, which requests one through\n`$НcpОc`, `find_custom_image_object`, which the background and\ndecoration elements use to find one, and the background material that\nnames one. The download is network work, so it is a\n[`MapEvent::CustomImageRequested`]; the loader keeps each image's id\nand size."
+      ]
+    },
+    {
+      "item": "CUSTOM_IMAGE_LIMIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$cАIАp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "402",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Most custom images a level holds before the next one throws, `$cАIАp`."
+      ]
+    },
+    {
+      "item": "IMAGE_ADDRESS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0TрН`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "APPROVED_ONLY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$сMТр`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UNDEFINED_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$АMAр`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "COLOR_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10964",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REQUESTING_USER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$Тll1`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SKIN_REQUEST_SIZE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$сМсlc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "699",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ImageArgument",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An argument of `$НcpОc` before its `parseInt`: map text, or a number."
+      ]
+    },
+    {
+      "item": "ImageOptions",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The optional parameters of `$НcpОc`."
+      ]
+    },
+    {
+      "item": "ImageOptions::fits_bitmap",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оОМlA`: the image takes its bitmap's size once loaded."
+      ]
+    },
+    {
+      "item": "ImageOptions::is_skin",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$1МоОH`: a skin; past the limit it reports instead of throwing."
+      ]
+    },
+    {
+      "item": "ImageOptions::requesting_user",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Mo1Ip`: the user the image is requested for; `None` while\n`undefined`."
+      ]
+    },
+    {
+      "item": "add_image",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10781–10785",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An `image` element: `$НcpОc(b[\"#id\"], b[\"#width\"], b[\"#height\"])`."
+      ]
+    },
+    {
+      "item": "request_custom_image",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$НcpОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "403–691",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$НcpОc(id, width, height, $оОМlA, $1МоОH, $Mo1Ip)`: past\n[`CUSTOM_IMAGE_LIMIT`] images it throws, or for a skin reports; then\nit counts the request in `$HTрМp`, makes the image object, asks for\nthe download and the approval check, naming the requesting user when\nthere is one, appends the image to `custom_images` and returns its id.",
+        "The image object's other properties (frame2.js:425–436, 438–577) are\nits loading state and the methods `$OAAМ1` (see\n[`crate::map_load::first_pass::skin_properties`]), `$1рТ1М` and\n`$оlAe0`; the listeners (583–632, 660–677) run when the network\nanswers, after the loader. `$ТТсМ.load(request)` (680), whose failure\nwould throw at 685, only starts a request.",
+        "A skin past the limit calls `spawn_level_logic_error_if_needed(e, …)`\n(410), where no `e` is declared: reading it throws a `ReferenceError`\nbefore the report, so a skin throws too, one line earlier."
+      ]
+    },
+    {
+      "item": "find_or_request_skin_image",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$сМсlc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "692–702",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`find_custom_image_object(id, true, requesting_user)`: the custom\nimage of that id, or a new skin image requested for it,\n`$НcpОc(id, 2, 2, true, true, requesting_user)`."
+      ]
+    },
+    {
+      "item": "find_custom_image_object",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$сМсlc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "692–702",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`FindCustomImageObject`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "5386"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "background_custom_image",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10947–10986",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A background whose material `text` (already `\"\"+b[\"#m\"]`, longer\nthan one unit and starting with `c`) names a custom image: the image\nis found, the missing image's bitmap is drawn until it loads, and the\ncallback queued on it (`$1рТ1М`) swaps in its bitmap, tinted by the\ncolor `c` of the background. The image was requested by this load\nand is still loading, so the callback is queued, as\n[`MapEvent::BackgroundCustomImage`]. `$c1АOcA`, the shape's count of\ndrawing operations (10955), is read and never used: a dead\ncandidate."
+      ]
+    },
+    {
+      "item": "tint",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10962–10966",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The tint of the callback: `$1AрOАA` is `\"\"+b[\"#c\"]`; when it is not\n`\"undefined\"` and is seven units long, `parseInt($1AрOАA.substr(1),\n16)`. An element's method, the only other value, is longer."
+      ]
+    }
+  ]
+}

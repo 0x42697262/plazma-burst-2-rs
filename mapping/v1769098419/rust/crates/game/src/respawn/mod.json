@@ -1,0 +1,450 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/respawn/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`handle_respawn_and_level_end` (frame2.js:42163–43096): the death\nscreen `darkness`. While the local player is dead or the level ends it\ndarkens; once dark, a multiplayer player respawns\n([`crate::respawn::search`], [`crate::respawn::respawn_at`]) and a\nlevel that ends leaves to its next screen ([`crate::respawn::level_end`]).\nOtherwise it lightens and hides. The globals it writes that\n[`State`] and [`Level`] did not hold are in [`Respawn`]."
+      ]
+    },
+    {
+      "item": "TEAM_MODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$рocoТ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "38",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Game mode `$ММ.$рocoТ`."
+      ]
+    },
+    {
+      "item": "DEAD_MP_FPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42179–42180",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CREDITS_FADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42191–42194",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "COMPLETE_FADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42199–42201",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FEW_ROOM_PLAYERS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42210",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MP_FADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42211–42214",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SP_FADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42219",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WATCHING_DEAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42237–42238",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_PLAYER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42235",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LIGHTEN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43087",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RESPAWN_MODEL_V2",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$НОНАМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42272",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The value `$ММ.match_details.respawn_model` takes for the respawn\nmodel with a server queue."
+      ]
+    },
+    {
+      "item": "TimeoutCall",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A pending call of `$ТMО1e` (frame2.js:42152–42161) that\n[`crate::respawn::respawn_at`] schedules."
+      ]
+    },
+    {
+      "item": "TimeoutCall::SpawnGunsLater",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The anonymous function of frame2.js:42930–42960, translated as\n[`crate::respawn::respawn_at::spawn_guns_later`]."
+      ]
+    },
+    {
+      "item": "Timeout",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One entry `{f,t,cancel}` of the timer list `$I1МTl`."
+      ]
+    },
+    {
+      "item": "Respawn::respawn_logic_last_addr",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`respawn_logic_last_addr` (`$HHсeAH`): the step reached, which the\nframe's error report names (frame2.js:42088); 0 where it is\ndeclared (frame2.js:42162)."
+      ]
+    },
+    {
+      "item": "Respawn::settings_shown",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`HUD.$pоIНp`, the settings screen is open: `false` where it is\ndeclared (game/scripts/screens/HUD.js:61), `true` while\n`Settings.js` shows it (70, 784)."
+      ]
+    },
+    {
+      "item": "Respawn::fade_visible",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`globalThis.$A1Hpe.visible`, the stage's fade clip above the\nscreens: hidden at a level start (frame18.js:1075)."
+      ]
+    },
+    {
+      "item": "Respawn::fade_alpha",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`globalThis.$A1Hpe.alpha`: 0 at a level start (frame18.js:1076)."
+      ]
+    },
+    {
+      "item": "Respawn::last_badge",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`LAST_BADGE` (`$HTMМо`): `getTimer()` of the last badge\n(frame2.js:1279); 0 where it is declared (1287)."
+      ]
+    },
+    {
+      "item": "Respawn::room_players",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$HHcМlH`: other players listed in the room (frame2.js:20909–\n20932); 0 where it is declared (20587)."
+      ]
+    },
+    {
+      "item": "Respawn::respawn_model",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.match_details.respawn_model`, sent by the server; empty for\n`undefined`."
+      ]
+    },
+    {
+      "item": "Respawn::grenade_refill_calls",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$AHеAМ`: timer calls since the last grenade refill\n(frame2.js:4409–4413), an implicit global first written at 14320."
+      ]
+    },
+    {
+      "item": "Respawn::mp_start_grenades_count",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mp_start_grenades_count` (`$cоcAM`): 0 where it is declared\n(frame2.js:1121) and at a level start (frame18.js:1082), set by the\nmap (frame2.js:12036)."
+      ]
+    },
+    {
+      "item": "Respawn::mp_start_grenades_port_count",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mp_start_grenades_port_count` (`$11сoH`): 0 where it is declared\n(frame2.js:1122) and at a level start (frame18.js:1083), set by the\nmap (frame2.js:12041)."
+      ]
+    },
+    {
+      "item": "Respawn::mp_start_grenades_sh_count",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mp_start_grenades_sh_count` (`$coТcТ`): 0 where it is declared\n(frame2.js:1123) and at a level start (frame18.js:1084), set by the\nmap (frame2.js:12047)."
+      ]
+    },
+    {
+      "item": "Respawn::has_blood_overlays",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`stage.pb0` exists (frame2.js:20535)."
+      ]
+    },
+    {
+      "item": "Respawn::has_talkerch",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`talkerch` (`$0lH1p`) is not `null` or `undefined`: `undefined`\nwhere it is declared (frame2.js:43524), a sound channel from\n43617."
+      ]
+    },
+    {
+      "item": "Respawn::timeouts",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The timer list `$I1МTl`: an empty array where it is declared\n(frame2.js:42142) and at a level start (frame18.js:93); the\nstage's frame listener runs and removes the due entries\n(frame2.js:42112–42132, [`crate::timeouts::run_timeouts`])."
+      ]
+    },
+    {
+      "item": "Respawn::menu_timeouts",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The timer list `$TIcOрТ`: an empty array where it is declared\n(frame2.js:42143); only the pause menu's `$рOcT0o`\n(frame2.js:42144–42151, called at\ngame/scripts/screens/EscMenu.js:361–364), which is not translated,\nadds to it, and the same listener runs it after `$I1МTl`."
+      ]
+    },
+    {
+      "item": "handle_respawn_and_level_end",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42163–43096",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "42274–42724, 42832"
+        }
+      ],
+      "notes": [
+        "The death screen and what follows it, run every tick by the frame\n(frame2.js:42083) inside its own `try`. `clock` is `getTimer()`,\n`date_now` is `Date.now()`.",
+        "- the respawn model `\"v2\"` of a multiplayer match, its server queue\n  request and the search for a respawn point in its answer\n  (frame2.js:42274–42724), in [`crate::respawn::search::respawn`];",
+        "- in the frame change of the main timeline that each level end calls\n  (`stage._onFrameChanged`, game/scripts/flash.js:3423–3559), the\n  screens of the campaign and the multiplayer lobby, in\n  [`crate::respawn::level_end::goto_and_stop`];",
+        "- a remembered respawn point of the model `\"v2\"` (frame2.js:42832),\n  in [`crate::respawn::respawn_at::respawn_at`]."
+      ]
+    },
+    {
+      "item": "darken",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42174–43082",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fade_credits",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42189–42196",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fade_to_end",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42198–42221",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "lighten",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43084–43094",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

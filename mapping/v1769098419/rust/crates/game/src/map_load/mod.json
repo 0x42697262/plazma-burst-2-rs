@@ -1,0 +1,402 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/mod.rs",
+  "items": [
+    {
+      "item": "Checkpoint::SecondPass",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The call before the second pass over the elements\n(frame2.js:11659)."
+      ]
+    },
+    {
+      "item": "Checkpoint::AfterSecondPass",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The call after the second pass (frame2.js:12664)."
+      ]
+    },
+    {
+      "item": "Checkpoint::ThirdPass",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The first local of the third pass (frame2.js:12682)."
+      ]
+    },
+    {
+      "item": "Checkpoint::Vehicles",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The loop that puts characters in vehicles (frame2.js:12770)."
+      ]
+    },
+    {
+      "item": "Checkpoint::Decorations",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The call before the decorations' lamps (frame2.js:12808)."
+      ]
+    },
+    {
+      "item": "Checkpoint::Lamps",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The call before the light map's step (frame2.js:12906)."
+      ]
+    },
+    {
+      "item": "Checkpoint::BoxEdges",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The call before the box edges (frame2.js:13145)."
+      ]
+    },
+    {
+      "item": "Checkpoint::AfterBoxEdges",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The call after the box edges (frame2.js:13375)."
+      ]
+    },
+    {
+      "item": "Checkpoint::Light",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The call before the light block (frame2.js:13818)."
+      ]
+    },
+    {
+      "item": "Checkpoint::AfterLight",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The first statement after the light block and the snow shape\n(frame2.js:14306)."
+      ]
+    },
+    {
+      "item": "Checkpoint::Return",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The end of the loader: its `return true` (frame2.js:14564). The\n`return false` of the `catch` (14550) is [`load_map`]'s, after\n[`load_map_to`] returns [`LoadError::Thrown`]."
+      ]
+    },
+    {
+      "item": "LoadError::Thrown",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The original throws at this line; its `catch` (frame2.js:14455–14551)\nreports the error and returns `false`."
+      ]
+    },
+    {
+      "item": "LoadError::Trigger",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A trigger that runs at the start (frame2.js:14437) reached an\naction the trigger runner does not translate: the action's case\nlabel and its line of game/scripts/actions.js."
+      ]
+    },
+    {
+      "item": "LoadInput::map_text",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`root.$НМcрТр`: the map text as received."
+      ]
+    },
+    {
+      "item": "LoadInput::nickname",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$1еT1Н`: the player's name (frame2.js:2393)."
+      ]
+    },
+    {
+      "item": "LoadInput::has_blood_overlays",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`stage.pb0` exists (frame2.js:20535)."
+      ]
+    },
+    {
+      "item": "LoadInput::background_check",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Аlоoe` (frame1.js:476): declared `false` and never assigned, so\nthe background branch that reads it is a dead candidate."
+      ]
+    },
+    {
+      "item": "LoadInput::nan_tracking",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$p1TоА` (frame2.js:8): a `let` declared `false` and never\nassigned, so the regions' NaN tracking is a dead candidate."
+      ]
+    },
+    {
+      "item": "LoadInput::skin_model",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рHоеН` (`skin_model`, frame2.js:2475): the player's chosen\ncharacters, read by the `player` element (12342–12400) and\n`update_char_props`."
+      ]
+    },
+    {
+      "item": "LoadInput::armor_a",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`armorA` (frame2.js:2494), loaded from the save (2869)."
+      ]
+    },
+    {
+      "item": "LoadInput::armor_b",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`armorB` (frame2.js:2495)."
+      ]
+    },
+    {
+      "item": "LoadInput::cur_loading",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ОoAоl` (`cur_loading`, frame2.js:19954): the name of the level\nbeing loaded."
+      ]
+    },
+    {
+      "item": "LoadInput::match_settings",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$М1оAО` (frame2.js:370): the match settings, comma-separated\n`key=value` entries the server sends (libs/flash.js:3362), read\nby the `gun` element in a server's match (11857–11890)."
+      ]
+    },
+    {
+      "item": "LoadInput::inventory_a",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`inventoryA` (`$ll11o`, frame2.js:2494): the first hero's guns,\nread by an `inf` element's `hero1_guns` (12088–12099)."
+      ]
+    },
+    {
+      "item": "LoadInput::inventory_b",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`inventoryB` (`$AАcco`, frame2.js:2495): the second hero's guns."
+      ]
+    },
+    {
+      "item": "LoadInput::im_a_cheater",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`IM_A_CHEATER` (`$TccHО`, frame2.js:2406), set by the cheats\n(26436–26796); read at 14377."
+      ]
+    },
+    {
+      "item": "LoadInput::login_name",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_login_name` (`$МоОcl`, frame2.js:1285), set by the lobby\n(screens/MPLobby.js:176); read at 14351."
+      ]
+    },
+    {
+      "item": "LoadInput::queued_messages",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.$АТcoTl.length`: the network messages queued while the map\nloads (libs/flash.js:3549, 4079), handled at 14365–14366."
+      ]
+    },
+    {
+      "item": "LoadInput::has_connection",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.$HТIeН||$ММ.$eA0рc` is an object: the connection the loader\ntells that it is ready (14370–14371)."
+      ]
+    },
+    {
+      "item": "LoadInput::force_player_health",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.match_details.force_player_health` (14395–14403); `None`\nwhere `$ММ.match_details` is falsy."
+      ]
+    },
+    {
+      "item": "load_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10515–10516",
+          "note": ""
+        },
+        {
+          "description": "`return true` of `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14564",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`LoadMap`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "12238"
+        }
+      ],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "10515–10516, 11339, 11405, 12238, 14365–14366, 14437, 14455–14551, 14564"
+        }
+      ],
+      "notes": [
+        "Translated: frame2.js:10515–14565, every block of the `try`, the\n`catch` and the end. Not translated, so this returns\n[`LoadError::Untranslated`] where the original reaches it:",
+        "- a `barrel` (11339) or `vehicle` (11405) whose model matches no\n  class: the original then writes the element's properties on\n  whatever object the global `mc` holds, so one object would sit in\n  two of this crate's lists;",
+        "- a trigger that runs at the start (frame2.js:14437) and reaches an\n  action [`crate::trigger::exec_trigger`] does not translate\n  ([`LoadError::Trigger`]);",
+        "- in multiplayer, the network messages queued while loading\n  (14365–14366), which the message handler `$c0рlc`\n  (libs/flash.js:1864) handles.",
+        "The local stop address `$Мe0ТIp` is [`level::Level::stop_address`],\nset at each step as the original sets it, and the empty function\n`$еАT1ее` is [`stop_address::note`], called at each of its sites\n([`stop_address`]). The `Original:` line below cites the declaration\nonly; each translated block cites its own lines.",
+        "The `catch` (14455–14551) is translated here: where [`load_map_to`]\nreturns [`LoadError::Thrown`], the error is reported\n([`crate::map_load::lighting::LightEvent::LoadFailed`]) and this\nreturns `Ok(false)`, the original's `return false`; its `return\ntrue` (14564) is `Ok(true)`. Other errors are this crate's, not the\noriginal's, and are returned."
+      ]
+    },
+    {
+      "item": "load_map_to",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10515–10516",
+          "note": ""
+        },
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10558",
+          "note": ""
+        },
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12768",
+          "note": ""
+        },
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12807",
+          "note": ""
+        },
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12905",
+          "note": ""
+        },
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13144",
+          "note": ""
+        },
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13374",
+          "note": ""
+        },
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13817",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/trigger_values.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The variable, explosion and var sync actions of the trigger runner\n(game/scripts/actions.js) on hand-built triggers, for the throws no\nauthored map reaches: a map without the `var_sync` mark, a name too\nlong to send, a region or character that does not exist. The rest is\nreplayed from the `values` test map (maps/test/README.md)."
+      ]
+    },
+    {
+      "item": "an_array_is_not_sent",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "In a match, a var sync of a variable holding an array stops at the\nsend (actions.js:3117): the event holds no array. No authored map is\nplayed in a match."
+      ]
+    }
+  ]
+}

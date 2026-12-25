@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/decors.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The decorations of the whole frame, the clips `decors` that\n`load_map` makes (frame2.js:11683–11848), into\n[`pb2_game::map_load::decor::DecorRecord`]: a clip's place, turn,\nscales, opacity and `visible` (an accessor over `_visible`,\ngame/scripts/flash.js:622–639; the sampler records both), its frame\nlabel from `current_frame`, whether it has an `on_move`, and its text\nfield `txt` with the text behind the `text` accessor (`_text`,\nflash.js:1967–1979) and the `color` behind `textColor`."
+      ]
+    },
+    {
+      "item": "INTERPOLATED_DECORS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The Set `$1еоHA` (frame2.js:38274) of the clips the frame loop\ninterpolates, [`pb2_game::contact::State::interpolated_decors`], by\nthe name `replay-values.ts` gives it."
+      ]
+    },
+    {
+      "item": "RAY_CLIPS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The ray clips the frame logic of a decoration frame adds to\n`graphics_3d_front` (`$МTеcHT`, `$pоНAAl` and `$1НеТoH`,\nspritesheets.js:582–700, called once by each ray frame and three times\nby frames 71 and 74), which its `beforeFrameChange` removes again\n(spritesheets.js:841–846)."
+      ]
+    },
+    {
+      "item": "apply_decor_frames",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The display of a decoration whose frame a trigger changed (case 34,\n[`pb2_game::trigger::events::TriggerEvent::DecorFrame`]): the clip's\n`current_frame` and `on_move` after the frame logic, the occlusion\nradius `SpriteSheets.$сOАMe` forgets on the clip and its bitmap\n(spritesheets.js:435–455), and the ray clips its frame logic removes\nand adds in `graphics_3d_front`."
+      ]
+    }
+  ]
+}

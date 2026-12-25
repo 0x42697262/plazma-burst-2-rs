@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/barrels/broken.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A projectile against the two halves of a broken barrel\n(frame2.js:30143–30231): each half is a square around its clip that\nthe step's segment crosses on a diagonal."
+      ]
+    },
+    {
+      "item": "LAST_HALF",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30143",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF_SIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30149–30209",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hit_broken_barrel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30143–30148",
+          "note": ""
+        },
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30231",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hit_half",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30149–30152",
+          "note": ""
+        },
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30230",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "crosses_half",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30153–30162",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "push_half",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30163–30229",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

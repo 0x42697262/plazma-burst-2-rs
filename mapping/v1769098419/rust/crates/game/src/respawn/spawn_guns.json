@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/respawn/spawn_guns.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$MрМсН0` (frame2.js:14886–15016): the guns of the map setting\n`dm_slots_on_spawn`. For each slot the player does not hold yet, up to\n`dm_max_guns_on_spawn`, a lying gun of that weapon is brought to the\npoint, preferably one no living player stands near, and the player\npicks it up."
+      ]
+    },
+    {
+      "item": "NOT_HELD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$MрМсН0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14898",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DROP_WAIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$MрМсН0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14923",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NEAR_PLAYER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$MрМсН0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14948–14949",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GUN_PLACE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$MрМсН0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14982–14993",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "spawn_guns",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$MрМсН0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14886–15016",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_slot_taken",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрМсН0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14906–14933",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "candidates",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрМсН0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14935–14967",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "place_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрМсН0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14971–14996",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "rest_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$MрМсН0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14985–14991",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

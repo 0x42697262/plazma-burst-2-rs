@@ -1,0 +1,310 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/wall_hit/rail.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A rail's wall hit (frame2.js:29489–29584): in a multiplayer match\nother than team mode a rail loses power and bounces off the wall, or\nstops with its hit effect once too weak; elsewhere it stops at the\nwall with its hit effect."
+      ]
+    },
+    {
+      "item": "RAIL_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1cМоо.$oН1оI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6059",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effect kind `$1cМоо.$oН1оI`: the plain rail's hit."
+      ]
+    },
+    {
+      "item": "RAIL_TARGET_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1cМоо.$АI1рТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6060",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effect kind `$1cМоо.$АI1рТ`: the mark a bouncing rail leaves where it\nhit."
+      ]
+    },
+    {
+      "item": "RAIL2_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1cМоо.$оoоTО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6071",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effect kind `$1cМоо.$оoоTО`: the hit of a rail of full power 5 or\nmore."
+      ]
+    },
+    {
+      "item": "RAIL3_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1cМоо.$ОМA0I`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6075",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effect kind `$1cМоо.$ОМA0I`: the hit of a frame 29 rail."
+      ]
+    },
+    {
+      "item": "RAIL4_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1cМоо.$оpOOT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6076",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effect kind `$1cМоо.$оpOOT`: the hit of a frame 40 rail."
+      ]
+    },
+    {
+      "item": "RAIL5_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1cМоо.$о0IcM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6077",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effect kind `$1cМоо.$о0IcM`: the hit of a frame 48 or 22 rail."
+      ]
+    },
+    {
+      "item": "RAIL6_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1cМоо.$0Мосс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6078",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effect kind `$1cМоо.$0Мосс`: the hit of a frame 51 rail."
+      ]
+    },
+    {
+      "item": "RAIL3_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оMeAeH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32165",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL6_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оMeAeH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32168",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL4_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оMeAeH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32171",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL5_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оMeAeH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32174",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL5_SECOND_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оMeAeH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32174",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STRONG_RAIL_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оMeAeH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32178",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BOUNCE_POWER_KEPT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29491",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29498–29580",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "rail_hit_kind",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оMeAeH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32163–32183",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hit_rail",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A rail hit a wall: part of the closure `$AeеolО` (see\n[`crate::bullet_logic::wall_hit::run_wall_hit`], which cites it)."
+      ]
+    },
+    {
+      "item": "show_hit",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`x, y` become half a step before the hit point, where the rail's hit\neffect shows at its rotation (29498–29501, 29516–29519, 29574–29577)."
+      ]
+    },
+    {
+      "item": "move_past",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`x, y` become half a step past the hit point (29503–29504,\n29579–29580)."
+      ]
+    },
+    {
+      "item": "bounce",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The rail's speed into the wall turns back (a rail that started inside\nvanishes), it moves on from one unit plus half a step past the hit\npoint, and the clip turns along its speed (29543–29565)."
+      ]
+    }
+  ]
+}

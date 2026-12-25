@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/player_appearance.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The end of the visible branch of `PlayerLogic` (frame2.js:37485–37835)\nand the redraw it calls (7891–8119), on worlds built by hand, for what\nno finished scene capture reaches or records: the redraw's `xx`, a\nsplit body's redraw, a ghost (37630–37641), model 5 (37642–37648), the\nantigravity field (37650–37750) with the kinetic sparks' `ok2` and\ndraws, and a dead bot's corpse (37754–37833)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/fuse/bite.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A crawling grenade's bite (frame2.js:30795–30839, inside the block\nof [`crate::bullet_logic::fuse::fuse`])."
+      ]
+    },
+    {
+      "item": "CLING_WEIGHTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30798–30799",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BITE_CHANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30801",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "KILL_MARKER_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30825",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BITE_DAMAGE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30808–30838",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BITE_FLOWS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30813",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "bite",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A touched enemy: spawned first if it was not, the grenade's speed\nmoves toward its body's, and by a draw it is bitten for 15 times the\npower, with the credit, blood, the local player's hit reports, `hurt`\nand the local player's own hurt feedback (frame2.js:30795–30839)."
+      ]
+    }
+  ]
+}

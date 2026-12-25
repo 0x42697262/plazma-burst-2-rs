@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/projectile.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Making and removing projectiles and their atoms: `create_point`, the\nprojectile slot functions and the held grenade of `$1МHНTM`."
+      ]
+    },
+    {
+      "item": "PLAYER_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$Hоlрр`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALWAYS_ACTIVE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$1МHНTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32126",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SYNCED_NETCODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ссссol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31580",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BULLETS_INCREASED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$рАHАe`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_point",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0ТсTо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6990–7064",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`CreatePoint`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "9528"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "A point made in water stores its own index as its water shape\n(frame2.js:7059), not the index of the water; Flash does the same."
+      ]
+    },
+    {
+      "item": "send_projectile_remove",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$АТ0Тe`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31611–31627",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_projectile",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HOНОO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6725–6741",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "nextpul",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HeI1с`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6744–6789",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`nextpul`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "9404"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ProjectileBatch",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The message of one shot's bullets, `$рH0cНр` (frame2.js:35569–35575):\n`[RELIABLE_PROJECTILE_CREATE, curwea]` and then the network id,\nposition and angle of each numbered bullet. `values` holds what\nfollows the message name, which is there when `is_named` holds."
+      ]
+    },
+    {
+      "item": "sync_projectile_create",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ссссol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31576–31610",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TRACKED_THROW_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block in `TrackNaNProperty`",
+          "file": "game/scripts/libs/tools.js",
+          "lines": "351",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "tracked",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `TrackNaNProperty`",
+          "file": "game/scripts/libs/tools.js",
+          "lines": "341–354",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A write to a property `TrackNaNProperty` (game/scripts/libs/tools.js:\n331–355) guards: `None` where its setter throws because the value is\nNaN or not finite, with the exception recorded ([`crate::thrown`]);\nthe property keeps its value. The setter's first throw also warns in\nthe console (347–350), which is the page's."
+      ]
+    },
+    {
+      "item": "ignore_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$сOо01Т`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31521–31535",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$сOо01Т(kind, index)`: the projectile ignores character `index`.\n`None` where the original throws on a missing character."
+      ]
+    },
+    {
+      "item": "PROJECTILE_PART",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `AssembleProjectileMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1740",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The part a projectile's `lazer` clip shows (`$oНMoО`)."
+      ]
+    },
+    {
+      "item": "go_to_and_stop",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`MovieClip.gotoAndStop`",
+          "file": "game/scripts/flash.js",
+          "lines": "1011–1015",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gotoAndStop(frame)` of a projectile's `lazer` clip: the frame within\n1 and the clip's frame count, which `AssembleProjectileMovieClip`\nsets by installing the frame logic of its part (spritesheets.js:1740,\n343–353). The frame handlers it installs with it draw the glow and\nthe animated children, which are the display's. `None` where the part\nis not loaded, on which the original throws."
+      ]
+    },
+    {
+      "item": "new_bullet",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$MeMe1А`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31432–31542",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The fields a new `lazer` clip and `new_bullet` give a projectile.\nThe `TrackNaNProperty` calls (31434–31441) make a later write of a\nvalue that is NaN or not finite to `x`, `y`, `nx`, `ny` and four more\nproperties throw; [`tracked`] checks those writes. The closure\n`$AМ1clр` (31458–31520) is only stored here."
+      ]
+    },
+    {
+      "item": "spawn_held_grenade",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$1МHНTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32052–32147",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

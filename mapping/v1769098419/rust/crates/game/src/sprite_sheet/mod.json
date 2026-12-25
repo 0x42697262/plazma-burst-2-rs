@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/sprite_sheet/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frame counts of the sprite sheets: what a clip's `totalFrames` is\nonce its frame logic is installed. The page loads each sheet of\n`game/flash_export` into `SpriteSheets.recognized_parts` before a level\nstarts (`$HHНTH1`, game/scripts/spritesheets.js:2141); the counts are\nread from the same files by `tools/oracle/sprite-frames.ts`, which\nwrites [`frames`] and checks it against the files."
+      ]
+    },
+    {
+      "item": "resource_part",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`SpriteSheets.$АllеIH[resource]`: the part a resource's clip shows;\n`None` where it is `undefined`."
+      ]
+    },
+    {
+      "item": "DEFAULT_TOTAL_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `MovieClip`",
+          "file": "game/scripts/flash.js",
+          "lines": "677",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`totalFrames` of a new `MovieClip` (game/scripts/flash.js:677), which\na clip keeps until its frame logic sets its own."
+      ]
+    }
+  ]
+}

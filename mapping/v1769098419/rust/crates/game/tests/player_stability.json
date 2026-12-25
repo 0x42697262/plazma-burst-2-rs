@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/player_stability.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Stability of `PlayerLogic` (frame2.js:37374–37484) on worlds built by\nhand, for the branches no finished scene capture reaches: the fall key\nin multiplayer's second game mode and match state (37383), a character\nunder network control (37434, 37442, 37474) or of another player\n(37437), and a dying fallen character (37429)."
+      ]
+    },
+    {
+      "item": "world",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The atoms of a character lying 5 units above a floor box that spans\n(-1000, 0) to (1000, 100), still, of radius 2."
+      ]
+    }
+  ]
+}

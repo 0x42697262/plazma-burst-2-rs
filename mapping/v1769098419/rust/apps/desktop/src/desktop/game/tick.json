@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/tick.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "[`pb2_game::frame::on_enter_frame`] returns `None` without saying where.\n[`tick`] keeps the state from before the tick and the clock values the\ntick read; on `None`, [`locate`] runs the frame's public callees one by\none in the frame's order on that copy, with the same clock values, and\nnames the first one that returns `None`, with the first line of its\noriginal. The anti-tamper checks (frame2.js:38010–38123) and the region\nbuttons (28274–28305) are private to the frame and not run there; a\n`None` none of the callees repeats is reported at the frame itself."
+      ]
+    },
+    {
+      "item": "FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38276",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "locate",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`start_frame`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38300",
+          "note": ""
+        },
+        {
+          "description": "`prepare_world_step`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38395",
+          "note": ""
+        },
+        {
+          "description": "`physics`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25063",
+          "note": ""
+        },
+        {
+          "description": "`update_atom_path_cache`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18019",
+          "note": ""
+        },
+        {
+          "description": "`door_logic`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28196",
+          "note": ""
+        },
+        {
+          "description": "`bullet_logic`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28390",
+          "note": ""
+        },
+        {
+          "description": "`player_logic`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33269",
+          "note": ""
+        },
+        {
+          "description": "`think_of_flakes`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5848",
+          "note": ""
+        },
+        {
+          "description": "`effects_logic`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33002",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "locate_systems",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`update_camera`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38504",
+          "note": ""
+        },
+        {
+          "description": "`update_view`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38655",
+          "note": ""
+        },
+        {
+          "description": "`update_vehicles`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38754",
+          "note": ""
+        },
+        {
+          "description": "`update_guns`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40525",
+          "note": ""
+        },
+        {
+          "description": "`update_timers`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41073",
+          "note": ""
+        },
+        {
+          "description": "`update_barrels`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41110",
+          "note": ""
+        },
+        {
+          "description": "`update_flares`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41202",
+          "note": ""
+        },
+        {
+          "description": "`record_interpolation`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41266",
+          "note": ""
+        },
+        {
+          "description": "`update_bars`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41276",
+          "note": ""
+        },
+        {
+          "description": "`update_held_grenade`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41362",
+          "note": ""
+        },
+        {
+          "description": "`end_world_step`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41527",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "locate_tail",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`show_my_player`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41607",
+          "note": ""
+        },
+        {
+          "description": "`update_crosshair`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41654",
+          "note": ""
+        },
+        {
+          "description": "`update_tooltip`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41699",
+          "note": ""
+        },
+        {
+          "description": "`update_chat`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41890",
+          "note": ""
+        },
+        {
+          "description": "`close_frame`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42028",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

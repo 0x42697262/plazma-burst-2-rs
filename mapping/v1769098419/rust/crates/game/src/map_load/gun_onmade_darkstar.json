@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/gun_onmade_darkstar.rs",
+  "items": [
+    {
+      "item": "onmade_darkstar_1_assault_rifle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_assault_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "2803–2865",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_gauss_rifle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_gauss_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "2865–2930",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_minigun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_minigun`",
+          "file": "game/scripts/guns.js",
+          "lines": "2930–2963",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_phanx_rifle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_phanx_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "2963–3023",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_usniper",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_usniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "3023–3074",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_cs_ragequit",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_cs_ragequit`",
+          "file": "game/scripts/guns.js",
+          "lines": "4539–4586",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_owo_rl",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_owo_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "5281–5342",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_railgun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_railgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "5729–5789",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_railgun2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_railgun2`",
+          "file": "game/scripts/guns.js",
+          "lines": "5789–5849",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_alien_rail_sg",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_alien_rail_sg`",
+          "file": "game/scripts/guns.js",
+          "lines": "5849–5909",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_nade_c9",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_nade_c9`",
+          "file": "game/scripts/guns.js",
+          "lines": "5910–5972",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_nade_c9b",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_nade_c9b`",
+          "file": "game/scripts/guns.js",
+          "lines": "5992–6054",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_rl",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "6073–6132",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_bison",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_bison`",
+          "file": "game/scripts/guns.js",
+          "lines": "6132–6165",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_darkstar_1_auto_sg",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `darkstar_1_auto_sg`",
+          "file": "game/scripts/guns.js",
+          "lines": "6165–6225",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

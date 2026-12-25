@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/level_badge.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The badge timer every map load sets (frame2.js:10597–10607,\n`pb2_game::badge::award_level_badge`) on states built by hand: badge 24\nin a forced custom map, and its sound throwing on a stranded channel.\nThe whole-frame captures show both between two samples: the stranded\nmap (target/frame-whole-nan-sounds) has badge 24 counted and reached\nbetween ticks 38 and 39 with `LAST_BADGE` still 0, the `nan_bullets` map\n(target/frame-whole-nan-bullets) between ticks 21 and 40 with\n`LAST_BADGE` at the clock."
+      ]
+    },
+    {
+      "item": "a_stranded_channel_throws_after_the_badge_is_reached",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "On a stranded channel the badge's sound throws when it writes the\nmaster volume (frame2.js:3735) after the badge was counted and\nreached: no chat line, no `LAST_BADGE`, no save."
+      ]
+    }
+  ]
+}

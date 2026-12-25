@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/region_moves.rs",
+  "items": [
+    {
+      "item": "center_on_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2061–2070",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "center_on_character_aim",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3479–3488",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_right",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2083–2088",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_down",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2089–2094",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "center_on_aim",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2107–2116",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "center_on_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4151–4159",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "center_on_toe",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4404–4407",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "center_on_toe_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4878–4881",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 424: region A's middle goes to the toe atom of the character\nvariable B names, floored (`$НpНoс`), each value through the runner's\n`Number`, which is `parseFloat`; as case 353 otherwise."
+      ]
+    },
+    {
+      "item": "toe_of_variable",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mens[$НpНoс(level_variables[v])].b_toe`; a character that does not\nexist throws at `line`."
+      ]
+    },
+    {
+      "item": "REGION_PAIR_SEPARATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$HcеА`",
+          "file": "game/scripts/actions.js",
+          "lines": "4551",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The text case 373 splits B at, `$HcеА`."
+      ]
+    },
+    {
+      "item": "HALF_TURN_DEGREES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4551",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UID_PREFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$TlAp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10428",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The prefix of a uid, `$TlAp`, as `decode_uid` reads it."
+      ]
+    },
+    {
+      "item": "set_region_angle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4550–4552",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REGION_LIST_SPACE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$lсcе`",
+          "file": "game/scripts/actions.js",
+          "lines": "4675",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The text case 398 drops once from B, `$lсcе`."
+      ]
+    },
+    {
+      "item": "REGION_LIST_SEPARATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ТОlе`",
+          "file": "game/scripts/actions.js",
+          "lines": "4675",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The text case 398 splits B at, `$ТОlе`."
+      ]
+    },
+    {
+      "item": "SQUARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4680",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_region_distance",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4673–4681",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 398: variable A takes the distance between the top left corners\nof the two regions B lists: a text loses its first space and is split\nat commas, each part read through `decode_uid`, and B becomes the two\nregions; a B that is no text, or a part that names no region, throws\nat the distance (`$сp0pН[0][x]`)."
+      ]
+    },
+    {
+      "item": "move_to_view",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4666–4669",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5272–5277",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 480 and 481: region `Math.floor(A)` moves right (480) or down\n(481) by `Number` (`parseFloat`) of variable B. A and B are the values\nthe runner read before the `switch`; a region that does not exist\nthrows."
+      ]
+    },
+    {
+      "item": "MOVE_RIGHT_CASE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "case label of `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5272",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

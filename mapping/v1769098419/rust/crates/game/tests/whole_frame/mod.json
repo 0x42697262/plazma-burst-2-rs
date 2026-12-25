@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Load and dump the whole game state of a sample of the game loop\n`onEnterFrame` (frame2.js:38276–42104) that `tools/oracle/whole.ts`\nrecords with `PB2_SCOPE=whole`: every global the frame and its callees\nname, by the name `tools/oracle/replay-values.ts` gives it."
+      ]
+    },
+    {
+      "item": "FRAME_LOCALS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `var` locals of `onEnterFrame` (frame2.js:38276–42104) under the\nnames `replay-values.ts` gives them. The sampler reads each name in the\nframe's scope, where such a local hides the global of the same name\nthat callees use (`i`, `i2`, `e`, `dx`, `dy`): its recorded value is the\nlocal's, `undefined` at the frame's entry, and the local is gone when\nthe frame returns. They are neither loaded nor compared; nor is\n`door_sound_slots`, which replay-values.ts adds: the `vol3d` slot each\ndoor's channel shares (see `sound::follow_door_channels`)."
+      ]
+    },
+    {
+      "item": "LOOP_INDEX",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `action_loop_index` (`$Осрcр`), a computed key of the\ntrigger runner."
+      ]
+    },
+    {
+      "item": "read_nan_key",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sampler reads every object it records at each computed key its\nfunction names (tools/oracle/function-samples.ts, `plan.computed`),\nand keeps the keys the object has: where a key such as\n`action_loop_index` (`mens[$Осрcр]`, actions.js:6393) is NaN, the global\nobject has the key, its constant `NaN`. Each global object takes it\nthen; an `undefined` key reads `undefined`, which it leaves out."
+      ]
+    },
+    {
+      "item": "share_global_object",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global object's properties that are also recorded as globals are\nthe same values: `globalThis.guns` is `guns`. Each such property takes\nthe global's value after the frame. Since the whole frame's scope\nfollows the trigger runner (actions.js:47), whose callees name\n`globalThis.<name>`, the global object records lists such as `guns`."
+      ]
+    }
+  ]
+}

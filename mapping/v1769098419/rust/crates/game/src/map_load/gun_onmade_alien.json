@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/gun_onmade_alien.rs",
+  "items": [
+    {
+      "item": "onmade_gun_apistol",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_apistol`",
+          "file": "game/scripts/guns.js",
+          "lines": "16–91",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_arifle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_arifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "98–157",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_arifle2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_arifle2`",
+          "file": "game/scripts/guns.js",
+          "lines": "164–223",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_vgun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_vgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "2545–2600",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_bfg",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_bfg`",
+          "file": "game/scripts/guns.js",
+          "lines": "230–290",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_plasmacannon",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_plasmacannon`",
+          "file": "game/scripts/guns.js",
+          "lines": "1117–1179",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_sharkgun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_sharkgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "1971–2006",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

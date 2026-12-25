@@ -1,0 +1,402 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/barrel.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A hurt barrel: `hurt_barrel` (`$AАoIр`, frame2.js:17546–17681) alerts\nthe bots, tells the server, and either breaks the barrel in two halves\nwith flying debris and an explosion, or shows its damage."
+      ]
+    },
+    {
+      "item": "BROKEN_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17573",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF_RADIUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17587",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BARREL_MATERIAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17587",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SIDE_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17607",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CROSS_LENGTH_SQUARED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17610",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MIDDLE_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17619",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEBRIS_COUNT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17623",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEBRIS_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17629",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17629",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EXPLOSION_PER_DIST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17641",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EFFECT_SIZE_DIVISOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17660",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EXPLOSION_EFFECTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17660–17667",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MODELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$АНpo`, `$clрc` and `$lТА1`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EXPLOSION_SOURCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$TAHо`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Source of the explosion, `$TAHо`."
+      ]
+    },
+    {
+      "item": "DAMAGE_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17675",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BarrelBlow",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What hurt the barrel, the third parameter `$АMIос`."
+      ]
+    },
+    {
+      "item": "hurt_barrel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17546–17681",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`HurtBarrel`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "16858"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "send_barrel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17552–17568",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "break_barrel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17572–17672",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_broken_parts",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame script 5 in `AssembleBarrelMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1842–1852",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The script of the barrel clip's frame 5, which `gotoAndPlay(5)` runs\nthrough the clip's frame change before `hurt_barrel` goes on: the\nclip's drawing is cleared, a display write sent with\n[`Event::BarrelFrame`], and the ten debris clips and both halves are\nshown. The barrel loop moves only the debris that shows\n(frame2.js:41162)."
+      ]
+    },
+    {
+      "item": "split_barrel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17581–17620",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "throw_debris",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17623–17637",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mark_in_water",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17646–17656",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_explosion",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$AАoIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17646–17668",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "explosion_sound_barrel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0АeT0М`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17464–17488",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ExplosionSoundBarrel`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "16757"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

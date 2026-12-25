@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/trigger_runner.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The trigger runner on hand-built triggers: the stack order of a\ncalled trigger, the calls a trigger uses, the `catch` of a throwing\naction, the trace of an unknown type and a few cases as the original\nreads them (game/scripts/actions.js). No capture records the runner;\nthese pin the statements read from the source."
+      ]
+    },
+    {
+      "item": "a_level_completes",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 7 (actions.js:244–384): the level is passed and gives\n`ceil((kills*8+headshots)+(made/taken)*80)` money, 354 here; the next\nlevel is chosen, the level completes and the death screen starts to\nfade in. Without a kill the badge \"Pass a mission without kills\" is\nreached at the clock's time and said in the chat, 300 more is given\nand the money stops at 500."
+      ]
+    },
+    {
+      "item": "the_game_is_beaten",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 47 (actions.js:1354–1384): the game is beaten: the credits come,\nthe badges of beating it above Easy and of every level count, and the\nlevel is passed with 10000 money."
+      ]
+    },
+    {
+      "item": "a_voice_lights_the_nearest_switch",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 41 (actions.js:1293–1316): the voice line plays; on level 41 the\nline `t_switch2` lights the switch region nearest the local player,\nand without a switch region it throws into the runner's `catch`."
+      ]
+    },
+    {
+      "item": "regions_with_character",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A level with region 0 at (0, 0) and region 1 at (1000, 500), both\n`size` wide and high, and character 0 standing at (50, 60) with its toe\natom 0 at (52, 90) and a second atom 1 owned by nobody."
+      ]
+    },
+    {
+      "item": "characters_move_to_another_region",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 30 (actions.js:975–1042): the character inside region A moves its\ntoe to the center of region B, its atom with it, the view follows the\nlocal player, and the targets become numbers. With regions of the same\nsize it keeps its place in them."
+      ]
+    },
+    {
+      "item": "characters_move_mirrored",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 31 (actions.js:1043–1108): always to the center of region B, with\nthe character's `tox`, `side` and its atoms' horizontal speed mirrored.\nA region B that does not exist throws into the runner's `catch`."
+      ]
+    },
+    {
+      "item": "a_character_moves_by_variable",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 559 (actions.js:6389–6443): the character whose index variable\n`v` holds moves to the middle of region `Math.floor(1.5)`, its own\natoms with it (not atom 1, another owner's), the view with it as the\nlocal player; the vehicles of kinds 5 and 6 it drives lose it, one of\nkind 1 keeps it. In a vehicle it calls `$eeМНl`, which no script\ndefines, and throws into the runner's `catch` after the move."
+      ]
+    }
+  ]
+}

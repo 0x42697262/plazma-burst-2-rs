@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/lights_setup.rs",
+  "items": [
+    {
+      "item": "LIT_LABELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12813–12831",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LAMP_ABOVE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12851–12855",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LAMP_BELOW",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12857–12861",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LAMP_RIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12863–12866",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LAMP_LEFT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12868–12871",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LAMP_OFFSET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12855–12871",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LAMP_MERGE_DISTANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12835",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DECOR_LAMP_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12876",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LAMP_FLARES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12877–12889",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BOUNDS_DIVISOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12941–12942",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_decor_lamps",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12808–12882",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "remove_near_lamps",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12833–12846",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_flares",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12884–12902",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_bounds",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12906–12949",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Without a fast computer the light map's step doubles; the map's\nbounds are those of its boxes (`undefined`, held as NaN, without\nboxes), and `cx`, `cy` a twentieth of its size. The light map's\nshape is added to the screen (12947–12949). The locals `$cсс1МO`,\n`col` and `len` (12916–12925) are not read before 13145."
+      ]
+    }
+  ]
+}

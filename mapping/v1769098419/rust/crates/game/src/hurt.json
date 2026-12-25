@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/hurt.rs",
+  "items": [
+    {
+      "item": "DEFAULT_HURT_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "default `$ррpОео=1` in `$оo1pO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16730",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GHOST_HURT_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оo1pO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16750–16751",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DYING_STABILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оo1pO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16950",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "jolt",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Jolt the limbs of a character away from the region last hit,\nframe2.js:16877–16935."
+      ]
+    },
+    {
+      "item": "hurt",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оo1pO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16730–16952",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`Hurt`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "16421"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "React to a hit on the character `player_index` with strength `power`\n(1 by default in the original). `clock` is `Date.now()`, read where\nthe original reads it (frame2.js:16873) and passed on. Returns `None` where the original would\nthrow on a missing character or write outside the atom arrays, or where\na random draw is missing.",
+        "`say` (frame2.js:6811), which only plays the line and writes its own\ntime stamp, is emitted as an event in call order."
+      ]
+    }
+  ]
+}

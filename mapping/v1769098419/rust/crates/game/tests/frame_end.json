@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/frame_end.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of `get_fps` (frame2.js:5535–5637) and the end of the\nframe's world step (41527–41605) with the screen edges of\n`hurt_my_player` (15586–15648). Each\nexpected value is the original's arithmetic written out."
+      ]
+    },
+    {
+      "item": "a_shown_edge_fades",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Mode 2 fades quickly while the player has more than half the health:\n`0.02*gspeed2` (frame2.js:41569–41572)."
+      ]
+    },
+    {
+      "item": "a_missing_player_throws_at_a_shown_edge",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Without a character at `mp_myid`, the original reads `hea` of\n`undefined` at a shown edge with an opacity above 0 (frame2.js:41546)\nand throws before `get_fps`; with every edge hidden it goes on."
+      ]
+    },
+    {
+      "item": "a_hit_shows_the_edges",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A hit from the left in mode 1 fades in `pb0` by a tenth of the damage\nand every edge by 0.015 of it, shows the four edges and leaves\n`hurt_i4` at 4 (frame2.js:15586–15610)."
+      ]
+    }
+  ]
+}

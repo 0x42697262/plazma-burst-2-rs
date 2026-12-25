@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/timeouts.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The game's own timers. `set_timeout` (`$ТMО1e`,\n[`crate::respawn::respawn_at::set_timeout`]) and the pause menu's\n`$рOcT0o` (game/scripts/screens/EscMenu.js:361–364) put a call and the\n`getTimer()` it is due at into one of two lists; a listener of the\nstage's `ENTER_FRAME`, added when frame2.js loads and so before the\nframe handler `onEnterFrame` of a level, runs the due calls on every\ndispatch, inside the anti-tamper check's start and end."
+      ]
+    },
+    {
+      "item": "CANCELLED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ТMО1e`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42158",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`t` of an entry whose `cancel` ran (frame2.js:42158)."
+      ]
+    },
+    {
+      "item": "TimeoutList::Game",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$I1МTl`, which `set_timeout` fills."
+      ]
+    },
+    {
+      "item": "TimeoutList::Menu",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$TIcOрТ`, which only the pause menu fills."
+      ]
+    },
+    {
+      "item": "run_timeouts",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous listener",
+          "file": "game/scripts/frame2.js",
+          "lines": "42106–42141",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_due",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous listener",
+          "file": "game/scripts/frame2.js",
+          "lines": "42110–42132",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

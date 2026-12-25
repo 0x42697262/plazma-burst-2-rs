@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/sound_library.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sounds of the game's library `library_sounds`: the entries of\n`game/flash_export/just_sounds_and_bitmaps.html` whose `src` names an\n`.mp3` or `.ogg` file, by `id` (game/scripts/graphics.js:114–138),\neach `src` and `id` the text `game/_strings.js` gives the identifier the\nentry names. A sound a trigger names by text plays only if the\nlibrary holds it."
+      ]
+    },
+    {
+      "item": "LIBRARY_SOUNDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`library_sounds`",
+          "file": "game/scripts/graphics.js",
+          "lines": "114–138",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

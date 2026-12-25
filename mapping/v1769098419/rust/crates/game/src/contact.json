@@ -1,0 +1,4569 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/contact.rs",
+  "items": [
+    {
+      "item": "FIRST_REDUCED_MODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$IсОeо`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "37",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SECOND_REDUCED_MODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$eHTНT`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "39",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Hit",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The spawn function sets it to the empty string `$0OрТ`\n(frame2.js:7616; `$0OрТ=''` in game/_strings.js:1), and every\nlater write stores a region number (frame2.js:5391, 23854, 23996,\n24780, 32491, 35932–35974, 36329; the regions are numbers declared at\n4797–4800)."
+      ]
+    },
+    {
+      "item": "SpawnStep",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A step of `spawn_player_immediately` (frame2.js:24126–24272) that\nonly the display carries out; [`crate::spawn::spawn_player_immediately`]\nmakes the writes the simulation reads."
+      ]
+    },
+    {
+      "item": "SpawnStep::Frames",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gotoAndStop(3)` then `gotoAndStop(2)` of the clip of a character\nthat was not spawned (frame2.js:24136–24137)."
+      ]
+    },
+    {
+      "item": "SpawnStep::InfoText",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The health bar's info text: hidden without `info` or with\n`SHOW_EXP_BAR` 1, else `info`'s text at alpha 0.75 for the local\nplayer and 0.5 for others (frame2.js:24140–24147)."
+      ]
+    },
+    {
+      "item": "SpawnStep::Nick",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The nick shown in the health bar (frame2.js:24162), after\n[`crate::spawn::update_team_color`]."
+      ]
+    },
+    {
+      "item": "SpawnStep::Skin",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`update_player_color_sp` (`$0cТeо`, frame2.js:2654) with this skin:\nthe part clips' filters."
+      ]
+    },
+    {
+      "item": "SpawnStep::Models",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`update_player_color_mp` (`$1loHе`, frame2.js:2786) when the\npalette is set, and the model frames of the legs, arms, toe, body\nand head clips, of the unbroken ones for the breakable parts\n(frame2.js:24215–24265), up to the first whose frame change throws\n([`crate::part_clip::show_models`])."
+      ]
+    },
+    {
+      "item": "VoiceList",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A list of lines of a character's voice (frame2.js:4183–4363)."
+      ]
+    },
+    {
+      "item": "LevelEnd",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A value of the global `LEVEL_END_FORCE` (`$AAсAр`, frame2.js:2391),\none of the texts of game/_strings.js."
+      ]
+    },
+    {
+      "item": "LevelEnd::Continue",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`\"\"` (`$Аcle`): the level goes on."
+      ]
+    },
+    {
+      "item": "LevelEnd::Exit",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`\"exit\"` (`$е1cA`), the declared value."
+      ]
+    },
+    {
+      "item": "LevelEnd::Complete",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`\"complete\"` (`$c0еТ`)."
+      ]
+    },
+    {
+      "item": "LevelEnd::Failed",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`\"failed\"` (`$соOO`)."
+      ]
+    },
+    {
+      "item": "LevelEnd::Restart",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`\"restart\"` (`$АТОТ`)."
+      ]
+    },
+    {
+      "item": "LevelEnd::Credits",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`\"credits\"` (`$Аo1O`)."
+      ]
+    },
+    {
+      "item": "Sound::Chat",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `chat` (`$AAHoАc`), game/scripts/sounds.js:8."
+      ]
+    },
+    {
+      "item": "Sound::BadgeEarned",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `badge_earned` (`$cМосТ`), game/scripts/sounds.js:9."
+      ]
+    },
+    {
+      "item": "Sound::MissionDone",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `mission_done` (`$eIрoс`), game/scripts/sounds.js:11."
+      ]
+    },
+    {
+      "item": "Sound::HintAppear",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `hint_appear` (`$ТТе0HТ`), game/scripts/sounds.js:19."
+      ]
+    },
+    {
+      "item": "Sound::HintDisappear",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `hint_disappear` (`$HoНAрI`), sounds.js:20."
+      ]
+    },
+    {
+      "item": "Sound::HitDamage",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `hit_dmg` (`$pсМНl`), sounds.js:148."
+      ]
+    },
+    {
+      "item": "Sound::HitDamage2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `hit_dmg2` (`$pHеpe`), sounds.js:149."
+      ]
+    },
+    {
+      "item": "Sound::HitDamage3",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `hit_dmg3` (`$ОoАоA`), sounds.js:150."
+      ]
+    },
+    {
+      "item": "Sound::HitFrag",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `hit_frag` (`$НоIрА`), sounds.js:151."
+      ]
+    },
+    {
+      "item": "Sound::RoboStep1",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `robo_step1`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::RoboStep2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `robo_step2`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::RoboStep3",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `robo_step3`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::RoboStep4",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `robo_step4`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::Step1",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `step1`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::Step2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `step2`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::Step3",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `step3`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::Step4",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `step4`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::MetalHor",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `metal_hor`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::MetalVer1",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `metal_ver1`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::MetalVer2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `metal_ver2`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::MetalVer3",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `metal_ver3`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::Body0",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `body0`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::Body1",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `body1`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::Body2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `body2`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::Body3",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `body3`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::Wea1",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `wea1`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::Wea2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `wea2`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::SteelHor",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `steel_hor`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::SteelLow",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `steel_low`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::SteelMed",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `steel_med`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::SteelHard",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `steel_hard`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::WalkerStep",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `walker_step`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::CapsuleHit1",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `capsule_hit1`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::CapsuleHit2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `capsule_hit2`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::GrenadeWet",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `grenade_wet`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::Grenade",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `grenade`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::BoxHor",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `box_hor`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::BoxVer1",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `box_ver1`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::BoxVer2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `box_ver2`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::BoxVer3",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `box_ver3`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::RoboBugHit",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `robo_bug_hit`, game/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "Sound::TSwitch2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `t_switch2`, game/scripts/sounds.js:46."
+      ]
+    },
+    {
+      "item": "Sound::TSwitchDenied",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `t_switch_denied`, game/scripts/sounds.js:47."
+      ]
+    },
+    {
+      "item": "Sound::NadeThrow",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `nade_throw`, game/scripts/sounds.js:423."
+      ]
+    },
+    {
+      "item": "Sound::TeamSwitch",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The team switch sound `s_team_switch` (`$clpOA`), Flash\nMainTimeline.as:31307."
+      ]
+    },
+    {
+      "item": "Sound::Psi1",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The first psi blade swing `s_psi1` (`$leTOIМ`), Flash\n`sou_blade_swing1` (MainTimeline.as:43199)."
+      ]
+    },
+    {
+      "item": "Sound::Psi2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The second psi blade swing `s_psi2` (`$lTсОIp`), Flash\n`sou_blade_swing2` (MainTimeline.as:43200)."
+      ]
+    },
+    {
+      "item": "Sound::Psi3",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The third psi blade swing `s_psi3` (`$MсТНсI`), Flash\n`sou_blade_swing3` (MainTimeline.as:43201)."
+      ]
+    },
+    {
+      "item": "Sound::MetalGib",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `metal_gib`, game/scripts/sounds.js:70."
+      ]
+    },
+    {
+      "item": "Sound::BloodLegArm",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `blood_leg_arm`, game/scripts/sounds.js:286."
+      ]
+    },
+    {
+      "item": "Sound::BloodBody",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `blood_body`, game/scripts/sounds.js:284."
+      ]
+    },
+    {
+      "item": "Sound::BloodBody2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `blood_body2`, game/scripts/sounds.js:285."
+      ]
+    },
+    {
+      "item": "Sound::BloodHead",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `blood_head`, game/scripts/sounds.js:282."
+      ]
+    },
+    {
+      "item": "Sound::BloodHead2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `blood_head2`, game/scripts/sounds.js:283."
+      ]
+    },
+    {
+      "item": "Sound::FailShot",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `fail_shot`, game/scripts/sounds.js:271."
+      ]
+    },
+    {
+      "item": "Sound::WaterSplash1",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `water_splash1`, game/scripts/sounds.js:276."
+      ]
+    },
+    {
+      "item": "Sound::WaterSplash2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `water_splash2`, game/scripts/sounds.js:277."
+      ]
+    },
+    {
+      "item": "Sound::WaterSplash3",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `water_splash3`, game/scripts/sounds.js:278."
+      ]
+    },
+    {
+      "item": "Sound::TeleportSpawn",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `teleport_spawn`, game/scripts/sounds.js:106."
+      ]
+    },
+    {
+      "item": "Sound::WeaPickup",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `wea_pickup`, game/scripts/sounds.js:298."
+      ]
+    },
+    {
+      "item": "Sound::Beam1RechargeB",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `beam1_rechargeB`, game/scripts/sounds.js:186."
+      ]
+    },
+    {
+      "item": "Sound::Beam5RechargeB",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `beam5_rechargeB`, game/scripts/sounds.js:188."
+      ]
+    },
+    {
+      "item": "Sound::RlReload",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `rl_reload`, game/scripts/sounds.js:344."
+      ]
+    },
+    {
+      "item": "Sound::Reload",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `reload` (`$сеАcMе`), game/scripts/sounds.js:343."
+      ]
+    },
+    {
+      "item": "Sound::WeaRealShotgunR",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `wea_real_shotgun_r` (`$0АМoHl`), game/scripts/sounds.js:327."
+      ]
+    },
+    {
+      "item": "Sound::TestSound",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `test_sound` (`$MpMOН`), game/scripts/sounds.js:17."
+      ]
+    },
+    {
+      "item": "Sound::Glass1",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `glass1`, game/scripts/sounds.js:77."
+      ]
+    },
+    {
+      "item": "Sound::Glass2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `glass2`, game/scripts/sounds.js:78."
+      ]
+    },
+    {
+      "item": "Sound::Barrel",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `barrel`, game/scripts/sounds.js:79."
+      ]
+    },
+    {
+      "item": "Sound::Barrel2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `barrel2`, game/scripts/sounds.js:80."
+      ]
+    },
+    {
+      "item": "Sound::ExplodeUnderwater",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `explode_underwater`, game/scripts/sounds.js:424."
+      ]
+    },
+    {
+      "item": "Sound::GrenadeAct",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `grenade_act` (`$lOМclI`), game/scripts/sounds.js:422."
+      ]
+    },
+    {
+      "item": "Sound::PortnadeAct2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `portnade_act2` (`$AHMpТM`), game/scripts/sounds.js:109."
+      ]
+    },
+    {
+      "item": "Sound::ShnadeAct",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `shnade_act` (`$IОMHcА`), game/scripts/sounds.js:111."
+      ]
+    },
+    {
+      "item": "Sound::ShnadeExplode",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `shnade_explode` (`$ТeоеHp`), game/scripts/sounds.js:112."
+      ]
+    },
+    {
+      "item": "Sound::ShnadeHit",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `shnade_hit` (`$lMMеМo`), game/scripts/sounds.js:113."
+      ]
+    },
+    {
+      "item": "Sound::ShnadeHitLow",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `shnade_hit_low` (`$1OсpIO`), game/scripts/sounds.js:114."
+      ]
+    },
+    {
+      "item": "Sound::ShnadeOffline",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `shnade_offline` (`$сTclM`), game/scripts/sounds.js:115,\nat half volume (116)."
+      ]
+    },
+    {
+      "item": "Sound::MetalHit",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `metal_hit` (`$о1А0M`), game/scripts/sounds.js:290."
+      ]
+    },
+    {
+      "item": "Sound::BloodHitSword",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `blood_hit_sword` (`$IсlMр`), game/scripts/sounds.js:281."
+      ]
+    },
+    {
+      "item": "Sound::BloodHit",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `blood_hit` (`$TсAMT`), game/scripts/sounds.js:280."
+      ]
+    },
+    {
+      "item": "Sound::BounceBullet",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `bounce_bullet` (`$МA1Alр`), game/scripts/sounds.js:118."
+      ]
+    },
+    {
+      "item": "Sound::ExplodeBfg",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `explode_bfg` (`$AIlНTT`), game/scripts/sounds.js:341."
+      ]
+    },
+    {
+      "item": "Sound::PlasmaExplosion",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `plasma_explosion` (`$сAсНoe`), game/scripts/sounds.js:425."
+      ]
+    },
+    {
+      "item": "Sound::RoboBugJump",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `robo_bug_jump` (`$АА0еНc`), game/scripts/sounds.js:25."
+      ]
+    },
+    {
+      "item": "Sound::PortnadeExplode",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound class `portnade_explode` (`$НОolОМ`), game/scripts/sounds.js:108."
+      ]
+    },
+    {
+      "item": "LimbChange",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A display change of `hurt_nopain` (frame2.js:16273–16655) to the part\nclips of a broken or mended limb: filters (`restore_limb_color`,\n`$TlАcо`), frames, visibility and blood color transforms. Only the\ndisplay reads them; [`crate::limb_break::hurt_nopain`] makes the\nwrites the simulation reads."
+      ]
+    },
+    {
+      "item": "LimbChange::LegsBroken",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Broken legs: the middle parts' filters restored, the lower parts\nhidden, the middle parts at frame 30 in the blood color\n(frame2.js:16293–16303)."
+      ]
+    },
+    {
+      "item": "LimbChange::LegsMended",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Mended legs: the lower parts shown, the middle parts' color reset\n(frame2.js:16348–16352)."
+      ]
+    },
+    {
+      "item": "LimbChange::ArmsBroken",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Broken arms: the lower parts' filters restored and at frame 20\n(frame2.js:16386–16390)."
+      ]
+    },
+    {
+      "item": "LimbChange::ArmsBlood",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The broken arms' lower parts in the blood color\n(frame2.js:16405–16406)."
+      ]
+    },
+    {
+      "item": "LimbChange::ArmsMended",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Mended arms: the lower parts' color reset (frame2.js:16446–16447)."
+      ]
+    },
+    {
+      "item": "LimbChange::BodyBroken",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Broken body: the body's filters restored, the toe's blood shown,\nthe body at frame 5 (frame2.js:16476, 16484–16485)."
+      ]
+    },
+    {
+      "item": "LimbChange::BodyBlood",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The broken body and the toe's blood in the blood color\n(frame2.js:16507–16508)."
+      ]
+    },
+    {
+      "item": "LimbChange::BodyMended",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Mended body: the toe's blood hidden, the body's color reset\n(frame2.js:16555–16557)."
+      ]
+    },
+    {
+      "item": "LimbChange::HeadBroken",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Broken head: its filters restored, frame 10 in the blood color\n(frame2.js:16583–16586)."
+      ]
+    },
+    {
+      "item": "LimbChange::HeadMended",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Mended head: its color reset (frame2.js:16616)."
+      ]
+    },
+    {
+      "item": "Event::SoundOnStrandedChannel",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A `play_sound` at this position on the slot a sound's throw left\nits update callback in: it stopped the slot's channel, set `smod`\nand `smod2` and threw when it wrote the master volume\n(frame2.js:3667, [`crate::positioned_sound::place_sound`]); the\nchannel does not move on."
+      ]
+    },
+    {
+      "item": "Event::FullSoundOnStrandedChannel",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A `play_sound_full` on that slot: it stopped the slot's channel and\nthrew when it wrote the master volume (frame2.js:3735)."
+      ]
+    },
+    {
+      "item": "Event::Trigger",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A call of the trigger runner (game/scripts/actions.js)."
+      ]
+    },
+    {
+      "item": "Event::HurtMyPlayer",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A hit of `hurt_my_player` (frame2.js:15584–15649): horizontal and\nvertical direction and damage, for the display; the edges it fades\nin are [`State::screen_edges`]."
+      ]
+    },
+    {
+      "item": "Event::HpBeep",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A beep of the low health warning (frame2.js:15664–15696)."
+      ]
+    },
+    {
+      "item": "Event::EffectPlaced",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Slot index and class of a new clip of [`crate::effect::effect`]:\n`ef[nextef]` added to `game` or `graphics_3d_front` by its class\n(frame2.js:6150–6590)."
+      ]
+    },
+    {
+      "item": "Event::Effect",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Slot index and new clip of [`crate::effect::effect`] once `effect`\nhas set it up (frame2.js:6600–6664); a clip whose setup threw has\nonly its [`Event::EffectPlaced`]."
+      ]
+    },
+    {
+      "item": "Event::RemoveEffect",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рНе01(i)` (frame2.js:32986–32993): the clip of this effect slot is\nhidden and leaves the display list; [`crate::effect::effect`]\nempties the slot."
+      ]
+    },
+    {
+      "item": "Event::SendBarrel",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network message `RELIABLE_BARREL` of [`crate::barrel::hurt_barrel`]\n(frame2.js:17560–17567): barrel index, its health rounded up and\nat least 0, whether an explosion hurt it, and its position."
+      ]
+    },
+    {
+      "item": "Event::BarrelFrame",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The clip of this barrel index plays from this frame\n(`gotoAndPlay`, frame2.js:17573) or stops at it (`gotoAndStop`,\n17675); display only."
+      ]
+    },
+    {
+      "item": "Event::SendFlow",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network message of `flow_at` (frame2.js:6684–6692): origin, kind,\nspeed and drop count."
+      ]
+    },
+    {
+      "item": "Event::ExplosionWithoutCharacter",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`throwOnce` of an explosion's atom without a character\n(frame2.js:17293): the atom and its owner; only the error report\nreads it."
+      ]
+    },
+    {
+      "item": "Event::WaveWithoutAtom",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`trace` of a wave on a character's atom number that names no atom\n(frame2.js:31106); debug output only."
+      ]
+    },
+    {
+      "item": "Event::SendHurtFlow",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_custom_events` of a bleeding hit on the local player\n(frame2.js:31340): its index, the atom's position, the flow's\nspeed, the author and the damage."
+      ]
+    },
+    {
+      "item": "Event::DamageReport",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`damage_report` (`$орOeТ`, frame2.js:4387–4393): damage for the hit\nsound's accumulator, which only the sound reads."
+      ]
+    },
+    {
+      "item": "Event::FragReport",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`frag_report` (`$сpНеH`, frame2.js:4394): whether the victim was of\nthe local player's team, and its index; display and sound only."
+      ]
+    },
+    {
+      "item": "Event::SampleBarrelClips",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The clips of this barrel index take an interpolation sample at\nthis time (`SetMCInterpolationDataRecursively`, frame2.js:41192);\ndisplay only."
+      ]
+    },
+    {
+      "item": "Event::GuiVisible",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gui.visible` of this character index (frame2.js:24168, 24175,\n24183, 24195, 24198); display only."
+      ]
+    },
+    {
+      "item": "Event::IncludeRegenInHpLimit",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Player index and health added by regeneration, for\n`include_regen_in_hp_limit` (frame2.js:2325–2333, owed)."
+      ]
+    },
+    {
+      "item": "Event::Say",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Character index, the voice list, the index into it and the\ncharacter's `x` and `y` when it speaks, for `say` (frame2.js:6811),\nwhich plays the line unless the character spoke in the last 500 ms;\nit writes its own time stamp `$pсНoТ`, which nothing else reads,\nand the volumes `smod` and `smod2` from that place (6859–6860),\nwhich only sound code reads. The last value is the `getTimer()`\n`say` reads first (6813), read here in call order."
+      ]
+    },
+    {
+      "item": "Event::SendExecTrigger",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network message `RELIABLE_EXEC_TRIGGER` with the trigger and the\nregion index (frame2.js:33788–33797)."
+      ]
+    },
+    {
+      "item": "Event::RegionTimerMissing",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`spawn_level_logic_error_if_needed` with the message\n\"Region <uid> starts non-existing timer\" for this region index\n(frame2.js:33812), which only logs and shows the text."
+      ]
+    },
+    {
+      "item": "Event::AnnounceShot",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_custom_events+=\";ss|\"+mp_myid+\"#\"+tarx+\"#\"+tary`\n(frame2.js:33889): the local player started to fire at this point."
+      ]
+    },
+    {
+      "item": "Event::HuntOutOfRange",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Debug output `trace(hunt+\" is hunting target of player is out of\nplayer ids limit\")` (frame2.js:33943)."
+      ]
+    },
+    {
+      "item": "Event::RegionButton",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$OcОAp(region, frame)`: the button clip of this region index shows\nframe 2 (usable) or 3 (denied) (frame2.js:37847–37858); display only."
+      ]
+    },
+    {
+      "item": "Event::DebugTrace",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Debug output `trace(text)` with one of the bot logic's fixed texts\n(game/_strings.js)."
+      ]
+    },
+    {
+      "item": "Event::UpdateWeps",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The display part of `update_weps` (frame2.js:4953–5125): redraw the\nweapon bar of the local player, its slot and grenade clips and its\nheight. [`crate::weapon_bar::update_weps`] makes the writes the\nsimulation reads."
+      ]
+    },
+    {
+      "item": "Event::RedrawClipScales",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The clip scales `redraw_psi` sets for this player index\n(frame2.js:19717–19736): each part's `scaleX` is `side*scale` and\nits `scaleY` is `scale`; display only."
+      ]
+    },
+    {
+      "item": "Event::SayAlways",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`say` with its third argument `true` (frame2.js:6811): the line\nplays even if the character spoke in the last 500 ms. Character\nindex, voice list, line, the character's `x` and `y`, and the\n`getTimer()` `say` reads first (6813)."
+      ]
+    },
+    {
+      "item": "Event::PlaySoundFull",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`play_sound_full` (frame2.js:3723): a sound heard everywhere."
+      ]
+    },
+    {
+      "item": "Event::SendProjectileCreate",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network message `RELIABLE_PROJECTILE_CREATE` from `$ссссol`\n(frame2.js:31576–31604): the projectile's network kind, its\nnetwork id, the position and the angle times 1000."
+      ]
+    },
+    {
+      "item": "Event::SendProjectileRemove",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network message `RELIABLE_PROJECTILE_REMOVE` from `$АТ0Тe`\n(frame2.js:31605–31617): the network id and the rounded position."
+      ]
+    },
+    {
+      "item": "Event::AddProjectileClip",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`puls[i]=layer.addChildAt(new lazer, place)`: a new clip for this\nprojectile slot in this layer (frame2.js:31704–31707, 32059,\n35845); display only."
+      ]
+    },
+    {
+      "item": "Event::HideProjectileClip",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`puls[i].alpha=0` (frame2.js:31756): a shot's new projectile clip\nstarts hidden until its first step shows it\n([`crate::bullet_logic::events::BulletEvent::ShowClip`]); display\nonly."
+      ]
+    },
+    {
+      "item": "Event::RemoveProjectileClip",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`puls[i].parent.removeChild(puls[i])` (frame2.js:6738): the clip of\nthis projectile slot leaves its layer; display only."
+      ]
+    },
+    {
+      "item": "Event::ShowNewActive",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`new_active.visible=true; new_active.gotoAndPlay(1)`\n(frame2.js:35181–35182): the team switch banner; display only."
+      ]
+    },
+    {
+      "item": "Event::ClearViewInterpolation",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`clearMCInterpolationData` of `game`, `graphics_3d` and\n`graphics_3d_front` (frame2.js:35221–35223); display only."
+      ]
+    },
+    {
+      "item": "Event::ShakeView",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`game.x` and `game.y` after the death shake moved them\n(frame2.js:35219–35220): the view moves there, and a sound placed\nafter it in the frame reads this position."
+      ]
+    },
+    {
+      "item": "Event::MoveView",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`game.x` and `game.y` after a teleport moved the local player's\nview by `u` and `v` (actions.js:540–541, 1009–1010, 1070–1071,\n1836–1837; frame2.js:30888–30889): the view moves\nthere, and a sound placed after it in the frame reads this\nposition; display only."
+      ]
+    },
+    {
+      "item": "Event::LastError",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`LAST_ERROR` (`$Т1рcН`) set to this text; read only by the alert\nscreen (frame18.js:1764) and error reports (frame2.js:14449–14494)."
+      ]
+    },
+    {
+      "item": "Event::AnnounceDeathPose",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_custom_events+=\";dd|\"+i+...` (frame2.js:35320–35334): the\nplayer index and position and speed of each of its ten atoms, which\nthe message formats with `r2` (frame2.js:28191)."
+      ]
+    },
+    {
+      "item": "Event::GcTime",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`GCTime` (`$ОНAMр`, frame2.js:358): asks the runtime to collect\ngarbage."
+      ]
+    },
+    {
+      "item": "Event::SendThrowGun",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network message `RELIABLE_THROW_GUN` (frame2.js:35461–35474): the\ngun's `idd`, then position and speed times 5 of its two atoms."
+      ]
+    },
+    {
+      "item": "Event::ReportBotHealth",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mc.$pHсоH()` (frame2.js:8204–8223): a timer that sends this bot's\nhealth to the server 200 ms later; it writes only its own handle."
+      ]
+    },
+    {
+      "item": "Event::PlayGunSound",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`play_sound(mc2.sou, mc2.x, mc2.y)` (frame2.js:35730): the firing\nsound of this gun index at the gun's position."
+      ]
+    },
+    {
+      "item": "Event::SendProjectileBatch",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network message `RELIABLE_PROJECTILE_CREATE` sent once for all the\nbullets of a shot (frame2.js:35675): the values after the message\nname, the gun slot and then four per numbered bullet."
+      ]
+    },
+    {
+      "item": "Event::AnnounceClearShot",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_custom_events+=\";acs|\"+[mp_myid,x,y,angle].join(\"#\")`\n(frame2.js:31856–31861): the shooter's first bullet position and\nangle."
+      ]
+    },
+    {
+      "item": "Event::AnnounceHeal",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_custom_events+=\";heal|\"+[mp_myid,target,power,0,model]`\n(frame2.js:35699–35705): the target index and the power of a gun\nindex."
+      ]
+    },
+    {
+      "item": "Event::SendHealPlayer",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network message `RELIABLE_HEAL_PLAYER` (frame2.js:35708–35719):\npower times `$ММ.$Мссe1o`, the gun's `idd`, the target index and its\n`respawns`."
+      ]
+    },
+    {
+      "item": "Event::SendSwordAttack",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network message `RELIABLE_SWORD_ATTACK` (frame2.js:35853)."
+      ]
+    },
+    {
+      "item": "Event::DebugLine",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$A0eAcM` (game/scripts/main.js:347–365): a debug line from the\nfirst point to the second shown for the given milliseconds while\ndebug drawing is on; display only."
+      ]
+    },
+    {
+      "item": "Event::ExpTrackMyHealing",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`exp_track_my_healing` (frame2.js:44460–44473) of this character\nindex: once per character, a timer that tells the server 7 s later\nthat it was healed, if it is alive; it writes only its own list\n`exp_heal_tracked_players`."
+      ]
+    },
+    {
+      "item": "Event::ShowGui",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gui.alpha=1; gui.visible=true` of this character index\n(frame2.js:5356–5363); display only."
+      ]
+    },
+    {
+      "item": "Event::RedrawCharacter",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`redraw_character` (`$OМoMА`, frame2.js:7891–8119) of this\ncharacter index at this time: its gui, leg, arm, body and head clips\nare placed at the interpolated positions of its atoms. Display only:\n[`crate::character_redraw::redraw_character`] makes the writes the\nsimulation reads (the samples' times and `xx`) before it sends this."
+      ]
+    },
+    {
+      "item": "Event::LimbBones",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The leg and arm bones (frame2.js:20418–20530) the redraw of this\ncharacter index bent (frame2.js:7932–7960): the clips they place.\nDisplay only; [`crate::limb_bone`] writes the globals."
+      ]
+    },
+    {
+      "item": "Event::GuiFrame",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`if(mc.gui.currentFrame!==frame) mc.gui.gotoAndStop(frame)`\n(frame2.js:36931–36932): the health bar of this character index\nshows frame 1, or 2 while a damage over time effect runs. Only\nthese lines read or write the bar's frame; display only."
+      ]
+    },
+    {
+      "item": "Event::UpdateHealthBar",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The health bar of this character index (frame2.js:37500–37523)\nwith its `real_hea`, `hea` and `hmax` and the tick speed `gspeed`:\nwhile the bar is visible, its fill `gui.h.scaleX` is 1.1 above full\nhealth or the share of health while `real_hea` is above 0, else the\nfill is 0 and the bar fades by 0.1 times `gspeed` until it is\nhidden. Only the display reads the bar's `visible`, `alpha` and\nfill."
+      ]
+    },
+    {
+      "item": "Event::AnimateSkin",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The skin animation of this character index (frame2.js:37530–37626)\nadvanced by these milliseconds (`thispulspeed*33.3333333`): while its\nflag `$рAТTе` holds (set by game/scripts/spritesheets.js:1426,\n1453), each animated part of `$еТMТН` is redrawn at the frame of the\ntime `$оНeMТ`, which grows by the milliseconds while a part has\nmore than one frame, else the flag clears. Only the display and the\nsprite sheets read the flag, the parts and the time."
+      ]
+    },
+    {
+      "item": "Event::RemoveCharacterClip",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`game.removeChild(mc)` (frame2.js:37820): the clip of this\ncharacter index leaves the display list after its corpse faded."
+      ]
+    },
+    {
+      "item": "Event::FrameError",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ReportCaughtError(e)` and `spawn_level_logic_error_if_needed(e,\n\"Some level objects or logic have caused error within game loop\")`\n(frame2.js:42077–42078, 14840–14851): the error is logged and\nshown; they write only the error list `$pТоAеА` the error screen\nreads."
+      ]
+    },
+    {
+      "item": "Event::TimeoutError",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ReportCaughtError(e)` and `spawn_level_logic_error_if_needed(e,\n\"In-game Timeout callback error: \"+e)` (frame2.js:42135–42137,\n14840–14851): a call of the timer lists threw\n([`crate::timeouts::run_timeouts`]); they write only the error\nlist `$pТоAеА` the error screen reads."
+      ]
+    },
+    {
+      "item": "Event::StopTalker",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`talkerch.stop()` (frame2.js:42973): the talker's sound channel\nstops; only sound code reads it."
+      ]
+    },
+    {
+      "item": "Event::CallPage",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ExternalInterface.call(text)` (frame2.js:43011): a call to the\npage; nothing in the game reads its result."
+      ]
+    },
+    {
+      "item": "Event::ChatLineText",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`chat.item<line>.txt.htmlText=text` (frame2.js:19832): display\nonly."
+      ]
+    },
+    {
+      "item": "Event::ChatBox",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The box on the stage that `ChatNewMsg` shows without the chat clip\n(frame2.js:19790–19809): its number, its text, and the time in\nmilliseconds after which the host calls\n[`crate::chat_message::remove_chat_box`]."
+      ]
+    },
+    {
+      "item": "Event::SaveGame",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`save_game()` (`$IеOАT`, frame2.js:3434–3598): every saved\nsetting is written to the browser's storage. It writes no global\nthe simulation reads unless the storage fails, where it sets\n`last_error` and shows a screen."
+      ]
+    },
+    {
+      "item": "Event::CopyCharacterClip",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$сМTОс0(mens[i])` (frame2.js:16955–17035) of this character\nindex: a copy of its clip stays behind and fades; display only."
+      ]
+    },
+    {
+      "item": "Event::BloodOverlaysReset",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The blood overlays `pb0` to `pb4` are set to the blood mode's\nframe and hidden (frame2.js:20532–20566); display only."
+      ]
+    },
+    {
+      "item": "Event::SendRespawn",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network message `RELIABLE_RESPAWN` (frame2.js:42923): the respawn\npoint and the local player's health."
+      ]
+    },
+    {
+      "item": "Event::MpGet",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mp_get()`: ask the server for its state (frame2.js:38322)."
+      ]
+    },
+    {
+      "item": "Event::PlaySoundFullLater",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`setTimeout` of `play_sound_full` (frame2.js:4468–4471): the sound\nplays after this many milliseconds."
+      ]
+    },
+    {
+      "item": "Event::PlayVehicleSound",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`play_sound` of a vehicle's sound at this point\n(frame2.js:38834–39902, 17439–17462); sound only."
+      ]
+    },
+    {
+      "item": "Event::VehicleFrame",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gotoAndStop(frame)` of the clip of this vehicle index\n(frame2.js:38833, 39380, 39511, 39895); [`crate::atom::Vehicle::current_frame`]\nkeeps the frame the simulation reads, the shown frame is display\nonly."
+      ]
+    },
+    {
+      "item": "Event::VehicleRotation",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`rotation` of the clip of this vehicle index (frame2.js:39509,\n39682); display only."
+      ]
+    },
+    {
+      "item": "Event::VehicleBodyScale",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`carbody.scaleY` of this vehicle index (frame2.js:38836, 39047,\n39862, 39897); display only."
+      ]
+    },
+    {
+      "item": "Event::VehicleBodyTurn",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`carbody.rotation` of this vehicle index in degrees\n(frame2.js:38962, 39336, 39919); display only."
+      ]
+    },
+    {
+      "item": "Event::VehicleBodyLift",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`carbody.y` of this vehicle index (frame2.js:39916); display only."
+      ]
+    },
+    {
+      "item": "Event::PlaceCarWheels",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The wheel clips `w1` and `w2` of this car index: position and\nrotation of each (frame2.js:38940–38958); display only."
+      ]
+    },
+    {
+      "item": "Event::WalkerLegsSide",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The leg clips `leg1` and `leg2` of this walker index placed at\n(0, 0) and the `scaleX` of `leg1`, `leg2`, `leg1b` and `leg2b` set\nto its side as it dies (frame2.js:39036–39045); display only."
+      ]
+    },
+    {
+      "item": "Event::PlaceWalkerLegs",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The leg and foot clips of this walker index\n(frame2.js:39338–39362); display only."
+      ]
+    },
+    {
+      "item": "Event::PlaceCapsuleCaps",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The cap clips `cap_b`, `cap_t`, `cap_l` and `cap_r` of this\ncapsule index: position and rotation of each\n(frame2.js:39477–39495); display only."
+      ]
+    },
+    {
+      "item": "Event::PlaceRopeSegment",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The segment clip `\"ch\"+n` of this rope index: segment number,\nthen its position, rotation and `scaleY` (frame2.js:39938–39947);\ndisplay only."
+      ]
+    },
+    {
+      "item": "Event::VehicleNameColor",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gui.txt1.textColor` of this vehicle index (frame2.js:14770,\n14775–14778, 14815); display only."
+      ]
+    },
+    {
+      "item": "Event::VehicleHealthShown",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`vehhp.visible`, the HUD's vehicle health bar\n(frame2.js:14772, 14799); display only."
+      ]
+    },
+    {
+      "item": "Event::LoopSound",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A looping sound's channel of `update_gravitator_vol`\n(frame2.js:43213–43522) stops, plays or takes a mix."
+      ]
+    },
+    {
+      "item": "Event::PlaceDebugScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The debug screen `debug_screen` takes the position of `game`\n(frame2.js:42034–42045); display only."
+      ]
+    },
+    {
+      "item": "Event::ShowTeamButtons",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The team buttons of a multiplayer HUD show or hide\n(game/scripts/screens/GameScene.js:1053–1054); display only."
+      ]
+    },
+    {
+      "item": "Event::EffectEndReached",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`_onEndReached()` of the clip in this effect slot (frame2.js:33021):\n`$АAp0O` hides it and takes it off its parent (32994–33000);\ndisplay only."
+      ]
+    },
+    {
+      "item": "Event::EffectFrame",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gotoAndStop(frame)` of the clip in this effect slot\n(frame2.js:33029); the clip's `current_frame` is state, the shown\nframe display only."
+      ]
+    },
+    {
+      "item": "Event::AdvanceEffectExpl",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The child `expl` of the clip in this effect slot steps this many\nframes, at most to its last (frame2.js:33044); display only."
+      ]
+    },
+    {
+      "item": "Event::InterpolateEffect",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`SetMCInterpolationData(time)` of the clip in this effect slot\n(frame2.js:33263): slot, time; display only."
+      ]
+    },
+    {
+      "item": "Event::DoorStopSound",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`play_sound(t_door1_stop, x, y, door)` (frame2.js:28217–28220) for\nthis door index at this point: the sound stops the door's last\none and becomes its channel; sound only."
+      ]
+    },
+    {
+      "item": "Event::TimeshiftEnd",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`timeshiftch=s_slow_up.play(0,0,vol)` (frame2.js:38424): the time\nshift's end sound; only sound code reads the channel."
+      ]
+    },
+    {
+      "item": "Event::AnimateRegionButton",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оll0рА` (frame2.js:28274–28305) for this region index with this\n`gspeed`: the region's button clip counts its animation timer and\nsteps its frame; only display code reads the clip."
+      ]
+    },
+    {
+      "item": "Event::TamperSnapshot",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oIeeol()` (game/scripts/libs/tools.js:140–155): the integrity\ncheck refreshes its copies of the protected arrays; it writes only\nits own flag and map, which only the integrity checks read."
+      ]
+    },
+    {
+      "item": "Event::UpdateTeamColor",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gui.txt1.textColor=nick_color` (frame2.js:24124) of this player\nindex, at the end of [`crate::spawn::update_team_color`], with\nthe color it sets; display only."
+      ]
+    },
+    {
+      "item": "Event::PlaceNewActive",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`new_active` placed at this stage position while it is shown\n(frame2.js:38667–38671); display only."
+      ]
+    },
+    {
+      "item": "Event::ShowHealHint",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The heal hint `$oOeAо` shown at this stage position\n(frame2.js:38700–38702); display only."
+      ]
+    },
+    {
+      "item": "Event::HideHealHint",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The heal hint `$oOeAо` hidden (frame2.js:38709); display only."
+      ]
+    },
+    {
+      "item": "Event::ScaleLayers",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`graphics_3d` and `graphics_3d_front` scaled to this zoom\n(frame2.js:38725–38726); display only."
+      ]
+    },
+    {
+      "item": "Event::ClearInterpolatedClips",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Each interpolated clip forgets its samples\n(frame2.js:38733–38737); display only."
+      ]
+    },
+    {
+      "item": "Event::PlaceLayers",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`graphics_3d` and `graphics_3d_front` placed at `game`'s position\nand the three take an interpolation sample at this time\n(frame2.js:38740–38745); display only."
+      ]
+    },
+    {
+      "item": "Event::FlareInterpolation",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`SetMCInterpolationData(time)` of the five ghosts of this flare\nindex (frame2.js:41242–41246); display only."
+      ]
+    },
+    {
+      "item": "Event::InterpolateTriggerClips",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`SetMCInterpolationData(time)` of each clip a trigger asked to\ninterpolate, then the set emptied (frame2.js:41266–41270); display\nonly."
+      ]
+    },
+    {
+      "item": "Event::FadeClipCopies",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$0oоАlc(gspeed)` (frame2.js:17036–17052): the clip copies fade and\nare removed at no opacity; display only."
+      ]
+    },
+    {
+      "item": "Event::PlaceSurfaceLink",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Surface link `surf_lnk[i]` placed at its door's position and\nsampled at this time (frame2.js:38749–38751): index, position,\ntime; display only."
+      ]
+    },
+    {
+      "item": "Event::UpdateVehicleHealthBar",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The health bar of this vehicle index (frame2.js:40476–40495) with\nits `hea`, `hmax` and the tick speed `gspeed`: while the bar is\nshown it sits 150 units above the vehicle and its fill is the share\nof health, else it fades by 0.1 times `gspeed` until hidden. Only\nthe display reads the bar."
+      ]
+    },
+    {
+      "item": "Event::SampleVehicleClips",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The clips of this vehicle index take an interpolation sample at\nthis time (frame2.js:40503); display only."
+      ]
+    },
+    {
+      "item": "Event::VehicleVisible",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`vehicles[i].visible` set to this value when it differs\n(frame2.js:40518–40519); only the display and the tooltip read it."
+      ]
+    },
+    {
+      "item": "Event::ShiftCharacterClips",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The clips `gui`, `body`, `head`, `toe`, `arm1`, `arm2`, `leg1` and\n`leg2` of this character index moved by this offset as it climbs a\nledge (frame2.js:40361–40383); display only."
+      ]
+    },
+    {
+      "item": "Event::WeaponSlotFrame",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The weapon slot icon `gi<wep>` of the HUD goes to this frame\n(frame2.js:15120); display only."
+      ]
+    },
+    {
+      "item": "Event::RifleStatusFrame",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `riflestatus` lamp of this gun index goes to this frame\n(frame2.js:40994, 41052); display only."
+      ]
+    },
+    {
+      "item": "Event::TraceTimer",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`trace(\"timer\", i, enabledd, maxcalls, ticknew, ddelay,\nactions_target)` of this timer index in debug mode\n(frame2.js:41078); only the debug output reads it."
+      ]
+    },
+    {
+      "item": "Event::RemoveGunClip",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The clip of this gun index leaves the scene, `game.removeChild`\n(frame2.js:8290); display only."
+      ]
+    },
+    {
+      "item": "Event::ShowGunRay",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The laser `ray` of this gun index is shown with this length `u`,\nfor the holder's aim angle `ang` (frame2.js:41058–41065): placed\nat 43 units, scaled by `(u-43)/100` and turned by\n`((90-rotation)-ang/PI*180)*sign(scaleY)` of the gun; display only."
+      ]
+    },
+    {
+      "item": "Event::HideGunRay",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The laser `ray` of this gun index is hidden (frame2.js:41068)."
+      ]
+    },
+    {
+      "item": "Event::AprilRayDamage",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Damage of the April 2025 ray to this character index, `4` times\nthis tick speed, by this gun index, added to the network damage\nreport `$АсM10` (frame2.js:41000–41029); only the network reads\nthe report."
+      ]
+    },
+    {
+      "item": "Event::Screen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What the main timeline's frame change shows, plays or asks of the\npage (game/scripts/flash.js:3423–3559 and its callees)."
+      ]
+    },
+    {
+      "item": "Event::LoadMap",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What `LoadMap` showed, played or asked of the page when the level\nstart called it (game/scripts/frame18.js:1109), in order."
+      ]
+    },
+    {
+      "item": "CameraLock",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What `lock_camera_region` (`$OcIOО`) holds."
+      ]
+    },
+    {
+      "item": "CameraLock::Undefined",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`undefined`: case 245 with an index no region has\n(`regions[parseFloat(A)]`, actions.js:3349)."
+      ]
+    },
+    {
+      "item": "Player::isplayer",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Player-controlled character flag. `undefined` for a character the\nspawn function made (frame2.js:7283–8238 does not set it) until\nframe2.js:8254, 12442 or 26333 writes a boolean. The original only\ntests its truthiness (no `==` or `===` on it in game/scripts), for\nwhich `undefined` and `false` agree."
+      ]
+    },
+    {
+      "item": "Player::b_leg1",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "First leg atom. This and the other atom ids `b_leg2`, `b_body`,\n`b_toe`, `b_head_end`, `b_head_start`, `b_arm1`, `b_arm2`,\n`b_brk1` and `b_brk2` are `None` for `undefined`, which the\noriginal writes when it removes a corpse (frame2.js:37805–37814)."
+      ]
+    },
+    {
+      "item": "Player::models",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The part models `mdl_leg1_upper` to `mdl_head` (frame2.js:7841–7858);\nthe redraw reads `mdl_leg1_upper` (frame2.js:7940)."
+      ]
+    },
+    {
+      "item": "Player::incar_text",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`incar` when it holds text: the `#` name of a vehicle as the map\ngives it (frame2.js:12301–12303), which a multiplayer player\nkeeps when `put_in_car` returns early (14745). While it is set,\n`incar` is that text and [`Player::incar`] is not read."
+      ]
+    },
+    {
+      "item": "Player::nick_color",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`nick_color` (`$o0oоI`), the color of the name: `undefined`,\nhere `None`, until the map loader or\n[`crate::spawn::update_team_color`] writes one; read only by the\nhealth bar's text color."
+      ]
+    },
+    {
+      "item": "Player::list_only",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$еТр1O`: the entry stands for a player without a character in the\nplayer list (set at frame2.js:8247); `false` for a character\n(7536). `spawn_player_immediately` leaves such an entry alone."
+      ]
+    },
+    {
+      "item": "Player::mp_controlled",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A network position update is still being applied. Set `false` by\nthe spawn function (frame2.js:7594); set `true` only by the network\nhandlers at frame2.js:21562 and 21888, which in the same block write\n[`Player::mp_time`] and parse every `mp_*` position and speed."
+      ]
+    },
+    {
+      "item": "Player::mp_x",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network toe position, horizontal. A number: the spawn function sets\n0 (frame2.js:7599) and the network handlers `parseFloat` (21565)."
+      ]
+    },
+    {
+      "item": "Player::mp_x2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network body position, horizontal. `undefined` until the first\nnetwork update (the spawn function does not set it; the player\nsnapshots have no such property in single player), then\n`parseFloat` (frame2.js:21570, 21895)."
+      ]
+    },
+    {
+      "item": "Player::mp_time",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Milliseconds since the network update. `undefined` until the first\nnetwork update sets 0 (frame2.js:21563, 21889)."
+      ]
+    },
+    {
+      "item": "Player::voice_quiet_until",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`Date.now()` after which pain lines may play again; `make_dying`\nsets it 64 ms after the dying line (frame2.js:16689)."
+      ]
+    },
+    {
+      "item": "Player::last_say_sound",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`last_say_sound` (`$pсНoТ`): the `getTimer()` of the character's\nlast line, `undefined` before it says one ([`crate::positioned_sound::say`])."
+      ]
+    },
+    {
+      "item": "Player::act_fire",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Fire held this tick. A boolean: the spawn function sets `false`\n(frame2.js:7746) and every write stores a boolean, so the original's\n`act_fire==false` (33886) is a boolean test."
+      ]
+    },
+    {
+      "item": "Player::weapon_slots",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The gun of each weapon slot from `0` to `9` that this character\nowns, the data properties `_slot0` to `_slot9` (frame2.js:7473):\nthe gun's `idd`, `None` for `$ММ.$pTcHМ`, `-1`, the only other\nvalue the game stores there."
+      ]
+    },
+    {
+      "item": "Player::tarx",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Aim point, horizontal, in world units; 0 from the spawn function\n(frame2.js:7714)."
+      ]
+    },
+    {
+      "item": "Player::voice_enemy_down_chance",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The voice's `enemy_down_sp_chance`, `undefined` for the voices of\nframe2.js:4183–4363 that leave it out."
+      ]
+    },
+    {
+      "item": "Player::ch_leg1_max",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Constraint of the first leg's length, `ch_leg1_max`: 31 times the\nscale while whole, 20 times broken (frame2.js:16320, 16358)."
+      ]
+    },
+    {
+      "item": "Player::ch_leg1_damp",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Constraint that stiffens the first leg, `ch_leg1_damp`; removed\nwhile the legs are broken (frame2.js:16323)."
+      ]
+    },
+    {
+      "item": "Player::ch_brk1",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Constraint from the toe to the lower half of a broken body,\n`ch_brk1`; the spine while whole (frame2.js:16503, 16552)."
+      ]
+    },
+    {
+      "item": "Player::rand",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "First random number of a bot's aim, drawn at frame2.js:34077."
+      ]
+    },
+    {
+      "item": "Player::rand2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Second random number of a bot's aim, drawn at frame2.js:34078."
+      ]
+    },
+    {
+      "item": "Player::rand3",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Third random number of a bot's aim, drawn at frame2.js:34079."
+      ]
+    },
+    {
+      "item": "Player::arm1_psi_visible",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The psi blade of the first arm is shown: `arm1.lower.psi.visible`.\nThe bot logic reads it (frame2.js:34276, 34286, 34871), so it is\nsimulation state although it lives on a display clip."
+      ]
+    },
+    {
+      "item": "Player::no_psi",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The character never shows the psi blade: the property `$сllсl`,\nFlash `no_psi` (`RedrawPsi`, MainTimeline.as:18218)."
+      ]
+    },
+    {
+      "item": "Player::walk_x",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Horizontal position at the last step of a walking bot; `undefined`\nuntil frame2.js:34946 first sets it."
+      ]
+    },
+    {
+      "item": "Player::walk_bug",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Time a walking bot has not moved; `undefined` until frame2.js:34936\nor 34945 sets a number."
+      ]
+    },
+    {
+      "item": "Player::whenlastshot",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`getTimer()` of the last hit, 0 from the spawn function\n(frame2.js:7618)."
+      ]
+    },
+    {
+      "item": "Player::ondeath",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Trigger run when the character dies, `-1` for none; read from the\nmap like a region's target (frame2.js:12278–12281, 12760)."
+      ]
+    },
+    {
+      "item": "Player::arm_nade",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Atom of the grenade held in the hand, the property `$ОMIНlA`.\n`undefined` until a grenade is taken (frame2.js:23482, 32130): the\nspawn function does not set it."
+      ]
+    },
+    {
+      "item": "Player::ang",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Aim angle in radians, 0 from the spawn function (frame2.js:7753)."
+      ]
+    },
+    {
+      "item": "Player::fire_pending",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A shot waits for the hand to be empty, the property `$pо1НО`;\nonly ever set `false` (frame2.js:7312, 8903, 35431)."
+      ]
+    },
+    {
+      "item": "Player::last_shoot_chance",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The character may still shoot after its health ran out; `false`\nfrom the spawn function (frame2.js:7534), `true` at 21473."
+      ]
+    },
+    {
+      "item": "Player::can_drop_guns",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The character may drop its gun; `true` from the spawn function\n(frame2.js:7549)."
+      ]
+    },
+    {
+      "item": "Player::sword_spam_strength",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Strength of the next sword swing, 1 from the spawn function\n(frame2.js:7557)."
+      ]
+    },
+    {
+      "item": "Player::mp_must_shoot_once",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`getTimer()` of a shot the server announced, `undefined` from the\nspawn function (frame2.js:7611) and after the shot."
+      ]
+    },
+    {
+      "item": "Player::mp_shot_correct",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Shot correction the server sent for this remote player,\n`mp_shot_correct`; `undefined` from the spawn function\n(frame2.js:7605) and set at 23185."
+      ]
+    },
+    {
+      "item": "Player::mp_offset_x",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Horizontal network offset of the character's drawing,\n`mp_offset_x`; 0 from the spawn function (frame2.js:7608)."
+      ]
+    },
+    {
+      "item": "Player::boost",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Charge of the psi blade's boost, `boost`; 0 from the spawn\nfunction (frame2.js:7539)."
+      ]
+    },
+    {
+      "item": "Player::sword_life",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Lifetime of the character's sword swings, `sword_life`; `-1` for\nthe default (frame2.js:7310)."
+      ]
+    },
+    {
+      "item": "Player::effects",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effects on the character, `effects` (frame2.js:8231)."
+      ]
+    },
+    {
+      "item": "Player::waiting",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Phase of the body's sway, `waiting`: 0 at creation\n(frame2.js:7760), advanced by 0.1 per tick and wrapped at 2π while\nthe character stands (36616–36618)."
+      ]
+    },
+    {
+      "item": "Player::idle_phase",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Phase of the legs' cycle, the property `$AА11с` (Flash\n`idle_phase`): 0 at creation (7696), moved by the walk (36746,\n36800)."
+      ]
+    },
+    {
+      "item": "Player::moving_speed",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Walking speed of the keys, the property `$еМIMО` (Flash\n`moving_speed`): 0 at creation (7697), set every tick the\ncharacter is stable (36712–36734)."
+      ]
+    },
+    {
+      "item": "Player::step_sound_phase",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Phase of the step sounds, the property `$сlОI0` (Flash\n`step_sound_phase`): 0 at creation (7688), moved by the walk and\nwrapped at ±π with a step sound (36804–36846)."
+      ]
+    },
+    {
+      "item": "Player::holding_vehicle",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Vehicle index of the ledge or rope the character hangs on,\n`$ОMррe`, `-1` for none (frame2.js:7756, 15535, 15551, 39963)."
+      ]
+    },
+    {
+      "item": "Player::key_fall",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The fall key holds this character down, the property `$ОeНIpo`:\n`false` at creation (frame2.js:7749) and when it leaves a vehicle\n(40135); the local player copies the global `key_fall` into it\nevery living tick (37376). Read at 37382, 37431, 40037 and 40198."
+      ]
+    },
+    {
+      "item": "Player::antigravity",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Strength of the antigravity field around the character, the\nproperty `antigravity`: 0 at creation (frame2.js:7545), set by\ntriggers; a nonzero value pushes nearby characters and projectiles\naway (37650–37750)."
+      ]
+    },
+    {
+      "item": "Player::antigravity_radius",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Reach of the antigravity field, the property `antigravity_radius`:\n200 at creation (frame2.js:7546), set by triggers\n(actions.js:3597, 6070)."
+      ]
+    },
+    {
+      "item": "ShotCorrection",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The shot position and angle the server sent for a remote player,\nwith the `getTimer()` it arrived at (frame2.js:23185–23190)."
+      ]
+    },
+    {
+      "item": "EffectKind",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `type` of a [`StatusEffect`]: every effect the game pushes is of\ntype `\"DOT\"` (`$1oMс`, frame2.js:22183, 32805, 32807 and\nactions.js:3734)."
+      ]
+    },
+    {
+      "item": "Subject",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What the global `mc2` names: a character or a gun. The bot logic\nstores a gun in it while it looks for a gun to pick up\n(frame2.js:34462) and then reads properties a gun does not have."
+      ]
+    },
+    {
+      "item": "Subject::Barrel",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An element of `barrels`: the barrel contacts of `PlayerLogic` store\neach barrel in it (frame2.js:36114). A barrel has no `isplayer`,\n`io`, `dying`, `dead` or `incar`, which read `undefined`."
+      ]
+    },
+    {
+      "item": "Subject::Vehicle",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An element of `vehicles`: the gun loop stores the vehicle that\nholds a vehicle gun (frame2.js:40842). A vehicle has no `dying` or\n`incar`, which read `undefined`."
+      ]
+    },
+    {
+      "item": "Subject::Decor",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An element of `decors`: trigger cases 466 and 467 store the\ndecoration they scale in `mcc` (actions.js:5189, 5197)."
+      ]
+    },
+    {
+      "item": "State::performance_reads",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The values `performance.now()` returns, supplied by the caller in\noriginal read order, as the draws are: only the trigger runner's\nprofile reads them (game/scripts/actions.js:133, 6464)."
+      ]
+    },
+    {
+      "item": "State::action_times",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The time each action type took, the profile the trigger runner\nfills (`$АТII1`)."
+      ]
+    },
+    {
+      "item": "State::pres_left",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Left side was pressed against. `pres_*` are declared without a\nvalue (frame2.js:1221) and `undefined` before the first physics\ntick; physics assigns `false` (25559, 25561) before every read\n(25669–25679) and `phys_hit` only assigns `true`, so they are\nbooleans wherever read."
+      ]
+    },
+    {
+      "item": "State::badges",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The badge globals (frame2.js:1287–1325)."
+      ]
+    },
+    {
+      "item": "State::campaign",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The campaign globals (frame2.js:1289, 2371–2397, 2485–2486)."
+      ]
+    },
+    {
+      "item": "State::censoreship",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The setting `censoreship` (`$OOсlM`, Flash `CENSORESHIP`): the chat\nhides [`State::bad_words`]; `false` where it is declared\n(frame2.js:2414), set by the menu (frame18.js:887–888)."
+      ]
+    },
+    {
+      "item": "State::bad_words",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `bad_words` (`$оpeМH`, frame2.js:1224–1225)."
+      ]
+    },
+    {
+      "item": "State::c_i",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `c_i` (`$ссМcМ`, frame2.js:1187): the filter's word."
+      ]
+    },
+    {
+      "item": "State::c_i2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `c_i2` (`$c0cHH`, frame2.js:1188): where the filter\nfound its word, -1 for nowhere."
+      ]
+    },
+    {
+      "item": "State::c_str",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `c_str` (`$ТОоНc`, frame2.js:1186): the filtered text\nin lower case."
+      ]
+    },
+    {
+      "item": "State::trans",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `trans` (`$еlIpcO`, frame2.js:20415): the share of the\nlimb's bend part a leg or arm bone last reached; `None` while\n`undefined`, before the first bone."
+      ]
+    },
+    {
+      "item": "State::minus_trans",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `minus_trans` (`$el0eOc`, frame2.js:20416): one minus\n[`State::trans`]."
+      ]
+    },
+    {
+      "item": "State::xx",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `xx` (frame2.js:4725): an impact speed, a trace step\nfactor, or the toe correction length of `PlayerLogic` (33520)."
+      ]
+    },
+    {
+      "item": "State::f_ok",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "No box under the atom. Declared without a value (frame2.js:24997);\nphysics assigns `true` at 25565 before its reads at 25580."
+      ]
+    },
+    {
+      "item": "State::f_min",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Largest downward step that keeps the atom above the boxes. Declared\nwithout a value (frame2.js:24999); physics assigns a number at\n25566 before its reads at 25581 and 25588."
+      ]
+    },
+    {
+      "item": "State::mc",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `mc` (declared at frame2.js:1004): the clip `LoadMap`\nmade last, then the character, vehicle, gun, barrel or flare the\nper-tick loops name."
+      ]
+    },
+    {
+      "item": "State::level_variables",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The level's variables `level_variables` (`$ррAН`, frame2.js:14880),\nemptied by the map loader (10572) and read by\n[`crate::level_variables::set_hint`]."
+      ]
+    },
+    {
+      "item": "State::upd_weps_i",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Loop variable of the weapon bar, the global `upd_weps_i`\n(`$НIеMe`, declared without a value at frame2.js:4114):\n[`crate::weapon_bar::update_weps`] and the bar's setup\n(frame18.js:364) assign it before they read it. `NaN` stands for\n`undefined` before its first assignment."
+      ]
+    },
+    {
+      "item": "State::upd_weps_i2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Inner loop variable of the weapon bar, the global `upd_weps_i2`\n(`$Hp11I`, frame2.js:4114), as [`State::upd_weps_i`]."
+      ]
+    },
+    {
+      "item": "State::dying_weapon_drop",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A dying bot may drop its gun: the map flag `no_dying_weapon_drop`\nclears it (frame2.js:16, 12080)."
+      ]
+    },
+    {
+      "item": "State::unstable_weapon_drop",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An unstable bot may drop its gun: the map flag\n`no_unstable_weapon_drop` clears it (frame2.js:17, 12083)."
+      ]
+    },
+    {
+      "item": "State::auto_pick_new_weps",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The setting `auto_pick_new_weps` (frame2.js:2408, 2981): the local\nplayer takes a picked gun in hand."
+      ]
+    },
+    {
+      "item": "State::u2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Body correction toward the network position, horizontal; the\nglobal `$eОeМо` (frame2.js:4725). `undefined` until `PlayerLogic`\nassigns a difference at 33461, before its reads."
+      ]
+    },
+    {
+      "item": "State::v2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Body correction toward the network position, vertical; the global\n`v2` (frame2.js:4725), `undefined` in the player snapshots until\n`PlayerLogic` assigns a difference at 33462, before its reads."
+      ]
+    },
+    {
+      "item": "State::apply_remote_impulses",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Apply pain jolts to characters other clients control; never set\nin this build (declared `false` at frame2.js:2225)."
+      ]
+    },
+    {
+      "item": "State::action_loop_index",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Осрcр` (frame2.js:4851): the loop index of the trigger actions\nthat visit every character (actions.js:203, 947, 980)."
+      ]
+    },
+    {
+      "item": "State::action_atom_index",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$еТМ0O`, never declared: the loop index over the atoms of trigger\nactions 429 to 432 (actions.js:4896–4920), an implicit global,\n`undefined` until the first of them runs."
+      ]
+    },
+    {
+      "item": "State::action_player_loop",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$cpОlТ` (frame2.js:4851): the loop index of a completed level's\ncharacters (actions.js:252)."
+      ]
+    },
+    {
+      "item": "State::unknown_trigger_actions",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$НOoАO` (actions.js:7): the action types the trigger runner\ntraced as unknown, in the order it met them."
+      ]
+    },
+    {
+      "item": "State::is_fire_held",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The fire button is held: the global `$IlMНM`, set `true` by the\nmouse-down handler (frame2.js:27859) and `false` by the mouse-up\nhandler (28110) and on start (8904)."
+      ]
+    },
+    {
+      "item": "State::quicksave_loading",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A quick save is being loaded, `$ОcHесl.$рMl0IН`\n(game/scripts/quicksave.js): the `picken_by` setter then skips its\nownership test (frame2.js:8884)."
+      ]
+    },
+    {
+      "item": "State::bugs",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A bot stands in an enemy's bug swarm this tick: the global `$0сТсp`."
+      ]
+    },
+    {
+      "item": "State::injured",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A bot is reviving or helping a fallen teammate this tick: the global\n`$ОMНlI`."
+      ]
+    },
+    {
+      "item": "State::auto_revive",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Bots revive fallen teammates: the global `$оОTоo`, Flash\n`AUTO_REVIVE` (MainTimeline.as:30167); `true` at frame2.js:2360, set\n`false` by a map setting at 12009."
+      ]
+    },
+    {
+      "item": "State::hscreen_x",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Half the screen width, the global `$АOTIl` (400 at frame2.js:2158)."
+      ]
+    },
+    {
+      "item": "State::screen_x",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Screen width, the global `screenX` (800 at frame2.js:2161)."
+      ]
+    },
+    {
+      "item": "State::screen_y",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Screen height, the global `screenY` (400 at frame2.js:2162)."
+      ]
+    },
+    {
+      "item": "State::no_psi",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "No character shows the psi blade: the global `$ToTTT`, Flash\n`NO_PSI` (`RedrawPsi`, MainTimeline.as:18218); `false` at\nframe2.js:19679."
+      ]
+    },
+    {
+      "item": "State::vehiclestotal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Vehicle count, `vehiclestotal` (0 at frame2.js:4719)."
+      ]
+    },
+    {
+      "item": "State::ok3",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Collision resolves the contact it tests: the global `ok3`\n(declared without a value at frame2.js:4730), passed as\n`Collision`'s ninth argument; the contacts of `PlayerLogic` assign\nit before every call (36057, 36133, 36140, 36180)."
+      ]
+    },
+    {
+      "item": "State::x4",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Horizontal surface speed passed to `Collision`, the global `x4`\n(declared without a value at frame2.js:4814); the contacts of\n`PlayerLogic` assign it before every call (36049 and below). `NaN`\nstands for `undefined` before its first assignment."
+      ]
+    },
+    {
+      "item": "State::yy2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Height passed to `Collision`, the global `yy2` (declared without a\nvalue at frame2.js:4814); the contacts of `PlayerLogic` assign it\nbefore every call (36068 and below)."
+      ]
+    },
+    {
+      "item": "State::april_2025",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `APRIL_2025` (frame2.js:4758): `false`, set `true` at\n14559 when the date list names today."
+      ]
+    },
+    {
+      "item": "State::level_end_force",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "How the level ends; read by the trigger runner (actions.js:249)\nand the main loop (frame2.js:27200, 42173)."
+      ]
+    },
+    {
+      "item": "State::darkness_visible",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The death screen `darkness` (`$Hl1AА`) is shown."
+      ]
+    },
+    {
+      "item": "State::darkness_alpha",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Opacity of the death screen, which the main loop reads to end a\nlevel (frame2.js:42199)."
+      ]
+    },
+    {
+      "item": "State::nextef",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Next effect slot, `nextef` (`$НM0МТ`); 0 at frame2.js:4832 and at\neach level start (game/scripts/frame18.js:331)."
+      ]
+    },
+    {
+      "item": "State::ef",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effect slots `ef` (frame2.js:4831): `None` for `null` or a slot\npast the end; emptied at each level start (frame18.js:231)."
+      ]
+    },
+    {
+      "item": "State::maxef",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Number of effect slots, `maxef` (`$MOcеМ`); 64 at frame2.js:4833,\n224 or 128 by the quality setting (frame18.js:405, 407)."
+      ]
+    },
+    {
+      "item": "State::eftemp",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Share of the given speed a new drop keeps, `eftemp` (`$OIсоI`,\nframe2.js:6620); `undefined` until then."
+      ]
+    },
+    {
+      "item": "State::ef_xx",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Angle of a new drop's push, `ef_xx` (`$роО0р`, frame2.js:6622)."
+      ]
+    },
+    {
+      "item": "State::ef_yy",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Speed of a new drop's push, `ef_yy` (`$ТОTрM`, frame2.js:6623)."
+      ]
+    },
+    {
+      "item": "State::spawn_text",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oepМ1[0]`: the text a trigger asked to show over a character, or\n`None` for -1 (game/scripts/actions.js:5279, 6161)."
+      ]
+    },
+    {
+      "item": "State::spawn_text_target",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oepМ1[1]`: the character of that text, or -1."
+      ]
+    },
+    {
+      "item": "State::spawn_text_for",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Character of the last spawn text, `spawn_text_for` (`$MIНоо`,\nframe2.js:1099); `undefined` until a text names one."
+      ]
+    },
+    {
+      "item": "State::str_value",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `str`: a text where `effect` (frame2.js:6498) and the\ntooltip (41700–41900) set it, a number where `bullet_logic` stores\na limb part in it (30339 and below); `None` while `undefined`."
+      ]
+    },
+    {
+      "item": "State::limb_breaking_allowed",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Limbs may break, `limb_breaking_allowed` (`$oАlоO`); `true` at\nframe2.js:10506 and 10530, set by a trigger action\n(game/scripts/actions.js:5205)."
+      ]
+    },
+    {
+      "item": "State::hurt_x4",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Middle of the toe and the body when a body breaks, `hurt_x4`\n(`$МlHММ`, frame2.js:16489); `undefined` until then."
+      ]
+    },
+    {
+      "item": "State::hurt_y4",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Vertical middle of the toe and the body, `hurt_y4` (`$1еAIH`)."
+      ]
+    },
+    {
+      "item": "State::hurt_xx2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Mean horizontal speed of the toe and the body, `hurt_xx2`\n(`$lMIеТ`)."
+      ]
+    },
+    {
+      "item": "State::hurt_yy2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Mean vertical speed of the toe and the body, `hurt_yy2`\n(`$MO1pе`)."
+      ]
+    },
+    {
+      "item": "State::hints",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hints are shown: the global `HINTS` (frame2.js:4067)."
+      ]
+    },
+    {
+      "item": "State::mp_real_deaths",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Deaths the server confirmed, `$рpТcо` (frame2.js:1106, 22747)."
+      ]
+    },
+    {
+      "item": "State::mp_gbd",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Gun held at the last death, `$0IОее`, Flash `MP_gbd`."
+      ]
+    },
+    {
+      "item": "State::fun_eliminated",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Enemies eliminated, `$Мe00о`, Flash `FUN_ELEMINATED`; read by the\ntrigger runner (actions.js:333–349)."
+      ]
+    },
+    {
+      "item": "State::projectile_sync_counter",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Next network id of a projectile, `$рМAсOp` (frame2.js:31575)."
+      ]
+    },
+    {
+      "item": "State::i7",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`i7` (`$cеНlН`, declared at frame2.js:1090): the index\n`link_surface` writes at, the door count `LoadMap` keeps while\nit counts the doors again (frame2.js:13145, lighting) and the\nloop variable of `bullet_logic`'s inner loop (28411)."
+      ]
+    },
+    {
+      "item": "State::key_grab",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The drop key is held: the global `$lo0Тр`, Flash `key_grab`."
+      ]
+    },
+    {
+      "item": "State::temp_ignore_gun_pick",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Guns the local player dropped, `$1pTМc`, Flash\n`temp_ignore_gun_pick`."
+      ]
+    },
+    {
+      "item": "State::mp_ping2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Ping to the server in milliseconds, `$сеpМ0`, Flash `MP_ping2`."
+      ]
+    },
+    {
+      "item": "State::c_sim_rt2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Milliseconds per simulation tick, `$АТO1o`, Flash `c_sim_rt2`."
+      ]
+    },
+    {
+      "item": "State::mp_app",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Playing in the multiplayer app, `$IHТcc`, Flash `MP_app`; `false`\nat frame2.js:2459."
+      ]
+    },
+    {
+      "item": "State::plazma_game",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The Plazma Burst 2 game itself rather than another game on its\nengine, `plazma_game` (`$HAАсА`); `true` at frame2.js:2359, `false`\nat 11997."
+      ]
+    },
+    {
+      "item": "State::connection_flag",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.$eA0рc.$сеOcН`: `None` while `$ММ.$eA0рc` is `null`\n(game/scripts/libs/flash.js:155). The connection sets it `false`\n(game/scripts/connection.js:246) and nothing sets it `true`."
+      ]
+    },
+    {
+      "item": "State::temp_keep_dmg_belows",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Health floors kept for characters until the server confirms,\n`temp_keep_dmg_belows` (`$о0MTр`), filled by `apply_lowered_hp`."
+      ]
+    },
+    {
+      "item": "State::global_collision",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Characters push each other apart, `$рOНpе` (Flash\n`global_collision`): `true` from the map loader (frame2.js:10529)\nuntil a trigger of kind 453 sets it (actions.js:5011)."
+      ]
+    },
+    {
+      "item": "State::normal_spine_length",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Length from toe to body of a character of scale 1, `$1ерТc` (Flash\n`normal_spine_length`), 23 where it is declared (frame2.js:363)\nand never assigned again."
+      ]
+    },
+    {
+      "item": "State::normal_shoulder_length",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Length from body to head of a character of scale 1, `$TОOАН`\n(Flash `normal_shoulder_length`), 4 where it is declared\n(frame2.js:364) and never assigned again."
+      ]
+    },
+    {
+      "item": "State::key_kinetic",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The kinetic key is held: the global `$1oOоI`, Flash `key_kinetic`;\n`false` where it is declared (frame2.js:4744), set `true` while the\nlocal player grabs an atom (27497) and `false` on release (27826,\n28183, frame18.js:320, quicksave.js:485)."
+      ]
+    },
+    {
+      "item": "State::cinetic_target",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Atom the local player holds with the kinetic key, `-1` for none:\nthe global `$TpОcA`, Flash `cinetic_target`; `-1` where it is\ndeclared (frame2.js:4747), set to the grabbed atom at 27545 and back\nto `-1` at 27499, 37230 and 37235."
+      ]
+    },
+    {
+      "item": "State::kinetic_range",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Farthest reach of the kinetic pull: the global `$c0TMO`, Flash\n`kinetic_range`; 0 where it is declared (frame2.js:10503), 750 from\nthe map loader (10527)."
+      ]
+    },
+    {
+      "item": "State::kinetic_through_walls",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The kinetic pull needs no clear line: the global `$ocTAТ`, Flash\n`kinetic_through_walls`; `false` from the map loader\n(frame2.js:10526), set by a trigger of kind 441 (actions.js:4971)."
+      ]
+    },
+    {
+      "item": "State::key_fall",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The fall key is held: the global `key_fall`; `false` where it is\ndeclared (frame2.js:4745), `true` while the key is down (27403),\n`false` on release and reset (27807, 28184, 38621, 40138, 40272)."
+      ]
+    },
+    {
+      "item": "State::super_computer",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The fastest graphics setting, `SUPER_COMPUTER`: `false` where it is\ndeclared (frame2.js:2400), set from the settings menu\n(frame18.js:666–667)."
+      ]
+    },
+    {
+      "item": "State::hq",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "High quality graphics, `HQ`: `true` where it is declared\n(frame2.js:2422)."
+      ]
+    },
+    {
+      "item": "State::c_sim_stress",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The simulation is behind, `c_sim_stress`: `false` where it is\ndeclared (frame2.js:4125), set each frame from the time the\nsimulation takes (41632–41634)."
+      ]
+    },
+    {
+      "item": "State::meat_mode",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A map setting, Flash `MEAT_MODE` (MainTimeline.as:33747): `false`\nwhere it is declared (frame2.js:2362) and on reset (frame18.js:242),\n`true` from the map (frame2.js:12013). Dead bots count `deadtim`\nunder it on every quality setting (37761)."
+      ]
+    },
+    {
+      "item": "State::fire_press_pending",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The fire button went down since the last frame: the global\n`$AMAеМ`, `false` where it is declared (frame2.js:34), set `true`\nwith the fire button by the mouse-down handler (27860) and `false`\nby the game loop (38285, 42094)."
+      ]
+    },
+    {
+      "item": "State::key_up_pending",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The jump key went down since the last frame: the global `$1p0pМ`,\n`false` where it is declared (frame2.js:35), set `true` with\n`key_up` by the key-down handler (27216) and `false` by the game\nloop (38293, 42100)."
+      ]
+    },
+    {
+      "item": "State::vc_fresh",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The protected values were just stored, `vc_fresh` (`$рАIpН`):\n`true` where it is declared (frame2.js:8561), set by the level start\n(frame18.js:32) and `$TpоМНp` (frame2.js:38257), cleared at 38024."
+      ]
+    },
+    {
+      "item": "State::allow_unlag_fps",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frame handler may be restarted to unlag, `allow_unlag_fps`\n(`$oсclТ`, frame2.js:1042); set every frame (38300), read and\ncleared by `$ooloе` (1045–1047)."
+      ]
+    },
+    {
+      "item": "State::reconnect_on_lost_connection",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Flash `RECONNECT_ON_LOST_CONNECTION`, the global `$TOрОT`, read only\ninside `if(false)` (frame2.js:38316–38317)."
+      ]
+    },
+    {
+      "item": "State::c_sim_rt",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`getTimer()` when the simulation of the frame started, then the\nmilliseconds it took, `c_sim_rt` (`$НlOpO`, frame2.js:38338, 41628)."
+      ]
+    },
+    {
+      "item": "State::firstframe",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The level has not drawn its first frame yet, Flash `firstframe`\n(`$TАeр1`): `true` where it is declared (frame2.js:4174) and at a\nlevel start (10626, frame18.js:294), `false` at the end of the\nfirst frame (41604)."
+      ]
+    },
+    {
+      "item": "State::screen_min_x",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Left edge of the screen in world units, `$1oOАA` (frame2.js:4895),\nread by the on-screen test `$eМорН` (4900–4906)."
+      ]
+    },
+    {
+      "item": "State::screen_min_y",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Top edge of the screen in world units, `$Mc0Tc` (frame2.js:4896)."
+      ]
+    },
+    {
+      "item": "State::screen_max_x",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Right edge of the screen in world units, `$Ocpp0` (frame2.js:4897)."
+      ]
+    },
+    {
+      "item": "State::screen_max_y",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Bottom edge of the screen in world units, `$АААTo` (frame2.js:4898)."
+      ]
+    },
+    {
+      "item": "State::freeze_offscreen_entities",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Flash `FREEZE_OFFSCREEN_ENTITIES`, the global `$оМОlо`: `true`\nwhere it is declared (frame2.js:382)."
+      ]
+    },
+    {
+      "item": "State::wspeed",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Smoothed frame time in ticks of 1/30 s, `WSPEED` (`$cAATе`): 0.5\nwhere it is declared (frame2.js:2441), set by `get_fps` (5551)."
+      ]
+    },
+    {
+      "item": "State::allow_timeshift",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Time shift may be used, `ALLOW_TIMESHIFT` (`$ОopеH`, frame2.js:4756)."
+      ]
+    },
+    {
+      "item": "State::timeshift",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Time shift running, `timeshift` (`$1НeOO`, frame2.js:4753)."
+      ]
+    },
+    {
+      "item": "State::energy",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Time shift energy, `energy` (`$еO1Оl`, frame2.js:4755)."
+      ]
+    },
+    {
+      "item": "State::energy_max",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Most time shift energy, `energy_max` (`$сlIоO`, frame2.js:4754)."
+      ]
+    },
+    {
+      "item": "State::screen_effects",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Flash `SCREEN_EFFECTS`, the global `$00МeI`: `true` where it is\ndeclared (frame2.js:2410), set from the settings (frame18.js:742–743)."
+      ]
+    },
+    {
+      "item": "State::whitness_alpha",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Opacity of the white screen flash `whitness` (`$eMpсp`); display."
+      ]
+    },
+    {
+      "item": "State::overlay_alpha",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Opacity of the overlay `globalThis.$OTIoMc`, which\ngame/scripts/libs/flash.js:1219–1222 shows from 0; display."
+      ]
+    },
+    {
+      "item": "State::overlay_visible",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The overlay `globalThis.$OTIoMc` is shown."
+      ]
+    },
+    {
+      "item": "State::flakes_total",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Flake count, `flakes_total` (`$lАeАo`)."
+      ]
+    },
+    {
+      "item": "State::lock_camera_intensity",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Pull of the camera toward a region, `lock_camera_intensity`\n(`$ННOlе`): 0 where it is declared (frame2.js:2165)."
+      ]
+    },
+    {
+      "item": "State::lock_camera_region",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The region the camera is pulled to, `lock_camera_region`\n(`$OcIOО`): `null` where it is declared (frame2.js:2164) and after\ncase 246 (actions.js:3355), a region by reference after case 245."
+      ]
+    },
+    {
+      "item": "State::game_clip_scale",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`game.scaleX` and `game.scaleY`, set to `game_scale` when it\nchanges (frame2.js:38722–38723)."
+      ]
+    },
+    {
+      "item": "State::lgame_scale",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Zoom applied to the clips, `lgame_scale` (`$ОТоM1`): 1 where it is\ndeclared (frame2.js:2156)."
+      ]
+    },
+    {
+      "item": "State::shakeammout",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Screen shake, `SHAKEAMMOUT` (`$МТАеМ`): 0 where it is declared\n(frame2.js:1345)."
+      ]
+    },
+    {
+      "item": "State::death_cam",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Player the camera follows after death or as a spectator,\n`death_cam` (`$ОMOTе`): -1 where it is declared (frame1.js:622)."
+      ]
+    },
+    {
+      "item": "State::soft_screen",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The camera eases toward its target, Flash `SOFT_SCREEN`\n(`$рpHсH`): `true` where it is declared (frame2.js:2409)."
+      ]
+    },
+    {
+      "item": "State::spectator_speed",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Speed of the spectator's free camera, the globals `$lHеeе` and\n`$0оНеc`: 0 where they are declared (frame2.js:4749–4750)."
+      ]
+    },
+    {
+      "item": "State::key_shift",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Shift is held, the global `$НT1оl`: `true` on key down\n(frame2.js:27488), `false` on key up and reset (27814, 28181)."
+      ]
+    },
+    {
+      "item": "State::key_grenade",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The grenade key is down, the global `key_grenade` (`$MрAОО`):\n`false` where it is declared (frame2.js:4741) and at a level start\n(frame18.js:315)."
+      ]
+    },
+    {
+      "item": "State::key_alt",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A slow motion key is down, so holding it toggles once: the global\n`key_alt` (`$eO1Мс`), `false` at a level start (frame18.js:317)."
+      ]
+    },
+    {
+      "item": "State::last_gun_b4_psi",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The gun the local player held before the last weapon switch,\n`last_gun_b4_psi` (`$ТОoc1`): -1 where it is declared\n(frame2.js:4135); Q switches back to it."
+      ]
+    },
+    {
+      "item": "State::weapon_slot_order",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$OНАo1`: the weapon slots in the order the local player last chose\nthem, at most 20; `[0]` where it is declared (frame2.js:4136),\nkept by `$AeАIр` (4137–4147) and read by Q (27318–27332)."
+      ]
+    },
+    {
+      "item": "State::q_key_action",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The setting `Q_KEY_ACTION`: 1 makes Q go through the last chosen\nslots, anything else swaps with\n[`State::last_gun_b4_psi`] (frame2.js:27308)."
+      ]
+    },
+    {
+      "item": "State::mp_last_linked",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Vehicle the local player grabbed last in multiplayer,\n`mp_last_linked` (`$МоТMO`, frame2.js:40225)."
+      ]
+    },
+    {
+      "item": "State::surf_lnk_to",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Door each surface link follows, `surf_lnk_to` (`$сHрОT`); the\nlinks `surf_lnk` are pushed with it (frame2.js:5715–5717)."
+      ]
+    },
+    {
+      "item": "State::n2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Loop variable `n2` of the barrel loop and `hurt_barrel`\n(frame2.js:41161, 17623)."
+      ]
+    },
+    {
+      "item": "State::i6",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Loop variable `i6` (`$сI0рp`) where it is not declared with `let`\n(frame2.js:17416, 17431, 17467)."
+      ]
+    },
+    {
+      "item": "State::is2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Loop variable `is2` (`$0ОAНIр`) of the shield grenades in\n`physics_explosion_no_sprite` (frame2.js:17183)."
+      ]
+    },
+    {
+      "item": "State::allow",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`allow`: no shield grenade covers the atom (frame2.js:17182)."
+      ]
+    },
+    {
+      "item": "State::expl_hurt_full",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`expl_hurt_full` (`$оT1Te`): an explosion hurts its own team, set\naround a barrel's explosion (frame2.js:17640–17642)."
+      ]
+    },
+    {
+      "item": "State::dist_to_face",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`dist_to_face` (`$ТТMpo`): 600 where it is declared\n(frame2.js:3650)."
+      ]
+    },
+    {
+      "item": "State::allow_light_break",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ALLOW_LIGHT_BREAK` (`$IHОIT`): `true` where it is declared\n(frame2.js:374)."
+      ]
+    },
+    {
+      "item": "State::respawn",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The globals of `handle_respawn_and_level_end` (frame2.js:42163–43096)\nand its callees that no other field holds."
+      ]
+    },
+    {
+      "item": "State::tooltips",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Flash `TOOLTIPS`, a setting: `true` where it is declared\n(frame2.js:4066), set from the settings menu (frame18.js:678–679);\na [`State::default`] has it `false`."
+      ]
+    },
+    {
+      "item": "State::fun_damage_made",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Damage the local player made, `$АTсре`, Flash `FUN_DAMAGE_MADE`:\n0 where it is declared (frame2.js:43632)."
+      ]
+    },
+    {
+      "item": "State::fun_damage_taken",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Damage the local player took, `$I0рce`, Flash `FUN_DAMAGE_TAKEN`:\n0 where it is declared (frame2.js:43634)."
+      ]
+    },
+    {
+      "item": "State::fun_headshots_made",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Headshots the local player made, `$р0ТoI`, Flash\n`FUN_HEADSHOTS_MADE`: 0 where it is declared (frame2.js:43633)."
+      ]
+    },
+    {
+      "item": "State::fun_nice_bullets",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Projectiles of the local player that hit, `$poTMc`, Flash\n`FUN_NICE_BULLETS`: 0 where it is declared (frame2.js:43628)."
+      ]
+    },
+    {
+      "item": "State::weapon_penetration_factor",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$НАоoO`, Flash `weapon_penetration_factor`: how far a bullet\ngoes through a wall (frame2.js:29439–29441); 0 where it is declared\n(frame2.js:4663), 1 at each level start (frame18.js:49), set by a\ntrigger action (actions.js:1982)."
+      ]
+    },
+    {
+      "item": "State::trigger_projectile_power",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$MppHI`, Flash `TRIGGER_PROJECTILE_POWER`: the power of the\nprojectile that runs a door's `onshot` trigger (frame2.js:29311);\n-1 where it is declared (frame2.js:368), read by trigger actions\n(actions.js:3285, 3292)."
+      ]
+    },
+    {
+      "item": "State::possible_bullet_data",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`possible_bullet_data` (`$MOI1А`, frame2.js:31429): where other\nplayers' projectiles were in the last 3 seconds, filled by\n`register_possible_bullet` (31543–31574) and read by\n`is_bullet_here_possible` (32273–32290); emptied at each level\nstart (frame18.js:92)."
+      ]
+    },
+    {
+      "item": "State::mcc",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `mcc` (`$Т0TpА`, frame2.js:1005): the character a\nteleport grenade moves (frame2.js:30875); `None` until set."
+      ]
+    },
+    {
+      "item": "State::interpolated_decors",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$1еоHA` (frame2.js:38274), the Set of clips the frame loop\ninterpolates with the atoms and then empties (41266–41270): the\ndecorations case 300 follows a gun with (actions.js:3941), by\nindex, in the order they were added, each once."
+      ]
+    },
+    {
+      "item": "State::a_int",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Loop variable `a_int` (`$АeМАН`, frame2.js:1003) of the flare loops\nof `$О1ОOA` and `$TTОpс` (frame2.js:10236, 10253, 15888)."
+      ]
+    },
+    {
+      "item": "State::optimalupd",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`optimalupd` (`$АelееO`): the light map is redrawn when a lamp\nbreaks; `true` where it is declared (frame2.js:10149) and at each\nlevel load (10561), `false` once a redraw took too long (10212) or\nwith light physics (10215–10216); a [`State::default`] has it\n`false`."
+      ]
+    },
+    {
+      "item": "State::naive_hit_confirmation",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`naive_hit_confirmation` (`$НccрМ`): the server takes every hit;\n`false` where it is declared (frame2.js:375) and at each level\nstart (frame18.js:69), `true` when the map loader finds a mark\nnamed `naive_hit_confirmation` (frame2.js:12070–12072); read by\n`is_bullet_here_possible` (32195)."
+      ]
+    },
+    {
+      "item": "State::vc_cache",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The anti-tamper copies `vc_cache` (`$pс1oМ`, frame2.js:8560), one\nhash per protected value (see\n[`crate::var_change_cache::store_protected_values`])."
+      ]
+    },
+    {
+      "item": "State::vs_salt",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The salt of the text hashes, `$TolHМA` (Flash `vs_salt`): a digit\ndrawn when the script loads (frame2.js:8565)."
+      ]
+    },
+    {
+      "item": "State::kinetic_module_enabled",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`KINETIC_MODULE_ENABLED` (`$lесlА`)."
+      ]
+    },
+    {
+      "item": "State::mp_let_alive_players_hear_dead",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mp_let_alive_players_hear_dead` (`$0cT11`)."
+      ]
+    },
+    {
+      "item": "State::mp_allow_leaderboard_details",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mp_allow_leaderboard_details` (`$lеIIр`)."
+      ]
+    },
+    {
+      "item": "State::guest_access",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`GUEST_ACCESS` (`$есeA`)."
+      ]
+    },
+    {
+      "item": "State::def_login",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The login of the saved account, `def_login` (`$Oeо0`)."
+      ]
+    },
+    {
+      "item": "State::mp_room_name",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The multiplayer room's name, `MP_room_name` (`$I0Iср`)."
+      ]
+    },
+    {
+      "item": "State::user_says_id",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`user_says_id` (`$p0Аос`): who said the line that ran the chat\ntrigger; `undefined` where it is declared (frame2.js:10474), set\nonly by `$AH01cр` (10476–10483), which the chat calls and this\ncrate does not translate."
+      ]
+    },
+    {
+      "item": "State::user_says_text",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`user_says_text` (`$ТсерО`): the line that ran the chat trigger;\n`undefined` where it is declared (frame2.js:10475), set only by\n`$AH01cр` (10481)."
+      ]
+    },
+    {
+      "item": "State::lightmap_cache",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ее1оАТ` holds a bitmap: the finished light map kept for the map\ntext in [`crate::map_load::lighting::Lighting::lightmap_cache_key`]\n(frame2.js:10196–10200), which a redraw that does not use it lets go\n(10164)."
+      ]
+    },
+    {
+      "item": "State::color_filter",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`color_filter` (`$lI1ol`), the implicit global the color filter\ncases make (actions.js:4573, 4704, 4796): `undefined` (`None`) until\none runs."
+      ]
+    },
+    {
+      "item": "State::mp_map_name",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The multiplayer map's name, `MP_map_name` (`$OМMО`)."
+      ]
+    },
+    {
+      "item": "State::main_debug_mode",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The debug switch of the menus, `$lIТI11` (game/scripts/main.js:6,\nui.js:117)."
+      ]
+    },
+    {
+      "item": "State::match_details_present",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`match_details` of the multiplayer session (`$ММ[$OpНpp]`) is\nset: then [`State::netcode`] is its `netcode`."
+      ]
+    },
+    {
+      "item": "PossibleBullet",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One entry of [`State::possible_bullet_data`]: `{x, y, currentFrame,\nmaster, timer}` (frame2.js:31564–31572)."
+      ]
+    },
+    {
+      "item": "Shnade::parentish",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Index of the grenade projectile that made the shield, `parentish`\n(frame2.js:28897)."
+      ]
+    },
+    {
+      "item": "MIN_MAX_NAN",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The NaN `Math.min` and `Math.max` return when an argument is NaN: the\npinned V8's x64 default NaN, whatever NaN came in (`minOfNaNFirst`,\n`maxOfNaN` and `optimizedMin` of `tools/oracle/nan-bits.ts`, and a\nheal of `parseFloat` of a text, actions.js:3431, in\ntarget/custom-trigger49)."
+      ]
+    },
+    {
+      "item": "collision",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "Collision",
+          "file": "game/scripts/frame2.js",
+          "lines": "23609–24107",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "Collision",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "21919"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "Resolve the contact of the character in slot `character` of `mens`,\nthe original's `mc`, with one box; `contact.player_index` is the\noriginal's `i`, which every caller passes as `mc.idd`\n(frame2.js:36071–36286). `clock` is passed to [`hurt`], and is the\n`getTimer()` of [`crate::badge::inc_badge`] at the wall jump. Missing\ncharacters, atoms, geometry or random draws return `None`."
+      ]
+    }
+  ]
+}

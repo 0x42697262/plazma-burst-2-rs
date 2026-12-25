@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/screens.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The screens a level end reaches: the loading screen of a restart\n(game/scripts/frame17.js), the mission failed screen\n(game/scripts/screens/MissionFailed.js) and the credits\n(game/scripts/screens/Credits.js). What they build is a screen event;\nwhat they change in the game (the death screen, the sound volumes, the\ncursor, the global `i`, the start of the next level) is translated."
+      ]
+    },
+    {
+      "item": "LOADING_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `StartLoadingScreen`",
+          "file": "game/scripts/frame17.js",
+          "lines": "39",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TIPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$HI1еoI`",
+          "file": "game/scripts/screens/MissionFailed.js",
+          "lines": "160",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CURSOR_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `myCursor.gotoAndStop`",
+          "file": "game/scripts/ui.js",
+          "lines": "506–526",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CURSOR_RESET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `myCursor.gotoAndStop`",
+          "file": "game/scripts/ui.js",
+          "lines": "522–527",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CursorFrame::Loading",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`\"loading\"` (`$cНOНM`)."
+      ]
+    },
+    {
+      "item": "CursorFrame::Gaming",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`\"gaming\"` (`$0рHpT`)."
+      ]
+    },
+    {
+      "item": "start_loading_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`StartLoadingScreen`",
+          "file": "game/scripts/frame17.js",
+          "lines": "2–46",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "start_level_after_loading",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous function in `StartLoadingScreen`",
+          "file": "game/scripts/frame17.js",
+          "lines": "31–39",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_mission_failed_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.CreateMissionFailedScreen`",
+          "file": "game/scripts/screens/MissionFailed.js",
+          "lines": "7–51",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_mission_failed",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HI1еoI`",
+          "file": "game/scripts/screens/MissionFailed.js",
+          "lines": "59–332",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The mission failed screen's start, the block's `$HI1еoI`: the death\nscreen hides, the volumes reset, the caption tells why, `LAST_ERROR`\nclears and a random tip shows. `None` where `update_gravitator_vol`\nreturns `None` or no draw is left for `Math.random()`."
+      ]
+    },
+    {
+      "item": "retry_mission",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous function in `$HI1еoI`",
+          "file": "game/scripts/screens/MissionFailed.js",
+          "lines": "89–96",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A click on the mission failed screen's retry button: the click sound,\nthe cursor plays its loading frame (`myCursor.gotoAndPlay`,\nui.js:530–534) and the stage goes to `loading`, whose frame change\nstarts the level again. `None` where the frame change does."
+      ]
+    },
+    {
+      "item": "create_credits_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.CreateCreditsScreen`",
+          "file": "game/scripts/screens/Credits.js",
+          "lines": "181–503",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "reset_vol",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$eНеlе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43769–43777",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ResetVol`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "cursor_go_to_and_stop",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`gotoAndStop`",
+          "file": "game/scripts/ui.js",
+          "lines": "501–528",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A label other than `loading` and `gaming` leaves `f` a string\n(`else 8;`, ui.js:511); no caller passes one, so [`CursorFrame`] has no\nsuch variant (a `dead_candidate`)."
+      ]
+    }
+  ]
+}

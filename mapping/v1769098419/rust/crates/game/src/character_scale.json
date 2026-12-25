@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/character_scale.rs",
+  "items": [
+    {
+      "item": "SMALLEST_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ТTTTH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7216–7217",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_player_scale",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ТTTTH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7210–7257",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`SetPlayerScale`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "9716"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/start_game/screen.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The part of `StartGame` between the counts and the map\n(game/scripts/frame18.js:343–1099): the cursor, the panels, the screen\noverlays, the settings screen, the volumes, the statistics and the\nmultiplayer specials."
+      ]
+    },
+    {
+      "item": "DEFAULT_FPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "anonymous getter",
+          "file": "game/scripts/frame2.js",
+          "lines": "2443–2451",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$М0AНс`, a getter of `globalThis` that always returns 30."
+      ]
+    },
+    {
+      "item": "EFFECT_SLOTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "404–407",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OVERLAYS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WEAPON_ICONS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "364",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHAT_ITEMS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "415",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_level_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "343–373",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "reset_overlays",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "375–397",
+          "note": ""
+        },
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "404–407",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hide_overlays_and_chat",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "409–434",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_settings",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "442",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "reset_statistics",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1047–1099",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

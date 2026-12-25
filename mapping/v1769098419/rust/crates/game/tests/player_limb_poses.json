@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/player_limb_poses.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Limb poses of `PlayerLogic` (frame2.js:37071–37373) on worlds built by\nhand, for the branches no finished scene capture reaches: no capture\npulls with the kinetic key (37088–37237), holds a gun while firing or\npulling (37241–37254), swings without the psi blade (37263–37268), is\ndying (37078–37086), swims (37308–37370) or has fallen flat (37071).\nThe arms' targets go through the translated `turn_bone` on a copy of\nthe world; the rest is worked out from the original's statements."
+      ]
+    },
+    {
+      "item": "DIAGONAL_SHARE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The original's diagonal share of the stroke (frame2.js:37327)."
+      ]
+    },
+    {
+      "item": "the_kinetic_pull_moves_an_enemy_and_alerts_it",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The local player reaches with its back arm, turned 0.2 toward its\nside, and pulls an enemy's body toward the aim at the arm's distance:\nthe pull of `cx`, `cy` moves the body, a quarter of it pushes the\nplayer back, the enemy flies, loses stability in the air, is alerted\nand hunts the player; a draw below 0.3 shows both effects, and the\natom wakes (37088–37205). The back arm then stays as the pull left it\n(37286)."
+      ]
+    },
+    {
+      "item": "the_kinetic_pull_takes_a_gun_from_a_teammate_only",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A pulled gun held by a teammate who may drop guns leaves its hands\n(`curwea` and `picken_by` -1, `ok` false) and stays held; held by an\nenemy it is let go (`cinetic_target` -1); an atom whose `aactive` is\n1000 neither pushes back nor frees its gun (37159, 37209–37231)."
+      ]
+    },
+    {
+      "item": "a_firing_bot_holds_its_gun_with_both_hands",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A bot firing a gun holds it with both hands at the gun's reaches, at\n0.7 of the strength times 1.5 (37241–37248)."
+      ]
+    },
+    {
+      "item": "a_pulling_player_holds_its_gun_with_the_front_hand",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The local player pulling with the kinetic key and holding a gun\nwithout firing holds it with the front hand only, half as far and 15\nlower, after the pull's back arm (37090, 37251–37254)."
+      ]
+    },
+    {
+      "item": "a_swing_without_the_psi_blade_is_shorter",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Without the psi blade the swing is 0.9 as strong and reaches\n`30±sin(melee_ani)*15`, the longer arm held to 30 (37263–37280)."
+      ]
+    },
+    {
+      "item": "dying_and_fallen_characters_turn_weaker_or_not_at_all",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A dying player turns its arms at 0.9 of the strength, a dying bot at\n0.7 of a fallen character's 0.8 (37074–37086); below stability -1 no\nlimb moves (37071)."
+      ]
+    },
+    {
+      "item": "swimming_without_friction_leaps_from_the_bottom",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "In water without friction the stroke is 0.36, times 0.7071 on a\ndiagonal; right and up push the body, toe and head, the idle phase\ngains 0.1, the legs kick, and standing on the bottom with up held\nleaps at -8 with stability 0.7 (37308–37369)."
+      ]
+    },
+    {
+      "item": "swimming_in_multiplayer_strokes_at_one",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "In a multiplayer game not of the team mode the stroke in water with\nfriction is 1; left and down push the other way, and in the air there\nis no leap (37318–37320, 37338–37359)."
+      ]
+    }
+  ]
+}

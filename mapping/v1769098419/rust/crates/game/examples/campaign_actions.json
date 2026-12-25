@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/examples/campaign_actions.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Count the trigger action types maps use, as the map loader reads them\n(game/scripts/frame2.js:11283–11286): for each `trigger` element, the\nattributes `actions_<n>_type` for `n` from 1 to 100 that exist and are\nnot the text `-1`, through `parseInt`."
+      ]
+    },
+    {
+      "item": "TRIGGER_ACTIONS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$lcMА0Т`: the actions a trigger can hold (frame2.js:11281)."
+      ]
+    },
+    {
+      "item": "LAST_CASE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The highest case label of the runner's `switch` (actions.js:6389)."
+      ]
+    }
+  ]
+}

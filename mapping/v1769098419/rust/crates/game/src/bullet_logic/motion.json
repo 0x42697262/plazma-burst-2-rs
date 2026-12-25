@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/motion.rs",
+  "items": [
+    {
+      "item": "BULLET_WATER_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28696",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ROCKET_WATER_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28702",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRENADE_WATER_GRAVITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28706",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRENADE_WATER_DRAG",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28707–28708",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEAD_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28744–28745",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REMOTE_EXTRA_LIFE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28767",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "water_drag",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28690–28710",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "step",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28736–28771",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

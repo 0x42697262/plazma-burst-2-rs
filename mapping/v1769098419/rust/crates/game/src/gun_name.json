@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/gun_name.rs",
+  "items": [
+    {
+      "item": "NO_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "$Аcle in `$еMpll`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8365",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The name of a vehicle gun and of a gun with no name of its own: the\nempty string `$Аcle`, which the original also starts its result with."
+      ]
+    },
+    {
+      "item": "gun_model_to_gun_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "$еMpll",
+          "file": "game/scripts/frame2.js",
+          "lines": "8363–8558",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

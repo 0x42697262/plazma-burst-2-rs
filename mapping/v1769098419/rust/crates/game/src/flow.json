@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/flow.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flow_at` (`$АATHc`, frame2.js:6674–6724): a flow of blood or sparks,\nsent to the other players when asked, made of effects."
+      ]
+    },
+    {
+      "item": "MOST_DROPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АATHc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6676–6677",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ARMOR_SPARK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АATHc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6708",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FLOW_TAIL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АATHc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6715",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GENTLE_FLOW",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АATHc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6723",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ARMORED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АATHc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6707",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АATHc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6707",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "flow_at",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$АATHc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6674–6724",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`FlowAt`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_spark",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "condition in `$АATHc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6707",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

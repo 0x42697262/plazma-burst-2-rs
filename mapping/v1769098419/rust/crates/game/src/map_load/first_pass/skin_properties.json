@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/first_pass/skin_properties.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The skin properties of a custom character image, `img.$OAAМ1()`: a\nJSON text hidden in the bits of the image's top left 16 by 128 pixels,\nread over defaults. The values are JavaScript values, so they are\n[`SkinValue`]s, with the conversions the callers apply to them."
+      ]
+    },
+    {
+      "item": "SKIN_PIXEL_BYTES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$НcpОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "466–467",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Bytes of the pixels the skin text is read from: a 16 by 128 canvas,\nfour bytes a pixel (frame2.js:466–467)."
+      ]
+    },
+    {
+      "item": "DEFAULTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$НcpОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "449–456",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALIVE_DURATION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$pМНH`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEAD_DURATION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$pНОр`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SkinProperties",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The skin's properties: the object `$OAAМ1` caches in `img.$сToоe`."
+      ]
+    },
+    {
+      "item": "SkinProperties::alive_total",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$e00АТ`: the sum of the alive frames' durations."
+      ]
+    },
+    {
+      "item": "SkinProperties::dead_total",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$eTеeM`: the sum of the dead frames' durations."
+      ]
+    },
+    {
+      "item": "SkinProperties::is_parsed",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`img.$eеo0о`: the hidden text was read; false where reading it\nthrew, which `spawn_level_logic_error_if_needed` reports\n(frame2.js:535–537)."
+      ]
+    },
+    {
+      "item": "skin_properties",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$НcpОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "449–557",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`img.$OAAМ1()` the first time, from `pixels`, the RGBA bytes\n`getImageData` returns after the image is drawn at the origin of a 16\nby 128 canvas with the `copy` operation. Each pixel gives three bits,\nset where its red, green and blue byte exceeds 127; each eight bits\ngive a character code, up to the first zero; the text is JSON, whose\nown keys are copied over the defaults. Then every value whose text\nequals the text of its `parseFloat` becomes that number, and the\ndurations of the alive and dead frames are summed. The clock reads\n(463–523) only time the steps and are never used."
+      ]
+    },
+    {
+      "item": "hidden_text",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The text the pixels hide (frame2.js:482–516): three bits a pixel,\neight bits a character, ending at the first zero; `None` where the\npixels are not the canvas's."
+      ]
+    }
+  ]
+}

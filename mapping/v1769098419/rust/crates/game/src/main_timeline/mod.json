@@ -1,0 +1,454 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The main timeline's frame change `stage._onFrameChanged`\n(game/scripts/flash.js:3414–3559): each `gotoAndStop` of the stage to\na label stops the game when it leaves `gaming`, then builds the screen\nof the new label and disposes of the old one. The globals it and its\ncallees write that [`State`] did not hold are in [`MainTimeline`]; what\nthey show is [`crate::main_timeline::events::ScreenEvent`]."
+      ]
+    },
+    {
+      "item": "FrameLabel",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "literals",
+          "file": "game/scripts/flash.js",
+          "lines": "3383–3412",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FrameLabel::ALL",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Every label, in the order of flash.js:3384–3409."
+      ]
+    },
+    {
+      "item": "FrameLabel::frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`frame_to_label`",
+          "file": "game/scripts/flash.js",
+          "lines": "3384–3409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FrameLabel::name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`frame_to_label`",
+          "file": "game/scripts/flash.js",
+          "lines": "3384–3409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FrameLabel::from_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`get currentFrameLabel`",
+          "file": "game/scripts/flash.js",
+          "lines": "952–967",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`stage.currentFrameLabel`: the label whose frame is `frame`, `None`\nfor `undefined`. The getter inverts `label_to_frame` once into\n`frame_to_label` (flash.js:954–961); no two labels share a frame."
+      ]
+    },
+    {
+      "item": "PreviousLabel::Placeholder",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`'?'` (flash.js:3419)."
+      ]
+    },
+    {
+      "item": "StageListeners",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Which listeners of the level are registered: none at page load; the\nlevel start `StartGame` adds the six of the stage\n(game/scripts/frame18.js:1740–1748, [`crate::main_timeline::start_game`])\nand `StartGameTimer` (`$НОHAM`, frame2.js:1028–1041,\n[`crate::map_load::finish`]) the frame handler and the right button.\n[`crate::main_timeline::stop_game`] removes them."
+      ]
+    },
+    {
+      "item": "StageListeners::mouse_down",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MOUSE_DOWN` with `$1ТoОH` (frame2.js:27839)."
+      ]
+    },
+    {
+      "item": "StageListeners::mouse_up",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MOUSE_UP` with `m_release` (`$МAсAT`, frame2.js:28108)."
+      ]
+    },
+    {
+      "item": "StageListeners::mouse_wheel",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MOUSE_WHEEL` with `$ТeMeI` (frame2.js:27625)."
+      ]
+    },
+    {
+      "item": "StageListeners::mouse_over",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MOUSE_OVER` with `mov2` (`$AА1Нl`, frame2.js:28113)."
+      ]
+    },
+    {
+      "item": "StageListeners::activate",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ACTIVATE` with `mouse_move_listener` (`$eTОрH`, frame2.js:28146)."
+      ]
+    },
+    {
+      "item": "StageListeners::deactivate",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`DEACTIVATE` with `mouse_leave_listener` (`$pрOсО`, frame2.js:28120)."
+      ]
+    },
+    {
+      "item": "StageListeners::enter_frame",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The root's `ENTER_FRAME` with the frame handler `on_enter_frame`\n(`$cHIIH`): whether the page runs [`crate::frame::on_enter_frame`]."
+      ]
+    },
+    {
+      "item": "StageListeners::right_mouse_down",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The stage's `RIGHT_MOUSE_DOWN` with `r_down` (`$TМpc0`)."
+      ]
+    },
+    {
+      "item": "PageTimeoutCall::StartLevelAfterLoading",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The anonymous function of game/scripts/frame17.js:31–39, translated\nas [`crate::main_timeline::screens::start_level_after_loading`]."
+      ]
+    },
+    {
+      "item": "PageTimeoutCall::ShrinkDarkness",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The anonymous function of game/scripts/frame18.js:1113–1117, which\na level start without screen fade effects sets 100 milliseconds\nahead: [`crate::main_timeline::events::ScreenEvent::DarknessShrunk`]."
+      ]
+    },
+    {
+      "item": "PageTimeoutCall::LeaveFailedLevel",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The anonymous function of frame18.js:1757–1767, which a level that\ndid not load sets 0 milliseconds ahead, translated as\n[`crate::main_timeline::start_game::leave_failed_level`]."
+      ]
+    },
+    {
+      "item": "PageTimeoutCall::AwardLevelBadge",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The anonymous function of frame2.js:10597–10607, which every map\nload sets 2 seconds ahead, translated as\n[`crate::badge::award_level_badge`]."
+      ]
+    },
+    {
+      "item": "MainTimeline::previous_frame",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`stage.props.__previousFrame`: -1 where it is set up\n(flash.js:3418), then the frame of the last frame change."
+      ]
+    },
+    {
+      "item": "MainTimeline::frame_change_locked",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`frame_change_locked`: `false` where it is declared (flash.js:3421),\n`true` while a frame change runs."
+      ]
+    },
+    {
+      "item": "MainTimeline::game_visible",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`game.visible`, read by the sound code (frame2.js:3655, 3726): a\ndisplay object starts shown (flash.js:666)."
+      ]
+    },
+    {
+      "item": "MainTimeline::momove",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`momove` (`$AlОIО`): the mouse moved since the stage's frame\nlistener last looked (frame2.js:3878–3880); `false` where it is\ndeclared (3807)."
+      ]
+    },
+    {
+      "item": "MainTimeline::mp_level_started",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$1IHOН`: a multiplayer level started, so the position reports of\ngame/scripts/libs/flash.js:441 are sent; `false` where it is\ndeclared (frame2.js:10514), `true` at 14374."
+      ]
+    },
+    {
+      "item": "MainTimeline::sticker_panel",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`globalThis.$Teрр0`, the sticker panel the Alt key shows\n(frame2.js:26150–26153, GameScene.js:256–303): `None` while it is\n`undefined` or `null`, else its `visible`."
+      ]
+    },
+    {
+      "item": "MainTimeline::mp_logs_shown",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`globalThis.$сcТAс.visible`, the multiplayer log panel\n(GameScene.js:594–595, 163): `None` while the global is\n`undefined`, before the level's HUD is made."
+      ]
+    },
+    {
+      "item": "MainTimeline::lock_cursor",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The setting `LOCK_CURSOR`: 0 where it is declared (frame2.js:1144)."
+      ]
+    },
+    {
+      "item": "MainTimeline::camp_score_shown",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`globalThis.$cМТpТо.visible`, the campaign screen's score panel\n(Flash `camp_score`), which the keys Escape, Space, Enter and R read\n(game/scripts/main.js:1415, 1440): `None` while the global is\n`undefined`, before the first campaign screen\n(screens/Campaign.js:472)."
+      ]
+    },
+    {
+      "item": "MainTimeline::has_char1",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`globalThis.char1` exists: the second hero's name text, made by the\nfirst campaign screen built with 30 levels passed\n(screens/Campaign.js:364, 430) and read at Campaign.js:710."
+      ]
+    },
+    {
+      "item": "MainTimeline::skin_color_head",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`skin_color_head` (frame2.js:2476): the heroes' head colors, an\nindex of `clrs` each, from the save (2902)."
+      ]
+    },
+    {
+      "item": "MainTimeline::skin_color_body",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`skin_color_body` (frame2.js:2477)."
+      ]
+    },
+    {
+      "item": "MainTimeline::skin_color_arms",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`skin_color_arms` (frame2.js:2478)."
+      ]
+    },
+    {
+      "item": "MainTimeline::skin_color_legs",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`skin_color_legs` (frame2.js:2479)."
+      ]
+    },
+    {
+      "item": "NO_PREVIOUS_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/flash.js",
+          "lines": "3418",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "go_to_and_stop",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`MovieClip.gotoAndStop`",
+          "file": "game/scripts/flash.js",
+          "lines": "993–1007",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "on_frame_changed",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`stage._onFrameChanged`",
+          "file": "game/scripts/flash.js",
+          "lines": "3423–3559",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "- on entering `startup`, `onFrame1` (flash.js:3435);",
+        "- on entering `gaming`, the parts of `StartGame` (frame18.js:11–1773)\n  [`crate::main_timeline::start_game::start_game`] does not translate;",
+        "- on leaving `custom`, `menu`, `options`, `MPLobby` or `MPCreateMatch`,\n  its `HUD.Dispose…Screen` or `HUD.DisposeSettings`, which close the\n  alert screen (`HUD.$ТTTсH1`), save the settings or remove listeners;",
+        "- on entering `loginform`, `nologinform` or `controls`,\n  `HUD.CreateAlertScreen` (screens/Confirm.js:19–130)."
+      ]
+    },
+    {
+      "item": "change_menu_screens",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `stage._onFrameChanged`",
+          "file": "game/scripts/flash.js",
+          "lines": "3467–3510",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mouse_move_handler",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`mouseMoveHandler`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3808–3811",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`mouseMoveHandler`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

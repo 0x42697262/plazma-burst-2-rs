@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/start.rs",
+  "items": [
+    {
+      "item": "NICKNAME",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The name the player types in the name prompt (`$1еT1Н`, declared `\"\"`\nat game/scripts/frame2.js:2393); the window has no name prompt."
+      ]
+    }
+  ]
+}

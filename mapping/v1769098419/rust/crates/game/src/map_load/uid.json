@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/uid.rs",
+  "items": [
+    {
+      "item": "NO_UID",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IрHТс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10424",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "decode_uid",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cIсA1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10421–10443",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`DecodeUID`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "12171"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "decode_use_target",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cIсA1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10421–10443",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "decode_uid_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cIсA1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10428–10443",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

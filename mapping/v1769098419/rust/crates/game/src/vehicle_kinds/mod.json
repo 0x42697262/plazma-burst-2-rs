@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/vehicle_kinds/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The logic of the vehicle kinds 0 to 5 and 7 in the vehicle loop of the\ngame loop (frame2.js:38776–40147): the car (kind 0), the walker\n(kind 1), the capsule (kind 2), the gun box (kind 3), the drone and the\ncorvette (kinds 4 and 7) and the rope (kind 5). Each runs once per tick\nfor a vehicle in use near the view, from [`crate::vehicle`]; the ledge\n(kind 6) lives there. The clips each kind places are events; the atoms,\nconstraints, guns and drivers it moves are state."
+      ]
+    },
+    {
+      "item": "BONE_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38809–39875",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_OWNER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38850–39908",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VehicleKinds::x3",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`x3` (frame2.js:4814): the walker's stride, horizontal."
+      ]
+    },
+    {
+      "item": "VehicleKinds::y3",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`y3` (`$ОOHТМ`, frame2.js:4814): the walker's stride, vertical."
+      ]
+    },
+    {
+      "item": "VehicleSound",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A sound of [`crate::contact::Event::PlayVehicleSound`], by its class in\ngame/scripts/sounds.js."
+      ]
+    },
+    {
+      "item": "VehicleSound::SteelHard",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`steel_hard` (`$OТMHep`), sounds.js:75: a car is destroyed."
+      ]
+    },
+    {
+      "item": "VehicleSound::WalkerDie",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`walker_die` (`$с1TI1е`), sounds.js:334."
+      ]
+    },
+    {
+      "item": "VehicleSound::WalkerPhase1",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`walker_phase1` (`$есOНТA`), sounds.js:332: a walker's first step."
+      ]
+    },
+    {
+      "item": "VehicleSound::WalkerPhase2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`walker_phase2` (`$IpсH0Н`), sounds.js:333: a walker's second step."
+      ]
+    },
+    {
+      "item": "VehicleSound::BoxDie",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`box_die` (`$ТecA1H`), sounds.js:431."
+      ]
+    },
+    {
+      "item": "VehicleSound::DroneDie",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`drone_die` (`$eТIAIО`), sounds.js:433."
+      ]
+    },
+    {
+      "item": "VehicleSound::CorvettDie",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`corvett_die` (`$ТеАеTр`), sounds.js:15."
+      ]
+    },
+    {
+      "item": "VehicleSound::Explode1",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`explode1` (`$оolОpН`), sounds.js:339."
+      ]
+    },
+    {
+      "item": "VehicleSound::Explode2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`explode2` (`$e01oМТ`), sounds.js:340."
+      ]
+    },
+    {
+      "item": "VehicleSound::ExplodeUnderwater",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`explode_underwater` (`$е1cMOс`), sounds.js:424."
+      ]
+    },
+    {
+      "item": "NameColor::Player",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`color_player` (`$Aoppе`, frame2.js:4165): the local player drives."
+      ]
+    },
+    {
+      "item": "NameColor::Friendly",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`color_friendly` (`$TНА1l`, frame2.js:4166): a teammate drives."
+      ]
+    },
+    {
+      "item": "NameColor::Enemy",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`color_enemy` (`$AНMee`, frame2.js:4167): an enemy drives."
+      ]
+    },
+    {
+      "item": "NameColor::Empty",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oe0То` (frame2.js:4168): nobody drives."
+      ]
+    },
+    {
+      "item": "hold_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38809–38810",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "take_vehicle_guns",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38782–38792",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

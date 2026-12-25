@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/arm_pose.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Arms of a character (frame2.js:37239–37289), part of the limb poses of\n`PlayerLogic` ([`crate::limb_pose`]): a gun is held along the aim by\nboth hands, or by the front hand while the local player pulls with\nthe kinetic key; without a gun, firing swings the psi blade and idle\narms hang swaying with the speed."
+      ]
+    },
+    {
+      "item": "NO_GUN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37239",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRING_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37242",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GUN_TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37246–37253",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GUN_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37246–37248",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PULLING_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37253",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SWING_TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37261",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BARE_SWING_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37265",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BARE_SWING_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37266–37267",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLADE_SWING_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37271–37272",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SWING_REACH_MAX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37275–37278",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SWING_ANGLE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37279–37280",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "IDLE_HAND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37284, 37287",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "IDLE_DROP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37284, 37287",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "IDLE_TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37284, 37287",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "pose_arms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37239–37289",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hold_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37244–37254",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "swing_blade",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37261–37280",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hang_arms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37284–37287",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

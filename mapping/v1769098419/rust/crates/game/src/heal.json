@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/heal.rs",
+  "items": [
+    {
+      "item": "DYING_LINE_QUIET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$Нес1p`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16689",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FREE_REVIVALS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еHТТе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5247",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOW_HEALTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еHТТе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5273",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REVIVED_HEALTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еHТТе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5274",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEALTH_PER_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еHТТе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5276",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DAMAGE_PER_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еHТТе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5385",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SHOCK_DYING_HEALTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еHТТе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5387",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "apply_lowered_hp",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TlTе1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2228–2255",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ApplyLoweredHP`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "6945"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "Lower the kept health of character `character` to `hea`, raise its\nfloor to `min_hp` but not above `hea`, and keep a dying flag; add an\nentry when it has none. `clock` is `getTimer()`, read at the write\n(frame2.js:2233, 2250)."
+      ]
+    },
+    {
+      "item": "make_dying",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Нес1p`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16656–16694",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`MakeDying`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "16389"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "A living character that is not dying yet starts dying, with a dying\nline when its voice has one. `clock` is `Date.now()`, read by `say`\n(6813) and at 16689. `None` where\nthe original reads a missing character or a draw is missing."
+      ]
+    },
+    {
+      "item": "heal_gun_applied",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еHТТе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5222–5411",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`HealGunApplied`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "8363"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "revive",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еHТТе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5248–5367",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "revive_broken",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Broken legs (frame2.js:5269–5286) or broken arms (5288–5304), the same\nstatements: health, then a living character is no longer dead, starts\ndying and redraws its gun."
+      ]
+    },
+    {
+      "item": "revive_whole",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еHТТе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5306–5347",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An unbroken character: a dead one is set on its feet at its toe and\nredrawn at the clock (`$OМoMА()` takes `Date.now()` by default), then\nhealth never lower than before, and a living one is neither dead nor\ndying and redraws its gun."
+      ]
+    }
+  ]
+}

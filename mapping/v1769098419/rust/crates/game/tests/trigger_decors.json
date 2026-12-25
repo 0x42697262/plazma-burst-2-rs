@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/trigger_decors.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The decoration actions of the trigger runner (game/scripts/actions.js)\non hand-built triggers, for the throws no authored map reaches: a\ndecoration, gun or region that does not exist, and a color that is\n`undefined`. The rest is replayed from the `decors` test map\n(maps/test/README.md)."
+      ]
+    }
+  ]
+}

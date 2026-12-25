@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/weapon_bar.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`update_weps` (`$pрMТl`, frame2.js:4953–5125): the weapon bar of the\nlocal player. Most of it sets the bar's clips, which only the display\nreads; it also recounts the frag grenades the local player holds in\nsingle player and caps the local player's health in the multiplayer\napp, which the simulation reads."
+      ]
+    },
+    {
+      "item": "GRENADE_MODEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0lТe`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Model of a frag grenade lying in the level, `$0lТe`."
+      ]
+    },
+    {
+      "item": "GRENADE_ICONS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$pрMТl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5006–5018",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BAR_SLOTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pрMТl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4955",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_weps",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pрMТl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4953–5125",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`UpdateWeps`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "The block under `if(grenades_total>mxnds1||…) if(!$TАeр1)`\n(5039–5051) is empty: its test reads only numbers and changes nothing,\nso it is not evaluated (a `dead_candidate`)."
+      ]
+    },
+    {
+      "item": "read_slot_guns",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$pрMТl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4955–4996",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The bar's first loop (4955–4996), whose writes other than the loop\nvariables are the slot clips' only: each of the ten slots hides its\nclip and scans the guns until one of the local player's guns of that\nslot shows it, reading the local player's `curwea` then and for the\nfirst slot. Kept for the reads that throw and for the globals\n`upd_weps_i` and `upd_weps_i2` it leaves."
+      ]
+    }
+  ]
+}

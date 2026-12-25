@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/variables.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The level's variables `level_variables` (`$ррAН`) as the samples record\nthem. A sample copies each object a variable holds, which drops which\nvariables hold the same array; `replay-values.ts` adds\n`level_variable_aliases`, which names for each variable holding an\nobject the first name, in text order, of the variables holding the\nsame one, and this module loads one array for each and compares the\nsame names after the call."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/spawn.rs",
+  "items": [
+    {
+      "item": "COLOR_PLAYER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$Aoppе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4165",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The color of the local player's name, `$Aoppе`."
+      ]
+    },
+    {
+      "item": "COLOR_FRIENDLY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$TНА1l`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4166",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The color of an ally's name, `$TНА1l`."
+      ]
+    },
+    {
+      "item": "COLOR_ENEMY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AНMee`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4167",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The color of an enemy's name, `$AНMee`."
+      ]
+    },
+    {
+      "item": "TEXT_COLOR_THROW_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`set textColor`",
+          "file": "game/scripts/flash.js",
+          "lines": "1949–1960",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TEAM_COLOR_READ_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ОTсcО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "24110",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NameColor",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A name color `nick_color` holds: one of the three globals, which no\ncode changes after their declaration (frame2.js:4165–4167)."
+      ]
+    },
+    {
+      "item": "NameColor::Player",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Aoppе`, the local player's."
+      ]
+    },
+    {
+      "item": "NameColor::Friendly",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$TНА1l`, an ally's."
+      ]
+    },
+    {
+      "item": "NameColor::Enemy",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$AНMee`, an enemy's."
+      ]
+    },
+    {
+      "item": "update_team_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОTсcО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "24108–24124",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`UpdateTeamColor`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "22299"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLAYER_INFO_CHECK_DISABLED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$рoМe1`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_SKIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AOеоО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "24204",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRST_SKIN_CHARACTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AOеоО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "24205",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRST_SKIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AOеоО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "24206",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SECOND_SKIN_CHARACTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AOеоО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "24207",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SECOND_SKIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AOеоО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "24208",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "check_if_player_info_update_needed",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Т0оорA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "44542–44675",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Every statement after the unconditional `return` at frame2.js:44545\n(44547–44674, the health bar's info text) never runs."
+      ]
+    },
+    {
+      "item": "spawn_player_immediately",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AOеоО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "24126–24272",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`SpawnPlayerImmediately`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "22322"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "The display receives, in source order: the clip's frames 3 then 2\nwhen it was not spawned (frame2.js:24136–24137), the info text\n(24140–24147), the name's text color from [`update_team_color`]\n(24159), which writes `nick_color`, and the nick (24162), the health bar's visibility (24165–24202), the\nsingle-player skin `update_player_color_sp` (`$0cТeо`, 2654) and the\npalette and part models (24215–24265). A part model's frame change\nthrows where its clip has no such frame ([`crate::part_clip`]): the\nspawn stops there with the exception recorded, before `changed_gun`\nand `redraw_psi`. The local `s` (24161) is read by nothing."
+      ]
+    },
+    {
+      "item": "show_multiplayer_gui",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The health bar in multiplayer, frame2.js:24167–24188: hidden for a\nbot, shown for a player, in anonymous mode only for the local one.\n`subject` is the character index, its `isplayer` and whether it is the\nlocal player."
+      ]
+    },
+    {
+      "item": "show_gui",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gui.visible=true`, then `gui.alpha=1` while the character lives,\nframe2.js:24175–24178 and the same lines at 24183–24186 and\n24198–24201."
+      ]
+    }
+  ]
+}

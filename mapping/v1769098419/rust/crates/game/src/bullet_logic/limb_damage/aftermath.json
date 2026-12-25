@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/limb_damage/aftermath.rs",
+  "items": [
+    {
+      "item": "MATCH_RUNNING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$ОeрoT`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "41",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The match state while the match runs, `$ММ.$ОeрoT`."
+      ]
+    },
+    {
+      "item": "DAMAGE_OVER_TIME_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32798",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DAMAGE_OVER_TIME_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32805",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DAMAGE_OVER_TIME_DURATION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32805, 32807",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALLY_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32826–32829",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EYE_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32830",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CONTACT_LEAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32840–32842",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AIM_BACK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32846–32847",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AIM_HORIZONTAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32846",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AIM_VERTICAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32847",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SWORD_KILL_BADGE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32866",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEADSHOT_KILL_BADGE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32871",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "after_hit",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32778–32886",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "alert_allies",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The loop over every character (the global `i5`) that alerts the\nvictim's living allies near it who see it and hunt nobody, and points\nthem at its last shooter: frame2.js:32818–32857 of [`after_hit`]'s\nblock."
+      ]
+    },
+    {
+      "item": "alert_ally",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One ally who sees the victim: alerted if it lost contact, and pointed\nnear where the projectile came from if its contact clock is behind\nthe victim's: frame2.js:32836–32852 of [`after_hit`]'s block."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/stuck/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A grenade riding its atom (frame2.js:28773–28904): it follows the atom,\na hand grenade arms itself, and a shield grenade opens its shield, keeps\nit up while it has health and explodes it when it runs out. The shields\nlive in [`crate::contact::State::shnades`]."
+      ]
+    },
+    {
+      "item": "SKIPPED_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28780",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ARM_LIFE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28784",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRENADE_KINDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28792, 28797, 28802, 28809",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ARMED_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28794, 28799, 28804",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OPEN_LIFE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28810",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UNIT_SCALE_RADIUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28826",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SHIELD_GROWTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28828",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOST_HEALTH_DECAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28833",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEALTH_REGAIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28839–28840",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OUTER_RING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28843",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "INNER_RING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28845",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPENT_DROP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28865",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OPEN_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28880",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "follow_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28773–28904",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

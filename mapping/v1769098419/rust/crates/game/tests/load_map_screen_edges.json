@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/load_map_screen_edges.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of the screen edges the map loader resets:\n`$HAoТAl` (frame2.js:20532–20566), called at 10639, and the fade at\n10664–10665. The loader's sampler cannot read the stage clips `pb0`\nto `pb4`, so no capture replays them. Each expected value is the\noriginal's code written out."
+      ]
+    },
+    {
+      "item": "mode_zero_only_fades",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Blood mode 0 leaves the edges shown, but the loader still makes them\ntransparent (10664–10665)."
+      ]
+    },
+    {
+      "item": "missing_clips_throw",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Without the edge clips `$HAoТAl` returns, and setting `alpha` on the\nmissing `pb0` throws at 10665."
+      ]
+    }
+  ]
+}

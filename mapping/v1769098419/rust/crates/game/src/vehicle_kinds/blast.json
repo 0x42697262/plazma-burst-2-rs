@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/vehicle_kinds/blast.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The explosion of a destroyed vehicle: `explosion_sound` and\n`physics_explosion` (frame2.js:17439–17532)."
+      ]
+    },
+    {
+      "item": "HALF",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AеpАp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17453",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MAX_SIZE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рM1lМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17497–17498",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EFFECTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рM1lМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17516–17528",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPARK_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рM1lМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17515, 17524",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPARK_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рM1lМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17513–17528",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "find_water",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$AеpАp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17441–17449",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$HОpcl` (`xx`) becomes 1 where the point is in water with friction;\nthe loop variable is the global `i6`."
+      ]
+    },
+    {
+      "item": "explosion_sound",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AеpАp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17439–17462",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ExplosionSound`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "16716"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "physics_explosion",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$рM1lМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17490–17543",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`PhysicsExplosion`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "16798"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

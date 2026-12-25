@@ -1,0 +1,402 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/explosion.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`physics_explosion_no_sprite` (`$рeOАНс`, frame2.js:17097–17438): an\nexplosion's push and damage without its sprite. It shakes the screen,\npushes the shown flakes, pushes and hurts every character atom and every other atom in its\nreach that no wall or shield grenade covers, breaks barrels, damages\nvehicles, wakes the bots near it and breaks lamps."
+      ]
+    },
+    {
+      "item": "SHAKE_CENTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17117",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SHAKE_FACTORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17117",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FLAKE_HIT_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17125",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FLAKE_PUSH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17133–17134",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEAST_DISTANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17165–17166",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SHIELD_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17186–17198",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEAST_ROOT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17303–17304",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ATOM_PUSH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17308",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HURT_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17311",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DAMAGE_DIVISORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17318, 17335",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHARACTER_MATERIALS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17207",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BARREL_MATERIAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17313",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VEHICLE_MATERIALS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17324",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DAMAGED_KINDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17331–17334",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEARING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17421",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ExplosionShake",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Whether the explosion shakes the screen, the parameter `$cОсIHо`."
+      ]
+    },
+    {
+      "item": "dist3_dm",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0р1AH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3642–3645",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "physics_explosion_no_sprite",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17097–17438",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`PhysicsExplosionNoSprite`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "16501"
+        }
+      ],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "17150–17156, 17237–17267, 17359–17413"
+        }
+      ],
+      "notes": [
+        "The NaN test reads `isNaN(x)||isNaN(x)` (frame2.js:17103): a NaN\nvertical position passes.",
+        "Not translated, so this returns `None` where the original runs them:\nthe hit list of multiplayer with\n`mp_favor_the_shooter` (17150–17156, 17237–17267, 17359–17413)."
+      ]
+    },
+    {
+      "item": "push_flakes",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17120–17137",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "push_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17158–17354",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "check_shields",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17183–17204",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "push_character_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17207–17296",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "may_hurt",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17213–17235",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Whether this client applies the wave to the character `owner`: in\nmultiplayer the shooter's or the victim's client, or any client when\nneither is a player. The original's `false` at the declaration\n(frame2.js:17213) is overwritten on every path."
+      ]
+    },
+    {
+      "item": "push_other_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17297–17340",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "wake_bots",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рeOАНс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17415–17428",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

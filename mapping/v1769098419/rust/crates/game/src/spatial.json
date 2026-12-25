@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/spatial.rs",
+  "items": [
+    {
+      "item": "Door::moving",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Travelling to its target, `moving` (`$1TIeе`)."
+      ]
+    },
+    {
+      "item": "NEAR_BOX_COLUMN_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "line of `$о001lO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10407",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SpatialIndex::get_near_box_bsp_at",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$о001lO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10348–10408",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`GetNearBoxBSP_at`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "12139"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SpatialIndex::trace_point_only_boxes",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ТНOМНI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19636–19647",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`TracePointOnlyBoxes`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "18146"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

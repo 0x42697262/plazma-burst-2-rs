@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/limb_pose.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Limb poses of a character that has not fallen flat (frame2.js:\n37071–37373), the fifth block inside `if(mc.hea>0)` of `PlayerLogic`:\nthe strength of the arms' turn (the global `xx`), the local player's\nkinetic pull ([`crate::kinetic`]), the arms holding a gun or swinging\nthe psi blade ([`crate::arm_pose`]), the head rolled by an unstable\ncharacter, and swimming ([`crate::swim`])."
+      ]
+    },
+    {
+      "item": "POSED_STABILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37071",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TURN_STRENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37074–37076",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DYING_TURN_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37082, 37085",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_limb_poses",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37071–37373",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Pose the limbs of `mc`, player `player_index`, while its stability is\nabove -1. `water_friction` is the local `$0с0Мlс` (frame2.js:36301);\n`events` receives the kinetic pull's effects. `None` where the\noriginal throws or a draw is missing."
+      ]
+    },
+    {
+      "item": "roll_head",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37290–37306",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

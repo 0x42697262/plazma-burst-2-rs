@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/phys_hit.rs",
+  "items": [
+    {
+      "item": "Obstacle::anchor",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Point the atom is held at, from frame2.js:25621. Not read here."
+      ]
+    },
+    {
+      "item": "phys_hit",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pllсTc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "24281–24928",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`PhysHit`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "22448"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,391 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/effects_logic.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`effects_logic` (frame2.js:33002–33267): the effect slots `ef` that\n[`crate::effect::effect`] fills. Each shown clip ages by `GSPEED`, steps\nto the frame its age gives and is released past its last; then it moves\nby its motion kind `typ`: blood drops and metal sparks fly until a box\nstops them and slow in water (a metal spark there is released), bubbles\nrise while in water outside boxes, fire sparks fly and stop on a box,\nsprite drops slow and fade on a box, and a text follows its character's\nhead and fades. The loop variable is the global `i`; the box and water\nloops use the globals `i2` and `ok`. Frame changes, the end callback\nand the interpolation sample are events; the numbers are state."
+      ]
+    },
+    {
+      "item": "PLAYING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33032",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLOOD_DROP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33050",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RISING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33122",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FLYING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33157",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "METAL_SPARK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33050",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPRITE_DROP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33193",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FOLLOWING_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33242",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HAS_ON_END_REACHED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block in `AssembleEffectMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "459–462",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Every effect clip has `_onEndReached` set: `AssembleEffectMovieClip`\nsets it on each class (game/scripts/spritesheets.js:459–462) and the\nspawn text sets its own (frame2.js:6508–6511), so the `else 8;`\nbranch (33022–33023), a bare number, is never reached."
+      ]
+    },
+    {
+      "item": "WATER_DRAG",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33090–33094",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BUBBLE_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33124–33125",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPRITE_STOP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33210–33213",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FOLLOW",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33244–33248",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FOLLOW_WEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33247–33248",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TEXT_FADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33251–33254",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF_TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33072",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Flow",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What the loop does after a slot's body: go on to the next statement of\nthe slot, or `continue $ееАIрO` after a release."
+      ]
+    },
+    {
+      "item": "release",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Release slot `i`: `$рНе01(i)`."
+      ]
+    },
+    {
+      "item": "effects_logic",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33002–33267",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`EffectsLogic`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_slot",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The body for a shown clip in slot `i` up to the interpolation sample,\nframe2.js:33010–33261; `Released` where it `continue`s."
+      ]
+    },
+    {
+      "item": "step_frame",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The clip's age and frame: past its last frame it calls its end\ncallback and is released, frame2.js:33010–33030. A half-made clip's\n`undefined` life and rate make the frame `1+~~NaN`, 1, and its life\nNaN."
+      ]
+    },
+    {
+      "item": "js_max_one",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`Math.max(1,value)` of `gotoAndStop` (game/scripts/flash.js:1011)."
+      ]
+    },
+    {
+      "item": "CELL_LOOP_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "loop in `$роIсАА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33054",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fly_drop",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A blood drop or metal spark: it moves while outside every nearby box,\nturning or heading along its speed; in water a drop slows and rises and\na spark is released, frame2.js:33052–33120."
+      ]
+    },
+    {
+      "item": "rise_bubble",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A bubble: it wobbles and rises, and is released unless it is in a\nwater with friction outside every nearby box, frame2.js:33124–33155."
+      ]
+    },
+    {
+      "item": "fly_spark",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A fire spark: it flies and falls, is released in a water with\nfriction, and stops on a nearby box, frame2.js:33159–33190.",
+        "`ok=false` after the `continue` (frame2.js:33174) is never reached: a\ndead candidate, kept after the return."
+      ]
+    },
+    {
+      "item": "drop_sprite",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A sprite drop: on a nearby box it slows and fades, released below no\nopacity; then it flies and falls, frame2.js:33195–33240."
+      ]
+    },
+    {
+      "item": "follow_text",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A text: near its character's head it eases toward a point above it;\na short clip past its reading time fades and is released below no\nopacity, frame2.js:33244–33260. `None` where the character or the text\nis missing, on which the original throws.",
+        "The spawn text, the only clip of `typ` 6, has 90 frames\n(frame2.js:6507), so the fade under 90 frames never runs: a dead\ncandidate."
+      ]
+    },
+    {
+      "item": "head_atom",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mens[ef[i].attached].b_head_start`, read anew at each use as the\noriginal does: `undefined` (the inner `None`) once the character's\ncorpse is removed (frame2.js:37811); `None` where the character is\nmissing."
+      ]
+    }
+  ]
+}

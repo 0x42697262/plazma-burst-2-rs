@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/characters/sync.rs",
+  "items": [
+    {
+      "item": "HUNDREDTHS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ср1О0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28193",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRENADE_KINDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$OIТеМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2339",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "r2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ср1О0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28191–28194",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "allow_extra_bullet_class_sync",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$OIТеМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2335–2340",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`AllowExtraBulletClassSync`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "7043"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

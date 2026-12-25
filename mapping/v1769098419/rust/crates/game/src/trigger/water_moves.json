@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/water_moves.rs",
+  "items": [
+    {
+      "item": "move_to_region",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4649–4656",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

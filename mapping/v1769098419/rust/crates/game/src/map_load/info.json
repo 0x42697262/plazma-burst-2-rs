@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/info.rs",
+  "items": [
+    {
+      "item": "InventoryItem",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An item of a hero's inventory, `inventoryA[i]` or `inventoryB[i]`\n(frame2.js:2494–2495, loaded from the save)."
+      ]
+    },
+    {
+      "item": "MapColors",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The loader's locals `$eMс1TТ` and `$НМееec` (11661–11662): the color\ntexts of water and acid a `watercolor` or `acidcolor` setting gives,\nread when the water is drawn (13025–13048)."
+      ]
+    },
+    {
+      "item": "MapColors::water",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$eMс1TТ`: the water's color."
+      ]
+    },
+    {
+      "item": "MapColors::acid",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$НМееec`: the acid's color."
+      ]
+    },
+    {
+      "item": "NO_MODEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$p1ceМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4795",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$p1ceМ`: the model `-1`, which `hero2_guns_nonades` leaves out and\n`hero2_guns_nades` keeps; it is compared loosely with the model text."
+      ]
+    },
+    {
+      "item": "LIMIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$Мс01HН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10462–10463",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DECIMAL_BASE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$Мс01HН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10469",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PERCENT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12026",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GAME_SCALE_BOUNDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12029–12032",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GAME_MODE_TWO",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "38",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.$рocoТ`, the game mode in which a hero's gun keeps its team in\nmultiplayer."
+      ]
+    },
+    {
+      "item": "SLOT_SEPARATORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cTр0` and `$eерН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12188",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_info",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11949–12199",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An `inf` element, after the stop address 4003 and its `mark`\n(11951–11952)."
+      ]
+    },
+    {
+      "item": "sky_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`gotoAndStop`",
+          "file": "game/scripts/flash.js",
+          "lines": "993–1017",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frame `sky.gotoAndStop(frame)` leaves the sky at: the frame\nwithin 1 and the sky's frame count (`MovieClip.gotoAndStop` with a\nnumber, game/scripts/flash.js:1011)."
+      ]
+    },
+    {
+      "item": "sky_frames",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `AssembleFrameBasedMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1618–1624",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sky clip's frame count: `AssembleFrameBasedMovieClip(sky,\"sky\")`\n(game/scripts/ui.js:405) installs the frame logic of the part `sky`\nwhen it is loaded with frames, which sets `totalFrames` to its frame\ncount; otherwise the clip keeps a new clip's 30."
+      ]
+    },
+    {
+      "item": "SKY_PART",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$TМНAoО`",
+          "file": "game/scripts/ui.js",
+          "lines": "405",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sky's resource and part (`$lcAoр`)."
+      ]
+    },
+    {
+      "item": "apply_modes",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11984–12033",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "game_scale",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12026–12032",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "apply_counts",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12034–12050",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "number_limited",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Мс01HН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10458–10472",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`NumberLimited`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "12211"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "apply_switches",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12051–12083",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_hero_guns",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12088–12182",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "In single player, `hero1_guns` makes a gun of every item of the first\nhero's inventory at the element, `hero2_guns` of the second's, and\n`hero2_guns_nonades` and `hero2_guns_nades` of the second's filtered\nby model; the last gun made is `$оОpeeМ`."
+      ]
+    },
+    {
+      "item": "hero_gun_params",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12092–12097",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "spawn_slots",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12188–12190",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

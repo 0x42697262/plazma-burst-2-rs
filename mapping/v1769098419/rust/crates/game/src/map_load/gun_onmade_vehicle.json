@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/gun_onmade_vehicle.rs",
+  "items": [
+    {
+      "item": "onmade_gun_vehgun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_vehgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "2410–2443",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_vehcannon",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_vehcannon`",
+          "file": "game/scripts/guns.js",
+          "lines": "2319–2369",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_vehminigl",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_vehminigl`",
+          "file": "game/scripts/guns.js",
+          "lines": "2467–2499",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_vehminigun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_vehminigun`",
+          "file": "game/scripts/guns.js",
+          "lines": "2506–2538",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_fttp_vehgun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_fttp_vehgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "4635–4668",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The class is declared twice with the same script; the later\ndeclaration, cited here, replaces the one at guns.js:339–371."
+      ]
+    },
+    {
+      "item": "onmade_item_grenade",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `item_grenade`",
+          "file": "game/scripts/guns.js",
+          "lines": "2669–2708",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_item_grenade_port",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `item_grenade_port`",
+          "file": "game/scripts/guns.js",
+          "lines": "2715–2753",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_item_grenade_shield",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `item_grenade_shield`",
+          "file": "game/scripts/guns.js",
+          "lines": "2760–2798",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

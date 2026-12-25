@@ -1,0 +1,506 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/replay_blocks.rs",
+  "items": [
+    {
+      "item": "DISPLAY_EVENT_KEYS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Clip scales, which this crate sets through a display event\n(`redraw_clip_scales`), not in its state, a clip's display parent,\nwhose children change as bullet clips are added, and what only the\ndisplay reads and writes through the appearance's events: the health\nbar clip `gui` (`RedrawCharacter`, `UpdateHealthBar`) and the skin\nanimation's parts, time and flag (`$еТMТН`, `$оНeMТ`, `$рAТTе`,\n`AnimateSkin`)."
+      ]
+    },
+    {
+      "item": "is_kept_aside",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Properties of a character that are no plain field of [`Player`]: its\npart clips (the arms' psi blades are read apart), its voice lists, its\ndeath trigger, its clip frame and display data, its methods, what only its spawn\nwrites ([`SPAWN_ASIDE`]) and the time stamp of `say` (`last_say_sound`,\nframe2.js:6823, which only `say` reads)."
+      ]
+    },
+    {
+      "item": "fill_unrecorded_atoms",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`WakeUpAtom` (frame2.js:7065–7080), which the block calls, writes the\nstate and sleep timer of an atom; the block names neither, so they are\nnot recorded. Give every recorded atom a slot in both."
+      ]
+    },
+    {
+      "item": "replay_prepare_shot",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The gun drop and the sword's recovery (frame2.js:35427–35509): every\nsample of the authored scenes, including the tick the gun scene holds V."
+      ]
+    },
+    {
+      "item": "replay_update_death",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The death block (frame2.js:35007–35411) for every character of the\nauthored scenes in every sampled tick, with the death of the local\nplayer to the bot's pistol and to its fall. Its random draws come from\nthe tick's draws at the block's four sites, in the order of the samples."
+      ]
+    },
+    {
+      "item": "load_trace_world",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The boxes, doors and atom slots the first `trace_line` call of the tick\nread (frame2.js:18745), which the bot's line traces need."
+      ]
+    },
+    {
+      "item": "replay_control_bot",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The bot control block (frame2.js:33948–34992) for every character of\nthe authored scenes in every sampled tick, the bot of the bot scene\nabove all. Its draws are the tick's draws at the block's sites and in\n`random_element` (7261), in sample order."
+      ]
+    },
+    {
+      "item": "replay_make_dying",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`make_dying` of the characters the authored death scenes hurt below\n`dying_after`: its argument is the character, loaded into slot 0 of\n`mens`. It reads no global; its draw (frame2.js:16688) is taken only\nwith a dying line, which no sampled character has."
+      ]
+    },
+    {
+      "item": "ATOM_HASH_CELL_SIZE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`var atom_hash_cell_size=200`, frame2.js:6909, never assigned again;\n`create_point` reads it through `atom_hash_key`, which the samples do\nnot name."
+      ]
+    },
+    {
+      "item": "FIRE_UNCHANGED",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Globals of the fire block a replay leaves as they were: display\nobjects (but for the number of children of the layers a bullet clip\nis added to), sounds, the method table `Event`, the trace's fixed limit,\nthe water damage's cause `acid` (frame2.js:4791), lists no callee of a\ngun or sword shot changes and the interpolation samples, and the `var`\nlocals of the shot correction, which are written before they are read."
+      ]
+    },
+    {
+      "item": "CALLEE_UNCHANGED",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Globals of the callees of `hurt` and of the contacts that this crate\nemits as events or has not translated, which the samples of the\nblocks from 36015 on record: `hurt_my_player`'s screen edges and\nbeeps (frame2.js:15581), the death screen, `effect`'s slots (6101), whose clips\nthese samples record without their properties, `inc_badge`'s\nstats, and the atom hash of the `create_point` that `hurt_nopain` calls\n(6990).\nA replay requires them unchanged, so a sample in which the original\nran one of those fails on them."
+      ]
+    },
+    {
+      "item": "EFFECT_KINDS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`effect`'s table of kinds, `$peM1Т` (frame2.js:6083–6098), assigned\nonly where it is declared. The walk scene's samples record different\nkeys of it before and after a block, so a replay compares the keys\nboth record."
+      ]
+    },
+    {
+      "item": "IGNORED_KIND",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The kind and index of an ignore entry, `$T1c1lT` and `$0AАеeA`\n(frame2.js:31534)."
+      ]
+    },
+    {
+      "item": "BlockLocals::water_friction",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`water_friction` (`$0с0Мlс`, frame2.js:36301)."
+      ]
+    },
+    {
+      "item": "BlockLocals::effect_index",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`e`, the effects loop variable (frame2.js:36904)."
+      ]
+    },
+    {
+      "item": "BlockLocals::separation",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`dx`, `dy` and `$cТеМM` of the antigravity field\n(frame2.js:37664–37666). The samples of every block record these\n`var` locals of `PlayerLogic` under `dx` and `dy`, never the global\n`dx` the line traces write, which the locals shadow."
+      ]
+    },
+    {
+      "item": "BlockLocals::reflect_distance",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`reflect_distance` of the level (frame2.js:1050), which this crate\nkeeps in [`pb2_game::map_load::level::Level`]."
+      ]
+    },
+    {
+      "item": "BlockLocals::center",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`cx` and `cy`: `PlayerLogic`'s own `var cx, cy` (frame2.js:33405–\n33406) in a sample of `PlayerLogic` or one of its blocks, which the\nsampler reads in that function's scope; `None` in `bullet_logic`,\nwhose `cx` and `cy` are the globals [`State::cx`] and [`State::cy`]."
+      ]
+    },
+    {
+      "item": "SEPARATION_DISTANCE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The antigravity field's distance, a `var` local of `PlayerLogic`\n(frame2.js:37666) the names map leaves unnamed."
+      ]
+    },
+    {
+      "item": "replay_update_fire",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The fire block (frame2.js:35510–35911) with every callee, for each\ncharacter of the authored scenes in each sampled tick: guns of each\nclass fired by the local player, the defibrillator on an enemy, the\npsi blade's swings and the idle trigger. Its draws are the tick's\ndraws at the block's sites and in its callees, in sample order."
+      ]
+    },
+    {
+      "item": "replay_update_surroundings",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The map's bounds and pushers (frame2.js:35915–36008), for each\ncharacter of the authored scenes in each sampled tick, the pool's\npusher among them. Its draws are the pushers' and the pain lines of\nthe hurt they call."
+      ]
+    },
+    {
+      "item": "replay_update_motion",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The step and the contacts (frame2.js:36015–36298), for each living\ncharacter of the finished scenes in each sampled tick: the world\nboxes' `Collision` and the vehicle loop with the walk scene's four\nvehicles of kind 6, which none of the contacts touches. Its draws are\n`Collision`'s and those of the hurt it calls."
+      ]
+    },
+    {
+      "item": "replay_update_water_and_aim",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Water, facing and aim (frame2.js:36300–36385), for each living\ncharacter of the finished scenes in each sampled tick, with the local\n`water_friction` it sets. Its draws are the water damage's and those\nof the hurt it calls."
+      ]
+    },
+    {
+      "item": "replay_update_standing",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Standing (frame2.js:36386–36900), for each living character of the\nfinished scenes in each sampled tick: the crouch, the sway, the body\nand head poses, the legs on foot, in the air, jumping and walking with\nthe step sounds' draws. Every sample is stable and alone in its map,\nso the push, the fall from the toe, the loss at speed and the fallen\nbranch are pinned by hand in `player_standing.rs`."
+      ]
+    },
+    {
+      "item": "replay_update_health_effects",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Health effects (frame2.js:36901–37070), for each living character of\nthe finished scenes in each sampled tick, with the effects loop's `e`\nand the local `water_friction`: the health bar's frame, the limbs'\nhealth of the local player and the wake-up of its atoms. No sample has\nan effect or is dying, so `player_health_effects.rs` pins those by\nhand."
+      ]
+    },
+    {
+      "item": "replay_update_limb_poses",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Limb poses (frame2.js:37071–37373), for each living character of the\nfinished scenes in each sampled tick: the arms' strength `xx`, the\npsi blade's swing (`u`, `v`), idle arms and the head of an unstable\ncharacter. No sample pulls with the kinetic key, holds a gun, is dying\nor swims, so `player_limb_poses.rs` pins those by hand."
+      ]
+    },
+    {
+      "item": "replay_update_stability",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Stability (frame2.js:37374–37484), for each living character of the\nfinished scenes in each sampled tick: the local player's fall key\ncopied to `key_fall`, the throw down with its roll, the boost of a\nstanding character, a fallen one getting up with its traces, and the\nclamps."
+      ]
+    },
+    {
+      "item": "replay_update_appearance",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The end of the visible branch (frame2.js:37485–37835), for each\ncharacter of the finished scenes in each sampled tick, alive or dead:\nthe wake-up of a hidden one, the redraw, the health bar and skin\nevents, the visibility, the ghost and model 5 tests, the antigravity\nand the corpse tests. No sample is a ghost, model 5, has antigravity or\nis a dead bot, so `player_appearance.rs` pins those by hand. The\nsamples record neither `xx` nor the samples' times the redraw writes."
+      ]
+    },
+    {
+      "item": "replay_player_logic",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The whole of `PlayerLogic` (frame2.js:33269–37846) for each sampled\ntick of every player capture, `target/scenes-blocks` included: every\nrecorded global and property, the argument (the frame's time stamp)\nand the clock are loaded, with the tick's draws between the code\nbefore and after it in the game loop (`player-draws.ts`) and the\nworld its callees read and its samples do not record\n(`replay-values.ts`): the globals and object properties the tick's\nfirst block samples record at entry, else the value a finished\n`target/scenes-blocks` capture of the same map holds throughout (the\nbox grid, settings). Every recorded global and property is compared by\nbits. Samples without a clock, with draws the trace does not\nattribute, without a world, or running a trigger are counted, never\nreplayed; a failing sample is listed and fails the test."
+      ]
+    },
+    {
+      "item": "replay_bullet_logic",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`bullet_logic` (frame2.js:28390–31026) in the frame scenes of\n`target/scenes-frame-bullet` and the bullet maps of\n`target/scenes-frame-bullet-maps`: every recorded global, with the\nglobals of its callees, is loaded, the call runs with the draws it took\nand every global is compared after it."
+      ]
+    },
+    {
+      "item": "WorldCall::PlayerLogic",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The whole of `PlayerLogic` (frame2.js:33269–37846) with its\nargument, the frame's time stamp, for every character in slot\norder."
+      ]
+    },
+    {
+      "item": "WorldCall::BulletLogic",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`bullet_logic` (frame2.js:28390–31026) with its argument, the\nframe's time stamp, sampled in the frame scope with the draws its\ncall takes (`replay-values.ts`)."
+      ]
+    },
+    {
+      "item": "FIRE_HELD",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The fire button's global `$IlMНM` ([`State::is_fire_held`]), which\nthe names map leaves unnamed."
+      ]
+    },
+    {
+      "item": "PLAYER_LOGIC_CONSTANTS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Kill causes and hit classes `PlayerLogic` names, `var` at\nframe2.js:4779–4794 and assigned nowhere else: each recorded value\nmust be the declared one, which this crate keeps as a constant."
+      ]
+    },
+    {
+      "item": "is_sound_source",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Whether `key` is a sound source of game/scripts/sounds.js, which\ndeclares one per line as `var name:resource=new resource();` (or\n`var name=new resource();`) and makes it with `DefineSoundSource`.\n`PlayerLogic` and its callees only pass them to `play_sound` and\n`$оp0Нc`; this crate plays them through [`Event::PlaySound`]. Display\nonly: a replay requires them unchanged."
+      ]
+    },
+    {
+      "item": "SIGHT_ATOMS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The names of a character's sight atoms (`$HeMpс`, frame2.js:7274–7281),\nassigned only where declared; this crate reads those atoms by field,\nso a replay requires the list unchanged."
+      ]
+    },
+    {
+      "item": "WORLD_UNREAD",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Globals of callees that the world of a `PlayerLogic` sample holds and\nno translated function reads, so they are not loaded: the projectile\nnetwork id counter `$рМАcOp` (frame2.js:31575, 31583, read only by\nnetwork messages), `hurt_nopain`'s switch `$oАlоO` (16275), its\nconstants `$lТeо0H` and `$lAHНIH` (43805–43806) and its scratch\nmidpoints (4852, 16489–16492), the badge tables of `inc_badge`\n(1257–1298), the debug switch `$p1TоА` (line 8), and `effect`'s slot\nlimit `$MOcеМ` (4833) and kind table `$oepМ1` (6497) — `hurt_nopain`,\n`inc_badge` and `effect` are emitted as events — and the interpolation\nsamples (25779), which only the redraw reads, to stamp the newest\nsample with the draw time and to set `xx` (frame2.js:8000–8003),\nneither of which `PlayerLogic`'s samples record."
+      ]
+    },
+    {
+      "item": "HIT_FRACTION",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The property `$ОTАpА` of `pb2_bullet` (frame2.js:17960), which this\ncrate keeps as [`pb2_game::bullet_logic::globals::BulletGlobals`]'s\n`hit_fraction`."
+      ]
+    },
+    {
+      "item": "load_pb2_bullet",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Load `pb2_bullet`: `$ОTАpА` and the properties its sweep wrote."
+      ]
+    },
+    {
+      "item": "pb2_bullet_json",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`pb2_bullet` after the call: the recorded object with `$ОTАpА` and\nthe sweep's properties read back."
+      ]
+    },
+    {
+      "item": "HIT_MARKER",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The hit marker clip `$eMpсp`, whose `alpha` and `visible` this crate\nkeeps as `whitness_alpha` and `whitness_visible`."
+      ]
+    },
+    {
+      "item": "recorded_character_slot",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The slot in `mens` of the recorded `mc` before `PlayerLogic`: the\nelement it equals, or `None` for another object (the game loop leaves\na gun of its gun loop in `mc`, frame2.js:40750). `PlayerLogic` reads\n`mc` only after it assigns `mc=mens[i]` (33356) to a visible player."
+      ]
+    },
+    {
+      "item": "with_arm_clips_after",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A character before `PlayerLogic` with its arm clips as after it: the\nredraw (frame2.js:7951–8007) and `changed_gun` (19723–19724) place,\nturn and scale them, and no simulation code reads them but the psi\nblade's `visible` (21845, 34276, 34286, 34871, 35738), which\n[`character_json`] still compares from [`Player`]."
+      ]
+    },
+    {
+      "item": "with_visible_named",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A frame-scope sample with each clip's `_visible`, the data field\nbehind the `visible` getter (game/scripts/flash.js:622–625) that the\nframe scope records instead of the inherited getter, named `visible`\nas the player scope records it."
+      ]
+    },
+    {
+      "item": "LEVEL_PENETRATION_FACTOR",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`weapon_penetration_factor` (`$НАоoO`) as each level starts\n(game/scripts/frame18.js:49); only a trigger action changes it\n(actions.js:1982), and the authored maps have none. The wall-hit\nclosure reads it, which the samples of `target/scenes-frame-bullet/*/fire`\npredate; later samples record it."
+      ]
+    },
+    {
+      "item": "effect_class",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The class of an effect clip by its kind (frame2.js:6146–6597)."
+      ]
+    },
+    {
+      "item": "SampleOutcome::Trigger",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`PlayerLogic` would run the trigger runner `$pАTIТ`, which is not\ntranslated."
+      ]
+    },
+    {
+      "item": "SoundGlobals",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sound globals `play_sound` (frame2.js:3652–3722) writes: the\nchannel `last_channel` and the stereo volumes `smod` and `smod2`."
+      ]
+    },
+    {
+      "item": "DOT_FRAME",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Health bar frame while a damage over time effect runs\n(frame2.js:36930)."
+      ]
+    },
+    {
+      "item": "gui_frame",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frame of the block's [`Event::GuiFrame`]: the local `target_frame`\n(`$сTс0eс`, frame2.js:36928), which is 2 exactly when the local\n`dot_effects` (`$lHIOНА`, 36903) holds. Both are read only by the\nlines that set the bar's frame."
+      ]
+    }
+  ]
+}

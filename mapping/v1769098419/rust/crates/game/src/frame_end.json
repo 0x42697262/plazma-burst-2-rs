@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/frame_end.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The end of the frame's world step (frame2.js:41527–41605): the red\nscreen edges fade ([`crate::screen_edges`]), a multiplayer player who\nwaits to spawn has no health, the first frame is over, and `get_fps`\ntakes the tick speeds."
+      ]
+    },
+    {
+      "item": "end_world_step",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41527–41605",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

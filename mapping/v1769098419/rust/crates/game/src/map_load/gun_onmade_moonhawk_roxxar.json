@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/gun_onmade_moonhawk_roxxar.rs",
+  "items": [
+    {
+      "item": "onmade_moonhawk_phantom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `moonhawk_phantom`",
+          "file": "game/scripts/guns.js",
+          "lines": "3723–3756",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_moonhawk_phantom2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `moonhawk_phantom2`",
+          "file": "game/scripts/guns.js",
+          "lines": "3756–3789",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_moonhawk_smg",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `moonhawk_smg`",
+          "file": "game/scripts/guns.js",
+          "lines": "3789–3851",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_moonhawk_crossfire",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `moonhawk_crossfire`",
+          "file": "game/scripts/guns.js",
+          "lines": "4128–4191",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_moonhawk_railgun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `moonhawk_railgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "4878–4941",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_moonhawk_railgun2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `moonhawk_railgun2`",
+          "file": "game/scripts/guns.js",
+          "lines": "4941–5004",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_roxxar_marksman_rifle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `roxxar_marksman_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "3911–3947",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_roxxar_pistol",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `roxxar_pistol`",
+          "file": "game/scripts/guns.js",
+          "lines": "3952–3991",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_roxxar_rifle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `roxxar_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "3992–4034",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_roxxar_shotgun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `roxxar_shotgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "4065–4128",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_roxxar_android_railgun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `roxxar_android_railgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "6642–6702",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

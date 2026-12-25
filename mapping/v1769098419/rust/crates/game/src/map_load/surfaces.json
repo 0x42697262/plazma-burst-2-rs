@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/surfaces.rs",
+  "items": [
+    {
+      "item": "KINDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12970–12976",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BACKGROUND_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12990",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SCALE_DIVISOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13011–13012",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WATER_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13027–13051",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "COLOR_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13032",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WATER_GROWTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13054–13057",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EDGE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13075–13102",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "bind_attachments",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12957–12994",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_water",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13000–13058",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_textures",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13064–13135",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "link_surface",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ААAoH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5713–5718",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

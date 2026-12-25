@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/ledges.rs",
+  "items": [
+    {
+      "item": "BOX_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0cоAHo`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10309",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEDGE_DEPTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11508",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "How far below a box's top the corner test looks: the loader's own\n`var $HОpcl` (frame2.js:14089), which shadows the global `xx` of\nthat name."
+      ]
+    },
+    {
+      "item": "add_near_box_bsp",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0cоAHo`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10299–10344",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`addNearBoxBSP`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "12112"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "[`LoadError::Thrown`] where the original throws: a reversed range\n(10326, 10336) or a cell outside the grid (10342)."
+      ]
+    },
+    {
+      "item": "place_box_ledges",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11501–11535",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "place_door_ledges",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11551–11583",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fix_grid",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11584–11658",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The door order `$MММA0l`, then `fixed=true` on every grid cell, which\nstores nothing: `Array.prototype.fixed` is an accessor whose setter\nignores the value (game/scripts/flash.js:4274). The loop variables are\nthe function's `i` and the global `i2`."
+      ]
+    }
+  ]
+}

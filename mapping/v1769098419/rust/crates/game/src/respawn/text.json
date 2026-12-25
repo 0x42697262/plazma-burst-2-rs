@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/respawn/text.rs",
+  "items": [
+    {
+      "item": "NO_RESPAWN_POINTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$T1pеА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42818",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The chat note of a respawn without a point, `$T1pеА`\n(game/_strings.js)."
+      ]
+    }
+  ]
+}

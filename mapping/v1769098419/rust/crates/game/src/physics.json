@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/physics.rs",
+  "items": [
+    {
+      "item": "limit",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "limit",
+          "file": "game/scripts/frame2.js",
+          "lines": "23599–23606",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "limit",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "21906"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "min_max",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$M0cО0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5415–5422",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`min_max`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "math_abs",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$сTpНО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5443–5448",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`Math_abs`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "8571"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "math_pow2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$T0oМp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5450–5453",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`Math_pow2`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "8580"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dist2_d",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$НOНОН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6896–6899",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`Dist2D`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "9518"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "vector_dist2_d",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Н1еHl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6900–6903",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`VectorDist2D`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "9523"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "get_lite_phys",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$IТoHT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "336–345",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`GET_LITE_PHYS`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "5255"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "random_element",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$MОTHА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7259–7262",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

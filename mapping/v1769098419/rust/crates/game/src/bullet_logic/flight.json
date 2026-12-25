@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/flight.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The properties `bullet_logic` adds to a projectile object as it flies;\na new projectile (`new_bullet`, frame2.js:31432) has none of them."
+      ]
+    },
+    {
+      "item": "Flight::lx",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Horizontal position before the last step, `lx` (`$oIОMeТ`):\n`undefined` until the first step sets it (frame2.js:28736)."
+      ]
+    },
+    {
+      "item": "Flight::ly",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Vertical position before the last step, `ly` (`$1рМоОМ`)."
+      ]
+    },
+    {
+      "item": "Flight::childsh",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Slot in `shnades` of the shield this grenade made, `childsh`\n(`$loАМM`): `undefined` until the shield is made (frame2.js:28896)."
+      ]
+    },
+    {
+      "item": "Flight::stuckx",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Horizontal position the shield grenade stays at, `stuckx`\n(`$рeТo0М`): set when it opens (frame2.js:28883) or by the network\n(23344), before any read (28850)."
+      ]
+    },
+    {
+      "item": "Flight::stucky",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Vertical position the shield grenade stays at, `stucky`\n(`$ОНо1сO`), as [`Flight::stuckx`]."
+      ]
+    },
+    {
+      "item": "Flight::base_scale",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`base.scaleX` and `base.scaleY` of the open shield grenade's clip\n(frame2.js:28826); display only."
+      ]
+    },
+    {
+      "item": "Flight::outer_ring_alpha",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`base.$НеTIeО.alpha`, the alpha of the shield's outer ring (Flash\n`base.ounr`), written at frame2.js:28843 and 28881 and read back at\n28845."
+      ]
+    },
+    {
+      "item": "Flight::inner_ring_alpha",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`base.$ОMpTTO.alpha`, the alpha of the shield's inner ring (Flash\n`base.innr`), frame2.js:28845 and 28882; display only."
+      ]
+    }
+  ]
+}

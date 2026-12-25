@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/hud.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of the health and energy bars (frame2.js:\n41276–41341), which no capture records: the bars are display clips.\nEach expected value is the original's arithmetic written out."
+      ]
+    }
+  ]
+}

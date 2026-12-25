@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/backgrounds.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The backgrounds of the whole frame: the columns `bgx`, `bgy`, `bgw`\nand `bgh` that `load_map` fills (frame2.js:10815–10830) and `trace_bg`\nreads (9146–9157), into [`Level::backgrounds`], and their count\n`$о01lc` into [`Level::backgrounds_total`]."
+      ]
+    },
+    {
+      "item": "BACKGROUNDS_TOTAL",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$о01lc`: the number of backgrounds."
+      ]
+    }
+  ]
+}

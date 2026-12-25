@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/replay_physics.rs",
+  "items": [
+    {
+      "item": "ATOM_HASH_CELL_SIZE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`var atom_hash_cell_size=200`, frame2.js:6909, never assigned again."
+      ]
+    },
+    {
+      "item": "DISPLAY_PARENT",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A clip's display parent, which `dispose_projectile` removes the clip\nfrom (frame2.js:6738): display only."
+      ]
+    },
+    {
+      "item": "LATER_EFFECT_SITES",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Lines of `effect` (frame2.js:6101–6672) and `flow_at` (6707) that call\n`Math.random`: the bullets, which run after physics in the same tick,\ndraw there too, so physics may leave such draws in the queue."
+      ]
+    },
+    {
+      "item": "replay_physics",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Physics draws first in a tick (frame2.js:38462): its queue holds the\ndraws at `phys_hit`'s sites and the pain line, and those at the sites of\n`effect` and `flow_at` before `player_logic`'s first. The bullets\n(28390) run between them and call `effect` too: a sample may leave\nthose of its draws, at [`LATER_EFFECT_SITES`] only."
+      ]
+    },
+    {
+      "item": "replay_create_point",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`create_point` during play: the bodies, gibs and grenades the authored\nbot and death scenes make. The atom hash cells it fills are not\nrecorded, so only their keys are compared. The cell size is read by the\nkey function, not by `create_point`: it is the value of its only\nassignment, `var atom_hash_cell_size=200` at frame2.js:6909."
+      ]
+    },
+    {
+      "item": "limb_broke",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A character's limb, head or body health went from above zero to zero\nor below during the call, or the atom arrays grew. `hurt_nopain`\n(frame2.js:16273–16655), which hurt calls at 16947, then breaks it: it\nscales the limb's atom radius (16317–16318), changes its chains and\nmakes atoms, which the sample records. The physics samples record none\nof its globals (`limb_breaking_allowed` first), so the replay runs it\nwith limb breaking off and skips such a sample; `replay_hurt_nopain`\nreplays the breaks."
+      ]
+    },
+    {
+      "item": "replay_hurt",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hurt draws the index of its pain line from the tick's queue at\nframe2.js:16875, so every call of a tick must be sampled. `say` is an\nevent. Hurt makes no atom itself (no `create_point` call in\nframe2.js:16730–16952); a call after which the atom arrays are longer\nreached `hurt_nopain` (16273, called at 16947), which splits a body.\nHurt's samples record none of its globals (`limb_breaking_allowed`\nfirst), so the replay runs it with limb breaking off: such a call is\ncounted and not compared, and `replay_hurt_nopain` replays the breaks."
+      ]
+    },
+    {
+      "item": "replay_hurt_nopain",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`hurt_nopain` in the authored bot and death scenes and the movement\nscenes: bodies split into halves joined by two new atoms and two\nconstraints. Its draws are the tick's draws at its sites and at\n`make_dying`'s (16688), in sample order. The samples do not record\n`chtotal` or `atotal`, which `connect` and `create_point` read:\n`connect` adds every constraint at the end (frame2.js:7131), so\n`chtotal` is the length of `chdef` (the `connect` samples agree), and\n`atotal` is the length of `ax`."
+      ]
+    },
+    {
+      "item": "load_view",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The view `effect` tests its point against and its slot count: the\nposition of `game`, `game_scale`, `screen_x`, `screen_y` and `maxef`\n(`$MOcеМ`). They do not change while a tick runs, so physics, which\ndoes not record them, takes them from the first `effect` call of the\ntick."
+      ]
+    },
+    {
+      "item": "KEPT_KINDS_TABLE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`effect`'s table of kept kinds, `$peM1Т` (frame2.js:6083–6098),\nassigned only where it is declared. A sample records the keys read\nbefore and after the call, so the replay compares the keys both hold."
+      ]
+    },
+    {
+      "item": "SPAWN_TEXT",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The pending spawn text `$oepМ1` by its snapshot name."
+      ]
+    },
+    {
+      "item": "effect_class",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The class of an effect clip by its kind (frame2.js:6146–6597)."
+      ]
+    },
+    {
+      "item": "BARREL_AUDIO",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Globals the `hurt_barrel` samples record that only the audio and the\ndisplay write and read: `play_sound`'s channel and pitch. The low\nhealth beep's channel `hpbeepch` and `hurt_i4`, the loop variable of\nthe screen edges' fade in `hurt_my_player` (frame2.js:15580–15645),\nare compared as [`HurtFeedback`], not by value."
+      ]
+    }
+  ]
+}

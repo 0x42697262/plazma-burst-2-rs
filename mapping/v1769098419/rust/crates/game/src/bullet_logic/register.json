@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/register.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`register_possible_bullet`: in a match that favors the shooter, each\npass of another player's projectile is remembered for three seconds,\nso that a hit the shooter reports can be checked against where the\nprojectile was (`is_bullet_here_possible`, frame2.js:32273–32290)."
+      ]
+    },
+    {
+      "item": "KEPT_TIME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АрAсT0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31551",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MOST_ENTRIES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрAсT0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31551–31554",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TOO_MANY_POSSIBLE_BULLETS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$MlopМ`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "register_possible_bullet",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$АрAсT0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31543–31574",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`RegisterPossibleBullet`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "28587"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/lamps/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Projectiles breaking lamps (frame2.js:29954–30000); the lamp's\nbreak is [`light`]."
+      ]
+    },
+    {
+      "item": "LAMP_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29959–29974",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29981–29987",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPARK_SPEEDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29981–29987",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LAMP_POWER_COST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29989",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEAST_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29991",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "lamp_hits",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29954–29963",
+          "note": ""
+        },
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29998–30000",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "break_lamp",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29964–29997",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

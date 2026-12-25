@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/wall_hit/bullet.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A bullet's wall hit (frame2.js:29378–29487): a spark, then a bullet\nthat grazes the wall (or a bouncing bullet, frame 38) ricochets off it\nand loses power; any other goes through the wall when there is open\nspace within its reach behind it, throwing metal debris on both sides,\nand vanishes otherwise."
+      ]
+    },
+    {
+      "item": "SPARK_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1cМоо.$oоopM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6055",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effect kind `$1cМоо.$oоopM`: a spark."
+      ]
+    },
+    {
+      "item": "METAL_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1cМоо.$pAеоо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6062",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effect kind `$1cМоо.$pAеоо`: metal debris."
+      ]
+    },
+    {
+      "item": "GRAZE_RATIO",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29392",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BOUNCING_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29392–29405",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BOUNCE_POWER_KEPT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29408",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RICOCHET_POWER_KEPT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29424",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REACH_PER_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29439",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MAX_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29440–29441",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PROBE_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29458",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PENETRATION_POWER_KEPT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29479",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hit_bullet",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A bullet hit a wall: part of the closure `$AeеolО` (see\n[`crate::bullet_logic::wall_hit::run_wall_hit`], which cites it).\n`xx` and `yy` keep its speeds along and into the wall, `xx` then its\nreach through the wall."
+      ]
+    },
+    {
+      "item": "step_off",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`x`, `y` become the hit point moved one unit along each speed's sign,\nand the clip turns along its speed (29416–29419, 29430–29433)."
+      ]
+    },
+    {
+      "item": "throw_exit_debris",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Metal debris flying on along the speed where the bullet leaves the\nwall (29469, 29470)."
+      ]
+    },
+    {
+      "item": "throw_entry_debris",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Metal debris flying back where the bullet hit (29475, 29476)."
+      ]
+    }
+  ]
+}

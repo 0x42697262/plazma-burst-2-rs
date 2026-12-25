@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/antigravity.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The antigravity field of a character (frame2.js:37650–37750): a living\ncharacter whose `antigravity` is set pushes the bodies of the living\ncharacters on foot within its `antigravity_radius` away and is pushed\nback, throws the grenades in it off their atoms, turns the other\nprojectiles in it away and makes them its own when they belong to the\nother team."
+      ]
+    },
+    {
+      "item": "DISTANCE_FACTOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37675, 37706",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PROJECTILE_DISTANCE_DIVISOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37707",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BODY_PUSH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37676–37679",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPARK_CHANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37686, 37721, 37736",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RIDING_KINDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "4785, 4783",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `cclass` values of the projectiles that ride an atom, `$НТIТo`\nand `$АМeеM`: the separation pushes their atom."
+      ]
+    },
+    {
+      "item": "RECOIL_SHARES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37716, 37733",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ROTATION_OFFSET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37731",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF_TURN_DEGREES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37731",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Separation",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `var` locals `dx`, `dy` and `$cТеМM` (Flash `di`) of\n`PlayerLogic` (frame2.js:37664–37666, 37700–37702): the separation of\nthe body from the other body or the projectile, and its distance. Each\nis `undefined` until a player's field first reaches them and keeps its\nvalue for the next players; every read follows a write in the same\npass."
+      ]
+    },
+    {
+      "item": "Separation::distance",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$cТеМM`."
+      ]
+    },
+    {
+      "item": "push_by_antigravity",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37650–37750",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "push_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37657–37691",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "push_projectile",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37696–37747",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "push_riding_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37710–37726",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "turn_projectile",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37728–37741",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

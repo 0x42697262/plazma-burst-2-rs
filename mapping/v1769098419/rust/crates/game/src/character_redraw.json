@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/character_redraw.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The character's redraw `$OМoMА` (frame2.js:7891–8119), an HTML5-only\nmethod that places the health bar, leg, arm, body and head clips of a\ncharacter at the interpolated positions of its atoms; Flash draws them\ninline in `PlayerLogic` (MainTimeline.as:33514). The leg and arm bones\nit calls write the globals `trans` and `minus_trans`\n([`crate::limb_bone`]). Two of its other writes are read outside the\ndisplay: each interpolated position stamps the newest\nsample of its atom with the draw time (frame2.js:25033), which the next\nsample copies, and the angle of the spine goes to the global `xx`\n(8000–8003). Those run here; the clips are placed by the display on\n[`Event::RedrawCharacter`]."
+      ]
+    },
+    {
+      "item": "LEG_FULL_PHASE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7934–7945",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEG_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7944–7946",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ARM_FULL_PHASE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7951–7958",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ARM_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7957–7959",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEAST_PHASE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7943–7958",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BENT_LEG_MODEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7940",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "bend_limbs",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7932–7960",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "redraw_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$OМoMА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7891–8119",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

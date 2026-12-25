@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/vehicle_kinds/car.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The car, vehicle kind 0 (frame2.js:38776–38963): two wheels driven by\nthe driver's walk keys, a gun for vehicles on its body, and a wreck\nwhose wheels come off when its health runs out."
+      ]
+    },
+    {
+      "item": "GUN_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38786",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WRECK_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38833",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLAST_DROP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38847–38850",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLAST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38850",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VEHICLE_SOURCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ОМНоT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38850",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Source text of the explosion, `$ОМНоT`."
+      ]
+    },
+    {
+      "item": "WRECK_KICKS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38852–38857",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOOSE_WHEEL_MATERIAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38859–38860",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AXLE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38862–38866",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WHEEL_PUSH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38894–38903",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ENTRY_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38921",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DRIVER_STABILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38882",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BODY_TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38962",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_car",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38776–38963",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "aim_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38795–38824",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "wreck",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38831–38870",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The second loose wheel takes the first wheel's speed (38860)."
+      ]
+    },
+    {
+      "item": "drive",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38876–38932",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "push_wheel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38892–38907",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "place",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38935–38962",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

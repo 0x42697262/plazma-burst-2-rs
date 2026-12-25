@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/subjects.rs",
+  "items": [
+    {
+      "item": "FLARES",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The lens flares' list, `flare` (`$Alcсe`), whose loop leaves `mc` at\nits last flare (frame2.js:41204)."
+      ]
+    },
+    {
+      "item": "apply_former_gun",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `mc` after the frame where it holds a gun a trigger\nreplaced ([`ClipRef::FormerGun`]): the old gun as [`State::former_gun`]\nholds it, over its record before the frame, off the display\n(`isRemoved`, frame2.js:9113)."
+      ]
+    },
+    {
+      "item": "LOCK_CAMERA_REGION",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `lock_camera_region` (`$OcIOО`), which holds a region by\nreference."
+      ]
+    }
+  ]
+}

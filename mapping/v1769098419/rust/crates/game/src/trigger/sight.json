@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/sight.rs",
+  "items": [
+    {
+      "item": "BLIND_CASE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2219",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "skip_by_sight",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2214–2247",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 95 and 96: the middles of regions A and B see each other where\nthe line between them misses every wall and door\n(`trace_line_f_nopushers`) and neither middle is inside one\n(`trace_point_no_ragdolls`); case 95 skips the rest of the trigger\nwhere they see each other, case 96 where they do not. `$MеОрc` and\n`$MММ1е` are `var` locals of the runner."
+      ]
+    }
+  ]
+}

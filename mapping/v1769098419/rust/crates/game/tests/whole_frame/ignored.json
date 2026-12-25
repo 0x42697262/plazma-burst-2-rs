@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/ignored.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A projectile's list of targets it passes through, `$Аp0ре0`\n(frame2.js:31455, filled by `$сOо01Т` at 31521–31528 and emptied by\n`$AМ1clр` at 31458–31520): entries `{$T1c1lT: kind, $0AАеeA: index,\n$HсIclM: target, time}`. The whole scope records the kind and the\nindex since the input-script captures (tools/oracle/physics-scope.ts);\n`time` reads as `tim` (names/map.jsonl). An entry recorded without its\nkind (older captures) is not loaded."
+      ]
+    },
+    {
+      "item": "KINDS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The kind texts (frame2.js `$Hоlрр`, `$cМНp1`, `$AАТрТ`, `$TAHо`)."
+      ]
+    }
+  ]
+}

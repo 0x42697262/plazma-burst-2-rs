@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/create_player.rs",
+  "items": [
+    {
+      "item": "NOTHING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$oеAIН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4793",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lastshotbygun` of a character nothing has hurt, the global `$oеAIН`."
+      ]
+    },
+    {
+      "item": "START_VOICE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$МНТ01`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7552",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MULTIPLAYER_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AеHОМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7680",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The name of a character in multiplayer, `$AеHОМ`."
+      ]
+    },
+    {
+      "item": "create_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cНе0I`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7283–7890",
+          "note": ""
+        },
+        {
+          "description": "`$cНе0I`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8120–8238",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`create_player`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "9756"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "The closures the original stores on the character (`skin_snapshot`'s\naccessor and its parts `$ООMМН` and `$pАрН1`, 7369–7464; the\naccessors `slot0` to `slot9`, 7477–7516; `$Hpc1е`, 7577–7590;\n`redraw_character`, 7891–8119; `$ОНMIА`, 8121–8135; `$Нc0eМ`,\n8153–8202; `$pHсоH`, 8204–8226) run when called; making them changes\nonly the closure variables `$оlо1е` and `$оHoНO`, kept in\n[`CharacterRecord`]. The local objects of `redraw_character`\n(7881–7890) are its own.",
+        "`if(1)` (7322) always stores the health as a number; the accessor in\nits `else` (7324–7351) and the one in `if(false)` (7630–7650) are dead\ncandidates. `aactive[playerstotal]` (7670) writes the atom array at the\ncharacter's index, as Flash does (MainTimeline.as:9851)."
+      ]
+    },
+    {
+      "item": "halve_toward_300",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cНе0I`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7564–7574",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_body",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cНе0I`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7785–7834",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

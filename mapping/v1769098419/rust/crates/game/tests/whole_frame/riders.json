@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/riders.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The players hanging on a ledge vehicle, `$TIcоAe` (frame2.js:15509,\n15533, 15547): a list of the character objects themselves, which the\nsampler records as copies of `mens` entries. [`load_riders`] reads each\nentry's `idd` as its slot; [`apply_riders`] writes each rider as the\ncharacter it is after the frame."
+      ]
+    }
+  ]
+}

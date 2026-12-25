@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/light_sprites.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The lamps' light sprites of `LoadMap`'s light block\n(frame2.js:13986–14198): for each lamp a radial gradient over the\noutline its rays trace to the first box edge each one crosses. The\nsprites are screen objects, kept in\n[`crate::map_load::lighting::Lighting::lamps_sprites`]; the rays write\nthe globals `i2`, `i4`, `xx2`, `yy2`, `v`, `retux` and `retuy`."
+      ]
+    },
+    {
+      "item": "RATIO_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13988–13992",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RATIO_END",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13988",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALPHA_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14015–14017",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALPHA_NUMERATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$HOoНМ` in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14009",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The local `$HOoНМ`, the numerator of each alpha."
+      ]
+    },
+    {
+      "item": "DIAMETER_FACTORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14029",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAY_STEPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14079",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_FLARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14079",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_lamp_sprites",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13986–14198",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "For each lamp below `i5`, its sprite: the gradient, then each ray from\nthe lamp cut at the nearest box edge it crosses. The ratios and their\ncolors `clrs` (the local `$ММТp1`) and the alphas are the gradient's;\nthe sprite's `Graphics(false)` is made because the local `$1oоТе` is a\n`let` that is always `false` (10547). The matrix `$IТМlHН` (14025) is\nnever read."
+      ]
+    },
+    {
+      "item": "trace_outline",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14085–14179",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The outline of a lamp's light: for each angle from 0 below 2π, a ray\nof half the diameter from the lamp, cut at the nearest crossing with\nan edge of a box whose bounds overlap it. The locals `$HОpcl`,\n`$llМTO` (`xx`, `yy`) are the ray's end and `$еTсоTО` its length; the\nglobals `xx2`, `yy2` are the lamp, `v` the distance to a crossing and\n`i2` the box loop's variable. The statement `v;` (14101) reads the\ndeclared global and does nothing."
+      ]
+    },
+    {
+      "item": "SIDE_ADDRESSES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14112–14148",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AFTER_SIDES_ADDRESS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14161",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

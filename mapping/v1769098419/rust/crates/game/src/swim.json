@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/swim.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Swimming (frame2.js:37308–37370), part of the limb poses of\n`PlayerLogic` ([`crate::limb_pose`]): the movement keys push the body,\ntoe and head through the water (the global `u` is the stroke), the\nlegs kick with the idle phase, and jumping from the bottom leaves the\nwater upward."
+      ]
+    },
+    {
+      "item": "STROKE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37310, 37314",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Stroke in water with friction, and in water without it (the water's\nfriction 0 makes the local `$0с0Мlс` falsy)."
+      ]
+    },
+    {
+      "item": "MULTIPLAYER_STROKE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37320",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TEAM_MODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$рocoТ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "38",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Game mode `$ММ.$рocoТ`."
+      ]
+    },
+    {
+      "item": "DIAGONAL_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37327",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SIDEWAYS_STROKES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37332–37343",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VERTICAL_STROKES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37348–37358",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STROKE_PHASE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37336, 37344",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "KICK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37360–37361",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEAP_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37366–37367",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEAP_STABILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37368",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "swim",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37308–37370",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Swim with the movement keys of `mc`. `water_friction` is the local\n`$0с0Мlс` (frame2.js:36301, 36311). `None` where an atom is missing."
+      ]
+    }
+  ]
+}

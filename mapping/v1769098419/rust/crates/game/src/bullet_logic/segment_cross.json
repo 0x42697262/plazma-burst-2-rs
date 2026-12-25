@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/segment_cross.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Whether a projectile's step touches the limb between two atoms of a\ncharacter, both moving during the tick: `$0ОНHMе` and its solver\n(frame2.js:18153–18334)."
+      ]
+    },
+    {
+      "item": "RETRIES_MISSED_CROSSING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$НHНlcH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18192",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`globalThis.$НHНlcH`: a debug switch no script writes, so it reads\n`undefined` and the retry of a missed crossing never runs."
+      ]
+    },
+    {
+      "item": "EARLY_BIAS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$oОMOО0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18303",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SEARCH_PRECISION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$oОMOО0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18310",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "THIRDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$oОMOО0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18314–18315",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TOUCH_TOLERANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$oОMOО0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18330",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "bullet_hits_segment",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0ОНHMе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18153–18218",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The statement `8;` of the retry (frame2.js:18196) does nothing."
+      ]
+    },
+    {
+      "item": "distance2_to_segment",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ТMTOM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18242–18269",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The squared distance from `P` to the segment from `A` to `B`, the\nglobals [`BulletGlobals::segment_point`],\n[`BulletGlobals::segment_start`] and [`BulletGlobals::segment_end`];\nthe closest point goes into the global `$АеAОIО`\n([`BulletGlobals::segment_closest`]) through `Set` and the copy\nmethod `$MIОеТM` of `$AlIНlТ` (frame2.js:18226–18236)."
+      ]
+    },
+    {
+      "item": "Motion",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A point's position before the tick and its move during it: the\nconstants `$Оllрро` to `$осТМIМ` of `$oОMOО0` (frame2.js:18275–18280)\nwith the start they are added to."
+      ]
+    },
+    {
+      "item": "distance2_at",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The closure `$МlТp01(t, biased)` of `$oОMOО0` (frame2.js:18281–18307):\nit places `A`, `B` and `P` at time `time`, in that order, and returns\nthe squared distance from `P` to the segment, at least the radius\nsquared, plus a small bias toward early times when `is_biased`."
+      ]
+    },
+    {
+      "item": "earliest_touch",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$oОMOО0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18270–18334",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

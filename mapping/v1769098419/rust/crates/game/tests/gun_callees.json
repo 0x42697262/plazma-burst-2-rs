@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/gun_callees.rs",
+  "items": [
+    {
+      "item": "think_now_refills_after_the_cooldown",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$clО0Aр` of `lazyrain_alien_laser_rifle` (guns.js:3493–3507) counts\n`fire_tim` down, then refills 60 shots with a sound."
+      ]
+    },
+    {
+      "item": "finish_reload_runs_the_looped_script",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$0TlIcM` (frame2.js:9077–9085) makes the gun ready at frame 2, and\nthe `looped` script of `gun_m4a1` (guns.js:6797–6802) moves its hands."
+      ]
+    },
+    {
+      "item": "frame_changes_follow_the_movie_clip",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Entering frame 8 of `gun_glock` runs its script (guns.js:886–904):\nin the level, an empty magazine sends it to frame 14 to reload;\n`nextFrame` past the end wraps to frame 1; `gotoAndStop` clamps to\nthe clip's frames."
+      ]
+    },
+    {
+      "item": "rocket_and_grenade_launcher_scripts_run",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Frame 25 of `gun_rl` (guns.js:1831–1861): in the level, a launcher\nnobody holds goes back to frame 23; a held one is loaded and plays\n`rl_reload`. Frame 14 of `gun_gl` (guns.js:443–447) makes the gun\nready at frame 2 outside multiplayer."
+      ]
+    },
+    {
+      "item": "destroy_gun_disposes_of_its_atoms",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oОHМp` (frame2.js:8269–8295) takes the gun out of use and disposes of\nits atoms."
+      ]
+    },
+    {
+      "item": "picken_by_moves_the_ownership",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `picken_by` setter (frame2.js:8868–8981): a new holder with the\nweapon slot free owns the gun; a later holder frees the slot and\nempties the owner's hands."
+      ]
+    },
+    {
+      "item": "a_dropped_gun_waits_a_second",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pНОoM` (frame2.js:2207–2220) refuses a gun dropped under a second\nago and forgets an older entry."
+      ]
+    },
+    {
+      "item": "timers_count_down_their_calls",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The timer loop (frame2.js:41073–41108) counts `gspeed` ticks, uses a\ncall after the delay and stops at the last; a timer with a trigger\nruns it: trigger 3 does not exist, which the runner reports."
+      ]
+    }
+  ]
+}

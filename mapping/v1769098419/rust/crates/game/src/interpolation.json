@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/interpolation.rs",
+  "items": [
+    {
+      "item": "MAX_INTERPOLATION_SAMPLES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`MAX_INTERPOLATION_SAMPLES`",
+          "file": "game/scripts/flash.js",
+          "lines": "60",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MAX_INTERPOLATION_MORPH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`MAX_INTERPOLATION_MORPH`",
+          "file": "game/scripts/flash.js",
+          "lines": "61",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SUPPORTED_SAMPLES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АIcОоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25787",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "clear_atom_interpolation",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pМ1Аe`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25006–25009",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "interpolated_atom_position",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$plA0оo`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25011–25052",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "push_atom_interpolation_sample",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$АIcОоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25779–25809",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "record_atom_interpolation",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ТА01р1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25773–25830",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

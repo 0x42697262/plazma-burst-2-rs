@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/player_health_effects.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Health effects of `PlayerLogic` (frame2.js:36901–37070) on worlds\nbuilt by hand, for the branches no finished scene capture reaches: no\ncapture has a damage over time effect (36904–36927) or a dying\ncharacter (36936–37002), runs bots that regenerate (`pro_bots`,\n37015–37025) or plays in multiplayer (the `verift_mp` checks at\n37057–37067). The expected values are worked out from the original's\nstatements."
+      ]
+    },
+    {
+      "item": "a_running_effect_takes_health_and_shows_the_bar",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A running effect takes its power per tick, no draw above 0.95 hurts,\nthe bar shows frame 2 and `e` ends past the one effect (36904–36932);\nthe player's limbs regain `98*0.9-30` (37008–37011) and its atoms wake\nwith their timers reset (37048–37055)."
+      ]
+    },
+    {
+      "item": "a_spent_effect_hurts_and_is_removed",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A draw above 0.95 hurts; an effect that runs out hurts again and is\nspliced out, `e` steps back, and the next effect takes its index\n(36913–36924)."
+      ]
+    },
+    {
+      "item": "no_health_skips_the_block",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Without health the block does nothing: `e` keeps its value, no frame\nis shown and no atom wakes (36901)."
+      ]
+    },
+    {
+      "item": "a_dying_player_bleeds_and_writhes",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A dying player in water bubbles at the head on a draw above 0.8,\nbleeds 0.1, keeps 1 health in the second reduced mode once the match\nis not running, falls to stability -0.2 and writhes; lying with its\nfeet level, it faces from the toe to the body (36936–37001)."
+      ]
+    },
+    {
+      "item": "dying_bots_bleed_by_team_and_distance",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A dying bot of the local player's team bleeds 0.01 only more than 600\naway from it, an enemy bot 0.05; out of water nothing bubbles and no\ndraw is taken; a body above its feet keeps its side (36952–36960,\n36989–36990)."
+      ]
+    },
+    {
+      "item": "enemy_bots_regain_limbs_only_with_pro_bots",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "While bots regenerate, an enemy bot's limbs regain a twenty-first of\nthe way to `hea*0.9-30` (37019–37022); without `pro_bots` they keep\ntheir health."
+      ]
+    },
+    {
+      "item": "multiplayer_zeroes_broken_atoms",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "In multiplayer an atom with a NaN speed is zeroed after the wake-up\n(37057–37067)."
+      ]
+    }
+  ]
+}

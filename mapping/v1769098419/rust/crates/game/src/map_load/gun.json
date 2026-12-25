@@ -1,0 +1,589 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/gun.rs",
+  "items": [
+    {
+      "item": "GunRecord::class",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The class of the clip (`new gun_pistol`…, frame2.js:8581–8847),\nwhich can differ from the model: `gun_raygun` makes a\n`gun_plasmacannon` (8637–8638)."
+      ]
+    },
+    {
+      "item": "GunRecord::mouse_enabled",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mouseEnabled` and `mouseChildren`, false after `no_mouse` (8855)."
+      ]
+    },
+    {
+      "item": "GunRecord::startx",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`startx` (`$Тссес`, 9027 or 9032)."
+      ]
+    },
+    {
+      "item": "GunRecord::starty",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`starty` (`$I0IНA`, 9028 or 9033)."
+      ]
+    },
+    {
+      "item": "GunRecord::size1",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`size1` (Flash name, `$cMооTc`): the front atom's radius."
+      ]
+    },
+    {
+      "item": "GunRecord::size2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`size2` (Flash name, `$р0еТIТ`): the rear atom's radius."
+      ]
+    },
+    {
+      "item": "GunRecord::cost",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`cost` (Flash name, `$IТpAо`): the gun's price in the shop."
+      ]
+    },
+    {
+      "item": "GunRecord::costupg",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`costupg` (Flash name, `$MoOMрo`): the price of an upgrade."
+      ]
+    },
+    {
+      "item": "GunRecord::sou",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`sou` (`$оТlс0`): the class of the firing sound (game/scripts/sounds.js)."
+      ]
+    },
+    {
+      "item": "GunRecord::is_sound_null",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The script wrote `sou = null` (`gun_sharkgun`, guns.js:1991) rather\nthan leaving it `undefined`; both read as no sound\n([`crate::integration::Gun::has_sound`])."
+      ]
+    },
+    {
+      "item": "GunRecord::rifle_status_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Horizontal position, `x`, of the `riflestatus` child clip that an\n`onmade` script adds (`this.riflestatus=this.addChild(new\nMovieClip())`, for example guns.js:2182–2183); see\n[`crate::integration::GunClip::has_rifle_status`]."
+      ]
+    },
+    {
+      "item": "GunRecord::rifle_status_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Vertical position, `y`, of the `riflestatus` child clip (for\nexample guns.js:2184)."
+      ]
+    },
+    {
+      "item": "GunRecord::rifle_status_parts",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sprite sheet parts `SpriteSheets.recognized_parts[…]` the\nscript installs on the `riflestatus` clip with\n`InstallFrameChangeLogic`, the first one present being used (for\nexample guns.js:2185); empty without the clip."
+      ]
+    },
+    {
+      "item": "GunRecord::rifle_status_frame",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frame `riflestatus.gotoAndStop` shows (for example\nguns.js:2191); `None` where the script does not call it."
+      ]
+    },
+    {
+      "item": "GunRecord::ray_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Horizontal position, `x`, of the laser `ray` child clip that an\n`onmade` script adds (for example guns.js:2186–2187); see\n[`crate::integration::GunClip::has_ray`]."
+      ]
+    },
+    {
+      "item": "GunRecord::ray_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Vertical position, `y`, of the `ray` child clip (for example\nguns.js:2188)."
+      ]
+    },
+    {
+      "item": "GunRecord::ray_parts",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sprite sheet parts installed on the `ray` clip, the first one\npresent being used (`recognized_parts[a]||recognized_parts[b]`,\nfor example guns.js:2189); empty without the clip."
+      ]
+    },
+    {
+      "item": "GunRecord::is_graphics_cleared",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The script cleared the clip's vector drawing: `gun_invisgun`'s\n`$HОeoll.visible=false;` (guns.js:512), which `$АpННAA` rewrites to\n`this.graphics.clear();` (guns.js:6849)."
+      ]
+    },
+    {
+      "item": "LOW_HEALTH_SNIPER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11900–11905",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "With low health on, a `gun_railgun2` (`$МНpМ`) of a team on an\nupgrade above 1 becomes a `gun_sniper` (`$IeТIс`)."
+      ]
+    },
+    {
+      "item": "BFG",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11908",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "With low health on, a `gun_bfg` (`$eНОp`) of a team on an upgrade\nabove 0 becomes a [`SHOTGUN_SPECIAL`]."
+      ]
+    },
+    {
+      "item": "SHOTGUN_SPECIAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11912",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gun_sp_sh`, `$1eAеА`."
+      ]
+    },
+    {
+      "item": "RAILGUN_LEVEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$OIATА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11903",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The level whose `gun_railgun2` keeps its model with low health on,\n`$OIATА`."
+      ]
+    },
+    {
+      "item": "SETTING_SEPARATORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eерН` and `$ТМcA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11859–11862",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The separators of the match settings `$М1оAО`: entries, then key\nand value."
+      ]
+    },
+    {
+      "item": "KEPT_MODELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11867–11886",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The models a match setting cannot give a gun (11869–11882)."
+      ]
+    },
+    {
+      "item": "GUN_ATOM_MATERIAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9125",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11849–11942",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The stop address is 4002 (11851), then gets the model (11892)."
+      ]
+    },
+    {
+      "item": "replace_model",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11857–11890",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_gun_by_class",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8574–9087",
+          "note": ""
+        },
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9115–9134",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`MakeGunByClass`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "10313"
+        }
+      ],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "9039"
+        },
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "9039"
+        }
+      ],
+      "notes": [
+        "Make a gun of the class `model` names with the properties of\n`params`, as `guns[gunstotal]`, and count it; `None` (the original's\n`null`) when no class test matches. This is the form with `$THcАОp`\nfalse, which the loader calls; [`rebuild_gun_by_class`] is the other.",
+        "The clip is stored at `guns[gunstotal]` once the class tests have\nmade it and the model is known to be text, where 9121 stores it: the\ncommon part (8852–9086) and the `picken_by` setter read it through\nthat element, and nothing between reads that element otherwise."
+      ]
+    },
+    {
+      "item": "rebuild_gun_by_class",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8574–9114",
+          "note": ""
+        },
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9132–9134",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`make_gun_by_class(model, guns[gun], true)`, which only trigger\nactions call (game/scripts/actions.js:3804, 3866): a clip of the class\n`model` names takes the place of the gun `guns[gun]`, with its\nproperties, its index, its holder, its atoms and its constraint;\n[`Rebuilt::Nothing`] (the original's `null`) when no class test\nmatches, which a `model` that is not a string (`None`) never does\n(`===`, 8580–8849), and the gun is left as it was. Where `guns[gun]`\nis the plain object a thrown grenade leaves, the clip goes to\n`guns.undefined` instead (`rebuild_plain_object`); the clip was made\nfor no element ([`ClipRef::UnlistedGun`]).",
+        "The common part reads `params`' properties from the gun as\nJavaScript does: every gun the constructor made holds `onshot`, the\nfour multipliers and `startx`/`starty`, so none reads `undefined`.\nThe new clip is stored at `guns[gun]` once it is made, where 9103\nstores it; the old gun is kept aside meanwhile and read from there,\nand put back at its element for its own `picken_by` setter (9091),\nwhich may read the guns of its holder."
+      ]
+    },
+    {
+      "item": "rebuild_plain_object",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8852–9114",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`make_gun_by_class(model, guns[gun], true)` where `guns[gun]` is the\nplain object a thrown grenade leaves (frame2.js:41400–41401), whose\nonly properties are `io` and those triggers added\n([`PlainObject`]): every other property `params` names reads\n`undefined`.",
+        "The common part gives the new clip `onshot` and `onreload` -1, the\nfour multipliers 1, its model, `x`, `y`, the atom place, `startx` and\n`starty` and `command` `undefined`, the object's `upg` (`undefined`\nwhere it has none), the class's `onmade` script\n([`crate::map_load::gun_onmade::onmade_unlisted`]), the low health\nshotgun power and the fields it is ready with. The rebuild branch then\ngives it `idd` `undefined`; sets the object's `picken_by` to -1 after\nreading it, and the clip's `picken_by` to what it read (`undefined`, or\n-1 after an earlier rebuild), whose setter changes no holder\n(`undefined>=0` is false); writes the clip's atom radii `size1`, then\n`size2`, to the radii at `undefined`; joins the constraint arrays at\n`undefined` ([`crate::reconnect::re_connect_undefined`]); stores the\nclip at `guns[undefined]`, replacing an earlier one there, which stays\non the display; and gives it `ch_ch1`, `x`, `y`, `rotation`, `scaleX`\nand `scaleY` `undefined`. `game.removeChild(params)` finds no such\nchild and runs `debugger`, a statement that does nothing\n(game/scripts/flash.js:1105–1112)."
+      ]
+    },
+    {
+      "item": "NOBODY_PICKS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$pTcHМ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "251",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.$pTcHМ`, the `picken_by` of a gun nobody holds: the rebuilt gun\ngets it before the new clip takes its holder (frame2.js:9091), and a\nnew gun gets it at 9119."
+      ]
+    },
+    {
+      "item": "GUN_LINK_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9100",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "params_of",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8993–9036",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_class_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8578–8849",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_up_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8852–9086",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The clip is a `MovieClip` (game/scripts/flash.js:654–712). The setter\nof `picken_by` (8863–8982) is [`set_picken_by`]; its closure variables\nare [`Gun::picken_by`] and the owner fields of\n[`crate::integration::GunClip`]. The methods `place_from_atoms`\n(9062–9075) and `finish_reload` (9077–9085) are\n[`crate::gun_pickup::place_from_atoms`] and\n[`crate::gun_pickup::finish_reload`]; the two points they reuse\n(9060–9061) are scratch values."
+      ]
+    },
+    {
+      "item": "take_place",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9087–9114",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "lower_shotgun_power",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9045–9051",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8581",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`new class` added to `game`: the clip of `class` and its record, at\nits first frame, shown, opaque, unscaled and unturned at 0, 0\n(game/scripts/flash.js:654–712), then the event that shows it as the\ngun `guns[at]` it becomes."
+      ]
+    },
+    {
+      "item": "VEHGUN_FIRST_SHOTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "frame 1 of `gun_vehgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "2409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_first_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 1 of `gun_vehgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "2409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The statements of a class's first frame script besides its function\ndeclarations, which installing the clip's frame logic runs once\n(`onFrameChanged`, game/scripts/flash.js:930–944): only `gun_vehgun`\nhas one (`tools/oracle/gun-scripts.test.ts` lists the frame scripts)."
+      ]
+    },
+    {
+      "item": "place_atoms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9121–9127",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

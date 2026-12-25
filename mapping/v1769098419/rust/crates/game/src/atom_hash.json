@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/atom_hash.rs",
+  "items": [
+    {
+      "item": "ROW_STRIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$Т0leo`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6916",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_ATOM",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$О1Aе0=-1` in `$О1р0Т`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6924",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AtomHash::atom_hash_key",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Т0leo`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6912–6919",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AtomHash::atom_hash_cell",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$О1р0Т`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6924–6986",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AtomHash::add",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`add`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6945–6948",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AtomHash::delete",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`delete`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6950–6967",
+          "note": ""
+        },
+        {
+          "description": "anonymous function",
+          "file": "game/scripts/frame2.js",
+          "lines": "6922",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

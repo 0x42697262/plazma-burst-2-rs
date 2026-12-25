@@ -1,0 +1,326 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/gun_pickup.rs",
+  "items": [
+    {
+      "item": "GRENADE_WEAPON",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cTоpeо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15032",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRENADE_KINDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cTоpeо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15048–15056",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MOST_GRENADES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cTоpeо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15049",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLAYING_GAMESTATE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$ОeрoT`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "41",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.$ОeрoT`, the match state while it plays."
+      ]
+    },
+    {
+      "item": "SECOND_GAMESTATE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$оорoсH`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "42",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.$оорoсH`, which the pickup tests for truth."
+      ]
+    },
+    {
+      "item": "IGNORE_PICK_TIME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНОoM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2212",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHOSEN_GUN_CHARACTERS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cTоpeо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15107",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WEAPON_SLOTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cTоpeо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15118–15119",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NEW_GUN_SLOT_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cTоpeо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15120",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEGREES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9069",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ignore_gun_pick_temp_can_i",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pНОoM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2207–2220",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`IgnoreGunPickTempCanI`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "6926"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "pick_up_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cTоpeо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15018–15125",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "take_if_better",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cTоpeо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15097–15104",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "take_if_chosen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cTоpeо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15107–15121",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "destroy_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$oОHМp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8269–8295",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`DestroyGun`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "9989"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "place_from_atoms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$орООр` of `$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9062–9075",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "finish_reload",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0TlIcM` of `$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9077–9085",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NOBODY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$pTcHМ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "251",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.$pTcHМ`, no character or no gun."
+      ]
+    },
+    {
+      "item": "OWNED_SLOTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$НeеIА`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "213–214",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "First and last weapon slot a character owns a gun in,\n`$ММ.$НeеIА` and `$ММ.$АTlcI`."
+      ]
+    },
+    {
+      "item": "set_picken_by",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "setter of `picken_by` in `$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8868–8981",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

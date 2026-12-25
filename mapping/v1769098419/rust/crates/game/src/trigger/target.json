@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/target.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The two targets of a trigger action, `actions_target_a[position]` and\n`actions_target_b[position]`: what the loader left there (a number or\na text from `decode_uid`, frame2.js:12732–12734) and the conversions\nthe actions apply before they use them, which they write back."
+      ]
+    },
+    {
+      "item": "TargetValue::parse_integer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$eАеА0`",
+          "file": "game/scripts/actions.js",
+          "lines": "25–35",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$eАеА0(v)`: a text becomes `parseInt(v,10)`\n([`parse_int_decimal`]: `0x10` reads as 0), or 0 where that is NaN;\nany other value is returned as it is."
+      ]
+    },
+    {
+      "item": "parse_integer",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`triggers[a].actions_target_x[position]=$eАеА0(triggers[a].actions_target_x[position])`,\nthen the value."
+      ]
+    }
+  ]
+}

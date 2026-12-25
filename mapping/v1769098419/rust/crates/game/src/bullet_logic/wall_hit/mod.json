@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/wall_hit/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The wall hit of one pass (frame2.js:29359–29586): a projectile whose\nstep hit a box or door ends its step at the hit point and makes the\nclosure `$AeеolО`, which the pass runs later (30584–30588): rockets,\nreflectors and plasma vanish, a reflector throws sparks, a bullet\nricochets or goes through the wall ([`bullet`]), a rail bounces or\nstops ([`rail`])."
+      ]
+    },
+    {
+      "item": "REFLECTOR_FLASH_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29372",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REFLECTOR_DEBRIS_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29373–29375",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEBRIS_BACK_OFF",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29373–29375",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEBRIS_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29373–29476",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MIN_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29410–29493",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ROTATION_OFFSET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29419–29565",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF_TURN_DEGREES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29419–29565",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "prepare_wall_hit",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29359–29365",
+          "note": ""
+        },
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29585–29586",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The projectile's step ends where it hit: `nx, ny` become `rx, ry`,\nand the closure `$AeеolО` that [`run_wall_hit`] translates is made.\n`None` where the original throws (a missing projectile, or `rx`, `ry`\nnot finite, which the guarded `nx`, `ny` refuse)."
+      ]
+    },
+    {
+      "item": "run_wall_hit",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29366–29584",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The closure `$AeеolО` made by [`prepare_wall_hit`], run by the pass\nlater: it reads `rx`, `ry` and the side from `pass` as they are when it\nruns. `None` where the original throws."
+      ]
+    },
+    {
+      "item": "throw_debris",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One piece of a reflector's debris (frame2.js:29373, 29374, 29375)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/globals.rs",
+  "items": [
+    {
+      "item": "BulletGlobals::hit_fraction",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`pb2_bullet.$ОTАpА` (`$TeMpeI`, frame2.js:17960, initially 0): the\nfraction of the projectile's step, from `lx, ly` to `nx, ny`, at\nwhich the last crossing test found the hit (written at 18013 and\n18211); the characters block sets it to 2 for none (30328) and\nreads it at 30402–30405."
+      ]
+    },
+    {
+      "item": "BulletGlobals::shnades_next",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`shnades_next` (`$рТTcl`, frame2.js:4841, initially 0): the slot\nin `shnades` the next shield takes, set by\n`find_next_shield_slot` (`$оpHНI`, frame2.js:6793–6809)."
+      ]
+    },
+    {
+      "item": "BulletGlobals::nextsh_i2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`nextsh_i2` (`$0МMOM`, frame2.js:6792): the loop variable of\n`find_next_shield_slot` (`$оpHНI`, frame2.js:6793–6809)."
+      ]
+    },
+    {
+      "item": "BulletGlobals::pb2_bullet",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The properties of the global object `pb2_bullet` (`$TeMpeI`,\nframe2.js:17956) that `$ТОрoMO` and its methods write."
+      ]
+    },
+    {
+      "item": "BulletGlobals::segment_point",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global vector `P` (frame2.js:18239): the projectile's point at\na time of the crossing search."
+      ]
+    },
+    {
+      "item": "BulletGlobals::segment_start",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global vector `A` (frame2.js:18240): the first atom's point at\nthat time."
+      ]
+    },
+    {
+      "item": "BulletGlobals::segment_end",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global vector `B` (frame2.js:18241): the second atom's point at\nthat time."
+      ]
+    },
+    {
+      "item": "BulletGlobals::segment_closest",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global vector `$АеAОIО` (frame2.js:18238): the point of the\nsegment from `A` to `B` closest to `P`, which `$ТMTOM` writes."
+      ]
+    },
+    {
+      "item": "ScratchVector",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An object of the class `$AlIНlТ` (frame2.js:18220–18237): a point,\n`(0, 0)` when made."
+      ]
+    },
+    {
+      "item": "Pb2Bullet",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The properties of `pb2_bullet` (`$TeMpeI`) besides `$ОTАpА`, the\nconstants `$TeeАTе` and `$TAecМО` and its methods; each is `undefined`\n(`None`) until `$ТОрoMO` (frame2.js:18104–18152) or `$АMMeео`\n(17970–18007) first writes it."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::start_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$e0оpМO`: the projectile's `lx`."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::start_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oОТеcA`: the projectile's `ly`."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::step_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$TОАМНА`: `nx-lx`."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::step_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$eHеTМО`: `ny-ly`."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::right_edge",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`csolver_maxx` (`$оo0pcI`): `Math.max(lx, nx)`."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::left_edge",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`csolver_minx` (`$pо1MHе`): `Math.min(lx, nx)`."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::bottom_edge",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`csolver_maxy` (`$еНTIpe`): `Math.max(ly, ny)`."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::top_edge",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`csolver_miny` (`$eHоcIT`): `Math.min(ly, ny)`."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::radius_squared",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оlОooM`: the atom's radius squared."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::atom_start_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$cсOоOc`: the atom's position at the share `$TeeАTе` of its step."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::atom_start_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pАоAеp`."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::atom_step_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$МOlОМl`: the atom's step times `$TAecМО`."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::atom_step_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$cсTеАе`."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::relative_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pсoOОо`: the projectile's start relative to the atom's."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::relative_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ррАpIс`."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::relative_step_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$10cIeO`: the projectile's step relative to the atom's."
+      ]
+    },
+    {
+      "item": "Pb2Bullet::relative_step_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$loeТTT`."
+      ]
+    }
+  ]
+}

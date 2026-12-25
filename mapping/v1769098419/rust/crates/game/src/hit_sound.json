@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/hit_sound.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The hit sounds of the setting `HIT_SOUNDS` (frame2.js:4387–4491): the\nlocal player's damage of a frame adds up in `hit_frame_damage` and its\nfrags queue in `hit_frags`; once a frame `damage_sound_logic` plays the\ndamage sound by its size and one queued frag sound at a time."
+      ]
+    },
+    {
+      "item": "DAMAGE_STEPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ОМсIp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4478–4482",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FRAG_INTERVAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ОМсIp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4466",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FRAG_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ОМсIp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4470",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HitSounds::hit_sounds",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The setting `HIT_SOUNDS`: 0 where it is declared (frame2.js:2430),\nsaved with the settings (2972)."
+      ]
+    },
+    {
+      "item": "HitSounds::hit_frame_damage",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`hit_frame_damage` (`$oр0еО`): 0 where it is declared (4449)."
+      ]
+    },
+    {
+      "item": "HitSounds::hit_frags",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`hit_frags` (`$0Hеlс`), the characters whose frag sound waits, by\nindex: `[]` where it is declared (4450)."
+      ]
+    },
+    {
+      "item": "HitSounds::hit_frags_timer",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`hit_frags_timer` (`$ТlоеН`): 0 where it is declared (4451)."
+      ]
+    },
+    {
+      "item": "HitSounds::cleared",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$IIlMM`, a global never declared that the logic sets to `null`\nand nothing reads: whether it was set."
+      ]
+    },
+    {
+      "item": "damage_report",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$орOeТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4387–4393",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "queue_frag",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$сpНеH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4443–4447",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "damage_sound_logic",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОМсIp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4453–4491",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

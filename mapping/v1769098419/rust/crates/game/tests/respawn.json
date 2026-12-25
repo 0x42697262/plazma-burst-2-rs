@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/respawn.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of `handle_respawn_and_level_end`\n(frame2.js:42163–43096): the death screen of a living player, of a\ndead player in single player and in a multiplayer match, the level\nend, the multiplayer respawn search, the respawn itself and the guns\nof `dm_slots_on_spawn` (14886–15016). Each expected value is the\noriginal's arithmetic written out."
+      ]
+    },
+    {
+      "item": "a_dark_exit_goes_to_the_campaign",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An exit in single player stops the talker, clears the time spent and\nleaves for the campaign, whose screen then hides its score panel, as\nthe time spent is under 3 ticks (screens/Campaign.js:567–568), and\nsaves the game (1074); the page call is never made."
+      ]
+    }
+  ]
+}

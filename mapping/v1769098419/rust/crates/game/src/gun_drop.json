@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/gun_drop.rs",
+  "items": [
+    {
+      "item": "NETWORK_SPEED_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$MеМMА`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "178",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Factor of the speeds `RELIABLE_THROW_GUN` sends: `$ММ.$MеМMА`."
+      ]
+    },
+    {
+      "item": "MUST_SHOOT_TIME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35505",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "IgnoredGunPick",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One entry of `temp_ignore_gun_pick` (`$1pTМc`, frame2.js:2192): a\ngun the local player dropped and the `getTimer()` of the drop."
+      ]
+    },
+    {
+      "item": "ignore_gun_pick_temp",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$OOcoA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2193–2206",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`IgnoreGunPickTemp`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "6908"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "prepare_shot",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35427–35509",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "From the pending shot to the sword's recovery, for `mc`, player\n`index`. `clock` is `getTimer()`. Returns whether the original goes\non to the fire block at frame2.js:35510, which sits in the same\n`if(!brk_arms)` block as the recovery. `None` where the original throws.",
+        "`fire_pending` (`$pо1НО`) is only ever set `false` (frame2.js:7312,\n8903, 35431), so the shot at 35427–35432 never fires: a\n`dead_candidate`, translated as it stands."
+      ]
+    },
+    {
+      "item": "may_drop",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "condition in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35441",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "drop_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35442–35488",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "recover_sword",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35492–35508",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

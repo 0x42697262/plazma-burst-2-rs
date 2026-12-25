@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/game_scene.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The level's HUD, `HUD.$АAорI` (game/scripts/screens/GameScene.js:19–866),\nwhich the level start calls first (game/scripts/frame18.js:36). It\nmakes the HUD's clips ([`ScreenEvent::CreateGameHud`]); of what it does\nthis module writes what the simulation and the translated HUD code\nread: the `game` clip's transform, the bars, the menu, log and hero\npanels, the sticker panel, the hint bar and the chat lines, and the\nmultiplayer buttons of `HUD.$ТНООH`."
+      ]
+    },
+    {
+      "item": "reset_game_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`removeAllChildrenGraphicsAndResetTransform`",
+          "file": "game/scripts/flash.js",
+          "lines": "917–928",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_game_hud",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `HUD.$АAорI`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "21–23",
+          "note": ""
+        },
+        {
+          "description": "block in `HUD.$АAорI`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "25–247",
+          "note": ""
+        },
+        {
+          "description": "block in `HUD.$АAорI`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "248–259",
+          "note": ""
+        },
+        {
+          "description": "block in `HUD.$АAорI`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "260–339",
+          "note": ""
+        },
+        {
+          "description": "block in `HUD.$АAорI`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "340–636",
+          "note": ""
+        },
+        {
+          "description": "block in `HUD.$АAорI`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "637–866",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "[`StartError::Untranslated`] in multiplayer, where `HUD.$ТНООH` makes\nthe co-op timer and the team buttons (GameScene.js:1071–1201), which\nare not translated."
+      ]
+    },
+    {
+      "item": "create_bars",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `HUD.$АAорI`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "29–55",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "rebuild_team_buttons",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `HUD.$ТНООH`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "1057–1070",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`HUD.$ТНООH()`: the multiplayer button box loses its children and the\nco-op timer is gone; in single player it returns there.",
+        "[`StartError::Untranslated`] in multiplayer, at the first statement\npast the return (GameScene.js:1071)."
+      ]
+    },
+    {
+      "item": "create_hint_bar",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `HUD.$АAорI`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "314–328",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The hint bar `$Oc0TT` is a new clip: shown and opaque, its text field\ngiven a plain text, so its `_htmlText` is `null`."
+      ]
+    },
+    {
+      "item": "create_chat_lines",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `HUD.$АAорI`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "599–636",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The chat clip's eleven lines are new clips: shown, opaque, at the\nclip's top. A new clip has no `timer`; the level start sets it to 0\nbefore anything reads it (frame18.js:419), so the old value stays here."
+      ]
+    }
+  ]
+}

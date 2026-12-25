@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/surroundings.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What the map does to a character after the fire block of `PlayerLogic`\n(frame2.js:35915–36008): the network check, the kill below the map or\noutside its sides, and the pushers the character's atoms overlap."
+      ]
+    },
+    {
+      "item": "CHECKPOINT_AFTER_FIRE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35919–35926",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NOTHING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$oеAIН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4793",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lastshotbygun` of a character killed outside the map's sides or by a\npusher, `$oеAIН`; `lastshotbygun_name` (frame2.js:8352) reads it as\n`\"nothing\"`."
+      ]
+    },
+    {
+      "item": "FELL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$оoАсН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4794",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lastshotbygun` of a character that fell below the map, `$оoАсН`."
+      ]
+    },
+    {
+      "item": "PUSHER_NEAR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35949–35951",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PUSHER_NEAR_BELOW",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35952",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PUSHER_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35955–35959",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_surroundings",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35915–36008",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "kill_outside_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35929–35946",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "atom_box",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "statements in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35955–35959",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "push",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35949–36007",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "bleed",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35979–36002",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

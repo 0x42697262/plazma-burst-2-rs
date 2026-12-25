@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/sound.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sound globals of the whole frame after its [`Event::PlaySound`]\nevents. The crate sends a sound as an event; the sound function\n(game/scripts/sounds.js) sets, with sound on (`nonmute`) and the game\nvisible, the two volumes `smod` and `smod2` from the sound's screen\nposition and takes the next of `max_channels` channels `last_channel`,\nwhose `s_channel` entry gains the audio player's handlers. Only the\nsound functions read `last_channel` and `s_channel`; the gravitator's\ndecoration (`update_gravitator_vol`) writes `smod` and `smod2` too,\nwhich [`apply_sounds`] leaves alone in a frame that plays no sound;\nin a level with decorations their mix (frame2.js:43237–43238, at the\nframe's [`LoopSoundAction::Mix`] of the hum) writes over the volumes of\nthe sounds before it.\nA sound reads `game_scale` and the game clip's position when it plays:\nthe frame's [`Event::ScaleLayers`] and [`Event::PlaceLayers`] set them\n(frame2.js:38725, 38740), and the local player's death shake\n([`Event::ShakeView`], 35196–35200 and 35216–35220) and a teleport\n([`Event::MoveView`]) move them. A sound heard everywhere\n([`Event::PlaySoundFull`], `play_sound_full`, frame2.js:3723–3760) takes\nthe next channel too, with sound on and `game` visible or the main\ntimeline away from its `gaming` label, and leaves the volumes alone.\nA sound that threw on its ear volumes ([`Event::SoundThrew`]) set\nthem and takes no channel; one on a slot a throw stranded its callback\nin ([`Event::SoundOnStrandedChannel`],\n[`Event::FullSoundOnStrandedChannel`]) sets only the master volume.\nA door's stop sound ([`Event::DoorStopSound`]), and its start sound\nwhen a trigger moves it (`TriggerEvent::DoorStartSound`), plays as a positioned\nsound and keeps its channel on the door."
+      ]
+    },
+    {
+      "item": "GAMING_LABEL",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The main timeline's label while a level plays, `$АОеe`: away from it\n`play_sound_full` (frame2.js:3723–3760) plays even with `game` hidden."
+      ]
+    },
+    {
+      "item": "attach_door_sound",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The door's `attached_sound` (`$cОMeT`), the channel `play_sound`\nkeeps on the object it is given (frame2.js:3686–3710): sound only, so\nit takes its expected value."
+      ]
+    },
+    {
+      "item": "ATTACHED_SOUND",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The property `play_sound` keeps its channel in, `$cОMeT`."
+      ]
+    },
+    {
+      "item": "VOICE_CHANNEL",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The voice channel property of a character, `$1OА0o`."
+      ]
+    },
+    {
+      "item": "speak",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`say(mens[speaker], line, always)` (frame2.js:6811–6878) played the\nline: the crate drops a quiet line within 500 ms of the last and keeps\n`last_say_sound` ([`pb2_game::positioned_sound::say`]); the speaker's\nvoice channel takes the new line, and the place the event carries sets\nthe volumes. Returns whether the speaker exists."
+      ]
+    },
+    {
+      "item": "ChannelMix",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What a sound writes into the transform `vol3d[channel]` (`$leoHo`) it\nplays with."
+      ]
+    },
+    {
+      "item": "ChannelMix::Placed",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A positioned sound (`play_sound`, frame2.js:3651–3681): the master\nvolume, `leftToLeft` the right ear's `smod2` and `rightToRight` the\nleft ear's `smod`, the cross pans 0."
+      ]
+    },
+    {
+      "item": "ChannelMix::Volume",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A sound that threw when it wrote the master volume into a slot a\nthrow stranded its callback in (3667, 3735): the master volume\nonly."
+      ]
+    },
+    {
+      "item": "take_callbacks",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The update callbacks of the transform `vol3d[slot]`\n(`_proxied_update_callback`, flash.js:3645–3653), where the capture\nrecords them: a sound on the slot stops the slot's channel, whose\ndisposal removes its callback, and its play adds one (libs/audio.js:\n225–234, 278), which stays when the play throws. They are the audio\nplayer's, sound only, so they take their expected value; whether the\nslot holds a stranded one is [`is_stranded`], which the crate models."
+      ]
+    },
+    {
+      "item": "is_stranded",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Whether the transform of the slot `last_channel` of `globals` holds an\nupdate callback with a volume that is not finite: a play threw there\nand left its callback (libs/audio.js:225–234), so every later change\nof the transform throws\n([`pb2_game::gravitator_sound::SoundMix::stranded_callback`]). A play\nadds its callback after it writes the volumes, so a callback beside a\nvolume that is not finite is that play's, and a name the library lacks\nadds none. `None` where the capture does not record the transform's\ncallbacks."
+      ]
+    },
+    {
+      "item": "stop_door_channel",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A sound played on a channel slot stops the channel the slot held\n(`$oрАТA[$1oсАM].stop()`, frame2.js:3652–3653 and 3728–3729): a door's\nchannel still in that slot is disposed of, `isPlaying` false\n(libs/audio.js:266–273, 295–301)."
+      ]
+    },
+    {
+      "item": "follow_door_channels",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A door's sound channel keeps the transform it played with:\n`vol3d[channel]` itself, not a copy, for a sound whose `custom_volume`\nis 1 (game/scripts/flash.js:95–116, libs/audio.js:303). A later sound\non that channel rewrites `vol3d[channel]`, which the door's channel\nthen shows. The sample records copies; replay-values.ts reads the\nshared slot from the sample's object identities into\n`door_sound_slots`, and without it the channel's transform is the one\nof `vol3d` whose fields it held before the frame, when exactly one\ndoes."
+      ]
+    }
+  ]
+}

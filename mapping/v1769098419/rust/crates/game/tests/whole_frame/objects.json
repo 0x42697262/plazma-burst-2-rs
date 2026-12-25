@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/objects.rs",
+  "items": [
+    {
+      "item": "gun_record",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `new Object()` with only `io` that a taken grenade leaves in its\ngun's slot (frame2.js:41400–41401).\nThe properties of a gun that the gun constructor and its class's\n`onmade` script set and [`Gun`] does not hold\n([`pb2_game::map_load::gun::GunRecord`]), where the sample records\nthem: the place it started at, its atoms' radii and whether the mouse\nreaches it. Its class, price and sound name are not recorded."
+      ]
+    },
+    {
+      "item": "vehicle_names",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The vehicles' `nick` (`$оIpl`), which the map loader keeps in the\nlevel's vehicle records and the cursor's tooltip names\n(frame2.js:41736): a record per recorded vehicle while each holds a\ntext, else none, as before the loader ran."
+      ]
+    },
+    {
+      "item": "dump_gun_sound",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A gun's `sou` after the frame: `null` where it has no sound; where it\nhas one but the frame began with none, the `DefineSoundSource` object\na trigger gave it (flash.js:87–118), as the sampler records it: its\n`play` method and its `custom_volume` 1; else as recorded before."
+      ]
+    },
+    {
+      "item": "load_cursor",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The cursor `myCursor`: its frame `$1opOMН`, its clip `_sprite`, the\nlines `ch2` to `ch4` and its text's `_htmlText`."
+      ]
+    },
+    {
+      "item": "load_voice",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The number of lines of each list of a character's voice `voice`\n(frame2.js:4183–4363), and its `enemy_down_sp_chance`."
+      ]
+    },
+    {
+      "item": "NICK_COLOR",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The recorded name of a character's `nick_color` (`$o0oоI`)."
+      ]
+    },
+    {
+      "item": "NO_GUN",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.$pTcHМ`, no gun in a weapon slot and no owner slot\n(game/scripts/libs/flash.js:251)."
+      ]
+    },
+    {
+      "item": "weapon_slot_key",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The property of weapon slot `position` of a character, `_slot0` to\n`_slot9` (frame2.js:7476)."
+      ]
+    },
+    {
+      "item": "settle_gun_owners",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The owner and owner slot of each gun's `picken_by` setter, locals of\nits closure (frame2.js:8859–8861) that no sample records: the\ncharacter whose weapon slot holds the gun's `idd`, as the setter\nalone writes a gun's `idd` there and clears it when the owner is\ncleared (frame2.js:8884–8926). Samples without the weapon slots keep\nno owner."
+      ]
+    },
+    {
+      "item": "SKIN_PARTS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The list of a character's skin parts, `$еТMТН`."
+      ]
+    },
+    {
+      "item": "PART_PSI_POSITIONS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The psi blades of [`PSI_PATHS`] as the skin parts list records them\nagain, in the order the character's clip pushes its parts\n(spritesheets.js:1521–1564, `$M1Аeee` at 1329): the position of the\narm's `lower` clip, whose child `psi` is the blade, and of the blade;\narm2's parts come first (1 and 2), arm1's last (14 and 15)."
+      ]
+    }
+  ]
+}

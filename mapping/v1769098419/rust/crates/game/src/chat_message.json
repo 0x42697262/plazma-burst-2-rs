@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/chat_message.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A new line in the chat, `ChatNewMsg` (frame2.js:19774–19842): the\nline of the chat clip `$pОеlО` that sits highest takes the text and\nmoves below the lowest, and the lines move up when it would sit too\nlow. Without the chat clip, before the game scene makes it\n(GameScene.js:599), the text shows in a box on the stage instead."
+      ]
+    },
+    {
+      "item": "LINE_COUNT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `ChatNewMsg`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19814–19837",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LINE_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `ChatNewMsg`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19827",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LINE_TIMER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `ChatNewMsg`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19830",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOWEST_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `ChatNewMsg`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19834",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BOX_RISE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `ChatNewMsg`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19797",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BOX_TIME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `ChatNewMsg`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19809",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BOX_TOP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `ChatNewMsg`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19792",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ChatBox",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A box on the stage of the list `$сOсMe` (frame2.js:9): its `y`, and a\nnumber that names the object, which the original compares by\nidentity when its timer removes it (frame2.js:19807)."
+      ]
+    },
+    {
+      "item": "chat_new_message",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`ChatNewMsg`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19774–19842",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Show `text` in the chat. With the global `$МTМpсI` set it is also\ntraced; the text is filtered by [`censored`]. The line's text and the\nbox on the stage are display: [`Event::ChatLineText`] and\n[`Event::ChatBox`]. `None` where the original throws."
+      ]
+    },
+    {
+      "item": "show_box",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `ChatNewMsg`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19788–19811",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "remove_chat_box",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `ChatNewMsg`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19803–19809",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The timer of the box `serial` ran out: `$рМA11c.remove()` and\n`$сOсMe.splice($сOсMe.indexOf($рМA11c),1)`, which removes the last\nbox when it is no longer listed."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,536 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/character.rs",
+  "items": [
+    {
+      "item": "CharacterValue",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The JavaScript value of a character's `char` or of a part model: a\nnumber, `undefined` (an element of `skin_model` never set,\nframe2.js:9279), or text (a custom character's `c` and digits, from\n`int`, frame2.js:712–716)."
+      ]
+    },
+    {
+      "item": "PartModels",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The part models of a character, the properties `mdl_leg1_upper` to\n`mdl_head` (frame2.js:7841–7858): each part's character number."
+      ]
+    },
+    {
+      "item": "PartModels::leg1_upper",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mdl_leg1_upper` (`$AААH1`)."
+      ]
+    },
+    {
+      "item": "PartModels::leg1_middle",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mdl_leg1_middle` (`$сТlAМ`)."
+      ]
+    },
+    {
+      "item": "PartModels::leg1_lower",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mdl_leg1_lower` (`$ТIpec`)."
+      ]
+    },
+    {
+      "item": "PartModels::leg2_upper",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mdl_leg2_upper` (`$НOоМO`)."
+      ]
+    },
+    {
+      "item": "PartModels::leg2_middle",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mdl_leg2_middle` (`$ОIMОo`)."
+      ]
+    },
+    {
+      "item": "PartModels::leg2_lower",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mdl_leg2_lower` (`$cHАoс`)."
+      ]
+    },
+    {
+      "item": "PartModels::arm1_upper",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mdl_arm1_upper` (`$Hlppе`)."
+      ]
+    },
+    {
+      "item": "PartModels::arm1_lower",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mdl_arm1_lower` (`$Аc01о`)."
+      ]
+    },
+    {
+      "item": "PartModels::arm2_upper",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mdl_arm2_upper` (`$ТрH0c`)."
+      ]
+    },
+    {
+      "item": "PartModels::arm2_lower",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mdl_arm2_lower` (`$ОАOрр`)."
+      ]
+    },
+    {
+      "item": "PartModels::toe",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mdl_toe` (`$A0АоА`)."
+      ]
+    },
+    {
+      "item": "PartModels::body",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mdl_body` (`$THMcM`)."
+      ]
+    },
+    {
+      "item": "PartModels::head",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mdl_head` (`$lOeНc`)."
+      ]
+    },
+    {
+      "item": "SpawnMemory",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What a multiplayer map's bot keeps of its element for its next spawn\n(frame2.js:12651–12654, read back at 15928–15931)."
+      ]
+    },
+    {
+      "item": "SpawnMemory::team",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ОМlАAА`: the team."
+      ]
+    },
+    {
+      "item": "SpawnMemory::side",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$AсоНТ0`: the facing."
+      ]
+    },
+    {
+      "item": "SpawnMemory::botaction",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рHОМMM`: the bot action."
+      ]
+    },
+    {
+      "item": "SpawnMemory::char",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$OОТpMо`: the character number."
+      ]
+    },
+    {
+      "item": "CharacterRecord::kills",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`kills`, 0 at creation (frame2.js:7299)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::deaths",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`deaths`, 0 at creation (frame2.js:7300)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::info",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`info`, `undefined` at creation (frame2.js:7302)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::skin_animating",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рAТTе`: a part of the skin still plays an animation, which the\nswitch redraw advances (frame2.js:37530–37625)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::skin_animation_time",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оНeMТ`: the time of that animation in milliseconds\n(frame2.js:37558, 37622)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::exp_potential",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`exp_potential` (Flash name, MainTimeline.as:9764)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::nickname",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`nick` (`$оIpl`): the name shown above the character."
+      ]
+    },
+    {
+      "item": "CharacterRecord::palette",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`palette` (`$Нр01I`): the four color texts of the skin."
+      ]
+    },
+    {
+      "item": "CharacterRecord::voice",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`voice` (`$lоАо`): the key of the voice in `voices`\n(frame2.js:4183–4363)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::sync_owner",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ОOсоH`: the player whose client sends this bot's position\n(game/scripts/libs/flash.js:760, 775); -1 at creation."
+      ]
+    },
+    {
+      "item": "CharacterRecord::mp_packets",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mp_packets` (Flash name, MainTimeline.as:9814)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::mp_aliveping",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mp_aliveping` (Flash name, MainTimeline.as:9815)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::login_name",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`login_name` (`$AHop`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::auth_id",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`auth_id` (`$ТplpТ`): -1 at creation (frame2.js:7678)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ltox",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ltox` (Flash name, MainTimeline.as:9885; `$ТoHрM`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ltoy",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ltoy` (Flash name, MainTimeline.as:9886; `$eрoOlO`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ch_leg1_min",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ch_leg1_min` (Flash name, MainTimeline.as:9921; `$рeOоо`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ch_leg2_min",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ch_leg2_min` (`$AТеОо`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ch_arm1_max",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ch_arm1_max` (`$сН0АА`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ch_arm2_max",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ch_arm2_max` (`$Ooс01`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ch_arm1_min",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ch_arm1_min` (`$1HоAA`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ch_arm2_min",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ch_arm2_min` (`$leOе0`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ch_shoulder",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ch_shoulder` (`$НА1eО`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ch_head",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ch_head` (`$Н10op`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ch_body_ang3",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ch_body_ang3` (`$сMepо`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ch_body_ang4",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ch_body_ang4` (`$MсoTO`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ch_body_ang4b",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ch_body_ang4b` (`$1I0el`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::ch_body_ang5",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ch_body_ang5` (`$ToрlI`)."
+      ]
+    },
+    {
+      "item": "CharacterRecord::startx",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`startx` (`$Тссес`): the element's `x`."
+      ]
+    },
+    {
+      "item": "CharacterRecord::starty",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`starty` (`$I0IНA`): the element's `y`."
+      ]
+    },
+    {
+      "item": "CharacterRecord::charset_by_user",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`charset_by_user` (`$lОеMlp`): the character is the one the\nplayer chose; `undefined`, here `false`, until the loader sets it."
+      ]
+    },
+    {
+      "item": "CharacterRecord::position_sent_at",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The closure variable `$оlо1е` of `$Нc0eМ` (frame2.js:8152): the\n`Date.now()` of the last position the character's client sent."
+      ]
+    },
+    {
+      "item": "CharacterRecord::health_report_pending",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The closure variable `$оHoНO` of `$pHсоH` (frame2.js:8203): a\nhealth report waits in a timer; `null`, here `false`, at creation."
+      ]
+    }
+  ]
+}

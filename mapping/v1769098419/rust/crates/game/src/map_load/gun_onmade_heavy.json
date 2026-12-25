@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/gun_onmade_heavy.rs",
+  "items": [
+    {
+      "item": "onmade_gun_rl0",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_rl0`",
+          "file": "game/scripts/guns.js",
+          "lines": "1868–1926",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_pixel_rl",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_pixel_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "1014–1072",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_railgun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_railgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "1252–1310",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_railgun2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_railgun2`",
+          "file": "game/scripts/guns.js",
+          "lines": "1339–1403",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_sniper",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "2148–2195",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_sp_sh",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_sp_sh`",
+          "file": "game/scripts/guns.js",
+          "lines": "2259–2296",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_real_shotgun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_real_shotgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "1545–1606",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_shotgun_b",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_shotgun_b`",
+          "file": "game/scripts/guns.js",
+          "lines": "2081–2141",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

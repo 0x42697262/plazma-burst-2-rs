@@ -1,0 +1,350 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/region_teleport.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Actions that move every living character inside one region to\nanother: case 30 keeps their speed and facing, case 31 mirrors them;\ncases 70 and 279 move the character that started the trigger.\nThe loop over the characters uses the global `$Осрcр`\n([`crate::contact::State::action_loop_index`]), the loop over the\natoms the global `i4`, the offset the globals `u` and `v`\n([`crate::contact::State::horizontal_contact`],\n[`crate::contact::State::vertical_contact`]); the moved character\n`$Т0TpA` is a local of the case."
+      ]
+    },
+    {
+      "item": "EFFECT_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1031",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TELEPORT_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1cМоо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6068",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$1cМоо.$АMHоA`, the effect kind `eff_teleport`."
+      ]
+    },
+    {
+      "item": "NO_DEATH_CAM",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1007",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Lines::alive",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$0Ме1А[$Осрcр].io`."
+      ]
+    },
+    {
+      "item": "Lines::release",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Т0TpA.$ОНMIА()`."
+      ]
+    },
+    {
+      "item": "move_characters",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "975–1042",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mirror_characters",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1043–1108",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_region",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "975–1108",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "987–1038, 1055–1104",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The character `mens[$Осрcр]`, alive inside region A, moves to region\nB with what it owns."
+      ]
+    },
+    {
+      "item": "move_atoms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1016–1030, 1077–1093",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_carried",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1017–1018, 1078–1079",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_teleport",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1031",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$р00Ap(T.x,T.y-41,$1cМоо.$АMHоA,0,0)`. The teleport effect stops\nonly where the original throws (a slot without its clip, or its sound\nwhere `play_sound` throws, [`crate::positioned_sound::place_sound`]), so\nit throws at `line`."
+      ]
+    },
+    {
+      "item": "INITIATOR_LINES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1798–1871",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SHOWN_TELEPORT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1859",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_initiator",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1798–1822, 1869–1871",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 70 and 279: the character that started the trigger, alive, moves\nso that its toe lands at the center of region B, or by the offset\nbetween regions A and B where they have the same size, with its atoms\nand its guns' atoms, as in case 30; case 70 shows the teleport effects\nwhere it was and where it is. The character's index goes to the\nglobal `$Осрcр`."
+      ]
+    },
+    {
+      "item": "move_alive_initiator",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1823–1868",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The living character that started the trigger moves (actions.js:1823–1868)."
+      ]
+    },
+    {
+      "item": "VARIABLE_ATOM_SITES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6410–6415",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RIDDEN_KINDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6429",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_MASTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6431",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ON_FOOT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6437",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6389–6443",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 559: the character whose index is `Math.floor` of variable A, if\nalive, moves so that its toe lands at the middle of region\n`Math.floor(B)`, with its own atoms (not its guns'), and the view with\nit where it is the local player; the vehicles of kinds 5 and 6 it\ndrives lose their driver, and one it sits in makes it call `$eeМНl`,\nwhich no script defines, and throw. A and B are the runner's locals,\nfloored in place; the index goes to the global `$Осрcр` and the\ncharacter to `mcc`. A character or region that does not exist throws."
+      ]
+    },
+    {
+      "item": "move_alive_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6398–6440",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The living character of case 559 moves (actions.js:6398–6440)."
+      ]
+    }
+  ]
+}

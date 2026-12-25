@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/gun_moves.rs",
+  "items": [
+    {
+      "item": "ATOM_SPREAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "594",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_to_region",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "573–611",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_slot",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2018–2050",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 78: gun A takes weapon slot B. A holder lets go of it first and\ntakes it back after, with the gun it had in hand, and the local\nplayer's weapon bar is drawn again. The gun goes to the global `mcc`;\n`$IМIHА` and `$HcOpМ` are locals of the case."
+      ]
+    },
+    {
+      "item": "DropSource::Target",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 60: character `$eАеА0(A)`, held in a `let` of the case."
+      ]
+    },
+    {
+      "item": "DropSource::Variable",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 519: the character variable A names, floored, held in the\nglobal `i3` (`$0ОoHс`)."
+      ]
+    },
+    {
+      "item": "GRENADE_KINDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1636–1646",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRENADE_ITEM",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1634",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "drop_all_guns",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1615–1655",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5855–5896",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "let_go_of_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6197–6207",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

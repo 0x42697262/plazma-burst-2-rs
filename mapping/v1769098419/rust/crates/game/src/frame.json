@@ -1,0 +1,619 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/frame.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "[`on_enter_frame`] calls one private function per contiguous block of\nthe original, each citing its line range; the blocks after the per-tick\nsystems live in [`crate::camera`] and the later modules. The original\nruns its body inside `try`: a `throw` there is caught, reported, and the\nrespawn logic still runs (frame2.js:42075–42089)."
+      ]
+    },
+    {
+      "item": "LEVEL_TIMELINE_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pМоcT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38017",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RECONNECT_AFTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38318",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RECONNECT_CHECK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38316",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RENDER_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38402–38405",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RENDER_UNBOUNDED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38409–38412",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TIMESHIFT_ENERGY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38436–38442",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OVERLAY_FADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38447–38449",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PATH_CACHE_LIMITS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$IАрlсl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18030–18031",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FrameEnd::Thrown",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "It threw: `throw new Error()` while a server answer waits\n(frame2.js:38308), or a callee threw an exception the translation\nknows ([`crate::thrown::catch`]), such as physics at an atom\nwhose place is NaN (25574)."
+      ]
+    },
+    {
+      "item": "FrameLocals::loop_index",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Loop variable `i` (`var` at frame2.js:38554)."
+      ]
+    },
+    {
+      "item": "FrameLocals::second_loop_index",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Loop variable `i2` (`var` at frame2.js:40540)."
+      ]
+    },
+    {
+      "item": "FrameLocals::look_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Where the death camera looks, horizontal, `$HIсооо` (38543)."
+      ]
+    },
+    {
+      "item": "FrameLocals::look_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Where the death camera looks, vertical, `$pО0АIp` (38544)."
+      ]
+    },
+    {
+      "item": "FrameLocals::old_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`game.x` before the death camera moved, `old_x` (38546)."
+      ]
+    },
+    {
+      "item": "FrameLocals::old_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`game.y` before the death camera moved, `old_y` (38547)."
+      ]
+    },
+    {
+      "item": "FrameLocals::discretion_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Rounding step of the death camera, horizontal, `$оpМ1IМ` (38569)."
+      ]
+    },
+    {
+      "item": "FrameLocals::discretion_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Rounding step of the death camera, vertical, `$MМeОpA` (38570)."
+      ]
+    },
+    {
+      "item": "FrameLocals::door_speed_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Horizontal speed of a ledge's door, `$ерoеoТ` (40150)."
+      ]
+    },
+    {
+      "item": "FrameLocals::door_speed_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Vertical speed of a ledge's door, `$HH1eeр` (40151)."
+      ]
+    },
+    {
+      "item": "FrameLocals::ledge_move_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A ledge's move along its door, horizontal, `dx` (40155)."
+      ]
+    },
+    {
+      "item": "FrameLocals::ledge_move_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A ledge's move along its door, vertical, `dy` (40156)."
+      ]
+    },
+    {
+      "item": "FrameLocals::ledge_speed",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A ledge's speed along its door, `$cТеМM` (40174)."
+      ]
+    },
+    {
+      "item": "FrameLocals::allow_reload",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Whether an unheld gun of a multiplayer match may be made anew,\n`$AH0cоI` (`var` at 40539)."
+      ]
+    },
+    {
+      "item": "FrameLocals::chat_target_alpha",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The opacity a chat line fades toward, `$НАpОА1` (`var` at 41910)."
+      ]
+    },
+    {
+      "item": "on_enter_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38276–38281",
+          "note": ""
+        },
+        {
+          "description": "end of `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42075–42104",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`onEnterFrame`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "34146"
+        }
+      ],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "38276–38281, 38354–38389, 38768–38774, 38776–40147, 41104, 42075–42104"
+        }
+      ],
+      "notes": [
+        "Run one frame of the game. `clock` is `getTimer()` (which is\n`Date.now()`, flash.js:3625): it is called once per read of the\noriginal, in source order; [`player_logic`] and [`physics`], which take\nthe time as a value, get one call each. `None` where the original would\nthrow outside its `try`, or reaches code not translated yet.",
+        "- the anti-tamper checks of multiplayer, frame2.js:38031–38122 (in\n  [`var_change_prevent_start`]), and the stack test of its getter,\n  16725–16726;",
+        "- in `door_logic` ([`crate::door_logic::door_logic`]), a door's\n  trigger and, for a level with attachments, their resolution after\n  loading (12957–12991);",
+        "- in `bullet_logic` ([`crate::bullet_logic::bullet_logic`]), a\n  door's `onshot` trigger (`exec_trigger`, called at 29312) and the\n  retry of a refused hit in `apply_limb_damage_to_player`\n  (32403–32413);",
+        "- in the gun loop ([`crate::gun_loop::update_guns`]), the remaking of\n  an unheld gun in a multiplayer app (`$еАеО1`, 8574–9134), a gun's\n  `onreload` trigger, a gun hung on the body, and the gun frame\n  scripts of [`crate::gun_frame`] not translated;",
+        "`getTimer()` and `Date.now()` are one clock in the page\n(game/scripts/flash.js:3625): `handle_respawn_and_level_end` reads\nboth from `clock`."
+      ]
+    },
+    {
+      "item": "var_change_prevent_start",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pМоcT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38010–38030",
+          "note": ""
+        },
+        {
+          "description": "end of `$pМоcT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38123",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`VarChangePreventStart`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "38031–38122"
+        }
+      ],
+      "notes": [
+        "The start of the anti-tamper check: only while a level plays, in\nmultiplayer outside forced custom maps, and not right after the values\nwere stored. The protected property `$рeOTМ.$рАIpН` is a getter\n(frame2.js:16722–16728) that returns `undefined` in single player and\nforced custom maps and 0 otherwise, so it never equals the boolean\n`vc_fresh`.",
+        "The multiplayer checks `var_change_check` of 47 values,\nframe2.js:38031–38122, are not translated: where they run this returns\n`None`. The getter's stack test (16725–16726) looks for a cheat tool\nin the page's call stack, which this crate has no equivalent of."
+      ]
+    },
+    {
+      "item": "protected_vc_fresh",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous getter",
+          "file": "game/scripts/frame2.js",
+          "lines": "16722–16724",
+          "note": ""
+        },
+        {
+          "description": "end of the getter",
+          "file": "game/scripts/frame2.js",
+          "lines": "16727–16728",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The getter of `$рeOTМ.$рАIpН`: `undefined` in single player and forced\ncustom maps, else 0."
+      ]
+    },
+    {
+      "item": "take_pressed_buttons",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38282–38296",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38298–38299",
+          "note": ""
+        },
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38393–38394",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "start_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38300–38353",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The lag display of multiplayer, frame2.js:38354–38389, is not\ntranslated: in multiplayer this returns `None`.",
+        "`$МOpТI1(mp_get_done_str)` follows `throw new Error()` (38308–38309)\nand never runs: it is not translated. The reconnect check sits inside\n`if(false)` (38316) and is translated behind [`RECONNECT_CHECK`]."
+      ]
+    },
+    {
+      "item": "check_reconnect",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38316–38323",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "step_world",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38395–38499",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "prepare_world_step",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38395–38450",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_render_bounds",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38395–38415",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_timeshift",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38418–38443",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fade_overlay",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38446–38450",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The overlay `globalThis.$OTIoMc` fades in to 0.9 while shown."
+      ]
+    },
+    {
+      "item": "update_atom_path_cache",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$IАрlсl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18019–18052",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`UpdateAtomPathCache`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "animate_region_buttons",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оll0рА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28274–28305",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "release_pressed_buttons",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42091–42101",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "var_change_prevent_end",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$oеeес`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38142–38159",
+          "note": ""
+        },
+        {
+          "description": "end of `$oеeес`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38254",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`VarChangePreventEnd`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "The end of the anti-tamper check: the arrays' snapshot is refreshed\n(`$oIeeol`, game/scripts/libs/tools.js:140–155, an event), then, only\nwhile a level plays and not right after the values were stored, the\nprotected values are hashed into `vc_cache`\n([`crate::var_change_cache::store_protected_values`])."
+      ]
+    }
+  ]
+}

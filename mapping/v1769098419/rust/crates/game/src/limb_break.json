@@ -1,0 +1,811 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/limb_break.rs",
+  "items": [
+    {
+      "item": "ROBOT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16283",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BROKEN_LEG_RADIUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16317",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BROKEN_LEG_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16320",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WHOLE_LEG_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16358",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REMOVED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16323",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BROKEN_LEG_BODY_ANGLE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16326",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLOOD_FLOW",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16329",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEG_BLOOD_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16329",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LIMB_BLOOD_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16329",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LIMB_BLOOD_SPREAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16329",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LIMB_BLOOD_DROPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16329",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEGS_TASK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$lТeо0H`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16339",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ARMS_TASK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$lAHНIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16433",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BROKEN_ARM_RADIUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16400",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPLIT_BADGE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16470",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPLIT_ATOM_RADIUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16498",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPLIT_ATOM_MATERIAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16498",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPLIT_LINK_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16503",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPLIT_LINK_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16503",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BODY_BLOOD_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16518",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BODY_BLOOD_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16518",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BODY_BLOOD_SPREAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16518",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BODY_BLOOD_DROPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16518",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GIBBED_HEALTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16525",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BROKEN_HEAD_RADIUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16602",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BROKEN_HEAD_END_RADIUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16603",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAD_BLOOD_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16606",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAD_BLOOD_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16606",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAD_BLOOD_SPREAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16606",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAD_BLOOD_LIFT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16606",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAD_BLOOD_HIGH_LIFT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16607",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAD_BLOOD_DROPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16606",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAD_LAST_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16608",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAD_LAST_SPREAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16608",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAD_LAST_DROPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16608",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRST_SOUND_CHANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16463",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STRICT_HEROES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16629",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TEAMMATE_DIED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$OТclА`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HINT_TEAMMATE_DIED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$eННHl`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TEAMMATE_INJURED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$lATpI`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HINT_TEAMMATE_INJURED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0OТрО`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EXP_TASKS_DISABLED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$oeТAО`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TEAM_IS_NOT_A_CHARACTER",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mens[n].team!==mens[mp_myid]` (frame2.js:16337, 16431) compares a\nnumber with a character object strictly, which never holds equal."
+      ]
+    },
+    {
+      "item": "exp_task",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОpOc0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "44146–44213",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ExpTask`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "38985"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "`exp_task` (`$ОpOc0`): it logs once (`traceOnce`, a debug output) that\nexperience tasks are disabled and returns; its task and name are\nunused.",
+        "Every statement after the unconditional `return` at frame2.js:44149\n(44153–44212) never runs."
+      ]
+    },
+    {
+      "item": "LEVEL_DONE_TASK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$рНоlep`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43791",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The experience task of a level done, `$рНоlep`."
+      ]
+    },
+    {
+      "item": "exp_level_done",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$сАсlО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "44451–44458",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ExpLevelDone`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "39244"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "`exp_level_done` (`$сАсlО`): experience for the level is taken once,\n`can_get_exp_for_level` set to false and [`exp_task`] called."
+      ]
+    },
+    {
+      "item": "hurt_nopain",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$IHcоТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16273–16655",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`Hurt_nopain`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "16083"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "limb_task",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The experience task of breaking an enemy's limb by the local player in\nthe multiplayer app, frame2.js:16333–16340 and 16427–16434."
+      ]
+    },
+    {
+      "item": "break_legs",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The legs, frame2.js:16278–16369."
+      ]
+    },
+    {
+      "item": "break_arms",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The arms, frame2.js:16370–16451. Under violence the arms' psi blades\nhide (16392–16395), as every character has them."
+      ]
+    },
+    {
+      "item": "bleed_at",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flow_at(ax[atom], ay[atom], 0, -2+random*4, -2+random*4, 6)`, the\nblood of a broken arm, frame2.js:16420–16421."
+      ]
+    },
+    {
+      "item": "break_body",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The body, frame2.js:16452–16561. An enemy split in two counts badge 15\nthrough [`crate::badge::inc_badge`], which reads `getTimer()` from\n`clock`."
+      ]
+    },
+    {
+      "item": "split_body",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The two atoms between a broken body's halves and their constraints,\nframe2.js:16498–16508."
+      ]
+    },
+    {
+      "item": "break_head",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The head, frame2.js:16563–16625."
+      ]
+    },
+    {
+      "item": "spurt",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flow_at(ax[head], ay[head]-random*5, 0, low+random*spread,\nlow+random*spread-lift, drops)`, a spurt of a broken head,\nframe2.js:16606–16608."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/pass.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The block-scoped locals of one pass of `bullet_logic`'s inner loop\n(the `for` over `i7`, frame2.js:28411–28440): each pass declares them\nanew with `let` (28442, 28452–28454)."
+      ]
+    },
+    {
+      "item": "Pass::index",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The projectile slot, the loop variable `i` of the outer loop\n(`var i`, frame2.js:28394)."
+      ]
+    },
+    {
+      "item": "Pass::side",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$сI0рp` (`let $сI0рp=-1`, 28454): the side of the wall or door\nthe projectile hit, 0 to 3, `-2` when it started inside one, `-1`\nfor none. The global `i6` of the same obfuscated name is only\nwritten at 28402, outside this `let`'s block."
+      ]
+    },
+    {
+      "item": "Pass::has_wall_hit",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$AeеolО` (`let $AeеolО=null`, 28442) holds the wall hit closure\n(29365–29585) once a wall or door is hit; it runs at 30584–30588.\nThe closure reads `rx`, `ry` and `$сI0рp` when it runs, so this\nonly records that it was made."
+      ]
+    }
+  ]
+}

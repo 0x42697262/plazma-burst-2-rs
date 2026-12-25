@@ -1,0 +1,769 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/gravitator_sound.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`update_gravitator_vol` (frame2.js:43213–43522): the looping sounds of a\nlevel. The gravitator decorations near the screen set the gravitator\nhum's stereo volume through the globals `xx`, `yy`, `xx2` and `yy2`;\nenemies hunting or near the local player raise the music, which the\nwind and the base ambience make room for. The sound channels are\nevents; the globals the function leaves (`xx`, `yy`, `xx2`, `yy2`,\n`smod`, `smod2`, `ok`, `ok2`, `i`, `i3` and the music's) are state."
+      ]
+    },
+    {
+      "item": "FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `frame_to_label`",
+          "file": "game/scripts/flash.js",
+          "lines": "3384–3401",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Frame of the main timeline labeled `gaming`, `startup` and\n`name_prompt` (game/scripts/flash.js:3384, 3386, 3401)."
+      ]
+    },
+    {
+      "item": "EARS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43237–43238",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DECOR_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43240–43244",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "QUIET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43248–43251",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOUDEST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43264–43267",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_HUNT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43298",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NEAR_ENEMY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43311",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CALM",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43323–43327",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MUSIC_RISE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43333–43336",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43355–43363",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WIND_BOUNDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43365–43368",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VOLUMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals",
+          "file": "game/scripts/frame2.js",
+          "lines": "2417–2418",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CUSTOM_MUSIC_VOLUME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/frame2.js",
+          "lines": "2419",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FULL_VOLUME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43516–43520",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LoopSound::Gravitator",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The gravitator hum `$IМleTM` on `gravitatorch`."
+      ]
+    },
+    {
+      "item": "LoopSound::Music",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The music `$ооМHHc` on `musch`."
+      ]
+    },
+    {
+      "item": "LoopSound::AmbientWind",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The wind `$pОpIO` on `$lТ0Ol`."
+      ]
+    },
+    {
+      "item": "LoopSound::AmbientBase",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The base ambience `$lНc0l` on `$АсМАl`."
+      ]
+    },
+    {
+      "item": "LoopSound::MainSong",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The menu song `$lelНlM` on `main_song_ch`."
+      ]
+    },
+    {
+      "item": "SoundTransform::new",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`new SoundTransform(volume)`: the plain stereo mix at `volume`\n(game/scripts/flash.js `SoundTransform`)."
+      ]
+    },
+    {
+      "item": "SoundMix::nonmute",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sound is on, `nonmute` (`$0cо0l`): `true` unless a channel could\nnot be made (frame2.js:3600–3610)."
+      ]
+    },
+    {
+      "item": "SoundMix::stranded_callback",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The transform of the slot `last_channel`, `vol3d[last_channel]`,\nholds the update callback of a sound whose volume was not finite,\nwith that volume (libs/audio.js:225–234): every later change of\nthe transform throws, so every later `play_sound` and\n`play_sound_full` throws on it (frame2.js:3667, 3735) and\n`last_channel` never moves on ([`crate::positioned_sound`]). Not an\noriginal global: the state of the object `vol3d[last_channel]`."
+      ]
+    },
+    {
+      "item": "SoundMix::grav_working",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`grav_working` (`$l0ТрОр`), `true` where it is declared (43104)."
+      ]
+    },
+    {
+      "item": "SoundMix::mus_working",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mus_working` (`$1leppр`), `true` (43105)."
+      ]
+    },
+    {
+      "item": "SoundMix::am_base_working",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`am_base_working` (`$eeАеcМ`), `true` (43106)."
+      ]
+    },
+    {
+      "item": "SoundMix::am_wind_working",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`am_wind_working` (`$M1МlсН`), `true` (43107)."
+      ]
+    },
+    {
+      "item": "SoundMix::main_song_working",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`main_song_working` (`$epооH0`), `true` (43108)."
+      ]
+    },
+    {
+      "item": "SoundMix::has_gravitator_channel",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gravitatorch` (`$AAOОo`) holds a channel: a new channel where it\nis declared (4097), `null` where `play` returns none (43282)."
+      ]
+    },
+    {
+      "item": "SoundMix::has_music_channel",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`musch` (`$р01AA`) holds a channel: a new channel (4102)."
+      ]
+    },
+    {
+      "item": "SoundMix::gravitator_transform",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gravitator_transform` (`$OНOНpe`), `new SoundTransform(0)` (43099)."
+      ]
+    },
+    {
+      "item": "SoundMix::mus_transform",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mus_transform` (`$OТосоO`) (43100)."
+      ]
+    },
+    {
+      "item": "SoundMix::am_base_transform",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`am_base_transform` (`$е0lНА`) (43101)."
+      ]
+    },
+    {
+      "item": "SoundMix::am_wind_transform",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`am_wind_transform` (`$TоМрO`) (43102)."
+      ]
+    },
+    {
+      "item": "SoundMix::main_song_transform",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`main_song_transform` (`$cеАoМH`) (43103)."
+      ]
+    },
+    {
+      "item": "SoundMix::smod",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`smod` (`$еT0oT`): the left ear's loudness of the last decoration;\n`undefined` (`None`) until the first, as it is never declared."
+      ]
+    },
+    {
+      "item": "SoundMix::smod2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`smod2` (`$рОIОр`): the right ear's, `undefined` until the first."
+      ]
+    },
+    {
+      "item": "SoundMix::master_volume",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`vol.volume` (`$ТрОТе`, `new SoundTransform(fx_volume)` at 3615)."
+      ]
+    },
+    {
+      "item": "SoundMix::fx_volume",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The setting `fx_volume` (`$АHсее`), 0.5 (2417)."
+      ]
+    },
+    {
+      "item": "SoundMix::music_volume",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The setting `music_volume` (`$cI0ее`), 0.5 (2418)."
+      ]
+    },
+    {
+      "item": "SoundMix::no_wind",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$popТо`: the map has no wind, `false` (2358), set by the map\n(11993)."
+      ]
+    },
+    {
+      "item": "SoundMix::wind_base",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`wind_base` (`$peccс`), 0 (4100)."
+      ]
+    },
+    {
+      "item": "SoundMix::main_song_started",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$0HНTI`: when the menu song last started, never declared."
+      ]
+    },
+    {
+      "item": "SoundMix::vol2_volume",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`vol2.volume` (`$ОАМoo`, `new SoundTransform(music_volume)` at\n3616), the music's transform; sound only."
+      ]
+    },
+    {
+      "item": "SoundMix::vol2_custom_volume",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`vol2_custom.volume` (`$eАolА`, `new\nSoundTransform(CUSTOM_MUSIC_VOLUME)` at 3617); sound only."
+      ]
+    },
+    {
+      "item": "SoundMix::custom_music_volume",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The setting `CUSTOM_MUSIC_VOLUME`, 0.5 (2419)."
+      ]
+    },
+    {
+      "item": "zero_one",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееlTO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5424–5431",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ееlTO`: `value` held within 0 and 1."
+      ]
+    },
+    {
+      "item": "menu_song_allowed",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$АHAАp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3871–3874",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$АHAАp`: the main timeline is past the start and the name prompt, so\nthe menu song may play."
+      ]
+    },
+    {
+      "item": "trace_bg",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Оoеe1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9146–9157",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_gravitator_vol",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43213–43522",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mix_gravitator",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43219–43275",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRAVITATOR_LABELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$cAIоo`, `$cAHOр`, `$pТОM0`, `$А1Оер`, `$cАесН`, `$1Н1AT` and `$АоMpА` in `$оTрсрp`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "810–816",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "follow_gravitator_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оTрсрp`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "808–832",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "After a frame change of decoration `at` (its clip's\n`afterFrameChange`, spritesheets.js:858–864): on a gravitator frame it\njoins the set [`Level::gravitator_decors`] unless it is in it, on any\nother frame it leaves it. The clip's flag `$НHеI1c`, which the\noriginal tests, is whether it is in the set: only the set's `clear` at\na level start (frame18.js:63) leaves a flag set, on a clip of the level\nbefore."
+      ]
+    },
+    {
+      "item": "restart_gravitator",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43278–43288",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mix_level",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43294–43395",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "pace_music",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43317–43345",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mix_ambience",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43369–43394",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mix_menu",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43396–43429",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "apply_mixes",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43430–43435",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "restart_loops",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43437–43493",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "sense_danger",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рTоОc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43294–43315",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/effects_logic.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of `effects_logic` (frame2.js:33002–33267): the\nframe step and release, the fire spark, the bubble and the following\ntext. Each expected value is the original's arithmetic written out."
+      ]
+    },
+    {
+      "item": "clip",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A shown clip of `typ` with `total_frames` frames at (100, 50), as\n`effect` leaves it."
+      ]
+    },
+    {
+      "item": "a_clip_has_its_parts_frame_count",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Each class's frame count is its sprite sheet part's\n(`game/flash_export/effects.js`, read by\n`tools/oracle/sprite-frames.ts`): blood 90, a spark 24 and a blood\nsprite 36, as the whole-frame captures record them; the bloodless\nblood sets 10 and the plasma explosion shows the fire explosion's 28."
+      ]
+    },
+    {
+      "item": "a_half_made_clip_stays_on_its_first_frame",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A clip whose `effect` threw before its setup (frame2.js:6600–6608) has\n`undefined` life and rate: its frame is `1+~~(undefined*undefined)`,\n1, its life `undefined+GSPEED`, the quieted NaN of\n`Number(undefined)`, and it stays."
+      ]
+    },
+    {
+      "item": "a_teleport_whose_sound_throws_stays_half_made",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A teleport effect on screen whose sound throws on a stranded channel\n(frame2.js:6403–6410, 3667) leaves its clip added but half made: no\nplace, kind, life or rate, `nextef` not moved on, and the exception\nrecorded for the caller's `catch`. The next `effect` does not keep it\n(`$peM1Т[\"undefined\"]`) and releases it."
+      ]
+    },
+    {
+      "item": "a_drop_at_a_nan_place_throws_in_the_box_lookup",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A blood drop at a NaN place throws in the box lookup before it moves\n(frame2.js:33054): in `get_near_box_bsp_at` (10407) for a NaN `x`,\nwhose column `near_box_bsp[NaN]` is `undefined`; at the `for…of` of\nthe `undefined` cell for a NaN `y` only."
+      ]
+    }
+  ]
+}

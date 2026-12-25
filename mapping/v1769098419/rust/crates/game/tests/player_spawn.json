@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/player_spawn.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`spawn_player_immediately` (frame2.js:24126–24272) on worlds built by\nhand. The samplers record no call of it (no scene spawns a character\nlate or mends a broken limb), so these pin its writes and the order of\nits display steps, and where a part model's frame change throws\n(`pb2_game::part_clip`, spritesheets.js:364 and 1494)."
+      ]
+    },
+    {
+      "item": "the_spawn_sets_the_name_color_by_team",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`update_team_color` (frame2.js:24108–24124) through the spawn: a\ncharacter of the local player's team takes the ally's color, of\nanother team the enemy's, the local player its own; where\n`mens[mp_myid]` does not exist another character keeps its color."
+      ]
+    },
+    {
+      "item": "a_nan_head_model_throws_in_the_frame_logic",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A NaN head model: the head goes to frame NaN (`Math.max(1,\nMath.min(150, NaN))`), whose sheet entry `arr[NaN]` is `undefined`,\nand the frame logic throws reading its size (spritesheets.js:364):\nno `changed_gun`, no `redraw_psi`."
+      ]
+    },
+    {
+      "item": "only_a_whole_frame_has_a_sheet_entry",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A frame that is not a whole number has no sheet entry either\n(`arr[\"1.5\"]`) and throws; one beyond the frame count is held at the\nlast (150), and one below 1 at 1, and spawns."
+      ]
+    },
+    {
+      "item": "a_model_that_is_no_number_nor_text_throws_at_its_skin_id",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`undefined`, `null` and a boolean have no `substring` and throw in the\nreplaced `gotoAndStop` (spritesheets.js:1494); a custom skin's text\ndoes not."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/last_shot_by_gun.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Most writes store a number: a gun index or one of the causes declared\nat frame2.js:4788–4794 (swords -11, acid -14, a wall -15, nothing -16,\na fall -17). An explosion stores its `source` (31250): the text naming\nwhat exploded, such as `\"barrel\"` (17614), or the number `thisis` of\nthe projectile that exploded (30611)."
+      ]
+    },
+    {
+      "item": "<LastShotByGun as From<f64>>::from",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A gun index or a cause, such as a projectile's `thisis` passed as\nan explosion's `source` (frame2.js:30611)."
+      ]
+    }
+  ]
+}

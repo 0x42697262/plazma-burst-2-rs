@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/messages.rs",
+  "items": [
+    {
+      "item": "COMPUTER_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$IAHе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2394",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The speaker of the colors `\"0\"` to `\"4\"`; `$ooo1T`, the declared\nvalue of the global, which nothing assigns."
+      ]
+    },
+    {
+      "item": "MARINE_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `dialog_say`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43734",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NOIR_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$O0рсc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2395",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`noir_name` (`$O0рсc`), never assigned after its declaration."
+      ]
+    },
+    {
+      "item": "PROXY_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0АIcc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2396",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`proxy_name` (`$0АIcc`), never assigned after its declaration."
+      ]
+    },
+    {
+      "item": "CIVIL_SECURITY_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `dialog_say`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43751",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "COLORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `dialog_say`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43725–43751",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fail_mission",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "389–405",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "unescape",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оeoce`",
+          "file": "game/scripts/libs/tools.js",
+          "lines": "556–557",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оeoce(str)` of a target: its first statement makes the value text\n(`str+\"\"`), then [`crate::map_load::decor::decoded_text`] turns the\nentities back."
+      ]
+    },
+    {
+      "item": "say",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1317–1320",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dialog_say",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оеIТМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43718–43767",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`DialogSay`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hint",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1321–1328",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SWITCH_LEVEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1297",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SWITCH_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$lMMA`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SWITCH_REGION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1303",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LIT_SWITCH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1313",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dialog_talk",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TОIAM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43689–43716",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "talk",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1293–1316",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/nan_stores.rs",
+  "items": [
+    {
+      "item": "SITE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A site of actions.js."
+      ]
+    }
+  ]
+}

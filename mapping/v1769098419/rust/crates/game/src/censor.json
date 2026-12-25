@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/censor.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The chat filter `censored` (`$HT1lН`, frame2.js:1190–1215) and the\nlist it reads, `bad_words` (`$оpeМH`, frame2.js:1222–1226): the\nencoded list in `_strings.js`, decoded by `decode` (frame2.js:1158–1173)\nand split at `|`."
+      ]
+    },
+    {
+      "item": "ENCODED_BAD_WORDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$еТHo`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$еТHo`, the encoded list of words the filter hides: each character\none code above its own, `;` for the separator."
+      ]
+    },
+    {
+      "item": "ENCODED_SEPARATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$10M0`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The character `decode` turns into [`SEPARATOR`], `$10M0`."
+      ]
+    },
+    {
+      "item": "SEPARATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$O1pН`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The separator of the decoded list, `$O1pН`."
+      ]
+    },
+    {
+      "item": "CENSORED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$oеНА`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What replaces a hidden word, `$oеНА`."
+      ]
+    },
+    {
+      "item": "BadWords",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `bad_words` (`$оpeМH`), the words the filter hides, as\nthe script's top level leaves it (frame2.js:1222–1226)."
+      ]
+    },
+    {
+      "item": "decode",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`decode`",
+          "file": "game/scripts/frame2.js",
+          "lines": "1158–1173",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "censored",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HT1lН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "1190–1215",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The text with every word of [`BadWords`] replaced by\n`\" [ censored ] \"`, again until none is left, when the setting\n`censoreship` (`$OOсlM`) is on or `is_forced`; the text as it is\notherwise. The parameter is always a text here, so the original's\n`if(typeof str!==\"string\") str=str+\"\"` (frame2.js:1192–1193) never\napplies. The globals `ok2`, `c_i`, `c_str` and `c_i2` keep the loop's\nstate."
+      ]
+    }
+  ]
+}

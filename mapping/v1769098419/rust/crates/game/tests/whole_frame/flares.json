@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/flares.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The lens flares of the whole frame, the clips `flare` that `load_map`\nputs at each lamp with a flare (frame2.js:12887–12902), into\n[`pb2_game::flare::Flares`]: a flare's position, opacity and\n`visible`, and those of its five ghosts `f2` to `f6`. A clip's\n`visible` is an accessor over `_visible` (game/scripts/flash.js:622–625);\nthe sampler records both."
+      ]
+    }
+  ]
+}

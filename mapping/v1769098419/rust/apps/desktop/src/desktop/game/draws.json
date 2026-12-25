@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/draws.rs",
+  "items": [
+    {
+      "item": "PERFORMANCE_QUEUE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`performance.now()` reads kept in the queue: the trigger runner reads\ntwo per action (game/scripts/actions.js:133, 6464)."
+      ]
+    }
+  ]
+}

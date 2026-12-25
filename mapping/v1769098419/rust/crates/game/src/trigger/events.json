@@ -1,0 +1,326 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/events.rs",
+  "items": [
+    {
+      "item": "TriggerEvent::TriggerNotFound",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`spawn_level_logic_error_if_needed` (frame2.js:14840–14851) for a\ntrigger that does not exist (actions.js:101): the log line and,\nwith `enable_level_logic_errors`, the chat line."
+      ]
+    },
+    {
+      "item": "TriggerEvent::ActionError",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The runner's `catch` (actions.js:6486–6493): `ReportCaughtError`\nand `spawn_level_logic_error_if_needed` with\n`\"Trigger \"+uid+\", Action #\"+(position+1)`, here the trigger's\n`uid` text, the action number and the line of actions.js that\nthrew."
+      ]
+    },
+    {
+      "item": "TriggerEvent::DebugCall",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`trace(\"Trigger \"+a+\" call\")` with `debug_mode` (actions.js:110)."
+      ]
+    },
+    {
+      "item": "TriggerEvent::DebugAction",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`trace(\" - action \"+position+\": \"+type, …)` with `debug_mode`\n(actions.js:130): the position, the type and both targets as text\n(the locals `$ОIo1o` and `$сp0pН`, actions.js:126–127)."
+      ]
+    },
+    {
+      "item": "TriggerEvent::LastError",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`last_error` takes this text (actions.js:397), which the mission\nfailed screen shows."
+      ]
+    },
+    {
+      "item": "TriggerEvent::Disconnect",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.$рОеAо()` (actions.js:402): the match connection closes."
+      ]
+    },
+    {
+      "item": "TriggerEvent::UnknownAction",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`trace(\"unknown command: \"+type)`, once per type\n(actions.js:6451–6455)."
+      ]
+    },
+    {
+      "item": "TriggerEvent::Stopped",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The runner stopped where its translation ends: the case label of\nthe action and the line of actions.js."
+      ]
+    },
+    {
+      "item": "TriggerEvent::DoorStartSound",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`play_sound(t_door1_start, x+w/2, y+h/2, door)` for this door\n(actions.js:155–161)."
+      ]
+    },
+    {
+      "item": "TriggerEvent::SendGunTrigger",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.Event(…, onshot, \"\", \"\")` (frame2.js:35543–35552): the local\nplayer's gun ran this `onshot` trigger in a match."
+      ]
+    },
+    {
+      "item": "TriggerEvent::SendDoorTrigger",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.Event(…, onshot, \"\", power*100)` (frame2.js:29313–29327): the\nlocal player's projectile ran this door `onshot` trigger in a\nmatch, with this power times 100."
+      ]
+    },
+    {
+      "item": "TriggerEvent::DebugText",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`trace(text)` (actions.js:805, 813): debug output."
+      ]
+    },
+    {
+      "item": "TriggerEvent::NewCharacterClip",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`game.addChildAt(new player,game.numChildren)` and `no_mouse` of\nit (actions.js:752–753): the clip of a copied character."
+      ]
+    },
+    {
+      "item": "TriggerEvent::CopyLabel",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`copy.gui.txt1.text=source.gui.txt1.text` (actions.js:839): the\ncopy at this player index shows the label of this one."
+      ]
+    },
+    {
+      "item": "TriggerEvent::Voice",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$TОIAM(name)` (frame2.js:43689–43716): the voice line of this\nsound name, with `nonmute`."
+      ]
+    },
+    {
+      "item": "TriggerEvent::RegionButton",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$OcОAp(regions[index], state)` (frame2.js:37847–37857): the\nbutton clip of this region index restarts its animation in this\nstate, at frame 1 for state 1 and 31 otherwise; only the button\nanimation (frame2.js:28274–28305), a display step, reads it."
+      ]
+    },
+    {
+      "item": "TriggerEvent::DecorFrame",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`decors[index].gotoAndStop(label)` (actions.js:1159): the\ndecoration's clip shows this frame."
+      ]
+    },
+    {
+      "item": "TriggerEvent::CharacterNotFound",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`spawn_level_logic_error_if_needed(new Error(), \"Trigger \"+uid+\",\nAction #\"+number+\": Character with ID \\\"\"+A+\"\\\" wasn't found.\")`\n(actions.js:5150, 5185, 5482): the trigger's `uid`, the action\nnumber and A as text; the log line, and with\n`enable_level_logic_errors` the chat line."
+      ]
+    },
+    {
+      "item": "TriggerEvent::FlareColor",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The children of flare `index` take `new ColorTransform(r,g,b)`\n(actions.js:4594–4596); display only."
+      ]
+    },
+    {
+      "item": "TriggerEvent::SkyColor",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`sky.transform.colorTransform=new ColorTransform(r,g,b)`\n(actions.js:2938): the sky is tinted by these multipliers; display\nonly."
+      ]
+    },
+    {
+      "item": "TriggerEvent::DecorBitmap",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The bitmap of decoration `index` takes the custom image of this id\nonce it is loaded (actions.js:1186–1201)."
+      ]
+    },
+    {
+      "item": "TriggerEvent::DecorShapes",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`SpriteSheets.$сOАMe(decors[index])` (actions.js:1208,\nspritesheets.js:435–455): the cached occlusion radius of the clip,\nits parents and its children is cleared."
+      ]
+    },
+    {
+      "item": "TriggerEvent::GunSound",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`guns[index].sou` becomes `null` (`None`) or\n`DefineSoundSource(name)` (actions.js:3494, 3504): the sound this\ngun plays when it fires, which the simulation reads only as\n[`crate::integration::Gun::has_sound`]."
+      ]
+    },
+    {
+      "item": "TriggerEvent::SendResurrect",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.Event(RELIABLE_RESSURECT, x, y, health)` (actions.js:1603):\nthe local player, dead before case 59 gave it health, tells the\nmatch it is back at this position with this health; network only."
+      ]
+    },
+    {
+      "item": "TriggerEvent::DecorOnMove",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`decors[index].on_move()` (actions.js:3269, 3280, 3893, 3910,\n3939): the decoration's sprites in other layers follow its place,\nscale and turn; display only, beyond the position frame 76 copies\n([`crate::map_load::decor::DecorRecord::moved_position`])."
+      ]
+    },
+    {
+      "item": "TriggerEvent::DecorTint",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The tint case 232 gives decoration `index` and each of its\nchildren: `transform.colorTransform` with these red, green and\nblue multipliers and `_use_color_transform` (actions.js:3233–3243);\ndisplay only."
+      ]
+    },
+    {
+      "item": "TriggerEvent::SyncVariable",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.Event(RELIABLE_VAR_SYNC, kind, name, value)` (actions.js:3117,\n3134, 3151, 3168, 3185): in a match, a map with the `var_sync` mark\nsends the value of the level variable of this name, as this kind\n(`r`, `d`, `x`, `n` or `l`); network only."
+      ]
+    },
+    {
+      "item": "TriggerEvent::NickLabel",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mens[index].gui.txt1.text=nick` (actions.js:1449): the label\nabove the character shows this name; display only."
+      ]
+    },
+    {
+      "item": "TriggerEvent::NamedSound",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`play_sound(DefineSoundSource(name), x, y)` (actions.js:3782): the\nlibrary's sound of this name plays at this place, on the next\nchannel; `None` for a name that is no text, which only a sound\nnobody hears leaves without a throw."
+      ]
+    },
+    {
+      "item": "TriggerEvent::PlayerColors",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`update_player_color_mp(mens[index], true)` (`$1loHе`,\nframe2.js:2786–2843, called at actions.js:2702): the part clips of\nthe character take the filters of its palette; display only."
+      ]
+    },
+    {
+      "item": "TriggerEvent::SurfaceLinkColor",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`surf_lnk[index].graphics.draw_operations[0][1][0]=color`\n(actions.js:1891): the surface link is drawn in this color;\ndisplay only."
+      ]
+    },
+    {
+      "item": "TriggerEvent::GunColorFilter",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`guns[index].filters=new Array(color_filter)` (actions.js:4705):\nthe gun's clip is drawn through the filter\n[`crate::contact::State::color_filter`] holds now; display only."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/vehicle_kinds/walker.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The walker, vehicle kind 1 (frame2.js:38964–39366): a body on two legs\nthat strides while its driver walks, a gun for vehicles on its back,\nand a wreck that may explode and fades away. The stride itself is in\n[`crate::vehicle_kinds::walker_stride`]."
+      ]
+    },
+    {
+      "item": "GUN_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38975",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AIM_AHEAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38991–38997",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEAD_CROSS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "39054",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EXPLODING_HEALTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "39064",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLAST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "39066–39068",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLAST_KICKS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "39070–39076",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FADE_AFTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "39082, 39105",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "39086–39091",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEG_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "39339",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WalkerLegs::settles",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Whether each foot settles, its rotation decreased by\n`Math.sin(rotation/180*Math.PI)*25*gspeed` (frame2.js:39355,\n39360); otherwise it takes its leg's rotation."
+      ]
+    },
+    {
+      "item": "update_walker",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38964–39366",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "aim_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38983–39023",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "die",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "39029–39077",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fade",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "39081–39106",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "stretch_legs",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "39328–39329",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "place_legs",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "39338–39362",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/third_pass.rs",
+  "items": [
+    {
+      "item": "NEAREST_VEHICLE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12773",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VEHICLE_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12782",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "after_second_pass",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12664–12680",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The statements after the second pass: a spectator takes player id 0\nand the multiplayer interface is reset (`$оTpТо`, frame2.js:1230–1245,\nwhich only calls `HUD.$ТНООH`, a screen function), between the steps\nof the stop address."
+      ]
+    },
+    {
+      "item": "third_pass",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12682–12766",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "decode_trigger",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12723–12737",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ActionSide::First",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`actions_target_a` (12732)."
+      ]
+    },
+    {
+      "item": "ActionSide::Second",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`actions_target_b` (12734)."
+      ]
+    },
+    {
+      "item": "place_in_vehicles",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12770–12803",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "enter_vehicle",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`put_in_car(a, b)` with `$еeрIОM` false, its only form in the loader,\nrun by [`crate::vehicle_kinds::seat::put_in_car`]: character `a` gets\ninto vehicle `b`, unless it is a player in multiplayer. Its events\nare [`MapEvent::Simulation`]. A vehicle `#` name the third pass left\nas text (`UseTarget::Name`) names no vehicle: `vehicles[b]` is\n`undefined`, passed as NaN, and the call stops where the original\nthrows, after `changed_gun` (14754).",
+        "[`LoadError::Thrown`] where the character (14745 in multiplayer, else\n14748) or the vehicle (14755) does not exist, or `mens[mp_myid]`\ndoes not (14776); [`LoadError::Unrepresentable`] where a callee\ncannot run. A callee that cannot run before the missing vehicle is\nreached is reported as the vehicle's throw."
+      ]
+    }
+  ]
+}

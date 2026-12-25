@@ -1,0 +1,1183 @@
+{
+  "schema_version": 1,
+  "build": "v1769098419",
+  "note": "Names given by hand, each with the line of the game that declares or first uses the identifier. Read by tools/mapping/migrate.ts.",
+  "names": {
+    "$00оТе": {
+      "name": "view_height",
+      "evidence": "game/scripts/actions.js:4311: var $00оТе=screenY/$оМMОО;"
+    },
+    "$0AАеeA": {
+      "name": "ignore_index",
+      "evidence": "game/scripts/frame2.js:31534: $сОММН.$Аp0ре0.push({$T1c1lT:$T1c1lT,$0AАеeA:$0AАеeA,$HсIclM:$HсIclM,time:$срMеl});"
+    },
+    "$0lIl0А": {
+      "name": "level_buttons",
+      "evidence": "game/scripts/screens/Campaign.js:196: let $0lIl0А=[];"
+    },
+    "$0oAH0р": {
+      "name": "lighting_unused_local",
+      "evidence": "game/scripts/frame2.js:13848: var $0oAH0р=$М0AAe;"
+    },
+    "$0oоАlc": {
+      "name": "fade_clip_copies",
+      "evidence": "game/scripts/frame2.js:17036: function $0oоАlc($ll1lА)"
+    },
+    "$0АIHpA": {
+      "name": "arm_sixty_scale",
+      "evidence": "game/scripts/frame2.js:20451: var $0АIHpA=6.75;"
+    },
+    "$0оНеc": {
+      "name": "spectator_speed_y",
+      "evidence": "game/scripts/frame2.js:4750: var $0оНеc=0;"
+    },
+    "$0р0pТо": {
+      "name": "team_buttons",
+      "evidence": "game/scripts/screens/GameScene.js:1041: let $0р0pТо=new Map();"
+    },
+    "$1AрOАA": {
+      "name": "tint_text",
+      "evidence": "game/scripts/frame2.js:10837: let $1AрOАA=$0OрТ+(b[$МAАТА]);"
+    },
+    "$1Mpео": {
+      "name": "lag_panel",
+      "evidence": "game/scripts/screens/GameScene.js:640: globalThis.$1Mpео=stage.addChildAt(HUD.$OоОT1е($TT0рA,297,0,296,20),$AрТc1c);"
+    },
+    "$1MАТAО": {
+      "name": "loaded_maps_copy",
+      "evidence": "game/scripts/frame2.js:42270: let $1MАТAО=$pcОсlH;"
+    },
+    "$1OlHр": {
+      "name": "upload_screenshot",
+      "evidence": "game/scripts/frame18.js:1494: globalThis.$1OlHр=($TcOНA=0,scale=0.75,$pTMpО=null)=>"
+    },
+    "$1TTeсМ": {
+      "name": "make_bar",
+      "evidence": "game/scripts/screens/GameScene.js:29: globalThis.$1оIlOр=stage.addChildAt(HUD.$1TTeсМ({"
+    },
+    "$1c0oоо": {
+      "name": "coop_timer",
+      "evidence": "game/scripts/screens/GameScene.js:1066: globalThis.$1c0oоо=null;"
+    },
+    "$1cМоо": {
+      "name": "effect_kinds",
+      "evidence": "game/scripts/frame2.js:6053: var $1cМоо={"
+    },
+    "$1oIМTе": {
+      "name": "blood_head",
+      "evidence": "game/scripts/sounds.js:282: var $1oIМTе:blood_head=new blood_head();"
+    },
+    "$1opOMН": {
+      "name": "cursor_frame",
+      "evidence": "game/scripts/ui.js:449: $1opOMН: 1,"
+    },
+    "$1oОTМ": {
+      "name": "weapon_list_text",
+      "evidence": "game/scripts/actions.js:2842: var $1oОTМ=$0OрТ;"
+    },
+    "$1oоТе": {
+      "name": "light_sprite_debug",
+      "evidence": "game/scripts/frame2.js:10547: let $1oоТе=false;"
+    },
+    "$1НеТoH": {
+      "name": "draw_ray_turned",
+      "evidence": "game/scripts/spritesheets.js:655: let $1НеТoH=function(rotation=0)"
+    },
+    "$1еOAHT": {
+      "name": "sheet_symbol_frames",
+      "evidence": "game/scripts/spritesheets.js:2285: function $1еOAHT($0epрpe,scale,$lo0Аpc=false)"
+    },
+    "$A1Hpe": {
+      "name": "fade_clip",
+      "evidence": "game/scripts/ui.js:665: globalThis.$A1Hpe=stage.addChild(HUD.$OоОT1е($МMее));"
+    },
+    "$AMIрA": {
+      "name": "loader",
+      "evidence": "game/scripts/actions.js:2711: var $AMIрA=$рHТpМ();"
+    },
+    "$AeA1Оe": {
+      "name": "hold_player",
+      "evidence": "game/scripts/frame2.js:15511: $Т0TpA.$AeA1Оe=(player)=>"
+    },
+    "$AeАIр": {
+      "name": "remember_slot",
+      "evidence": "game/scripts/frame2.js:4137: function $AeАIр($cA0Аo)"
+    },
+    "$AlIНlТ": {
+      "name": "Point",
+      "evidence": "game/scripts/frame2.js:18220: class $AlIНlТ"
+    },
+    "$AlО0o1": {
+      "name": "is_enter_key",
+      "evidence": "game/scripts/frame2.js:26346: let $AlО0o1=(event.keyCode===13);"
+    },
+    "$Ap0AА": {
+      "name": "teleport_spawn",
+      "evidence": "game/scripts/sounds.js:106: var $Ap0AА:teleport_spawn=new teleport_spawn();"
+    },
+    "$Ap0АА": {
+      "name": "bottom_offset",
+      "evidence": "game/scripts/frame2.js:12981: attachments[i].$Ap0АА=$оТТAe[attachments[i].child]-attachments[i].parent[$рHОМ];"
+    },
+    "$AНIeIT": {
+      "name": "box_edges_enabled",
+      "evidence": "game/scripts/frame2.js:10545: let $AНIeIT=true;"
+    },
+    "$AНTOО": {
+      "name": "unused_list_1",
+      "evidence": "game/scripts/frame18.js:146: $AНTOО=[];"
+    },
+    "$AОp1М": {
+      "name": "view_width",
+      "evidence": "game/scripts/actions.js:4310: var $AОp1М=screenX/$оМMОО;"
+    },
+    "$AсоoН": {
+      "name": "surface_index",
+      "evidence": "game/scripts/actions.js:1880: for(let $AсоoН=0;$AсоoН<$1МIОc.length;$AсоoН++)"
+    },
+    "$HA1cоT": {
+      "name": "applies_hit",
+      "evidence": "game/scripts/frame2.js:17213: var $HA1cоT=false;"
+    },
+    "$HAoТAl": {
+      "name": "reset_blood_overlays",
+      "evidence": "game/scripts/frame2.js:20532: function $HAoТAl()"
+    },
+    "$HAАOН": {
+      "name": "color_value",
+      "evidence": "game/scripts/actions.js:2137: var $HAАOН=$eАеА0($eННА[a].$lМe0Т[$рМHо].replace($TlAp,$pе1M));"
+    },
+    "$HHНTH1": {
+      "name": "load_sprite_sheets",
+      "evidence": "game/scripts/spritesheets.js:2141: async function $HHНTH1(recognized_parts=SpriteSheets.recognized_parts)"
+    },
+    "$HMHОТl": {
+      "name": "damage_scale",
+      "evidence": "game/scripts/frame2.js:32522: var $HMHОТl=0;"
+    },
+    "$HMcоМA": {
+      "name": "metal_gib",
+      "evidence": "game/scripts/sounds.js:70: var $HMcоМA:metal_gib=new metal_gib();"
+    },
+    "$HMТTТ": {
+      "name": "array_key",
+      "evidence": "game/scripts/actions.js:2580: var $HMТTТ=$eННА[a].$lМe0Т[$рМHо];"
+    },
+    "$HcOpМ": {
+      "name": "new_slot",
+      "evidence": "game/scripts/actions.js:2027: let $HcOpМ=-1;"
+    },
+    "$Hpc1е": {
+      "name": "set_blending",
+      "evidence": "game/scripts/frame2.js:7577: $Т0TpA.$Hpc1е=(blending)=>"
+    },
+    "$HАeOIH": {
+      "name": "modification_entries",
+      "evidence": "game/scripts/frame2.js:11859: var $HАeOIH=$М1оAО.split($eерН);"
+    },
+    "$HМ1OТТ": {
+      "name": "unpack_text",
+      "evidence": "game/scripts/libs/xml.js:151: function $HМ1OТТ($МсОрOA)"
+    },
+    "$HОeoll": {
+      "name": "hidden_clip",
+      "evidence": "game/scripts/guns.js:512: $HОeoll.visible=false;"
+    },
+    "$HОТOo": {
+      "name": "color_number",
+      "evidence": "game/scripts/actions.js:2933: var $HОТOo=$eАеА0($OcНAM.substr(1),16);"
+    },
+    "$HТIeН": {
+      "name": "pending_connection",
+      "evidence": "game/scripts/connection.js:177: $ММ.$HТIeН=null;"
+    },
+    "$HТolp1": {
+      "name": "rope_found",
+      "evidence": "game/scripts/frame2.js:39932: let $HТolp1=false;"
+    },
+    "$HеHHe": {
+      "name": "unused_list_4",
+      "evidence": "game/scripts/frame18.js:149: $HеHHe=[];"
+    },
+    "$HоHpМ": {
+      "name": "box_index_491",
+      "evidence": "game/scripts/actions.js:5384: var $HоHpМ=0;"
+    },
+    "$HсIclM": {
+      "name": "ignore_target",
+      "evidence": "game/scripts/frame2.js:31523: let $HсIclM=null;"
+    },
+    "$I1ТеH0": {
+      "name": "hud_layer_effects",
+      "evidence": "game/scripts/screens/GameScene.js:809: globalThis.$I1ТеH0=stage.addChildAt(new MovieClip(),$AрТc1c);"
+    },
+    "$IlAeрс": {
+      "name": "glass2",
+      "evidence": "game/scripts/sounds.js:78: var $IlAeрс:glass2=new glass2();"
+    },
+    "$IlMНM": {
+      "name": "is_fire_held",
+      "evidence": "game/scripts/frame18.js:324: $IlMНM=false;"
+    },
+    "$IМIHА": {
+      "name": "old_slot",
+      "evidence": "game/scripts/actions.js:2026: let $IМIHА=-1;"
+    },
+    "$IМleTM": {
+      "name": "gravitator2",
+      "evidence": "game/scripts/sounds.js:35: var $IМleTM:gravitator2=new gravitator2();"
+    },
+    "$IТМlHН": {
+      "name": "light_matrix",
+      "evidence": "game/scripts/frame2.js:14025: var $IТМlHН=new Matrix();"
+    },
+    "$IсОeо": {
+      "name": "first_reduced_mode",
+      "evidence": "game/scripts/libs/flash.js:37: $ММ.$IсОeо=1;"
+    },
+    "$M10eAо": {
+      "name": "key_down",
+      "evidence": "game/scripts/frame2.js:26125: function $M10eAо(event)"
+    },
+    "$M1Н1lM": {
+      "name": "arm_sixty_angle",
+      "evidence": "game/scripts/frame2.js:20452: var $M1Н1lM=65;"
+    },
+    "$M1оlIр": {
+      "name": "arm_ninety_scale",
+      "evidence": "game/scripts/frame2.js:20447: var $M1оlIр=8.95;"
+    },
+    "$MHIАl": {
+      "name": "custom_image_id",
+      "evidence": "game/scripts/actions.js:1195: $Т0TpA.$АААо0.userData.$MHIАl=id;"
+    },
+    "$MIОеТM": {
+      "name": "copy",
+      "evidence": "game/scripts/frame2.js:18232: $MIОеТM(v)"
+    },
+    "$MMMТpT": {
+      "name": "cell_boxes",
+      "evidence": "game/scripts/frame2.js:29124: let $MMMТpT=$о001lO($IТТII[i][$eТоM],$IТТII[i][$рHОМ]);"
+    },
+    "$MOHTT": {
+      "name": "hp_warn",
+      "evidence": "game/scripts/sounds.js:32: var $MOHTT:hp_warn=new hp_warn();"
+    },
+    "$MOрНHc": {
+      "name": "cancel_button",
+      "evidence": "game/scripts/screens/Campaign.js:433: globalThis.$MOрНHc=mc.addChild(HUD.$oOcНТ({caption:$T0o0T,color:$ТА1lН,[$clе0р]: HUD.$НОlО0А,[$eТоM]:"
+    },
+    "$McАоАM": {
+      "name": "nade_throw",
+      "evidence": "game/scripts/sounds.js:423: var $McАоАM:nade_throw=new nade_throw();"
+    },
+    "$MММ1е": {
+      "name": "regions_see_each_other",
+      "evidence": "game/scripts/actions.js:2227: var $MММ1е=$0АO0o($HсTНe[$eННА[a].$Тp1M[$рМHо]][$eТоM]+$HсTНe[$eННА[a].$Тp1M[$рМHо]].w/2,"
+    },
+    "$MТН0р": {
+      "name": "map_name_text",
+      "evidence": "game/scripts/screens/EscMenu.js:35: mc.$MТН0р=$MpIсОl;"
+    },
+    "$MеpНl": {
+      "name": "surface_color",
+      "evidence": "game/scripts/actions.js:1878: let $MеpНl=null;"
+    },
+    "$MеМMА": {
+      "name": "network_speed_scale",
+      "evidence": "game/scripts/libs/flash.js:178: $ММ.$MеМMА=5;"
+    },
+    "$MеОрc": {
+      "name": "wants_sight",
+      "evidence": "game/scripts/actions.js:2217: var $MеОрc;"
+    },
+    "$MоIpMр": {
+      "name": "following_parts",
+      "evidence": "game/scripts/spritesheets.js:321: static InstallFrameChangeLogic(mc,part,$MоIpMр=[],$сH0HTo=null,$НсМHHН=1)"
+    },
+    "$MрHMрI": {
+      "name": "lamps_off",
+      "evidence": "game/scripts/frame2.js:15839: function $MрHMрI()"
+    },
+    "$O1ОlН": {
+      "name": "region_matrix",
+      "evidence": "game/scripts/actions.js:4872: var $O1ОlН=new Matrix(1,0,0,1,$HсTНe[$НpНoс($сp0pН)][$eТоM],$HсTНe[$НpНoс($сp0pН)][$рHОМ]);"
+    },
+    "$OAAМ1": {
+      "name": "read_skin_properties",
+      "evidence": "game/scripts/frame2.js:438: img.$OAAМ1=()=>"
+    },
+    "$OIO0АТ": {
+      "name": "values_text",
+      "evidence": "game/scripts/screens/Campaign.js:511: globalThis.$cМТpТо.$OIO0АТ=globalThis.$cМТpТо.addChild(HUD.$ТHA0H({"
+    },
+    "$OTIoMc": {
+      "name": "damage_overlay",
+      "evidence": "game/scripts/screens/GameScene.js:804: globalThis.$OTIoMc=stage.addChildAt(HUD.$OоОT1е($e1ТeМ,0,0,800,400),$AрТc1c);"
+    },
+    "$Oc0TT": {
+      "name": "hint_bar",
+      "evidence": "game/scripts/screens/GameScene.js:314: globalThis.$Oc0TT=stage.addChildAt(HUD.$OНАTOI({[$clе0р]: HUD.$HOAAоM,w:778,h:28,[$eТоM]:12,[$рHОМ]:3"
+    },
+    "$OcНAM": {
+      "name": "color_text",
+      "evidence": "game/scripts/actions.js:2930: var $OcНAM=$eННА[a].$Тp1M[$рМHо];"
+    },
+    "$OelМA": {
+      "name": "wea_pickup",
+      "evidence": "game/scripts/sounds.js:298: var $OelМA:wea_pickup=new wea_pickup();"
+    },
+    "$OоIМO": {
+      "name": "unused_list_6",
+      "evidence": "game/scripts/frame18.js:151: $OоIМO=[];"
+    },
+    "$Oоolр": {
+      "name": "limb_hit_message",
+      "evidence": "game/scripts/connection.js:499: let $Oоolр=$ММ.$Oоolр;"
+    },
+    "$OрАlTо": {
+      "name": "cursor_animates",
+      "evidence": "game/scripts/ui.js:450: $OрАlTо: false,"
+    },
+    "$T0OMое": {
+      "name": "protected_copy",
+      "evidence": "game/scripts/libs/tools.js:128: globalThis.$T0OMое=(arr,$MО0оlА)=>"
+    },
+    "$T1c1lT": {
+      "name": "ignore_kind",
+      "evidence": "game/scripts/frame2.js:31534: $сОММН.$Аp0ре0.push({$T1c1lT:$T1c1lT,$0AАеeA:$0AАеeA,$HсIclM:$HсIclM,time:$срMеl});"
+    },
+    "$TAecМО": {
+      "name": "step_share",
+      "evidence": "game/scripts/frame2.js:17958: $TAecМО: 1,"
+    },
+    "$TApеoН": {
+      "name": "accept",
+      "evidence": "game/scripts/frame2.js:18009: $TeMpeI.$TApеoН=function(t,$cТеМM)"
+    },
+    "$THcАОp": {
+      "name": "class_only",
+      "evidence": "game/scripts/frame2.js:8574: function $еАеО1($TMНlIо,params,$THcАОp=false)"
+    },
+    "$THоH0": {
+      "name": "box_index_hits",
+      "evidence": "game/scripts/actions.js:5409: var $THоH0=0;"
+    },
+    "$THоОcA": {
+      "name": "part_frames_entry",
+      "evidence": "game/scripts/frame2.js:37554: let $THоОcA=SpriteSheets.$MoМOОl.get("
+    },
+    "$TIcOрТ": {
+      "name": "pause_timeouts",
+      "evidence": "game/scripts/frame2.js:42143: var $TIcOрТ=[];"
+    },
+    "$TTlAО": {
+      "name": "rate_map",
+      "evidence": "game/scripts/frame18.js:1270: function $TTlAО($IIMc)"
+    },
+    "$TTОpс": {
+      "name": "turn_on_lamp",
+      "evidence": "game/scripts/frame2.js:10249: function $TTОpс(i2)"
+    },
+    "$TcAТсA": {
+      "name": "load_deadline",
+      "evidence": "game/scripts/frame2.js:10695: let $TcAТсA=$oТссНI+($pMМ1 ? 11 : 15)*1000;"
+    },
+    "$TeIOl": {
+      "name": "menu_panel",
+      "evidence": "game/scripts/screens/GameScene.js:253: globalThis.$TeIOl=stage.addChildAt(HUD.$IAI0Mр(),$AрТc1c);"
+    },
+    "$TeeАTе": {
+      "name": "step_position",
+      "evidence": "game/scripts/frame2.js:17957: $TeeАTе: 0,"
+    },
+    "$Teрр0": {
+      "name": "sticker_panel",
+      "evidence": "game/scripts/screens/GameScene.js:256: globalThis.$Teрр0=stage.addChildAt(new MovieClip(),$AрТc1c);"
+    },
+    "$TlсеН": {
+      "name": "water_splash3",
+      "evidence": "game/scripts/sounds.js:278: var $TlсеН:water_splash3=new water_splash3();"
+    },
+    "$TpOТoA": {
+      "name": "frame_count",
+      "evidence": "game/scripts/spritesheets.js:2234: $TpOТoA: 32,"
+    },
+    "$TpоМНp": {
+      "name": "stop_reconnect",
+      "evidence": "game/scripts/frame2.js:38255: function $TpоМНp()"
+    },
+    "$Tо00pр": {
+      "name": "distance_squared_at",
+      "evidence": "game/scripts/frame2.js:17963: $TeMpeI.$Tо00pр=function(t)"
+    },
+    "$Tо1Hсе": {
+      "name": "box_edges_child",
+      "evidence": "game/scripts/frame2.js:14301: var $Tо1Hсе=graphics_3d.addChildAt($oАpеeМ,graphics_3d.numChildren);"
+    },
+    "$TрcоOо": {
+      "name": "level_button_state",
+      "evidence": "game/scripts/screens/Campaign.js:210: let $TрcоOо=null;"
+    },
+    "$c0рlc": {
+      "name": "handle_message",
+      "evidence": "game/scripts/connection.js:915: $ММ.$c0рlc(this.$O1MMр[0],this);"
+    },
+    "$c1АOcA": {
+      "name": "draw_operation_count",
+      "evidence": "game/scripts/frame2.js:10955: let $c1АOcA=$НlО0оc.graphics.draw_operations.length;"
+    },
+    "$c1НMT": {
+      "name": "sticker_count",
+      "evidence": "game/scripts/frame2.js:43794: var $c1НMT=7;"
+    },
+    "$cAIpIH": {
+      "name": "cursor_alpha",
+      "evidence": "game/scripts/ui.js:483: $cAIpIH: 1,"
+    },
+    "$cHHНT": {
+      "name": "gun_index_485",
+      "evidence": "game/scripts/actions.js:5310: var $cHHНT=0;"
+    },
+    "$cIlMM0": {
+      "name": "hud_layer_chat",
+      "evidence": "game/scripts/screens/GameScene.js:793: globalThis.$cIlMM0=stage.addChildAt(new MovieClip(),$AрТc1c);"
+    },
+    "$cIНoО1": {
+      "name": "back_button",
+      "evidence": "game/scripts/screens/Credits.js:411: globalThis.$cIНoО1=mc.addChild(HUD.$ТHA0H({"
+    },
+    "$cecНH": {
+      "name": "sound_button",
+      "evidence": "game/scripts/screens/GameScene.js:88: globalThis.$cecНH=stage.addChildAt(HUD.$oOcНТ({"
+    },
+    "$ceНсМ": {
+      "name": "voice_list",
+      "evidence": "game/scripts/frame2.js:4379: function $ceНсМ($ТрОТе,arr)"
+    },
+    "$cМIHМТ": {
+      "name": "arm_zero_angle",
+      "evidence": "game/scripts/frame2.js:20456: var $cМIHМТ=85.3;"
+    },
+    "$cОсIHо": {
+      "name": "shakes_screen",
+      "evidence": "game/scripts/frame2.js:17100: $cОсIHо,"
+    },
+    "$cТеМM": {
+      "name": "distance",
+      "evidence": "game/scripts/actions.js:1305: let $cТеМM=$НOНОН($HсTНe[i][$eТоM],$HсTНe[i][$рHОМ],$0Ме1А[$НAlНc][$eТоM],$0Ме1А[$НAlНc][$рHОМ"
+    },
+    "$cсс1МO": {
+      "name": "half_light_size",
+      "evidence": "game/scripts/frame2.js:12916: var $cсс1МO=$1Hсcр/2;"
+    },
+    "$e01c1р": {
+      "name": "hud_layer_crosshair",
+      "evidence": "game/scripts/screens/GameScene.js:223: let $e01c1р=stage.addChildAt(new MovieClip(),$AрТc1c);"
+    },
+    "$e1o1А": {
+      "name": "unused_parameter",
+      "evidence": "game/scripts/actions.js:47: function $pАTIТ(a,$e1o1А=false)"
+    },
+    "$eA0рc": {
+      "name": "connection",
+      "evidence": "game/scripts/connection.js:189: $ММ.$eA0рc=null;"
+    },
+    "$eHTНT": {
+      "name": "second_reduced_mode",
+      "evidence": "game/scripts/libs/flash.js:39: $ММ.$eHTНT=3;"
+    },
+    "$eIHеoe": {
+      "name": "set_part_visible",
+      "evidence": "game/scripts/spritesheets.js:1341: $OрАОAl.userData.$eIHеoe=(v,$olAе1А=-1)=>"
+    },
+    "$eOо1О": {
+      "name": "force_redraw",
+      "evidence": "game/scripts/frame2.js:1190: function $HT1lН(str,$eOо1О=false)"
+    },
+    "$eec1Ое": {
+      "name": "blood_body2",
+      "evidence": "game/scripts/sounds.js:285: var $eec1Ое:blood_body2=new blood_body2();"
+    },
+    "$eeМНl": {
+      "name": "remove_vehicle",
+      "evidence": "game/scripts/actions.js:6327: $eeМНl($Т0TpA.$HНрНТ);"
+    },
+    "$eeТОН": {
+      "name": "old_health_shown",
+      "evidence": "game/scripts/actions.js:1568: let $eeТОН=$0Ме1А[$0ОoHс].$оeoТе;"
+    },
+    "$eoТАHO": {
+      "name": "barrel",
+      "evidence": "game/scripts/sounds.js:79: var $eoТАHO:barrel=new barrel();"
+    },
+    "$eМорН": {
+      "name": "is_on_screen",
+      "evidence": "game/scripts/frame2.js:4900: function $eМорН(x,y,radius=0)"
+    },
+    "$eТoТНe": {
+      "name": "gun_reload_pending",
+      "evidence": "game/scripts/frame2.js:41276: var $eТoТНe=false;"
+    },
+    "$eеo0о": {
+      "name": "hidden_text_read",
+      "evidence": "game/scripts/frame2.js:436: img.$eеo0о=undefined;"
+    },
+    "$eсМeОс": {
+      "name": "moved_from_x",
+      "evidence": "game/scripts/spritesheets.js:1097: mc.$eсМeОс=mc[$eТоM];"
+    },
+    "$lAо1TT": {
+      "name": "arm_ninety_angle",
+      "evidence": "game/scripts/frame2.js:20448: var $lAо1TT=40.4;"
+    },
+    "$lHеeе": {
+      "name": "spectator_speed_x",
+      "evidence": "game/scripts/frame2.js:4749: var $lHеeе=0;"
+    },
+    "$lITeI": {
+      "name": "second_panel",
+      "evidence": "game/scripts/ui.js:661: globalThis.$lITeI=null;"
+    },
+    "$lMeОТ": {
+      "name": "parsed_number",
+      "evidence": "game/scripts/actions.js:3414: var $lMeОТ=parseFloat($eННА[a].$Тp1M[$рМHо]);"
+    },
+    "$lelНlM": {
+      "name": "main_song",
+      "evidence": "game/scripts/sounds.js:41: var $lelНlM:main_song=new main_song();"
+    },
+    "$lНc0l": {
+      "name": "am_base",
+      "evidence": "game/scripts/sounds.js:42: var $lНc0l:am_base=new am_base();"
+    },
+    "$lТ0Ol": {
+      "name": "wind_channel",
+      "evidence": "game/scripts/actions.js:5292: $lТ0Ol=$pОpIO.play(0,0,$TоМрO);"
+    },
+    "$oIpО1A": {
+      "name": "barrel2",
+      "evidence": "game/scripts/sounds.js:80: var $oIpО1A:barrel2=new barrel2();"
+    },
+    "$oOeAо": {
+      "name": "heal_hint",
+      "evidence": "game/scripts/ui.js:659: globalThis.$oOeAо=stage.addChild(new MovieClip());"
+    },
+    "$oTTTМ": {
+      "name": "unused_list_3",
+      "evidence": "game/scripts/frame18.js:148: $oTTTМ=[];"
+    },
+    "$oe0То": {
+      "name": "no_driver",
+      "evidence": "game/scripts/frame2.js:4168: var $oe0То=$OМОOН;"
+    },
+    "$oepМ1": {
+      "name": "character_text",
+      "evidence": "game/scripts/actions.js:9: var $oepМ1=[-1,-1];"
+    },
+    "$opеTc": {
+      "name": "water_splash1",
+      "evidence": "game/scripts/sounds.js:276: var $opеTc:water_splash1=new water_splash1();"
+    },
+    "$oАOТТI": {
+      "name": "release_player",
+      "evidence": "game/scripts/frame2.js:15538: $Т0TpA.$oАOТТI=(player)=>"
+    },
+    "$oАpеeМ": {
+      "name": "box_edges_sprite",
+      "evidence": "game/scripts/frame2.js:13150: var $oАpеeМ=new Sprite();"
+    },
+    "$oНоeH1": {
+      "name": "unpack_xml",
+      "evidence": "game/scripts/libs/xml.js:161: function $oНоeH1($МсОрOA,$pНAo0)"
+    },
+    "$oеAIН": {
+      "name": "no_gun",
+      "evidence": "game/scripts/frame2.js:4793: var $oеAIН=-16;"
+    },
+    "$oоopM": {
+      "name": "spark",
+      "evidence": "game/scripts/frame2.js:6055: $oоopM: 1,"
+    },
+    "$p1TоА": {
+      "name": "debug_checks",
+      "evidence": "game/scripts/frame2.js:8: let $p1TоА=false;"
+    },
+    "$p1ceМ": {
+      "name": "no_model",
+      "evidence": "game/scripts/frame2.js:4795: var $p1ceМ=-1;"
+    },
+    "$pAеоо": {
+      "name": "metal",
+      "evidence": "game/scripts/frame2.js:6062: $pAеоо: 8,"
+    },
+    "$pOHAcM": {
+      "name": "find_recent_projectiles",
+      "evidence": "game/scripts/frame2.js:32184: $l0ТIp0,$pНAp1c,$ТTAHMo,currentFrame=-1,$МecHM=-1,$pOHAcM=true,$с0IеlH=$0OрТ)"
+    },
+    "$pOMol": {
+      "name": "error_depth",
+      "evidence": "game/scripts/actions.js:6: var $pOMol=0;"
+    },
+    "$pTcHМ": {
+      "name": "nobody",
+      "evidence": "game/scripts/libs/flash.js:251: $ММ.$pTcHМ=-1;"
+    },
+    "$pcMеoM": {
+      "name": "frame_label",
+      "evidence": "game/scripts/spritesheets.js:1466: $OрАОAl.gotoAndStop=($pcMеoM)=>"
+    },
+    "$peM1Т": {
+      "name": "kept_kinds",
+      "evidence": "game/scripts/frame2.js:6083: var $peM1Т={};"
+    },
+    "$ppO0l": {
+      "name": "connection_user",
+      "evidence": "game/scripts/connection.js:422: this.$ppO0l=null;"
+    },
+    "$ppАсо": {
+      "name": "music_button",
+      "evidence": "game/scripts/screens/GameScene.js:179: globalThis.$ppАсо=stage.addChildAt(HUD.$oOcНТ({"
+    },
+    "$ppс0сО": {
+      "name": "quick_save_ready",
+      "evidence": "game/scripts/frame2.js:10519: $ОcHесl.$ppс0сО=true;"
+    },
+    "$pАрН1": {
+      "name": "set_part_models",
+      "evidence": "game/scripts/frame2.js:7411: $Т0TpA.$pАрН1=($H1HАН,$сA1pс=false)=>"
+    },
+    "$pОpIO": {
+      "name": "am_wind",
+      "evidence": "game/scripts/sounds.js:43: var $pОpIO:am_wind=new am_wind();"
+    },
+    "$pОеlО": {
+      "name": "chat_clip",
+      "evidence": "game/scripts/screens/GameScene.js:599: globalThis.$pОеlО=stage.addChildAt(new MovieClip(),$AрТc1c);"
+    },
+    "$pТАТMо": {
+      "name": "engine_info",
+      "evidence": "game/scripts/libs/errors.js:51: let $pТАТMо=()=>"
+    },
+    "$pоIНp": {
+      "name": "settings_open",
+      "evidence": "game/scripts/screens/HUD.js:61: HUD.$pоIНp=false;"
+    },
+    "$pоНAAl": {
+      "name": "draw_ray_still",
+      "evidence": "game/scripts/spritesheets.js:624: let $pоНAAl=function()"
+    },
+    "$АAAНc": {
+      "name": "fail_shot",
+      "evidence": "game/scripts/sounds.js:271: var $АAAНc:fail_shot=new fail_shot();"
+    },
+    "$АAорI": {
+      "name": "build_game_screen",
+      "evidence": "game/scripts/screens/GameScene.js:19: HUD.$АAорI=()=>"
+    },
+    "$АIеооМ": {
+      "name": "level_button_fill",
+      "evidence": "game/scripts/screens/Campaign.js:209: let $АIеооМ=null;"
+    },
+    "$АMHоA": {
+      "name": "teleport",
+      "evidence": "game/scripts/frame2.js:6068: $АMHоA: 14,"
+    },
+    "$АMIос": {
+      "name": "hurt_cause",
+      "evidence": "game/scripts/frame2.js:17546: function $AАoIр(n,sync=false,$АMIос=false)"
+    },
+    "$АMMeео": {
+      "name": "hits",
+      "evidence": "game/scripts/frame2.js:17970: $TeMpeI.$АMMeео=function($Il,$0OA,$ррТАOO,$оH0ele,$оОlHT)"
+    },
+    "$АTlcI": {
+      "name": "last_owned_slot",
+      "evidence": "game/scripts/libs/flash.js:214: $ММ.$АTlcI=9;"
+    },
+    "$АcсAТ": {
+      "name": "chat_input_box",
+      "evidence": "game/scripts/screens/GameScene.js:646: globalThis.$АcсAТ=stage.addChildAt(HUD.$OНАTOI({[$clе0р]: HUD.$HOAAоM,w:508,h:25,[$eТоM]:12,[$рHОМ]:3"
+    },
+    "$АllеIH": {
+      "name": "symbol_frames",
+      "evidence": "game/scripts/spritesheets.js:103: SpriteSheets.$АllеIH={};"
+    },
+    "$Аp0ре0": {
+      "name": "ignored",
+      "evidence": "game/scripts/frame2.js:31455: $сОММН.$Аp0ре0=[];"
+    },
+    "$АpННAA": {
+      "name": "frame_scripts",
+      "evidence": "game/scripts/guns.js:6814: static $АpННAA($е1AМoO)"
+    },
+    "$ААHоp": {
+      "name": "hud_root",
+      "evidence": "game/scripts/screens/GameScene.js:759: globalThis.$ААHоp=new MovieClip();"
+    },
+    "$АААеI": {
+      "name": "s_info_act",
+      "evidence": "game/scripts/sounds.js:6: var $АААеI=new s_info_act();"
+    },
+    "$АТcoTl": {
+      "name": "queued_messages",
+      "evidence": "game/scripts/libs/flash.js:224: $ММ.$АТcoTl=[];"
+    },
+    "$АеTcc": {
+      "name": "box_index_487",
+      "evidence": "game/scripts/actions.js:5344: var $АеTcc=0;"
+    },
+    "$АрAеoН": {
+      "name": "right_offset",
+      "evidence": "game/scripts/frame2.js:12980: attachments[i].$АрAеoН=$сеHОp[attachments[i].child]-attachments[i].parent[$eТоM];"
+    },
+    "$АсM10": {
+      "name": "network_report",
+      "evidence": "game/scripts/frame18.js:336: $АсM10={};"
+    },
+    "$АсМАl": {
+      "name": "base_channel",
+      "evidence": "game/scripts/actions.js:5289: $АсМАl=$lНc0l.play(0,0,$е0lНА);"
+    },
+    "$МHО0с": {
+      "name": "box_hit",
+      "evidence": "game/scripts/actions.js:5410: var $МHО0с=false;"
+    },
+    "$МHТрMо": {
+      "name": "slow_up",
+      "evidence": "game/scripts/sounds.js:39: var $МHТрMо:slow_up=new slow_up();"
+    },
+    "$МTеcHT": {
+      "name": "draw_ray",
+      "evidence": "game/scripts/spritesheets.js:582: let $МTеcHT=function($TоТopA=true)"
+    },
+    "$МTо0рo": {
+      "name": "moved_from_y",
+      "evidence": "game/scripts/spritesheets.js:1098: mc.$МTо0рo=mc[$рHОМ];"
+    },
+    "$Мe0ТIp": {
+      "name": "stop_address",
+      "evidence": "game/scripts/frame2.js:10543: var $Мe0ТIp=$MpoО;"
+    },
+    "$МlТp01": {
+      "name": "touch_at",
+      "evidence": "game/scripts/frame2.js:18281: let $МlТp01=(t,$оMlТAА)=>"
+    },
+    "$МАHре": {
+      "name": "start_atotal",
+      "evidence": "game/scripts/frame2.js:4679: var $МАHре=0;"
+    },
+    "$ММ": {
+      "name": "multiplayer",
+      "evidence": "game/scripts/actions.js:40: if($ММ[$OpНpp])"
+    },
+    "$МН0Hp0": {
+      "name": "hud_layer_bars",
+      "evidence": "game/scripts/screens/GameScene.js:778: globalThis.$МН0Hp0=stage.addChildAt(new MovieClip(),$AрТc1c);"
+    },
+    "$Мссe1o": {
+      "name": "network_power_scale",
+      "evidence": "game/scripts/libs/flash.js:191: $ММ.$Мссe1o=100;"
+    },
+    "$НHеI1c": {
+      "name": "frame_logic_running",
+      "evidence": "game/scripts/spritesheets.js:558: let $НHеI1c=false;"
+    },
+    "$НHоАH": {
+      "name": "assigned_body",
+      "evidence": "game/scripts/actions.js:218: $0Ме1А[$Осрcр].$НHоАH=$АAНHe;"
+    },
+    "$НOIHA": {
+      "name": "lighting_unassigned_local",
+      "evidence": "game/scripts/frame2.js:13972: var $НOIHA;"
+    },
+    "$НT0еM": {
+      "name": "action_types",
+      "evidence": "game/scripts/frame2.js:11280: $eННА[$орeМo].$НT0еM=[];"
+    },
+    "$Нc0eМ": {
+      "name": "stop_voice",
+      "evidence": "game/scripts/frame2.js:8153: $Т0TpA.$Нc0eМ=()=>"
+    },
+    "$НeеIА": {
+      "name": "first_owned_slot",
+      "evidence": "game/scripts/libs/flash.js:213: $ММ.$НeеIА=0;"
+    },
+    "$НpНoс": {
+      "name": "to_int",
+      "evidence": "game/scripts/actions.js:12: const $НpНoс=(v)=>"
+    },
+    "$НМcрТр": {
+      "name": "packed_text",
+      "evidence": "game/scripts/frame2.js:10615: root.$НМcрТр=$сOAМpO(root.$НМcрТр);"
+    },
+    "$ННТ0р0": {
+      "name": "blood_head2",
+      "evidence": "game/scripts/sounds.js:283: var $ННТ0р0:blood_head2=new blood_head2();"
+    },
+    "$НТI1Т": {
+      "name": "sound_to_play",
+      "evidence": "game/scripts/actions.js:3768: var $НТI1Т=$орIo0;"
+    },
+    "$НеTIeО": {
+      "name": "shield_outer",
+      "evidence": "game/scripts/spritesheets.js:1682: mc.base.$НеTIeО=mc.base.addChild(new MovieClip());"
+    },
+    "$НоH0lM": {
+      "name": "release_all",
+      "evidence": "game/scripts/frame2.js:15554: $Т0TpA.$НоH0lM=()=>"
+    },
+    "$НоHA1": {
+      "name": "open_chat",
+      "evidence": "game/scripts/frame2.js:3935: function $НоHA1($0сорT=$0OрТ,$ОрpрT=false)"
+    },
+    "$Нс1lOI": {
+      "name": "target_was_alive",
+      "evidence": "game/scripts/frame2.js:30442: var $Нс1lOI=($eMOАе[$МIIро]>0);"
+    },
+    "$НсАTА": {
+      "name": "hud",
+      "evidence": "game/scripts/screens/GameScene.js:695: globalThis.$НсАTА=new MovieClip();"
+    },
+    "$О1ОOA": {
+      "name": "turn_off_lamp",
+      "evidence": "game/scripts/frame2.js:10232: function $О1ОOA(i2)"
+    },
+    "$ОApеl": {
+      "name": "on_decor_change",
+      "evidence": "game/scripts/actions.js:1154: if($Т0TpA.$ОApеl)"
+    },
+    "$ОIo1o": {
+      "name": "target_a",
+      "evidence": "game/scripts/actions.js:126: let $ОIo1o=$eННА[a].$Тp1M[$рМHо];"
+    },
+    "$ОIрIM1": {
+      "name": "glass1",
+      "evidence": "game/scripts/sounds.js:77: var $ОIрIM1:glass1=new glass1();"
+    },
+    "$ОMpTTO": {
+      "name": "shield_inner",
+      "evidence": "game/scripts/spritesheets.js:1681: mc.base.$ОMpTTO=mc.base.addChild(new MovieClip());"
+    },
+    "$ОcHесl": {
+      "name": "QuickSave",
+      "evidence": "game/scripts/quicksave.js:11: globalThis.$ОcHесl=class $ОcHесl"
+    },
+    "$ОeрoT": {
+      "name": "match_playing",
+      "evidence": "game/scripts/libs/flash.js:41: $ММ.$ОeрoT=0;"
+    },
+    "$Оllрро": {
+      "name": "segment_dx",
+      "evidence": "game/scripts/frame2.js:18274: const $Оllрро=$АОерTl-$OТOрlо;"
+    },
+    "$ОoоМp": {
+      "name": "unused_list_2",
+      "evidence": "game/scripts/frame18.js:147: $ОoоМp=[];"
+    },
+    "$ОАcрcМ": {
+      "name": "hp_dead",
+      "evidence": "game/scripts/sounds.js:33: var $ОАcрcМ:hp_dead=new hp_dead();"
+    },
+    "$ООMМН": {
+      "name": "part_models",
+      "evidence": "game/scripts/frame2.js:7406: $Т0TpA.$ООMМН=()=>"
+    },
+    "$ОоcОMH": {
+      "name": "match_state_two",
+      "evidence": "game/scripts/libs/flash.js:43: $ММ.$ОоcОMH=2;"
+    },
+    "$Т1cоO1": {
+      "name": "debris_count",
+      "evidence": "game/scripts/spritesheets.js:1886: mc.$Т1cоO1=10;"
+    },
+    "$ТHрIIТ": {
+      "name": "entry_index",
+      "evidence": "game/scripts/frame2.js:11860: for(var $ТHрIIТ=0;$ТHрIIТ<$HАeOIH.length;$ТHрIIТ++)"
+    },
+    "$ТTAHMo": {
+      "name": "hit_y",
+      "evidence": "game/scripts/frame2.js:32184: n $рТeерО($рlО0Т0,$орТTрe,$e1рp0о,$l0ТIp0,$pНAp1c,$ТTAHMo,currentFrame=-1,$МecHM=-1,$pOHAcM=true,$с0IеlH=$0OрТ)"
+    },
+    "$ТTTсH1": {
+      "name": "alert_screen",
+      "evidence": "game/scripts/screens/Confirm.js:131: HUD.$ТTTсH1=()=>"
+    },
+    "$ТTсННI": {
+      "name": "is_t_key",
+      "evidence": "game/scripts/frame2.js:26345: let $ТTсННI=(event.keyCode===84);"
+    },
+    "$ТcIpОО": {
+      "name": "apply_hitpoint_damage",
+      "evidence": "game/scripts/frame2.js:32357: $ТcIpОО=true,$рссHТM=-1)"
+    },
+    "$ТcОeН": {
+      "name": "voice_quiet_until",
+      "evidence": "game/scripts/frame2.js:7543: $Т0TpA.$ТcОeН=0;"
+    },
+    "$ТМ1H1е": {
+      "name": "entry_parts",
+      "evidence": "game/scripts/frame2.js:11862: var $ТМ1H1е=$HАeOIH[$ТHрIIТ].trim().split($ТМcA);"
+    },
+    "$ТНOAMО": {
+      "name": "projectile_loop",
+      "evidence": "game/scripts/frame2.js:28393: $ТНOAMО:"
+    },
+    "$ТНООH": {
+      "name": "make_coop_timer",
+      "evidence": "game/scripts/screens/GameScene.js:1057: HUD.$ТНООH=()=>"
+    },
+    "$ТНсcoс": {
+      "name": "quality_button",
+      "evidence": "game/scripts/screens/GameScene.js:146: globalThis.$ТНсcoс=stage.addChildAt(HUD.$oOcНТ({"
+    },
+    "$ТТMMHА": {
+      "name": "image_frames",
+      "evidence": "game/scripts/spritesheets.js:2162: function $ТТMMHА($0epрpe,$IOрO1T)"
+    },
+    "$ТТсМ": {
+      "name": "url_variables",
+      "evidence": "game/scripts/actions.js:2744: var $ТТсМ=new URLVariables();"
+    },
+    "$То0He": {
+      "name": "mission_failed_clip",
+      "evidence": "game/scripts/ui.js:603: var $То0He=new MovieClip();"
+    },
+    "$еMТTТ": {
+      "name": "color_transform",
+      "evidence": "game/scripts/actions.js:4803: var $еMТTТ=new ColorTransform();"
+    },
+    "$еTAAс": {
+      "name": "gun_485",
+      "evidence": "game/scripts/actions.js:5313: var $еTAAс=$ОpMрс[$cHHНT];"
+    },
+    "$еTсоTО": {
+      "name": "ray_half_length",
+      "evidence": "game/scripts/frame2.js:14087: var $еTсоTО=$oTMА0е/2;"
+    },
+    "$еeрIОM": {
+      "name": "from_network",
+      "evidence": "game/scripts/frame2.js:14742: function $OcАe1(a,b,$еeрIОM=false)"
+    },
+    "$еАlIHO": {
+      "name": "blood_leg_arm",
+      "evidence": "game/scripts/sounds.js:286: var $еАlIHO:blood_leg_arm=new blood_leg_arm();"
+    },
+    "$еТMТН": {
+      "name": "animated_parts",
+      "evidence": "game/scripts/spritesheets.js:1521: mc.$еТMТН=[];"
+    },
+    "$ееАIрO": {
+      "name": "effect_loop",
+      "evidence": "game/scripts/frame2.js:33004: $ееАIрO:"
+    },
+    "$еоpАMр": {
+      "name": "retry_delay",
+      "evidence": "game/scripts/frame2.js:31428: var $еоpАMр=16;"
+    },
+    "$ерIlTc": {
+      "name": "blood_body",
+      "evidence": "game/scripts/sounds.js:284: var $ерIlTc:blood_body=new blood_body();"
+    },
+    "$ерMM0": {
+      "name": "water_splash2",
+      "evidence": "game/scripts/sounds.js:277: var $ерMM0:water_splash2=new water_splash2();"
+    },
+    "$о0lрpО": {
+      "name": "level_caption_color",
+      "evidence": "game/scripts/screens/Campaign.js:211: let $о0lрpО=$0OрТ;"
+    },
+    "$о1cрI": {
+      "name": "to_number",
+      "evidence": "game/scripts/actions.js:16: const $о1cрI=(v)=>"
+    },
+    "$оHoНO": {
+      "name": "report_timer",
+      "evidence": "game/scripts/frame2.js:8203: let $оHoНO=null;"
+    },
+    "$оTpТо": {
+      "name": "reset_multiplayer_interface",
+      "evidence": "game/scripts/frame2.js:1230: function $оTpТо()"
+    },
+    "$оTМрH": {
+      "name": "start_chtotal",
+      "evidence": "game/scripts/frame2.js:4680: var $оTМрH=0;"
+    },
+    "$оeoce": {
+      "name": "unescape",
+      "evidence": "game/scripts/libs/tools.js:554: function $оeoce(str)"
+    },
+    "$оlAe0": {
+      "name": "skin_frame_loaded",
+      "evidence": "game/scripts/frame2.js:570: img.$оlAe0=(f)=>"
+    },
+    "$оlо1е": {
+      "name": "voice_stop_time",
+      "evidence": "game/scripts/frame2.js:8152: let $оlо1е=0;"
+    },
+    "$оАepp": {
+      "name": "inventory_text",
+      "evidence": "game/scripts/actions.js:2830: var $оАepp=$ррAН[$eННА[a].$lМe0Т[$рМHо]];"
+    },
+    "$оНОТAH": {
+      "name": "credits_back",
+      "evidence": "game/scripts/screens/Credits.js:399: globalThis.$оНОТAH=()=>"
+    },
+    "$ооМHHc": {
+      "name": "gameplay_song",
+      "evidence": "game/scripts/sounds.js:40: var $ооМHHc:gameplay_song=new gameplay_song();"
+    },
+    "$оорoсH": {
+      "name": "match_state_one",
+      "evidence": "game/scripts/libs/flash.js:42: $ММ.$оорoсH=1;"
+    },
+    "$орIo0": {
+      "name": "t_switch_denied",
+      "evidence": "game/scripts/sounds.js:47: var $орIo0:t_switch_denied=new t_switch_denied();"
+    },
+    "$осТМIМ": {
+      "name": "segment_dy_end",
+      "evidence": "game/scripts/frame2.js:18279: const $осТМIМ=$cHAAО-$рАMoсH;"
+    },
+    "$р0ОIl": {
+      "name": "decor_index",
+      "evidence": "game/scripts/actions.js:4313: var $р0ОIl=$НpНoс($ОIo1o);"
+    },
+    "$р11еA": {
+      "name": "box_index_488",
+      "evidence": "game/scripts/actions.js:5362: var $р11еA=0;"
+    },
+    "$рH0cНр": {
+      "name": "shot_message",
+      "evidence": "game/scripts/frame2.js:31576: function $ссссol(bullet,$сНc0OМ,$TMОHp0,$eТp1OO,$рH0cНр=null,sync=true)"
+    },
+    "$рHТpМ": {
+      "name": "make_loader",
+      "evidence": "game/scripts/frame1.js:47: function $рHТpМ()"
+    },
+    "$рITO0с": {
+      "name": "score_text",
+      "evidence": "game/scripts/screens/Campaign.js:321: globalThis.$рITO0с=mc.addChild(HUD.$ТHA0H({"
+    },
+    "$рMl0IН": {
+      "name": "loading",
+      "evidence": "game/scripts/quicksave.js:29: $ОcHесl.$рMl0IН=false;"
+    },
+    "$рOcT0o": {
+      "name": "pause_timeout",
+      "evidence": "game/scripts/frame2.js:42144: function $рOcT0o(f,t)"
+    },
+    "$рTIep": {
+      "name": "custom_image",
+      "evidence": "game/scripts/actions.js:4871: var $рTIep=$сМсlc(this.$AAрlТ[$НpНoс($ОIo1o)].model.substr(1));"
+    },
+    "$рTТА": {
+      "name": "map_id",
+      "evidence": "game/scripts/frame1.js:1014: $рTТА=parts[1];"
+    },
+    "$рeOTМ": {
+      "name": "protected_values",
+      "evidence": "game/scripts/frame2.js:8562: var $рeOTМ={"
+    },
+    "$рeАсl": {
+      "name": "unused_list_5",
+      "evidence": "game/scripts/frame18.js:150: $рeАсl=[];"
+    },
+    "$рocoТ": {
+      "name": "team_mode",
+      "evidence": "game/scripts/libs/flash.js:38: $ММ.$рocoТ=2;"
+    },
+    "$рpТlе": {
+      "name": "array_name",
+      "evidence": "game/scripts/actions.js:2572: var $рpТlе=$eННА[a].$lМe0Т[$рМHо];"
+    },
+    "$рАlpO": {
+      "name": "previous_model",
+      "evidence": "game/scripts/actions.js:1548: let $рАlpO=mc.$оAAOО;"
+    },
+    "$рМA11c": {
+      "name": "chat_box",
+      "evidence": "game/scripts/frame2.js:19792: let $рМA11c=stage.addChild(HUD.$OНАTOI({[$eТоM]:10,[$рHОМ]:390-60,w:20+(text.graphics.bounds[$"
+    },
+    "$рМHо": {
+      "name": "action_index",
+      "evidence": "game/scripts/actions.js:72: let $рМHо=-55;"
+    },
+    "$рМАcOp": {
+      "name": "projectile_sync_counter",
+      "evidence": "game/scripts/frame2.js:31575: var $рМАcOp=0;"
+    },
+    "$рОеAо": {
+      "name": "close_connection",
+      "evidence": "game/scripts/actions.js:402: $ММ.$рОеAо();"
+    },
+    "$реTOр": {
+      "name": "unpack_count",
+      "evidence": "game/scripts/libs/xml.js:148: var $реTOр=0;"
+    },
+    "$сA1pс": {
+      "name": "custom_check",
+      "evidence": "game/scripts/frame2.js:7411: $Т0TpA.$pАрН1=($H1HАН,$сA1pс=false)=>"
+    },
+    "$сAAсAe": {
+      "name": "arm_zero_scale",
+      "evidence": "game/scripts/frame2.js:20455: var $сAAсAe=7.85;"
+    },
+    "$сH0HTo": {
+      "name": "frame_scripts_of",
+      "evidence": "game/scripts/spritesheets.js:321: static InstallFrameChangeLogic(mc,part,$MоIpMр=[],$сH0HTo=null,$НсМHHН=1)"
+    },
+    "$сHIlН": {
+      "name": "pause_panel",
+      "evidence": "game/scripts/screens/GameScene.js:766: globalThis.$сHIlН=stage.addChildAt(HUD.$OоОT1е($HAlIе,0,0,800,400),$AрТc1c);"
+    },
+    "$сOАMe": {
+      "name": "forget_occlusion",
+      "evidence": "game/scripts/actions.js:1210: SpriteSheets.$сOАMe($Т0TpA);"
+    },
+    "$сOо01Т": {
+      "name": "ignore_target",
+      "evidence": "game/scripts/frame2.js:31521: $сОММН.$сOо01Т=($T1c1lT,$0AАеeA)=>"
+    },
+    "$сToоe": {
+      "name": "skin_properties",
+      "evidence": "game/scripts/frame2.js:435: img.$сToоe=null;"
+    },
+    "$сcoТеM": {
+      "name": "local_player_hit",
+      "evidence": "game/scripts/frame2.js:30438: var $сcoТеM=($pMМ1&&$НAlНc===i2);"
+    },
+    "$сcТAс": {
+      "name": "log_panel",
+      "evidence": "game/scripts/screens/GameScene.js:594: globalThis.$сcТAс=stage.addChildAt(HUD.$OHMoНe(),$AрТc1c);"
+    },
+    "$сleТe": {
+      "name": "lighting_debug",
+      "evidence": "game/scripts/frame2.js:10546: let $сleТe=false;"
+    },
+    "$сp0pН": {
+      "name": "target_b",
+      "evidence": "game/scripts/actions.js:127: let $сp0pН=$eННА[a].$lМe0Т[$рМHо];"
+    },
+    "$сpOp1р": {
+      "name": "occlusion_radius",
+      "evidence": "game/scripts/spritesheets.js:443: mc.userData.$сpOp1р=undefined;"
+    },
+    "$сpМAoО": {
+      "name": "lighting_clock",
+      "evidence": "game/scripts/frame2.js:13820: var $сpМAoО=getTimer();"
+    },
+    "$сМTОс0": {
+      "name": "interpolate_trigger_clips",
+      "evidence": "game/scripts/frame2.js:16955: function $сМTОс0(mc,$ТеННоe=null,$НIAТIM=null)"
+    },
+    "$сОHl1": {
+      "name": "request_url",
+      "evidence": "game/scripts/actions.js:2707: var $сОHl1=$eННА[a].$lМe0Т[$рМHо];"
+    },
+    "$сеOcН": {
+      "name": "is_open",
+      "evidence": "game/scripts/connection.js:246: this.$сеOcН=false;"
+    }
+  }
+}

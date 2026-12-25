@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/corpse.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The corpse of a bot (frame2.js:37754–37833): a dead bot that is an\nenemy, or any bot in multiplayer or of a team other than 0, counts\n`deadtim`, fades after 100 or 200 ticks, and once transparent leaves the\ngame; in single player, but for the local player's slot, its atoms are\ndisposed of and its clip is removed."
+      ]
+    },
+    {
+      "item": "STRESSED_FADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37771–37772",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37777–37778",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fade_corpse",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37754–37833",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fade",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37761–37779",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "remove",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37782–37832",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The slot is marked inactive twice (frame2.js:37786 and 37792) and no\nlonger in use twice (37784 and 37824, `mens[i]` being `mc`); the\natoms of a whole body are disposed of twice, since its split atoms\nare its body and toe."
+      ]
+    }
+  ]
+}

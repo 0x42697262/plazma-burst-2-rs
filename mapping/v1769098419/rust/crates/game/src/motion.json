@@ -1,0 +1,493 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/motion.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The step of a living character and its contacts (frame2.js:36015–36298),\nthe first block inside `if(mc.hea>0)` of `PlayerLogic`: the move by its\nspeed, gravity, the network check, and, on foot and stable, `Collision`\nwith the world boxes near it, the doors, the barrels and the vehicles,\nthen the loss of stability when a contact pinned it."
+      ]
+    },
+    {
+      "item": "CHECKPOINT_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36026–36033",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CELL_LOOKUP_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36060",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHARACTER_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36065",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PINNED_STABILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36099, 36294",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CROUCH_LIMIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36093",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BARREL_HALF_WIDTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36125–36126",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BARREL_HALF_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36127–36128",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BARREL_WIDTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36130, 36142",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BARREL_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36131",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BROKEN_BARREL_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36143",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BROKEN_BARREL_HALF_SIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36149–36164",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BROKEN_BARREL_MOVING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36147, 36159",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ROPE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36178",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SINGLE_ATOM_VEHICLE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36178, 36206",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TWO_ATOM_VEHICLES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36182",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WHEELED_VEHICLE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36224",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEGGED_VEHICLE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36256",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WHOLE_SPEED",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Divisor of an atom's speed added to its box: the vehicles of kinds 0,\n3, 4 and 7 add it whole (frame2.js:36193–36196), which dividing by 1\nleaves exact; kind 1 adds half (36277–36280)."
+      ]
+    },
+    {
+      "item": "update_motion",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36015–36298",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "call_collision",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "calls in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36071, 36087, 36136, 36155, 36167, 36204, 36222, 36254, 36286",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_pinned",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "condition in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36091, 36292",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "collide",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36049–36296",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CELL_LOOP_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "loop in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36060",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "collide_with_boxes",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "loop in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36060–36072",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "collide_with_doors",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "loop in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36074–36088",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "settle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36090–36105",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "collide_with_barrels",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "loop in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36112–36170",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "collide_with_intact_barrel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36117–36137",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "collide_with_broken_barrel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36139–36169",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The upper half's box subtracts half the vertical speed from its bottom\n(frame2.js:36152) where the lower half's adds it (36164). Kept as\nwritten."
+      ]
+    },
+    {
+      "item": "collide_with_vehicles",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "loop in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36175–36288",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "collide_with_vehicle_atoms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "loops in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36183–36205, 36225–36255, 36257–36287",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "collide_with_vehicle_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "blocks in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36190–36204, 36210–36222, 36242–36254, 36274–36286",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

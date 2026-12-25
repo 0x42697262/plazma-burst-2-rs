@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/trail.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The effects of a rail in a pass of `bullet_logic`\n(frame2.js:30933–30997): a flying rail alerts the bots near it and\ndraws the beam of its kind; a stopped one draws its target and metal\nsparks; a stopped rail of frame 15 throws three sparks, and a stopped\nrail of frame 48 a flow."
+      ]
+    },
+    {
+      "item": "BEAMLESS_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30935",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BEAM_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30941–30950",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$oН1оI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6059",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL_TARGET_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$АI1рТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6060",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL2_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$оoоTО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6071",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL3_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ОМA0I`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6075",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL4_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$оpOOT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6076",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL5_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$о0IcM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6077",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL6_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0Мосс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6078",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STRONG_RAIL_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30954",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF_STEP_DIVISOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30962",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STRENGTH_DIVISOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30964",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPARK_COUNTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30965",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPARK_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30966–30974",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FLOW",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30983",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "trail",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30933–30997",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "draw_beam",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A flying rail's beam: the kind of its frame, or the first or second\nbeam by its `maxpower` (frame2.js:30941–30958)."
+      ]
+    },
+    {
+      "item": "throw_spark",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One of the three metal sparks of a stopped frame 15 rail, a step back,\nwith a speed by its `maxpower` (frame2.js:30972–30974)."
+      ]
+    },
+    {
+      "item": "draw_target",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A stopped rail's target half a step back, then up to 50 metal sparks\na step back, at least 3 and twice the root of the strength `cx`,\nwith two draws each (frame2.js:30962–30966)."
+      ]
+    }
+  ]
+}

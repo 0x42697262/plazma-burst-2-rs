@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/gun_frame.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frames of a gun's clip. A gun clip runs the frame script of its\nclass whenever its frame changes (`InstallFrameChangeLogic`,\ngame/scripts/spritesheets.js:321–420), and the class's `looped` script\nwhen it reaches its end (spritesheets.js:1782–1786). The scripts are\nthe text of `Guns.gun_class_scripts` in game/scripts/guns.js, which\n`$АpННAA` (guns.js:6814–6880) turns into functions."
+      ]
+    },
+    {
+      "item": "FIRST_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `MovieClip.gotoAndStop`",
+          "file": "game/scripts/flash.js",
+          "lines": "1011",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "READY_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0TlIcM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9081",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GLOCK_LOOPED_XPOS1",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `looped` of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "941",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOOPED_XPOS2",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `looped` of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "942",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "M4A1_LOOPED_XPOS1",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `looped` of `gun_m4a1`",
+          "file": "game/scripts/guns.js",
+          "lines": "6797",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "goto_and_stop",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`MovieClip.gotoAndStop`",
+          "file": "game/scripts/flash.js",
+          "lines": "996–1017",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "goto_and_stop_unlisted",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`MovieClip.gotoAndStop`",
+          "file": "game/scripts/flash.js",
+          "lines": "996–1017",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gotoAndStop(frame)` of a gun clip that no element of `guns` holds\n(frame2.js:9103): `None` where its class has a script on the frame it\nshows, which reaches its clip through `guns`."
+      ]
+    },
+    {
+      "item": "next_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`MovieClip.nextFrame`",
+          "file": "game/scripts/flash.js",
+          "lines": "970–984",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_mc_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еcoсТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "347–353",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "frame_changed",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`mc.onFrameChanged` of `InstallFrameChangeLogic`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "409–419",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "end_reached",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`mc.onEndReached` of `AssembleGunMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1782–1786",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "looped_gun_glock",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`looped` of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "941–942",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "looped_gun_sniper",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`looped` of `gun_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "2251",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "looped_darkstar_1_usniper",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`looped` of `darkstar_1_usniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "3079",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "looped_mrjaksnes_android_sniper",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`looped` of `mrjaksnes_android_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "4336",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "looped_darkstar_1_cs_ragequit",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`looped` of `darkstar_1_cs_ragequit`",
+          "file": "game/scripts/guns.js",
+          "lines": "4632",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "looped_gun_m4a1",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`looped` of `gun_m4a1`",
+          "file": "game/scripts/guns.js",
+          "lines": "6797–6802",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

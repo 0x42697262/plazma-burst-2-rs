@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/vehicle/tests.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The first pass's `vehicle` element and `create_vehicle` for each kind,\nchecked against values worked out by hand from frame2.js:11357–11433\nand 15158–15578."
+      ]
+    }
+  ]
+}

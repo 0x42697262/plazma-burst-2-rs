@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/chat.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The chat lines of the clip `$pОеlО` (frame2.js:41890–41981): each shown\nline fades toward its target opacity as its timer runs down, and while\none line sits below the top of the box every line rises a pixel. The\nglobal `ok` tells whether one does; the loop variable is the global\n`chat_i`."
+      ]
+    },
+    {
+      "item": "CHAT_LINES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41892",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LINE_COUNT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41892",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ABOVE_TOP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41910",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TARGET_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41910",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SHORT_CHAT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41913",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SHORT_CHAT_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41915",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FADE_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41940–41949",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RISE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41953",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DISPLAY_CHAT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$HАМММ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2416",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ChatLine::visible",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Shown, `visible`; hidden at a level start (frame18.js:418)."
+      ]
+    },
+    {
+      "item": "ChatLine::timer",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Ticks left in time, `timer`: 300 for a new line (frame2.js:19830),\n0 at a level start (frame18.js:419)."
+      ]
+    },
+    {
+      "item": "Chat::chat_i",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The loop variable `chat_i` (`$0OcpА`): 0 where it is declared\n(frame2.js:4855)."
+      ]
+    },
+    {
+      "item": "Chat::display_chat",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The setting `display_chat` (`$HАМММ`): 2 where it is declared\n(frame2.js:2416), saved with the settings (2988)."
+      ]
+    },
+    {
+      "item": "Chat::chat_i2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`chat_i2` (`$HlеОI`): the highest line of `ChatNewMsg`, 0 where it\nis declared (frame2.js:4856)."
+      ]
+    },
+    {
+      "item": "Chat::chat_i3",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`chat_i3` (`$рТеео`): the lowest line of `ChatNewMsg`, 0 where it\nis declared (frame2.js:4857)."
+      ]
+    },
+    {
+      "item": "Chat::chat_xx",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`chat_xx` (`$pосОА`): how far `ChatNewMsg` moved the lines up, 0\nwhere it is declared (frame2.js:4858)."
+      ]
+    },
+    {
+      "item": "Chat::is_traced",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$МTМpсI`: `ChatNewMsg` traces each text; `false` where it is\ndeclared (frame2.js:19773) and never set."
+      ]
+    },
+    {
+      "item": "Chat::is_clip_removed",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`globalThis.$pОеlО` is missing or removed (frame2.js:19788): the\ngame scene makes it (GameScene.js:599) before a level runs."
+      ]
+    },
+    {
+      "item": "Chat::chat_boxes",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$сOсMe` (frame2.js:9): the boxes on the stage that show the chat\nwithout the clip."
+      ]
+    },
+    {
+      "item": "update_chat",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41890–41981",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "target_alpha",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "expression in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41910",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fade_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41904–41951",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

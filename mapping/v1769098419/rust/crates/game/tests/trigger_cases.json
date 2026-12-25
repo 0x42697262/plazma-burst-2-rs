@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/trigger_cases.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Every case label of the trigger runner's `switch` (0 to 559) on a\nhand-built trigger: a label `pb2_game::trigger::is_case_translated`\ndoes not list stops at its first line of game/scripts/actions.js, a\nlisted one runs past it. This keeps the coverage tools' list\n(`cargo run -p pb2_game --example campaign_actions -- <folder>`) equal\nto the runner."
+      ]
+    },
+    {
+      "item": "LAST_CASE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The highest case label (actions.js:6389)."
+      ]
+    }
+  ]
+}

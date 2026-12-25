@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/characters/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Projectiles hitting characters (frame2.js:30315–30581): each character\na projectile may hit is tested limb by limb, and the limb hit takes\nthe damage."
+      ]
+    },
+    {
+      "item": "HEAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$AН1ОН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4797",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Limb part `head` (the Flash game's text, MainTimeline.as:27606)."
+      ]
+    },
+    {
+      "item": "ARMS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$сМАМc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4798",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEGS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$TМАoМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4799",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BODY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$АAНHe`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4800",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FRAME_HITTING_DYING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30319–30323",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_HIT_FRACTION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30328",
+          "note": ""
+        },
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30402",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALVES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30397–30398",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hit_characters",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30315–30581",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_target",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The tests before a character is tried (frame2.js:30317–30324): in\nplay, can be hit, not the shooter (unless a rail or a frame 41 shot\nat a dying one), not passed through, an enemy or a valid friendly\ntarget, and not in a vehicle. Testing whether it is passed through\nupdates the projectile's list."
+      ]
+    },
+    {
+      "item": "hit_character",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Character `character` is tried (frame2.js:30325–30581): it becomes\n`mc2`, its limbs are tested, the hit position is the middle of the\nstep or the point the crossing test found, and a limb hit applies.\n`i3` is not -1 after the tests only when a limb was hit: a hit atom\nhas a buffered position, so its number is never -1; the `None` for a\nmiss with `i3` not -1 is never reached."
+      ]
+    }
+  ]
+}

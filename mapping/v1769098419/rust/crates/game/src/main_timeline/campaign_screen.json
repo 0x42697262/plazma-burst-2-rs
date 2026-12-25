@@ -1,0 +1,559 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/campaign_screen.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The campaign screen (game/scripts/screens/Campaign.js), which the main\ntimeline's frame change builds on entering `campaign`: the level\nbuttons, the two heroes, the buttons and the score of the level just\nplayed. What it builds is a screen event; what it changes that later\ncode reads is translated: the heroes' models and colors, the globals\n`xx`, `str` and `i4`, the score's counters, the campaign's award, the\ndarkness, the sound volumes, the modes, the fire button, whether the\nscore panel shows and the saves."
+      ]
+    },
+    {
+      "item": "LEVELS_TOTAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$сclpO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2369",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`levels_total` (`$сclpO`, Flash `LEVELS_TOTAL`), never assigned after\nits declaration."
+      ]
+    },
+    {
+      "item": "DEV_MODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$еMОHТс`",
+          "file": "game/scripts/libs/errors.js",
+          "lines": "4",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$еMОHТс`, the developer mode: declared `false` and never assigned, so\nthe branch that opens every level (Campaign.js:253) is a dead\ncandidate."
+      ]
+    },
+    {
+      "item": "LEVEL_RANGES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `HUD.CreateCampaignScreen`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "214–238",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BUTTON_LAYOUT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `HUD.CreateCampaignScreen`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "294–302",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SECOND_HERO_LEVELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `HUD.CreateCampaignScreen`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "430",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEROES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `HUD.CreateCampaignScreen`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "428–431",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The ids of the two heroes, `$eАeрe1(0,…)` and `$eАeрe1(1,…)`."
+      ]
+    },
+    {
+      "item": "FIRST_HERO_MODELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еeеАAp`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "67–70",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SECOND_HERO_MODELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еeеАAp`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "75–78",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BODY_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еeеАAp`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "88–92",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CLRS_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММТp1[8]`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2646",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`clrs.length` (`$ММТp1`): the page sets elements 0 to 8\n(frame2.js:2582–2646), the last one here, and nothing writes the\nglobal array again (`LoadMap`'s `$ММТp1` at 13986 is a local of its\nown)."
+      ]
+    },
+    {
+      "item": "SINGLEPLAYER_CUSTOM_MAP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$poесT`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`GAMEPLAY_MODIFICATIONS` (`$М1оAО`) of the campaign."
+      ]
+    },
+    {
+      "item": "SCORE_TICKS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$HI1еoI`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "567",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TIME_UNITS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$HI1еoI`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "573–585",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ACCURACY_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$HI1еoI`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "597",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MONEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$HI1еoI`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "603–615",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SCORE_TEXTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ТlМe`, `$0HAТО`, `$MTeOl`, `$сMT0e`, `$ТАelI`, `$сcAOО`, `$lсcе` and `$OcОlH`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PROXY_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0АIcc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2396",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`proxy_name` (`$0АIcc`), never assigned after its declaration."
+      ]
+    },
+    {
+      "item": "LevelColors",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The colors of a level button by its part of the campaign: the\ncaption's color `$о0lрpО` and the fill and stroke colors `$АIеооМ` and\n`$TрcоOо` of its three states."
+      ]
+    },
+    {
+      "item": "LevelColors::Pink",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Levels 30 to 36 (Campaign.js:214–220), caption `#FFCEEE`."
+      ]
+    },
+    {
+      "item": "LevelColors::Orange",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Levels 37 to 41 (Campaign.js:222–228), caption `#FFCA88`."
+      ]
+    },
+    {
+      "item": "LevelColors::Green",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Level 42 (Campaign.js:230–236), caption `#D5FFD2`."
+      ]
+    },
+    {
+      "item": "LevelColors::Yellow",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Levels 14 to 18 (Campaign.js:238–244), caption `#FFFF88`."
+      ]
+    },
+    {
+      "item": "LevelColors::Blue",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Every other level (Campaign.js:246–251), caption `#88D0FF`."
+      ]
+    },
+    {
+      "item": "LevelButton",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One level button of the campaign screen, `$0lIl0А[i]`."
+      ]
+    },
+    {
+      "item": "LevelButton::colors",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The button's colors; a locked level's three states all take the\nfirst (Campaign.js:256–260)."
+      ]
+    },
+    {
+      "item": "LevelButton::is_open",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$0IОррc`: the level is open, so the button has its click action."
+      ]
+    },
+    {
+      "item": "create_campaign_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.CreateCampaignScreen`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "165–537",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`HUD.CreateCampaignScreen()`: the screen is built, the heroes take\ntheir skins, the score panel shows, then the block's `$HI1еoI` shows\nthe score of the level just played. `clock` is `getTimer()`. `None`\nwhere [`update_skin`] or [`show_campaign`] returns `None`."
+      ]
+    },
+    {
+      "item": "add_level_buttons",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `HUD.CreateCampaignScreen`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "195–305",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "level_colors",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `HUD.CreateCampaignScreen`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "209–251",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_hero_panel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$eАeрe1`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "332–426",
+          "note": ""
+        },
+        {
+          "description": "`$MсрТMT`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "338–343",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$eАeрe1(id,x,y)`: the hero's panel is built, `globalThis.char<id>`\namong it, then the hero's skin takes its model and colors. `None`\nwhere [`update_skin`] returns `None`. Its local `$MсрТMT`, which\nplaces each part of the skin, writes only the new clip's parts\n([`ScreenEvent::CampaignHeroPanel`])."
+      ]
+    },
+    {
+      "item": "update_skin",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еeеАAp`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "43–156",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$еeеАAp(i)`: the hero's model wraps into its range, the skin takes its\nframes, each color wraps into `clrs`, and the skin takes the colors.\n`None` where the original throws: a hero other than 0 and 1 has no\nskin clip (`mc` stays `undefined`)."
+      ]
+    },
+    {
+      "item": "model",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рHоеН[i]`: `undefined` past the end."
+      ]
+    },
+    {
+      "item": "set_model",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рHоеН[i]=value`, growing the array with holes."
+      ]
+    },
+    {
+      "item": "wrap_model",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еeеАAp`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "64–80",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "wrap_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еeеАAp`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "116–134",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_campaign",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HI1еoI`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "543–1075",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The campaign screen's start, the block's `$HI1еoI`: the death screen\nhides, the volumes reset, the game leaves multiplayer and custom maps,\nthe score of a level played for long enough shows (or the panel\nhides), the award is spent, the heroes' names and the money show, the\nfire button is released and the game is saved. `None` where\n`update_gravitator_vol` returns `None`."
+      ]
+    },
+    {
+      "item": "show_score",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$HI1еoI`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "570–632",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The text starts with the time twice over (587–588): the second\nassignment replaces the first with the same value."
+      ]
+    },
+    {
+      "item": "give_money",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$HI1еoI`",
+          "file": "game/scripts/screens/Campaign.js",
+          "lines": "600–618",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

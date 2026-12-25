@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/variable_values.rs",
+  "items": [
+    {
+      "item": "GUN_SEPARATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$10M0`",
+          "file": "game/scripts/actions.js",
+          "lines": "2849",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The separator between two guns in the text case 178 makes, `$10M0`."
+      ]
+    },
+    {
+      "item": "PART_SEPARATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$oсМс`",
+          "file": "game/scripts/actions.js",
+          "lines": "2851",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The separator between a gun's model, upgrade and team in the text case\n178 makes, `$oсМс`."
+      ]
+    },
+    {
+      "item": "ONE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2601",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "append_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2592–2597",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 152: variable A `+=` `\"\"+` variable B: A becomes a text, its own\ntext and B's. `key` and `$HMТTТ` are `var` locals of the runner."
+      ]
+    },
+    {
+      "item": "subtract_from_one",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2599–2602",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_chat_trigger",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2613–2616",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 156: a chat line the local player says runs trigger A,\n`user_says_trigger` (frame2.js:10476–10483). A is converted and not\nwritten back; `undefined`, which the property here cannot hold,\nstops."
+      ]
+    },
+    {
+      "item": "list_held_guns",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2840–2854",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 178: variable A lists the guns character B holds, each\n`model^upg^command`, separated by `;`. B goes to the global\n`action_player_loop` (`$cpОlТ`), the loop index to `action_loop_index`;\n`$1oОTМ` is a `var` local of the runner."
+      ]
+    },
+    {
+      "item": "NOBODY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4224",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_dying",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4052–4056",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 314: variable A becomes 1 where character `$eАеА0(B)` is dying,\nelse 0; B is not written back, and a character that does not exist\nthrows."
+      ]
+    },
+    {
+      "item": "set_initiator_dying",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4057–4064",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ANSWERS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4225–4238",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_gun_held",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4219–4240",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 332 and 333: variable A becomes 1 where gun B is in its\nholder's hand (332, its holder's `curwea` is the gun's `idd`) or is\nheld at all (333), else 0. A is written back as it is, B converted;\na gun, or a holder 332 reads, that does not exist throws."
+      ]
+    },
+    {
+      "item": "IN_HAND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4219",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_clock",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4370–4372",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_vertical_input",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3368–3372",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_team_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2907–2909",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 186: variable A takes the team of character `$eАеА0(B)`; B is\nconverted and not written back; a character that does not exist\nthrows."
+      ]
+    },
+    {
+      "item": "set_horizontal_input",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3360–3367",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

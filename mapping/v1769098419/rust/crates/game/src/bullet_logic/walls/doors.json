@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/walls/doors.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The doors' half of a projectile's wall crossing (frame2.js:29232–29356):\nlike the boxes, but the side loop runs on the global `i3`, the\nprojectile remembers a door as `lastinbox` `-1-i2`, and a door with an\n`onshot` trigger that the local player's projectile (or any projectile\nin single player) hits runs it."
+      ]
+    },
+    {
+      "item": "NO_TRIGGER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29307",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRST_DOOR_MARK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29233–29353",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "cross_doors",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29232–29356",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A door with an `onshot` trigger runs it with the trigger runner\n[`crate::trigger::exec_trigger`] (29312); `None` where that stops."
+      ]
+    },
+    {
+      "item": "hit_door",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The crossing becomes the hit, remembering the door; a door with an\n`onshot` trigger hit by the local player's projectile, or by any in\nsingle player, runs it; when it ran, the local player's projectile in\na match sends `RELIABLE_EXEC_TRIGGER` with the trigger and its power\ntimes 100 (29313–29327), [`TriggerEvent::SendDoorTrigger`]."
+      ]
+    }
+  ]
+}

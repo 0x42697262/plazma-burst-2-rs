@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/respawn/level_end.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The end of a level once the death screen is dark\n(frame2.js:42969–43079): the talker stops and the main timeline goes\nto the screen of how the level ended."
+      ]
+    },
+    {
+      "item": "MainFrame",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "literals",
+          "file": "game/scripts/flash.js",
+          "lines": "3389–3409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MainFrame::Main",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`main` (`$НcОoН`), frame 5: the mission failed screen."
+      ]
+    },
+    {
+      "item": "MainFrame::Campaign",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`campaign` (`$OрHAH`), frame 6."
+      ]
+    },
+    {
+      "item": "MainFrame::Credits",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`credits` (`$Аo1O`), frame 9."
+      ]
+    },
+    {
+      "item": "MainFrame::Channel",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`channel` (`$cpeT`), frame 15."
+      ]
+    },
+    {
+      "item": "MainFrame::Loading",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`loading` (`$ОcMТ`), frame 17."
+      ]
+    },
+    {
+      "item": "MainFrame::MultiplayerLobby",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MPLobby` (`$0сp1`), frame 25."
+      ]
+    },
+    {
+      "item": "MainFrame::frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`frame_to_label`",
+          "file": "game/scripts/flash.js",
+          "lines": "3389–3409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PAGE_LEVEL_END_CALL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$AoООА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43011",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The page function every level end calls, `\"L2()\"` (`$AoООА`)."
+      ]
+    },
+    {
+      "item": "EXTERNAL_INTERFACE_AVAILABLE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`ExternalInterface`",
+          "file": "game/scripts/flash.js",
+          "lines": "4124–4129",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ExternalInterface.available`: the object of\ngame/scripts/flash.js:4124–4129 holds only `addCallback`, so the\nproperty reads `undefined`."
+      ]
+    },
+    {
+      "item": "end_level",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42970–43079",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "call_page",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43008–43012",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "goto_and_stop",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`MovieClip.gotoAndStop`",
+          "file": "game/scripts/flash.js",
+          "lines": "993–1007",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frame change returns `None` on entering `MPLobby`, whose screen\n`HUD.CreateMPLobbyScreen` (screens/MPLobby.js:675–831) is not\ntranslated; see [`crate::main_timeline::on_frame_changed`]."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/death.rs",
+  "items": [
+    {
+      "item": "SWORDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$TрTМM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4788",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Gun index `lastshotbygun` holds after a sword kill: `$TрTМM`, Flash\n`\"swords\"`."
+      ]
+    },
+    {
+      "item": "KILL_CREDIT_TIME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35273",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "APRIL_GRENADES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35133",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LIMB_HEALTH_LIMIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35248–35258",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "YOUR_TEAM_IS_DEAD",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Text `$lНoMА`."
+      ]
+    },
+    {
+      "item": "HINT_TEAM_IS_DEAD",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Text `$оOоеe`."
+      ]
+    },
+    {
+      "item": "BAD_LUCK",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Text `$ОoО1О`."
+      ]
+    },
+    {
+      "item": "HINT_BAD_LUCK",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Text `$MМОAI`."
+      ]
+    },
+    {
+      "item": "YOU_ARE_DEAD",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Text `$1eMМI`."
+      ]
+    },
+    {
+      "item": "HINT_YOU_ARE_DEAD",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Text `$TМНОc`."
+      ]
+    },
+    {
+      "item": "update_death",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35007–35411",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Kill `mc` (player `index`) when its confirmed health ran out and it is\nnot dead yet. `clock` is `getTimer()`. `None` where the original\nthrows, and where the trigger runner [`crate::trigger::exec_trigger`]\nstops in the death trigger `ondeath` (frame2.js:35405)."
+      ]
+    },
+    {
+      "item": "say_death_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35120–35150",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "throw_april_grenades",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "loop in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35133–35147",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "switch_to_teammate",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35156–35209",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "shake_view",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35196–35200, 35216–35220",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fail_level",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35212–35242",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "cap_limb_health",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35248–35258",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "report_death",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35263–35344",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The two `try` blocks (35271–35282, 35304–35316) hold a number\ncomparison and an assignment, which cannot throw, so their `catch`\nblocks are `dead_candidate`s and not translated as reachable code."
+      ]
+    },
+    {
+      "item": "count_kill",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35359–35388",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_death_trigger",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35397–35409",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

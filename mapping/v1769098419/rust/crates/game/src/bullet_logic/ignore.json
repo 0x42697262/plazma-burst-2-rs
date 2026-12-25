@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/ignore.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A projectile's list of targets it passes through, `$Аp0ре0`: the\nclosures `$AМ1clр` and `$сOо01Т` that `new_bullet` stores on each\nprojectile (frame2.js:31458–31535)."
+      ]
+    },
+    {
+      "item": "BULLET_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$cМНp1`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GUN_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$AАТрТ`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BARREL_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$TAHо`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLAYER_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$AМ1clр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31472–31473",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OTHER_TIME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AМ1clр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31485",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_ignored",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AМ1clр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31458–31520",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$AМ1clр(kind, index)`: whether projectile `bullet` passes through\nthe target. When the projectile moved since the last check, the list\nfirst drops the characters that left its reach and the other targets\nolder than 5. `None` where the original throws: a missing projectile\nor character, or a NaN position written to the tracked properties\n`$0ТТHеl` and `$сelMеH`."
+      ]
+    },
+    {
+      "item": "ignore_target",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$сOо01Т`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31521–31535",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$сOо01Т(kind, index)` for a target that is not a character: its\nobject is `null`, which is not `undefined`, so it never throws there.\n[`crate::projectile::ignore_character`] is the character's case.\n`None` where projectile `bullet` is missing."
+      ]
+    }
+  ]
+}

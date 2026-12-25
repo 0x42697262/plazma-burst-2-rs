@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/fuse/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Launched and hand grenades in a pass of `bullet_logic`\n(frame2.js:30692–30931): a sticky grenade (frame 52) burns what is\naround it and splashes when it goes; a crawling grenade (frame 14)\nsplashes when it dies and otherwise hunts ([`crawl`]); any other\ngrenade explodes once hidden, a teleport grenade moving its thrower\n([`teleport`]), and spins while it flies."
+      ]
+    },
+    {
+      "item": "STICKY_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30694",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STICKY_ARMING_TICKS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30696",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STICKY_BURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30699",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CRAWLER_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30717",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPLASHES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30707–30709",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPLASH_SOUND_CHANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30711",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30854–30868",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LAUNCHED_BLAST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30854",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HAND_BLAST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30864–30866",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NADE_KINDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30860–30871",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fuse",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30692–30931",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The grenades of the pass. `clock` is `getTimer()`, read once per\nexplosion and once per bite. `None` where the original throws (a\nmissing projectile, character, atom or gun; `$eeМНl`, which no script\ndefines, for a teleported thrower in a vehicle), a draw is missing, or\na callee returns `None`."
+      ]
+    },
+    {
+      "item": "go_off",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A hidden grenade other than a crawler drops its atom, then a launched\ngrenade explodes, a hand grenade explodes or teleports its thrower by\nits `nadekind` (frame2.js:30849–30924)."
+      ]
+    },
+    {
+      "item": "blast",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The explosion of a hidden grenade half a step back, with `blast`\n(size, power, damage) per unit of `maxpower` (frame2.js:30854,\n30864, 30866)."
+      ]
+    },
+    {
+      "item": "blast_sound",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The explosion sound of a hidden grenade half a step back\n(frame2.js:30855, 30868)."
+      ]
+    },
+    {
+      "item": "splash",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A dying grenade's three splashes without a bleeding character, two\ndraws each, then one of the two head blood sounds by a draw\n(frame2.js:30705–30714, 30728–30737)."
+      ]
+    }
+  ]
+}

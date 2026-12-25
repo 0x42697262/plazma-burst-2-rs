@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`bullet_logic` (`$еНcОсI`, frame2.js:28390–31026): each visible\nprojectile flies one tick. A rail or a sword's swing runs passes while\nit is visible, a strong bullet two, anything else one; each pass is one\nrun of the inner loop's body (28441–30996), translated in source order\nby the modules below, one per contiguous block of the original. After\nthe inner loop a hidden projectile is disposed (31008–31017)."
+      ]
+    },
+    {
+      "item": "bullet_logic",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28390–28410",
+          "note": ""
+        },
+        {
+          "description": "end of `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31024–31026",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`BulletLogic`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "25944"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "runs_again",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28411–28440",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_pass",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One pass of the inner loop's body, by block in source order. `i2` is\nthe function's `var i2` (frame2.js:28561), which the vehicle block reads\nbefore it writes it (29628) where `i4` is not `mp_myid`: it holds what\nthe water loop (29589) or, for a launched grenade, the shields loop\n(28916) left, so those blocks share it. The\nbody is frame2.js:28441–30996; each callee cites its block."
+      ]
+    }
+  ]
+}

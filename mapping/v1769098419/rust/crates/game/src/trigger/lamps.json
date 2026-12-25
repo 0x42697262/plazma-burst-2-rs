@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/lamps.rs",
+  "items": [
+    {
+      "item": "LAMP_ON",
+      "kind": "const",
+      "original": [
+        {
+          "description": "case label of `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1456",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "switch_lamp",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1456–1461",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 54 and 55: lamp `$eАеА0(A)` goes on (54, `$TTОpс`) or off (55,\n`$О1ОOA`), with its flares and the light map; A is converted and not\nwritten back. A lamp past the last adds an element to `lamps_power2`;\none that is no array index, or further out, would add a property or\nholes, which are not kept: it stops."
+      ]
+    }
+  ]
+}

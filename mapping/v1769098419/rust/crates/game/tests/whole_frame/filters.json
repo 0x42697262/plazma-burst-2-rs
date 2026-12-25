@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/filters.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The implicit global `color_filter` (`$lI1ol`), the `ColorMatrixFilter`\nthe color filter cases make\n([`pb2_game::trigger::filters::ColorFilter`]): `undefined`, or an object\nwhose `matrix` is an array of numbers or the level variable's value it\nwas made of. A sample copies the array a variable shares with the\nfilter; `replay-values.ts` adds `color_filter_alias`, the first variable\nin text order that holds the filter's matrix."
+      ]
+    },
+    {
+      "item": "KIND_FLAG",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`isColorMatrixFilter`, which the constructor sets true (flash.js:518)\nand a sample records where its keys list it."
+      ]
+    },
+    {
+      "item": "CLONE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The class's method `clone` (flash.js:522–525), which a sample records\nas a function where its keys list it."
+      ]
+    }
+  ]
+}

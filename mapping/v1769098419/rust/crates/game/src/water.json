@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/water.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Water, facing and aim of a living character (frame2.js:36300–36385), the\nsecond block inside `if(mc.hea>0)` of `PlayerLogic`: the first water\nits toe is in makes it stand or float, unstable, and hurts it with the\nwater's damage; then the network check, the side it faces and the\nangle of its aim."
+      ]
+    },
+    {
+      "item": "CHECKPOINT_WATER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36349–36356",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ACID",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1сс0М`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4791",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lastshotbygun` of a character hurt by water, `$1сс0М`; Flash writes\n`\"acid\"` at the same statement (MainTimeline.as:32509), and\n`lastshotbygun_name` (frame2.js:8349) reads it by name."
+      ]
+    },
+    {
+      "item": "WATER_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36304–36306",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WATER_BOTTOM_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36307",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STANDING_DEPTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36313",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WATER_STABILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36319–36320",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HURT_CHANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36336",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EDGE_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36340–36343",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLAYER_FACING_STABILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36361",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FACING_STABILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36361",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_ATOM_POSITION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "reads in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36373",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ax[mc.b_p2]` and `ay[mc.b_p2]` of a character: only guns and vehicles\nhave a `b_p2` (frame2.js:9126, 15239), so the read is `undefined`,\nwhich compares and adds as NaN."
+      ]
+    },
+    {
+      "item": "update_water_and_aim",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36300–36385",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Water, network check, facing and aim of `mc`, player `player_index`.\n`water_friction` is the function's local `$0с0Мlс` (`var` at\nframe2.js:36301), which later blocks read (36937, 37312). `clock`\nis `getTimer()`, passed to `hurt`. `None` where the original throws."
+      ]
+    },
+    {
+      "item": "wade",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36304–36346",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "take_damage",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36323–36345",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "aim",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36371–36383",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/weapon_bar.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of `update_weps` (frame2.js:4953–5125): no captured\nscene records `grenades_total` around it, and none plays the\nmultiplayer app. Each expected value is the original's arithmetic\nwritten out."
+      ]
+    },
+    {
+      "item": "single_player_recounts_the_frag_grenades",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "In single player the bar counts the frag grenades the local player\nholds, at most six, into `grenades_total` (frame2.js:5013–5027); a\ngrenade held by another character or for a vehicle is not counted.\nThe loop variables are globals: the grenade loop leaves `upd_weps_i2`\nat `gunstotal`, and the last icon loop (5080) `upd_weps_i` at 6."
+      ]
+    },
+    {
+      "item": "multiplayer_app_caps_the_health",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "In the multiplayer app the local player's health is capped at `hmax`\n(frame2.js:5074–5075) and `grenades_total` is kept."
+      ]
+    },
+    {
+      "item": "a_missing_local_player_throws",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A missing local player throws at its `curwea` (frame2.js:4981)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/blasts/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The explosions of rockets and plasma balls in a pass of\n`bullet_logic` (frame2.js:30602–30690): a rocket speeds up and, once\nhidden, explodes with its sound; a hidden plasma ball explodes without\na sprite, with its effect and sound, and a flying BFG ball hurts\naround it ([`plasma`])."
+      ]
+    },
+    {
+      "item": "ROCKET_ACCELERATION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30604–30605",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30611–30665",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ROCKET_BLAST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30611–30619",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "explode",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30602–30690",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Rocket and plasma explosions of the pass. `clock` is `getTimer()`,\nread once per explosion as the time the explosion credits its hits\nat. `None` where the original throws: a missing projectile, a hit\npoint that is not a number (frame2.js:30616, 30652), or an\nexplosion's own throw, missing draw or untranslated code."
+      ]
+    },
+    {
+      "item": "explode_rocket",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A rocket speeds up; once hidden, it explodes at its position moved\nback half a step, or at the hit point moved back half a step, and its\nsound plays a whole step back (frame2.js:30602–30626)."
+      ]
+    }
+  ]
+}

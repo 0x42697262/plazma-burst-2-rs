@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/part_clip.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The part clips of a character's clip and the frame change a spawn\ngives each. `AssembleCharacterMovieClip` (game/scripts/spritesheets.js:1508–1612)\nmakes every character's clip with its limb, toe, body and head clips,\nand `$M1Аeee` (1327–1507) replaces each part clip's `gotoAndStop`: a\nnumber goes to that frame of the part's sprite sheet, anything else is\na custom skin's text. The frame logic the part installs then reads the\nframe's sheet entry, which a frame that is not a whole number does not\nhave: the read throws. The drawing itself is the display's; this module\nkeeps where the original throws."
+      ]
+    },
+    {
+      "item": "FRAME_ENTRY_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block in `onFrameChanged`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "364",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The line where the frame logic reads the size of the frame's sheet\nentry, `$THоОcA.$TpOТoA`, which throws when the entry is `undefined`."
+      ]
+    },
+    {
+      "item": "SKIN_ID_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block in `$M1Аeee`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1494",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The line where the replaced `gotoAndStop` reads a custom skin's id,\n`$pcMеoM.substring(1)`, which throws on a value with no `substring`\nmethod: `undefined`, `null` or a boolean."
+      ]
+    },
+    {
+      "item": "FIRST_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `gotoAndStop`",
+          "file": "game/scripts/flash.js",
+          "lines": "1011",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PartClip",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A part clip of a character's clip, by the sprite sheet part it shows\n(`SpriteSheets.recognized_parts`, spritesheets.js:1525–1564)."
+      ]
+    },
+    {
+      "item": "PartClip::UpperLeg",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`leg1.upper` and `leg2.upper`: `UpperLeg` (`$cеeAА`)."
+      ]
+    },
+    {
+      "item": "PartClip::MiddleLeg",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`leg1.middle` and `leg2.middle`: `LowerLeg` (`$MpсOI`)."
+      ]
+    },
+    {
+      "item": "PartClip::LowerLeg",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`leg1.lower` and `leg2.lower`: `FootLeg` (`$MрHcc`)."
+      ]
+    },
+    {
+      "item": "PartClip::UpperArm",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`arm1.upper` and `arm2.upper`: `upperarm` (`$0сAоc`)."
+      ]
+    },
+    {
+      "item": "PartClip::LowerArm",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`arm1.lower` and `arm2.lower`: `lowrerarm copy` (`$рoMН1`), with\nits glow `$оАОНА` as the one part that follows its frame."
+      ]
+    },
+    {
+      "item": "PartClip::LowerArmGlow",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The lower arm's glow `$оАОНА`: `lowrerarm copy 2` (`$cрТc0`)."
+      ]
+    },
+    {
+      "item": "PartClip::Toe",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`toe`: `Toe copy` (`$ОIОМН`)."
+      ]
+    },
+    {
+      "item": "PartClip::Body",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`body`: `body` (`$еcMMМ`)."
+      ]
+    },
+    {
+      "item": "PartClip::Head",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`head`: `head` (`$HрНMO`)."
+      ]
+    },
+    {
+      "item": "PartClip::sheet_part",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cеeAА`, `$MpсOI`, `$MрHcc`, `$0сAоc`, `$рoMН1`, `$cрТc0`, `$ОIОМН`, `$еcMMМ` and `$HрНMO`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PartClip::followers",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The part clips whose frame follows this one's (`$MоIpMр`,\nspritesheets.js:1527, 1558)."
+      ]
+    },
+    {
+      "item": "go_to_model",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M1Аeee`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1465–1504",
+          "note": ""
+        },
+        {
+          "description": "block in `gotoAndStop`",
+          "file": "game/scripts/flash.js",
+          "lines": "993, 1010–1017",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The part clip's `gotoAndStop(model)` as `$M1Аeee` replaced it. A\nnumber: the custom skin clips of the part and its followers are hidden\n(`$eIHеoe(false)`, display), and the clip's own `gotoAndStop` sets\n`currentFrame` to the number held between 1 and the part's frame\ncount; its frame logic ([`change_frame`]) runs. A text: a custom skin\nis shown from its id (`$eIHеoe(true, id)`, display). Anything else has\nno `substring` and throws. `None` where the original throws, with the\nexception recorded ([`crate::thrown`])."
+      ]
+    },
+    {
+      "item": "go_to_frame",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The number branch of the replaced `gotoAndStop` (spritesheets.js:1471–1479)\nand the clip's own `gotoAndStop` of a number (flash.js:1011–1015): the\nframe is held between 1 and `totalFrames`, the part's frame count since\nits frame logic was installed (spritesheets.js:1506, 353), and the frame\nlogic runs. `Math.min` and `Math.max` of NaN are NaN."
+      ]
+    },
+    {
+      "item": "change_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `onFrameChanged`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "345–364, 412–413, 415, 431",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frame logic `InstallFrameChangeLogic` gives a part\n(`onFrameChanged`): `arr[currentFrame-1]` is the frame's sheet entry\nonly at a whole number, which the hold between 1 and the frame count\nkeeps inside the list; at any other, NaN included, the entry is\n`undefined` and reading its size throws. The drawing is the display's;\nthen each follower goes to the same frame, and the clip and its\nparents and children forget their occlusion radius (`$сOАMe`,\ndisplay); a character's part has no frame scripts (`$сH0HTo` is\n`null`)."
+      ]
+    },
+    {
+      "item": "Broken::legs",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`brk_legs` (`$AIpAe`)."
+      ]
+    },
+    {
+      "item": "Broken::arms",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`brk_arms` (`$ААpес`)."
+      ]
+    },
+    {
+      "item": "Broken::body",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`brk_body` (`$еТеAO`)."
+      ]
+    },
+    {
+      "item": "Broken::head",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`brk_head` (`$lTITl`)."
+      ]
+    },
+    {
+      "item": "show_models",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$AOеоО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "24222–24266",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

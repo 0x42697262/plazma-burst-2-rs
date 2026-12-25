@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/flakes.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of `think_of_flakes` (frame2.js:5848–5981) and its\ncallees `vertical_trace` (5728–5750) and `water_trace` (5751–5762).\nEach expected value is the original's arithmetic written out."
+      ]
+    },
+    {
+      "item": "one_flake",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An 800 by 400 screen with `game` at (0, 0), one flake at (100, 50)\nof depth 0.1, speed (1, 2) and scale 0.5."
+      ]
+    }
+  ]
+}

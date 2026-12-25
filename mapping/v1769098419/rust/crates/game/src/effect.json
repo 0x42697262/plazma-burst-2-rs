@@ -1,0 +1,1417 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/effect.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`effect` (`$р00Ap`, frame2.js:6101–6672): a visual effect at a point.\nIt sets the global `ok2` to whether the point lies within 150 units of\nthe screen, takes the next effect slot `nextef` of `ef`, releasing the\nclip there, and fills a new clip; a shown effect draws random numbers\nfor its clip and speed, and some kinds play a sound or alert bots\nwhether shown or not. The slots and the clip's numbers are state:\n`effect` reads the slots back and the effect loop `$роIсАА`\n(frame2.js:33002) moves the clips. The display receives each new clip\nas it is added ([`crate::contact::Event::EffectPlaced`]), what `effect`\nset on it at the end ([`crate::contact::Event::Effect`]) and each\nreleased one as [`crate::contact::Event::RemoveEffect`]. Where a callee\nthrows between the two, the clip stays in its slot half made: no\nplace, kind or life (`undefined`), and `nextef` not moved on."
+      ]
+    },
+    {
+      "item": "SCREEN_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6104",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEBUG_CHECKS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$p1TоА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$p1TоА`, a debug switch declared `false` (frame2.js:8) and never\nassigned; under it `effect` tests its arguments for NaN and does\nnothing with the result (6107–6111)."
+      ]
+    },
+    {
+      "item": "SLOT_SEARCH_STEPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6117",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "KEPT_KINDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$peM1Т`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6083–6098",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Kinds whose clip `effect` does not take over while another slot is\nnear: the keys of `$peM1Т` (frame2.js:6083–6098), the spawn text,\nthe explosions and the rails."
+      ]
+    },
+    {
+      "item": "FRAME_RATE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6144",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$OеМIo`: frames of a clip per unit of its `life`."
+      ]
+    },
+    {
+      "item": "BLOOD_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6146",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPARK_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6176",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BUBBLE_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6202",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPLASH_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6215",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRE_EXPLOSION_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6243",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6258",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL_TARGET_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6272",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRE_SPARK_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6284",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "METAL_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6298",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EMPTY_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6312",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLOOD_SPRITE_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6317",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BFG_EXPLOSION_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6347",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OBSOLETE_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6363",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CINETIC_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6384",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TELEPORT_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6399",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UNDERWATER_EXPLOSION_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6413",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLASMA_EXPLOSION_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6428",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL2_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6449",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLASMA_BAR_EXPLOSION_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6463",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALT_BLOOD_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6479",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPAWN_TEXT_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6493",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL3_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6544",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL4_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6558",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL5_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6572",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RAIL6_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6586",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLAYING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6183",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLOOD_DROP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6153",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RISING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6209",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FLYING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6292",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "METAL_SPARK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6306",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPRITE_DROP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6324",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FOLLOWING_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6513",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLOOD_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6154",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FULL_TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6155",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GREEN_BLOOD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6159",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SMALL_BLOOD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6167",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLOOD_FRAME_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6173",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPARK_GROWTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6188",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPARK_MAX_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6190",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPARK_MIN_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6193",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BUBBLE_OFFSET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6211",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BUBBLE_SPREAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6211",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPLASH_TILT_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6224",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPLASH_TILT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6225",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPLASH_TILT_SPREAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6225",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6227",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPLASH_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6230",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRST_SPLASH_CHANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6233",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EXPLOSION_FRAME_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6254",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLASMA_CLIP_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6444",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALT_BLOOD_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6487",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NONE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6497",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oepМ1` entry and argument that mean \"none\"."
+      ]
+    },
+    {
+      "item": "SPAWN_TEXT_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6507",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEAD_TEXT_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6523",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DROP_SHARE_LOW",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6620",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DROP_SHARE_SPREAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6620",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DROP_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6623",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DROP_LIFT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6626",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SECOND_PUSH_CHANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6628",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PUSH_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6631",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPIN_SPREAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6636",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPIN_HALF",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6636",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "METAL_LIFT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6644",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPRITE_SHARE_LOW",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6652",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EffectClass::SpawnText",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An empty `MovieClip` holding a text and a rounded box with a\npointer (frame2.js:6504–6536), kind 20, in `game`."
+      ]
+    },
+    {
+      "item": "EffectClip::typ",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Motion kind `typ` (`$eрlсe`) the effect loop reads."
+      ]
+    },
+    {
+      "item": "EffectClip::float_frame",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Frame of a blood clip, `float_frame` (`$OееTA`)."
+      ]
+    },
+    {
+      "item": "EffectClip::blending",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Blend mode: `Blending.NORMAL` 1 (game/scripts/flash.js:545) for a\nnew clip, `Blending.ADDITIVE` 2 for the kinetic spark."
+      ]
+    },
+    {
+      "item": "EffectClip::framespeed",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Frames per tick, `framespeed` (`$HТIIT`)."
+      ]
+    },
+    {
+      "item": "EffectClip::life",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Ticks since the effect started, `life` (`$еlАlM`); `None` while\nit is `undefined`, on a clip whose `effect` threw before setting it\n(frame2.js:6602)."
+      ]
+    },
+    {
+      "item": "EffectClip::kind",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effect kind, `$1еp1А`, which `effect` reads to keep a slot; `None`\nwhile it is `undefined` (frame2.js:6606)."
+      ]
+    },
+    {
+      "item": "EffectClip::frame_rate",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Frames per unit of life, `$OеМIo`; `None` while it is `undefined`\n(frame2.js:6608)."
+      ]
+    },
+    {
+      "item": "EffectClip::attached",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Character a spawn text follows, `attached` (`$TAесс`)."
+      ]
+    },
+    {
+      "item": "EffectClip::visible",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`visible`: `true` for a new clip; only `$АAp0O` (frame2.js:32994)\nhides it, as the slot is emptied."
+      ]
+    },
+    {
+      "item": "EffectClip::current_frame",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`currentFrame`: 1 for a new clip and after `gotoAndStop(1)` or\n`gotoAndPlay(1)` (game/scripts/flash.js:676, 990–1011)."
+      ]
+    },
+    {
+      "item": "EffectClip::has_expl",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The child clip `expl` (`$pOТоАp`) exists inside the clip: no code\nsets `expl`, so `false`."
+      ]
+    },
+    {
+      "item": "resource_name",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The resource each class is made from (`new eff_blood`… in `effect`,\nframe2.js:6146–6597); the spawn text is a plain `new MovieClip()`\n(6504), which no assembly runs on."
+      ]
+    },
+    {
+      "item": "ALT_BLOOD_RESOURCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `AssembleEffectMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "468",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The resource `AssembleEffectMovieClip` draws by its own lines (`$сeоHе`)."
+      ]
+    },
+    {
+      "item": "ALT_BLOOD_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `AssembleEffectMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "485",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UNDERWATER_EXPLOSION_RESOURCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `AssembleEffectMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "498",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The underwater explosion, which keeps its own part (`$оАНер`)."
+      ]
+    },
+    {
+      "item": "EXPLOSION_PREFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `AssembleEffectMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "503",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Prefix of the explosions that show the fire explosion's part (`$еHocp`)."
+      ]
+    },
+    {
+      "item": "FIRE_EXPLOSION_RESOURCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `AssembleEffectMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "535",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The fire explosion, whose part every other explosion shows (`$оlAeH`)."
+      ]
+    },
+    {
+      "item": "assembled_total_frames",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `AssembleEffectMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "464–468, 485, 495–503, 535, 540–544",
+          "note": ""
+        },
+        {
+          "description": "block in `InstallFrameChangeLogic`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "343–345, 353",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`totalFrames` of a new clip of `class` once its assembly has run:\nthe bloodless blood sets 10; every other explosion than the underwater\none takes the fire explosion's part; a resource with a part installs\nits frame logic, whose first run sets `totalFrames` to the part's\nframe count (spritesheets.js:343–353 through the `onFrameChanged`\nsetter, flash.js:930–944); without a part, or for the spawn text, the\nclip keeps a new clip's 30. `None` where the part is not loaded, on\nwhich `part.frames` throws. The colors, blending and scale it also\nsets are the display's."
+      ]
+    },
+    {
+      "item": "BLENDINGS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`Blending`",
+          "file": "game/scripts/flash.js",
+          "lines": "545–546",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "initial_blending",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `AssembleEffectMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "457–505",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_kept",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$peM1Т[ef[nextef].$1еp1А]!==undefined`: the clip in the slot is of a\nkind `effect` keeps. A clip whose kind is `undefined` reads the key\n`\"undefined\"`, which the table does not hold."
+      ]
+    },
+    {
+      "item": "release_effect",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$рНе01`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32986–32993",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рНе01(i)`: hide the clip of slot `index` and empty the slot. `None`\nwhere the slot holds no clip, on which the original throws."
+      ]
+    },
+    {
+      "item": "effect",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$р00Ap`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6101–6672",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_explosion",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An explosion of `class` scaled by `size` with a random rotation that\nplays at 2 frames per tick, frame2.js:6247–6254 and the same lines of\nkinds 11, 16 and 18."
+      ]
+    },
+    {
+      "item": "show_rail",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A rail beam of `class` turned by `angle`, frame2.js:6262–6268 and the\nsame lines of kinds 17 and 21–24; returns the argument's new value 0."
+      ]
+    },
+    {
+      "item": "show_spawn_text",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A trigger's text over a character, frame2.js:6497–6540: the pending\ntext and character of `$oepМ1` are taken, the clip follows the\ncharacter and its text is dimmed over a dead one. `None` where the\ncharacter does not exist, on which the original throws."
+      ]
+    },
+    {
+      "item": "set_speed",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The speed of a moving clip by its `typ`, frame2.js:6610–6664: a fire\nspark keeps the given speed; blood and sprite drops keep a random\nshare of it with a random push (`eftemp`, `ef_xx`, `ef_yy`) and\nsometimes a second one; a metal spark adds a random push."
+      ]
+    },
+    {
+      "item": "push_drop",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A drop's speed: the share `eftemp` of the given speed and the push\n`ef_yy` at angle `ef_xx`, then on a draw above 0.9 a second push of up\nto 4, frame2.js:6625–6635 and 6653–6663."
+      ]
+    }
+  ]
+}

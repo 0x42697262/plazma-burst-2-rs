@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/attachments/children.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The attachments of a moving door other than doors (frame2.js:28336–28382,\ninside [`crate::bullet_logic::attachments::move_attachments`]):\nbackground sprites, clips, regions, pushers and waters."
+      ]
+    },
+    {
+      "item": "follow",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A background sprite, clip or region takes the parent's position plus\nthe offset (frame2.js:28336–28357). A region is a plain object\nwithout `clearMCInterpolationData` or `SetMCInterpolationData`, so\nonly its position changes; a clip's move, `on_move` and interpolation\nare the page's ([`BulletEvent::AttachmentClipFollows`]), and a switch\nclip's position is also kept in [`Level::regions`]."
+      ]
+    },
+    {
+      "item": "move_pusher",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The pusher takes the parent's position plus the offsets, and each of\nits four numbers is copied for the integrity check\n(frame2.js:28362–28372)."
+      ]
+    },
+    {
+      "item": "move_water",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The water clip and the water's `wax`, `way` take the parent's\nposition plus the offset, and both numbers are copied for the\nintegrity check (frame2.js:28377–28381)."
+      ]
+    }
+  ]
+}

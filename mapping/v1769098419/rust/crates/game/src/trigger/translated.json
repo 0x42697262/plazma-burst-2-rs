@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/translated.rs",
+  "items": [
+    {
+      "item": "case_first_line",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The line of actions.js where case label `case` first appears, where\nthe runner stops when the case is not translated; `None` where no\ncase has the label."
+      ]
+    }
+  ]
+}

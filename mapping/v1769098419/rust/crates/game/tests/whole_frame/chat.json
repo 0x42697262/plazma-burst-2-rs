@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/chat.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The chat clip `$pОеlО` of the whole frame: its lines `item0` to\n`item10` are [`pb2_game::chat::Chat::lines`]. `ChatNewMsg` reads the\nclip as `globalThis.$pОеlО` (frame2.js:19788), so the sample records it\ntwice, once under `globalThis`."
+      ]
+    },
+    {
+      "item": "dump_chat",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The recorded chat clip with the lines after the frame; `visible` is a\ngetter over `_visible` (flash.js:622–633), so both are written."
+      ]
+    }
+  ]
+}

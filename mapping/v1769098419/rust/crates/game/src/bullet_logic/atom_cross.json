@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/atom_cross.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Whether a projectile's last step crosses an atom or a polygon of atoms:\n`$0cc1АA` and `$ТОрoMO` with the swept circle test of the global\nobject `pb2_bullet` (`$TeMpeI`, frame2.js:17956–18017), and `$ААHМpc`.",
+        "`pb2_bullet` keeps its properties between calls:\n[`crate::bullet_logic::globals::Pb2Bullet`], with `$ОTАpА`, which the\ncharacters' block reads later, as\n[`crate::bullet_logic::globals::BulletGlobals::hit_fraction`]."
+      ]
+    },
+    {
+      "item": "ATOM_START_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$TeMpeI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17957",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`pb2_bullet.$TeeАTе`: where along the atom's last step its position\nis taken, 0 for its previous position; never written again."
+      ]
+    },
+    {
+      "item": "ATOM_STEP_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$TeMpeI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17958",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`pb2_bullet.$TAecМО`: share of the atom's last step it moves during\nthe projectile's step; never written again."
+      ]
+    },
+    {
+      "item": "DERIVATIVE_FACTOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$TeMpeI.$АMMeео`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17992",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "distance_squared_at",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TeMpeI.$Tо00pр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17963–17968",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`pb2_bullet.$Tо00pр(t)`: the squared distance between the projectile\nand the atom at time `time` of the step, 0 at its start and 1 at its\nend. A property not written yet reads NaN, as `undefined` does."
+      ]
+    },
+    {
+      "item": "hits",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TeMpeI.$АMMeео`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17970–18007",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`pb2_bullet.$АMMeео(x, y, lx, ly, radius)`: whether the projectile's\nstep passes within `radius` of the atom moving from (`last_horizontal`,\n`last_vertical`) to (`horizontal`, `vertical`): the closest of the\nstart, the end and the closest approach inside the step. Its writes\nto `pb2_bullet` stay there, as in the original."
+      ]
+    },
+    {
+      "item": "accept",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TeMpeI.$TApеoН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18009–18017",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`pb2_bullet.$TApеoН(t, distance)`: whether the squared distance at\ntime `time` is within the radius; on a hit the time goes to `$ОTАpА`."
+      ]
+    },
+    {
+      "item": "bullet_hits_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0cc1АA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18058–18103",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$0cc1АA(bullet, atom)`: whether projectile `bullet`'s last step\ncrossed atom `atom` during its last step; `false` for an atom without\nan entry in `atom_pos_buffer`. `None` where the original throws: a\nmissing projectile."
+      ]
+    },
+    {
+      "item": "sweep_against_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ТОрoMO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18104–18152",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ТОрoMO(cache, bullet, atom)`: the step's bounding box against the\nbox of the atom's last step widened by its radius, then the swept\ncircle test. `None` where projectile `bullet` is missing."
+      ]
+    },
+    {
+      "item": "crosses_polygon",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ААHМpc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19468–19503",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ААHМpc(bullet, atoms, morph, center)`: whether projectile\n`bullet`'s last step crosses an edge of the polygon through `atoms`,\neach corner moved toward `center` by the share `morph` (a negative\nshare moves it away). An atom number that names no atom reads NaN, as\n`undefined` does in the original's arithmetic. `None` where\nprojectile `bullet` is missing."
+      ]
+    }
+  ]
+}

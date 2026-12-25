@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/clash/grenades.rs",
+  "items": [
+    {
+      "item": "SYNCED_NETCODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28560–28597",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRENADE_HALF_SIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28570–28585",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NETWORK_SPEED_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$MеМMА`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "178",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Factor of the push `RELIABLE_HIT_GRENADE` sends: `$ММ.$MеМMА`."
+      ]
+    },
+    {
+      "item": "GRENADE_SPARK_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28614",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRENADE_LOSS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28617",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRENADE_SPENT_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28619",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hit_grenades",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28559–28625",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_decided_here",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`!mp_mode||!mens[master].isplayer||netcode<3||master===mp_myid`\n(frame2.js:28560). `None` where the original throws on a missing\ncharacter."
+      ]
+    },
+    {
+      "item": "hit_grenade",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Projectile `index` against grenade `other`, whose atom goes to `i3`\n(frame2.js:28568–28624)."
+      ]
+    },
+    {
+      "item": "crosses_box",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`check_cross` of the step with either diagonal of the box around\nthe atom (frame2.js:28575–28585)."
+      ]
+    },
+    {
+      "item": "push_grenade",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The hit itself: the projectile ignores the grenade, pushes its atom\n`i3`, tells the server, wakes the atom, makes a spark and a metal\neffect and loses power (frame2.js:28588–28623)."
+      ]
+    }
+  ]
+}

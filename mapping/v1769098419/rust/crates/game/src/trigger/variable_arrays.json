@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/variable_arrays.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Actions that make, read and fill arrays in the level's variables\n(`$ррAН`, frame2.js:14880), and that search a variable's text or\narray. A variable holds an array by reference\n([`crate::level_variables::VariableValue::Array`]): a copy of the\nvariable (case 125) holds the same array, and a `push` through one\nname shows through the other."
+      ]
+    },
+    {
+      "item": "Search",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What `indexOf` (actions.js:2573 and 2581) looks for in a variable's\ntext or array: the raw target B of case 149, or variable B's value in\ncase 150."
+      ]
+    },
+    {
+      "item": "FOUND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2574–2576",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "store_found",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`if(holds) $ррAН[key]=1; else $ррAН[key]=0;` at `lines`: the store of\neach branch is a store site of its own."
+      ]
+    },
+    {
+      "item": "find_target",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2570–2577",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 149: variable A becomes 1 where its text holds B, or its array\nan element that is B, else 0. `key` and `$рpТlе` are `var` locals of\nthe runner."
+      ]
+    },
+    {
+      "item": "find_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2578–2585",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 150: variable A becomes 1 where its text holds variable B's\ntext, or its array an element that is variable B, else 0. `undefined`\nthrows before B is read, a number after. `key` and `$HMТTТ` are `var`\nlocals of the runner."
+      ]
+    },
+    {
+      "item": "set_length",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2586–2591",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 151: variable A takes the length of variable B: the UTF-16 length\nof a text, the number of elements of an array, `undefined` for a\nnumber; `undefined` has no length and throws. `key` and `$HMТTТ` are\n`var` locals of the runner."
+      ]
+    },
+    {
+      "item": "split_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4373–4375",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "take_element",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4376–4378",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "push_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4401–4403",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_array",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4408–4410",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "slice_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4543–4549",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

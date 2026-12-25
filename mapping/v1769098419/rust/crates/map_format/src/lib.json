@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/map_format/src/lib.rs",
+  "items": [
+    {
+      "item": "Kind",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Tag names from `game/scripts/frame2.js:10633–14566` and\n`flash/pb2_re34_fla/MainTimeline.as:12396–13991`."
+      ]
+    },
+    {
+      "item": "decode",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Read flat tags in file order. Quoted values may contain tag delimiters.\n`game/scripts/libs/xml.js:8–145`, `game/scripts/frame2.js:10612–10634`\nand `flash/pb2_re34_fla/MainTimeline.as:12389–12403`."
+      ]
+    }
+  ]
+}

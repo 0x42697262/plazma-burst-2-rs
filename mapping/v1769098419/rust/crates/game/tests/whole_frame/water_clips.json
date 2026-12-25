@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/water_clips.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The water clips `water_clips` (`$НсОТе`, frame2.js:11098), into\n[`pb2_game::map_load::level::Level::water_clips`]: each clip's `x` and\n`y`, which case 392 moves; the rest of a clip keeps its recorded value."
+      ]
+    }
+  ]
+}

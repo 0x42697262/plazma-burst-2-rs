@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/prologue.rs",
+  "items": [
+    {
+      "item": "APP_SPAWN_SLOTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10589",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEADLINE_SECONDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10695",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WRAPPER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$MTep`, `$TOАТ` in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10633",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "open_protected_arrays",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$oITOo`",
+          "file": "game/scripts/libs/tools.js",
+          "lines": "117–126",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oITOo` (libs/tools.js:117–126): open the protected arrays. Its\nreload, taken only when a console runs it (`new Error().stack`\nholding `at <anonymous>:`), is a dead candidate here."
+      ]
+    },
+    {
+      "item": "begin",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10517–10557",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Resets before the `try`, with the local `$Мe0ТIp`, the stop address the\n`catch` reports ([`crate::map_load::stop_address`]); the empty function\n`$еАT1ее` it declares is [`crate::map_load::stop_address::note`]."
+      ]
+    },
+    {
+      "item": "start",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10561–10632",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The settings the `try` starts with, the badge timer, and the map text:\npacked text is unpacked in place. The stop address records the first\nthree characters of the text, whether it is packed, the synonym count\nof the unpacker (`$реTOр`, libs/xml.js:148, 83 after the page's\ncalls at 180–262) and each step."
+      ]
+    },
+    {
+      "item": "SEPARATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10609–10610",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`\"; \"`, the separator of the stop address's notes (`$АMсpT`)."
+      ]
+    },
+    {
+      "item": "PREFIX_UNITS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10609–10612",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "synonym_count",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$реTOр`: the synonym pairs the unpacker's table holds, one per call\nof `$HМ1OТТ` or `$oНоeH1` when the page loads (libs/xml.js:148–262)."
+      ]
+    },
+    {
+      "item": "parse",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10633–10634",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`new $сАеMО(\"<r>\"+root.$НМcрТр+\"</r>\")`, then the stop address 1004."
+      ]
+    },
+    {
+      "item": "reset_blood_overlays",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HAoТAl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20532–20566",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OVERLAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$HAoТAl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20550–20551",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hide_edge",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HAoТAl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20543–20547",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fade_edges",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10664–10665",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "prepare",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10635–10695",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The blood overlays, the counters, the background shapes and the\ndeadline; returns the deadline `$TcAТсA`."
+      ]
+    },
+    {
+      "item": "check_deadline",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$р1оOAT` in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10697–10715",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$р1оOAT`: throw once `Date.now()` passes the deadline, closing the\nconnection first in multiplayer.",
+        "[`LoadError::Thrown`] at frame2.js:10712."
+      ]
+    },
+    {
+      "item": "DEADLINE_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$р1оOAT` in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10712",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,686 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/events.rs",
+  "items": [
+    {
+      "item": "ScreenEvent::LayersVisible",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`graphics_3d_front.visible` and `graphics_3d.visible` take this\nvalue (game/scripts/flash.js:3432). Only the renderer reads them;\n`game.visible`, which the sound code reads, is\n[`crate::main_timeline::MainTimeline::game_visible`]."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CreateLoadingScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`HUD.CreateLoadingScreen()` (game/scripts/screens/Loading.js:7–35):\na backdrop, the logo and a text are added above the fade clip. It\nwrites only its own clip `mc`, which nothing but\n`HUD.DisposeLoadingScreen` reads."
+      ]
+    },
+    {
+      "item": "ScreenEvent::DisposeLoadingScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`HUD.DisposeLoadingScreen()` (Loading.js:36–39): the loading clip\nleaves the stage (`MovieClip.RemoveIfPossible`)."
+      ]
+    },
+    {
+      "item": "ScreenEvent::DisposeCampaignScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`HUD.DisposeCampaignScreen()` (game/scripts/screens/Campaign.js:538–541):\nthe campaign clip leaves the stage."
+      ]
+    },
+    {
+      "item": "ScreenEvent::DisposeDifficultyScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`HUD.DisposeDifficultyScreen()`\n(game/scripts/screens/Difficulty.js:60–63): its clip leaves the stage."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CreateMissionFailedScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The display part of `HUD.CreateMissionFailedScreen()`\n(game/scripts/screens/MissionFailed.js:9–48): the backdrop, the two\ncaptions `txt` and `cap` and six buttons are added, and their clips\nare kept in globals that only this screen's code reads."
+      ]
+    },
+    {
+      "item": "ScreenEvent::DisposeMissionFailedScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`HUD.DisposeMissionFailedScreen()` (MissionFailed.js:53–56): its\nclip leaves the stage."
+      ]
+    },
+    {
+      "item": "ScreenEvent::DisposeEquipmentScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`HUD.DisposeEquipmentScreen()`\n(game/scripts/screens/Equipment.js:107–110): its clip leaves the stage."
+      ]
+    },
+    {
+      "item": "ScreenEvent::DisposeAchievementsScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`HUD.DisposeAchievementsScreen()`\n(game/scripts/screens/Achievements.js:32–35): its clip leaves the\nstage."
+      ]
+    },
+    {
+      "item": "ScreenEvent::DisposeNamePromptScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`HUD.DisposeNamePromptScreen()`\n(game/scripts/screens/NamePrompt.js:194–197): its clip leaves the\nstage."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CreateCreditsScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The display part of `HUD.CreateCreditsScreen()`\n(game/scripts/screens/Credits.js:183–499): the credits text, its\nlinks, the scroll handlers on the clip (which read `Date.now()`\ninto their own closure) and the back button. It writes only its\nclosure's locals and the globals `$оНОТAH` and `$cIНoО1`, the back\naction a key runs later (game/scripts/main.js:1425) and its text."
+      ]
+    },
+    {
+      "item": "ScreenEvent::DisposeCreditsScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`HUD.DisposeCreditsScreen()` (Credits.js:504–507): its clip leaves\nthe stage."
+      ]
+    },
+    {
+      "item": "ScreenEvent::StopCustomSong",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`custom_songs[index].channel.stop()` where that entry and its\nchannel exist (game/scripts/frame2.js:1011–1016); sound only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::RemoveStickerPanel",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MovieClip.RemoveIfPossible(globalThis.$Teрр0)`\n(game/scripts/screens/GameScene.js:869): the sticker panel leaves\nthe stage. Its existence is\n[`crate::main_timeline::MainTimeline::sticker_panel`]."
+      ]
+    },
+    {
+      "item": "ScreenEvent::RemoveGameHud",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The level's HUD clips leave the stage, each by\n`MovieClip.RemoveIfPossible` (GameScene.js:872–909, the five blood\noverlays `stage[\"pb\"+n]` at 905–906 included). Removing a clip\nchanges only its parent, which no simulation code reads; their\n`visible` flags stay as they were."
+      ]
+    },
+    {
+      "item": "ScreenEvent::HideNewActive",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`new_active.visible=false` (GameScene.js:920), the team switch\nbanner; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::RequestPointerLock",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`document.body.requestPointerLock({unadjustedMovement: …})`\n(frame2.js:5502–5504) with `LOCK_CURSOR===2`. The page's\n`pointerlockchange` listener (5512–5533) runs later as its own\ntask, a later input to the game."
+      ]
+    },
+    {
+      "item": "ScreenEvent::ExitPointerLock",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`document.exitPointerLock()` (frame2.js:5508); as\n[`ScreenEvent::RequestPointerLock`]."
+      ]
+    },
+    {
+      "item": "ScreenEvent::StageScaleShowAll",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`stage.scaleMode=StageScaleMode.SHOW_ALL` (frame17.js:4,\nMissionFailed.js:68): a property of the stage clip nothing reads."
+      ]
+    },
+    {
+      "item": "ScreenEvent::StageAlignDefault",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`stage.align=\"\"` (frame17.js:5, MissionFailed.js:69): a property of\nthe stage clip nothing reads."
+      ]
+    },
+    {
+      "item": "ScreenEvent::HideLevelTitle",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$То0He.visible=false` (frame17.js:14, MissionFailed.js:64), the\nlevel title banner (frame2.js:19972–19973); display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::RewindLevelTitle",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$То0He.ttt.gotoAndStop(1)` (frame17.js:15, MissionFailed.js:65),\nthe banner's animation; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::StageQualityHigh",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`stage.quality=\"HIGH\"` (frame17.js:20, MissionFailed.js:73): a\nproperty of the stage clip nothing reads."
+      ]
+    },
+    {
+      "item": "ScreenEvent::StageFocus",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`stage.focus=stage` (MissionFailed.js:74): a property of the stage\nclip nothing reads."
+      ]
+    },
+    {
+      "item": "ScreenEvent::MissionFailedCaption",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`txt.htmlText` of the mission failed screen (MissionFailed.js:77–85):\n`LAST_ERROR` alone when `FORCE_CUSTOM_MAP` (the value carried) and\n`LAST_ERROR` is none of the five texts of the death of a teammate,\nthe team or the player, else `LAST_ERROR` followed by\n`\"\\nTHAT DIDN'T GO AS WELL AS EXPECTED...\"`. `LAST_ERROR` is the\npage's, set by [`crate::contact::Event::LastError`]; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::MissionFailedRetryButtons",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The mouse listeners of the retry and menu buttons\n(MissionFailed.js:89–147) are attached; their handlers run on\nlater clicks, inputs not translated here."
+      ]
+    },
+    {
+      "item": "ScreenEvent::InfoActSound",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`play_sound_full(s_info_act)` (`$Аоео0($АААеI)`, frame2.js:3723),\nthe click of a screen's button; it writes only the sound globals."
+      ]
+    },
+    {
+      "item": "ScreenEvent::MissionFailedTip",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`cap.text` takes the tip of this index among the twenty texts of\nMissionFailed.js:162–201 when the index is one of 0 to 19; display\nonly. The index itself is the global `i`, kept in\n[`crate::contact::State::loop_index`]."
+      ]
+    },
+    {
+      "item": "ScreenEvent::MissionFailedOtherButtons",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The mouse listeners of the equipment, link and custom map buttons\n(MissionFailed.js:215–329) are attached; as\n[`ScreenEvent::MissionFailedRetryButtons`]."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CreateGameHud",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The display part of `HUD.$АAорI()`\n(game/scripts/screens/GameScene.js:19–866), the level's HUD: the\nhealth, vehicle and energy bars, the weapon bar, the buttons, the\nmenu and log panels, the sticker panel, the hint bar, the chat clip\nand the pause and lag panels are made and added to the stage, with\nthe mouse handlers of their buttons, which run on later clicks.\nWhat of them the simulation reads is set by\n[`crate::main_timeline::game_scene::create_game_hud`]."
+      ]
+    },
+    {
+      "item": "ScreenEvent::SkyColorReset",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`sky.transform.colorTransform=new ColorTransform(1,1,1)`\n(game/scripts/frame18.js:38); display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::RewindNewActive",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`new_active.gotoAndStop(1)` (frame18.js:131), the team switch\nbanner's animation; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::AddDebugScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`addChild(debug_screen)` (frame18.js:238): the debug screen moves\nto the top of the main timeline's children; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::HideChatInput",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$АcсAТ.visible=false` (frame18.js:269), the chat input box;\ndisplay only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::ClearDamageReport",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The network damage report `$АсM10` becomes a new empty object\n(frame18.js:336); only the network reads it, as\n[`crate::contact::Event::AprilRayDamage`] adds to it."
+      ]
+    },
+    {
+      "item": "ScreenEvent::RewindWeaponIcon",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$e1eoО[\"gi\"+index].gotoAndStop(1)` (frame18.js:365), a weapon icon\nof the weapon bar; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::HideVehicleBar",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`vehhp.visible=false` (frame18.js:375), the vehicle bar; display\nonly."
+      ]
+    },
+    {
+      "item": "ScreenEvent::HidePauseAndLagPanels",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The pause and lag panels `$сHIlН` and `$1Mpео` hide and stop taking\nthe mouse (`$сOoНН`, frame18.js:376–379); display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::StageQualityMedium",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`stage.quality` becomes `\"MEDIUM\"` (`true`) with `HQ` or `\"LOW\"`\n(frame18.js:381–384): a property of the stage clip nothing reads."
+      ]
+    },
+    {
+      "item": "ScreenEvent::DarknessFullSize",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`darkness.scaleX=darkness.scaleY=1` (frame18.js:392–393); the\nrenderer alone reads the scale."
+      ]
+    },
+    {
+      "item": "ScreenEvent::HideJoint",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`game.joint.visible=false` (frame18.js:397); display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::SettingsScreenShown",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The settings screen's buttons take the frames of the settings and\nget their mouse handlers (frame18.js:442–1045); the handlers run on\nlater clicks in the menu, inputs not translated here."
+      ]
+    },
+    {
+      "item": "ScreenEvent::ClearCursorText",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`myCursor.txt.htmlText=\"\"` without tooltips (frame18.js:1060–1063);\ndisplay only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::RewindHudButtons",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$cecНH.gotoAndStop(1)` and `$ppАсо.gotoAndStop(1)`\n(frame18.js:1098–1099), two HUD buttons; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::DarknessShrunk",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`darkness.scaleX=darkness.scaleY=0` (frame18.js:1115–1116), run by\n[`crate::main_timeline::PageTimeoutCall::ShrinkDarkness`]; display\nonly."
+      ]
+    },
+    {
+      "item": "ScreenEvent::MenuShowsMapName",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$TeIOl.$MТН0р.text=MP_map_name` (frame18.js:1254): the menu panel\nshows the map's name, [`crate::contact::State::mp_map_name`];\ndisplay only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::RatingShown",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The rating stars of the menu panel are shown with their mouse\nhandlers (`true`, frame18.js:1337–1473) or hidden (1475); the\nhandlers run on later clicks."
+      ]
+    },
+    {
+      "item": "ScreenEvent::LayersIgnoreMouse",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$сOoНН(game)` and `$сOoНН(graphics_3d_front)` (frame18.js:1480–1481):\nthe layers stop taking the mouse; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::ClearClipInterpolation",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`clearMCInterpolationData()` of `game`, `graphics_3d` and\n`graphics_3d_front` (frame18.js:1484–1486): the renderer's\ninterpolation samples of the clips are dropped."
+      ]
+    },
+    {
+      "item": "ScreenEvent::DefineScreenshotUpload",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`globalThis.$1OlHр` becomes the screenshot upload function with its\ntwo locals (frame18.js:1491–1724); it runs when called later."
+      ]
+    },
+    {
+      "item": "ScreenEvent::PausePanelShown",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The pause panel `$сHIlН` shows (`true`, P at frame2.js:27372) or\nhides (27383); display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::UpdateGlobalVolume",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`JSAudio.UpdateGlobalVolume()` (frame18.js:1751, frame2.js:27373,\n27384); sound only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::LoadFailedAlert",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`HUD.CreateAlertScreen(LAST_ERROR)` (frame18.js:1764) after a level\nthat did not load; the page's `LAST_ERROR` is then cleared\n([`crate::contact::Event::LastError`])."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CursorTextVisible",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`myCursor.txt.visible` takes this value (game/scripts/ui.js:525),\nthe cursor's text; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CreateCampaignScreen",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The start of `HUD.CreateCampaignScreen()`\n(game/scripts/screens/Campaign.js:167–194): the backdrop is added\nto the stage above the fade clip `$A1Hpe`, with the title, the text\n\"CHOOSE LEVEL:\" and the clip of the level buttons. The backdrop is\nthe screen's own `mc`, which only `HUD.DisposeCampaignScreen`\nreads."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CampaignLevelButton",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One level button of the campaign screen (Campaign.js:209–303): its\ncolors, whether it opens the level (its click action, which runs on\na later click), its additive blending, its place in the list and its\nopacity. It writes only the screen's clips."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CampaignTexts",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The texts \"CHARACTERS:\" and \"CREDITS: \" and the money text\n`globalThis.$рITO0с` (Campaign.js:307–328), whose text\n[`ScreenEvent::CampaignMoneyText`] sets later; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CampaignHeroPanel",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The panel of this hero (`$eАeрe1`, Campaign.js:334–424): the hero's\nskin clip `globalThis.skin<hero>` with its parts placed, its name\ntext `globalThis.char<hero>`, the arrows that change its model and\ncolors and its equipment button, whose actions run on later\nclicks. Only the screen's own code reads these globals."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CampaignHeroFrames",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The hero's skin takes its frames (`$еeеАAp`, Campaign.js:84–112):\nthe clip frame 1, the head the model, the body and limbs the second\nvalue; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CampaignHeroFrames::head",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рHоеН[hero]`, the head's frame."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CampaignHeroFilters",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The hero's skin parts take the color filters `clrs[index]` of\nthe head, the body, the arms and the legs (`$еeеАAp`,\nCampaign.js:137–151); display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CampaignButtons",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The buttons Cancel (`globalThis.$MOрНHc`, which a key clicks,\ngame/scripts/main.js:1418), Custom Map, Next Level and\nAchievements (Campaign.js:433–467), whose actions run on later\nclicks; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CreateCampaignScore",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The score panel `globalThis.$cМТpТо` with its caption, the names of\nthe eight measures, the text of their values and the buttons\nContinue, Back to Main menu, Level Editor and Multiplayer\n(Campaign.js:472–528). Whether it shows is\n[`crate::main_timeline::MainTimeline::camp_score_shown`]."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CampaignScoreText",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$cМТpТо.$OIO0АТ.htmlText` (Campaign.js:629): the values of the\nscore panel; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CampaignScoreCaption",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$cМТpТо.$MН1Mp.text` (Campaign.js:631): \"CONGRATULATIONS! MISSION\n\", the level played ([`crate::campaign::Campaign::cmpg_this_level`],\ncarried) and \" COMPLETE\"; display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CampaignHeroName",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`char<hero>.text` (Campaign.js:708, 711): the hero's name; display\nonly."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CampaignMoneyText",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рITO0с.text` (Campaign.js:878): \"$ \" and the money\n([`crate::campaign::Campaign::cmpg_money`], carried); display only."
+      ]
+    },
+    {
+      "item": "ScreenEvent::CampaignScoreButtons",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The mouse listeners of the score panel's four buttons\n(Campaign.js:888–1047) are attached; their handlers run on later\nclicks, inputs not translated here."
+      ]
+    }
+  ]
+}

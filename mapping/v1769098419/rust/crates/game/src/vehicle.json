@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/vehicle.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The vehicle loop of the game loop (frame2.js:38754–40520): each\nvehicle in use near the view, driven or in multiplayer a ledge, runs\nthe logic of its kind, then its health bar and visibility follow.\nKinds 0 to 5 and 7 are cars, walkers, boxes, drones and ropes; kind 6\nis a ledge players hang on and climb."
+      ]
+    },
+    {
+      "item": "VEHICLE_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38759–38762",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEDGE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40148",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEDGE_JERK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40175–40178",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRAB_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40204–40208",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRAB_FALL_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40210",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEDGE_PROBE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40212",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RIDER_STABILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40239–40240",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LET_GO_STABILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40266",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEDGE_REST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40275, 40340",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_vehicles",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38754–38767",
+          "note": ""
+        },
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40476–40520",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The health fix of multiplayer (38768–38774) is not translated: in\nmultiplayer a vehicle that runs returns `None`. `clock` is\n`getTimer()`, which the explosions of a destroyed car (38850), walker\n(39068), drone or corvette (39906–39908) read."
+      ]
+    },
+    {
+      "item": "update_vehicle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38756–38767",
+          "note": ""
+        },
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40476–40520",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_kind",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38776–40148",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_ledge",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40149–40475",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "follow_door",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40150–40188",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_rider",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous method",
+          "file": "game/scripts/frame2.js",
+          "lines": "15511–15536",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$AeA1Оe(player)`: a player not yet on the list is added, and holds\nthe ledge.",
+        "A player already holding a vehicle (15513–15526) or on the list\n(15530–15531) runs only the statement `8;`."
+      ]
+    },
+    {
+      "item": "remove_rider",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous method",
+          "file": "game/scripts/frame2.js",
+          "lines": "15538–15552",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oАOТТI(player)`: the player leaves the list and holds nothing.",
+        "A player holding another vehicle (15540–15543) or not on the list\n(15548–15549) runs only the statement `8;`."
+      ]
+    },
+    {
+      "item": "drop_riders",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous method",
+          "file": "game/scripts/frame2.js",
+          "lines": "15554–15558",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$НоH0lM()`: every rider is removed, first to last."
+      ]
+    },
+    {
+      "item": "grab_players",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40191–40229",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "may_grab",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40198–40214",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hold_rider",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40235–40473",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "climb",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40283–40395",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "lift",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40287–40296",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "raise_body",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40301–40335",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "climb_up",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40339–40383",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "pull_level",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40397–40407",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "keep_behind_edge",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "40411–40472",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/limb_damage/parts.rs",
+  "items": [
+    {
+      "item": "PartHit::damage_scale",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$HMHОТl` (Flash `dmg_scaler`): the damage report's factor."
+      ]
+    },
+    {
+      "item": "BODY_HIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32536–32551",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAD_HIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32562–32580",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEGS_HIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32591–32609",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ARMS_HIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32620–32638",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALLY_LIMB_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32514, 32516",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRST_LIMB_CHANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32597, 32626",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "take_part_health",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32526–32646",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The part's health, blood and stability, as the part `hit.part`\ndecides; returns `$HMHОТl`, 0 for no part. `damage` is `v`,\n`limb_share` `$lOМlTp`. `None` where the original throws on a\nnegative damage, writes outside the atom arrays, or a draw is missing."
+      ]
+    },
+    {
+      "item": "limb_share",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32505–32517",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$lOМlTp` (Flash `physhit`): the share of a limb's health a hit takes,\nless on an ally of the local player in single player with low health\nand strict mode on."
+      ]
+    }
+  ]
+}

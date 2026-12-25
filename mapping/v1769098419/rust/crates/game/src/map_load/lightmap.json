@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/lightmap.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`update_lightmap`, which draws the lamps' sprites into the light map,\nand the end of `LoadMap`'s light block that makes `shadowbmp` and shows\nit (frame2.js:14201–14241). The pixels are screen output,\n[`LightEvent`]s; the globals the update writes (`i4`, `optimalupd`,\nthe cache and `lamps_sprites`) are kept, and so are its clock reads and\ndeadline checks."
+      ]
+    },
+    {
+      "item": "FAST_UPDATE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$IpорHр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10212",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HIDDEN_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14227",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LightmapUpdate",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$eOо1О`, the first parameter of `update_lightmap`: the loader forces\nthe update; other callers update only while updates are fast."
+      ]
+    },
+    {
+      "item": "show_light_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14201–14241",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_lightmap",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$IpорHр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10155–10231",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`UpdateLightmap`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "11998"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "Redraw the light map with high quality graphics when forced or while\nupdates are fast: from the cached light map when `cache_key` is the\nmap text it was made for, otherwise from `$lорМ1` with each lamp's\nsprite whose `lamps_power2` is not 0 (calling the deadline check\nbefore each), cached for `cache_key`. An update that is not forced and\ntook too long, or any with low physics, stops later updates and drops\nthe sprites. The local `a` is `undefined`, held as NaN, after a cached\nredraw.",
+        "[`LoadError::Thrown`] where the deadline check throws, `$lорМ1`,\n`$lAрНрH` or `shadowbmp` does not exist, or a lamp's sprite does not\n(`draw` reads its `x`, 10183); [`LoadError::Unrepresentable`] where a\nlamp index is not one."
+      ]
+    },
+    {
+      "item": "is_fast",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$IpорHр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10212",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "draw_lamps",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$IpорHр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10169–10185",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Each lamp whose `lamps_power2` is not 0 (`undefined` included) has its\nsprite drawn, after the deadline check when there is one; `i4` is the\nloop variable. `drawWithQuality` (flash.js:2437) only calls `draw`, so\nthe `catch` that calls `draw` again (10181–10184) throws the same\nerror."
+      ]
+    }
+  ]
+}

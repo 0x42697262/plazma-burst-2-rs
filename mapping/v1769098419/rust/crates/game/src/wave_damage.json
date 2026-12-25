@@ -1,0 +1,502 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/wave_damage.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An explosion's wave on one atom of a character:\n`apply_wave_damage_to_player_atom` (`$МсTОlT`, frame2.js:31080–31431)\nwith the atom lookups it uses (31028–31079) and the multiplayer check\n`is_bullet_here_possible` (32184–32349)."
+      ]
+    },
+    {
+      "item": "LEAST_ROOT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31147–31148",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STABILITY_LOSS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31152",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ATOM_PUSH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31159, 31233",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLEED_CHANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31227",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CREDIT_TIME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31240",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OWN_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31258, 31263",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "KILL_MARKER_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31359",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEALTH_LOSS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31270",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FLOW",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31315",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ATOM_MATERIALS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31221",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ExplosionHit::character",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Slot in `mens` of the character, the parameter `$olНо0`."
+      ]
+    },
+    {
+      "item": "ExplosionHit::strength",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Strength of the wave at the atom, the parameter `$HОpcl`."
+      ]
+    },
+    {
+      "item": "ExplosionHit::hurt_full",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The explosion hurts its own team, the parameter `$оT1Te`."
+      ]
+    },
+    {
+      "item": "ExplosionHit::time",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "When the hit was first tried, the parameter `$рссHТM`: -1 for a\nfirst try, which takes `getTimer()` (frame2.js:31114–31115)."
+      ]
+    },
+    {
+      "item": "global_atom_id_toplayer_local_atom_id",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$сMIeАН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31028–31052",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`GlobalAtomIDToPlayerLocalAtomID`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "28274"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "player_local_atom_id_toglobal_atom_id",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$M0eIТО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31053–31078",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The atom with number `local` on character `character`, or -1: the\ninner `None` is the `undefined` of a removed corpse's atom\n(frame2.js:37805–37814)."
+      ]
+    },
+    {
+      "item": "SERVER_CHECKED_NETCODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рТeерО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32189",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_GUN_CAUSE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$p1ceМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4795",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$p1ceМ`, a cause of `lastshotbygun` that no gun fires."
+      ]
+    },
+    {
+      "item": "FAR_HIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рТeерО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32243–32245",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PING_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рТeерО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32245",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NEAR_BULLET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$рТeерО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32287, 32290",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NEAR_SHOOTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$рТeерО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32324",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BulletCheck::position",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рlО0Т0`, `$орТTрe`: where the hit is."
+      ]
+    },
+    {
+      "item": "BulletCheck::owner",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$e1рp0о`: the shooter's slot in `mens`, -1 for none."
+      ]
+    },
+    {
+      "item": "BulletCheck::victim",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$l0ТIp0`: the victim's slot; the original does not read it."
+      ]
+    },
+    {
+      "item": "BulletCheck::target",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pНAp1c`, `$ТTAHMo`: the position of the atom hit."
+      ]
+    },
+    {
+      "item": "BulletCheck::power",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$МecHM=-1`: the power; the original does not read it."
+      ]
+    },
+    {
+      "item": "BulletCheck::is_recent_checked",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pOHAcM=true`: look for the shooter's recent projectiles."
+      ]
+    },
+    {
+      "item": "BulletCheck::source",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$с0IеlH`: what hit, a gun's `thisis` or an explosion's `source`."
+      ]
+    },
+    {
+      "item": "is_bullet_here_possible",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$рТeерО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32184–32349",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`IsBulletHerePossible`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "A projectile's `thisis` is a number and a gun's `model` a text, so\n`model===thisis` (32225) never holds: a hit by a gun is refused at\n32234 unless it is a sword's or the cause -1."
+      ]
+    },
+    {
+      "item": "apply_wave_damage_to_player_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31080–31431",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ApplyWaveDamageToPlayerAtom`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "28364"
+        }
+      ],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "31120–31144, 31169–31209, 31211–31215, 31275, 31317–31324, 31381–31394, 31399–31414"
+        }
+      ],
+      "notes": [
+        "The hit list `$АсM10` of multiplayer, which the only caller passes as\n`null` (frame2.js:31169–31209, 31211–31215, 31317–31324, 31381–31394),\nthe retry of a hit the server would refuse (31120–31144) and the\nmultiplayer branches that read the server's state (31275) or apply a\nfavored shooter's hit (31399–31414) are not translated: there this\nreturns `None`."
+      ]
+    },
+    {
+      "item": "hurt_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31226–31366",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "take_damage",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31238–31305",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "bleed",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$МсTОlT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31314–31315",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/gun_script.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The gun frame scripts of `game/scripts/guns.js` that `PlayerLogic`\ncalls. A gun class keeps its frame scripts as text\n(`Guns.gun_class_scripts`), which `$АpННAA` (guns.js:6825–6880) turns\ninto functions; one Rust function here stands for one such script,\nread from the text, never run. `tools/oracle/gun-scripts.ts` parses\nguns.js and checks that this list names every class that defines one."
+      ]
+    },
+    {
+      "item": "CanShootScript",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A gun class whose first frame defines `CanShoot` (`$lOMO1I`). A gun\nof any other class has none, and `PlayerLogic` reads `undefined`\n(frame2.js:35518)."
+      ]
+    },
+    {
+      "item": "CanShootScript::LazyrainAlienLaserRifle",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lazyrain_alien_laser_rifle`, guns.js:3420."
+      ]
+    },
+    {
+      "item": "CanShootScript::LazyrainAlienLaserRifle2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lazyrain_alien_laser_rifle2`, guns.js:3520."
+      ]
+    },
+    {
+      "item": "CanShootScript::Darkstar1OwoRl",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`darkstar_1_owo_rl`, guns.js:5280."
+      ]
+    },
+    {
+      "item": "CanShootScript::DitzyFocusBeam",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ditzy_focus_beam`, guns.js:6225."
+      ]
+    },
+    {
+      "item": "can_shoot_lazyrain_alien_laser_rifle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lOMO1I` of `lazyrain_alien_laser_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "3488–3491",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "can_shoot_lazyrain_alien_laser_rifle2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lOMO1I` of `lazyrain_alien_laser_rifle2`",
+          "file": "game/scripts/guns.js",
+          "lines": "3588–3591",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "can_shoot_darkstar_1_owo_rl",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lOMO1I` of `darkstar_1_owo_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "5344–5347",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "can_shoot_ditzy_focus_beam",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lOMO1I` of `ditzy_focus_beam`",
+          "file": "game/scripts/guns.js",
+          "lines": "6293–6296",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ThinkNowScript",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A gun class whose first frame defines `ThinkNow` (`$clО0Aр`), which\nthe gun loop calls each tick with the tick speed (frame2.js:40529). A\ngun of any other class has none, and the gun loop reads `undefined`."
+      ]
+    },
+    {
+      "item": "ThinkNowScript::GunOicw",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gun_oicw`, guns.js:608."
+      ]
+    },
+    {
+      "item": "ThinkNowScript::LazyrainAlienLaserRifle",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lazyrain_alien_laser_rifle`, guns.js:3493."
+      ]
+    },
+    {
+      "item": "ThinkNowScript::LazyrainAlienLaserRifle2",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lazyrain_alien_laser_rifle2`, guns.js:3593."
+      ]
+    },
+    {
+      "item": "ThinkNowScript::RoxxarRifle",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`roxxar_rifle`, guns.js:4036."
+      ]
+    },
+    {
+      "item": "ThinkNowScript::IncompetenceCr30",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`incompetence_cr30`, guns.js:4447."
+      ]
+    },
+    {
+      "item": "ThinkNowScript::Darkstar1OwoRl",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`darkstar_1_owo_rl`, guns.js:5349."
+      ]
+    },
+    {
+      "item": "ThinkNowScript::DitzyFocusBeam",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ditzy_focus_beam`, guns.js:6298."
+      ]
+    },
+    {
+      "item": "TWO_SHOTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$clО0Aр` of `gun_oicw`",
+          "file": "game/scripts/guns.js",
+          "lines": "613–614",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LASER_SHOTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$clО0Aр` of `lazyrain_alien_laser_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "3501–3503",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OWO_ROCKETS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$clО0Aр` of `darkstar_1_owo_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "5357–5359",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FOCUS_BEAM_SHOTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$clО0Aр` of `ditzy_focus_beam`",
+          "file": "game/scripts/guns.js",
+          "lines": "6306–6308",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "think_now_gun_oicw",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$clО0Aр` of `gun_oicw`",
+          "file": "game/scripts/guns.js",
+          "lines": "608–615",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "think_now_lazyrain_alien_laser_rifle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$clО0Aр` of `lazyrain_alien_laser_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "3493–3507",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "think_now_lazyrain_alien_laser_rifle2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$clО0Aр` of `lazyrain_alien_laser_rifle2`",
+          "file": "game/scripts/guns.js",
+          "lines": "3593–3607",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "think_now_roxxar_rifle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$clО0Aр` of `roxxar_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "4036–4043",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "think_now_incompetence_cr30",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$clО0Aр` of `incompetence_cr30`",
+          "file": "game/scripts/guns.js",
+          "lines": "4447–4454",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "think_now_darkstar_1_owo_rl",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$clО0Aр` of `darkstar_1_owo_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "5349–5363",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "think_now_ditzy_focus_beam",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$clО0Aр` of `ditzy_focus_beam`",
+          "file": "game/scripts/guns.js",
+          "lines": "6298–6312",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

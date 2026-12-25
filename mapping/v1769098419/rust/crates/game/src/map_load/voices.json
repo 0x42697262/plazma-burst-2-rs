@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/voices.rs",
+  "items": [
+    {
+      "item": "Voice",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A list written with the builder `$ceНсМ(volume, [...])`\n(frame2.js:4379–4385) is the same array, each sound replaced by its\nsound source with `custom_volume` set to `volume`: its length is the\nnumber of sounds written, and the volume is only heard, so it is not\nkept."
+      ]
+    },
+    {
+      "item": "Voice::name",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`_name`, the voice's key (frame2.js:4364–4368)."
+      ]
+    },
+    {
+      "item": "Voice::death",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Length of `death` (`$оOc0A`)."
+      ]
+    },
+    {
+      "item": "Voice::enemy_down",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Length of `enemy_down` (`$MpMрo`)."
+      ]
+    },
+    {
+      "item": "Voice::enemy_spotted",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Length of `enemy_spotted` (`$соMер`)."
+      ]
+    },
+    {
+      "item": "Voice::hurt",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Length of `hurt` (`$IАсTl`)."
+      ]
+    },
+    {
+      "item": "Voice::dying",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Length of `dying` (`$loАoM`)."
+      ]
+    },
+    {
+      "item": "Voice::enemy_down_sp_chance",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`enemy_down_sp_chance` (`$ОOеоH`); `undefined` where the voice\nleaves it out."
+      ]
+    },
+    {
+      "item": "ANDROID_ENEMY_DOWN_CHANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pОplH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4241",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VOICES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$pОplH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4183–4363",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "voice",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pОplH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4183–4363",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "assign_voice",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pОplH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4183–4363",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

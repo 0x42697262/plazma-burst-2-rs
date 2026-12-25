@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/flare.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The lens flares of the game loop (frame2.js:41202–41264) and the steps\nafter them (41266–41274). A flare is a clip `load_map` puts at each lamp\nwith a flare (12887–12902); on screen it fades in to its power and its\nfive ghosts `f2`–`f6` line up with the screen's center, off screen it\nfades out and hides. Only the display reads the flares, but the loop\nleaves the frame's `i` at `flarestotal` and the global `mc` at the last\nflare."
+      ]
+    },
+    {
+      "item": "GHOST_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41227–41240",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HIDDEN_BELOW",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41218",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FADE_DIVISOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41211, 41217",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Flare",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A `lens_flare` clip, an element of `flare` (`$Alcсe`)."
+      ]
+    },
+    {
+      "item": "Flares::flarestotal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flarestotal` (`$IАccH`)."
+      ]
+    },
+    {
+      "item": "Flares::flare",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flare` (`$Alcсe`)."
+      ]
+    },
+    {
+      "item": "Flares::flare_power",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flare_power` (`$рHoеH`): the opacity each flare fades in to."
+      ]
+    },
+    {
+      "item": "update_flares",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41202–41264",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Fade each flare in or out and line its ghosts up; the loop variable\nis the frame's local `i`, the flare the global `mc`. `frame_time` is\nthe frame's time stamp `$оIeHeТ`, given to the ghosts' interpolation\n([`Event::FlareInterpolation`]). `None` where a flare is missing and\nthe original throws."
+      ]
+    },
+    {
+      "item": "is_on_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "condition in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41206–41209",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "record_interpolation",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41266–41274",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The clips triggers asked to interpolate\n([`State::interpolated_decors`], filled at actions.js:3941) take the\nframe's time stamp, a display step\n([`Event::InterpolateTriggerClips`]), and the set is emptied; then the\natoms' interpolation samples are recorded, and the fading clip copies\nof `$0oоАlc` (17036–17052) fade by `gspeed`, a display step\n([`Event::FadeClipCopies`])."
+      ]
+    }
+  ]
+}

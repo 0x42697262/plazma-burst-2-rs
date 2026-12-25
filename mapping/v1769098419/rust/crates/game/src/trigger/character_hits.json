@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/character_hits.rs",
+  "items": [
+    {
+      "item": "BALANCE_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "420",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "shake_in_region",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "406–434",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 10: every character in region B loses `A*0.1` of its balance\n`stability`: one that stands (`stability>0&&hea>0`) is tested by its\nposition, any other by its toe atom. The loop index is the global\n`$Осрcр`; region B is read for each character tested, and a region\nthat does not exist throws there."
+      ]
+    },
+    {
+      "item": "hurt_part",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2511–2542",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

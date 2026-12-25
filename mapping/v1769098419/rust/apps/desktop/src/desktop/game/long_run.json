@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/long_run.rs",
+  "items": [
+    {
+      "item": "CAMPAIGN_LEVELS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The campaign's levels (frame2.js:2369)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/door_logic.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`door_logic` (frame2.js:28196–28272): the moving doors. A door within\none step of its target stops there with its stop sound, and a region\nof use rule 5 that matches its rectangle runs its trigger; a door\nfarther away steps toward it at `maxspeed` and wakes the sleeping atoms\nnear its path. Then its attachments follow it. The globals `xx2` and\n`yy2` keep the last door's distance and speed, `i2` the last loop."
+      ]
+    },
+    {
+      "item": "STOP_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$O11cоc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28211",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DOOR_STOP_RULE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$O11cоc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28230",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WAKE_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$O11cоc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28255–28258",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "door_logic",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$O11cоc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28196–28272",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`DoorLogic`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "28269"
+        }
+      ],
+      "notes": [
+        "- the resolution of the attachments after loading (12957–12991),\n  which gives the attachment routine\n  ([`crate::bullet_logic::attachments::move_attachments`], called at\n  28269) its parents and offsets: when the level has attachments this\n  returns `None` before the call; with none the routine runs over an\n  empty list."
+      ]
+    },
+    {
+      "item": "wake_atoms_near",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Wake each sleeping atom within the door's rectangle grown by its step,\nthe atom's radius and 10; the loop variable is the global `i2`,\nframe2.js:28253–28263."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bone.rs",
+  "items": [
+    {
+      "item": "morph_with_time_scale",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TTМсcН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "23593–23597",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "verift_mp",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОHe1AO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17682–17711",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`VeriftMP`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "turn_mp_bone2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$сMccТс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17742–17781",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "turn_bone",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОOАTрА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17783–17849",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`TurnBone`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "turn_bone4",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$АННМlН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17850–17867",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`TurnBone4`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "snap_bone",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ММеOlI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17868–17881",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "turn_bone3",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$1еTАIM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17918–17931",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`TurnBone3`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/barrel.rs",
+  "items": [
+    {
+      "item": "GLASS_PIECES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `AssembleBarrelMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1820",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_barrel_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `AssembleBarrelMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1820–1829",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The glass pieces of a barrel clip, placed when the clip is made\n(game/scripts/flash.js:206–210): each piece draws its horizontal, then\nits vertical offset. The rest of the assembly (spritesheets.js:1794–1819,\n1830–1842) picks sprite parts and hides them; it is shown by the event\nand draws nothing."
+      ]
+    },
+    {
+      "item": "HIDDEN_PART",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The halves `b1` and `b2` of a new barrel clip: a new clip at its\nparent's origin, unturned and opaque (game/scripts/flash.js:686–695),\nhidden by the assembly (game/scripts/spritesheets.js:1839–1840).\n`gotoAndStop(2)` (frame2.js:15130) shows none of them: the assembly's\nonly frame callback is frame 5's (spritesheets.js:1843–1853)."
+      ]
+    },
+    {
+      "item": "debris_clips",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The debris clips `g0` to `g9` of a new barrel clip: placed at the\nglass offsets the assembly drew (spritesheets.js:1823–1824) and hidden\n(1828), otherwise as [`HIDDEN_PART`]."
+      ]
+    },
+    {
+      "item": "create_barrel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$oМТHТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15127–15157",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`create_barrel`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "15658"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "Make a barrel's atoms and constraints and count it. `place` holds the\nclip's `x`, `y`, `tox` and `toy`; `model` is `mdl` (frame2.js:11340),\n`master` is -1 (11345) and `rotation` and `visible` are a new clip's\n(game/scripts/flash.js:666, 692). The atoms `b_left1`, `b_left2`,\n`b_right1`, `b_right2`, `b_g0` to `b_g9` and the broken barrel's\nconstraints are `undefined` until it breaks (17583–17620)."
+      ]
+    }
+  ]
+}

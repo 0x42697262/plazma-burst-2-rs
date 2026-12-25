@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/thrown.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A translated function returns `None` where the original throws or\nwhere its translation ends, and `?` carries that `None` up unchanged.\nWhere the original's exception is known, the throw site records it in\n[`crate::contact::State::exception`] ([`throw`]) before it returns\n`None`; a `catch` of the original, such as the one of the game loop\n(game/scripts/frame2.js:42075–42079), takes it ([`catch`]) and runs its\nhandler. A `None` with no exception recorded stays a stop."
+      ]
+    }
+  ]
+}

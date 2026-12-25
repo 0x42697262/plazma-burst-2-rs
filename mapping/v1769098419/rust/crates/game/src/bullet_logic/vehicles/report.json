@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/vehicles/report.rs",
+  "items": [
+    {
+      "item": "DESTROYED_MARKER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29870",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REFLECTED_VEHICLE_BADGE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29884",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "report_hit",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29847–29863",
+          "note": ""
+        },
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29878–29885",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "When a part was hit (`ok`) and the vehicle has a driver and is not\ndestroyed. The hit marker `$eMpсp` is the white flash\n[`State::whitness_alpha`], which the frame's tail fades. `None` where\nthe original throws: a missing projectile, vehicle or character, or a\nmissing draw."
+      ]
+    },
+    {
+      "item": "report_own_hit",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29864–29877",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

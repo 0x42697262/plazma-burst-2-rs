@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/campaign.rs",
+  "items": [
+    {
+      "item": "InventoryItem",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A gun a hero keeps for the next level: `{mdl, upg}` (frame2.js:2497–2510)."
+      ]
+    },
+    {
+      "item": "NO_LEVEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$lсосТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2372",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Campaign::levels_passed",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`levels_passed` (`$HHolА`, Flash `LEVELS_PASSED`): 0 where it is\ndeclared (frame2.js:2371)."
+      ]
+    },
+    {
+      "item": "Campaign::cmpg_this_level",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`cmpg_this_level` (`$lсосТ`, Flash `CMPG_THIS_LEVEL`): the campaign\nlevel played; -1 where it is declared (frame2.js:2372)."
+      ]
+    },
+    {
+      "item": "Campaign::award",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`award` (`$0eосA`, Flash `AWARD`): a campaign level gives money;\n`false` where it is declared (frame2.js:2373), set by the campaign\nscreen (Campaign.js:30, 275)."
+      ]
+    },
+    {
+      "item": "Campaign::level_pointer",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`LEVEL_POINTER`: 0 where it is declared (frame2.js:2374)."
+      ]
+    },
+    {
+      "item": "Campaign::cmpg_money",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`cmpg_money` (`$cррсО`, Flash `CMPG_money`): 0 where it is\ndeclared (frame2.js:2397)."
+      ]
+    },
+    {
+      "item": "Campaign::game_beaten",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$MоTl0`: the last level was beaten, which the credits read\n(Credits.js:392); `false` where it is declared (frame2.js:1289)."
+      ]
+    },
+    {
+      "item": "Campaign::inventory_a",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`inventory_a` (`$ll11o`, frame2.js:2485): the marine's guns."
+      ]
+    },
+    {
+      "item": "Campaign::inventory_b",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`inventory_b` (`$AАcco`, frame2.js:2486): Noir Lime's guns."
+      ]
+    },
+    {
+      "item": "add_item_to_hero1",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оlleА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2497–2503",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_item_to_hero2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$OОМHН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2504–2510",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MARINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cOToA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19451",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NOIR_LIME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cOToA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19459",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MARINE_LIKE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cOToA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19451",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_cur_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cOToA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19449–19466",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

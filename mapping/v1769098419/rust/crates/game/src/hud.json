@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/hud.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The health and energy bars of the game loop (frame2.js:41276–41341).",
+        "The bars are clips `HUD.$1TTeсМ` makes (game/scripts/screens/HUD.js:\n111–259): the health box `$1оIlOр`, the vehicle's `$MТcTH` and the\nenergy's `$M1МТ1` (game/scripts/screens/GameScene.js:29–55). A bar's\n`scaleX` is an accessor that keeps a new value only when it changes the\nbar's width in whole pixels (HUD.js:107–110, 198–243), and the loop\nreads back what it kept. Only the display reads the bars; the loop\nleaves the global `xx` at the health or the energy share."
+      ]
+    },
+    {
+      "item": "BAR_WIDTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `HUD.$1TTeсМ`",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "156",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BAR_SHARE_LIMIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `HUD.$001AeT`",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "109",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEALTH_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41285–41287",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TRAIL_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41315",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ON_FOOT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41331",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DECLARED_RENDER_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in",
+          "file": "game/scripts/main.js",
+          "lines": "43",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The render scale `$Мoeрсc` where it is declared."
+      ]
+    },
+    {
+      "item": "Hud::screen_fade_effects",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Flash `SCREEN_FADE_EFFECTS`, a setting: `true` where it is declared\n(frame2.js:2431), set from the menu (frame18.js:837, 841)."
+      ]
+    },
+    {
+      "item": "Hud::render_scale",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The page's render scale `$Мoeрсc` (main.js:43, set on resize at\n859–868), an input."
+      ]
+    },
+    {
+      "item": "Hud::health_trail_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The trailing bar's `x`, a plain property of its accessor object:\n`None` until the loop first writes it (frame2.js:41316), as the\nobject has no such property before."
+      ]
+    },
+    {
+      "item": "Hud::energy_visible",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The energy bar is shown: from its creation, until a trigger hides\nit (actions.js:3517) or multiplayer starts (frame18.js:370)."
+      ]
+    },
+    {
+      "item": "changes_width",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.$001AeT`",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "107–110",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_bar_scale",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous setter in `HUD.$1TTeсМ`",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "223–230",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_bars",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41276–41341",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`onEnterFrame`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "36848–36906"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

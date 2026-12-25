@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/player_death.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The death block of `player_logic` (frame2.js:35007–35411) and the\nheld grenade of `$1МHНTM` with `create_point`, `nextpul` and the\nprojectile slot disposal it calls, on worlds built by hand. No player\nsnapshot has a death, a projectile spawn or a new atom, so these tests\npin the order of writes and random draws."
+      ]
+    },
+    {
+      "item": "without_appearance",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The events of the blocks before the appearance (frame2.js:37485–37835),\nwhose redraw, health bar and skin events `player_appearance.rs` pins."
+      ]
+    },
+    {
+      "item": "a_sword_kill_of_an_enemy_awards_its_badges",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The kill counts badges 0, 19, 1, 18, 4 and 5 through `inc_badge`\n(frame2.js:1262–1283): badge 4 (\"when you are dying\", one count) is\nreached at the clock's time and said in the chat; each count saves the\ngame."
+      ]
+    }
+  ]
+}

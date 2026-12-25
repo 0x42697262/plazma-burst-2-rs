@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/player_standing.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Standing of `PlayerLogic` (frame2.js:36386–36900) on worlds built by\nhand, for the branches no finished scene capture reaches: every\ncaptured map has one character, so the push between characters\n(36414–36559) never runs; no capture is in multiplayer (the\n`verift_mp` checks), moves faster than 20 units per tick (36572–36578),\nwalks as a robot (36816–36829), clamps the back leg in the air\n(36865–36869) or wraps the sway (36618). The expected values are\nworked out from the original's statements."
+      ]
+    },
+    {
+      "item": "characters_side_by_side_are_pushed_apart",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Side by side, the horizontal distance times 2.5 exceeds the vertical\none: both move 15 from their middle 10 and part from their shared\nspeed (2·1 − 1·1)/2 = 0.5 by 0.1 (36441–36450)."
+      ]
+    },
+    {
+      "item": "the_character_on_the_right_takes_the_right_place",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mc` on the right: the other one takes the left place and the slower\nspeed (36452–36458)."
+      ]
+    },
+    {
+      "item": "teammates_of_team_zero_pass_through",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Characters of team 0 do not push each other (36420)."
+      ]
+    },
+    {
+      "item": "a_falling_character_lands_on_the_one_below",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mc` falls onto the other one: both meet at the middle of their\nheights, u = (30 − 41 + 100 − 41)/2 = 24, share the vertical speed\n1.5, and `mc` lands, taking a sixth of the other's speed 2 and then\n1.5 more (36467–36504)."
+      ]
+    },
+    {
+      "item": "a_character_falling_onto_mc_lands_on_it",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The other one falls onto `mc`: it lands at u = 24 and takes `mc`'s\nspeed, `mc` drops to u + 82 (36507–36545)."
+      ]
+    },
+    {
+      "item": "a_fast_character_loses_stability",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "At a squared speed above 400 the stability keeps 0.9 per tick and\nloses 0.05 (36572–36578)."
+      ]
+    },
+    {
+      "item": "a_robot_steps_with_robot_sounds",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A robot (`armored` 2) walking right past −π of its step phase plays\nthe robot step of the draw: parseInt(0.6·4) = 2 (36806–36829)."
+      ]
+    },
+    {
+      "item": "the_back_leg_in_the_air_is_clamped_to_a_leg",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "In the air at speed (14, 14) the back leg reaches u = 0.2·14·14 =\n39.2 sideways and v = 21 down, beyond a leg's length 31, so both are\nscaled to it (36862–36869)."
+      ]
+    },
+    {
+      "item": "the_sway_wraps_at_two_pi",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sway wraps at 2π (36617–36618)."
+      ]
+    }
+  ]
+}

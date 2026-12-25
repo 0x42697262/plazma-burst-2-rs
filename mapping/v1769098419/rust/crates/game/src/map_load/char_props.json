@@ -1,0 +1,612 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/char_props.rs",
+  "items": [
+    {
+      "item": "CHARACTER_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9176",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOADING_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0lepc`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOGIN_ERROR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ОlOHe`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CharPropsInput::skin_model",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Elements 0 and 1 of the global `skin_model` (`$рHоеН`,\nframe2.js:2475): the head model the player chose for the marine\nand for the proxy; an element never set is `undefined`, which the\npart models then hold and which compares with no number."
+      ]
+    },
+    {
+      "item": "RED_BLOOD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9319–9321",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "USURPATION_DESTROYER_BLOOD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9340–9342",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SOLDIER_MAJOR_BLOOD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9349–9351",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "USURPATION_BLOOD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9358–9360",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_BLOOD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9456–9458",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ADVANCED_USURPATION_BLOOD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9510–9512",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GHOST_BLOOD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9661–9663",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "YELLOW_BLOOD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9828–9830",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FALKOK_BLOOD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9911–9913",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REAKHOHSHA_BLOOD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9934–9936",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRUB_BLOOD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9962–9964",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SKIN_MOBILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9299",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAVY_MOBILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9526",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NORMAL_MOBILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9620",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GHOST_MOBILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9652",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FAST_ANDROID_MOBILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9752",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NOIR_MOBILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9820",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FALKOK_MOBILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9906",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REAKHOHSHA_MOBILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9929",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRUB_MOBILITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9960",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAVY_BODY_RADIUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9306",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAVY_TOE_RADIUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9307",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAVY_ARM_RADIUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9310–9311",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAVY_HEAD_RADIUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9312–9313",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PROXY_SKIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9425",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HELMETLESS_HEAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9418",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FULL_SKIN_MODEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9280",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TEAM_MODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$рocoТ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "38",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.$рocoТ`, the game mode in which a multiplayer character keeps\nthe mobility and ghost state of its character number."
+      ]
+    },
+    {
+      "item": "PROXY_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0АIcc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2396",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `proxy_name` (`$0АIcc`), never assigned after its\ndeclaration."
+      ]
+    },
+    {
+      "item": "NOIR_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$O0рсc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2395",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `noir_name` (`$O0рсc`), never assigned after its\ndeclaration."
+      ]
+    },
+    {
+      "item": "Target::blending",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mc.$Hpc1е(blending)`: the blending of the clips on both lower\narms (frame2.js:7577–7590), display only."
+      ]
+    },
+    {
+      "item": "is_custom_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9181",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_char_props",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9172–10051",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`UpdateCharProps`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "10885"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "Set the armor, voice, name, mobility, ghost state, blood color, part\nmodels and atom sizes of character `index` from its character number\n`char`, then undo the mobility and ghost state of a character the\nplayer chose or of a multiplayer character outside the team mode, and\ngive a player back its own name in multiplayer or when it chose its\ncharacter. `custom_check` is the parameter `$сA1pс`, read only by the\ncustom character branch ([`custom_character`]), which chooses with it\nthe login whose image it loads (frame2.js:9188–9197)."
+      ]
+    },
+    {
+      "item": "custom_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9182–9251",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "custom_character_loaded",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9209–9249",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The callback a custom character queued on its skin's image\n(frame2.js:9208–9250), which the image's load handler runs with the\nskin properties `img.$OAAМ1()` read\n([`crate::map_load::first_pass::skin_properties::skin_properties`]):\nif the character still shows skin `c` and `id`, its armor, its name\nwhile it is `Loading...`, its voice where the skin names one in\n`voices`, its blood color when `blood_color` is text (otherwise the\n`try` fails silently), and the blending of its swords."
+      ]
+    },
+    {
+      "item": "set_builtin_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pНTс1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9252–10026",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

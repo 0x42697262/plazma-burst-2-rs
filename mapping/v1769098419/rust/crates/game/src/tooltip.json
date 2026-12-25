@@ -1,0 +1,689 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/tooltip.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The tooltip of the cursor clip `myCursor` (frame2.js:41699–41884):\nwhile the cursor rests within 10 pixels of where it stopped, the text\nglobal `str` is built once for the water, vehicle, character or gun\nunder it and shown in the cursor's text field `txt`; moving the cursor\nfurther marks where it stopped anew. The loops leave the frame's\nlocals `i2` and `i` and the global `ok` as they end, which later code\nreads."
+      ]
+    },
+    {
+      "item": "REST_DISTANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41701",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DAMAGE_TICKS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41727–41728",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41737, 41794, 41850",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SHOWN_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41793, 41844",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NONE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41754, 41792, 41819, 41865",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EMPTY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$Аcle` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41711",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Аcle`, the empty string."
+      ]
+    },
+    {
+      "item": "RED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$сAНlO` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41726",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$сAНlO`, red text."
+      ]
+    },
+    {
+      "item": "END_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$МpАМo` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41726",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$МpАМo`, the end of the acid's name."
+      ]
+    },
+    {
+      "item": "DAMAGE_PER_SECOND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1НМO1` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41727",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$1НМO1`."
+      ]
+    },
+    {
+      "item": "YELLOW",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1о0Оp` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41728",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$1о0Оp`, yellow text."
+      ]
+    },
+    {
+      "item": "SECONDS_TO_DIE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$lOАO1` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41728",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$lOАO1`."
+      ]
+    },
+    {
+      "item": "DESTROYED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$IpoОH` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41742",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$IpoОH`."
+      ]
+    },
+    {
+      "item": "NEW_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$М1сТН` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41750",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$М1сТН`, a line break."
+      ]
+    },
+    {
+      "item": "GREEN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$cНТсО` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41759",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$cНТсО`, green text."
+      ]
+    },
+    {
+      "item": "DARK_RED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$MMoIМ` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41766",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$MMoIМ`, dark red text."
+      ]
+    },
+    {
+      "item": "YOU",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1THT1` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41775",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$1THT1`."
+      ]
+    },
+    {
+      "item": "ALLY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$cMT0e` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41777",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$cMT0e`."
+      ]
+    },
+    {
+      "item": "ENEMY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ОceTА` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41780",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ОceTА`."
+      ]
+    },
+    {
+      "item": "END_FONT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$срАc` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41782",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$срАc`, the end of a color."
+      ]
+    },
+    {
+      "item": "NEUTRAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$poАМM` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41786",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$poАМM`."
+      ]
+    },
+    {
+      "item": "DEAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$lcOpе` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41814",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$lcOpе`."
+      ]
+    },
+    {
+      "item": "DYING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$eсрАе` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41817",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$eсрАе`."
+      ]
+    },
+    {
+      "item": "INACTIVE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$МMAIo` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41820",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$МMAIo`."
+      ]
+    },
+    {
+      "item": "PLAYER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$р010c` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41833",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$р010c`."
+      ]
+    },
+    {
+      "item": "NO_UPGRADES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$НpАec` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41857",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$НpАec`."
+      ]
+    },
+    {
+      "item": "UPGRADE_LEVEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$AНoIA` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41859",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$AНoIA`."
+      ]
+    },
+    {
+      "item": "SLOT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$cAНeA` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41866",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$cAНeA`."
+      ]
+    },
+    {
+      "item": "UNKNOWN_TECHNOLOGY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1рОеТ` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41868",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$1рОеТ`."
+      ]
+    },
+    {
+      "item": "Tooltip::lastcurx",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Where the cursor stopped in the world, horizontal, `lastcurx`\n(`$IТMec`): 0 where it is declared (frame2.js:4036) and at a level\nstart (frame18.js:252)."
+      ]
+    },
+    {
+      "item": "Tooltip::lastcury",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Where the cursor stopped, vertical, `lastcury` (`$ТoTО1`)."
+      ]
+    },
+    {
+      "item": "Tooltip::rest_time",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$HАTeр`, set to 0 where the cursor moves and read nowhere: 0 where\nit is declared (frame2.js:4036)."
+      ]
+    },
+    {
+      "item": "Tooltip::tooltip_updated",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The text was built since the cursor stopped, `tooltip_updated`\n(`$H1Il0`): `false` where it is declared (frame2.js:4065)."
+      ]
+    },
+    {
+      "item": "Tooltip::water_name",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`water_name` (`$рloоl`), the name of a harmless water: `undefined`\nwhere it is declared (frame2.js:1155), set at a level start\n(frame18.js:106) and by the map (11964)."
+      ]
+    },
+    {
+      "item": "Tooltip::acid_name",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`acid_name` (`$pTТcе`), the name of a damaging water: `undefined`\nwhere it is declared (frame2.js:1156), set at a level start\n(frame18.js:107) and by the map (11968)."
+      ]
+    },
+    {
+      "item": "Tooltip::text",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`myCursor.txt.htmlText`, as its data field `_htmlText` holds it:\n`null` (`None`) until set (game/scripts/flash.js:1930)."
+      ]
+    },
+    {
+      "item": "update_tooltip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41699–41884",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "name_water",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41714–41733",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "under_cursor_water",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41715–41719",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "side_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "blocks in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41756–41769",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "side_name",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "blocks in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41772–41780",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "name_vehicles",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41735–41787",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "name_characters",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41790–41839",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "describe_condition",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41813–41820",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "name_guns",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41842–41871",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`upg!=undefined` (41853) holds for every gun: this crate keeps the\nupgrade level as a number, as the gun constructor writes it\n(frame2.js:9035), so the test is not translated as a branch."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/appearance.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The end of the visible branch of `PlayerLogic` (frame2.js:37485–37835),\nafter `if(mc.hea>0)`: a character the view test hid wakes, it is\nredrawn ([`crate::character_redraw`]), and while in use its health bar\nand skin are shown, it is made visible, a ghost fades, model 5 hides,\nits antigravity field pushes ([`crate::antigravity`]) and a dead bot's\ncorpse fades and leaves ([`crate::corpse`])."
+      ]
+    },
+    {
+      "item": "GHOST_FADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37636",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DYING_GHOST_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37639",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HIDDEN_MODEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37642",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SKIN_MILLISECONDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37622",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_appearance",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37485–37835",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "From the wake-up to the corpse, for `mc`, player `player_index`.\n`tick_time` is the argument of `PlayerLogic` (`$оIeHeТ`), the\n`Date.now()` the frame took at frame2.js:38302, which the redraw\nreceives; `separation` holds the antigravity's `var` locals. `None`\nwhere the original throws or a draw is missing."
+      ]
+    },
+    {
+      "item": "show",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37500–37648",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

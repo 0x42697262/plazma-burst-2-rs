@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/double_elements.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A script cannot tell NaNs apart, but the samples read every number's\nbits. An array that holds only numbers, some of them not small\nintegers, keeps its elements as doubles (`PACKED_DOUBLE_ELEMENTS`).\nV8's runtime writes a NaN it stores there as the canonical\n`7ff8000000000000` (`FixedDoubleArray::set`,\nsrc/objects/fixed-primitive-array-inl.h:187–193); the store handler of\na keyed store site whose inline cache holds the array's map writes it\nsilenced (`StoreFixedDoubleArrayElement`,\nsrc/codegen/code-stub-assembler.cc:4387–4405: `Float64SilenceNaN`,\n`x-0` on x64), which keeps a quiet NaN's bits. A site's first store\nmisses its empty cache and runs in the runtime, then the cache holds\nthe map (tools/oracle/nan-stores.ts: `doubleArrayFirstRunOfSite` reads\nback canonical, `doubleArray`, a store of the generic handler, keeps\nthe bits). Case 30 of the nans test map moves a character to a region\nwhose middle is `Infinity+-Infinity/2`, NaN: the first atom the store\nof actions.js:1020 moves reads back canonical, the next seven keep\n`fff8000000000000` (target/custom-trigger26).",
+        "- An array that is not of doubles when the store runs: the atom\n  arrays are made empty (`[]`, frame2.js:4537) and hold small\n  integers until their first fraction; a store into such an array\n  changes its kind in the runtime, and a site that cached the old map\n  misses again. The model takes every atom array as an array of\n  doubles from the level's first tick on."
+      ]
+    },
+    {
+      "item": "ElementStoreSites",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The keyed store sites of the trigger runner, by line of\ngame/scripts/actions.js, that stored into an array of doubles. Not an\noriginal global: V8 keeps each site's inline cache in the runner's\nfeedback vector for the whole page, so a level start does not empty\nit. The samples record no cache: a replay gives each sample the\ncaches the samples before it in the same capture left, as a capture\nsamples every call of the runner in its page."
+      ]
+    }
+  ]
+}

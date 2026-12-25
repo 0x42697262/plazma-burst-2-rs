@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/health_effects.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Health effects of a living character (frame2.js:36901–37070), the\nfourth block inside `if(mc.hea>0)` of `PlayerLogic`: damage over time\neffects take health and hurt, the health bar shows whether one runs, a\ndying character bleeds and writhes ([`crate::dying_pose`]) while a\nhealthy ally regains its limbs' health, and every atom of the character\nwakes up."
+      ]
+    },
+    {
+      "item": "HURT_CHANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36913",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GUI_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36928–36930",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LIMB_HEALTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37008–37022",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BOT_LIMB_WEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37019–37022",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHECKPOINT_AWAKE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37059–37066",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_health_effects",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36901–37070",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effects, health bar, dying or limb health, and the wake-up of `mc`,\nplayer `player_index`, while it has health. `water_friction` is the\nlocal `$0с0Мlс` (frame2.js:36301); `effect_index` is the local `e` of\nthe effects loop (`var` at 36904), which a later region reads\n(14842). `clock` is `getTimer()`, passed to `hurt`. `None` where\nthe original throws or a draw is missing."
+      ]
+    },
+    {
+      "item": "apply_effects",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36903–36927",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Each damage over time effect takes its power from the health per tick\nand hurts one tick in twenty; when it runs out or the character has\nno health left, it hurts and is removed. Returns whether one ran (the\nlocal `$lHIOНА`, Flash `dot_effects`)."
+      ]
+    },
+    {
+      "item": "regain_limbs",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37005–37026",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "wake_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37028–37068",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,429 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/decor.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A decoration clip is assembled by `AssembleDecorMovieClip`\n(game/scripts/spritesheets.js:548–1218): its frame change logic, the\nenter-frame animations it installs and the `on_move` method some\nframes define only move and show sprites, so they are\n[`MapEvent`]s here. Its frame labels are the table of\n[`DECOR_LABELS`]."
+      ]
+    },
+    {
+      "item": "DecorRecord::depth",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pHOpeH`: 0 behind the map, 1 in front of it, 2 in front of the\ncharacters (`graphics_3d_front`)."
+      ]
+    },
+    {
+      "item": "DecorRecord::scale_x",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`scaleX`, a data property of the clip (game/scripts/flash.js:687):\na number from the loader, whatever variable case 234 copies into it\notherwise (`undefined`, a text or an array), which the display and\ncase 300's `Math.abs` read."
+      ]
+    },
+    {
+      "item": "DecorRecord::scale_y",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`scaleY`, as [`DecorRecord::scale_x`] (flash.js:688)."
+      ]
+    },
+    {
+      "item": "DecorRecord::text",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`txt.text` of a text decoration, decoded: `_text` behind the\naccessor (flash.js:1967–1979), `None` while `undefined`."
+      ]
+    },
+    {
+      "item": "DecorRecord::has_text_field",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The clip has a text field `txt`: the frame logic of the frames in\n[`TEXT_FRAMES`] makes a new one each time the clip goes to one of\nthem, and the property stays after the clip leaves it\n(spritesheets.js:837–845, 1023–1052)."
+      ]
+    },
+    {
+      "item": "DecorRecord::text_color",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`txt.textColor`, the text field's `color` (flash.js:1935, 1949–1961)."
+      ]
+    },
+    {
+      "item": "DecorRecord::alpha",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`alpha`, 1 for a new clip (flash.js:695)."
+      ]
+    },
+    {
+      "item": "DecorRecord::visible",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`visible`, the clip's `_visible` behind the accessor (flash.js:622–639),\ntrue for a new clip."
+      ]
+    },
+    {
+      "item": "DecorRecord::on_move",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`on_move` (`$ОIрpА`) is a function, which the frame logic of\n[`ON_MOVE_FRAMES`] defines; otherwise `null`, which the logic sets\nbefore every frame change (game/scripts/spritesheets.js:839)."
+      ]
+    },
+    {
+      "item": "DecorRecord::moved_position",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$eсМeОс` and `$МTо0рo`, the position the `on_move` of frame 76\n(`hakase`) copies (spritesheets.js:1095–1099); `None` while\n`undefined`."
+      ]
+    },
+    {
+      "item": "DecorRecord::bitmap_image",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`custom_bitmap.userData.$MHIАl`: the custom image a trigger put\non the bitmap (actions.js:1176, 1196); `None` while `userData` is\n`null` (the loader leaves it so) or holds no image."
+      ]
+    },
+    {
+      "item": "TEXT_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block in `AssembleDecorMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1023–1052",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TEXT_FIELD_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `TextField`",
+          "file": "game/scripts/flash.js",
+          "lines": "1935",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NEW_CLIP_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `MovieClip`",
+          "file": "game/scripts/flash.js",
+          "lines": "695",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ON_MOVE_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block in `AssembleDecorMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "866–1101",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Frames whose frame logic defines `on_move`: the ray frames through\n`$МTеcHT`, `$pоНAAl` and `$1НеТoH`, and frame 76."
+      ]
+    },
+    {
+      "item": "COPYING_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `AssembleDecorMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1092",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DECOR_LABELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block in `AssembleDecorMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1131–1218",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BACK_MODELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11742–11767",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CUSTOM_PREFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pOрс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11697",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NULL_LABEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$oАTТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11815",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TEXT_PREFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$А1lAA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11839",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MISSING_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11806",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STORE_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11823",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TEXT_ENTITIES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$оeoce`",
+          "file": "game/scripts/libs/tools.js",
+          "lines": "559–561",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The entities of a decoration's text and the characters they stand\nfor, in the order `$оeoce` replaces them."
+      ]
+    },
+    {
+      "item": "add_decor",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11683–11848",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A `decor` element, after the stop address 4001 (11685).",
+        "[`LoadError::Thrown`] where the original throws: a custom image that\ndoes not exist (frame2.js:701), or a model that is not a frame label\n(11806); [`LoadError::Unrepresentable`] for a method where the\noriginal reads its source text; as `push_synonym`."
+      ]
+    },
+    {
+      "item": "move_decor",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mc.on_move()`, run by the frame logic after the frame change\n(spritesheets.js:859–863) and by the loader (frame2.js:11825–11826):\nframe 76's copies the position; the others move display sprites,\nwhich [`MapEvent::DecorMoved`] reports."
+      ]
+    },
+    {
+      "item": "custom_image",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11694–11722",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The custom image a model `c` and digits names, whose bitmap is made\nand filled once the image is loaded (11712–11719)."
+      ]
+    },
+    {
+      "item": "has_decimal_digit",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`!isNaN(parseInt(text, 10))`: a decimal digit after the white space\nand an optional sign. The original's branch for NaN (11703–11705) is\nempty."
+      ]
+    },
+    {
+      "item": "decor_depth",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11724–11768",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pHOpeH`: the element's `f` where it has one or shows a custom\nimage, otherwise 0 for the models of [`BACK_MODELS`] and 1 for the\nrest."
+      ]
+    },
+    {
+      "item": "has_frame_label",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$1НО1c`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10444–10457",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "decoded_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оeoce`",
+          "file": "game/scripts/libs/tools.js",
+          "lines": "554–563",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оeoce(text)`: the entities `&lt;`, `&gt;` and `&quot;` replaced."
+      ]
+    }
+  ]
+}

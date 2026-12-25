@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/trigger_guns.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The gun actions of the trigger runner (game/scripts/actions.js) on\nhand-built triggers, for the throws no authored map reaches: a gun or\nregion that does not exist, and what no sample shows. The rest is replayed from the `gun_moves`\ntest map (maps/test/README.md)."
+      ]
+    },
+    {
+      "item": "length_and_rebuild_of_missing_guns",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 306, 287 and 296 on a gun that does not exist: 306 throws where\nit writes `len2` (actions.js:3971); 287 makes the class's clip, then\n`make_gun_by_class` reads a property of `undefined` (frame2.js:8993)\nand the runner catches it at the case (3804). A model that is not a\nstring makes nothing: no throw."
+      ]
+    },
+    {
+      "item": "a_plain_object_gets_its_length_and_the_arrays_their_undefined",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 306 on the plain object a thrown grenade leaves: it gets `len2`,\nand `re_connect(undefined, undefined, undefined, 0, NaN, -1)` gives\nevery constraint array the property `\"undefined\"` (frame2.js:7193–7207),\nwhich the samples cannot show: `JSON` of an array drops it."
+      ]
+    }
+  ]
+}

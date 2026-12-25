@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/player_regions.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Regions used from `player_logic` (frame2.js:33720–33839), on worlds\nbuilt by hand."
+      ]
+    },
+    {
+      "item": "world",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The atoms sit at the characters' position (50, 100): a character of\nstability 0 takes its toe's position and its legs' height\n(frame2.js:36882–36883), which leaves it in place."
+      ]
+    },
+    {
+      "item": "SCAN_DRAW",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The local player draws the hunt scan chance each call\n(frame2.js:33902); this draw starts no scan."
+      ]
+    },
+    {
+      "item": "without_appearance",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The events of the blocks before the appearance (frame2.js:37485–37835),\nwhose redraw, health bar and skin events `player_appearance.rs` pins."
+      ]
+    },
+    {
+      "item": "rule_seven_counts_the_team_inside",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The teammate is a turret (`botaction` 4), so the bot control\n(frame2.js:33949), which writes `i4` itself, leaves the count alone.\nThe contacts of each living character clear `ok2` afterwards\n(frame2.js:36073), so the timer shows whether it held."
+      ]
+    }
+  ]
+}

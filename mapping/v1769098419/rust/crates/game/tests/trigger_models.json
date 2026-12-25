@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/trigger_models.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The character model actions of the trigger runner\n(game/scripts/actions.js) on hand-built triggers, for the throws no\nauthored map reaches without stopping its own trigger: a character\nthat does not exist and a model `int` cannot read. The rest is\nreplayed from the `models` test map (maps/test/README.md)."
+      ]
+    },
+    {
+      "item": "missing_characters_and_models_throw",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A missing character throws where its first property is written; a\nmodel that is `undefined` throws in `int` (frame2.js:710) first."
+      ]
+    }
+  ]
+}

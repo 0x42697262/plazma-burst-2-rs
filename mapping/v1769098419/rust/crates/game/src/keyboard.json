@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/keyboard.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Flash's `Keyboard` class as the page defines it (game/scripts/flash.js:\n3983): a plain object of key names and their key codes, which trigger\nactions 288 and 289 read by a name the map gives."
+      ]
+    },
+    {
+      "item": "KEY_CODES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`Keyboard`",
+          "file": "game/scripts/flash.js",
+          "lines": "3983",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

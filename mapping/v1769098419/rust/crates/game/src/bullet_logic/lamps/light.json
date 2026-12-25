@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/lamps/light.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A lamp's break: `shot_light`, the lamp going out with its flares\n(`$О1ОOA`), and the redraw of the light map (`update_lightmap`),\nwhose drawing is display only but whose loop variable is the shared\nglobal `i4`."
+      ]
+    },
+    {
+      "item": "SPARK_SPREAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eoТеMр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10271–10273",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SHOT_LIGHT_SPARKS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "statements in `$eoТеMр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10271–10273",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SOUND_CHOICE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eoТеMр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10275",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REDRAW_LIMITS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$IpорHр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10212",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "shot_light",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$eoТеMр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10265–10282",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LAMP_OFF_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$О1ОOA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10234",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A lamp's power once `$О1ОOA` switches it off."
+      ]
+    },
+    {
+      "item": "turn_off_lamp",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$О1ОOA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10232–10248",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$О1ОOA(lamp)`: the lamp's power drops to 0, each flare at the lamp\nhides and shrinks to nothing (the loop variable is the global\n`a_int`), and the light map is redrawn outside multiplayer or in a\nteam match. `None` where the original throws, a missing flare, and\nwhere the power cannot be kept ([`set_lamp_power`])."
+      ]
+    },
+    {
+      "item": "LAMP_ON_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$TTОpс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10251",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A lamp's power once `$TTОpс` switches it on."
+      ]
+    },
+    {
+      "item": "turn_on_lamp",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TTОpс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10249–10264",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$TTОpс(lamp)`: the lamp's power goes back to 1, each flare at the\nlamp grows back to its size (`scaleX` written twice, as `$О1ОOA`\ndoes; `visible` stays as a break left it; the loop variable is the\nglobal `a_int`), and the light map is redrawn outside multiplayer or\nin a team match. `None` where the original throws, a missing flare,\nand where the power cannot be kept ([`set_lamp_power`])."
+      ]
+    },
+    {
+      "item": "update_lightmap",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$IpорHр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10155–10231",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`update_lightmap(false)`, its other two arguments at their default\n`null`, as `$О1ОOA`, `$TTОpс` and `$MрHMрI` call it (frame2.js:10246,\n10262, 15898); the level load (frame2.js:14207) alone passes `true` and the other two. With high\nquality while redraws are fast (`optimalupd`), the light map is\nredrawn from each lit lamp (the loop variable is the global `i4`), a\ndisplay step ([`BulletEvent::RedrawLightmap`]); `optimalupd` stays set\nwhile the redraw took less than the limit by `clock`, unless light\nphysics is on, and once it is cleared the lamp sprites are dropped\n(the loop over `i4` again). With `null` as its second argument the\ncached bitmap is never used (frame2.js:10161). The tests of the\nfirst argument `false` (10157, 10212) are kept as written."
+      ]
+    }
+  ]
+}

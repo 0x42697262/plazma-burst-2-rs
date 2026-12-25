@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/schedule.rs",
+  "items": [
+    {
+      "item": "SECOND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/main.js",
+          "lines": "140–142",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RATES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals",
+          "file": "game/scripts/main.js",
+          "lines": "140–142",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DECLARED_FRAMERATE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "declaration",
+          "file": "game/scripts/frame2.js",
+          "lines": "1138",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$e0cо0` (`framerate`): 1 where it is declared."
+      ]
+    },
+    {
+      "item": "Schedule::next",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$OOeрcc`: the time of the next tick, 0 where it is declared\n(main.js:62)."
+      ]
+    },
+    {
+      "item": "Schedule::framerate",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$e0cо0`: the frame rate setting, 1 for 20, 2 for 30, else 60\nticks per second; the options screen sets 1, 2 or 3\n(frame18.js:642–644)."
+      ]
+    },
+    {
+      "item": "Schedule::poll",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$T0MМAT`",
+          "file": "game/scripts/main.js",
+          "lines": "91",
+          "note": ""
+        },
+        {
+          "description": "block in `$T0MМAT`",
+          "file": "game/scripts/main.js",
+          "lines": "139–149",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

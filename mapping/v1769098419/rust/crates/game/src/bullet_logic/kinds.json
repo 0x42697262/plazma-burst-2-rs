@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/kinds.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The projectile classes `cclass`, globals declared once at\nframe2.js:4779–4786 and never written again."
+      ]
+    },
+    {
+      "item": "BULLET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0НА0o`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4779",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Class 0 (`$0НА0o`): a plain bullet, which ricochets off a wall it\ngrazes."
+      ]
+    },
+    {
+      "item": "ROCKET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$МA1ре`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4780",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Class 1 (`$МA1ре`): a rocket, which speeds up and explodes."
+      ]
+    },
+    {
+      "item": "RAIL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$OeесA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4781",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Class 2 (`$OeесA`): a rail, which moves many steps a tick."
+      ]
+    },
+    {
+      "item": "SWORD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$O1есo`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4782",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Class 3 (`$O1есo`): the sword's swing ([`crate::fire`] makes it),\nwhich turns grenades back."
+      ]
+    },
+    {
+      "item": "LAUNCHED_GRENADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$АМeеM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4783",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Class 4 (`$АМeеM`): a launched grenade riding an atom."
+      ]
+    },
+    {
+      "item": "PLASMA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$МО1еH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4784",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Class 5 (`$МО1еH`): a plasma ball, which explodes."
+      ]
+    },
+    {
+      "item": "HAND_GRENADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$НТIТo`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4785",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Class 6 (`$НТIТo`): a hand grenade riding an atom."
+      ]
+    }
+  ]
+}

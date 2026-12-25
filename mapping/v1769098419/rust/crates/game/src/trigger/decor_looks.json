@@ -1,0 +1,468 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/decor_looks.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Actions that change how a decoration looks: its text and text color,\nits tint, scale and opacity, and its place, on a region or on a gun.\nEach reads the decoration into a `let` of the case, `$Т0TpA`, which\nshadows the global `mcc` and leaves it alone; a decoration that does\nnot exist throws where its first property is written."
+      ]
+    },
+    {
+      "item": "COLOR_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3226",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHANNELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3229–3231",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHANNEL_FULL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3233",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BRIGHTEN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3233–3256",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "COLOR_PREFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$TlAp`",
+          "file": "game/scripts/actions.js",
+          "lines": "3256",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The prefix of a text color, `$TlAp`."
+      ]
+    },
+    {
+      "item": "floored",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$НpНoс(v)`: `Math.floor(v)`, the number a decoration's index is read\nas by cases 298, 299 and 345."
+      ]
+    },
+    {
+      "item": "set_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3213–3219",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 231: decoration A shows text B with the level's variables\nwritten in and its entities turned back, `$оeoce`. A is converted and\nnot written back; a decoration with no text field throws."
+      ]
+    },
+    {
+      "item": "hex_byte",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$eеоA1`",
+          "file": "game/scripts/actions.js",
+          "lines": "3247–3254",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$eеоA1(n)`: the channel as two lowercase hexadecimal digits, between\n0 and 255."
+      ]
+    },
+    {
+      "item": "set_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3221–3260",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 232: decoration A and its children are tinted with color B, a\ntext `#rrggbb`: each channel multiplied by twice its byte over 255; a\ntext field takes the color of the doubled bytes. Any other B does\nnothing; `undefined` throws when its length is read. `$OcНAM`,\n`$HОТOo`, `r`, `g` and `b` are `var` locals of the runner. The tint,\n`transform.colorTransform` and `_use_color_transform` of the clip and\nof each child, is display: [`TriggerEvent::DecorTint`]."
+      ]
+    },
+    {
+      "item": "stretch",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mc.scaleX=width`, then its `on_move` (case 267, actions.js:3545–3548)."
+      ]
+    },
+    {
+      "item": "heighten",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mc.scaleY=height`, then its `on_move` (case 268, actions.js:3555–3558)."
+      ]
+    },
+    {
+      "item": "set_scale",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3262–3271",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_scale_from_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3273–3282",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 234: decoration A is scaled both ways by variable B as it is:\n`undefined`, a text or an array stays what it is, as the clip's\n`scaleX` and `scaleY` are data properties (game/scripts/flash.js:687–688)\nthat only the display and case 300 read. A is converted and not\nwritten back."
+      ]
+    },
+    {
+      "item": "set_turn_from_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3389–3398",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_turn",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3399–3408",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_opacity",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3880–3896",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_opacity_from_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3897–3914",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "follow_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3915–3943",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 300: decoration A takes gun B's place and turn, and turns its\nscales to the gun's sides; the frame loop interpolates it with the\natoms: it joins the set [`crate::contact::State::interpolated_decors`]\nunless it is in it (frame2.js:38274 and 41266–41270). B is converted\nand written back. A gun that `place_from_atoms` has not placed since\nit was made has no `$оАH1e` (frame2.js:9074): the decoration's\nrotation becomes `undefined`. `Math.abs` reads the decoration's\nscales as numbers, so a text or `undefined` case 234 put there\nbecomes a number."
+      ]
+    },
+    {
+      "item": "side_of",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gun.scaleX>0 ? Math.abs(scale) : -Math.abs(scale)` (actions.js:3928–3936)."
+      ]
+    },
+    {
+      "item": "move_to_region",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4342–4345",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SKY_COLOR_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2931",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SKY_CHANNELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2934–2936",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SKY_CHANNEL_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2938",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_sky_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2929–2940",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 193: target A, a color text of seven code units (`#` and six\nhexadecimal digits), tints the sky: each channel `c` multiplies by\n`c/255*2`. The digits are read by `$eАеА0`'s `parseInt(…,16)`, NaN\ngiving 0. Another length does nothing, a number's is `undefined`;\n`undefined` throws at its length. The runner's `var` locals `$OcНAM`,\n`$HОТOo`, `r`, `g` and `b` hold the steps."
+      ]
+    },
+    {
+      "item": "set_scale_axis_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5188–5203",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 466 and 467: the global `mcc` (`$Т0TpA`, not a `let` here)\ntakes decoration `Math.floor(A)`, whose `scaleX` (466) or `scaleY`\n(467) becomes `Number` (the runner's `parseFloat`) of variable B, then\nits `on_move` runs. A decoration that does not exist leaves `mcc`\n`undefined` and throws at the write. A and B are the values the runner\nread before the `switch`."
+      ]
+    },
+    {
+      "item": "VIEW_PLACES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "case labels in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4315–4331",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_to_view_place",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4302–4338",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 343: decoration `Math.floor(A)` goes to a place on the view by\n`Math.floor(B)` ([`VIEW_PLACES`]: its middle, top left, top right,\nbottom right or bottom left; any other value, the `default`, nowhere).\nThe view's size in world units is `screenX/game_scale` by\n`screenY/game_scale`, the runner's `var` locals `$AОp1М` and `$00оТе`,\nand `$р0ОIl` holds the index. A and B are the values the runner read\nbefore the `switch`; a decoration that does not exist throws where its\n`x` is written. The `on_move` does not run."
+      ]
+    },
+    {
+      "item": "read_rotation",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4339–4341",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_flare_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4583–4598",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 379: the children of flare `Math.floor(A)` (`flare`, `$Alcсe`)\nare tinted by B with the level's variables written in, where the flare\nexists and B has seven code units: `$eАеА0(B.substr(1),16)`, floored,\ngives each channel `c` the multiplier `c/255*2`, as case 193 tints the\nsky. The runner's `var` locals `$HОТOo`, `r`, `g` and `b` hold the\nsteps; display only."
+      ]
+    },
+    {
+      "item": "set_sky_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2926–2928",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 192: the sky shows frame `$eАеА0(A)` (`sky.gotoAndStop`, a number\nclamped to the sky's frames, game/scripts/flash.js:1011); A is\nconverted and not written back. A value that is no number, `undefined`\nor a method, leaves the frame NaN."
+      ]
+    }
+  ]
+}

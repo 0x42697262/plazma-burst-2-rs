@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/atom_life.rs",
+  "items": [
+    {
+      "item": "DISPOSED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$oОI10`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7117",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_SPECIAL_ATOM",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$oОI10`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7101",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Special::nadekind",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Grenade kind of the special, the property `nadekind`, which the\nthrow reads below netcode 3 (frame2.js:41374)."
+      ]
+    },
+    {
+      "item": "wake_up_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0Н0Тl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7065–7080",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`WakeUpAtom`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "9593"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "force_atom_sleep",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$рНсоО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7081–7088",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ForceAtomSleep`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "9605"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_atom_original_position",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Нер1с`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4641–4648",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`SetAtomOriginalPosition`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "8034"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "get_atom_original_position",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$МlНMo`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4649–4659",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`GetAtomOriginalPosition`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "8043"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_atom",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$oОI10`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7089–7126",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`DisposeAtom`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "9613"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/player_motion.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The step and contacts of `PlayerLogic` (frame2.js:36015–36298) with\ndoors, barrels and vehicles, on worlds built by hand. The finished\nscene captures have no door or barrel and only vehicles of kind 6,\nwhich no contact touches, so these pin the globals each `Collision`\ncall is given (`cx`, `xx`, `cy`, `yy`, `xx2`, `yy2`, `ok3`, `x4`,\n`y4`, the loop variables `i2`, `i3`, `i4` and `mc2`), worked out by\nhand from the original's statements."
+      ]
+    },
+    {
+      "item": "a_broken_barrel_upper_half_subtracts_its_speed_from_its_bottom",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A broken barrel's moving upper half: its box's bottom subtracts half\nthe vertical speed (frame2.js:36152); the slow lower half leaves `x4`\nand `y4` at its own means."
+      ]
+    },
+    {
+      "item": "a_broken_barrel_lower_half_adds_its_speed_to_its_bottom",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The moving lower half adds half the vertical speed to its bottom\n(frame2.js:36164); the slow upper half makes no call."
+      ]
+    },
+    {
+      "item": "ropes_dead_drones_and_unused_vehicles_are_not_touched",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A rope, a dead kind 3, a vehicle out of use and kind 6 make no call;\n`x4` keeps the 0 of frame2.js:36049 and `i4` its earlier value."
+      ]
+    },
+    {
+      "item": "a_character_at_a_nan_place_throws_in_the_box_lookup",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A character at a NaN place throws in the box lookup of its contacts\n(frame2.js:36060), before any `Collision`: in `get_near_box_bsp_at`\n(10407) for a NaN `x`, at the `for…of` of the `undefined` cell for a\nNaN `y` only. No trigger case reaches it: one that moves a character\nmoves its atoms too, and physics throws at a NaN atom first."
+      ]
+    }
+  ]
+}

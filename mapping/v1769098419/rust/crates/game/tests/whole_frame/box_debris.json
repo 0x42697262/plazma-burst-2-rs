@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/box_debris.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The debris of a dead gun box (vehicle kind 3): its count `$Т1cоO1`,\nits clips `g0`, `g1`, … and their atoms `b_g0`, `b_g1`, … (`\"g\"+n2`,\n`\"b_g\"+n2`, frame2.js:39540–39600), which the box's loop moves, fades\nand disposes. Recorded like a barrel's debris\n([`crate::whole_frame::barrels`])."
+      ]
+    },
+    {
+      "item": "dump_box_debris",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Write the debris of every vehicle into `dumped` (the vehicles after the\nframe), where the capture records it, over the recorded clips before\nthe frame or, for a piece the frame made, after it; and `b_c`, which a\ndead box sets to `undefined` (frame2.js:39540)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/region.rs",
+  "items": [
+    {
+      "item": "UseTarget",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The map loader stores the text of the map when it starts with `#`, and\notherwise `parseInt` of it (frame2.js:11201–11204); after loading,\n`$cIсA1` (frame2.js:12715) replaces a known `#` name with its index and\nan integer text with the integer, and leaves any other text a string."
+      ]
+    },
+    {
+      "item": "UseTarget::Name",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Text left unresolved. Such text is never the canonical text of an\narray index, because `$cIсA1` converts those, so it names no\nelement of `triggers` or `timers`."
+      ]
+    },
+    {
+      "item": "Region::use_on",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Activation rule, `parseInt` of the map value (frame2.js:11206),\nremapped at 11232–11246."
+      ]
+    },
+    {
+      "item": "Region::play_sound",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Play the switch sound when used; `true` or `false` (frame2.js:11208,\n11247)."
+      ]
+    },
+    {
+      "item": "Region::uses_timer",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Start a timer instead of a trigger; the boolean\n`b[\"#uses_timer\"]===\"true\"||===\"1\"` (frame2.js:11193), Flash\n`uses_timer` (MainTimeline.as:12757)."
+      ]
+    },
+    {
+      "item": "Region::has_button",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mc !== undefined`: the region has a button clip, set for the use\nrules 1, 9 and 10 (frame2.js:11210–11228)."
+      ]
+    },
+    {
+      "item": "Trigger::enabledd",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Enabled; a boolean (frame2.js:11268, 11272)."
+      ]
+    },
+    {
+      "item": "Trigger::is_callable",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`enabledd&&(maxcalls>0||maxcalls==-1)`, as frame2.js:33776, 33787\nand 33825 test it."
+      ]
+    },
+    {
+      "item": "Timer",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Fields of an element of `timers` that regions and the timer loop of\nthe game loop (frame2.js:41075–41108) read and write."
+      ]
+    },
+    {
+      "item": "Timer::enabledd",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Running; a boolean (frame2.js:11299–11303)."
+      ]
+    },
+    {
+      "item": "Timer::ddelay",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Ticks between two calls, `ddelay` (Flash name)."
+      ]
+    }
+  ]
+}

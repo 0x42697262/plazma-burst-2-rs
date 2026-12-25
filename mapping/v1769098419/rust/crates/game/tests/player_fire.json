@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/player_fire.rs",
+  "items": [
+    {
+      "item": "a_remote_shot_with_a_fresh_correction_throws",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A remote player's fresh shot correction with both health values above\nzero reads `let $сНc0OМ` before its declaration (frame2.js:35640):\nthe original throws."
+      ]
+    }
+  ]
+}

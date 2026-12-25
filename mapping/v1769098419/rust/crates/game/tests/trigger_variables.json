@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/trigger_variables.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The variable actions of the trigger runner (game/scripts/actions.js) on\nhand-built triggers, for what no authored map reaches: names a plain\nobject inherits from `Object.prototype`, a target that is a method of\nthe map element, and a jump to a trigger that does not exist. The rest\nis replayed from the `variables` test map (maps/test/README.md)."
+      ]
+    }
+  ]
+}

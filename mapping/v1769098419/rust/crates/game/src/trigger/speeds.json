@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/speeds.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Actions that read a character's speed into a variable or set it, with\nthe speeds of the atoms it owns, from a variable (cases 425 to 432,\n434 and 435). A and B are the values the runner read before the `switch`\n(`$ОIo1o`, `$сp0pН`); `$НpНoс` is `Math.floor` and `Number` is\n`parseFloat` (actions.js:12–23)."
+      ]
+    },
+    {
+      "item": "SQUARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4928",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "floored_variable",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$НpНoс(level_variables[v])`: the variable a target names, floored."
+      ]
+    },
+    {
+      "item": "read_speed",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4882–4887",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 425 and 426: variable A takes `tox` (425) or `toy` (426) of\ncharacter `$НpНoс(B)`; a character that does not exist throws."
+      ]
+    },
+    {
+      "item": "read_speed_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4888–4893",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 427 and 428: variable A takes `tox` (427) or `toy` (428) of\nthe character variable B names, floored; a character that does not\nexist throws."
+      ]
+    },
+    {
+      "item": "SET_LINES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4894–4923",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Owner",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Where a set case finds its character: A itself (429, 430) or the\nvariable A names (431, 432)."
+      ]
+    },
+    {
+      "item": "Owner::Target",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$НpНoс(A)`."
+      ]
+    },
+    {
+      "item": "Owner::Variable",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$НpНoс(level_variables[A])`."
+      ]
+    },
+    {
+      "item": "set_speed",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4894–4923",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 429 to 432: every atom of character A (429, 430), or of the\ncharacter variable A names (431, 432), and then the character itself\ntake `Number(level_variables[B])` as horizontal (429, 431) or vertical\n(430, 432) speed. Owners compare loosely (`!=`); the loop index is the\nglobal `action_atom_index`, and the atom stores are keyed stores of\ntheir own ([`crate::double_elements::ElementStoreSites`]). The owner is\nread anew at each test and the value at each store; a character that\ndoes not exist throws after the loop."
+      ]
+    },
+    {
+      "item": "read_speed_length",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4927–4932",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 434 and 435: variable A takes the speed of character\n`$НpНoс(B)` (434) or of the character variable B names (435),\n`Math.sqrt(Math.pow(tox,2)+Math.pow(toy,2))`; a character that does\nnot exist throws."
+      ]
+    }
+  ]
+}

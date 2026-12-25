@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/vehicle_kinds.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of the vehicle kinds' logic in the vehicle loop\n(frame2.js:38776–40147): the car, the walker, the capsule, the gun box,\nthe drone and the rope. Each expected value is the original's\narithmetic written out."
+      ]
+    },
+    {
+      "item": "a_driverless_car_takes_a_gun_in_reach_and_places_its_clips",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A car without a gun takes the gun for vehicles within 100 units, then\ntakes its body's position; its wheel clips and body follow the heading\n`atan2(40, 0)` (frame2.js:38778–38962)."
+      ]
+    },
+    {
+      "item": "a_driven_car_pushes_its_wheel_on_the_ground",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A driver sits on the seat atom and its walk key pushes the wheel on\nthe ground along the heading, waking it; the wheel in the air is left\n(frame2.js:38881–38907)."
+      ]
+    },
+    {
+      "item": "a_wrecked_car_stops_at_the_explosion_without_a_clock",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A car out of health is wrecked: its frame, its sound and an explosion\nsound by one draw; the explosion needs the clock, which the vehicle\nloop does not give, so it stops there (frame2.js:38831–38850)."
+      ]
+    },
+    {
+      "item": "a_driven_walker_at_rest_settles_its_stride",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A driven walker standing still settles its stride after computing it\n(`x3`, `y3`), keeps its atoms awake, and sets each leg's constraints\nto a third of the leg (frame2.js:39123–39137, 39211–39218, 39328–39329)."
+      ]
+    },
+    {
+      "item": "a_capsule_bursts_by_three_draws",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A capsule out of health bursts: its constraints break, its atoms stop\nand are kicked apart, and its lid flies off by three draws\n(frame2.js:39378–39431)."
+      ]
+    },
+    {
+      "item": "a_box_grabs_a_loose_gun_and_carries_it",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A whole box still grabbing takes a loose gun near it into its first\nslot, hidden, and holds it between its corners; it turns with its\nbottom edge (frame2.js:39601–39682)."
+      ]
+    },
+    {
+      "item": "a_box_breaks_into_debris_and_lets_its_gun_go",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A box out of health breaks: a debris atom per debris clip by two\ndraws, its own atoms disposed and forgotten, and its gun let go by\nfour draws (frame2.js:39506–39561)."
+      ]
+    },
+    {
+      "item": "a_human_drone_hovers_and_carries_its_driver",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A human's drone hovers: the upper atoms lift and the lower sink, all\nslow to 0.9 of their speed, the walk key pushes the front harder than\nthe back; its driver rides at the front atom\n(frame2.js:39809–39879, 39914–39919)."
+      ]
+    },
+    {
+      "item": "a_rope_is_grabbed_by_the_local_player",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A rested rope is grabbed by the local player whose back hand is within\n40 units of its third atom, the first in reach: the atom jumps to the hand, the holder\nhangs there, and the atom's sleep time becomes `true`, 1\n(frame2.js:39949–40033)."
+      ]
+    }
+  ]
+}

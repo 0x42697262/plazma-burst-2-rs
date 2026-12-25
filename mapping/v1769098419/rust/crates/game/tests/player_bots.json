@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/player_bots.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The bot control of `player_logic` (frame2.js:33948–34992) and its\ncallees `changed_gun`, `redraw_psi`, `calc_wep_priority`,\n`check_cross` and `trace_point`, on worlds built by hand. No player\nsnapshot has a bot, so these pin the translated order of draws and\nwrites."
+      ]
+    },
+    {
+      "item": "a_bot_spots_an_enemy_ahead_and_jumps_a_gap",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The local player (slot 0) draws its scan chance first; the bot then\ndraws its weapon roll, the look angle, the body atom and the two head\noffsets, spots the local player as an enemy and hunts it. With no\nfloor under its toe it jumps (frame2.js:34883–34888)."
+      ]
+    },
+    {
+      "item": "a_missing_draw_stops_the_bot",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A bot without draws left throws where the original calls\n`Math.random()`: the weapon roll at frame2.js:34075."
+      ]
+    },
+    {
+      "item": "a_bot_jumps_a_bullet_and_hunts_the_shooter",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An enemy bullet whose next ten ticks cross the bot's legs makes it\njump and hunt the shooter (frame2.js:34808–34820)."
+      ]
+    }
+  ]
+}

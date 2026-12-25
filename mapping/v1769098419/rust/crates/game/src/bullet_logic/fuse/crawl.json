@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/fuse/crawl.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A living crawling grenade (frame 14) in a pass of `bullet_logic`\n(frame2.js:30740–30843, inside the block of\n[`crate::bullet_logic::fuse::fuse`]): it spins and stays awake; in the\nair it sometimes leaps at the nearest enemy it sees, or slows down;\non the ground it clings to each enemy it touches and sometimes bites."
+      ]
+    },
+    {
+      "item": "GROUND_PROBE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30746",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEAP_CHANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30748",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRENADE_SIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30758–30792",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHARACTER_MIDDLE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30758–30838",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEAST_LEAP_DISTANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30770",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEAP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30772–30773",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AIR_DRAG",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30779–30780",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TOUCH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30791",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "leap",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The nearest enemy in sight, in the globals `i3` (-1 for none) and\n`xx` (its distance), each candidate in `mc2` and its distance in\n`yy`; the loop variable is `bullet_logic`'s local `i2`. The grenade\nleaps at an enemy farther than 1, or slows down without one\n(frame2.js:30752–30781)."
+      ]
+    },
+    {
+      "item": "cling",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Each living enemy with health whose position, halved vertically, is\nwithin 25 of the grenade's and in sight takes the grenade along and\nmay be bitten; the loop variable is `bullet_logic`'s local `i2`\n(frame2.js:30786–30842)."
+      ]
+    }
+  ]
+}

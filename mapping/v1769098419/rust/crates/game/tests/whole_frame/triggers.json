@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/triggers.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The triggers and timers of a sample. A trigger is one object of the\noriginal that this crate keeps twice: its switches `enabledd` and\n`maxcalls` in [`World::triggers`] and its actions in [`Level::triggers`]\n(frame2.js:11265–11295); a timer keeps its running values in\n[`World::timers`] and its starting values in [`Level::timers`]\n(11296–11322). One recorded object loads into both, and after the call\neach recorded property is read back from the copy that holds it."
+      ]
+    },
+    {
+      "item": "EXECUTE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$1lTcТе`: run once when the map starts."
+      ]
+    },
+    {
+      "item": "START_MAXCALLS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оpMМ0`: the starting `maxcalls`."
+      ]
+    },
+    {
+      "item": "ACTION_TYPES",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$НT0еM`: the action types."
+      ]
+    },
+    {
+      "item": "START_DELAY",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pAopоH`: a timer's starting `ddelay`."
+      ]
+    }
+  ]
+}

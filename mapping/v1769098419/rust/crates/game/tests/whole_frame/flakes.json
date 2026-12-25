@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/flakes.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The flakes of snow of the whole frame, the clips `flakes` that\n`gen_flakes` makes (frame2.js:5764–5847) and `think_of_flakes`\nmoves (5848–5981), into [`pb2_game::flakes::Flakes`]. A clip's\n`visible` is an accessor over `_visible` (game/scripts/flash.js:622–625);\nthe sampler records both. Which layer a flake was added to\n([`Flake::front`]) is not recorded: it is the sign of its depth, which\n`gen_flakes` only scales by a positive factor (5776, 5836)."
+      ]
+    },
+    {
+      "item": "load_flakes",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The recorded flakes; none where `flakes` is still `undefined`, as it\nis declared (frame2.js:5723) until it first snows."
+      ]
+    }
+  ]
+}

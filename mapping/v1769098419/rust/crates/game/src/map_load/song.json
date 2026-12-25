@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/song.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The second pass's `song` element and the song register `$TepоA` it\ncalls. The sound itself is fetched and played outside the\nsimulation: the requests are [`MapEvent::SongRequest`]s."
+      ]
+    },
+    {
+      "item": "CustomSong",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A registered song, an element of `custom_songs` (`$peс1e`)."
+      ]
+    },
+    {
+      "item": "CustomSong::target_volume",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$0ooОT`: the volume the song rises to, from 0 to 2."
+      ]
+    },
+    {
+      "item": "CustomSong::registered",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$еII1H`: `getTimer()` when it was registered."
+      ]
+    },
+    {
+      "item": "CustomSong::has_channel",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The song has a `channel`: set when it starts playing\n(frame2.js:940), absent (`undefined`) until then."
+      ]
+    },
+    {
+      "item": "MAX_SONGS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$TepоA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "727",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VOLUME_BOUNDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$TepоA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "734",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SCHEMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eсрс` and `$lроТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "723",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_SONG",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$MpoО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "745",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FREE_MUSIC_ARCHIVE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Арl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "750",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NEWGROUNDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cОOp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "793",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PATH_SEPARATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$О0l1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "795",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NEWGROUNDS_CACHE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$Ое0c` and `$pTpc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "800",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_song",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11943–11947",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "custom_song_register",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TepоA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "721–872",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`CustomSongRegister`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "5400"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "`$TepоA(url, volume, loop, callback)`: add a song to `custom_songs`\nand request it from its source.",
+        "The request of each source and its completion handler (752–790,\n804–866) run outside the loader: they are\n[`MapEvent::SongRequest`]s. `$рHТpМ` makes a `URLLoader`, whose\n`load` does not throw.",
+        "[`LoadError::Thrown`] where the address has no `split` (723), the map\nalready has eight songs (728), or the address is of no known source\n(869); [`LoadError::Unrepresentable`] where no random draw is left."
+      ]
+    }
+  ]
+}

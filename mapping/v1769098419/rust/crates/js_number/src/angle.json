@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/js_number/src/angle.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Compensated angle reduction for game/scripts/frame2.js:36383.\nA rounded quotient followed by atan and subtraction from pi loses\na bit on the second sample in the pointer replay."
+      ]
+    },
+    {
+      "item": "wave",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Reduced sine and cosine for ordinary player angles at game/scripts/frame2.js:36694–36696.\nThe idle swing at game/scripts/frame2.js:35906 grows by a quarter turn\nper tick. Subtract complete turns with the residual of pi before reducing\nquadrants. Reserve at least 76 bits of absolute precision in this step.\nThe first omitted term at pi/4 is smaller than 2^-100."
+      ]
+    }
+  ]
+}

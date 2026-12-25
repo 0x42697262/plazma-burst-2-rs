@@ -1,0 +1,606 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/lighting.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The light block of `LoadMap` (frame2.js:13818–14251): ambient lamps\nwhere backgrounds end, the bounds widened around the light map, the\nlight map's matrix and bitmaps, the shadows backgrounds cast and the\nlamps' sprites; and [`Lighting`], the loader globals of the blocks\nfrom frame2.js:13377 to the end that [`crate::contact::State`] does not\nhold. The pixels of the bitmaps are screen output, [`LightEvent`]s;\nevery global and loop variable the block writes is kept."
+      ]
+    },
+    {
+      "item": "Lighting",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Loader globals of the blocks from frame2.js:13377 to the end of\n`LoadMap` that [`State`] and [`crate::atom::World`] do not hold, and\nthe properties the loader writes on the screen objects it makes there."
+      ]
+    },
+    {
+      "item": "Lighting::flakes_letitsnow",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flakes_letitsnow` (`$1сpAe`): snow falls and lies on the boxes."
+      ]
+    },
+    {
+      "item": "Lighting::lightmap_ma",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lightmap_ma` (`$НcсрТО`); `None` while it is `undefined`."
+      ]
+    },
+    {
+      "item": "Lighting::bg_cast_released",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`bg_cast` (`$cОpOО`) was set to `null` (13947), until `StartGame`\nmakes it a new array (frame18.js:172). The first pass's write of\n`bg_cast[i]` (11068) would throw while it is `null`; the translated\nfirst pass does not read this flag, as `StartGame` always runs\nbefore it."
+      ]
+    },
+    {
+      "item": "Lighting::light_bitmap",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$lAрНрH` holds a bitmap: the light map being drawn."
+      ]
+    },
+    {
+      "item": "Lighting::light_base",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$lорМ1` holds a bitmap: the light map with only the shadows, the\nbase each update starts from."
+      ]
+    },
+    {
+      "item": "Lighting::lightmap_cache_key",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$01clp1`: the map text the cached light map belongs to; `None`\nfor `null`."
+      ]
+    },
+    {
+      "item": "Lighting::lamps_sprites",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lamps_sprites` (`$ОАcIp`): the lamps' light sprites by lamp index;\n`None` for a hole or `null`."
+      ]
+    },
+    {
+      "item": "Lighting::shadow_bitmap",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`shadowbmp` (`$ОoIoА`): the bitmap that shows the light map, once\nmade."
+      ]
+    },
+    {
+      "item": "Lighting::start_atotal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$МАHре` (Flash `startatotal`): `atotal` when the map started,\nwhich a restart restores (frame2.js:15841)."
+      ]
+    },
+    {
+      "item": "Lighting::start_chtotal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оTМрH` (Flash `startchtotal`): `chtotal` when the map started\n(frame2.js:15842)."
+      ]
+    },
+    {
+      "item": "Lighting::mp_start_guns_total",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ТMТlр0` (Flash `MP_start_guns_total`): `gunstotal` when the map\nstarted (frame2.js:16112, 16195)."
+      ]
+    },
+    {
+      "item": "LightmapMatrix",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lightmap_ma`, a `Matrix(a, b, c, d, tx, ty)` (13884)."
+      ]
+    },
+    {
+      "item": "LampSprite",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A lamp's light sprite (13998–14193): a radial gradient filled over\nthe outline its rays trace to the boxes they hit, blurred."
+      ]
+    },
+    {
+      "item": "ShadowBitmap",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`shadowbmp` and the display object `addChildAt` returns for it,\n`temp` (14201–14241)."
+      ]
+    },
+    {
+      "item": "LightEvent",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What the blocks of `LoadMap` from frame2.js:13377 to its end do on\nscreen, in the user interface, on the network and in sound."
+      ]
+    },
+    {
+      "item": "LightEvent::EdgeShapeAdded",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`temp=graphics_3d.addChildAt(m_shape,…)` (13811): the shape with\nthe box edges is added to the screen."
+      ]
+    },
+    {
+      "item": "LightEvent::Snow",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A snow sprite of round rectangles, each its left, top and size, is\nprecached and added to the front edge shape `$oАpеeМ`\n(13778–13802)."
+      ]
+    },
+    {
+      "item": "LightEvent::LightBitmapMade",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The light map `$lAрНрH` is made with this width and height (13898)."
+      ]
+    },
+    {
+      "item": "LightEvent::ShadowRect",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A background's shadow rectangle, its left, top, width and height,\nis drawn into the shadow sprite (13929–13938)."
+      ]
+    },
+    {
+      "item": "LightEvent::ShadowsDrawn",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The shadow sprite is drawn into the light map, which is inverted\nand copied to `$lорМ1` (13952–13965)."
+      ]
+    },
+    {
+      "item": "LightEvent::LightMapCleared",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The light map starts again from `$lорМ1` (10168)."
+      ]
+    },
+    {
+      "item": "LightEvent::LampDrawn",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sprite of lamp `i4` is drawn into the light map (10179–10183)."
+      ]
+    },
+    {
+      "item": "LightEvent::LightMapShown",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The light map is inverted and shown by `shadowbmp` (10187–10190)."
+      ]
+    },
+    {
+      "item": "LightEvent::LightMapCached",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The light map is copied to the cache `$ее1оАТ` (10195)."
+      ]
+    },
+    {
+      "item": "LightEvent::LightMapRestored",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The light map takes the cached one's pixels (10208)."
+      ]
+    },
+    {
+      "item": "LightEvent::LightMapAbandoned",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`trace(\"Gave up updating lightmap, calculation took …\")` with the\nmilliseconds, and `$lорМ1` disposed (10220–10222)."
+      ]
+    },
+    {
+      "item": "LightEvent::ShadowBitmapShown",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`shadowbmp` is made and added to `graphics_3d_front` (14201–14241)."
+      ]
+    },
+    {
+      "item": "LightEvent::SnowShapeAdded",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The front edge shape `$oАpеeМ` with the snow is added to\n`graphics_3d` (14301)."
+      ]
+    },
+    {
+      "item": "LightEvent::FlakeMade",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Snowflake `index` is made, in front of the characters or behind\nthem (5777–5779), with its mouse events off (5838)."
+      ]
+    },
+    {
+      "item": "LightEvent::ReadyForFirstSync",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The queue of network messages is emptied (14368) and the server is\ntold `RELIABLE_CLIENT_READY_FOR_FIRST_SYNC` (14370–14371)."
+      ]
+    },
+    {
+      "item": "LightEvent::CheatWarning",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ShowNoAch` (`$ОlcТе`, frame2.js:3624–3631): two chat lines warn\nthat cheats disable achievements."
+      ]
+    },
+    {
+      "item": "LightEvent::ChatSound",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`play_sound_full(s_chat)` (`$Аоео0`, frame2.js:3723–3765): the chat\nsound on the next sound channel."
+      ]
+    },
+    {
+      "item": "LightEvent::ProtectedArraysCopied",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oIeeol` (game/scripts/libs/tools.js:140–155) copies the protected\narrays for the integrity check."
+      ]
+    },
+    {
+      "item": "LightEvent::LoadFailed",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `catch` (14455–14551): the error is traced and reported, and\n`LAST_ERROR` composed for the alert screen\n([`crate::map_load::finish::compose_last_error`]) from the map's\nname, the error's code and message, the stop address, the map\ntext's length and the engine's name, broken into lines of 78\ncharacters."
+      ]
+    },
+    {
+      "item": "LightEvent::LoadFailed::map_length",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`root.$НМcрТр.length`, in UTF-16 code units."
+      ]
+    },
+    {
+      "item": "LightEvent::LoadFailed::stop_address",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The stop address `$Мe0ТIp` as text, which the `catch` puts\ninto `LAST_ERROR` (frame2.js:14487, 14489)."
+      ]
+    },
+    {
+      "item": "SKY_AMBIENT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13826–13839",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_AMBIENT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ТTАоoр` in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13824",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AMBIENT_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$НpоТ0` in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13845",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "How far beyond the bounds ambient lamps are tried, and the falloff\ndistance of the outer background test (`$НpоТ0`)."
+      ]
+    },
+    {
+      "item": "AMBIENT_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$TМHМсT` in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13846–13857",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The grid step of the ambient lamps (`$TМHМсT`), and the falloff of\nthe inner background test."
+      ]
+    },
+    {
+      "item": "AMBIENT_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13863",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_FLARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13865",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MARGIN_STEPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13875–13878",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MIN_BITMAP_SIZE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13891–13892",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF_PIXEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13916–13917",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "light",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13818–14251",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The light block: unless the graphics are low, ambient lamps where\nbackgrounds end, the bounds widened by the light map's margin, its\nmatrix and bitmaps with the backgrounds' shadows, a sprite per lamp,\nthe light map drawn and shown, and the bounds narrowed back. The clock\nread `$сpМAoО` (13820) is never read again; the local `$0oAH0р`\n(13848) neither."
+      ]
+    },
+    {
+      "item": "add_ambient_lamps",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13850–13870",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A lamp at each point of a grid over the bounds that is near a\nbackground (within [`AMBIENT_REACH`]) but not close to one (within\n[`AMBIENT_STEP`]) and outside every box. The locals `$HОpcl` and\n`$llМTO` (`xx`, `yy`) are the grid's coordinates."
+      ]
+    },
+    {
+      "item": "trace_bg_falloff",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$НoОIoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9158–9169",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BG_CAST_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13923",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_light_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13884–13980",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The light map's matrix and bitmap, the shadows of the backgrounds that\ncast them (with `i3` as the loop variable), `bg_cast` released, and the\ncounters the lamp sprites use: `i5` the lamp count, `i7` the door\ncount, with `doorstotal` 0 until the light map is shown, and `cx`,\n`cy` the light map's size. The shadow sprite's `Graphics(false)` is\nmade because the local `$сleТe` is a `let` that is always `false`\n(10546). The local `$НOIHA` (13972) is declared and never assigned.\n`bg_cast` released by an earlier load is `null`, whose element the\ntest reads and throws."
+      ]
+    }
+  ]
+}

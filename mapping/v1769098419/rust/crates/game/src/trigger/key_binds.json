@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/key_binds.rs",
+  "items": [
+    {
+      "item": "bind_key",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3807–3822",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 288 and 289: the key `Keyboard[B]` names runs trigger\n`$eАеА0(A)` when pressed (288) or released (289). Neither target is\nwritten back; the test of `Keyboard[B]` against `undefined` leads to\nthe empty statement `8;`. A name `Keyboard` lacks gives the key\n`\"undefined\"`, which no key code reads; a name of `Object.prototype`\nreads a method, whose source text the key would be: it stops."
+      ]
+    }
+  ]
+}

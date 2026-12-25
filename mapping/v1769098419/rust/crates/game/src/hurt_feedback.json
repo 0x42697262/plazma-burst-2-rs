@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/hurt_feedback.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`hurt_my_player` (`$1ОHоОА`, frame2.js:15581–15708): the local player\nwas hurt. The red screen edges (`stage[\"pb\"+n]`) are\n[`crate::screen_edges`], also told to the display as\n[`Event::HurtMyPlayer`]; the loop variable `hurt_i4`, the low health\nwarning `hpwarning` and whether the beep channel `hpbeepch` is set are\nglobals kept in [`HurtFeedback`], and the beeps are [`Event::HpBeep`]."
+      ]
+    },
+    {
+      "item": "BEEP_REGEN_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$1ОHоОА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15691",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HpBeep::Death",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The death beep `$ОАcрcМ.play(0,0,vol)` (frame2.js:15672)."
+      ]
+    },
+    {
+      "item": "HpBeep::LowHealth",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The low health beep `$MOHTT.play(0,0,vol)`, which calls\n`handle_hp_beep` (`$cНOМH`, 4911) when it ends (15693–15696)."
+      ]
+    },
+    {
+      "item": "HurtFeedback::psychoblood_mode",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`psychoblood_mode` (`$АTO10`): 1 where it is declared\n(frame2.js:1137), then the setting (2877)."
+      ]
+    },
+    {
+      "item": "HurtFeedback::beep_on_death",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`BEEP_ON_DEATH`: `true` where it is declared (frame2.js:2429)."
+      ]
+    },
+    {
+      "item": "HurtFeedback::beep_on_low_health",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`BEEP_ON_LOW_HEALTH`: `true` where it is declared (frame2.js:2437)."
+      ]
+    },
+    {
+      "item": "HurtFeedback::hp_warn_max",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`hp_warn_max` (`$oоMеM`): 0.5 where it is declared (frame2.js:4095)."
+      ]
+    },
+    {
+      "item": "HurtFeedback::hurt_i4",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The loop variable `hurt_i4` (`$рOрlоI`), declared without a value\n(frame2.js:15580)."
+      ]
+    },
+    {
+      "item": "HurtFeedback::hpwarning",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`hpwarning` (`$pe0AТ`): `false` where it is declared (4093)."
+      ]
+    },
+    {
+      "item": "HurtFeedback::has_beep_channel",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`hpbeepch!=null`: a `new SoundChannel()` where it is declared\n(4094)."
+      ]
+    },
+    {
+      "item": "hurt_my_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$1ОHоОА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15581–15708",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`HurtMyPlayer`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "`Sound.play` returns `undefined` when the page's audio cannot start\n(game/scripts/libs/audio.js:217–243); this crate takes the beep as\nstarted, so `hpbeepch` is set after a beep."
+      ]
+    },
+    {
+      "item": "stop_beep",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "blocks in `$1ОHоОА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15664–15668, 15683–15687",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

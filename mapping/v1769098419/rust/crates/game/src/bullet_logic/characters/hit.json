@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/characters/hit.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A limb hit applies (frame2.js:30408–30579): the part moves off broken\nlimbs, who applies the damage is settled for multiplayer, the hit is\nannounced, the limb takes the damage and the projectile stops or\nloses power."
+      ]
+    },
+    {
+      "item": "SYNCED_NETCODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30473",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NETWORK_POWER_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$Мссe1o`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "191",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NETWORK_SPEED_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$MеМMА`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "178",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DAMAGE_ENTRY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30527",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DAMAGE_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30527",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MIN_KEPT_HEALTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30538",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "POWER_KEPT_THROUGH_LIVING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30565",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "POWER_KEPT_THROUGH_DEAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30568",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MIN_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30573",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_off_broken_limbs",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The part moves off broken limbs (frame2.js:30410–30434): broken arms\nto the body, a broken body to the head or, with broken arms too, the\narms; broken legs to the body; a broken head to the body or, with a\nbroken body, the arms. Each move writes `str`."
+      ]
+    },
+    {
+      "item": "settle_applier",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Who applies the hit (frame2.js:30436–30465): `$HA1cоT` (the damage\napplies on this client), `$сcoТеM` (the local player was hit) and\n`$Нс1lOI` (the character was alive), in that order."
+      ]
+    },
+    {
+      "item": "pass_through",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The projectile after the hit, unless another client synchronizes it\n(the empty branch at frame2.js:30551–30553; this is 30555–30576): a\nrocket, launched grenade or plasma stops; anything else keeps part of\nits power, passes through the character from now on, and stops below\n0.4."
+      ]
+    }
+  ]
+}

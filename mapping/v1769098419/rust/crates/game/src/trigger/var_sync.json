@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/var_sync.rs",
+  "items": [
+    {
+      "item": "SYNC_LIMIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3109–3111",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SYNC_KINDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3107–3191",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The kind of value each case sends, after its label and its first line:\n`$MITp`, `$oloе`, `$eТоM`, `$рpe0` and `$0cрО`."
+      ]
+    },
+    {
+      "item": "LEVEL_SOURCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$AMec`",
+          "file": "game/scripts/actions.js",
+          "lines": "707",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The source an explosion of a trigger names, `$AMec`."
+      ]
+    },
+    {
+      "item": "NOBODY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "706",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLAST_PER_STRENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "704–706",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "sync_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3107–3191",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "explode_in_region",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "697–714",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "explode_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2431–2448",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 126: as case 24, of the strength `parseFloat` of variable A, the\nrunner's `var` local `$МecHM`; B is converted and written back."
+      ]
+    },
+    {
+      "item": "move_to_region_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4379–4400",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_owned_atoms",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The atoms whose owner `aof` is `index` move by `u`, `v`, their last\nplaces too (actions.js:4391–4397); the loop index is the global `i4`."
+      ]
+    }
+  ]
+}

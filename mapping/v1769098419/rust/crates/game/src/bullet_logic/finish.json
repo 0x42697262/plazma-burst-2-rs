@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/finish.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The ends of `bullet_logic`'s passes: after the hit tests the wall hit\nclosure runs and a projectile the server placed moves there\n(frame2.js:30584–30599); after the inner loop a hidden projectile is\ndisposed and a shown one samples its clip (31008–31017)."
+      ]
+    },
+    {
+      "item": "finish_hits",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30584–30599",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The wall hit closure `$AeеolО` runs once if the pass made it, and is\ndropped. Then a projectile other than a rail with a server position\n`$НОеppТ` moves there and hides. `None` where the original throws: a\nmissing projectile, or a position the tracked `x` and `y` refuse."
+      ]
+    },
+    {
+      "item": "end_projectile",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31008–31017",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "After the inner loop, a hidden projectile is disposed and the outer\nloop goes on with the next one (`continue $ТНOAMО`); a shown one\nsamples its clip at `time`. `None` where the projectile is missing."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/effects.rs",
+  "items": [
+    {
+      "item": "effect_class",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The class of an effect clip by its kind (frame2.js:6146–6597)."
+      ]
+    },
+    {
+      "item": "NORMAL_BLENDING",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`Blending.NORMAL` (game/scripts/flash.js:545), a clip's blend mode\nwhen the sampler records none."
+      ]
+    }
+  ]
+}

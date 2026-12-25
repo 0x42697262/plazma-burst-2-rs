@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/replay.rs",
+  "items": [
+    {
+      "item": "Callees",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The state Collision's own snapshot leaves out, for the calls that reach\n`hurt` or `turn_bone`: the `hurt` sample of the same tick and player\nand the two `turn_bone` calls on the legs with strength 1 at\nframe2.js:23999–24000, recorded by the physics captures."
+      ]
+    },
+    {
+      "item": "load_flow",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Fill the globals `flow_at` and `effect` read, which Collision's own\nsnapshot leaves out, from the first calls of the tick: its hard\nlandings call `flow_at` (frame2.js:23829–23831, 23956–23958). They\nchange nothing a call without a flow reads."
+      ]
+    },
+    {
+      "item": "replay_collision",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Collision draws for its `flow_at` arguments from the tick's queue at\nframe2.js:23829, 23831, 23956 and 23958, and for the pain line of the\n`hurt` it calls (16875), in call order, so every call of a tick must be\nsampled. A call that reaches `hurt` or `turn_bone` needs the atoms and\nthe character fields Collision's snapshot leaves out: it is replayed\nagain with them from the callees' own snapshots of the same tick (see\n[`Callees`]), and their exit snapshots are compared too.\n`hurt_my_player`, `inc_badge` and `say` only touch the screen, the\nachievements and the sound; they are counted, as are the other events\nof `hurt`."
+      ]
+    },
+    {
+      "item": "load_landing",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What the `hurt`, `hurt_nopain`, `flow_at` and `hurt_my_player` of a\nhard landing (frame2.js:24787–24800) read and the `phys_hit` samples do\nnot record: the globals, chains, atom flags and character properties of\nthe landing's own `hurt` and `hurt_nopain` calls (`landing`), and the\nsettings of the tick's first `hurt_my_player` call. Without them limb\nbreaking stays off, and a broken leg keeps its radius where the\noriginal scales it (16317–16318) before `phys_hit` sets the atom on the\nsurface with it (24913)."
+      ]
+    },
+    {
+      "item": "replay_phys_hit",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A tick whose calls were only partly sampled cannot place a sample in the\ntick's draw queue, so its samples are skipped unless the tick drew\nnothing at the random sites of `phys_hit`. A hard landing calls\n`flow_at`, `hurt` and `hurt_my_player`, whose inputs come from the\ntick's other samples ([`load_landing`]); its draws are the\ntick's at their sites. `hurt_my_player`'s screen edges and beeps are\ndisplay and audio events, counted. A hard hit calls `p_alert` (frame2.js:24465), whose\nloop over the bots runs up to `playerstotal`; these samples record\nneither it nor `p_alert`'s loop globals, and the `p_alert` samples\n(17934) of these scenes hold one character, so the loop runs no bot\nand `playerstotal` keeps its default."
+      ]
+    }
+  ]
+}

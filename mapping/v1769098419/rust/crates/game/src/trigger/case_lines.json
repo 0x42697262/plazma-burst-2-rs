@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/case_lines.rs",
+  "items": [
+    {
+      "item": "CASE_LINES",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`(label, line)` of every `case` of the `switch`, by label; labels that\nshare a body (28 and 53, …) each give their own line. Read from\ngame/scripts/actions.js; this cites no translation."
+      ]
+    }
+  ]
+}

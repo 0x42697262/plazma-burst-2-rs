@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The trigger runner `exec_trigger` of game/scripts/actions.js: a stack\nof `[trigger, action position]` pairs, run from the top, one action\nper step. An action that calls another trigger pushes it with the\nrunner's inner `exec_trigger`, so the called trigger runs to its end\nbefore the caller's next action. Each action is one case of a\n`switch` on its type; [`run_action`] is that `switch`, and its arms\nare the functions of the child modules, grouped by what they change.",
+        "The module's other declarations: `$АТII1`, the time each action type\ntook (actions.js:3–4), [`ActionTimes`]; `$pOMol`, the depth the error message names, never changed from 0\n(actions.js:6); `$НOoАO`, the unknown types already traced\n(actions.js:7), [`crate::contact::State::unknown_trigger_actions`];\n`$oepМ1` (actions.js:9), [`crate::map_load::level::Level::trigger_pair`];\n`$НpНoс`, `$о1cрI` and `Number` (actions.js:12–23), the `Math.floor`,\n`Math.max(0,Math.floor(v))` and `parseFloat` the later cases use."
+      ]
+    },
+    {
+      "item": "ActionTimes",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$АТII1`, the milliseconds each action type took, summed by type: the\narray the runner adds to after each action whose `performance.now()`\nmoved (actions.js:6462–6468), holes `undefined`. `null` where it is\ndeclared (actions.js:3), an empty array from the next line on (4)."
+      ]
+    },
+    {
+      "item": "Action",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The action being run: `triggers[a]` and its position `$рМHо`."
+      ]
+    },
+    {
+      "item": "Stop::Thrown",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The original throws at this line of actions.js, and the runner's\n`catch` takes it."
+      ]
+    },
+    {
+      "item": "Stop::Untranslated",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The translation ends at this line of actions.js: the case, or a\ncallee that returned `None` there, is not translated or throws\nwhere no `catch` of the runner can be followed."
+      ]
+    },
+    {
+      "item": "STACK_LIMIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "83",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UNLIMITED_CALLS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "112",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "START_TRIGGER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "71",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "START_POSITION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "72",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The local `$рМHо` before the loop reads the stack."
+      ]
+    },
+    {
+      "item": "Entry",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One element of the stack `$оoTсO`: `[trigger, position]`."
+      ]
+    },
+    {
+      "item": "Runner",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The stack and the runner's locals `a` and `$рМHо`."
+      ]
+    },
+    {
+      "item": "Runner::stack",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оoTсO`."
+      ]
+    },
+    {
+      "item": "Runner::position",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рМHо`."
+      ]
+    },
+    {
+      "item": "Runner::push",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "74–77",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "exec_trigger",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "47–78, 6494–6504",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`EXEC_TRIGGER`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "31494"
+        }
+      ],
+      "incomplete": [
+        {
+          "file": "game/scripts/actions.js",
+          "lines": "244–384, 406–498, 573–653, 697–714, 1293–1316, 1354–1387, 1401–2267, 2272–6449"
+        }
+      ],
+      "notes": [
+        "The second parameter, `$e1o1А`, is read by nothing and not kept.",
+        "Translated: the runner (actions.js:47–138, 6450–6504) and the cases\n[`run_action`] lists. The other cases stop with\n[`TriggerEvent::Stopped`] at their first line: actions.js:244–384,\n406–498, 573–653, 697–714, 1293–1316, 1354–1387,\n1401–2267 and 2272–6449."
+      ]
+    },
+    {
+      "item": "profile_clock",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$АТII1 ? performance.now() : 0` (actions.js:133, 6464). A read the\ncaller supplied no value for stops at `line`."
+      ]
+    },
+    {
+      "item": "add_action_time",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$АТII1[type]=($АТII1[type]||0)+took` (actions.js:6467). A type that\nis not an array index names a property of the array, which is not\nmodeled, and stops there."
+      ]
+    },
+    {
+      "item": "catch",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6486–6493",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "step",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "79–138, 6450–6485",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_action",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "137–138, 6450–6456",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`targets` are the runner's `let` locals `$ОIo1o` and `$сp0pН`, the\ntwo targets as they were before the `switch` (actions.js:126–127),\nwhich the later cases read."
+      ]
+    },
+    {
+      "item": "LAST_CASE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6389",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "unknown",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6450–6456",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "may_set_health",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lcAОТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "37–45",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$lcAОТ`: whether triggers may set a character's health; not in a\nmatch whose details force the players' health."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/trigger_heals.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The heal and starter actions of the trigger runner\n(game/scripts/actions.js) on hand-built triggers with no character,\nwhere each throws: case 79 reads the starter's place, 254 the\nstarter's `io` and 255 character A's `io`. The rest is replayed from\nthe `heals` test map (maps/test/README.md)."
+      ]
+    },
+    {
+      "item": "missing_characters_throw",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "No starter and no character: case 79 throws where it reads the\nstarter's `x` (2057), 254 where it reads the starter's `io` (3412),\n255 where it reads character A's `io` (3428)."
+      ]
+    },
+    {
+      "item": "run_started",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Run a trigger of `actions` with character 0 (at (100, 200), health\n`health` of 100, `dying`) and region 0 (40 by 60) started by\ncharacter 0; the state, world and events after it."
+      ]
+    },
+    {
+      "item": "the_starter_is_healed_and_a_region_centered_on_it",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 254 heals the starter by `parseFloat(A)` up to its most health,\nand a gain to 30 or more ends its dying (actions.js:3414–3419); case\n79 then centers region 0 on it, the loop index taking the starter\n(2055–2058)."
+      ]
+    },
+    {
+      "item": "a_starter_at_full_health_skips_the_rest",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A starter at its most health is not healed and case 254 skips the\nrest of the trigger (actions.js:3421–3422): case 79 after it does not\nrun."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/flakes.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`think_of_flakes` (frame2.js:5848–5981): the flakes of snow or rain.\nEach flake keeps a world position `_x`, `_y` and a depth `_z`; one that\nleaves the screen by more than `flakes_spreadout` comes back on the\nother side at a random place, tested with `vertical_trace` for\nwhether it starts under a box, a door or water. It falls, slows, is\ndrawn with parallax by its depth and turns; a shown flake that hits a\nwall or water fades out. The flakes are the display's, but their\nnumbers are state: the random draws and the traces depend on them."
+      ]
+    },
+    {
+      "item": "FLAKES_SPREADOUT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$l1AlМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5724",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flakes_spreadout` (`$l1AlМ`) where it is declared: how far past the\nscreen a flake may go."
+      ]
+    },
+    {
+      "item": "FULL_TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cMcМT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5892",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FALL_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cMcМT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5940",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DRAG",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cMcМT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5944–5945",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cMcМT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5947",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cMcМT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5963",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Flake",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One clip `flake` of `flakes`, made by `gen_flakes` (`$сАТ1О`,\nframe2.js:5764–5846)."
+      ]
+    },
+    {
+      "item": "Flake::front",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Added to `graphics_3d_front`, in front of the characters, rather\nthan behind them in `graphics_3d` (frame2.js:5776–5779)."
+      ]
+    },
+    {
+      "item": "Flake::origin_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`origin.x` of its clip (5796)."
+      ]
+    },
+    {
+      "item": "Flake::origin_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`origin.y` (5797)."
+      ]
+    },
+    {
+      "item": "Flake::origin_rotation",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`origin.rotation` (5799)."
+      ]
+    },
+    {
+      "item": "Flake::flake_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "World horizontal position, `_x` (`$oIToр`)."
+      ]
+    },
+    {
+      "item": "Flake::flake_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "World vertical position, `_y` (`$НМIAТ`)."
+      ]
+    },
+    {
+      "item": "Flake::depth",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Depth, `_z` (`$HoТp0`): the share of the way to the screen's\ncenter a flake is drawn at, and the share of its scale it loses."
+      ]
+    },
+    {
+      "item": "Flake::s_alpha",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Opacity of a shown flake, `s_alpha` (`$eMо1p`)."
+      ]
+    },
+    {
+      "item": "Flake::neverhit",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Never hits, `neverhit` (`$АО0оl`)."
+      ]
+    },
+    {
+      "item": "Flakes::flakes",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flakes` (`$IAcМp`), as many as `flakes_total`."
+      ]
+    },
+    {
+      "item": "Flakes::flakes_spreadout",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flakes_spreadout` (`$l1AlМ`): 150 where it is declared."
+      ]
+    },
+    {
+      "item": "Flakes::vtr_i2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`vtr_i2` (`$pAе0e`), the loop variable of `vertical_trace`."
+      ]
+    },
+    {
+      "item": "vertical_trace",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$c0е0А`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5728–5750",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`VerticalTrace`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "8690"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "water_trace",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$oМMТр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5751–5762",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`WaterTrace`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "8743"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "retest",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A flake brought back: `hit` where `vertical_trace` fails, else shown\nat its own opacity, frame2.js:5857–5867 and its three copies."
+      ]
+    },
+    {
+      "item": "think_of_flakes",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cMcМT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5848–5981",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ThinkOfFlakes`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "8832"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_flake",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A flake's step, parallax, scale, fall, drag and turn,\nframe2.js:5927–5947."
+      ]
+    },
+    {
+      "item": "fade_flake",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A shown flake that hit fades and hides; one that has not tests\nwhether it hit a wall or water, frame2.js:5955–5979."
+      ]
+    },
+    {
+      "item": "fade_hit_flake",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A flake that hit fades while it shows and hides at no opacity,\nframe2.js:5962–5965."
+      ]
+    }
+  ]
+}

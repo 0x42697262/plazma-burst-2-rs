@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/blasts/plasma.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A plasma ball's explosion in a pass of `bullet_logic`\n(frame2.js:30629–30690, inside the block of\n[`crate::bullet_logic::blasts::explode`])."
+      ]
+    },
+    {
+      "item": "PLASMA_BLAST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30638–30656",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BFG_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30633–30679",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLASMA_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30645–30674",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BFG_EXPLOSION_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30640–30662",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SMALL_BFG_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30643–30662",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLASMA_EXPLOSION_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30646–30665",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BFG_ARMING_TICKS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30680",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BFG_WAVE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30683",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "explode_plasma",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A hidden plasma ball explodes a step back, or half a step back from\nthe hit point, with the effect of its kind, and its sound plays; a BFG\nball hurts its own team. A flying big BFG ball old enough hurts around\nit every pass (frame2.js:30629–30690)."
+      ]
+    },
+    {
+      "item": "plasma_blast",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The plasma explosion without a sprite at `center`, with the ball's\nstrength, owner and kind (frame2.js:30638, 30656)."
+      ]
+    },
+    {
+      "item": "plasma_effects",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The explosion effect of the ball's kind at `at`: the BFG explosion,\nsmall for the small BFG balls, or the plasma explosion. Each test\nreads the frame again, as the original does (frame2.js:30639–30646,\n30658–30665)."
+      ]
+    }
+  ]
+}

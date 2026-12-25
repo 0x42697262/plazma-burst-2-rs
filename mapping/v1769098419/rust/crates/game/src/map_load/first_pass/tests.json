@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/first_pass/tests.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The first pass's `image` element, a background showing a custom\nimage, the skin properties of a custom character and its branch of\n`update_char_props`, checked against values worked out by hand from\nframe2.js:403–702, 9182–9251 and 10781–10987."
+      ]
+    }
+  ]
+}

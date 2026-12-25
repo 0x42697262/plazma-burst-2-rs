@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/player_control.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The local player's controls in `player_logic` (frame2.js:33845–33947)\nand their callees `alerted` and `make_happy`, on worlds built by hand."
+      ]
+    },
+    {
+      "item": "without_appearance",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The events of the blocks before the appearance (frame2.js:37485–37835),\nwhose redraw, health bar and skin events `player_appearance.rs` pins."
+      ]
+    },
+    {
+      "item": "SAID_AT",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A clock past the 500 ms within which `say` keeps a character quiet\nafter its last line, `undefined` counting as 0 (frame2.js:6815)."
+      ]
+    }
+  ]
+}

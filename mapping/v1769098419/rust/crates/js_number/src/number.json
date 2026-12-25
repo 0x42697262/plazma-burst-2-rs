@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "file": "crates/js_number/src/number.rs",
+  "items": [
+    {
+      "item": "js_round",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Round to the nearest integer, resolving ties toward positive infinity.\nPort of Math.round at game/scripts/frame2.js:20291–20292."
+      ]
+    },
+    {
+      "item": "to_int32",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Truncate toward zero and retain the low 32 bits as a signed integer.\nPort of double bitwise complement at game/scripts/frame2.js:11446,11453."
+      ]
+    },
+    {
+      "item": "js_floor",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Round down for grid coordinates, including negative ones.\nPort of Math.floor at game/scripts/frame2.js:6914–6915."
+      ]
+    },
+    {
+      "item": "js_ceil",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Round up for pressure counters.\nPort of Math.ceil at game/scripts/frame2.js:25721,25728."
+      ]
+    },
+    {
+      "item": "js_sqrt",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Compute the root used when choosing a spatial grid size.\nPort of Math.sqrt at game/scripts/frame2.js:11453."
+      ]
+    },
+    {
+      "item": "js_atan2",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Angle in radians used by character clip placement.\nPort of Math.atan2 at game/scripts/frame2.js:7923,7929,7977,8007,8021,8033,36383."
+      ]
+    },
+    {
+      "item": "js_sin",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Port of Math.sin at game/scripts/frame2.js:36746–36751."
+      ]
+    },
+    {
+      "item": "js_cos",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Port of Math.cos at game/scripts/frame2.js:36751–36752."
+      ]
+    },
+    {
+      "item": "js_pow",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Raise a base to a power with the ECMAScript special cases.\nPort of Math.pow at game/scripts/frame2.js:24811,24862 and in\n`morph_with_time_scale` at 23593–23597."
+      ]
+    },
+    {
+      "item": "parse_int_of_number",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Apply `parseInt` to a number, which first converts it to its shortest\ndecimal string. Port of parseInt at game/scripts/frame2.js:24477."
+      ]
+    }
+  ]
+}

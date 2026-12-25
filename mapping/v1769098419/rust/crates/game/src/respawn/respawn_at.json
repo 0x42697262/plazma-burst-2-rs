@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/respawn/respawn_at.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$eМОAOН` (frame2.js:42813–42961): the local player respawns at a\npoint. Its clip leaves a copy behind; it is healed and moved there\nwith its atoms, gets its starting grenades and guns, and the server\nhears of it. Four timers give it guns again later."
+      ]
+    },
+    {
+      "item": "NOTHING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$oеAIН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4793",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lastshotbygun` of a respawned player, `$oеAIН`, which\n`lastshotbygun_name` reads as `\"nothing\"`."
+      ]
+    },
+    {
+      "item": "NO_SHOOTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМОAOН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42844",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_GUN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМОAOН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42869",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RESPAWN_TNDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМОAOН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42916",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RESPAWN_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМОAOН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42925",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GUN_TIMERS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМОAOН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42936–42960",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "respawn_at",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$eМОAOН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42813–42961",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "42832"
+        }
+      ],
+      "notes": [
+        "A remembered respawn point of the model `\"v2\"` (frame2.js:42832), an\nobject `$рp1cAс` ([`Level::timed_entries`]) cannot hold, is not\ntranslated: this returns `None` there."
+      ]
+    },
+    {
+      "item": "heal_and_move",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$eМОAOН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42844–42857",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_atoms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$eМОAOН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42884–42915",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_timeout",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ТMО1e`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42152–42161",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "spawn_guns_later",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous function in `$eМОAOН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42930–42936",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

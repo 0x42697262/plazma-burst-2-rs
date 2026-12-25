@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/gun_onmade_phsc_ditzy.rs",
+  "items": [
+    {
+      "item": "onmade_phsc_aug",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `phsc_aug`",
+          "file": "game/scripts/guns.js",
+          "lines": "4818–4878",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_phsc_plasma_shotgun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `phsc_plasma_shotgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "5371–5430",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_phsc_android_shotgun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `phsc_android_shotgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "5430–5490",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_phsc_ph01",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `phsc_ph01`",
+          "file": "game/scripts/guns.js",
+          "lines": "5608–5668",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_phsc_ph01b",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `phsc_ph01b`",
+          "file": "game/scripts/guns.js",
+          "lines": "5668–5729",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_ditzy_energy_rifle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `ditzy_energy_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "3851–3910",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_ditzy_cs_ik",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `ditzy_cs_ik`",
+          "file": "game/scripts/guns.js",
+          "lines": "5490–5549",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_ditzy_cs_ik2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `ditzy_cs_ik2`",
+          "file": "game/scripts/guns.js",
+          "lines": "5549–5608",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_ditzy_focus_beam",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `ditzy_focus_beam`",
+          "file": "game/scripts/guns.js",
+          "lines": "6226–6291",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

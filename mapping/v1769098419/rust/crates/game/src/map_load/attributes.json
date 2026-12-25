@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/attributes.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The object `b` the loader fills from an element's attributes, keyed\n`\"#\" + name` (frame2.js:10724–10736, 11674–11681), and the JavaScript\noperations the loader applies to its values."
+      ]
+    },
+    {
+      "item": "KEY_PREFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$IHTe` in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10729",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Prefix of every key of `b`, `$IHTe`."
+      ]
+    },
+    {
+      "item": "Attributes::names_parent",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`b[key]!==\"-1\"&&b[key]!==\"\"&&b[key]!==undefined`, the test of an\nattachment; the loose `!=` form of the water (11099) gives the same\nresult for every value an element holds."
+      ]
+    }
+  ]
+}

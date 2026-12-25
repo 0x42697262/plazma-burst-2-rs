@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/characters/limbs.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Which limb of the character in `mc2` a projectile hits\n(frame2.js:30329–30395)."
+      ]
+    }
+  ]
+}

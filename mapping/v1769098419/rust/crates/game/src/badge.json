@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/badge.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The achievements (\"badges\", frame2.js:1249–1325): each has a count, the\ncount that reaches it, a title, and whether it counts only in a custom\nmap or only in a match. `inc_badge` counts one and, at the last count,\nannounces it in the chat and saves."
+      ]
+    },
+    {
+      "item": "BADGES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block at the top level of frame2.js",
+          "file": "game/scripts/frame2.js",
+          "lines": "1300–1324",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REACHED_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$О1рМ`, `$loTe` and `$НОoM`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Badges::badges_total",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`badges_total` (`$lМlос`): 25 after the top level (frame2.js:1325)."
+      ]
+    },
+    {
+      "item": "Badges::badge_stat",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`badge_stat` (`$рМ1ее`): each badge's count."
+      ]
+    },
+    {
+      "item": "Badges::badge_stat_max",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`badge_stat_max` (`$MAосT`): the count that reaches each badge."
+      ]
+    },
+    {
+      "item": "Badges::badge_title",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`badge_title` (`$0lесp`)."
+      ]
+    },
+    {
+      "item": "Badges::badge_reached",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`badge_reached` (`$МНc0O`)."
+      ]
+    },
+    {
+      "item": "Badges::badge_multiplayer",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$О0oН1`: the badge counts only in a match (`mp_mode` must equal\nit)."
+      ]
+    },
+    {
+      "item": "Badges::badge_custom_map",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Mp0НM`: the badge counts only in a custom map\n(`force_custom_map` must equal it)."
+      ]
+    },
+    {
+      "item": "<Badges as Default>::default",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The globals as the script's top level leaves them: declared\n(frame2.js:1287–1298), then the 25 badges added (1300–1325)."
+      ]
+    },
+    {
+      "item": "Badges::add_badge",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AMТНI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "1253–1261",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "inc_badge",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$роHlс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "1262–1283",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MATCH_BADGE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10600",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CUSTOM_MAP_BADGE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10605",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEVEL_BADGE_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10607",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "award_level_badge",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10597–10607",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The timer every map load sets (frame2.js:10597): in a match it counts\nbadge 23, in a forced custom map badge 24 ([`inc_badge`]). It runs as\na task of the page, outside any `try` of the game: where the badge\nsound throws on a stranded channel, `None` with the exception recorded\nis an error the page reports (`window.onerror`, libs/errors.js:137),\nand the badge stays counted and reached with no chat line, no\n`last_badge` and no save."
+      ]
+    }
+  ]
+}

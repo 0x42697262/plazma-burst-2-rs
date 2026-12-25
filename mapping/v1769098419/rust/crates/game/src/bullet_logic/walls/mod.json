@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/walls/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The crossing of a projectile's last step, from `lx, ly` to `nx, ny`,\nwith the world boxes near it and with the doors (frame2.js:29116–29356):\nthe nearest crossed side becomes the pass's hit point `rx, ry` and its\nside; a step that starts inside a box or door hits it at its start.\n[`doors`] is the doors' half."
+      ]
+    },
+    {
+      "item": "NO_SIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29195–29359",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$сI0рp` of no hit yet."
+      ]
+    },
+    {
+      "item": "INSIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29193–29571",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$сI0рp` of a step that started inside a box or door."
+      ]
+    },
+    {
+      "item": "TOP_SIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29144–29146",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RIGHT_SIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29144–29153",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEFT_SIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29144–29160",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BOTTOM_SIDE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29144",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SIDE_COUNT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29143",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CROSSING_TOLERANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29184–29192",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_nearer",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Whether the crossing is nearer the step's start `lx, ly` than the\nhit found so far, or is the first: `$сI0рp==-1||dist(rx,ry,lx,ly) >\ndist(retux,retuy,lx,ly)`."
+      ]
+    },
+    {
+      "item": "cross_walls",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29116–29123",
+          "note": ""
+        },
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29229–29231",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A projectile that is not a launched grenade crosses the boxes near\nit, then the doors. Returns whether it is not a launched grenade: the\nblock this test opens runs on to frame2.js:29615, so the caller runs\nthe wall hit set up (29359–29365) and the next block inside it only\nwhen this returns `true`. `None` where the original throws, or where\na door's `onshot` trigger stops the trigger runner (see\n[`doors::cross_doors`])."
+      ]
+    },
+    {
+      "item": "CELL_LENGTH_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "loop in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29127",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$MMMТpT.length` of the box list of the projectile's cell, which\nthrows where the cell is `undefined` (a NaN row)."
+      ]
+    },
+    {
+      "item": "near_boxes",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The box list of the grid cell at a point (`$MMMТpT`, frame2.js:29124),\nwhich the loop reads at each step; nothing in the loop changes the\ngrid. `Err` with the line where the original throws: a NaN column in\n`get_near_box_bsp_at`, a NaN row at the list's `length`."
+      ]
+    },
+    {
+      "item": "cross_boxes",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "29124–29228",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "cross_box_sides",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sides of box `wall` facing the speed, `let $0ОoHс` from 0 to 3:\neach sets the edge `x3, y3` to `x4, y4`, and a crossing within the\nstep and the box becomes the hit when it is the nearest."
+      ]
+    }
+  ]
+}

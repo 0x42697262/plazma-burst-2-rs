@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/key_handlers.rs",
+  "items": [
+    {
+      "item": "g_starts_a_grenade_throw",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "G starts a frag grenade throw (frame2.js:27221–27226): throw 0 at\nphase 0, kind 1 pressed, and the grenade key held."
+      ]
+    },
+    {
+      "item": "weapon_keys_switch_guns",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "2 takes the slot 2 gun, Q goes back to the bare hands, 0 with bare\nhands changes nothing, and 2 again then 0 puts the gun away and\nremembers it (frame2.js:27306–27332, 27555–27595)."
+      ]
+    },
+    {
+      "item": "p_pauses_and_resumes",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "P pauses and resumes a single-player level; the resume restarts the\nframe clock (frame2.js:27363–27389)."
+      ]
+    }
+  ]
+}

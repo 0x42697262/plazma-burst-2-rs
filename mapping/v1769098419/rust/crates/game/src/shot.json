@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/shot.rs",
+  "items": [
+    {
+      "item": "BEAM_MODELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$eО1oT`, `$рcTeH` and `$A0OсМ`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FAST_FIRING_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0lMMpH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31644",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FRONT_CLIP_CLASSES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31704",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FRONT_CLIP_BULLETS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31704",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRENADE_CLASS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31713",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEBUG_LINE_TIME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31781–31782",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "START_LIMIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31832–31833",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CLEAR_SHOT_INTERVAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31850",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SYNCED_NETCODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31848",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALWAYS_ACTIVE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31968",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FAST_ROCKET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31704",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BOUNCING_GRENADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31955",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STICKY_GRENADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31978",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LONG_GRENADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31994",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_fast_firing",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0lMMpH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31628–31645",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "apply_recoil",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$MAНрOA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31646–31686",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Aim::angle",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Angle, the parameter `$сНc0OМ`."
+      ]
+    },
+    {
+      "item": "Aim::horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Horizontal start, `$TMОHp0`."
+      ]
+    },
+    {
+      "item": "Aim::vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Vertical start, `$eТp1OO`."
+      ]
+    },
+    {
+      "item": "shoot_bullet",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31688–32050",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "pull_start_into_view",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31769–31823",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "announce_clear_shot",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31847–31863",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "kick_atoms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31885–31898",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "launch",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31911–32029",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "throw_grenade",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$I0cAoс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31955–32020",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

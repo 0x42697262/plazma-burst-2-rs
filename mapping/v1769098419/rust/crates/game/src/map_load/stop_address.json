@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/stop_address.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`LoadMap`'s local stop address `$Мe0ТIp` and the empty function\n`$еАT1ее` it calls beside it. The loader sets the address to a number\nbefore each step and appends notes as text; the `catch` puts it into\nthe error text ([`crate::map_load::finish::compose_last_error`]).\nJavaScript's `+=` on a number and a string makes a string, so the\naddress is a number or text."
+      ]
+    },
+    {
+      "item": "StopAddress",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The value of `$Мe0ТIp`."
+      ]
+    },
+    {
+      "item": "StopAddress::Number",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A number, as `$Мe0ТIp=1004` leaves it."
+      ]
+    },
+    {
+      "item": "INITIAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10543",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`var $Мe0ТIp=$MpoО;`: the string `\"0\"`."
+      ]
+    },
+    {
+      "item": "StopAddress::to_text",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The address as `String($Мe0ТIp)`, which the `catch` concatenates."
+      ]
+    },
+    {
+      "item": "set",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Мe0ТIp=<value>`."
+      ]
+    },
+    {
+      "item": "append",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Мe0ТIp+=<text>`: the address becomes text."
+      ]
+    },
+    {
+      "item": "note",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еАT1ее`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10554–10556",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$еАT1ее(s)`: declared in `LoadMap` with an empty body and called with\na step's name (`\"L-map 1\"` and on) beside the stop address."
+      ]
+    },
+    {
+      "item": "append_attribute",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Мe0ТIp+=<prefix>+<attribute>`: an attribute's text, `\"undefined\"`\nwhere the element lacks it."
+      ]
+    }
+  ]
+}

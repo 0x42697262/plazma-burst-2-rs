@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/events.rs",
+  "items": [
+    {
+      "item": "BulletEvent::SampleClip",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`SetMCInterpolationData(time)` of this projectile's clip\n(frame2.js:31017); display only."
+      ]
+    },
+    {
+      "item": "BulletEvent::ShieldLostTrace",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`trace(\"shields[puls[i].shield_id].io === false when its alive!\")`\n(frame2.js:28821): this projectile's shield slot was freed while\nthe grenade lives; debug output only."
+      ]
+    },
+    {
+      "item": "BulletEvent::RaiseShieldGrenade",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`graphics_3d_front.addChildAt(puls[i], numChildren)`\n(frame2.js:28889): this opened shield grenade's clip moves to the\ntop of `graphics_3d_front`; display only."
+      ]
+    },
+    {
+      "item": "BulletEvent::SendHitShield",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network message `RELIABLE_HIT_SHIELD` (frame2.js:29074–29086): the\nshield grenade's network id, its health rounded up before the hit,\nthe damage, and its owner (`master`)."
+      ]
+    },
+    {
+      "item": "BulletEvent::AnnounceHit",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_custom_events+=\";hit|\"+[...].join(\"#\")` (frame2.js:30474–30491):\na projectile of the local player hit a character, with netcode\nbelow 3. The values in order: `mp_myid`, the character index, the\nlimb part (`str`), the power, the knockback multiplier, the\nprojectile's frame, the hit position (two values), the speed (two\nvalues), `cclass`, `thisis` and the character's local number of the\natom hit; power, knockback, position and speed rounded to\nhundredths by `r2` (frame2.js:28191), which formats them as text."
+      ]
+    },
+    {
+      "item": "BulletEvent::SendHitPlayer",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network message `RELIABLE_HIT_PLAYER` (frame2.js:30493–30512,\n30527–30528): the values after the message name, each encoded by\n`$ММ.$Oоolр` for the wire: the character index, the limb part,\nthe power and the knockback multiplier times 100, the projectile's\nframe, the hit position, the speed times 5, `cclass`, `thisis`, the\nlocal number of the atom hit, the health the hit took times 100 and\nthe character's `respawns`."
+      ]
+    },
+    {
+      "item": "BulletEvent::ClearClipInterpolation",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`clearMCInterpolationData()` of this projectile's clip\n(frame2.js:29403): a bullet bounced off a wall; display only."
+      ]
+    },
+    {
+      "item": "BulletEvent::SendHitGrenade",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network message `RELIABLE_HIT_GRENADE` (frame2.js:28600–28608):\nthe grenade's network id, the projectile's network id, and the push\ngiven to the grenade's atom times 5, before the page's number\nencoding."
+      ]
+    },
+    {
+      "item": "BulletEvent::ShowClip",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`alpha=1` of projectile `index`'s clip (frame2.js:28749–28750), on\nits first step (`life==0`); display only, the simulation never reads\na projectile's `alpha`."
+      ]
+    },
+    {
+      "item": "BulletEvent::DroneHurtSay",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`say(vehicles[i3], drone_hurt, true)` (frame2.js:29830, `say` at\n6811–6878): the drone of this vehicle index plays `drone_hurt` on\nits voice channel, stopping the line before; the second value is\nthe `getTimer()` it stores in the vehicle's `last_say_sound`, which\nonly `say` reads, and never for a vehicle without its third\nargument `true`. Sound only."
+      ]
+    },
+    {
+      "item": "BulletEvent::HideFlare",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flare[a_int].scaleX=0` (frame2.js:10241): the flare of this index,\nat a lamp that broke, shrinks to nothing; display only."
+      ]
+    },
+    {
+      "item": "BulletEvent::ShowFlare",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flare[a_int].scaleX=1` (frame2.js:10257): the flare of this\nindex, at a lamp a trigger switched on, grows back to its size;\ndisplay only."
+      ]
+    },
+    {
+      "item": "BulletEvent::RedrawLightmap",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`update_lightmap` (frame2.js:10168–10189) redraws the light map\nfrom the sprite of each lamp whose `lamps_power2` is not 0 and\nshows it; display only."
+      ]
+    },
+    {
+      "item": "BulletEvent::LightmapGivenUp",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`update_lightmap` gave up (frame2.js:10220–10228): it traces\n`\"Gave up updating lightmap, calculation took \"+ms+\" ms\"` with\nthis time in milliseconds, disposes the light map and drops the lamp sprites; display\nand debug output only."
+      ]
+    },
+    {
+      "item": "BulletEvent::AttachmentClipFollows",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A display clip attached to a moving door follows it\n(frame2.js:28336–28357): the attachment's index in `attachments`,\nthe clip's new `x` and `y`, and the frame's `time`. The page keeps\nthe clip's old `x` and `y`, sets the new ones, runs the clip's\n`$ОIрpА` (`on_move`) if it has one when the attachment's `type` is\n2, then calls `clearMCInterpolationData()` when `time` is 0 or the\nclip moved more than 50 on either axis, else\n`SetMCInterpolationData(time)`. Display only: background sprites,\nswitch clips and decorations."
+      ]
+    },
+    {
+      "item": "BulletEvent::AttachmentClipPlaced",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The water clip of a water attached to a moving door takes this\n`x` and `y` (frame2.js:28377–28378): the attachment's index in\n`attachments` and the position; display only."
+      ]
+    },
+    {
+      "item": "BulletEvent::ProtectedArrayCopy",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$T0OMое(array, key)` (game/scripts/libs/tools.js:128–137): the\nintegrity check's copy of a protected array takes the array's\nelement at this key (frame2.js:28369–28372, 28380–28381); only the\nintegrity checks read the copies."
+      ]
+    },
+    {
+      "item": "ProtectedArray",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An array of the original whose element `$T0OMое` copies."
+      ]
+    },
+    {
+      "item": "ProtectedArray::Pushx",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`pushx` (`$TpelH`)."
+      ]
+    },
+    {
+      "item": "ProtectedArray::Pushy",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`pushy` (`$c0НIO`)."
+      ]
+    },
+    {
+      "item": "ProtectedArray::Pushw",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`pushw` (`$сеHОp`)."
+      ]
+    },
+    {
+      "item": "ProtectedArray::Pushh",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`pushh` (`$оТТAe`)."
+      ]
+    },
+    {
+      "item": "ProtectedArray::Wax",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`wax` (`$ММoОo`)."
+      ]
+    },
+    {
+      "item": "ProtectedArray::Way",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`way` (`$11ТоО`)."
+      ]
+    }
+  ]
+}

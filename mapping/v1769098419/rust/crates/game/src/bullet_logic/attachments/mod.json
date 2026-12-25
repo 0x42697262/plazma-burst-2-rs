@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/attachments/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The attachments routine `$оМoОНI` (frame2.js:28307–28385), which\n`door_logic` calls for each moving door (28269): everything attached\nto the door follows it.",
+        "The routine reads `attachments` as the loader leaves it after\nresolving it (12957–12991), described by [`ResolvedAttachment`]. The\nmap loader must provide, for each element of `attachments` in order:",
+        "- [`ResolvedAttachment::parent`]: the door index\n  `decode_uid(parent)` names (12967); the loader throws where it\n  names no door, at 12972, 12978 or 12985;",
+        "- [`ResolvedAttachment::child`]: what `child` is, by the line that\n  pushed it (10874, 11091, 11100, 11178, 11255, 11259, 11835), with\n  the pusher's `$АрAеoН` and `$Ap0АА` (12980–12981) and the water's\n  `id` (11102);"
+      ]
+    },
+    {
+      "item": "WAKE_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оМoОНI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28323–28326",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DOOR_TYPE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оМoОНI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28313",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FOLLOWING_TYPES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$оМoОНI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28334",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PUSHER_TYPE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оМoОНI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28360",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WATER_TYPE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оМoОНI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28375",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AttachedChild::Door",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`doors[index]`, pushed with `type` 0 (frame2.js:11178); both\ncopies of it, [`State::doors`] and [`Level::doors`]."
+      ]
+    },
+    {
+      "item": "AttachedChild::BackgroundSprite",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A background's sprite, pushed with `type` 1 (10874); display only."
+      ]
+    },
+    {
+      "item": "AttachedChild::Switch",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The switch clip `mc` of `regions[index]`, pushed with `type` 2\n(11259); [`Level::regions`] keeps its position."
+      ]
+    },
+    {
+      "item": "AttachedChild::Decoration",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A decoration `decors[index]`, pushed with `type` 2 (11835);\ndisplay only."
+      ]
+    },
+    {
+      "item": "AttachedChild::Pusher",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Pusher `index`, pushed with `type` 3 (11091), with\n`$АрAеoН` (`pushw[index]` minus the parent's `x`) and `$Ap0АА`\n(`pushh[index]` minus the parent's `y`), set at 12980–12981."
+      ]
+    },
+    {
+      "item": "AttachedChild::Pusher::right_offset",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$АрAеoН`."
+      ]
+    },
+    {
+      "item": "AttachedChild::Pusher::bottom_offset",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Ap0АА`."
+      ]
+    },
+    {
+      "item": "AttachedChild::Region",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`regions[index]`, pushed with `type` 4 (11255): a plain object,\nwithout the clip methods of interpolation."
+      ]
+    },
+    {
+      "item": "AttachedChild::Water",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The water clip of water `id`, pushed with `type` 5 and that `id`\n(11100–11105); the clip is display only, the water's numbers are\n[`crate::integration::Water`]."
+      ]
+    },
+    {
+      "item": "ResolvedAttachment",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One element of `attachments` after the loader resolved it\n(frame2.js:12957–12991)."
+      ]
+    },
+    {
+      "item": "ResolvedAttachment::position_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The attachment's own `x`, which the door branch reads (28323) and\nno script writes: `undefined`."
+      ]
+    },
+    {
+      "item": "ResolvedAttachment::position_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Its own `y` (28324): `undefined`."
+      ]
+    },
+    {
+      "item": "ResolvedAttachment::width",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Its own `w` (28325): `undefined`."
+      ]
+    },
+    {
+      "item": "ResolvedAttachment::height",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Its own `h` (28326): `undefined`."
+      ]
+    },
+    {
+      "item": "ResolvedAttachment::tox",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Its own `tox` (28323): `undefined`."
+      ]
+    },
+    {
+      "item": "ResolvedAttachment::toy",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Its own `toy` (28324): `undefined`."
+      ]
+    },
+    {
+      "item": "move_attachments",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оМoОНI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28307–28385",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оМoОНI(i, yy2, time)`: each attachment of door `door` follows it.\n`door_speed` is the parameter `$MрIеО` (the caller's `yy2`), `time`\nthe frame's time, 0 by default. The loop variable is a `var` of the\nroutine; the global `i2` is the loop variable of the door branch's\natom loop. `None` where the original throws (a door, region,\npusher, water or atom is missing) or where a child does not match\nits `type`, which the loader never pushes."
+      ]
+    },
+    {
+      "item": "move_door",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An attached door stops its own move and takes the parent's position\nplus the offset and the parent's speed, in both of its copies; then\neach sleeping atom is tested against the attachment's own box\n(frame2.js:28315–28331)."
+      ]
+    }
+  ]
+}

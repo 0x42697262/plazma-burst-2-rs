@@ -1,0 +1,479 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/models.rs",
+  "items": [
+    {
+      "item": "NO_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$соТО`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The palette text that leaves a part its own colors, `$соТО`."
+      ]
+    },
+    {
+      "item": "DASH_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ApоM`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The palette text case 347 gives every entry, `$ApоM`, the same `-` as\n[`NO_COLOR`] under another name."
+      ]
+    },
+    {
+      "item": "PALETTE_ENTRIES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1528",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "int",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`int(v)` of a target (`$Нecрl`, frame2.js:703–719): `undefined` and a\nmethod have no `charAt` and throw at `line`."
+      ]
+    },
+    {
+      "item": "set_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1520–1555",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 58: character A becomes character number B, `int(B)`: its\npalette is cleared, every part takes the number, it shows, its\nproperties are set again and it spawns at once, keeping the pause\nbefore its next shot. `B` and `$рАlpO` are locals of the case."
+      ]
+    },
+    {
+      "item": "set_character_by_variables",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4349–4369",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 347: the character variable A names, floored (`$НpНoс`), becomes\ncharacter number `Math.floor` of variable B, as case 58 makes one\n(palette cleared, every part the number, shown, its properties set\nagain and spawned at once), without keeping the pause before its next\nshot. The character goes into `mc`, the runner's `var` local; a\ncharacter that does not exist throws at its palette. A and B are the\nvalues the runner read before the `switch`."
+      ]
+    },
+    {
+      "item": "floor_first",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`triggers[a].actions_target_a[$рМHо]=Math.floor(...)`, then the value."
+      ]
+    },
+    {
+      "item": "set_palette",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2693–2704",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 168: character A's palette takes the first four UTF-16 code\nunits of B's text (`charAt`, an empty text past its end), and its\npart clips the colors ([`TriggerEvent::PlayerColors`]). A is floored\nin place (a uid gives NaN); a character that does not exist throws.\n`mc` and `$Нр01I` are `var` locals of the runner."
+      ]
+    },
+    {
+      "item": "set_palette_by_variables",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4433–4441",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 359: the character variable A names, floored (`$НpНoс`), takes\nthe first four UTF-16 code units of variable B's text as its palette,\nas case 168 does, and its part clips the colors\n([`TriggerEvent::PlayerColors`]). A and B are the values the runner read\nbefore the `switch`; `mc` and `$Нр01I` are the runner's `var` locals. A\ncharacter that does not exist throws."
+      ]
+    },
+    {
+      "item": "set_mobility",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2117–2124",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_armor",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2125–2132",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 89: character A's armor `armored` becomes `$eАеА0(B)`; both are\nconverted and written back. A value that is not a number, which the\nfield cannot hold, stops; a character that does not exist throws."
+      ]
+    },
+    {
+      "item": "set_jump_scale",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3869–3878",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SOLID",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3650",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_ghost",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3623–3661",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GHOST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3623",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MUTE_VOICE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$AАеI`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_voice",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3601–3622",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 272: character A speaks with voice B where `voices` has B as an\nown key (`hasOwnProperty`, the 22 voices of frame2.js:4183–4363), else\nwith `mute`. B is written back as it is; a method's source text names\nno voice. A character that does not exist throws at the write."
+      ]
+    },
+    {
+      "item": "set_head_model",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2650–2657",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_body_model",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2658–2665",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_arm_models",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2666–2677",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_leg_models",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2678–2692",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_models_by_variables",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4415–4432",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4442–4452",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 356, 357, 358 and 360: the character variable A names, floored\n(`$НpНoс`), gets the model variable B names, floored, for its head\n(356), body (357), arms (358) or legs and toe (360), each part reading\nthe variable anew, and spawns at once. A and B are the values the\nrunner read before the `switch`; `mc` is the runner's `var` local. A\ncharacter that does not exist throws at its first part."
+      ]
+    },
+    {
+      "item": "ARM_PARTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal count of `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4427–4430",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEG_PARTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal count of `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4444–4450",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_unhittable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4090–4098",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_hittable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4099–4107",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_gun_drops",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4133–4150",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 321 and 322: character A cannot drop its guns (321) or can\n(322). `mc` is the runner's local."
+      ]
+    },
+    {
+      "item": "NO_GUN_DROPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4133",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_stability",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4553–4555",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_voice_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6072–6077",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/actions.js",
+          "lines": "6072–6077"
+        }
+      ],
+      "notes": [
+        "A key `voices` does not own (frame2.js:4183–4363) gives `undefined`, or\na method of `Object.prototype`, which a character's voice cannot hold\nhere: it stops."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/player_gun_drop.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The part of `player_logic` before a shot (frame2.js:35427–35509): the\ngun drop with `ignore_gun_pick_temp` and the sword's recovery, on\nworlds built by hand. No player snapshot drops a gun, so these pin the\norder of writes."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/gun_onmade_fanart.rs",
+  "items": [
+    {
+      "item": "onmade_lostmydollar_av135",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `lostmydollar_av135`",
+          "file": "game/scripts/guns.js",
+          "lines": "3081–3140",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_lostmydollar_needle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `lostmydollar_needle`",
+          "file": "game/scripts/guns.js",
+          "lines": "3140–3178",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_lostmydollar_qccv50",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `lostmydollar_qccv50`",
+          "file": "game/scripts/guns.js",
+          "lines": "3178–3240",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_lostmydollar_rmk36",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `lostmydollar_rmk36`",
+          "file": "game/scripts/guns.js",
+          "lines": "3240–3299",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_lostmydollar_rpg",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `lostmydollar_rpg`",
+          "file": "game/scripts/guns.js",
+          "lines": "3300–3358",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_incompetence_cr30",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `incompetence_cr30`",
+          "file": "game/scripts/guns.js",
+          "lines": "4342–4446",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_incompetence_archetype_27xx",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `incompetence_archetype_27xx`",
+          "file": "game/scripts/guns.js",
+          "lines": "4745–4818",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_incompetence_glhf",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `incompetence_glhf`",
+          "file": "game/scripts/guns.js",
+          "lines": "5040–5098",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_incompetence_glhf2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `incompetence_glhf2`",
+          "file": "game/scripts/guns.js",
+          "lines": "5098–5162",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_thetoppestkek_shotgun_nxs25",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `thetoppestkek_shotgun_nxs25`",
+          "file": "game/scripts/guns.js",
+          "lines": "4669–4729",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_thetoppestkek_scavenger_sg",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `thetoppestkek_scavenger_sg`",
+          "file": "game/scripts/guns.js",
+          "lines": "6386–6447",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_mrjaksnes_android_sniper",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `mrjaksnes_android_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "4260–4312",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_boom5_revolver",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `boom5_revolver`",
+          "file": "game/scripts/guns.js",
+          "lines": "6325–6385",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

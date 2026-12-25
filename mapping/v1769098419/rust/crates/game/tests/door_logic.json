@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/door_logic.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of `door_logic` (frame2.js:28196–28272): a door\nstepping toward its target and waking atoms, a door stopping with its\nsound, and the untranslated trigger and attachment calls. Each\nexpected value is the original's arithmetic written out."
+      ]
+    }
+  ]
+}

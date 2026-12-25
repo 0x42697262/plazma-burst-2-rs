@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trace_no_doors.rs",
+  "items": [
+    {
+      "item": "VERTICAL_EPSILON",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$OM1МеА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19206",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "trace_line_no_doors",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$OM1МеА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19154–19241",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`TraceLine_no_doors`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "17606"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

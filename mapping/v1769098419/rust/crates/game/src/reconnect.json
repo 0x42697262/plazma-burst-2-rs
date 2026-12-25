@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/reconnect.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`re_connect` (`$loсАТ`, frame2.js:7191–7209): an existing constraint\njoins two other atoms."
+      ]
+    },
+    {
+      "item": "FULL_STIFFNESS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$loсАТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7202",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "re_connect_undefined",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$loсАТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7191–7209",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`re_connect(undefined, undefined, undefined, kind, length, stiffness)`,\nwhich case 306 calls for the plain object a thrown grenade leaves\n(actions.js:3973): every array of the constraints gets the property\n`\"undefined\"` ([`crate::constraint::ChainAtUndefined`]), the atoms\n`undefined`, a rest length of [`NOT_GIVEN`] the distance of atoms\n`undefined` (NaN), and the rest as [`re_connect`] writes them. Nothing\ncan stop between the writes, so they are made at once."
+      ]
+    },
+    {
+      "item": "re_connect",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$loсАТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7191–7209",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ReConnect`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "9692"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

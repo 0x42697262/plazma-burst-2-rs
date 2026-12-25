@@ -1,0 +1,816 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/level.rs",
+  "items": [
+    {
+      "item": "ClipRef::Flare",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flares[index]`, which the flare loop names (frame2.js:41204)."
+      ]
+    },
+    {
+      "item": "ClipRef::Null",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`null`, what the gun constructor returns for a model no class\ntest matches (frame2.js:8578, 9133)."
+      ]
+    },
+    {
+      "item": "ClipRef::FormerGun",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A gun clip a trigger replaced (`make_gun_by_class` with its third\nargument, frame2.js:9087–9114): in no list and off the display,\nthe object [`crate::contact::State::former_gun`]."
+      ]
+    },
+    {
+      "item": "ClipRef::UnlistedGun",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A gun clip `make_gun_by_class` made for no element of `guns`\n(frame2.js:8578–8849): added to the display and in no list, for an\nelement that does not exist, where the call throws right after\n(8993), or for the plain object a thrown grenade leaves, where it\ngoes to `guns.undefined` (9103)."
+      ]
+    },
+    {
+      "item": "AttachmentChild",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What an attachment moves with its parent door, `attachments[i]`\n(frame2.js:10874, 11091, 11100, 11178, 11255, 11259)."
+      ]
+    },
+    {
+      "item": "Attachment::resolved",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What the loader writes once the doors exist (frame2.js:12967–12986)."
+      ]
+    },
+    {
+      "item": "AttachmentResolved",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What the loader writes on an attachment once the doors exist\n(frame2.js:12967–12986); `None` where it has not written it."
+      ]
+    },
+    {
+      "item": "AttachmentResolved::width_offset",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$АрAеoН`: a pusher's right edge offset from the door's left."
+      ]
+    },
+    {
+      "item": "AttachmentResolved::height_offset",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Ap0АА`: a pusher's bottom edge offset from the door's top."
+      ]
+    },
+    {
+      "item": "DoorClip",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A door clip as the loader leaves it (frame2.js:11122–11183)."
+      ]
+    },
+    {
+      "item": "DoorClip::start_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$MМАНcН`: the starting `x`."
+      ]
+    },
+    {
+      "item": "DoorClip::start_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pIАlМ`: the starting `y`."
+      ]
+    },
+    {
+      "item": "DoorClip::start_moving",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$1НOМAM`: the starting `moving`."
+      ]
+    },
+    {
+      "item": "DoorClip::start_tarx",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$IlHlH`: the starting `tarx`."
+      ]
+    },
+    {
+      "item": "DoorClip::start_tary",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$еТрcО`: the starting `tary`."
+      ]
+    },
+    {
+      "item": "DoorClip::start_maxspeed",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$0еТНl1`: the starting `maxspeed`."
+      ]
+    },
+    {
+      "item": "SwitchClip",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The switch clip of a region (frame2.js:11210–11230)."
+      ]
+    },
+    {
+      "item": "SwitchClip::float_frame",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`float_frame`, set by the redraw (37851)."
+      ]
+    },
+    {
+      "item": "SwitchClip::switch_state",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$plс1Ac`, the state the redraw received (37852)."
+      ]
+    },
+    {
+      "item": "SwitchClip::frame",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frame the redraw stopped at (37855, 37857)."
+      ]
+    },
+    {
+      "item": "RegionRecord",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What the loader writes on a region besides [`crate::region::Region`]\n(frame2.js:11184–11264)."
+      ]
+    },
+    {
+      "item": "ActionTarget",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A trigger action's target: the map text, until `decode_uid` reads it\n(frame2.js:12732–12734)."
+      ]
+    },
+    {
+      "item": "TriggerRecord",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A trigger as the loader makes it (frame2.js:11265–11295), besides\n`enabledd` and `maxcalls`, which are [`crate::region::Trigger`]."
+      ]
+    },
+    {
+      "item": "TriggerRecord::execute",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$1lTcТе`: run once when the map starts (14434–14438)."
+      ]
+    },
+    {
+      "item": "TriggerRecord::start_maxcalls",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оpMМ0`: the starting `maxcalls`."
+      ]
+    },
+    {
+      "item": "TriggerRecord::actions_type",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$НT0еM`: the action types, `parseInt` of the map text."
+      ]
+    },
+    {
+      "item": "TimerRecord",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What the loader writes on a timer besides [`crate::region::Timer`]\n(frame2.js:11296–11322): the starting values a restart restores."
+      ]
+    },
+    {
+      "item": "TimerRecord::start_maxcalls",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оpMМ0`: the starting `maxcalls`."
+      ]
+    },
+    {
+      "item": "TimerRecord::start_delay",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pAopоH`: the starting `ddelay`."
+      ]
+    },
+    {
+      "item": "BarrelRecord",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What the loader writes on a barrel clip besides\n[`crate::atom::Barrel`] (frame2.js:11325–11350, 15127–15157)."
+      ]
+    },
+    {
+      "item": "BarrelRecord::ch_top",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$сIeоеО`: the top edge constraint."
+      ]
+    },
+    {
+      "item": "BarrelRecord::ch_bottom",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$соoIMО`: the bottom edge constraint."
+      ]
+    },
+    {
+      "item": "BarrelRecord::frame",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frame `gotoAndStop(2)` shows (frame2.js:15130)."
+      ]
+    },
+    {
+      "item": "VehicleRecord",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What `create_vehicle` writes on a vehicle clip besides\n[`crate::atom::Vehicle`] (frame2.js:15158–15578)."
+      ]
+    },
+    {
+      "item": "VehicleRecord::holder_methods",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A hand holder's methods `$AeA1Оe`, `$oАOТТI` and `$НоH0lM`\n(15509–15558) are set."
+      ]
+    },
+    {
+      "item": "VehicleRecord::tox",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`tox`, which the first pass sets on its vehicle clips\n(frame2.js:11409); `None` while `undefined`, as on a hand holder."
+      ]
+    },
+    {
+      "item": "VehicleRecord::toy",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`toy` (frame2.js:11410), as [`VehicleRecord::tox`]."
+      ]
+    },
+    {
+      "item": "VehicleRecord::crate_piece_frames",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frames the wooden pieces `g0` to `g9` of a crate clip,\n`veh_crate`, asked for (game/scripts/spritesheets.js:1912), as\n[`CratePiece::frame`]; their places, turns and visibility are\n[`crate::atom::Vehicle::debris`]. Empty for other kinds."
+      ]
+    },
+    {
+      "item": "VehicleRecord::parts",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The named part clips the clip's assembly adds after its label\n`gui`, in `addChild` order (game/scripts/spritesheets.js:1859–2025);\nempty for a hand holder of the box and door corners."
+      ]
+    },
+    {
+      "item": "CratePiece",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One wooden piece `g0` to `g9` of a crate clip, placed by its assembly\nfrom four random draws (game/scripts/spritesheets.js:1907–1912)."
+      ]
+    },
+    {
+      "item": "CratePiece::frame",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frame `gotoAndStop(1+~~(Math.random()*3))` asked for, before\nthe clip limits it to its frame count (game/scripts/flash.js:1011)."
+      ]
+    },
+    {
+      "item": "CratePiece::visible",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`visible`, which the crate's frame logic sets: hidden on frame 1,\nshown on frame 2 (spritesheets.js:1889–1900)."
+      ]
+    },
+    {
+      "item": "WaterClipState",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A water clip, `new water()` (frame2.js:11098): at 0, 0 when made."
+      ]
+    },
+    {
+      "item": "WaterClipState::look",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What the loader writes on a clip it shows (frame2.js:13007–13051);\n`None` for one it does not show."
+      ]
+    },
+    {
+      "item": "TextureClip",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A `texture_front0` clip the loader adds over a door, a box or the\nmap's edges (frame2.js:13068–13133)."
+      ]
+    },
+    {
+      "item": "StartBarrel",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A barrel of a multiplayer map, kept for the server's start\n(frame2.js:11353)."
+      ]
+    },
+    {
+      "item": "Background",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A background's placement in `bgx`, `bgy`, `bgw`, `bgh` and\n`bg_cast` (frame2.js:11064–11068)."
+      ]
+    },
+    {
+      "item": "Level::protected_arrays_open",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$0АсАMM`: the protected arrays may change; set by `$oITOo`\n(libs/tools.js:117–126) and cleared by `$oIeeol` (140–155). A\ntop-level `let` of libs/tools.js (112–114), which the debugger's\nevaluation in the loader's frame does not reach, so no capture\nholds it."
+      ]
+    },
+    {
+      "item": "Level::quicksave_flag",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ОcHесl.$ppс0сО`, a flag of the quicksave class (quicksave.js:11),\nset at frame2.js:10519."
+      ]
+    },
+    {
+      "item": "Level::trigger_pair",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oepМ1`, set to `[-1,-1]` at 10522; triggers write it\n(actions.js:5279–5280)."
+      ]
+    },
+    {
+      "item": "Level::trigger_flag",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$THАMТ`, set at 10523; a trigger sets it (actions.js:5284)."
+      ]
+    },
+    {
+      "item": "Level::trigger_sprites",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$НсAОМ`, a new empty object at 10531: sprites triggers make by\nname (actions.js:4611–4617); its keys."
+      ]
+    },
+    {
+      "item": "Level::frame_guard",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$0рAОТ1`, set false at 10535; a guard of frame2.js:42263–42290."
+      ]
+    },
+    {
+      "item": "Level::timed_entries",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рp1cAс`, a new empty array at 10536; timed entries\n(frame2.js:42322–42326)."
+      ]
+    },
+    {
+      "item": "Level::error_log",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pТоAеА`, a new empty array at 10537: the error log\n(frame2.js:14838–14844)."
+      ]
+    },
+    {
+      "item": "Level::overlay_sprite_made",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$1c10О`, a new sprite at frame2.js:10533."
+      ]
+    },
+    {
+      "item": "Level::load_count",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pcОсlH`: maps loaded, incremented at 10538."
+      ]
+    },
+    {
+      "item": "Level::map_text",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`root.$НМcрТр`: the map text, unpacked by the loader."
+      ]
+    },
+    {
+      "item": "Level::stop_address",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Мe0ТIp`, `LoadMap`'s local stop address, which its `catch` puts\ninto the error text; a local, so no capture holds it."
+      ]
+    },
+    {
+      "item": "Level::unpack_index",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global `i` the unpacking leaves (libs/xml.js:173); `None`\nwhile the loader has not unpacked."
+      ]
+    },
+    {
+      "item": "Level::backgrounds_total",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$о01lc`: the background count."
+      ]
+    },
+    {
+      "item": "Level::background_sprites",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Sprites a background with an attachment or far texture made\n(10870, 10882)."
+      ]
+    },
+    {
+      "item": "Level::water_clips",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`water_clips` (`$НсОТе`): the water clips, one per water element\n(`new water()`, frame2.js:11098), emptied at a level load (10521)."
+      ]
+    },
+    {
+      "item": "Level::surf_lnk",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`surf_lnk` (`$1МIОc`): the door texture clips."
+      ]
+    },
+    {
+      "item": "Level::door_order",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$MММA0l`: the door indices in order (frame2.js:11585–11588)."
+      ]
+    },
+    {
+      "item": "Level::step_size",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`step_size` (`$1Hсcр`), set by `shadowmap_size` (11976)."
+      ]
+    },
+    {
+      "item": "Level::sky_frame",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`sky.currentFrame`: the sky's frame, which a `sky` setting sets\n(11972) and the snow and light blocks read (13387, 13826)."
+      ]
+    },
+    {
+      "item": "Level::quick_save",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$HHMНe`: quick saves are allowed; `no_quick_save` clears it\n(12076)."
+      ]
+    },
+    {
+      "item": "Level::force_snow",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`force_snow` (`$АeTAO`, 12053)."
+      ]
+    },
+    {
+      "item": "Level::allow_var_sync",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`allow_var_sync` (`$eАeОl`, 12062)."
+      ]
+    },
+    {
+      "item": "Level::inventory_gun",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оОpeeМ`: the last gun a hero setting made (12092–12175)."
+      ]
+    },
+    {
+      "item": "Level::lamps_power",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lamps_power` (`$elррo`)."
+      ]
+    },
+    {
+      "item": "Level::decors",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`decors` (`$AAрlТ`)."
+      ]
+    },
+    {
+      "item": "Level::gravitator_decors",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The gravitator decorations `$ТeНMl` (frame2.js:43212), by slot in\n[`Level::decors`] in the order they joined: a Set of the clips\nwhose frame is a gravitator's\n([`crate::gravitator_sound::follow_gravitator_frame`]), cleared at\na level start (frame18.js:63), whose places\n[`crate::gravitator_sound::update_gravitator_vol`] reads each tick."
+      ]
+    },
+    {
+      "item": "Level::decorstotal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`decorstotal` (`$OОоНo`)."
+      ]
+    },
+    {
+      "item": "Level::custom_songs",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`custom_songs` (`$peс1e`), whose length the music mix reads\n(frame2.js:43344)."
+      ]
+    },
+    {
+      "item": "Level::custom_images",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The ids of `custom_images` (`$роeАе`), which `image` elements\nfill."
+      ]
+    },
+    {
+      "item": "Level::custom_image_sizes",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`width` and `height` of each element of `custom_images`, beside\n[`Level::custom_images`] (frame2.js:579–580)."
+      ]
+    },
+    {
+      "item": "Level::custom_images_requested",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$HTрМp`: custom images requested, counted by each `image`\nelement (frame2.js:423) and compared with the loaded ones by the\nloading screen (frame18.js:1499)."
+      ]
+    },
+    {
+      "item": "Level::connection_user_uid",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.$ppO0l.uid`: the connection's user id (frame2.js:9193);\n`None` where `$ММ.$ppO0l` is not set, [`MapText::Undefined`] for a\nuser without one."
+      ]
+    },
+    {
+      "item": "Level::lighting",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The globals of the blocks from frame2.js:13377 to the end of the\nloader: snow, the light map and the counts a restart restores."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_xml/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The original's own XML reader `$сАеMО` (game/scripts/libs/xml.js:8–140)\nand map unpacking, translated for the text the map loader feeds them.\nThe reader is not an XML parser: it reads `<name key=\"value\" …/>`\nelements by a small state machine, and every element is a plain object\nwhose own keys are the tag name, a `name` method, an `attributes` method\nand then the attributes as they were read."
+      ]
+    },
+    {
+      "item": "TAG_KEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$1leНАo`",
+          "file": "game/scripts/libs/xml.js",
+          "lines": "104",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Key of the tag name in an element object; the original writes the\nproperty `$1leНАo` by its source name."
+      ]
+    },
+    {
+      "item": "NAME_KEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$оIlО`",
+          "file": "game/scripts/libs/xml.js",
+          "lines": "105",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Key of the element's name method, the value of `$оIlО`."
+      ]
+    },
+    {
+      "item": "ATTRIBUTES_KEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$сАеMО`",
+          "file": "game/scripts/libs/xml.js",
+          "lines": "106",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "XmlError::NeverEnds",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An empty tag name with no `>` after it: the original sets the\nposition to `-1 + 1` (libs/xml.js:99) and reads the text again\nfrom the start, forever. Its `throw new Error()` (xml.js:92) never\nruns, because the end of a tag name is `Infinity`, never -1, when\nnothing ends it."
+      ]
+    },
+    {
+      "item": "XmlElement::name",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`element[$оIlО]()`."
+      ]
+    },
+    {
+      "item": "read_xml",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$сАеMО`",
+          "file": "game/scripts/libs/xml.js",
+          "lines": "8–140",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

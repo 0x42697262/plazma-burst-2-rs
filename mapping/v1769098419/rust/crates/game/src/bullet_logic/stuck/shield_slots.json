@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/stuck/shield_slots.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The shield slots `shnades` (frame2.js:4839–4841): making one, finding\na free one, and exploding a shield."
+      ]
+    },
+    {
+      "item": "EXPLODE_EFFECTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$HсТoТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5147, 5150",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EXPLODE_SPARKS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$HсТoТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5149–5150",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FULL_TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$HсТoТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5149",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "explode_shield",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HсТoТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5144–5151",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "find_next_shield_slot",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оpHНI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6793–6809",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

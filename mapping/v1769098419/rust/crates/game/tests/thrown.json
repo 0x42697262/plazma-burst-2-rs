@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/thrown.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of where the cell lookup `get_near_box_bsp_at`\n(frame2.js:10348–10408) meets a NaN coordinate and of the throws a\n`catch` takes ([`catch`]); the `jump_nan` test map replays both in\nthe game loop (target/frame-whole-jump-nan, `replay_on_enter_frame`)."
+      ]
+    }
+  ]
+}

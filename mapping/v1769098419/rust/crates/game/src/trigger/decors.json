@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/decors.rs",
+  "items": [
+    {
+      "item": "current_label",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`stage.currentFrameLabel` of a decoration's clip: the label it went to\nwith `gotoAndStop`, where the clip has it; otherwise the clip never\nleft frame 1 (flash.js:676), whose label is the first of\n[`DECOR_LABELS`]: `gotoAndStop` with a label the clip lacks keeps the\nframe (flash.js:995–1006), as for a custom image's `\"null\"`."
+      ]
+    },
+    {
+      "item": "set_decor_model",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1140–1214",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ОApеl`, which the case calls where the decoration has it\n(actions.js:1154–1155), is assigned nowhere in game/scripts: it is\nalways `undefined`, and the call never runs. The bitmap's new\n`BitmapData`, its smoothing and the image's callback that fills it\n(1186–1201), and `SpriteSheets.$сOАMe`, which clears the cached\nocclusion radius of the clip, its parents and children\n(spritesheets.js:435–455), are display: [`TriggerEvent::DecorBitmap`]\nand [`TriggerEvent::DecorShapes`]."
+      ]
+    },
+    {
+      "item": "set_bitmap_image",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1172–1203",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The custom image `id` on decoration `at`'s bitmap, unless it already\nshows it; an id that is not a number throws (actions.js:1178–1181),\nand so does an id no custom image has (`$сМсlc`, frame2.js:692–702)."
+      ]
+    }
+  ]
+}

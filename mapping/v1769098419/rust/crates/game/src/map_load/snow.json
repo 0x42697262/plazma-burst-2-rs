@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/snow.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Snow: the drifts `LoadMap` lays on the top edges of the boxes\n(frame2.js:13776–13803) and `gen_flakes`, which makes the falling\nflakes into [`crate::flakes::Flakes`]; both find open sky with\n[`crate::flakes::vertical_trace`]. The drifts and flakes are screen\nobjects; their random draws and the global loop variables `vtr_i2` and\n`i` are kept."
+      ]
+    },
+    {
+      "item": "COLUMN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13782–13794",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DRIFT_SPACING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13781",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DRIFT_PROBE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13782",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "JITTER_CENTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13782–13795",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DRIFT_SIZE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13784",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DRIFT_TAPER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13787–13791",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DRIFT_RISE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13795",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FLAKES_TOTAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$сАТ1О`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5768",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FLAKE_DEPTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$сАТ1О`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5773",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ORIGIN_RADIUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$сАТ1О`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5794",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$сАТ1О`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5799–5800",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FLAKE_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$сАТ1О`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5803",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NEVERHIT_DEPTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$сАТ1О`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5810",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FLAKE_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$сАТ1О`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5834",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEPTH_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$сАТ1О`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5836",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "draw_drift",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "13778–13802",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The drift on a strip of `length` columns from column `i2`: a flake\nevery sixteenth of a column where the sky above is open, smaller near\nthe strip's ends, in a sprite that is precached and added to the\nfront edge shape. The local `$HОpcl` (`xx`) is the flake's column.",
+        "[`LoadError::Unrepresentable`] where a random draw is missing;\n[`LoadError::Thrown`] where [`vertical_trace`] meets a missing door\n(5737); as [`precache`]."
+      ]
+    },
+    {
+      "item": "precache",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$oАlМН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5651–5678",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oАlМН(clip)`: throw unless the clip's graphics can be precached. A\nnew sprite's `Graphics` always has `attemptPrecaching` (flash.js), so\nthe throw is a dead candidate; the empty branch does nothing."
+      ]
+    },
+    {
+      "item": "gen_flakes",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$сАТ1О`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5764–5847",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`GenFlakes`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "8769"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "[`LoadError::Unrepresentable`] where a random draw is missing;\n[`LoadError::Thrown`] where [`vertical_trace`] meets a missing door\n(5737)."
+      ]
+    },
+    {
+      "item": "make_flakes",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$сАТ1О`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5770–5841",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NEW_CLIP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`MovieClip`",
+          "file": "game/scripts/flash.js",
+          "lines": "687–690",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "trace",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "[`LoadError::Thrown`] where a door below `doorstotal` does not exist,\nwhose position the original reads on `undefined` (5737)."
+      ]
+    }
+  ]
+}

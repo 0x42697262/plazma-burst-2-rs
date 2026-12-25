@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/replay_respawn.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Replay the frame's last callees against the Chrome snapshots of\n`tools/oracle/player-capture.sh`: `damage_sound_logic` (frame2.js:\n4453–4491) from `target/scenes-frame-tail` and\n`target/scenes-frame-whole`, and `handle_respawn_and_level_end`\n(42163–43096) from `target/scenes-frame-whole`, whose samples hold the\nclips' `_visible` field (`PB2_SCOPE=whole`). Every recorded global is\nloaded by name or named here as one the call does not write and kept as\nrecorded; after the call the whole recording is compared by bits. A\nrecorded global this file does not know fails the replay."
+      ]
+    },
+    {
+      "item": "DAMAGE_SOUNDS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sound objects of sounds.js that `damage_sound_logic` names and the\npage never defines (recorded as `{}`): it passes them to\n`play_sound_full`, whose calls are the events checked instead."
+      ]
+    },
+    {
+      "item": "replay_damage_sound_logic",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`damage_sound_logic` with its argument `gspeed`. The cleared slot\n`$IIlMM` reads `undefined` until the first call with hit sounds on\nsets it to `null`."
+      ]
+    },
+    {
+      "item": "level_end",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`level_end_force` from its text (game/_strings.js)."
+      ]
+    },
+    {
+      "item": "RESPAWN_TEXTS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The texts of game/_strings.js the function names (level ends, frame\nlabels, the server's message and field names) and the property names\nit reads by a computed key: constants."
+      ]
+    },
+    {
+      "item": "replay_respawn",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`handle_respawn_and_level_end` with the recorded clock as `getTimer()`\nand `Date.now()` (one clock in the page, flash.js:3625). The samples\nrecord the clips' `_visible` field, which the menu, the death screen,\nthe fade and the white flash are shown by."
+      ]
+    },
+    {
+      "item": "GAMING_FRAME",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The main timeline's frame of the label `gaming` (flash.js:3389–3409)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/screen_edges.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The red screen edges, the stage clips `stage[\"pb\"+n]` for `n` 0 to 4:\n`hurt_my_player` fades them in and the game loop fades them out\n(frame2.js:41527–41591). Their `visible` and `alpha` are plain clip\nstate (game/scripts/flash.js:622–630), but the game loop reads the local\nplayer only for an edge that is shown with an opacity above 0, so where\nthat player is missing the original throws only then: the edges are kept\nhere so that the translation stops where the original does."
+      ]
+    },
+    {
+      "item": "EDGE_TOTAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41541, 41564",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EDGE_COUNTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$1ОHоОА` and `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15603, 15632, 41541, 41564",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MODES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$1ОHоОА` and `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15586, 15613, 41529, 41562",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EDGE_SIDES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$1ОHоОА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15591–15600, 15631–15643",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HURT_FADE_IN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$1ОHоОА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15591, 15618, 15605, 15631",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HURT_MOST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$1ОHоОА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15608–15609",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEALTHY_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41546, 41569",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SLOW_REGEN_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41548, 41571",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SOFT_FADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41549",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STRONG_FADES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41572–41577",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FADE_MOST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41554–41555, 41583–41584",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEdges",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The edges `pb0` to `pb4`. The default is how `load_map` leaves them:\n`$HAoТAl` hides every shown edge (frame2.js:10639, 20532–20565) and\nevery opacity is set to 0 (10664–10665)."
+      ]
+    },
+    {
+      "item": "show_hurt_edges",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$1ОHоОА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15586–15648",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fade_in_hit_edge",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "blocks in `$1ОHоОА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15588–15601, 15615–15628",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_overlay",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "loops in `$1ОHоОА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15632–15637, 15641–15646",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fade_screen_edges",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41529–41590",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fade_soft_edge",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41542–41558",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fade_strong_edge",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41565–41587",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "alive_or_below_zero",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41573–41577",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "settle_edge",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "blocks in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41551–41555, 41579–41584",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

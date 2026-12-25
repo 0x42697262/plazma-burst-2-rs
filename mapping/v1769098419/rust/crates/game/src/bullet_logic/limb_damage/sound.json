@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/limb_damage/sound.rs",
+  "items": [
+    {
+      "item": "SILENT_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32436",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "METAL_ARMOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$НIТОT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6884",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "sim_hit_sound",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$НIТОT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6880–6894",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "report_health",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pHсоH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8204–8226",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mc.$pHсоH()`: a timer sends this bot's health to the server 200 ms\nlater, cancelling the one waiting; only the network message and the\nclosure's own handle `$оHoНO` change."
+      ]
+    }
+  ]
+}

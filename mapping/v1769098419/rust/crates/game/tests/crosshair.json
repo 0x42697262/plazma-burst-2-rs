@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/crosshair.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of the crosshair (frame2.js:41654–41697) and the\nsimulation timer (41628–41650); `replay_cursor_and_tooltips` in\n`tests/replay_frame.rs` replays the crosshair against captures. Each\nexpected value is the original's arithmetic written out."
+      ]
+    },
+    {
+      "item": "the_gun_sets_the_lines",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A gun with `stat_cursor` 1 shows the third line, frame 8 of the\ncursor's clip, through `ch3`'s setter (ui.js:540); its spread above the\nleast, times 4, is `xx`, which fades the lines to `0.5/(xx+1)` and is\nkept at most 1 for the size `xx*xx+0.5`."
+      ]
+    },
+    {
+      "item": "a_missing_player_or_gun_throws",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "While the cursor aims, a missing local player or gun throws\n(frame2.js:41656, 41659)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/tests.rs",
+  "items": [
+    {
+      "item": "a_gravitator_decoration_joins_its_set",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The loader's frame change of a decoration on a gravitator frame puts\nit in the set `$ТeНMl` (spritesheets.js:808–832), where the capture of\nthe gravitator test map finds it at the first tick\n(target/frame-whole-gravitator2); the stone does not join."
+      ]
+    }
+  ]
+}

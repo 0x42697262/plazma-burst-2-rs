@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/fps.rs",
+  "items": [
+    {
+      "item": "MILLISECONDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$HI1OH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5549–5551",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WSPEED_RATE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$HI1OH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5551",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SMOOTHING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$HI1OH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5549–5551",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TIMESHIFT_FACTORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$HI1OH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5572–5579",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STRONG_TIMESHIFT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$HI1OH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5569",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPEED_CAPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$HI1OH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5589–5618",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEAST_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$HI1OH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5622–5626",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LAG_FACTOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$HI1OH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5631",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FrameRate::fps_delta",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Milliseconds between the last two frames, `fps_delta` (`$HсOМe`):\n0 where it is declared (frame2.js:4157)."
+      ]
+    },
+    {
+      "item": "FrameRate::mp_fps",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The match's frame rate, `mp_fps` (`$MАTOc`): 30 where it is\ndeclared (frame2.js:2452), set by triggers and the match."
+      ]
+    },
+    {
+      "item": "FrameRate::sp_unlimit_framerate",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`sp_unlimit_framerate` (`$c0pAе`): `false` where it is declared\n(frame2.js:1133)."
+      ]
+    },
+    {
+      "item": "FrameRate::campaign_ability",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`CAMPAIGN_ABILITY`: 1 where it is declared (frame2.js:1141)."
+      ]
+    },
+    {
+      "item": "FrameRate::inlag",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The multiplayer match lags, `INLAG` (`$HАHcр`): `false` where it\nis declared (frame2.js:2381), set by the lag display (38362–38383)."
+      ]
+    },
+    {
+      "item": "get_fps",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HI1OH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5535–5637",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`GetFPS`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

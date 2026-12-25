@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/fuse/teleport.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A teleport grenade going off (frame2.js:30871–30922, inside the block\nof [`crate::bullet_logic::fuse::fuse`]): its thrower, if alive, moves\nto it with every atom it owns or carries, keeps the grenade's speed,\nand lets go of what it holds ([`release_holds`])."
+      ]
+    },
+    {
+      "item": "EFFECT_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30913–30918",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TELEPORT_EFFECT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$еНcОсI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "30913–30918",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_carried",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Whether atom `i4` belongs to the thrower or to a gun it holds\n(frame2.js:30896–30897). `None` where an owner in the gun range names\nno gun."
+      ]
+    },
+    {
+      "item": "move_atom",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Atom `i4` moves back by `u`, `v` (its last position too under light\nphysics), takes the grenade's speed, and drops its interpolation\n(frame2.js:30899–30911)."
+      ]
+    },
+    {
+      "item": "release_holds",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОНMIА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8121–8135",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The character's method `$ОНMIА`: it lets go of the ledge or rope it\nholds, calling that vehicle's `$oАOТТI` when the vehicle has it\n([`crate::vehicle::remove_rider`]), and leaves its vehicle. `None`\nwhere the original throws: a missing character, or a character in a\nvehicle, whose exit calls `$eeМНl`, a function no script defines\n(`PutOutCar` in the Flash game, `$МTMcе` in this build)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/frame_overlay.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of the frame's last blocks: the tooltip\n(frame2.js:41699–41884), the chat (41890–41981), the hint (41983–42026),\n`update_gravitator_vol` (43213–43522), `damage_sound_logic` (4453–4491)\nand the team buttons (GameScene.js:1044–1055). Each expected value is\nthe original's arithmetic or text written out."
+      ]
+    },
+    {
+      "item": "resting",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A resting cursor at (100, 100) with `game` at (10, 20) and scale 1,\nand the local player 0 of team 0."
+      ]
+    }
+  ]
+}

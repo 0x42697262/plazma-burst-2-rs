@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/weapon.rs",
+  "items": [
+    {
+      "item": "calc_wep_priority",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еTорl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5153–5218",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`CalcWepPriority`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "8296"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "changed_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$o0MIс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19739–19755",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ChangedGun`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "18257"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "redraw_psi",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$о1eНp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19680–19738",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`RedrawPsi`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "18206"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

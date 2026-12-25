@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/display.rs",
+  "items": [
+    {
+      "item": "clear_view_interpolation",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`clearMCInterpolationData()` of `game`, `graphics_3d` and\n`graphics_3d_front` (frame2.js:35221–35223, actions.js:1838–1840):\ntheir interpolation samples are dropped."
+      ]
+    },
+    {
+      "item": "color_nick",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mens[character].gui.txt1.textColor=color` (frame2.js:24124), recorded\nas `color` (the setter's field, flash.js:1949–1960), where the sample\nholds it."
+      ]
+    },
+    {
+      "item": "show_nick",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mens[character].gui.txt1.text=text` (actions.js:1449), recorded as\n`_text` under the label, where the sample holds it."
+      ]
+    },
+    {
+      "item": "show_chat_text",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pОеlО.item<line>.txt.htmlText=text` (frame2.js:19832), recorded as\n`_htmlText` under the clip, `globalThis` and `root`."
+      ]
+    },
+    {
+      "item": "set_projectile_alpha",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`puls[i].alpha` of a projectile's clip: 0 when a shot makes it\n(frame2.js:31756), 1 at its first step (28749–28750)."
+      ]
+    },
+    {
+      "item": "WEAPON_BAR",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The weapon bar `$e1eoО`, which the display part of `update_weps`\nredraws (frame2.js:4953–5125): its clips, their frames and texts, and\nits height (5121–5124); display only, so it takes its recorded value."
+      ]
+    },
+    {
+      "item": "VEHICLE_BAR",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The bar's place above its vehicle, and the fade of an empty bar per\n`gspeed` (frame2.js:40476–40495)."
+      ]
+    },
+    {
+      "item": "update_vehicle_health_bar",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A vehicle's health bar `gui` (frame2.js:40476–40495): while shown it\nsits above the vehicle and its fill `h.scaleX` is the share of health;\nat no health it empties and fades by 0.1 times `gspeed`, then hides."
+      ]
+    },
+    {
+      "item": "show_vehicle_health",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`vehhp.visible` (frame2.js:14769, 14800), recorded as `visible` and\n`_visible`."
+      ]
+    },
+    {
+      "item": "CAPSULE_CAPS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The capsule's cap clips, in the order [`Event::PlaceCapsuleCaps`]\ngives them (frame2.js:39477–39495)."
+      ]
+    },
+    {
+      "item": "place_caps",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The capsule's caps placed and turned (frame2.js:39477–39495)."
+      ]
+    },
+    {
+      "item": "scale_flare",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`flare[i].scaleX=scale`: 0 for a broken lamp's flare (frame2.js:10241),\n1 for one a trigger switched on (10257)."
+      ]
+    },
+    {
+      "item": "turn_vehicle",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`vehicles[i].rotation` (frame2.js:39509, 39682)."
+      ]
+    },
+    {
+      "item": "color_vehicle_name",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`vehicles[i].gui.txt1.textColor=color` (frame2.js:14772–14779 when a\ncharacter gets in, 14815 when it gets out), which flash.js keeps as\nthe field's `color` (flash.js:1949–1960): the colors `color_player`,\n`color_friendly`, `color_enemy` and `$oe0То` (frame2.js:4165–4168,\ngame/_strings.js `$АlTТH`, `$TeОсе`, `$о1lА`, `$OМОOН`)."
+      ]
+    },
+    {
+      "item": "mark_removed",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`game.removeChild(mc)` of a removed corpse (frame2.js:37820) or a\ndestroyed gun (8290): the clip is marked removed and its children go\nwith it (game/scripts/flash.js:1037–1068), in the list and in its copies\nunder `globalThis` and `root`."
+      ]
+    },
+    {
+      "item": "show_vehicle",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`vehicles[i].visible=shown` (frame2.js:40518–40519), the field the\nsampler records as `visible` and `_visible`."
+      ]
+    },
+    {
+      "item": "show_barrel_frame",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`barrels[i].gotoAndPlay(frame)` or `gotoAndStop(frame)`: the clip's\n`currentFrame` becomes the frame within 1 and `totalFrames`\n(game/scripts/flash.js:993–1015)."
+      ]
+    },
+    {
+      "item": "place_surface_link",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`surf_lnk[i].x` and `.y` at its door's position (frame2.js:38749–38750)."
+      ]
+    },
+    {
+      "item": "GAME_EFFECT_KINDS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Effect kinds whose clip `effect` adds to `game` (frame2.js:6146–6597):\nblood 0, bubble 2, splash 3, blood sprite 10 and the spawn text 20;\nevery other kind goes to `graphics_3d_front`."
+      ]
+    },
+    {
+      "item": "FRONT_CLIP_CLASSES",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Gun classes whose projectile clip goes to `graphics_3d_front`\n(frame2.js:31704)."
+      ]
+    },
+    {
+      "item": "FRONT_CLIP_BULLETS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Projectile frame whose clip goes to `graphics_3d_front`\n(frame2.js:31704)."
+      ]
+    },
+    {
+      "item": "recorded_projectile_layers",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The layer of each projectile slot's clip recorded before the frame,\nby the rule of frame2.js:31704: its gun class `cclass` and its frame."
+      ]
+    },
+    {
+      "item": "count_children",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`numChildren` of `game` and `graphics_3d_front` after the clips the\nframe's events add and remove: [`Event::EffectPlaced`] adds its clip\nto the layer of its class, [`Event::RemoveEffect`] removes the clip of its\nslot from that clip's layer. [`Event::AddProjectileClip`] adds the\n`lazer` clip to its layer and, as the clip library assembles it, its\nglow `rot_glow` to `graphics_3d_front` (game/scripts/spritesheets.js:1632);\n[`Event::RemoveProjectileClip`] removes both, the glow through the\nclip's `onRemove` (spritesheets.js:1645–1651, flash.js:1051)."
+      ]
+    }
+  ]
+}

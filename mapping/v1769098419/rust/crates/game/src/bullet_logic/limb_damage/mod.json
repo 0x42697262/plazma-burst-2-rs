@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/limb_damage/mod.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`apply_limb_damage_to_player` (`$eМcМlТ`, frame2.js:32350–32889): a\nprojectile's hit on one part of a character. It plays the hit sound,\ntakes the health of the part, bleeds, pushes the character and its\natoms, reports the hit, alerts the victim's allies and returns what is\nleft of the projectile's power. The parts: [`parts`] takes the health,\n[`impact`] bleeds and pushes, [`aftermath`] runs what follows every\nhit, [`sound`] holds the small callees."
+      ]
+    },
+    {
+      "item": "HEAD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$AН1ОН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4797",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The head, `str` value `$AН1ОН`."
+      ]
+    },
+    {
+      "item": "ARMS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$сМАМc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4798",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The arms, `str` value `$сМАМc`."
+      ]
+    },
+    {
+      "item": "LEGS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$TМАoМ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4799",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The legs, `str` value `$TМАoМ`."
+      ]
+    },
+    {
+      "item": "BODY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$АAНHe`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4800",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The body, `str` value `$АAНHe`."
+      ]
+    },
+    {
+      "item": "MAXIMUM_HIT_DELAY_TIME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ATpА0с`",
+          "file": "game/scripts/frame2.js",
+          "lines": "31427",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Milliseconds after the hit during which a hit the server would refuse\nis tried again, `maximum_hit_delay_time` (`$ATpА0с`), a global never\nwritten again."
+      ]
+    },
+    {
+      "item": "MOST_POWER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32373–32375, 32392–32394",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HEAL_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32447",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPEED_SHARE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32450",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FAST_HIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32453–32454",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UNARMED_FACTOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32463",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TEAMMATE_FACTOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32471",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEAST_TARGET_HEALTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32478, 32511",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CREDIT_TIME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32494",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEAST_DAMAGE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32519–32520",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LimbHit",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A projectile's hit on one part of a character, the arguments of\n`$eМcМlТ` in order. The first argument, the character object\n`mens[i2]`, is `mens[character]`."
+      ]
+    },
+    {
+      "item": "LimbHit::character",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`i2`, the character's slot in `mens`; the first argument\n`$eMOАе` is `mens[i2]`."
+      ]
+    },
+    {
+      "item": "LimbHit::owner",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$e1рp0о` (Flash `puls_i_master`): the shooter's slot in `mens`."
+      ]
+    },
+    {
+      "item": "LimbHit::power",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$00сpo` (Flash `puls_power`): the projectile's power, NaN where\nthe caller passes `undefined`."
+      ]
+    },
+    {
+      "item": "LimbHit::knockback_multiplier",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Н01ТМ` (Flash `puls_knockback_multiplier`)."
+      ]
+    },
+    {
+      "item": "LimbHit::frame",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ОТ0ОО` (Flash `puls_frame`): the projectile's frame."
+      ]
+    },
+    {
+      "item": "LimbHit::position",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рlО0Т0`, `$орТTрe` (Flash `puls_x`, `puls_y`): where it hit."
+      ]
+    },
+    {
+      "item": "LimbHit::speed",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$MMeссА`, `$еТcpОА` (Flash `puls_spx`, `puls_spy`): its speed."
+      ]
+    },
+    {
+      "item": "LimbHit::cclass",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$IAООАe` (Flash `puls_cclass`): its class."
+      ]
+    },
+    {
+      "item": "LimbHit::thisis",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$IсрHсH` (Flash `puls_thisis`): the gun that fired it, kept as\n`lastshotbygun`."
+      ]
+    },
+    {
+      "item": "LimbHit::is_applied",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$HA1cоT` (Flash `show_damage`): the hit takes effect here."
+      ]
+    },
+    {
+      "item": "LimbHit::was_alive",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Нс1lOI` (Flash `target_was_alive`): the victim was alive."
+      ]
+    },
+    {
+      "item": "LimbHit::is_mine",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$сcoТеM` (Flash `send_admit_damage_event`): passed to `flow_at`\nas its `sync`, so the blood flow is sent to the server."
+      ]
+    },
+    {
+      "item": "LimbHit::atom",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$0ОoHс` (Flash `i3`): the atom hit."
+      ]
+    },
+    {
+      "item": "LimbHit::flag",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ТcIpОО=true` (Flash `apply_hitpoint_damage`): the health is\ntaken."
+      ]
+    },
+    {
+      "item": "LimbHit::time",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рссHТM=-1` (Flash `event_time`): the `getTimer()` of the hit,\n-1 for now."
+      ]
+    },
+    {
+      "item": "apply_limb_damage_to_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32350–32504",
+          "note": ""
+        },
+        {
+          "description": "block in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32518–32525",
+          "note": ""
+        },
+        {
+          "description": "block in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32775–32777",
+          "note": ""
+        },
+        {
+          "description": "block in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32887–32889",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ApplyLimbDamageToPlayer`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "28717"
+        }
+      ],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "32403–32413"
+        }
+      ],
+      "notes": [
+        "The retry of a hit the server would refuse, `$ТMО1e` scheduling this\nfunction again after `$еоpАMр`=16 ms (frame2.js:32403–32413), needs a\ntimer call of [`crate::respawn::TimeoutCall`] that does not exist:\nthere this returns `None`."
+      ]
+    }
+  ]
+}

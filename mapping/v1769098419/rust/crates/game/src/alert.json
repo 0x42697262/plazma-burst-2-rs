@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/alert.rs",
+  "items": [
+    {
+      "item": "alerted",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Hерoоe`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15710–15817",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`Alerted`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "16068"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "Wake the character in slot `index` of `mens`: reset its contact clock\nand, when it hunts nobody, say an `enemy_spotted` line, `say` reading\n`clock` (frame2.js:6813). A player of\nanother team in multiplayer is left alone. `None` where the original\nreads a property of a missing character or a draw is missing."
+      ]
+    },
+    {
+      "item": "make_happy",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оAAАМТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "16695–16721",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`MakeHappy`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "16404"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "Cheer for a downed enemy: a living character says an `enemy_down`\nline, in single player only with the voice's chance when it has one;\n`say` reads `clock` (frame2.js:6813)."
+      ]
+    },
+    {
+      "item": "ALERT_RANGE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$TMOср`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17943",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALERT_EYE_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$TMOср`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17943",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALERTED_ACTION",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$TMOср`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17951",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "p_alert",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TMOср`",
+          "file": "game/scripts/frame2.js",
+          "lines": "17934–17954",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`PAlert`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "17097"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

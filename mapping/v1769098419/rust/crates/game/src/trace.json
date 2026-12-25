@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trace.rs",
+  "items": [
+    {
+      "item": "check_cross_simple",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AOIoTO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19551–19569",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`CheckCrossSimple`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "18002"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "check_cross",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TОpе0р`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19505–19550",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`CheckCross`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "17943"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "cross_segments",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "body of `$AOIoTO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19553–19568",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "check_cross_simple_opti",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$oе1AеН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19570–19602",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "POINT_CELL_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "loop in `$рeHТрT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19606",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_RAGDOLLS_CELL_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "loop in `$0oеcН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19663",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "trace_point_no_ragdolls",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0oеcН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19660–19678",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`TracePointNoRagdolls`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "18167"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "trace_point",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$рeHТрT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19603–19634",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`TracePoint`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "18080"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_solid_atom_at",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$рeHТрT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19624–19630",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "THIN_RECTANGLE_LIMIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$pTcАер`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18934",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VERTICAL_SEGMENT_LIMIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0АO0o`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19005",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "trace_line_f_nopushers",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0АO0o`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18935–19040",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`TraceLineF_nopushers`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "17399"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,673 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/player_logic.rs",
+  "items": [
+    {
+      "item": "MATCH_STATE_ONE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$оорoсH`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "42",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MATCH_STATE_ZERO",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$ОeрoT`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "41",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MATCH_STATE_TWO",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$ОоcОMH`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "43",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HUNT_SCAN_CHANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33902",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HUNT_RANGE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33908",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HUNT_LOST_RANGE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33935",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHECKPOINT_BEFORE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33369–33376",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHECKPOINT_AFTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33707–33714",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHECKPOINT_AFTER_DEATH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "35417–35424",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHECKPOINT_CONTROLLED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "34996–35003",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Frame",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Locals of `PlayerLogic` that are hoisted to the whole function. A\nlocal not yet assigned is `undefined` in the original. Each field is\nwritten before every read on every path, so the starting NaN is never\nobserved; the evidence is on each field. The globals the function\nwrites (`u`, `v`, `xx`, `xx2`, `u2`, `v2`, declared at frame2.js:4725)\nlive in [`State`]."
+      ]
+    },
+    {
+      "item": "Frame::player_index",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Loop variable `i` (frame2.js:33271), set to 0 before the loop."
+      ]
+    },
+    {
+      "item": "Frame::network_span_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Body minus toe of the network position, horizontal; `var` at\nframe2.js:33398, read at 33400 and 33408 in the same block."
+      ]
+    },
+    {
+      "item": "Frame::effect_index",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The local `e`, the loop variable of the effects loop (`var` at\nframe2.js:36904): `undefined` until a player reaches that loop,\nthen a number. Read by [`start_target`]."
+      ]
+    },
+    {
+      "item": "Frame::was_firing",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The local `$АеpOМТ`, the bot's fire button before its control\ncleared it; `var` at 33958 and read at 34986 in the same block."
+      ]
+    },
+    {
+      "item": "Frame::water_friction",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The local `$0с0Мlс`, Flash `water_friction`: `true` (`var` at\nframe2.js:36301), or the friction of the water the toe is in\n(36311), read at 36937 and 37312 by the same player. Set before\nthose reads on every path that reaches them."
+      ]
+    },
+    {
+      "item": "Frame::separation",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The locals `dx`, `dy` and `$cТеМM` of the antigravity field (`var`\nat frame2.js:37664–37666 and 37700–37702), written before every\nread in the same pass."
+      ]
+    },
+    {
+      "item": "Center",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The function's own `var cx, cy` (frame2.js:33405–33406), one pair for\nevery block of `PlayerLogic` and its closure `rotate` (33423–33436):\nthey hide the globals [`State::cx`] and [`State::cy`] there, which the\ncallees, such as `Collision`, use. `undefined` when the call starts;\neach block writes them before it reads them."
+      ]
+    },
+    {
+      "item": "player_logic",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33269–37846",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`PlayerLogic`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "29656"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "Update every player in slot order. `None` where the original would\nthrow on a missing object. `clock` is `getTimer()`, which is\n`Date.now()` (flash.js:3625), read where the original reads it;\n`tick_time` is the function's\nargument `$оIeHeТ`, the `Date.now()` its caller took at the start of\nthe frame (frame2.js:38302) and passes on (38489), which only the\ncharacter redraw reads (37495). `None` also where the trigger runner\n[`crate::trigger::exec_trigger`], run from a region (frame2.js:33818),\na death (35405) or a gun's `onshot` (35540), stops."
+      ]
+    },
+    {
+      "item": "update_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33275–37845",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "regenerate",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33276–33324",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "regain",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One regeneration step of `steps` times the regeneration speed, as each\nbranch of frame2.js:33296–33320 writes it."
+      ]
+    },
+    {
+      "item": "is_in_view",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "condition in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33327–33350",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "hide_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37836–37844",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_visible_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33352–37835",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_living_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "36010–37484",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "control_local_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33849–33945",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "find_hunted_enemy",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "loop in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33903–33917",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "keep_hunted_enemy",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33921–33945",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "character",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The character the global `mc` names; [`activate`] set it to this\nplayer at frame2.js:33357."
+      ]
+    },
+    {
+      "item": "is_inside",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "tests in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33722–33725, 33759–33762",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "use_regions",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "loop in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33720–33839",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_region_used",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "condition in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33727–33748",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "count_team_in_region",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33750–33768",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "use_region",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33749–33838",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "start_target",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33801–33820",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The report reads `e.stack` and `e.message` (frame2.js:14842) of the\nfunction's local `e`, which only the effects loop at 36904 sets to a\nnumber: before any player reached that loop, `e` is `undefined` and\nthe report throws. Pinned by `missing_timer_throws_while_e_is_undefined`."
+      ]
+    },
+    {
+      "item": "activate",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33355–33382",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "verify_atoms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "calls in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33369–33376, 33707–33714, 34996–35003",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "correct_network_position",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33389–33703",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "turn_toward_network_span",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33397–33454",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "rotate",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`rotate`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33423–33436",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "pull_toward_network_position",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33458–33702",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The extrapolation at frame2.js:33481–33497 sits under `if(false)`; it is\ntranslated in [`extrapolate_network_position`] and never runs. The\nglitch test's `u==undefined` and `v==undefined` (frame2.js:33522) are\nkept and never hold: `u` and `v` are differences assigned at\n33458–33459, so always numbers."
+      ]
+    },
+    {
+      "item": "extrapolate_network_position",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33483–33496",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "pull_atoms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33533–33614",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "slow_atoms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "blocks in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33574–33581, 33597–33612",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_atoms",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33616–33701",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "move_by_correction",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "blocks in `$0Мpеol`",
+          "file": "game/scripts/frame2.js",
+          "lines": "33626–33659, 33665–33698",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/character_looks.rs",
+  "items": [
+    {
+      "item": "COLOR_PREFIX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `TextField.is6DigitHexCode`",
+          "file": "game/scripts/flash.js",
+          "lines": "1881",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "COLOR_LENGTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `TextField.is6DigitHexCode`",
+          "file": "game/scripts/flash.js",
+          "lines": "1886",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_six_digit_hex_code",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`TextField.is6DigitHexCode`",
+          "file": "game/scripts/flash.js",
+          "lines": "1873–1899",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_nickname",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1442–1450",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "color_surface_link",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "1873–1896",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 71: the surface link that follows door A shows color B where B\nis a color `#rrggbb`: the first operation of its drawing takes it\n([`TriggerEvent::SurfaceLinkColor`]). `$MеpНl` and `$AсоoН` are\nlocals of the case."
+      ]
+    },
+    {
+      "item": "set_knockback",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3058–3065",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_scale",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3074–3081",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 220: character A takes scale B (`set_player_scale`). A character\nthat does not exist throws in it, unless a multiplayer app leaves it\nfirst (frame2.js:7212–7214)."
+      ]
+    },
+    {
+      "item": "COLOR_PREFIXES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$TlAp` and `$pе1M`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "COLOR_BYTES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2139–2141",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BYTE_MAX",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2154–2156",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLOOD_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2154–2156",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_blood_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2133–2158",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 90: character A bleeds the color B, `\"\"+B` written back: its\nfirst `#` becomes `0x` and the text is read by `$eАеА0`, a decimal\n`parseInt` (so `#ff0000` and `0xff0000` read as 0, and 0 where it\nreads no digits); each byte of the number, an int32, gives a channel\n`byte/255*2`. The bytes are `var` locals of the runner. A character\nthat does not exist throws."
+      ]
+    },
+    {
+      "item": "held_scale",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The number `set_player_scale` goes on with for the variable value\n`value`: a number as it is, 0.001 for any other value below 0.001\n(`scale<0.001`, frame2.js:7216–7217, `ToNumber` of its text); `None`\nfor any other value, which it would keep as the character's `scale`."
+      ]
+    },
+    {
+      "item": "set_scale_from_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3082–3089",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 221: character A takes the scale variable B holds\n(`set_player_scale`, as case 220). A value that is not a number and\nnot below 0.001 would be stored as the character's `scale`\n(frame2.js:7221), which holds only numbers here, and stops; before it\na multiplayer app leaves, and a character that does not exist throws\nwhere its scale is read (7219)."
+      ]
+    },
+    {
+      "item": "set_decor_width",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3541–3550",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_decor_height",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3551–3560",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_scale_by_variables",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6040–6044",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 533: the character variable A names, floored (`$НpНoс`), takes\nthe scale `Number` of variable B, which the runner's script redefines\nas `parseFloat` (actions.js:20–23), as case 220 gives one\n(`set_player_scale`). A and B are the values the runner read before\nthe `switch`. A character that does not exist throws where its scale\nis read (frame2.js:7219), unless a multiplayer app leaves first."
+      ]
+    },
+    {
+      "item": "set_blood_color_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5927–5937",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 523: the character variable A names, floored (`$НpНoс`), bleeds\nthe color B: `String(B)` with every `#` made `0x` (`split`, `join`),\nread by `$eАеА0`'s decimal `parseInt`, each byte giving a channel\n`byte/255*2` as in case 90. A and B are the values the runner read\nbefore the `switch`; `$HAАOН`, `red`, `green` and `blue` are its `var`\nlocals. A character that does not exist throws."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/doors.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The doors and regions of the whole frame. A door is one object of the\noriginal that this crate keeps twice: its trace numbers in\n[`State::doors`] and its clip's properties in [`Level::doors`]\n(frame2.js:11122–11183). One recorded door loads into both copies, and\nafter the frame the two must agree on what they share. A region loads\ninto [`World::regions`] and its loader record into [`Level::regions`]\n(frame2.js:11184–11264)."
+      ]
+    },
+    {
+      "item": "door_slot",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The modeled properties of a door, by recorded name. A property both\ncopies hold reads and writes the trace copy; [`share`] copies it to\nthe clip after loading and [`check_shared`] compares the two after the\nframe. The obfuscated names are the starting values `LoadMap` keeps\nfor a reset (frame2.js:11136–11165)."
+      ]
+    },
+    {
+      "item": "SWITCH_STATE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$plс1Ac`: the state the switch clip's redraw received."
+      ]
+    },
+    {
+      "item": "load_switch",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A region's recorded switch clip `mc` (frame2.js:11210–11230), whose\nlibrary symbol follows the region's `use_on` at the load: 1, 9 or 10."
+      ]
+    },
+    {
+      "item": "restart_button",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$OcОAp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37847–37858",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$OcОAp(region, state)`: the clip's fraction starts over, it keeps the\nstate, and goes to frame 1 in state 1, else to frame 31."
+      ]
+    },
+    {
+      "item": "animate_button",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$оll0рА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28281–28302",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "forget_occlusion_radius",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The cached occlusion radius of a clip whose frame changed, which\n`SpriteSheets.$сOАMe` (spritesheets.js:435–455, from the frame change\nlogic at 431) sets back to `undefined` where it is set; the clip's\nparents and children are not in the samples."
+      ]
+    }
+  ]
+}

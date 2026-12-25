@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/hud.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The health box `hp_box`, a display global the loader keeps as\nrecorded: the frame's one plain write to it, the trailing bar's `x`\n(`hp_box.hp_over.x = hp_box.hp.x`, frame2.js:41316), comes from\n[`pb2_game::hud::Hud::health_trail_horizontal`]."
+      ]
+    }
+  ]
+}

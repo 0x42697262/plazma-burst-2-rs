@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/var_change_cache.rs",
+  "items": [
+    {
+      "item": "NUMBER_HASH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$pcМТlс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37893",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DIGITS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pcМТlс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37889",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "<ClipPlacement as Default>::default",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A new clip: scale 1 at the origin (game/scripts/flash.js:687–690)."
+      ]
+    },
+    {
+      "item": "var_hash",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pcМТlс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37883–37894",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`VarHash`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "var_change_cache",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TIМope`",
+          "file": "game/scripts/frame2.js",
+          "lines": "37996–37999",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`VarChangeCache`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PLAIN_GUN_SUMMANDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$O0рo1I`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38128–38137",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The summands of `$O0рo1I`: `onshot`, `onreload`, three multipliers,\n`idd`, `command`, `stat_power`, `floatframe` and `picken_by`."
+      ]
+    },
+    {
+      "item": "Summand",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A value of the sum `$O0рo1I` adds up, as script addition sees it."
+      ]
+    },
+    {
+      "item": "gun_checksum",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$O0рo1I`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38124–38141",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The checksum of gun `index`: the sum of its triggers, multipliers,\nindex, command, power, frame and holder, or 0 for no gun. The plain\nobject a taken grenade leaves ([`crate::integration::Gun::plain_object`])\nis a gun too, whose first nine properties read `undefined`, each added\nas `Number(undefined)`, and whose `picken_by` is `undefined` until a\ntrigger rebuilds the object (frame2.js:9091)."
+      ]
+    },
+    {
+      "item": "store_protected_values",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$oеeес`",
+          "file": "game/scripts/frame2.js",
+          "lines": "38160–38253",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

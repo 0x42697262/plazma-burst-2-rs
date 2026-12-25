@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/finish.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The last blocks of `LoadMap`: the snow shape (frame2.js:14256–14304),\nthe counts a restart restores, the flakes, the game timer, the\nmultiplayer handshake, the cheat warning, the match settings and the\ntriggers that run at the start (14306–14454), the `catch`\n(14455–14551) and the end (14555–14564), with the small functions they\ncall."
+      ]
+    },
+    {
+      "item": "NO_IMPACT_KEYS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$cToOН`, `$1OAНс`, `$сMMpM`, `$AMАeМ`, `$МТ1pТ`, `$MleHо` in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14418–14423",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SETTING_SEPARATORS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$eерН`, `$ТМcA` in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14408–14411",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "APRIL_2025_SETTING",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$oеHНТ` in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14557",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "POST_ERROR_CODE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0рMOee` in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10562",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The local `$0рMOee` (Flash `POST_ERR_CODE`), the empty string where it\nis declared (10562) and never assigned."
+      ]
+    },
+    {
+      "item": "add_snow_shape",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14253–14304",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The clock read `$IpOlАO` (Flash `traces_end`, 14256), never read again;\nwith snow, the front edge shape `$oАpеeМ` is added to the screen (its\nresult `$Tо1Hсе` is a local never read)."
+      ]
+    },
+    {
+      "item": "start_level",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14306–14454",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The counts a restart restores, the multiplayer grenades, and, as\n`POST_ERR_CODE` is always empty, the flakes, the game timer, the\nmultiplayer handshake or the cheat warning, the multiplayer match's\nhealth and settings, the triggers run at the start, the collector's\npause and the frame clock. The `else` that throws `LAST_ERROR` (14449)\nis a dead candidate.",
+        "[`LoadError::Untranslated`] where a trigger runs at the start (the\ntrigger runner of actions.js is not translated) or queued network\nmessages are handled; [`LoadError::Thrown`] where the original throws;\n[`LoadError::Unrepresentable`] where a value cannot be held."
+      ]
+    },
+    {
+      "item": "greet_server",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14345–14374",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "[`LoadError::Thrown`] where `mens[mp_myid]` does not exist (14351),\n`update_weps` throws, or neither connection exists (14371);\n[`LoadError::Untranslated`] where queued messages are handled by the\nmessage handler `$c0рlc` (libs/flash.js:1864), which is not\ntranslated."
+      ]
+    },
+    {
+      "item": "apply_match",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14393–14431",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "In multiplayer: the match's forced health on every player character\nunless it is `null`, and fall damage off when a match setting's key\nasks for it. The locals `i`, `$HАeOIH`, `$ТHрIIТ` and `$ТМ1H1е` are\nthe loops'."
+      ]
+    },
+    {
+      "item": "run_start_triggers",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14434–14438",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "start_game_timer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$НОHAM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "1028–1041",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`StartGameTimer`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "5659"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "`StartGameTimer`: the root's frame listener `on_enter_frame` and the\nstage's right button listener `r_down` (`$TМpc0`) are added, so the\npage runs a tick at each frame from now on."
+      ]
+    },
+    {
+      "item": "show_no_ach",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОlcТе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3624–3631",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "play_sound_full",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Аоео0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3723–3765",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "start_frame_clock",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$poННAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14566–14569",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "end",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14555–14562",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "close_protected_arrays",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$oIeeol`",
+          "file": "game/scripts/libs/tools.js",
+          "lines": "140–155",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oIeeol`: the protected arrays may no longer change, and the integrity\ncheck copies them. Its reload, taken only when a console runs it\n(`new Error().stack` holding `at <anonymous>:`), is a dead candidate\nhere, as in `open_protected_arrays`."
+      ]
+    },
+    {
+      "item": "report_error",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14455–14551",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ErrorReport::code",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`error.$cM0НОА`, the code some errors of the game carry; `None`\nwhere it is `undefined`, as on the browser's own errors."
+      ]
+    },
+    {
+      "item": "ErrorReport::stop_address",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`String($Мe0ТIp)`, the stop address."
+      ]
+    },
+    {
+      "item": "ErrorReport::map_length",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`root.$НМcрТр.length`."
+      ]
+    },
+    {
+      "item": "ErrorReport::engine",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pТАТMо()` (libs/errors.js:51–69): the browser's engine as JSON."
+      ]
+    },
+    {
+      "item": "LAST_ERROR_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14499",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "compose_last_error",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14483–14520",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`LAST_ERROR` (`$Т1рcН`) as the `catch` makes it: the level, the\nerror's code and message, the stop address, the map size and viewer,\nthe engine, then each line longer than [`LAST_ERROR_LINE`] split.\n`None` where a split falls inside a surrogate pair, which a Rust\nstring cannot hold."
+      ]
+    }
+  ]
+}

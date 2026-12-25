@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/asset_import/src/sheet.rs",
+  "items": [
+    {
+      "item": "declarations",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Read the frame array as data, retaining the original registration precision.\nPort of game/scripts/spritesheets.js:2542–2595 for unscaled RGBA exports."
+      ]
+    },
+    {
+      "item": "Atlas::frame",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Resolve the one-based currentFrame used by the original player.\nPort of game/scripts/spritesheets.js:345–364."
+      ]
+    },
+    {
+      "item": "Atlas::extract",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Extract unmodified source pixels for a visible timeline frame.\nPort of game/scripts/spritesheets.js:364–389, source rectangle only."
+      ]
+    }
+  ]
+}

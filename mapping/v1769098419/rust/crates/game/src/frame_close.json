@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/frame_close.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The last statements of the frame's `try` body (frame2.js:42028–42074):\nthe looping sounds, the hit sounds, the debug screen, the multiplayer\ngame timer, and two HUD updates of `screens/GameScene.js`."
+      ]
+    },
+    {
+      "item": "FEW_TEAM_BUTTONS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `HUD.$AM0е01`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "1046",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FrameClose::gtlt",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gtlt` (`$MMТНp`): when `manage_game_timer` last ran."
+      ]
+    },
+    {
+      "item": "FrameClose::has_coop_timer",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`globalThis.$1c0oоо`, the co-op timer of a multiplayer HUD, exists\nand has a parent: `null` until `HUD.$ТНООH` makes it in\nmultiplayer (GameScene.js:1058–1067)."
+      ]
+    },
+    {
+      "item": "FrameClose::team_buttons",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$0р0pТо.size`, the team buttons of a multiplayer HUD: an empty\nmap where it is declared (GameScene.js:1041)."
+      ]
+    },
+    {
+      "item": "FrameClose::team_buttons_shown",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оOlOlT`, whether the team buttons were last shown: `undefined`\n(`None`) where it is declared (GameScene.js:1042)."
+      ]
+    },
+    {
+      "item": "FrameClose::key_ctrl",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`key_ctrl` (`$eAM0А`): `false` where it is declared (frame2.js:4746)."
+      ]
+    },
+    {
+      "item": "FrameClose::menu_shown",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`globalThis.$TeIOl.visible`, the menu panel is shown."
+      ]
+    },
+    {
+      "item": "FrameClose::panel_shown",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$lITeI.visible`, the second panel is shown."
+      ]
+    },
+    {
+      "item": "close_frame",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42028–42074",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The co-op timer of a multiplayer HUD, `HUD.$plО0H1` past its first\ntest (game/scripts/screens/GameScene.js:931–1040), is not translated:\nwhere the timer exists this returns `None`."
+      ]
+    },
+    {
+      "item": "manage_game_timer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Тo1MM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "1067–1070",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_coop_timer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.$plО0H1`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "925–930",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The body past the tests, GameScene.js:931–1040, is not translated:\nwhere the timer exists this returns `None`."
+      ]
+    },
+    {
+      "item": "update_team_buttons",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.$AM0е01`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "1044–1055",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

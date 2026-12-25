@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/globals.rs",
+  "items": [
+    {
+      "item": "SYNONYM_UID",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The uids `decode_uid` looks up (frame2.js:10410), which the trigger\nrunner's cases read and none writes."
+      ]
+    },
+    {
+      "item": "LIGHTMAP_CACHE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sky clip, whose frame the map's `sky` setting and case 192 choose\n`$ее1оАТ`, the cached light map ([`pb2_game::contact::State::lightmap_cache`]):\na bitmap, whose drawing is not modeled and keeps its recorded value,\nor `null`."
+      ]
+    },
+    {
+      "item": "ACTION_TIMES",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The trigger runner's profile `$АТII1` (actions.js:3–4,\n[`pb2_game::trigger::ActionTimes`])."
+      ]
+    },
+    {
+      "item": "inventory_of",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The guns a hero keeps, `inventory_a` and `inventory_b` (frame2.js:2485–2486)."
+      ]
+    },
+    {
+      "item": "GRAVITATOR_DECORS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The gravitator decorations `$ТeНMl` (frame2.js:43212), a Set of clips\nwhose places [`pb2_game::gravitator_sound::update_gravitator_vol`]\nmixes the hum from, writing `smod` and `smod2` for each (43237–43238)."
+      ]
+    },
+    {
+      "item": "PB2_BULLET",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The global object `pb2_bullet` (`$TeMpeI`)."
+      ]
+    }
+  ]
+}

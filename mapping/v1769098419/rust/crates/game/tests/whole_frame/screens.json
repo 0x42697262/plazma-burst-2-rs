@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/screens.rs",
+  "items": [
+    {
+      "item": "settle_frame_change",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`stage.props.__previousFrame` and `____previousFrameLabel` are not\nrecorded. No frame change runs when a tick starts, and each one ends\nby storing the stage's frame and its label (game/scripts/flash.js:3550–3551),\nso they hold the recorded frame."
+      ]
+    },
+    {
+      "item": "dump_screen_global",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A global of the frame change after the frame; `None` for any other.\n`stage` (the main timeline, also recorded as `game.parent`) takes its\nframe; `currentLabel` and `currentFrameLabel` are the label of that\nframe (flash.js:952–971)."
+      ]
+    },
+    {
+      "item": "GAME_HUD",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The level's HUD clips `HUD.$сОplp` removes, by recorded name\n(game/scripts/screens/GameScene.js:869–906): the sticker panel, the log\nand pause panels, the bars, the weapon bar, the buttons, the menu and\nhint panels, the chat clip, the five blood overlays and the others."
+      ]
+    },
+    {
+      "item": "remove_game_hud",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MovieClip.RemoveIfPossible` of each HUD clip (flash.js:1095–1099): a\nclip that has a parent leaves it, and `RemoveUnlistedMC`\n(flash.js:1037–1068) marks it removed and removes its children the\nsame way, each left with no children. Which clips have a parent is not\nrecorded, so a clip counts as one when the sample shows it removed; its\nchildren then follow the rule. How many children the stage loses is not\nrecorded either: its count takes the recorded value."
+      ]
+    }
+  ]
+}

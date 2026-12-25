@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/vehicle/element.rs",
+  "items": [
+    {
+      "item": "NO_MOUSE_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block in `$сOoНН`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3787",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The line of `no_mouse` (`$сOoНН`), which throws on `mc` still\n`undefined`."
+      ]
+    },
+    {
+      "item": "NO_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11359",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CRATE_PIECES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `AssembleVehicleMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1886",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Pieces of a crate clip, `$Т1cоO1`."
+      ]
+    },
+    {
+      "item": "WHEEL_W1",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block in `AssembleVehicleMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1939–1940",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WHEEL_W2",
+      "kind": "const",
+      "original": [
+        {
+          "description": "block in `AssembleVehicleMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1942–1943",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Position of the jeep clip's wheel `w2` (`$рАеIo0`)."
+      ]
+    },
+    {
+      "item": "ROPE_LINKS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `AssembleVehicleMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1981–1983",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ClipParts::debris_count",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Т1cоO1`: a crate's number of pieces; NaN, `undefined`, on the\nother clips."
+      ]
+    },
+    {
+      "item": "MODELS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11361–11404",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "add_vehicle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11357–11433",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "11357–11433"
+        }
+      ],
+      "notes": [
+        "A hand holder model also runs `origin.visible=false` without hints\n(11396–11397): `origin` is no clip there but the page's\n`window.origin` text, and the assignment to a property of a string\nis dropped in the script's sloppy mode, so it does nothing; a dead\ncandidate.",
+        "A model that no test matches keeps the previous `mc`, a door, switch,\nbarrel or vehicle clip, which then becomes `vehicles[vehiclestotal]`\ntoo (11405–11432): one object in two arrays, which the per-kind\nvectors of [`World`] and [`Level`] cannot hold. That case stops with\n[`LoadError::Untranslated`] at 11405."
+      ]
+    },
+    {
+      "item": "assign_to_window_origin",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`origin.visible=false` on the page's `window.origin` text: dropped\nin sloppy mode, so it does nothing (frame2.js:11396–11397)."
+      ]
+    },
+    {
+      "item": "assemble_clip",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What a vehicle clip's assembly makes (game/scripts/flash.js:212–216,\ngame/scripts/spritesheets.js:1859–2025): after the label `gui`, each\nmodel's named part clips at their parents' origin, the jeep's wheels\nat their places; a crate draws random numbers for its pieces. The\nframe logic, sprites and the hand holder's animated marker are\ndisplay only."
+      ]
+    },
+    {
+      "item": "assemble_crate",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `AssembleVehicleMovieClip`",
+          "file": "game/scripts/spritesheets.js",
+          "lines": "1884–1916",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

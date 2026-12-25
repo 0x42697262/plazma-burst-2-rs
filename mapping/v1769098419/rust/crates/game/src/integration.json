@@ -1,0 +1,527 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/integration.rs",
+  "items": [
+    {
+      "item": "PlainObject",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `new Object()` a thrown grenade leaves in a gun's slot\n(frame2.js:41400–41401), whose only property is `io`, `false` (the\ngun's [`Gun::io`]), until a trigger adds one."
+      ]
+    },
+    {
+      "item": "PlainObject::len2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`len2` (`$eHоНс`), which case 306 adds (actions.js:3971); `None`\nwhile the object does not have it."
+      ]
+    },
+    {
+      "item": "PlainObject::stat_cursor",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`stat_cursor` (`$OMоlН`), which case 355 adds (actions.js:4413);\n`None` while the object does not have it."
+      ]
+    },
+    {
+      "item": "PlainObject::upg",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`upg`, which case 377 adds (actions.js:4563); `None` while the\nobject does not have it."
+      ]
+    },
+    {
+      "item": "PlainObject::picken_by",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`picken_by`, a data property here: `make_gun_by_class` sets it to\n-1 when a trigger rebuilds the object (frame2.js:9091); `None`\nwhile the object does not have it."
+      ]
+    },
+    {
+      "item": "Gun::b_p1",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Front atom of the gun, the property `b_p1`; `None` for the\n`undefined` that `destroy_gun` writes (frame2.js:8282)."
+      ]
+    },
+    {
+      "item": "Gun::b_p2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Rear atom of the gun, where shots start, the property `b_p2`;\n`None` for `undefined` (frame2.js:8283)."
+      ]
+    },
+    {
+      "item": "Gun::rotation",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Display rotation in degrees; the shot follows it while the holder\nis unstable (frame2.js:35561)."
+      ]
+    },
+    {
+      "item": "Gun::can_shoot",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `CanShoot` script of the gun's class (`$lOMO1I`), `None` where\nthe class defines none."
+      ]
+    },
+    {
+      "item": "Gun::shots_left",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Shots before the gun cools down, `$ААMlМI`, which only the classes\nwith a `CanShoot` script set and read."
+      ]
+    },
+    {
+      "item": "Gun::xpos1",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Reach of the front hand along the aim, as a share of 30 units of\nthe scale, `$loHcM` (Flash `xpos1`): set by the gun's class\n(game/scripts/guns.js) and a trigger (actions.js:3956); read by the\narm pose of `PlayerLogic` (frame2.js:37246, 37253)."
+      ]
+    },
+    {
+      "item": "Gun::xpos2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Reach of the back hand along the aim, as [`Gun::xpos1`], `$HОеHр`\n(Flash `xpos2`): set by the gun's class and a trigger\n(actions.js:3961); read at frame2.js:37248."
+      ]
+    },
+    {
+      "item": "Gun::plain_object",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The slot holds the `new Object()` that a thrown grenade leaves for\nthe gun it took (frame2.js:41400–41401), with the properties a\ntrigger adds to it: `io`, `false`, is set and every other property\nreads `undefined`; `None` for a gun clip. The loops over the guns\ntest `io` first (for example 4959, 27574, 40525)."
+      ]
+    },
+    {
+      "item": "Gun::len1",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The front atom's offset along the gun, `len1` (`$ТHoМс`): set by\nthe gun's class and read by the constructor (frame2.js:9102,\n9125, 9127) and a trigger (actions.js:3973)."
+      ]
+    },
+    {
+      "item": "Gun::len2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Length of the gun from its grip to its muzzle atom, `len2`\n(`$eHоНс`): set by the gun's class and a trigger (actions.js:3971)\nand read by the constructor (frame2.js:9102, 9126) and by the\nvehicles that aim it (38810–39766)."
+      ]
+    },
+    {
+      "item": "GunClip",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Fields of a gun read and written by the gun loop of `onEnterFrame`\n(frame2.js:40525–41071), its pickup and its removal."
+      ]
+    },
+    {
+      "item": "GunClip::alpha",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Opacity of the clip, `alpha`: it follows the holder's and fades a\ndropped gun out until it is removed (frame2.js:40817–40827)."
+      ]
+    },
+    {
+      "item": "GunClip::zpos",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Offset of the gun beside the arm, `zpos` (Flash name)."
+      ]
+    },
+    {
+      "item": "GunClip::stat_cursor",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Which crosshair lines the gun shows, `stat_cursor` (`$OMоlН`), set\nby its class (guns.js:49): 0 two lines, 1 the third, 2 the fourth."
+      ]
+    },
+    {
+      "item": "GunClip::fire_tim",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Ticks until the class's `ThinkNow` reloads, `fire_tim` (Flash\nname)."
+      ]
+    },
+    {
+      "item": "GunClip::atom_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Horizontal position of the front atom when the clip was last\nplaced from its atoms; a trigger reads it (actions.js:3924)."
+      ]
+    },
+    {
+      "item": "GunClip::atom_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Vertical position of the front atom then (actions.js:3925)."
+      ]
+    },
+    {
+      "item": "GunClip::atom_rotation",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Rotation of the atoms then, in degrees (actions.js:3926); `None`\nwhile it is `undefined`: only `place_from_atoms` sets it\n(frame2.js:9074), not the gun's constructor."
+      ]
+    },
+    {
+      "item": "GunClip::owner",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The character that owns the gun in its weapon slot, `owner` of the\n`picken_by` setter's closure (frame2.js:8860); `None` for `null`."
+      ]
+    },
+    {
+      "item": "GunClip::owner_slot",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The weapon slot the owner keeps the gun in, `$АeATо` of the same\nclosure (frame2.js:8861); `-1` with no owner."
+      ]
+    },
+    {
+      "item": "GunClip::maxbullets",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Magazine size, `$рсоM1М` (Flash `maxbullets`): set by the `onmade`\nscripts of `gun_glock` (guns.js:869) and `gun_m4a1` (guns.js:6729);\ntheir frame scripts refill [`GunClip::curbullets`] from it\n(guns.js:939, 6795)."
+      ]
+    },
+    {
+      "item": "GunClip::curbullets",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Rounds left in the magazine, `$ocНоHA` (Flash `curbullets`): set\nwith [`GunClip::maxbullets`] (guns.js:870, 6730), one taken per shot\nby the frame scripts (guns.js:886, 6746)."
+      ]
+    },
+    {
+      "item": "GunClip::scale_x",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Horizontal scale of the clip, `scaleX`: 1 when it is made\n(flash.js:654–712), set to 1 again at frame2.js:16140 and copied\nto the clip that rebuilds the gun (9110), or what a level variable\nheld where case 470 copied it as it is."
+      ]
+    },
+    {
+      "item": "EMPTIED_CELL_LIFETIME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lMoе0е`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25096",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLOOD_EFFECT_INTERVAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lMoе0е`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25073",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "METAL_BLEED_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lMoе0е`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25554",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_RAGDOLL_COLLIDE_GAMESTATE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ.$ОоcОMH`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "43",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "physics",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lMoе0е`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25063–25772",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`Physics`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "23034"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "prune_emptied_cells",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Drop emptied cells that hold atoms again, and forget cells not looked\nup since `oldest_touch`, frame2.js:25097–25116."
+      ]
+    },
+    {
+      "item": "step_atom",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "One live atom in a full tick, frame2.js:25175–25756: its step speed,\nthen the active-atom update or, for an inactive owner, damping while\nunsupported and sleep once resting."
+      ]
+    },
+    {
+      "item": "collide_with_neighbours",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Push an atom apart from overlapping atoms of other owners in the nine\nhash cells around it, and wake or sleep both, frame2.js:25201–25369."
+      ]
+    },
+    {
+      "item": "push_pair",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Body of the overlap test of [`collide_with_neighbours`] for one pair,\nframe2.js:25231–25363."
+      ]
+    },
+    {
+      "item": "resolve_pair",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Push and blend the speeds of two touching atoms unless a projectile\nmeets its own shooter, frame2.js:25247–25364."
+      ]
+    },
+    {
+      "item": "move_awake_atom",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Integrate an awake atom: speed, pushers, the floor of the map, sleep,\nwater, blood, contacts with boxes and doors, and crushing,\nframe2.js:25374–25733."
+      ]
+    },
+    {
+      "item": "NEAR_BOX_LENGTH_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "loop test in `$lMoе0е`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25574",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "near_box_count",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "loop test in `$lMoе0е`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25574",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "float_in_water",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Find the water region holding an atom, splash on entry and exit, and\napply buoyancy and drag or plain gravity, frame2.js:25459–25518."
+      ]
+    },
+    {
+      "item": "bleed",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Count down an atom's blood and emit it on blood ticks,\nframe2.js:25522–25557."
+      ]
+    },
+    {
+      "item": "touch_world",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Resolve an atom against the boxes of its grid cell and every door when\nits material and owner allow, frame2.js:25595–25663."
+      ]
+    },
+    {
+      "item": "is_free_gun",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A dropped gun, a gun on the ground or the gun its holder is using,\nframe2.js:25602–25607."
+      ]
+    },
+    {
+      "item": "is_body_on_foot",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A body atom of a character on foot, frame2.js:25608–25608."
+      ]
+    },
+    {
+      "item": "crush",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Crush a character pressed from two opposite sides: lose balance, then\nlose health once crushed long enough; ease off otherwise,\nframe2.js:25673–25730. A crushed enemy counts badge 8 through\n[`crate::badge::inc_badge`], which reads `getTimer()` from `clock`."
+      ]
+    },
+    {
+      "item": "sleep_time",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`atim[atom]`, a number or `true` (frame2.js:40033)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/level_variables.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of `replace_with_variables` and `set_hint`\n(frame2.js:43641–43687): no captured scene sets a level variable, as\nthe trigger actions that do are not translated. Each expected text is\nthe original's `split(key).join(value)` written out, and agrees with\nframe2.js:43646–43687 run in Node on the same variables."
+      ]
+    },
+    {
+      "item": "an_empty_name_joins_between_characters_twice",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An empty name splits between every character, twice: a found name is\nlisted twice (frame2.js:43656 and 43671), as the original returns\nfor `$рITАM({\"\":\"-\"}, \"abc\")` run in Node."
+      ]
+    }
+  ]
+}

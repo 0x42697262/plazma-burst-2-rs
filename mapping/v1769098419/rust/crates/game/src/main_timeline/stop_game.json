@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/stop_game.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`StopGame` (game/scripts/frame18.js:1775–1794), which the frame change\nruns on leaving `gaming`: the custom songs stop, the frame handler and\nthe level's mouse listeners are removed, the level's HUD leaves the\nstage and the pointer lock is released."
+      ]
+    },
+    {
+      "item": "NO_LOCK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$MМc1Т`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5501",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UNADJUSTED_LOCK",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$MМc1Т`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5503",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "stop_game",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`StopGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1775–1794",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "drop_game_timer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$coОlp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "1007–1027",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`DropGameTimer`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "The custom songs that have a channel stop, and the list is emptied; the\nframe handler and the right button's listener are removed. Every entry\nof `custom_songs` is an object (`$TepоA` pushes only objects), so the\n`if($peс1e[i])` test always holds."
+      ]
+    },
+    {
+      "item": "dispose_game_screen",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.$сОplp`",
+          "file": "game/scripts/screens/GameScene.js",
+          "lines": "867–921",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_pointer_lock",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$MМc1Т`",
+          "file": "game/scripts/frame2.js",
+          "lines": "5497–5510",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

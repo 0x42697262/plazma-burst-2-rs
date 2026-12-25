@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/respawn/search.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The multiplayer respawn once the death screen is dark\n(frame2.js:42257–42811): in the two reduced game modes, unless a\nrespawn is already pending, random points are drawn until one is\naccepted. The local `ok` holds while the search goes on: a point clear\nabove with a floor below clears it, the tests of enemies or guns near\nit and of water, pushers or enemies that see it set it again."
+      ]
+    },
+    {
+      "item": "TRIES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42733–42753",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EDGE_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42738–42739",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CLEARANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42741–42746",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HALF_TRIES_DIVISOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42762",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_HUNT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42762",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ENEMY_DISTANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42764",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GUN_DISTANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42776",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "AREA_MARGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42786–42796",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SEEN_DISTANCE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42803",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gc_time",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОНAMр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "358–361",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`GCTime`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "`System.pauseForGCIfCollectionImminent(0.1)`, which the page defines\nas a function that does nothing (game/scripts/flash.js:3974)."
+      ]
+    },
+    {
+      "item": "respawn",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42257–42811",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The respawn of the local player in the two reduced game modes,\nunless one is pending (`$0рAОТ1`). The copy `$1MАТAО` of the maps\nloaded (frame2.js:42270) only the model `\"v2\"` reads.",
+        "The respawn model `\"v2\"`, its server queue request and the search in\nits answer (frame2.js:42274–42724), is not translated: this returns\n`None` there."
+      ]
+    },
+    {
+      "item": "search_point",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42728–42808",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "test_neighbors",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42754–42780",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "accept_fallbacks",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42783–42808",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_seen_by",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$АрH0рс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42801–42806",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

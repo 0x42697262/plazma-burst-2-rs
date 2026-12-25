@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/limb_bone.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The leg and arm bones `$с0сеО` and `$МOocM` (frame2.js:20415–20530),\nwhich the character's redraw calls for each leg and arm: from a phase,\nthe distance of the limb's atoms scaled to 1 to 120 (legs) or 1 to 60\n(arms), they bend the limb's clips. They write the globals `trans`\n(`$еlIpcO`) and `minus_trans` (`$el0eOc`), which only they read; the\nclips they place go to the display in [`LimbBones`]."
+      ]
+    },
+    {
+      "item": "LimbBones",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The bones of one redraw: `leg1`, `leg2`, `arm1` and `arm2`, in the\norder the redraw bends them (frame2.js:7932–7960)."
+      ]
+    },
+    {
+      "item": "ARM_HALF",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$МOocM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20421–20434",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ARM_FIRST_HALF",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$МOocM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20426–20430",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ARM_SECOND_HALF",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$МOocM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20437–20441",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEG_THIRD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$с0сеО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20479–20512",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEG_FIRST_PART",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$с0сеО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20479–20481",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEG_SECOND_PART",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$с0сеО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20495",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEG_PART_OFFSETS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$с0сеО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20497, 20512",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STRAIGHT_LEG",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$с0сеО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20446–20457",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BENT_LEG",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$с0сеО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20459–20473",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEG_FIRST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$с0сеО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20484–20492",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEG_SECOND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$с0сеО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20500–20508",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEG_THIRD_PART",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$с0сеО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20515–20523",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LegLocals",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `var` locals of the leg bone that a bent leg changes\n(frame2.js:20446–20473)."
+      ]
+    },
+    {
+      "item": "LegLocals::at_ninety",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pTТо0е`, `$M1оlIр`, `$lAо1TT`."
+      ]
+    },
+    {
+      "item": "LegLocals::at_sixty",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pHoеАс`, `$0АIHpA`, `$M1Н1lM`."
+      ]
+    },
+    {
+      "item": "LegLocals::at_zero",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$срlOHр`, `$сAAсAe`, `$cМIHМТ`."
+      ]
+    },
+    {
+      "item": "LegLocals::side",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$oI1орe`."
+      ]
+    },
+    {
+      "item": "set_trans",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Set `trans` and `minus_trans` (`$еlIpcO=…; $el0eOc=1-$еlIpcO;`) and\nreturn both."
+      ]
+    },
+    {
+      "item": "arm_bone",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$МOocM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20418–20443",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ArmBone`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "leg_bone",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$с0сеО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20444–20530",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`LegBone`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

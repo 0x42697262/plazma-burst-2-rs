@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/level_variables.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The level's variables `level_variables` (`$ррAН`, frame2.js:14880):\na plain object the map loader empties (frame2.js:10572) and the\ntrigger actions fill (game/scripts/actions.js). `set_hint` puts a text\nthrough `replace_with_variables`, which writes each variable's value\nin place of its name."
+      ]
+    },
+    {
+      "item": "VariableValue",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A value a trigger action stores in a level variable: `undefined`, a\nnumber, a text or an array (game/scripts/actions.js)."
+      ]
+    },
+    {
+      "item": "ScriptArray",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A JavaScript array the trigger actions make: `split` gives texts\n(case 349), `new Array()` an empty one (354), and `push` adds a text\n(352); no action puts any other value into one, and none leaves a\nhole."
+      ]
+    },
+    {
+      "item": "write_variable",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`level_variables[name]=value` by the keyed store at `site`, the line of\ngame/scripts/actions.js that stores: an own property keeps its place\nin the order of properties, a new one comes last; `__proto__` is left\nalone. A NaN keeps its bits unless V8's runtime stores it into a field\nit keeps as a double ([`Field::store`]): where the property is new,\nwhere the field was written once or must change its representation,\nor where the site's cache misses ([`StoreCaches::look_up`]). An array\nindex names an element, which V8 keeps as any value, and a dictionary\nkeeps any value too."
+      ]
+    },
+    {
+      "item": "StoreCaches",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The caches of the trigger runner's keyed stores into the variables,\nby line of game/scripts/actions.js, and the maps the variables object\nwent through. Not an original global: V8 keeps them in the runner's\nfeedback vector for the whole page, so a level start does not empty\nthem. A store whose site's cache does not hold the object's map and\nthe name runs in the runtime (tools/oracle/nan-stores.ts, `sites`:\n`firstRunOfSite`, `otherName` and `otherMap` give the canonical NaN,\n`sameNameAndMap` keeps the bits). The samples record no cache, so a\nreplay starts each sample with none."
+      ]
+    },
+    {
+      "item": "LevelVariables",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The level's variables `$ррAН` and how V8 keeps them: an object made by\n`{}` at each level start (frame2.js:10572), with fast properties until\na keyed store adds its 20th."
+      ]
+    },
+    {
+      "item": "LevelVariables::arrays",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The arrays the variables hold or held, by [`ArrayId`]: an array\nstays here while the level runs, as no variable's array can be\ntold from a freed one, and goes with the object at the next level\nstart (frame2.js:10572)."
+      ]
+    },
+    {
+      "item": "replace_with_variables",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$рITАM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43646–43687",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`ReplaceWithVariables`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "Replace the name of every level variable in `text` with its value,\nthe longer names first. The parameter is always a text here, so the\noriginal's `if(typeof str!==\"string\") str+=\"\"` (frame2.js:43648–43649)\nnever applies.",
+        "A found name is pushed once before the loop that inserts it before the\nfirst shorter name (43656 and 43660–43673), so every found name is\nlisted twice; the second replacement finds nothing left to replace\nunless a value holds the name."
+      ]
+    },
+    {
+      "item": "set_hint",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TНoIА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "43641–43644",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`SetHint`",
+          "file": "",
+          "lines": ""
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

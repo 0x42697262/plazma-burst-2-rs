@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/second_pass.rs",
+  "items": [
+    {
+      "item": "ELEMENT_NAME_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11672",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ATTRIBUTES_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11677",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BLUE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$MHсA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12355",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The palette text of the blue team, `$MHсA`."
+      ]
+    },
+    {
+      "item": "RED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eНOc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12364",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The palette text of the red team, `$eНOc`."
+      ]
+    },
+    {
+      "item": "BOSS_LEVEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$HTHОo`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12627",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The level whose hero keeps 10000 health with low health on,\n`$HTHОo`."
+      ]
+    },
+    {
+      "item": "GAME_MODE_ONE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "37–39",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММ.$IсОeо`, `$ММ.$рocoТ` and `$ММ.$eHTНT`: the game modes the\nloader tests."
+      ]
+    },
+    {
+      "item": "GAME_MODE_TWO",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "38",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GAME_MODE_THREE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ММ`",
+          "file": "game/scripts/libs/flash.js",
+          "lines": "39",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "second_pass",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "11659–11682",
+          "note": ""
+        },
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12660–12663",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The second loop over the elements: decorations, guns, songs,\nsettings, lamps and characters; it returns the loader's locals\n`$eMс1TТ` and `$НМееec` (11661–11662), which start as `\"\"` and which\nonly an `inf` element writes.",
+        "A `gun` of a class whose `onmade` script is not translated stops at\nframe2.js:9039 (see [`crate::map_load::gun::make_gun_by_class`])."
+      ]
+    },
+    {
+      "item": "CharacterNumber",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The value of `int(text)` (`$Нecрl`): a number, or a custom\ncharacter's `c` text."
+      ]
+    },
+    {
+      "item": "int",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Нecрl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "703–719",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "int_of_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$Нecрl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "705–718",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "skin_model",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рHоеН[index]`: `undefined` past the end."
+      ]
+    },
+    {
+      "item": "chose_proxy",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рHоеН[0]>=49`; `null` reads as 0 and `undefined` as NaN, both\nfalse."
+      ]
+    },
+    {
+      "item": "add_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12241–12433",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A custom character's `char` (`int` returns `c` and digits, 12315)\nand a missing `$рHоеН` entry (`undefined`) are kept in\n[`Player::char_value`]; an `incar` that names a vehicle with `#`\n(12303) in [`Player::incar_text`]."
+      ]
+    },
+    {
+      "item": "local_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12336–12408",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "finish_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12434–12659",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "name_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12467–12545",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "team_zero_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12492–12495",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "limit_health",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ееААT`",
+          "file": "game/scripts/frame2.js",
+          "lines": "12572–12643",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "first_skin_is",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$рHоеН[0]==value`, with the loose equality of a number."
+      ]
+    }
+  ]
+}

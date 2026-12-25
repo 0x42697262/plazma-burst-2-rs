@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/rebuild_gun.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of the gun constructor's rebuild branch\n(`make_gun_by_class(model, guns[i], true)`, frame2.js:9087–9114),\nwhich only trigger actions call, so no captured map load reaches it.\nEach expected value is the original's arithmetic written out."
+      ]
+    },
+    {
+      "item": "a_rifle_takes_the_place_of_a_pistol",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A rifle replaces the pistol in place: same index, atoms resized to\nthe rifle's sizes 7 and 6 (guns.js:1683–1684), the constraint\nrejoined at |0−25|, the pistol's placement and `params` properties\nkept, no new gun counted, and the pistol's clip removed last."
+      ]
+    },
+    {
+      "item": "the_holder_moves_to_the_new_clip",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The pistol's holder lets it go (its slot 1 freed, its hands emptied,\nframe2.js:8868–8981) and then holds the rifle in the rifle's slot 2."
+      ]
+    },
+    {
+      "item": "a_missing_gun_throws_after_counting",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A missing gun: the class test still makes and counts the grenade\npickup, then reading `params.onshot` of `undefined` throws (8993)."
+      ]
+    },
+    {
+      "item": "a_negative_index_throws_after_counting",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A gun index below 0 names no element either: the clip is made and\ncounted, off every list, then the read of `params` throws (8993)."
+      ]
+    },
+    {
+      "item": "a_plain_object_gives_its_clip_to_undefined",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The plain object a thrown grenade leaves stays in its element and\ngets `picken_by` -1; the pistol made from it goes to `guns.undefined`\nwith the object's `upg` (2: the pistol's power 1.3 times 0.9), its\nnumbers from `params` `undefined`, and writes its radii (`size1` 5,\nthen `size2` 4) and the constraint arrays (rest |0-15|, stiffness 1)\nat `undefined` (frame2.js:9014–9113)."
+      ]
+    },
+    {
+      "item": "mc_keeps_the_replaced_gun",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Where the global `mc` held the replaced gun, it still holds that\nobject, now in no list: the pistol, let go of (`picken_by` -1,\nframe2.js:9093). Where it held another clip, it is left alone. A\nmodel that is not a string makes nothing."
+      ]
+    }
+  ]
+}

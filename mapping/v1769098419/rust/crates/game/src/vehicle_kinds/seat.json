@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/vehicle_kinds/seat.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Getting into and out of a vehicle: `put_in_car` and `putout_car`\n(frame2.js:14742–14816)."
+      ]
+    },
+    {
+      "item": "DRIVING_ZOOM",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$OcАe1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14763–14766",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WALKING_ZOOM",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$eTIIo`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4176",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Zoom after the local player gets out, `$eTIIo`, which nothing\nchanges."
+      ]
+    },
+    {
+      "item": "GET_OUT_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$МTMcе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14804",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SeatCheck",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Whether a call checks multiplayer first, the parameter `$еeрIОM`."
+      ]
+    },
+    {
+      "item": "put_in_car",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$OcАe1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14742–14783",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`PutInCar`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "15378"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "A player already driving another vehicle (14749–14753) runs only the\nstatement `8;`."
+      ]
+    },
+    {
+      "item": "putout_car",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$МTMcе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "14785–14816",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`PutoutCar`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "15424"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

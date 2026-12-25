@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/crosshair.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The crosshair of the cursor clip `myCursor` (frame2.js:41654–41697):\nwhile the cursor shows its aiming frame, the local player's gun picks\nwhich of the lines `ch1` to `ch4` show, and the gun's spread `av`\nfades and widens them. The game loop leaves the global `mc2` at that\ngun and `xx` at the spread, which later code reads."
+      ]
+    },
+    {
+      "item": "AIM_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41654",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The cursor's aiming frame, which `$АHAАp` stops at while the local\nplayer lives in a level (frame2.js:3891–3893)."
+      ]
+    },
+    {
+      "item": "NO_GUN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41656",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SPREAD_FACTOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41661",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CURSOR_KINDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41666–41676",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OPACITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41689–41691",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SIZE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41693–41696",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LINE_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `myCursor`",
+          "file": "game/scripts/ui.js",
+          "lines": "538–541",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The crosshair frames of the cursor's clip that the setters of `ch1`,\n`ch3` and `ch4` show (game/scripts/ui.js:538–541)."
+      ]
+    },
+    {
+      "item": "FIRST_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `MovieClip.gotoAndStop`",
+          "file": "game/scripts/flash.js",
+          "lines": "1011",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CURSOR_PARTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `init`",
+          "file": "game/scripts/ui.js",
+          "lines": "427",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The parts `myCursor.init` tries for the cursor's clip, in order\n(`$T0HOе`, `$МecоM`, `$еM0оО`)."
+      ]
+    },
+    {
+      "item": "cursor_frames",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `init`",
+          "file": "game/scripts/ui.js",
+          "lines": "427",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CursorSprite::go_to_and_stop",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`MovieClip.gotoAndStop`",
+          "file": "game/scripts/flash.js",
+          "lines": "1011–1015",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CrosshairLine",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The data fields of one line object `ch1` to `ch4`. Only `ch2` is a\nplain object (ui.js:539) whose `visible`, `alpha` and `scaleX` are\ndata; the others answer those through setters on the cursor's clip,\nand every line holds `scaleY` as data."
+      ]
+    },
+    {
+      "item": "<CrosshairLine as Default>::default",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A display object starts shown and opaque at its own size\n(game/scripts/flash.js:666, 695)."
+      ]
+    },
+    {
+      "item": "Crosshair::current_frame",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`myCursor.currentFrame`, which the mouse handler `$АHAАp`\n(frame2.js:3871–3893) and the menus set: an input of the frame."
+      ]
+    },
+    {
+      "item": "Crosshair::alpha",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`myCursor.$cAIpIH`, the opacity `myCursor.alpha` sets: 1 where it\nis declared (ui.js:478)."
+      ]
+    },
+    {
+      "item": "Crosshair::is_playing",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`myCursor.$OрАlTо`, the cursor animates: `true` from the\n`myCursor.gotoAndPlay(1)` of frame2.js:3798, `false` after a\n`gotoAndStop` (ui.js:520), `true` after a `gotoAndPlay` (532)."
+      ]
+    },
+    {
+      "item": "update_crosshair",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41654–41697",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The lines of the local player's gun, their opacity and size; `xx` is\nthe gun's spread and `mc2` the gun. Returns whether the cursor shows\nits aiming frame, inside which the tooltips follow (41699–41884).\n`None` where the local player or its gun is missing and the original\nthrows."
+      ]
+    },
+    {
+      "item": "show_lines",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "blocks in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41666–41680",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_fourth_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "blocks in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41673–41676, 41683–41684",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "setters of `myCursor.ch1`, `ch3`, `ch4`",
+          "file": "game/scripts/ui.js",
+          "lines": "538–541",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_sprite_alpha",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "setters of `myCursor.ch1`, `ch3`, `ch4`",
+          "file": "game/scripts/ui.js",
+          "lines": "538–541",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_sprite_scale",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "setters of `myCursor.ch1`, `ch3`, `ch4`",
+          "file": "game/scripts/ui.js",
+          "lines": "538–541",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

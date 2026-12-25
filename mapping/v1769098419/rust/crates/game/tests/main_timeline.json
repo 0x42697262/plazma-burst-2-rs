@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/main_timeline.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of the main timeline's frame change\n`stage._onFrameChanged` (game/scripts/flash.js:3423–3559) for the\nlabels a level end reaches, of `StopGame` (frame18.js:1775–1794) and\nits callees, the loading screen (frame17.js:2–46), the mission failed\nscreen (screens/MissionFailed.js:7–332), the campaign screen\n(screens/Campaign.js:43–156, 165–537, 543–1075), the credits\n(screens/Credits.js:181–503), `ResetVol` (frame2.js:43769–43777) and\nthe cursor's `gotoAndStop` (ui.js:501–528). No capture reaches a level\nend, so each expected value is the original's code written out."
+      ]
+    },
+    {
+      "item": "ALL_LISTENERS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Every listener of a level, as `StartGame` and `StartGameTimer` leave\nthem (frame18.js:1740–1748, frame2.js:1030, 1040)."
+      ]
+    },
+    {
+      "item": "playing",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A level playing at `gaming` (frame 18) after a frame change to it,\nwith its listeners, the sticker panel, the white\nflash, the fade clip and the death screen shown, and sound off, so\n`ResetVol` and `UpdateGravitatorVol` return at once\n(frame2.js:43771, 43215)."
+      ]
+    },
+    {
+      "item": "playing_song",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A custom song that has started playing, so it has a channel\n(frame2.js:940)."
+      ]
+    },
+    {
+      "item": "stop_game_events",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The events of `StopGame` with no custom song left: `HUD.$сОplp`\n(GameScene.js:869, 872–909, 919, 920), then `$MМc1Т`, which releases\nthe lock because the label is no longer `gaming` (frame2.js:5499, 5508)."
+      ]
+    },
+    {
+      "item": "assert_stopped",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What `StopGame` leaves in the state: no song, no listener\n(frame2.js:1018–1026, frame18.js:1779–1789), no sticker panel and a\ntransparent flash and fade clip (GameScene.js:870, 916–917)."
+      ]
+    },
+    {
+      "item": "the_label_of_a_frame",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`currentFrameLabel` inverts the label table; frame 19 has no label.\nEach label's text is its key there (flash.js:3384–3409)."
+      ]
+    },
+    {
+      "item": "a_failure_stops_the_game_and_shows_the_mission_failed_screen",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A failure leaves `gaming` for `main`: the game stops (only the custom\nsongs that have a channel are stopped, frame2.js:1013–1016), then the mission\nfailed screen hides the death screen, clears `LAST_ERROR` and picks the\ntip `i=Math.floor(0.37*20)=7` (MissionFailed.js:160)."
+      ]
+    },
+    {
+      "item": "a_restart_builds_the_loading_screen_and_schedules_the_level",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A restart leaves for `loading`: the game stops, the loading screen is\nbuilt, the cursor takes frame 6 (ui.js:505–506) and stops at full\nsize and opacity, and the level start waits 40 milliseconds."
+      ]
+    },
+    {
+      "item": "the_loading_timeout_starts_the_level",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The loading screen's timeout: outside a level `VarChangePreventStart`\nreturns at once (frame2.js:38012), then the frame change to `gaming`\nshows the layers and runs `StartGame`, here on a map text that is not\na map: `LoadMap` reports the error and returns `false`, so the level\nstops again and the timeout that sends the player back is set\n(frame18.js:1753–1767). The frame change then ends."
+      ]
+    },
+    {
+      "item": "leaving_the_credits_disposes_of_them_after_the_new_screen",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Leaving the credits for `main`: the mission failed screen is made\n(flash.js:3462) before the credits are disposed of (3514), and no\n`StopGame` runs."
+      ]
+    },
+    {
+      "item": "the_first_frame_change_runs_no_stop_game",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Without an earlier frame change the previous label is `'?'`\n(flash.js:3419), so leaving `gaming` that way runs no `StopGame`."
+      ]
+    },
+    {
+      "item": "a_campaign_completion_shows_the_score",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A campaign completion after 30 levels passed: the game stops, the 42\nlevel buttons are made in rows of 21 (Campaign.js:298–303), both heroes'\npanels show (430–431) with the first hero's model 52 wrapped to 40, the\nsecond's 59 to 61 (67–79) and the head colors 9 and -1 to 0 and 8\n(116–119), then the score of a level of 3032.1 ticks shows:\n`Math.ceil(3032.1/30)=102`, so `str` is `\"0:01:42\"` (573–585); the\naccuracy `Math.round(7/28*1000)/10=25` (597); the money\n`Math.ceil((16*8+1)+(1252/347.4)*80)=418` (612), awarded, so the game is\nsaved (625) and saved again at the end (1074)."
+      ]
+    },
+    {
+      "item": "a_short_level_hides_the_score",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A level of under 3 ticks hides the score panel (Campaign.js:567–568)\nand leaves `xx`, `str` and `i4`; with 5 levels passed only the first\nhero shows, level 7 is locked at half opacity and level 12 fades by\none step (296). A level already finished gives no money: shots and\ndamage taken still become 1 (605–609)."
+      ]
+    },
+    {
+      "item": "the_same_frame_changes_nothing",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Going to the frame it is at changes nothing (the `debugger` branch,\nflash.js:3555–3558)."
+      ]
+    },
+    {
+      "item": "a_frame_change_inside_a_frame_change_throws",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A frame change inside a frame change throws (flash.js:3427–3428)."
+      ]
+    },
+    {
+      "item": "the_pointer_lock_follows_the_level",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$MМc1Т` in a level: `LOCK_CURSOR` 2 asks for unadjusted movement,\n1 for a plain lock, 0 for none; an open menu releases the lock; a\nmissing log panel throws only where it is read."
+      ]
+    }
+  ]
+}

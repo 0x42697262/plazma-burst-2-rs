@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/start_game/finish.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The part of `StartGame` from the map on (game/scripts/frame18.js:1109–1773):\nthe map loads, the clock starts, the panels show the level, the\nlevel's listeners are added, and a map that did not load sends the\nplayer back."
+      ]
+    },
+    {
+      "item": "DARKNESS_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1117",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FAILED_LEVEL_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1767",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "after_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1110–1124",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "[`StartError::Untranslated`] in multiplayer, where the hero list is\nbuilt (frame18.js:1122–1237)."
+      ]
+    },
+    {
+      "item": "shrink_darkness",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "anonymous function in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1113–1117",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_level",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1240–1260",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "[`StartError::Untranslated`] in multiplayer, where the hero panel's\ntexts are set (frame18.js:1247–1252)."
+      ]
+    },
+    {
+      "item": "add_menu_parts",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1269–1270",
+          "note": ""
+        },
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1337–1346",
+          "note": ""
+        },
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1354, 1362, 1367, 1375, 1383, 1389, 1397, 1405, 1411, 1419, 1427, 1433, 1441, 1449, 1473–1494, 1724",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "allow_experience",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1726–1737",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "[`StartError::Untranslated`] where a forced custom map in single\nplayer is played, which reads the map's id `$рTТА` and calls the\nexperience task `exp_task` (frame2.js), not translated."
+      ]
+    },
+    {
+      "item": "add_listeners",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1740–1772",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

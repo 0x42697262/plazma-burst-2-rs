@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/constraint.rs",
+  "items": [
+    {
+      "item": "MAX_STRESS_PASSES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АIрIОе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25843",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALWAYS_ACTIVE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$АIрIОе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25848",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NOT_GIVEN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0pHАс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7146",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_STIFFNESS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0pHАс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7152",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REMOVED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$0pHАс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7133",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "connect",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0pHАс`",
+          "file": "game/scripts/frame2.js",
+          "lines": "7128–7190",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`Connect`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "9650"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "physics2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$АIрIОе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "25835–26076",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`Physics2`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "23500"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "solve_link",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Body of the first constraint loop of [`physics2`] for one active\nconstraint, frame2.js:25849–26026. Everything, the pull included, runs\nonly for a constraint that starts the pass awake or asleep."
+      ]
+    },
+    {
+      "item": "pull_link",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Body of `if(chio[i2]==true)` inside [`solve_link`],\nframe2.js:25886–26005: push or pull the two atoms toward the rest\nlength, project them onto it, and pull a torn constraint together."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/hint.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The hint bar `$Oc0TT` (frame2.js:41983–42026): a new hint `current_hint`\nfades the bar out, swaps its text and fades it in with a sound; while\nshown, its text pulses with the global `pitimer`."
+      ]
+    },
+    {
+      "item": "FADE_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41992, 42010",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OPACITY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41991, 41997, 42006, 42009",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PULSE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42022–42023",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TURN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42024–42025",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_HINT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$Аcle` in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41985",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Аcle`, no hint."
+      ]
+    },
+    {
+      "item": "Hint::current_hint",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The hint to show, `current_hint` (`$ТH0pp`): `\"\"` where it is\ndeclared (frame2.js:1342)."
+      ]
+    },
+    {
+      "item": "Hint::shown_hint",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The hint the bar holds, `$oIlТ1`: `\"\"` where it is declared\n(frame2.js:1343)."
+      ]
+    },
+    {
+      "item": "Hint::visible",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The bar is shown, `visible`; hidden at a level start\n(frame18.js:109)."
+      ]
+    },
+    {
+      "item": "Hint::alpha",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The bar's opacity `alpha`, a data field: `true` at a level start\n(frame18.js:110), then numbers."
+      ]
+    },
+    {
+      "item": "Hint::pitimer",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`pitimer` (`$АTIo1`): 0 where it is declared (frame2.js:1344)."
+      ]
+    },
+    {
+      "item": "<Hint as Default>::default",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A display object starts shown and opaque (game/scripts/flash.js:666,\n695)."
+      ]
+    },
+    {
+      "item": "update_hint",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "41983–42019",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The empty branch for no hint (41985–41987) goes straight to the\npulse, the statement after the `if`."
+      ]
+    },
+    {
+      "item": "pulse_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$cHIIH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42020–42026",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

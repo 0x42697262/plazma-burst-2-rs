@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/trigger_assorted.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Cases 146 and 147 of the trigger runner (game/scripts/actions.js:\n2561–2566) on a hand-built trigger started by a character out of play,\nwith a login: the starters map (target/custom-trigger67) starts them\nfor characters in play, whose offline login is empty."
+      ]
+    }
+  ]
+}

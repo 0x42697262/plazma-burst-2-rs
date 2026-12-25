@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/bullet_logic/limb_damage/impact.rs",
+  "items": [
+    {
+      "item": "FLOW_SPEED_DIVISOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32672, 32680, 32702, 32708",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FLOW_KIND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32672, 32680, 32702, 32708",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FLOW_DROPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32672, 32680, 32702, 32708",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MOST_FLOW_DROPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32672, 32680",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PUSH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32688–32689, 32728–32734",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHARACTER_PUSH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32688–32689",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HURT_FACTOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32717",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PUSH_RANGE_SQUARED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32726",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "MARKER_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32754",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "KILL_MARKER_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32758",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "bleed_and_push",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$eМcМlТ`",
+          "file": "game/scripts/frame2.js",
+          "lines": "32647–32774",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Blood flow, push of the character and its atoms, the local player's\nhurt and hit marker, and the atom woken. `damage` is `v`,\n`damage_scale` `$HMHОТl`. `None` where the original throws, a draw is\nmissing, or a callee returns `None`."
+      ]
+    },
+    {
+      "item": "push_atoms",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The loop over every atom (the global `i4`) that moves the atoms of\nthe character near the one hit, where the move is free, and wakes\nthem: frame2.js:32723–32744 of [`bleed_and_push`]'s block."
+      ]
+    },
+    {
+      "item": "report_hit",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The local player's hit on a living other: the hit marker, the damage\nreport, and the frag report of a bot that died: frame2.js:32752–32764\nof [`bleed_and_push`]'s block."
+      ]
+    }
+  ]
+}

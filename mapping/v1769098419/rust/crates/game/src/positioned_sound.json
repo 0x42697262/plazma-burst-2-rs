@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/positioned_sound.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "With sound on (`nonmute`) and the game shown, `play_sound` stops the\nchannel of the slot `last_channel`, sets the two ear volumes `smod`\nand `smod2` from the point, writes the master volume and then the ear\nvolumes into the slot's `SoundTransform` `vol3d[last_channel]` and\nplays the sound with it (game/scripts/frame2.js:3651–3684), and only\nthen moves `last_channel` on (3718–3720). The audio player adds an\nupdate callback to the transform and calls it (libs/audio.js:225–234):\nit gives the master volume and the ear volumes to Web Audio gains,\nwhose `value` setter throws a `TypeError` (\"The provided float value\nis non-finite\") for NaN or an infinity (audio.js:41, 45). A point at a\nfinite distance gives finite volumes; a NaN coordinate gives NaN ones,\nand the play throws with its callback left in the transform: the\nsound never started, so no `ended` disposes it (audio.js:238–260).",
+        "Every later change of that transform calls the callback with its NaN\near volumes and throws again. The next `play_sound` or\n`play_sound_full` takes the same slot, as `last_channel` did not move,\nand throws when it writes the master volume (frame2.js:3667, 3735),\nbefore it writes the ear volumes: `last_channel` never moves again and\nevery later sound with sound on throws\n([`crate::gravitator_sound::SoundMix::stranded_callback`]). The\nstranded test map strands it on its load tick, after which the blade's\nswing, the steps, the hits and the pickup throw into the game loop's\n`catch` (target/frame-whole-nan-sounds, 31 ticks); the `nan_moves` map\nstrands it in the trigger runner.",
+        "A name the library does not hold throws earlier, in\n`JSAudio.StartSoundPlayback` (audio.js:195–213), before any callback is\nadded: it leaves no stranded callback. A character's line ([`say`])\nplays on a transform of its own, with no test of sound being on: at a\nNaN place it throws too, and strands only that transform (the `nan_say`\ntest map)."
+      ]
+    },
+    {
+      "item": "SCREEN_MIDDLE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оp0Нc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3662–3663",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EAR_OFFSET",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оp0Нc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3662–3663",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EAR_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$оp0Нc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3662–3663",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VOLUME_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "line of `$оp0Нc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3667",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FULL_VOLUME_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "line of `$Аоео0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3735",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "UNLISTED_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "line of `JSAudio.StartSoundPlayback`",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "202",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_SOUND_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "line of `JSAudio.StartSoundPlaybackByObj`",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "217",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GAIN_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "line of the update callback",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "227",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEFT_GAIN_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`leftVolume` setter",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "41",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "RIGHT_GAIN_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`rightVolume` setter",
+          "file": "game/scripts/libs/audio.js",
+          "lines": "45",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SoundThrow::Unlisted",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The library holds no such sound (audio.js:202, 217): no callback."
+      ]
+    },
+    {
+      "item": "SoundThrow::Volumes",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The update callback threw on a volume that is not finite and stays\nin the transform (audio.js:225–234)."
+      ]
+    },
+    {
+      "item": "place_sound",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$оp0Нc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3651–3684",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "play_sound",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$оp0Нc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3654–3684",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "play_sound_full",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$Аоео0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3725–3735",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_gaming",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Whether the main timeline shows its `gaming` label, `$АОеe`."
+      ]
+    },
+    {
+      "item": "gain_throw_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$оp0Нc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3662–3684",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "QUIET_AFTER_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$MрТ1o`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6815",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "say",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$MрТ1o`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6811–6878",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`say(mens[index], voice[line], always)`: unless the line plays always,\na line within 500 ms of the last is dropped; else the character's\n`last_say_sound` becomes `time`, its voice channel stops, the ear\nvolumes `smod` and `smod2` take the character's place, and the line\nplays on a `SoundTransform` of its own ([`Event::Say`],\n[`Event::SayAlways`]: the channel and the volumes are sound only). With\nno sound test, where the master volume or an ear volume is not finite\nand the sound plays, the audio player's update callback throws\n(libs/audio.js:225–234; the stranded callback stays in that transform\nonly): `None` with the exception recorded. `None` too where the\ncharacter does not exist."
+      ]
+    }
+  ]
+}

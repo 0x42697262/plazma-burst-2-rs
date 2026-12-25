@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/vehicle/kinds.rs",
+  "items": [
+    {
+      "item": "JEEP_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$рAOOH`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WALKER_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$Оеllo`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CAPSULE_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$lTМMр`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$Аcle`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DRONE_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$оeсАc`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HAND_HOLDER_LABEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0HНoA`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CORVETTE_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$рcHрe`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HAND_HOLDER_HEALTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15458",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ROPE_ATOMS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15418",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Assembly::owner",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`of`: `owner_base_vehicles` plus the vehicle's index (15181)."
+      ]
+    },
+    {
+      "item": "make_jeep",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15183–15222",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_walker",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15223–15290",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_capsule",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15291–15332",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_crate",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15333–15378",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The crate, kind 3: frame 1, whose frame logic hides its pieces\n(game/scripts/spritesheets.js:1889–1893), no name or label, four\ncorner atoms and a center atom of material 9, and ten links, two of\nthem repeated."
+      ]
+    },
+    {
+      "item": "make_drone",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15379–15406",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_rope",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15407–15455",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_hand_holder",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15456–15470",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_corvette",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15472–15498",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

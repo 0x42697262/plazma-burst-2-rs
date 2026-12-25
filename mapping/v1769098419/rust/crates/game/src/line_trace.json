@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/line_trace.rs",
+  "items": [
+    {
+      "item": "VERTICAL_SEGMENT_LIMIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$МАрМcl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18808",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_beside",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "tests in `$МАрМcl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18764–18778",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_clipped_inside",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$МАрМcl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18780–18839",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "load_box_or_door",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$МАрМcl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18749–18762",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "trace_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$МАрМcl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18745–18933",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`TraceLine`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "17202"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "wreck_atom_meets",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$МАрМcl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "18843–18929",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "trace_line_f",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$МIMlMО`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19042–19151",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`TraceLineF`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "17499"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "trace_ally_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$АОlTО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19245–19447",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`TraceAllyLine`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "17696"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "guarded_barrel_meets",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$АОlTО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19341–19443",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

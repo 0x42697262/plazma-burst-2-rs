@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/flare.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Hand-built checks of the flare loop (frame2.js:41202–41264) where the\ncaptured scene, played at high quality, does not reach: the ghosts\nhide at low quality. Each expected value is the original's arithmetic\nwritten out."
+      ]
+    }
+  ]
+}

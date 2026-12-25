@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/vehicle/mod.rs",
+  "items": [
+    {
+      "item": "JEEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15183",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WALKER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15223",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CAPSULE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15291",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CRATE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15333",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DRONE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15379",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ROPE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15407",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "HAND_HOLDER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15456",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CORVETTE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15472",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VehicleClip::speed",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`tox` and `toy`, which the first pass sets (frame2.js:11409–11410);\n`None` while `undefined`, as on a hand holder."
+      ]
+    },
+    {
+      "item": "VehicleClip::debris_count",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$Т1cоO1`, which a crate clip's assembly sets to its number of\npieces (game/scripts/spritesheets.js:1886); NaN while `undefined`,\nas on every other clip."
+      ]
+    },
+    {
+      "item": "create_vehicle_from_clip",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15158–15578",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`create_vehicle`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "15685"
+        }
+      ],
+      "incomplete": [],
+      "notes": [
+        "[`new_vehicle`] lists what 15160–15179 set for every kind;\n`gotoAndStop(2)` (15162) runs a crate clip's frame logic, which shows\nits pieces (game/scripts/spritesheets.js:1894–1900). `nick` and\n`voice_channel` are in the [`VehicleRecord`]. A kind that no branch\ntests, the first pass's -1 for an unknown model, runs only the common\ncode."
+      ]
+    },
+    {
+      "item": "NEW_CLIP_ALPHA",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`MovieClip`",
+          "file": "game/scripts/flash.js",
+          "lines": "695",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_GUN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15167–15169",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_MASTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15166",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRST_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$lTHМTM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "15162",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "new_vehicle",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Set there: `idd` (`$MeсНе`, 15160), `current_frame` 2\n(`gotoAndStop(2)`, 15162), `typ` (`$eрlсe`, 15164), `dead`\n(`$оeoТе`) false (15165), `master` -1 (15166), `wep0`, `wep1` and\n`wep2` -1 (15167–15169), `side` (15171), `ecosystem` false (15173),\n`io` true (15174) and `shown` (`$peрНo`) true (15179). `x` and `y`\nare the clip's, set by its maker (frame2.js:11407–11408 for the first\npass), and `alpha` is the new clip's 1 (game/scripts/flash.js:695).",
+        "`undefined` until a kind's branch sets it, modeled as main's tick\ncode reads it: NaN for the numbers `hea`, `hmax`, `attached`,\n`resttim`, `lastgun` (set only by `put_in_car`, 14758), `ch_cross`,\n`ch_cross2`, `ch_legs`, `ch_t`, the walker's state, `grabtim` and\n`grab_position` (`$ОI0eOО`, set by the rope's tick, 39959); `None`\nfor every atom id (`b_c` to `b_p3`, `corners`, `corners2` and\n`rope_atoms`). `riders` (`$TIcоAe`) is\n`undefined` for every kind but the hand holder (15509) and is\nmodeled as empty. `debris_count`, `debris` and `debris_atoms` are the\nclip's (see [`create_vehicle_from_clip`]); no debris atom exists\nbefore a box breaks, so `debris_atoms` is empty."
+      ]
+    }
+  ]
+}

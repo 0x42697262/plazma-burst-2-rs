@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/frame_callees.rs",
+  "items": [
+    {
+      "item": "turn_bone3_places_the_atom",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`turn_bone3` (frame2.js:17918–17931) puts the atom and its speed, and\nits previous position only with reduced physics."
+      ]
+    },
+    {
+      "item": "turn_bone4_pulls_by_a_quarter",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`turn_bone4` (frame2.js:17850–17867): power 1 at `gspeed` 2 is a share\nof 0.5; the speed is pulled after the position, by the new gap."
+      ]
+    },
+    {
+      "item": "check_cross_simple_opti_tests_the_boxes_first",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`check_cross_simple_opti` (frame2.js:19570–19602): segments whose\nboxes do not overlap leave `v` and the crossing untouched; crossing\nsegments return their crossing."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,416 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/events.rs",
+  "items": [
+    {
+      "item": "MapEvent::MouseVisible",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`Mouse.hide()` or `Mouse.show()` (frame2.js:10592–10595)."
+      ]
+    },
+    {
+      "item": "MapEvent::BloodOverlayFrame",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The screen edge clip `pb<edge>` goes to a frame of the blood mode\n(frame2.js:20542, 20561); its opacity and visibility are\n[`crate::contact::State::screen_edges`]."
+      ]
+    },
+    {
+      "item": "MapEvent::BackgroundShapesMade",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The shape that holds background drawings, `m_shape`, and the front\none are made (10680–10689)."
+      ]
+    },
+    {
+      "item": "MapEvent::Disconnect",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The loader's deadline passed in multiplayer: the connection is\nclosed (`$ММ.$рОеAо()`, 10709–10710)."
+      ]
+    },
+    {
+      "item": "MapEvent::Background",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A background is drawn into the shape a [`ClipRef`] or the front\nor back background shape names (10787–11054)."
+      ]
+    },
+    {
+      "item": "MapEvent::Background::offset",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The tile's offset, `u` and `v` (10841–10860)."
+      ]
+    },
+    {
+      "item": "MapEvent::NanTracking",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The debugging NaN watch on a region's `x` and `y` (11195–11199)."
+      ]
+    },
+    {
+      "item": "MapEvent::BarrelGlass",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The assembly of a barrel clip placed its ten glass pieces\n(spritesheets.js:1820–1829)."
+      ]
+    },
+    {
+      "item": "MapEvent::WallError",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ChatNewMsg` reports a box with an attribute that is not a number\n(10777)."
+      ]
+    },
+    {
+      "item": "MapEvent::CharacterFrame",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A character clip shows frame 2 and hides the blood on its toe\n(frame2.js:7837–7839)."
+      ]
+    },
+    {
+      "item": "MapEvent::CharacterLabelHidden",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A character clip hides the second line of its label\n(frame2.js:8233)."
+      ]
+    },
+    {
+      "item": "MapEvent::CharacterNanTracking",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The debugging NaN watch on a character's `x`, `y` and two other\nproperties (frame2.js:7704–7710); `$p1TоА` is never set, so this is\na dead candidate."
+      ]
+    },
+    {
+      "item": "MapEvent::ArmBlending",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mc.$Hpc1е(blending)` (frame2.js:7577–7590): the blending of the\nclips on both lower arms of a character."
+      ]
+    },
+    {
+      "item": "MapEvent::SkinColors",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`update_player_color_sp(mc, i3)` (`$0cТeо`, frame2.js:2654–2683)\nin single player: the part clips' color filters of skin `skin`."
+      ]
+    },
+    {
+      "item": "MapEvent::SkyFrame",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`sky.gotoAndStop(frame)` of a `sky` setting (frame2.js:11972)."
+      ]
+    },
+    {
+      "item": "MapEvent::CasualShown",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`new_active` is shown and played from frame 1 (11988–11989,\n12004–12005)."
+      ]
+    },
+    {
+      "item": "MapEvent::SongRequest",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A song's address is requested (frame2.js:752–866)."
+      ]
+    },
+    {
+      "item": "MapEvent::DecorMade",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A decoration clip is made and added at a depth (11776–11786)."
+      ]
+    },
+    {
+      "item": "MapEvent::DecorMade::depth",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$pHOpeH`."
+      ]
+    },
+    {
+      "item": "MapEvent::DecorBitmap",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A bitmap is made for a decoration showing custom image `id`, and\nfilled once the image is loaded (11712–11719)."
+      ]
+    },
+    {
+      "item": "MapEvent::DecorFrame",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A decoration clip goes to a frame label, which runs its frame\nchange logic (11809, 11815)."
+      ]
+    },
+    {
+      "item": "MapEvent::DecorMoved",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`if(mc.on_move) mc.on_move()` (11825–11826): the method its frame\nlogic may define moves its sprites."
+      ]
+    },
+    {
+      "item": "MapEvent::HudReset",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The multiplayer interface is cleared and remade (`HUD.$ТНООH`,\nframe2.js:1232)."
+      ]
+    },
+    {
+      "item": "MapEvent::FlareMade",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A lens flare clip is made for flare `index` (frame2.js:12891)."
+      ]
+    },
+    {
+      "item": "MapEvent::LightShapesAdded",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The light map's shapes are added to the screen (12947–12949)."
+      ]
+    },
+    {
+      "item": "MapEvent::AttachmentSpriteAdded",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The sprite of background attachment `index` is added to the screen\n(12991)."
+      ]
+    },
+    {
+      "item": "MapEvent::WaterShown",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The clip of water `index` is added to the screen (13007)."
+      ]
+    },
+    {
+      "item": "MapEvent::TextureMade",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A texture clip is added to the screen (13068–13133)."
+      ]
+    },
+    {
+      "item": "MapEvent::EdgeShapesMade",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The shapes `m_shape` and `$oАpеeМ` are made new (frame2.js:13149–13150)."
+      ]
+    },
+    {
+      "item": "MapEvent::EdgeShapeGraphics",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Their graphics are made (13154–13155); never, as the test that\nguards it is always false."
+      ]
+    },
+    {
+      "item": "MapEvent::Panel",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A panel strip or corner is drawn into `m_shape` (13193–13358), or\nonto a box's top edge (13436–13771)."
+      ]
+    },
+    {
+      "item": "MapEvent::VehicleLabel",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The name label of a vehicle clip shows a text, `gui.txt1.text`\n(frame2.js:15185, 15225, 15293, 15344, 15381, 15413, 15466, 15474)."
+      ]
+    },
+    {
+      "item": "MapEvent::VehicleBodyScaled",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The body of a vehicle clip is flipped by its facing,\n`carbody.scaleY=side` (frame2.js:15187, 15288, 15384, 15477)."
+      ]
+    },
+    {
+      "item": "MapEvent::WalkerLegsPlaced",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A walker's leg clips `leg1` and `leg2` are put at its origin and\nthey and `leg1b` and `leg2b` are flipped by its facing,\n`scaleX=side` (frame2.js:15277–15286)."
+      ]
+    },
+    {
+      "item": "MapEvent::CratePiecesPlaced",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A crate clip's assembly placed its wooden pieces `g0` to `g9`\n(game/scripts/spritesheets.js:1903–1913)."
+      ]
+    },
+    {
+      "item": "MapEvent::CustomImageRequested",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A custom image is downloaded and its approval is asked\n(frame2.js:582–686): a `Loader` loads `url` with the login\nvariables `l` and `p` when `def_login` is set, then fills the\nimage and runs the callbacks queued for it, or on an error runs\nits failure callbacks; a second request loads `approval_url`, and\nan answer `\"no\"` clears `$HlОеН`."
+      ]
+    },
+    {
+      "item": "MapEvent::CustomImageRequested::fits_bitmap",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$оОМlA`: once loaded, the image takes its bitmap's width and\nheight (frame2.js:597–601)."
+      ]
+    },
+    {
+      "item": "MapEvent::BackgroundCustomImage",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A background is drawn with the missing image's bitmap until custom\nimage `image` is loaded; then its bitmap, tinted when `tint` is\nset, replaces it and the shape redraws (frame2.js:10952–10985)."
+      ]
+    },
+    {
+      "item": "MapEvent::Light",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "What the blocks from frame2.js:13377 to the end of the loader do\non screen, in the interface, on the network and in sound."
+      ]
+    },
+    {
+      "item": "MapEvent::CustomCharacterQueued",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A character showing a custom skin waits for its image: the\ncallback queued on custom image `image` (`$1рТ1М`,\nframe2.js:9208–9250) runs\n[`crate::map_load::char_props::custom_character_loaded`] once the\nimage is loaded, unless it failed."
+      ]
+    },
+    {
+      "item": "MapEvent::SkinParseFailed",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Reading the skin properties of custom image `image` threw: the\nerror is traced once and `spawn_level_logic_error_if_needed`\nlogs `\"Skin parse failed for c\"` and the id with the error's\nmessage (frame2.js:535–537)."
+      ]
+    }
+  ]
+}

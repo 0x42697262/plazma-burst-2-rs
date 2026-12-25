@@ -1,0 +1,497 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/key_handlers.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The key-down handler `$M10eAо` (frame2.js:26125–27620), the key-up\nhandler `k_up` (27768–27837), the mouse-down handler `$1ТoОH`\n(27839–28107), `m_release` (28108–28112) and `mouseMoveHandler`\n(3808–3811). The branch translated here is the one a level takes while\nthe chat is closed (27182), with the key binds of triggers\n(26351–26358, 27788–27791) before it. Left out, because they touch only\nscreens or run before a level: the anti-tamper calls at each\nhandler's start and end (`$pМоcT`, `$oеeес`), the chat, the menu keys\nand the sounds the slow motion keys play. Each handler returns `None`\nwhere the original reaches code not translated yet: an action of a\ntrigger the key is bound to that [`crate::trigger::exec_trigger`] does\nnot translate, and the grenade keys of a multiplayer match."
+      ]
+    },
+    {
+      "item": "TIMESHIFT_COST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27427–27430",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DARKNESS_SHOWN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27200",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "KINETIC_RADIUS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27511",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "KINETIC_REACH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27516",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ACTIVE_HELD",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27519",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REMEMBERED_SLOTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$AeАIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4145–4146",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Slots `$AeАIр` remembers."
+      ]
+    },
+    {
+      "item": "FIRST_HERO",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$cOToA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19451",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SECOND_HERO",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$cOToA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19459",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_WEAPON_KEYS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27558–27560",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "key_down",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26351–26358",
+          "note": ""
+        },
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27189–27219",
+          "note": ""
+        },
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27302–27303",
+          "note": ""
+        },
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27396–27403",
+          "note": ""
+        },
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27487–27488",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "restart",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27196–27211",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "grenade_keys",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27221–27298",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "G or numpad 0 starts a frag grenade throw in single player\n(`$HpООАA(0)`, the kind 1 pressed). `None` in a multiplayer match,\nwhose grenade keys read the connection's match details, not\ntranslated."
+      ]
+    },
+    {
+      "item": "slot_gun",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The gun of weapon slot `slot` the local player owns, `-1` for none\n(`$ММ.$pTcHМ`)."
+      ]
+    },
+    {
+      "item": "switch_back",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27306–27361",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GRENADE_MODEL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$0lТe`",
+          "file": "game/_strings.js",
+          "lines": "",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Model of a frag grenade lying in the level, `$0lТe`."
+      ]
+    },
+    {
+      "item": "swap_with_last",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27345–27348",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "remember_slot",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AeАIр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4137–4147",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$AeАIр(slot)`: the slot moves to the front of the remembered order,\nwhich keeps 20 slots."
+      ]
+    },
+    {
+      "item": "pause",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27363–27389",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_cur_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$cOToA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19449–19466",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$cOToA()`: the hero's current gun model, `curA` for the first hero\nand `curB` for the second, `\"\"` for the bare hands."
+      ]
+    },
+    {
+      "item": "weapon_keys",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27555–27608",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "slow_motion",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27405–27486",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "start_timeshift",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27425–27439",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "flash",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27417–27420",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "take_kinetic_target",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27500–27550",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "bound_trigger",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`trigger_to_key_binds[keyCode]`, where it is not `undefined`: the\ntrigger a key runs (frame2.js:26352, 27791). The object holds only\nnumbers and `undefined` (actions.js:3812, 3820)."
+      ]
+    },
+    {
+      "item": "run_bound_trigger",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`exec_trigger(trigger_to_key_binds[keyCode])`: the trigger a key is\nbound to runs. The key-down handler first clears its locals `$ТTсННI`\nand `$AlО0o1` (frame2.js:26355–26356), which only open the chat, a\nscreen this handler leaves out."
+      ]
+    },
+    {
+      "item": "key_up",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `k_up`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27786–27791",
+          "note": ""
+        },
+        {
+          "description": "block in `k_up`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27793–27815",
+          "note": ""
+        },
+        {
+          "description": "block in `k_up`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27825–27833",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mouse_down",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$1ТoОH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27857–27861",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mouse_up",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`m_release`",
+          "file": "game/scripts/frame2.js",
+          "lines": "28108–28112",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mouse_move",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`mouseMoveHandler`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3808–3811",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/replay_frame.rs",
+  "items": [
+    {
+      "item": "flare",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A recorded flare: its position, opacity and its ghosts' positions.\nThe sampler does not record `visible`; a flare starts visible\n(frame2.js:12891), and one off screen hides in its first tick."
+      ]
+    },
+    {
+      "item": "barrel_clip",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A recorded barrel clip `b1`, `b2` or a debris piece. `visible` is an\naccessor the sampler does not read: a clip starts shown, as every\ndisplay object does (game/scripts/flash.js:666)."
+      ]
+    },
+    {
+      "item": "replay_frame_buttons",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The held buttons (frame2.js:38282–38296) of every sampled tick."
+      ]
+    },
+    {
+      "item": "replay_frame_start",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frame start (frame2.js:38300–38389) with the recorded clock and\nstage mouse."
+      ]
+    },
+    {
+      "item": "replay_prepare_world_step",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The render bounds, time shift and overlay (frame2.js:38395–38450)."
+      ]
+    },
+    {
+      "item": "replay_camera",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The camera (frame2.js:38504–38653) with the recorded clock."
+      ]
+    },
+    {
+      "item": "replay_view",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The view (frame2.js:38655–38752): the shake, the heal hint and the\nlayers, whose recorded positions follow `game`."
+      ]
+    },
+    {
+      "item": "replay_update_atom_path_cache",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`UpdateAtomPathCache` (frame2.js:18019–18052) with the recorded clock."
+      ]
+    },
+    {
+      "item": "replay_vehicles",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The vehicle loop (frame2.js:38754–40520): every scene holds four\nledges (kind 6), without a door or a rider."
+      ]
+    },
+    {
+      "item": "replay_min_max",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`min_max` (frame2.js:5415–5422): the returned value of every sample."
+      ]
+    },
+    {
+      "item": "replay_snap_bone",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$ММеOlI` (frame2.js:17868–17881), the gun loop's bone snap: every\natom array after the call."
+      ]
+    },
+    {
+      "item": "replay_guns",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The gun loop (frame2.js:40525–41071) with the recorded clock as the\nframe's time stamp: pistols held, reloading, picked up and lying."
+      ]
+    },
+    {
+      "item": "replay_timers",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The timer loop (frame2.js:41073–41108): no captured map has a timer."
+      ]
+    },
+    {
+      "item": "replay_flares",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The flare loop (frame2.js:41202–41264) in target/scenes-frame-flare\n(maps/test/flare.xml): one flare on screen and one off it, with the\nrecorded clock as the frame's time stamp."
+      ]
+    },
+    {
+      "item": "replay_barrels",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The barrel loop (frame2.js:41110–41200) with the recorded clock as\nthe frame's time stamp."
+      ]
+    },
+    {
+      "item": "replay_held_grenade",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The thrown grenade block (frame2.js:41362–41519) in the frame scenes:\nno throw runs in them, so the block leaves everything as it was."
+      ]
+    },
+    {
+      "item": "replay_get_fps",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`get_fps` (frame2.js:5535–5637) with the recorded clock: `getTimer()`\nreads the virtual time, which stands still while a tick runs."
+      ]
+    },
+    {
+      "item": "replay_end_world_step",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The end of the world step (frame2.js:41527–41605) with `get_fps`. The\nsampler cannot read the edge clips `stage[\"pb\"+n]`: every sampled\ntick keeps them as `load_map` leaves them, hidden, and the recorded\n`i4` and speeds are compared."
+      ]
+    },
+    {
+      "item": "replay_show_my_player",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The local player of multiplayer (frame2.js:41607–41624); the captures\nare single player, so the block only reads `mp_mode`."
+      ]
+    },
+    {
+      "item": "replay_measure_simulation",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The simulation timer and the white flash (frame2.js:41628–41650). The\nsampler records the flash's `alpha` but not its `visible` accessor:\nevery write that makes the opacity other than 0 shows it (frame2.js:\n16259–16260, 22336–22337, 27419–27481, 29868–29872, 30821–30827) and\nonly the fade hides it, with the opacity 0 (41646–41647), so a flash\nis taken as shown where its opacity is not 0; a shown flash at 0 ends\nthe block at 0 as a hidden one does."
+      ]
+    },
+    {
+      "item": "load_cursor",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The cursor `myCursor`: its frame `$1opOMН`, its clip `_sprite`, the\ndata of the lines `ch2` to `ch4` and its text's `_htmlText`."
+      ]
+    },
+    {
+      "item": "replay_cursor_and_tooltips",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The crosshair and the tooltips (frame2.js:41654–41884), with the\ncursor's frame, clip and text the sampler reads since\ntarget/scenes-frame-tail. `str` holds a string after a built tooltip,\nwhich the recording drops: there it is checked to be a string."
+      ]
+    },
+    {
+      "item": "replay_chat",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The chat lines (frame2.js:41890–41981), with the lines `item0` to\n`item10` the sampler reads since target/scenes-frame-tail."
+      ]
+    }
+  ]
+}

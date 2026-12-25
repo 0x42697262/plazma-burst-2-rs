@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/sounds.rs",
+  "items": [
+    {
+      "item": "play_named_sound",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3763–3788",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Case 284: the sound named A plays at the middle of region B,\n`play_sound(DefineSoundSource(A), …)` ([`TriggerEvent::NamedSound`]);\nB is converted and written back. A region that does not exist throws\nfirst; with sound on and the game shown, a sound the library does not\nhold or a place that is not a number throws in `play_sound`\n([`place_sound`]), and so does every sound after a place that is not a\nnumber stranded its channel. `DefineSoundSource` only makes an\nobject (flash.js:87–124), so the `catch` (3777–3779) never runs and\nthe sound `$орIo0` the local starts with (3768) is never played."
+      ]
+    }
+  ]
+}

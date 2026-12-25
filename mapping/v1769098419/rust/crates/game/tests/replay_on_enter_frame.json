@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/replay_on_enter_frame.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Replay the whole game loop `onEnterFrame` (frame2.js:38276–42104,\n[`pb2_game::frame::on_enter_frame`]) against the Chrome snapshots that\n`tools/oracle/player-capture.sh` takes with `PB2_SCOPE=whole` into\n`target/frame-whole`: each sample records, at the frame's entry and\nexit, every global the frame and every function it calls name, with the\nproperties they read of the objects they hold\n(`tools/oracle/physics-scope.ts`). Every global this crate models is\nloaded ([`whole_frame`]), the frame runs with the recorded clock\n(`getTimer()` and `Date.now()` are one clock, which stands still while\nthe frame runs) and the tick's `Math.random` draws of frame2.js, and\nevery recorded global and every draw is compared by bits after it."
+      ]
+    },
+    {
+      "item": "performance_reads",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `performance.now()` values the frame reads: the recorded reads of\nits tick in order where the sample lists them (a replay from page\nload), else a clock that stands still, as virtual time does while a\ntick runs, the sample's `clock` read again and again: the trigger\nrunner's profile (actions.js:6465) adds only where the clock moved."
+      ]
+    },
+    {
+      "item": "RUNNER_LOCALS",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The runner's parameters `a` and `$e1o1А` (actions.js:47) and its `var`\nlocals, by the name `replay-values.ts` gives them: the sampler reads\neach name in the runner's scope, where such a local hides the global of\nthe same name that callees use (`b`, `str`, `mc`, `r`, `g`). They are\nneither loaded nor compared, as [`whole_frame::FRAME_LOCALS`]."
+      ]
+    },
+    {
+      "item": "main_timeline_frame",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`currentLabel` of a sample as the main timeline's frame: the runner\nonly asks whether it is `gaming` (actions.js:66)."
+      ]
+    },
+    {
+      "item": "ERROR_LOG",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The level logic error list `$pТоAеА` (frame2.js:14840–14845), which\nonly the error screen reads."
+      ]
+    },
+    {
+      "item": "ERROR_LOG_LIMIT",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The longest the error list grows (frame2.js:14843)."
+      ]
+    },
+    {
+      "item": "FRAME_ERROR_LINE",
+      "kind": "const",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The start of the line the game loop's `catch` (frame2.js:42075–42079)\nputs at the front of the error list for [`Event::FrameError`]:\n`$Оc0lс`, then `\", Engine Error: \"` (game/_strings.js)."
+      ]
+    },
+    {
+      "item": "log_action_errors",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The runner's `catch` (actions.js:6486–6493) puts a line at the front of\nthe error list: `\"Level logic error: Trigger \"+uid+\", Action #\"+n+\",\nEngine Error: \"` and the exception's text, which this crate does not\nmodel; the game loop's `catch` puts [`FRAME_ERROR_LINE`] and the\nexception's text. For each\n[`pb2_game::trigger::events::TriggerEvent::ActionError`] and\n[`Event::FrameError`], in order, the expected line must start with that\ntext; it is taken from the expected list."
+      ]
+    },
+    {
+      "item": "replay_trigger_runner",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Every complete sample of the trigger runner `exec_trigger`\n(actions.js:47–6504) passes bit for bit: the captures of\n`target/campaign-trigger4` (`PB2_SCOPE=trigger`, c41a and c40a played\nwith no input for 60 ticks): the cases 0, 25, 26, 28 and 32 with the\ndraws of the copied character, and 42 with the chat line `dialog_say`\nshows. No sample is excluded; a skipped one is counted and printed with\nits reason, and a sample at an open gap ([`OPEN_GAPS`]) must fail there."
+      ]
+    }
+  ]
+}

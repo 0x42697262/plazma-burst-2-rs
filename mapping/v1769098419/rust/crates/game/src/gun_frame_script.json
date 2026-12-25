@@ -1,0 +1,1381 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/gun_frame_script.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frame scripts of `game/scripts/guns.js` with statements besides\nfunction declarations: the text a gun class keeps for a frame, which\n`$АpННAA` (guns.js:6814–6880) turns into a function after removing\n`MovieClip(root).` and `if(MovieClip(root)!=null)`, so `currentLabel`\nis the stage's frame label (flash.js:3566) and the other names are\nthe page's globals. The clip's frame change runs the script of its new\nframe ([`crate::gun_frame`]). One Rust function stands for one script;\n`tools/oracle/gun-scripts.test.ts` checks that every such script of\nguns.js is cited here. A `this.riflestatus.visible` write is the\ndisplay's [`Event::RifleStatusVisible`]; a sound is\n[`Events::play_sound`]."
+      ]
+    },
+    {
+      "item": "NOBODY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in frame 17 of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "906–912",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ROCKET_HANDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in frames 15 and 23 of `gun_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "1825–1826, 1828–1829",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PUMP_HAND",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in frames 6 and 18 of `gun_railgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "1313, 1325–1330",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GLOCK_HANDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in frames 19 and 25 of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "914–915, 925–926",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GLOCK_READY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in frame 8 of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "886–904",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "M4A1_HANDS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in frames 4, 15 and 25 of `gun_m4a1`",
+          "file": "game/scripts/guns.js",
+          "lines": "6746–6761, 6771–6772, 6782–6784",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GLOCK_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in frames 8, 17, 23 and 27 of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "886–904, 906–912, 917–923, 928–936",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "M4A1_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in frames 4, 13, 23 and 36 of `gun_m4a1`",
+          "file": "game/scripts/guns.js",
+          "lines": "6746–6761, 6763–6769, 6774–6780, 6786–6792",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BACK_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in the frame scripts",
+          "file": "game/scripts/guns.js",
+          "lines": "1316–1322, 1610–1622, 1831–1861, 3359–3383",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRE_TIMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in the frame scripts",
+          "file": "game/scripts/guns.js",
+          "lines": "618–629, 3508–3518, 5364–5369, 6313–6323",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "REFILLS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in the frame scripts",
+          "file": "game/scripts/guns.js",
+          "lines": "631–639, 4326–4333, 2454–2460",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GIVEN_AWAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in frame 3 of `gun_sp_sh`",
+          "file": "game/scripts/guns.js",
+          "lines": "2298–2310",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SP_SH_LOOP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in frame 25 of `gun_sp_sh`",
+          "file": "game/scripts/guns.js",
+          "lines": "2312",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_gl_14",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 14 of `gun_gl`",
+          "file": "game/scripts/guns.js",
+          "lines": "443–447",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_oicw_4",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 4 of `gun_oicw`",
+          "file": "game/scripts/guns.js",
+          "lines": "618–629",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_oicw_15",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 15 of `gun_oicw`",
+          "file": "game/scripts/guns.js",
+          "lines": "631–639",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_glock_8",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 8 of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "886–904",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_glock_17",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 17 of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "906–912",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_glock_19",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 19 of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "914–915",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_glock_23",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 23 of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "917–923",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_glock_25",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 25 of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "925–926",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_glock_27",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 27 of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "928–936",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_glock_29",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 29 of `gun_glock`",
+          "file": "game/scripts/guns.js",
+          "lines": "938–939",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_pixel_rl_15",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 15 of `gun_pixel_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "1074–1075",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_pixel_rl_23",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 23 of `gun_pixel_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "1077–1078",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_pixel_rl_25",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 25 of `gun_pixel_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "1080–1110",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_railgun_6",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 6 of `gun_railgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "1313",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_railgun_15",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 15 of `gun_railgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "1316–1322",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_railgun_18",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 18 of `gun_railgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "1325–1330",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_real_shotgun_5",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 5 of `gun_real_shotgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "1608",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_real_shotgun_13",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 13 of `gun_real_shotgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "1610–1622",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_rl_15",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 15 of `gun_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "1825–1826",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_rl_23",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 23 of `gun_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "1828–1829",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_rl_25",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 25 of `gun_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "1831–1861",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_rl0_15",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 15 of `gun_rl0`",
+          "file": "game/scripts/guns.js",
+          "lines": "1928–1929",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_rl0_23",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 23 of `gun_rl0`",
+          "file": "game/scripts/guns.js",
+          "lines": "1931–1932",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_rl0_25",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 25 of `gun_rl0`",
+          "file": "game/scripts/guns.js",
+          "lines": "1934–1964",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_sniper_6",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 6 of `gun_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "2197–2200",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_sniper_15",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 15 of `gun_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "2202–2208",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_sniper_18",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 18 of `gun_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "2210–2215",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_sniper_25",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 25 of `gun_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "2217",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_sniper_34",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 34 of `gun_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "2219–2225",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_sniper_37",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 37 of `gun_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "2227–2232",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_sniper_45",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 45 of `gun_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "2234",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_sniper_54",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 54 of `gun_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "2236–2242",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_sniper_57",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 57 of `gun_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "2244–2249",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_sp_sh_3",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 3 of `gun_sp_sh`",
+          "file": "game/scripts/guns.js",
+          "lines": "2298–2310",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_sp_sh_25",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 25 of `gun_sp_sh`",
+          "file": "game/scripts/guns.js",
+          "lines": "2312",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_vehgun_1",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 1 of `gun_vehgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "2376",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_vehgun_5",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 5 of `gun_vehgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "2445–2452",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_vehgun_30",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 30 of `gun_vehgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "2454–2460",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_usniper_6",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 6 of `darkstar_1_usniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "3075–3077",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "lostmydollar_rpg_10",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 10 of `lostmydollar_rpg`",
+          "file": "game/scripts/guns.js",
+          "lines": "3359–3383",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "lostmydollar_rpg_15",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 15 of `lostmydollar_rpg`",
+          "file": "game/scripts/guns.js",
+          "lines": "3384–3385",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "lostmydollar_rpg_30",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 30 of `lostmydollar_rpg`",
+          "file": "game/scripts/guns.js",
+          "lines": "3386–3387",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "lostmydollar_rpg_40",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 40 of `lostmydollar_rpg`",
+          "file": "game/scripts/guns.js",
+          "lines": "3388–3418",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "lazyrain_alien_laser_rifle_3",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 3 of `lazyrain_alien_laser_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "3508–3518",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "lazyrain_alien_laser_rifle2_3",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 3 of `lazyrain_alien_laser_rifle2`",
+          "file": "game/scripts/guns.js",
+          "lines": "3608–3618",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "roxxar_marksman_rifle_6",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 6 of `roxxar_marksman_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "3948",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "roxxar_marksman_rifle_13",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 13 of `roxxar_marksman_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "3949–3950",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "roxxar_rifle_4",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 4 of `roxxar_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "4044–4054",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "roxxar_rifle_15",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 15 of `roxxar_rifle`",
+          "file": "game/scripts/guns.js",
+          "lines": "4055–4063",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mrjaksnes_android_sniper_5",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 5 of `mrjaksnes_android_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "4313–4325",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mrjaksnes_android_sniper_20",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 20 of `mrjaksnes_android_sniper`",
+          "file": "game/scripts/guns.js",
+          "lines": "4326–4333",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "incompetence_cr30_4",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 4 of `incompetence_cr30`",
+          "file": "game/scripts/guns.js",
+          "lines": "4516–4527",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "incompetence_cr30_10",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 10 of `incompetence_cr30`",
+          "file": "game/scripts/guns.js",
+          "lines": "4528–4536",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_cs_ragequit_6",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 6 of `darkstar_1_cs_ragequit`",
+          "file": "game/scripts/guns.js",
+          "lines": "4587–4589",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_cs_ragequit_15",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 15 of `darkstar_1_cs_ragequit`",
+          "file": "game/scripts/guns.js",
+          "lines": "4590–4596",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_cs_ragequit_18",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 18 of `darkstar_1_cs_ragequit`",
+          "file": "game/scripts/guns.js",
+          "lines": "4597–4602",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_cs_ragequit_25",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 25 of `darkstar_1_cs_ragequit`",
+          "file": "game/scripts/guns.js",
+          "lines": "4603",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_cs_ragequit_34",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 34 of `darkstar_1_cs_ragequit`",
+          "file": "game/scripts/guns.js",
+          "lines": "4604–4610",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_cs_ragequit_37",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 37 of `darkstar_1_cs_ragequit`",
+          "file": "game/scripts/guns.js",
+          "lines": "4611–4616",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_cs_ragequit_45",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 45 of `darkstar_1_cs_ragequit`",
+          "file": "game/scripts/guns.js",
+          "lines": "4617",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_cs_ragequit_58",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 58 of `darkstar_1_cs_ragequit`",
+          "file": "game/scripts/guns.js",
+          "lines": "4618–4624",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_cs_ragequit_61",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 61 of `darkstar_1_cs_ragequit`",
+          "file": "game/scripts/guns.js",
+          "lines": "4625–4630",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "thetoppestkek_shotgun_nxs25_5",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 5 of `thetoppestkek_shotgun_nxs25`",
+          "file": "game/scripts/guns.js",
+          "lines": "4730",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "thetoppestkek_shotgun_nxs25_23",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 23 of `thetoppestkek_shotgun_nxs25`",
+          "file": "game/scripts/guns.js",
+          "lines": "4731–4743",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_owo_rl_6",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 6 of `darkstar_1_owo_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "5364–5369",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_nade_c9_6",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 6 of `darkstar_1_nade_c9`",
+          "file": "game/scripts/guns.js",
+          "lines": "5973–5982",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_nade_c9_60",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 60 of `darkstar_1_nade_c9`",
+          "file": "game/scripts/guns.js",
+          "lines": "5983–5989",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_nade_c9b_6",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 6 of `darkstar_1_nade_c9b`",
+          "file": "game/scripts/guns.js",
+          "lines": "6055–6064",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "darkstar_1_nade_c9b_60",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 60 of `darkstar_1_nade_c9b`",
+          "file": "game/scripts/guns.js",
+          "lines": "6065–6071",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ditzy_focus_beam_3",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 3 of `ditzy_focus_beam`",
+          "file": "game/scripts/guns.js",
+          "lines": "6313–6323",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "thetoppestkek_scavenger_sg_5",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 5 of `thetoppestkek_scavenger_sg`",
+          "file": "game/scripts/guns.js",
+          "lines": "6448",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_m4a1_4",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 4 of `gun_m4a1`",
+          "file": "game/scripts/guns.js",
+          "lines": "6746–6761",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_m4a1_13",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 13 of `gun_m4a1`",
+          "file": "game/scripts/guns.js",
+          "lines": "6763–6769",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_m4a1_15",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 15 of `gun_m4a1`",
+          "file": "game/scripts/guns.js",
+          "lines": "6771–6772",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_m4a1_23",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 23 of `gun_m4a1`",
+          "file": "game/scripts/guns.js",
+          "lines": "6774–6780",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_m4a1_25",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 25 of `gun_m4a1`",
+          "file": "game/scripts/guns.js",
+          "lines": "6782–6784",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_m4a1_36",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 36 of `gun_m4a1`",
+          "file": "game/scripts/guns.js",
+          "lines": "6786–6792",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "gun_m4a1_38",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "frame 38 of `gun_m4a1`",
+          "file": "game/scripts/guns.js",
+          "lines": "6794–6795",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

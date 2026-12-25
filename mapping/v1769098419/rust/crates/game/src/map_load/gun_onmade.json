@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/gun_onmade.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `onmade` scripts (`$ATрIeО`) of the gun classes, which\n`make_gun_by_class` calls once it has placed the clip: each sets the\ngun's stats, its upgrade's share of them outside multiplayer, its two\natoms' offsets and sizes, then calls `create_gun` and shows frame 2.\nA class keeps the script as the text of its first frame in\n`Guns.gun_class_scripts` (game/scripts/guns.js), which `$АpННAA`\n(guns.js:6814–6880) turns into a function stored on the clip.",
+        "Every class `make_gun_by_class` makes a clip of (the classes of\n`crate::map_load::gun_class::CLASS_TESTS`, every class of\n`Guns.gun_class_scripts`) has its `onmade` script translated. The\n`riflestatus` and `ray` child clips some scripts add and\n`gun_invisgun`'s `graphics.clear()` are recorded on\n[`GunRecord`] and not drawn. A class with no arm stops at\nframe2.js:9039 with [`LoadError::Untranslated`]."
+      ]
+    },
+    {
+      "item": "MADE_FRAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ATрIeО` of `gun_pistol`",
+          "file": "game/scripts/guns.js",
+          "lines": "704",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "[`LoadError::Untranslated`] at frame2.js:9039 for a class whose script\nis not translated; [`LoadError::Thrown`] there where its frame 2\nscript throws; [`LoadError::Unrepresentable`] where the gun is missing."
+      ]
+    },
+    {
+      "item": "onmade_unlisted",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The `onmade` script of a clip that no element of `guns` holds, the one\na trigger makes from the plain object a thrown grenade leaves\n(frame2.js:9103): the class's statements, `create_gun(this)` and\n`this.gotoAndStop(2)`, whose frame has no script in any class\n([`crate::gun_frame::goto_and_stop_unlisted`])."
+      ]
+    },
+    {
+      "item": "class_script",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "[`LoadError::Untranslated`] at frame2.js:9039 for a class whose script\nis not translated."
+      ]
+    },
+    {
+      "item": "create_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$MО1ОНA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8568–8572",
+          "note": ""
+        }
+      ],
+      "flash": [
+        {
+          "name": "`create_gun`",
+          "file": "flash/pb2_re34_fla/MainTimeline.as",
+          "lines": "9985"
+        }
+      ],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_defibrillator",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_defibrillator`",
+          "file": "game/scripts/guns.js",
+          "lines": "297–332",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_gl",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_gl`",
+          "file": "game/scripts/guns.js",
+          "lines": "378–441",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_pistol",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_pistol`",
+          "file": "game/scripts/guns.js",
+          "lines": "646–705",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_pistol2",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_pistol2`",
+          "file": "game/scripts/guns.js",
+          "lines": "778–837",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_plasmagun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_plasmagun`",
+          "file": "game/scripts/guns.js",
+          "lines": "1186–1244",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_rl",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_rl`",
+          "file": "game/scripts/guns.js",
+          "lines": "1765–1823",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "onmade_gun_shotgun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ATрIeО` of `gun_shotgun`",
+          "file": "game/scripts/guns.js",
+          "lines": "2014–2074",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

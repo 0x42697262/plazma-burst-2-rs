@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/whole_frame/array_keys.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The property `\"undefined\"` of the arrays of numbers the game writes at\nan `undefined` index: the constraint arrays and the atom radii, which\n`re_connect` and a trigger's rebuild of a thrown grenade's plain object\nwrite (frame2.js:7191–7209, 9095–9100). `JSON.stringify` drops a\nproperty of an array that is no index, so `replay-values.ts` gives\neach as a global of its own, `<array>.undefined`: here\n[`pb2_game::constraint::Chains::at_undefined`] and\n[`pb2_game::atom::Atoms::arad_at_undefined`]. A clip at `guns.undefined`\nis an object, which `replay-values.ts` does not give."
+      ]
+    }
+  ]
+}

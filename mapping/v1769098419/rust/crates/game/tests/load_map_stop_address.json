@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/load_map_stop_address.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The loader's stop address `$Мe0ТIp` and the `catch`'s error text\n(frame2.js:14483–14520). `replay_load_map` compares the address with\nthe original at each checkpoint where a capture recorded it."
+      ]
+    },
+    {
+      "item": "the_address_reads_as_javascript_writes_it",
+      "kind": "fn",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The address starts as the text `\"0\"` (frame2.js:10543) and is\nwritten into the text as `String()` writes it."
+      ]
+    }
+  ]
+}

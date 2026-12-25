@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/tests/timeouts.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The stage's listener of the game's timer lists (frame2.js:42106–42141)\non hand-built states. In single player nothing translated puts an\nentry in either list (multiplayer respawns, retries and reports do,\nand the pause menu), so no capture holds one: V8 coverage of the\ncaptures shows only the loops running over empty lists on every\ndispatch. These pin which entries leave, which call runs and in which\norder."
+      ]
+    }
+  ]
+}

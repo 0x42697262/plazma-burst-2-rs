@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "file": "apps/desktop/src/desktop/game/stop.rs",
+  "items": [
+    {
+      "item": "Stop::Trigger",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The trigger runner stopped at an action it does not translate: the\naction's case label and its line of game/scripts/actions.js."
+      ]
+    }
+  ]
+}

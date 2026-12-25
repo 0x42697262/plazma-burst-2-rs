@@ -1,0 +1,616 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/atom.rs",
+  "items": [
+    {
+      "item": "Atoms::arad_at_undefined",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`arad.undefined`: the property `\"undefined\"` of the radii, which a\ntrigger's rebuild of the plain object a thrown grenade leaves\nwrites (frame2.js:9095–9098, [`crate::map_load::gun::rebuild_gun_by_class`]);\n`None` until then. No code reads the radii at `undefined`."
+      ]
+    },
+    {
+      "item": "Atoms::atim",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Ticks spent slow, counted toward sleep: a number, or `true` where\na rope's holder swings (frame2.js:40033); every reader converts it\nto a number or compares it strictly with 0."
+      ]
+    },
+    {
+      "item": "Barrel::b_left_top",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Top left atom, `b_left_top`, made by `create_barrel`\n(frame2.js:15138)."
+      ]
+    },
+    {
+      "item": "Barrel::b_right_bottom",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Bottom right atom, `b_right_bottom` (frame2.js:15140)."
+      ]
+    },
+    {
+      "item": "Barrel::b_left_bottom",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Bottom left atom, `b_left_bottom` (frame2.js:15141)."
+      ]
+    },
+    {
+      "item": "Barrel::b_right1",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Right atom of the upper half of a broken barrel, `b_right1`, made\nwhen it breaks (frame2.js:17595); `undefined`, here NaN, before."
+      ]
+    },
+    {
+      "item": "Barrel::b_right2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Right atom of the lower half of a broken barrel, `b_right2`\n(frame2.js:17601); as [`Barrel::b_right1`]."
+      ]
+    },
+    {
+      "item": "Barrel::b_right_top",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Top right atom, `b_right_top` (frame2.js:15139)."
+      ]
+    },
+    {
+      "item": "Barrel::b_left1",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Left atom of the upper half of a broken barrel, `b_left1`\n(frame2.js:17583); as [`Barrel::b_right1`]."
+      ]
+    },
+    {
+      "item": "Barrel::b_left2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Left atom of the lower half of a broken barrel, `b_left2`\n(frame2.js:17589); as [`Barrel::b_right1`]."
+      ]
+    },
+    {
+      "item": "Barrel::master",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Who hurt it last, `master` (`$OOHAТ`): a player index or -1."
+      ]
+    },
+    {
+      "item": "Barrel::dist",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Size factor, `dist` (`$НlТlО`)."
+      ]
+    },
+    {
+      "item": "Barrel::broken_chains",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Constraints of the lower half of a broken barrel, Flash\n`ch_left2`, `ch_right2`, `ch_cross3`, `ch_cross4`, `ch_mid1` and\n`ch_mid2` (frame2.js:17613–17620); NaN before it breaks."
+      ]
+    },
+    {
+      "item": "Vehicle::ecosystem",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The property `$МАMНMМ`, read as `ecosystem` by the naming tool: a\nbot in a vehicle without it turns toward its hunted enemy\n(frame2.js:34561)."
+      ]
+    },
+    {
+      "item": "Vehicle::typ",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Kind, the property `typ`; the characters' contacts\n(frame2.js:36178–36287) test for 0, 1, 2, 3, 4 and 7."
+      ]
+    },
+    {
+      "item": "Vehicle::b_c",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Atom `b_c` of kinds 0, 3, 4 and 7. This and every other atom id\nof a vehicle is `None` for `undefined`: never set for the kinds\nthat lack it, and `b_c` written by a dead box when it disposes its\natoms (frame2.js:39540)."
+      ]
+    },
+    {
+      "item": "Vehicle::master",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Player index of the driver, `master` (`$OOHAТ`), `-1` for none."
+      ]
+    },
+    {
+      "item": "Vehicle::side",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Facing, `side` (`$ееоАН`): 1 or -1."
+      ]
+    },
+    {
+      "item": "Vehicle::attached",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Door a ledge (kind 6) rides on, `attached` (`$TAесс`), `-1` for\nnone."
+      ]
+    },
+    {
+      "item": "Vehicle::resttim",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Ticks before a ledge grabs again, `resttim` (`$Ae0lTр`)."
+      ]
+    },
+    {
+      "item": "Vehicle::riders",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Players hanging on a ledge, `$TIcоAe` (frame2.js:15509), by slot\nin `mens`, in the list's order."
+      ]
+    },
+    {
+      "item": "Vehicle::shown",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The clip is shown while in view, `$peрНo`."
+      ]
+    },
+    {
+      "item": "Vehicle::idd",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Vehicle index, `$MeсНе`, which a hanging player's\n[`Player::holding_vehicle`] holds."
+      ]
+    },
+    {
+      "item": "Vehicle::wep0",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Gun index of the first gun, `wep0` (`$рeО0pA`), `-1` for none:\nthe gun of kinds 0, 1, 4 and 7 and the first of the box (kind 3)."
+      ]
+    },
+    {
+      "item": "Vehicle::lastgun",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The driver's gun when it got in, `lastgun` (`$pОMTOo`), given back\nwhen it gets out (frame2.js:14760, 14808)."
+      ]
+    },
+    {
+      "item": "Vehicle::current_frame",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Frame of the vehicle's clip, `currentFrame`: `gotoAndStop` of the\nkinds sets it; the box (kind 3) reads it (frame2.js:39675)."
+      ]
+    },
+    {
+      "item": "Vehicle::alpha",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Opacity of the vehicle's clip, `alpha`: a dead walker fades and is\nremoved below 0.3 (frame2.js:39086–39091)."
+      ]
+    },
+    {
+      "item": "Vehicle::deadtim",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Ticks since a walker died, `deadtim` (`$ОрОAA`), counted by 10 per\ntick (frame2.js:39031, 39105)."
+      ]
+    },
+    {
+      "item": "Vehicle::move_state",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Phase of a walker's stride, `move_state` (`$1АНlAс`)."
+      ]
+    },
+    {
+      "item": "Vehicle::move_height",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Height of a walker's stride, `move_height` (`$opсТcр`)."
+      ]
+    },
+    {
+      "item": "Vehicle::corpse_h",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Height of a walker's body above its feet, `corpse_h` (`$o1oМеH`)."
+      ]
+    },
+    {
+      "item": "Vehicle::jump_state",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Phase of a walker's first step sound, `jump_state` (`$сMpОoo`)."
+      ]
+    },
+    {
+      "item": "Vehicle::jump_state2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Phase of a walker's second step sound, `jump_state2` (`$IсНIeе`)."
+      ]
+    },
+    {
+      "item": "Vehicle::ch_cross",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ch_cross` (`$lМMТАТ`): the last constraint kinds 0, 1, 2, 3 and 7\nmade in their loops (frame2.js:15205–15496)."
+      ]
+    },
+    {
+      "item": "Vehicle::ch_cross2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Constraint of a walker that lengthens to 70 when it dies,\n`ch_cross2` (`$роеpрН`)."
+      ]
+    },
+    {
+      "item": "Vehicle::ch_legs",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Constraints of a walker's legs, `ch_leg1upper` (`$cpAАр`),\n`ch_leg1lower` (`$HeрoI1`), `ch_leg2upper` (`$l0ТMМ1`) and\n`ch_leg2lower` (`$ое0ОlМ`), in this order."
+      ]
+    },
+    {
+      "item": "Vehicle::corners",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Corner atoms of the capsule (kind 2) and of the box (kind 3):\n`b_lt` (`$oIHАHc`), `b_rt` (`$Арс0ce`), `b_lb` (`$МрII1А`) and\n`b_rb` (`$TоТpAе`), in this order; `None` once a dead box sets\nthem to `undefined` (frame2.js:39541–39544)."
+      ]
+    },
+    {
+      "item": "Vehicle::corners2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Second corner atoms of the capsule: `b_lt2` (`$оOО1HТ`), `b_rt2`\n(`$00АoOН`), `b_lb2` (`$oОTТTp`) and `b_rb2` (`$ОOAT0l`), in this\norder."
+      ]
+    },
+    {
+      "item": "Vehicle::ch_t",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Constraints `ch_t0` to `ch_t7` of the capsule, which break when it\ndies (frame2.js:39383–39391)."
+      ]
+    },
+    {
+      "item": "Vehicle::wep1",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Gun index of the box's second gun, `wep1` (`$АoОcIT`), `-1` for\nnone."
+      ]
+    },
+    {
+      "item": "Vehicle::wep2",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Gun index of the box's third gun, `wep2` (`$TОpHер`), `-1` for\nnone."
+      ]
+    },
+    {
+      "item": "Vehicle::grabtim",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Ticks the box still grabs guns, `grabtim` (`$AMeeре`)."
+      ]
+    },
+    {
+      "item": "Vehicle::debris_count",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Number of debris clips of the box, the property `$Т1cоO1`."
+      ]
+    },
+    {
+      "item": "Vehicle::grab_position",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Where along the rope its holder hangs, the property `$ОI0eOО`:\nthe number of the rope atom it grabbed, then a fraction between\n0.5 and 8 (frame2.js:39959, 40029)."
+      ]
+    },
+    {
+      "item": "Projectile::cclass",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Kind, the property `\"cclass\"`: one of the numbers declared at\nframe2.js:4779–4786."
+      ]
+    },
+    {
+      "item": "Projectile::lag",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Ticks of network lag to catch up, the property `$оAeОe1`."
+      ]
+    },
+    {
+      "item": "Projectile::ignored",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Characters the projectile does not hit, `$Аp0ре0`, filled by\n`$сOо01Т` (frame2.js:31521–31528) and emptied by `new_bullet`."
+      ]
+    },
+    {
+      "item": "Projectile::network_id",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Network id, `$еTМТ0О`: `undefined` until `$ссссol` numbers it."
+      ]
+    },
+    {
+      "item": "Projectile::network_kind",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Kind sent in `RELIABLE_PROJECTILE_CREATE`, `$есAеАе`;\n`undefined` until set (frame2.js:31584 throws on it)."
+      ]
+    },
+    {
+      "item": "Projectile::server_position",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Server position to move to, `$НОеppТ`; `null` from `new_bullet`\n(frame2.js:31446), read at 30593."
+      ]
+    },
+    {
+      "item": "Projectile::water_ticks",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Water ticks, `$cсl1О` (frame2.js:28409, 28448); 0 from `new_bullet`."
+      ]
+    },
+    {
+      "item": "Projectile::ignore_checked_horizontal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Horizontal position at the last ignore check, `$0ТТHеl`."
+      ]
+    },
+    {
+      "item": "Projectile::ignore_checked_vertical",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Vertical position at the last ignore check, `$сelMеH`."
+      ]
+    },
+    {
+      "item": "Projectile::scale",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Clip scale, `scaleX` and `scaleY`, which a shot sets to its gun's\n`projectile_scale` (frame2.js:31883)."
+      ]
+    },
+    {
+      "item": "Projectile::dead",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A bouncing grenade went off, `dead`; `false` when thrown\n(frame2.js:31962)."
+      ]
+    },
+    {
+      "item": "World::gun_at_undefined",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`guns.undefined`: the clip a trigger makes from the plain object a\nthrown grenade leaves, which `make_gun_by_class` stores at that\nobject's `idd`, `undefined` (frame2.js:9103); `None` until then.\nIts record is [`crate::map_load::level::Level::gun_record_at_undefined`]."
+      ]
+    },
+    {
+      "item": "World::atom_pos_buffer",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`atom_pos_buffer` (`$TОlIАс`, frame2.js:18054): the last two\npositions of each atom and when they were taken; `None` for\n`undefined`."
+      ]
+    },
+    {
+      "item": "AtomPosition",
+      "kind": "struct",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "An element of `atom_pos_buffer`, `{x, y, lx, ly, time}`\n(frame2.js:18035)."
+      ]
+    },
+    {
+      "item": "AtomPosition::lx",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Previous horizontal position, `lx` (`$oIОMeТ`)."
+      ]
+    },
+    {
+      "item": "AtomPosition::ly",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Previous vertical position, `ly` (`$1рМоОМ`)."
+      ]
+    },
+    {
+      "item": "ElementKey",
+      "kind": "trait",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A value the original puts between the brackets of `list[key]`: a\nnumber, or an atom id property that may hold `undefined`\n(`Option<f64>`, `None` for `undefined`, as a removed corpse's\n`b_toe` after frame2.js:37805). `undefined` names no element, so the\nlookup reads `undefined`."
+      ]
+    }
+  ]
+}

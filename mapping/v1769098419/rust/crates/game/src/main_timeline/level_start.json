@@ -1,0 +1,416 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/main_timeline/level_start.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The globals the level start `StartGame` (game/scripts/frame18.js:11–1773)\nwrites that no other field of [`crate::contact::State`],\n[`crate::atom::World`] or [`crate::map_load::level::Level`] holds. The\nsimulation reads none of them; each is kept so that the level start\nwrites every global it names. Names follow the decompiled Flash game's\nframe 18 (`flash/pb2_re34_fla/MainTimeline.as:47981`), which sets them\nin the same order."
+      ]
+    },
+    {
+      "item": "BindKey",
+      "kind": "enum",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "A property key of `trigger_to_key_binds_down` or `_up`: the key code\n`Keyboard[name]` gives, or `\"undefined\"`, the key of a name `Keyboard`\nlacks (actions.js:3812, 3820)."
+      ]
+    },
+    {
+      "item": "LevelStart::trigger_to_key_binds_down",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`trigger_to_key_binds_down` (`$ОТAHе`): key codes and the trigger\na key press runs, an object a trigger fills (actions.js:3812) and\nthe key handler reads (frame2.js:26352–26357); emptied at each\nlevel start (frame18.js:60). Its properties in the order they were\nadded; a key handler runs a value that is not `undefined`."
+      ]
+    },
+    {
+      "item": "LevelStart::trigger_to_key_binds_up",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`trigger_to_key_binds_up` (`$сIМрO`), the same for a key release\n(frame18.js:61)."
+      ]
+    },
+    {
+      "item": "LevelStart::images_loaded",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`images_loaded` (`$TOcHе`): custom images whose download finished\n(frame2.js:669); 0 at a level start (frame18.js:99)."
+      ]
+    },
+    {
+      "item": "LevelStart::images_data_loaded",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`images_data_loaded` (`$IОТ0H`): bytes of custom images received\n(frame2.js:589); 0 at a level start (frame18.js:100)."
+      ]
+    },
+    {
+      "item": "LevelStart::images_ready_to_render",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`images_ready_to_render` (`$0АТоI`, frame2.js:609); 0 at a level\nstart (frame18.js:101)."
+      ]
+    },
+    {
+      "item": "LevelStart::images_finished_loading",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`images_finished_loading` (`$IрOOО`, frame2.js:586); 0 at a level\nstart (frame18.js:102)."
+      ]
+    },
+    {
+      "item": "LevelStart::allow_screenshoting",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`allow_screenshoting` (`$HlОеН`): a screenshot may be taken; `true`\nat a level start (frame18.js:104), cleared by an image check's\nanswer (frame2.js:667)."
+      ]
+    },
+    {
+      "item": "LevelStart::mp_bad_words_said",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_BAD_WORDS_SAID` (`$Moe1Н`): lowered by one, not below 0, at\neach level start (frame18.js:113)."
+      ]
+    },
+    {
+      "item": "LevelStart::enemy_sender_i",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`ENEMY_SENDER_i` (`$eIOcе`): 0 at a level start (frame18.js:120)."
+      ]
+    },
+    {
+      "item": "LevelStart::mp_last_message_patience",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_last_message_patience` (`$1HIpс`): 0 at a level start\n(frame18.js:125)."
+      ]
+    },
+    {
+      "item": "LevelStart::mp_pbug",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_pbug` (`$Т0реT`): 0 at a level start (frame18.js:139)."
+      ]
+    },
+    {
+      "item": "LevelStart::mp_pwarn",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_pwarn` (`$А1Hр1`): `false` at a level start (frame18.js:140)."
+      ]
+    },
+    {
+      "item": "LevelStart::unused_lists",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Six arrays the level start makes empty (`$AНTOО`, `$ОoоМp`,\n`$oTTTМ`, `$HеHHe`, `$рeАсl`, `$OоIМO`, frame18.js:146–151) that no\nother code of the HTML5 build names. The Flash game empties\n`INTRUDER_DATABASE` and six `TraceLine` caches at this place; which\nsix of the seven these are is not known, so they keep no name."
+      ]
+    },
+    {
+      "item": "LevelStart::unused_count",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The count the level start sets to 0 after them (`$AАHcc`,\nframe18.js:152), Flash's `TraceLine_cache_total`; no other code\nnames it."
+      ]
+    },
+    {
+      "item": "LevelStart::chtsilp",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`chtsilp` (`$lМleO`): emptied at a level start (frame18.js:210);\nno other code of the HTML5 build writes it."
+      ]
+    },
+    {
+      "item": "LevelStart::placeholder_players",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$HрТМc`: the stand-in characters of a multiplayer slot whose player\nhas not arrived, by slot (frame2.js:8239–8257); `true` where a\nslot holds one. Emptied at a level start (frame18.js:214)."
+      ]
+    },
+    {
+      "item": "LevelStart::danger_lists",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "Flash's `dangerx`, `dangery`, `dangerrad`, `dangerteam` and `surf`\n(`$АIНМp`, `$МеeНe`, `$11TcM`, `$l0рМl`, `$ТсMНT`): made empty at a\nlevel start (frame18.js:224–228) and named by no other code."
+      ]
+    },
+    {
+      "item": "LevelStart::disable_next_click",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`Disable_next_click` (`$HAIор`): `false` at a level start\n(frame18.js:246); the mouse handler reads it (frame2.js:27852)."
+      ]
+    },
+    {
+      "item": "LevelStart::rnd",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`rnd`: 1 at a level start (frame18.js:247)."
+      ]
+    },
+    {
+      "item": "LevelStart::mp_teamkills",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_teamkills` (`$МeI1H`): 0 at a level start (frame18.js:254)."
+      ]
+    },
+    {
+      "item": "LevelStart::chat_was_open",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$еMо0H`: the chat input was open when the last level ended; read\nby the key handler (frame2.js:26197) and cleared at a level start\n(frame18.js:271)."
+      ]
+    },
+    {
+      "item": "LevelStart::mp_chat_input",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_chat_input` (`$ТоМ1c`): the chat input is open\n(frame2.js:3937, 3953)."
+      ]
+    },
+    {
+      "item": "LevelStart::gamechat_input_text",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`gamechat_input_text` (`$ТНpОО`): the text typed in the chat input."
+      ]
+    },
+    {
+      "item": "LevelStart::mp_custom_events",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_custom_events`: the events of this tick a multiplayer client\nreports, `\"\"` at a level start (frame18.js:276)."
+      ]
+    },
+    {
+      "item": "LevelStart::mp_deaths",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_deaths` (`$рОорМ`): 0 at a level start (frame18.js:277)."
+      ]
+    },
+    {
+      "item": "LevelStart::mp_kills",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_kills` (`$осс1Т`): 0 at a level start (frame18.js:278)."
+      ]
+    },
+    {
+      "item": "LevelStart::mp_enc_restarts",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_enc_restarts` (`$0оТOT`): 0 at a level start (frame18.js:286)."
+      ]
+    },
+    {
+      "item": "LevelStart::stoped_by_focus",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`stoped_by_focus` (`$lрТрO`): `false` at a level start\n(frame18.js:292)."
+      ]
+    },
+    {
+      "item": "LevelStart::joint_align",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`joint_align` (`$OIMAI`): -1 at a level start (frame18.js:328)."
+      ]
+    },
+    {
+      "item": "LevelStart::dangerstotal",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`dangerstotal` (`$cсpсT`): 0 at a level start (frame18.js:329)."
+      ]
+    },
+    {
+      "item": "LevelStart::lamps_skips",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`lamps_skips` (`$IpсpО`): 1 at a level start (frame18.js:332)."
+      ]
+    },
+    {
+      "item": "LevelStart::network_report_allowed",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$АlАTl`: `true` at a level start (frame18.js:337); read by\ngame/scripts/libs/flash.js:650."
+      ]
+    },
+    {
+      "item": "LevelStart::tracer_i3",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`tracer_i3` (`$MМcA1`): 0 at a level start (frame18.js:341)."
+      ]
+    },
+    {
+      "item": "LevelStart::mouse_down_seen",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`$IНMAТ`: `false` at a level start (frame18.js:349); the mouse\nhandler reads it (frame2.js:27857)."
+      ]
+    },
+    {
+      "item": "LevelStart::hero_list_frame_offset",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`hero_list_frame_offset` (`$AeНcс`): 0 at a level start\n(frame18.js:1120); the multiplayer hero list reads it\n(frame2.js:20736)."
+      ]
+    },
+    {
+      "item": "LevelStart::mp_specials_total",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`MP_specials_total` (`$сеp1o`): 0 at a level start\n(frame18.js:1091)."
+      ]
+    },
+    {
+      "item": "LevelStart::time_played_multi",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`TIME_PLAYED_MULTI` (`$еМpОA`): `getTimer()` after the map loaded\n(frame18.js:1243); the multiplayer clock reads it\n(frame2.js:20661)."
+      ]
+    },
+    {
+      "item": "LevelStart::badges_enabled",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`badges_enabled` (`$eТТТI`): `true` at a level start\n(frame18.js:1079)."
+      ]
+    },
+    {
+      "item": "LevelStart::can_get_exp_for_level",
+      "kind": "field",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`can_get_exp_for_level` (`$Mpleo`): `true` at a level start\n(frame18.js:1726)."
+      ]
+    }
+  ]
+}

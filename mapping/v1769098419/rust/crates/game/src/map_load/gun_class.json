@@ -1,0 +1,723 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/map_load/gun_class.rs",
+  "items": [
+    {
+      "item": "",
+      "kind": "module",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The gun classes `make_gun_by_class` makes a gun of: the model names\neach class test compares (frame2.js:8580–8849), and the frame count\nof each class's clip.",
+        "A gun clip is a `MovieClip` assembled by `AssembleGunMovieClip`\n(game/scripts/spritesheets.js:1744–1791): setting its frame logic runs\nit once (`onFrameChanged`, game/scripts/flash.js:930–944), which sets\n`totalFrames` to the frame count of the class's sprite sheet\n(spritesheets.js:345–349) and runs the class's first frame script,\nwhich declares its functions. The sprite sheet of each class is\nloaded from `game/flash_export` (spritesheets.js:2542–2617), one frame\nper entry of the symbol's `frames` array.",
+        "`CLASS_FRAMES` holds the frame count of every class of\n`Guns.gun_class_scripts` (all the classes of `CLASS_TESTS`); the\nstub `AssembleGunMovieClip` installs when a class's sprite sheet is\nmissing (spritesheets.js:1748–1775) is not translated."
+      ]
+    },
+    {
+      "item": "ONMADE_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "9039",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ItemCount::Grenades",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mxnds1` (frame2.js:8838)."
+      ]
+    },
+    {
+      "item": "ItemCount::PortalGrenades",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mxnds2` (frame2.js:8843)."
+      ]
+    },
+    {
+      "item": "ItemCount::ShieldGrenades",
+      "kind": "variant",
+      "original": [],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "`mxnds3` (frame2.js:8848)."
+      ]
+    },
+    {
+      "item": "CLASS_TESTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8578–8851",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The class tests of `make_gun_by_class` in source order: the model\nnames a test compares with `===` (each through [`cet`]), the class it\nmakes a clip of, and the counter it adds to. Every test runs; a model\nboth `gun_raygun` and `gun_plasmacannon` name makes a\n`gun_plasmacannon` clip (8637–8638)."
+      ]
+    },
+    {
+      "item": "cet",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pTсHO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "309–334",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CLASS_FRAMES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "frames of `pistol_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "335",
+          "note": ""
+        },
+        {
+          "description": "frames of `Shotgun_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "159",
+          "note": ""
+        },
+        {
+          "description": "frames of `pistol2_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "346",
+          "note": ""
+        },
+        {
+          "description": "frames of `Grenader_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "16",
+          "note": ""
+        },
+        {
+          "description": "frames of `Rocket_Launcher_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "137",
+          "note": ""
+        },
+        {
+          "description": "frames of `defibrillator_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "225",
+          "note": ""
+        },
+        {
+          "description": "frames of `PlasmaGun_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "60",
+          "note": ""
+        },
+        {
+          "description": "frames of `Rifle_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "104",
+          "note": ""
+        },
+        {
+          "description": "frames of `RifleB_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "126",
+          "note": ""
+        },
+        {
+          "description": "frames of `Rifle_real_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "115",
+          "note": ""
+        },
+        {
+          "description": "frames of `gun_oicw_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "313",
+          "note": ""
+        },
+        {
+          "description": "frames of `gun_m4a1_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "291",
+          "note": ""
+        },
+        {
+          "description": "frames of `pixel_rifle_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "368",
+          "note": ""
+        },
+        {
+          "description": "frames of `RayRifle_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "93",
+          "note": ""
+        },
+        {
+          "description": "frames of `gun_minigun_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "302",
+          "note": ""
+        },
+        {
+          "description": "frames of `invisgun_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "324",
+          "note": ""
+        },
+        {
+          "description": "frames of `gun_glock_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "280",
+          "note": ""
+        },
+        {
+          "description": "frames of `pistolB_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "357",
+          "note": ""
+        },
+        {
+          "description": "frames of `alien-gun_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "192",
+          "note": ""
+        },
+        {
+          "description": "frames of `alien-rifle_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "203",
+          "note": ""
+        },
+        {
+          "description": "frames of `alien-rifle-advanced_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "214",
+          "note": ""
+        },
+        {
+          "description": "frames of `Virus_Gun_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "181",
+          "note": ""
+        },
+        {
+          "description": "frames of `BFG9000_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "5",
+          "note": ""
+        },
+        {
+          "description": "frames of `Plasma_Cannon_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "49",
+          "note": ""
+        },
+        {
+          "description": "frames of `sharkgun_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "577",
+          "note": ""
+        },
+        {
+          "description": "frames of `Rocket_Launcher_old_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "148",
+          "note": ""
+        },
+        {
+          "description": "frames of `pixel_rl_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "379",
+          "note": ""
+        },
+        {
+          "description": "frames of `Railgun_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "71",
+          "note": ""
+        },
+        {
+          "description": "frames of `Railgun2_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "82",
+          "note": ""
+        },
+        {
+          "description": "frames of `sniper_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "588",
+          "note": ""
+        },
+        {
+          "description": "frames of `sp_sh_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "599",
+          "note": ""
+        },
+        {
+          "description": "frames of `real-shotgun_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "511",
+          "note": ""
+        },
+        {
+          "description": "frames of `ShotgunB_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "170",
+          "note": ""
+        },
+        {
+          "description": "frames of `rl_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "555",
+          "note": ""
+        },
+        {
+          "description": "frames of `vehcannon_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "610",
+          "note": ""
+        },
+        {
+          "description": "frames of `Minigl_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "27",
+          "note": ""
+        },
+        {
+          "description": "frames of `Minigun_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "38",
+          "note": ""
+        },
+        {
+          "description": "frames of `fttp_vehgun_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "236",
+          "note": ""
+        },
+        {
+          "description": "frames of `grenade_pickable_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "247",
+          "note": ""
+        },
+        {
+          "description": "frames of `grenade_port_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "258",
+          "note": ""
+        },
+        {
+          "description": "frames of `grenade_shield_instance_1`",
+          "file": "game/flash_export/guns.js",
+          "lines": "269",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_assault_rifle_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "27",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_gauss_rifle_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "71",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_minigun_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "82",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_phanx_rifle_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "126",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_usniper_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "170",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_cs_ragequit_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "60",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_owo_rl_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "115",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_railgun_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "137",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_railgun2_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "148",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_alien_rail_sg_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "16",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_nade_c9_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "93",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_nade_c9b_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "104",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_rl_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "159",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_bison_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "49",
+          "note": ""
+        },
+        {
+          "description": "frames of `darkstar_1_auto_sg_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "38",
+          "note": ""
+        },
+        {
+          "description": "frames of `lazyrain_alien_laser_rifle_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "280",
+          "note": ""
+        },
+        {
+          "description": "frames of `lazyrain_alien_laser_rifle2_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "291",
+          "note": ""
+        },
+        {
+          "description": "frames of `lazyrain_cannon_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "302",
+          "note": ""
+        },
+        {
+          "description": "frames of `lazyrain_cannon2_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "313",
+          "note": ""
+        },
+        {
+          "description": "frames of `lazyrain_psi_cutter_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "379",
+          "note": ""
+        },
+        {
+          "description": "frames of `lazyrain_heal_pistol_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "346",
+          "note": ""
+        },
+        {
+          "description": "frames of `lazyrain_gravy_rl_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "324",
+          "note": ""
+        },
+        {
+          "description": "frames of `lazyrain_gravy_rl2_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "335",
+          "note": ""
+        },
+        {
+          "description": "frames of `lazyrain_acid_gl_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "269",
+          "note": ""
+        },
+        {
+          "description": "frames of `lazyrain_plasma_smg_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "357",
+          "note": ""
+        },
+        {
+          "description": "frames of `lazyrain_plasma_smg2_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "368",
+          "note": ""
+        },
+        {
+          "description": "frames of `moonhawk_phantom_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "456",
+          "note": ""
+        },
+        {
+          "description": "frames of `moonhawk_phantom2_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "467",
+          "note": ""
+        },
+        {
+          "description": "frames of `moonhawk_smg_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "500",
+          "note": ""
+        },
+        {
+          "description": "frames of `moonhawk_crossfire_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "445",
+          "note": ""
+        },
+        {
+          "description": "frames of `moonhawk_railgun_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "478",
+          "note": ""
+        },
+        {
+          "description": "frames of `moonhawk_railgun2_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "489",
+          "note": ""
+        },
+        {
+          "description": "frames of `roxxar_marksman_rifle_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "588",
+          "note": ""
+        },
+        {
+          "description": "frames of `roxxar_pistol_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "599",
+          "note": ""
+        },
+        {
+          "description": "frames of `roxxar_rifle_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "610",
+          "note": ""
+        },
+        {
+          "description": "frames of `roxxar_shotgun_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "621",
+          "note": ""
+        },
+        {
+          "description": "frames of `roxxar_android_railgun_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "577",
+          "note": ""
+        },
+        {
+          "description": "frames of `phsc_aug_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "533",
+          "note": ""
+        },
+        {
+          "description": "frames of `phsc_plasma_shotgun_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "566",
+          "note": ""
+        },
+        {
+          "description": "frames of `phsc_android_shotgun_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "522",
+          "note": ""
+        },
+        {
+          "description": "frames of `phsc_ph01_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "544",
+          "note": ""
+        },
+        {
+          "description": "frames of `phsc_ph01b_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "555",
+          "note": ""
+        },
+        {
+          "description": "frames of `ditzy_energy_rifle_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "203",
+          "note": ""
+        },
+        {
+          "description": "frames of `ditzy_cs_ik_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "181",
+          "note": ""
+        },
+        {
+          "description": "frames of `ditzy_cs_ik2_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "192",
+          "note": ""
+        },
+        {
+          "description": "frames of `ditzy_focus_beam_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "214",
+          "note": ""
+        },
+        {
+          "description": "frames of `lostmydollar_av135_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "390",
+          "note": ""
+        },
+        {
+          "description": "frames of `lostmydollar_needle_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "401",
+          "note": ""
+        },
+        {
+          "description": "frames of `lostmydollar_qccv50_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "412",
+          "note": ""
+        },
+        {
+          "description": "frames of `lostmydollar_rmk36_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "423",
+          "note": ""
+        },
+        {
+          "description": "frames of `lostmydollar_rpg_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "434",
+          "note": ""
+        },
+        {
+          "description": "frames of `incompetence_cr30_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "236",
+          "note": ""
+        },
+        {
+          "description": "frames of `incompetence_archetype_27xx_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "225",
+          "note": ""
+        },
+        {
+          "description": "frames of `incompetence_glhf_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "247",
+          "note": ""
+        },
+        {
+          "description": "frames of `incompetence_glhf2_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "258",
+          "note": ""
+        },
+        {
+          "description": "frames of `thetoppestkek_shotgun_nxs25_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "643",
+          "note": ""
+        },
+        {
+          "description": "frames of `thetoppestkek_scavenger_sg_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "632",
+          "note": ""
+        },
+        {
+          "description": "frames of `mrjaksnes_android_sniper_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "511",
+          "note": ""
+        },
+        {
+          "description": "frames of `boom5_revolver_instance_1`",
+          "file": "game/flash_export/fanart_guns.js",
+          "lines": "5",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The frame count of the sprite sheet of each class: the length of the\n`frames` array of the symbol `SpriteSheets.$АllеIH` names for it\n(spritesheets.js:106–168, or the class name with `_` as spaces,\n171–181)."
+      ]
+    },
+    {
+      "item": "class_of",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$еАеО1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "8580–8849",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": [
+        "The class `make_gun_by_class` makes the clip of a gun of `model`\nfrom: the class of the first test that names it; `None` for a model\nno test names, whose constructor returns `null` (frame2.js:8578)."
+      ]
+    }
+  ]
+}
