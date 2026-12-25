@@ -34,11 +34,11 @@ fn clip(typ: f64, total_frames: f64) -> EffectClip {
         tint: None,
         start: None,
         framespeed: None,
-        life: 0.0,
+        life: Some(0.0),
         position_horizontal: 100.0,
         position_vertical: 50.0,
-        kind: 7.0,
-        frame_rate: 2.0,
+        kind: Some(7.0),
+        frame_rate: Some(2.0),
         tox: Some(3.0),
         toy: Some(-1.0),
         toang: Some(0.0),
@@ -73,7 +73,7 @@ fn shown(state: &State) -> EffectClip {
 #[test]
 fn a_fire_spark_flies_steps_a_frame_and_samples() {
     let mut state = slots(EffectClip {
-        life: 0.5,
+        life: Some(0.5),
         ..clip(3.0, 30.0)
     });
     let mut events = Events::default();
@@ -82,7 +82,7 @@ fn a_fire_spark_flies_steps_a_frame_and_samples() {
         Some(())
     );
     let spark = shown(&state);
-    assert_eq!(spark.life, 1.5);
+    assert_eq!(spark.life, Some(1.5));
     assert_eq!(spark.current_frame, 2.0);
     assert_eq!(spark.position_horizontal, 103.0);
     assert_eq!(spark.position_vertical, 49.0);
@@ -101,7 +101,7 @@ fn a_fire_spark_flies_steps_a_frame_and_samples() {
 #[test]
 fn a_clip_past_its_last_frame_ends_and_is_released() {
     let mut state = slots(EffectClip {
-        life: 15.0,
+        life: Some(15.0),
         ..clip(3.0, 30.0)
     });
     let mut events = Events::default();
@@ -232,4 +232,116 @@ fn a_text_for_a_missing_character_throws() {
         effects_logic(&mut state, &World::default(), &mut events, TIME),
         None
     );
+}
+
+/// A clip whose `effect` threw before its setup (frame2.js:6600–6608) has
+/// `undefined` life and rate: its frame is `1+~~(undefined*undefined)`,
+/// 1, its life `undefined+GSPEED`, the quieted NaN of
+/// `Number(undefined)`, and it stays.
+#[test]
+fn a_half_made_clip_stays_on_its_first_frame() {
+    let mut state = slots(EffectClip {
+        life: None,
+        kind: None,
+        frame_rate: None,
+        position_horizontal: 0.0,
+        position_vertical: 0.0,
+        ..clip(0.0, 21.0)
+    });
+    let mut events = Events::default();
+    assert_eq!(
+        effects_logic(&mut state, &World::default(), &mut events, TIME),
+        Some(())
+    );
+    let half_made = shown(&state);
+    assert_eq!(
+        half_made.life.map(f64::to_bits),
+        Some((pb2_game::script_value::UNDEFINED_NUMBER + 1.0).to_bits())
+    );
+    assert_eq!(half_made.current_frame, 1.0);
+    assert_eq!(half_made.kind, None);
+    assert!(
+        !events
+            .0
+            .iter()
+            .any(|event| matches!(event, Event::EffectFrame(..))),
+        "{:?}",
+        events.0
+    );
+}
+
+/// A teleport effect on screen whose sound throws on a stranded channel
+/// (frame2.js:6403–6410, 3667) leaves its clip added but half made: no
+/// place, kind, life or rate, `nextef` not moved on, and the exception
+/// recorded for the caller's `catch`. The next `effect` does not keep it
+/// (`$peM1Т["undefined"]`) and releases it.
+#[test]
+fn a_teleport_whose_sound_throws_stays_half_made() {
+    let mut state = State::default();
+    state.maxef = 4.0;
+    state.game_scale = 1.0;
+    state.screen_x = 800.0;
+    state.screen_y = 600.0;
+    state.ef = vec![None, None];
+    state.nextef = 1.0;
+    state.sound_mix.nonmute = true;
+    state.sound_mix.stranded_callback = true;
+    state.main_timeline.game_visible = true;
+    let mut world = World::default();
+    let mut events = Events::default();
+    let result = pb2_game::effect::effect(
+        &mut state,
+        &mut world,
+        &mut events,
+        100.0,
+        50.0,
+        14.0,
+        0.0,
+        0.0,
+    );
+    assert_eq!(result, None);
+    assert!(state.exception.is_some());
+    assert_eq!(state.nextef, 1.0);
+    assert!(state.ef[1].is_some(), "the clip stays");
+    let half_made = shown(&state);
+    assert_eq!(half_made.class, EffectClass::Teleport);
+    assert_eq!(half_made.typ, 0.0);
+    assert_eq!(
+        (half_made.kind, half_made.life, half_made.frame_rate),
+        (None, None, None)
+    );
+    assert_eq!(
+        (half_made.position_horizontal, half_made.position_vertical),
+        (0.0, 0.0)
+    );
+    assert_eq!(
+        events.0.first(),
+        Some(&Event::EffectPlaced(1.0, EffectClass::Teleport))
+    );
+    assert!(
+        !events
+            .0
+            .iter()
+            .any(|event| matches!(event, Event::Effect(..))),
+        "{:?}",
+        events.0
+    );
+    state.exception = None;
+    state.sound_mix.stranded_callback = false;
+    state.sound_mix.nonmute = false;
+    let mut events = Events::default();
+    let result = pb2_game::effect::effect(
+        &mut state,
+        &mut world,
+        &mut events,
+        100.0,
+        50.0,
+        14.0,
+        0.0,
+        0.0,
+    );
+    assert_eq!(result, Some(()));
+    assert_eq!(events.0.first(), Some(&Event::RemoveEffect(1.0)));
+    assert_eq!(state.ef[1].as_ref().and_then(|clip| clip.kind), Some(14.0));
+    assert_eq!(state.nextef, 2.0);
 }

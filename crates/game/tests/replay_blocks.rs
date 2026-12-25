@@ -3447,11 +3447,11 @@ fn load_clip(recorded: &Value) -> ReplayResult<Option<pb2_game::effect::EffectCl
         tint: None,
         start: None,
         framespeed: clip_number(recorded, "framespeed")?,
-        life: number(field(recorded, "life")?)?,
+        life: clip_number(recorded, "life")?,
         position_horizontal: number(field(recorded, "position_horizontal")?)?,
         position_vertical: number(field(recorded, "position_vertical")?)?,
-        kind,
-        frame_rate: number(field(recorded, "$OеМIo")?)?,
+        kind: Some(kind),
+        frame_rate: clip_number(recorded, "$OеМIo")?,
         tox: clip_number(recorded, "tox")?,
         toy: clip_number(recorded, "toy")?,
         toang: clip_number(recorded, "toang")?,
@@ -3518,12 +3518,12 @@ fn clip_json(expected: &Value, clip: Option<&pb2_game::effect::EffectClip>) -> R
     };
     let optional = |value: Option<f64>| value.map_or(Value::Null, hex);
     let mut produced = json!({
-        "$1еp1А": hex(clip.kind), "typ": hex(clip.typ), "float_frame": optional(clip.float_frame),
+        "$1еp1А": optional(clip.kind), "typ": hex(clip.typ), "float_frame": optional(clip.float_frame),
         "rotation": hex(clip.rotation), "scale_x": hex(clip.scale_x), "scale_y": hex(clip.scale_y),
         "alpha": hex(clip.alpha), "blending": hex(clip.blending),
-        "framespeed": optional(clip.framespeed), "life": hex(clip.life),
+        "framespeed": optional(clip.framespeed), "life": optional(clip.life),
         "position_horizontal": hex(clip.position_horizontal),
-        "position_vertical": hex(clip.position_vertical), "$OеМIo": hex(clip.frame_rate),
+        "position_vertical": hex(clip.position_vertical), "$OеМIo": optional(clip.frame_rate),
         "tox": optional(clip.tox), "toy": optional(clip.toy), "toang": optional(clip.toang),
         "attached": optional(clip.attached), "total_frames": hex(clip.total_frames),
     });

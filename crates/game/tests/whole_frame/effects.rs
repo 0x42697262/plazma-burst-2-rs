@@ -1,9 +1,11 @@
 //! The effect slots `ef` of the whole frame: each slot is `null` or a
 //! clip, loaded into [`EffectClip`] with the numbers `effect` sets and the
 //! effect loop reads, and dumped back over the recorded clip. A slot the
-//! frame fills anew ([`Event::Effect`]) takes the properties this crate
+//! frame fills anew ([`Event::EffectPlaced`]) takes the properties this crate
 //! does not model from the clip recorded after the frame, any other from
-//! the clip recorded before it.
+//! the clip recorded before it. A clip whose `effect` threw before its
+//! kind was set ([`Event::EffectPlaced`] alone) has no kind, `life` or
+//! rate, and cannot be loaded: its class is known only from its kind.
 
 use crate::whole_frame::values::{ReplayResult, field, flag, hex, number};
 use pb2_game::contact::{Event, Events};
@@ -63,8 +65,8 @@ pub(crate) fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
             return Err(format!("effect clip property {key} is not loaded yet").into());
         }
     }
-    let kind = number(field(recorded, "$1еp1А")?)?;
-    let class = effect_class(kind)?;
+    let kind = clip_number(recorded, "$1еp1А")?;
+    let class = effect_class(kind.ok_or("a half-made effect clip records no kind, so no class")?)?;
     let total_frames = number(field(recorded, "total_frames")?)?;
     let assembled = pb2_game::effect::assembled_total_frames(class).ok_or("part not loaded")?;
     if class != EffectClass::SpawnText && total_frames.to_bits() != assembled.to_bits() {
@@ -84,11 +86,11 @@ pub(crate) fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
         tint: None,
         start: None,
         framespeed: clip_number(recorded, "framespeed")?,
-        life: number(field(recorded, "life")?)?,
+        life: clip_number(recorded, "life")?,
         position_horizontal: number(field(recorded, "position_horizontal")?)?,
         position_vertical: number(field(recorded, "position_vertical")?)?,
         kind,
-        frame_rate: number(field(recorded, "$OеМIo")?)?,
+        frame_rate: clip_number(recorded, "$OеМIo")?,
         tox: clip_number(recorded, "tox")?,
         toy: clip_number(recorded, "toy")?,
         toang: clip_number(recorded, "toang")?,
@@ -111,7 +113,7 @@ const NORMAL_BLENDING: f64 = 1.0;
 fn modeled(clip: &EffectClip) -> Vec<(&'static str, Option<Value>)> {
     let optional = |value: Option<f64>| value.map(hex);
     vec![
-        ("$1еp1А", Some(hex(clip.kind))),
+        ("$1еp1А", optional(clip.kind)),
         ("typ", Some(hex(clip.typ))),
         ("float_frame", optional(clip.float_frame)),
         ("rotation", Some(hex(clip.rotation))),
@@ -119,10 +121,10 @@ fn modeled(clip: &EffectClip) -> Vec<(&'static str, Option<Value>)> {
         ("scale_y", Some(hex(clip.scale_y))),
         ("alpha", Some(hex(clip.alpha))),
         ("framespeed", optional(clip.framespeed)),
-        ("life", Some(hex(clip.life))),
+        ("life", optional(clip.life)),
         ("position_horizontal", Some(hex(clip.position_horizontal))),
         ("position_vertical", Some(hex(clip.position_vertical))),
-        ("$OеМIo", Some(hex(clip.frame_rate))),
+        ("$OеМIo", optional(clip.frame_rate)),
         ("tox", optional(clip.tox)),
         ("toy", optional(clip.toy)),
         ("toang", optional(clip.toang)),
@@ -170,7 +172,7 @@ pub(crate) fn dump_clips(
             continue;
         };
         let is_new = events.0.iter().any(|event| match event {
-            Event::Effect(index, _) => pb2_game::atom::slot(*index) == Some(position),
+            Event::EffectPlaced(index, _) => pb2_game::atom::slot(*index) == Some(position),
             _ => false,
         });
         let base = if is_new {

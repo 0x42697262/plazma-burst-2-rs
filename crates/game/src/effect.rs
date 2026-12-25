@@ -6,8 +6,11 @@
 //! whether shown or not. The slots and the clip's numbers are state:
 //! `effect` reads the slots back and the effect loop `$роIсАА`
 //! (frame2.js:33002) moves the clips. The display receives each new clip
-//! as [`crate::contact::Event::Effect`] and each released one as
-//! [`crate::contact::Event::RemoveEffect`].
+//! as it is added ([`crate::contact::Event::EffectPlaced`]), what `effect`
+//! set on it at the end ([`crate::contact::Event::Effect`]) and each
+//! released one as [`crate::contact::Event::RemoveEffect`]. Where a callee
+//! throws between the two, the clip stays in its slot half made: no
+//! place, kind or life (`undefined`), and `nextef` not moved on.
 use crate::alert::p_alert;
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, Sound, State, StrValue, js_max, js_min};
@@ -458,16 +461,20 @@ pub struct EffectClip {
     pub start: Option<FrameStart>,
     /// Frames per tick, `framespeed` (`$HТIIT`).
     pub framespeed: Option<f64>,
-    /// Ticks since the effect started, `life` (`$еlАlM`).
-    pub life: f64,
+    /// Ticks since the effect started, `life` (`$еlАlM`); `None` while
+    /// it is `undefined`, on a clip whose `effect` threw before setting it
+    /// (frame2.js:6602).
+    pub life: Option<f64>,
     /// Horizontal position.
     pub position_horizontal: f64,
     /// Vertical position.
     pub position_vertical: f64,
-    /// Effect kind, `$1еp1А`, which `effect` reads to keep a slot.
-    pub kind: f64,
-    /// Frames per unit of life, `$OеМIo`.
-    pub frame_rate: f64,
+    /// Effect kind, `$1еp1А`, which `effect` reads to keep a slot; `None`
+    /// while it is `undefined` (frame2.js:6606).
+    pub kind: Option<f64>,
+    /// Frames per unit of life, `$OеМIo`; `None` while it is `undefined`
+    /// (frame2.js:6608).
+    pub frame_rate: Option<f64>,
     /// Horizontal speed, `tox`.
     pub tox: Option<f64>,
     /// Vertical speed, `toy`.
@@ -512,11 +519,11 @@ impl EffectClip {
             tint: None,
             start: None,
             framespeed: None,
-            life: 0.0,
+            life: None,
             position_horizontal: 0.0,
             position_vertical: 0.0,
-            kind: 0.0,
-            frame_rate: 0.0,
+            kind: None,
+            frame_rate: None,
             tox: None,
             toy: None,
             toang: None,
@@ -664,12 +671,14 @@ fn is_taken(state: &State) -> bool {
 }
 
 /// `$peM1Т[ef[nextef].$1еp1А]!==undefined`: the clip in the slot is of a
-/// kind `effect` keeps.
+/// kind `effect` keeps. A clip whose kind is `undefined` reads the key
+/// `"undefined"`, which the table does not hold.
 fn is_kept(state: &State) -> bool {
     slot(state.nextef)
         .and_then(|index| state.ef.get(index))
         .and_then(Option::as_ref)
-        .is_some_and(|clip| KEPT_KINDS.contains(&clip.kind))
+        .and_then(|clip| clip.kind)
+        .is_some_and(|kind| KEPT_KINDS.contains(&kind))
 }
 
 /// `$рНе01(i)`: hide the clip of slot `index` and empty the slot. `None`
@@ -684,13 +693,15 @@ pub(crate) fn release_effect(state: &mut State, events: &mut Events, index: f64)
 }
 
 /// `ef[nextef]=…addChild(new class)`: put a new clip in slot `nextef`,
-/// growing the slots as a script array grows.
-fn place(state: &mut State, class: EffectClass) -> Option<()> {
+/// growing the slots as a script array grows, and add it to its layer
+/// ([`Event::EffectPlaced`]).
+fn place(state: &mut State, events: &mut Events, class: EffectClass) -> Option<()> {
     let index = slot(state.nextef)?;
     if index >= state.ef.len() {
         state.ef.resize(index.checked_add(1)?, None);
     }
     *state.ef.get_mut(index)? = Some(EffectClip::new(class)?);
+    events.push(Event::EffectPlaced(state.nextef, class));
     Some(())
 }
 
@@ -720,7 +731,8 @@ fn blood_tint(state: &State, world: &World) -> Option<[f64; 3]> {
 /// original throws: kind 12, a kind without a clip shown on screen, a
 /// missing character for the blood color or the spawn text, the teleport
 /// sound where `play_sound` throws
-/// ([`crate::positioned_sound::place_sound`]), or a missing draw.
+/// ([`crate::positioned_sound::place_sound`]), or a missing draw. A clip
+/// added before the throw stays in its slot half made.
 ///
 /// Original: `$р00Ap`, game/scripts/frame2.js:6101–6672
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
@@ -772,7 +784,7 @@ pub fn effect(
     }
     if kind == BLOOD_EFFECT {
         if state.ok2 {
-            place(state, EffectClass::Blood)?;
+            place(state, events, EffectClass::Blood)?;
             let tint = blood_tint(state, world);
             let float_frame = parse_int_of_number(state.random()? * BLOOD_FRAMES);
             let rotation = state.random()? * FULL_TURN;
@@ -791,7 +803,7 @@ pub fn effect(
         }
     } else if kind == SPARK_EFFECT {
         if state.ok2 {
-            place(state, EffectClass::Spark)?;
+            place(state, events, EffectClass::Spark)?;
             let rotation = state.random()? * FULL_TURN;
             let shown = clip(state)?;
             shown.typ = PLAYING;
@@ -808,14 +820,14 @@ pub fn effect(
         crate::positioned_sound::play_sound(state, events, Sound::FailShot, horizontal, vertical)?;
     } else if kind == BUBBLE_EFFECT {
         if state.ok2 {
-            place(state, EffectClass::Bubble)?;
+            place(state, events, EffectClass::Bubble)?;
             clip(state)?.typ = RISING;
             horizontal += -BUBBLE_OFFSET + state.random()? * BUBBLE_SPREAD;
             vertical += -BUBBLE_OFFSET + state.random()? * BUBBLE_SPREAD;
         }
     } else if kind == SPLASH_EFFECT {
         if state.ok2 {
-            place(state, EffectClass::Splash)?;
+            place(state, events, EffectClass::Splash)?;
             clip(state)?.typ = PLAYING;
             if math_abs(second) < SPLASH_TILT_SPEED {
                 clip(state)?.rotation = -SPLASH_TILT + state.random()? * SPLASH_TILT_SPREAD;
@@ -852,25 +864,25 @@ pub fn effect(
         }
     } else if kind == FIRE_EXPLOSION_EFFECT {
         if state.ok2 {
-            show_explosion(state, EffectClass::FireExplosion, first)?;
+            show_explosion(state, events, EffectClass::FireExplosion, first)?;
         }
     } else if kind == RAIL_EFFECT {
         if state.ok2 {
-            first = show_rail(state, EffectClass::Rail, first)?;
+            first = show_rail(state, events, EffectClass::Rail, first)?;
         }
     } else if kind == RAIL_TARGET_EFFECT {
         if state.ok2 {
-            place(state, EffectClass::RailTarget)?;
+            place(state, events, EffectClass::RailTarget)?;
             clip(state)?.typ = PLAYING;
         }
     } else if kind == FIRE_SPARK_EFFECT {
         if state.ok2 {
-            place(state, EffectClass::FireSpark)?;
+            place(state, events, EffectClass::FireSpark)?;
             clip(state)?.typ = FLYING;
         }
     } else if kind == METAL_EFFECT {
         if state.ok2 {
-            place(state, EffectClass::Metal)?;
+            place(state, events, EffectClass::Metal)?;
             let rotation = state.random()? * FULL_TURN;
             let shown = clip(state)?;
             shown.typ = METAL_SPARK;
@@ -880,7 +892,7 @@ pub fn effect(
     } else if kind == EMPTY_EFFECT {
     } else if kind == BLOOD_SPRITE_EFFECT {
         if state.ok2 {
-            place(state, EffectClass::BloodSprite)?;
+            place(state, events, EffectClass::BloodSprite)?;
             let rotation = state.random()? * FULL_TURN;
             let tint = blood_tint(state, world);
             let is_small = !state.plazma_game;
@@ -898,13 +910,13 @@ pub fn effect(
         }
     } else if kind == BFG_EXPLOSION_EFFECT {
         if state.ok2 {
-            show_explosion(state, EffectClass::BfgExplosion, first)?;
+            show_explosion(state, events, EffectClass::BfgExplosion, first)?;
         }
     } else if kind == OBSOLETE_EFFECT {
         return None;
     } else if kind == CINETIC_EFFECT {
         if state.ok2 {
-            place(state, EffectClass::Cinetic)?;
+            place(state, events, EffectClass::Cinetic)?;
             let rotation = state.random()? * FULL_TURN;
             let shown = clip(state)?;
             shown.typ = PLAYING;
@@ -913,7 +925,7 @@ pub fn effect(
         }
     } else if kind == TELEPORT_EFFECT {
         if state.ok2 {
-            place(state, EffectClass::Teleport)?;
+            place(state, events, EffectClass::Teleport)?;
             clip(state)?.typ = PLAYING;
         }
         if first == 0.0 {
@@ -927,7 +939,7 @@ pub fn effect(
         }
     } else if kind == UNDERWATER_EXPLOSION_EFFECT {
         if state.ok2 {
-            place(state, EffectClass::UnderwaterExplosion)?;
+            place(state, events, EffectClass::UnderwaterExplosion)?;
             let shown = clip(state)?;
             shown.typ = PLAYING;
             shown.scale_x = first;
@@ -935,22 +947,22 @@ pub fn effect(
         }
     } else if kind == PLASMA_EXPLOSION_EFFECT {
         if state.ok2 {
-            show_explosion(state, EffectClass::PlasmaExplosion, first)?;
+            show_explosion(state, events, EffectClass::PlasmaExplosion, first)?;
             let shown = clip(state)?;
             shown.scale_x *= PLASMA_CLIP_SCALE;
             shown.scale_y *= PLASMA_CLIP_SCALE;
         }
     } else if kind == RAIL2_EFFECT {
         if state.ok2 {
-            first = show_rail(state, EffectClass::Rail2, first)?;
+            first = show_rail(state, events, EffectClass::Rail2, first)?;
         }
     } else if kind == PLASMA_BAR_EXPLOSION_EFFECT {
         if state.ok2 {
-            show_explosion(state, EffectClass::PlasmaBarExplosion, first)?;
+            show_explosion(state, events, EffectClass::PlasmaBarExplosion, first)?;
         }
     } else if kind == ALT_BLOOD_EFFECT {
         if state.ok2 {
-            place(state, EffectClass::AltBlood)?;
+            place(state, events, EffectClass::AltBlood)?;
             let shown = clip(state)?;
             let scale = js_sqrt(first * first + second * second) * ALT_BLOOD_SCALE;
             shown.scale_x = scale;
@@ -959,32 +971,32 @@ pub fn effect(
         }
     } else if kind == SPAWN_TEXT_EFFECT {
         if state.ok2 {
-            show_spawn_text(state, world)?;
+            show_spawn_text(state, events, world)?;
         }
     } else if kind == RAIL3_EFFECT {
         if state.ok2 {
-            first = show_rail(state, EffectClass::Rail3, first)?;
+            first = show_rail(state, events, EffectClass::Rail3, first)?;
         }
     } else if kind == RAIL4_EFFECT {
         if state.ok2 {
-            first = show_rail(state, EffectClass::Rail4, first)?;
+            first = show_rail(state, events, EffectClass::Rail4, first)?;
         }
     } else if kind == RAIL5_EFFECT {
         if state.ok2 {
-            first = show_rail(state, EffectClass::Rail5, first)?;
+            first = show_rail(state, events, EffectClass::Rail5, first)?;
         }
     } else if kind == RAIL6_EFFECT {
         if state.ok2 {
-            first = show_rail(state, EffectClass::Rail6, first)?;
+            first = show_rail(state, events, EffectClass::Rail6, first)?;
         }
     }
     if state.ok2 {
         let shown = clip(state)?;
-        shown.life = 0.0;
+        shown.life = Some(0.0);
         shown.position_horizontal = horizontal;
         shown.position_vertical = vertical;
-        shown.kind = kind;
-        shown.frame_rate = FRAME_RATE;
+        shown.kind = Some(kind);
+        shown.frame_rate = Some(FRAME_RATE);
         set_speed(state, first, second)?;
         let shown = clip(state)?.clone();
         events.push(Event::Effect(state.nextef, Box::new(shown)));
@@ -999,8 +1011,13 @@ pub fn effect(
 /// An explosion of `class` scaled by `size` with a random rotation that
 /// plays at 2 frames per tick, frame2.js:6247–6254 and the same lines of
 /// kinds 11, 16 and 18.
-fn show_explosion(state: &mut State, class: EffectClass, size: f64) -> Option<()> {
-    place(state, class)?;
+fn show_explosion(
+    state: &mut State,
+    events: &mut Events,
+    class: EffectClass,
+    size: f64,
+) -> Option<()> {
+    place(state, events, class)?;
     let shown = clip(state)?;
     shown.typ = PLAYING;
     shown.scale_x = size;
@@ -1014,8 +1031,13 @@ fn show_explosion(state: &mut State, class: EffectClass, size: f64) -> Option<()
 
 /// A rail beam of `class` turned by `angle`, frame2.js:6262–6268 and the
 /// same lines of kinds 17 and 21–24; returns the argument's new value 0.
-fn show_rail(state: &mut State, class: EffectClass, angle: f64) -> Option<f64> {
-    place(state, class)?;
+fn show_rail(
+    state: &mut State,
+    events: &mut Events,
+    class: EffectClass,
+    angle: f64,
+) -> Option<f64> {
+    place(state, events, class)?;
     let shown = clip(state)?;
     shown.typ = PLAYING;
     shown.rotation = angle;
@@ -1026,14 +1048,14 @@ fn show_rail(state: &mut State, class: EffectClass, angle: f64) -> Option<f64> {
 /// text and character of `$oepМ1` are taken, the clip follows the
 /// character and its text is dimmed over a dead one. `None` where the
 /// character does not exist, on which the original throws.
-fn show_spawn_text(state: &mut State, world: &World) -> Option<()> {
+fn show_spawn_text(state: &mut State, events: &mut Events, world: &World) -> Option<()> {
     if let Some(text) = &state.spawn_text {
         state.str_value = Some(StrValue::Text(text.clone()));
     }
     if state.spawn_text_target != NONE {
         state.spawn_text_for = state.spawn_text_target;
     }
-    place(state, EffectClass::SpawnText)?;
+    place(state, events, EffectClass::SpawnText)?;
     let text = state.str_value.as_ref().map(StrValue::to_text);
     let attached = state.spawn_text_for;
     let shown = clip(state)?;

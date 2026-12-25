@@ -205,10 +205,12 @@ gravitator map is sampled with the whole frame's scope into
 level variables' keys). The hits map is sampled into `target/custom-trigger23`, the sight map into
 `target/custom-trigger24`, the nans map into `target/custom-trigger26`
 (`target/custom-trigger25` was sampled from a first version that left out
-the targets, which `decode_uid` makes -1: no `undefined` reaches an action;
-`target/custom-trigger27` from one that ran triggers 4 and 5 in one tick,
-where trigger 5's first teleport sound threw on the NaN volumes trigger 4's
-left in the channel's transform), the traits map into
+the targets, which `decode_uid` makes -1: no `undefined` reaches an action),
+and also into `target/custom-trigger27` from a version that ran triggers 4
+and 5 in one tick, where trigger 5's first teleport sound threw on the NaN
+volumes trigger 4's left in the channel's transform, after its clip was
+added: the clip stays half made in its slot, with no place, kind or life,
+and `nextef` stays (`effect.rs`; `replay_trigger_runner` replays it), the traits map into
 `target/custom-trigger29` (`target/custom-trigger28` ran its four throws in
 one tick), the sounds map into `target/custom-trigger30`, the controls map into
 `target/custom-trigger31`, the held map into `target/custom-trigger35`

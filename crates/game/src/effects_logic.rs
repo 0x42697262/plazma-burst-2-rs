@@ -208,14 +208,20 @@ fn update_slot(state: &mut State, world: &World, events: &mut Events) -> Option<
 }
 
 /// The clip's age and frame: past its last frame it calls its end
-/// callback and is released, frame2.js:33010–33030.
+/// callback and is released, frame2.js:33010–33030. A half-made clip's
+/// `undefined` life and rate make the frame `1+~~NaN`, 1, and its life
+/// NaN.
 #[expect(clippy::float_cmp, reason = "The original compares with `!==`")]
 fn step_frame(state: &mut State, events: &mut Events) -> Option<Flow> {
     let gspeed = state.gspeed;
     let index = state.loop_index;
     let shown = clip(state)?;
-    let frame = 1.0 + f64::from(to_int32(shown.life * shown.frame_rate));
-    shown.life += gspeed;
+    let life = shown.life.unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+    let frame_rate = shown
+        .frame_rate
+        .unwrap_or(crate::script_value::UNDEFINED_NUMBER);
+    let frame = 1.0 + f64::from(to_int32(life * frame_rate));
+    shown.life = Some(life + gspeed);
     if shown.current_frame != frame {
         let total_frames = shown.total_frames;
         if frame > total_frames {

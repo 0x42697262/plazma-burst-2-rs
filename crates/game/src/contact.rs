@@ -365,9 +365,13 @@ pub enum Event {
     HurtMyPlayer(f64, f64, f64),
     /// A beep of the low health warning (frame2.js:15664–15696).
     HpBeep(crate::hurt_feedback::HpBeep),
-    /// Slot index and new clip of [`crate::effect::effect`]: `ef[nextef]`
-    /// added to `game` or `graphics_3d_front` by its class, with what
-    /// `effect` set on it.
+    /// Slot index and class of a new clip of [`crate::effect::effect`]:
+    /// `ef[nextef]` added to `game` or `graphics_3d_front` by its class
+    /// (frame2.js:6150–6590).
+    EffectPlaced(f64, crate::effect::EffectClass),
+    /// Slot index and new clip of [`crate::effect::effect`] once `effect`
+    /// has set it up (frame2.js:6600–6664); a clip whose setup threw has
+    /// only its [`Event::EffectPlaced`].
     Effect(f64, alloc::boxed::Box<crate::effect::EffectClip>),
     /// `$рНе01(i)` (frame2.js:32986–32993): the clip of this effect slot is
     /// hidden and leaves the display list; [`crate::effect::effect`]

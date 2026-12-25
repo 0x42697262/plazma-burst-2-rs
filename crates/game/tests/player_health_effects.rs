@@ -237,15 +237,23 @@ fn a_dying_player_bleeds_and_writhes() {
         ScriptValue::Number(0.5),
         &mut effect_index,
     );
-    assert_eq!(events.0.len(), 2);
+    assert_eq!(
+        events.0.len(),
+        3,
+        "the frame, the bubble added, then set up"
+    );
     assert_eq!(events.0[0], Event::GuiFrame(0.0, 1.0));
+    assert_eq!(
+        events.0[1],
+        Event::EffectPlaced(0.0, pb2_game::effect::EffectClass::Bubble)
+    );
     let bubbles: Vec<(f64, f64, f64, f64, f64)> = events
         .0
         .iter()
         .filter_map(|event| match event {
             Event::Effect(slot, bubble) => Some((
                 *slot,
-                bubble.kind,
+                bubble.kind?,
                 bubble.typ,
                 bubble.position_horizontal,
                 bubble.position_vertical,

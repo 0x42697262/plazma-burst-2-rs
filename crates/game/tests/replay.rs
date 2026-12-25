@@ -1404,7 +1404,10 @@ fn compare_world(label: &str, actual: &World, values: &Value) -> ReplayResult<()
 fn is_replayed_boundary(event: &Event) -> bool {
     matches!(
         event,
-        Event::PlaySound(..) | Event::Effect(..) | Event::RemoveEffect(..)
+        Event::PlaySound(..)
+            | Event::EffectPlaced(..)
+            | Event::Effect(..)
+            | Event::RemoveEffect(..)
     )
 }
 

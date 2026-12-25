@@ -664,8 +664,8 @@ fn recorded_effect_layers(input: &Map<String, Value>) -> Vec<Option<Layer>> {
 }
 
 /// `numChildren` of `game` and `graphics_3d_front` after the clips the
-/// frame's events add and remove: [`Event::Effect`] adds its clip to the
-/// layer of its class, [`Event::RemoveEffect`] removes the clip of its
+/// frame's events add and remove: [`Event::EffectPlaced`] adds its clip
+/// to the layer of its class, [`Event::RemoveEffect`] removes the clip of its
 /// slot from that clip's layer. [`Event::AddProjectileClip`] adds the
 /// `lazer` clip to its layer and, as the clip library assembles it, its
 /// glow `rot_glow` to `graphics_3d_front` (game/scripts/spritesheets.js:1632);
@@ -686,8 +686,8 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
     };
     for event in &events.0 {
         match event {
-            Event::Effect(index, clip) => {
-                let layer = class_layer(clip.class);
+            Event::EffectPlaced(index, class) => {
+                let layer = class_layer(*class);
                 change(layer, 1);
                 if let Some(position) = pb2_game::atom::slot(*index) {
                     if slots.len() <= position {

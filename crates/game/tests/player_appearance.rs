@@ -249,7 +249,7 @@ fn the_field_pushes_a_character_apart_with_sparks() {
                 *slot,
                 spark.position_horizontal,
                 spark.position_vertical,
-                spark.kind,
+                spark.kind?,
             )),
             _ => None,
         })
