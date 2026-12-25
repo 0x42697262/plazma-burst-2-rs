@@ -67,9 +67,8 @@ pub enum SpawnStep {
     /// `SHOW_EXP_BAR` 1, else `info`'s text at alpha 0.75 for the local
     /// player and 0.5 for others (frame2.js:24140–24147).
     InfoText,
-    /// `update_team_color` (`$ОTсcО`, frame2.js:24108–24124), which sets
-    /// `nick_color` (read only by the health bar's text color), and the
-    /// nick shown in the health bar (24162).
+    /// The nick shown in the health bar (frame2.js:24162), after
+    /// [`crate::spawn::update_team_color`].
     Nick,
     /// `update_player_color_sp` (`$0cТeо`, frame2.js:2654) with this skin:
     /// the part clips' filters.
@@ -716,9 +715,10 @@ pub enum Event {
     /// check refreshes its copies of the protected arrays; it writes only
     /// its own flag and map, which only the integrity checks read.
     TamperSnapshot,
-    /// `update_team_color(mens[i])` (frame2.js:24108–24124) of this
-    /// player index: the name color and its text field; display only.
-    UpdateTeamColor(f64),
+    /// `gui.txt1.textColor=nick_color` (frame2.js:24124) of this player
+    /// index, at the end of [`crate::spawn::update_team_color`], with
+    /// the color it sets; display only.
+    UpdateTeamColor(f64, crate::spawn::NameColor),
     /// `myCursor` placed at this stage position; display only.
     PlaceCursor(f64, f64),
     /// `new_active` placed at this stage position while it is shown
@@ -964,6 +964,11 @@ pub struct Player {
     pub curwea: f64,
     /// Team number.
     pub team: f64,
+    /// `nick_color` (`$o0oоI`), the color of the name: `undefined`,
+    /// here `None`, until the map loader or
+    /// [`crate::spawn::update_team_color`] writes one; read only by the
+    /// health bar's text color.
+    pub nick_color: Option<crate::spawn::NameColor>,
     /// Ticks since the last hit, counted up to the regeneration limit.
     pub regentim: f64,
     /// Health limit of regeneration.

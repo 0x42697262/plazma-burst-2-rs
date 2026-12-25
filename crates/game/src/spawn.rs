@@ -4,7 +4,116 @@
 //! the display.
 use crate::atom::{World, slot};
 use crate::contact::{Event, Events, SpawnStep, State};
+use crate::thrown::FRAME_SCRIPT;
 use crate::weapon::{changed_gun, redraw_psi};
+
+/// The color of the local player's name, `$Aoppе`.
+///
+/// Original: literal in `$Aoppе`, game/scripts/frame2.js:4165–4165
+const COLOR_PLAYER: &str = "#AAFFAA";
+
+/// The color of an ally's name, `$TНА1l`.
+///
+/// Original: literal in `$TНА1l`, game/scripts/frame2.js:4166–4166
+const COLOR_FRIENDLY: &str = "#FFFF22";
+
+/// The color of an enemy's name, `$AНMee`.
+///
+/// Original: literal in `$AНMee`, game/scripts/frame2.js:4167–4167
+const COLOR_ENEMY: &str = "#FF8888";
+
+/// The script of the text field's `textColor` setter.
+const FLASH_SCRIPT: &str = "flash.js";
+
+/// `throw new Error('CSS color string expected')` of the `textColor`
+/// setter, for a color that is no text.
+///
+/// Original: `set textColor`, game/scripts/flash.js:1949–1960
+const TEXT_COLOR_THROW_LINE: u32 = 1952;
+
+/// The line of `update_team_color` that reads the character's `idd`.
+///
+/// Original: `$ОTсcО`, game/scripts/frame2.js:24110–24110
+const TEAM_COLOR_READ_LINE: u32 = 24110;
+
+/// A name color `nick_color` holds: one of the three globals, which no
+/// code changes after their declaration (frame2.js:4165–4167).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NameColor {
+    /// `$Aoppе`, the local player's.
+    Player,
+    /// `$TНА1l`, an ally's.
+    Friendly,
+    /// `$AНMee`, an enemy's.
+    Enemy,
+}
+
+impl NameColor {
+    /// The CSS color text the global holds.
+    #[must_use]
+    pub const fn text(self) -> &'static str {
+        match self {
+            Self::Player => COLOR_PLAYER,
+            Self::Friendly => COLOR_FRIENDLY,
+            Self::Enemy => COLOR_ENEMY,
+        }
+    }
+
+    /// The color whose text is `text`, `None` for any other text.
+    #[must_use]
+    pub fn from_text(text: &str) -> Option<Self> {
+        [Self::Player, Self::Friendly, Self::Enemy]
+            .into_iter()
+            .find(|color| color.text() == text)
+    }
+}
+
+/// `update_team_color`: character `index`'s name color. Another
+/// character's is the ally's color on the local player's team and the
+/// enemy's on any other, left as it was where `mens[mp_myid]` does not
+/// exist; the local player's is its own. The name's text field takes it
+/// ([`Event::UpdateTeamColor`]); a color that is no text, `undefined`
+/// where nothing set it, throws in the `textColor` setter. A character
+/// that does not exist throws at its `idd`.
+///
+/// Original: `$ОTсcО`, game/scripts/frame2.js:24108–24124
+/// Flash: `UpdateTeamColor`, `flash/pb2_re34_fla/MainTimeline.as:22299`
+#[expect(
+    clippy::float_cmp,
+    clippy::if_not_else,
+    reason = "The original compares the ids and teams exactly, in its branch order"
+)]
+pub(crate) fn update_team_color(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    index: f64,
+) -> Option<()> {
+    let Some(character) = slot(index).and_then(|at| world.mens.get(at)) else {
+        return crate::thrown::throw(state, FRAME_SCRIPT, TEAM_COLOR_READ_LINE);
+    };
+    let team = character.team;
+    if state.mp_myid != character.idd {
+        let local_team = slot(state.mp_myid)
+            .and_then(|at| world.mens.get(at))
+            .map(|local| local.team);
+        if let Some(local_team) = local_team {
+            let color = if team == local_team {
+                NameColor::Friendly
+            } else {
+                NameColor::Enemy
+            };
+            world.mens.get_mut(slot(index)?)?.nick_color = Some(color);
+        }
+    } else {
+        world.mens.get_mut(slot(index)?)?.nick_color = Some(NameColor::Player);
+    }
+    let Some(color) = world.mens.get(slot(index)?)?.nick_color else {
+        return crate::thrown::throw(state, FLASH_SCRIPT, TEXT_COLOR_THROW_LINE);
+    };
+    events.push(Event::UpdateTeamColor(index, color));
+    Some(())
+}
 
 /// Debug text of the disabled `check_if_player_info_update_needed`.
 ///
@@ -55,9 +164,8 @@ fn check_if_player_info_update_needed(events: &mut Events) {
 ///
 /// The display receives, in source order: the clip's frames 3 then 2
 /// when it was not spawned (frame2.js:24136–24137), the info text
-/// (24140–24147), the team color `update_team_color` (`$ОTсcО`,
-/// 24108–24124, which writes only the display's `nick_color`) and the
-/// nick (24159–24162), the health bar's visibility (24165–24202), the
+/// (24140–24147), the name's text color from [`update_team_color`]
+/// (24159), which writes `nick_color`, and the nick (24162), the health bar's visibility (24165–24202), the
 /// single-player skin `update_player_color_sp` (`$0cТeо`, 2654) and the
 /// palette and part models (24215–24265). A part model's frame change
 /// throws where its clip has no such frame ([`crate::part_clip`]): the
@@ -92,6 +200,7 @@ pub fn spawn_player_immediately(
     }
     let character = world.mens.get_mut(slot(index)?)?;
     character.notspawned = false;
+    update_team_color(state, world, events, index)?;
     events.push(Event::SpawnDisplay(index, SpawnStep::Nick));
     let character = world.mens.get(slot(index)?)?;
     let is_alive = character.hea > 0.0;

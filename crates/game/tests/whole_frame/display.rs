@@ -103,6 +103,9 @@ pub(crate) fn apply_display(
             Event::Trigger(TriggerEvent::NickLabel(character, ref text)) => {
                 show_nick(actual, character, text);
             }
+            Event::UpdateTeamColor(character, color) => {
+                color_nick(actual, character, color.text());
+            }
             Event::LastError(text) => {
                 if let Some(fields) = actual.as_object_mut() {
                     fields.insert("last_error".to_owned(), Value::String(text.to_owned()));
@@ -152,6 +155,26 @@ fn clear_view_interpolation(actual: &mut Value) {
         {
             clip.insert("interpolation_data".to_owned(), Value::Array(Vec::new()));
         }
+    }
+}
+
+/// `mens[character].gui.txt1.textColor=color` (frame2.js:24124), recorded
+/// as `color` (the setter's field, flash.js:1949–1960), where the sample
+/// holds it.
+fn color_nick(actual: &mut Value, character: f64, color: &str) {
+    let Some(slot) = pb2_game::atom::slot(character) else {
+        return;
+    };
+    let label = actual
+        .get_mut("mens")
+        .and_then(|list| list.get_mut(slot))
+        .and_then(|found| found.get_mut("gui"))
+        .and_then(|gui| gui.get_mut("txt1"))
+        .and_then(Value::as_object_mut);
+    if let Some(label) = label
+        && label.contains_key("color")
+    {
+        label.insert("color".to_owned(), Value::String(color.to_owned()));
     }
 }
 

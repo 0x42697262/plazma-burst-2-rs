@@ -1026,6 +1026,42 @@ fn load_voice(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
     Ok(())
 }
 
+/// The recorded name of a character's `nick_color` (`$o0oоI`).
+const NICK_COLOR: &str = "nick_color";
+
+/// A character's name color `nick_color`: one of the three color texts,
+/// or `undefined` (or not recorded) where nothing set it.
+fn load_name_color(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
+    character.nick_color = match recorded.get(NICK_COLOR) {
+        Some(Value::String(text)) => Some(
+            pb2_game::spawn::NameColor::from_text(text)
+                .ok_or_else(|| format!("unknown name color {text}"))?,
+        ),
+        Some(found) if !is_undefined(found) => return Err(format!("name color {found}").into()),
+        Some(_) | None => None,
+    };
+    Ok(())
+}
+
+/// The dumped characters with their name color, where recorded.
+fn with_name_colors(mut dumped: Value, characters: &[Player]) -> Value {
+    let Some(elements) = dumped.as_array_mut() else {
+        return dumped;
+    };
+    for (element, character) in elements.iter_mut().zip(characters) {
+        let Some(fields) = element.as_object_mut() else {
+            continue;
+        };
+        if fields.contains_key(NICK_COLOR) {
+            let color = character
+                .nick_color
+                .map_or(json!(["undefined"]), |color| json!(color.text()));
+            fields.insert(NICK_COLOR.to_owned(), color);
+        }
+    }
+    dumped
+}
+
 /// Load the psi blades' visibility of a character.
 fn load_psi(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
     let [first, second] = PSI_PATHS;
@@ -1194,6 +1230,7 @@ pub(crate) fn load_object_global(
                 load_psi(character, recorded)?;
                 load_voice(character, recorded)?;
                 load_models(character, recorded)?;
+                load_name_color(character, recorded)?;
             }
             game.level.characters = list(value, character_record)?;
         }
@@ -1427,21 +1464,24 @@ pub(crate) fn dump_object_global(
 ) -> ReplayResult<Option<Value>> {
     let world = &mut game.world;
     Ok(Some(match key {
-        "mens" => with_weapon_slots(
-            with_voices(
-                with_models(
-                    with_psi(
-                        with_records(
-                            dump_elements(&mut world.mens, before, after, player_slot)?,
-                            &game.level.characters,
-                        )?,
+        "mens" => with_name_colors(
+            with_weapon_slots(
+                with_voices(
+                    with_models(
+                        with_psi(
+                            with_records(
+                                dump_elements(&mut world.mens, before, after, player_slot)?,
+                                &game.level.characters,
+                            )?,
+                            &world.mens,
+                        ),
                         &world.mens,
                     ),
                     &world.mens,
-                ),
+                    after,
+                )?,
                 &world.mens,
-                after,
-            )?,
+            ),
             &world.mens,
         ),
         "guns" => {

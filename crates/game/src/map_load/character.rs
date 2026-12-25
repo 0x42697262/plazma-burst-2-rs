@@ -210,8 +210,6 @@ pub struct CharacterRecord {
     /// `charset_by_user` (`$lОеMlp`): the character is the one the
     /// player chose; `undefined`, here `false`, until the loader sets it.
     pub charset_by_user: bool,
-    /// `nick_color` (`$o0oоI`): the color text of the name.
-    pub nick_color: String,
     /// What a multiplayer bot keeps for its next spawn; `None` while the
     /// four properties are `undefined`.
     pub spawn_memory: Option<SpawnMemory>,

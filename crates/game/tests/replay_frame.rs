@@ -1404,7 +1404,7 @@ fn replay_camera() -> ReplayResult<()> {
         let mut call = || clock();
         pb2_game::camera::update_camera(
             &mut replayed.state,
-            &replayed.world,
+            &mut replayed.world,
             &mut replayed.events,
             &mut replayed.locals,
             &mut call,

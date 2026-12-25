@@ -102,6 +102,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         gun_lengths) scene_run gun_lengths gun_lengths entry 6 ;;
         parts) scene_run parts parts entry 8 ;;
         heals) scene_run heals heals entry 10 ;;
+        teams) scene_run teams teams entry 8 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

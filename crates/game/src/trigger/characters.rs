@@ -266,7 +266,8 @@ pub(crate) fn set_team(game: &mut Game, action: Action) -> Result<(), Stop> {
                 .and_then(|at| game.world.mens.get(at))
                 .ok_or(Stop::Thrown(1135))?;
             if listed.io {
-                game.events.push(Event::UpdateTeamColor(index));
+                crate::spawn::update_team_color(game.state, game.world, game.events, index)
+                    .ok_or(Stop::Untranslated(1136))?;
             }
             index += 1.0;
         }

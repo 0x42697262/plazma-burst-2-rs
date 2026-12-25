@@ -14,7 +14,7 @@ use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, Player, SpawnStep, State};
 use pb2_game::map_load::character::{CharacterValue, PartModels};
 use pb2_game::script_value::ScriptValue;
-use pb2_game::spawn::spawn_player_immediately;
+use pb2_game::spawn::{NameColor, spawn_player_immediately};
 use pb2_game::thrown::Exception;
 
 /// A character with every part model 1, as the loader gives every
@@ -74,6 +74,7 @@ fn a_hero_of_the_local_team_spawns_with_its_skin() {
         [
             Event::SpawnDisplay(1.0, SpawnStep::Frames),
             Event::SpawnDisplay(1.0, SpawnStep::InfoText),
+            Event::UpdateTeamColor(1.0, NameColor::Friendly),
             Event::SpawnDisplay(1.0, SpawnStep::Nick),
             Event::ShowGui(1.0),
             Event::SpawnDisplay(1.0, SpawnStep::Skin(0.0)),
@@ -110,6 +111,7 @@ fn a_spawned_enemy_hides_its_bar_and_has_no_skin() {
         events.0,
         [
             Event::SpawnDisplay(1.0, SpawnStep::InfoText),
+            Event::UpdateTeamColor(1.0, NameColor::Enemy),
             Event::SpawnDisplay(1.0, SpawnStep::Nick),
             Event::GuiVisible(1.0, false),
             Event::SpawnDisplay(1.0, SpawnStep::Models),
@@ -144,6 +146,7 @@ fn the_local_player_in_multiplayer_logs_the_disabled_check() {
             Event::SpawnDisplay(0.0, SpawnStep::Frames),
             Event::SpawnDisplay(0.0, SpawnStep::InfoText),
             Event::DebugTrace("CheckIfPlayerInfoUpdateNeeded has been disabled"),
+            Event::UpdateTeamColor(0.0, NameColor::Player),
             Event::SpawnDisplay(0.0, SpawnStep::Nick),
             Event::ShowGui(0.0),
             Event::SpawnDisplay(0.0, SpawnStep::Models),
@@ -204,6 +207,58 @@ fn a_missing_local_player_throws_in_single_player() {
         None
     );
     assert!(!world.mens[0].notspawned);
+    assert_eq!(world.mens[0].nick_color, None);
+    assert_eq!(
+        state.exception,
+        Some(Exception {
+            script: "flash.js",
+            line: 1952
+        })
+    );
+}
+
+/// `update_team_color` (frame2.js:24108–24124) through the spawn: a
+/// character of the local player's team takes the ally's color, of
+/// another team the enemy's, the local player its own; where
+/// `mens[mp_myid]` does not exist another character keeps its color.
+#[test]
+fn the_spawn_sets_the_name_color_by_team() {
+    let mut state = State {
+        plazma_game: true,
+        ..State::default()
+    };
+    let mut world = World {
+        mens: vec![
+            character(0.0, 0.0),
+            character(1.0, 0.0),
+            character(2.0, 4.0),
+        ],
+        ..World::default()
+    };
+    for index in [0.0, 1.0, 2.0] {
+        let mut events = Events::default();
+        assert_eq!(
+            spawn_player_immediately(&mut state, &mut world, &mut events, index),
+            Some(())
+        );
+    }
+    assert_eq!(world.mens[0].nick_color, Some(NameColor::Player));
+    assert_eq!(world.mens[1].nick_color, Some(NameColor::Friendly));
+    assert_eq!(world.mens[2].nick_color, Some(NameColor::Enemy));
+    state.mp_mode = true;
+    state.mp_myid = 7.0;
+    world.mens[2].team = 0.0;
+    let mut events = Events::default();
+    assert_eq!(
+        spawn_player_immediately(&mut state, &mut world, &mut events, 2.0),
+        Some(())
+    );
+    assert_eq!(world.mens[2].nick_color, Some(NameColor::Enemy));
+    assert!(
+        events
+            .0
+            .contains(&Event::UpdateTeamColor(2.0, NameColor::Enemy))
+    );
 }
 
 /// Spawn enemy 1 of a single-player world whose enemy has `models` and
@@ -239,6 +294,7 @@ fn spawn_with(
 fn steps_to_models() -> Vec<Event> {
     vec![
         Event::SpawnDisplay(1.0, SpawnStep::InfoText),
+        Event::UpdateTeamColor(1.0, NameColor::Enemy),
         Event::SpawnDisplay(1.0, SpawnStep::Nick),
         Event::GuiVisible(1.0, false),
         Event::SpawnDisplay(1.0, SpawnStep::Models),

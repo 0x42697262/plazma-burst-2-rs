@@ -29,7 +29,7 @@ use crate::map_xml::XmlElement;
 use crate::region::UseTarget;
 use crate::script_text::parse_int;
 use crate::script_value::ScriptValue;
-use crate::spawn::spawn_player_immediately;
+use crate::spawn::{NameColor, spawn_player_immediately};
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -44,21 +44,6 @@ const ELEMENT_NAME_LINE: u32 = 11672;
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:11677–11677
 const ATTRIBUTES_LINE: u32 = 11677;
-
-/// The color of the local player's name, `$Aoppе`.
-///
-/// Original: literal in `$Aoppе`, game/scripts/frame2.js:4165–4165
-const COLOR_PLAYER: &str = "#AAFFAA";
-
-/// The color of an ally's name, `$TНА1l`.
-///
-/// Original: literal in `$TНА1l`, game/scripts/frame2.js:4166–4166
-const COLOR_FRIENDLY: &str = "#FFFF22";
-
-/// The color of an enemy's name, `$AНMee`.
-///
-/// Original: literal in `$AНMee`, game/scripts/frame2.js:4167–4167
-const COLOR_ENEMY: &str = "#FF8888";
 
 /// The palette text of the blue team, `$MHсA`.
 ///
@@ -542,7 +527,7 @@ fn name_color(
     at: usize,
     local_team: Option<f64>,
 ) -> Result<(), LoadError> {
-    let (player, record) = character_at(world, level, at, 12467)?;
+    let (player, _) = character_at(world, level, at, 12467)?;
     if state.mp_mode {
         if player.isplayer {
             if player.idd != state.mp_myid || state.mp_spectator {
@@ -553,21 +538,21 @@ fn name_color(
                 player.visible = false;
             }
             let color = if player.idd == state.mp_myid && !state.mp_spectator {
-                COLOR_PLAYER
+                NameColor::Player
             } else {
                 team_zero_color(state, player.team)
             };
-            record.nick_color = String::from(color);
+            player.nick_color = Some(color);
         } else if player.team != 0.0 {
-            record.nick_color = String::from(COLOR_ENEMY);
+            player.nick_color = Some(NameColor::Enemy);
         } else {
-            record.nick_color = String::from(COLOR_FRIENDLY);
+            player.nick_color = Some(NameColor::Friendly);
         }
         return Ok(());
     }
     let character = character_value(player).to_number();
     if player.idd == state.mp_myid || character == 3.0 {
-        record.nick_color = String::from(COLOR_PLAYER);
+        player.nick_color = Some(NameColor::Player);
         if !state.force_custom_map {
             state.xx = 0.0;
             if character == 1.0 {
@@ -591,9 +576,9 @@ fn name_color(
             }
         }
     } else if player.team != local_team.ok_or(LoadError::Thrown(12537))? {
-        record.nick_color = String::from(COLOR_ENEMY);
+        player.nick_color = Some(NameColor::Enemy);
     } else {
-        record.nick_color = String::from(COLOR_FRIENDLY);
+        player.nick_color = Some(NameColor::Friendly);
     }
     Ok(())
 }
@@ -602,11 +587,11 @@ fn name_color(
 /// local one: an ally on team 0 outside mode 1, otherwise an enemy.
 ///
 /// Original: `$ееААT`, game/scripts/frame2.js:12492–12495
-fn team_zero_color(state: &State, team: f64) -> &'static str {
+fn team_zero_color(state: &State, team: f64) -> NameColor {
     if team == 0.0 && state.game_mode != GAME_MODE_ONE {
-        COLOR_FRIENDLY
+        NameColor::Friendly
     } else {
-        COLOR_ENEMY
+        NameColor::Enemy
     }
 }
 

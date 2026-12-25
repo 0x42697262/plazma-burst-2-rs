@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/spawn.rs::update_team_color",
+  "function_checked": "replay_trigger_runner (4 samples of the teams map, maps/test/teams.xml, target/custom-trigger50: case 33 turns an ally into an enemy, an enemy into an ally and the local player to the other team, each character's nick_color and its name field's color bitwise); player_spawn the_spawn_sets_the_name_color_by_team and a_missing_local_player_throws_in_single_player (hand-built: the color kept where mens[mp_myid] does not exist, and the textColor setter's throw at an undefined color, which no map reaches: the loader colors every character)"
+}

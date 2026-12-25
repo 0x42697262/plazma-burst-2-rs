@@ -81,7 +81,7 @@ fn shake(state: &State, clock: &mut impl FnMut() -> f64) -> f64 {
 /// Original: block in `$cHIIH`, game/scripts/frame2.js:38504–38653
 pub fn update_camera(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     events: &mut Events,
     locals: &mut FrameLocals,
     clock: &mut impl FnMut() -> f64,
@@ -155,7 +155,7 @@ fn lock_camera(state: &mut State, clock: &mut impl FnMut() -> f64) -> Option<()>
 )]
 fn watch(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     events: &mut Events,
     locals: &mut FrameLocals,
     clock: &mut impl FnMut() -> f64,
@@ -212,7 +212,7 @@ fn watch(
 )]
 fn follow_watched(
     state: &mut State,
-    world: &World,
+    world: &mut World,
     events: &mut Events,
     locals: &mut FrameLocals,
     clock: &mut impl FnMut() -> f64,
@@ -229,7 +229,7 @@ fn follow_watched(
             let mut index = 0.0;
             locals.loop_index = Some(index);
             while index < state.playerstotal {
-                events.push(Event::UpdateTeamColor(index));
+                crate::spawn::update_team_color(state, world, events, index)?;
                 index += 1.0;
                 locals.loop_index = Some(index);
             }

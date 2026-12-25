@@ -305,7 +305,8 @@ fn make_copy(
     if team != local_team {
         game.events.push(Event::GuiVisible(slot_number(at)?, false));
     }
-    game.events.push(Event::UpdateTeamColor(slot_number(at)?));
+    crate::spawn::update_team_color(game.state, game.world, game.events, slot_number(at)?)
+        .ok_or(Stop::Untranslated(847))?;
     let record = game
         .level
         .characters

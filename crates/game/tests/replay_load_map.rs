@@ -2143,7 +2143,12 @@ fn characters(state: &State, world: &World, level: &Level) -> ReplayResult<Value
             ("char", character_json(&character_value(player))),
             ("charset_by_user", json!(record.charset_by_user)),
             ("isplayer", json!(player.isplayer)),
-            ("nick_color", json!(record.nick_color)),
+            (
+                "nick_color",
+                player
+                    .nick_color
+                    .map_or(json!(["undefined"]), |color| json!(color.text())),
+            ),
         ];
         let is_favoring = state.mp_favor_the_shooter && state.mp_mode;
         if !is_favoring {
