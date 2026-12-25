@@ -724,11 +724,11 @@ const campaignWholeRoots = ["target/campaign-whole2"];
 // picked up the grenade, custom-trigger53 before the trigger scope read
 // the kind of a projectile's ignored targets), the team_variables map into
 // custom-trigger55, the camera map into custom-trigger56, the assorted map
-// into custom-trigger57, the fighters map into custom-trigger58, the binds
-// map into
+// into custom-trigger57, the fighters map into custom-trigger58, the levels
+// map into custom-trigger59, the binds map into
 // custom-trigger40
 // (custom- trigger39 before the sampler read every key of the key binds).
-const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger27", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36", "target/custom-trigger38", "target/custom-trigger40", "target/custom-trigger42", "target/custom-trigger43", "target/custom-trigger44", "target/custom-trigger45", "target/custom-trigger46", "target/custom-trigger47", "target/custom-trigger48", "target/custom-trigger49", "target/custom-trigger50", "target/custom-trigger51", "target/custom-trigger54", "target/custom-trigger55", "target/custom-trigger56", "target/custom-trigger57", "target/custom-trigger58"];
+const triggerRoots = ["target/campaign-trigger4", "target/custom-trigger3", "target/custom-trigger4", "target/custom-trigger5", "target/custom-trigger6", "target/custom-trigger8", "target/custom-trigger9", "target/custom-trigger12", "target/custom-trigger17", "target/custom-trigger19", "target/custom-trigger22", "target/custom-trigger23", "target/custom-trigger24", "target/custom-trigger26", "target/custom-trigger27", "target/custom-trigger29", "target/custom-trigger30", "target/custom-trigger31", "target/custom-trigger34", "target/custom-trigger35", "target/custom-trigger36", "target/custom-trigger38", "target/custom-trigger40", "target/custom-trigger42", "target/custom-trigger43", "target/custom-trigger44", "target/custom-trigger45", "target/custom-trigger46", "target/custom-trigger47", "target/custom-trigger48", "target/custom-trigger49", "target/custom-trigger50", "target/custom-trigger51", "target/custom-trigger54", "target/custom-trigger55", "target/custom-trigger56", "target/custom-trigger57", "target/custom-trigger58", "target/custom-trigger59"];
 // "physics" reads a player line from the physics captures, which sample the
 // callees of Collision too.
 const fromPhysics = process.argv[3] === "physics";

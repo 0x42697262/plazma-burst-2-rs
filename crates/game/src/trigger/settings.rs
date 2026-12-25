@@ -220,3 +220,139 @@ pub(crate) fn set_no_psi(game: &mut Game, action: Action) -> Result<(), Stop> {
     }
     Ok(())
 }
+
+/// A level-wide number that cases 74 and 209 to 217 set.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum LevelNumber {
+    /// `weapon_penetration_factor` (`$НАоoO`), case 74.
+    WeaponPenetration,
+    /// `GLOBAL_REGEN_SPEED` (`$НllIo`), cases 209 and 210.
+    RegenSpeed,
+    /// `GLOBAL_REGEN_DELAY` (`$сТMТM`), cases 211 and 212.
+    RegenDelay,
+    /// `GLOBAL_FALL_DAMAGE_MULT` (`$сТIoc`), case 213.
+    FallDamage,
+    /// `GLOBAL_FALL_SENSITIVITY_MULT` (`$1р0oe`), case 214.
+    FallSensitivity,
+    /// `BOOST_MULT` (`$реAАo`), case 215.
+    BoostMult,
+    /// `BOOST_HIGH_PHYSICS` (`$AlcTM`), case 216.
+    BoostHighPhysics,
+    /// `BOOST_LOW_PHYSICS` (`$ТМоНH`), case 217.
+    BoostLowPhysics,
+}
+
+/// The global a [`LevelNumber`] is.
+fn level_number(state: &mut crate::contact::State, number: LevelNumber) -> &mut f64 {
+    match number {
+        LevelNumber::WeaponPenetration => &mut state.weapon_penetration_factor,
+        LevelNumber::RegenSpeed => &mut state.global_regen_speed,
+        LevelNumber::RegenDelay => &mut state.global_regen_delay,
+        LevelNumber::FallDamage => &mut state.global_fall_damage_mult,
+        LevelNumber::FallSensitivity => &mut state.global_fall_sensitivity_mult,
+        LevelNumber::BoostMult => &mut state.boost_mult,
+        LevelNumber::BoostHighPhysics => &mut state.boost_high_physics,
+        LevelNumber::BoostLowPhysics => &mut state.boost_low_physics,
+    }
+}
+
+/// Where a case reads the number it sets: `parseFloat(A)`, written back
+/// to A (case 74) or not (209, 211, 213 to 217), or `parseFloat` of the
+/// variable A names (210 and 212).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum NumberSource {
+    /// `A=parseFloat(A)`, then the global takes A.
+    TargetWrittenBack,
+    /// `parseFloat(A)`.
+    Target,
+    /// `parseFloat(level_variables[A])`.
+    Variable,
+}
+
+/// Cases 74 and 209 to 217: a level-wide number ([`LevelNumber`]) becomes
+/// `parseFloat` of target A or of the variable A names
+/// ([`NumberSource`]).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1980–1983
+/// Original: `$pАTIТ`, game/scripts/actions.js:3024–3056
+pub(crate) fn set_level_number(
+    game: &mut Game,
+    action: Action,
+    number: LevelNumber,
+    source: NumberSource,
+) -> Result<(), Stop> {
+    let line = level_number_line(number, source);
+    let value = match source {
+        NumberSource::TargetWrittenBack => parse_number(game.level, action, Side::First, line)?,
+        NumberSource::Target => read(game.level, action, Side::First, line)?.parse_float(),
+        NumberSource::Variable => {
+            let value = crate::trigger::variables::variable_at(game, action, Side::First, line)?;
+            value.parse_float(&game.state.level_variables.arrays)
+        }
+    };
+    *level_number(game.state, number) = value;
+    Ok(())
+}
+
+/// The line of the case that sets `number` from `source`.
+fn level_number_line(number: LevelNumber, source: NumberSource) -> u32 {
+    match (number, source) {
+        (LevelNumber::WeaponPenetration, _) => 1981,
+        (LevelNumber::RegenSpeed, NumberSource::Variable) => 3029,
+        (LevelNumber::RegenSpeed, _) => 3025,
+        (LevelNumber::RegenDelay, NumberSource::Variable) => 3037,
+        (LevelNumber::RegenDelay, _) => 3033,
+        (LevelNumber::FallDamage, _) => 3041,
+        (LevelNumber::FallSensitivity, _) => 3045,
+        (LevelNumber::BoostMult, _) => 3049,
+        (LevelNumber::BoostHighPhysics, _) => 3052,
+        (LevelNumber::BoostLowPhysics, _) => 3055,
+    }
+}
+
+/// Cases 190 and 191: the frag messages are shown, `SHOW_FRAG_MESSAGES`
+/// true (190) or false (191).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2920–2925
+pub(crate) fn show_frag_messages(game: &mut Game, case: u32) {
+    game.level.show_frag_messages = case == SHOW_FRAGS_CASE;
+}
+
+/// The case that shows the frag messages; 191 hides them.
+///
+/// Original: case label of `$pАTIТ`, game/scripts/actions.js:2920–2920
+const SHOW_FRAGS_CASE: u32 = 190;
+
+/// The zoom a value of case 370 is a hundredth of.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:4488–4488
+const VARIABLE_ZOOM_PERCENT: f64 = 100.0;
+
+/// Case 370: where the character variable A names, floored, is the local
+/// player (`==` with `mp_myid`), the zoom `game_scale` becomes
+/// `Math.floor` of variable B over 100. A and B are the values the runner
+/// read before the `switch`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4486–4489
+#[expect(clippy::float_cmp, reason = "The original compares with ==")]
+pub(crate) fn set_zoom_percent_for(
+    game: &mut Game,
+    targets: &(
+        crate::trigger::target::TargetValue,
+        crate::trigger::target::TargetValue,
+    ),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let arrays = &game.state.level_variables.arrays;
+    let index = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(game, first, 4487)?.to_number(arrays),
+    );
+    if index == game.state.mp_myid {
+        let arrays = &game.state.level_variables.arrays;
+        let percent = pb2_js_number::js_floor(
+            crate::trigger::variables::variable_of(game, second, 4488)?.to_number(arrays),
+        );
+        game.state.game_scale = percent / VARIABLE_ZOOM_PERCENT;
+    }
+    Ok(())
+}

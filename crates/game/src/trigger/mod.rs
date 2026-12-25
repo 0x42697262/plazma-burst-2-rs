@@ -527,6 +527,78 @@ fn run_action(
         521 => characters::set_mobility_by_variables(game, targets),
         73 => settings::set_projectile_speed(game, action),
         49 => settings::set_no_psi(game, action),
+        74 => settings::set_level_number(
+            game,
+            action,
+            settings::LevelNumber::WeaponPenetration,
+            settings::NumberSource::TargetWrittenBack,
+        ),
+        209 => settings::set_level_number(
+            game,
+            action,
+            settings::LevelNumber::RegenSpeed,
+            settings::NumberSource::Target,
+        ),
+        210 => settings::set_level_number(
+            game,
+            action,
+            settings::LevelNumber::RegenSpeed,
+            settings::NumberSource::Variable,
+        ),
+        211 => settings::set_level_number(
+            game,
+            action,
+            settings::LevelNumber::RegenDelay,
+            settings::NumberSource::Target,
+        ),
+        212 => settings::set_level_number(
+            game,
+            action,
+            settings::LevelNumber::RegenDelay,
+            settings::NumberSource::Variable,
+        ),
+        213 => settings::set_level_number(
+            game,
+            action,
+            settings::LevelNumber::FallDamage,
+            settings::NumberSource::Target,
+        ),
+        214 => settings::set_level_number(
+            game,
+            action,
+            settings::LevelNumber::FallSensitivity,
+            settings::NumberSource::Target,
+        ),
+        215 => settings::set_level_number(
+            game,
+            action,
+            settings::LevelNumber::BoostMult,
+            settings::NumberSource::Target,
+        ),
+        216 => settings::set_level_number(
+            game,
+            action,
+            settings::LevelNumber::BoostHighPhysics,
+            settings::NumberSource::Target,
+        ),
+        217 => settings::set_level_number(
+            game,
+            action,
+            settings::LevelNumber::BoostLowPhysics,
+            settings::NumberSource::Target,
+        ),
+        190 | 191 => {
+            settings::show_frag_messages(game, case);
+            Ok(())
+        }
+        370 => settings::set_zoom_percent_for(game, targets),
+        187 => variables::set_character_field(game, action, variables::CharacterField::Login),
+        188 => variables::set_character_field(game, action, variables::CharacterField::Name),
+        189 => variables::set_character_field(game, action, variables::CharacterField::Team),
+        496 => {
+            variables::set_character_field(game, action, variables::CharacterField::HorizontalInput)
+        }
+        97 => characters::set_hunt(game, action),
         177 => variables::set_game_mode(game, action),
         331 => variables::set_match_settings(game, action),
         355 => guns::set_gun_cursor(game, targets),

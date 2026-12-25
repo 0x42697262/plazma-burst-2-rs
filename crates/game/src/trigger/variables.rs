@@ -653,6 +653,77 @@ pub(crate) fn set_match_settings(game: &mut Game, action: Action) -> Result<(), 
     set_first(game, action, VariableValue::Text(settings), 4217)
 }
 
+/// A property of a character that cases 187 to 189 and 496 store.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CharacterField {
+    /// `login_name` (case 187).
+    Login,
+    /// `nick` (case 188).
+    Name,
+    /// `team` (case 189).
+    Team,
+    /// `act_movex`, the horizontal input (case 496).
+    HorizontalInput,
+}
+
+/// `mens[key]` for a variable's value as a property key: a number that is
+/// an index, or a value whose text is the canonical text of one; `None`
+/// where the lookup reads `undefined`.
+fn character_by_value(game: &Game, value: &VariableValue) -> Option<usize> {
+    let at = match value {
+        VariableValue::Number(number) => crate::atom::slot(*number),
+        VariableValue::Undefined | VariableValue::Text(_) | VariableValue::Array(_) => {
+            let text = value.to_text(&game.state.level_variables.arrays);
+            let number = crate::script_value::string_to_number(&text);
+            let is_canonical = crate::number_text::number_to_string(number) == text;
+            crate::atom::slot(number).filter(|_| is_canonical)
+        }
+    }?;
+    game.world.mens.get(at).map(|_| at)
+}
+
+/// Cases 187, 188, 189 and 496: variable A takes the login, the name, the
+/// team or the horizontal input ([`CharacterField`]) of the character
+/// whose index variable B holds, in play or not. A character that does
+/// not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2911–2919
+/// Original: `$pАTIТ`, game/scripts/actions.js:5444–5446
+pub(crate) fn set_character_field(
+    game: &mut Game,
+    action: Action,
+    field: CharacterField,
+) -> Result<(), Stop> {
+    let line = match field {
+        CharacterField::Login => 2912,
+        CharacterField::Name => 2915,
+        CharacterField::Team => 2918,
+        CharacterField::HorizontalInput => 5445,
+    };
+    let key = variable_at(game, action, Side::Second, line)?;
+    let at = character_by_value(game, &key).ok_or(Stop::Thrown(line))?;
+    let character = game.world.mens.get(at).ok_or(Stop::Thrown(line))?;
+    let value = match field {
+        CharacterField::Team => VariableValue::Number(character.team),
+        CharacterField::HorizontalInput => VariableValue::Number(character.act_movex),
+        CharacterField::Login | CharacterField::Name => {
+            let record = game
+                .level
+                .characters
+                .get(at)
+                .ok_or(Stop::Untranslated(line))?;
+            let text = match field {
+                CharacterField::Login => record.login_name.clone(),
+                CharacterField::Name | CharacterField::Team | CharacterField::HorizontalInput => {
+                    record.nickname.clone()
+                }
+            };
+            VariableValue::Text(text)
+        }
+    };
+    set_first(game, action, value, line)
+}
+
 /// Case 294: variable A takes the variable that variable B names.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3854–3858

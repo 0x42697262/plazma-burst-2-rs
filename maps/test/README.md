@@ -192,6 +192,7 @@ which reads every own key of the level's variables (physics-scope.ts
 | camera | entry, 12 ticks, also sampled with `PB2_SCOPE=whole` | Corridor, the player, `#region*1` and `#region*2`; trigger 1 calls triggers 2 to 6 on ticks 2, 4, 6, 7 and 9 (timer `maxcalls` 10) | Case 245 locks the camera on `#region*1` at 0.5; case 83 moves the region, which the camera follows, as it holds the region itself; 245 with `1.5` keeps `undefined` at 0; 246 lets go and 245 locks `#region*2` at `abc` (NaN, no pull); 246, then 245 with region 9 at 2: the camera throws at the `x` of `undefined` (frame2.js:38512) on every later tick, through the game loop's catch, so no later trigger runs |
 | assorted | entry, 10 ticks | As rebuild; trigger 1 calls triggers 2 to 8 one a tick (timer `maxcalls` 8) | Cases 66, 67 and 68 give the guns their projectile frame and class; 177 stores 0 outside a match and 331 the match settings `singleplayer-custom-map`; 355 and 377 set the pistol's `stat_cursor` and the rifle's `upg` from texts with a variable written in (`v_n`, `1v_n`), and `abc` (NaN); 372 slices texts (`2`, `-2`, `abc`) and an array, whose copy keeps the old one; 193 tints the sky with `#ff8000` and `#zzzzzz` (0) and skips `abc`; then 372 on a number, 147 with no starter, 355 and 66 on gun 9, which throw |
 | fighters | entry, 10 ticks | As kinds without the rifle; trigger 1 calls triggers 2 to 8 one a tick (timer `maxcalls` 8) | Case 451 gives the enemy the `sword_life` of a variable, 521 the character a variable names the mobility of another (`0.5`); 73 sets `pspeed` to `12.5`, later `abc` (NaN); 337 stores each character's side; 49 with `true`, `no`, `yes` and `0` sets `NO_PSI` and makes every character in play change gun; then 146 with no starter, 451 on `abc`, 337 on character 9 and 521 by a variable that does not exist, which throw |
+| levels | entry, 10 ticks | Corridor, the player and an enemy of team 1; trigger 1 calls triggers 2 to 8 one a tick (timer `maxcalls` 8) | Cases 74 and 209 to 217 set the level-wide numbers from texts and variables (`abc` NaN); 190 and 191 show and hide the frag messages; 370 zooms to 150 for the local player and not for the enemy; 187, 188, 189 and 496 store the enemy's login, name, team and horizontal input by a variable's index; 97 makes the enemy hunt the player and skips 9 and -1; then 97 on character 9, 187 by the text `01` and 189 by a variable that does not exist, which throw |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -252,7 +253,7 @@ picked up the grenade, `target/custom-trigger53` before the trigger scope read t
 of a projectile's ignored targets), the team_variables map into `target/custom-trigger55`,
 the camera map into `target/custom-trigger56` and with the whole scope into
 `target/frame-whole-camera`, the assorted map into `target/custom-trigger57`, the fighters map into
-`target/custom-trigger58`. Where a computed
+`target/custom-trigger58`, the levels map into `target/custom-trigger59`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

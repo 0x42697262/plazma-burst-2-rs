@@ -5,16 +5,16 @@ where `<custom maps>` is a folder of custom maps kept outside the repository: pe
 type, its uses (actions of that type in all triggers), the number of maps using it and
 whether `pb2_game::trigger` translates its case. Ids and counts only.
 
-320 maps, 438 action types, 365512 uses; 438 types with a case of the 550 labels, 365512 uses; translated: 258 types, 362987 uses (261 labels in all)
+321 maps, 441 action types, 365563 uses; 441 types with a case of the 550 labels, 365563 uses; translated: 276 types, 363276 uses (279 labels in all)
 
 | Type | Uses | Maps | Translated |
 |---:|---:|---:|---|
-| 123 | 59158 | 93 | yes |
+| 123 | 59165 | 94 | yes |
 | 58 | 29945 | 18 | yes |
-| 102 | 26545 | 107 | yes |
-| 100 | 24979 | 114 | yes |
+| 102 | 26546 | 108 | yes |
+| 100 | 24990 | 115 | yes |
 | 125 | 20502 | 51 | yes |
-| 99 | 11258 | 131 | yes |
+| 99 | 11265 | 132 | yes |
 | 104 | 11195 | 35 | yes |
 | 25 | 10491 | 127 | yes |
 | 103 | 8553 | 33 | yes |
@@ -56,7 +56,7 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 71 | 1002 | 25 | yes |
 | 303 | 991 | 18 | yes |
 | 24 | 983 | 62 | yes |
-| 101 | 980 | 55 | yes |
+| 101 | 981 | 56 | yes |
 | 321 | 980 | 37 | yes |
 | 85 | 963 | 45 | yes |
 | 362 | 962 | 8 | yes |
@@ -253,29 +253,29 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 37 | 31 | 10 | yes |
 | 89 | 30 | 5 | yes |
 | 67 | 29 | 7 | yes |
+| 97 | 28 | 2 | yes |
 | 156 | 28 | 28 | yes |
 | 312 | 28 | 8 | no |
+| 370 | 28 | 12 | yes |
+| 496 | 28 | 9 | yes |
 | 142 | 27 | 5 | yes |
 | 174 | 27 | 14 | no |
-| 496 | 27 | 8 | no |
+| 187 | 27 | 11 | yes |
 | 106 | 26 | 7 | yes |
+| 209 | 26 | 16 | yes |
 | 297 | 26 | 6 | yes |
 | 309 | 26 | 18 | no |
-| 370 | 26 | 11 | no |
 | 498 | 26 | 5 | no |
 | 155 | 25 | 5 | yes |
 | 159 | 25 | 22 | no |
 | 171 | 25 | 6 | yes |
-| 187 | 25 | 10 | no |
-| 209 | 25 | 15 | no |
-| 97 | 24 | 1 | no |
+| 189 | 25 | 5 | yes |
+| 74 | 24 | 12 | yes |
 | 296 | 24 | 3 | yes |
 | 382 | 24 | 1 | no |
-| 74 | 23 | 11 | no |
-| 189 | 23 | 4 | no |
+| 213 | 23 | 15 | yes |
 | 157 | 22 | 12 | no |
 | 181 | 22 | 4 | yes |
-| 213 | 22 | 14 | no |
 | 226 | 22 | 5 | yes |
 | 537 | 22 | 1 | no |
 | 169 | 21 | 3 | no |
@@ -294,10 +294,10 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 497 | 19 | 7 | no |
 | 128 | 18 | 2 | no |
 | 173 | 18 | 3 | yes |
+| 214 | 18 | 7 | yes |
 | 388 | 18 | 2 | no |
 | 129 | 17 | 2 | no |
 | 139 | 17 | 11 | no |
-| 214 | 17 | 6 | no |
 | 219 | 17 | 2 | no |
 | 302 | 17 | 2 | yes |
 | 310 | 17 | 4 | no |
@@ -313,8 +313,8 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 236 | 15 | 2 | no |
 | 440 | 15 | 2 | no |
 | 454 | 15 | 2 | no |
+| 188 | 14 | 10 | yes |
 | 29 | 13 | 8 | yes |
-| 188 | 13 | 9 | no |
 | 254 | 13 | 4 | yes |
 | 446 | 13 | 3 | no |
 | 194 | 12 | 9 | no |
@@ -344,6 +344,7 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 558 | 9 | 5 | no |
 | 133 | 8 | 1 | no |
 | 183 | 8 | 5 | no |
+| 191 | 8 | 8 | yes |
 | 256 | 8 | 1 | no |
 | 280 | 8 | 1 | no |
 | 313 | 8 | 1 | no |
@@ -352,7 +353,6 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 433 | 8 | 1 | no |
 | 135 | 7 | 1 | no |
 | 136 | 7 | 1 | no |
-| 191 | 7 | 7 | no |
 | 292 | 7 | 7 | no |
 | 328 | 7 | 6 | no |
 | 499 | 7 | 4 | no |
@@ -385,6 +385,8 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 195 | 3 | 3 | no |
 | 196 | 3 | 3 | no |
 | 197 | 3 | 3 | no |
+| 211 | 3 | 3 | yes |
+| 216 | 3 | 3 | yes |
 | 281 | 3 | 3 | no |
 | 369 | 3 | 1 | no |
 | 393 | 3 | 1 | no |
@@ -394,8 +396,8 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 548 | 3 | 3 | no |
 | 40 | 2 | 2 | yes |
 | 182 | 2 | 1 | no |
-| 211 | 2 | 2 | no |
-| 216 | 2 | 2 | no |
+| 190 | 2 | 2 | yes |
+| 210 | 2 | 2 | yes |
 | 222 | 2 | 1 | no |
 | 227 | 2 | 2 | yes |
 | 240 | 2 | 1 | no |
@@ -414,12 +416,13 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 57 | 1 | 1 | no |
 | 138 | 1 | 1 | no |
 | 161 | 1 | 1 | no |
-| 190 | 1 | 1 | no |
 | 198 | 1 | 1 | no |
 | 199 | 1 | 1 | no |
 | 200 | 1 | 1 | no |
 | 201 | 1 | 1 | no |
-| 210 | 1 | 1 | no |
+| 212 | 1 | 1 | yes |
+| 215 | 1 | 1 | yes |
+| 217 | 1 | 1 | yes |
 | 235 | 1 | 1 | no |
 | 261 | 1 | 1 | no |
 | 262 | 1 | 1 | no |

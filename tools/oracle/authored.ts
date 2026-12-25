@@ -91,6 +91,7 @@ export const maps = [
   "camera",
   "assorted",
   "fighters",
+  "levels",
 ];
 
 /**

@@ -360,6 +360,29 @@ pub(crate) fn set_mobility_by_variables(
     Ok(())
 }
 
+/// Case 97: character A hunts character B, its `hunt` taking B's `idd`,
+/// where B is an index from 0 up to `playerstotal`; both are converted
+/// and written back. A character A that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2250–2257
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub(crate) fn set_hunt(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2251)?;
+    let second = parse_integer(game.level, action, Side::Second, 2252)?;
+    let target = second.to_number();
+    if target >= 0.0 {
+        if target < game.state.playerstotal {
+            let idd = second
+                .slot()
+                .and_then(|at| game.world.mens.get(at))
+                .ok_or(Stop::Thrown(2256))?
+                .idd;
+            character_mut(game, &first, 2256)?.hunt = idd;
+        }
+    }
+    Ok(())
+}
+
 /// The direction a positive, negative or zero target gives case 91's
 /// `act_movex` and case 92's `act_movey`: `B>0?1:B<0?-1:0`.
 ///
