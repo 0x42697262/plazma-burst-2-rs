@@ -110,7 +110,13 @@ pub(crate) fn start(
         level.dm_slots_on_spawn = Vec::from(APP_SPAWN_SLOTS);
     }
     events.push(MapEvent::MouseVisible(state.mp_spectator));
-    events.push(MapEvent::BadgeTimer);
+    state
+        .main_timeline
+        .page_timeouts
+        .push(crate::main_timeline::PageTimeout {
+            call: crate::main_timeline::PageTimeoutCall::AwardLevelBadge,
+            delay: crate::badge::LEVEL_BADGE_DELAY,
+        });
     level.map_text.clone_from(&input.map_text);
     let head =
         utf16_prefix(&level.map_text, PREFIX_UNITS).ok_or(LoadError::Unrepresentable(10609))?;

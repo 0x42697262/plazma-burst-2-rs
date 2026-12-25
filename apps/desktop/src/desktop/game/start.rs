@@ -90,11 +90,13 @@ impl Game {
     }
 
     /// Run the timeouts due at `now`, each as its own task, in the order
-    /// they were set.
+    /// they were set. A task that throws (`None` with the exception
+    /// recorded, such as the badge timer's sound on a stranded channel)
+    /// ends there: the page reports the error and goes on.
     ///
     /// # Errors
-    /// [`Stop::Timeout`] where one returns `None`, and as `load` where
-    /// one starts a level.
+    /// [`Stop::Timeout`] where one returns `None` without an exception,
+    /// and as `load` where one starts a level.
     pub(crate) fn run_page_timeouts(
         &mut self,
         now: f64,
@@ -133,15 +135,21 @@ impl Game {
                         clock,
                     )
                 }
+                PageTimeoutCall::AwardLevelBadge => {
+                    let shared = std::cell::RefCell::new(&mut *clock);
+                    let timer = || (shared.borrow_mut())();
+                    pb2_game::badge::award_level_badge(state, &mut events, &timer)
+                }
             };
-            if ran.is_none() {
+            let is_page_error = ran.is_none() && pb2_game::thrown::catch(state).is_some();
+            if ran.is_none() && !is_page_error {
                 return Err(match call {
                     PageTimeoutCall::StartLevelAfterLoading => {
                         locate(before, FrameLabel::Gaming, clock)
                     }
-                    PageTimeoutCall::ShrinkDarkness | PageTimeoutCall::LeaveFailedLevel => {
-                        Stop::Timeout
-                    }
+                    PageTimeoutCall::ShrinkDarkness
+                    | PageTimeoutCall::LeaveFailedLevel
+                    | PageTimeoutCall::AwardLevelBadge => Stop::Timeout,
                 });
             }
             self.take_timeouts(clock());

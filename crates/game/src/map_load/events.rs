@@ -10,9 +10,6 @@ use alloc::vec::Vec;
 pub enum MapEvent {
     /// `Mouse.hide()` or `Mouse.show()` (frame2.js:10592–10595).
     MouseVisible(bool),
-    /// `setTimeout(…, 2000)` (10597–10607): after two seconds, award
-    /// badge 23 in multiplayer, or 24 when a custom map is forced.
-    BadgeTimer,
     /// The screen edge clip `pb<edge>` goes to a frame of the blood mode
     /// (frame2.js:20542, 20561); its opacity and visibility are
     /// [`crate::contact::State::screen_edges`].

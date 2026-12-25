@@ -202,3 +202,41 @@ pub fn inc_badge(
     events.push(Event::SaveGame);
     Some(())
 }
+
+/// The badge a match counts once it has played two seconds, "Play
+/// multiplayer".
+///
+/// Original: literal in `$ееААT`, game/scripts/frame2.js:10600–10600
+const MATCH_BADGE: f64 = 23.0;
+
+/// The badge a forced custom map counts once it has played two seconds.
+///
+/// Original: literal in `$ееААT`, game/scripts/frame2.js:10605–10605
+const CUSTOM_MAP_BADGE: f64 = 24.0;
+
+/// The delay of the map load's badge timer, in milliseconds.
+///
+/// Original: literal in `$ееААT`, game/scripts/frame2.js:10607–10607
+pub(crate) const LEVEL_BADGE_DELAY: f64 = 2000.0;
+
+/// The timer every map load sets (frame2.js:10597): in a match it counts
+/// badge 23, in a forced custom map badge 24 ([`inc_badge`]). It runs as
+/// a task of the page, outside any `try` of the game: where the badge
+/// sound throws on a stranded channel, `None` with the exception recorded
+/// is an error the page reports (`window.onerror`, libs/errors.js:137),
+/// and the badge stays counted and reached with no chat line, no
+/// `last_badge` and no save.
+///
+/// Original: block in `$ееААT`, game/scripts/frame2.js:10597–10607
+pub fn award_level_badge(
+    state: &mut State,
+    events: &mut Events,
+    clock: &dyn Fn() -> f64,
+) -> Option<()> {
+    if state.mp_mode {
+        inc_badge(state, events, clock, MATCH_BADGE)?;
+    } else if state.force_custom_map {
+        inc_badge(state, events, clock, CUSTOM_MAP_BADGE)?;
+    }
+    Some(())
+}

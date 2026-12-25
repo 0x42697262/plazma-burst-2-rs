@@ -261,6 +261,10 @@ pub enum PageTimeoutCall {
     /// did not load sets 0 milliseconds ahead, translated as
     /// [`crate::main_timeline::start_game::leave_failed_level`].
     LeaveFailedLevel,
+    /// The anonymous function of frame2.js:10597–10607, which every map
+    /// load sets 2 seconds ahead, translated as
+    /// [`crate::badge::award_level_badge`].
+    AwardLevelBadge,
 }
 
 /// One pending `setTimeout(f, delay)` of the page. The page runs `f` as
