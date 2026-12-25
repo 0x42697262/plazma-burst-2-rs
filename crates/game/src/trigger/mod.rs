@@ -599,6 +599,17 @@ fn run_action(
             variables::set_character_field(game, action, variables::CharacterField::HorizontalInput)
         }
         97 => characters::set_hunt(game, action),
+        60 => gun_moves::drop_all_guns(game, action, targets, gun_moves::DropSource::Target),
+        519 => gun_moves::drop_all_guns(game, action, targets, gun_moves::DropSource::Variable),
+        553 => gun_moves::let_go_of_gun(game, targets),
+        464 => revive::revive_by(game, action, targets, revive::ReviveSource::TargetIndex),
+        465 => revive::revive_by(game, action, targets, revive::ReviveSource::VariableIndex),
+        498 => revive::revive_by(
+            game,
+            action,
+            targets,
+            revive::ReviveSource::VariableIndexTargetHealth,
+        ),
         177 => variables::set_game_mode(game, action),
         331 => variables::set_match_settings(game, action),
         355 => guns::set_gun_cursor(game, targets),

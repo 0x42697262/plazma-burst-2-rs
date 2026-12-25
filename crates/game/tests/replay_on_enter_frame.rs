@@ -542,6 +542,14 @@ fn log_action_errors(events: &Events, actual: &mut Value, wanted: &Value) -> Rep
                 "Level logic error: Trigger {uid}, Action #{}, Engine Error: ",
                 pb2_game::number_text::number_to_string(*number)
             )),
+            Event::Trigger(pb2_game::trigger::events::TriggerEvent::CharacterNotFound(
+                uid,
+                number,
+                index,
+            )) => Some(format!(
+                "Level logic error: Trigger {uid}, Action #{}: Character with ID \"{index}\" wasn't found., Engine Error: ",
+                pb2_game::number_text::number_to_string(*number)
+            )),
             Event::FrameError => Some(FRAME_ERROR_LINE.to_owned()),
             _ => None,
         })

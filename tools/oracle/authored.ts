@@ -92,6 +92,7 @@ export const maps = [
   "assorted",
   "fighters",
   "levels",
+  "revivals",
 ];
 
 /**

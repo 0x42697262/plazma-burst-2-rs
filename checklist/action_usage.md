@@ -5,16 +5,16 @@ where `<custom maps>` is a folder of custom maps kept outside the repository: pe
 type, its uses (actions of that type in all triggers), the number of maps using it and
 whether `pb2_game::trigger` translates its case. Ids and counts only.
 
-321 maps, 441 action types, 365563 uses; 441 types with a case of the 550 labels, 365563 uses; translated: 276 types, 363276 uses (279 labels in all)
+322 maps, 441 action types, 365601 uses; 441 types with a case of the 550 labels, 365601 uses; translated: 282 types, 363517 uses (285 labels in all)
 
 | Type | Uses | Maps | Translated |
 |---:|---:|---:|---|
-| 123 | 59165 | 94 | yes |
+| 123 | 59172 | 95 | yes |
 | 58 | 29945 | 18 | yes |
-| 102 | 26546 | 108 | yes |
-| 100 | 24990 | 115 | yes |
+| 102 | 26547 | 109 | yes |
+| 100 | 24999 | 116 | yes |
 | 125 | 20502 | 51 | yes |
-| 99 | 11265 | 132 | yes |
+| 99 | 11272 | 133 | yes |
 | 104 | 11195 | 35 | yes |
 | 25 | 10491 | 127 | yes |
 | 103 | 8553 | 33 | yes |
@@ -56,7 +56,7 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 71 | 1002 | 25 | yes |
 | 303 | 991 | 18 | yes |
 | 24 | 983 | 62 | yes |
-| 101 | 981 | 56 | yes |
+| 101 | 982 | 57 | yes |
 | 321 | 980 | 37 | yes |
 | 85 | 963 | 45 | yes |
 | 362 | 962 | 8 | yes |
@@ -133,7 +133,7 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 149 | 240 | 16 | yes |
 | 332 | 238 | 11 | yes |
 | 92 | 237 | 24 | yes |
-| 23 | 233 | 16 | yes |
+| 23 | 234 | 17 | yes |
 | 273 | 220 | 14 | yes |
 | 288 | 219 | 33 | yes |
 | 295 | 219 | 6 | yes |
@@ -220,8 +220,8 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 246 | 70 | 13 | yes |
 | 425 | 68 | 12 | yes |
 | 347 | 67 | 13 | no |
+| 60 | 66 | 6 | yes |
 | 66 | 66 | 13 | yes |
-| 60 | 65 | 5 | no |
 | 177 | 64 | 37 | yes |
 | 331 | 61 | 8 | yes |
 | 355 | 58 | 4 | yes |
@@ -239,17 +239,17 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 111 | 46 | 12 | yes |
 | 144 | 44 | 5 | yes |
 | 234 | 44 | 6 | yes |
-| 519 | 40 | 4 | no |
+| 519 | 42 | 5 | yes |
+| 464 | 38 | 3 | yes |
 | 146 | 37 | 11 | yes |
 | 343 | 37 | 3 | no |
-| 464 | 35 | 2 | no |
 | 73 | 34 | 6 | yes |
 | 337 | 34 | 2 | yes |
 | 521 | 34 | 7 | yes |
 | 286 | 33 | 9 | no |
+| 553 | 33 | 2 | yes |
 | 109 | 32 | 15 | yes |
 | 467 | 32 | 4 | no |
-| 553 | 32 | 1 | no |
 | 37 | 31 | 10 | yes |
 | 89 | 30 | 5 | yes |
 | 67 | 29 | 7 | yes |
@@ -258,6 +258,7 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 312 | 28 | 8 | no |
 | 370 | 28 | 12 | yes |
 | 496 | 28 | 9 | yes |
+| 498 | 28 | 6 | yes |
 | 142 | 27 | 5 | yes |
 | 174 | 27 | 14 | no |
 | 187 | 27 | 11 | yes |
@@ -265,7 +266,6 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 209 | 26 | 16 | yes |
 | 297 | 26 | 6 | yes |
 | 309 | 26 | 18 | no |
-| 498 | 26 | 5 | no |
 | 155 | 25 | 5 | yes |
 | 159 | 25 | 22 | no |
 | 171 | 25 | 6 | yes |
@@ -351,6 +351,7 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 378 | 8 | 3 | no |
 | 399 | 8 | 2 | no |
 | 433 | 8 | 1 | no |
+| 465 | 8 | 5 | yes |
 | 135 | 7 | 1 | no |
 | 136 | 7 | 1 | no |
 | 292 | 7 | 7 | no |
@@ -366,7 +367,6 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 520 | 6 | 6 | no |
 | 140 | 5 | 2 | no |
 | 461 | 5 | 2 | no |
-| 465 | 5 | 4 | no |
 | 494 | 5 | 2 | no |
 | 510 | 5 | 2 | no |
 | 31 | 4 | 4 | yes |

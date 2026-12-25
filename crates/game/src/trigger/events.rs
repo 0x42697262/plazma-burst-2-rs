@@ -62,6 +62,12 @@ pub enum TriggerEvent {
     /// `decors[index].gotoAndStop(label)` (actions.js:1159): the
     /// decoration's clip shows this frame.
     DecorFrame(f64, String),
+    /// `spawn_level_logic_error_if_needed(new Error(), "Trigger "+uid+",
+    /// Action #"+number+": Character with ID \""+A+"\" wasn't found.")`
+    /// (actions.js:5150, 5185, 5482): the trigger's `uid`, the action
+    /// number and A as text; the log line, and with
+    /// `enable_level_logic_errors` the chat line.
+    CharacterNotFound(String, f64, String),
     /// `sky.transform.colorTransform=new ColorTransform(r,g,b)`
     /// (actions.js:2938): the sky is tinted by these multipliers; display
     /// only.
