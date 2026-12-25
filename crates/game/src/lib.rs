@@ -221,6 +221,9 @@ pub mod motion;
 pub mod number_text;
 
 #[cfg(feature = "physics")]
+pub mod part_clip;
+
+#[cfg(feature = "physics")]
 pub mod phys_hit;
 
 #[cfg(feature = "physics")]

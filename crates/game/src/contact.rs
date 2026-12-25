@@ -77,7 +77,8 @@ pub enum SpawnStep {
     /// `update_player_color_mp` (`$1loHе`, frame2.js:2786) when the
     /// palette is set, and the model frames of the legs, arms, toe, body
     /// and head clips, of the unbroken ones for the breakable parts
-    /// (frame2.js:24215–24265).
+    /// (frame2.js:24215–24265), up to the first whose frame change throws
+    /// ([`crate::part_clip::show_models`]).
     Models,
 }
 

@@ -16,6 +16,7 @@ use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, LevelEnd, Player, State};
 use pb2_game::integration::Gun;
 use pb2_game::main_timeline::events::ScreenEvent;
+use pb2_game::map_load::character::{CharacterValue, PartModels};
 use pb2_game::map_load::level::Level;
 use pb2_game::respawn::handle_respawn_and_level_end;
 use pb2_game::respawn::level_end::MainFrame;
@@ -25,7 +26,8 @@ use pb2_game::respawn::{RESPAWN_MODEL_V2, TimeoutCall};
 use pb2_game::script_value::ScriptValue;
 
 /// The local player 0, alive, with the death screen shown at `alpha`
-/// and both speeds 1.
+/// and both speeds 1. Its part models are 1, as the loader gives every
+/// character a number (a spawn's frame change throws on `undefined`).
 fn shown(alpha: f64) -> (State, World, Level) {
     let mut state = State::default();
     state.darkness_visible = true;
@@ -51,6 +53,7 @@ fn shown(alpha: f64) -> (State, World, Level) {
             b_head_end: Some(0.0),
             b_brk1: Some(0.0),
             b_brk2: Some(0.0),
+            models: PartModels::all(&CharacterValue::number(1.0)),
             ..Player::default()
         }],
         ..World::default()

@@ -59,8 +59,10 @@ fn check_if_player_info_update_needed(events: &mut Events) {
 /// 24108–24124, which writes only the display's `nick_color`) and the
 /// nick (24159–24162), the health bar's visibility (24165–24202), the
 /// single-player skin `update_player_color_sp` (`$0cТeо`, 2654) and the
-/// palette and part models (24215–24265). The local `s` (24161) is read by
-/// nothing.
+/// palette and part models (24215–24265). A part model's frame change
+/// throws where its clip has no such frame ([`crate::part_clip`]): the
+/// spawn stops there with the exception recorded, before `changed_gun`
+/// and `redraw_psi`. The local `s` (24161) is read by nothing.
 ///
 /// Original: `$AOеоО`, game/scripts/frame2.js:24126–24272
 /// Flash: `SpawnPlayerImmediately`, `flash/pb2_re34_fla/MainTimeline.as:22322`
@@ -120,6 +122,14 @@ pub fn spawn_player_immediately(
         }
     }
     events.push(Event::SpawnDisplay(index, SpawnStep::Models));
+    let character = world.mens.get(slot(index)?)?;
+    let broken = crate::part_clip::Broken {
+        legs: character.brk_legs,
+        arms: character.brk_arms,
+        body: character.brk_body,
+        head: character.brk_head,
+    };
+    crate::part_clip::show_models(state, &character.models, broken)?;
     let idd = world.mens.get(slot(index)?)?.idd;
     changed_gun(state, world, events, idd)?;
     let idd = world.mens.get(slot(index)?)?.idd;

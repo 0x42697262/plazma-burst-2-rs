@@ -61,11 +61,7 @@ enum Outcome {
 /// each must still fail with a difference at the given path, and is
 /// counted as skipped with its reason; one that passes or fails
 /// elsewhere fails the test, so a fix or a new difference shows.
-const OPEN_GAPS: [(&str, &str, &str); 1] = [(
-    "custom-trigger43/20-full/part_models#2",
-    ".$pТоAеА",
-    "a NaN part model throws in the spawn's part frame logic (spritesheets.js:364), display state the crate does not hold",
-)];
+const OPEN_GAPS: [(&str, &str, &str); 0] = [];
 
 /// A sample's outcome against [`OPEN_GAPS`].
 fn open_gap(label: &str, outcome: ReplayResult<Outcome>) -> ReplayResult<Outcome> {

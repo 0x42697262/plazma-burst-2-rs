@@ -495,9 +495,14 @@ fn finish_character(
     let (player, _) = character_at(world, level, at, 12549)?;
     if player.isplayer {
         let mut called = Events(Vec::new());
-        spawn_player_immediately(state, world, &mut called, index)
-            .ok_or(LoadError::Unrepresentable(12551))?;
+        let spawned = spawn_player_immediately(state, world, &mut called, index);
         events.extend(called.0.into_iter().map(MapEvent::Simulation));
+        if spawned.is_none() {
+            return match crate::thrown::catch(state) {
+                Some(_) => Err(LoadError::Thrown(12551)),
+                None => Err(LoadError::Unrepresentable(12551)),
+            };
+        }
     }
     let (player, record) = character_at(world, level, at, 12554)?;
     if state.mp_mode && state.game_mode == GAME_MODE_ONE {

@@ -1,7 +1,8 @@
 //! `spawn_player_immediately` (frame2.js:24126–24272) on worlds built by
 //! hand. The samplers record no call of it (no scene spawns a character
 //! late or mends a broken limb), so these pin its writes and the order of
-//! its display steps.
+//! its display steps, and where a part model's frame change throws
+//! (`pb2_game::part_clip`, spritesheets.js:364 and 1494).
 #![cfg(feature = "physics")]
 #![expect(
     clippy::indexing_slicing,
@@ -11,8 +12,13 @@
 
 use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, Player, SpawnStep, State};
+use pb2_game::map_load::character::{CharacterValue, PartModels};
+use pb2_game::script_value::ScriptValue;
 use pb2_game::spawn::spawn_player_immediately;
+use pb2_game::thrown::Exception;
 
+/// A character with every part model 1, as the loader gives every
+/// character a number.
 fn character(idd: f64, team: f64) -> Player {
     Player {
         io: true,
@@ -32,6 +38,7 @@ fn character(idd: f64, team: f64) -> Player {
         b_head_end: Some(0.0),
         b_brk1: Some(0.0),
         b_brk2: Some(0.0),
+        models: PartModels::all(&CharacterValue::number(1.0)),
         ..Player::default()
     }
 }
@@ -197,4 +204,123 @@ fn a_missing_local_player_throws_in_single_player() {
         None
     );
     assert!(!world.mens[0].notspawned);
+}
+
+/// Spawn enemy 1 of a single-player world whose enemy has `models` and
+/// whose breakable parts are broken as `broken` says (legs, arms, body,
+/// head): the result, the exception and the events.
+fn spawn_with(
+    models: PartModels,
+    broken: [bool; 4],
+) -> (Option<()>, Option<Exception>, Vec<Event>) {
+    let mut state = State {
+        plazma_game: true,
+        ..State::default()
+    };
+    let mut enemy = character(1.0, 1.0);
+    enemy.notspawned = false;
+    enemy.models = models;
+    [
+        enemy.brk_legs,
+        enemy.brk_arms,
+        enemy.brk_body,
+        enemy.brk_head,
+    ] = broken;
+    let mut world = World {
+        mens: vec![character(0.0, 0.0), enemy],
+        ..World::default()
+    };
+    let mut events = Events::default();
+    let result = spawn_player_immediately(&mut state, &mut world, &mut events, 1.0);
+    (result, state.exception, events.0)
+}
+
+/// The display steps before the part models of [`spawn_with`]'s enemy.
+fn steps_to_models() -> Vec<Event> {
+    vec![
+        Event::SpawnDisplay(1.0, SpawnStep::InfoText),
+        Event::SpawnDisplay(1.0, SpawnStep::Nick),
+        Event::GuiVisible(1.0, false),
+        Event::SpawnDisplay(1.0, SpawnStep::Models),
+    ]
+}
+
+/// A NaN head model: the head goes to frame NaN (`Math.max(1,
+/// Math.min(150, NaN))`), whose sheet entry `arr[NaN]` is `undefined`,
+/// and the frame logic throws reading its size (spritesheets.js:364):
+/// no `changed_gun`, no `redraw_psi`.
+#[test]
+fn a_nan_head_model_throws_in_the_frame_logic() {
+    let mut models = PartModels::all(&CharacterValue::number(3.0));
+    models.head = CharacterValue::number(f64::NAN);
+    let (result, exception, events) = spawn_with(models, [false; 4]);
+    assert_eq!(result, None);
+    assert_eq!(
+        exception,
+        Some(Exception {
+            script: "spritesheets.js",
+            line: 364,
+        })
+    );
+    assert_eq!(events, steps_to_models());
+}
+
+/// A frame that is not a whole number has no sheet entry either
+/// (`arr["1.5"]`) and throws; one beyond the frame count is held at the
+/// last (150), and one below 1 at 1, and spawns.
+#[test]
+fn only_a_whole_frame_has_a_sheet_entry() {
+    let mut models = PartModels::all(&CharacterValue::number(1.0));
+    models.body = CharacterValue::number(2.5);
+    let (result, exception, _) = spawn_with(models, [false; 4]);
+    assert_eq!(result, None);
+    assert_eq!(exception.map(|thrown| thrown.line), Some(364));
+    let mut models = PartModels::all(&CharacterValue::number(f64::INFINITY));
+    models.toe = CharacterValue::number(-7.5);
+    models.arm1_lower = CharacterValue::number(1.0e9 + 0.5);
+    let (result, exception, events) = spawn_with(models, [false; 4]);
+    assert_eq!(result, Some(()));
+    assert_eq!(exception, None);
+    assert_eq!(events.len(), steps_to_models().len() + 2);
+}
+
+/// `undefined`, `null` and a boolean have no `substring` and throw in the
+/// replaced `gotoAndStop` (spritesheets.js:1494); a custom skin's text
+/// does not.
+#[test]
+fn a_model_that_is_no_number_nor_text_throws_at_its_skin_id() {
+    for value in [
+        ScriptValue::Undefined,
+        ScriptValue::Null,
+        ScriptValue::Boolean(true),
+    ] {
+        let mut models = PartModels::all(&CharacterValue::number(1.0));
+        models.leg2_upper = CharacterValue::Script(value);
+        let (result, exception, _) = spawn_with(models, [false; 4]);
+        assert_eq!(result, None, "{value:?}");
+        assert_eq!(exception.map(|thrown| thrown.line), Some(1494), "{value:?}");
+    }
+    let models = PartModels::all(&CharacterValue::Text("c12".to_owned()));
+    let (result, exception, _) = spawn_with(models, [false; 4]);
+    assert_eq!(result, Some(()));
+    assert_eq!(exception, None);
+}
+
+/// A broken part's clip is not sent to its frame: with broken legs, arms,
+/// body and head only the upper limbs take their models, and a NaN in
+/// every other part throws nowhere; an upper limb's NaN still throws.
+#[test]
+fn a_broken_part_keeps_its_frame() {
+    let mut models = PartModels::all(&CharacterValue::number(f64::NAN));
+    models.leg1_upper = CharacterValue::number(1.0);
+    models.leg2_upper = CharacterValue::number(1.0);
+    models.arm1_upper = CharacterValue::number(1.0);
+    models.arm2_upper = CharacterValue::number(1.0);
+    let (result, exception, _) = spawn_with(models.clone(), [true; 4]);
+    assert_eq!(result, Some(()));
+    assert_eq!(exception, None);
+    models.arm2_upper = CharacterValue::number(f64::NAN);
+    let (result, exception, _) = spawn_with(models, [true; 4]);
+    assert_eq!(result, None);
+    assert_eq!(exception.map(|thrown| thrown.line), Some(364));
 }

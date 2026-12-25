@@ -24,12 +24,22 @@ const CONNECTION_GAME_MODE: f64 = 1.0;
 /// Original: literal, game/scripts/frame2.js:8565–8565
 const SALT_RANGE: f64 = 10.0;
 
+/// The saved models of the heroes, `$рHоеН[0]` to `$рHоеН[2]`, without a
+/// save: the marine's head 40, Proxy's head 60 and the character 2 of
+/// the multiplayer hero. The oracle's fresh profile shows them
+/// (`skin_model` of every load-map capture).
+///
+/// Original: settings `$рHоеН[0]`, `$рHоеН[1]` and `$рHоеН[2]` and their defaults, game/scripts/frame2.js:2865–2867
+const SKIN_MODEL_DEFAULTS: [f64; 3] = [40.0, 60.0, 2.0];
+
 /// Run the page's declarations on a new game. `clock` is `getTimer()`,
 /// read by `gtlt`, `fps_last` and `fps_now`; `vs_salt` takes a random
 /// draw. `None` where no draw is left.
 ///
 /// Without a save, the settings take the defaults they are registered
-/// with; of those this sets the one no declaration gives.
+/// with; of those this sets the ones no declaration gives: `Q_KEY_ACTION`
+/// and the heroes' models `skin_model`, which the declaration makes an
+/// empty array (frame2.js:2475).
 ///
 /// Original: declaration, game/scripts/actions.js:9
 /// Original: declaration, game/scripts/main.js:6
@@ -46,6 +56,10 @@ pub fn declare_page(
     declare_level(state, world, level);
     state.main_debug_mode = false;
     state.q_key_action = 1.0;
+    state.main_timeline.load_input.skin_model = SKIN_MODEL_DEFAULTS
+        .iter()
+        .map(|model| crate::map_load::character::CharacterValue::number(*model))
+        .collect();
     Some(())
 }
 
