@@ -6,7 +6,9 @@
     "#manifest": "./tools/oracle/build.json",
     "#oracle/*": "./tools/oracle/*.ts",
     "#inventory/*": "./tools/inventory/*.ts",
-    "#naming/*": "./tools/naming/*.ts"
+    "#naming/*": "./tools/naming/*.ts",
+    "#mapping/*": "./tools/mapping/*.ts",
+    "#check/*": "./tools/check/*.ts"
   },
   "dependencies": {
     "acorn": "8.15.0",

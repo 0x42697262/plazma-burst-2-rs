@@ -33,6 +33,10 @@ jobs:
             target
           key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
           restore-keys: cargo-${{ runner.os }}-
+      - name: cargo-nextest
+        run: |
+          mkdir -p ~/.cargo/bin
+          curl --fail --location --silent --show-error --retry 3 --max-time 300 https://get.nexte.st/0.9.154/linux | tar -xzf - -C ~/.cargo/bin
       - run: npm ci --ignore-scripts
       - name: tools/ci.sh without game/, flash/ or local captures
         run: sh tools/ci.sh

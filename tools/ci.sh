@@ -3,7 +3,7 @@ set -eu
 cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 cargo xtask lint
-node --test tools/oracle/function-samples.test.ts tools/oracle/gun-scripts.test.ts tools/oracle/sprite-frames.test.ts tools/oracle/test.ts tools/oracle/recording.test.ts tools/oracle/evidence.test.ts tools/inventory/test.ts tools/inventory/split.test.ts tools/inventory/first-functions.test.ts tools/naming/test.ts
+node --test tools/oracle/function-samples.test.ts tools/oracle/gun-scripts.test.ts tools/oracle/sprite-frames.test.ts tools/oracle/test.ts tools/oracle/recording.test.ts tools/oracle/evidence.test.ts tools/inventory/test.ts tools/inventory/split.test.ts tools/inventory/first-functions.test.ts tools/naming/test.ts tools/check/test.ts
 node tools/inventory/split.ts
 if test -f game/scripts/frame2.js && test -f flash/pb2_re34_fla/MainTimeline.as; then
     node tools/naming/propose.ts
@@ -20,7 +20,13 @@ node tools/inventory/checklist.ts >"$checklist_file"
 cmp checklist/functions.tsv "$checklist_file"
 skipped_replays="${CARGO_TARGET_DIR:-target}/tmp/skipped-replays"
 rm -rf "$skipped_replays"
-cargo test --locked --workspace --all-features
+if cargo nextest --version >/dev/null 2>&1; then
+    # nextest runs the test binaries side by side (8.7 min instead of 13 here); it skips doctests.
+    cargo nextest run --locked --workspace --all-features --no-fail-fast
+    cargo test --locked --workspace --all-features --doc
+else
+    cargo test --locked --workspace --all-features
+fi
 if test -d "$skipped_replays"; then
     echo "Skipped $(ls "$skipped_replays" | wc -l) replays: no committed fixture or local capture holds their samples (tools/oracle/README.md):"
     ls "$skipped_replays" | sed 's/\.txt$//; s/--/ /'

@@ -73,7 +73,7 @@ The worked example is `math_abs` (`frame2.js:5443–5448`): see `crates/game/src
    `node tools/inventory/status.ts frame2.js:5443 translated=crates/game/src/physics.rs::math_abs`,
    and once the replay passes, `function_checked="replay_math_abs (22 snapshots)"`.
 6. Regenerate the generated files: `sh tools/regenerate.sh`.
-7. Run CI (section 6) and commit (section 7).
+7. Run the fast gate `sh tools/check.sh` (section 6) and commit (section 7).
 
 ## 5. Capture evidence
 
@@ -89,24 +89,36 @@ their scenes in [maps/test/README.md](maps/test/README.md). In short:
 - A small, committed fixture under `crates/game/tests/fixtures/` keeps a replay running in CI;
   see its [README](crates/game/tests/fixtures/README.md).
 
-## 6. Run CI
+## 6. Run the checks
 
 ```sh
 . ~/.cache/pb2rs/env.sh
-sh tools/ci.sh
+sh tools/check.sh   # before each commit
+sh tools/ci.sh      # at the end of a session
 ```
 
-It checks formatting, clippy, the style lints (`cargo xtask lint`), the Node tests, the split
+`tools/check.sh` is the fast gate: formatting, `cargo xtask lint`, clippy and the tests (replays
+included) of the Cargo packages changed since `HEAD` and of the packages that depend on them,
+the Node tests whose files or imports changed (`tools/check/changed.ts` picks them), and the
+checks that the generated files are current. A change that touches no crate takes seconds; one
+in `crates/game` runs its replays.
+
+`tools/ci.sh` is the full gate. It checks formatting, clippy, the style lints (`cargo xtask lint`), the Node tests, the split
 layout, the names map, the generated pages, the checklist and the gap check, then runs the tests
-natively and on WASI. Without `game/`, `flash/` or local captures it skips what needs them and
-lists the skipped replays at the end; the committed fixtures always run. The GitHub workflow
-(`.github/workflows/verify.yml`) runs the same script without the game. CI must pass before
-every commit.
+natively (with `cargo nextest` when it is installed: the test binaries run side by side, 8.7
+minutes instead of 13 here) and on WASI. Without `game/`, `flash/` or local captures it skips
+what needs them and lists the skipped replays at the end; the committed fixtures always run.
+The GitHub workflow (`.github/workflows/verify.yml`) runs it on every push, without the game.
+Run it, and the ignored replays of what you changed, before the last commit of a session.
+
+Wait on a long run itself: run it in the foreground under `timeout`, or `wait` on its process id.
+Never poll with `sleep` loops. Run at most two oracle captures at once (four side by side closed
+Chrome on a 30 GB host, [tools/oracle/README.md](tools/oracle/README.md)).
 
 ## 7. Commit
 
 - One logical change per commit, with a plain message and no co-author lines. Regenerate the
-  generated files in the same commit.
+  generated files in the same commit, and run `sh tools/check.sh` first.
 - Evidence and names live in one file per function or name (`checklist/status/`,
   `names/manual/`), so parallel work rarely conflicts. On a conflict in a generated file
   (`checklist/functions.tsv`, `docs/progress.md`, `docs/names.md`, `names/map.jsonl`,

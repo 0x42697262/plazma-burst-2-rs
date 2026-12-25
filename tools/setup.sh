@@ -18,6 +18,7 @@ done
 cache=${PB2_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/pb2rs}
 node_major=26
 wasmtime_version=51.0.0
+nextest_version=0.9.154
 chrome_version=156.0.8078.4
 ffdec_version=26.6.0
 swf_url=https://www.plazmaburst2.com/pb2/pb2_re34.swf
@@ -173,9 +174,7 @@ if test "$have_flash" = 1; then
     ok "names.json and the campaign maps agree with game/ and flash/"
 fi
 
-wasmtime_path=""
 if test -x "$cache/bin/wasmtime" && "$cache/bin/wasmtime" --version | grep -q "^wasmtime $wasmtime_version "; then
-    wasmtime_path="$cache/bin"
     ok "wasmtime $wasmtime_version in $cache/bin"
 elif present wasmtime && wasmtime --version | grep -q "^wasmtime $wasmtime_version "; then
     ok "wasmtime $wasmtime_version on PATH"
@@ -190,8 +189,28 @@ else
         rm -f "$cache/wasmtime.tar.xz"
     fi
     ln -sf "$cache/$wasmtime_name/wasmtime" "$cache/bin/wasmtime"
-    wasmtime_path="$cache/bin"
     ok "wasmtime $wasmtime_version in $cache/bin"
+fi
+
+if test -x "$cache/bin/cargo-nextest" && "$cache/bin/cargo-nextest" --version | grep -q "^cargo-nextest $nextest_version "; then
+    ok "cargo-nextest $nextest_version in $cache/bin (tools/ci.sh runs the native tests with it)"
+elif present cargo-nextest && cargo-nextest --version | grep -q "^cargo-nextest $nextest_version "; then
+    ok "cargo-nextest $nextest_version on PATH"
+else
+    case "$system-$machine" in
+        Linux-x86_64) nextest_platform=linux ;;
+        Linux-aarch64 | Linux-arm64) nextest_platform=linux-arm ;;
+        Darwin-*) nextest_platform=mac ;;
+        *) nextest_platform="" ;;
+    esac
+    if test -n "$nextest_platform"; then
+        download "https://get.nexte.st/$nextest_version/$nextest_platform" "$cache/nextest.tar.gz"
+        tar -xzf "$cache/nextest.tar.gz" -C "$cache/bin"
+        rm -f "$cache/nextest.tar.gz"
+        ok "cargo-nextest $nextest_version in $cache/bin (tools/ci.sh runs the native tests with it)"
+    else
+        ok "no cargo-nextest for $system-$machine: tools/ci.sh runs the native tests with cargo test"
+    fi
 fi
 
 if test "$system-$machine" != Linux-x86_64; then
@@ -231,7 +250,7 @@ fi
 
 {
     echo "# Written by tools/setup.sh; load with: . $cache/env.sh"
-    if test -n "$wasmtime_path"; then echo "export PATH=\"$wasmtime_path:\$PATH\""; fi
+    echo "export PATH=\"$cache/bin:\$PATH\""
     if test "$have_chrome" = 1; then echo "export PB2_CHROMIUM=\"$chromium\""; fi
 } >"$cache/env.sh"
 ok "environment in $cache/env.sh"

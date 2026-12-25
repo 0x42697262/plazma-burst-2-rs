@@ -68,7 +68,16 @@
   explicit branches, bounded outbound calls and `node --test`.
 - Commit only when asked. Make one commit per logical change with a plain
   message and no co-author trailers. Leave remotes alone unless instructed.
-- Run `sh tools/ci.sh` for workspace verification and the checklist comparison. Without
+- Before each commit run the fast gate `sh tools/check.sh`: formatting, `cargo xtask lint`,
+  clippy and the tests (replays included) of the Cargo packages changed since `HEAD` and of
+  those that depend on them, the Node tests of the changed tools, and the generated-file
+  checks. Run the full gate `sh tools/ci.sh` once at the end of a session, with the ignored
+  replays you touched; GitHub Actions runs `tools/ci.sh` on every push.
+- Wait on a long command itself (run it in the foreground under `timeout`, or `wait` on its
+  process id); never poll it with `sleep` loops, and never let a `pgrep` pattern match its
+  own command line. Keep a `timeout` cap on every capture and test run. Run at most two
+  oracle captures at once: four side by side closed Chrome on the 30 GB host.
+- `sh tools/ci.sh` is the workspace verification and the checklist comparison. Without
   `game/`, `flash/` or local captures it skips what needs them and lists the skipped
   replays; the committed fixtures still run. `sh tools/setup.sh` sets up a new checkout and
   [CONTRIBUTING.md](CONTRIBUTING.md) is the short guide for new contributors.
