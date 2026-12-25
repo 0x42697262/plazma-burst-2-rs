@@ -174,6 +174,7 @@ which reads every own key of the level's variables (physics-scope.ts
 | binds | entry, 10 ticks | As models, with `#region*1` and `#region*2` at (100,-330); trigger 1 counts the ticks and calls triggers 2 to 7 one a tick (timer `maxcalls` 7) | Cases 288 and 289 with `G`, `H`, `nokey` (the key `undefined`), `G` again and `SPACE` with `abc` (0); 373 both ways between the two regions; 192 with 3 and `abc` (frame 0, then 1); 359 with `1234` and `56`; then 373 with one uid and with an unknown one, and 359 on character 9, which throw |
 | nan_say | entry, 6 ticks | As models, with `#region*1` at x `Infinity` with w `-Infinity`; trigger 1 calls triggers 2, 3 and 4 on one tick (timer `maxcalls` 3) | Case 272 gives the enemy the voice `marine` and 141 hurts it, which says a pain line (frame2.js:6811–6878); case 559 moves it into the NaN middle of `#region*1` with no sound; 141 hurts it again, and the line at the NaN place throws in the audio player's update callback, through the runner's `catch` |
 | part_models | entry, 6 ticks | As models; trigger 1 counts the ticks and calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Cases 356, 357, 358 and 360 give the enemy model 3 from variables, then 358 with `2.7` (2); 356 with a variable that does not exist makes the head's model NaN, and the spawn throws in the part's frame logic (spritesheets.js:364), which the crate does not model (an open gap of `replay_trigger_runner`: the hero's undefined head model of c24a throws nowhere, so whether a part has that logic is display state); 356 on character 9 throws |
+| gun_values | entry, 8 ticks | As models, with `gun_pistol` `#gun*1` at (100,-10) and `gun_rifle` `#gun*2` at (-100,-10) on the floor, `#region*1` and `#region*2` at (100,-330); trigger 1 counts the ticks and calls triggers 2 to 6 one a tick (timer `maxcalls` 6) | Cases 130 (from `7.5` and from a variable that does not exist, NaN), 239, 324, 336 and 248; 398 with `"#region*1, #region*2"` and without the space; 523 with `#ff8000` (`0xff8000`, which the decimal `parseInt` reads as 0) and `16744448`; then 398 with one uid, 130 on gun 9 and 523 on character 9, which throw |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -221,7 +222,7 @@ later tick, so that no later trigger ran), the binds map into
 every key of the key binds `$ОТAHе` and `$сIМрO`), the nan_say map into
 `target/custom-trigger42` (`target/custom-trigger41` before it gave the enemy a
 voice: its character has no pain lines), the part_models map into
-`target/custom-trigger43`. Where a computed
+`target/custom-trigger43`, the gun_values map into `target/custom-trigger44`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

@@ -279,6 +279,76 @@ fn pair_region(game: &Game, pair: &TargetValue, part: usize) -> Result<Region, S
     }
 }
 
+/// The text case 398 drops once from B, `$lсcе`.
+///
+/// Original: `$lсcе`, game/scripts/actions.js:4675–4675
+const REGION_LIST_SPACE: &str = " ";
+
+/// The text case 398 splits B at, `$ТОlе`.
+///
+/// Original: `$ТОlе`, game/scripts/actions.js:4675–4675
+const REGION_LIST_SEPARATOR: &str = ",";
+
+/// The exponent of `Math.pow(v,2)`.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:4680–4680
+const SQUARE: f64 = 2.0;
+
+/// Case 398: variable A takes the distance between the top left corners
+/// of the two regions B lists: a text loses its first space and is split
+/// at commas, each part read through `decode_uid`, and B becomes the two
+/// regions; a B that is no text, or a part that names no region, throws
+/// at the distance (`$сp0pН[0][x]`).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4673–4681
+pub(crate) fn set_region_distance(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let TargetValue::Text(text) = second else {
+        return Err(Stop::Thrown(4680));
+    };
+    let listed = text.replacen(REGION_LIST_SPACE, "", 1);
+    let mut parts = listed.split(REGION_LIST_SEPARATOR);
+    let first_region = uid_region(game, parts.next(), 4680)?;
+    let second_region = uid_region(game, parts.next(), 4680)?;
+    let horizontal = first_region.position_horizontal - second_region.position_horizontal;
+    let vertical = first_region.position_vertical - second_region.position_vertical;
+    let distance = pb2_js_number::js_sqrt(
+        pb2_js_number::js_pow(horizontal, SQUARE) + pb2_js_number::js_pow(vertical, SQUARE),
+    );
+    let name = crate::trigger::variables::name_of(first, 4679)?;
+    crate::level_variables::write_variable(
+        game.state,
+        4679,
+        name,
+        crate::level_variables::VariableValue::Number(distance),
+    );
+    Ok(())
+}
+
+/// `regions[decode_uid(part)]`, a missing part being `undefined`, which
+/// `decode_uid` reads as `"-1"`: a part that names no region throws at
+/// `line`, but a text that is no uid could name a member of the array
+/// (`length`, a method), which is not modeled: it stops.
+fn uid_region(game: &Game, part: Option<&str>, line: u32) -> Result<Region, Stop> {
+    let named = match part {
+        Some(found) => crate::region::UseTarget::Name(alloc::string::String::from(found)),
+        None => crate::region::UseTarget::Index(-1.0),
+    };
+    match crate::map_load::uid::decode_use_target(game.level, &named) {
+        crate::region::UseTarget::Index(index) => slot(index)
+            .and_then(|at| game.world.regions.get(at))
+            .cloned()
+            .ok_or(Stop::Thrown(line)),
+        crate::region::UseTarget::Name(left) if left.starts_with(UID_PREFIX) => {
+            Err(Stop::Thrown(line))
+        }
+        crate::region::UseTarget::Name(_) => Err(Stop::Untranslated(line)),
+    }
+}
+
 /// `parseFloat` of a number: its text read back.
 fn number_text_float(value: f64) -> f64 {
     crate::script_text::parse_float(&crate::number_text::number_to_string(value))

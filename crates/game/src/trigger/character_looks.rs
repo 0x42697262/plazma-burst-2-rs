@@ -286,3 +286,32 @@ pub(crate) fn set_decor_width(game: &mut Game, action: Action) -> Result<(), Sto
     let width = read(game.level, action, Side::Second, 3545)?.parse_float();
     crate::trigger::decor_looks::stretch(game, index, width)
 }
+
+/// Case 523: the character variable A names, floored (`$НpНoс`), bleeds
+/// the color B: `String(B)` with every `#` made `0x` (`split`, `join`),
+/// read by `$eАеА0`'s decimal `parseInt`, each byte giving a channel
+/// `byte/255*2` as in case 90. A and B are the values the runner read
+/// before the `switch`; `$HAАOН`, `red`, `green` and `blue` are its `var`
+/// locals. A character that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:5927–5937
+pub(crate) fn set_blood_color_by_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let value = crate::trigger::variables::variable_of(game, first, 5928)?;
+    let index = pb2_js_number::js_floor(value.to_number(&game.state.level_variables.arrays));
+    let text = second.to_text().ok_or(Stop::Untranslated(5929))?;
+    let (hash, hexadecimal) = COLOR_PREFIXES;
+    let parsed = TargetValue::Text(text.replace(hash, hexadecimal)).parse_integer();
+    let color = pb2_js_number::to_int32(parsed.to_number());
+    let [red, green, blue] = COLOR_BYTES.map(|(mask, shift)| f64::from((color & mask) >> shift));
+    let target = crate::atom::slot(index)
+        .and_then(|at| game.world.mens.get_mut(at))
+        .ok_or(Stop::Thrown(5934))?;
+    target.blood_red = red / BYTE_MAX * BLOOD_SCALE;
+    target.blood_green = green / BYTE_MAX * BLOOD_SCALE;
+    target.blood_blue = blue / BYTE_MAX * BLOOD_SCALE;
+    Ok(())
+}

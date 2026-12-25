@@ -400,3 +400,87 @@ pub(crate) fn set_projectile_scale_from_variable(
     gun_mut(game, &first, 3951)?.projectile_scale = scale;
     Ok(())
 }
+
+/// Case 130: gun A's power `stat_power` becomes `parseFloat` of variable
+/// B, the runner's `var` local `$МecHM`; A is converted and written back
+/// and the gun goes to the global `mcc` first; a gun that does not exist
+/// throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2472–2480
+pub(crate) fn set_power_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 2473)?;
+    let second = read(game.level, action, Side::Second, 2474)?;
+    let power = variable(game, &second, 2474)?.parse_float(&game.state.level_variables.arrays);
+    game.state.mcc = first
+        .slot()
+        .filter(|at| game.world.guns.get(*at).is_some())
+        .map(Subject::Gun);
+    gun_mut(game, &first, 2478)?.stat_power = power;
+    Ok(())
+}
+
+/// Case 239: gun A's spread decrease `stat_averange_substract` becomes
+/// `parseFloat(B)`, the runner's `var` local `accuracy`; A is converted and
+/// written back, B is not; `$Т0TpA` is a `let` local of the case; a gun
+/// that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3317–3326
+pub(crate) fn set_spread_decrease(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 3319)?;
+    let accuracy = read(game.level, action, Side::Second, 3320)?.parse_float();
+    gun_mut(game, &first, 3324)?.clip.stat_averange_substract = accuracy;
+    Ok(())
+}
+
+/// Case 324: gun A runs trigger `$eАеА0(B)` when it has reloaded
+/// (`onreload`); both are converted and written back; a gun that does not
+/// exist throws. A target that is no number, which the gun's trigger
+/// cannot hold here, stops.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4160–4165
+pub(crate) fn set_reload_trigger(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, 4161)?;
+    let second = parse_integer(game.level, action, Side::Second, 4162)?;
+    let trigger = match second {
+        TargetValue::Number(number) => crate::region::UseTarget::Index(number),
+        TargetValue::Undefined | TargetValue::Text(_) | TargetValue::Method => {
+            gun_mut(game, &first, 4164)?;
+            return Err(Stop::Untranslated(4164));
+        }
+    };
+    gun_mut(game, &first, 4164)?.clip.onreload = trigger;
+    Ok(())
+}
+
+/// Case 336: variable A takes 1 where gun B's clip faces right
+/// (`scaleY>0`), else -1. A is written back as it is, B converted and
+/// written back; a gun that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4257–4264
+pub(crate) fn set_gun_side(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = read(game.level, action, Side::First, 4259)?;
+    crate::trigger::target::write(game.level, action, Side::First, first, 4259)?;
+    let second = parse_integer(game.level, action, Side::Second, 4260)?;
+    let scale = second
+        .slot()
+        .and_then(|at| game.world.guns.get(at))
+        .ok_or(Stop::Thrown(4262))?
+        .clip
+        .scale_y;
+    let side = if scale > 0.0 {
+        FACING_RIGHT
+    } else {
+        FACING_LEFT
+    };
+    crate::trigger::variables::set_first(game, action, VariableValue::Number(side), 4262)
+}
+
+/// The values case 336 gives a gun facing right and left.
+///
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:4262–4262
+const FACING_RIGHT: f64 = 1.0;
+
+/// The value case 336 gives a gun facing left.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:4262–4262
+const FACING_LEFT: f64 = -1.0;

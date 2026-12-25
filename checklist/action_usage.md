@@ -5,16 +5,16 @@ where `<custom maps>` is a folder of custom maps kept outside the repository: pe
 type, its uses (actions of that type in all triggers), the number of maps using it and
 whether `pb2_game::trigger` translates its case. Ids and counts only.
 
-306 maps, 438 action types, 365187 uses; 438 types with a case of the 550 labels, 365187 uses; translated: 216 types, 359476 uses (219 labels in all)
+307 maps, 438 action types, 365216 uses; 438 types with a case of the 550 labels, 365216 uses; translated: 223 types, 360261 uses (226 labels in all)
 
 | Type | Uses | Maps | Translated |
 |---:|---:|---:|---|
-| 123 | 59096 | 80 | yes |
+| 123 | 59101 | 81 | yes |
 | 58 | 29945 | 18 | yes |
-| 102 | 26532 | 94 | yes |
-| 100 | 24927 | 102 | yes |
+| 102 | 26533 | 95 | yes |
+| 100 | 24931 | 103 | yes |
 | 125 | 20501 | 50 | yes |
-| 99 | 11196 | 118 | yes |
+| 99 | 11201 | 119 | yes |
 | 104 | 11195 | 35 | yes |
 | 25 | 10491 | 127 | yes |
 | 103 | 8553 | 33 | yes |
@@ -57,7 +57,7 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 303 | 991 | 18 | yes |
 | 24 | 983 | 62 | yes |
 | 321 | 980 | 37 | yes |
-| 101 | 967 | 42 | yes |
+| 101 | 968 | 43 | yes |
 | 85 | 963 | 45 | yes |
 | 362 | 962 | 8 | yes |
 | 36 | 956 | 50 | yes |
@@ -172,26 +172,26 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 314 | 130 | 3 | yes |
 | 69 | 129 | 24 | yes |
 | 87 | 128 | 20 | yes |
-| 398 | 123 | 12 | no |
+| 398 | 126 | 13 | yes |
+| 523 | 123 | 6 | yes |
 | 27 | 122 | 8 | yes |
 | 268 | 122 | 8 | no |
 | 426 | 122 | 18 | yes |
 | 356 | 121 | 7 | yes |
-| 523 | 120 | 5 | no |
 | 95 | 118 | 19 | yes |
 | 358 | 116 | 5 | yes |
 | 108 | 115 | 26 | yes |
 | 357 | 115 | 5 | yes |
 | 360 | 115 | 5 | yes |
 | 289 | 113 | 20 | yes |
+| 336 | 109 | 8 | yes |
 | 507 | 109 | 5 | no |
-| 336 | 108 | 7 | no |
-| 239 | 105 | 4 | no |
+| 239 | 106 | 5 | yes |
 | 473 | 105 | 6 | no |
 | 76 | 103 | 21 | yes |
-| 130 | 100 | 2 | no |
-| 248 | 100 | 8 | no |
-| 324 | 100 | 6 | no |
+| 130 | 103 | 3 | yes |
+| 248 | 101 | 9 | yes |
+| 324 | 101 | 7 | yes |
 | 143 | 97 | 7 | no |
 | 424 | 97 | 15 | yes |
 | 18 | 96 | 12 | yes |

@@ -212,3 +212,18 @@ pub(crate) fn set_clock(
     crate::level_variables::write_variable(game.state, 4371, name, VariableValue::Number(now));
     Ok(())
 }
+
+/// Case 248: variable A takes character B's vertical input `act_movey`;
+/// B is converted and written back; a character that does not exist
+/// throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:3368–3372
+pub(crate) fn set_vertical_input(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let second = parse_integer(game.level, action, Side::Second, 3369)?;
+    let movey = second
+        .slot()
+        .and_then(|at| game.world.mens.get(at))
+        .ok_or(Stop::Thrown(3371))?
+        .act_movey;
+    set_first(game, action, VariableValue::Number(movey), 3371)
+}
