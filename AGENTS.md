@@ -8,7 +8,8 @@
   statement order, every branch and every call, including code that looks dead. Mark
   dead code in the [checklist](checklist/README.md) as `dead_candidate`; never drop it.
 - The Rust code carries no reference to the original: no obfuscated identifier, no script or
-  Flash file name, no line of the original, in any `.rs` file. Doc comments say in plain words what the code does, with readable names from
+  Flash file name, no `Original:` or `Flash:` citation, in any `.rs` file (`cargo xtask lint`
+  refuses them, in `tools/check.sh` and `tools/ci.sh`). Doc comments say in plain words what the code does, with readable names from
   `names/map.jsonl` ([docs/names.md](docs/names.md)) or `mapping/<build>/names.json`.
 - Where each item comes from lives in `mapping/<build>/` ([mapping/README.md](mapping/README.md)):
   `mapping/v1769098419/rust/<file>.json` lists, per documented Rust item, the original lines it

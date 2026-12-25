@@ -2,6 +2,7 @@
   "schema_version": 1,
   "build": "v1769098419",
   "note": "A stable name for each game script the Rust code refers to (an exception's script, a replay's sample source); the path is under game/scripts/.",
+  "root": "game/scripts",
   "scripts": {
     "audio": "libs/audio.js",
     "campaign_screen": "screens/Campaign.js",

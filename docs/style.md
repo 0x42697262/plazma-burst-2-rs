@@ -74,7 +74,8 @@ let speed = if crouching { CROUCH } else if running { RUN } else { WALK };
   errors it returns (`# Errors`). It never restates the name ("Returns the speed" on `speed()`)
   **(review)**.
 - A ported function or constant names its origin in `mapping/<build>/`, never in the Rust: no
-  obfuscated identifier, script or Flash file name or original line in any `.rs` file. Every `const` in a `tuning.rs` has a citation there
+  obfuscated identifier, script or Flash file name or original line in any `.rs` file
+  (`cargo xtask lint` refuses the identifiers, the file names and the citations). Every `const` in a `tuning.rs` has a citation there
   (`cargo xtask lint`).
 - A kept quirk of the original says so under `# Quirk`, with the test that pins it.
 - Links between items are intra-doc links (`[`World::tick`]`), checked by rustdoc.
@@ -161,7 +162,8 @@ let speed = if crouching { CROUCH } else if running { RUN } else { WALK };
 | `super::` / `self::` paths, `#[path]`, glob imports | `cargo xtask lint` (no clippy lint covers relative paths); globs also `clippy::wildcard_imports` |
 | Value `if` inside an expression, nested value `if` | `cargo xtask lint` |
 | Value `if` on one line | rustfmt `single_line_if_else_max_width = 0` (verified: rustfmt 1.9.0 splits `if flag { a } else { b }`) |
-| `//` and block comments; a `tuning.rs` const without its origin | `cargo xtask lint` (lexes every file) |
+| `//` and block comments; a `tuning.rs` const without its origin in `mapping/` | `cargo xtask lint` (lexes every file) |
+| References to the original: `Original:`/`Flash:` citations, script and Flash file names, obfuscated identifiers | `cargo xtask lint` (`tools/xtask/src/lint/original.rs` shows what it refuses) |
 | Missing docs, broken doc links | `missing_docs`, `rustdoc::broken_intra_doc_links`, `rustdoc::private_intra_doc_links`, `cargo doc` with `-D warnings` |
 | `# Errors` sections | `clippy::missing_errors_doc` (pedantic) |
 | Literals outside the catalog files | `cargo xtask lint` |

@@ -203,8 +203,109 @@ pub(crate) fn check(
         line += text.matches('\n').count();
         remaining = rest;
     }
+    audit.errors.extend(references(source));
     audit.visit_file(&syn::parse_file(source)?);
     Ok(audit.errors)
+}
+
+/// The letters the obfuscated build's identifiers are made of when they
+/// hold no Cyrillic letter.
+const OBFUSCATED_LATIN: &str = "01AHIMOTcelop";
+
+/// Shortest Latin-only identifier taken for an obfuscated one.
+const OBFUSCATED_LATIN_LENGTH: usize = 3;
+
+/// Paths that point into the original game or its Flash decompile.
+const ORIGINAL_PATHS: [&str; 2] = [
+    concat!("game/", "scripts"),
+    concat!("flash/", "pb2_re34_fla"),
+];
+
+/// File extensions of the original's scripts and of the Flash decompile.
+const ORIGINAL_EXTENSIONS: [&str; 2] = [".js", ".as"];
+
+/// Doc citations that `mapping/` holds instead of the Rust sources.
+const CITATIONS: [&str; 2] = ["Original:", "Flash:"];
+
+fn is_identifier_character(character: char) -> bool {
+    character.is_alphanumeric() || character == '_'
+}
+
+/// Whether `text` names a script or Flash file: a word ending in `.js` or
+/// `.as`, or a path into the game's scripts or the Flash decompile.
+fn names_original_file(text: &str) -> bool {
+    if ORIGINAL_PATHS.iter().any(|path| text.contains(path)) {
+        return true;
+    }
+    ORIGINAL_EXTENSIONS.iter().any(|extension| {
+        text.match_indices(extension).any(|(start, _)| {
+            let before = text.get(..start).and_then(|head| head.chars().next_back());
+            let after = text
+                .get(start + extension.len()..)
+                .and_then(|tail| tail.chars().next());
+            before.is_some_and(is_identifier_character)
+                && !after.is_some_and(is_identifier_character)
+        })
+    })
+}
+
+/// The obfuscated identifiers in `text`: a `$` and a word that holds a
+/// Cyrillic letter, or that is made of [`OBFUSCATED_LATIN`] alone.
+fn obfuscated_identifiers(text: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for (start, _) in text.match_indices('$') {
+        let word: String = text
+            .get(start + 1..)
+            .unwrap_or_default()
+            .chars()
+            .take_while(|character| is_identifier_character(*character))
+            .collect();
+        let is_cyrillic = word
+            .chars()
+            .any(|character| ('\u{400}'..='\u{4ff}').contains(&character));
+        let is_latin_obfuscated = word.chars().count() >= OBFUSCATED_LATIN_LENGTH
+            && word
+                .chars()
+                .all(|character| OBFUSCATED_LATIN.contains(character));
+        if is_cyrillic || is_latin_obfuscated {
+            found.push(format!("${word}"));
+        }
+    }
+    found
+}
+
+/// Lines that refer to the original game: a doc citation (`Original:` of a
+/// game file, any `Flash:`), a script or Flash file, or an obfuscated
+/// identifier. Where each item comes from lives in `mapping/`.
+fn references(source: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    for (index, text) in source.lines().enumerate() {
+        let line = index + 1;
+        let doc = text
+            .trim_start()
+            .strip_prefix("///")
+            .or_else(|| text.trim_start().strip_prefix("//!"))
+            .map(str::trim_start);
+        let is_citation = doc.is_some_and(|doc| {
+            CITATIONS.iter().any(|citation| doc.starts_with(citation))
+                && (doc.starts_with("Flash:") || names_original_file(doc) || doc.contains("game/"))
+        });
+        if is_citation {
+            errors.push(format!(
+                "{line}: citation of the original (move it to mapping/)"
+            ));
+        } else if names_original_file(text) {
+            errors.push(format!(
+                "{line}: names a file of the original (see mapping/)"
+            ));
+        }
+        for identifier in obfuscated_identifiers(text) {
+            errors.push(format!(
+                "{line}: obfuscated identifier {identifier} (use its name from mapping/)"
+            ));
+        }
+    }
+    errors
 }
 
 #[cfg(test)]
@@ -219,6 +320,8 @@ fn verify(good: &str, bad: &str, tuning: bool) -> syn::Result<()> {
 mod comments;
 #[cfg(test)]
 mod conditions;
+#[cfg(test)]
+mod original;
 #[cfg(test)]
 mod parameters;
 #[cfg(test)]

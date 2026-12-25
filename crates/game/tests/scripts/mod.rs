@@ -8,9 +8,6 @@ use std::path::{Path, PathBuf};
 /// The pinned build, whose mapping names the scripts.
 const BUILD_FILE: &str = "tools/oracle/build.json";
 
-/// The scripts' folder of the pinned game, under the repository root.
-const SCRIPTS_ROOT: &str = "game/scripts";
-
 /// The path of the script the build's mapping gives `name`, such as `sounds`.
 ///
 /// # Errors
@@ -29,10 +26,14 @@ pub(crate) fn script_path(name: &str) -> Result<PathBuf, String> {
         .and_then(Value::as_str)
         .ok_or("the build file names no build")?;
     let scripts = read(root.join("mapping").join(build).join("scripts.json"))?;
+    let folder = scripts
+        .get("root")
+        .and_then(Value::as_str)
+        .ok_or("the mapping names no scripts folder")?;
     let script = scripts
         .get("scripts")
         .and_then(|scripts| scripts.get(name))
         .and_then(Value::as_str)
         .ok_or_else(|| format!("the mapping names no script {name}"))?;
-    Ok(root.join(SCRIPTS_ROOT).join(script))
+    Ok(root.join(folder).join(script))
 }
