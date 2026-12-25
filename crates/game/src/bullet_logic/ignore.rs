@@ -47,7 +47,7 @@ const OTHER_TIME: f64 = 5.0;
 /// the same object while the slot is not refilled.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
 pub(crate) fn is_ignored(
-    state: &State,
+    state: &mut State,
     world: &mut World,
     bullet: f64,
     kind: &str,
@@ -57,8 +57,8 @@ pub(crate) fn is_ignored(
     if current.position_horizontal != current.ignore_checked_horizontal
         || current.position_vertical != current.ignore_checked_vertical
     {
-        let horizontal = tracked(current.position_horizontal)?;
-        let vertical = tracked(current.position_vertical)?;
+        let horizontal = tracked(state, current.position_horizontal)?;
+        let vertical = tracked(state, current.position_vertical)?;
         let flown = projectile_mut(world, bullet)?;
         flown.ignore_checked_horizontal = horizontal;
         flown.ignore_checked_vertical = vertical;

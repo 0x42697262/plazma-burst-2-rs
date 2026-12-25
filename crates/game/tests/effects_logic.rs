@@ -345,3 +345,37 @@ fn a_teleport_whose_sound_throws_stays_half_made() {
     assert_eq!(state.ef[1].as_ref().and_then(|clip| clip.kind), Some(14.0));
     assert_eq!(state.nextef, 2.0);
 }
+
+/// A grid of 10 by 10 empty cells of 100 units from (0, 0).
+fn grid(state: &mut State) {
+    state.spatial.near_box_bsp_stepsize = 100.0;
+    state.spatial.near_box_bsp_width = 10.0;
+    state.spatial.near_box_bsp_height = 10.0;
+    state.spatial.near_box_bsp = vec![vec![Vec::new(); 10]; 10];
+}
+
+/// A blood drop at a NaN place throws in the box lookup before it moves
+/// (frame2.js:33054): in `get_near_box_bsp_at` (10407) for a NaN `x`,
+/// whose column `near_box_bsp[NaN]` is `undefined`; at the `for…of` of
+/// the `undefined` cell for a NaN `y` only.
+#[test]
+fn a_drop_at_a_nan_place_throws_in_the_box_lookup() {
+    for (horizontal, vertical, line) in [(f64::NAN, 50.0, 10407), (100.0, f64::NAN, 33054)] {
+        let mut state = slots(EffectClip {
+            position_horizontal: horizontal,
+            position_vertical: vertical,
+            ..clip(1.0, 30.0)
+        });
+        grid(&mut state);
+        let mut events = Events::default();
+        assert_eq!(
+            effects_logic(&mut state, &World::default(), &mut events, TIME),
+            None
+        );
+        assert_eq!(state.exception.map(|thrown| thrown.line), Some(line));
+        assert_eq!(
+            shown(&state).position_horizontal.to_bits(),
+            horizontal.to_bits()
+        );
+    }
+}

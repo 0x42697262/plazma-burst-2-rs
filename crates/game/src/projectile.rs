@@ -221,7 +221,7 @@ fn is_synced(state: &State, bullet: &Projectile) -> bool {
 /// Original: `$АТ0Тe`, game/scripts/frame2.js:31611–31627
 #[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
 fn send_projectile_remove(
-    state: &State,
+    state: &mut State,
     world: &mut World,
     events: &mut Events,
     index: f64,
@@ -229,8 +229,8 @@ fn send_projectile_remove(
     let bullet = projectile_mut(world, index)?;
     if is_synced(state, bullet) {
         if let ScriptValue::Number(network_id) = bullet.network_id {
-            bullet.position_horizontal = tracked(js_round(bullet.position_horizontal))?;
-            bullet.position_vertical = tracked(js_round(bullet.position_vertical))?;
+            bullet.position_horizontal = tracked(state, js_round(bullet.position_horizontal))?;
+            bullet.position_vertical = tracked(state, js_round(bullet.position_vertical))?;
             events.push(Event::SendProjectileRemove(
                 network_id,
                 bullet.position_horizontal,
@@ -395,14 +395,26 @@ pub(crate) fn inwater_at(world: &World, atom: impl ElementKey) -> Option<ScriptV
     }
 }
 
+/// The script of `TrackNaNProperty`.
+const TOOLS_SCRIPT: &str = "libs/tools.js";
+
+/// The line where a guarded property's setter throws.
+///
+/// Original: block in `TrackNaNProperty`, game/scripts/libs/tools.js:351–351
+const TRACKED_THROW_LINE: u32 = 351;
+
 /// A write to a property `TrackNaNProperty` (game/scripts/libs/tools.js:
 /// 331–355) guards: `None` where its setter throws because the value is
-/// NaN or not finite.
-pub(crate) fn tracked(value: f64) -> Option<f64> {
+/// NaN or not finite, with the exception recorded ([`crate::thrown`]);
+/// the property keeps its value. The setter's first throw also warns in
+/// the console (347–350), which is the page's.
+///
+/// Original: block in `TrackNaNProperty`, game/scripts/libs/tools.js:341–354
+pub(crate) fn tracked(state: &mut State, value: f64) -> Option<f64> {
     if value.is_finite() {
         return Some(value);
     }
-    None
+    crate::thrown::throw(state, TOOLS_SCRIPT, TRACKED_THROW_LINE)
 }
 
 /// `$сOо01Т(kind, index)`: the projectile ignores character `index`.
@@ -520,10 +532,10 @@ pub(crate) fn spawn_held_grenade(
     bullet.thisis = -nadekind;
     bullet.cclass = 6.0;
     bullet.notbliped = true;
-    bullet.position_horizontal = tracked(arm_horizontal)?;
-    bullet.position_vertical = tracked(arm_vertical)?;
-    bullet.nx = tracked(body_horizontal)?;
-    bullet.ny = tracked(body_vertical)?;
+    bullet.position_horizontal = tracked(state, arm_horizontal)?;
+    bullet.position_vertical = tracked(state, arm_vertical)?;
+    bullet.nx = tracked(state, body_horizontal)?;
+    bullet.ny = tracked(state, body_vertical)?;
     bullet.power = 3.0;
     bullet.maxpower = 3.0;
     bullet.knockback_multiplier = 1.0;

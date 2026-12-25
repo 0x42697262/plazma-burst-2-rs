@@ -58,10 +58,14 @@ pub(crate) const HALF_TURN_DEGREES: f64 = 180.0;
 ///
 /// Original: block in `$еНcОсI`, game/scripts/frame2.js:29359–29365
 /// Original: block in `$еНcОсI`, game/scripts/frame2.js:29585–29586
-pub(crate) fn prepare_wall_hit(world: &mut World, pass: &mut Pass) -> Option<()> {
+pub(crate) fn prepare_wall_hit(
+    state: &mut State,
+    world: &mut World,
+    pass: &mut Pass,
+) -> Option<()> {
     if pass.side != NO_SIDE {
-        projectile_mut(world, pass.index)?.nx = tracked(pass.rx.to_number())?;
-        projectile_mut(world, pass.index)?.ny = tracked(pass.ry.to_number())?;
+        projectile_mut(world, pass.index)?.nx = tracked(state, pass.rx.to_number())?;
+        projectile_mut(world, pass.index)?.ny = tracked(state, pass.ry.to_number())?;
         pass.has_wall_hit = true;
     }
     Some(())

@@ -396,3 +396,28 @@ fn unstable_or_driving_characters_skip_the_contacts() {
         assert!(!world.mens[0].stand);
     }
 }
+
+/// A character at a NaN place throws in the box lookup of its contacts
+/// (frame2.js:36060), before any `Collision`: in `get_near_box_bsp_at`
+/// (10407) for a NaN `x`, at the `for…of` of the `undefined` cell for a
+/// NaN `y` only. No trigger case reaches it: one that moves a character
+/// moves its atoms too, and physics throws at a NaN atom first.
+#[test]
+fn a_character_at_a_nan_place_throws_in_the_box_lookup() {
+    for (horizontal, vertical, line) in [(f64::NAN, 145.0, 10407), (0.0, f64::NAN, 36060)] {
+        let mut state = state();
+        state.spatial.near_box_bsp_width = 10.0;
+        state.spatial.near_box_bsp_height = 10.0;
+        state.spatial.near_box_bsp = vec![vec![Vec::new(); 10]; 10];
+        let mut world = world(Atoms::default());
+        world.mens[0].position_horizontal = horizontal;
+        world.mens[0].position_vertical = vertical;
+        let mut events = Events::default();
+        let mut center = Center::default();
+        assert_eq!(
+            update_motion(&mut state, &mut world, &mut events, &|| 0.0, &mut center),
+            None
+        );
+        assert_eq!(state.exception.map(|thrown| thrown.line), Some(line));
+    }
+}

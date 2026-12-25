@@ -241,16 +241,27 @@ fn js_max_one(value: f64) -> f64 {
     crate::contact::js_max(1.0, value)
 }
 
+/// `for(i2 of get_near_box_bsp_at(ef[i].x,ef[i].y))`, which throws on an
+/// `undefined` cell (a NaN row).
+///
+/// Original: loop in `$роIсАА`, game/scripts/frame2.js:33054–33054
+const CELL_LOOP_LINE: u32 = 33054;
+
 /// A point strictly inside a nearby box: the global `i2` takes each box
 /// id of `get_near_box_bsp_at` in turn and stays at the box the loop
-/// breaks at, or at the last one.
+/// breaks at, or at the last one. At a NaN place the lookup throws
+/// (`None` with the exception recorded): in `get_near_box_bsp_at` for a
+/// NaN column, at the `for…of` for a NaN row.
 fn in_box(state: &mut State, horizontal: f64, vertical: f64) -> Option<bool> {
     let (mut column, mut row) = (horizontal, vertical);
-    for &index in state
+    let cell = match state
         .spatial
-        .get_near_box_bsp_at(&mut column, &mut row)
-        .flatten()?
+        .cell_boxes(&mut column, &mut row, CELL_LOOP_LINE)
     {
+        Ok(cell) => cell,
+        Err(line) => return crate::thrown::throw(state, crate::thrown::FRAME_SCRIPT, line),
+    };
+    for &index in cell {
         state.i2 = index_value(index)?;
         let box_index = state.i2;
         if horizontal > number_at(&state.spatial.boxx, box_index)

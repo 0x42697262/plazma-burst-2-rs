@@ -112,9 +112,9 @@ pub(crate) fn follow_atom(
         let speed_vertical = element(&world.atoms.atoy, attached)?;
         projectile_mut(world, index)?.spy = speed_vertical;
         let horizontal = element(&world.atoms.ax, attached)?;
-        projectile_mut(world, index)?.position_horizontal = tracked(horizontal)?;
+        projectile_mut(world, index)?.position_horizontal = tracked(state, horizontal)?;
         let vertical = element(&world.atoms.ay, attached)?;
-        projectile_mut(world, index)?.position_vertical = tracked(vertical)?;
+        projectile_mut(world, index)?.position_vertical = tracked(state, vertical)?;
         if projectile(world, index)?.current_frame != SKIPPED_FRAME {
             if projectile(world, index)?.cclass == HAND_GRENADE {
                 arm(state, world, events, index)?;

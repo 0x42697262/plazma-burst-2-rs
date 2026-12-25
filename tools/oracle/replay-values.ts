@@ -759,14 +759,15 @@ const trackedWholeRoot = "target/frame-whole-tracked";
 // and the game loop's catch reports it. The nans map in
 // target/frame-whole-nans, and the nan_moves and stranded maps in
 // target/frame-whole-nan-sounds, teleport into a NaN place and strand the
-// sound channel there.
+// sound channel there. The nan_bullets map in target/frame-whole-nan-bullets
+// fires bullets of NaN speed, whose x setter throws.
 // Recorded play: the whole frame sampled while replaying a .pb2ml
 // recording (replay-recording.ts --samples) into target/recorded-play/<name>.
 const recordedPlayRoot = "target/recorded-play";
 const localRoots = triggerRunner ? triggerRoots
   : inputScript ? [inputScriptRoot]
   : wholeFrame
-  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-gravitator2", "target/frame-whole-jump-nan", "target/frame-whole-nans", "target/frame-whole-nan-sounds",
+  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-gravitator2", "target/frame-whole-jump-nan", "target/frame-whole-nans", "target/frame-whole-nan-sounds", "target/frame-whole-nan-bullets",
     ...campaignWholeRoots, recordedPlayRoot]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]

@@ -84,7 +84,7 @@ pub(crate) fn hit_characters(
 /// target, and not in a vehicle. Testing whether it is passed through
 /// updates the projectile's list.
 #[expect(clippy::float_cmp, reason = "The original compares exactly")]
-fn is_target(state: &State, world: &mut World, index: f64, character: f64) -> Option<bool> {
+fn is_target(state: &mut State, world: &mut World, index: f64, character: f64) -> Option<bool> {
     let target = world.mens.get(slot(character)?)?;
     if !target.io || !target.can_be_hit {
         return Some(false);

@@ -131,7 +131,7 @@ pub(crate) fn hit_rail(
         if projectile(world, pass.index)?.power < MIN_POWER {
             if pass.side != INSIDE {
                 show_hit(state, world, events, pass)?;
-                move_past(world, pass)?;
+                move_past(state, world, pass)?;
             }
             projectile_mut(world, pass.index)?.visible = false;
         } else {
@@ -148,12 +148,12 @@ pub(crate) fn hit_rail(
                     0.0,
                 )?;
             }
-            bounce(world, pass)?;
+            bounce(state, world, pass)?;
         }
     } else if projectile(world, pass.index)?.cclass == RAIL {
         if pass.side != INSIDE {
             show_hit(state, world, events, pass)?;
-            move_past(world, pass)?;
+            move_past(state, world, pass)?;
         }
         projectile_mut(world, pass.index)?.visible = false;
     }
@@ -165,10 +165,10 @@ pub(crate) fn hit_rail(
 fn show_hit(state: &mut State, world: &mut World, events: &mut Events, pass: &Pass) -> Option<()> {
     let speed_horizontal = projectile(world, pass.index)?.spx;
     projectile_mut(world, pass.index)?.position_horizontal =
-        tracked(pass.rx.to_number() - speed_horizontal * HALF_STEP)?;
+        tracked(state, pass.rx.to_number() - speed_horizontal * HALF_STEP)?;
     let speed_vertical = projectile(world, pass.index)?.spy;
     projectile_mut(world, pass.index)?.position_vertical =
-        tracked(pass.ry.to_number() - speed_vertical * HALF_STEP)?;
+        tracked(state, pass.ry.to_number() - speed_vertical * HALF_STEP)?;
     let bullet = projectile(world, pass.index)?;
     let (horizontal, vertical) = (bullet.position_horizontal, bullet.position_vertical);
     let kind = rail_hit_kind(bullet);
@@ -180,20 +180,20 @@ fn show_hit(state: &mut State, world: &mut World, events: &mut Events, pass: &Pa
 
 /// `x, y` become half a step past the hit point (29503–29504,
 /// 29579–29580).
-fn move_past(world: &mut World, pass: &Pass) -> Option<()> {
+fn move_past(state: &mut State, world: &mut World, pass: &Pass) -> Option<()> {
     let speed_horizontal = projectile(world, pass.index)?.spx;
     projectile_mut(world, pass.index)?.position_horizontal =
-        tracked(pass.rx.to_number() + speed_horizontal * HALF_STEP)?;
+        tracked(state, pass.rx.to_number() + speed_horizontal * HALF_STEP)?;
     let speed_vertical = projectile(world, pass.index)?.spy;
     projectile_mut(world, pass.index)?.position_vertical =
-        tracked(pass.ry.to_number() + speed_vertical * HALF_STEP)?;
+        tracked(state, pass.ry.to_number() + speed_vertical * HALF_STEP)?;
     Some(())
 }
 
 /// The rail's speed into the wall turns back (a rail that started inside
 /// vanishes), it moves on from one unit plus half a step past the hit
 /// point, and the clip turns along its speed (29543–29565).
-fn bounce(world: &mut World, pass: &Pass) -> Option<()> {
+fn bounce(state: &mut State, world: &mut World, pass: &Pass) -> Option<()> {
     let bullet = projectile_mut(world, pass.index)?;
     if pass.side == TOP_SIDE {
         bullet.spy = -math_abs(bullet.spy);
@@ -210,10 +210,11 @@ fn bounce(world: &mut World, pass: &Pass) -> Option<()> {
     if pass.side == INSIDE {
         bullet.visible = false;
     }
-    bullet.position_horizontal = tracked(pass.rx.to_number() + math_sign(bullet.spx))?;
-    bullet.position_vertical = tracked(pass.ry.to_number() + math_sign(bullet.spy))?;
-    bullet.position_horizontal = tracked(bullet.position_horizontal + bullet.spx * HALF_STEP)?;
-    bullet.position_vertical = tracked(bullet.position_vertical + bullet.spy * HALF_STEP)?;
+    bullet.position_horizontal = tracked(state, pass.rx.to_number() + math_sign(bullet.spx))?;
+    bullet.position_vertical = tracked(state, pass.ry.to_number() + math_sign(bullet.spy))?;
+    bullet.position_horizontal =
+        tracked(state, bullet.position_horizontal + bullet.spx * HALF_STEP)?;
+    bullet.position_vertical = tracked(state, bullet.position_vertical + bullet.spy * HALF_STEP)?;
     bullet.rotation = ROTATION_OFFSET - js_atan2(bullet.spx, bullet.spy) / PI * HALF_TURN_DEGREES;
     Some(())
 }

@@ -244,15 +244,15 @@ pub fn shoot_bullet(
         element(&world.atoms.ay, character.b_body)?,
     );
     let bullet = projectile_mut(world, index)?;
-    bullet.position_horizontal = tracked(horizontal)?;
-    bullet.position_vertical = tracked(vertical)?;
+    bullet.position_horizontal = tracked(state, horizontal)?;
+    bullet.position_vertical = tracked(state, vertical)?;
     bullet.attached = -1.0;
     events.push(Event::HideProjectileClip(index));
     let bullet = projectile_mut(world, index)?;
     bullet.thisis = weapon_data.idd;
     bullet.cclass = weapon_data.stat_class;
-    bullet.nx = tracked(body.0)?;
-    bullet.ny = tracked(body.1)?;
+    bullet.nx = tracked(state, body.0)?;
+    bullet.ny = tracked(state, body.1)?;
     pull_start_into_view(state, world, events, index)?;
     let inwater = inwater_at(world, character.b_arm1)?;
     let bullet = projectile_mut(world, index)?;
@@ -263,8 +263,8 @@ pub fn shoot_bullet(
     if math_abs(bullet.position_horizontal - bullet.nx) > START_LIMIT
         || math_abs(bullet.position_vertical - bullet.ny) > START_LIMIT
     {
-        bullet.position_horizontal = tracked(bullet.nx)?;
-        bullet.position_vertical = tracked(bullet.ny)?;
+        bullet.position_horizontal = tracked(state, bullet.nx)?;
+        bullet.position_vertical = tracked(state, bullet.ny)?;
     }
     announce_clear_shot(state, world, events, (index, shooter_idd), angle, clock)?;
     ignore_character(state, world, index, shooter_idd)?;
@@ -380,8 +380,8 @@ fn pull_start_into_view(
                         DEBUG_LINE_TIME,
                     ));
                     let bullet = projectile_mut(world, index)?;
-                    bullet.nx = tracked(corner_horizontal)?;
-                    bullet.ny = tracked(corner_vertical)?;
+                    bullet.nx = tracked(state, corner_horizontal)?;
+                    bullet.ny = tracked(state, corner_vertical)?;
                     return Some(());
                 }
             }
@@ -474,8 +474,9 @@ fn launch(
     if weapon.stat_class == 0.0 || weapon.stat_class == 2.0 {
         bullet.spx = -horizontal * state.pspeed;
         bullet.spy = -vertical * state.pspeed;
-        bullet.position_horizontal = tracked(bullet.position_horizontal + horizontal * 25.0)?;
-        bullet.position_vertical = tracked(bullet.position_vertical + vertical * 25.0)?;
+        bullet.position_horizontal =
+            tracked(state, bullet.position_horizontal + horizontal * 25.0)?;
+        bullet.position_vertical = tracked(state, bullet.position_vertical + vertical * 25.0)?;
     } else if weapon.stat_class == 5.0 {
         bullet.spx = -horizontal * 30.0 * state.plasma_speed_mult;
         bullet.spy = -vertical * 30.0 * state.plasma_speed_mult;

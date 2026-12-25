@@ -140,14 +140,14 @@ fn ricochet(state: &mut State, world: &mut World, events: &mut Events, pass: &Pa
                 bullet.position_horizontal,
                 bullet.position_vertical,
             )?;
-            step_off(world, pass)?;
+            step_off(state, world, pass)?;
         }
     } else {
         projectile_mut(world, pass.index)?.power *= RICOCHET_POWER_KEPT;
         if projectile(world, pass.index)?.power < MIN_POWER {
             projectile_mut(world, pass.index)?.visible = false;
         } else {
-            step_off(world, pass)?;
+            step_off(state, world, pass)?;
         }
     }
     Some(())
@@ -155,13 +155,13 @@ fn ricochet(state: &mut State, world: &mut World, events: &mut Events, pass: &Pa
 
 /// `x`, `y` become the hit point moved one unit along each speed's sign,
 /// and the clip turns along its speed (29416–29419, 29430–29433).
-fn step_off(world: &mut World, pass: &Pass) -> Option<()> {
+fn step_off(state: &mut State, world: &mut World, pass: &Pass) -> Option<()> {
     let speed_horizontal = projectile(world, pass.index)?.spx;
     projectile_mut(world, pass.index)?.position_horizontal =
-        tracked(pass.rx.to_number() + math_sign(speed_horizontal))?;
+        tracked(state, pass.rx.to_number() + math_sign(speed_horizontal))?;
     let speed_vertical = projectile(world, pass.index)?.spy;
     projectile_mut(world, pass.index)?.position_vertical =
-        tracked(pass.ry.to_number() + math_sign(speed_vertical))?;
+        tracked(state, pass.ry.to_number() + math_sign(speed_vertical))?;
     let bullet = projectile_mut(world, pass.index)?;
     bullet.rotation = ROTATION_OFFSET - js_atan2(bullet.spx, bullet.spy) / PI * HALF_TURN_DEGREES;
     Some(())
@@ -187,9 +187,9 @@ fn go_through(
     let reach_vertical = pass.ry.to_number() + bullet.spy * state.xx;
     if trace_point_no_ragdolls(state, reach_horizontal, reach_vertical)? {
         let end_horizontal = projectile(world, pass.index)?.nx;
-        projectile_mut(world, pass.index)?.position_horizontal = tracked(end_horizontal)?;
+        projectile_mut(world, pass.index)?.position_horizontal = tracked(state, end_horizontal)?;
         let end_vertical = projectile(world, pass.index)?.ny;
-        projectile_mut(world, pass.index)?.position_vertical = tracked(end_vertical)?;
+        projectile_mut(world, pass.index)?.position_vertical = tracked(state, end_vertical)?;
         let mut fraction = 1.0;
         let probe_step = PROBE_STEP;
         let mut probe = probe_step;

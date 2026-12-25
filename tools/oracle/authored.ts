@@ -79,6 +79,7 @@ export const maps = [
   "part_models",
   "gun_values",
   "inputs",
+  "nan_bullets",
 ];
 
 /**

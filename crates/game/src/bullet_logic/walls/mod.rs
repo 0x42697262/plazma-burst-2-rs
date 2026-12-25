@@ -169,14 +169,21 @@ pub(crate) fn cross_walls(
     Some(false)
 }
 
-/// The box list of the grid cell at a point, which the loop reads anew
-/// at each step; nothing in the loop changes the grid.
-fn near_boxes(state: &State, horizontal: f64, vertical: f64) -> Option<&[usize]> {
+/// `$MMMТpT.length` of the box list of the projectile's cell, which
+/// throws where the cell is `undefined` (a NaN row).
+///
+/// Original: loop in `$еНcОсI`, game/scripts/frame2.js:29127–29127
+const CELL_LENGTH_LINE: u32 = 29127;
+
+/// The box list of the grid cell at a point (`$MMMТpT`, frame2.js:29124),
+/// which the loop reads at each step; nothing in the loop changes the
+/// grid. `Err` with the line where the original throws: a NaN column in
+/// `get_near_box_bsp_at`, a NaN row at the list's `length`.
+fn near_boxes(state: &State, horizontal: f64, vertical: f64) -> Result<&[usize], u32> {
     let (mut column, mut row) = (horizontal, vertical);
     state
         .spatial
-        .get_near_box_bsp_at(&mut column, &mut row)
-        .flatten()
+        .cell_boxes(&mut column, &mut row, CELL_LENGTH_LINE)
 }
 
 /// `list[wall]`: NaN where the original reads `undefined`.
@@ -208,9 +215,14 @@ fn rectangle(state: &State, wall: usize) -> (f64, f64, f64, f64) {
 fn cross_boxes(state: &mut State, world: &mut World, pass: &mut Pass) -> Option<()> {
     let bullet = projectile(world, pass.index)?;
     let (horizontal, vertical) = (bullet.position_horizontal, bullet.position_vertical);
+    if let Err(line) = near_boxes(state, horizontal, vertical) {
+        return crate::thrown::throw(state, crate::thrown::FRAME_SCRIPT, line);
+    }
     let mut position = 0;
-    while position < near_boxes(state, horizontal, vertical)?.len() {
-        let wall = *near_boxes(state, horizontal, vertical)?.get(position)?;
+    while position < near_boxes(state, horizontal, vertical).ok()?.len() {
+        let wall = *near_boxes(state, horizontal, vertical)
+            .ok()?
+            .get(position)?;
         let wall_value = index_value(wall)?;
         if projectile(world, pass.index)?.lastinbox != wall_value {
             let (start_horizontal, start_vertical, end_horizontal, end_vertical) =

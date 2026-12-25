@@ -721,10 +721,10 @@ fn swing(
         bullet.maxbulletlife = mover.sword_life;
     }
     bullet.cclass = SWORD_CLASS;
-    bullet.position_horizontal = tracked(body.0)?;
-    bullet.position_vertical = tracked(body.1)?;
-    bullet.nx = tracked(body.0)?;
-    bullet.ny = tracked(body.1)?;
+    bullet.position_horizontal = tracked(state, body.0)?;
+    bullet.position_vertical = tracked(state, body.1)?;
+    bullet.nx = tracked(state, body.0)?;
+    bullet.ny = tracked(state, body.1)?;
     bullet.power = 3.5 * mover.scale * mover.sword_spam_strength;
     bullet.knockback_multiplier = 1.0;
     bullet.inwater = inwater;

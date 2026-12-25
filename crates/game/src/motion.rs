@@ -234,14 +234,20 @@ fn collide(
     Some(())
 }
 
-/// The box list of the grid cell at a point; `None` where the original
-/// throws.
-fn near_boxes(state: &State, horizontal: f64, vertical: f64) -> Option<&[usize]> {
+/// `for(i2 of get_near_box_bsp_at(mc.x,mc.y-40))`, which throws on an
+/// `undefined` cell (a NaN row).
+///
+/// Original: loop in `$0Мpеol`, game/scripts/frame2.js:36060–36060
+const CELL_LOOP_LINE: u32 = 36060;
+
+/// The box list of the grid cell at a point; `Err` with the line where
+/// the original throws: a NaN column in `get_near_box_bsp_at`, a NaN row
+/// at the `for…of`.
+fn near_boxes(state: &State, horizontal: f64, vertical: f64) -> Result<&[usize], u32> {
     let (mut column, mut row) = (horizontal, vertical);
     state
         .spatial
-        .get_near_box_bsp_at(&mut column, &mut row)
-        .flatten()
+        .cell_boxes(&mut column, &mut row, CELL_LOOP_LINE)
 }
 
 /// `for(i2 of get_near_box_bsp_at(mc.x,mc.y-40))`: each box of the cell
@@ -260,9 +266,14 @@ fn collide_with_boxes(
     let mover = character(state, world)?;
     let horizontal = mover.position_horizontal;
     let vertical = mover.position_vertical - CELL_LOOKUP_HEIGHT;
-    let count = near_boxes(state, horizontal, vertical)?.len();
+    let count = match near_boxes(state, horizontal, vertical) {
+        Ok(cell) => cell.len(),
+        Err(line) => return crate::thrown::throw(state, crate::thrown::FRAME_SCRIPT, line),
+    };
     for position in 0..count {
-        let wall = *near_boxes(state, horizontal, vertical)?.get(position)?;
+        let wall = *near_boxes(state, horizontal, vertical)
+            .ok()?
+            .get(position)?;
         state.i2 = index_value(wall)?;
         let mover = character(state, world)?;
         let spatial = &state.spatial;

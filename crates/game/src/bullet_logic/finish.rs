@@ -30,8 +30,8 @@ pub(crate) fn finish_hits(
     if bullet.cclass != RAIL {
         if let Some((horizontal, vertical)) = bullet.server_position {
             let moved = projectile_mut(world, pass.index)?;
-            moved.position_horizontal = tracked(horizontal)?;
-            moved.position_vertical = tracked(vertical)?;
+            moved.position_horizontal = tracked(state, horizontal)?;
+            moved.position_vertical = tracked(state, vertical)?;
             moved.visible = false;
         }
     }

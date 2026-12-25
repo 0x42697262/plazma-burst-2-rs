@@ -88,11 +88,16 @@ pub(crate) fn step(
     let bullet = projectile_mut(world, index)?;
     bullet.flight.lx = ScriptValue::Number(bullet.nx);
     bullet.flight.ly = ScriptValue::Number(bullet.ny);
-    bullet.position_horizontal =
-        tracked(bullet.position_horizontal + bullet.spx * state.thispulspeed)?;
-    bullet.position_vertical = tracked(bullet.position_vertical + bullet.spy * state.thispulspeed)?;
-    bullet.nx = tracked(bullet.position_horizontal + bullet.spx * LEAD_SHARE)?;
-    bullet.ny = tracked(bullet.position_vertical + bullet.spy * LEAD_SHARE)?;
+    bullet.position_horizontal = tracked(
+        state,
+        bullet.position_horizontal + bullet.spx * state.thispulspeed,
+    )?;
+    bullet.position_vertical = tracked(
+        state,
+        bullet.position_vertical + bullet.spy * state.thispulspeed,
+    )?;
+    bullet.nx = tracked(state, bullet.position_horizontal + bullet.spx * LEAD_SHARE)?;
+    bullet.ny = tracked(state, bullet.position_vertical + bullet.spy * LEAD_SHARE)?;
     if bullet.life == 0.0 {
         events.push(Event::Bullet(BulletEvent::ShowClip(index)));
     }

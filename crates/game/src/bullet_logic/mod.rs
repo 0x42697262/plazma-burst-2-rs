@@ -146,7 +146,7 @@ fn run_pass(
     shields::meet_shields(state, world, events, &mut pass, i2)?;
     let crossed = walls::cross_walls(state, world, level, events, clock, &mut pass);
     if crossed? {
-        wall_hit::prepare_wall_hit(world, &mut pass)?;
+        wall_hit::prepare_wall_hit(state, world, &mut pass)?;
         water::water_entry(state, world, events, &mut pass, i2)?;
     }
     vehicles::vehicle_hits(state, world, events, &mut pass, i2, clock)?;
