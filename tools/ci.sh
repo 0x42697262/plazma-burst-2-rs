@@ -1,5 +1,11 @@
 #!/bin/sh
 set -eu
+# Caps for the 30 GB host, each replay's Node reader takes up to 0.9 GB: six compiler jobs and
+# four tests at once. Set CARGO_BUILD_JOBS, NEXTEST_TEST_THREADS or RUST_TEST_THREADS to override.
+CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-6}"
+NEXTEST_TEST_THREADS="${NEXTEST_TEST_THREADS:-4}"
+RUST_TEST_THREADS="${RUST_TEST_THREADS:-4}"
+export CARGO_BUILD_JOBS NEXTEST_TEST_THREADS RUST_TEST_THREADS
 cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 cargo xtask lint

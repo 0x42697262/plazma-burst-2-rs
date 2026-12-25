@@ -96,7 +96,11 @@
   replays you touched; GitHub Actions runs `tools/ci.sh` on every push.
 - Wait on a long command itself (run it in the foreground under `timeout`, or `wait` on its
   process id); never poll it with `sleep` loops, and never let a `pgrep` pattern match its
-  own command line. Keep a `timeout` cap on every capture and test run. Run at most two
+  own command line. Keep a `timeout` cap on every capture and test run. Run one Cargo build or
+  test at a time: `tools/check.sh` and `tools/ci.sh` cap it at `CARGO_BUILD_JOBS=6` and four
+  tests at once (`NEXTEST_TEST_THREADS`, `RUST_TEST_THREADS`), since each replay's Node reader
+  takes up to 0.9 GB of the host's 30 GB; check `free -g` before a heavy step and wait while
+  less than 6 GB is available. Run at most two
   oracle captures at once: four side by side closed Chrome on the 30 GB host.
 - `sh tools/ci.sh` is the workspace verification and the checklist comparison. Without
   `game/`, `flash/` or local captures it skips what needs them and lists the skipped
