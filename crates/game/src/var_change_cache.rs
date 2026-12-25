@@ -158,21 +158,25 @@ fn target_summand(target: &UseTarget) -> Summand {
 /// The checksum of gun `index`: the sum of its triggers, multipliers,
 /// index, command, power, frame and holder, or 0 for no gun. The plain
 /// object a taken grenade leaves ([`crate::integration::Gun::plain_object`])
-/// is a gun too, whose ten properties read `undefined`, each added as
-/// `Number(undefined)`.
+/// is a gun too, whose first nine properties read `undefined`, each added
+/// as `Number(undefined)`, and whose `picken_by` is `undefined` until a
+/// trigger rebuilds the object (frame2.js:9091).
 ///
 /// Original: `$O0рo1I`, game/scripts/frame2.js:38124–38141
 fn gun_checksum(world: &World, index: f64) -> Option<Summand> {
     let Some(gun) = world.guns.get(slot(index)?) else {
         return Some(Summand::Number(0.0));
     };
-    if gun.plain_object.is_some() {
+    if let Some(plain) = gun.plain_object {
         let undefined = Summand::Number(ScriptValue::Undefined.to_number());
         let mut sum = undefined.clone();
-        for _ in 1..PLAIN_GUN_SUMMANDS {
+        for _ in 2..PLAIN_GUN_SUMMANDS {
             sum = add(sum, undefined.clone());
         }
-        return Some(sum);
+        let picken_by = plain
+            .picken_by
+            .unwrap_or_else(|| ScriptValue::Undefined.to_number());
+        return Some(add(sum, Summand::Number(picken_by)));
     }
     let mut sum = target_summand(&gun.onshot);
     for summand in [

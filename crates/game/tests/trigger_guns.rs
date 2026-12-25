@@ -153,7 +153,10 @@ fn a_plain_object_gets_its_length_and_the_arrays_their_undefined() {
     assert!(events.0.is_empty());
     assert_eq!(
         world.guns.first().and_then(|gun| gun.plain_object),
-        Some(PlainObject { len2: Some(7.5) })
+        Some(PlainObject {
+            len2: Some(7.5),
+            ..PlainObject::default()
+        })
     );
     let named = world.chains.at_undefined;
     assert_eq!(

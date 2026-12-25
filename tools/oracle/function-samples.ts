@@ -206,6 +206,12 @@ export async function watchFunctions(session: CDPSession, output: string, option
     try {
       const frame = event.callFrames[0];
       const key = event.hitBreakpoints?.find(id => active.has(id));
+      // A `debugger` statement of the game pauses at no breakpoint, such as
+      // removeChild's for a child the clip does not hold
+      // (game/scripts/flash.js:1105-1112, which a trigger's rebuild of a
+      // thrown grenade's plain object reaches, frame2.js:9113). Without a
+      // debugger attached it does nothing: resume and record nothing.
+      if (!key && event.reason === "other" && !event.hitBreakpoints?.length) return;
       if (!key) throw Error("Unexpected pause");
       if (options.tickOf) {
         const found = await options.tickOf(frame.callFrameId);

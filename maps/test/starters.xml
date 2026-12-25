@@ -1,0 +1,9 @@
+<box x="-800" y="0" w="1600" h="160" m="1" />
+<box x="-800" y="-500" w="40" h="500" m="1" />
+<box x="760" y="-500" w="40" h="500" m="1" />
+<player uid="#player*1" x="0" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="1" incar="-1" char="0" ondeath="-1" />
+<enemy uid="#player*2" x="300" y="-80" tox="0" toy="0" hea="100" hmax="100" team="0" botaction="0" side="-1" incar="-1" char="5" ondeath="-1" />
+<region uid="#region*1" x="-40" y="-120" w="80" h="80" use_on="2" use_target="#trigger*1" />
+<region uid="#region*2" x="260" y="-120" w="80" h="80" use_on="17" use_target="#trigger*2" />
+<trigger uid="#trigger*1" x="0" y="-220" enabled="true" maxcalls="1" actions_1_type="146" actions_1_targetA="v_login" actions_1_targetB="0" actions_2_type="147" actions_2_targetA="v_name" actions_2_targetB="0" actions_3_type="180" actions_3_targetA="v_who" actions_3_targetB="0" />
+<trigger uid="#trigger*2" x="0" y="-240" enabled="true" maxcalls="1" actions_1_type="52" actions_1_targetA="#player*2" actions_1_targetB="Bob" actions_2_type="146" actions_2_targetA="v_bot_login" actions_2_targetB="0" actions_3_type="147" actions_3_targetA="v_bot_name" actions_3_targetB="0" actions_4_type="180" actions_4_targetA="v_bot" actions_4_targetB="0" />

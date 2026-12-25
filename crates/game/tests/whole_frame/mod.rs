@@ -8,6 +8,7 @@
 //! model keeps its recorded value, so a change the original makes to it
 //! fails the comparison.
 
+mod array_keys;
 mod backgrounds;
 mod barrels;
 mod box_debris;
@@ -88,6 +89,14 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
         if FRAME_LOCALS.contains(&key.as_str()) {
             continue;
         }
+        if array_keys::is_undefined_key(key) {
+            match array_keys::load(game, key, value) {
+                Ok(true) => {}
+                Ok(false) => kept.push(key.clone()),
+                Err(error) => errors.push(format!("global {key}: {error}")),
+            }
+            continue;
+        }
         match globals::load_global(game, key, value, input) {
             Ok(true) => {}
             Ok(false) => kept.push(key.clone()),
@@ -143,6 +152,7 @@ pub(crate) fn dump(
     share_global_object(&mut actual);
     read_nan_key(&mut actual);
     read_undefined_key(game, &mut actual);
+    array_keys::dump(game, &mut actual);
     Ok(actual)
 }
 

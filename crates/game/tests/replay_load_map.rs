@@ -1298,8 +1298,8 @@ fn decor_object(record: &DecorRecord) -> Value {
         ("x", hex(record.position_horizontal)),
         ("y", hex(record.position_vertical)),
         ("rotation", scale_json(&record.rotation)),
-        ("scale_x", hex(record.scale_x)),
-        ("scale_y", hex(record.scale_y)),
+        ("scale_x", scale_json(&record.scale_x)),
+        ("scale_y", scale_json(&record.scale_y)),
         (
             "custom_bitmap",
             build_object(vec![

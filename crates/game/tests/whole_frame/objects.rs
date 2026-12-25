@@ -406,20 +406,33 @@ fn plain_object(recorded: &Value) -> ReplayResult<Option<PlainObject>> {
     if !is_plain {
         return Ok(None);
     }
-    let len2 = fields.get("len2").map(number).transpose()?;
-    Ok(Some(PlainObject { len2 }))
+    let read = |key: &str| fields.get(key).map(number).transpose();
+    Ok(Some(PlainObject {
+        len2: read("len2")?,
+        stat_cursor: read("stat_cursor")?,
+        upg: read("upg")?,
+        picken_by: read("picken_by")?,
+    }))
 }
 
 /// The properties the plain object a thrown grenade leaves can have:
-/// `io`, and `len2`, which case 306 adds.
-const PLAIN_OBJECT_KEYS: [&str; 2] = ["io", "len2"];
+/// `io`; `len2`, `stat_cursor` and `upg`, which cases 306, 355 and 377
+/// add; and `picken_by`, which a rebuild by case 287 or 296 adds.
+const PLAIN_OBJECT_KEYS: [&str; 5] = ["io", "len2", "stat_cursor", "upg", "picken_by"];
 
 /// The plain object as the sampler records it.
 fn plain_json(io: bool, plain: PlainObject) -> Value {
     let mut fields = Map::new();
     fields.insert("io".to_owned(), json!(io));
-    if let Some(len2) = plain.len2 {
-        fields.insert("len2".to_owned(), hex(len2));
+    for (key, value) in [
+        ("len2", plain.len2),
+        ("stat_cursor", plain.stat_cursor),
+        ("upg", plain.upg),
+        ("picken_by", plain.picken_by),
+    ] {
+        if let Some(found) = value {
+            fields.insert(key.to_owned(), hex(found));
+        }
     }
     Value::Object(fields)
 }

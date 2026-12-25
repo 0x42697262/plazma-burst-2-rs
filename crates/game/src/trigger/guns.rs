@@ -29,17 +29,33 @@ const HALF_TURN_DEGREES: f64 = 180.0;
 /// Original: literal in `$oАTТ`, game/scripts/actions.js:3492–3492
 const NO_SOUND: &str = "null";
 
-/// `guns[v]`.
+/// `guns[v]`. A key `undefined` names `guns.undefined`, the clip a
+/// rebuild of a thrown grenade's plain object leaves there
+/// ([`crate::atom::World::gun_at_undefined`]), whose properties are not
+/// all kept: where it exists, that stops at `line`.
 fn gun_mut<'world>(
     game: &'world mut Game,
     value: &TargetValue,
     line: u32,
 ) -> Result<&'world mut Gun, Stop> {
+    let names_undefined = match value {
+        TargetValue::Undefined => true,
+        TargetValue::Text(text) => text == UNDEFINED_KEY,
+        TargetValue::Number(_) | TargetValue::Method => false,
+    };
+    if names_undefined && game.world.gun_at_undefined.is_some() {
+        return Err(Stop::Untranslated(line));
+    }
     value
         .slot()
         .and_then(|at| game.world.guns.get_mut(at))
         .ok_or(Stop::Thrown(line))
 }
+
+/// The property key `undefined` and the text `"undefined"` give.
+///
+/// Original: ECMA-262 `ToPropertyKey(undefined)`
+const UNDEFINED_KEY: &str = "undefined";
 
 /// `level_variables[v]`; a name inherited from `Object.prototype` stops
 /// at `line`.
@@ -206,12 +222,9 @@ fn floored_replaced(game: &Game, target: &TargetValue, line: u32) -> Result<f64,
 /// `Math.floor` of the text B with the level's variables written in. The
 /// gun goes into `mc`, the runner's `var` local (actions.js:2653), not
 /// the global; a gun that does not exist leaves it `undefined`, which
-/// throws at the write.
-///
-/// # Incomplete
-/// The plain object a thrown grenade leaves would take the property as a
-/// new one, which [`crate::integration::PlainObject`] does not hold: it
-/// stops at 4413.
+/// throws at the write. The plain object a thrown grenade leaves takes
+/// the property as a new one
+/// ([`crate::integration::PlainObject::stat_cursor`]).
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:4411–4414
 pub(crate) fn set_gun_cursor(
@@ -225,20 +238,18 @@ pub(crate) fn set_gun_cursor(
     let gun = at
         .and_then(|at| game.world.guns.get_mut(at))
         .ok_or(Stop::Thrown(4413))?;
-    if gun.plain_object.is_some() {
-        return Err(Stop::Untranslated(4413));
+    match gun.plain_object.as_mut() {
+        Some(plain) => plain.stat_cursor = Some(cursor),
+        None => gun.clip.stat_cursor = cursor,
     }
-    gun.clip.stat_cursor = cursor;
     Ok(())
 }
 
 /// Case 377: gun `Math.floor(A)`'s upgrade `upg` becomes `Math.floor` of
 /// the text B with the level's variables written in; a gun that does not
-/// exist throws at the write.
-///
-/// # Incomplete
-/// As case 355, on the plain object a thrown grenade leaves it stops at
-/// 4563.
+/// exist throws at the write. The plain object a thrown grenade leaves
+/// takes the property as a new one
+/// ([`crate::integration::PlainObject::upg`]).
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:4562–4564
 pub(crate) fn set_gun_upgrade(
@@ -252,10 +263,10 @@ pub(crate) fn set_gun_upgrade(
     let gun = at
         .and_then(|at| game.world.guns.get_mut(at))
         .ok_or(Stop::Thrown(4563))?;
-    if gun.plain_object.is_some() {
-        return Err(Stop::Untranslated(4563));
+    match gun.plain_object.as_mut() {
+        Some(plain) => plain.upg = Some(upgrade),
+        None => gun.clip.upg = upgrade,
     }
-    gun.clip.upg = upgrade;
     Ok(())
 }
 
@@ -677,7 +688,9 @@ pub(crate) fn set_gun_length(game: &mut Game, action: Action) -> Result<(), Stop
 /// converted and not written back. A model that is not a string makes
 /// nothing. A gun that does not exist throws inside, after the class's
 /// clip was made (frame2.js:8993), through the runner's `catch`; so does
-/// an index below 0, which names no element either.
+/// an index below 0, which names no element either. The plain object a
+/// thrown grenade leaves gets `picken_by` -1 and the new clip goes to
+/// `guns.undefined` ([`crate::map_load::gun::Rebuilt::AtUndefined`]).
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3802–3806
 /// Original: `$pАTIТ`, game/scripts/actions.js:3864–3868

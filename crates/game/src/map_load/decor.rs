@@ -56,10 +56,13 @@ pub struct DecorRecord {
     /// whatever a trigger copies into it otherwise (cases 252 and 300),
     /// which only the display reads.
     pub rotation: crate::level_variables::VariableValue,
-    /// `scaleX`.
-    pub scale_x: f64,
-    /// `scaleY`.
-    pub scale_y: f64,
+    /// `scaleX`, a data property of the clip (game/scripts/flash.js:687):
+    /// a number from the loader, whatever variable case 234 copies into it
+    /// otherwise (`undefined`, a text or an array), which the display and
+    /// case 300's `Math.abs` read.
+    pub scale_x: crate::level_variables::VariableValue,
+    /// `scaleY`, as [`DecorRecord::scale_x`] (flash.js:688).
+    pub scale_y: crate::level_variables::VariableValue,
     /// The frame label `gotoAndStop` went to: the model, or `null` for a
     /// custom image.
     pub label: String,
@@ -324,8 +327,8 @@ pub(crate) fn add_decor(
     record.position_horizontal = attributes.float("x");
     record.position_vertical = attributes.float("y");
     record.rotation = crate::level_variables::VariableValue::Number(or_zero(attributes.float("r")));
-    record.scale_x = scale(attributes, "sx");
-    record.scale_y = scale(attributes, "sy");
+    record.scale_x = crate::level_variables::VariableValue::Number(scale(attributes, "sx"));
+    record.scale_y = crate::level_variables::VariableValue::Number(scale(attributes, "sy"));
     if custom_image.is_none() {
         if !has_frame_label(&model) {
             return Err(LoadError::Thrown(MISSING_LINE));

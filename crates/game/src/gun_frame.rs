@@ -56,6 +56,22 @@ pub fn goto_and_stop(
     frame_changed(state, world, events, gun)
 }
 
+/// `gotoAndStop(frame)` of a gun clip that no element of `guns` holds
+/// (frame2.js:9103): `None` where its class has a script on the frame it
+/// shows, which reaches its clip through `guns`.
+///
+/// Original: `MovieClip.gotoAndStop`, game/scripts/flash.js:996–1017
+pub(crate) fn goto_and_stop_unlisted(clip: &mut Gun, frame: f64) -> Option<()> {
+    clip.current_frame = js_max(FIRST_FRAME, js_min(clip.total_frames, frame));
+    let Some(class) = crate::map_load::gun_class::class_of(&clip.model) else {
+        return Some(());
+    };
+    if crate::gun_frame_script::has_script(class, clip.current_frame) {
+        return None;
+    }
+    Some(())
+}
+
 /// `nextFrame()` of the clip of gun `gun`: past its last frame it goes
 /// back to the first and runs the class's `looped` script, then the
 /// frame script.

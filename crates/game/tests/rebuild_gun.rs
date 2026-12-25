@@ -6,6 +6,7 @@
 #![expect(
     clippy::indexing_slicing,
     clippy::float_cmp,
+    clippy::expect_used,
     reason = "Hand-built worlds of fixed size, compared exactly as the original computes"
 )]
 
@@ -15,7 +16,7 @@ use pb2_game::integration::{Gun, PlainObject};
 use pb2_game::level_variables::VariableValue;
 use pb2_game::map_load::LoadError;
 use pb2_game::map_load::events::MapEvent;
-use pb2_game::map_load::gun::{GunRecord, rebuild_gun_by_class};
+use pb2_game::map_load::gun::{GunRecord, Rebuilt, rebuild_gun_by_class};
 use pb2_game::map_load::level::{ClipRef, Level};
 use pb2_game::region::UseTarget;
 use pb2_game::script_value::ScriptValue;
@@ -95,7 +96,7 @@ fn a_rifle_takes_the_place_of_a_pistol() {
         Some(0),
         &mut events,
     );
-    assert_eq!(made, Ok(Some(0)));
+    assert_eq!(made, Ok(Rebuilt::Gun(0)));
     assert_eq!(state.gunstotal, 1.0);
     assert_eq!(world.guns.len(), 1);
     let rifle = &world.guns[0];
@@ -168,7 +169,7 @@ fn the_holder_moves_to_the_new_clip() {
         Some(0),
         &mut events,
     );
-    assert_eq!(made, Ok(Some(0)));
+    assert_eq!(made, Ok(Rebuilt::Gun(0)));
     let holder = &world.mens[0];
     assert_eq!(holder.weapon_slots[1], None);
     assert_eq!(holder.weapon_slots[2], Some(0.0));
@@ -194,7 +195,7 @@ fn an_unknown_model_leaves_the_gun() {
         Some(0),
         &mut events,
     );
-    assert_eq!(made, Ok(None));
+    assert_eq!(made, Ok(Rebuilt::Nothing));
     assert_eq!(world, before);
     assert!(events.is_empty());
 }
@@ -238,12 +239,20 @@ fn a_negative_index_throws_after_counting() {
     assert_eq!(events, vec![MapEvent::ClipMade(ClipRef::UnlistedGun)]);
 }
 
-/// The plain object a thrown grenade leaves has no `x` (9014).
+/// The plain object a thrown grenade leaves stays in its element and
+/// gets `picken_by` -1; the pistol made from it goes to `guns.undefined`
+/// with the object's `upg` (2: the pistol's power 1.3 times 0.9), its
+/// numbers from `params` `undefined`, and writes its radii (`size1` 5,
+/// then `size2` 4) and the constraint arrays (rest |0-15|, stiffness 1)
+/// at `undefined` (frame2.js:9014–9113).
 #[test]
-fn a_plain_object_cannot_be_rebuilt() {
+fn a_plain_object_gives_its_clip_to_undefined() {
     let (mut state, mut world, mut level) = scene();
     world.guns[0] = Gun {
-        plain_object: Some(PlainObject::default()),
+        plain_object: Some(PlainObject {
+            upg: Some(2.0),
+            ..PlainObject::default()
+        }),
         ..Gun::default()
     };
     let mut events = Vec::new();
@@ -251,12 +260,85 @@ fn a_plain_object_cannot_be_rebuilt() {
         &mut state,
         &mut world,
         &mut level,
-        Some("gun_rifle"),
+        Some("gun_pistol"),
         Some(0),
         &mut events,
     );
-    assert_eq!(made, Err(LoadError::Unrepresentable(9014)));
-    assert!(world.guns[0].plain_object.is_some());
+    assert_eq!(made, Ok(Rebuilt::AtUndefined));
+    assert_eq!(events, vec![MapEvent::ClipMade(ClipRef::UnlistedGun)]);
+    assert_eq!(
+        world.guns[0].plain_object,
+        Some(PlainObject {
+            upg: Some(2.0),
+            picken_by: Some(-1.0),
+            ..PlainObject::default()
+        })
+    );
+    assert_eq!(world.atoms.arad, vec![5.0, 4.0]);
+    assert_eq!(world.atoms.arad_at_undefined, Some(4.0));
+    let chain = world.chains.at_undefined.expect("constraint at undefined");
+    assert_eq!((chain.ch_p, chain.ch_c), (None, None));
+    assert_eq!((chain.chdef, chain.chdamp, chain.chtypa), (15.0, 1.0, 0.0));
+    let clip = world
+        .gun_at_undefined
+        .as_deref()
+        .expect("clip at undefined");
+    let undefined = pb2_game::script_value::UNDEFINED_NUMBER.to_bits();
+    for value in [
+        clip.idd,
+        clip.picken_by,
+        clip.command,
+        clip.position_horizontal,
+        clip.position_vertical,
+        clip.rotation,
+        clip.clip.ch_ch1,
+    ] {
+        assert_eq!(value.to_bits(), undefined);
+    }
+    assert_eq!((clip.b_p1, clip.b_p2), (None, None));
+    assert_eq!(clip.clip.scale_x, VariableValue::Undefined);
+    assert_eq!(clip.clip.upg, 2.0);
+    assert_eq!(clip.stat_power, 1.3 * 0.9);
+    assert_eq!(clip.current_frame, 2.0);
+    assert!(clip.io);
+    let record = level.gun_record_at_undefined.as_ref().expect("record");
+    assert_eq!((record.size1, record.size2), (5.0, 4.0));
+    assert_eq!(record.startx.to_bits(), undefined);
+}
+
+/// A second rebuild of the same object reads its `picken_by`, -1 now,
+/// and replaces the clip at `undefined`; with no `upg` on the object the
+/// clip's compares equal to no upgrade (the pistol's power stays 1.3).
+#[test]
+fn a_second_rebuild_replaces_the_clip_at_undefined() {
+    let (mut state, mut world, mut level) = scene();
+    world.guns[0] = Gun {
+        plain_object: Some(PlainObject::default()),
+        ..Gun::default()
+    };
+    let mut events = Vec::new();
+    for model in ["gun_rifle", "gun_pistol"] {
+        let made = rebuild_gun_by_class(
+            &mut state,
+            &mut world,
+            &mut level,
+            Some(model),
+            Some(0),
+            &mut events,
+        );
+        assert_eq!(made, Ok(Rebuilt::AtUndefined));
+    }
+    let clip = world
+        .gun_at_undefined
+        .as_deref()
+        .expect("clip at undefined");
+    assert_eq!(clip.model, "gun_pistol");
+    assert_eq!(clip.picken_by, -1.0);
+    assert_eq!(clip.stat_power, 1.3);
+    assert_eq!(
+        world.guns[0].plain_object.and_then(|plain| plain.picken_by),
+        Some(-1.0)
+    );
 }
 
 /// Where the global `mc` held the replaced gun, it still holds that
@@ -275,7 +357,7 @@ fn mc_keeps_the_replaced_gun() {
         Some(0),
         &mut Vec::new(),
     );
-    assert_eq!(made, Ok(Some(0)));
+    assert_eq!(made, Ok(Rebuilt::Gun(0)));
     assert_eq!(state.mc, ClipRef::FormerGun);
     let former = state.former_gun.as_deref().map(|gun| gun.model.clone());
     assert_eq!(former.as_deref(), Some("gun_pistol"));
@@ -292,7 +374,7 @@ fn mc_keeps_the_replaced_gun() {
         Some(0),
         &mut Vec::new(),
     );
-    assert_eq!(made, Ok(Some(0)));
+    assert_eq!(made, Ok(Rebuilt::Gun(0)));
     assert_eq!(state.mc, ClipRef::Character(0));
     assert!(state.former_gun.is_none());
     let made = rebuild_gun_by_class(
@@ -303,5 +385,5 @@ fn mc_keeps_the_replaced_gun() {
         Some(0),
         &mut Vec::new(),
     );
-    assert_eq!(made, Ok(None));
+    assert_eq!(made, Ok(Rebuilt::Nothing));
 }

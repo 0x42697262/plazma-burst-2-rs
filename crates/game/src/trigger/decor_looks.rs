@@ -167,22 +167,22 @@ pub(crate) fn set_color(game: &mut Game, action: Action) -> Result<(), Stop> {
 
 /// `mc.scaleX=mc.scaleY=value` of decoration `index`, then its
 /// `on_move`.
-fn scale(game: &mut Game, index: f64, value: f64, line: u32) -> Result<(), Stop> {
+fn scale(game: &mut Game, index: f64, value: VariableValue, line: u32) -> Result<(), Stop> {
     let record = decor_mut(game, index, line)?;
-    record.scale_y = value;
+    record.scale_y = value.clone();
     record.scale_x = value;
     run_on_move(game, index, line + 2)
 }
 
 /// `mc.scaleX=width`, then its `on_move` (case 267, actions.js:3545–3548).
 pub(crate) fn stretch(game: &mut Game, index: f64, width: f64) -> Result<(), Stop> {
-    decor_mut(game, index, 3545)?.scale_x = width;
+    decor_mut(game, index, 3545)?.scale_x = VariableValue::Number(width);
     run_on_move(game, index, 3547)
 }
 
 /// `mc.scaleY=height`, then its `on_move` (case 268, actions.js:3555–3558).
 pub(crate) fn heighten(game: &mut Game, index: f64, height: f64) -> Result<(), Stop> {
-    decor_mut(game, index, 3555)?.scale_y = height;
+    decor_mut(game, index, 3555)?.scale_y = VariableValue::Number(height);
     run_on_move(game, index, 3557)
 }
 
@@ -196,12 +196,14 @@ pub(crate) fn set_scale(game: &mut Game, action: Action) -> Result<(), Stop> {
         .to_number();
     let value = read(game.level, action, Side::Second, 3266)?.parse_float();
     decor_mut(game, index, 3266)?;
-    scale(game, index, value, 3266)
+    scale(game, index, VariableValue::Number(value), 3266)
 }
 
-/// Case 234: decoration A is scaled both ways by variable B as it is; a
-/// variable that is not a number (`undefined`, a text or an array), which
-/// a scale cannot hold here, stops.
+/// Case 234: decoration A is scaled both ways by variable B as it is:
+/// `undefined`, a text or an array stays what it is, as the clip's
+/// `scaleX` and `scaleY` are data properties (game/scripts/flash.js:687–688)
+/// that only the display and case 300 read. A is converted and not
+/// written back.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3273–3282
 pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
@@ -211,13 +213,7 @@ pub(crate) fn set_scale_from_variable(game: &mut Game, action: Action) -> Result
     let name = read(game.level, action, Side::Second, 3277)?;
     let value = variable(game, &name, 3277)?;
     decor_mut(game, index, 3277)?;
-    let number = match value {
-        VariableValue::Number(number) => number,
-        VariableValue::Undefined | VariableValue::Text(_) | VariableValue::Array(_) => {
-            return Err(Stop::Untranslated(3277));
-        }
-    };
-    scale(game, index, number, 3277)
+    scale(game, index, value, 3277)
 }
 
 /// Case 252: decoration A turns to the value of variable B as it is (a
@@ -294,7 +290,9 @@ pub(crate) fn set_opacity_from_variable(
 /// unless it is in it (frame2.js:38274 and 41266–41270). B is converted
 /// and written back. A gun that `place_from_atoms` has not placed since
 /// it was made has no `$оАH1e` (frame2.js:9074): the decoration's
-/// rotation becomes `undefined`.
+/// rotation becomes `undefined`. `Math.abs` reads the decoration's
+/// scales as numbers, so a text or `undefined` case 234 put there
+/// becomes a number.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3915–3943
 pub(crate) fn follow_gun(game: &mut Game, action: Action) -> Result<(), Stop> {
@@ -318,14 +316,21 @@ pub(crate) fn follow_gun(game: &mut Game, action: Action) -> Result<(), Stop> {
         gun.clip.scale_x.to_number(arrays),
         gun.clip.scale_y.to_number(arrays),
     );
-    let record = decor_mut(game, index, 3924)?;
+    let record = crate::atom::slot(index)
+        .and_then(|at| game.level.decors.get_mut(at))
+        .ok_or(Stop::Thrown(3924))?;
     record.position_horizontal = place.0;
     record.position_vertical = place.1;
     record.rotation = place.2;
-    let scale_x = side_of(sides.0, record.scale_x);
-    record.scale_x = scale_x;
-    let scale_y = side_of(sides.1, record.scale_y);
-    record.scale_y = scale_y;
+    let arrays = &game.state.level_variables.arrays;
+    let own = (
+        record.scale_x.to_number(arrays),
+        record.scale_y.to_number(arrays),
+    );
+    let scale_x = side_of(sides.0, own.0);
+    record.scale_x = VariableValue::Number(scale_x);
+    let scale_y = side_of(sides.1, own.1);
+    record.scale_y = VariableValue::Number(scale_y);
     run_on_move(game, index, 3938)?;
     let is_listed = game
         .state
@@ -453,8 +458,8 @@ pub(crate) fn set_scale_axis_by_variable(
     let value = variable(game, second, start + 1)?.parse_float(arrays);
     let record = decor_mut(game, index, start + 1)?;
     match axis {
-        DecorScale::Across => record.scale_x = value,
-        DecorScale::Down => record.scale_y = value,
+        DecorScale::Across => record.scale_x = VariableValue::Number(value),
+        DecorScale::Down => record.scale_y = VariableValue::Number(value),
     }
     run_on_move(game, index, start + 2)
 }

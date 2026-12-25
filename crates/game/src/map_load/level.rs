@@ -69,9 +69,11 @@ pub enum ClipRef {
     /// argument, frame2.js:9087–9114): in no list and off the display,
     /// the object [`crate::contact::State::former_gun`].
     FormerGun,
-    /// A gun clip `make_gun_by_class` made for an element of `guns` that
-    /// does not exist (frame2.js:8578–8849): added to the display, in no
-    /// list, and the call throws right after (8993).
+    /// A gun clip `make_gun_by_class` made for no element of `guns`
+    /// (frame2.js:8578–8849): added to the display and in no list, for an
+    /// element that does not exist, where the call throws right after
+    /// (8993), or for the plain object a thrown grenade leaves, where it
+    /// goes to `guns.undefined` (9103).
     UnlistedGun,
 }
 
@@ -559,6 +561,9 @@ pub struct Level {
     pub characters: Vec<crate::map_load::character::CharacterRecord>,
     /// Gun records by gun index, beside [`crate::atom::World::guns`].
     pub guns: Vec<crate::map_load::gun::GunRecord>,
+    /// The record of [`crate::atom::World::gun_at_undefined`], `None`
+    /// while there is none.
+    pub gun_record_at_undefined: Option<crate::map_load::gun::GunRecord>,
     /// `$MММA0l`: the door indices in order (frame2.js:11585–11588).
     pub door_order: Vec<f64>,
     /// `near_box_bsp`'s grid was made: `near_box_bsp_stepsize` and the

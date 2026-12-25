@@ -25,6 +25,16 @@ pub struct PlainObject {
     /// `len2` (`$eHоНс`), which case 306 adds (actions.js:3971); `None`
     /// while the object does not have it.
     pub len2: Option<f64>,
+    /// `stat_cursor` (`$OMоlН`), which case 355 adds (actions.js:4413);
+    /// `None` while the object does not have it.
+    pub stat_cursor: Option<f64>,
+    /// `upg`, which case 377 adds (actions.js:4563); `None` while the
+    /// object does not have it.
+    pub upg: Option<f64>,
+    /// `picken_by`, a data property here: `make_gun_by_class` sets it to
+    /// -1 when a trigger rebuilds the object (frame2.js:9091); `None`
+    /// while the object does not have it.
+    pub picken_by: Option<f64>,
 }
 
 /// Gun fields read by atom collisions.

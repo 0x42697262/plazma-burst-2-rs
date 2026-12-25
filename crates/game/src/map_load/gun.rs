@@ -316,9 +316,12 @@ pub(crate) fn make_gun_by_class(
 /// actions call (game/scripts/actions.js:3804, 3866): a clip of the class
 /// `model` names takes the place of the gun `guns[gun]`, with its
 /// properties, its index, its holder, its atoms and its constraint;
-/// `None` (the original's `null`) when no class test matches, which a
-/// `model` that is not a string (`None`) never does (`===`, 8580–8849),
-/// and the gun is left as it was.
+/// [`Rebuilt::Nothing`] (the original's `null`) when no class test
+/// matches, which a `model` that is not a string (`None`) never does
+/// (`===`, 8580–8849), and the gun is left as it was. Where `guns[gun]`
+/// is the plain object a thrown grenade leaves, the clip goes to
+/// `guns.undefined` instead ([`rebuild_plain_object`]); the clip was made
+/// for no element ([`ClipRef::UnlistedGun`]).
 ///
 /// The common part reads `params`' properties from the gun as
 /// JavaScript does: every gun the constructor made holds `onshot`, the
@@ -334,9 +337,7 @@ pub(crate) fn make_gun_by_class(
 ///   0, not a whole number or `undefined`): the original reads a property
 ///   of `undefined` there, after the class tests made and counted the
 ///   clip ([`ClipRef::UnlistedGun`]);
-/// - [`LoadError::Unrepresentable`] at 9014 where `guns[gun]` is the
-///   plain object a thrown grenade leaves (its `x` reads `undefined`);
-///   at 9105 where the gun's `idd`
+/// - [`LoadError::Unrepresentable`] at 9105 where the gun's `idd`
 ///   does not name `guns[gun]`, so the new clip would go to another
 ///   element; or where a setter, an atom or the constraint cannot be
 ///   written;
@@ -352,19 +353,26 @@ pub fn rebuild_gun_by_class(
     model: Option<&str>,
     gun: Option<usize>,
     events: &mut Vec<MapEvent>,
-) -> Result<Option<usize>, LoadError> {
+) -> Result<Rebuilt, LoadError> {
     let Some(model) = model else {
-        return Ok(None);
+        return Ok(Rebuilt::Nothing);
     };
     let listed = gun.filter(|at| world.guns.get(*at).is_some());
-    let reference = listed.map_or(ClipRef::UnlistedGun, ClipRef::Gun);
+    let plain = listed
+        .and_then(|at| world.guns.get(at))
+        .and_then(|replaced| replaced.plain_object);
+    let reference = match (listed, plain) {
+        (Some(at), None) => ClipRef::Gun(at),
+        (None, _) | (Some(_), Some(_)) => ClipRef::UnlistedGun,
+    };
     let Some(clip) = make_class_clip(level, model, reference, events)? else {
-        return Ok(None);
+        return Ok(Rebuilt::Nothing);
     };
     let gun = listed.ok_or(LoadError::Thrown(8993))?;
     let replaced = world.guns.get(gun).ok_or(LoadError::Thrown(8993))?;
-    if replaced.plain_object.is_some() {
-        return Err(LoadError::Unrepresentable(9014));
+    if let Some(plain) = plain {
+        rebuild_plain_object(state, world, level, gun, model, clip, plain)?;
+        return Ok(Rebuilt::AtUndefined);
     }
     let replaced_record = level
         .guns
@@ -390,7 +398,133 @@ pub fn rebuild_gun_by_class(
     set_up_clip(state, world, level, gun, model, &params, &mut called)?;
     take_place(state, world, level, gun, previous, &mut called)?;
     events.extend(called.0.into_iter().map(MapEvent::Simulation));
-    Ok(Some(gun))
+    Ok(Rebuilt::Gun(gun))
+}
+
+/// What [`rebuild_gun_by_class`] returns, the clip `make_gun_by_class`
+/// returns.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rebuilt {
+    /// `null`: no class test matched, and nothing changed.
+    Nothing,
+    /// The new clip, now `guns[index]`.
+    Gun(usize),
+    /// The new clip, now `guns.undefined`
+    /// ([`crate::atom::World::gun_at_undefined`]): the gun was the plain
+    /// object a thrown grenade leaves.
+    AtUndefined,
+}
+
+/// `make_gun_by_class(model, guns[gun], true)` where `guns[gun]` is the
+/// plain object a thrown grenade leaves (frame2.js:41400–41401), whose
+/// only properties are `io` and those triggers added
+/// ([`PlainObject`]): every other property `params` names reads
+/// `undefined`.
+///
+/// The common part gives the new clip `onshot` and `onreload` -1, the
+/// four multipliers 1, its model, `x`, `y`, the atom place, `startx` and
+/// `starty` and `command` `undefined`, the object's `upg` (`undefined`
+/// where it has none), the class's `onmade` script
+/// ([`crate::map_load::gun_onmade::onmade_unlisted`]), the low health
+/// shotgun power and the fields it is ready with. The rebuild branch then
+/// gives it `idd` `undefined`; sets the object's `picken_by` to -1 after
+/// reading it, and the clip's `picken_by` to what it read (`undefined`, or
+/// -1 after an earlier rebuild), whose setter changes no holder
+/// (`undefined>=0` is false); writes the clip's atom radii `size1`, then
+/// `size2`, to the radii at `undefined`; joins the constraint arrays at
+/// `undefined` ([`crate::reconnect::re_connect_undefined`]); stores the
+/// clip at `guns[undefined]`, replacing an earlier one there, which stays
+/// on the display; and gives it `ch_ch1`, `x`, `y`, `rotation`, `scaleX`
+/// and `scaleY` `undefined`. `game.removeChild(params)` finds no such
+/// child and runs `debugger`, a statement that does nothing
+/// (game/scripts/flash.js:1105–1112).
+///
+/// [`Gun`] holds each of these `undefined` numbers as `Number(undefined)`
+/// ([`crate::script_value::UNDEFINED_NUMBER`]), the clip's `upg` too
+/// while the object has none: the `onmade` scripts and the low health
+/// shotgun power only compare it with `==` to a number, which
+/// `undefined` equals as little as `Number(undefined)` does; and no code
+/// reads the clip at `guns[undefined]` but a trigger target that is
+/// `undefined`, which stops ([`crate::trigger`]).
+///
+/// [`PlainObject`]: crate::integration::PlainObject
+///
+/// # Errors
+/// As [`crate::map_load::gun_onmade::onmade_unlisted`].
+///
+/// Original: `$еАеО1`, game/scripts/frame2.js:8852–9114
+fn rebuild_plain_object(
+    state: &State,
+    world: &mut World,
+    level: &mut Level,
+    at: usize,
+    model: &str,
+    clip: (Gun, GunRecord),
+    plain: crate::integration::PlainObject,
+) -> Result<(), LoadError> {
+    let undefined = crate::script_value::UNDEFINED_NUMBER;
+    let (mut gun, mut record) = clip;
+    record.mouse_enabled = false;
+    gun.picken_by = NOBODY_PICKS;
+    gun.clip.owner = None;
+    gun.clip.owner_slot = -1.0;
+    gun.custom_life = -1.0;
+    gun.custom_speed = -1.0;
+    gun.onshot = UseTarget::Index(-1.0);
+    gun.clip.onreload = UseTarget::Index(-1.0);
+    gun.speed_multiplier = 1.0;
+    gun.recoil_multiplier = 1.0;
+    gun.knockback_multiplier = 1.0;
+    gun.projectile_scale = 1.0;
+    gun.model = String::from(model);
+    gun.position_horizontal = undefined;
+    gun.position_vertical = undefined;
+    gun.clip.atom_horizontal = gun.position_horizontal;
+    gun.clip.atom_vertical = gun.position_vertical;
+    record.startx = gun.position_horizontal;
+    record.starty = gun.position_vertical;
+    gun.clip.upg = plain.upg.unwrap_or(undefined);
+    gun.command = undefined;
+    crate::map_load::gun_onmade::onmade_unlisted(state, &mut gun, &mut record)?;
+    if !state.force_custom_map {
+        if !state.mp_mode {
+            if state.low_hps {
+                lower_shotgun_power(&mut gun);
+            }
+        }
+    }
+    gun.floatframe = 2.0;
+    gun.io = true;
+    gun.clip.deadtim = 0.0;
+    gun.av = gun.clip.stat_averange_min;
+    gun.idd = undefined;
+    let holder = plain.picken_by.unwrap_or(undefined);
+    let object = world
+        .guns
+        .get_mut(at)
+        .and_then(|element| element.plain_object.as_mut())
+        .ok_or(LoadError::Unrepresentable(9091))?;
+    object.picken_by = Some(NOBODY_PICKS);
+    gun.picken_by = holder;
+    gun.b_p1 = None;
+    world.atoms.arad_at_undefined = Some(record.size1);
+    gun.b_p2 = None;
+    world.atoms.arad_at_undefined = Some(record.size2);
+    crate::reconnect::re_connect_undefined(
+        world,
+        GUN_LINK_KIND,
+        math_abs(gun.len1 - gun.len2),
+        NOT_GIVEN,
+    );
+    gun.clip.ch_ch1 = undefined;
+    gun.position_horizontal = undefined;
+    gun.position_vertical = undefined;
+    gun.rotation = undefined;
+    gun.clip.scale_x = VariableValue::Undefined;
+    gun.clip.scale_y = VariableValue::Undefined;
+    world.gun_at_undefined = Some(Box::new(gun));
+    level.gun_record_at_undefined = Some(record);
+    Ok(())
 }
 
 /// `$ММ.$pTcHМ`, the `picken_by` of a gun nobody holds: the rebuilt gun

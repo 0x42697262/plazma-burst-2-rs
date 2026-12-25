@@ -23,6 +23,11 @@ pub struct Atoms {
     pub atoy: Vec<f64>,
     /// Radii.
     pub arad: Vec<f64>,
+    /// `arad.undefined`: the property `"undefined"` of the radii, which a
+    /// trigger's rebuild of the plain object a thrown grenade leaves
+    /// writes (frame2.js:9095–9098, [`crate::map_load::gun::rebuild_gun_by_class`]);
+    /// `None` until then. No code reads the radii at `undefined`.
+    pub arad_at_undefined: Option<f64>,
     /// Round atoms roll instead of sliding.
     pub around: Vec<bool>,
     /// Materials selecting the impact response.
@@ -390,6 +395,11 @@ pub struct World {
     pub puls: Vec<Option<Projectile>>,
     /// Guns by gun index.
     pub guns: Vec<Gun>,
+    /// `guns.undefined`: the clip a trigger makes from the plain object a
+    /// thrown grenade leaves, which `make_gun_by_class` stores at that
+    /// object's `idd`, `undefined` (frame2.js:9103); `None` until then.
+    /// Its record is [`crate::map_load::level::Level::gun_record_at_undefined`].
+    pub gun_at_undefined: Option<alloc::boxed::Box<Gun>>,
     /// Distance constraints between atoms.
     pub chains: Chains,
     /// Spatial hash of atom positions.

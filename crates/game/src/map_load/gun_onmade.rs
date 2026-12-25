@@ -61,6 +61,35 @@ pub(crate) fn onmade(
         .guns
         .get_mut(at)
         .ok_or(LoadError::Unrepresentable(ONMADE_LINE))?;
+    class_script(state, gun, record)?;
+    create_gun();
+    goto_and_stop(state, world, events, at, MADE_FRAME).ok_or(LoadError::Thrown(ONMADE_LINE))
+}
+
+/// The `onmade` script of a clip that no element of `guns` holds, the one
+/// a trigger makes from the plain object a thrown grenade leaves
+/// (frame2.js:9103): the class's statements, `create_gun(this)` and
+/// `this.gotoAndStop(2)`, whose frame has no script in any class
+/// ([`crate::gun_frame::goto_and_stop_unlisted`]).
+///
+/// # Errors
+/// As [`onmade`].
+pub(crate) fn onmade_unlisted(
+    state: &State,
+    gun: &mut Gun,
+    record: &mut GunRecord,
+) -> Result<(), LoadError> {
+    class_script(state, gun, record)?;
+    create_gun();
+    crate::gun_frame::goto_and_stop_unlisted(gun, MADE_FRAME).ok_or(LoadError::Thrown(ONMADE_LINE))
+}
+
+/// The statements of the `onmade` script of the clip's class.
+///
+/// # Errors
+/// [`LoadError::Untranslated`] at frame2.js:9039 for a class whose script
+/// is not translated.
+fn class_script(state: &State, gun: &mut Gun, record: &mut GunRecord) -> Result<(), LoadError> {
     match record.class {
         "boom5_revolver" => {
             crate::map_load::gun_onmade_fanart::onmade_boom5_revolver(gun, record);
@@ -354,8 +383,7 @@ pub(crate) fn onmade(
         }
         _ => return Err(LoadError::Untranslated(ONMADE_LINE)),
     }
-    create_gun();
-    goto_and_stop(state, world, events, at, MADE_FRAME).ok_or(LoadError::Thrown(ONMADE_LINE))
+    Ok(())
 }
 
 /// `create_gun(gun)`, which every `onmade` script calls: its body is

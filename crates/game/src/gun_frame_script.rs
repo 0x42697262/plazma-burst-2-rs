@@ -184,6 +184,14 @@ pub(crate) fn run(
     }
 }
 
+/// Whether `class` has a frame script with statements on `frame`.
+#[expect(clippy::float_cmp, reason = "A frame number matches exactly")]
+pub(crate) fn has_script(class: &str, frame: f64) -> bool {
+    SCRIPTS
+        .iter()
+        .any(|(name, number, _)| *name == class && f64::from(*number) == frame)
+}
+
 /// A frame script: the state, the world, the events and the gun.
 type Script = fn(&mut State, &mut World, &mut Events, usize) -> Option<()>;
 
