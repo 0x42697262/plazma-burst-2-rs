@@ -1,16 +1,17 @@
 //! The desktop game path run long without a window: each map loads as
-//! [`load`] starts it, and for [`TICKS`] ticks of 50 milliseconds the
-//! page's timeouts, the tick and the original's key and mouse handlers
-//! run as [`crate::desktop::game`]'s session runs them, with a scripted
+//! [`load`] starts it, and for [`TICKS`] animation frames 50 milliseconds
+//! apart the page's timers, its two frame callbacks and its key and mouse
+//! handlers run as [`crate::desktop::game`]'s session runs them, with a scripted
 //! input of [`SCRIPT`] repeated every [`CYCLE`] ticks: walking both ways,
 //! jumps, crouching, X, Z, C, firing and a grenade. A run ends at the
 //! first [`Stop`], which names the original callee and line.
 use crate::desktop::game::draws::Draws;
-use crate::desktop::game::start::{Game, load};
+use crate::desktop::game::host::Host;
+use crate::desktop::game::start::{is_failed, load, retry, stop_of};
 use crate::desktop::game::stop::Stop;
-use crate::desktop::game::tick::{run_timeouts, tick};
-use pb2_game::contact::Events;
 use pb2_game::frame::FrameInput;
+use pb2_game::page::settings::SaveData;
+use pb2_game::page::{Page, PageStop};
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
@@ -69,6 +70,13 @@ const SCRIPT: [(u32, Input); 24] = [
 /// The cursor the frames read, right of the screen's middle.
 const CURSOR: (f64, f64) = (500.0, 280.0);
 
+/// The window's size in page pixels: the stage at twice its size, so a
+/// page position is twice the stage position.
+const WINDOW: (f64, f64) = (1600.0, 800.0);
+
+/// Page pixels per stage unit in [`WINDOW`].
+const WINDOW_SCALE: f64 = 2.0;
+
 /// How a run ended.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Outcome {
@@ -85,127 +93,73 @@ pub(crate) enum Outcome {
     Stopped(u32, Stop),
 }
 
-/// Where a key handler stopped: in a trigger it ran, or in the handler.
-fn key_stop(events: &Events, code: u32) -> Stop {
-    match pb2_game::trigger::stop_of(events) {
-        Some((case, line)) => Stop::Trigger(case, line),
-        None => Stop::KeyHandler(code),
-    }
-}
-
-/// Apply one scripted input through the original's handlers.
-fn apply(game: &mut Game, input: Input, clock: &mut impl FnMut() -> f64) -> Result<(), Stop> {
+/// Apply one scripted input through the page's handlers.
+fn apply(
+    page: &mut Page,
+    host: &mut Host<impl FnMut() -> f64>,
+    input: Input,
+) -> Result<(), PageStop> {
     match input {
-        Input::Down(code) => {
-            let mut events = Events::default();
-            pb2_game::key_handlers::key_down(
-                &mut game.state,
-                &mut game.world,
-                &mut game.level,
-                &mut events,
-                code,
-                clock,
-            )
-            .ok_or_else(|| key_stop(&events, code))
-        }
-        Input::Up(code) => {
-            let mut events = Events::default();
-            pb2_game::key_handlers::key_up(
-                &mut game.state,
-                &mut game.world,
-                &mut game.level,
-                &mut events,
-                code,
-                clock,
-            )
-            .ok_or_else(|| key_stop(&events, code))
-        }
+        Input::Down(code) => pb2_game::page::input::key_down(page, host, code),
+        Input::Up(code) => pb2_game::page::input::key_up(page, host, code),
         Input::Press => {
-            pb2_game::key_handlers::mouse_down(&mut game.state);
+            pb2_game::page::input::mouse_down(page);
             Ok(())
         }
         Input::Release => {
-            pb2_game::key_handlers::mouse_up(&mut game.state);
+            pb2_game::page::input::mouse_up(page);
             Ok(())
         }
     }
 }
 
-/// Click the mission failed screen's retry button.
-fn retry(game: &mut Game, clock: &mut impl FnMut() -> f64) -> Result<(), Stop> {
-    let mut events = Events::default();
-    pb2_game::main_timeline::screens::retry_mission(
-        &mut game.state,
-        &mut game.world,
-        &mut game.level,
-        &mut events,
-        clock,
-    )
-    .ok_or(Stop::FrameChange)?;
-    game.take_timeouts(clock());
-    Ok(())
+/// One animation frame after the page's due timers.
+fn frame(page: &mut Page, host: &mut Host<impl FnMut() -> f64>, now: f64) -> Result<(), PageStop> {
+    page.game.run_page_timeouts(now, host)?;
+    pb2_game::page::main_loop::tick_frame(page, host)?;
+    pb2_game::page::main_loop::render_frame(page, host)
 }
 
-/// Run `map_text` for [`TICKS`] ticks; on the mission failed screen the
-/// retry button is clicked.
+/// Run `map_text` for [`TICKS`] animation frames; on the mission failed
+/// screen the retry button is clicked.
 pub(crate) fn run(map_text: String) -> Outcome {
     let time = Cell::new(START);
-    let mut clock = || time.get();
-    let mut draws = Draws::from_seed(SEED.0, SEED.1);
-    let mut game = match load(map_text, &mut clock, &mut |state| draws.fill(state)) {
-        Ok(game) => game,
+    let mut host = Host::new(|| time.get(), Draws::from_seed(SEED.0, SEED.1));
+    let mut page = match load(map_text, SaveData::new(), WINDOW, &mut host) {
+        Ok(page) => page,
         Err(stop) => return Outcome::Stopped(0, stop),
     };
-    pb2_game::key_handlers::mouse_move(&mut game.state);
-    let (mut frames, mut effects, mut retries) = (0, 0, 0);
+    pb2_game::page::input::pointer_move(
+        &mut page,
+        CURSOR.0 * WINDOW_SCALE,
+        CURSOR.1 * WINDOW_SCALE,
+    );
+    let input = FrameInput {
+        stage_mouse: CURSOR,
+    };
+    let mut retries = 0;
     for tick_index in 0..TICKS {
         let within = tick_index % CYCLE;
-        for (_, input) in SCRIPT.iter().filter(|(at, _)| *at == within) {
-            if let Err(stop) = apply(&mut game, *input, &mut clock) {
-                return Outcome::Stopped(tick_index, stop);
+        for (_, scripted) in SCRIPT.iter().filter(|(at, _)| *at == within) {
+            if let Err(stop) = apply(&mut page, &mut host, *scripted) {
+                return Outcome::Stopped(tick_index, stop_of(stop, &mut host, input));
             }
         }
         time.set(time.get() + STEP);
-        draws.fill(&mut game.state);
-        if let Err(stop) = game.run_page_timeouts(time.get(), &mut clock) {
-            return Outcome::Stopped(tick_index, stop);
-        }
-        draws.fill(&mut game.state);
-        if let Err(stop) = run_timeouts(&mut game, &mut clock) {
-            return Outcome::Stopped(tick_index, stop);
-        }
-        if !game.state.main_timeline.listeners.enter_frame {
-            let is_failed =
-                pb2_game::main_timeline::FrameLabel::from_frame(game.state.main_timeline_frame)
-                    == Some(pb2_game::main_timeline::FrameLabel::Main);
-            if is_failed {
-                retries += 1;
-                if let Err(stop) = retry(&mut game, &mut clock) {
-                    return Outcome::Stopped(tick_index, stop);
-                }
+        if is_failed(&page) && !page.game.state.main_timeline.listeners.enter_frame {
+            retries += 1;
+            if let Err(stop) = retry(&mut page, &mut host) {
+                return Outcome::Stopped(tick_index, stop);
             }
             continue;
         }
-        draws.fill(&mut game.state);
-        let input = FrameInput {
-            stage_mouse: CURSOR,
-        };
-        match tick(&mut game, input, &mut clock) {
-            Ok(events) => {
-                frames += 1;
-                effects += events
-                    .0
-                    .iter()
-                    .filter(|event| matches!(event, pb2_game::contact::Event::Effect(..)))
-                    .count();
-            }
-            Err(stop) => return Outcome::Stopped(tick_index, stop),
+        if let Err(stop) = frame(&mut page, &mut host, time.get()) {
+            return Outcome::Stopped(tick_index, stop_of(stop, &mut host, input));
         }
-        game.take_timeouts(time.get());
     }
     Outcome::Finished {
-        frames,
-        effects,
+        frames: host.frames,
+        effects: host.effects,
         retries,
     }
 }

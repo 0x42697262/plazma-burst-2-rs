@@ -1,4 +1,3 @@
-use crate::desktop::WIDTH;
 use font8x8::{BASIC_FONTS, UnicodeFonts};
 use tiny_skia::{Color, Pixmap};
 
@@ -9,7 +8,7 @@ pub(crate) fn label(frame: &mut Pixmap, text: &str, top: usize, alert: bool) {
     } else {
         Color::WHITE
     };
-    let width = usize::try_from(WIDTH).unwrap_or_default();
+    let width = usize::try_from(frame.width()).unwrap_or_default();
     for (column, letter) in text.chars().take(width / CELL).enumerate() {
         let glyph = BASIC_FONTS.get(letter).unwrap_or_default();
         for (row, bits) in glyph.iter().enumerate() {

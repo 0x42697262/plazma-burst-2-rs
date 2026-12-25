@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/page/input.rs",
+  "items": [
+    {
+      "item": "key_down",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`onkeydown`",
+          "file": "game/scripts/main.js",
+          "lines": "1386–1477",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "key_up",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`onkeyup`",
+          "file": "game/scripts/main.js",
+          "lines": "1478–1481",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mouse_down",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`onmousedown`",
+          "file": "game/scripts/main.js",
+          "lines": "1482–1539",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "mouse_up",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`onmouseup`",
+          "file": "game/scripts/main.js",
+          "lines": "1540–1549",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "pointer_move",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "pointer move listener",
+          "file": "game/scripts/main.js",
+          "lines": "1340–1373",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "resize",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`onresize`",
+          "file": "game/scripts/main.js",
+          "lines": "859",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

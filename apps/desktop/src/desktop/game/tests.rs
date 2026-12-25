@@ -1,16 +1,26 @@
 use crate::desktop::game::draws::Draws;
-use crate::desktop::game::schedule::Schedule;
+use crate::desktop::game::host::Host;
 use crate::desktop::game::start::load;
 use crate::desktop::game::stop::Stop;
-use crate::desktop::game::tick::tick;
-use pb2_game::frame::FrameInput;
 use pb2_game::main_timeline::start_game::StartError;
 use pb2_game::map_load::LoadError;
+use pb2_game::page::settings::SaveData;
+use pb2_game::page::{Page, PageHost};
+use std::cell::Cell;
 use std::path::Path;
 
 const SEED: (u64, u64) = (0x1234_5678, 0x9abc_def0);
 const START: f64 = 1_700_000_000_000.0;
 const STEP: f64 = 50.0;
+
+/// The window's default size in page pixels.
+const WINDOW: (f64, f64) = (1600.0, 800.0);
+
+/// One animation frame of the page.
+fn animation_frame(page: &mut Page, host: &mut impl PageHost) -> Result<(), String> {
+    pb2_game::page::main_loop::tick_frame(page, host).map_err(|stop| format!("{stop:?}"))?;
+    pb2_game::page::main_loop::render_frame(page, host).map_err(|stop| format!("{stop:?}"))
+}
 
 fn map(name: &str) -> Result<String, String> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -19,45 +29,32 @@ fn map(name: &str) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|error| error.to_string())
 }
 
-/// Campaign level 25 loads on `pb2_game`; over 90 ticks of 50
-/// milliseconds the player falls to the floor, then walks right while D
-/// is held from tick 40. (A bot shoots the player dead near tick 99.)
+/// Campaign level 25 loads on `pb2_game`; over 90 animation frames 50
+/// milliseconds apart the player falls to the floor, then walks right
+/// while D is held from frame 40. (A bot shoots the player dead near
+/// frame 99.)
 #[test]
 fn campaign_level_runs() -> Result<(), String> {
-    let mut draws = Draws::from_seed(SEED.0, SEED.1);
-    let mut time = START;
-    let mut game = load(map("campaign/c24a.map")?, &mut || time, &mut |state| {
-        draws.fill(state);
-    })
+    let time = Cell::new(START);
+    let mut host = Host::new(|| time.get(), Draws::from_seed(SEED.0, SEED.1));
+    let mut page = load(
+        map("campaign/c24a.map")?,
+        SaveData::new(),
+        WINDOW,
+        &mut host,
+    )
     .map_err(|stop| stop.to_string())?;
-    let player = game.world.mens.first().ok_or("no player")?;
+    let player = page.game.world.mens.first().ok_or("no player")?;
     let first = (player.position_horizontal, player.position_vertical);
-    let mut stop = None;
-    for tick_index in 0..90 {
-        if tick_index == 40 {
-            let mut events = pb2_game::contact::Events::default();
-            pb2_game::key_handlers::key_down(
-                &mut game.state,
-                &mut game.world,
-                &mut game.level,
-                &mut events,
-                68,
-                &mut || time,
-            )
-            .ok_or("key D")?;
+    for frame_index in 0..90 {
+        if frame_index == 40 {
+            pb2_game::page::input::key_down(&mut page, &mut host, 68)
+                .map_err(|stop| format!("{stop:?}"))?;
         }
-        time += STEP;
-        draws.fill(&mut game.state);
-        let input = FrameInput {
-            stage_mouse: (400.0, 200.0),
-        };
-        if let Err(found) = tick(&mut game, input, &mut || time) {
-            stop = Some(found);
-            break;
-        }
+        time.set(time.get() + STEP);
+        animation_frame(&mut page, &mut host)?;
     }
-    assert_eq!(stop, None, "the game stopped");
-    let player = game.world.mens.first().ok_or("no player")?;
+    let player = page.game.world.mens.first().ok_or("no player")?;
     let last = (player.position_horizontal, player.position_vertical);
     assert!(last.1 > first.1, "the player fell: {first:?} to {last:?}");
     assert!(last.0 > first.0, "the player walked: {first:?} to {last:?}");
@@ -75,11 +72,11 @@ fn test_maps_load_or_stop() -> Result<(), String> {
         if path.extension().is_none_or(|extension| extension != "xml") {
             continue;
         }
-        let mut draws = Draws::from_seed(SEED.0, SEED.1);
+        let mut host = Host::new(|| START, Draws::from_seed(SEED.0, SEED.1));
         let text = std::fs::read_to_string(&path).map_err(|error| error.to_string())?;
-        match load(text, &mut || START, &mut |state| draws.fill(state)) {
-            Ok(game) => {
-                assert!(game.state.main_timeline.listeners.enter_frame);
+        match load(text, SaveData::new(), WINDOW, &mut host) {
+            Ok(page) => {
+                assert!(page.game.state.main_timeline.listeners.enter_frame);
                 loaded += 1;
             }
             Err(stop) => assert!(
@@ -96,16 +93,6 @@ fn test_maps_load_or_stop() -> Result<(), String> {
     }
     assert!(loaded > 0);
     Ok(())
-}
-
-/// At 20 ticks per second, a frame 10 milliseconds after a tick runs
-/// none, one at 50 milliseconds runs the next.
-#[test]
-fn schedule_follows_the_page() {
-    let mut schedule = Schedule::default();
-    assert!(schedule.poll(START));
-    assert!(!schedule.poll(START + 10.0));
-    assert!(schedule.poll(START + STEP));
 }
 
 /// Campaign level 25 and every test map run the scripted input
@@ -171,34 +158,35 @@ fn campaign_maps_run_long() -> Result<(), String> {
 #[test]
 fn a_gravitator_decoration_joins_its_set() -> Result<(), String> {
     let text = map("test/gravitator.xml")?;
-    let mut draws = Draws::from_seed(SEED.0, SEED.1);
-    let game = load(text, &mut || START, &mut |state| draws.fill(state))
-        .map_err(|stop| stop.to_string())?;
-    assert_eq!(game.level.gravitator_decors, vec![0]);
+    let mut host = Host::new(|| START, Draws::from_seed(SEED.0, SEED.1));
+    let page = load(text, SaveData::new(), WINDOW, &mut host).map_err(|stop| stop.to_string())?;
+    assert_eq!(page.game.level.gravitator_decors, vec![0]);
     Ok(())
 }
 
-/// The window's path: a test map loads, runs ten ticks and is drawn with the
-/// textures of `assets/`, and the drawn frame is not blank.
+/// The window's path: a test map loads, runs ten animation frames and
+/// is drawn where the page asked, with the textures of `assets/`; the
+/// drawn frame is not blank.
 #[test]
 fn a_map_runs_and_draws_with_the_assets() -> Result<(), String> {
     let assets = crate::desktop::media::Assets::load(&crate::desktop::settings::default_assets())?;
-    let mut draws = Draws::from_seed(SEED.0, SEED.1);
-    let mut time = START;
-    let mut game = load(map("test/floor.xml")?, &mut || time, &mut |state| {
-        draws.fill(state);
-    })
-    .map_err(|stop| stop.to_string())?;
+    let time = Cell::new(START);
+    let mut host = Host::new(|| time.get(), Draws::from_seed(SEED.0, SEED.1));
+    let mut page = load(map("test/floor.xml")?, SaveData::new(), WINDOW, &mut host)
+        .map_err(|stop| stop.to_string())?;
     for _ in 0..10 {
-        time += STEP;
-        draws.fill(&mut game.state);
-        let input = FrameInput {
-            stage_mouse: (0.0, 0.0),
-        };
-        tick(&mut game, input, &mut || time).map_err(|stop| stop.to_string())?;
+        time.set(time.get() + STEP);
+        animation_frame(&mut page, &mut host)?;
     }
+    let drawn = host.drawn_at.ok_or("the page did not draw")?;
     let mut frame = tiny_skia::Pixmap::new(800, 400).ok_or("no frame")?;
-    crate::desktop::game::draw::draw(&mut frame, &assets, &game);
+    let view = crate::desktop::game::draw::View {
+        stage: tiny_skia::Transform::identity(),
+        time: drawn,
+        camera: host.layers.position(&page.game.state, drawn),
+        cursor: page.pointer.stage_mouse,
+    };
+    crate::desktop::game::draw::draw(&mut frame, &assets, &page.game, &view);
     assert!(frame.pixels().iter().any(|pixel| pixel.alpha() > 0));
     Ok(())
 }

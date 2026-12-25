@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/page/pointer.rs",
+  "items": [
+    {
+      "item": "STAGE_WIDTH",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/main.js",
+          "lines": "1315",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "STAGE_HEIGHT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/main.js",
+          "lines": "1321",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIXED_RESOLUTIONS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals",
+          "file": "game/scripts/main.js",
+          "lines": "861–865",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Layout::left",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$TpplАТ` declaration",
+          "file": "game/scripts/main.js",
+          "lines": "45",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Layout::top",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$HlсMАТ` declaration",
+          "file": "game/scripts/main.js",
+          "lines": "46",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DECLARED_RENDER_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$Мoeрсc` declaration",
+          "file": "game/scripts/main.js",
+          "lines": "43",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DECLARED_DISPLAY_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$pHсOТc` declaration",
+          "file": "game/scripts/main.js",
+          "lines": "44",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Layout::resize",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`onresize`",
+          "file": "game/scripts/main.js",
+          "lines": "859–877",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/main.js",
+          "lines": "879–897"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "Layout::to_stage",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$HpcIAA`",
+          "file": "game/scripts/main.js",
+          "lines": "1309–1310",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Pointer::page_position",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$М0loрe` and `$HAcТрр` declarations",
+          "file": "game/scripts/main.js",
+          "lines": "76–77",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Pointer::has_moved",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$АITоМс` declaration",
+          "file": "game/scripts/main.js",
+          "lines": "75",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Pointer::stage_mouse",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`mouseX` declaration",
+          "file": "game/scripts/flash.js",
+          "lines": "3887",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Pointer::move_to",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "pointer move handler",
+          "file": "game/scripts/main.js",
+          "lines": "1343–1372",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "apply_mouse_move",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$HpcIAA`",
+          "file": "game/scripts/main.js",
+          "lines": "1297–1329",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,191 +1,398 @@
 //! The desktop window on the translated game `pb2_game` (feature `game`).
 //!
-//! The level starts as the page starts it ([`start::load`]): the page's
-//! declarations, then the frame change to `gaming` with the level start
-//! `StartGame`. While the frame handler is on, each tick is
-//! [`pb2_game::frame::on_enter_frame`] at the page's tick times
-//! ([`schedule::Schedule`]) with the clock and the random draws supplied
-//! here, and keys and the mouse go through the original's handlers
-//! ([`pb2_game::key_handlers`], with the key codes of [`input`]). Where a tick returns `None`, the game stops and the window
+//! The window is the browser around the page ([`pb2_game::page`]): the
+//! level starts as the page starts it ([`start::load`]), with the settings
+//! of the save file ([`save`]). Each redraw of the window is one animation
+//! frame of the browser: the page's two frame callbacks run in their
+//! order ([`pb2_game::page::main_loop::tick_frame`], then
+//! [`pb2_game::page::main_loop::render_frame`]), which run a tick when it
+//! is time and draw the stage at the moment the page chooses. The page's
+//! timers (the catch-up timer and the game's own timeouts) run when they
+//! are due, also while the window is hidden. Keys and the mouse reach the
+//! page's handlers as the window gets them ([`pb2_game::page::input`]),
+//! with the key codes of [`input`] and the pointer in page pixels, which
+//! the page's layout maps onto the stage. Where the game stops, the window
 //! shows the original line it reached ([`tick`]). The window draws no
-//! mission failed screen: a click on it is a click on its retry button
-//! ([`pb2_game::main_timeline::screens::retry_mission`]).
+//! mission failed screen: a click on it is a click on its retry button.
+//!
+//! The window has no settings screen: F1, F2 and F3 press its frame rate
+//! buttons (20, 30, 60), F4 its physics quality button (high, low), F5 its
+//! screen refresh button; each change is saved as the screen's closing
+//! saves it.
 mod draw;
 mod draws;
+mod host;
 mod input;
 #[cfg(test)]
 mod long_run;
-mod schedule;
+mod save;
 mod start;
 mod stop;
 mod tick;
 
+use crate::desktop::game::draw::View;
 use crate::desktop::game::draws::Draws;
-use crate::desktop::game::schedule::{Schedule, date_now};
-use crate::desktop::game::start::Game;
+use crate::desktop::game::host::Host;
+use crate::desktop::game::save::SaveFile;
 use crate::desktop::game::stop::Stop;
 use crate::desktop::media::Assets;
 use crate::desktop::{HEIGHT, WIDTH, overlay};
 use num_traits::ToPrimitive;
-use pb2_game::contact::Events;
 use pb2_game::frame::FrameInput;
+use pb2_game::page::main_loop::Visibility;
+use pb2_game::page::pointer::{STAGE_HEIGHT, STAGE_WIDTH};
+use pb2_game::page::{Page, PageStop};
 use pixels::{Pixels, SurfaceTexture};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use std::{path::PathBuf, sync::Arc};
-use tiny_skia::Pixmap;
+use tiny_skia::{Pixmap, Rect, Transform};
 use winit::{
     application::ApplicationHandler,
     dpi::LogicalSize,
-    event::{ElementState, MouseButton, WindowEvent},
-    event_loop::{ActiveEventLoop, EventLoop},
+    event::{ElementState, WindowEvent},
+    event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
     keyboard::{KeyCode, PhysicalKey},
     window::{Window, WindowId},
 };
 
 /// The level `PB2_MAP` names when it is not set: campaign level 25.
 const DEFAULT_MAP: &str = "maps/campaign/c24a.map";
-const TITLE: &str = "Plazma Burst 2 • pb2_game   |   F1–F3 20, 30, 60 Hz   |   Esc exit";
+const TITLE: &str =
+    "Plazma Burst 2 • pb2_game   |   F1–F3 20, 30, 60 FPS   F4 physics   F5 refresh   |   Esc exit";
 const STATUS_TOP: usize = 4;
 const STOP_TOP: usize = 16;
 const RENDER_ERROR: &str = "Cannot draw the frame";
 
-/// The level, its input and what the window shows.
+/// The frame rate buttons' values.
+const FRAMERATES: [(KeyCode, f64); 3] =
+    [(KeyCode::F1, 1.0), (KeyCode::F2, 2.0), (KeyCode::F3, 3.0)];
+
+/// Milliseconds in a second.
+const SECOND: f64 = 1000.0;
+
+/// The tick time of the default frame rate, before a page starts.
+const DEFAULT_TICK: f64 = 1000.0 / 60.0;
+
+/// The page's time between ticks at `framerate`.
+fn tick_delay(framerate: f64) -> f64 {
+    pb2_game::page::main_loop::tick_delay(framerate)
+}
+
+/// `Date.now()`: whole milliseconds since 1970.
+fn date_now() -> f64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .and_then(|elapsed| elapsed.as_millis().to_f64())
+        .unwrap_or_default()
+}
+
+/// The level, the page around it and what the window shows.
 struct Session {
-    game: Option<Game>,
+    page: Option<Page>,
     stop: Option<Stop>,
-    draws: Draws,
-    schedule: Schedule,
-    cursor: (f64, f64),
-    ticks: u64,
+    host: Host<fn() -> f64>,
+    save: SaveFile,
+    visibility: Visibility,
+    scale_factor: f64,
     frame: Pixmap,
     assets: Assets,
 }
 
 impl Session {
-    fn start(map: &PathBuf, assets: Assets, mut draws: Draws) -> Result<Self, String> {
+    fn start(
+        map: &PathBuf,
+        assets: Assets,
+        draws: Draws,
+        window: (f64, f64),
+    ) -> Result<Self, String> {
         let text =
             std::fs::read_to_string(map).map_err(|error| format!("{} — {error}", map.display()))?;
-        let (game, stop) = match start::load(text, &mut date_now, &mut |state| draws.fill(state)) {
-            Ok(game) => (Some(game), None),
+        let mut host: Host<fn() -> f64> = Host::new(date_now, draws);
+        let save = SaveFile::open();
+        let (page, stop) = match start::load(text, save.data(), window, &mut host) {
+            Ok(page) => (Some(page), None),
             Err(stop) => (None, Some(stop)),
         };
-        Ok(Self {
-            game,
+        let mut session = Self {
+            page,
             stop,
-            draws,
-            schedule: Schedule::default(),
-            cursor: (0.0, 0.0),
-            ticks: 0,
+            host,
+            save,
+            visibility: Visibility::Visible,
+            scale_factor: 1.0,
             frame: Pixmap::new(WIDTH, HEIGHT).ok_or(RENDER_ERROR)?,
             assets,
-        })
+        };
+        session.write_save();
+        Ok(session)
     }
 
-    fn advance(&mut self) {
-        let time = date_now();
-        let (Some(game), None) = (&mut self.game, self.stop) else {
-            return;
-        };
-        self.draws.fill(&mut game.state);
-        if let Err(stop) = game.run_page_timeouts(time, &mut date_now) {
-            self.stop = Some(stop);
-            return;
+    /// The page's result: a stop is kept and shown.
+    fn follow(&mut self, result: Result<(), PageStop>) {
+        if let Err(stop) = result {
+            let input = self.frame_input();
+            self.stop = Some(start::stop_of(stop, &mut self.host, input));
         }
-        if !self.schedule.poll(time) {
-            return;
+        if self.host.wants_save {
+            self.host.wants_save = false;
+            self.write_save();
         }
-        self.draws.fill(&mut game.state);
-        if let Err(stop) = tick::run_timeouts(game, &mut date_now) {
-            self.stop = Some(stop);
-            return;
+    }
+
+    fn frame_input(&self) -> FrameInput {
+        FrameInput {
+            stage_mouse: self
+                .page
+                .as_ref()
+                .map(|page| page.pointer.stage_mouse)
+                .unwrap_or_default(),
         }
-        if !game.state.main_timeline.listeners.enter_frame {
-            return;
+    }
+
+    /// The page's running page, unless it stopped.
+    fn running(&mut self) -> Option<&mut Page> {
+        match (&mut self.page, self.stop) {
+            (Some(page), None) => Some(page),
+            _ => None,
         }
-        self.draws.fill(&mut game.state);
-        let input = FrameInput {
-            stage_mouse: self.cursor,
-        };
-        match tick::tick(game, input, &mut date_now) {
-            Ok(_) => self.ticks += 1,
-            Err(stop) => self.stop = Some(stop),
+    }
+
+    /// Run the page's timers that are due: the catch-up timer, then the
+    /// game's timeouts.
+    fn run_timers(&mut self) {
+        let now = date_now();
+        let visibility = self.visibility;
+        let is_catch_up_due = self
+            .page
+            .as_ref()
+            .and_then(|page| page.main_loop.catch_up_due)
+            .is_some_and(|due| due <= now);
+        if is_catch_up_due {
+            let result = self.with_host(|page, host| {
+                pb2_game::page::main_loop::catch_up_timer(page, host, visibility)
+            });
+            self.follow(result);
         }
-        game.take_timeouts(time);
+        let result = self.with_host(|page, host| page.game.run_page_timeouts(now, host));
+        self.follow(result);
+    }
+
+    /// Run `step` on the page and the host, unless the page stopped.
+    fn with_host(
+        &mut self,
+        step: impl FnOnce(&mut Page, &mut Host<fn() -> f64>) -> Result<(), PageStop>,
+    ) -> Result<(), PageStop> {
+        match (&mut self.page, self.stop) {
+            (Some(page), None) => step(page, &mut self.host),
+            _ => Ok(()),
+        }
+    }
+
+    /// When the next timer is due, on the clock of [`date_now`].
+    fn next_due(&self) -> Option<f64> {
+        let page = self.page.as_ref()?;
+        let timeouts = page.game.timeouts.iter().map(|pending| pending.due);
+        page.main_loop
+            .catch_up_due
+            .into_iter()
+            .chain(timeouts)
+            .reduce(f64::min)
+    }
+
+    /// One animation frame of the browser: the page's two callbacks.
+    fn animation_frame(&mut self) {
+        let result = self.with_host(pb2_game::page::main_loop::tick_frame);
+        self.follow(result);
+        let result = self.with_host(pb2_game::page::main_loop::render_frame);
+        self.follow(result);
     }
 
     fn key(&mut self, key: KeyCode, pressed: bool) {
-        let (Some(game), Some(code)) = (&mut self.game, input::key_code(key)) else {
+        if let Some((_, framerate)) = FRAMERATES.iter().find(|(each, _)| *each == key) {
+            if pressed && let Some(page) = self.running() {
+                pb2_game::page::settings::choose_framerate(&mut page.settings, *framerate);
+                self.store_settings();
+            }
+            return;
+        }
+        if key == KeyCode::F4 {
+            if pressed && let Some(page) = self.running() {
+                let is_low = !page.game.state.lite_phys;
+                let game = &mut page.game;
+                if pb2_game::page::settings::choose_lite_phys(
+                    &mut game.state,
+                    &mut game.world,
+                    is_low,
+                )
+                .is_none()
+                {
+                    self.stop = Some(Stop::Render);
+                }
+                self.store_settings();
+            }
+            return;
+        }
+        if key == KeyCode::F5 {
+            if pressed && let Some(page) = self.running() {
+                let is_unlimited = !page.game.state.unlimited_screen_refresh_rate;
+                pb2_game::page::settings::choose_unlimited_screen_refresh_rate(
+                    &mut page.game.state,
+                    is_unlimited,
+                );
+                self.store_settings();
+            }
+            return;
+        }
+        let Some(code) = input::key_code(key) else {
             return;
         };
-        let handled = if pressed {
-            let mut events = Events::default();
-            pb2_game::key_handlers::key_down(
-                &mut game.state,
-                &mut game.world,
-                &mut game.level,
-                &mut events,
-                code,
-                &mut date_now,
-            )
+        let result = if pressed {
+            self.with_host(|page, host| pb2_game::page::input::key_down(page, host, code))
         } else {
-            let mut events = Events::default();
-            pb2_game::key_handlers::key_up(
-                &mut game.state,
-                &mut game.world,
-                &mut game.level,
-                &mut events,
-                code,
-                &mut date_now,
-            )
+            self.with_host(|page, host| pb2_game::page::input::key_up(page, host, code))
         };
-        if handled.is_none() {
-            self.stop = Some(Stop::KeyHandler(code));
+        self.follow(result);
+    }
+
+    /// The settings screen closes: the settings go into the save.
+    fn store_settings(&mut self) {
+        if let Some(page) = &mut self.page {
+            pb2_game::page::settings::store_settings(
+                &mut page.save,
+                &page.game.state,
+                &page.settings,
+            );
+        }
+        self.write_save();
+    }
+
+    fn write_save(&mut self) {
+        if let Some(page) = &mut self.page {
+            pb2_game::page::settings::store_settings(
+                &mut page.save,
+                &page.game.state,
+                &page.settings,
+            );
+            if let Err(error) = self.save.write(&page.save) {
+                eprintln!("The save was not written: {error}");
+            }
         }
     }
 
     fn mouse(&mut self, pressed: bool) {
-        let Some(game) = &mut self.game else {
+        let (Some(page), None) = (&mut self.page, self.stop) else {
             return;
         };
-        let is_failed =
-            pb2_game::main_timeline::FrameLabel::from_frame(game.state.main_timeline_frame)
-                == Some(pb2_game::main_timeline::FrameLabel::Main);
-        if pressed && is_failed {
-            let mut events = Events::default();
-            let retried = pb2_game::main_timeline::screens::retry_mission(
-                &mut game.state,
-                &mut game.world,
-                &mut game.level,
-                &mut events,
-                &mut date_now,
-            );
-            match retried {
-                Some(()) => game.take_timeouts(date_now()),
-                None => self.stop = Some(Stop::FrameChange),
+        if pressed && start::is_failed(page) {
+            if let Err(stop) = start::retry(page, &mut self.host) {
+                self.stop = Some(stop);
             }
             return;
         }
         if pressed {
-            pb2_game::key_handlers::mouse_down(&mut game.state);
+            pb2_game::page::input::mouse_down(page);
         } else {
-            pb2_game::key_handlers::mouse_up(&mut game.state);
+            pb2_game::page::input::mouse_up(page);
         }
     }
 
-    fn render(&mut self) {
-        match &self.game {
-            Some(game) => draw::draw(&mut self.frame, &self.assets, game),
-            None => self.frame.fill(tiny_skia::Color::BLACK),
+    /// The window's inner size changed, in physical pixels.
+    fn resize(&mut self, width: u32, height: u32) -> Result<(), String> {
+        self.frame = Pixmap::new(width, height).ok_or(RENDER_ERROR)?;
+        if let Some(page) = &mut self.page {
+            pb2_game::page::input::resize(
+                page,
+                f64::from(width) / self.scale_factor,
+                f64::from(height) / self.scale_factor,
+            );
         }
-        let rate = match self.schedule.framerate {
-            1 => 20,
-            2 => 30,
-            _ => 60,
+        Ok(())
+    }
+
+    /// The pointer moved to `position`, in physical pixels.
+    fn pointer(&mut self, horizontal: f64, vertical: f64) {
+        let scale = self.scale_factor;
+        if let Some(page) = &mut self.page {
+            pb2_game::page::input::pointer_move(page, horizontal / scale, vertical / scale);
+        }
+    }
+
+    /// Draw what the page asked to draw, if it did.
+    fn render(&mut self) {
+        let Some(time) = self.host.drawn_at.take() else {
+            if self.page.is_none() {
+                self.frame.fill(tiny_skia::Color::BLACK);
+                self.label();
+            }
+            return;
         };
-        let status = format!("tick {}  {} Hz", self.ticks, rate);
+        if let Some(page) = &self.page {
+            let layout = &page.layout;
+            let stage_scale = layout.canvas_width / STAGE_WIDTH * layout.display_scale;
+            let scale = self.scale_factor;
+            let view = View {
+                stage: Transform::from_row(
+                    (stage_scale * scale).to_f32().unwrap_or(1.0),
+                    0.0,
+                    0.0,
+                    (stage_scale * scale).to_f32().unwrap_or(1.0),
+                    (layout.left * scale).to_f32().unwrap_or_default(),
+                    (layout.top * scale).to_f32().unwrap_or_default(),
+                ),
+                time,
+                camera: self.host.layers.position(&page.game.state, time),
+                cursor: page.pointer.stage_mouse,
+            };
+            draw::draw(&mut self.frame, &self.assets, &page.game, &view);
+            letterbox(&mut self.frame, &view);
+        }
+        self.label();
+    }
+
+    fn label(&mut self) {
+        let rate = self.page.as_ref().map_or(SECOND / DEFAULT_TICK, |page| {
+            SECOND / tick_delay(page.settings.framerate)
+        });
+        let physics = match self.page.as_ref().map(|page| page.game.state.lite_phys) {
+            Some(true) => "low",
+            _ => "high",
+        };
+        let status = format!("{rate:.0} FPS  physics {physics}");
         overlay::label(&mut self.frame, &status, STATUS_TOP, false);
         if let Some(stop) = self.stop {
             overlay::label(&mut self.frame, &stop.to_string(), STOP_TOP, true);
         }
+    }
+}
+
+/// Black outside the stage, which the page clips its drawing to.
+fn letterbox(frame: &mut Pixmap, view: &View) {
+    let size = (STAGE_WIDTH.to_f32(), STAGE_HEIGHT.to_f32());
+    let (Some(stage_width), Some(stage_height)) = size else {
+        return;
+    };
+    let Some(stage) = Rect::from_xywh(0.0, 0.0, stage_width, stage_height)
+        .and_then(|stage| stage.transform(view.stage))
+    else {
+        return;
+    };
+    let (width, height) = (frame.width().to_f32(), frame.height().to_f32());
+    let (Some(width), Some(height)) = (width, height) else {
+        return;
+    };
+    let black = tiny_skia::Paint {
+        shader: tiny_skia::Shader::SolidColor(tiny_skia::Color::BLACK),
+        ..tiny_skia::Paint::default()
+    };
+    let bars = [
+        Rect::from_ltrb(0.0, 0.0, width, stage.top()),
+        Rect::from_ltrb(0.0, stage.bottom(), width, height),
+        Rect::from_ltrb(0.0, 0.0, stage.left(), height),
+        Rect::from_ltrb(stage.right(), 0.0, width, height),
+    ];
+    for bar in bars.into_iter().flatten() {
+        frame.fill_rect(bar, &black, Transform::identity(), None);
     }
 }
 
@@ -214,53 +421,53 @@ impl App {
                     .pixels
                     .resize_surface(size.width, size.height)
                     .map_err(|error| error.to_string())?;
+                screen
+                    .pixels
+                    .resize_buffer(size.width, size.height)
+                    .map_err(|error| error.to_string())?;
+                self.session.resize(size.width, size.height)?;
+            }
+            WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
+                self.session.scale_factor = scale_factor;
+                let size = screen.window.inner_size();
+                self.session.resize(size.width, size.height)?;
+            }
+            WindowEvent::Occluded(is_hidden) => {
+                let visibility = if is_hidden {
+                    Visibility::Hidden
+                } else {
+                    Visibility::Visible
+                };
+                self.session.visibility = visibility;
             }
             WindowEvent::CursorMoved { position, .. } => {
-                let physical = (
-                    position.x.to_f32().ok_or(RENDER_ERROR)?,
-                    position.y.to_f32().ok_or(RENDER_ERROR)?,
-                );
-                let (across, down) = screen
-                    .pixels
-                    .window_pos_to_pixel(physical)
-                    .unwrap_or_else(|outside| screen.pixels.clamp_pixel_pos(outside));
-                self.session.cursor = (
-                    across.to_f64().ok_or(RENDER_ERROR)?,
-                    down.to_f64().ok_or(RENDER_ERROR)?,
-                );
-                if let Some(game) = &mut self.session.game {
-                    pb2_game::key_handlers::mouse_move(&mut game.state);
-                }
+                self.session.pointer(position.x, position.y);
             }
-            WindowEvent::MouseInput {
-                state,
-                button: MouseButton::Left,
-                ..
-            } => self.session.mouse(state == ElementState::Pressed),
+            WindowEvent::MouseInput { state, .. } => {
+                self.session.mouse(state == ElementState::Pressed);
+            }
             WindowEvent::KeyboardInput { event, .. } => {
                 if let PhysicalKey::Code(key) = event.physical_key {
-                    let pressed = event.state == ElementState::Pressed;
-                    match key {
-                        KeyCode::Escape => events.exit(),
-                        KeyCode::F1 => self.session.schedule.framerate = 1,
-                        KeyCode::F2 => self.session.schedule.framerate = 2,
-                        KeyCode::F3 => self.session.schedule.framerate = 3,
-                        _ => self.session.key(key, pressed),
+                    if key == KeyCode::Escape {
+                        events.exit();
+                    } else {
+                        self.session.key(key, event.state == ElementState::Pressed);
                     }
                 }
             }
             WindowEvent::RedrawRequested => {
-                self.session.advance();
+                self.session.run_timers();
+                self.session.animation_frame();
                 self.session.render();
                 if let (Some(stop), false) = (self.session.stop, self.stop_reported) {
                     eprintln!("{stop}");
                     screen.window.set_title(&format!("{TITLE}   |   {stop}"));
                     self.stop_reported = true;
                 }
-                screen
-                    .pixels
-                    .frame_mut()
-                    .copy_from_slice(self.session.frame.data());
+                let pixels = screen.pixels.frame_mut();
+                if pixels.len() == self.session.frame.data().len() {
+                    pixels.copy_from_slice(self.session.frame.data());
+                }
                 screen.window.pre_present_notify();
                 screen.pixels.render().map_err(|error| error.to_string())?;
                 screen.window.request_redraw();
@@ -285,9 +492,11 @@ impl ApplicationHandler for App {
             .and_then(|window| {
                 let window = Arc::new(window);
                 let size = window.inner_size();
+                self.session.scale_factor = window.scale_factor();
                 let surface = SurfaceTexture::new(size.width, size.height, window.clone());
-                let pixels =
-                    Pixels::new(WIDTH, HEIGHT, surface).map_err(|error| error.to_string())?;
+                let pixels = Pixels::new(size.width, size.height, surface)
+                    .map_err(|error| error.to_string())?;
+                self.session.resize(size.width, size.height)?;
                 window.request_redraw();
                 Ok(Screen { window, pixels })
             });
@@ -306,6 +515,21 @@ impl ApplicationHandler for App {
             events.exit();
         }
     }
+
+    /// The page's timers run when due, also while no redraw comes.
+    fn about_to_wait(&mut self, events: &ActiveEventLoop) {
+        self.session.run_timers();
+        let now = date_now();
+        let flow = match self.session.next_due() {
+            Some(due) if due > now => {
+                let wait = Duration::from_millis((due - now).to_u64().unwrap_or_default());
+                ControlFlow::WaitUntil(Instant::now() + wait)
+            }
+            Some(_) => ControlFlow::Poll,
+            None => ControlFlow::Wait,
+        };
+        events.set_control_flow(flow);
+    }
 }
 
 /// Open the window on the level `PB2_MAP` (a map file, by default
@@ -313,7 +537,8 @@ impl ApplicationHandler for App {
 pub(crate) fn run(settings: &crate::desktop::settings::Settings) -> Result<(), String> {
     let map = std::env::var_os("PB2_MAP").map_or_else(|| PathBuf::from(DEFAULT_MAP), PathBuf::from);
     let assets = Assets::load(&settings.assets)?;
-    let session = Session::start(&map, assets, Draws::from_system()?)?;
+    let window = (f64::from(settings.window[0]), f64::from(settings.window[1]));
+    let session = Session::start(&map, assets, Draws::from_system()?, window)?;
     if let Some(stop) = session.stop {
         eprintln!("{stop}");
     }

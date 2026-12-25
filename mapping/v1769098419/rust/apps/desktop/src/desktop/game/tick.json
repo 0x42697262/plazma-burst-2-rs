@@ -9,7 +9,7 @@
       "flash": [],
       "incomplete": [],
       "notes": [
-        "[`pb2_game::frame::on_enter_frame`] returns `None` without saying where.\n[`tick`] keeps the state from before the tick and the clock values the\ntick read; on `None`, [`locate`] runs the frame's public callees one by\none in the frame's order on that copy, with the same clock values, and\nnames the first one that returns `None`, with the first line of its\noriginal. The anti-tamper checks (frame2.js:38010–38123) and the region\nbuttons (28274–28305) are private to the frame and not run there; a\n`None` none of the callees repeats is reported at the frame itself."
+        "[`pb2_game::frame::on_enter_frame`] returns `None` without saying where.\nThe host keeps the state from before the frame handler and the clock\nvalues it read; on `None`, [`locate`] runs the frame's public callees one\nby one in the frame's order on that copy, with the same clock values, and\nnames the first one that returns `None`, with the first line of its\noriginal. The anti-tamper checks (frame2.js:38010–38123) and the region\nbuttons (28274–28305) are private to the frame and not run there; a\n`None` none of the callees repeats is reported at the frame itself."
       ]
     },
     {

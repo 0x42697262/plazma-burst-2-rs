@@ -1,78 +1,21 @@
-//! One tick of the game, and the place it stopped when it returns `None`.
+//! The place a tick stopped when the frame handler returns `None`.
 //!
 //! [`pb2_game::frame::on_enter_frame`] returns `None` without saying where.
-//! [`tick`] keeps the state from before the tick and the clock values the
-//! tick read; on `None`, [`locate`] runs the frame's public callees one by
-//! one in the frame's order on that copy, with the same clock values, and
-//! names the first one that returns `None`, with the first line of its
-//! original. The anti-tamper checks and the region buttons are private to
+//! The host ([`crate::desktop::game::host::Host`]) keeps the state from
+//! before the frame handler and the clock values it read; on `None`,
+//! [`locate`] runs the frame's public callees one by one in the frame's
+//! order on that copy, with the same clock values, and names the first one
+//! that returns `None`, with the first line of its original. The anti-tamper checks and the region buttons are private to
 //! the frame and not run there; a `None` none of the callees repeats is
 //! reported at the frame itself.
-use crate::desktop::game::start::Game;
-use crate::desktop::game::stop::Stop;
 use pb2_game::contact::Events;
 use pb2_game::frame::{FrameInput, FrameLocals};
+use pb2_game::page::Game;
 use pb2_game::site::Site;
 use std::cell::RefCell;
 
 /// The frame handler `onEnterFrame`.
 const FRAME: (&str, Site) = ("onEnterFrame", Site::OnEnterFrameStart);
-
-/// Run the stage's listener of the game's timer lists, which every
-/// dispatch runs before the frame handler, with a level or without.
-/// `clock` is `getTimer()`.
-///
-/// # Errors
-/// [`Stop::TimerLists`] where it returns `None`.
-pub(crate) fn run_timeouts(game: &mut Game, clock: &mut impl FnMut() -> f64) -> Result<(), Stop> {
-    let mut events = Events::default();
-    pb2_game::timeouts::run_timeouts(
-        &mut game.state,
-        &mut game.world,
-        &mut game.level,
-        &mut events,
-        clock,
-    )
-    .ok_or(Stop::TimerLists)
-}
-
-/// Run one tick. `clock` is `getTimer()`.
-///
-/// # Errors
-/// [`Stop::Frame`] where the tick returns `None`.
-pub(crate) fn tick(
-    game: &mut Game,
-    input: FrameInput,
-    clock: &mut impl FnMut() -> f64,
-) -> Result<Events, Stop> {
-    let before = game.clone();
-    let mut read = Vec::new();
-    let mut recording = || {
-        let value = clock();
-        read.push(value);
-        value
-    };
-    let mut events = Events::default();
-    let finished = pb2_game::frame::on_enter_frame(
-        &mut game.state,
-        &mut game.world,
-        &mut game.level,
-        &mut events,
-        input,
-        &mut recording,
-    );
-    if finished.is_some() {
-        return Ok(events);
-    }
-    if game.state.draws.is_empty() {
-        return Err(Stop::Draws);
-    }
-    if let Some((case, line)) = pb2_game::trigger::stop_of(&events) {
-        return Err(Stop::Trigger(case, line));
-    }
-    let (callee, site) = locate(before, input, &read);
-    Err(Stop::Frame { callee, site })
-}
 
 /// The clock values a tick read, given again in order; the last one
 /// repeats once they run out.
@@ -91,7 +34,7 @@ fn replay(read: &[f64]) -> impl FnMut() -> f64 + '_ {
 
 /// The first callee of the frame that returns `None` on `game`, and the
 /// first line of its original.
-fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, Site) {
+pub(crate) fn locate(mut game: Game, input: FrameInput, read: &[f64]) -> (&'static str, Site) {
     let clock = &mut replay(read);
     let Game {
         state,

@@ -55,7 +55,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$IАМе0` | `custom_song_play` | CustomSongPlay | frame2.js:874 | MainTimeline.as:5535 | automatic | — |
 | `$IАрlсl` | `update_atom_path_cache` | UpdateAtomPathCache | frame2.js:18019 | — | manual | crates/game/src/frame.rs::PATH_CACHE_LIMITS, crates/game/src/frame.rs::update_atom_path_cache |
 | `$IТoHT` | `get_lite_phys` | GET_LITE_PHYS | frame2.js:336 | MainTimeline.as:5255 | automatic | crates/game/src/physics.rs::get_lite_phys |
-| `$IеOАT` | `save_game` | SaveGame | frame2.js:3434 | MainTimeline.as:7701 | automatic | — |
+| `$IеOАT` | `save_game` | SaveGame | frame2.js:3434 | MainTimeline.as:7701 | automatic | crates/game/src/page/settings.rs::store_settings |
 | `$M0cО0` | `min_max` | min_max | frame2.js:5415 | MainTimeline.as:8526 | automatic | crates/game/src/physics.rs::min_max |
 | `$M0eIТО` | `player_local_atom_id_toglobal_atom_id` | PlayerLocalAtomIDToGlobalAtomID | frame2.js:31053 | MainTimeline.as:28319 | automatic | crates/game/src/wave_damage.rs::player_local_atom_id_toglobal_atom_id |
 | `$MAНрOA` | `apply_recoil` | — | frame2.js:31646 | MainTimeline.as:31880 | manual | crates/game/src/shot.rs::apply_recoil |
@@ -465,7 +465,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$cерAc` | `debug_mode` | DEBUG_MODE | frame2.js:4029 | MainTimeline.as:1387 | automatic | — |
 | `$cоcAM` | `mp_start_grenades_count` | MP_start_grenades_count | frame2.js:1121 | MainTimeline.as:943 | automatic | — |
 | `$cс0Hс` | `gunstotal` | gunstotal | frame2.js:4717 | MainTimeline.as:2389 | automatic | — |
-| `$e0cо0` | `framerate` | FRAMERATE | frame2.js:1138 | MainTimeline.as:963 | automatic | — |
+| `$e0cо0` | `framerate` | FRAMERATE | frame2.js:1138 | MainTimeline.as:963 | automatic | crates/game/src/page/settings.rs::PageSettings::framerate |
 | `$eAM0А` | `key_ctrl` | key_ctrl | frame2.js:4746 | MainTimeline.as:2457 | automatic | — |
 | `$eMOАе` | `mc2` | mc2 | frame2.js:4727 | MainTimeline.as:2417 | automatic | — |
 | `$eO1Мс` | `key_alt` | key_alt | frame2.js:4741 | MainTimeline.as:2449 | automatic | — |
@@ -1288,7 +1288,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `text` | `text` | text | — | — | automatic | — |
 | `textColor` | `text_color` | textColor | — | — | automatic | — |
 | `time` | `tim` | tim | — | — | automatic | — |
-| `timer` | `timer` | timer | — | — | automatic | — |
+| `timer` | `timer` | timer | — | — | automatic | crates/game/src/page/main_loop.rs::start |
 | `toFixed` | `to_fixed` | toFixed | — | — | automatic | — |
 | `toLowerCase` | `to_lower_case` | toLowerCase | — | — | automatic | — |
 | `toString` | `to_string` | toString | — | — | automatic | — |
