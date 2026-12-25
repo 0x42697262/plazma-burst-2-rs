@@ -62,6 +62,10 @@ pub enum TriggerEvent {
     /// `decors[index].gotoAndStop(label)` (actions.js:1159): the
     /// decoration's clip shows this frame.
     DecorFrame(f64, String),
+    /// `sky.transform.colorTransform=new ColorTransform(r,g,b)`
+    /// (actions.js:2938): the sky is tinted by these multipliers; display
+    /// only.
+    SkyColor(f64, f64, f64),
     /// The bitmap of decoration `index` takes the custom image of this id
     /// once it is loaded (actions.js:1186–1201).
     DecorBitmap(f64, f64),

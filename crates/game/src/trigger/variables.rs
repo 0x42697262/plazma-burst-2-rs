@@ -571,6 +571,52 @@ pub(crate) fn set_killer(game: &mut Game, action: Action) -> Result<(), Stop> {
     set_first(game, action, value, 2891)
 }
 
+/// Case 147: variable A takes the name `nick` of the character that
+/// started the trigger, `trigger_player_initiator`, in play or not; with
+/// no starter (-1) `mens[-1]` is `undefined` and reading it throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2564–2566
+pub(crate) fn set_initiator_name(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let at = crate::atom::slot(game.state.trigger_player_initiator)
+        .filter(|at| game.world.mens.get(*at).is_some())
+        .ok_or(Stop::Thrown(2565))?;
+    let record = game
+        .level
+        .characters
+        .get(at)
+        .ok_or(Stop::Untranslated(2565))?;
+    let value = VariableValue::Text(record.nickname.clone());
+    set_first(game, action, value, 2565)
+}
+
+/// Case 177: variable A takes the multiplayer game mode, `MP_type`
+/// (`game_mode`), in a match and 0 elsewhere.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2836–2838
+pub(crate) fn set_game_mode(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let mode = if game.state.mp_mode {
+        game.state.game_mode
+    } else {
+        NO_GAME_MODE
+    };
+    set_first(game, action, VariableValue::Number(mode), 2837)
+}
+
+/// What case 177 stores outside a match.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2837–2837
+const NO_GAME_MODE: f64 = 0.0;
+
+/// Case 331: variable A takes the match settings `$М1оAО`, the text the
+/// server or the campaign's mode gives (libs/flash.js:3362,
+/// screens/Campaign.js:565), `""` where it is declared (frame2.js:370).
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4216–4218
+pub(crate) fn set_match_settings(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let settings = game.state.main_timeline.load_input.match_settings.clone();
+    set_first(game, action, VariableValue::Text(settings), 4217)
+}
+
 /// Case 294: variable A takes the variable that variable B names.
 ///
 /// Original: `$pАTIТ`, game/scripts/actions.js:3854–3858

@@ -367,6 +367,58 @@ pub(crate) fn move_to_region(
     Ok(())
 }
 
+/// The length of a color text `#` and six hexadecimal digits, the only
+/// one case 193 reads.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2931–2931
+const SKY_COLOR_LENGTH: usize = 7;
+
+/// The channel masks and shifts of a color number, red, green and blue.
+///
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:2934–2936
+const SKY_CHANNELS: [(i32, i32); 3] = [(0x00FF_0000, 16), (0x0000_FF00, 8), (0x0000_00FF, 0)];
+
+/// A channel's largest value and the multiplier it gives at it.
+///
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:2938–2938
+const SKY_CHANNEL_SCALE: (f64, f64) = (255.0, 2.0);
+
+/// Case 193: target A, a color text of seven code units (`#` and six
+/// hexadecimal digits), tints the sky: each channel `c` multiplies by
+/// `c/255*2`. The digits are read by `$eАеА0`'s `parseInt(…,16)`, NaN
+/// giving 0. Another length does nothing, a number's is `undefined`;
+/// `undefined` throws at its length. The runner's `var` locals `$OcНAM`,
+/// `$HОТOo`, `r`, `g` and `b` hold the steps.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:2929–2940
+pub(crate) fn set_sky_color(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let color = read(game.level, action, Side::First, 2930)?;
+    let text = match color {
+        TargetValue::Text(text) => text,
+        TargetValue::Number(_) => return Ok(()),
+        TargetValue::Undefined => return Err(Stop::Thrown(2931)),
+        TargetValue::Method => return Err(Stop::Untranslated(2931)),
+    };
+    if utf16_length(&text) != SKY_COLOR_LENGTH {
+        return Ok(());
+    }
+    let digits =
+        crate::script_text::parse_int_hexadecimal(&crate::script_text::after_first_unit(&text));
+    let number = if digits.is_nan() {
+        0.0
+    } else {
+        digits
+    };
+    let whole = pb2_js_number::to_int32(number);
+    let [red, green, blue] = SKY_CHANNELS.map(|(mask, shift)| {
+        let channel = f64::from((whole & mask) >> shift);
+        channel / SKY_CHANNEL_SCALE.0 * SKY_CHANNEL_SCALE.1
+    });
+    game.events
+        .push(Event::Trigger(TriggerEvent::SkyColor(red, green, blue)));
+    Ok(())
+}
+
 /// Case 192: the sky shows frame `$eАеА0(A)` (`sky.gotoAndStop`, a number
 /// clamped to the sky's frames, game/scripts/flash.js:1011); A is
 /// converted and not written back. A value that is no number, `undefined`

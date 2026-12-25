@@ -190,6 +190,7 @@ which reads every own key of the level's variables (physics-scope.ts
 | plain | throw, 12 ticks: G on the third | Corridor, the player with `item_grenade` `#gun*1` at its feet, which it takes, and `gun_rifle` `#gun*2` on the floor; trigger 1 calls trigger 2 on the second tick and triggers 3 and 4 on the eighth and ninth (timer `maxcalls` 9) | G throws the grenade, whose slot becomes `new Object()` with `io` false (frame2.js:41400–41401); case 306 then gives that plain object `len2` 7.5 and `abc` (NaN), and `re_connect` the constraint arrays their property `"undefined"` (which a sample's JSON drops, so `trigger_guns` pins it); 306 on the rifle as in gun_lengths |
 | team_variables | entry, 8 ticks | As teams; trigger 1 calls triggers 2 to 5 one a tick (timer `maxcalls` 5) | Case 507 puts the character a variable names (`1`, `2.9`) on team `Math.floor(B)` (`1.7`, `0`) with the global loop index `i4`; then on character 9 and on a variable that does not exist (NaN), which throw where the team is written |
 | camera | entry, 12 ticks, also sampled with `PB2_SCOPE=whole` | Corridor, the player, `#region*1` and `#region*2`; trigger 1 calls triggers 2 to 6 on ticks 2, 4, 6, 7 and 9 (timer `maxcalls` 10) | Case 245 locks the camera on `#region*1` at 0.5; case 83 moves the region, which the camera follows, as it holds the region itself; 245 with `1.5` keeps `undefined` at 0; 246 lets go and 245 locks `#region*2` at `abc` (NaN, no pull); 246, then 245 with region 9 at 2: the camera throws at the `x` of `undefined` (frame2.js:38512) on every later tick, through the game loop's catch, so no later trigger runs |
+| assorted | entry, 10 ticks | As rebuild; trigger 1 calls triggers 2 to 8 one a tick (timer `maxcalls` 8) | Cases 66, 67 and 68 give the guns their projectile frame and class; 177 stores 0 outside a match and 331 the match settings `singleplayer-custom-map`; 355 and 377 set the pistol's `stat_cursor` and the rifle's `upg` from texts with a variable written in (`v_n`, `1v_n`), and `abc` (NaN); 372 slices texts (`2`, `-2`, `abc`) and an array, whose copy keeps the old one; 193 tints the sky with `#ff8000` and `#zzzzzz` (0) and skips `abc`; then 372 on a number, 147 with no starter, 355 and 66 on gun 9, which throw |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -249,7 +250,7 @@ the heals map into `target/custom-trigger49`, the teams map into
 picked up the grenade, `target/custom-trigger53` before the trigger scope read the kind
 of a projectile's ignored targets), the team_variables map into `target/custom-trigger55`,
 the camera map into `target/custom-trigger56` and with the whole scope into
-`target/frame-whole-camera`. Where a computed
+`target/frame-whole-camera`, the assorted map into `target/custom-trigger57`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

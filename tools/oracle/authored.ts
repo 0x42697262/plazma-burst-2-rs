@@ -89,6 +89,7 @@ export const maps = [
   "plain",
   "team_variables",
   "camera",
+  "assorted",
 ];
 
 /**

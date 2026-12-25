@@ -106,6 +106,67 @@ pub(crate) fn make_plain(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
+/// What one of cases 66, 67 and 68 gives a gun, and where.
+#[derive(Debug, Clone, Copy)]
+struct ShotKind {
+    /// The case label.
+    case: u32,
+    /// `stat_bullets`, the projectile frame.
+    bullets: f64,
+    /// `stat_class`, the projectile class.
+    class: f64,
+    /// The lines that convert A and B and write the frame.
+    lines: (u32, u32, u32),
+}
+
+/// What cases 66, 67 and 68 give: plasma (1, 2), grenades (8, 4) and the
+/// last kind (10, 5).
+///
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:1754–1755
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:1767–1768
+/// Original: literals in `$pАTIТ`, game/scripts/actions.js:1780–1781
+const SHOT_KINDS: [ShotKind; 3] = [
+    ShotKind {
+        case: 66,
+        bullets: 1.0,
+        class: 2.0,
+        lines: (1748, 1749, 1754),
+    },
+    ShotKind {
+        case: 67,
+        bullets: 8.0,
+        class: 4.0,
+        lines: (1761, 1762, 1767),
+    },
+    ShotKind {
+        case: 68,
+        bullets: 10.0,
+        class: 5.0,
+        lines: (1774, 1775, 1780),
+    },
+];
+
+/// Cases 66, 67 and 68: gun A fires the projectile frame `stat_bullets`
+/// of the class `stat_class` the case gives ([`SHOT_KINDS`]), as cases 65
+/// and 69 do. A and B are converted and written back, B not read again;
+/// the gun is a `let` local; a gun that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1746–1784
+pub(crate) fn set_shot_kind(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+    let kind = SHOT_KINDS
+        .iter()
+        .find(|kind| kind.case == case)
+        .copied()
+        .ok_or(Stop::Untranslated(1746))?;
+    let (first_line, second_line, write_line) = kind.lines;
+    let first = parse_integer(game.level, action, Side::First, first_line)?;
+    parse_number(game.level, action, Side::Second, second_line)?;
+    let gun = gun_mut(game, &first, write_line)?;
+    gun.stat_bullets = kind.bullets;
+    gun.stat_class = kind.class;
+    Ok(())
+}
+
 /// The projectile frame case 69 gives, a rocket.
 ///
 /// Original: literal in `$pАTIТ`, game/scripts/actions.js:1793–1793
@@ -126,6 +187,75 @@ pub(crate) fn make_rocket(game: &mut Game, action: Action) -> Result<(), Stop> {
     let gun = gun_mut(game, &first, 1793)?;
     gun.stat_bullets = ROCKET_BULLETS;
     gun.stat_class = ROCKET_CLASS;
+    Ok(())
+}
+
+/// `Math.floor(replace_with_variables(B))` of cases 355 and 377: B, the
+/// runner's local, as text with each level variable written in, read by
+/// `Number`.
+fn floored_replaced(game: &Game, target: &TargetValue, line: u32) -> Result<f64, Stop> {
+    let text = target.to_text().ok_or(Stop::Untranslated(line))?;
+    let replaced =
+        crate::level_variables::replace_with_variables(&game.state.level_variables, &text);
+    Ok(pb2_js_number::js_floor(
+        crate::script_value::string_to_number(&replaced),
+    ))
+}
+
+/// Case 355: gun `Math.floor(A)`'s cursor `stat_cursor` becomes
+/// `Math.floor` of the text B with the level's variables written in. The
+/// gun goes into `mc`, the runner's `var` local (actions.js:2653), not
+/// the global; a gun that does not exist leaves it `undefined`, which
+/// throws at the write.
+///
+/// # Incomplete
+/// The plain object a thrown grenade leaves would take the property as a
+/// new one, which [`crate::integration::PlainObject`] does not hold: it
+/// stops at 4413.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4411–4414
+pub(crate) fn set_gun_cursor(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = pb2_js_number::js_floor(first.to_number());
+    let at = crate::atom::slot(index).filter(|at| game.world.guns.get(*at).is_some());
+    let cursor = floored_replaced(game, second, 4413)?;
+    let gun = at
+        .and_then(|at| game.world.guns.get_mut(at))
+        .ok_or(Stop::Thrown(4413))?;
+    if gun.plain_object.is_some() {
+        return Err(Stop::Untranslated(4413));
+    }
+    gun.clip.stat_cursor = cursor;
+    Ok(())
+}
+
+/// Case 377: gun `Math.floor(A)`'s upgrade `upg` becomes `Math.floor` of
+/// the text B with the level's variables written in; a gun that does not
+/// exist throws at the write.
+///
+/// # Incomplete
+/// As case 355, on the plain object a thrown grenade leaves it stops at
+/// 4563.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4562–4564
+pub(crate) fn set_gun_upgrade(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = pb2_js_number::js_floor(first.to_number());
+    let at = crate::atom::slot(index).filter(|at| game.world.guns.get(*at).is_some());
+    let upgrade = floored_replaced(game, second, 4563)?;
+    let gun = at
+        .and_then(|at| game.world.guns.get_mut(at))
+        .ok_or(Stop::Thrown(4563))?;
+    if gun.plain_object.is_some() {
+        return Err(Stop::Untranslated(4563));
+    }
+    gun.clip.upg = upgrade;
     Ok(())
 }
 

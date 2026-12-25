@@ -309,3 +309,90 @@ pub(crate) fn make_array(
     write_variable(game.state, 4409, name, VariableValue::Array(id));
     Ok(())
 }
+
+/// Case 372: variable B's text or array loses its first `Math.floor(A)`
+/// code units or elements where that is above 0, else keeps all but its
+/// last `-Math.floor(A)` (`slice(0, length-(-A))`; NaN keeps none): a
+/// text gives a text, an array a new array. A number or `undefined` has
+/// no `slice` and throws. A and B are the values the runner read before
+/// the `switch`.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4543–4549
+pub(crate) fn slice_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let count = js_floor(targets.0.to_number());
+    let is_from_start = count > 0.0;
+    let line = if is_from_start {
+        4545
+    } else {
+        4547
+    };
+    let name = name_of(&targets.1, line)?;
+    let current = variable(game, &name, line)?;
+    let length = match &current {
+        VariableValue::Text(text) => utf16_length(text),
+        VariableValue::Array(id) => game
+            .state
+            .level_variables
+            .arrays
+            .get(id.0)
+            .map_or(0, |array| array.elements.len()),
+        VariableValue::Undefined | VariableValue::Number(_) => return Err(Stop::Thrown(line)),
+    };
+    let size = crate::atom::index_value(length).ok_or(Stop::Untranslated(line))?;
+    let (start, end) = if is_from_start {
+        (count, size)
+    } else {
+        (0.0, size - -count)
+    };
+    let from = slice_position(start, size).ok_or(Stop::Untranslated(line))?;
+    let to = slice_position(end, size)
+        .ok_or(Stop::Untranslated(line))?
+        .max(from);
+    let sliced = match current {
+        VariableValue::Text(text) => {
+            let units: Vec<u16> = text.encode_utf16().skip(from).take(to - from).collect();
+            VariableValue::Text(String::from_utf16_lossy(&units))
+        }
+        VariableValue::Array(id) => {
+            let elements = game
+                .state
+                .level_variables
+                .arrays
+                .get(id.0)
+                .map(|array| {
+                    array
+                        .elements
+                        .iter()
+                        .skip(from)
+                        .take(to - from)
+                        .cloned()
+                        .collect()
+                })
+                .unwrap_or_default();
+            VariableValue::Array(game.state.level_variables.new_array(elements))
+        }
+        VariableValue::Undefined | VariableValue::Number(_) => return Err(Stop::Thrown(line)),
+    };
+    write_variable(game.state, line, name, sliced);
+    Ok(())
+}
+
+/// The place `slice` takes for a relative index of a text or array of
+/// `size`: NaN is 0, one below 0 counts from the end, none passes either
+/// end (ECMA-262 `ToIntegerOrInfinity` of a whole number).
+fn slice_position(index: f64, size: f64) -> Option<usize> {
+    let whole = if index.is_nan() {
+        0.0
+    } else {
+        index
+    };
+    let clamped = if whole < 0.0 {
+        (size + whole).max(0.0)
+    } else {
+        whole.min(size)
+    };
+    crate::atom::slot(clamped)
+}
