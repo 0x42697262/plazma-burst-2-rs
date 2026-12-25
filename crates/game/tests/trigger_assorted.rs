@@ -1,7 +1,9 @@
-//! Case 147 of the trigger runner (game/scripts/actions.js:2564–2566) on
-//! a hand-built trigger started by a character: the assorted map's
-//! triggers are started by its timer, with no starter, where the case
-//! throws (target/custom-trigger57), so the starter's name is pinned here.
+//! Cases 146 and 147 of the trigger runner (game/scripts/actions.js:
+//! 2561–2566) on a hand-built trigger started by a character: the
+//! assorted and fighters maps' triggers are started by their timer, with
+//! no starter, where the cases throw (target/custom-trigger57,
+//! target/custom-trigger58), so the starter's login and name are pinned
+//! here.
 
 use pb2_game::atom::World;
 use pb2_game::contact::{Events, Player, State};
@@ -15,8 +17,8 @@ use pb2_game::trigger::{Clock, Game, exec_trigger};
 /// `performance.now()` reads given to one run.
 const STANDING_READS: usize = 64;
 
-/// Case 147 started by character 1, which is out of play: variable `v`
-/// takes its name all the same.
+/// Cases 146 and 147 started by character 1, which is out of play:
+/// variables `l` and `v` take its login and name all the same.
 #[test]
 fn the_starter_name_is_stored() {
     let text = |value: &str| ActionTarget::Text(MapText::Text(value.to_owned()));
@@ -36,16 +38,17 @@ fn the_starter_name_is_stored() {
     };
     let mut level = Level {
         triggers: vec![TriggerRecord {
-            actions_total: 1.0,
-            actions_type: vec![147.0],
-            actions_target_a: vec![text("v")],
-            actions_target_b: vec![text("0")],
+            actions_total: 2.0,
+            actions_type: vec![146.0, 147.0],
+            actions_target_a: vec![text("l"), text("v")],
+            actions_target_b: vec![text("0"), text("0")],
             uid: MapText::Text("#t".to_owned()),
             ..TriggerRecord::default()
         }],
         characters: vec![
             CharacterRecord::default(),
             CharacterRecord {
+                login_name: "proxy_login".to_owned(),
                 nickname: "Proxy".to_owned(),
                 ..CharacterRecord::default()
             },
@@ -64,6 +67,10 @@ fn the_starter_name_is_stored() {
         &UseTarget::Index(0.0),
     );
     assert_eq!(ran, Some(true));
+    assert_eq!(
+        read_variable(&state.level_variables, "l"),
+        Some(VariableValue::Text("proxy_login".to_owned()))
+    );
     assert_eq!(
         read_variable(&state.level_variables, "v"),
         Some(VariableValue::Text("Proxy".to_owned()))

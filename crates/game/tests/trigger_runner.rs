@@ -198,10 +198,10 @@ fn unknown_and_untranslated_types() {
         .filter(|event| matches!(event, Event::Trigger(TriggerEvent::UnknownAction(_))))
         .count();
     assert_eq!(traced, 1);
-    let mut game = game_with(vec![record(&[(49.0, number(0.0), text("a"))])]);
+    let mut game = game_with(vec![record(&[(54.0, number(0.0), text("a"))])]);
     let (ran, events) = run(&mut game, 0.0);
     assert_eq!(ran, None);
-    assert_eq!(pb2_game::trigger::stop_of(&events), Some((Some(49), 1401)));
+    assert_eq!(pb2_game::trigger::stop_of(&events), Some((Some(54), 1456)));
 }
 
 /// Case 34: a decoration goes to a frame label it has and hides its

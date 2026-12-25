@@ -172,3 +172,51 @@ pub(crate) fn unlock_camera(game: &mut Game) {
 ///
 /// Original: literal in `$pАTIТ`, game/scripts/actions.js:3356–3356
 const UNLOCKED: f64 = 0.0;
+
+/// Case 73: bots lead their aim by the projectile speed `pspeed`, which
+/// becomes `parseFloat(A)`; A is converted and written back.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1976–1979
+pub(crate) fn set_projectile_speed(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let speed = parse_number(game.level, action, Side::First, 1977)?;
+    game.state.pspeed = speed;
+    Ok(())
+}
+
+/// The texts that turn the psi blades off in case 49: `"true"`, `"1"`
+/// and `"yes"` (`$ОIlс`, `$еlеc`, `$pо1О`).
+///
+/// Original: `$ОIlс`, game/_strings.js
+/// Original: `$еlеc`, game/_strings.js
+/// Original: `$pо1О`, game/_strings.js
+const PSI_OFF_TEXTS: [&str; 3] = ["true", "1", "yes"];
+
+/// Case 49: `NO_PSI` (`no_psi`) is whether A equals `"true"`, `"1"` or
+/// `"yes"` (`==`), then every character in play and alive changes gun
+/// (`changed_gun`), which redraws its psi blades, the global `i7` the
+/// loop index. A character that does not exist in the loop throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:1401–1412
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub(crate) fn set_no_psi(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = read(game.level, action, Side::First, 1402)?;
+    let is_off = PSI_OFF_TEXTS
+        .iter()
+        .any(|text| first.loosely_equals_text(text));
+    game.state.no_psi = is_off;
+    game.state.i7 = 0.0;
+    while game.state.i7 < game.state.playerstotal {
+        let index = game.state.i7;
+        let character = crate::atom::slot(index)
+            .and_then(|at| game.world.mens.get(at))
+            .ok_or(Stop::Thrown(1408))?;
+        if character.io {
+            if !character.dead {
+                crate::weapon::changed_gun(game.state, game.world, game.events, index)
+                    .ok_or(Stop::Untranslated(1410))?;
+            }
+        }
+        game.state.i7 += 1.0;
+    }
+    Ok(())
+}

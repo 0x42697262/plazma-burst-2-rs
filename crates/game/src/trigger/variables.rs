@@ -571,22 +571,58 @@ pub(crate) fn set_killer(game: &mut Game, action: Action) -> Result<(), Stop> {
     set_first(game, action, value, 2891)
 }
 
-/// Case 147: variable A takes the name `nick` of the character that
-/// started the trigger, `trigger_player_initiator`, in play or not; with
-/// no starter (-1) `mens[-1]` is `undefined` and reading it throws.
+/// Cases 146 and 147: variable A takes the login `login_name` (146) or
+/// the name `nick` (147) of the character that started the trigger,
+/// `trigger_player_initiator`, in play or not; with no starter (-1)
+/// `mens[-1]` is `undefined` and reading it throws.
 ///
-/// Original: `$pАTIТ`, game/scripts/actions.js:2564–2566
-pub(crate) fn set_initiator_name(game: &mut Game, action: Action) -> Result<(), Stop> {
+/// Original: `$pАTIТ`, game/scripts/actions.js:2561–2566
+pub(crate) fn set_initiator_name(game: &mut Game, action: Action, case: u32) -> Result<(), Stop> {
+    let line = if case == INITIATOR_LOGIN_CASE {
+        2562
+    } else {
+        2565
+    };
     let at = crate::atom::slot(game.state.trigger_player_initiator)
         .filter(|at| game.world.mens.get(*at).is_some())
-        .ok_or(Stop::Thrown(2565))?;
+        .ok_or(Stop::Thrown(line))?;
     let record = game
         .level
         .characters
         .get(at)
-        .ok_or(Stop::Untranslated(2565))?;
-    let value = VariableValue::Text(record.nickname.clone());
-    set_first(game, action, value, 2565)
+        .ok_or(Stop::Untranslated(line))?;
+    let text = if case == INITIATOR_LOGIN_CASE {
+        record.login_name.clone()
+    } else {
+        record.nickname.clone()
+    };
+    set_first(game, action, VariableValue::Text(text), line)
+}
+
+/// The case that stores the starter's login; 147 stores its name.
+///
+/// Original: literal in `$pАTIТ`, game/scripts/actions.js:2561–2561
+const INITIATOR_LOGIN_CASE: u32 = 146;
+
+/// Case 337: variable A takes the side `side` (-1 or 1, where the
+/// character faces) of character `Math.floor(B)`; A and B are the values
+/// the runner read before the `switch`. A character that does not exist
+/// throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:4265–4274
+pub(crate) fn set_side_of(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = pb2_js_number::js_floor(second.to_number());
+    let side = crate::atom::slot(index)
+        .and_then(|at| game.world.mens.get(at))
+        .ok_or(Stop::Thrown(4272))?
+        .side;
+    let name = name_of(first, 4272)?;
+    write_variable(game.state, 4272, name, VariableValue::Number(side));
+    Ok(())
 }
 
 /// Case 177: variable A takes the multiplayer game mode, `MP_type`

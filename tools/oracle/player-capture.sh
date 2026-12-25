@@ -108,6 +108,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         team_variables) scene_run team_variables team_variables entry 8 ;;
         camera) scene_run camera camera entry 12 ;;
         assorted) scene_run assorted assorted entry 10 ;;
+        fighters) scene_run fighters fighters entry 10 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

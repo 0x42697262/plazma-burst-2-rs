@@ -5,16 +5,16 @@ where `<custom maps>` is a folder of custom maps kept outside the repository: pe
 type, its uses (actions of that type in all triggers), the number of maps using it and
 whether `pb2_game::trigger` translates its case. Ids and counts only.
 
-319 maps, 438 action types, 365475 uses; 438 types with a case of the 550 labels, 365475 uses; translated: 252 types, 362725 uses (255 labels in all)
+320 maps, 438 action types, 365512 uses; 438 types with a case of the 550 labels, 365512 uses; translated: 258 types, 362987 uses (261 labels in all)
 
 | Type | Uses | Maps | Translated |
 |---:|---:|---:|---|
-| 123 | 59151 | 92 | yes |
+| 123 | 59158 | 93 | yes |
 | 58 | 29945 | 18 | yes |
-| 102 | 26544 | 106 | yes |
-| 100 | 24972 | 113 | yes |
+| 102 | 26545 | 107 | yes |
+| 100 | 24979 | 114 | yes |
 | 125 | 20502 | 51 | yes |
-| 99 | 11251 | 130 | yes |
+| 99 | 11258 | 131 | yes |
 | 104 | 11195 | 35 | yes |
 | 25 | 10491 | 127 | yes |
 | 103 | 8553 | 33 | yes |
@@ -56,8 +56,8 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 71 | 1002 | 25 | yes |
 | 303 | 991 | 18 | yes |
 | 24 | 983 | 62 | yes |
+| 101 | 980 | 55 | yes |
 | 321 | 980 | 37 | yes |
-| 101 | 979 | 54 | yes |
 | 85 | 963 | 45 | yes |
 | 362 | 962 | 8 | yes |
 | 36 | 956 | 50 | yes |
@@ -230,27 +230,27 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 351 | 56 | 7 | yes |
 | 377 | 53 | 5 | yes |
 | 466 | 51 | 7 | no |
+| 49 | 50 | 20 | yes |
+| 451 | 50 | 3 | yes |
 | 7 | 49 | 42 | yes |
 | 147 | 49 | 7 | yes |
 | 160 | 49 | 27 | no |
 | 229 | 48 | 16 | no |
-| 451 | 48 | 2 | no |
-| 49 | 46 | 19 | no |
 | 111 | 46 | 12 | yes |
 | 144 | 44 | 5 | yes |
 | 234 | 44 | 6 | yes |
 | 519 | 40 | 4 | no |
+| 146 | 37 | 11 | yes |
 | 343 | 37 | 3 | no |
-| 146 | 36 | 10 | no |
 | 464 | 35 | 2 | no |
+| 73 | 34 | 6 | yes |
+| 337 | 34 | 2 | yes |
+| 521 | 34 | 7 | yes |
 | 286 | 33 | 9 | no |
-| 73 | 32 | 5 | no |
 | 109 | 32 | 15 | yes |
 | 467 | 32 | 4 | no |
-| 521 | 32 | 6 | no |
 | 553 | 32 | 1 | no |
 | 37 | 31 | 10 | yes |
-| 337 | 31 | 1 | no |
 | 89 | 30 | 5 | yes |
 | 67 | 29 | 7 | yes |
 | 156 | 28 | 28 | yes |

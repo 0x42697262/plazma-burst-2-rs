@@ -315,6 +315,51 @@ pub(crate) fn set_team_by_variable(
     Ok(())
 }
 
+/// Case 451: character A's sword swing time `sword_life` becomes
+/// `Number` (the runner's `parseFloat`) of variable B. A and B are the
+/// values the runner read before the `switch`, A not converted, so a text
+/// that is not an index names no character and throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:5004–5006
+pub(crate) fn set_sword_life(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let arrays = &game.state.level_variables.arrays;
+    let life = crate::trigger::variables::variable_of(game, second, 5005)?.parse_float(arrays);
+    first
+        .slot()
+        .and_then(|at| game.world.mens.get_mut(at))
+        .ok_or(Stop::Thrown(5005))?
+        .sword_life = life;
+    Ok(())
+}
+
+/// Case 521: the character variable A names, floored (`$НpНoс`), takes
+/// the mobility `Number` (`parseFloat`) of variable B. A and B are the
+/// runner's locals, which it writes back converted for the case's later
+/// read; a character that does not exist throws.
+///
+/// Original: `$pАTIТ`, game/scripts/actions.js:5917–5921
+pub(crate) fn set_mobility_by_variables(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let arrays = &game.state.level_variables.arrays;
+    let index = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(game, first, 5918)?.to_number(arrays),
+    );
+    let arrays = &game.state.level_variables.arrays;
+    let mobility = crate::trigger::variables::variable_of(game, second, 5919)?.parse_float(arrays);
+    slot(index)
+        .and_then(|at| game.world.mens.get_mut(at))
+        .ok_or(Stop::Thrown(5920))?
+        .mobility = mobility;
+    Ok(())
+}
+
 /// The direction a positive, negative or zero target gives case 91's
 /// `act_movex` and case 92's `act_movey`: `B>0?1:B<0?-1:0`.
 ///
