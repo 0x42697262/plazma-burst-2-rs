@@ -6,7 +6,7 @@ Each obfuscated identifier of `game/scripts/frame2.js` and the Rust name it gets
 name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks HTML5-only code.
 "In Rust" lists the Rust items `mapping/` maps to the identifier, as `<file>::<item>`.
 
-1281 identifiers.
+1283 identifiers.
 
 ## Functions (220)
 
@@ -233,7 +233,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `mouseMoveHandler` | `mouse_move_handler` | mouseMoveHandler | frame2.js:3808 | MainTimeline.as:7941 | automatic | crates/game/src/key_handlers.rs::mouse_move, crates/game/src/main_timeline/mod.rs::mouse_move_handler |
 | `replace` | `replace` | replace | frame2.js:3633 | MainTimeline.as:7812 | automatic | — |
 
-## Globals (556)
+## Globals (558)
 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
@@ -394,6 +394,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$MАTАl` | `atim` | atim | frame2.js:4626 | MainTimeline.as:2297 | automatic | — |
 | `$MМАрр` | `tracer_i5` | tracer_i5 | frame2.js:19244 | MainTimeline.as:2751 | automatic | — |
 | `$MМрTТ` | `boxh` | boxh | frame2.js:4502 | MainTimeline.as:2227 | automatic | — |
+| `$MТOсc` | `carried_values` | — | — | — | manual | — |
 | `$MТcTH` | `vehhp` | vehhp | — | MainTimeline.as:36898 | manual | — |
 | `$MоAсТМ` | `last_key_code` | last_key_code | frame2.js:26118 | MainTimeline.as:2835 | automatic | — |
 | `$MрAОО` | `key_grenade` | key_grenade | frame2.js:4739 | MainTimeline.as:2445 | automatic | — |
@@ -422,6 +423,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$OОHMp` | `effcolor` | effcolor | frame2.js:4836 | MainTimeline.as:2513 | automatic | — |
 | `$OОоНo` | `decorstotal` | decorstotal | frame2.js:4721 | MainTimeline.as:2397 | automatic | — |
 | `$OТосоO` | `mus_transform` | musTransform | frame2.js:43100 | MainTimeline.as:2867 | automatic | — |
+| `$OоТTo` | `carried_value_maps` | — | — | — | manual | — |
 | `$Oр0ol` | `trigger_player_initiator` | TRIGGER_PLAYER_INITIATOR | frame2.js:366 | MainTimeline.as:829 | automatic | — |
 | `$OсpIс` | `mp_kills_in_a_row_top` | MP_kills_in_a_row_top | frame2.js:2389 | MainTimeline.as:1177 | automatic | — |
 | `$T0МММ` | `boxestotal` | boxestotal | frame2.js:4714 | MainTimeline.as:2383 | automatic | — |

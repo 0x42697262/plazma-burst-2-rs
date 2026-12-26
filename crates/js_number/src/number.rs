@@ -93,6 +93,42 @@ pub fn js_atan2(vertical: f64, horizontal: f64) -> f64 {
     crate::angle::atan2(vertical, horizontal)
 }
 
+/// Port of Math.asin: V8's `base::ieee754::asin` is fdlibm's `__ieee754_asin`,
+/// which libm ports line for line, except outside [-1, 1] and for NaN, where
+/// V8 returns `std::numeric_limits<double>::signaling_NaN()`.
+/// `arc_functions_match_node_bits` pins recorded results.
+///
+/// # Quirk
+/// The NaN it returns is `0x7ff4000000000000`, not the quiet NaN arithmetic
+/// gives.
+#[must_use]
+pub fn js_asin(sine: f64) -> f64 {
+    if sine.is_nan() || sine.abs() > 1.0 {
+        return f64::from_bits(SIGNALING_NAN);
+    }
+    libm::asin(sine)
+}
+
+/// Port of Math.acos: V8's `base::ieee754::acos` is fdlibm's `__ieee754_acos`,
+/// which libm ports line for line, except outside [-1, 1] and for NaN, where
+/// V8 returns `std::numeric_limits<double>::signaling_NaN()`.
+/// `arc_functions_match_node_bits` pins recorded results.
+///
+/// # Quirk
+/// The NaN it returns is `0x7ff4000000000000`, not the quiet NaN arithmetic
+/// gives.
+#[must_use]
+pub fn js_acos(cosine: f64) -> f64 {
+    if cosine.is_nan() || cosine.abs() > 1.0 {
+        return f64::from_bits(SIGNALING_NAN);
+    }
+    libm::acos(cosine)
+}
+
+/// `std::numeric_limits<double>::signaling_NaN()` on x86-64, which V8's
+/// arc sine and arc cosine return out of their domain.
+const SIGNALING_NAN: u64 = 0x7FF4_0000_0000_0000;
+
 /// Port of Math.sin.
 #[must_use]
 pub fn js_sin(angle: f64) -> f64 {

@@ -33,6 +33,11 @@ fn scalar_slots<'game>(
     match key {
         "@fire_press_pending" => vec![Slot::Flag(&mut state.fire_press_pending)],
         "@is_fire_held" => vec![Slot::Flag(&mut state.is_fire_held)],
+        "trigger_projectile_power" => vec![Slot::Number(&mut state.trigger_projectile_power)],
+        "@images_ready_to_render" => vec![Slot::Number(
+            &mut state.main_timeline.level_start.images_ready_to_render,
+        )],
+        "@custom_images_requested" => vec![Slot::Number(&mut level.custom_images_requested)],
         "@key_up_pending" => vec![Slot::Flag(&mut state.key_up_pending)],
         "key_up" => vec![Slot::Flag(&mut state.key_up)],
         "allow_unlag_fps" => vec![Slot::Flag(&mut state.allow_unlag_fps)],
@@ -222,6 +227,7 @@ fn scalar_slots<'game>(
         "c_i2" => vec![Slot::MaybeNumber(&mut state.c_i2)],
         "display_chat" => vec![Slot::Number(&mut state.chat.display_chat)],
         "current_hint" => vec![Slot::Text(&mut state.hint.current_hint)],
+        "@map_id" => vec![Slot::Text(&mut state.map_id)],
         "pitimer" => vec![Slot::Number(&mut state.hint.pitimer)],
         "respawn_logic_last_addr" => vec![Slot::Number(&mut state.respawn.respawn_logic_last_addr)],
         "current_frame" => vec![Slot::Number(&mut state.main_timeline_frame)],

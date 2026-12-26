@@ -310,8 +310,11 @@ const scopes = {
     // The level's variables `$ррAН` (frame2.js:10572, 14880) are named by
     // the map: every own key is read (function-samples.ts `ownKeys`); so
     // are the key binds `$ОТAHе` and `$сIМрO` (frame2.js:10488–10489),
-    // whose keys are the key codes the map names (actions.js:3812, 3820).
-    ownKeysOf: ["$ррAН", "$ОТAHе", "$сIМрO"],
+    // whose keys are the key codes the map names (actions.js:3812, 3820);
+    // since target/custom-trigger71 the carried values `$MТOсc` and their
+    // map ids `$OоТTo` (frame2.js:14883–14884), named by the map too
+    // (actions.js:2644–2648).
+    ownKeysOf: ["$ррAН", "$ОТAHе", "$сIМрO", "$MТOсc", "$OоТTo"],
     follows: [],
     blocks: [],
   },

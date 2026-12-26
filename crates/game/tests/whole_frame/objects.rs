@@ -1315,6 +1315,12 @@ pub(crate) fn load_object_global(
             )?;
         }
         crate::whole_frame::variables::ALIASES => {}
+        "carried_values" => {
+            game.state.carried_values = crate::whole_frame::variables::load(value, None)?;
+        }
+        "carried_value_maps" => {
+            game.state.carried_value_maps = crate::whole_frame::variables::load(value, None)?;
+        }
         "game.parent" => {
             game.state.game_parent = ClipPlacement {
                 scale_x: number(field(value, "scale_x")?)?,
@@ -1588,6 +1594,8 @@ pub(crate) fn dump_object_global(
             Value::Object(fields)
         }
         "level_variables" => crate::whole_frame::variables::dump(&game.state.level_variables),
+        "carried_values" => crate::whole_frame::variables::dump(&game.state.carried_values),
+        "carried_value_maps" => crate::whole_frame::variables::dump(&game.state.carried_value_maps),
         crate::whole_frame::variables::ALIASES => {
             crate::whole_frame::variables::dump_aliases(&game.state.level_variables)
         }

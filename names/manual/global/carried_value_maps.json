@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$OоТTo",
+  "rust": "carried_value_maps",
+  "flash": null,
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "actions.js:2641 $OоТTo={} (case 161), 2644 $OоТTo[A]=map_id (case 162) and 3208 str.indexOf(\",\"+$OоТTo[A]+\",\") (case 230); declared var $OоТTo={} at frame2.js:14884: the map id each carried value was kept on"
+}

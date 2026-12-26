@@ -453,6 +453,12 @@
       "rust": "crates/game/src/main_timeline/start_game/finish.rs",
       "description": "In `allow_experience` (`crates/game/src/main_timeline/start_game/finish.rs`): where the translation ends."
     },
+    "AngleOfVariables": {
+      "script": "triggers",
+      "line": 3016,
+      "rust": "crates/game/src/trigger/variable_math.rs",
+      "description": "In `angle_of_variables` (`crates/game/src/trigger/variable_math.rs`): given to `variable_number`."
+    },
     "AppendVariable1": {
       "script": "triggers",
       "line": 2593,
@@ -614,6 +620,18 @@
       "line": 2270,
       "rust": "crates/game/src/trigger/switches.rs",
       "description": "In `call_trigger` (`crates/game/src/trigger/switches.rs`): where the translation ends."
+    },
+    "CarryValue1": {
+      "script": "triggers",
+      "line": 2644,
+      "rust": "crates/game/src/trigger/carried.rs",
+      "description": "In `carry_value` (`crates/game/src/trigger/carried.rs`): given to `read` and `store_property`."
+    },
+    "CarryValue2": {
+      "script": "triggers",
+      "line": 2645,
+      "rust": "crates/game/src/trigger/carried.rs",
+      "description": "In `carry_value` (`crates/game/src/trigger/carried.rs`): given to `read` and `store_property`, and where the translation ends."
     },
     "CellLength": {
       "script": "game",
@@ -4377,6 +4395,18 @@
       "rust": "crates/game/src/trace.rs",
       "description": "`POINT_CELL_LINE` (`crates/game/src/trace.rs`): `for(i2 of get_near_box_bsp_at(x,y))` of `TracePoint`, which throws on an `undefined` cell."
     },
+    "PowerByNumber": {
+      "script": "triggers",
+      "line": 2491,
+      "rust": "crates/game/src/trigger/variable_math.rs",
+      "description": "In `power_by_number` (`crates/game/src/trigger/variable_math.rs`): given to `read`."
+    },
+    "PowerByVariable": {
+      "script": "triggers",
+      "line": 2488,
+      "rust": "crates/game/src/trigger/variable_math.rs",
+      "description": "In `power_by_variable` (`crates/game/src/trigger/variable_math.rs`): given to `variable_number`."
+    },
     "Precache": {
       "script": "game",
       "line": 5659,
@@ -4400,6 +4430,54 @@
       "line": 4402,
       "rust": "crates/game/src/trigger/variable_arrays.rs",
       "description": "In `push_text` (`crates/game/src/trigger/variable_arrays.rs`): given to `name_of`."
+    },
+    "RandomByVariable": {
+      "script": "triggers",
+      "line": 4177,
+      "rust": "crates/game/src/trigger/variable_math.rs",
+      "description": "In `random_by_variable` (`crates/game/src/trigger/variable_math.rs`): given to `variable_number`."
+    },
+    "RandomIntegerByVariable": {
+      "script": "triggers",
+      "line": 4180,
+      "rust": "crates/game/src/trigger/variable_math.rs",
+      "description": "In `random_integer_by_variable` (`crates/game/src/trigger/variable_math.rs`): given to `variable_number`."
+    },
+    "ReadBotSkill": {
+      "script": "triggers",
+      "line": 3537,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `read_bot_skill` (`crates/game/src/trigger/variable_reads.rs`): given to `set_first`."
+    },
+    "ReadEnergy": {
+      "script": "triggers",
+      "line": 3522,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `read_energy` (`crates/game/src/trigger/variable_reads.rs`): given to `set_first`."
+    },
+    "ReadFireHeld": {
+      "script": "triggers",
+      "line": 4671,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `read_fire_held` (`crates/game/src/trigger/variable_reads.rs`): given to `set_target`."
+    },
+    "ReadImagesReady": {
+      "script": "triggers",
+      "line": 3682,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `read_images_ready` (`crates/game/src/trigger/variable_reads.rs`): given to `set_first`."
+    },
+    "ReadImagesRequested": {
+      "script": "triggers",
+      "line": 3687,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `read_images_requested` (`crates/game/src/trigger/variable_reads.rs`): given to `set_first`."
+    },
+    "ReadMapId": {
+      "script": "triggers",
+      "line": 4934,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `read_map_id` (`crates/game/src/trigger/variable_reads.rs`): given to `set_target`."
     },
     "ReadRotation": {
       "script": "triggers",
@@ -4442,6 +4520,12 @@
       "line": 4931,
       "rust": "crates/game/src/trigger/speeds.rs",
       "description": "In `read_speed_length` (`crates/game/src/trigger/speeds.rs`)."
+    },
+    "ReadZoomPercent": {
+      "script": "triggers",
+      "line": 4484,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `read_zoom_percent` (`crates/game/src/trigger/variable_reads.rs`): given to `set_target`."
     },
     "RebuildGun1": {
       "script": "triggers",
@@ -6009,6 +6093,18 @@
       "rust": "crates/game/src/trigger/variable_values.rs",
       "description": "In `set_dying` (`crates/game/src/trigger/variable_values.rs`): given to `read`."
     },
+    "SetEnergy": {
+      "script": "triggers",
+      "line": 3527,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `set_energy` (`crates/game/src/trigger/variable_reads.rs`): given to `variable_at`."
+    },
+    "SetEnergyMax": {
+      "script": "triggers",
+      "line": 3532,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `set_energy_max` (`crates/game/src/trigger/variable_reads.rs`): given to `variable_at`."
+    },
     "SetFire1": {
       "script": "triggers",
       "line": 2195,
@@ -6453,6 +6549,12 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `set_hunt` (`crates/game/src/trigger/characters.rs`): where the original throws."
     },
+    "SetInMatch": {
+      "script": "triggers",
+      "line": 2503,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `set_in_match` (`crates/game/src/trigger/variable_reads.rs`): given to `set_first`."
+    },
     "SetInitiator": {
       "script": "triggers",
       "line": 2887,
@@ -6524,6 +6626,18 @@
       "line": 2891,
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `set_killer` (`crates/game/src/trigger/variables.rs`): given to `set_first`."
+    },
+    "SetKillerName1": {
+      "script": "triggers",
+      "line": 2895,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `set_killer_name` (`crates/game/src/trigger/variable_reads.rs`): given to `set_first`."
+    },
+    "SetKillerName2": {
+      "script": "triggers",
+      "line": 2898,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `set_killer_name` (`crates/game/src/trigger/variable_reads.rs`): given to `set_first`."
     },
     "SetKnockback1": {
       "script": "triggers",
@@ -6620,6 +6734,12 @@
       "line": 2590,
       "rust": "crates/game/src/trigger/variable_arrays.rs",
       "description": "In `set_length` (`crates/game/src/trigger/variable_arrays.rs`): given to `name_of`."
+    },
+    "SetLightPhysics": {
+      "script": "triggers",
+      "line": 2509,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `set_light_physics` (`crates/game/src/trigger/variable_reads.rs`): given to `set_first`."
     },
     "SetMatchSettings": {
       "script": "triggers",
@@ -6836,6 +6956,12 @@
       "line": 2825,
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_projectile` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
+    "SetProjectilePower": {
+      "script": "triggers",
+      "line": 3285,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `set_projectile_power` (`crates/game/src/trigger/variable_reads.rs`): given to `set_first`."
     },
     "SetProjectileScale": {
       "script": "triggers",
@@ -7755,6 +7881,30 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `set_walk` (`crates/game/src/trigger/characters.rs`)."
     },
+    "SetWave1": {
+      "script": "triggers",
+      "line": 2494,
+      "rust": "crates/game/src/trigger/variable_math.rs",
+      "description": "In `set_wave` (`crates/game/src/trigger/variable_math.rs`): given to `variable_number`."
+    },
+    "SetWave2": {
+      "script": "triggers",
+      "line": 2497,
+      "rust": "crates/game/src/trigger/variable_math.rs",
+      "description": "In `set_wave` (`crates/game/src/trigger/variable_math.rs`): given to `variable_number`."
+    },
+    "SetWave3": {
+      "script": "triggers",
+      "line": 3010,
+      "rust": "crates/game/src/trigger/variable_math.rs",
+      "description": "In `set_wave` (`crates/game/src/trigger/variable_math.rs`): given to `variable_number`."
+    },
+    "SetWave4": {
+      "script": "triggers",
+      "line": 3013,
+      "rust": "crates/game/src/trigger/variable_math.rs",
+      "description": "In `set_wave` (`crates/game/src/trigger/variable_math.rs`): given to `variable_number`."
+    },
     "SetWeaponInHand1": {
       "script": "triggers",
       "line": 4037,
@@ -7989,6 +8139,24 @@
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `skip_if_texts_equal` (`crates/game/src/trigger/variables.rs`): given to `variable_of`."
     },
+    "SkipUnlessCarriedFrom1": {
+      "script": "triggers",
+      "line": 3206,
+      "rust": "crates/game/src/trigger/carried.rs",
+      "description": "In `skip_unless_carried_from` (`crates/game/src/trigger/carried.rs`): given to `read`, where the original throws."
+    },
+    "SkipUnlessCarriedFrom2": {
+      "script": "triggers",
+      "line": 3208,
+      "rust": "crates/game/src/trigger/carried.rs",
+      "description": "In `skip_unless_carried_from` (`crates/game/src/trigger/carried.rs`): given to `read`."
+    },
+    "SkipUnlessCarriedFrom3": {
+      "script": "triggers",
+      "line": 3209,
+      "rust": "crates/game/src/trigger/carried.rs",
+      "description": "In `skip_unless_carried_from` (`crates/game/src/trigger/carried.rs`): given to `skip_rest`."
+    },
     "SkipUnlessTextEquals": {
       "script": "triggers",
       "line": 2415,
@@ -8187,6 +8355,12 @@
       "rust": "crates/game/src/trigger/variable_values.rs",
       "description": "In `subtract_from_one` (`crates/game/src/trigger/variable_values.rs`): given to `variable_at`."
     },
+    "SubtractProjectilePower": {
+      "script": "triggers",
+      "line": 3292,
+      "rust": "crates/game/src/trigger/variable_reads.rs",
+      "description": "In `subtract_projectile_power` (`crates/game/src/trigger/variable_reads.rs`): given to `variable_at`."
+    },
     "SwitchLamp1": {
       "script": "triggers",
       "line": 1457,
@@ -8378,6 +8552,12 @@
       "line": 3128,
       "rust": "crates/game/src/trigger/var_sync.rs",
       "description": "In `SYNC_KINDS` (`crates/game/src/trigger/var_sync.rs`)."
+    },
+    "TakeCarriedValue": {
+      "script": "triggers",
+      "line": 2648,
+      "rust": "crates/game/src/trigger/carried.rs",
+      "description": "In `take_carried_value` (`crates/game/src/trigger/carried.rs`): given to `read` and `write_variable`."
     },
     "TakeElement": {
       "script": "triggers",

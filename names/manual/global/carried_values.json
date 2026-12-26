@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$MТOсc",
+  "rust": "carried_values",
+  "flash": null,
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "actions.js:2640 $MТOсc={} (case 161), 2645 $MТOсc[A]=level_variables[B] (case 162) and 2648 level_variables[B]=$MТOсc[A] (case 163); declared var $MТOсc={} at frame2.js:14883 and never emptied by a level start: the values a map keeps by name for a later map"
+}
