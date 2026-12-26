@@ -798,8 +798,15 @@ fn the_page_replays_a_recording() -> ReplayResult<()> {
 /// The captures of the key scenes (`tools/oracle/input.ts` `menu`,
 /// `quicksave`, `tab`, `chat`) and of the songs maps (`maps/test/songs.xml`
 /// and `songs_none.xml`, whose triggers set the fade intervals of
-/// `custom_song_play`), every tick sampled whole.
-const KEY_SCENES: [&str; 2] = ["target/frame-whole-keys", "target/logic-whole1"];
+/// `custom_song_play`) and of the quick saves and loads while a rocket's
+/// barrels break and grenades fly (`maps/test/barrel_break.xml` and
+/// `fire_gl.xml`, `tools/oracle/input.ts` `blade_quicksave`), every tick
+/// sampled whole.
+const KEY_SCENES: [&str; 3] = [
+    "target/frame-whole-keys",
+    "target/logic-whole1",
+    "target/logic-whole2",
+];
 
 /// The page's `keyCode` of each key name the scenes press
 /// (`tools/oracle/input.ts` `virtualCode`).
@@ -951,6 +958,17 @@ fn scene_keys(directory: &Path) -> ReplayResult<SceneKeys> {
                 .collect())
         })
         .collect::<ReplayResult<_>>()?;
+    let primary = field(&trace, "ticks")?
+        .as_array()
+        .ok_or("ticks")?
+        .iter()
+        .map(|tick| {
+            tick.get("input")
+                .and_then(|input| input.get("primary"))
+                .and_then(Value::as_bool)
+                .unwrap_or(false)
+        })
+        .collect();
     let clocks = field(&trace, "keyClocks")?
         .as_array()
         .ok_or("keyClocks")?
@@ -1000,6 +1018,7 @@ fn scene_keys(directory: &Path) -> ReplayResult<SceneKeys> {
     }
     Ok(SceneKeys {
         held,
+        primary,
         clocks,
         badge_timer,
         timer_runs,
@@ -1010,6 +1029,9 @@ fn scene_keys(directory: &Path) -> ReplayResult<SceneKeys> {
 struct SceneKeys {
     /// The keys held during each tick.
     held: Vec<Vec<String>>,
+    /// Whether the left button is held during each tick (`blade`): the
+    /// trace presses and lets it go before a tick, where the pointer is.
+    primary: Vec<bool>,
     /// The clock at which keys went down or up before a tick.
     clocks: BTreeMap<u64, f64>,
     /// The clock at which the level start set the level badge's timer.
@@ -1121,6 +1143,7 @@ fn replay_key_scene(directory: &Path) -> ReplayResult<(u64, Vec<String>)> {
     }
     let SceneKeys {
         held,
+        primary,
         clocks,
         badge_timer,
         timer_runs,
@@ -1182,6 +1205,21 @@ fn replay_key_scene(directory: &Path) -> ReplayResult<(u64, Vec<String>)> {
                     pb2_game::page::input::key_press(&mut page, &mut host, &press)
                         .map_err(|stop| format!("tick {tick}: key down {name}: {stop:?}"))?;
                 }
+            }
+            let was_held = primary
+                .get(usize::try_from(tick - 1)?)
+                .copied()
+                .unwrap_or(false);
+            let is_held = primary
+                .get(usize::try_from(tick)?)
+                .copied()
+                .unwrap_or(false);
+            if is_held && !was_held {
+                pb2_game::page::input::mouse_down(&mut page)
+                    .map_err(|stop| format!("tick {tick}: mouse down: {stop:?}"))?;
+            }
+            if was_held && !is_held {
+                pb2_game::page::input::mouse_up(&mut page);
             }
             host.entry = Some(sample.clone());
         }

@@ -68,6 +68,7 @@ pub(crate) fn apply_sounds(
                 | Event::HpBeep(_)
         )
     });
+    take_master_callbacks(actual, expected);
     if !is_played {
         return Ok(());
     }
@@ -390,6 +391,20 @@ fn take_callbacks(fields: &mut Map<String, Value>, expected: &Value, slot: usize
         .get_mut("vol3d")
         .and_then(|channels| channels.get_mut(slot))
         .and_then(Value::as_object_mut);
+    if let (Some(wanted), Some(target)) = (wanted, target) {
+        target.insert(CALLBACKS.to_owned(), wanted);
+    }
+}
+
+/// The update callbacks of the master transform `vol`: a full sound plays
+/// with it and adds one, which goes when the audio ends. They are the
+/// audio player's, sound only, so they take their expected value.
+fn take_master_callbacks(actual: &mut Value, expected: &Value) {
+    let wanted = expected
+        .get("vol")
+        .and_then(|transform| transform.get(CALLBACKS))
+        .cloned();
+    let target = actual.get_mut("vol").and_then(Value::as_object_mut);
     if let (Some(wanted), Some(target)) = (wanted, target) {
         target.insert(CALLBACKS.to_owned(), wanted);
     }

@@ -22,6 +22,7 @@ export const scenarios = [
   "tab",
   "chat",
   "chat_open",
+  "blade_quicksave",
 ];
 export function held(scene: string, step: number, count: number) {
   const phase = Math.floor((step * 6) / count);
@@ -80,6 +81,10 @@ export function held(scene: string, step: number, count: number) {
     return typed[step] ? [typed[step]] : [];
   }
   if (scene === "chat_open" && (step === 5 || step === 14)) return ["Enter"];
+  // blade's button (trace.ts), then F5 while its shots and debris fly and
+  // F9 later.
+  if (scene === "blade_quicksave" && step === 28) return ["F5"];
+  if (scene === "blade_quicksave" && step === 40) return ["F9"];
   if (scene === "wall") {
     if (phase < 4) return ["D"];
     return ["W"];
