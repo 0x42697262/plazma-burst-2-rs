@@ -167,6 +167,8 @@ pub enum PageStop {
     Frame(Events),
     /// The key handler of this key code returned `None`, with its events.
     KeyHandler(u32, Events),
+    /// The mouse down handler returned `None`.
+    MouseHandler,
     /// A character or a gun could not be placed for drawing.
     Render,
 }

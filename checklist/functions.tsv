@@ -765,7 +765,7 @@ game/scripts/frame2.js	25773	0	25830	$ТА01р1	record_atom_interpolation	names/
 game/scripts/frame2.js	25779	0	25809	$АIcОоТ	push_atom_interpolation_sample	names/map.jsonl manual	crates/game/src/interpolation.rs::push_atom_interpolation_sample		replay_push_atom_interpolation_sample (1616 snapshots); the canonical NaN of a new sample after a teleport into a NaN place (replay_on_enter_frame, target/frame-whole-nans)		branch only: throw at frame2.js:25787–25788 needs MAX_INTERPOLATION_SAMPLES !== 2; the constant is 2 at flash.js:60
 game/scripts/frame2.js	25835	0	26076	$АIрIОе	physics2	names/map.jsonl automatic	crates/game/src/constraint.rs::physics2		replay_physics2 (234 snapshots)		
 game/scripts/frame2.js	26079	0	26101	$HpООАA	start_mini_scenario	names/map.jsonl automatic					
-game/scripts/frame2.js	26102	0	26117	$еOpcl							
+game/scripts/frame2.js	26102	0	26117	$еOpcl			crates/game/src/esc_menu.rs::close_menu				
 game/scripts/frame2.js	26125	0	27620	$M10eAо							
 game/scripts/frame2.js	26863	7	26871								
 game/scripts/frame2.js	27146	43	27150								
@@ -825,7 +825,7 @@ game/scripts/frame2.js	38142	0	38254	$oеeес	var_change_prevent_end	names/map.
 game/scripts/frame2.js	38255	0	38259	$TpоМНp							
 game/scripts/frame2.js	38276	0	42104	$cHIIH	on_enter_frame	names/map.jsonl automatic			replay_on_enter_frame (259 whole-frame samples, every global and draw bitwise: 239 of 14 scenes of the test maps, among them the jump_nan scene (56, physics throws at a NaN place into the game loop's catch from its 28th tick on), nans (10) and nan_moves (8), teleports into a NaN place, and stranded (42), whose sounds throw on a stranded channel into the catch on 31 ticks; 12 of the campaign levels c2a and c1a played with no input, and 8 of a replayed recording)		
 game/scripts/frame2.js	42106	41	42141				crates/game/src/timeouts.rs::run_timeouts		timeouts (hand-built: due entries leave both lists, a cancelled one runs nothing, a later one stays, the respawn timer runs spawn_guns_later and takes its draw, one clock read; no single-player capture puts an entry in either list); V8 coverage of target/custom-trigger50 and target/custom-trigger51: the listener runs on every dispatch over empty lists, lines 42108-42118 and 42140 (tools/oracle/function-coverage.ts frame2.js 42106 42141)		
-game/scripts/frame2.js	42144	0	42151	$рOcT0o							
+game/scripts/frame2.js	42144	0	42151	$рOcT0o			crates/game/src/esc_menu.rs::pause_timeout				
 game/scripts/frame2.js	42152	0	42161	$ТMО1e							
 game/scripts/frame2.js	42158	35	42158	cancel							
 game/scripts/frame2.js	42163	0	43096	$АрH0рс	handle_respawn_and_level_end	names/map.jsonl automatic					
@@ -3137,8 +3137,8 @@ game/scripts/screens/EscMenu.js	203	135	208	action
 game/scripts/screens/EscMenu.js	210	135	215	action							
 game/scripts/screens/EscMenu.js	217	135	222	action							
 game/scripts/screens/EscMenu.js	227	144	231	action							
-game/scripts/screens/EscMenu.js	286	11	367	$oAcTсе							
-game/scripts/screens/EscMenu.js	295	6	362	f							
+game/scripts/screens/EscMenu.js	286	11	367	$oAcTсе			crates/game/src/esc_menu.rs::on_open				
+game/scripts/screens/EscMenu.js	295	6	362	f			crates/game/src/esc_menu.rs::variables_loop				
 game/scripts/screens/EscMenu.js	309	12	350	$се1oсc							
 game/scripts/screens/EscMenu.js	313	12	323	$TMТеpО							
 game/scripts/screens/GameScene.js	4	12	4	$рМOlр1							
@@ -3437,7 +3437,7 @@ game/scripts/screens/MPLogs.js	59	143	64	action
 game/scripts/screens/MPLogs.js	65	159	70	action							
 game/scripts/screens/MPLogs.js	71	163	75	action							
 game/scripts/screens/MPLogs.js	76	163	80	action							
-game/scripts/screens/MPLogs.js	84	12	99	$AcМ1Оc							
+game/scripts/screens/MPLogs.js	84	12	99	$AcМ1Оc			crates/game/src/esc_menu.rs::close_logs				
 game/scripts/screens/MPLogs.js	101	12	125	$epрlIo							
 game/scripts/screens/MPLogs.js	127	12	359	$1с1МТА							
 game/scripts/screens/MPLogs.js	141	0	194	$оTAAIH							
@@ -3528,7 +3528,7 @@ game/scripts/screens/Settings.js	686	129	737	action
 game/scripts/screens/Settings.js	692	0	732	$pcOIТp							
 game/scripts/screens/Settings.js	698	19	731								
 game/scripts/screens/Settings.js	738	125	757	action							
-game/scripts/screens/Settings.js	777	20	799	DisposeSettings							
+game/scripts/screens/Settings.js	777	20	799	DisposeSettings			crates/game/src/esc_menu.rs::dispose_settings				
 game/scripts/spritesheets.js	10	29	17	text_quality_scale							
 game/scripts/spritesheets.js	18	17	186	init_class							
 game/scripts/spritesheets.js	187	38	212	GetColorMatrixFilteredVersionOf							
@@ -3677,7 +3677,7 @@ game/scripts/ui.js	462	5	467	x
 game/scripts/ui.js	468	5	473	y							
 game/scripts/ui.js	474	5	477	x							
 game/scripts/ui.js	478	5	481	y							
-game/scripts/ui.js	484	9	488	alpha							
+game/scripts/ui.js	484	9	488	alpha			crates/game/src/crosshair.rs::set_cursor_alpha				
 game/scripts/ui.js	489	9	493	alpha							
 game/scripts/ui.js	494	16	500	currentLabel							
 game/scripts/ui.js	501	12	528	gotoAndStop			crates/game/src/main_timeline/screens.rs::cursor_go_to_and_stop				branch only: else 8; at ui.js:511, which leaves f a string for a label other than loading and gaming; every caller passes one of those or a number (frame2.js:3798, 3889, 3893; frame17.js:24; frame18.js:343; MissionFailed.js:94; ui.js:531, 548), so CursorFrame has no such variant

@@ -58,7 +58,7 @@ pub fn key_down(
     code: u32,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
-    crate::key_start::key_down_start(state, world, events, code)?;
+    crate::key_start::key_down_start(state, world, events, code, clock)?;
     let start = &state.main_timeline.level_start;
     let bound = bound_trigger(&start.trigger_to_key_binds_down, code);
     if !start.mp_chat_input {
@@ -253,6 +253,7 @@ fn pause(
     if state.system_non_stop {
         state.system_non_stop = false;
         if !world.mens.get(slot(state.mp_myid)?)?.dead {
+            state.esc_menu.pause_panel_shown = true;
             events.push(Event::Screen(ScreenEvent::PausePanelShown(true)));
             events.push(Event::Screen(ScreenEvent::UpdateGlobalVolume));
         }
@@ -260,6 +261,7 @@ fn pause(
         state.system_non_stop = true;
         crate::map_load::finish::start_frame_clock(state, &mut *clock);
         if !world.mens.get(slot(state.mp_myid)?)?.dead {
+            state.esc_menu.pause_panel_shown = false;
             events.push(Event::Screen(ScreenEvent::PausePanelShown(false)));
             events.push(Event::Screen(ScreenEvent::UpdateGlobalVolume));
         }
@@ -573,10 +575,40 @@ pub fn key_up(
     Some(())
 }
 
-/// The fire button went down.
-pub fn mouse_down(state: &mut State) {
-    state.is_fire_held = true;
-    state.fire_press_pending = true;
+/// The fire button went down: nothing while a confirm dialog, the menu,
+/// the log panel, the settings, the second panel or the sticker panel
+/// shows; else the fire button counts as pressed unless the click only
+/// closes the pause panel (`Disable_next_click`, set where the page
+/// regains the focus) or a mouse down was seen, and the next click counts
+/// again. `None` where the original throws (no log panel) or, in a
+/// multiplayer match, reaches its team and hero buttons, not translated.
+#[expect(
+    clippy::collapsible_else_if,
+    reason = "Keep the original nested tests and empty branch"
+)]
+pub fn mouse_down(state: &mut State) -> Option<()> {
+    if state.esc_menu.confirm_shown
+        || state.frame_close.menu_shown
+        || state.main_timeline.mp_logs_shown?
+        || state.respawn.settings_shown
+        || state.frame_close.panel_shown
+        || state.main_timeline.sticker_panel == Some(true)
+    {
+        return Some(());
+    }
+    let start = &mut state.main_timeline.level_start;
+    if start.disable_next_click && state.esc_menu.pause_panel_shown {
+    } else {
+        if !start.mouse_down_seen {
+            state.is_fire_held = true;
+            state.fire_press_pending = true;
+        }
+    }
+    state.main_timeline.level_start.disable_next_click = false;
+    if state.mp_mode {
+        return None;
+    }
+    Some(())
 }
 
 /// The fire button went up.

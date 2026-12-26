@@ -149,6 +149,12 @@
           "file": "game/scripts/frame18.js",
           "lines": "442",
           "note": ""
+        },
+        {
+          "description": "block in `StartGame`",
+          "file": "game/scripts/frame18.js",
+          "lines": "520",
+          "note": ""
         }
       ],
       "flash": [],

@@ -25,6 +25,8 @@ pub(crate) enum Stop {
     TimerLists,
     /// The key handler of this key code returned `None`.
     KeyHandler(u32),
+    /// The mouse down handler returned `None`.
+    MouseHandler,
     /// The trigger runner stopped at an action it does not translate: the
     /// action's case label and its place in the original.
     Trigger(Option<u32>, Site),
@@ -74,6 +76,10 @@ impl fmt::Display for Stop {
                     "stopped: the handler of key {code} is not translated"
                 )
             }
+            Self::MouseHandler => write!(
+                formatter,
+                "stopped: the mouse down handler is not translated here"
+            ),
             Self::Render => write!(formatter, "stopped: a character or gun cannot be drawn"),
             Self::Frame { callee, site } => write!(formatter, "stopped at {site} ({callee})"),
         }

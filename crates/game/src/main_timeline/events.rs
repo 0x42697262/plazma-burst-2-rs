@@ -182,9 +182,24 @@ pub enum ScreenEvent {
     /// scale (F1 to F4); its body, which shows and sends it, is not
     /// translated.
     Screenshot(f64),
-    /// The pause panel `pause_panel` shows (`true`, P) or hides;
-    /// display only.
+    /// The pause panel `pause_panel` shows (`true`, P or Escape) or
+    /// hides; its `visible` is also
+    /// [`crate::esc_menu::EscMenu::pause_panel_shown`], which the mouse
+    /// handler reads.
     PausePanelShown(bool),
+    /// The text of the menu's variables panel is written anew: the
+    /// level's variables, the copied variables and the error log, each
+    /// as `JSON.stringify` gives its values, in lines of at most 52
+    /// characters, or the text of the error the writing threw. Only the
+    /// panel's text field takes it; display only.
+    MenuVariablesText,
+    /// `HUD.close_logs()`: the log panel's lines and its details clip
+    /// `HUD.log_details` leave the stage; display only. The panel's
+    /// `visible` is [`crate::main_timeline::MainTimeline::mp_logs_shown`].
+    ClearLogPanel,
+    /// The settings screen's clips leave the stage and their globals
+    /// become `null`; display only.
+    DisposeSettings,
     /// `JSAudio.UpdateGlobalVolume()`; sound only.
     UpdateGlobalVolume,
     /// `HUD.CreateAlertScreen(LAST_ERROR)` after a level that did not

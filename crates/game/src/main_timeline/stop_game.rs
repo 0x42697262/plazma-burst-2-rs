@@ -52,6 +52,7 @@ pub fn dispose_game_screen(state: &mut State, events: &mut Events) {
     events.push(Event::Screen(ScreenEvent::RemoveStickerPanel));
     state.main_timeline.sticker_panel = None;
     events.push(Event::Screen(ScreenEvent::RemoveGameHud));
+    state.esc_menu.panel_removed = true;
     state.whitness_alpha = 0.0;
     state.respawn.fade_alpha = 0.0;
     events.push(Event::HideHealHint);

@@ -98,6 +98,9 @@ pub mod effect;
 pub mod effects_logic;
 
 #[cfg(feature = "physics")]
+pub mod esc_menu;
+
+#[cfg(feature = "physics")]
 pub mod explosion;
 
 #[cfg(feature = "physics")]

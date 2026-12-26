@@ -128,7 +128,7 @@ fn screenshot_keys_take_a_screenshot_and_f2_only_in_single_player() {
     game.0.mp_mode = true;
     let (state, world, _) = &mut game;
     let mut events = Events::default();
-    key_down_start(state, world, &mut events, 113).expect("f2 in a match");
+    key_down_start(state, world, &mut events, 113, &mut || 0.0).expect("f2 in a match");
     assert!(
         !events
             .0
@@ -145,7 +145,6 @@ fn untranslated_keys_stop() {
     assert!(press(&mut game, 120).is_none());
     game.0.quick_save_enabled = 1.0;
     assert!(press(&mut game, 116).is_some());
-    assert!(press(&mut game, 27).is_none());
     game.0.mp_mode = true;
     assert!(press(&mut game, 9).is_none());
 }

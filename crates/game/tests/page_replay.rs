@@ -390,6 +390,8 @@ fn load_game(page: &mut Page, sample: &Value) -> ReplayResult<()> {
         timeouts,
     };
     page.game.state.main_timeline.listeners.enter_frame = true;
+    page.game.state.main_timeline.listeners.mouse_down = true;
+    page.game.state.main_timeline.listeners.mouse_up = true;
     Ok(())
 }
 
@@ -698,10 +700,7 @@ fn the_page_replays_a_recording() -> ReplayResult<()> {
                                 pb2_game::page::input::key_down(&mut page, &mut host, key_code)
                             }
                             KEY_UP => pb2_game::page::input::key_up(&mut page, &mut host, key_code),
-                            MOUSE_DOWN => {
-                                pb2_game::page::input::mouse_down(&mut page);
-                                Ok(())
-                            }
+                            MOUSE_DOWN => pb2_game::page::input::mouse_down(&mut page),
                             _ => {
                                 pb2_game::page::input::mouse_up(&mut page);
                                 Ok(())

@@ -2112,6 +2112,8 @@ pub struct State {
     pub hit_sound: crate::hit_sound::HitSounds,
     /// The globals of the frame's last statements.
     pub frame_close: crate::frame_close::FrameClose,
+    /// The in-level menu and the panels around it.
+    pub esc_menu: crate::esc_menu::EscMenu,
     /// The globals of the main timeline's frame change and its callees.
     pub main_timeline: crate::main_timeline::MainTimeline,
     /// Damage the local player made, `fun_damage_made`, Flash

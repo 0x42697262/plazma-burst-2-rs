@@ -57,6 +57,7 @@ pub(crate) fn stop_of<Clock: FnMut() -> f64>(
         ) => Stop::Timeout,
         PageStop::TimerLists => Stop::TimerLists,
         PageStop::KeyHandler(code, events) => key_stop(&events, code),
+        PageStop::MouseHandler => Stop::MouseHandler,
         PageStop::Frame(events) => {
             if let Some((case, line)) = pb2_game::trigger::stop_of(&events) {
                 return Stop::Trigger(case, line);

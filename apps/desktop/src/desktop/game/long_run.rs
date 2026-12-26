@@ -102,10 +102,7 @@ fn apply(
     match input {
         Input::Down(code) => pb2_game::page::input::key_down(page, host, code),
         Input::Up(code) => pb2_game::page::input::key_up(page, host, code),
-        Input::Press => {
-            pb2_game::page::input::mouse_down(page);
-            Ok(())
-        }
+        Input::Press => pb2_game::page::input::mouse_down(page),
         Input::Release => {
             pb2_game::page::input::mouse_up(page);
             Ok(())

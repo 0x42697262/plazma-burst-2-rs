@@ -28,13 +28,20 @@ pub fn create_game_hud(state: &mut State, events: &mut Events) -> Result<(), Sta
     reset_game_clip(state);
     create_bars(state);
     rebuild_team_buttons(state)?;
-    state.frame_close.menu_shown = true;
+    crate::esc_menu::create_menu_panel(state);
     state.main_timeline.sticker_panel = Some(false);
     create_hint_bar(state);
     state.frame_close.panel_shown = true;
     state.main_timeline.mp_logs_shown = Some(false);
     create_chat_lines(state);
+    create_pause_panels(state);
     Ok(())
+}
+
+/// `hud_root` and the pause panel are new clips: shown.
+fn create_pause_panels(state: &mut State) {
+    state.esc_menu.hud_root_shown = true;
+    state.esc_menu.pause_panel_shown = true;
 }
 
 /// The health, vehicle and energy bars are new clips: shown, at full

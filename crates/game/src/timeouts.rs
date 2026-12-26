@@ -1,6 +1,6 @@
 //! The game's own timers. `set_timeout`
 //! ([`crate::respawn::respawn_at::set_timeout`]) and the pause menu's
-//! `pause_timeout` put a call and the `getTimer()` it is due at into one
+//! `pause_timeout` ([`crate::esc_menu::pause_timeout`]) put a call and the `getTimer()` it is due at into one
 //! of two lists; a listener of the stage's `ENTER_FRAME`, added when the
 //! original loads and so before the frame handler `onEnterFrame` of a
 //! level, runs the due calls on every dispatch, inside the anti-tamper
@@ -100,6 +100,10 @@ fn run_call(
     match call {
         TimeoutCall::SpawnGunsLater => {
             crate::respawn::respawn_at::spawn_guns_later(state, world, level, events, clock)
+        }
+        TimeoutCall::MenuVariables(panel) => {
+            crate::esc_menu::variables_loop(state, events, panel, clock);
+            Some(())
         }
     }
 }

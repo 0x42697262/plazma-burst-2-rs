@@ -331,7 +331,8 @@ impl Session {
             return;
         }
         if pressed {
-            pb2_game::page::input::mouse_down(page);
+            let result = pb2_game::page::input::mouse_down(page);
+            self.follow(result);
         } else {
             pb2_game::page::input::mouse_up(page);
         }

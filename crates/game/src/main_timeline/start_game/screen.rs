@@ -55,6 +55,7 @@ pub(crate) fn show_level_screen(state: &mut State, events: &mut Events) {
 pub(crate) fn reset_overlays(state: &mut State, events: &mut Events) {
     events.push(Event::Screen(ScreenEvent::HideVehicleBar));
     events.push(Event::Screen(ScreenEvent::HidePauseAndLagPanels));
+    state.esc_menu.pause_panel_shown = false;
     events.push(Event::Screen(ScreenEvent::StageQualityMedium(state.hq)));
     state.game_scale = 1.0;
     state.lgame_scale = 1.0;
@@ -106,9 +107,10 @@ pub(crate) fn hide_overlays_and_chat(
 }
 
 /// The settings screen's buttons show the settings and get their
-/// handlers.
-pub(crate) fn show_settings(events: &mut Events) {
+/// handlers; `hud_root` hides.
+pub(crate) fn show_settings(state: &mut State, events: &mut Events) {
     events.push(Event::Screen(ScreenEvent::SettingsScreenShown));
+    state.esc_menu.hud_root_shown = false;
 }
 
 /// The volumes take the settings, the screen stops shaking, the

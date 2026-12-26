@@ -1175,7 +1175,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `abs` | `abs` | abs | — | — | automatic | — |
 | `addChild` | `add_child` | addChild | — | — | automatic | — |
 | `addChildAt` | `add_child_at` | addChildAt | — | — | automatic | — |
-| `alpha` | `alpha` | alpha | — | — | automatic | — |
+| `alpha` | `alpha` | alpha | — | — | automatic | crates/game/src/crosshair.rs::set_cursor_alpha |
 | `antigravity` | `antigravity` | antigravity | — | — | automatic | — |
 | `atan2` | `atan2` | atan2 | — | — | automatic | — |
 | `b1` | `b1` | b1 | — | — | automatic | — |

@@ -1,7 +1,7 @@
 //! The start of the key-down handler, before the key binds of triggers:
 //! the quick save keys, the sticker panel of the Alt key, the last key
 //! pressed, the Ctrl key, the keys of the intro and login screens, and in
-//! a level the screenshot keys, Escape and Tab, which in single player
+//! a level the screenshot keys, Escape (the menu) and Tab, which in single player
 //! with casual rules hands the control to the next living ally.
 //!
 //! Left out, because the page does them: the `preventDefault` calls.
@@ -46,12 +46,12 @@ const TAB_KEYS: (u32, u32) = (9, 35);
 /// `gspeed` right after the control passes to another character.
 const SWITCH_SPEED: f64 = 0.01;
 
-/// The handler's statements up to the key binds of triggers. `None`
-/// where the original reaches code not translated yet: the quick save and
-/// load of F5 and F9 (with `QUICK_SAVE_ENABLED` 2, the default), the keys
-/// of the intro and login screens, Escape in a level, which opens or
-/// closes the menu panel, and Tab in a multiplayer match, which shows the
-/// score panel.
+/// The handler's statements up to the key binds of triggers. `clock` is
+/// `getTimer()`. `None` where the original reaches code not translated
+/// yet: the quick save and load of F5 and F9 (with `QUICK_SAVE_ENABLED`
+/// 2, the default), the keys of the intro and login screens, and Tab in a
+/// multiplayer match, which shows the score panel; or where Escape stops
+/// ([`crate::esc_menu::escape`]).
 ///
 /// # Incomplete
 /// The page passes the key code only: F5 and F9 with Ctrl held, which
@@ -67,6 +67,7 @@ pub fn key_down_start(
     world: &mut World,
     events: &mut Events,
     code: u32,
+    clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     if state.quick_save_enabled == QUICK_SAVE_BY_KEYS {
         if code == QUICK_SAVE_KEY || code == QUICK_LOAD_KEY {
@@ -96,13 +97,20 @@ pub fn key_down_start(
         && state.keys_while_loading
         && state.main_timeline.level_start.mp_chat_input;
     if label == Some(FrameLabel::Gaming) || is_loading_with_chat {
-        level_keys(state, world, events, code)?;
+        level_keys(state, world, events, code, clock)?;
     }
     Some(())
 }
 
-/// The keys of a level: a screenshot, Escape and Tab.
-fn level_keys(state: &mut State, world: &mut World, events: &mut Events, code: u32) -> Option<()> {
+/// The keys of a level: a screenshot, Escape ([`crate::esc_menu::escape`])
+/// and Tab.
+fn level_keys(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    code: u32,
+    clock: &mut impl FnMut() -> f64,
+) -> Option<()> {
     if code == SCREENSHOT_KEY {
         events.push(Event::Screen(ScreenEvent::Screenshot(SCREENSHOT_SCALE)));
     } else if !state.mp_mode {
@@ -114,7 +122,7 @@ fn level_keys(state: &mut State, world: &mut World, events: &mut Events, code: u
         }
     }
     if code == ESCAPE_KEY {
-        return None;
+        crate::esc_menu::escape(state, world, events, clock)?;
     }
     let (tab, end) = TAB_KEYS;
     if code == tab || code == end {

@@ -455,6 +455,18 @@
         {
           "description": "block in `$1ТoОH`",
           "file": "game/scripts/frame2.js",
+          "lines": "27839–27845",
+          "note": ""
+        },
+        {
+          "description": "block in `$1ТoОH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27847–27926",
+          "note": ""
+        },
+        {
+          "description": "block in `$1ТoОH`",
+          "file": "game/scripts/frame2.js",
           "lines": "27857–27861",
           "note": ""
         }

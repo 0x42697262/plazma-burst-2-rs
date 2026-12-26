@@ -63,6 +63,9 @@ pub enum TimeoutCall {
     /// The anonymous function of `spawn_guns_later`, translated as
     /// [`crate::respawn::respawn_at::spawn_guns_later`].
     SpawnGunsLater,
+    /// The loop of the menu's variables panel, of the menu panel with
+    /// this count ([`crate::esc_menu::variables_loop`]).
+    MenuVariables(u32),
 }
 
 /// One entry `{f,t,cancel}` of the timer list `timeouts`.
@@ -126,9 +129,9 @@ pub struct Respawn {
     /// ([`crate::timeouts::run_timeouts`]).
     pub timeouts: Vec<Timeout>,
     /// The timer list `pause_timeouts`: an empty array where it is
-    /// declared; only the pause menu's `pause_timeout`, which is not
-    /// translated, adds to it, and the same listener runs it after
-    /// `timeouts`.
+    /// declared; only `pause_timeout`
+    /// ([`crate::esc_menu::pause_timeout`]) adds to it, and the same
+    /// listener runs it after `timeouts`.
     pub menu_timeouts: Vec<Timeout>,
 }
 
