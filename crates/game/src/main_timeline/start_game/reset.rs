@@ -67,6 +67,7 @@ pub(crate) fn reset_switches(state: &mut State, level: &mut Level) {
     state.boost_high_physics = app_rule(is_app, 2.8, 1.0);
     state.boost_low_physics = 1.0;
     level.custom_songs.clear();
+    crate::custom_song::forget_songs(state);
     level.custom_images.clear();
     state.temp_keep_dmg_belows.clear();
     state.temp_ignore_gun_pick.clear();

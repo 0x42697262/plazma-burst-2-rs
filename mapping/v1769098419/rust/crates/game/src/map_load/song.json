@@ -43,14 +43,79 @@
       ]
     },
     {
-      "item": "CustomSong::has_channel",
+      "item": "CustomSong::channel",
       "kind": "field",
-      "original": [],
+      "original": [
+        {
+          "description": "`s.channel=new SoundChannel()`",
+          "file": "game/scripts/frame2.js",
+          "lines": "732",
+          "note": ""
+        }
+      ],
       "flash": [],
       "incomplete": [],
-      "notes": [
-        "The song has a `channel`: set when it starts playing\n(frame2.js:940), absent (`undefined`) until then."
-      ]
+      "notes": []
+    },
+    {
+      "item": "CustomSong::sound",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`s.$OсAHp=new Sound()`",
+          "file": "game/scripts/frame2.js",
+          "lines": "731",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SongChannel",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "`SoundChannel`",
+          "file": "game/scripts/flash.js",
+          "lines": "4001–4018",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SongSound",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`Sound`",
+          "file": "game/scripts/flash.js",
+          "lines": "4209–4247",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NEW_SOUND_BYTES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`Sound` constructor",
+          "file": "game/scripts/flash.js",
+          "lines": "4239–4240",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "MAX_SONGS",

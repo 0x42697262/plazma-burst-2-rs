@@ -225,6 +225,21 @@
       ]
     },
     {
+      "item": "PageTimeoutCall::SongFade",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "`$IМсоо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "882",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "MainTimeline::previous_frame",
       "kind": "field",
       "original": [],

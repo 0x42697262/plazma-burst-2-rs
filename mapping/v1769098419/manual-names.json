@@ -599,6 +599,10 @@
       "name": "box_edges_sprite",
       "evidence": "game/scripts/frame2.js:13150: var $oАpеeМ=new Sprite();"
     },
+    "$oМoe1": {
+      "name": "current_song",
+      "evidence": "game/scripts/frame2.js:873: var $oМoe1=null; frame2.js:878 $oМoe1=$peс1e[id] in custom_song_play, frame2.js:955 compares the ending song with it"
+    },
     "$oНоeH1": {
       "name": "unpack_xml",
       "evidence": "game/scripts/libs/xml.js:161: function $oНоeH1($МсОрOA,$pНAo0)"

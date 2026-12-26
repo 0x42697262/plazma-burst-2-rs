@@ -32,6 +32,7 @@ pub(crate) mod mix;
 mod objects;
 pub(crate) mod riders;
 pub(crate) mod screens;
+mod songs;
 pub(crate) mod sound;
 pub(crate) mod subjects;
 mod trigger_sprites;

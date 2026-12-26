@@ -155,11 +155,12 @@ pub struct Game {
     pub world: World,
     /// The level.
     pub level: Level,
-    /// The page's pending `setTimeout` calls of the game.
+    /// The page's pending `setTimeout` and `setInterval` calls of the game.
     pub timeouts: Vec<PendingTimeout>,
 }
 
-/// A `setTimeout` call of the game the page has not run yet.
+/// A `setTimeout` call of the game the page has not run yet, or the next
+/// run of a `setInterval`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PendingTimeout {
     /// When it is due, on the host's timer clock ([`PageHost::timer_now`]).
@@ -322,12 +323,36 @@ impl Game {
                 crate::quick_save::save_now(state, world, level, &mut events, clock)
             }
             PageTimeoutCall::QuickLoad => None,
+            PageTimeoutCall::SongFade(handle) => {
+                crate::custom_song::fade_tick(state, level, &mut events, handle, clock)
+            }
         };
         let is_page_error = ran.is_none() && crate::thrown::catch(state).is_some();
         if ran.is_none() && !is_page_error {
             return Err(PageStop::Timeout(pending.call, Box::new(before)));
         }
+        if pending.call.is_interval() {
+            self.repeat_interval(pending, host);
+        }
         self.take_timeouts(host);
         Ok(())
+    }
+
+    /// After a run of an interval: one its run cleared ends, any other is
+    /// due again a whole number of delays after the time it was due, the
+    /// next such time after now on the timer clock, as a repeating timer
+    /// of the browser is (a late run does not move the later ones).
+    fn repeat_interval(&mut self, pending: PendingTimeout, host: &mut impl PageHost) {
+        let cleared = &mut self.state.main_timeline.cleared_timeouts;
+        if let Some(at) = cleared.iter().position(|call| *call == pending.call) {
+            cleared.remove(at);
+            return;
+        }
+        let now = host.timer_now();
+        let late = (now - pending.due) % pending.delay;
+        self.timeouts.push(PendingTimeout {
+            due: now + pending.delay - late,
+            ..pending
+        });
     }
 }

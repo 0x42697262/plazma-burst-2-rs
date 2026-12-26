@@ -16,6 +16,7 @@ use crate::contact::{Event, Events, LevelEnd, Sound, State};
 use crate::main_timeline::events::ScreenEvent;
 use crate::main_timeline::{FrameLabel, PageTimeout, PageTimeoutCall};
 use crate::map_load::level::Level;
+use crate::map_load::song::SongChannel;
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::sync::Arc;
@@ -351,6 +352,11 @@ fn keep_unreached(state: &mut State, world: &mut World, level: &mut Level, kept:
         .render_frame_starts
         .clone_from(&before.render_frame_starts);
     state
+        .song_player
+        .fades
+        .clone_from(&before.song_player.fades);
+    state.song_player.next_handle = before.song_player.next_handle;
+    state
         .interpolated_decors
         .clone_from(&before.interpolated_decors);
     state.lightmap_cache = before.lightmap_cache;
@@ -431,8 +437,10 @@ fn keep_channels(state: &mut State, level: &mut Level, kept: &Kept) {
             .level
             .custom_songs
             .get(index)
-            .is_some_and(|earlier| earlier.has_channel);
-        song.has_channel = song.has_channel && had_channel;
+            .is_some_and(|earlier| earlier.channel == SongChannel::Playing);
+        if !had_channel {
+            song.channel = SongChannel::Silent;
+        }
     }
 }
 

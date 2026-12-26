@@ -13878,6 +13878,10 @@
       "name": "\"MOUSE WHEEL DOWN\"",
       "source": "game/_strings.js"
     },
+    "$oМoe1": {
+      "name": "current_song",
+      "source": "manual"
+    },
     "$oМНIА": {
       "name": "\"civilian_male\"",
       "source": "game/_strings.js"

@@ -1953,6 +1953,12 @@
       "rust": "crates/game/src/map_load/prologue.rs",
       "description": "In `fade_edges` (`crates/game/src/map_load/prologue.rs`): where the original throws."
     },
+    "FadeTick1": {
+      "script": "game",
+      "line": 912,
+      "rust": "crates/game/src/custom_song.rs",
+      "description": "In `fade_tick` (`crates/game/src/custom_song.rs`): where the original throws (a song number that names no song)."
+    },
     "FailMission": {
       "script": "triggers",
       "line": 397,
@@ -5204,6 +5210,18 @@
       "line": 3782,
       "rust": "crates/game/src/trigger/sounds.rs",
       "description": "In `play_named_sound` (`crates/game/src/trigger/sounds.rs`): where the original throws."
+    },
+    "PlaySong1": {
+      "script": "triggers",
+      "line": 3197,
+      "rust": "crates/game/src/trigger/songs.rs",
+      "description": "In `play_song` (`crates/game/src/trigger/songs.rs`): the target A made an integer."
+    },
+    "PlaySong2": {
+      "script": "triggers",
+      "line": 3198,
+      "rust": "crates/game/src/trigger/songs.rs",
+      "description": "In `play_song` (`crates/game/src/trigger/songs.rs`): the call with A read again."
     },
     "PlayerLogicStart": {
       "script": "game",

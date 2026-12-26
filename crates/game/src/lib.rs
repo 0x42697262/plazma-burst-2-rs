@@ -83,6 +83,9 @@ pub mod corpse;
 pub mod crosshair;
 
 #[cfg(feature = "physics")]
+pub mod custom_song;
+
+#[cfg(feature = "physics")]
 pub mod death;
 
 #[cfg(feature = "physics")]

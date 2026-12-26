@@ -47,6 +47,9 @@ pub enum ScreenEvent {
     /// `custom_songs[index].channel.stop()` where that entry and its
     /// channel exist; sound only.
     StopCustomSong(f64),
+    /// `custom_songs[index].channel.soundTransform.volume=volume`: the
+    /// volume of a playing custom song; sound only.
+    CustomSongVolume(f64, f64),
     /// `MovieClip.RemoveIfPossible(globalThis.sticker_panel)`: the
     /// sticker panel leaves the stage. Its existence is
     /// [`crate::main_timeline::MainTimeline::sticker_panel`].

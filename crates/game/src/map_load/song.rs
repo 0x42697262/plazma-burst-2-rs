@@ -31,10 +31,46 @@ pub struct CustomSong {
     pub registered: f64,
     /// `loop`.
     pub looping: bool,
-    /// The song has a `channel`: set when it starts playing, absent
-    /// (`undefined`) until then.
-    pub has_channel: bool,
+    /// `channel`: a `new SoundChannel()` from the registration on, which
+    /// plays nothing, until the song plays.
+    pub channel: SongChannel,
+    /// `sound`: a `new Sound()`, whose `bytesLoaded` is 0 and whose
+    /// `bytesTotal` is one; a song of Newgrounds gets its audio object
+    /// when the request completes, which is outside the simulation and
+    /// not translated.
+    pub sound: SongSound,
 }
+
+/// A song's `channel`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SongChannel {
+    /// `new SoundChannel()`: its `stop` does nothing and it has no
+    /// `soundTransform`.
+    Silent,
+    /// The channel the song's audio plays on.
+    Playing,
+}
+
+/// A song's `sound`: how much of it is loaded.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SongSound {
+    /// `bytesLoaded`.
+    pub bytes_loaded: f64,
+    /// `bytesTotal`.
+    pub bytes_total: f64,
+}
+
+impl Default for SongSound {
+    fn default() -> Self {
+        Self {
+            bytes_loaded: NEW_SOUND_BYTES.0,
+            bytes_total: NEW_SOUND_BYTES.1,
+        }
+    }
+}
+
+/// `bytesLoaded` and `bytesTotal` of a `new Sound()`.
+const NEW_SOUND_BYTES: (f64, f64) = (0.0, 1.0);
 
 /// The most songs a map can hold.
 const MAX_SONGS: usize = 8;
@@ -131,7 +167,8 @@ fn custom_song_register(
         callback,
         registered: date_now(),
         looping,
-        has_channel: false,
+        channel: SongChannel::Silent,
+        sound: SongSound::default(),
     };
     if url.is_empty() || url == NO_SONG {
     } else if url.starts_with(FREE_MUSIC_ARCHIVE) {

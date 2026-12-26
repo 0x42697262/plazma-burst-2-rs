@@ -1763,6 +1763,21 @@
       ]
     },
     {
+      "item": "Event::SongSizeZero",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "`$е10Oс(new Error($lHро),$lНОA)`",
+          "file": "game/scripts/frame2.js",
+          "lines": "928",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Event::StopTalker",
       "kind": "variant",
       "original": [],
@@ -4250,6 +4265,21 @@
           "description": "`$еОTсM`",
           "file": "game/scripts/main.js",
           "lines": "57",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "State::song_player",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$oМoe1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "873",
           "note": ""
         }
       ],

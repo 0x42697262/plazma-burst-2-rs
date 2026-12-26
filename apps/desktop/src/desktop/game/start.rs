@@ -54,7 +54,8 @@ pub(crate) fn stop_of<Clock: FnMut() -> f64>(
             | PageTimeoutCall::LeaveFailedLevel
             | PageTimeoutCall::AwardLevelBadge
             | PageTimeoutCall::QuickSave
-            | PageTimeoutCall::QuickLoad,
+            | PageTimeoutCall::QuickLoad
+            | PageTimeoutCall::SongFade(_),
             _,
         ) => Stop::Timeout,
         PageStop::TimerLists => Stop::TimerLists,

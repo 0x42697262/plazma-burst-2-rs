@@ -133,6 +133,21 @@
       ]
     },
     {
+      "item": "ScreenEvent::CustomSongVolume",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "986",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "ScreenEvent::RemoveStickerPanel",
       "kind": "variant",
       "original": [],

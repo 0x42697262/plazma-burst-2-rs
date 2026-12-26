@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/songs.rs",
+  "items": [
+    {
+      "item": "play_song",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "case 229",
+          "file": "game/scripts/actions.js",
+          "lines": "3196–3199",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

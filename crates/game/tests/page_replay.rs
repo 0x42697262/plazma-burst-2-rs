@@ -474,12 +474,20 @@ fn draws_of(sample: &Value) -> ReplayResult<(VecDeque<f64>, VecDeque<f64>)> {
         .iter()
         .map(number)
         .collect::<ReplayResult<_>>()?;
-    let performance = match sample.get("performance") {
-        Some(Value::Array(list)) => list.iter().map(number).collect::<ReplayResult<_>>()?,
-        _ => VecDeque::new(),
+    let performance = if let Some(Value::Array(list)) = sample.get("performance") {
+        list.iter().map(number).collect::<ReplayResult<_>>()?
+    } else {
+        let standing = number(field(sample, "clock")?)?;
+        std::iter::repeat_n(standing, STANDING_READS).collect()
     };
     Ok((draws, performance))
 }
+
+/// `performance.now()` reads given to a tick whose sample lists none: a
+/// sample of the whole frame under virtual time, whose clock stands still
+/// while the tick runs. The trigger runner reads it around each action;
+/// only the differences of two reads (0) reach the game.
+const STANDING_READS: usize = 256;
 
 /// The differences of the game after tick `sample` from the sample's
 /// output.
@@ -788,8 +796,10 @@ fn the_page_replays_a_recording() -> ReplayResult<()> {
 }
 
 /// The captures of the key scenes (`tools/oracle/input.ts` `menu`,
-/// `quicksave`, `tab`), every tick sampled whole.
-const KEY_SCENES: &str = "target/frame-whole-keys";
+/// `quicksave`, `tab`, `chat`) and of the songs maps (`maps/test/songs.xml`
+/// and `songs_none.xml`, whose triggers set the fade intervals of
+/// `custom_song_play`), every tick sampled whole.
+const KEY_SCENES: [&str; 2] = ["target/frame-whole-keys", "target/logic-whole1"];
 
 /// The page's `keyCode` of each key name the scenes press
 /// (`tools/oracle/input.ts` `virtualCode`).
@@ -979,9 +989,10 @@ fn scene_keys(directory: &Path) -> ReplayResult<SceneKeys> {
             .position(|found| *found == counter)
             .ok_or("a timer ran outside the ticks")?;
         let call = match field(run, "place")?.as_str() {
-            Some("quick_save_timer") => PageTimeoutCall::QuickSave,
-            Some("quick_load_timer") => PageTimeoutCall::QuickLoad,
-            Some("level_badge_timer_run") => PageTimeoutCall::AwardLevelBadge,
+            Some("quick_save_timer") => NotedTimer::Call(PageTimeoutCall::QuickSave),
+            Some("quick_load_timer") => NotedTimer::Call(PageTimeoutCall::QuickLoad),
+            Some("level_badge_timer_run") => NotedTimer::Call(PageTimeoutCall::AwardLevelBadge),
+            Some("song_fade_run") => NotedTimer::SongFade(field(run, "id")?.as_f64()),
             _ => return Err("an unknown timer".into()),
         };
         let clock = field(run, "clock")?.as_f64().ok_or("clock")?;
@@ -1005,26 +1016,59 @@ struct SceneKeys {
     badge_timer: Option<f64>,
     /// The page's timers the capture saw run, each after the tick it
     /// follows: the tick, the timer and the clock.
-    timer_runs: Vec<(u64, PageTimeoutCall, f64)>,
+    timer_runs: Vec<(u64, NotedTimer, f64)>,
 }
 
-/// Run the page's pending timeout of `call` as the capture saw it run, at
+/// A timer run the capture noted.
+#[derive(Debug, Clone, Copy)]
+enum NotedTimer {
+    /// A timeout of the page.
+    Call(PageTimeoutCall),
+    /// A run of the fade interval of `custom_song_play` whose closure
+    /// holds this song number (`None` for one that is no number).
+    SongFade(Option<f64>),
+}
+
+/// The pending timeout a noted run is: the timeout itself, or the fade
+/// interval due first whose closure holds the noted song number.
+fn noted_index(page: &Page, timer: NotedTimer) -> Option<usize> {
+    match timer {
+        NotedTimer::Call(call) => page
+            .game
+            .timeouts
+            .iter()
+            .position(|pending| pending.call == call),
+        NotedTimer::SongFade(id) => page
+            .game
+            .timeouts
+            .iter()
+            .enumerate()
+            .filter(|(_, pending)| {
+                let PageTimeoutCall::SongFade(handle) = pending.call else {
+                    return false;
+                };
+                page.game.state.song_player.fades.iter().any(|fade| {
+                    fade.handle == handle && fade.id.map(f64::to_bits) == id.map(f64::to_bits)
+                })
+            })
+            .min_by(|(_, left), (_, right)| left.due.total_cmp(&right.due))
+            .map(|(index, _)| index),
+    }
+}
+
+/// Run the page's pending timeout `timer` as the capture saw it run, at
 /// `clock`.
 fn run_noted_timeout(
     page: &mut Page,
     host: &mut SceneHost,
-    call: PageTimeoutCall,
+    timer: NotedTimer,
     clock: f64,
 ) -> ReplayResult<()> {
-    let index = page
-        .game
-        .timeouts
-        .iter()
-        .position(|pending| pending.call == call)
-        .ok_or_else(|| format!("{call:?} ran in the original, none is pending"))?;
+    let index = noted_index(page, timer)
+        .ok_or_else(|| format!("{timer:?} ran in the original, none is pending"))?;
     host.now = clock;
     page.run_timeout(index, host)
-        .map_err(|stop| format!("timeout {call:?}: {stop:?}"))?;
+        .map_err(|stop| format!("timeout {timer:?}: {stop:?}"))?;
     Ok(())
 }
 
@@ -1178,22 +1222,27 @@ fn replay_key_scene(directory: &Path) -> ReplayResult<(u64, Vec<String>)> {
 
 /// The key scenes replay through the page bit for bit: Escape opens and
 /// closes the menu, F5 saves, F9 loads (twice within its delay: an
-/// earlier save), and Tab hands the control to an ally with casual rules.
+/// earlier save), and Tab hands the control to an ally with casual rules;
+/// the songs scenes run each fade interval where the capture saw it run.
 #[test]
 fn the_page_replays_the_key_scenes() -> ReplayResult<()> {
-    let scenes_root = root().join(KEY_SCENES).join("30-full");
-    if !scenes_root.exists() {
-        evidence::record(&format!(
-            "the_page_replays_the_key_scenes skipped: missing {}\n",
-            scenes_root.display()
-        ))?;
-        return Ok(());
+    let mut directories: Vec<PathBuf> = Vec::new();
+    for scenes in KEY_SCENES {
+        let scenes_root = root().join(scenes).join("30-full");
+        if !scenes_root.exists() {
+            evidence::record(&format!(
+                "the_page_replays_the_key_scenes skipped: missing {}\n",
+                scenes_root.display()
+            ))?;
+            continue;
+        }
+        let mut found: Vec<PathBuf> = std::fs::read_dir(&scenes_root)?
+            .filter_map(Result::ok)
+            .map(|entry| entry.path())
+            .collect();
+        found.sort();
+        directories.extend(found);
     }
-    let mut directories: Vec<PathBuf> = std::fs::read_dir(&scenes_root)?
-        .filter_map(Result::ok)
-        .map(|entry| entry.path())
-        .collect();
-    directories.sort();
     let mut failed = Vec::new();
     for directory in directories {
         let (passed, failures) = replay_key_scene(&directory)?;

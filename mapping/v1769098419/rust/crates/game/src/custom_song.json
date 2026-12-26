@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/custom_song.rs",
+  "items": [
+    {
+      "item": "FADE_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IАМе0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "977",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FADE_STEP",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IМсоо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "900",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FULL_VOLUME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IМсоо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "912",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOAD_WAIT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$IМсоо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "935",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CurrentSong",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "`$oМoe1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "873",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SongFade",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the closure variables of `$IАМе0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "874–881",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SongPlayer",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`$oМoe1` and the intervals of `$IАМе0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "873–978",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "forget_songs",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$peс1e.length=0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "1018",
+          "note": ""
+        },
+        {
+          "description": "`$peс1e=[]`",
+          "file": "game/scripts/frame18.js",
+          "lines": "86",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "custom_song_play",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$IАМе0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "874–881",
+          "note": ""
+        },
+        {
+          "description": "`setInterval`",
+          "file": "game/scripts/frame2.js",
+          "lines": "977–978",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "clear_fade",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`clearInterval($ОcАOМ)`",
+          "file": "game/scripts/frame2.js",
+          "lines": "888",
+          "note": ""
+        },
+        {
+          "description": "`clearInterval($ОcАOМ)`",
+          "file": "game/scripts/frame2.js",
+          "lines": "972",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "fade_tick",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$IМсоо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "882–976",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "923"
+        },
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "938–964"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "set_fading",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$НIТОc=false`",
+          "file": "game/scripts/frame2.js",
+          "lines": "905",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "update_song_volumes",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОcoеM`",
+          "file": "game/scripts/frame2.js",
+          "lines": "979–993",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

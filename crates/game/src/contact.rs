@@ -579,6 +579,11 @@ pub enum Event {
     /// ([`crate::timeouts::run_timeouts`]); they write only the error
     /// list `error_log` the error screen reads.
     TimeoutError,
+    /// `spawn_level_logic_error_if_needed(new Error("Song file size is 0
+    /// bytes, …"), "Song")` with level logic errors off: a song played by
+    /// a trigger has a sound of size 0 ([`crate::custom_song::fade_tick`]);
+    /// it writes only the error list `error_log` the error screen reads.
+    SongSizeZero,
     /// `talkerch.stop()`: the talker's sound channel stops; only sound
     /// code reads it.
     StopTalker,
@@ -2127,6 +2132,8 @@ pub struct State {
     /// each drawing of the last second, which the frame counter shows and
     /// a trigger action reads.
     pub render_frame_starts: VecDeque<f64>,
+    /// The global `current_song` and the intervals of `custom_song_play`.
+    pub song_player: crate::custom_song::SongPlayer,
     /// The globals of the main timeline's frame change and its callees.
     pub main_timeline: crate::main_timeline::MainTimeline,
     /// Damage the local player made, `fun_damage_made`, Flash

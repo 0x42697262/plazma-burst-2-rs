@@ -63,6 +63,7 @@ mod region_teleport;
 mod revive;
 mod settings;
 mod sight;
+mod songs;
 mod sounds;
 mod spawn;
 mod spawn_texts;
@@ -504,7 +505,8 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::match_values`]); 469 ([`crate::trigger::gun_turns`]);
 /// 280 and 281 ([`crate::trigger::hunted`]); 422
 /// ([`crate::trigger::character_chat`]); 463 and 510
-/// ([`crate::trigger::page_values`]); 8, 17, the conversions alone.
+/// ([`crate::trigger::page_values`]); 229 ([`crate::trigger::songs`]);
+/// 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -1324,6 +1326,7 @@ fn run_action(
         469 => gun_turns::set_gun_rotation(game, targets),
         280 => hunted::read_danger(game, action),
         281 => hunted::add_starter_damage_over_time(game, action),
+        229 => songs::play_song(game, action),
         422 => character_chat::say_as_character(game, targets),
         463 => page_values::read_chat_input(game, targets),
         510 => page_values::read_frame_count(game, targets),

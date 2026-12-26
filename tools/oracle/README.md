@@ -683,8 +683,10 @@ go down or up (`keyClocks`), and two switches of `whole.ts` note what the
 page does between ticks. `PB2_BADGE_TIMER=1` notes the clock where the
 level start sets the level badge's timer (`start.loaded.badgeTimerClock`,
 frame2.js:10597); `PB2_TIMER_RUNS=1` notes, for each run of the timers of the
-quick save, the quick load and the level badge, the clock and the dispatch
-count when its body starts (`timerRuns`): under virtual time a timer may run
+quick save, the quick load and the level badge and of the song fade interval
+of `custom_song_play` (with its closure's song number `id`, which tells its
+intervals apart), the clock and the dispatch count when its body starts
+(`timerRuns`): under virtual time a timer may run
 past its due time (a 0 ms timer set by a key ran after the next frame; the
 badge's timer, due at a frame's clock, ran after the following frame when a
 key came before it). The breakpoints of these notes resume themselves; the

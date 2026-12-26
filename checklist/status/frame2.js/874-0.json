@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/custom_song.rs::custom_song_play",
+  "function_checked": "the_page_replays_the_key_scenes (target/logic-whole1, maps/test/songs.xml and songs_none.xml: 48 ticks bitwise with every run of the fade interval where the capture saw it run, 300 runs: the fade, ok, a song set to full and waited for, a number below 0, a number that names no song throwing each run, a map with no song; every line run but the playing of a loaded song and a sound of size 0, 923–964, which need a song request the oracle does not serve; pinned on hand-built songs, custom_song)"
+}
