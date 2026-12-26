@@ -200,6 +200,14 @@ pub enum ScreenEvent {
     /// The settings screen's clips leave the stage and their globals
     /// become `null`; display only.
     DisposeSettings,
+    /// `HUD.close_confirm()`: the global of the confirm dialog's input
+    /// becomes `null`, its clip leaves the stage and the stage's children
+    /// update their page elements; display only. Its flag is
+    /// [`crate::esc_menu::EscMenu::confirm_shown`].
+    CloseConfirm,
+    /// The load's text fields that are still on the stage redraw
+    /// (`UpdateGraphics`); display only.
+    RedrawTextFields,
     /// `JSAudio.UpdateGlobalVolume()`; sound only.
     UpdateGlobalVolume,
     /// `HUD.CreateAlertScreen(LAST_ERROR)` after a level that did not

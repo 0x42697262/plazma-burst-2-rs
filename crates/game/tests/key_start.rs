@@ -12,8 +12,8 @@ use pb2_game::atom::World;
 use pb2_game::contact::{Event, Events, Player, State};
 use pb2_game::key_handlers::key_down;
 use pb2_game::key_start::key_down_start;
-use pb2_game::main_timeline::FrameLabel;
 use pb2_game::main_timeline::events::ScreenEvent;
+use pb2_game::main_timeline::{FrameLabel, PageTimeoutCall};
 use pb2_game::map_load::level::Level;
 
 /// `performance.now()` reads given to a test.
@@ -138,13 +138,29 @@ fn screenshot_keys_take_a_screenshot_and_f2_only_in_single_player() {
 }
 
 #[test]
-fn untranslated_keys_stop() {
+fn quick_save_keys_set_their_timers_and_a_match_tab_stops() {
     let mut game = level();
     game.0.quick_save_enabled = 2.0;
-    assert!(press(&mut game, 116).is_none());
-    assert!(press(&mut game, 120).is_none());
-    game.0.quick_save_enabled = 1.0;
     assert!(press(&mut game, 116).is_some());
+    assert!(press(&mut game, 120).is_some());
+    let calls: Vec<_> = game
+        .0
+        .main_timeline
+        .page_timeouts
+        .iter()
+        .map(|timeout| (timeout.call, timeout.delay))
+        .collect();
+    assert_eq!(
+        calls,
+        vec![
+            (PageTimeoutCall::QuickSave, 0.0),
+            (PageTimeoutCall::QuickLoad, 500.0)
+        ]
+    );
+    game.0.quick_save_enabled = 1.0;
+    game.0.main_timeline.page_timeouts.clear();
+    assert!(press(&mut game, 116).is_some());
+    assert!(game.0.main_timeline.page_timeouts.is_empty());
     game.0.mp_mode = true;
     assert!(press(&mut game, 9).is_none());
 }

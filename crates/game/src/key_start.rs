@@ -48,18 +48,18 @@ const SWITCH_SPEED: f64 = 0.01;
 
 /// The handler's statements up to the key binds of triggers. `clock` is
 /// `getTimer()`. `None` where the original reaches code not translated
-/// yet: the quick save and load of F5 and F9 (with `QUICK_SAVE_ENABLED`
-/// 2, the default), the keys of the intro and login screens, and Tab in a
-/// multiplayer match, which shows the score panel; or where Escape stops
-/// ([`crate::esc_menu::escape`]).
+/// yet: the keys of the intro and login screens, and Tab in a
+/// multiplayer match, which shows the score panel; or where Escape
+/// ([`crate::esc_menu::escape`]) or the quick load's chat line stops. F5
+/// and F9 (with `QUICK_SAVE_ENABLED` 2, the default) set the timers of
+/// the quick save and load ([`crate::quick_save`]).
 ///
 /// # Incomplete
 /// The page passes the key code only: F5 and F9 with Ctrl held, which
-/// the original leaves to the browser, stop too, and the login form's
-/// Space stops whatever has the focus.
+/// the original leaves to the browser, save and load too, and the login
+/// form's Space stops whatever has the focus.
 #[expect(
     clippy::float_cmp,
-    clippy::collapsible_if,
     reason = "Keep the original exact comparisons and nested tests"
 )]
 pub fn key_down_start(
@@ -70,8 +70,11 @@ pub fn key_down_start(
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
     if state.quick_save_enabled == QUICK_SAVE_BY_KEYS {
-        if code == QUICK_SAVE_KEY || code == QUICK_LOAD_KEY {
-            return None;
+        if code == QUICK_SAVE_KEY {
+            crate::quick_save::request_save(state);
+        }
+        if code == QUICK_LOAD_KEY {
+            crate::quick_save::request_load(state, events)?;
         }
     }
     if code == ALT_KEY && state.main_timeline.sticker_panel.is_some() {

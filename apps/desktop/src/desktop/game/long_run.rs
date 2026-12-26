@@ -112,7 +112,7 @@ fn apply(
 
 /// One animation frame after the page's due timers.
 fn frame(page: &mut Page, host: &mut Host<impl FnMut() -> f64>, now: f64) -> Result<(), PageStop> {
-    page.game.run_page_timeouts(now, host)?;
+    page.run_page_timeouts(now, host)?;
     pb2_game::page::main_loop::tick_frame(page, host)?;
     pb2_game::page::main_loop::render_frame(page, host)
 }

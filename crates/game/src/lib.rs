@@ -252,6 +252,9 @@ pub mod positioned_sound;
 pub mod projectile;
 
 #[cfg(feature = "physics")]
+pub mod quick_save;
+
+#[cfg(feature = "physics")]
 pub mod reconnect;
 
 #[cfg(feature = "physics")]

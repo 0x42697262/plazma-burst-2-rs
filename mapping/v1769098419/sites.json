@@ -4509,6 +4509,12 @@
       "rust": "crates/game/src/trigger/variable_arrays.rs",
       "description": "In `push_text` (`crates/game/src/trigger/variable_arrays.rs`): given to `name_of`."
     },
+    "QuickLoadRestart": {
+      "script": "main",
+      "line": 934,
+      "rust": "crates/game/src/page/quick_load.rs",
+      "description": "the quick load calls the page guard's Restart, null after an earlier load"
+    },
     "RandomByVariable": {
       "script": "triggers",
       "line": 4177,

@@ -667,8 +667,7 @@ fn the_page_replays_a_recording() -> ReplayResult<()> {
                     .position(|pending| pending.delay.to_bits() == delay.to_bits())
                 {
                     tally.timeouts += 1;
-                    page.game
-                        .run_timeout(at, &mut host)
+                    page.run_timeout(at, &mut host)
                         .map_err(|stop| format!("task {index}: timeout: {stop:?}"))?;
                 }
             }

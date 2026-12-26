@@ -197,7 +197,7 @@
       "incomplete": [
         {
           "file": "game/scripts/frame2.js",
-          "lines": "26134–26135, 26140–26141, 26181–26184, 26195"
+          "lines": "26181–26184, 26195"
         }
       ],
       "notes": []
@@ -217,7 +217,7 @@
       "incomplete": [
         {
           "file": "game/scripts/frame2.js",
-          "lines": "26230–26266, 26273–26306"
+          "lines": "26273–26306"
         }
       ],
       "notes": []

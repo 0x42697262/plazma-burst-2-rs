@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/page/quick_load.rs",
+  "items": [
+    {
+      "item": "load_now",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "timer of `$ОcHесl.$cMАHеe`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "301–514",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "load_body",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "timer of `$ОcHесl.$cMАHеe`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "303–329",
+          "note": ""
+        },
+        {
+          "description": "block in the timer of `$ОcHесl.$cMАHеe`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "509–513",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "load_save",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in the timer of `$ОcHесl.$cMАHеe`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "330–339",
+          "note": ""
+        },
+        {
+          "description": "block in the timer of `$ОcHесl.$cMАHеe`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "474–508",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "restart_page_guard",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AН0MMе`",
+          "file": "game/scripts/main.js",
+          "lines": "927–937",
+          "note": ""
+        },
+        {
+          "description": "the guard set up again (`Restart`)",
+          "file": "game/scripts/main.js",
+          "lines": "903–926",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/main.js",
+          "lines": "938–1138"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "close_protected_arrays",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$oIeeol`",
+          "file": "game/scripts/libs/tools.js",
+          "lines": "140–152",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -211,7 +211,7 @@ impl Session {
             });
             self.follow(result);
         }
-        let result = self.with_host(|page, host| page.game.run_page_timeouts(now, host));
+        let result = self.with_host(|page, host| page.run_page_timeouts(now, host));
         self.follow(result);
     }
 

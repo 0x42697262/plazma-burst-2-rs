@@ -52,7 +52,9 @@ pub(crate) fn stop_of<Clock: FnMut() -> f64>(
         PageStop::Timeout(
             PageTimeoutCall::ShrinkDarkness
             | PageTimeoutCall::LeaveFailedLevel
-            | PageTimeoutCall::AwardLevelBadge,
+            | PageTimeoutCall::AwardLevelBadge
+            | PageTimeoutCall::QuickSave
+            | PageTimeoutCall::QuickLoad,
             _,
         ) => Stop::Timeout,
         PageStop::TimerLists => Stop::TimerLists,

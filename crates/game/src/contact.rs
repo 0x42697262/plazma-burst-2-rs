@@ -2114,6 +2114,8 @@ pub struct State {
     pub frame_close: crate::frame_close::FrameClose,
     /// The in-level menu and the panels around it.
     pub esc_menu: crate::esc_menu::EscMenu,
+    /// The quick saves and their keys' variables.
+    pub quick_save: crate::quick_save::QuickSave,
     /// The globals of the main timeline's frame change and its callees.
     pub main_timeline: crate::main_timeline::MainTimeline,
     /// Damage the local player made, `fun_damage_made`, Flash
