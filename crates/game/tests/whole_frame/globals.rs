@@ -177,6 +177,7 @@ fn scalar_slots<'game>(
         "owner_base_barrels" => vec![Slot::Number(&mut state.owner_base_barrels)],
         "flarestotal" => vec![Slot::Number(&mut world.flares.flarestotal)],
         "flare_power" => vec![Slot::Numbers(&mut world.flares.flare_power)],
+        "decorstotal" | "@decorstotal" => vec![Slot::Number(&mut level.decorstotal)],
         "mini_scenario_cur" => vec![Slot::Number(&mut state.held_grenade.mini_scenario_cur)],
         "mp_assigning_special" => vec![Slot::Number(&mut state.mp_assigning_special)],
         "pressed_grenade_kind" => vec![Slot::Number(&mut state.held_grenade.pressed_grenade_kind)],
@@ -227,6 +228,7 @@ fn scalar_slots<'game>(
         "@cmpg_money" | "cmpg_money" => vec![Slot::Number(&mut state.campaign.cmpg_money)],
         "@game_beaten" => vec![Slot::Flag(&mut state.campaign.game_beaten)],
         "c_i" => vec![Slot::MaybeNumber(&mut state.c_i)],
+        "c_str" => vec![Slot::MaybeText(&mut state.c_str)],
         "c_i2" => vec![Slot::MaybeNumber(&mut state.c_i2)],
         "display_chat" => vec![Slot::Number(&mut state.chat.display_chat)],
         "current_hint" => vec![Slot::Text(&mut state.hint.current_hint)],
@@ -425,6 +427,14 @@ fn scalar_slots<'game>(
         "gtlt" => vec![Slot::Number(&mut state.frame_close.gtlt)],
         "enable_level_logic_errors" => vec![Slot::Flag(&mut level.enable_level_logic_errors)],
         "@trigger_flag" => vec![Slot::Flag(&mut level.trigger_flag)],
+        "@allow_screenshoting" | "allow_screenshoting" => vec![Slot::Flag(
+            &mut state.main_timeline.level_start.allow_screenshoting,
+        )],
+        "@images_loaded" | "images_loaded" => {
+            vec![Slot::Number(
+                &mut state.main_timeline.level_start.images_loaded,
+            )]
+        }
         "last_badge" => vec![Slot::Number(&mut state.respawn.last_badge)],
         "limb_breaking_allowed" => vec![Slot::Flag(&mut state.limb_breaking_allowed)],
         "hurt_x4" => vec![Slot::Number(&mut state.hurt_x4)],

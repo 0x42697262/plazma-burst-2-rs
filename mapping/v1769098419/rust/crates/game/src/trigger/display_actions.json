@@ -181,6 +181,21 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "screenshot_region",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3339–3343",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

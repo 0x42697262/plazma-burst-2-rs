@@ -517,7 +517,7 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::character_copies`]); 179, 532 and 494
 /// ([`crate::trigger::gun_lists`]); 461 and 437
 /// ([`crate::trigger::region_objects`]); 195 to 197, 293, 378, 409, 420,
-/// 423, 483, 329, 330 and 169 ([`crate::trigger::display_actions`]); 8,
+/// 423, 483, 329, 330, 169 and 243 ([`crate::trigger::display_actions`]); 8,
 /// 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
@@ -1368,6 +1368,7 @@ fn run_action(
         329 => display_actions::fade_hud(game, action),
         330 => display_actions::fade_hud_by_variables(game, action),
         169 => display_actions::request_map_url(game, action),
+        243 => display_actions::screenshot_region(game, action),
         _ => untranslated(game, case, kind),
     }
 }

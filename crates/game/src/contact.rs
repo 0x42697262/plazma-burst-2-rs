@@ -403,6 +403,8 @@ pub enum Event {
     LimbDisplay(f64, LimbChange),
     /// `gui.visible` of this character index; display only.
     GuiVisible(f64, bool),
+    /// What `upload_screenshot` hands to the display and the network.
+    Screenshot(crate::screenshot::ScreenshotEvent),
     /// Player index and health added by regeneration, for
     /// `include_regen_in_hp_limit`.
     IncludeRegenInHpLimit(f64, f64),
@@ -1419,6 +1421,8 @@ pub struct State {
     pub loop_index: f64,
     /// Global loop variable `i2`.
     pub i2: f64,
+    /// The locals of `upload_screenshot`.
+    pub screenshot: crate::screenshot::ScreenshotUpload,
     /// The global `mc3`: the character or gun the trigger actions that
     /// copy a character or make guns hold last.
     pub mc3: ThirdClip,

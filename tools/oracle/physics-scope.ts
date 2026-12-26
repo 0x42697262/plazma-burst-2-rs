@@ -323,9 +323,14 @@ const scopes = {
     // also declares with `let` (case 28's block, actions.js:750–777, and
     // others), which the declaration scan takes for locals: mc3, the
     // placement tries, ok, u, v, mcc, i7 and i. At the runner's entry and
-    // exit no such block is open, so each name reads the global.
+    // exit no such block is open, so each name reads the global. Since
+    // target/custom-trigger91's screens map: what upload_screenshot tests
+    // first (frame18.js:1496–1500), allow_screenshoting, images_loaded and
+    // custom_images_requested, and what it reads besides, decorstotal and
+    // flare_power.
     extraGlobals: {
-      [placeOf("exec_trigger")]: ["$opOpТ", "$MрHpА", "ok", "u", "v", "$Т0TpA", "$cеНlН", "i"],
+      [placeOf("exec_trigger")]: ["$opOpТ", "$MрHpА", "ok", "u", "v", "$Т0TpA", "$cеНlН", "i",
+        "$HlОеН", "$TOcHе", "$HTрМp", "$OОоНo", "$рHoеH"],
     },
     follows: [],
     blocks: [],

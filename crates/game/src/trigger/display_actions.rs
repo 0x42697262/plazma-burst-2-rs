@@ -350,3 +350,24 @@ pub(crate) fn request_map_url(game: &mut Game, action: Action) -> Result<(), Sto
     }
     Ok(())
 }
+
+/// Case 243: a screenshot of region `parseFloat(A)`, A read from the
+/// trigger again, at scale 1 (`upload_screenshot(1,1,region)`); a region
+/// that does not exist throws once the screenshot is under way.
+pub(crate) fn screenshot_region(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = read(game.level, action, Side::First, Site::ScreenshotRegion)?;
+    let region = crate::atom::slot(first.parse_float())
+        .and_then(|at| game.world.regions.get(at))
+        .cloned();
+    crate::screenshot::upload_screenshot(
+        game.state,
+        game.world,
+        game.level,
+        game.events,
+        (REGION_SCREENSHOT, REGION_SCREENSHOT, region),
+    )
+    .ok_or(Stop::Untranslated(Site::ScreenshotRegion))
+}
+
+/// `kind` and `scale` case 243 gives `upload_screenshot`.
+const REGION_SCREENSHOT: f64 = 1.0;

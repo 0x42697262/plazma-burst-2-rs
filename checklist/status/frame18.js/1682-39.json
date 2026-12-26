@@ -1,0 +1,4 @@
+{
+  "translated": "crates/game/src/screenshot.rs::answer_screenshot_upload",
+  "function_checked": "trigger_screenshots (the_answer_sets_the_next_wait)"
+}

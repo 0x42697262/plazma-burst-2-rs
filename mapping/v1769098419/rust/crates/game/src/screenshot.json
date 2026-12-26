@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/screenshot.rs",
+  "items": [
+    {
+      "item": "ScreenshotUpload",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "the locals of the level start's block",
+          "file": "game/scripts/frame18.js",
+          "lines": "1492–1493",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "upload_screenshot",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`upload_screenshot`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1494–1722",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "screenshot_ready",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the function of `setTimeout`",
+          "file": "game/scripts/frame18.js",
+          "lines": "1505",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "answer_screenshot_upload",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the upload's listeners",
+          "file": "game/scripts/frame18.js",
+          "lines": "1682–1720",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

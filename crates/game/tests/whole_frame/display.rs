@@ -10,6 +10,7 @@ use pb2_game::limb_bone::{LimbBones, Placement};
 use pb2_game::map_load::events::MapEvent;
 use pb2_game::map_load::level::ClipRef;
 use pb2_game::projectile::ClipLayer;
+use pb2_game::screenshot::ScreenshotEvent;
 use pb2_game::trigger::events::{SpriteLayer, TriggerEvent};
 use pb2_game::vehicle_kinds::NameColor;
 use serde_json::{Map, Value};
@@ -87,6 +88,8 @@ pub(crate) fn apply_display(
             }
             Event::ShowNewActive => show_new_active(actual),
             Event::Trigger(TriggerEvent::HudAlpha(alpha)) => fade_hud(actual, alpha),
+            Event::Screenshot(ScreenshotEvent::HideLabels) => hide_labels(actual),
+            Event::Screenshot(ScreenshotEvent::RestoreLabels) => restore_labels(actual, input),
             Event::BarrelFrame(barrel, frame, _) => show_barrel_frame(actual, barrel, frame),
             Event::VehicleVisible(vehicle, shown) => show_vehicle(actual, vehicle, shown),
             Event::VehicleRotation(vehicle, rotation) => turn_vehicle(actual, vehicle, rotation),
@@ -904,6 +907,68 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
                 .map(f64::from_bits);
             if let Some(before) = before {
                 *count = hex(before + f64::from(step));
+            }
+        }
+    }
+}
+
+/// `upload_screenshot` hides the characters' and vehicles' labels
+/// (`gui.visible`) and the hand holders (vehicles of kind 6).
+fn hide_labels(actual: &mut Value) {
+    let hide = |fields: &mut Map<String, Value>| {
+        for key in ["visible", "_visible"] {
+            if fields.contains_key(key) {
+                fields.insert(key.to_owned(), Value::Bool(false));
+            }
+        }
+    };
+    for list in ["mens", "vehicles"] {
+        let Some(elements) = actual.get_mut(list).and_then(Value::as_array_mut) else {
+            continue;
+        };
+        for element in elements.iter_mut().filter_map(Value::as_object_mut) {
+            if let Some(gui) = element.get_mut("gui").and_then(Value::as_object_mut) {
+                hide(gui);
+            }
+            let is_holder = list == "vehicles"
+                && element.get("typ").and_then(Value::as_str) == Some(HAND_HOLDER_KIND);
+            if is_holder {
+                hide(element);
+            }
+        }
+    }
+}
+
+/// The kind of a hand holder as the samples record it, 6.
+const HAND_HOLDER_KIND: &str = "4018000000000000";
+
+/// `upload_screenshot` puts back what [`hide_labels`] kept: the values
+/// before the call.
+fn restore_labels(actual: &mut Value, input: &Map<String, Value>) {
+    for list in ["mens", "vehicles"] {
+        let Some(before) = input.get(list).and_then(Value::as_array) else {
+            continue;
+        };
+        let Some(elements) = actual.get_mut(list).and_then(Value::as_array_mut) else {
+            continue;
+        };
+        for (element, kept) in elements.iter_mut().zip(before) {
+            let (Some(fields), Some(kept)) = (element.as_object_mut(), kept.as_object()) else {
+                continue;
+            };
+            for key in ["visible", "_visible"] {
+                if let Some(value) = kept.get(key) {
+                    fields.insert(key.to_owned(), value.clone());
+                }
+            }
+            let kept_gui = kept.get("gui").and_then(Value::as_object);
+            let gui = fields.get_mut("gui").and_then(Value::as_object_mut);
+            if let (Some(gui), Some(kept_gui)) = (gui, kept_gui) {
+                for key in ["visible", "_visible"] {
+                    if let Some(value) = kept_gui.get(key) {
+                        gui.insert(key.to_owned(), value.clone());
+                    }
+                }
             }
         }
     }

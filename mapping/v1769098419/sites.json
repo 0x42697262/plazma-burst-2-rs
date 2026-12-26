@@ -6549,6 +6549,12 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `scale_vehicle_health` (`crates/game/src/trigger/characters.rs`): where the original throws."
     },
+    "ScreenshotRegion": {
+      "script": "triggers",
+      "line": 3341,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
     "Set1": {
       "script": "triggers",
       "line": 4897,
@@ -11240,6 +11246,36 @@
       "line": 38655,
       "rust": "apps/desktop/src/desktop/game/tick.rs",
       "description": "In `locate_systems` (`apps/desktop/src/desktop/game/tick.rs`): the first line of the callee a stop names."
+    },
+    "UploadScreenshot1": {
+      "script": "level_start",
+      "line": 1541,
+      "rust": "crates/game/src/screenshot.rs",
+      "description": "where it throws"
+    },
+    "UploadScreenshot2": {
+      "script": "level_start",
+      "line": 1557,
+      "rust": "crates/game/src/screenshot.rs",
+      "description": "where it throws"
+    },
+    "UploadScreenshot3": {
+      "script": "level_start",
+      "line": 1570,
+      "rust": "crates/game/src/screenshot.rs",
+      "description": "where it throws"
+    },
+    "UploadScreenshot4": {
+      "script": "level_start",
+      "line": 1593,
+      "rust": "crates/game/src/screenshot.rs",
+      "description": "where it throws"
+    },
+    "UploadScreenshot5": {
+      "script": "level_start",
+      "line": 1546,
+      "rust": "crates/game/src/screenshot.rs",
+      "description": "where it throws"
     },
     "VariableAtom1": {
       "script": "triggers",
