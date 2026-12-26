@@ -9,7 +9,8 @@
 //! rounded by that sum.
 use crate::angle::Pair;
 
-/// The NaN the pinned browser gives outside [-1, 1] and for NaN.
+/// The NaN the pinned browser gives outside [-1, 1]; a NaN comes back as
+/// it came.
 const DOMAIN_NAN: u64 = 0x7FF8_0000_0000_0000;
 
 /// Below this magnitude the arc sine of a value rounds to the value
@@ -88,7 +89,10 @@ fn nearest(guess: f64, target: f64, measure: impl Fn(Pair) -> Pair) -> f64 {
 /// `Math.asin` of the pinned browser.
 pub(crate) fn asin(sine_value: f64) -> f64 {
     let size = sine_value.abs();
-    if sine_value.is_nan() || size > ONE {
+    if sine_value.is_nan() {
+        return sine_value;
+    }
+    if size > ONE {
         return f64::from_bits(DOMAIN_NAN);
     }
     if size < TINY || size == ONE {
@@ -104,7 +108,10 @@ pub(crate) fn asin(sine_value: f64) -> f64 {
 
 /// `Math.acos` of the pinned browser.
 pub(crate) fn acos(cosine_value: f64) -> f64 {
-    if cosine_value.is_nan() || cosine_value.abs() > ONE {
+    if cosine_value.is_nan() {
+        return cosine_value;
+    }
+    if cosine_value.abs() > ONE {
         return f64::from_bits(DOMAIN_NAN);
     }
     if cosine_value.abs() == ONE {

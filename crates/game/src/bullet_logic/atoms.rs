@@ -12,11 +12,5 @@ pub(crate) fn reset_sleep_time(world: &mut World, atom: impl ElementKey) -> Opti
 /// `Math.sign(value)`: -1, 0 or 1 with the sign of the value, `-0` for
 /// `-0`, NaN for NaN.
 pub(crate) fn math_sign(value: f64) -> f64 {
-    if value > 0.0 {
-        return 1.0;
-    }
-    if value < 0.0 {
-        return -1.0;
-    }
-    value
+    pb2_js_number::js_sign(value)
 }

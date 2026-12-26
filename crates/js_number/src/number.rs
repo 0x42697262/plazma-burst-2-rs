@@ -1,6 +1,7 @@
 use crate::constants::{
     DECIMAL_LOWER, DECIMAL_UPPER, DIGIT_RADIX, EXPONENT_BIAS, FRACTION_BITS, FRACTION_MASK, HALF,
-    IMPLICIT_BIT, NEGATIVE_ROOT, SQUARE, UNIT, UNIT_EXPONENT, WRAP_EXPONENT,
+    IMPLICIT_BIT, MIN_MAX_NAN, NEGATIVE_ROOT, POWER_NAN, SQUARE, UNIT, UNIT_EXPONENT,
+    WRAP_EXPONENT,
 };
 
 /// Round to the nearest integer, resolving ties toward positive infinity.
@@ -94,7 +95,7 @@ pub fn js_atan2(vertical: f64, horizontal: f64) -> f64 {
 }
 
 /// Port of Math.asin as the pinned browser computes it: correctly rounded,
-/// the quiet NaN `0x7ff8000000000000` outside [-1, 1] and for NaN
+/// the quiet NaN `0x7ff8000000000000` outside [-1, 1], a NaN as it came
 /// ([`crate::arc`]). `arc_functions_match_browser_bits` pins recorded
 /// results.
 ///
@@ -107,7 +108,7 @@ pub fn js_asin(sine: f64) -> f64 {
 }
 
 /// Port of Math.acos as the pinned browser computes it: correctly rounded,
-/// the quiet NaN `0x7ff8000000000000` outside [-1, 1] and for NaN
+/// the quiet NaN `0x7ff8000000000000` outside [-1, 1], a NaN as it came
 /// ([`crate::arc`]). `arc_functions_match_browser_bits` pins recorded
 /// results.
 ///
@@ -142,10 +143,21 @@ pub fn js_cos(angle: f64) -> f64 {
 /// `-0` and `+Infinity` for `-Infinity`; every other power is glibc's
 /// [`crate::pow::pow`], which is not always the nearest binary64 (Math.pow
 /// of 0.5 and 0.48046875 is `0x3fe6ef9298593ae5` there and in the browser,
-/// one bit above fdlibm's). `powers_match_node_bits` and
-/// `powers_match_browser_bits` pin recorded results.
+/// one bit above fdlibm's). A NaN in gives `0x7ff8000000000000`, whatever
+/// its bits; a negative base with a fractional exponent gives the x64
+/// default NaN `0xfff8000000000000`. `powers_match_node_bits`, `powers_match_browser_bits` and
+/// `browser_math_matches_bits` pin recorded results.
 #[must_use]
 pub fn js_pow(base: f64, exponent: f64) -> f64 {
+    let power = ecmascript_power(base, exponent);
+    if power.is_nan() && (base.is_nan() || exponent.is_nan()) {
+        return f64::from_bits(POWER_NAN);
+    }
+    power
+}
+
+/// [`js_pow`] before its NaN is made the browser's.
+fn ecmascript_power(base: f64, exponent: f64) -> f64 {
     if exponent.is_nan() {
         return f64::NAN;
     }
@@ -162,6 +174,52 @@ pub fn js_pow(base: f64, exponent: f64) -> f64 {
         return js_sqrt(base + 0.0);
     }
     crate::pow::pow(base, exponent)
+}
+
+/// `Math.min(first, second)` as the pinned browser's interpreter and
+/// optimizing compiler give it: NaN where either is NaN, always
+/// [`MIN_MAX_NAN`], and `-0` below `+0`.
+///
+/// # Quirk
+/// The browser's mid-tier compiler (Maglev) gives the NaN
+/// `0xffffffffffffffff` instead; which tier runs a function of the game
+/// depends on timing, so it is not modelled. `browser_math_matches_bits`
+/// pins the optimized results.
+#[must_use]
+pub fn js_min(first: f64, second: f64) -> f64 {
+    if first.is_nan() || second.is_nan() {
+        return MIN_MAX_NAN;
+    }
+    if first == 0.0 && second == 0.0 {
+        return f64::from_bits(first.to_bits() | second.to_bits());
+    }
+    first.min(second)
+}
+
+/// `Math.max(first, second)`: NaN where either is NaN, always
+/// [`MIN_MAX_NAN`], and `+0` above `-0`, with the quirk of [`js_min`].
+#[must_use]
+pub fn js_max(first: f64, second: f64) -> f64 {
+    if first.is_nan() || second.is_nan() {
+        return MIN_MAX_NAN;
+    }
+    if first == 0.0 && second == 0.0 {
+        return f64::from_bits(first.to_bits() & second.to_bits());
+    }
+    first.max(second)
+}
+
+/// `Math.sign(value)`: -1, 0 or 1 with the sign of the value, `-0` for
+/// `-0`, a NaN as it came.
+#[must_use]
+pub fn js_sign(value: f64) -> f64 {
+    if value > 0.0 {
+        return 1.0;
+    }
+    if value < 0.0 {
+        return -1.0;
+    }
+    value
 }
 
 /// Captures the first character that `core::fmt` writes.

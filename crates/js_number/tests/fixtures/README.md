@@ -47,9 +47,36 @@ browser-asin-acos.txt was recorded in Chrome for Testing 156.0.8078.4 on Linux
 x86_64 by `tools/oracle/browser-arcs.ts`, for the inputs of node-asin-acos.txt,
 in the same schema, from a blank page whose functions ran 20,000 times first;
 called cold on a new page the out-of-domain rows give the same NaN. Out of
-[-1, 1] and for NaN it gives `7ff8000000000000` where Node gives
+[-1, 1] it gives `7ff8000000000000` (a NaN input comes back as it came,
+browser-math.txt) where Node gives
 `7ff4000000000000`, and 78 finite results differ from Node's by one unit in
 the last place: every finite result is the correctly rounded one (checked
 against an 80-digit `decimal` evaluation in Python), which glibc 2.44's
 `asin` misses on 2 of them. `pb2_js_number::js_asin` and `js_acos` match all
 rows (`arc_functions_match_browser_bits`).
+
+browser-math.txt was recorded in Chrome for Testing 156.0.8078.4 on Linux
+x86_64 by `tools/oracle/browser-math.ts`: rows `<function> <input> [<second
+input>] <result>` in hexadecimal binary64 words for `Math.sin`, `cos`,
+`asin`, `acos`, `atan2`, `sqrt`, `floor`, `ceil`, `round`, `abs`, `sign`,
+`min`, `max`, `pow`, `value | 0`, `parseInt` and `parseFloat` of a number,
+each called in code V8 compiled with TurboFan (forced through natives
+syntax, without concurrent compilation, so the tier does not depend on
+timing). The inputs are signed zeros, infinities, the NaNs `7ff8…` and
+`fff8…`, subnormals, the bounds of each port's branches, the ranges the game
+passes (angles, degrees, positions, distances, speed factors) and xorshift
+draws, about 2,000 per function. The same tool at `--scale 10` (246,634
+rows) gives the same bits in the interpreter as in TurboFan; Maglev differs
+only in `Math.min` and `Math.max` of a NaN, which give `ffffffffffffffff`
+there. A signaling NaN (`7ff4…`) comes back quiet or not depending on the
+tier, so none is recorded. The sine, cosine and arc tangent are correctly
+rounded, except that the sine of a tiny angle is `x - x * 2^-54` with the
+product rounded and `atan2` of a nonzero value that rounds to zero against a
+finite one is `+0`.
+
+browser-pow-special.txt holds 90 powers recorded the same way with
+`--pairs`: random powers whose results fall in the overflow and underflow
+cases of the routine (`exponent * ln(base)` above 512 or below -708), kept
+where fusing one of its three products there or not changes the result,
+30 for each product. The browser fuses the overflow case's and rounds both
+underflow products before adding.
