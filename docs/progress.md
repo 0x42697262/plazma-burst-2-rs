@@ -85,6 +85,8 @@ Translated: 6225 of 6458 original lines (96.4%).
 |---|---|---:|---:|---|
 | `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 96.4% | ✅ checked |
 
+- ✅ Every action type but the five that read the page and the chat (50, 229, 422, 463 and 510, left to the page layer) is translated and replayed (replay_trigger_runner)
+
 - ❌ Every action type the sample of custom maps uses is translated and replayed
 
 - ❌ Every action type is translated
