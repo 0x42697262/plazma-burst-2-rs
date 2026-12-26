@@ -91,6 +91,9 @@ pub struct Trigger {
     pub enabledd: bool,
     /// Calls left, `-1` for no limit.
     pub maxcalls: f64,
+    /// `region_call_flag`, which the actions that start a region's
+    /// trigger set false and nothing reads; `None` until one writes it.
+    pub region_call_flag: Option<bool>,
 }
 
 impl Trigger {

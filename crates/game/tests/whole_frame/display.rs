@@ -111,6 +111,12 @@ pub(crate) fn apply_display(
             Event::Trigger(TriggerEvent::NickLabel(character, ref text)) => {
                 show_nick(actual, character, text);
             }
+            Event::Trigger(TriggerEvent::CharacterLabel(character, ref value)) => {
+                show_label_value(actual, "mens", character, value);
+            }
+            Event::Trigger(TriggerEvent::VehicleLabel(vehicle, ref value)) => {
+                show_label_value(actual, "vehicles", vehicle, value);
+            }
             Event::UpdateTeamColor(character, color) => {
                 color_nick(actual, character, color.text());
             }
@@ -250,6 +256,36 @@ fn show_nick(actual: &mut Value, character: f64, text: &str) {
         && label.contains_key("_text")
     {
         label.insert("_text".to_owned(), Value::String(text.to_owned()));
+    }
+}
+
+/// `<list>[index].gui.txt1.text=value`, the value as it is, recorded as
+/// `_text`.
+fn show_label_value(
+    actual: &mut Value,
+    list: &str,
+    index: f64,
+    value: &pb2_game::level_variables::VariableValue,
+) {
+    let Some(slot) = pb2_game::atom::slot(index) else {
+        return;
+    };
+    let label = actual
+        .get_mut(list)
+        .and_then(|found| found.get_mut(slot))
+        .and_then(|found| found.get_mut("gui"))
+        .and_then(|gui| gui.get_mut("txt1"))
+        .and_then(Value::as_object_mut);
+    if let Some(label) = label
+        && label.contains_key("_text")
+    {
+        let mut copy = value.clone();
+        label.insert(
+            "_text".to_owned(),
+            crate::whole_frame::values::dump_slot(crate::whole_frame::values::Slot::Plain(
+                &mut copy,
+            )),
+        );
     }
 }
 

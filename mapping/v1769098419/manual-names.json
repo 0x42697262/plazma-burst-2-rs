@@ -491,6 +491,10 @@
       "name": "second_reduced_mode",
       "evidence": "game/scripts/libs/flash.js:39: $ММ.$eHTНT=3;"
     },
+    "$eHМAT": {
+      "name": "chat_name",
+      "evidence": "game/scripts/actions.js:4864: ChatNewMsg(...+$0Ме1А[$НpНoс($сp0pН)].$eHМAT.split($TO1с).join($1МoН)...+$рITАM($ОIo1o)+$срАc);"
+    },
     "$eIHеoe": {
       "name": "set_part_visible",
       "evidence": "game/scripts/spritesheets.js:1341: $OрАОAl.userData.$eIHеoe=(v,$olAе1А=-1)=>"
@@ -707,6 +711,10 @@
       "name": "chat_input_box",
       "evidence": "game/scripts/screens/GameScene.js:646: globalThis.$АcсAТ=stage.addChildAt(HUD.$OНАTOI({[$clе0р]: HUD.$HOAAоM,w:508,h:25,[$eТоM]:12,[$рHОМ]:3"
     },
+    "$АeOАT": {
+      "name": "region_call_flag",
+      "evidence": "game/scripts/actions.js:4967: $eННА[$HсTНe[$ОIo1o].$pMcpo].$АeOАT=false;"
+    },
     "$АllеIH": {
       "name": "symbol_frames",
       "evidence": "game/scripts/spritesheets.js:103: SpriteSheets.$АllеIH={};"
@@ -889,6 +897,10 @@
     "$ОАcрcМ": {
       "name": "hp_dead",
       "evidence": "game/scripts/sounds.js:33: var $ОАcрcМ:hp_dead=new hp_dead();"
+    },
+    "$ОМрO0": {
+      "name": "destroyed_trigger",
+      "evidence": "game/scripts/actions.js:4963: $сoopT[$НpНoс($ОIo1o)].$ОМрO0=$сp0pН;"
     },
     "$ООMМН": {
       "name": "part_models",
@@ -1141,6 +1153,10 @@
     "$сHIlН": {
       "name": "pause_panel",
       "evidence": "game/scripts/screens/GameScene.js:766: globalThis.$сHIlН=stage.addChildAt(HUD.$OоОT1е($HAlIе,0,0,800,400),$AрТc1c);"
+    },
+    "$сIAТp": {
+      "name": "trigger_flag",
+      "evidence": "game/scripts/actions.js:5502: $0Ме1А[$НpНoс($ррAН[$ОIo1o])].$сIAТp=$ррAН[$сp0pН]==$ОIlс;"
     },
     "$сOАMe": {
       "name": "forget_occlusion",

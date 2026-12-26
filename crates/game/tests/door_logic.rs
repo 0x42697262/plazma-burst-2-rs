@@ -203,6 +203,7 @@ fn a_trigger_under_a_stopped_door_runs() {
     world.triggers = vec![Some(Trigger {
         enabledd: true,
         maxcalls: 1.0,
+        region_call_flag: None,
     })];
     level.triggers = vec![TriggerRecord {
         actions_total: 1.0,

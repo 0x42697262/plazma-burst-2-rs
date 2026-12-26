@@ -158,6 +158,12 @@ pub struct CharacterRecord {
     pub exp_potential: f64,
     /// `nick`: the name shown above the character.
     pub nickname: String,
+    /// `trigger_flag`, a flag only trigger actions write and nothing
+    /// reads; `None` until one writes it.
+    pub trigger_flag: Option<bool>,
+    /// `chat_name`, the name a chat line of a trigger action shows, as
+    /// the action gave it; `None` until one writes it.
+    pub chat_name: Option<crate::level_variables::VariableValue>,
     /// `palette`: the four color texts of the skin.
     pub palette: Vec<String>,
     /// `voice`: the key of the voice in `voices`.

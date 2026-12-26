@@ -687,7 +687,11 @@ fn add_trigger(
         &mut world.triggers,
         at,
         None,
-        Some(Trigger { enabledd, maxcalls }),
+        Some(Trigger {
+            enabledd,
+            maxcalls,
+            region_call_flag: None,
+        }),
     )
     .ok_or(LoadError::Unrepresentable(Site::AddTrigger))?;
     push_synonym(level, &attributes.get("uid"), index)?;

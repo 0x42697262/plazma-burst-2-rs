@@ -10954,6 +10954,10 @@
       "name": "\"rq=g\"",
       "source": "game/_strings.js"
     },
+    "$eHМAT": {
+      "name": "chat_name",
+      "source": "manual"
+    },
     "$eHеMl": {
       "name": "\"no_unstable_weapon_drop\"",
       "source": "game/_strings.js"
@@ -15958,6 +15962,10 @@
       "name": "\";acs|\"",
       "source": "game/_strings.js"
     },
+    "$АeOАT": {
+      "name": "region_call_flag",
+      "source": "manual"
+    },
     "$АeTAO": {
       "name": "force_snow",
       "source": "names/map.jsonl"
@@ -19833,6 +19841,10 @@
     "$ОМеA": {
       "name": "\"null error (try altering \\\"Connection method\\\" in game settings)\"",
       "source": "game/_strings.js"
+    },
+    "$ОМрO0": {
+      "name": "destroyed_trigger",
+      "source": "manual"
     },
     "$ОМрpо": {
       "name": "\"Next Level\"",
@@ -25277,6 +25289,10 @@
     "$сIAMH": {
       "name": "\" | _tresk_\"",
       "source": "game/_strings.js"
+    },
+    "$сIAТp": {
+      "name": "trigger_flag",
+      "source": "manual"
     },
     "$сIIpе": {
       "name": "\"autocomplete\"",

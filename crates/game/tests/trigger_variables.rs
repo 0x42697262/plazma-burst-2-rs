@@ -45,6 +45,7 @@ fn run(
         triggers: vec![Some(Trigger {
             enabledd: true,
             maxcalls: -1.0,
+            region_call_flag: None,
         })],
         ..World::default()
     };
@@ -160,6 +161,7 @@ fn a_character_not_in_the_match_is_empty() {
         triggers: vec![Some(Trigger {
             enabledd: true,
             maxcalls: -1.0,
+            region_call_flag: None,
         })],
         mens: vec![pb2_game::contact::Player::default()],
         ..World::default()

@@ -42,6 +42,7 @@ mod game_values;
 mod gun_moves;
 mod guns;
 mod key_binds;
+mod labels;
 mod lamps;
 mod level_end;
 mod level_flags;
@@ -475,8 +476,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// looks); 408 (the filters' module); 334, 335 and 410 (the guns'
 /// module); 395 (the waters' module); 416 and 417 (the region moves'
 /// module); 176 and 555 (the guns' module); 270 and 271 (the character
-/// values' module); 520, 526 and 534 (the characters' module); 8, 17,
-/// the conversions alone.
+/// values' module); 520, 526 and 534 (the characters' module); 438 to
+/// 440, 455, 456, 476, 499, 502 to 504 and 518
+/// ([`crate::trigger::labels`]); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -1043,6 +1045,58 @@ fn run_action(
             character_values::Antigravity::Radius,
         ),
         520 => characters::scale_speed_by_variables(game, targets),
+        502 => labels::set_trigger_flag(
+            game,
+            targets,
+            labels::FlagSource::Variable,
+            Site::SetTriggerFlag1,
+        ),
+        503 => labels::set_trigger_flag(
+            game,
+            targets,
+            labels::FlagSource::Target,
+            Site::SetTriggerFlag2,
+        ),
+        504 => labels::set_trigger_flag(
+            game,
+            targets,
+            labels::FlagSource::Variable,
+            Site::SetTriggerFlag3,
+        ),
+        455 => labels::set_chat_name(
+            game,
+            targets,
+            labels::NameOwner::Character,
+            Site::SetChatName1,
+        ),
+        476 => labels::set_chat_name(
+            game,
+            targets,
+            labels::NameOwner::Vehicle,
+            Site::SetChatName2,
+        ),
+        456 => labels::set_label_text(game, targets, Site::SetLabelText),
+        518 => labels::set_chat_name_by_variables(
+            game,
+            targets,
+            (Site::SetChatNameByVariables1, Site::SetChatNameByVariables2),
+        ),
+        438 => labels::show_vehicle(game, targets, Site::ShowVehicle),
+        439 => labels::set_destroyed_trigger(game, targets, Site::SetDestroyedTrigger),
+        440 => labels::start_region(
+            game,
+            runner,
+            targets,
+            labels::StarterSource::Target,
+            Site::StartRegion1,
+        ),
+        499 => labels::start_region(
+            game,
+            runner,
+            targets,
+            labels::StarterSource::Variable,
+            Site::StartRegion2,
+        ),
         526 => characters::set_hunt_by_variables(game, targets),
         534 => characters::heal_by_variables(game, targets),
         399 => variable_arrays::split_by_variable(game, targets),

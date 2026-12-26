@@ -105,6 +105,13 @@ pub enum TriggerEvent {
     /// `mens[index].gui.txt1.text=nick`: the label above the
     /// character shows this name; display only.
     NickLabel(f64, String),
+    /// `mens[index].gui.txt1.text=value`: the label above the character
+    /// holds this value as it is (the text field keeps a number or an
+    /// array as given); display only.
+    CharacterLabel(f64, crate::level_variables::VariableValue),
+    /// `vehicles[index].gui.txt1.text=value`, as
+    /// [`TriggerEvent::CharacterLabel`] for a vehicle; display only.
+    VehicleLabel(f64, crate::level_variables::VariableValue),
     /// `play_sound(DefineSoundSource(name), x, y)`: the library's sound
     /// of this name plays at this place, on the next channel; `None` for
     /// a name that is no text, which only a sound nobody hears leaves

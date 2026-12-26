@@ -27,6 +27,7 @@ fn thrown_line(kind: f64, first: ActionTarget, second: ActionTarget) -> Option<S
         triggers: vec![Some(Trigger {
             enabledd: true,
             maxcalls: -1.0,
+            region_call_flag: None,
         })],
         ..World::default()
     };
@@ -141,6 +142,7 @@ fn a_plain_object_gets_its_length_and_the_arrays_their_undefined() {
         triggers: vec![Some(Trigger {
             enabledd: true,
             maxcalls: -1.0,
+            region_call_flag: None,
         })],
         guns: vec![Gun {
             plain_object: Some(PlainObject::default()),

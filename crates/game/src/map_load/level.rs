@@ -330,6 +330,13 @@ pub struct BarrelRecord {
 pub struct VehicleRecord {
     /// `nick`.
     pub nickname: String,
+    /// `chat_name`, as a trigger action gave it; `None` until one writes
+    /// it.
+    pub chat_name: Option<crate::level_variables::VariableValue>,
+    /// `destroyed_trigger`, the trigger a trigger action names to call
+    /// when the vehicle is destroyed, which nothing reads; `None` until
+    /// one writes it.
+    pub destroyed_trigger: Option<crate::level_variables::VariableValue>,
     /// `voice_channel` is `null`.
     pub voice_channel_null: bool,
     /// A hand holder's methods `hold_player`, `release_player` and
