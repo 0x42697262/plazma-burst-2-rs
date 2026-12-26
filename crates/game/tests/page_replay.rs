@@ -384,6 +384,7 @@ fn load_game(page: &mut Page, sample: &Value) -> ReplayResult<()> {
     whole_frame::hud::load_trail(&mut loaded.state, input)?;
     let timeouts = std::mem::take(&mut page.game.timeouts);
     loaded.state.quick_save = std::mem::take(&mut page.game.state.quick_save);
+    keep_unsampled_panels(&mut loaded.state, &page.game.state, input);
     loaded.state.main_timeline.page_guard_restarted =
         page.game.state.main_timeline.page_guard_restarted;
     page.game = Game {
@@ -396,6 +397,27 @@ fn load_game(page: &mut Page, sample: &Value) -> ReplayResult<()> {
     page.game.state.main_timeline.listeners.mouse_down = true;
     page.game.state.main_timeline.listeners.mouse_up = true;
     Ok(())
+}
+
+/// The level's panels the samples do not record, which the key and mouse
+/// handlers read: the log panel, the pause panel and `hud_root`. They keep
+/// the page's values; before the first tick, the values the level's start
+/// leaves (the HUD makes the log panel hidden, and the level start hides
+/// the pause panel and `hud_root`).
+fn keep_unsampled_panels(
+    loaded: &mut pb2_game::contact::State,
+    page: &pb2_game::contact::State,
+    input: &serde_json::Map<String, Value>,
+) {
+    if !input.contains_key("@log_panel") {
+        loaded.main_timeline.mp_logs_shown = page.main_timeline.mp_logs_shown.or(Some(false));
+    }
+    if !input.contains_key("@pause_panel") {
+        loaded.esc_menu.pause_panel_shown = page.esc_menu.pause_panel_shown;
+    }
+    if !input.contains_key("@hud_root") {
+        loaded.esc_menu.hud_root_shown = page.esc_menu.hud_root_shown;
+    }
 }
 
 /// The weapon slot order the page held at `tick`, from a sample of
