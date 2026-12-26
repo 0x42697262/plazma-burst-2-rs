@@ -24,12 +24,15 @@ fn root() -> PathBuf {
 /// `PB2_LOAD_MAP_CHECKPOINTS=12664`; written by
 /// `tools/oracle/load-map-fixture.ts`), then the local ones, the
 /// campaign levels with vehicles (c0a, c6a, c17a, c40a), and the
-/// captures that also record the stop address `stop_address`.
-const ROOTS: [&str; 4] = [
+/// captures that also record the stop address `stop_address`, and the
+/// lamps map loaded with light physics on (`PB2_LOAD_MAP_MODE=lite`),
+/// whose light map update gives up.
+const ROOTS: [&str; 5] = [
     "crates/game/tests/fixtures/load-map",
     "target/load-map",
     "target/load-map-vehicles",
     "target/load-map-stop",
+    "target/load-map-lite",
 ];
 
 /// One JSON line per capture.
@@ -1118,7 +1121,8 @@ fn lighting_globals(state: &State, level: &Level, put: &mut impl FnMut(&'static 
     put("retuy", hex(state.retuy));
     put(
         "@lightmap_cache_key",
-        lighting
+        state
+            .light_map
             .lightmap_cache_key
             .as_ref()
             .map_or(Value::Null, |key| json!(key)),
@@ -1176,7 +1180,7 @@ fn lighting_entry(entry: &Value, state: &mut State, level: &mut Level) -> Replay
     lighting.start_atotal = entry_number(entry, "@start_atotal")?;
     lighting.start_chtotal = entry_number(entry, "@start_chtotal")?;
     lighting.mp_start_guns_total = entry_number(entry, "@mp_start_guns_total")?;
-    lighting.lightmap_cache_key = match field(entry, "@lightmap_cache_key")? {
+    state.light_map.lightmap_cache_key = match field(entry, "@lightmap_cache_key")? {
         Value::String(key) => Some(key.clone()),
         _ => None,
     };
@@ -1889,11 +1893,34 @@ fn replay_capture(
         let recorded = recorded.ok_or_else(|| format!("{name}: {key} is not recorded"))?;
         compare(&format!("{name}: {key}"), recorded, value)?;
     }
+    if let Some(recorded) = written.get("lamps_sprites") {
+        compare_lamp_sprites(name, recorded, &state)?;
+    }
     let root = written.get("root").or_else(|| entry.get("root"));
     if let Some(text_value) = root.and_then(|root| root.get("@packed_text")) {
         assert_eq!(text(text_value)?, level.map_text, "{name}: map text");
     }
     Ok(Ok(()))
+}
+
+/// The lamps' sprites, whose drawing is display: which ones there are,
+/// an object or a hole each, as recorded; an update that gives up drops
+/// them all.
+fn compare_lamp_sprites(name: &str, recorded: &Value, state: &State) -> ReplayResult<()> {
+    let recorded: Vec<bool> = recorded
+        .as_array()
+        .ok_or_else(|| format!("{name}: lamps_sprites"))?
+        .iter()
+        .map(Value::is_object)
+        .collect();
+    let modeled: Vec<bool> = state
+        .light_map
+        .lamps_sprites
+        .iter()
+        .map(Option::is_some)
+        .collect();
+    assert_eq!(modeled, recorded, "{name}: lamps_sprites");
+    Ok(())
 }
 
 /// A gun's `picken_by` is an accessor, which `tools/oracle/sample-values.ts`

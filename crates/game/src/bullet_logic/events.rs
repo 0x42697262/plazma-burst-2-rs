@@ -65,14 +65,6 @@ pub enum BulletEvent {
     /// `flare[a_int].scaleX=1`: the flare of this index, at a lamp a
     /// trigger switched on, grows back to its size; display only.
     ShowFlare(f64),
-    /// `update_lightmap` redraws the light map from the sprite of each
-    /// lamp whose `lamps_power2` is not 0 and shows it; display only.
-    RedrawLightmap,
-    /// `update_lightmap` gave up: it traces
-    /// `"Gave up updating lightmap, calculation took "+ms+" ms"` with this time in
-    /// milliseconds, disposes the light map and drops the lamp sprites; display and debug
-    /// output only.
-    LightmapGivenUp(f64),
     /// A display clip attached to a moving door follows it: the
     /// attachment's index in `attachments`, the clip's new `x` and `y`,
     /// and the frame's `time`. The page keeps the clip's old `x` and `y`,

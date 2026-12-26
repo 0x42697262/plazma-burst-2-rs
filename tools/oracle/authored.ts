@@ -108,6 +108,9 @@ export const maps = [
   "hands",
   "speakers",
   "attach",
+  "darkness",
+  "flags",
+  "gun_stats",
 ];
 
 /**

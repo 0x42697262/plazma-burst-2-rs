@@ -445,7 +445,10 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// 54 and 55 ([`crate::trigger::lamps`]); 392
 /// ([`crate::trigger::water_moves`]); 537 (the models' module); 174 (the
 /// settings' module); 286 (the level end's module); 312 (the characters'
-/// module); 157 and 158 (the variables' module); 8, 17, the conversions alone.
+/// module); 157 and 158 (the variables' module); 128, 129 and 219 (the
+/// guns' module); 139 (the variables' module); 308 to 311 (the level
+/// end's module); 453 (the settings' module); 8, 17, the conversions
+/// alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -846,6 +849,30 @@ fn run_action(
         435 => speeds::read_speed_length(game, targets, speeds::Owner::Variable),
         444 | 486 => guns::set_custom_flight(game, targets, case),
         559 => region_teleport::move_by_variable(game, targets),
+        128 => guns::set_bullet_count_from_variable(game, action),
+        129 => guns::set_spread_from_variable(game, action),
+        219 => guns::set_knockback_from_variable(game, action),
+        139 => variables::set_spectating(game, action),
+        308 => {
+            level_end::hide_darkness(game);
+            Ok(())
+        }
+        309 => {
+            level_end::leave_level(game, level_end::Leaver::Anyone);
+            Ok(())
+        }
+        310 => {
+            level_end::leave_level(game, level_end::Leaver::Starter);
+            Ok(())
+        }
+        311 => {
+            level_end::leave_level(game, level_end::Leaver::Killer);
+            Ok(())
+        }
+        453 => {
+            settings::set_global_collision(game, targets);
+            Ok(())
+        }
         _ => untranslated(game, case, kind),
     }
 }

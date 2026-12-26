@@ -6,6 +6,7 @@ use crate::badge::inc_badge;
 use crate::campaign::{add_item_to_hero1, add_item_to_hero2, update_cur_gun};
 use crate::contact::{Event, LevelEnd, Sound};
 use crate::site::Site;
+use crate::trigger::events::TriggerEvent;
 use crate::trigger::target::{Side, parse_integer};
 use crate::trigger::{Action, Game, Stop};
 use pb2_js_number::js_ceil;
@@ -306,5 +307,49 @@ pub(crate) fn beat_game(game: &mut Game) -> Result<(), Stop> {
 pub(crate) fn level_done_by_starter(game: &mut Game) {
     if game.state.trigger_player_initiator == game.state.mp_myid {
         crate::limb_break::exp_level_done(game.state, game.events);
+    }
+}
+
+/// Case 308: the death screen `darkness` hides (`visible` false, `alpha`
+/// 0) and the level goes on (`level_end_force` `""`).
+pub(crate) fn hide_darkness(game: &mut Game) {
+    game.state.darkness_visible = false;
+    game.state.darkness_alpha = 0.0;
+    game.state.level_end_force = LevelEnd::Continue;
+}
+
+/// Whom cases 309 to 311 end the level for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Leaver {
+    /// Case 309: anyone.
+    Anyone,
+    /// Case 310: the local player where it started the trigger
+    /// (`trigger_player_initiator===mp_myid`).
+    Starter,
+    /// Case 311: the local player where it is the killer the trigger
+    /// names (`trigger_player_killer===mp_myid`).
+    Killer,
+}
+
+/// Cases 309 to 311: the death screen shows (`visible` true, `alpha` 1)
+/// and the level ends to the menu (`level_end_force` `"exit"`); in a
+/// match its connection closes ([`TriggerEvent::Disconnect`]) and
+/// `MP_mode` turns off. Case 310 does it only for the trigger's starter,
+/// 311 only for its killer, as the local player.
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+pub(crate) fn leave_level(game: &mut Game, leaver: Leaver) {
+    let is_chosen = match leaver {
+        Leaver::Anyone => true,
+        Leaver::Starter => game.state.trigger_player_initiator == game.state.mp_myid,
+        Leaver::Killer => game.state.trigger_player_killer == game.state.mp_myid,
+    };
+    if is_chosen {
+        game.state.darkness_visible = true;
+        game.state.darkness_alpha = 1.0;
+        game.state.level_end_force = LevelEnd::Exit;
+        if game.state.mp_mode {
+            game.events.push(Event::Trigger(TriggerEvent::Disconnect));
+            game.state.mp_mode = false;
+        }
     }
 }

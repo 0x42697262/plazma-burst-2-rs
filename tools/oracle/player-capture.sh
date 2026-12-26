@@ -126,6 +126,9 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         skills) scene_run skills skills entry 7 ;;
         hands) scene_run hands hands entry 6 ;;
         speakers) scene_run speakers speakers entry 4 ;;
+        darkness) scene_run darkness darkness entry 6 ;;
+        flags) scene_run flags flags entry 6 ;;
+        gun_stats) scene_run gun_stats gun_stats entry 7 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

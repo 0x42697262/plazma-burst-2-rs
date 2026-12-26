@@ -612,3 +612,112 @@ fn a_character_moves_by_variable() {
     )));
     assert_eq!(moved_character(&game.1).0, (1048.0, 520.0));
 }
+
+/// Cases 309 to 311 end the level: the death screen shows at full
+/// opacity, `level_end_force` becomes `"exit"` and a match is left. 309
+/// does it for anyone; 310 only where the local player started the
+/// trigger, 311 only where it is the trigger's killer. No capture holds
+/// them: the main loop ends the level on the same tick, and the sampler
+/// reads the next tick's state on the `gaming` label (the darkness map
+/// replays 308 and the other branch of 310 and 311).
+#[test]
+fn leaving_cases_end_the_level_for_whom_they_name() {
+    for (kind, initiator, killer, is_left) in [
+        (309.0, -1.0, -1.0, true),
+        (310.0, 0.0, -1.0, true),
+        (310.0, 1.0, 0.0, false),
+        (311.0, -1.0, 0.0, true),
+        (311.0, 0.0, 1.0, false),
+    ] {
+        let mut game = game_with(vec![record(&[(kind, number(0.0), number(0.0))])]);
+        game.0.level_end_force = LevelEnd::Continue;
+        game.0.mp_mode = true;
+        game.0.trigger_player_initiator = initiator;
+        game.0.trigger_player_killer = killer;
+        let (ran, events) = run(&mut game, 0.0);
+        assert_eq!(ran, Some(true));
+        let disconnects = events
+            .0
+            .iter()
+            .filter(|event| matches!(event, Event::Trigger(TriggerEvent::Disconnect)))
+            .count();
+        if is_left {
+            assert!(game.0.darkness_visible, "{kind}");
+            assert_eq!(game.0.darkness_alpha.to_bits(), 1.0_f64.to_bits());
+            assert_eq!(game.0.level_end_force, LevelEnd::Exit);
+            assert!(!game.0.mp_mode);
+            assert_eq!(disconnects, 1);
+        } else {
+            assert_eq!(game.0.level_end_force, LevelEnd::Continue, "{kind}");
+            assert!(game.0.mp_mode);
+            assert_eq!(disconnects, 0);
+        }
+    }
+}
+
+/// A light map with its base, bitmap, `shadowbmp` and one lamp's sprite,
+/// redrawn while updates are fast.
+fn lit_game(kind: f64) -> (State, World, Level) {
+    let mut game = game_with(vec![record(&[(kind, number(0.0), number(0.0))])]);
+    game.0.hq = true;
+    game.0.optimalupd = true;
+    game.0.lampstotal = 1.0;
+    game.0.lamps_x = vec![0.0];
+    game.0.lamps_y = vec![0.0];
+    game.0.lamps_power2 = vec![1.0];
+    game.0.light_map.light_base = true;
+    game.0.light_map.light_bitmap = true;
+    game.0.light_map.shadow_bitmap = Some(pb2_game::map_load::lighting::ShadowBitmap {
+        smoothing: true,
+        shown: true,
+        visible: true,
+        position_horizontal: 0.0,
+        position_vertical: 0.0,
+        scale_x: 1.0,
+        scale_y: 1.0,
+        updated: false,
+    });
+    game.0.light_map.lamps_sprites = vec![Some(pb2_game::map_load::lighting::LampSprite {
+        center: (0.0, 0.0),
+        radius: 1.0,
+        ratios: Vec::new(),
+        alphas: Vec::new(),
+        outline: Vec::new(),
+    })];
+    game
+}
+
+/// Cases 54 and 55 redraw the light map with the loader's update: with
+/// light physics on, a lamp switched off gives the update up, which
+/// disposes of `light_base` and drops the sprites; a later redraw (with
+/// updates fast again) clones the disposed base and throws into the
+/// runner's `catch`. No capture reaches it: light physics is a setting
+/// the sampler turns on only before the level loads, where the loader's
+/// update gives up first (`target/load-map-lite`, `replay_load_map`) and
+/// later redraws are off.
+#[test]
+fn a_lamp_switch_gives_the_light_map_up_and_then_throws() {
+    let mut game = lit_game(55.0);
+    game.0.lite_phys = true;
+    let (ran, _) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert!(!game.0.optimalupd);
+    assert!(!game.0.light_map.light_base);
+    assert!(game.0.light_map.lamps_sprites.is_empty());
+    assert_eq!(game.0.lamps_power2, vec![0.0]);
+    game.0.lite_phys = false;
+    game.0.optimalupd = true;
+    game.1.triggers = vec![Some(Trigger {
+        enabledd: true,
+        maxcalls: -1.0,
+    })];
+    game.2.triggers = vec![record(&[(54.0, number(0.0), number(0.0))])];
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert!(events.0.iter().any(|event| matches!(
+        event,
+        Event::Trigger(TriggerEvent::ActionError(_, _, Site::SwitchLamp1))
+    )));
+    assert_eq!(game.0.lamps_power2, vec![1.0]);
+    assert!(game.0.exception.is_none());
+}

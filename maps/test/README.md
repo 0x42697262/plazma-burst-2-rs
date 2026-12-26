@@ -210,6 +210,9 @@ which reads every own key of the level's variables (physics-scope.ts
 | skills | entry, 7 ticks | Corridor, the player; `#region*1` of use rule 2 around the player calls trigger 6 (`maxcalls` 2); trigger 1 calls triggers 2 to 5 one a tick (timer `maxcalls` 5) | Case 174 sets the bots' skill to 1 (easy), 2, 3 (professional) and `abc` (which `$eАеА0` reads as easy); 286 started by the timer does nothing, started by the player's region it takes the level's experience once (`can_get_exp_for_level` false, `exp_task`), and again does nothing |
 | hands | entry, 6 ticks | As models, with `gun_pistol` at the player's feet; trigger 1 calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Case 312 sets the enemy's `curwea` to -1 and the player's to `abc` (0 by `$eАеА0`), each with `redraw_psi`; then on character 9, which throws |
 | speakers | entry, 4 ticks | Corridor, the player; trigger 1 calls trigger 2 on the second tick (timer `maxcalls` 3) | Cases 157 and 158 store `.nobody` and `Empty`: no chat line set `user_says_id` |
+| darkness | entry, 6 ticks | Corridor, the player; trigger 1 calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Case 308 hides the death screen and sets `level_end_force` to `""`; 310 and 311 started by the timer (no starter, no killer) do nothing. 309 and the other branch of 310 and 311 end the level on the same tick, which the sampler cannot follow: pinned on hand-built triggers (trigger_runner) |
+| flags | entry, 6 ticks | Corridor, the player; trigger 1 calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Case 139 stores 0 (no spectator); 453 with `false`, `true` and `1` sets `global_collision` false, true, false |
+| gun_stats | entry, 7 ticks | Corridor, the player and `gun_pistol` `#gun*1`; trigger 1 calls triggers 2 to 5 one a tick (timer `maxcalls` 5) | Cases 128 and 129 give the gun the bullet count `3.5` and the spread 45 degrees from variables, 219 the knockback 2.5, 128 a missing variable (NaN); 219, 128 and 129 on gun 9 throw through the catch after `mcc` is set |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -275,7 +278,7 @@ the camera map into `target/custom-trigger56` and with the whole scope into
 `target/custom-trigger62`, the nudges map into `target/custom-trigger63`, the recast map into
 `target/custom-trigger64`, the chat map into `target/custom-trigger65`, the plain_rebuild map into
 `target/custom-trigger66`, the starters map into `target/custom-trigger67`, the lamps, filters, voices and waters maps into
-`target/custom-trigger68`, the skills, hands and speakers maps into `target/custom-trigger69`. Where a computed
+`target/custom-trigger68`, the skills, hands and speakers maps into `target/custom-trigger69`, the darkness, flags and gun_stats maps into `target/custom-trigger70`. Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

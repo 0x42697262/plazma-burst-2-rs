@@ -5661,6 +5661,24 @@
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_bullet_count` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
     },
+    "SetBulletCountFromVariable1": {
+      "script": "triggers",
+      "line": 2456,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_bullet_count_from_variable` (`crates/game/src/trigger/guns.rs`): given to `parse_integer`."
+    },
+    "SetBulletCountFromVariable2": {
+      "script": "triggers",
+      "line": 2457,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_bullet_count_from_variable` (`crates/game/src/trigger/guns.rs`): given to `read`."
+    },
+    "SetBulletCountFromVariable3": {
+      "script": "triggers",
+      "line": 2461,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_bullet_count_from_variable` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
     "SetBulletLife1": {
       "script": "triggers",
       "line": 1985,
@@ -6525,6 +6543,24 @@
       "rust": "crates/game/src/trigger/character_looks.rs",
       "description": "In `set_knockback` (`crates/game/src/trigger/character_looks.rs`): where the original throws."
     },
+    "SetKnockbackFromVariable1": {
+      "script": "triggers",
+      "line": 3067,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_knockback_from_variable` (`crates/game/src/trigger/guns.rs`): given to `parse_integer`."
+    },
+    "SetKnockbackFromVariable2": {
+      "script": "triggers",
+      "line": 3068,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_knockback_from_variable` (`crates/game/src/trigger/guns.rs`): given to `read`."
+    },
+    "SetKnockbackFromVariable3": {
+      "script": "triggers",
+      "line": 3072,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_knockback_from_variable` (`crates/game/src/trigger/guns.rs`): given to `gun_mut` and `held_number`."
+    },
     "SetLargestSpread1": {
       "script": "triggers",
       "line": 3299,
@@ -7275,6 +7311,12 @@
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `set_speaker_name` (`crates/game/src/trigger/variables.rs`)."
     },
+    "SetSpectating": {
+      "script": "triggers",
+      "line": 2506,
+      "rust": "crates/game/src/trigger/variables.rs",
+      "description": "In `set_spectating` (`crates/game/src/trigger/variables.rs`): given to `set_first`."
+    },
     "SetSpeedMultiplier1": {
       "script": "triggers",
       "line": 2779,
@@ -7346,6 +7388,24 @@
       "line": 3324,
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_spread_decrease` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
+    "SetSpreadFromVariable1": {
+      "script": "triggers",
+      "line": 2465,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_spread_from_variable` (`crates/game/src/trigger/guns.rs`): given to `parse_integer`."
+    },
+    "SetSpreadFromVariable2": {
+      "script": "triggers",
+      "line": 2466,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_spread_from_variable` (`crates/game/src/trigger/guns.rs`): given to `read`."
+    },
+    "SetSpreadFromVariable3": {
+      "script": "triggers",
+      "line": 2470,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_spread_from_variable` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
     },
     "SetStability": {
       "script": "triggers",

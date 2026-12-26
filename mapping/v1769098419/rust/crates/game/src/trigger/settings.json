@@ -577,6 +577,36 @@
       "notes": [
         "Case 174: the bots' skill becomes `$eАеА0(A)`, the runner's `var`\nlocal `diff` ([`set_ai_difficulty`]); A is converted and not written\nback."
       ]
+    },
+    {
+      "item": "TRUE_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$ОIlс` (`\"true\"`, game/_strings.js) in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5011",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_global_collision",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5010–5012",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

@@ -2165,9 +2165,12 @@ pub struct State {
     pub user_says_text: crate::level_variables::VariableValue,
     /// `lightmap_cache` holds a bitmap: the finished light map kept for the
     /// map text in
-    /// [`crate::map_load::lighting::Lighting::lightmap_cache_key`], which a
+    /// [`crate::map_load::lighting::LightMap::lightmap_cache_key`], which a
     /// redraw that does not use it lets go.
     pub lightmap_cache: bool,
+    /// The light map's bitmaps, sprites and cache key, globals the loader
+    /// makes and a lamp switched on or off redraws from.
+    pub light_map: crate::map_load::lighting::LightMap,
     /// `color_filter`, the implicit global the color filter cases make:
     /// `undefined` (`None`) until one runs.
     pub color_filter: Option<crate::trigger::filters::ColorFilter>,

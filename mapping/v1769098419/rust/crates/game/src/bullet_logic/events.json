@@ -123,26 +123,6 @@
       ]
     },
     {
-      "item": "BulletEvent::RedrawLightmap",
-      "kind": "variant",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "`update_lightmap` (frame2.js:10168–10189) redraws the light map\nfrom the sprite of each lamp whose `lamps_power2` is not 0 and\nshows it; display only."
-      ]
-    },
-    {
-      "item": "BulletEvent::LightmapGivenUp",
-      "kind": "variant",
-      "original": [],
-      "flash": [],
-      "incomplete": [],
-      "notes": [
-        "`update_lightmap` gave up (frame2.js:10220–10228): it traces\n`\"Gave up updating lightmap, calculation took \"+ms+\" ms\"` with\nthis time in milliseconds, disposes the light map and drops the lamp sprites; display\nand debug output only."
-      ]
-    },
-    {
       "item": "BulletEvent::AttachmentClipFollows",
       "kind": "variant",
       "original": [],

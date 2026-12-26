@@ -567,6 +567,9 @@ pub(crate) fn load_global(
         game.state.lightmap_cache = !value.is_null();
         return Ok(true);
     }
+    if crate::whole_frame::light_map::load(game, key, value)? {
+        return Ok(true);
+    }
     if key == SKY {
         if let Some(frame) = value.get(CURRENT_FRAME) {
             game.level.sky_frame = number(frame)?;
@@ -820,6 +823,9 @@ pub(crate) fn dump_global(
     }
     if let Some(binds) = key_binds(&mut game.state, key) {
         return Ok(Some(dump_key_binds(binds)));
+    }
+    if let Some(dumped) = crate::whole_frame::light_map::dump(game, key, before) {
+        return Ok(Some(dumped));
     }
     if key == LIGHTMAP_CACHE {
         let kept = if game.state.lightmap_cache {
