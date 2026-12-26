@@ -7,6 +7,7 @@
 )]
 use crate::atom::{World, slot};
 use crate::contact::{Events, State, js_max, js_min};
+use crate::level_variables::VariableValue;
 use crate::map_load::attributes::Attributes;
 use crate::map_load::events::MapEvent;
 use crate::map_load::gun::{GunParams, make_gun_by_class};
@@ -412,7 +413,7 @@ fn loosely_equals_number(value: &MapText, number: f64) -> bool {
 ///
 /// # Errors
 /// [`LoadError::Thrown`] where the value has no `split`.
-fn spawn_slots(value: &MapText) -> Result<Vec<f64>, LoadError> {
+fn spawn_slots(value: &MapText) -> Result<Vec<VariableValue>, LoadError> {
     let MapText::Text(text) = value else {
         return Err(LoadError::Thrown(Site::SpawnSlots));
     };
@@ -420,6 +421,6 @@ fn spawn_slots(value: &MapText) -> Result<Vec<f64>, LoadError> {
     let joined = text.split(spaces).collect::<Vec<_>>().concat();
     Ok(joined
         .split(commas)
-        .map(crate::script_text::parse_int)
+        .map(|part| VariableValue::Number(crate::script_text::parse_int(part)))
         .collect())
 }

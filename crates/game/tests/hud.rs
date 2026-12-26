@@ -45,8 +45,8 @@ fn bars_follow_health_and_energy() {
     let mut hurt = player(65.0);
     hurt.effects = vec![StatusEffect {
         kind: EffectKind::Dot,
-        power: 1.0,
-        duration: 10.0,
+        power: pb2_game::level_variables::VariableValue::Number(1.0),
+        duration: pb2_game::level_variables::VariableValue::Number(10.0),
     }];
     let world = World {
         mens: vec![hurt],

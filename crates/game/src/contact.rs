@@ -1221,10 +1221,12 @@ pub enum EffectKind {
 pub struct StatusEffect {
     /// Effect type, `type`.
     pub kind: EffectKind,
-    /// Effect power, `power`.
-    pub power: f64,
-    /// Ticks left, `duration`.
-    pub duration: f64,
+    /// Effect power, `power`: a number, or the target case 281 gives it
+    /// as it is (a text or `undefined`), which only `*` reads.
+    pub power: crate::level_variables::VariableValue,
+    /// Ticks left, `duration`: a number, or case 281's target until the
+    /// first `-=` makes it one.
+    pub duration: crate::level_variables::VariableValue,
 }
 
 /// What the global `mc2` names: a character or a gun. The bot logic
@@ -1401,6 +1403,9 @@ pub struct State {
     pub loop_index: f64,
     /// Global loop variable `i2`.
     pub i2: f64,
+    /// `slots_total`: the slots of the match, which the match connection
+    /// sets from the match's details; 0, as declared, outside a match.
+    pub slots_total: f64,
     /// Horizontal midpoint scratch value.
     pub cx: f64,
     /// Vertical midpoint scratch value.

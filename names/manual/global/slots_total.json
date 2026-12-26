@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$TTcНA",
+  "rust": "slots_total",
+  "flash": null,
+  "script_line": 4070,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "frame2.js:4070 var $TTcНA=0; libs/flash.js:3364 $TTcНA=$IAocO[$MeTсA] with $MeTсA='slots_total' (_strings.js), the match details' slot count; actions.js:5561 and frame2.js:20608 loop over the match's slots below it"
+}

@@ -546,8 +546,10 @@ pub struct Level {
     pub music_colddown: f64,
     /// `show_frag_messages`.
     pub show_frag_messages: bool,
-    /// `dm_slots_on_spawn`.
-    pub dm_slots_on_spawn: Vec<f64>,
+    /// `dm_slots_on_spawn`: the weapon numbers the loader parses, or the
+    /// texts case 380 splits a level variable into, which no gun's
+    /// weapon number strictly equals.
+    pub dm_slots_on_spawn: Vec<crate::level_variables::VariableValue>,
     /// `dm_max_guns_on_spawn`.
     pub dm_max_guns_on_spawn: f64,
     /// `user_says_trigger`.

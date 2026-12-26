@@ -79,8 +79,8 @@ pub(crate) fn add_damage_over_time(
     };
     let effect = StatusEffect {
         kind: EffectKind::Dot,
-        power: number(0),
-        duration: number(1),
+        power: crate::level_variables::VariableValue::Number(number(0)),
+        duration: crate::level_variables::VariableValue::Number(number(1)),
     };
     effects_of(game, index, Site::AddDamageOverTime)?.push(effect);
     Ok(())

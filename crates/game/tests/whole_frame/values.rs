@@ -110,6 +110,29 @@ pub(crate) enum Slot<'target> {
     /// number or a text (an array, whose identity a sample drops, is not
     /// loaded).
     Plain(&'target mut VariableValue),
+    /// A list of such values.
+    Plains(&'target mut Vec<VariableValue>),
+}
+
+/// A recorded value a level variable can hold that is no array or object.
+pub(crate) fn plain(value: &Value) -> ReplayResult<VariableValue> {
+    Ok(match value {
+        found if is_undefined(found) => VariableValue::Undefined,
+        found if is_number(found) => VariableValue::Number(number(found)?),
+        Value::String(text) => VariableValue::Text(text.clone()),
+        _ => return Err(format!("expected a plain value, got {value}").into()),
+    })
+}
+
+/// [`plain`] as a sample records it.
+pub(crate) fn plain_json(value: &VariableValue) -> Value {
+    match value {
+        VariableValue::Undefined => json!(["undefined"]),
+        VariableValue::Number(found) => hex(*found),
+        VariableValue::Text(found) => json!(found.clone()),
+        VariableValue::Array(found) => json!(["array", found.0]),
+        VariableValue::Object(found) => json!(["object", found.0]),
+    }
 }
 
 /// The bits an `undefined` number loads as, a NaN no arithmetic makes:
@@ -188,14 +211,8 @@ pub(crate) fn load_slot(slot: Slot<'_>, value: &Value) -> ReplayResult<()> {
                 _ => LastShotByGun::Number(number(value)?),
             };
         }
-        Slot::Plain(target) => {
-            *target = match value {
-                found if is_undefined(found) => VariableValue::Undefined,
-                found if is_number(found) => VariableValue::Number(number(found)?),
-                Value::String(text) => VariableValue::Text(text.clone()),
-                _ => return Err(format!("expected a plain value, got {value}").into()),
-            };
-        }
+        Slot::Plain(target) => *target = plain(value)?,
+        Slot::Plains(target) => *target = list(value, plain)?,
     }
     Ok(())
 }
@@ -226,12 +243,7 @@ pub(crate) fn dump_slot(slot: Slot<'_>) -> Value {
             LastShotByGun::Number(found) => hex(*found),
             LastShotByGun::Text(found) => json!(*found),
         },
-        Slot::Plain(target) => match target {
-            VariableValue::Undefined => json!(["undefined"]),
-            VariableValue::Number(found) => hex(*found),
-            VariableValue::Text(found) => json!(found.clone()),
-            VariableValue::Array(found) => json!(["array", found.0]),
-            VariableValue::Object(found) => json!(["object", found.0]),
-        },
+        Slot::Plain(target) => plain_json(target),
+        Slot::Plains(target) => Value::Array(target.iter().map(plain_json).collect()),
     }
 }

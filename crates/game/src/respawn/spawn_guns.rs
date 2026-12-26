@@ -5,6 +5,7 @@
 use crate::atom::{ElementKey, World, index_value, slot};
 use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::contact::{Events, State};
+use crate::level_variables::VariableValue;
 use crate::map_load::level::Level;
 use alloc::vec::Vec;
 use pb2_js_number::js_floor;
@@ -22,6 +23,13 @@ const NEAR_PLAYER: f64 = 200.0;
 /// Height above the point at which the gun is placed, and the offsets of
 /// its front and rear atoms.
 const GUN_PLACE: (f64, f64) = (50.0, 10.0);
+
+/// `wep===slot`: a gun's weapon number strictly equals a slot that is
+/// the same number; a text never does.
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+fn is_weapon(wep: f64, slot: &VariableValue) -> bool {
+    matches!(slot, VariableValue::Number(number) if *number == wep)
+}
 
 /// Bring guns of the slots of `dm_slots_on_spawn` to `point`, and give
 /// them to character `holder` when there is one. `clock` is
@@ -56,7 +64,7 @@ pub fn spawn_guns(
     }
     let mut slot_index = 0;
     while slot_index < level.dm_slots_on_spawn.len() && held < level.dm_max_guns_on_spawn {
-        let weapon = *level.dm_slots_on_spawn.get(slot_index)?;
+        let weapon = level.dm_slots_on_spawn.get(slot_index)?;
         slot_index += 1;
         if let Some(holder) = holder {
             if is_slot_taken(state, world, weapon, holder, clock)? {
@@ -96,7 +104,7 @@ pub fn spawn_guns(
 fn is_slot_taken(
     state: &State,
     world: &World,
-    weapon: f64,
+    weapon: &VariableValue,
     holder: f64,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<bool> {
@@ -105,7 +113,7 @@ fn is_slot_taken(
     let mut index = 0.0;
     while index < state.gunstotal {
         let lying = world.guns.get(slot(index)?)?;
-        if lying.wep == weapon {
+        if is_weapon(lying.wep, weapon) {
             if lying.picken_by == idd {
                 is_taken = true;
                 break;
@@ -115,7 +123,7 @@ fn is_slot_taken(
     }
     if !is_taken {
         for dropped in &state.temp_ignore_gun_pick {
-            if world.guns.get(dropped.gun)?.wep == weapon {
+            if is_weapon(world.guns.get(dropped.gun)?.wep, weapon) {
                 if clock() < dropped.timer + DROP_WAIT {
                     is_taken = true;
                     break;
@@ -129,17 +137,13 @@ fn is_slot_taken(
 /// The lying guns of `weapon` no living player stands near, or every
 /// lying gun of `weapon` when there is none. The test uses the global
 /// `ok`.
-#[expect(
-    clippy::collapsible_if,
-    clippy::float_cmp,
-    reason = "Keep the original nested tests and strict comparisons"
-)]
-fn candidates(state: &mut State, world: &World, weapon: f64) -> Option<Vec<f64>> {
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+fn candidates(state: &mut State, world: &World, weapon: &VariableValue) -> Option<Vec<f64>> {
     let mut found = Vec::new();
     let mut index = 0.0;
     while index < state.gunstotal {
         let lying = world.guns.get(slot(index)?)?;
-        if lying.wep == weapon {
+        if is_weapon(lying.wep, weapon) {
             if lying.picken_by == NOT_HELD {
                 state.ok = true;
                 let mut player = 0.0;
@@ -174,7 +178,7 @@ fn candidates(state: &mut State, world: &World, weapon: f64) -> Option<Vec<f64>>
         let mut index = 0.0;
         while index < state.gunstotal {
             let lying = world.guns.get(slot(index)?)?;
-            if lying.wep == weapon {
+            if is_weapon(lying.wep, weapon) {
                 if lying.picken_by == NOT_HELD {
                     found.push(index);
                 }

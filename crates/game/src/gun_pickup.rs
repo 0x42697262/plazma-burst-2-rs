@@ -320,12 +320,15 @@ pub fn place_from_atoms(state: &State, world: &mut World, index: f64, time: f64)
     let placed = gun_mut(world, index)?;
     placed.position_horizontal = front.position_horizontal;
     placed.position_vertical = front.position_vertical;
-    placed.rotation = -js_atan2(
-        front.position_horizontal - rear.position_horizontal,
-        front.position_vertical - rear.position_vertical,
-    ) / PI
-        * half_turn
-        - quarter_turn;
+    placed.rotation =
+        crate::integration::GunRotation(crate::level_variables::VariableValue::Number(
+            -js_atan2(
+                front.position_horizontal - rear.position_horizontal,
+                front.position_vertical - rear.position_vertical,
+            ) / PI
+                * half_turn
+                - quarter_turn,
+        ));
     let Some(mc) = state.mc.gun() else {
         return Some(());
     };

@@ -115,8 +115,8 @@ fn run(
 fn dot(power: f64, duration: f64) -> StatusEffect {
     StatusEffect {
         kind: EffectKind::Dot,
-        power,
-        duration,
+        power: pb2_game::level_variables::VariableValue::Number(power),
+        duration: pb2_game::level_variables::VariableValue::Number(duration),
     }
 }
 

@@ -91,15 +91,16 @@ fn apply_effects(
                 has_dot = true;
                 let speed = state.thispulspeed;
                 let mover = character_mut(state, world)?;
-                let power = mover.effects.get(position)?.power;
+                let power = mover.effects.get(position)?.power.to_number(&[]);
                 mover.hea -= power * speed;
                 if state.random()? > HURT_CHANCE {
                     hurt_character(state, world, events, player_index, clock)?;
                 }
                 let mover = character_mut(state, world)?;
                 let effect = mover.effects.get_mut(position)?;
-                effect.duration -= speed;
-                if effect.duration <= 0.0 || mover.hea <= 0.0 {
+                let left = effect.duration.to_number(&[]) - speed;
+                effect.duration = crate::level_variables::VariableValue::Number(left);
+                if left <= 0.0 || mover.hea <= 0.0 {
                     hurt_character(state, world, events, player_index, clock)?;
                     let effects = &mut character_mut(state, world)?.effects;
                     if position < effects.len() {

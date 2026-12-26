@@ -44,7 +44,7 @@ fn scene() -> (State, World, Level) {
         ..World::default()
     };
     let level = Level {
-        dm_slots_on_spawn: vec![3.0],
+        dm_slots_on_spawn: vec![pb2_game::level_variables::VariableValue::Number(3.0)],
         dm_max_guns_on_spawn: 3.0,
         ..Level::default()
     };

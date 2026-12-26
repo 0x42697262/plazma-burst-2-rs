@@ -1037,7 +1037,10 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     );
     put("level_variables", build_object(Vec::new()));
     put("@trigger_sprites", build_object(Vec::new()));
-    put("dm_slots_on_spawn", hexes(&level.dm_slots_on_spawn));
+    put(
+        "dm_slots_on_spawn",
+        Value::Array(level.dm_slots_on_spawn.iter().map(scale_json).collect()),
+    );
     put("dm_max_guns_on_spawn", hex(level.dm_max_guns_on_spawn));
     put("user_says_trigger", hex(level.user_says_trigger));
     put(
@@ -1429,7 +1432,7 @@ fn guns(world: &World, level: &Level) -> Value {
                     ("current_frame", hex(gun.current_frame)),
                     ("alpha", hex(gun.clip.alpha)),
                     ("scale_y", scale_json(&gun.clip.scale_y)),
-                    ("rotation", hex(gun.rotation)),
+                    ("rotation", scale_json(&gun.rotation.0)),
                 ]);
                 if let Value::Object(fields) = &mut object {
                     fields.extend(onmade_fields(index, gun, record));

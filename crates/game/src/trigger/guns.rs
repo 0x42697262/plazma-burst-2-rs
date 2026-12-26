@@ -881,7 +881,7 @@ pub(crate) fn read_gun_look(
         VariableValue::Undefined
     } else {
         match look {
-            GunLook::Rotation => VariableValue::Number(gun.rotation),
+            GunLook::Rotation => gun.rotation.0.clone(),
             GunLook::ScaleAcross => gun.clip.scale_x.clone(),
             GunLook::ScaleDown => gun.clip.scale_y.clone(),
         }

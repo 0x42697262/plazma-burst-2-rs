@@ -431,7 +431,7 @@ fn scalar_slots<'game>(
         "eftemp" => vec![Slot::Number(&mut state.eftemp)],
         "ef_xx" => vec![Slot::Number(&mut state.ef_xx)],
         "ef_yy" => vec![Slot::Number(&mut state.ef_yy)],
-        "dm_slots_on_spawn" => vec![Slot::Numbers(&mut level.dm_slots_on_spawn)],
+        "dm_slots_on_spawn" => vec![Slot::Plains(&mut level.dm_slots_on_spawn)],
         "dm_max_guns_on_spawn" => vec![Slot::Number(&mut level.dm_max_guns_on_spawn)],
         "alert_i5" => vec![Slot::Number(&mut state.alert_i5)],
         "alert_tes" => vec![Slot::Number(&mut state.alert_tes)],

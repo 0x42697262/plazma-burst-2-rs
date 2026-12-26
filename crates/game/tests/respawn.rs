@@ -404,7 +404,7 @@ fn a_slot_gun_is_brought_to_the_point() {
     world.atoms.aio = vec![ScriptValue::Boolean(false), ScriptValue::Boolean(false)];
     world.atoms.atim = vec![ScriptValue::Number(5.0), ScriptValue::Number(5.0)];
     let level = Level {
-        dm_slots_on_spawn: vec![3.0],
+        dm_slots_on_spawn: vec![pb2_game::level_variables::VariableValue::Number(3.0)],
         dm_max_guns_on_spawn: 3.0,
         ..Level::default()
     };
@@ -458,7 +458,7 @@ fn no_slots_bring_no_guns() {
 #[test]
 fn the_respawn_timer_needs_a_living_player_and_no_drop_key() {
     let (mut state, mut world, mut level) = shown(0.0);
-    level.dm_slots_on_spawn = vec![3.0];
+    level.dm_slots_on_spawn = vec![pb2_game::level_variables::VariableValue::Number(3.0)];
     state.key_grab = true;
     let mut events = Events::default();
     let mut clock = || 0.0;

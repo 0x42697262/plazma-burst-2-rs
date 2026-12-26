@@ -37,6 +37,26 @@ pub struct PlainObject {
     pub picken_by: Option<f64>,
 }
 
+/// A gun clip's `rotation`: a number of degrees, 0 for a new clip, or
+/// any value case 469 gives it from a level variable (the clip's
+/// `rotation` is a plain property).
+#[derive(Debug, Clone, PartialEq)]
+pub struct GunRotation(pub crate::level_variables::VariableValue);
+
+impl Default for GunRotation {
+    fn default() -> Self {
+        Self(crate::level_variables::VariableValue::Number(0.0))
+    }
+}
+
+impl GunRotation {
+    /// The rotation in degrees as arithmetic reads it, `Number(rotation)`.
+    #[must_use]
+    pub fn to_number(&self, arrays: &[crate::level_variables::ScriptArray]) -> f64 {
+        self.0.to_number(arrays)
+    }
+}
+
 /// Gun fields read by atom collisions.
 #[derive(Debug, Default, Clone, PartialEq)]
 #[expect(
@@ -87,8 +107,8 @@ pub struct Gun {
     /// Spread added to `av` by each shot, `stat_averange_add`.
     pub stat_averange_add: f64,
     /// Display rotation in degrees; the shot follows it while the holder
-    /// is unstable.
-    pub rotation: f64,
+    /// is unstable. Case 469 gives it a level variable's value as it is.
+    pub rotation: GunRotation,
     /// Projectile frame, `stat_bullets`: `9` is a fast rocket, `14` a
     /// bouncing grenade, `19` a sticky grenade.
     pub stat_bullets: f64,

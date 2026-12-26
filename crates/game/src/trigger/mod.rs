@@ -36,17 +36,21 @@ mod character_hits;
 mod character_looks;
 mod character_values;
 mod characters;
+mod dates;
 mod decor_looks;
 mod decors;
 mod doors;
 mod game_values;
 mod gun_moves;
+mod gun_turns;
 mod guns;
+mod hunted;
 mod key_binds;
 mod labels;
 mod lamps;
 mod level_end;
 mod level_flags;
+mod match_values;
 mod messages;
 mod models;
 mod projectile_regions;
@@ -493,8 +497,10 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// models' module); 511 (the characters' module); 406, 407, 487, 488 and
 /// 491 to 493 ([`crate::trigger::projectile_regions`]); 531 (the variable values' module); 458, 459, 549
 /// and 460 ([`crate::trigger::barrel_actions`]); 462 (the decorations'
-/// looks); 198 to 203 and 244 ([`crate::trigger::speech`]); 8, 17, the
-/// conversions alone.
+/// looks); 198 to 203 and 244 ([`crate::trigger::speech`]); 393 and 394
+/// ([`crate::trigger::dates`]); 380 and 508
+/// ([`crate::trigger::match_values`]); 469 ([`crate::trigger::gun_turns`]);
+/// 280 and 281 ([`crate::trigger::hunted`]); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -1307,6 +1313,13 @@ fn run_action(
         201 => speech::set_voice_name(game, action),
         202 => speech::speak_text(game, action),
         203 => speech::speak_variable(game, action),
+        393 => dates::set_time_now(game, targets),
+        394 => dates::set_date_time(game, targets),
+        380 => match_values::set_spawn_slots(game, targets),
+        508 => match_values::list_named_players(game, targets),
+        469 => gun_turns::set_gun_rotation(game, targets),
+        280 => hunted::read_danger(game, action),
+        281 => hunted::add_starter_damage_over_time(game, action),
         _ => untranslated(game, case, kind),
     }
 }

@@ -494,7 +494,7 @@ fn rebuild_plain_object(
     gun.clip.ch_ch1 = undefined;
     gun.position_horizontal = undefined;
     gun.position_vertical = undefined;
-    gun.rotation = undefined;
+    gun.rotation = crate::integration::GunRotation(VariableValue::Undefined);
     gun.clip.scale_x = VariableValue::Undefined;
     gun.clip.scale_y = VariableValue::Undefined;
     world.gun_at_undefined = Some(Box::new(gun));
@@ -688,7 +688,7 @@ fn take_place(
     gun.clip.ch_ch1 = previous.clip.ch_ch1;
     gun.position_horizontal = previous.position_horizontal;
     gun.position_vertical = previous.position_vertical;
-    gun.rotation = previous.rotation;
+    gun.rotation = previous.rotation.clone();
     gun.clip.scale_x = previous.clip.scale_x.clone();
     gun.clip.scale_y = previous.clip.scale_y.clone();
     called.0.push(Event::RemoveGunClip(previous.idd));

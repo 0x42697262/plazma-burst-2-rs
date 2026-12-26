@@ -270,7 +270,7 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
         "av" => Slot::Number(&mut gun.av),
         "wep" => Slot::Number(&mut gun.wep),
         "command" => Slot::Number(&mut gun.command),
-        "rotation" => Slot::Number(&mut gun.rotation),
+        "rotation" => Slot::Scale(&mut gun.rotation.0),
         "onreload" => Slot::Target(&mut gun.clip.onreload),
         "stat_averange_max" => Slot::Number(&mut gun.clip.stat_averange_max),
         "stat_averange_min" => Slot::Number(&mut gun.clip.stat_averange_min),

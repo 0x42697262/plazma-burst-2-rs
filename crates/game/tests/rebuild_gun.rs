@@ -36,7 +36,9 @@ fn scene() -> (State, World, Level) {
         b_p2: Some(1.0),
         position_horizontal: 100.0,
         position_vertical: 50.0,
-        rotation: 30.0,
+        rotation: pb2_game::integration::GunRotation(
+            pb2_game::level_variables::VariableValue::Number(30.0),
+        ),
         command: 1.0,
         onshot: UseTarget::Index(-1.0),
         speed_multiplier: 1.5,
@@ -114,7 +116,10 @@ fn a_rifle_takes_the_place_of_a_pistol() {
         (rifle.position_horizontal, rifle.position_vertical),
         (100.0, 50.0)
     );
-    assert_eq!(rifle.rotation, 30.0);
+    assert_eq!(
+        rifle.rotation,
+        pb2_game::integration::GunRotation(pb2_game::level_variables::VariableValue::Number(30.0))
+    );
     assert_eq!(
         (&rifle.clip.scale_x, &rifle.clip.scale_y),
         (&VariableValue::Number(1.0), &VariableValue::Number(-1.0))
@@ -291,11 +296,14 @@ fn a_plain_object_gives_its_clip_to_undefined() {
         clip.command,
         clip.position_horizontal,
         clip.position_vertical,
-        clip.rotation,
         clip.clip.ch_ch1,
     ] {
         assert_eq!(value.to_bits(), undefined);
     }
+    assert_eq!(
+        clip.rotation,
+        pb2_game::integration::GunRotation(pb2_game::level_variables::VariableValue::Undefined)
+    );
     assert_eq!((clip.b_p1, clip.b_p2), (None, None));
     assert_eq!(clip.clip.scale_x, VariableValue::Undefined);
     assert_eq!(clip.clip.upg, 2.0);

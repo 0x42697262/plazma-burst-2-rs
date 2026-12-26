@@ -161,6 +161,8 @@ enum Slot<'object> {
     Target(&'object mut UseTarget),
     Hit(&'object mut Hit),
     LastGun(&'object mut LastShotByGun),
+    /// A gun's rotation, recorded as a number.
+    Rotation(&'object mut pb2_game::integration::GunRotation),
 }
 
 fn player_slots(player: &mut Player) -> Vec<(&'static str, Slot<'_>)> {
@@ -350,7 +352,7 @@ fn gun_slots(gun: &mut Gun) -> Vec<(&'static str, Slot<'_>)> {
             "stat_averange_add",
             Slot::Number(&mut gun.stat_averange_add),
         ),
-        ("rotation", Slot::Number(&mut gun.rotation)),
+        ("rotation", Slot::Rotation(&mut gun.rotation)),
         ("stat_bullets", Slot::Number(&mut gun.stat_bullets)),
         (
             "recoil_multiplier",
@@ -430,6 +432,11 @@ fn load_slots(
                 _ => number(value).map(|read| **target = Hit::Number(read)),
             },
             Slot::LastGun(target) => last_gun(value).map(|read| **target = read),
+            Slot::Rotation(target) => number(value).map(|read| {
+                **target = pb2_game::integration::GunRotation(
+                    pb2_game::level_variables::VariableValue::Number(read),
+                );
+            }),
         };
         loaded.map_err(|error| format!("{label}: property {key}: {error}"))?;
     }
@@ -456,6 +463,10 @@ fn produce_slots(recorded: &Value, slots: Vec<(&'static str, Slot<'_>)>) -> Repl
                     Hit::Name(name) => json!(name),
                 },
                 Slot::LastGun(target) => last_gun_json(*target),
+                Slot::Rotation(target) => match &target.0 {
+                    pb2_game::level_variables::VariableValue::Number(found) => hex(*found),
+                    other => json!(format!("{other:?}")),
+                },
             };
             produced.insert(key.to_owned(), value);
         }

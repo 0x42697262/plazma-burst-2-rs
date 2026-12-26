@@ -183,7 +183,7 @@ fn gun_slot<'target>(gun: &'target mut Gun, key: &str) -> Option<Slot<'target>> 
         "b_p2" => Slot::MaybeNumber(&mut gun.b_p2),
         "len1" => Slot::Number(&mut gun.len1),
         "len2" => Slot::Number(&mut gun.len2),
-        "rotation" => Slot::Number(&mut gun.rotation),
+        "rotation" => Slot::Plain(&mut gun.rotation.0),
         "deadtim" => Slot::Number(&mut gun.clip.deadtim),
         "current_frame" => Slot::Number(&mut gun.current_frame),
         "idd" => Slot::Number(&mut gun.idd),
@@ -1217,8 +1217,8 @@ fn load_effects(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
         }
         Ok(pb2_game::contact::StatusEffect {
             kind: pb2_game::contact::EffectKind::Dot,
-            power: number(field(effect, "power")?)?,
-            duration: number(field(effect, "duration")?)?,
+            power: crate::whole_frame::values::plain(field(effect, "power")?)?,
+            duration: crate::whole_frame::values::plain(field(effect, "duration")?)?,
         })
     })?;
     Ok(())
@@ -1241,8 +1241,8 @@ fn with_effects(mut dumped: Value, characters: &[Player]) -> Value {
             .iter()
             .map(|effect| {
                 serde_json::json!({
-                    "duration": hex(effect.duration),
-                    "power": hex(effect.power),
+                    "duration": crate::whole_frame::values::plain_json(&effect.duration),
+                    "power": crate::whole_frame::values::plain_json(&effect.power),
                     "type": DOT,
                 })
             })

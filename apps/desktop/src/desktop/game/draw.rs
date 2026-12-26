@@ -235,7 +235,9 @@ fn draw_bodies(frame: &mut Pixmap, game: &Game, view: &View) -> Option<()> {
         let (Some(horizontal), Some(vertical), Some(rotation)) = (
             gun.position_horizontal.to_f32(),
             gun.position_vertical.to_f32(),
-            gun.rotation.to_f32(),
+            gun.rotation
+                .to_number(&state.level_variables.arrays)
+                .to_f32(),
         ) else {
             continue;
         };

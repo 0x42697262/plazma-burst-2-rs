@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/gun_turns.rs",
+  "items": [
+    {
+      "item": "set_gun_rotation",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5207–5209",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

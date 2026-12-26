@@ -150,6 +150,8 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         areas) scene_run areas areas entry 12 ;;
         shots) scene_run shots shots blade 25 ;;
         speech) scene_run speech speech entry 12 ;;
+        dates) scene_run dates dates entry 14 ;;
+        dangers) scene_run dangers dangers entry 5 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

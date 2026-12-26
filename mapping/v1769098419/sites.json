@@ -327,6 +327,12 @@
       "rust": "crates/game/src/map_load/song.rs",
       "description": "In `add_song` (`crates/game/src/map_load/song.rs`): given to `decode_uid`."
     },
+    "AddStarterDamageOverTime": {
+      "script": "triggers",
+      "line": 3734,
+      "rust": "crates/game/src/trigger/hunted.rs",
+      "description": "where it throws or writes"
+    },
     "AddTextures1": {
       "script": "game",
       "line": 13108,
@@ -3069,6 +3075,24 @@
       "rust": "crates/game/src/trigger/variable_values.rs",
       "description": "In `list_held_guns_by_variable` (`crates/game/src/trigger/variable_values.rs`): where it throws or reads."
     },
+    "ListNamedPlayers1": {
+      "script": "triggers",
+      "line": 5559,
+      "rust": "crates/game/src/trigger/match_values.rs",
+      "description": "where it throws or writes"
+    },
+    "ListNamedPlayers2": {
+      "script": "triggers",
+      "line": 5563,
+      "rust": "crates/game/src/trigger/match_values.rs",
+      "description": "where it throws or writes"
+    },
+    "ListNamedPlayers3": {
+      "script": "triggers",
+      "line": 5565,
+      "rust": "crates/game/src/trigger/match_values.rs",
+      "description": "where it throws or writes"
+    },
     "LoadMapCheckpointAfterBoxEdges": {
       "script": "game",
       "line": 13375,
@@ -5265,6 +5289,30 @@
       "rust": "crates/game/src/trigger/game_values.rs",
       "description": "In `read_character_state` (`crates/game/src/trigger/game_values.rs`): given to `variable_of`."
     },
+    "ReadDanger1": {
+      "script": "triggers",
+      "line": 3700,
+      "rust": "crates/game/src/trigger/hunted.rs",
+      "description": "where it throws or writes"
+    },
+    "ReadDanger2": {
+      "script": "triggers",
+      "line": 3704,
+      "rust": "crates/game/src/trigger/hunted.rs",
+      "description": "where it throws or writes"
+    },
+    "ReadDanger3": {
+      "script": "triggers",
+      "line": 3721,
+      "rust": "crates/game/src/trigger/hunted.rs",
+      "description": "where it throws or writes"
+    },
+    "ReadDanger4": {
+      "script": "triggers",
+      "line": 3723,
+      "rust": "crates/game/src/trigger/hunted.rs",
+      "description": "where it throws or writes"
+    },
     "ReadEnergy": {
       "script": "triggers",
       "line": 3522,
@@ -6975,6 +7023,12 @@
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_custom_flight` (`crates/game/src/trigger/guns.rs`)."
     },
+    "SetDateTime": {
+      "script": "triggers",
+      "line": 4661,
+      "rust": "crates/game/src/trigger/dates.rs",
+      "description": "where it throws or writes"
+    },
     "SetDecorFilter1": {
       "script": "triggers",
       "line": 4796,
@@ -7418,6 +7472,12 @@
       "line": 3973,
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_gun_length` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
+    "SetGunRotation": {
+      "script": "triggers",
+      "line": 5208,
+      "rust": "crates/game/src/trigger/gun_turns.rs",
+      "description": "where it throws or writes"
     },
     "SetGunScale1": {
       "script": "triggers",
@@ -8625,6 +8685,12 @@
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_sound` (`crates/game/src/trigger/guns.rs`): given to `read`."
     },
+    "SetSpawnSlots": {
+      "script": "triggers",
+      "line": 4600,
+      "rust": "crates/game/src/trigger/match_values.rs",
+      "description": "where it throws or writes"
+    },
     "SetSpeakerName1": {
       "script": "triggers",
       "line": 2622,
@@ -9020,6 +9086,12 @@
       "line": 3217,
       "rust": "crates/game/src/trigger/decor_looks.rs",
       "description": "In `set_text` (`crates/game/src/trigger/decor_looks.rs`): given to `read`."
+    },
+    "SetTimeNow": {
+      "script": "triggers",
+      "line": 4658,
+      "rust": "crates/game/src/trigger/dates.rs",
+      "description": "where it throws or writes"
     },
     "SetTimerCalls1": {
       "script": "triggers",

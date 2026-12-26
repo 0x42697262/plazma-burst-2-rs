@@ -98,7 +98,9 @@ pub(crate) fn start(
     }
     level.enable_level_logic_errors = false;
     if state.mp_app {
-        level.dm_slots_on_spawn = Vec::from(APP_SPAWN_SLOTS);
+        level.dm_slots_on_spawn = APP_SPAWN_SLOTS
+            .map(crate::level_variables::VariableValue::Number)
+            .to_vec();
     }
     events.push(MapEvent::MouseVisible(state.mp_spectator));
     state

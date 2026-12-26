@@ -104,14 +104,20 @@ pub(crate) fn after_hit(
             if (!state.mp_mode || !isplayer || hit.character == state.mp_myid) && hit.flag {
                 found.effects.push(StatusEffect {
                     kind: EffectKind::Dot,
-                    power: power * DAMAGE_OVER_TIME_SHARE,
-                    duration: DAMAGE_OVER_TIME_DURATION,
+                    power: crate::level_variables::VariableValue::Number(
+                        power * DAMAGE_OVER_TIME_SHARE,
+                    ),
+                    duration: crate::level_variables::VariableValue::Number(
+                        DAMAGE_OVER_TIME_DURATION,
+                    ),
                 });
             } else {
                 found.effects.push(StatusEffect {
                     kind: EffectKind::Dot,
-                    power: 0.0,
-                    duration: DAMAGE_OVER_TIME_DURATION,
+                    power: crate::level_variables::VariableValue::Number(0.0),
+                    duration: crate::level_variables::VariableValue::Number(
+                        DAMAGE_OVER_TIME_DURATION,
+                    ),
                 });
             }
         }

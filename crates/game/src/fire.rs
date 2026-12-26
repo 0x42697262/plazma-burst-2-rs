@@ -211,7 +211,9 @@ fn shoot(
     let gun = world.guns.get(weapon)?.clone();
     let mover = character(state, world)?;
     if mover.stability < 0.5 {
-        state.xx = state.horizontal_contact - PI / 2.0 - gun.rotation / 180.0 * PI;
+        state.xx = state.horizontal_contact
+            - PI / 2.0
+            - gun.rotation.to_number(&state.level_variables.arrays) / 180.0 * PI;
     } else {
         state.xx = state.horizontal_contact + mover.ang + PI;
     }

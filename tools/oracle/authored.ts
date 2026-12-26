@@ -128,6 +128,8 @@ export const maps = [
   "areas",
   "shots",
   "speech",
+  "dates",
+  "dangers",
 ];
 
 /**
