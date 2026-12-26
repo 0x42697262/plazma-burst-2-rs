@@ -685,13 +685,10 @@ fn headshot(
     Some(())
 }
 
-/// `friends`, `dm` and `kill enemies`; the loop variable is the global
-/// `i` ([`State::loop_index`]).
-#[expect(
-    clippy::float_cmp,
-    clippy::collapsible_if,
-    reason = "The original compares with `!==` in nested tests"
-)]
+/// `friends`, `dm` and `kill enemies`; the loop variable `i` is a `var`
+/// local of the handler (it declares `var i` for `skin enemies`), so the
+/// global `i` stays as it is.
+#[expect(clippy::float_cmp, reason = "The original compares with `!==`")]
 fn team_commands(
     state: &mut State,
     world: &mut World,
@@ -701,41 +698,39 @@ fn team_commands(
 ) -> Option<()> {
     let (friends, deathmatch, kill_enemies) = commands::TEAMS;
     if text == friends {
-        state.loop_index = 0.0;
-        while state.loop_index < state.playerstotal {
-            let player = world.mens.get_mut(slot(state.loop_index)?)?;
+        let mut index = 0.0;
+        while index < state.playerstotal {
+            let player = world.mens.get_mut(slot(index)?)?;
             if player.io {
                 player.team = 0.0;
             }
-            state.loop_index += 1.0;
+            index += 1.0;
         }
         state.ok = false;
     }
     if text == deathmatch {
-        state.loop_index = 0.0;
-        while state.loop_index < state.playerstotal {
-            let index = state.loop_index;
+        let mut index = 0.0;
+        while index < state.playerstotal {
             let player = world.mens.get_mut(slot(index)?)?;
             if player.io {
                 player.team = index;
             }
-            state.loop_index += 1.0;
+            index += 1.0;
         }
         state.ok = false;
     }
     if text == kill_enemies {
-        state.loop_index = 0.0;
-        while state.loop_index < state.playerstotal {
-            let index = state.loop_index;
-            let own_team = world.mens.get(slot(state.mp_myid)?)?.team;
-            let player = world.mens.get_mut(slot(index)?)?;
-            if player.io {
+        let mut index = 0.0;
+        while index < state.playerstotal {
+            if world.mens.get(slot(index)?)?.io {
+                let own_team = world.mens.get(slot(state.mp_myid)?)?.team;
+                let player = world.mens.get_mut(slot(index)?)?;
                 if player.team != own_team {
                     player.hea = 0.0;
                     crate::limb_break::hurt_nopain(state, world, events, index, clock)?;
                 }
             }
-            state.loop_index += 1.0;
+            index += 1.0;
         }
         state.ok = false;
     }
