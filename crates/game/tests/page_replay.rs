@@ -1259,3 +1259,182 @@ fn the_page_replays_the_key_scenes() -> ReplayResult<()> {
     assert!(failed.is_empty(), "{} ticks differ", failed.len());
     Ok(())
 }
+
+/// The recording of the chat's commands played as an input script on a
+/// campaign level with every level passed (`tools/oracle/pb2ml-scripts.ts`
+/// `cheats`), without `PB2_KEY_SCRIPT_RECORDING`.
+const KEY_SCRIPT_RECORDING: &str = "target/logic-cheats/rec/recording.pb2ml";
+
+/// The runs and samples of that input script, without
+/// `PB2_KEY_SCRIPT_SAMPLES`.
+const KEY_SCRIPT_SAMPLES: &str = "target/logic-cheats";
+
+/// The key events given before each tick of an input script, by tick
+/// (`tools/oracle/script-keys.ts`).
+fn script_keys(recording: &Path) -> ReplayResult<Vec<(u64, Vec<Value>)>> {
+    let output = Command::new("node")
+        .current_dir(root())
+        .arg("tools/oracle/script-keys.ts")
+        .arg(recording)
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout)?
+        .lines()
+        .map(|line| {
+            let row: Value = serde_json::from_str(line)?;
+            if row.get("other").is_some() {
+                return Err("a tick with input other than keys".into());
+            }
+            let tick = field(&row, "tick")?.as_u64().ok_or("tick")?;
+            let keys = field(&row, "keys")?.as_array().ok_or("keys")?.clone();
+            Ok((tick, keys))
+        })
+        .collect()
+}
+
+/// The draws the input handlers made before each tick of the script's
+/// first run (`input.between` of its trace), by tick.
+fn between_draws(samples_root: &Path) -> ReplayResult<Vec<VecDeque<f64>>> {
+    let trace: Value = serde_json::from_str(&std::fs::read_to_string(
+        samples_root.join("script/runs/first/input.pb2trace"),
+    )?)?;
+    field(&trace, "ticks")?
+        .as_array()
+        .ok_or("ticks")?
+        .iter()
+        .map(|tick| {
+            field(field(tick, "input")?, "between")?
+                .as_array()
+                .ok_or("between")?
+                .iter()
+                .map(|draw| {
+                    let text = draw.as_str().ok_or("a draw")?;
+                    let bits = text.rsplit(' ').next().ok_or("a draw's bits")?;
+                    Ok(f64::from_bits(u64::from_str_radix(bits, 16)?))
+                })
+                .collect()
+        })
+        .collect()
+}
+
+/// An input script replays through the page from its first sampled tick:
+/// before each tick the keys the page got reach its handlers (with the
+/// draws they made, at the last tick's clock), the tick runs through the
+/// page's tick callback on the tick's recorded clock and draws, then its
+/// drawing callback; the state at each frame handler's start is compared
+/// with the sample's input and its end with the sample's output. The
+/// chat's commands of the `cheats` script on c1a: god, give all, skin 5,
+/// skin enemies 3 and grow, each typed and sent with Enter.
+#[test]
+#[ignore = "reads a local input script and its samples; run with --ignored"]
+fn the_page_replays_the_keys_of_an_input_script() -> ReplayResult<()> {
+    let recording = path_of("PB2_KEY_SCRIPT_RECORDING", KEY_SCRIPT_RECORDING);
+    let samples_root = path_of("PB2_KEY_SCRIPT_SAMPLES", KEY_SCRIPT_SAMPLES);
+    for required in [&recording, &samples_root] {
+        if !required.exists() {
+            evidence::record(&format!(
+                "the_page_replays_the_keys_of_an_input_script skipped: missing {}\n",
+                required.display()
+            ))?;
+            return Ok(());
+        }
+    }
+    let keys: BTreeMap<u64, Vec<Value>> = script_keys(&recording)?.into_iter().collect();
+    let draws = between_draws(&samples_root)?;
+    let mut samples = Samples::new(segments(&samples_root)?);
+    let mut page = Page {
+        save: SaveData::from([("plays".to_owned(), SaveValue::Number(1.0))]),
+        ..Page::default()
+    };
+    let mut host = SceneHost::default();
+    let declared = declared_game()?;
+    let mut passed = 0;
+    let mut failures = Vec::new();
+    let mut last_clock = None;
+    let mut tick = 0;
+    while let Some(sample) = samples.take(tick)? {
+        let clock = number(field(&sample, "clock")?)?;
+        match last_clock {
+            None => {
+                load_game_on(&mut page, &sample, declared.clone())?;
+                pb2_game::page::input::resize(&mut page, ORACLE_VIEW.0, ORACLE_VIEW.1);
+                page.pointer.page_position = ORACLE_POINTER;
+                page.pointer.has_moved = false;
+                let input = object(field(field(&sample, "input")?, "globals")?)?;
+                page.pointer.stage_mouse = (
+                    input.get("mouseX").map(number).transpose()?.unwrap_or(0.0),
+                    input.get("mouseY").map(number).transpose()?.unwrap_or(0.0),
+                );
+            }
+            Some(previous) => {
+                if let Some(events) = keys.get(&tick) {
+                    host.now = previous;
+                    let between = draws
+                        .get(usize::try_from(tick)?)
+                        .cloned()
+                        .unwrap_or_default();
+                    host.armed = Some((between, VecDeque::new()));
+                    for event in events {
+                        let code =
+                            u32::try_from(field(event, "keyCode")?.as_u64().ok_or("keyCode")?)?;
+                        let result = if flag(field(event, "down")?)? {
+                            let press = pb2_game::chat_input::KeyPress {
+                                code,
+                                key: event.get("key").and_then(Value::as_str).map(str::to_owned),
+                                ctrl: flag(field(event, "ctrl")?)?,
+                            };
+                            pb2_game::page::input::key_press(&mut page, &mut host, &press)
+                        } else {
+                            pb2_game::page::input::key_up(&mut page, &mut host, code)
+                        };
+                        if let Err(stop) = result {
+                            failures.push(format!("tick {tick}: a key stopped the page: {stop:?}"));
+                        }
+                    }
+                    host.armed = None;
+                }
+                host.entry = Some(sample.clone());
+            }
+        }
+        host.now = clock;
+        host.armed = Some(draws_of(&sample)?);
+        page.main_loop.next_tick = f64::NEG_INFINITY;
+        if let Err(stop) = tick_frame(&mut page, &mut host) {
+            failures.push(format!("tick {tick}: the page stopped: {stop:?}"));
+            last_clock = None;
+            tick += 1;
+            continue;
+        }
+        let (reads, events) = host.ended.take().ok_or("the frame handler did not run")?;
+        let mut found = std::mem::take(&mut host.entry_differences)
+            .into_iter()
+            .map(|difference| format!("entry {difference}"))
+            .collect::<Vec<_>>();
+        found.extend(compare(&mut page, &sample, &reads, &events)?);
+        if let Err(stop) = render_frame(&mut page, &mut host) {
+            found.push(format!("the drawing stopped: {stop:?}"));
+        }
+        if found.is_empty() {
+            passed += 1;
+            last_clock = Some(clock);
+        } else {
+            failures.push(format!("tick {tick}:\n    {}", found.join("\n    ")));
+            last_clock = None;
+        }
+        tick += 1;
+    }
+    eprintln!(
+        "the_page_replays_the_keys_of_an_input_script: {passed} passed, {} failed",
+        failures.len()
+    );
+    for failure in failures.iter().take(FAILURES_SHOWN) {
+        eprintln!("  {failure}");
+    }
+    assert!(passed > 0 || evidence::skipped(), "no ticks");
+    assert!(failures.is_empty(), "{} ticks differ", failures.len());
+    Ok(())
+}

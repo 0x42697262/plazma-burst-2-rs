@@ -64,6 +64,17 @@ pub(crate) fn apply_display(
                     }
                 }
             }
+            Event::ScaleLayers(scale) => {
+                for layer in ["graphics_3d", "graphics_3d_front"] {
+                    if let Some(fields) = actual.get_mut(layer).and_then(Value::as_object_mut) {
+                        for key in ["scale_x", "scale_y"] {
+                            if fields.contains_key(key) {
+                                fields.insert(key.to_owned(), hex(scale));
+                            }
+                        }
+                    }
+                }
+            }
             Event::InterpolateTriggerClips(time)
             | Event::FlareInterpolation(_, time)
             | Event::InterpolateEffect(_, time) => {

@@ -780,6 +780,23 @@ and matched on a second run. V8 coverage of `player_logic`
 1,464 with the six runs (1,312 in the six alone); `physics` 291 → 293 of
 330, `phys_hit` 281 → 311 of 341, `collision` 171 → 175 of 197.
 
+**The keys of an input script through the page.** A recording made with
+`pb2ml-play.ts record` from a scripted input reaches its level through the
+campaign menus (not as a custom map), so the chat's commands run:
+`--save-json '{"lvls_passed":42}'` adds to the save the levels passed, and
+the script `cheats` types `god`, `give all`, `skin 5`, `skin enemies 3` and
+`grow`, each sent with Enter. `tools/oracle/script-keys.ts <file.pb2ml>`
+prints the key events the input script gives before each tick, and
+`the_page_replays_the_keys_of_an_input_script` (crates/game/tests/page_replay.rs)
+runs them through the page's key handlers between the ticks of the
+script's samples (target/logic-cheats: 169 of 169 ticks):
+
+```sh
+node tools/oracle/pb2ml-play.ts record "$PWD/target/logic-cheats/rec" c1a 30 full 170 cheats --save-json '{"lvls_passed":42}'
+sh tools/oracle/input-script-capture.sh "$PWD/target/logic-cheats/rec/recording.pb2ml" "$PWD/target/logic-cheats/script" 100
+cargo test -p pb2_game --test page_replay the_page_replays_the_keys_of_an_input_script -- --ignored
+```
+
 To inspect existing batches without starting Chrome, run
 `node tools/oracle/differences.ts "$PWD/target/pair/first" "$PWD/target/pair/second"`.
 The command compares matching relative paths and raw bytes. For a mismatch
