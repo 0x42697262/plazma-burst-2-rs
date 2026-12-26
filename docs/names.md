@@ -6,7 +6,7 @@ Each obfuscated identifier of `game/scripts/frame2.js` and the Rust name it gets
 name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks HTML5-only code.
 "In Rust" lists the Rust items `mapping/` maps to the identifier, as `<file>::<item>`.
 
-1284 identifiers.
+1286 identifiers.
 
 ## Functions (220)
 
@@ -233,7 +233,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `mouseMoveHandler` | `mouse_move_handler` | mouseMoveHandler | frame2.js:3808 | MainTimeline.as:7941 | automatic | crates/game/src/key_handlers.rs::mouse_move, crates/game/src/main_timeline/mod.rs::mouse_move_handler |
 | `replace` | `replace` | replace | frame2.js:3633 | MainTimeline.as:7812 | automatic | — |
 
-## Globals (559)
+## Globals (561)
 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
@@ -668,6 +668,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$е11oO` | `player_width` | PLAYER_WIDTH | frame2.js:4072 | MainTimeline.as:1421 | automatic | — |
 | `$еAАcI` | `tmp2` | tmp2 | frame2.js:4877 | MainTimeline.as:2579 | automatic | — |
 | `$еHоНH` | `force_custom_map` | FORCE_CUSTOM_MAP | frame2.js:43781 | MainTimeline.as:2907 | automatic | — |
+| `$еMо0H` | `keys_while_loading` | — | frame2.js:4074 | — | manual | — |
 | `$еMрAе` | `chdamp` | chdamp | frame2.js:4672 | MainTimeline.as:2329 | automatic | — |
 | `$еO1Оl` | `energy` | energy | frame2.js:4755 | MainTimeline.as:2469 | automatic | — |
 | `$еT0oT` | `smod` | smod | frame2.js:3648 | MainTimeline.as:1345 | automatic | — |
@@ -737,6 +738,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$роeАе` | `custom_images` | custom_images | frame2.js:394 | MainTimeline.as:865 | automatic | — |
 | `$роО0р` | `ef_xx` | ef_xx | frame2.js:6100 | MainTimeline.as:2619 | automatic | — |
 | `$ррAН` | `level_variables` | level_variables | frame2.js:14880 | MainTimeline.as:2719 | automatic | — |
+| `$рс1cA0` | `key_pressed_anew` | — | frame2.js:26119 | — | manual | — |
 | `$с0МAр` | `boxw` | boxw | frame2.js:4501 | MainTimeline.as:2225 | automatic | — |
 | `$сHрОT` | `surf_lnk_to` | surf_lnk_to | frame2.js:4827 | MainTimeline.as:2503 | automatic | — |
 | `$сI0рp` | `i6` | i6 | frame2.js:1090 | MainTimeline.as:909 | automatic | — |

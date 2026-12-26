@@ -14,7 +14,9 @@ use crate::page::{Page, PageHost, PageStop};
 /// # Incomplete
 /// The keys that click the buttons of the menu screens (Escape, Space,
 /// Enter and R outside a level) and the volume key are not translated:
-/// this crate draws no menu screen.
+/// this crate draws no menu screen. Escape in a level, F5 and F9 and the
+/// keys of the intro and login screens stop the handler
+/// ([`crate::key_start::key_down_start`]).
 pub fn key_down(page: &mut Page, host: &mut impl PageHost, key_code: u32) -> Result<(), PageStop> {
     let mut events = Events::default();
     host.supply(&mut page.game.state);

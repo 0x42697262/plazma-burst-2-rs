@@ -8,7 +8,7 @@ fails when it is stale.
 
 | Measure | Value |
 |---|---:|
-| Original lines translated (all game scripts) | 49103 of 93111 (52.7%) |
+| Original lines translated (all game scripts) | 49318 of 93111 (53.0%) |
 | Functions checked against the original | 88 of 3694 |
 
 ## Milestones
@@ -95,7 +95,7 @@ Scripts with the most translated lines first; the rest are not started.
 
 | Script | Translated lines | Total | Share |
 |---|---:|---:|---:|
-| frame2.js | 32543 | 44717 | 72.8% |
+| frame2.js | 32758 | 44717 | 73.3% |
 | guns.js | 6703 | 6889 | 97.3% |
 | actions.js | 4120 | 6506 | 63.3% |
 | screens/Campaign.js | 1020 | 1076 | 94.8% |

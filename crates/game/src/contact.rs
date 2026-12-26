@@ -1653,6 +1653,19 @@ pub struct State {
     pub pulsmax: f64,
     /// Casual rules.
     pub casual_mode: bool,
+    /// `QUICK_SAVE_ENABLED`: 2, the default, lets F5 save the level and
+    /// F9 load it.
+    pub quick_save_enabled: f64,
+    /// `last_key_code`: the key code of the last key pressed, `-1` at
+    /// page load.
+    pub last_key_code: f64,
+    /// A key other than the last one was pressed. Only a timer that never
+    /// starts reads it.
+    pub key_pressed_anew: bool,
+    /// The level's keys (screenshots, Escape and Tab) also work on the
+    /// `loading` frame while the chat is open: `false` where it is
+    /// declared, and no script sets it.
+    pub keys_while_loading: bool,
     /// Bots revive fallen teammates: the global `auto_revive`, Flash
     /// `AUTO_REVIVE`; `true`, set `false` by a map setting at 12009.
     pub auto_revive: bool,

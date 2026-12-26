@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/key_start.rs",
+  "items": [
+    {
+      "item": "QUICK_SAVE_BY_KEYS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26129",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "QUICK_SAVE_KEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26131",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "QUICK_LOAD_KEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26137",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ALT_KEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26150",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CONTROL_KEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26172",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ESCAPE_KEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26179, 26228",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SUBMIT_KEYS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26194",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SCREENSHOT_KEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26201",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SCREENSHOT_SCALE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26203",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SINGLE_PLAYER_SCREENSHOTS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26209–26223",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TAB_KEYS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26269",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SWITCH_SPEED",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26327",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "key_down_start",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26129–26199, 26342–26343",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "26134–26135, 26140–26141, 26181–26184, 26195"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "level_keys",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26200–26341",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "26230–26266, 26273–26306"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "switch_to_ally",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26311–26338",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

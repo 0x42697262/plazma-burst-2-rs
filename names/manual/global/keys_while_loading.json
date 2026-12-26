@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$еMо0H",
+  "rust": "keys_while_loading",
+  "flash": "",
+  "script_line": 4074,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: lets the level's keys work on the loading frame while the chat is open (frame2.js:26197); false where declared (4074) and at a level start (frame18.js:271), set nowhere else"
+}

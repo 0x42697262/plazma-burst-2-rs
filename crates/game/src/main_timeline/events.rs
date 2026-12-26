@@ -178,6 +178,10 @@ pub enum ScreenEvent {
     /// `globalThis.upload_screenshot` becomes the screenshot upload
     /// function with its two locals; it runs when called later.
     DefineScreenshotUpload,
+    /// `upload_screenshot(0, scale)`: a screenshot of the level at this
+    /// scale (F1 to F4); its body, which shows and sends it, is not
+    /// translated.
+    Screenshot(f64),
     /// The pause panel `pause_panel` shows (`true`, P) or hides;
     /// display only.
     PausePanelShown(bool),

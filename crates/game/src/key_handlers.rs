@@ -4,7 +4,8 @@
 //! The key-down handler `key_down_handler`, the key-up handler `k_up`, the
 //! mouse-down handler `mouse_down`, `m_release` and `mouseMoveHandler`.
 //! The branch translated here is the one a level takes while the chat is
-//! closed, with the key binds of triggers before it. Left out, because
+//! closed, with the key binds of triggers before it and the handler's
+//! start ([`crate::key_start`]) before them. Left out, because
 //! they touch only screens or run before a level: the anti-tamper calls at
 //! each handler's start and end, the chat, the menu keys and the sounds
 //! the slow motion keys play. Each handler returns `None` where the
@@ -57,6 +58,7 @@ pub fn key_down(
     code: u32,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
+    crate::key_start::key_down_start(state, world, events, code)?;
     let start = &state.main_timeline.level_start;
     let bound = bound_trigger(&start.trigger_to_key_binds_down, code);
     if !start.mp_chat_input {
