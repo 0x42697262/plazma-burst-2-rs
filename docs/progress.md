@@ -8,7 +8,7 @@ fails when it is stale.
 
 | Measure | Value |
 |---|---:|
-| Original lines translated (all game scripts) | 48957 of 93111 (52.6%) |
+| Original lines translated (all game scripts) | 49103 of 93111 (52.7%) |
 | Functions checked against the original | 88 of 3694 |
 
 ## Milestones
@@ -57,11 +57,11 @@ Translated: 15344 of 15606 original lines (98.3%).
 
 Doors, regions and triggers run, so a campaign level can be finished.
 
-Translated: 3961 of 6458 original lines (61.3%).
+Translated: 4099 of 6458 original lines (63.5%).
 
 | Function | Original | Lines | Translated | Status |
 |---|---|---:|---:|---|
-| `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 61.3% | ✅ checked |
+| `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 63.5% | ✅ checked |
 
 - ✅ A campaign level is played to its end on crates/game
 
@@ -79,11 +79,11 @@ Players' replay-grade recordings run in the original and in crates/game with the
 
 Every trigger action type runs, so any custom map plays
 
-Translated: 3961 of 6458 original lines (61.3%).
+Translated: 4099 of 6458 original lines (63.5%).
 
 | Function | Original | Lines | Translated | Status |
 |---|---|---:|---:|---|
-| `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 61.3% | ✅ checked |
+| `?` | `$pАTIТ` actions.js:47–6504 | 6458 | 63.5% | ✅ checked |
 
 - ❌ Every action type the sample of custom maps uses is translated and replayed
 
@@ -95,9 +95,9 @@ Scripts with the most translated lines first; the rest are not started.
 
 | Script | Translated lines | Total | Share |
 |---|---:|---:|---:|
-| frame2.js | 32535 | 44717 | 72.8% |
+| frame2.js | 32543 | 44717 | 72.8% |
 | guns.js | 6703 | 6889 | 97.3% |
-| actions.js | 3982 | 6506 | 61.2% |
+| actions.js | 4120 | 6506 | 63.3% |
 | screens/Campaign.js | 1020 | 1076 | 94.8% |
 | screens/GameScene.js | 932 | 1235 | 75.5% |
 | main.js | 897 | 1661 | 54.0% |
