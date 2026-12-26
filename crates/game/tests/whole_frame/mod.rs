@@ -33,6 +33,7 @@ pub(crate) mod riders;
 pub(crate) mod screens;
 pub(crate) mod sound;
 pub(crate) mod subjects;
+mod trigger_sprites;
 mod triggers;
 mod values;
 mod variables;
@@ -111,6 +112,14 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
             }
             continue;
         }
+        match crate::whole_frame::trigger_sprites::load(game, key, input) {
+            Ok(true) => continue,
+            Ok(false) => {}
+            Err(error) => {
+                errors.push(format!("global {key}: {error}"));
+                continue;
+            }
+        }
         match globals::load_global(game, key, value, input) {
             Ok(true) => {}
             Ok(false) => kept.push(key.clone()),
@@ -178,6 +187,7 @@ pub(crate) fn dump(
     read_undefined_key(game, &mut actual);
     array_keys::dump(game, &mut actual);
     filters::dump(game, expected, &mut actual);
+    crate::whole_frame::trigger_sprites::dump(game, input, expected, &mut actual);
     Ok(actual)
 }
 

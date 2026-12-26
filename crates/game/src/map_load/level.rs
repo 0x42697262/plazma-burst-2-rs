@@ -451,6 +451,39 @@ pub struct Background {
     pub cast: bool,
 }
 
+/// A `Sprite` a trigger made or draws into: its display properties the
+/// trigger actions set. What it draws is display
+/// ([`crate::trigger::events::TriggerEvent::SpriteDrawn`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct TriggerSprite {
+    /// `x`.
+    pub position_horizontal: f64,
+    /// `y`.
+    pub position_vertical: f64,
+    /// `rotation`.
+    pub rotation: f64,
+    /// `scaleX`.
+    pub scale_x: f64,
+    /// `scaleY`.
+    pub scale_y: f64,
+    /// `alpha`.
+    pub alpha: f64,
+}
+
+impl Default for TriggerSprite {
+    /// A new `Sprite`: at the origin, unturned, at scale 1 and opaque.
+    fn default() -> Self {
+        Self {
+            position_horizontal: 0.0,
+            position_vertical: 0.0,
+            rotation: 0.0,
+            scale_x: 1.0,
+            scale_y: 1.0,
+            alpha: 1.0,
+        }
+    }
+}
+
 /// Loader globals.
 #[derive(Debug, Clone, PartialEq, Default)]
 #[expect(
@@ -473,17 +506,23 @@ pub struct Level {
     pub trigger_flag: bool,
     /// `reflect_distance`.
     pub reflect_distance: f64,
-    /// `trigger_sprites`, a new empty object at 10531: sprites
-    /// triggers make by name; its keys.
-    pub trigger_sprites: Vec<String>,
+    /// `trigger_sprites`, a new empty object at 10531: the sprites
+    /// triggers make by name, each key with its sprite in
+    /// [`Level::sprites`], in the order the keys were added.
+    pub trigger_sprites: Vec<(String, usize)>,
+    /// The sprites `trigger_sprites` and `overlay_sprite_made` hold, by
+    /// identity: a sprite a later one replaced under its key stays here.
+    pub sprites: Vec<TriggerSprite>,
     /// `frame_guard`, set false at 10535; a guard of `respawn`.
     pub frame_guard: bool,
     /// `timed_entries`, a new empty array at 10536; timed entries.
     pub timed_entries: Vec<ScriptValue>,
     /// `error_log`, a new empty array at 10537: the error log.
     pub error_log: Vec<ScriptValue>,
-    /// `overlay_sprite_made`, a new sprite.
-    pub overlay_sprite_made: bool,
+    /// `overlay_sprite_made`, the sprite the drawing cases draw into: a
+    /// new sprite at the level start, or the one case 384 picks; its index
+    /// in [`Level::sprites`], `None` for `undefined`.
+    pub overlay_sprite_made: Option<usize>,
     /// `load_count`: maps loaded, incremented at 10538.
     pub load_count: f64,
     /// `tnds`.

@@ -473,6 +473,21 @@
       ]
     },
     {
+      "item": "TriggerSprite",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`Sprite` and `MovieClip` constructor",
+          "file": "game/scripts/flash.js",
+          "lines": "687–696",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Level::protected_arrays_open",
       "kind": "field",
       "original": [],

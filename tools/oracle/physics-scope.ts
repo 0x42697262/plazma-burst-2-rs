@@ -316,8 +316,9 @@ const scopes = {
     // whose keys are the key codes the map names (actions.js:3812, 3820);
     // since target/custom-trigger71 the carried values `$MТOсc` and their
     // map ids `$OоТTo` (frame2.js:14883–14884), named by the map too
-    // (actions.js:2644–2648).
-    ownKeysOf: ["$ррAН", "$ОТAHе", "$сIМрO", "$MТOсc", "$OоТTo"],
+    // (actions.js:2644–2648); since target/custom-trigger74 the sprites
+    // triggers make by name `$НсAОМ` (frame2.js:10531, actions.js:4613).
+    ownKeysOf: ["$ррAН", "$ОТAHе", "$сIМрO", "$MТOсc", "$OоТTo", "$НсAОМ"],
     follows: [],
     blocks: [],
   },

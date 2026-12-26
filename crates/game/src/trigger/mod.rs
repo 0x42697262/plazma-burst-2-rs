@@ -53,6 +53,7 @@ mod sight;
 mod sounds;
 mod spawn;
 mod speeds;
+mod sprites;
 mod switches;
 mod target;
 mod translated;
@@ -457,7 +458,8 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// 263 to 266, 277, 278, 369, 397 and 436
 /// ([`crate::trigger::variable_reads`]); 194, 207, 208, 228, 454, 468,
 /// 544 and 552 ([`crate::trigger::game_values`]); 471, 472, 474 and 509
-/// (the guns' module); 8, 17, the conversions alone.
+/// (the guns' module); 382 to 391, 413 to 415, 418, 419, 433 and 443
+/// ([`crate::trigger::sprites`]); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -858,6 +860,23 @@ fn run_action(
         435 => speeds::read_speed_length(game, targets, speeds::Owner::Variable),
         444 | 486 => guns::set_custom_flight(game, targets, case),
         559 => region_teleport::move_by_variable(game, targets),
+        382 => sprites::draw_line(game, targets),
+        383 => sprites::make_sprite(game, targets),
+        384 => sprites::pick_sprite(game, targets),
+        385 => sprites::begin_fill(game, targets),
+        386 => sprites::call_sprite(game, targets, sprites::SpriteCall::EndFill),
+        387 => sprites::draw_circle(game, targets),
+        388 => sprites::call_sprite(game, targets, sprites::SpriteCall::Clear),
+        389 => sprites::set_stroke(game, targets),
+        390 => sprites::draw_to_region(game, targets, sprites::Pen::Move),
+        391 => sprites::draw_to_region(game, targets, sprites::Pen::Line),
+        443 => sprites::call_missing_style(game, targets),
+        418 => sprites::draw_rectangle(game, targets),
+        413 => sprites::set_sprite_property(game, targets, sprites::SpriteProperty::Horizontal),
+        414 => sprites::set_sprite_property(game, targets, sprites::SpriteProperty::Vertical),
+        415 => sprites::set_sprite_property(game, targets, sprites::SpriteProperty::Rotation),
+        419 => sprites::set_sprite_property(game, targets, sprites::SpriteProperty::Scale),
+        433 => sprites::set_sprite_property(game, targets, sprites::SpriteProperty::Opacity),
         194 => game_values::set_respawn_speed(game, action),
         207 | 208 => {
             game_values::set_anonymous(game, case);

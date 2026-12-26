@@ -111,11 +111,21 @@ const INHERITED_NAMES: [&str; 12] = [
     "toLocaleString",
 ];
 
+/// Whether a plain object that does not own `name` reads it from
+/// `Object.prototype` (a function, or the prototype itself).
+#[must_use]
+pub fn is_inherited_name(name: &str) -> bool {
+    INHERITED_NAMES.contains(&name)
+}
+
 /// `__proto__`, whose setter ignores a value that is not an object, so
 /// that assigning a number, a text or `undefined` to it changes nothing.
 ///
 /// Original: ECMA-262 Annex B `Object.prototype.__proto__`
 const PROTOTYPE_NAME: &str = "__proto__";
+
+/// [`PROTOTYPE_NAME`] for the other plain objects of the trigger actions.
+pub(crate) const PROTOTYPE_KEY: &str = PROTOTYPE_NAME;
 
 impl VariableValue {
     /// The value as `join` writes it between parts: `String(value)`, and

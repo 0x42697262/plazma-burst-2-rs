@@ -10,7 +10,7 @@ use pb2_game::limb_bone::{LimbBones, Placement};
 use pb2_game::map_load::events::MapEvent;
 use pb2_game::map_load::level::ClipRef;
 use pb2_game::projectile::ClipLayer;
-use pb2_game::trigger::events::TriggerEvent;
+use pb2_game::trigger::events::{SpriteLayer, TriggerEvent};
 use pb2_game::vehicle_kinds::NameColor;
 use serde_json::{Map, Value};
 
@@ -575,6 +575,8 @@ enum Layer {
     Game,
     /// `graphics_3d_front`.
     Front,
+    /// `graphics_3d`.
+    World,
 }
 
 impl Layer {
@@ -583,6 +585,7 @@ impl Layer {
         match self {
             Self::Game => "game",
             Self::Front => "graphics_3d_front",
+            Self::World => "graphics_3d",
         }
     }
 }
@@ -683,7 +686,8 @@ fn recorded_effect_layers(input: &Map<String, Value>) -> Vec<Option<Layer>> {
         .collect()
 }
 
-/// `numChildren` of `game` and `graphics_3d_front` after the clips the frame's
+/// `numChildren` of `game`, `graphics_3d_front` and `graphics_3d` after the
+/// sprites case 383 adds ([`TriggerEvent::SpriteAdded`]) and the clips the frame's
 /// events add and remove: [`Event::EffectPlaced`] adds its clip to the layer
 /// of its class, [`Event::RemoveEffect`] removes the clip of its slot from
 /// that clip's layer. [`Event::AddProjectileClip`] adds the `lazer` clip to
@@ -693,11 +697,12 @@ fn recorded_effect_layers(input: &Map<String, Value>) -> Vec<Option<Layer>> {
 fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Value) {
     let mut slots = recorded_effect_layers(input);
     let mut projectiles = recorded_projectile_layers(input);
-    let mut changes = [0_i32; 2];
+    let mut changes = [0_i32; 3];
     let mut change = |layer: Layer, step: i32| {
         let position = match layer {
             Layer::Game => 0,
             Layer::Front => 1,
+            Layer::World => 2,
         };
         if let Some(count) = changes.get_mut(position) {
             *count += step;
@@ -751,6 +756,14 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
                 }
             }
             Event::Trigger(TriggerEvent::NewCharacterClip) => change(Layer::Game, 1),
+            Event::Trigger(TriggerEvent::SpriteAdded(_, layer)) => {
+                let added = match layer {
+                    SpriteLayer::World => Layer::World,
+                    SpriteLayer::Game => Layer::Game,
+                    SpriteLayer::Front => Layer::Front,
+                };
+                change(added, 1);
+            }
             Event::LoadMap(made) => {
                 for event in made {
                     match event {
@@ -766,7 +779,11 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
             _ => {}
         }
     }
-    for (layer, step) in [(Layer::Game, changes[0]), (Layer::Front, changes[1])] {
+    for (layer, step) in [
+        (Layer::Game, changes[0]),
+        (Layer::Front, changes[1]),
+        (Layer::World, changes[2]),
+    ] {
         if step == 0 {
             continue;
         }

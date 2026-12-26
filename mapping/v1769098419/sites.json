@@ -549,6 +549,12 @@
       "rust": "crates/game/src/trigger/level_end.rs",
       "description": "In `beat_game` (`crates/game/src/trigger/level_end.rs`): given to `badge`."
     },
+    "BeginFill": {
+      "script": "triggers",
+      "line": 4628,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `begin_fill` (`crates/game/src/trigger/sprites.rs`): given to `existing_sprite`."
+    },
     "BgCast": {
       "script": "game",
       "line": 13923,
@@ -608,6 +614,24 @@
       "line": 28390,
       "rust": "apps/desktop/src/desktop/game/tick.rs",
       "description": "In `locate` (`apps/desktop/src/desktop/game/tick.rs`): the first line of the callee a stop names."
+    },
+    "CallMissingStyle": {
+      "script": "triggers",
+      "line": 4977,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `call_missing_style` (`crates/game/src/trigger/sprites.rs`): given to `overlay`."
+    },
+    "CallSprite1": {
+      "script": "triggers",
+      "line": 4631,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `call_sprite` (`crates/game/src/trigger/sprites.rs`): given to `existing_sprite`."
+    },
+    "CallSprite2": {
+      "script": "triggers",
+      "line": 4637,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `call_sprite` (`crates/game/src/trigger/sprites.rs`): given to `existing_sprite`."
     },
     "CallTrigger1": {
       "script": "triggers",
@@ -1371,6 +1395,12 @@
       "rust": "apps/desktop/src/desktop/game/tick.rs",
       "description": "In `locate` (`apps/desktop/src/desktop/game/tick.rs`): the first line of the callee a stop names."
     },
+    "DrawCircle": {
+      "script": "triggers",
+      "line": 4634,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `draw_circle` (`crates/game/src/trigger/sprites.rs`): given to `overlay`."
+    },
     "DrawDrift1": {
       "script": "game",
       "line": 13782,
@@ -1400,6 +1430,36 @@
       "line": 10183,
       "rust": "crates/game/src/map_load/lightmap.rs",
       "description": "In `draw_lamps` (`crates/game/src/map_load/lightmap.rs`): where the original throws."
+    },
+    "DrawLine1": {
+      "script": "triggers",
+      "line": 4606,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `draw_line` (`crates/game/src/trigger/sprites.rs`): given to `overlay`."
+    },
+    "DrawLine2": {
+      "script": "triggers",
+      "line": 4607,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `draw_line` (`crates/game/src/trigger/sprites.rs`): given to `overlay`."
+    },
+    "DrawRectangle": {
+      "script": "triggers",
+      "line": 4847,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `draw_rectangle` (`crates/game/src/trigger/sprites.rs`): given to `overlay`."
+    },
+    "DrawToRegion1": {
+      "script": "triggers",
+      "line": 4644,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `draw_to_region` (`crates/game/src/trigger/sprites.rs`): given to `existing_sprite`."
+    },
+    "DrawToRegion2": {
+      "script": "triggers",
+      "line": 4647,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `draw_to_region` (`crates/game/src/trigger/sprites.rs`): given to `existing_sprite`."
     },
     "DropAllGuns1": {
       "script": "triggers",
@@ -3351,6 +3411,12 @@
       "rust": "crates/game/src/map_load/vehicle/kinds.rs",
       "description": "In `make_rope` (`crates/game/src/map_load/vehicle/kinds.rs`): given to `rope_link`."
     },
+    "MakeSprite": {
+      "script": "triggers",
+      "line": 4611,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `make_sprite` (`crates/game/src/trigger/sprites.rs`): given to `key_of`."
+    },
     "MakeUnhittable1": {
       "script": "triggers",
       "line": 4092,
@@ -4304,6 +4370,12 @@
       "line": 25063,
       "rust": "apps/desktop/src/desktop/game/tick.rs",
       "description": "In `locate` (`apps/desktop/src/desktop/game/tick.rs`): the first line of the callee a stop names."
+    },
+    "PickSprite": {
+      "script": "triggers",
+      "line": 4624,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `pick_sprite` (`crates/game/src/trigger/sprites.rs`): given to `sprite_named`."
     },
     "PlaceAtoms1": {
       "script": "game",
@@ -7587,6 +7659,36 @@
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_spread_from_variable` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
     },
+    "SetSpriteProperty1": {
+      "script": "triggers",
+      "line": 4830,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `set_sprite_property` (`crates/game/src/trigger/sprites.rs`): given to `sprite_named`."
+    },
+    "SetSpriteProperty2": {
+      "script": "triggers",
+      "line": 4833,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `set_sprite_property` (`crates/game/src/trigger/sprites.rs`): given to `sprite_named`."
+    },
+    "SetSpriteProperty3": {
+      "script": "triggers",
+      "line": 4836,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `set_sprite_property` (`crates/game/src/trigger/sprites.rs`): given to `sprite_named`."
+    },
+    "SetSpriteProperty4": {
+      "script": "triggers",
+      "line": 4855,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `set_sprite_property` (`crates/game/src/trigger/sprites.rs`): given to `sprite_named`."
+    },
+    "SetSpriteProperty5": {
+      "script": "triggers",
+      "line": 4925,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `set_sprite_property` (`crates/game/src/trigger/sprites.rs`): given to `sprite_named`."
+    },
     "SetStability": {
       "script": "triggers",
       "line": 4554,
@@ -7604,6 +7706,12 @@
       "line": 4560,
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `set_stability_of` (`crates/game/src/trigger/variables.rs`): where the original throws."
+    },
+    "SetStroke": {
+      "script": "triggers",
+      "line": 4641,
+      "rust": "crates/game/src/trigger/sprites.rs",
+      "description": "In `set_stroke` (`crates/game/src/trigger/sprites.rs`): given to `overlay`."
     },
     "SetSwordLife": {
       "script": "triggers",

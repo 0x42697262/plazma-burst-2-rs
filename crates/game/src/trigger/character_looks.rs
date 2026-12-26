@@ -33,7 +33,7 @@ fn to_text_written(game: &mut Game, action: Action, line: Site) -> Result<String
 }
 
 /// `TextField.is6DigitHexCode(text)`: `#` and six hexadecimal digits.
-fn is_six_digit_hex_code(text: &str) -> bool {
+pub(crate) fn is_six_digit_hex_code(text: &str) -> bool {
     if !crate::script_text::starts_with_unit(text, COLOR_PREFIX) {
         return false;
     }
