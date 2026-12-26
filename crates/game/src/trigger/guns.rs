@@ -845,3 +845,66 @@ pub(crate) fn set_gun_scale(
     }
     Ok(())
 }
+
+/// Which display value of a gun cases 471, 472 and 474 read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum GunLook {
+    /// Case 471: `rotation`.
+    Rotation,
+    /// Case 472: `scaleX`.
+    ScaleAcross,
+    /// Case 474: `scaleY`.
+    ScaleDown,
+}
+
+/// Cases 471, 472 and 474: variable A takes the rotation, `scaleX` or
+/// `scaleY` of gun B; A and B are the values the runner read before the
+/// `switch`. The plain object a thrown grenade leaves has none of them
+/// (`undefined`); a gun that does not exist throws.
+pub(crate) fn read_gun_look(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+    look: GunLook,
+) -> Result<(), Stop> {
+    let line = match look {
+        GunLook::Rotation => Site::ReadGunLook1,
+        GunLook::ScaleAcross => Site::ReadGunLook2,
+        GunLook::ScaleDown => Site::ReadGunLook3,
+    };
+    let (first, second) = targets;
+    let gun = gun_mut(game, second, line)?;
+    let value = if gun.plain_object.is_some() {
+        VariableValue::Undefined
+    } else {
+        match look {
+            GunLook::Rotation => VariableValue::Number(gun.rotation),
+            GunLook::ScaleAcross => gun.clip.scale_x.clone(),
+            GunLook::ScaleDown => gun.clip.scale_y.clone(),
+        }
+    };
+    let name = crate::trigger::variables::name_of(first, line)?;
+    crate::level_variables::write_variable(game.state, line, name, value);
+    Ok(())
+}
+
+/// Case 509: variable A takes the length `len2` of gun `Math.floor(A)`;
+/// A is the value the runner read before the `switch`. The plain object a
+/// thrown grenade leaves has it only where case 306 gave it; a gun that
+/// does not exist throws.
+pub(crate) fn read_gun_length(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, _) = targets;
+    let index = TargetValue::Number(pb2_js_number::js_floor(first.to_number()));
+    let gun = gun_mut(game, &index, Site::ReadGunLength)?;
+    let value = match gun.plain_object {
+        Some(plain) => plain
+            .len2
+            .map_or(VariableValue::Undefined, VariableValue::Number),
+        None => VariableValue::Number(gun.len2),
+    };
+    let name = crate::trigger::variables::name_of(first, Site::ReadGunLength)?;
+    crate::level_variables::write_variable(game.state, Site::ReadGunLength, name, value);
+    Ok(())
+}
