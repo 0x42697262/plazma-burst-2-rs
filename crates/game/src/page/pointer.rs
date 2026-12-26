@@ -38,6 +38,10 @@ pub struct Layout {
     pub canvas_width: f64,
     /// The canvas's height in its pixels, a whole number.
     pub canvas_height: f64,
+    /// `window.innerWidth` and `window.innerHeight` at the last resize,
+    /// which the game's own call of the handler reads again: 0 before
+    /// the first.
+    pub inner_size: (f64, f64),
 }
 
 impl Default for Layout {
@@ -49,6 +53,7 @@ impl Default for Layout {
             top: 0.0,
             canvas_width: DECLARED_CANVAS.0,
             canvas_height: DECLARED_CANVAS.1,
+            inner_size: (0.0, 0.0),
         }
     }
 }
@@ -73,6 +78,7 @@ impl Layout {
     /// and its image smoothing are the host's: display only.
     #[expect(clippy::float_cmp, reason = "The original compares with `===`")]
     pub fn resize(&mut self, settings: &PageSettings, inner_width: f64, inner_height: f64) {
+        self.inner_size = (inner_width, inner_height);
         let (single, double) = FIXED_RESOLUTIONS;
         self.render_scale = match settings.render_resolution {
             resolution if resolution == single => single,

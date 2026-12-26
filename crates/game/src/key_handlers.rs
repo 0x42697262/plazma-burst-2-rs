@@ -3,10 +3,12 @@
 //!
 //! The key-down handler `key_down_handler`, the key-up handler `k_up`, the
 //! mouse-down handler `mouse_down`, `m_release` and `mouseMoveHandler`.
-//! The branch translated here is the one a level takes while the chat is
-//! closed, with the key binds of triggers before it. Left out, because
+//! The chat's keys are [`crate::chat_input`]'s; the branch translated here
+//! is the one a level takes while the chat is closed and the key is no
+//! chat key, with the key binds of triggers before it and the handler's
+//! start ([`crate::key_start`]) before them. Left out, because
 //! they touch only screens or run before a level: the anti-tamper calls at
-//! each handler's start and end, the chat, the menu keys and the sounds
+//! each handler's start and end, the menu keys and the sounds
 //! the slow motion keys play. Each handler returns `None` where the
 //! original reaches code not translated yet: an action of a trigger the
 //! key is bound to that [`crate::trigger::exec_trigger`] does not
@@ -54,18 +56,48 @@ pub fn key_down(
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
-    code: u32,
+    press: &crate::chat_input::KeyPress,
     clock: &mut impl FnMut() -> f64,
 ) -> Option<()> {
+    let code = press.code;
+    crate::key_start::key_down_start(state, world, events, code, clock)?;
+    let mut is_t_key = code == crate::chat_input::T_KEY;
+    let mut is_enter = code == crate::chat_input::ENTER_KEY;
     let start = &state.main_timeline.level_start;
     let bound = bound_trigger(&start.trigger_to_key_binds_down, code);
     if !start.mp_chat_input {
         if let Some(trigger) = bound {
+            is_t_key = false;
+            is_enter = false;
             crate::trigger::shared_clock(clock, |now| {
                 run_bound_trigger(state, world, level, events, now, trigger)
             })?;
         }
     }
+    let actions = crate::chat_input::chat_actions(state, is_t_key, is_enter);
+    let (opens, opens_team) = actions;
+    let is_chat_open = state.main_timeline.level_start.mp_chat_input;
+    let is_chat_key = is_enter
+        || ((state.mp_mode || state.chat_input.dev_mode) && (opens || opens_team) && !is_chat_open);
+    if is_chat_key {
+        return crate::trigger::shared_clock(clock, |now| {
+            crate::chat_input::enter(state, world, level, events, code, actions, now)
+        });
+    }
+    if is_chat_open {
+        return crate::chat_input::type_key(state, events, press);
+    }
+    play_keys(state, world, events, code, clock)
+}
+
+/// The keys of play, while the chat is closed and the key is no chat key.
+fn play_keys(
+    state: &mut State,
+    world: &mut World,
+    events: &mut Events,
+    code: u32,
+    clock: &mut impl FnMut() -> f64,
+) -> Option<()> {
     if code == 65 || code == 37 {
         state.key_left = true;
     }
@@ -251,6 +283,7 @@ fn pause(
     if state.system_non_stop {
         state.system_non_stop = false;
         if !world.mens.get(slot(state.mp_myid)?)?.dead {
+            state.esc_menu.pause_panel_shown = true;
             events.push(Event::Screen(ScreenEvent::PausePanelShown(true)));
             events.push(Event::Screen(ScreenEvent::UpdateGlobalVolume));
         }
@@ -258,6 +291,7 @@ fn pause(
         state.system_non_stop = true;
         crate::map_load::finish::start_frame_clock(state, &mut *clock);
         if !world.mens.get(slot(state.mp_myid)?)?.dead {
+            state.esc_menu.pause_panel_shown = false;
             events.push(Event::Screen(ScreenEvent::PausePanelShown(false)));
             events.push(Event::Screen(ScreenEvent::UpdateGlobalVolume));
         }
@@ -571,10 +605,40 @@ pub fn key_up(
     Some(())
 }
 
-/// The fire button went down.
-pub fn mouse_down(state: &mut State) {
-    state.is_fire_held = true;
-    state.fire_press_pending = true;
+/// The fire button went down: nothing while a confirm dialog, the menu,
+/// the log panel, the settings, the second panel or the sticker panel
+/// shows; else the fire button counts as pressed unless the click only
+/// closes the pause panel (`Disable_next_click`, set where the page
+/// regains the focus) or a mouse down was seen, and the next click counts
+/// again. `None` where the original throws (no log panel) or, in a
+/// multiplayer match, reaches its team and hero buttons, not translated.
+#[expect(
+    clippy::collapsible_else_if,
+    reason = "Keep the original nested tests and empty branch"
+)]
+pub fn mouse_down(state: &mut State) -> Option<()> {
+    if state.esc_menu.confirm_shown
+        || state.frame_close.menu_shown
+        || state.main_timeline.mp_logs_shown?
+        || state.respawn.settings_shown
+        || state.frame_close.panel_shown
+        || state.main_timeline.sticker_panel == Some(true)
+    {
+        return Some(());
+    }
+    let start = &mut state.main_timeline.level_start;
+    if start.disable_next_click && state.esc_menu.pause_panel_shown {
+    } else {
+        if !start.mouse_down_seen {
+            state.is_fire_held = true;
+            state.fire_press_pending = true;
+        }
+    }
+    state.main_timeline.level_start.disable_next_click = false;
+    if state.mp_mode {
+        return None;
+    }
+    Some(())
 }
 
 /// The fire button went up.

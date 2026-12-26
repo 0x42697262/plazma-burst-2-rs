@@ -17,6 +17,10 @@ export const scenarios = [
   "drop",
   "jump_nan",
   "throw",
+  "menu",
+  "quicksave",
+  "tab",
+  "chat",
 ];
 export function held(scene: string, step: number, count: number) {
   const phase = Math.floor((step * 6) / count);
@@ -58,6 +62,22 @@ export function held(scene: string, step: number, count: number) {
   }
   if (scene === "jump_nan" && step >= 10 && step < 13) return ["W"];
   if (scene === "throw" && step === 2) return ["G"];
+  if (scene === "menu") {
+    const keys = step >= 2 && step < 35 ? ["D"] : [];
+    if (step === 5 || step === 20) keys.push("Escape");
+    return keys;
+  }
+  if (scene === "quicksave") {
+    const keys = (step >= 5 && step < 20) || (step >= 24 && step < 30) ? ["D"] : [];
+    if (step === 3 || step === 22) keys.push("F5");
+    if (step === 32 || step === 36 || step === 60) keys.push("F9");
+    return keys;
+  }
+  if (scene === "tab" && step === 5) return ["Tab"];
+  if (scene === "chat") {
+    const typed: Record<number, string> = { 5: "Enter", 7: "K", 9: "I", 11: "L", 13: "L", 15: "Enter" };
+    return typed[step] ? [typed[step]] : [];
+  }
   if (scene === "wall") {
     if (phase < 4) return ["D"];
     return ["W"];
@@ -66,6 +86,11 @@ export function held(scene: string, step: number, count: number) {
 }
 
 const codes: Record<string, number> = {
+  Tab: 9,
+  Enter: 13,
+  Escape: 27,
+  F5: 116,
+  F9: 120,
   Space: 32,
   PageUp: 33,
   PageDown: 34,

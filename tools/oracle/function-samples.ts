@@ -5,6 +5,7 @@ import { writeFile } from "node:fs/promises";
 import { serialize } from "node:v8";
 import { gzipSync } from "node:zlib";
 import { place, placeOf } from "#mapping/places";
+import { foreignBreakpoints } from "#oracle/boundary";
 
 const capacity = 200;
 /**
@@ -204,6 +205,7 @@ export async function watchFunctions(session: CDPSession, output: string, option
   }
 
   async function paused(event) {
+    if (event.hitBreakpoints?.length && event.hitBreakpoints.every(id => foreignBreakpoints.has(id))) return;
     try {
       const frame = event.callFrames[0];
       const key = event.hitBreakpoints?.find(id => active.has(id));

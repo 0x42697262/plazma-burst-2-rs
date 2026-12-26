@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$Ap0АА",
+  "rust": "bottom_offset",
+  "flash": "",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: a pusher attachment's bottom edge pushh minus its door's y (frame2.js:12980–12981), which the attachments routine adds back to the door's position (28366–28367)"
+}

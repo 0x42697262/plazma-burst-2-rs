@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$АрAеoН",
+  "rust": "right_offset",
+  "flash": "",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: a pusher attachment's right edge pushw minus its door's x (frame2.js:12980–12981), which the attachments routine adds back to the door's position (28366–28367)"
+}

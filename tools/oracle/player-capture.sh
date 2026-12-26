@@ -67,6 +67,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         fire_heal) scene_run fire_heal fire_heal blade 30 ;;
         flare) scene_run flare flare walk "$duration" ;;
         door) scene_run door door entry 40 ;;
+        attach) scene_run attach attach entry 40 ;;
         snow) scene_run snow snow walk "$duration" ;;
         variables) scene_run variables variables entry 12 ;;
         models) scene_run models models entry 12 ;;
@@ -87,6 +88,11 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         controls) scene_run controls controls entry 10 ;;
         held) scene_run held held entry 10 ;;
         kinds) scene_run kinds kinds entry 10 ;;
+        menu) scene_run menu corridor menu 40 ;;
+        quicksave) scene_run quicksave corridor quicksave 75 ;;
+        quicksave_gun) scene_run quicksave_gun gun quicksave 75 ;;
+        casual_tab) scene_run casual_tab casual_ally tab 12 ;;
+        chat) scene_run chat corridor chat 30 ;;
         spread) scene_run spread spread entry 10 ;;
         jump_nan) scene_run jump_nan jump_nan jump_nan 40 ;;
         nan_moves) scene_run nan_moves nan_moves entry 8 ;;

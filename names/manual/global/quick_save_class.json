@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$ОcHесl",
+  "rust": "quick_save_class",
+  "flash": "",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: the quick save class, set on globalThis at quicksave.js:11 and called by F5 and F9 at frame2.js:26134 and 26140"
+}

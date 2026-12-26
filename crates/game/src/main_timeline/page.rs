@@ -90,6 +90,7 @@ fn declare_settings(state: &mut State, level: &mut Level, clock: &mut dyn FnMut(
     state.respawn.mp_start_grenades_sh_count = 0.0;
     state.frame_rate.sp_unlimit_framerate = false;
     state.hurt_feedback.psychoblood_mode = 1.0;
+    state.quick_save_enabled = 2.0;
     state.respawn.last_badge = 0.0;
     state.hint.current_hint = String::new();
     state.hint.shown_hint = String::new();
@@ -170,6 +171,7 @@ fn declare_world(
     state.tooltip.tooltip_updated = false;
     state.hints = true;
     state.player_width = 10.0;
+    state.keys_while_loading = false;
     state.mp_force_disconnect = false;
     state.hurt_feedback.hpwarning = false;
     state.hurt_feedback.hp_warn_max = 0.5;
@@ -274,6 +276,7 @@ fn declare_level(state: &mut State, world: &mut World, level: &mut Level) {
     level.mxnds3 = 0.0;
     level.tnds = 10.0;
     level.trigger_flag = true;
+    level.quick_save = true;
     state.fall_impact_height = 1.0;
     state.kinetic_through_walls = false;
     state.kinetic_range = 0.0;
@@ -290,6 +293,8 @@ fn declare_level(state: &mut State, world: &mut World, level: &mut Level) {
     world.chains.phys_stress = 0.0;
     state.blood_effect_timer = 0.0;
     state.held_grenade.pressed_grenade_kind = -1.0;
+    state.last_key_code = -1.0;
+    state.key_pressed_anew = false;
     state.mouse_x = 0.0;
     state.mouse_y = 0.0;
     state.respawn.respawn_logic_last_addr = 0.0;

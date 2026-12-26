@@ -62,7 +62,18 @@ enum Outcome {
 /// each must still fail with a difference at the given path, and is
 /// counted as skipped with its reason; one that passes or fails
 /// elsewhere fails the test, so a fix or a new difference shows.
-const OPEN_GAPS: [(&str, &str, &str); 0] = [];
+///
+/// `chat#37`: the tick after the chat's `kill` killed the local player in
+/// the key handler (whose death shake moved `game` before the tick). Loaded
+/// from this sample alone the tick places `game` 4 units off; run on the
+/// page's own state from the scene's first tick
+/// (`the_page_replays_the_key_scenes`, `crates/game/tests/page_replay.rs`)
+/// the same tick matches: the loader misses a value the page carries.
+const OPEN_GAPS: [(&str, &str, &str); 1] = [(
+    "frame-whole-keys/30-full/chat#37",
+    ".game.position_horizontal",
+    "the loader misses a value the page carries after a death in the key handler",
+)];
 
 /// A sample's outcome against [`OPEN_GAPS`].
 fn open_gap(label: &str, outcome: ReplayResult<Outcome>) -> ReplayResult<Outcome> {
@@ -272,7 +283,8 @@ impl RecordedClock {
 /// Every complete sample passes bit for bit: 179 samples of
 /// `target/frame-whole-probe` (floor), `target/frame-whole` (barrel,
 /// death, floor, gun, walk), `target/frame-whole-door-snow` (door,
-/// snow: a moving door and 300 flakes), `target/frame-whole-gravitator2`,
+/// snow: a moving door and 300 flakes), `target/frame-whole-attach` (a
+/// moving door and what is attached to it), `target/frame-whole-gravitator2`,
 /// `target/frame-whole-jump-nan` (every tick of the `jump_nan` scene: a NaN
 /// jump, after which physics throws into the frame's `catch` on every
 /// tick) and `target/frame-whole-tracked`

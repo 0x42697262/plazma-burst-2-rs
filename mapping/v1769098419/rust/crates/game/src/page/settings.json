@@ -152,6 +152,12 @@
           "file": "game/scripts/frame2.js",
           "lines": "2986",
           "note": ""
+        },
+        {
+          "description": "registrations",
+          "file": "game/scripts/frame2.js",
+          "lines": "3010–3011",
+          "note": ""
         }
       ],
       "flash": [],

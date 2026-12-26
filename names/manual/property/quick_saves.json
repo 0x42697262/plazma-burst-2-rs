@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$сМMoTl",
+  "rust": "quick_saves",
+  "flash": "",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: the static list of saves of the class QuickSave, pushed and shifted to five at quicksave.js:254–257, read by the load at 297 and 334"
+}

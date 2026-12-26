@@ -62,6 +62,8 @@ export async function record(
   }
   let active: string[] = [];
   const ticks = [];
+  /** The clock when keys go down or up, before the tick `tick` runs. */
+  const keyClocks: { tick: number; clock: number }[] = [];
   let previous = initial.counter;
   let pending: Snapshot["draws"] = [];
   let budget = 0;
@@ -74,10 +76,12 @@ export async function record(
   let neutralTicks = 0;
   const policy = map ? "pauseIfNetworkFetchesPending" : "advance";
   for (let poll = 0; ticks.length - neutralTicks < count; poll++) {
-    if (poll > count * 100) throw Error("Clock stalled");
+    if (poll > count * 100) throw Error("Clock stalled at tick " + ticks.length + " of the scene " + (ticks.length - neutralTicks));
     if (budget === 0) await snapshots?.beforeTick?.(ticks.length);
     let keys: string[] = [];
     if (!settling) keys = held(scene, ticks.length - neutralTicks, count);
+    const changes = keys.length !== active.length || keys.some((key) => !active.includes(key));
+    if (budget === 0 && changes) keyClocks.push({ tick: ticks.length, clock: await page.evaluate(() => Date.now()) });
     if (budget === 0) await transition(session, active, keys);
     active = keys;
     const tap = scene === "tap" && keys.includes("W");
@@ -186,6 +190,7 @@ export async function record(
     initial,
     count: ticks.length,
     neutralTicks: map && neutralTicks,
+    keyClocks,
     ticks,
   };
 }

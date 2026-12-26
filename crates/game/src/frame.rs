@@ -117,16 +117,12 @@ pub struct FrameInput {
 ///   and the stack test of its getter, 16725–16726;
 /// - the lag display of multiplayer, 38354–38389;
 /// - in `door_logic` ([`crate::door_logic::door_logic`]), a door's
-///   trigger and, for a level with attachments, their resolution after
-///   loading;
+///   trigger;
 /// - in `bullet_logic` ([`crate::bullet_logic::bullet_logic`]), a
 ///   door's `onshot` trigger (`exec_trigger`, called at 29312) and the
 ///   retry of a refused hit in `apply_limb_damage_to_player`;
-/// - in `effects_logic` ([`crate::effects_logic::effects_logic`]), an
-///   effect clip whose frame count the sprite sheets give;
 /// - in the vehicle loop ([`crate::vehicle::update_vehicles`]), the health
-///   fix of multiplayer, 38768–38774, and the kinds other than the ledge,
-///   38776–40147;
+///   fix of multiplayer, 38768–38774;
 /// - in the gun loop ([`crate::gun_loop::update_guns`]), the remaking of
 ///   an unheld gun in a multiplayer app, a gun's `onreload` trigger, a
 ///   gun hung on the body, and the gun frame scripts of

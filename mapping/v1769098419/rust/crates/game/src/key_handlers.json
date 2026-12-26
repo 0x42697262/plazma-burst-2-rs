@@ -182,6 +182,33 @@
           "file": "game/scripts/frame2.js",
           "lines": "27487–27488",
           "note": ""
+        },
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26344–26378",
+          "note": ""
+        },
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27133–27135",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "play_keys",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27184–27609",
+          "note": ""
         }
       ],
       "flash": [],
@@ -452,6 +479,18 @@
       "item": "mouse_down",
       "kind": "fn",
       "original": [
+        {
+          "description": "block in `$1ТoОH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27839–27845",
+          "note": ""
+        },
+        {
+          "description": "block in `$1ТoОH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27847–27926",
+          "note": ""
+        },
         {
           "description": "block in `$1ТoОH`",
           "file": "game/scripts/frame2.js",

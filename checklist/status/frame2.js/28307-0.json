@@ -1,3 +1,4 @@
 {
-  "dead_candidate": "branch only: the door branch (28321-28331) tests the attachment's own x, y, w, h, tox and toy, which no script writes, so it wakes no atom; door_logic calls it over an empty list, since the attachments' resolution (12957-12991) is not translated"
+  "function_checked": "replay_on_enter_frame (7 whole-frame samples of the attach test map, maps/test/attach.xml, target/frame-whole-attach: a moving door that a door, two regions, a switch clip, a stone and a hakase decoration, a pusher, a water and a background follow, every global bitwise); V8 coverage of that capture: 41 of 48 lines ran, all but the door branch's atom tests 28323-28330 (no atom slept) and clearMCInterpolationData 28350-28351 (tools/oracle/function-coverage.ts frame2.js 28307 28385)",
+  "dead_candidate": "branch only: the door branch (28321-28331) tests the attachment's own x, y, w, h, tox and toy, which no script writes, so it wakes no atom"
 }

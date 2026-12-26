@@ -1433,6 +1433,7 @@ pub(crate) fn load_object_global(
             game.level.custom_songs.clear();
         }
         "vc_cache" => game.state.vc_cache = list(value, cached_value)?,
+        "weapon_slot_order" => game.state.weapon_slot_order = list(value, number)?,
         "level_variables" => {
             game.state.level_variables = crate::whole_frame::variables::load(
                 value,
@@ -1610,6 +1611,11 @@ pub(crate) fn load_object_global(
                 .map(str::to_owned);
         }
         "@menu_panel" => game.state.frame_close.menu_shown = flag(field(value, "visible")?)?,
+        "@log_panel" => {
+            game.state.main_timeline.mp_logs_shown = Some(flag(field(value, "visible")?)?);
+        }
+        "@pause_panel" => game.state.esc_menu.pause_panel_shown = flag(field(value, "visible")?)?,
+        "@hud_root" => game.state.esc_menu.hud_root_shown = flag(field(value, "visible")?)?,
         "@second_panel" => game.state.frame_close.panel_shown = flag(field(value, "visible")?)?,
         "HUD" => game.state.respawn.settings_shown = flag(field(value, "@settings_open")?)?,
         "@fade_clip" => {
@@ -1695,6 +1701,13 @@ pub(crate) fn dump_object_global(
         }
         "timers" => crate::whole_frame::triggers::dump_timers(game, before, after)?,
         "flakes" => crate::whole_frame::flakes::dump_flakes(game, before, after)?,
+        "weapon_slot_order" => Value::Array(
+            game.state
+                .weapon_slot_order
+                .iter()
+                .map(|slot| hex(*slot))
+                .collect(),
+        ),
         "vc_cache" => Value::Array(
             game.state
                 .vc_cache
@@ -1922,6 +1935,17 @@ pub(crate) fn dump_object_global(
             with_field(&bar, "txt", Value::Object(text))?
         }
         "@menu_panel" => with_field(before, "visible", json!(game.state.frame_close.menu_shown))?,
+        "@log_panel" => with_field(
+            before,
+            "visible",
+            json!(game.state.main_timeline.mp_logs_shown.ok_or("log panel")?),
+        )?,
+        "@pause_panel" => with_field(
+            before,
+            "visible",
+            json!(game.state.esc_menu.pause_panel_shown),
+        )?,
+        "@hud_root" => with_field(before, "visible", json!(game.state.esc_menu.hud_root_shown))?,
         "@second_panel" => {
             with_field(before, "visible", json!(game.state.frame_close.panel_shown))?
         }

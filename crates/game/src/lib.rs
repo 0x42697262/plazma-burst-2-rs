@@ -65,6 +65,9 @@ pub mod character_scale;
 pub mod chat;
 
 #[cfg(feature = "physics")]
+pub mod chat_input;
+
+#[cfg(feature = "physics")]
 pub mod chat_message;
 
 #[cfg(feature = "physics")]
@@ -96,6 +99,9 @@ pub mod effect;
 
 #[cfg(feature = "physics")]
 pub mod effects_logic;
+
+#[cfg(feature = "physics")]
+pub mod esc_menu;
 
 #[cfg(feature = "physics")]
 pub mod explosion;
@@ -183,6 +189,8 @@ pub mod interpolation;
 #[cfg(feature = "physics")]
 pub mod key_handlers;
 
+pub mod key_start;
+
 pub mod keyboard;
 
 #[cfg(feature = "physics")]
@@ -245,6 +253,9 @@ pub mod positioned_sound;
 
 #[cfg(feature = "physics")]
 pub mod projectile;
+
+#[cfg(feature = "physics")]
+pub mod quick_save;
 
 #[cfg(feature = "physics")]
 pub mod reconnect;

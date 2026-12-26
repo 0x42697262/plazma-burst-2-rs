@@ -2,8 +2,10 @@
 //! for each moving door: everything attached to the door follows it.
 //!
 //! The routine reads `attachments` as the loader leaves it after
-//! resolving it, described by [`ResolvedAttachment`]. The map loader
-//! must provide, for each element of `attachments` in order:
+//! resolving it, described by [`ResolvedAttachment`], which
+//! [`ResolvedAttachment::from_attachment`] reads from each element of
+//! [`Level::attachments`]. The map loader provides, for each element of
+//! `attachments` in order:
 //! - [`ResolvedAttachment::parent`]: the door index
 //!   `decode_uid(parent)` names; the loader throws where it names
 //!   no door, at 12972, 12978 or 12985;
@@ -23,7 +25,7 @@ use crate::atom_life::{SleepTimer, wake_up_atom};
 use crate::barrel::number_at;
 use crate::bullet_logic::attachments::children::{follow, move_pusher, move_water};
 use crate::contact::{Events, State};
-use crate::map_load::level::Level;
+use crate::map_load::level::{Attachment, AttachmentChild, ClipRef, Level};
 use crate::physics::math_abs;
 use crate::script_value::{ScriptValue, read};
 
@@ -44,7 +46,6 @@ const WATER_TYPE: f64 = 5.0;
 
 /// The object an attachment moves, its `child`.
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[expect(dead_code, reason = "The map loader does not resolve attachments yet")]
 pub(crate) enum AttachedChild {
     /// `doors[index]`, pushed with `type` 0; both copies of it,
     /// [`State::doors`] and [`Level::doors`].
@@ -74,7 +75,12 @@ pub(crate) enum AttachedChild {
     /// The water clip of water `id`, pushed with `type` 5 and that
     /// `id`; the clip is display only, the water's numbers are
     /// [`crate::integration::Water`].
-    Water(f64),
+    Water {
+        /// `id`, the water index.
+        id: f64,
+        /// The clip's index in [`Level::water_clips`].
+        clip: usize,
+    },
 }
 
 /// One element of `attachments` after the loader resolved it.
@@ -106,6 +112,74 @@ pub(crate) struct ResolvedAttachment {
     pub(crate) toy: ScriptValue,
 }
 
+impl ResolvedAttachment {
+    /// Element `attachment` of [`Level::attachments`] as the loader left
+    /// it once the doors existed. `None` where the loader did not resolve
+    /// it (its parent, offsets or a pusher's edges are missing: the load
+    /// threw before the level started) or where its child is no object the
+    /// loader pushes for its `type`.
+    pub(crate) fn from_attachment(attachment: &Attachment) -> Option<Self> {
+        let resolved = &attachment.resolved;
+        let parent = match resolved.parent? {
+            ClipRef::Door(door) => door,
+            ClipRef::Undefined
+            | ClipRef::Character(_)
+            | ClipRef::Switch(_)
+            | ClipRef::Barrel(_)
+            | ClipRef::BackgroundSprite(_)
+            | ClipRef::Region(_)
+            | ClipRef::WaterClip(_)
+            | ClipRef::Vehicle(_)
+            | ClipRef::Gun(_)
+            | ClipRef::Decor(_)
+            | ClipRef::Flare(_)
+            | ClipRef::Null
+            | ClipRef::FormerGun
+            | ClipRef::UnlistedGun => return None,
+        };
+        let child = match &attachment.child {
+            AttachmentChild::Pusher(index) => AttachedChild::Pusher {
+                index: *index,
+                right_offset: resolved.width_offset?,
+                bottom_offset: resolved.height_offset?,
+            },
+            AttachmentChild::Clip(clip) => match *clip {
+                ClipRef::Door(door) => AttachedChild::Door(door),
+                ClipRef::BackgroundSprite(_) => AttachedChild::BackgroundSprite,
+                ClipRef::Switch(region) => AttachedChild::Switch(region),
+                ClipRef::Decor(decor) => AttachedChild::Decoration(decor),
+                ClipRef::Region(region) => AttachedChild::Region(region),
+                ClipRef::WaterClip(clip) => AttachedChild::Water {
+                    id: attachment.id?,
+                    clip,
+                },
+                ClipRef::Undefined
+                | ClipRef::Character(_)
+                | ClipRef::Barrel(_)
+                | ClipRef::Vehicle(_)
+                | ClipRef::Gun(_)
+                | ClipRef::Flare(_)
+                | ClipRef::Null
+                | ClipRef::FormerGun
+                | ClipRef::UnlistedGun => return None,
+            },
+        };
+        Some(Self {
+            parent,
+            kind: attachment.kind,
+            child,
+            dx: resolved.dx?,
+            dy: resolved.dy?,
+            position_horizontal: ScriptValue::Undefined,
+            position_vertical: ScriptValue::Undefined,
+            width: ScriptValue::Undefined,
+            height: ScriptValue::Undefined,
+            tox: ScriptValue::Undefined,
+            toy: ScriptValue::Undefined,
+        })
+    }
+}
+
 /// `move_attachments(i, yy2, time)`: each attachment of door `door`
 /// follows it. `door_speed` is the parameter `yy2` (the caller's
 /// `yy2`), `time` the frame's time, 0 by default. The loop variable is
@@ -119,25 +193,20 @@ pub(crate) struct ResolvedAttachment {
 /// `y`, `w`, `h`, `tox` and `toy` instead of its child's; they are
 /// `undefined`, so the tests are false and it wakes no atom, while `i2`
 /// still runs to `atotal`.
-#[expect(
-    clippy::float_cmp,
-    clippy::too_many_arguments,
-    reason = "Keep the original exact comparisons and parameters"
-)]
+#[expect(clippy::float_cmp, reason = "Keep the original exact comparisons")]
 pub(crate) fn move_attachments(
     state: &mut State,
     world: &mut World,
     level: &mut Level,
     events: &mut Events,
-    attachments: &[ResolvedAttachment],
     door: f64,
     door_speed: f64,
     time: f64,
 ) -> Option<()> {
     let (background_type, clip_type, region_type) = FOLLOWING_TYPES;
     let mut index = 0;
-    while index < attachments.len() {
-        let attachment = attachments.get(index)?;
+    while index < level.attachments.len() {
+        let attachment = &ResolvedAttachment::from_attachment(level.attachments.get(index)?)?;
         if slot(door).is_some_and(|parent| parent == attachment.parent) {
             if attachment.kind == DOOR_TYPE {
                 move_door(state, world, level, attachment, door, door_speed)?;
@@ -152,7 +221,7 @@ pub(crate) fn move_attachments(
                 move_pusher(state, world, events, attachment, door)?;
             } else if attachment.kind == WATER_TYPE {
                 let at = crate::atom::index_value(index)?;
-                move_water(state, world, events, attachment, at, door)?;
+                move_water(state, world, level, events, attachment, at, door)?;
             }
         }
         index += 1;

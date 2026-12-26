@@ -20,6 +20,9 @@ const FIRST_FOLLOWING_FRAME: f64 = 3.0;
 /// The cursor's frame it plays from in the menus.
 const MENU_FRAME: f64 = 1.0;
 
+/// The frame the menu animation stops at.
+const LAST_MENU_FRAME: f64 = 5.0;
+
 /// Whether the cursor clip may move: the custom cursor is on, the clip is
 /// not at its `loading` frame, and the main timeline is past its loading
 /// frames.
@@ -50,13 +53,12 @@ fn place(page: &mut Page) {
 
 /// The stage's first frame listener: where the pointer moved since it
 /// last ran, the cursor plays its menu animation (outside a running
-/// level) or stops at its aiming frame, and moves to the mouse.
+/// level, or over it while the menu, the log panel, the settings, the
+/// second panel or the sticker panel shows) or stops at its aiming frame,
+/// and moves to the mouse.
 ///
 /// # Incomplete
-/// The screens that show the menu cursor over a level (the pause menu,
-/// the chat, the settings, the stickers) are not drawn by this crate:
-/// they count as hidden. Showing and hiding the system pointer and the
-/// clip is the host's.
+/// Showing and hiding the system pointer and the clip is the host's.
 pub fn follow_pointer(page: &mut Page) {
     if !page.game.state.main_timeline.momove {
         return;
@@ -69,7 +71,7 @@ pub fn follow_pointer(page: &mut Page) {
         let state = &page.game.state;
         let is_gaming =
             FrameLabel::from_frame(state.main_timeline_frame) == Some(FrameLabel::Gaming);
-        !is_gaming || !state.system_non_stop || is_local_player_gone(page)
+        !is_gaming || is_panel_shown(state) || !state.system_non_stop || is_local_player_gone(page)
     };
     let state: &mut State = &mut page.game.state;
     let mut events = Events::default();
@@ -80,6 +82,30 @@ pub fn follow_pointer(page: &mut Page) {
         cursor_go_to_and_stop(state, &mut events, CursorFrame::Number(AIMING_FRAME));
     }
     place(page);
+}
+
+/// A screen over the level shows the menu cursor: the menu, the log
+/// panel, the settings, the second panel or the sticker panel. The log
+/// panel exists in a level, whose HUD makes it.
+fn is_panel_shown(state: &State) -> bool {
+    state.frame_close.menu_shown
+        || state.main_timeline.mp_logs_shown == Some(true)
+        || state.respawn.settings_shown
+        || state.frame_close.panel_shown
+        || state.main_timeline.sticker_panel == Some(true)
+}
+
+/// `myCursor.cursor_tick`, the stage's frame listener the cursor adds at
+/// the page's start: a playing cursor below its fifth frame goes on to
+/// the next (`gotoAndPlay`).
+pub fn advance_cursor(page: &mut Page) {
+    let state = &mut page.game.state;
+    if state.crosshair.is_playing && state.crosshair.current_frame < LAST_MENU_FRAME {
+        let next = state.crosshair.current_frame + 1.0;
+        let mut events = Events::default();
+        cursor_go_to_and_stop(state, &mut events, CursorFrame::Number(next));
+        state.crosshair.is_playing = true;
+    }
 }
 
 /// The local player's index is past the characters, or the character is

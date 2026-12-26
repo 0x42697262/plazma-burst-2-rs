@@ -140,6 +140,19 @@ fn show_rifle_status(events: &mut Events, gun: usize, is_visible: bool) -> Optio
 
 /// Run the frame script of `class` for `frame` on gun `gun`, if the class
 /// has one with statements.
+///
+/// The original compiles a class's frame texts once, at the first clip of
+/// the class: it removes the type annotations `:void`, `:Number` and
+/// `:Boolean`, `MovieClip(root).` and `if(MovieClip(root)!=null)` (so the
+/// statement after that test always runs), makes the declarations of
+/// `onmade`, `CanShoot` and `ThinkNow` methods of the clip, turns
+/// `gun_invisgun`'s hiding of its vector drawing into `graphics.clear()`,
+/// and wraps each text in a `try` that reports a throw and throws it
+/// again. Each Rust script here, in [`crate::gun_script`] and in the
+/// `onmade` modules of [`crate::map_load`] is one compiled text with these
+/// changes applied, and a throw in it stops with `None`. The fallback the
+/// compiler puts in place of an empty text is never used: no frame text is
+/// empty (`tools/oracle/gun-scripts.test.ts`).
 #[expect(clippy::float_cmp, reason = "A frame number matches exactly")]
 pub(crate) fn run(
     state: &mut State,
@@ -170,6 +183,11 @@ pub(crate) fn has_script(class: &str, frame: f64) -> bool {
 type Script = fn(&mut State, &mut World, &mut Events, usize) -> Option<()>;
 
 /// Every frame script with statements, by class and frame.
+///
+/// # Incomplete
+/// The original registers the table, each class and each class's frames
+/// with its integrity scan, which keeps a copy of each and reads nothing
+/// else of them: the scan is not translated.
 const SCRIPTS: [(&str, u32, Script); 78] = [
     ("gun_gl", 14, gun_gl_14),
     ("gun_oicw", 4, gun_oicw_4),

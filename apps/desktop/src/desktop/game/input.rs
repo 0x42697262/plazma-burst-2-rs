@@ -110,6 +110,18 @@ pub(crate) fn key_code(key: KeyCode) -> Option<u32> {
         KeyCode::NumpadSubtract => 109,
         KeyCode::NumpadDecimal => 110,
         KeyCode::NumpadDivide => 111,
+        KeyCode::F1 => 112,
+        KeyCode::F2 => 113,
+        KeyCode::F3 => 114,
+        KeyCode::F4 => 115,
+        KeyCode::F5 => 116,
+        KeyCode::F6 => 117,
+        KeyCode::F7 => 118,
+        KeyCode::F8 => 119,
+        KeyCode::F9 => 120,
+        KeyCode::F10 => 121,
+        KeyCode::F11 => 122,
+        KeyCode::F12 => 123,
         KeyCode::NumLock => 144,
         KeyCode::ScrollLock => 145,
         KeyCode::Semicolon => 186,
@@ -126,4 +138,18 @@ pub(crate) fn key_code(key: KeyCode) -> Option<u32> {
         _ => return None,
     };
     Some(code)
+}
+
+/// The browser's `key` of a key: its text, a space for the space bar,
+/// else the key's name (only its length matters to the game: the chat
+/// takes a key of one character).
+pub(crate) fn key_text(key: &winit::keyboard::Key) -> String {
+    match key {
+        winit::keyboard::Key::Character(text) => text.to_string(),
+        winit::keyboard::Key::Named(winit::keyboard::NamedKey::Space) => String::from(" "),
+        winit::keyboard::Key::Named(named) => format!("{named:?}"),
+        winit::keyboard::Key::Unidentified(_) | winit::keyboard::Key::Dead(_) => {
+            String::from("Unidentified")
+        }
+    }
 }

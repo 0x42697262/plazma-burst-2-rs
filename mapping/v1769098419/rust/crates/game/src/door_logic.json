@@ -75,15 +75,8 @@
           "lines": ""
         }
       ],
-      "incomplete": [
-        {
-          "file": "game/scripts/frame2.js",
-          "lines": "28269"
-        }
-      ],
-      "notes": [
-        "- the resolution of the attachments after loading (12957–12991),\n  which gives the attachment routine\n  ([`crate::bullet_logic::attachments::move_attachments`], called at\n  28269) its parents and offsets: when the level has attachments this\n  returns `None` before the call; with none the routine runs over an\n  empty list."
-      ]
+      "incomplete": [],
+      "notes": []
     },
     {
       "item": "wake_atoms_near",

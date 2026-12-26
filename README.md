@@ -41,12 +41,19 @@ or Space jump, S or Down crouch, X goes limp, Z toggles slow motion (Page
 Up and Page Down start and end it), C takes a kinetic target, E picks up,
 V grabs, G throws a grenade, Q switches back, 0 to 9 choose a weapon slot,
 P pauses, and any mouse button fires at the pointer. The window has no
-settings screen: F1, F2 and F3 press its frame rate buttons (20, 30 or 60
-ticks a second), F4 its physics button (high or low) and F5 its screen
-refresh button; each change is written to the save. Where the game reaches
+settings screen: Ctrl+1, Ctrl+2 and Ctrl+3 press its frame rate buttons
+(20, 30 or 60 ticks a second), Ctrl+4 its physics button (high or low) and
+Ctrl+5 its screen refresh button; each change is written to the save.
+Every other key reaches the game as in the browser, F1 to F4
+(screenshots), F5 and F9 (quick save and load) and Escape (the menu)
+among them; a browser keeps the Ctrl combinations above for its tabs, so
+the game never sees them. Escape pauses single player and opens the menu,
+which the window does not draw yet (its status line says "menu open");
+Escape again resumes. F5 keeps a quick save (up to five), F9 loads the
+last one half a second later, F9 again within that goes one save back. Where the game reaches
 code that is not translated yet, it stops and the
 window shows "stopped at <script>:<line>", the script by its stable name
-(`mapping/v1769098419/scripts.json`). Escape exits.
+(`mapping/v1769098419/scripts.json`). Ctrl+Q closes the window.
 
 ## Verify
 

@@ -32,19 +32,19 @@
 //! game's `mouseX` and `mouseY` are the recorded ones, that it used every
 //! recorded draw, and that every global the sample holds is equal.
 //!
-//! One input is read from state no sample holds: Q (with
+//! One input is read from state the page samples do not hold: Q (with
 //! `Q_KEY_ACTION` 1) goes back through the weapon slots the player chose
-//! last, a list the page keeps from its first level on and the frame never
-//! reads. The recorded page had played a level before the recording, so
-//! that list is unknown at its first tick. A tick after a Q press that
-//! differs is listed apart and loads the next sample; any other
-//! difference fails. `PB2_PAGE_SLOT_ORDER=7,0` gives the list at the first
-//! tick: for 2026-12-24_03-12-08_c7a, whose first level saw the key 7 and
-//! no Q, the list is then `[7, 0]` if the player held a gun in slot 7, and
-//! with it every tick after a Q matches too.
+//! last, a page global the page keeps from page load on (`[0]` then) and
+//! the frame never reads. The recorded page had played a level before the
+//! recording's first tick, whose ticks have no samples, so that list at
+//! the first tick comes from a sample that records it
+//! ([`SLOT_SAMPLES`]: the oracle's replay from page load, which plays
+//! that level too, sampled at the first tick). Without it, a tick after a
+//! Q press that differs is listed apart and loads the next sample; any
+//! other difference fails. Each later reload of the game from a sample
+//! takes the list that sample holds, if it holds one.
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
-#[expect(dead_code, reason = "The reader here is spawned, not waited on")]
 mod evidence;
 mod names;
 #[expect(
@@ -60,7 +60,7 @@ use pb2_game::page::main_loop::{render_frame, tick_frame};
 use pb2_game::page::settings::{SaveData, SaveValue, load_settings};
 use pb2_game::page::{Game, Page, PageHost, PendingTimeout};
 use serde_json::Value;
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 use std::io::BufRead;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdout, Command, Stdio};
@@ -71,6 +71,13 @@ const RECORDING: &str = "inventory/recordings/pb2ml/2026-12-24_03-12-08_c7a.pb2m
 
 /// Its samples without `PB2_PAGE_SAMPLES`.
 const SAMPLES: &str = "target/pb2ml-v8/c7a-samples";
+
+/// Samples of the recording that record the weapon slot order, which the
+/// samples of [`SAMPLES`] were taken before the sampler read, without
+/// `PB2_PAGE_SLOT_SAMPLES`: a replay from page load sampled at its first
+/// tick (`PB2_SCOPE=whole PB2_SNAPSHOTS=1 PB2_SAMPLE_RANGE=0-1
+/// tools/oracle/replay-load.ts`).
+const SLOT_SAMPLES: &str = "target/pb2ml-slot-order/c7a";
 
 /// The heap `replay-values.ts` gets for one segment of samples.
 const SCRIPT_HEAP: &str = "--max-old-space-size=16384";
@@ -367,14 +374,26 @@ fn task_number(task: &Value, name: &str) -> ReplayResult<f64> {
 /// as the page loaded them (`Q_KEY_ACTION` is read by the Q key only, so
 /// no sample of the frame holds it); a value the sample holds wins.
 fn load_game(page: &mut Page, sample: &Value) -> ReplayResult<()> {
+    load_game_on(page, sample, whole_frame::Game::default())
+}
+
+/// [`load_game`] on `base` instead of a new game: the globals the sample
+/// does not hold keep `base`'s values.
+fn load_game_on(page: &mut Page, sample: &Value, base: whole_frame::Game) -> ReplayResult<()> {
     let input = object(field(field(sample, "input")?, "globals")?)?;
-    let mut loaded = whole_frame::Game::default();
+    let mut loaded = base;
     let mut save = page.save.clone();
     let mut settings = page.settings;
     load_settings(&mut save, &mut loaded.state, &mut settings);
     whole_frame::load(&mut loaded, input)?;
     whole_frame::hud::load_trail(&mut loaded.state, input)?;
     let timeouts = std::mem::take(&mut page.game.timeouts);
+    loaded.state.quick_save = std::mem::take(&mut page.game.state.quick_save);
+    let is_first = page.game.world.mens.is_empty();
+    keep_chat_trigger(&mut loaded.level, (!is_first).then_some(&page.game.level));
+    keep_unsampled_panels(&mut loaded.state, &page.game.state, input);
+    loaded.state.main_timeline.page_guard_restarted =
+        page.game.state.main_timeline.page_guard_restarted;
     page.game = Game {
         state: loaded.state,
         world: loaded.world,
@@ -382,7 +401,69 @@ fn load_game(page: &mut Page, sample: &Value) -> ReplayResult<()> {
         timeouts,
     };
     page.game.state.main_timeline.listeners.enter_frame = true;
+    page.game.state.main_timeline.listeners.mouse_down = true;
+    page.game.state.main_timeline.listeners.mouse_up = true;
     Ok(())
+}
+
+/// The level's panels the samples do not record, which the key and mouse
+/// handlers read: the log panel, the pause panel and `hud_root`. They keep
+/// the page's values; before the first tick, the values the level's start
+/// leaves (the HUD makes the log panel hidden, and the level start hides
+/// the pause panel and `hud_root`).
+fn keep_unsampled_panels(
+    loaded: &mut pb2_game::contact::State,
+    page: &pb2_game::contact::State,
+    input: &serde_json::Map<String, Value>,
+) {
+    if !input.contains_key("@log_panel") {
+        loaded.main_timeline.mp_logs_shown = page.main_timeline.mp_logs_shown.or(Some(false));
+    }
+    if !input.contains_key("@pause_panel") {
+        loaded.esc_menu.pause_panel_shown = page.esc_menu.pause_panel_shown;
+    }
+    if !input.contains_key("@hud_root") {
+        loaded.esc_menu.hud_root_shown = page.esc_menu.hud_root_shown;
+    }
+}
+
+/// The level's chat trigger `user_says_trigger`, which no sample of the
+/// frame holds and only a chat line reads: the page's value, or before
+/// the first tick the one `LoadMap` sets (-1, no trigger), which the key
+/// scenes' maps leave.
+fn keep_chat_trigger(
+    loaded: &mut pb2_game::map_load::level::Level,
+    page: Option<&pb2_game::map_load::level::Level>,
+) {
+    loaded.user_says_trigger = page.map_or(NO_CHAT_TRIGGER, |level| level.user_says_trigger);
+}
+
+/// `user_says_trigger` as `LoadMap` sets it.
+const NO_CHAT_TRIGGER: f64 = -1.0;
+
+/// The weapon slot order the page held at `tick`, from a sample of
+/// [`SLOT_SAMPLES`] that records it; `None` where none does.
+fn slot_order(tick: u64) -> ReplayResult<Option<Vec<f64>>> {
+    let root = path_of("PB2_PAGE_SLOT_SAMPLES", SLOT_SAMPLES);
+    if !root.exists() {
+        return Ok(None);
+    }
+    let mut samples = Samples::new(segments(&root)?);
+    let Some(found) = samples.take(tick)? else {
+        return Ok(None);
+    };
+    let input = object(field(field(&found, "input")?, "globals")?)?;
+    input
+        .get("weapon_slot_order")
+        .map(|order| {
+            order
+                .as_array()
+                .ok_or("weapon_slot_order")?
+                .iter()
+                .map(number)
+                .collect::<ReplayResult<Vec<f64>>>()
+        })
+        .transpose()
 }
 
 /// The recorded draws and `performance.now()` reads of `sample`.
@@ -511,13 +592,14 @@ struct Tally {
 fn the_page_replays_a_recording() -> ReplayResult<()> {
     let recording = path_of("PB2_PAGE_RECORDING", RECORDING);
     let samples_root = path_of("PB2_PAGE_SAMPLES", SAMPLES);
-    if !recording.exists() || !samples_root.exists() {
-        eprintln!(
-            "the_page_replays_a_recording skipped: {} or {} is missing",
-            recording.display(),
-            samples_root.display()
-        );
-        return Ok(());
+    for required in [&recording, &samples_root] {
+        if !required.exists() {
+            evidence::record(&format!(
+                "the_page_replays_a_recording skipped: missing {}\n",
+                required.display()
+            ))?;
+            return Ok(());
+        }
     }
     let tasks = tasks(&recording)?;
     let mut samples = Samples::new(segments(&samples_root)?);
@@ -560,11 +642,8 @@ fn the_page_replays_a_recording() -> ReplayResult<()> {
                     if !is_playing || is_reloaded {
                         load_game(&mut page, &found)?;
                         if !is_playing {
-                            if let Ok(order) = std::env::var("PB2_PAGE_SLOT_ORDER") {
-                                page.game.state.weapon_slot_order = order
-                                    .split(',')
-                                    .filter_map(|each| each.parse().ok())
-                                    .collect();
+                            if let Some(order) = slot_order(tick)? {
+                                page.game.state.weapon_slot_order = order;
                             }
                             page.game.timeouts.push(PendingTimeout {
                                 due: f64::INFINITY,
@@ -634,8 +713,7 @@ fn the_page_replays_a_recording() -> ReplayResult<()> {
                     .position(|pending| pending.delay.to_bits() == delay.to_bits())
                 {
                     tally.timeouts += 1;
-                    page.game
-                        .run_timeout(at, &mut host)
+                    page.run_timeout(at, &mut host)
                         .map_err(|stop| format!("task {index}: timeout: {stop:?}"))?;
                 }
             }
@@ -667,10 +745,7 @@ fn the_page_replays_a_recording() -> ReplayResult<()> {
                                 pb2_game::page::input::key_down(&mut page, &mut host, key_code)
                             }
                             KEY_UP => pb2_game::page::input::key_up(&mut page, &mut host, key_code),
-                            MOUSE_DOWN => {
-                                pb2_game::page::input::mouse_down(&mut page);
-                                Ok(())
-                            }
+                            MOUSE_DOWN => pb2_game::page::input::mouse_down(&mut page),
                             _ => {
                                 pb2_game::page::input::mouse_up(&mut page);
                                 Ok(())
@@ -709,5 +784,429 @@ fn the_page_replays_a_recording() -> ReplayResult<()> {
     assert!(tally.ticks > 0 || evidence::skipped(), "no recorded tick");
     assert!(tally.failed.is_empty(), "ticks differ");
     assert!(tally.schedule.is_empty(), "the schedule differs");
+    Ok(())
+}
+
+/// The captures of the key scenes (`tools/oracle/input.ts` `menu`,
+/// `quicksave`, `tab`), every tick sampled whole.
+const KEY_SCENES: &str = "target/frame-whole-keys";
+
+/// The page's `keyCode` of each key name the scenes press
+/// (`tools/oracle/input.ts` `virtualCode`).
+fn key_code(name: &str) -> ReplayResult<u32> {
+    let code = match name {
+        "Tab" => 9,
+        "Enter" => 13,
+        "Escape" => 27,
+        "F5" => 116,
+        "F9" => 120,
+        "Space" => 32,
+        letter if letter.len() == 1 => u32::from(letter.as_bytes().first().copied().ok_or("key")?),
+        _ => return Err(format!("unknown key {name}").into()),
+    };
+    Ok(code)
+}
+
+/// The `key` of each key name the scenes press, as the oracle sends it
+/// (`tools/oracle/input.ts` `transition`): a letter in lower case, a space
+/// for `Space`, else the name.
+fn key_text(name: &str) -> String {
+    match name {
+        "Space" => " ".to_owned(),
+        letter if letter.len() == 1 => letter.to_lowercase(),
+        other => other.to_owned(),
+    }
+}
+
+/// The host of a key scene: the clock the test sets, the tick's recorded
+/// draws, and the state the frame handler starts on, compared with the
+/// sample's input.
+#[derive(Debug, Default)]
+struct SceneHost {
+    now: f64,
+    armed: Option<(VecDeque<f64>, VecDeque<f64>)>,
+    /// The sample whose input the frame handler's start is compared with.
+    entry: Option<Value>,
+    /// The differences at the frame handler's start.
+    entry_differences: Vec<String>,
+    frame_reads: Option<Vec<f64>>,
+    ended: Option<(Vec<f64>, Events)>,
+}
+
+impl PageHost for SceneHost {
+    fn date_now(&mut self) -> f64 {
+        if let Some(reads) = &mut self.frame_reads {
+            reads.push(self.now);
+        }
+        self.now
+    }
+
+    fn timer_now(&mut self) -> f64 {
+        self.now
+    }
+
+    fn supply(&mut self, state: &mut State) {
+        if let Some((draws, performance)) = self.armed.take() {
+            state.draws = draws;
+            state.performance_reads = performance;
+        }
+    }
+
+    fn frame_handler_starts(&mut self, game: &Game) {
+        self.frame_reads = Some(Vec::new());
+        if let Some(sample) = self.entry.take() {
+            self.entry_differences = match entry_differences(game, &sample) {
+                Ok(found) => found,
+                Err(error) => vec![error.to_string()],
+            };
+        }
+    }
+
+    fn frame_handler_ended(&mut self, events: Events) {
+        let reads = self.frame_reads.take().unwrap_or_default();
+        self.ended = Some((reads, events));
+    }
+
+    fn draw(&mut self, _game: &Game, _time: f64) {}
+}
+
+/// The differences of the game at the frame handler's start from the
+/// sample's input.
+fn entry_differences(game: &Game, sample: &Value) -> ReplayResult<Vec<String>> {
+    let input = object(field(field(sample, "input")?, "globals")?)?;
+    let mut copy = whole_frame::Game {
+        state: game.state.clone(),
+        world: game.world.clone(),
+        level: game.level.clone(),
+    };
+    let mut wanted = input.clone();
+    wanted.retain(|key, _| !whole_frame::FRAME_LOCALS.contains(&key.as_str()));
+    let actual = whole_frame::dump(&mut copy, input, input, &Events::default())?;
+    Ok(whole_frame::differences(
+        &Value::Object(wanted),
+        &Value::Object(actual),
+        DIFFERENCES_SHOWN,
+    ))
+}
+
+/// The samples of one scene's capture, in tick order.
+fn scene_samples(directory: &Path) -> ReplayResult<Vec<Value>> {
+    let output = Command::new("node")
+        .current_dir(root())
+        .env("PB2_WHOLE_ROOTS", directory)
+        .arg(SCRIPT_HEAP)
+        .arg("tools/oracle/replay-values.ts")
+        .arg("on_enter_frame")
+        .arg("whole")
+        .output()?;
+    if evidence::is_missing(&output)? {
+        return Ok(Vec::new());
+    }
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let mut samples: Vec<Value> = String::from_utf8(output.stdout)?
+        .lines()
+        .map(|line| Ok(names::readable(serde_json::from_str(line)?)?))
+        .collect::<ReplayResult<_>>()?;
+    samples.sort_by_key(|sample| sample.get("tick").and_then(Value::as_u64));
+    Ok(samples)
+}
+
+/// The keys held during each tick of a scene's trace and the clock at
+/// which keys went down or up before a tick.
+fn scene_keys(directory: &Path) -> ReplayResult<SceneKeys> {
+    let trace_path = std::fs::read_dir(directory)?
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .find(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "pb2trace")
+        })
+        .ok_or("no trace")?;
+    let trace: Value = serde_json::from_str(&std::fs::read_to_string(trace_path)?)?;
+    let held = field(&trace, "ticks")?
+        .as_array()
+        .ok_or("ticks")?
+        .iter()
+        .map(|tick| {
+            Ok(field(field(tick, "input")?, "keys")?
+                .as_array()
+                .ok_or("keys")?
+                .iter()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect())
+        })
+        .collect::<ReplayResult<_>>()?;
+    let clocks = field(&trace, "keyClocks")?
+        .as_array()
+        .ok_or("keyClocks")?
+        .iter()
+        .map(|entry| {
+            Ok((
+                field(entry, "tick")?.as_u64().ok_or("tick")?,
+                field(entry, "clock")?.as_f64().ok_or("clock")?,
+            ))
+        })
+        .collect::<ReplayResult<_>>()?;
+    let badge_timer = trace
+        .get("start")
+        .and_then(|start| start.get("loaded"))
+        .and_then(|loaded| loaded.get("badgeTimerClock"))
+        .and_then(Value::as_f64);
+    let counters: Vec<u64> = field(&trace, "ticks")?
+        .as_array()
+        .ok_or("ticks")?
+        .iter()
+        .map(|tick| {
+            field(field(tick, "expected")?, "counter")?
+                .as_u64()
+                .ok_or_else(|| "counter".into())
+        })
+        .collect::<ReplayResult<_>>()?;
+    let mut timer_runs = Vec::new();
+    for run in trace
+        .get("timerRuns")
+        .and_then(Value::as_array)
+        .ok_or("no timer runs in the trace")?
+    {
+        let counter = field(run, "counter")?.as_u64().ok_or("counter")?;
+        let after = counters
+            .iter()
+            .position(|found| *found == counter)
+            .ok_or("a timer ran outside the ticks")?;
+        let call = match field(run, "place")?.as_str() {
+            Some("quick_save_timer") => PageTimeoutCall::QuickSave,
+            Some("quick_load_timer") => PageTimeoutCall::QuickLoad,
+            Some("level_badge_timer_run") => PageTimeoutCall::AwardLevelBadge,
+            _ => return Err("an unknown timer".into()),
+        };
+        let clock = field(run, "clock")?.as_f64().ok_or("clock")?;
+        timer_runs.push((u64::try_from(after)?, call, clock));
+    }
+    Ok(SceneKeys {
+        held,
+        clocks,
+        badge_timer,
+        timer_runs,
+    })
+}
+
+/// What a scene's trace says of its keys and timers.
+struct SceneKeys {
+    /// The keys held during each tick.
+    held: Vec<Vec<String>>,
+    /// The clock at which keys went down or up before a tick.
+    clocks: BTreeMap<u64, f64>,
+    /// The clock at which the level start set the level badge's timer.
+    badge_timer: Option<f64>,
+    /// The page's timers the capture saw run, each after the tick it
+    /// follows: the tick, the timer and the clock.
+    timer_runs: Vec<(u64, PageTimeoutCall, f64)>,
+}
+
+/// Run the page's pending timeout of `call` as the capture saw it run, at
+/// `clock`.
+fn run_noted_timeout(
+    page: &mut Page,
+    host: &mut SceneHost,
+    call: PageTimeoutCall,
+    clock: f64,
+) -> ReplayResult<()> {
+    let index = page
+        .game
+        .timeouts
+        .iter()
+        .position(|pending| pending.call == call)
+        .ok_or_else(|| format!("{call:?} ran in the original, none is pending"))?;
+    host.now = clock;
+    page.run_timeout(index, host)
+        .map_err(|stop| format!("timeout {call:?}: {stop:?}"))?;
+    Ok(())
+}
+
+/// A game after the page's declarations, which give the globals no sample
+/// of the frame holds the values the page starts with (such as
+/// `QUICK_SAVE_ENABLED`, which F5 and F9 read). Their draws and clock
+/// reads are placeholders: every value they make that the frame reads is
+/// in the sample.
+fn declared_game() -> ReplayResult<whole_frame::Game> {
+    let mut game = whole_frame::Game::default();
+    game.state.draws = std::iter::repeat_n(0.0, DECLARATION_DRAWS).collect();
+    pb2_game::main_timeline::page::declare_page(
+        &mut game.state,
+        &mut game.world,
+        &mut game.level,
+        &mut || 0.0,
+    )
+    .ok_or("the declarations ran out of draws")?;
+    game.state.draws.clear();
+    Ok(game)
+}
+
+/// The oracle's window (`tools/oracle/whole.ts`, `viewport`).
+const ORACLE_VIEW: (f64, f64) = (800.0, 600.0);
+
+/// The page position of the oracle's last pointer event before the level:
+/// its last menu click, `400,320` (`tools/oracle/whole.ts` `actions`).
+const ORACLE_POINTER: (f64, f64) = (400.0, 320.0);
+
+/// Draws the page's declarations may take.
+const DECLARATION_DRAWS: usize = 64;
+
+/// One key scene: the game is loaded from its first tick's sample (with
+/// the level badge's timer pending, which the level start set before it);
+/// from then on, before each tick, the keys the capture pressed or let go
+/// reach the page's handlers at the clock the capture noted (the sample
+/// records their draws with the tick's: they take the first), each tick runs
+/// through
+/// the page's tick callback on the tick's recorded clock and draws, then
+/// its drawing callback at the same moment, as one animation frame, and
+/// the page's timers the capture saw run after it (the quick save's, the
+/// quick load's, the level badge's) run then, at the clock it noted: under
+/// virtual time a timer may run past its due time. The
+/// state at each frame handler's start is compared with the sample's
+/// input and its end with the sample's output.
+fn replay_key_scene(directory: &Path) -> ReplayResult<(u64, Vec<String>)> {
+    let samples = scene_samples(directory)?;
+    if samples.is_empty() {
+        return Ok((0, Vec::new()));
+    }
+    let SceneKeys {
+        held,
+        clocks,
+        badge_timer,
+        timer_runs,
+    } = scene_keys(directory)?;
+    let mut page = Page {
+        save: SaveData::from([("plays".to_owned(), SaveValue::Number(1.0))]),
+        ..Page::default()
+    };
+    let mut host = SceneHost::default();
+    let declared = declared_game()?;
+    let mut failures = Vec::new();
+    let mut passed = 0;
+    let mut reload = false;
+    for (index, sample) in samples.iter().enumerate() {
+        let tick = sample.get("tick").and_then(Value::as_u64).ok_or("tick")?;
+        let clock = number(field(sample, "clock")?)?;
+        if index == 0 || reload {
+            reload = false;
+            load_game_on(&mut page, sample, declared.clone())?;
+            pb2_game::page::input::resize(&mut page, ORACLE_VIEW.0, ORACLE_VIEW.1);
+            page.pointer.page_position = ORACLE_POINTER;
+            page.pointer.has_moved = false;
+            let input = object(field(field(sample, "input")?, "globals")?)?;
+            page.pointer.stage_mouse = (
+                input.get("mouseX").map(number).transpose()?.unwrap_or(0.0),
+                input.get("mouseY").map(number).transpose()?.unwrap_or(0.0),
+            );
+            if let Some(set_at) = badge_timer
+                && index == 0
+            {
+                page.game.timeouts.push(PendingTimeout {
+                    due: set_at + pb2_game::badge::LEVEL_BADGE_DELAY,
+                    delay: pb2_game::badge::LEVEL_BADGE_DELAY,
+                    call: PageTimeoutCall::AwardLevelBadge,
+                });
+            }
+        } else {
+            if let Some(at) = clocks.get(&tick) {
+                host.now = *at;
+                host.armed = Some(draws_of(sample)?);
+                let before = held
+                    .get(usize::try_from(tick - 1)?)
+                    .cloned()
+                    .unwrap_or_default();
+                let after = held
+                    .get(usize::try_from(tick)?)
+                    .cloned()
+                    .unwrap_or_default();
+                for name in before.iter().filter(|name| !after.contains(name)) {
+                    pb2_game::page::input::key_up(&mut page, &mut host, key_code(name)?)
+                        .map_err(|stop| format!("tick {tick}: key up {name}: {stop:?}"))?;
+                }
+                for name in after.iter().filter(|name| !before.contains(name)) {
+                    let press = pb2_game::chat_input::KeyPress {
+                        code: key_code(name)?,
+                        key: Some(key_text(name)),
+                        ctrl: false,
+                    };
+                    pb2_game::page::input::key_press(&mut page, &mut host, &press)
+                        .map_err(|stop| format!("tick {tick}: key down {name}: {stop:?}"))?;
+                }
+            }
+            host.entry = Some(sample.clone());
+        }
+        host.now = clock;
+        if host.armed.is_none() && !clocks.contains_key(&tick) {
+            host.armed = Some(draws_of(sample)?);
+        }
+        page.main_loop.next_tick = f64::NEG_INFINITY;
+        if let Err(stop) = tick_frame(&mut page, &mut host) {
+            failures.push(format!("tick {tick}: the page stopped: {stop:?}"));
+            host.ended = None;
+            reload = true;
+            continue;
+        }
+        let (reads, events) = host.ended.take().ok_or("the frame handler did not run")?;
+        let mut found = std::mem::take(&mut host.entry_differences)
+            .into_iter()
+            .map(|difference| format!("entry {difference}"))
+            .collect::<Vec<_>>();
+        found.extend(compare(&mut page, sample, &reads, &events)?);
+        if let Err(stop) = render_frame(&mut page, &mut host) {
+            found.push(format!("the drawing stopped: {stop:?}"));
+        }
+        for (_, call, at) in timer_runs.iter().filter(|(after, _, _)| *after == tick) {
+            if let Err(error) = run_noted_timeout(&mut page, &mut host, *call, *at) {
+                found.push(error.to_string());
+            }
+        }
+        if found.is_empty() {
+            passed += 1;
+        } else {
+            failures.push(format!("tick {tick}:\n    {}", found.join("\n    ")));
+            reload = true;
+        }
+    }
+    Ok((passed, failures))
+}
+
+/// The key scenes replay through the page bit for bit: Escape opens and
+/// closes the menu, F5 saves, F9 loads (twice within its delay: an
+/// earlier save), and Tab hands the control to an ally with casual rules.
+#[test]
+fn the_page_replays_the_key_scenes() -> ReplayResult<()> {
+    let scenes_root = root().join(KEY_SCENES).join("30-full");
+    if !scenes_root.exists() {
+        evidence::record(&format!(
+            "the_page_replays_the_key_scenes skipped: missing {}\n",
+            scenes_root.display()
+        ))?;
+        return Ok(());
+    }
+    let mut directories: Vec<PathBuf> = std::fs::read_dir(&scenes_root)?
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .collect();
+    directories.sort();
+    let mut failed = Vec::new();
+    for directory in directories {
+        let (passed, failures) = replay_key_scene(&directory)?;
+        eprintln!(
+            "the_page_replays_the_key_scenes {}: {passed} passed, {} failed",
+            directory.display(),
+            failures.len()
+        );
+        for failure in failures.iter().take(FAILURES_SHOWN) {
+            eprintln!("  {failure}");
+        }
+        failed.extend(failures);
+    }
+    assert!(failed.is_empty(), "{} ticks differ", failed.len());
     Ok(())
 }

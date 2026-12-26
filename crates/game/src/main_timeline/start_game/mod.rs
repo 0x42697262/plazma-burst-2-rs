@@ -115,7 +115,7 @@ pub fn prepare_level(
     screen::show_level_screen(state, events);
     screen::reset_overlays(state, events);
     screen::hide_overlays_and_chat(state, events)?;
-    screen::show_settings(events);
+    screen::show_settings(state, events);
     screen::reset_statistics(state, world, events);
     Ok(())
 }

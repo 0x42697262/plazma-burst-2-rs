@@ -86,6 +86,7 @@ pusher counters (`parsed.extra` in the manifest). Walls are the corridor's.
 | bullet_water | blade, 42 ticks | As fire, water (-760,-40,1520,40) over the floor | Bullets entering water (29588–29615) and slowed in it (28690–28710) before they hit the floor |
 | guns_upg0 to guns_upg3 | LoadMap only | Corridor, player at (0,-80), one `gun` of each of the 100 classes of `make_gun_by_class` (frame2.js:8578–8849) in its table order, 15 units apart from x -740, at upgrade 0 to 3 | Every class's `onmade` script (guns.js) and both branches of each upgrade test; sampled with `PB2_LOAD_MAP_CHECKPOINTS=12664 sh tools/oracle/load-map-capture.sh "$PWD/target/load-map-guns" guns_upg0 guns_upg1 guns_upg2 guns_upg3`, committed as fixtures for `replay_load_map` |
 | door | entry, 40 ticks | Corridor, player at (0,-80), `bar_blue` barrel at (120,-13), door (240,-120,20,120) with `moving="true"`, target (-60,-120) and `maxspeed` 20, and a region of use rule 5 with `use_target="-1"` on the target | The door moves on its own from load (frame2.js:11150), wakes and pushes the barrel, which breaks, and the player, then stops on the region with its sound: door_logic 28196–28272 except the trigger call 28238 |
+| attach | entry, 40 ticks | Corridor, player at (0,-80), door `#door*1` (240,-120,20,120) with `moving="true"`, target (400,-160) and `maxspeed` 5; attached to it (`attach`, or `a` for the background): a still door, a region of use rule 1 (its switch clip too), a region of use rule 0, a `stone` and a `hakase` decoration, a pusher, a water and a background | The door moves on its own from load and everything attached follows it: the attachments routine 28307–28385 with the loader's resolution 12957–12991 |
 | snow | walk, 2 s | Corridor with a ledge (200,-200,200,40), player at (0,-400), `<inf mark="snow">` (force_snow, frame2.js:12051–12054) | 300 flakes (gen_flakes 5764–5847) moved by think_of_flakes 5848–5981 while the player falls and walks right, then left |
 | jump_nan | jump_nan, 40 ticks after settling | Corridor, player at (0,-80) with character 0 and no gun; trigger 1 runs case 297 on the player with `abc`, once (timer `maxcalls` 1) | The NaN jump (36777–36797), the blade swing (35739–35901), physics throwing at an atom whose place is NaN (25563–25574) into the game loop's `catch` (42075–42079) on every later tick |
 | nan_moves | entry, 8 ticks | As nans without the second and third enemy; `#region*3` at (-550,-150); trigger 1 counts the ticks and calls trigger 2, then 3 (timer `maxcalls` 3) | Case 30 moves the enemy from `#region*1` to `#region*3` (its atoms' store site at actions.js:1020 stores a number first), then into the NaN middle of `#region*2`: every atom keeps the bits `fff8000000000000`; the teleport sound at the NaN place strands the channel; then physics throws at the enemy's first atom (10407) on every tick, after the atom hash stored its NaN key (25132) |
@@ -106,7 +107,8 @@ for the fire, bot, gun and barrel_break scenes, and into `target/scenes-frame-bu
 for bullet_rail and bullet_water.
 The door and snow scenes are sampled with `PB2_SCOPE=whole
 PB2_PLAYER_SCENES="door snow"` into `target/frame-whole-door-snow` for
-`replay_on_enter_frame`. No other map moves a door or makes snow: a door
+`replay_on_enter_frame`, and the attach scene with `PB2_SCOPE=whole
+PB2_PLAYER_SCENES=attach` into `target/frame-whole-attach`. No other map moves a door (but attach) or makes snow: a door
 starts moving only by its `moving` attribute or a trigger action
 (actions.js:153), and snow falls only with the `snow` mark, because the
 month the loader reads is `undefined` (frame2.js:13382).
@@ -141,6 +143,26 @@ frame2.js:28739).
 Capture both snapshot scopes into new directories with
 `PB2_PLAYER_SCENES="bot death gun pool barrel" sh tools/oracle/player-capture.sh "$PWD/target/scenes-player"`
 and the same with `PB2_SCOPE=physics` into `target/scenes-physics`.
+
+## Keys of the page: the menu, quick saves and Tab
+
+Three scenes of `tools/oracle/input.ts` press the keys the page's key
+handler takes between ticks (frame2.js:26125–27620), each after settling:
+
+| Scene (map) | Keys | Reaches |
+|---|---|---|
+| menu (corridor), 40 ticks | D from step 2 to 35; Escape at steps 5 and 20 | Escape opens the menu and pauses (26228–26255), Escape closes it and restarts the frame clock (26256–26266, 26102–26117); the paused ticks run the frame handler with `system_non_stop` false |
+| quicksave (corridor and gun), 75 ticks | F5 at 3 and 22; D from 5 to 20 and 24 to 30; F9 at 32, 36 and 60 | Two quick saves (quicksave.js:211–277), the load of F9 pressed twice within 500 ms (the earlier save, quicksave.js:278–514), then of the last save; on `gun` the player picks the pistol up between the saves, so each load runs the gun's `picken_by` setter (frame2.js:8863) |
+| tab (casual_ally), 12 ticks | Tab at 5 | Casual rules (the `casual` mark) hand the control to the ally (26307–26338) |
+| chat (corridor), 30 ticks | Enter at 5; K, I, L, L at 7, 9, 11, 13; Enter at 15 | Enter opens the chat on a forced custom map (27121–27127), the keys type (27134–27183), Enter sends `kill`: the chat line with the name, `user_says`, then the command `kill` (26387–26853) |
+
+`casual_ally` is the corridor with an idle ally of team 0 at x 120 and an
+`inf` element with the mark `casual`. Captured every tick into
+`target/frame-whole-keys` with
+`PB2_TIMER_RUNS=1 PB2_BADGE_TIMER=1 PB2_SCOPE=whole PB2_PLAYER_SCENES="menu quicksave quicksave_gun casual_tab chat" PB2_SAMPLE_RANGE=0-120 PB2_SIDE_EFFECT_CHECK=0 sh tools/oracle/player-capture.sh "$PWD/target/frame-whole-keys" 30 full`;
+`replay_on_enter_frame` replays each tick and `the_page_replays_the_key_scenes`
+(crates/game/tests/page_replay.rs) runs the scenes through the page's key
+handlers and timers on its own state from the first tick on.
 
 ## Trigger actions
 

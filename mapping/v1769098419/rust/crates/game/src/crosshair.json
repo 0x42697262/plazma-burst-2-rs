@@ -296,6 +296,21 @@
       "notes": []
     },
     {
+      "item": "set_cursor_alpha",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "setter `alpha` of `myCursor`",
+          "file": "game/scripts/ui.js",
+          "lines": "484–488",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "set_sprite_alpha",
       "kind": "fn",
       "original": [

@@ -5,14 +5,17 @@ use crate::atom::{World, slot};
 use crate::bullet_logic::attachments::{AttachedChild, ResolvedAttachment, parent_position};
 use crate::bullet_logic::events::{BulletEvent, ProtectedArray};
 use crate::contact::{Event, Events, State};
+use crate::map_load::decor::{frame_of, move_decor};
 use crate::map_load::level::Level;
 
 /// A background sprite, clip or region takes the parent's position plus
 /// the offset. A region is a plain object without
 /// `clearMCInterpolationData` or `SetMCInterpolationData`, so only its
-/// position changes; a clip's move, `on_move` and interpolation are the
-/// page's ([`BulletEvent::AttachmentClipFollows`]), and a switch clip's
-/// position is also kept in [`Level::regions`].
+/// position changes; a clip's move, its sprites' `on_move` and its
+/// interpolation are the page's ([`BulletEvent::AttachmentClipFollows`]),
+/// a switch clip's position is also kept in [`Level::regions`], and a
+/// decoration's in [`Level::decors`], whose `on_move` (a function only
+/// on the frames that define it) runs on it ([`move_decor`]).
 pub(crate) fn follow(
     world: &mut World,
     level: &mut Level,
@@ -37,12 +40,24 @@ pub(crate) fn follow(
                 at, horizontal, vertical, time,
             )));
         }
-        AttachedChild::BackgroundSprite | AttachedChild::Decoration(_) => {
+        AttachedChild::Decoration(decor) => {
+            let record = level.decors.get_mut(decor)?;
+            record.position_horizontal = horizontal;
+            record.position_vertical = vertical;
+            if record.on_move {
+                let frame = frame_of(&record.label);
+                move_decor(record, frame);
+            }
             events.push(Event::Bullet(BulletEvent::AttachmentClipFollows(
                 at, horizontal, vertical, time,
             )));
         }
-        AttachedChild::Door(_) | AttachedChild::Pusher { .. } | AttachedChild::Water(_) => {
+        AttachedChild::BackgroundSprite => {
+            events.push(Event::Bullet(BulletEvent::AttachmentClipFollows(
+                at, horizontal, vertical, time,
+            )));
+        }
+        AttachedChild::Door(_) | AttachedChild::Pusher { .. } | AttachedChild::Water { .. } => {
             return None;
         }
     }
@@ -82,26 +97,32 @@ pub(crate) fn move_pusher(
 
 /// The water clip and the water's `wax`, `way` take the parent's
 /// position plus the offset, and both numbers are copied for the
-/// integrity check.
+/// integrity check. The clip's place is kept in [`Level::water_clips`]
+/// and shown by the page ([`BulletEvent::AttachmentClipPlaced`]).
 pub(crate) fn move_water(
     state: &State,
     world: &mut World,
+    level: &mut Level,
     events: &mut Events,
     attachment: &ResolvedAttachment,
     at: f64,
     door: f64,
 ) -> Option<()> {
-    let AttachedChild::Water(id) = attachment.child else {
+    let AttachedChild::Water { id, clip } = attachment.child else {
         return None;
     };
-    let (horizontal, vertical) = parent_position(state, door)?;
     let water = slot(id)?;
-    *world.water.wax.get_mut(water)? = horizontal + attachment.dx;
-    *world.water.way.get_mut(water)? = vertical + attachment.dy;
+    let (horizontal, _) = parent_position(state, door)?;
+    let placed = level.water_clips.get_mut(clip)?;
+    placed.position_horizontal = horizontal + attachment.dx;
+    *world.water.wax.get_mut(water)? = placed.position_horizontal;
+    let (_, vertical) = parent_position(state, door)?;
+    placed.position_vertical = vertical + attachment.dy;
+    *world.water.way.get_mut(water)? = placed.position_vertical;
     events.push(Event::Bullet(BulletEvent::AttachmentClipPlaced(
         at,
-        horizontal + attachment.dx,
-        vertical + attachment.dy,
+        placed.position_horizontal,
+        placed.position_vertical,
     )));
     events.push(Event::Bullet(BulletEvent::ProtectedArrayCopy(
         ProtectedArray::Wax,

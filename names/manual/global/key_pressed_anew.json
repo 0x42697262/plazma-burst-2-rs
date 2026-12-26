@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$рс1cA0",
+  "rust": "key_pressed_anew",
+  "flash": "",
+  "script_line": 26119,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: set when a key other than the last one goes down (frame2.js:26166–26170); read only by a timer behind if(false) (44488–44490)"
+}

@@ -895,14 +895,20 @@ const trackedWholeRoot = "target/frame-whole-tracked";
 // sound channel there. The nan_bullets map in target/frame-whole-nan-bullets
 // fires bullets of NaN speed, whose x setter throws. The camera map in
 // target/frame-whole-camera locks the camera on a region a trigger moves,
-// then on undefined, at whose x the camera throws.
+// then on undefined, at whose x the camera throws. The attach map in
+// target/frame-whole-attach moves a door that a door, two regions (one with
+// a switch), two decorations, a pusher, a water and a background follow.
+// target/frame-whole-keys holds the scenes of the menu, quick save and
+// casual Tab keys (tools/oracle/input.ts `menu`, `quicksave`, `tab`), every
+// tick; PB2_WHOLE_ROOTS=<root>,… reads only the roots it names.
 // Recorded play: the whole frame sampled while replaying a .pb2ml
 // recording (replay-recording.ts --samples) into target/recorded-play/<name>.
 const recordedPlayRoot = "target/recorded-play";
 const localRoots = triggerRunner ? triggerRoots
   : inputScript ? [inputScriptRoot]
+  : wholeFrame && process.env.PB2_WHOLE_ROOTS ? process.env.PB2_WHOLE_ROOTS.split(",")
   : wholeFrame
-  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-gravitator2", "target/frame-whole-jump-nan", "target/frame-whole-nans", "target/frame-whole-nan-sounds", "target/frame-whole-nan-bullets", "target/frame-whole-camera",
+  ? ["target/frame-whole-probe", "target/frame-whole", trackedWholeRoot, "target/frame-whole-door-snow", "target/frame-whole-attach", "target/frame-whole-gravitator2", "target/frame-whole-jump-nan", "target/frame-whole-nans", "target/frame-whole-nan-sounds", "target/frame-whole-nan-bullets", "target/frame-whole-camera", "target/frame-whole-keys",
     ...campaignWholeRoots, recordedPlayRoot]
   : bulletLines.has(line) ? ["target/scenes-frame-bullet", "target/scenes-frame-bullet-maps"]
   : getterLines.has(line) ? ["target/scenes-frame-guns"]

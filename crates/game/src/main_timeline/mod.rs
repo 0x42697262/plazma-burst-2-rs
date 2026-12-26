@@ -256,6 +256,12 @@ pub enum PageTimeoutCall {
     /// load sets 2 seconds ahead, translated as
     /// [`crate::badge::award_level_badge`].
     AwardLevelBadge,
+    /// The anonymous function of `QuickSave.save`, set 0 milliseconds
+    /// ahead, translated as [`crate::quick_save::save_now`].
+    QuickSave,
+    /// The anonymous function of `QuickSave.load`, set 500 milliseconds
+    /// ahead, translated as [`crate::page::quick_load::load_now`].
+    QuickLoad,
 }
 
 /// One pending `setTimeout(f, delay)` of the page. The page runs `f` as
@@ -308,6 +314,18 @@ pub struct MainTimeline {
     pub lock_cursor: f64,
     /// The page's pending `setTimeout` calls.
     pub page_timeouts: Vec<PageTimeout>,
+    /// The page's timeouts `clearTimeout` cancelled since the page last
+    /// took them ([`crate::page::Game::take_timeouts`]).
+    pub cleared_timeouts: Vec<PageTimeoutCall>,
+    /// The page guard was set up again by a quick load: the function
+    /// `restart_page_guard` of `globalThis` is the one whose `Restart` is
+    /// `null`. `false` from the page's load, where `Restart` is the
+    /// guard's setup.
+    pub page_guard_restarted: bool,
+    /// The guard's closure variable `last_scan`: `Date.now()` where the
+    /// guard was last set up; 0 here before the first quick load, as the
+    /// page's own setup is not translated.
+    pub page_guard_started_at: f64,
     /// The globals the level start writes that no other field holds.
     pub level_start: crate::main_timeline::level_start::LevelStart,
     /// The globals `LoadMap` reads that no other field holds, which the
@@ -346,6 +364,9 @@ impl Default for MainTimeline {
             mp_logs_shown: None,
             lock_cursor: 0.0,
             page_timeouts: Vec::new(),
+            cleared_timeouts: Vec::new(),
+            page_guard_restarted: false,
+            page_guard_started_at: 0.0,
             level_start: crate::main_timeline::level_start::LevelStart::default(),
             load_input: crate::map_load::LoadInput::default(),
             camp_score_shown: None,

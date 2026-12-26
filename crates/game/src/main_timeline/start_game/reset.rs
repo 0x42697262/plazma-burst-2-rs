@@ -288,6 +288,7 @@ pub(crate) fn reset_counts(
     start.mp_chat_input = false;
     events.push(Event::Screen(ScreenEvent::HideChatInput));
     start.chat_was_open = false;
+    state.keys_while_loading = false;
     reset_match(state, level);
     reset_keys(state, world, events);
     Ok(())

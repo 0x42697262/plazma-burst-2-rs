@@ -8,8 +8,8 @@ fails when it is stale.
 
 | Measure | Value |
 |---|---:|
-| Original lines translated (all game scripts) | 49940 of 93111 (53.6%) |
-| Functions checked against the original | 87 of 3694 |
+| Original lines translated (all game scripts) | 52414 of 93111 (56.3%) |
+| Functions checked against the original | 88 of 3694 |
 
 ## Milestones
 
@@ -95,18 +95,18 @@ Scripts with the most translated lines first; the rest are not started.
 
 | Script | Translated lines | Total | Share |
 |---|---:|---:|---:|
-| frame2.js | 32543 | 44717 | 72.8% |
-| guns.js | 6264 | 6889 | 90.9% |
+| frame2.js | 33557 | 44717 | 75.0% |
+| guns.js | 6703 | 6889 | 97.3% |
 | actions.js | 5382 | 6506 | 82.7% |
 | screens/Campaign.js | 1020 | 1076 | 94.8% |
+| main.js | 951 | 1661 | 57.3% |
 | screens/GameScene.js | 932 | 1235 | 75.5% |
-| main.js | 897 | 1661 | 54.0% |
 | frame18.js | 809 | 1794 | 45.1% |
 | spritesheets.js | 691 | 2729 | 25.3% |
+| quicksave.js | 511 | 518 | 98.6% |
+| screens/EscMenu.js | 375 | 382 | 98.2% |
 | screens/Credits.js | 323 | 508 | 63.6% |
 | screens/MissionFailed.js | 319 | 333 | 95.8% |
-| flash.js | 317 | 4274 | 7.4% |
-| libs/xml.js | 255 | 262 | 97.3% |
 
 ## Checked functions
 
@@ -185,6 +185,7 @@ Scripts with the most translated lines first; the rest are not started.
 | `push_atom_interpolation_sample` | `$АIcОоТ` frame2.js:25779–25809 | replay_push_atom_interpolation_sample (1616 snapshots); the canonical NaN of a new sample after a teleport into a NaN place (replay_on_enter_frame, target/frame-whole-nans) |
 | `physics2` | `$АIрIОе` frame2.js:25835–26076 | replay_physics2 (234 snapshots) |
 | `door_logic` | `$O11cоc` frame2.js:28196–28272 | replay_on_enter_frame (11 whole-frame samples of the door scene, maps/test/door.xml: the door steps, wakes and pushes the barrel and the player, stops with its sound and tests the region of use rule 5; both copies of the door checked to agree); V8 coverage of target/frame-whole-door-snow/20-full/door: 39 of 40 lines ran, all but the trigger call 28238, which needs a region with a trigger and the untranslated trigger runner $pАTIТ (tools/oracle/function-coverage.ts frame2.js 28196 28272) |
+| `?` | `$оМoОНI` frame2.js:28307–28385 | replay_on_enter_frame (7 whole-frame samples of the attach test map, maps/test/attach.xml, target/frame-whole-attach: a moving door that a door, two regions, a switch clip, a stone and a hakase decoration, a pusher, a water and a background follow, every global bitwise); V8 coverage of that capture: 41 of 48 lines ran, all but the door branch's atom tests 28323-28330 (no atom slept) and clearMCInterpolationData 28350-28351 (tools/oracle/function-coverage.ts frame2.js 28307 28385) |
 | `bullet_logic` | `$еНcОсI` frame2.js:28390–31026 | replay_bullet_logic (35 samples of the fire and fire_gl scenes, every global bitwise); V8 coverage of those two captures: 193 of 1365 lines ran, the bullet flight, wall hits and grenades (tools/oracle/function-coverage.ts frame2.js 28390 31026); replay_on_enter_frame on the nan_bullets map (target/frame-whole-nan-bullets, 11 ticks): a bullet of NaN speed throws at its x setter (TrackNaNProperty, libs/tools.js:351 from 28739) into the game loop's catch on every tick, as PB2_EXCEPTIONS lists (27 throws) |
 | `global_atom_id_toplayer_local_atom_id` | `$сMIeАН` frame2.js:31028–31052 | replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks) |
 | `player_local_atom_id_toglobal_atom_id` | `$M0eIТО` frame2.js:31053–31077 | replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks) |

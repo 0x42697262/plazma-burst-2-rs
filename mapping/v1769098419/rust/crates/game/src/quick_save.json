@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/quick_save.rs",
+  "items": [
+    {
+      "item": "MOST_SAVES",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ОcHесl.$ТМрА0H`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "256–257",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SAVE_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ОcHесl.$ТМрА0H`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "274",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOAD_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ОcHесl.$cMАHеe`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "514",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_PLAYER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ОcHесl.$ТМрА0H`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "237",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "QuickSave",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "block variables and `init_class`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "5–34",
+          "note": ""
+        },
+        {
+          "description": "the class set up",
+          "file": "game/scripts/quicksave.js",
+          "lines": "516–518",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "Snapshot",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "`$ОcHесl.$cAН0еO`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "36–39",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "request_save",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$ОcHесl.$ТМрА0H`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "211–217",
+          "note": ""
+        },
+        {
+          "description": "block in `$ОcHесl.$ТМрА0H`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "274–277",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "request_load",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОcHесl.$cMАHеe` until its timer",
+          "file": "game/scripts/quicksave.js",
+          "lines": "278–302",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "save_now",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$ОcHесl.$ТМрА0H`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "216–274",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_ending",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "condition in `$ОcHесl.$ТМрА0H`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "237",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "close_dialogs",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОcHесl.$оеeeoН`",
+          "file": "game/scripts/quicksave.js",
+          "lines": "206–210",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "close_confirm",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.$ТTTсH1`",
+          "file": "game/scripts/screens/Confirm.js",
+          "lines": "131–142",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "capture",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОcHесl.$OАeMcI` with mode 2",
+          "file": "game/scripts/quicksave.js",
+          "lines": "41–205",
+          "note": ""
+        },
+        {
+          "description": "the walk of the save",
+          "file": "game/scripts/quicksave.js",
+          "lines": "247–254",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "restore",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the load walk",
+          "file": "game/scripts/quicksave.js",
+          "lines": "340–473",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "keep_undefined_globals",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the `undefined` branch of the load walk",
+          "file": "game/scripts/quicksave.js",
+          "lines": "420–430",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "keep_if_undefined",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the `undefined` branch of the load walk",
+          "file": "game/scripts/quicksave.js",
+          "lines": "420–430",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

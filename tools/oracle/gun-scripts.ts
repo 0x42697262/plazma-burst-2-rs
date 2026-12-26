@@ -54,6 +54,13 @@ export function frameFunctions(): FrameFunction[] {
 
 export type FrameScript = { gun: string; frame: string; line: number };
 
+export type FrameText = { gun: string; frame: string; line: number; text: string };
+
+/** Every frame text of every gun class as `$АpННAA` compiles it (guns.js:6838–6849). */
+export function frameTexts(): FrameText[] {
+  return readFrames().texts;
+}
+
 /** Every frame script of a gun class with statements besides function declarations. */
 export function frameScripts(): FrameScript[] {
   return readFrames().scripted;
@@ -61,6 +68,7 @@ export function frameScripts(): FrameScript[] {
 
 function readFrames() {
   const scripted: FrameScript[] = [];
+  const texts: FrameText[] = [];
   const table = stringTable();
   const source = readFileSync("game/scripts/guns.js", "utf8");
   const program = parse(source, { ecmaVersion: "latest", locations: true });
@@ -79,6 +87,7 @@ function readFrames() {
         if (frame.value.type !== "TemplateLiteral" || frame.value.expressions.length) throw Error("Frame script is not plain text in " + gun);
         const raw = frame.value.quasis[0].value.cooked;
         const text = prepared(raw);
+        texts.push({ gun, frame: String(frame.key.value ?? frame.key.name), line: frame.value.loc.start.line, text });
         const script = parse("function frame(){\n" + text + "\n}", { ecmaVersion: "latest", locations: true });
         const first = frame.value.loc.start.line;
         const statements = script.body[0].body.body
@@ -95,7 +104,7 @@ function readFrames() {
       }
     },
   }, { ...base });
-  return { functions: found, scripted };
+  return { functions: found, scripted, texts };
 }
 
 /**

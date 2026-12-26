@@ -244,7 +244,10 @@ const scopes = {
     // The anti-tamper stores read the scale and position of the game
     // clip's parent (frame2.js:38212–38215), which displaySkipped leaves
     // out: the frame records that clip as a global of its own.
-    extraGlobals: { [place("on_enter_frame")]: ["game.parent"] },
+    // The weapon slot order (frame2.js:4136), which no frame reads, is
+    // what the Q key walks: the page replay (crates/game/tests/page_replay.rs)
+    // takes it from its first sample.
+    extraGlobals: { [place("on_enter_frame")]: ["game.parent", "$OНАo1"] },
     roots: [place("on_enter_frame"), placeOf("exec_trigger")],
     closureRoots: [place("on_enter_frame"), placeOf("exec_trigger")],
     scripts: ["actions.js"],

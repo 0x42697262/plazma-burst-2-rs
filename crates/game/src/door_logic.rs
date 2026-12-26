@@ -69,16 +69,9 @@ fn write(state: &mut State, level: &mut Level, at: usize, field: DoorField, valu
 /// the original throws (a door, region or atom is missing) or reaches code
 /// not translated, such as an action the trigger runner
 /// [`crate::trigger::exec_trigger`] (called at 28238 for a region of use
-/// rule 5 under a stopped door) does not translate.
-///
-/// # Incomplete
-/// Not translated, so this returns `None` where the original runs it:
-/// - the resolution of the attachments after loading, which gives the
-///   attachment routine
-///   ([`crate::bullet_logic::attachments::move_attachments`], called at
-///   28269) its parents and offsets: when the level has attachments this
-///   returns `None` before the call; with none the routine runs over an
-///   empty list.
+/// rule 5 under a stopped door) does not translate. Each moving door's
+/// attachments follow it
+/// ([`crate::bullet_logic::attachments::move_attachments`]).
 #[expect(
     clippy::float_cmp,
     clippy::collapsible_if,
@@ -174,18 +167,8 @@ pub fn door_logic(
                 let toy = door(state, at)?.toy * level.doors.get(at)?.maxspeed;
                 write(state, level, at, DoorField::Toy, toy);
             }
-            if !level.attachments.is_empty() {
-                return None;
-            }
             crate::bullet_logic::attachments::move_attachments(
-                state,
-                world,
-                level,
-                events,
-                &[],
-                index,
-                state.yy2,
-                time,
+                state, world, level, events, index, state.yy2, time,
             )?;
         }
         index += 1.0;

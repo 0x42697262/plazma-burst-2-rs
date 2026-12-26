@@ -71,6 +71,12 @@
           "file": "game/scripts/guns.js",
           "lines": "4635–4668",
           "note": ""
+        },
+        {
+          "description": "the first declaration of `gun_fttp_vehgun`, which the later one replaces",
+          "file": "game/scripts/guns.js",
+          "lines": "333–377",
+          "note": ""
         }
       ],
       "flash": [],

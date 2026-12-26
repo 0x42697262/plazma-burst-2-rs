@@ -118,6 +118,7 @@ pub fn place_sound(
     if !state.sound_mix.nonmute || !state.main_timeline.game_visible {
         return Some(());
     }
+    place_ears(state, horizontal, vertical);
     if state.sound_mix.stranded_callback {
         events.push(Event::SoundOnStrandedChannel(horizontal, vertical));
         return crate::thrown::throw(state, VOLUME_LINE);
@@ -190,11 +191,18 @@ fn is_gaming(state: &State) -> bool {
         == Some(crate::main_timeline::FrameLabel::Gaming)
 }
 
-/// Where the update callback throws for a sound at `horizontal`,
-/// `vertical`: the first of the master volume `vol.volume`, the left
-/// ear's `smod2` and the right ear's `smod` that is not finite, in the
-/// order it sets them; `None` where all are finite.
-fn gain_throw_line(state: &State, horizontal: f64, vertical: f64) -> Option<Site> {
+/// The globals `smod` and `smod2`, the right and the left ear's volume of
+/// a sound at `horizontal`, `vertical`: the distance of the face from the
+/// screen over the distance of the sound from each ear.
+fn place_ears(state: &mut State, horizontal: f64, vertical: f64) {
+    let (right, left) = ears(state, horizontal, vertical);
+    state.sound_mix.smod = Some(right);
+    state.sound_mix.smod2 = Some(left);
+}
+
+/// The right and the left ear's volume of a sound at `horizontal`,
+/// `vertical`.
+fn ears(state: &State, horizontal: f64, vertical: f64) -> (f64, f64) {
     let right = state.dist_to_face
         / dist3_dm(
             horizontal * state.game_scale + state.game_horizontal - SCREEN_MIDDLE - EAR_OFFSET,
@@ -207,6 +215,15 @@ fn gain_throw_line(state: &State, horizontal: f64, vertical: f64) -> Option<Site
             vertical * state.game_scale + state.game_vertical - EAR_HEIGHT,
             state.dist_to_face,
         );
+    (right, left)
+}
+
+/// Where the update callback throws for a sound at `horizontal`,
+/// `vertical`: the first of the master volume `vol.volume`, the left
+/// ear's `smod2` and the right ear's `smod` that is not finite, in the
+/// order it sets them; `None` where all are finite.
+fn gain_throw_line(state: &State, horizontal: f64, vertical: f64) -> Option<Site> {
+    let (right, left) = ears(state, horizontal, vertical);
     if !state.sound_mix.master_volume.is_finite() {
         return Some(GAIN_LINE);
     }
@@ -269,6 +286,7 @@ pub(crate) fn say(
         Speech::Always => Event::SayAlways(index, list, line, at, time),
     };
     events.push(event);
+    place_ears(state, at.0, at.1);
     let Some(throw_line) = gain_throw_line(state, at.0, at.1) else {
         return Some(());
     };

@@ -178,9 +178,45 @@ pub enum ScreenEvent {
     /// `globalThis.upload_screenshot` becomes the screenshot upload
     /// function with its two locals; it runs when called later.
     DefineScreenshotUpload,
-    /// The pause panel `pause_panel` shows (`true`, P) or hides;
-    /// display only.
+    /// `upload_screenshot(0, scale)`: a screenshot of the level at this
+    /// scale (F1 to F4); its body, which shows and sends it, is not
+    /// translated.
+    Screenshot(f64),
+    /// The pause panel `pause_panel` shows (`true`, P or Escape) or
+    /// hides; its `visible` is also
+    /// [`crate::esc_menu::EscMenu::pause_panel_shown`], which the mouse
+    /// handler reads.
     PausePanelShown(bool),
+    /// The text of the menu's variables panel is written anew: the
+    /// level's variables, the copied variables and the error log, each
+    /// as `JSON.stringify` gives its values, in lines of at most 52
+    /// characters, or the text of the error the writing threw. Only the
+    /// panel's text field takes it; display only.
+    MenuVariablesText,
+    /// `HUD.close_logs()`: the log panel's lines and its details clip
+    /// `HUD.log_details` leave the stage; display only. The panel's
+    /// `visible` is [`crate::main_timeline::MainTimeline::mp_logs_shown`].
+    ClearLogPanel,
+    /// The settings screen's clips leave the stage and their globals
+    /// become `null`; display only.
+    DisposeSettings,
+    /// `HUD.close_confirm()`: the global of the confirm dialog's input
+    /// becomes `null`, its clip leaves the stage and the stage's children
+    /// update their page elements; display only. Its flag is
+    /// [`crate::esc_menu::EscMenu::confirm_shown`].
+    CloseConfirm,
+    /// The chat input box's text field shows this text (emojis replaced);
+    /// display only. The text is
+    /// [`crate::main_timeline::level_start::LevelStart::gamechat_input_text`].
+    ChatInputText(alloc::string::String),
+    /// The chat input box's mode clip goes to the frame of this
+    /// `chat_mode`; display only.
+    ChatInputMode(f64),
+    /// `sky.visible` takes this value; display only.
+    SkyVisible(bool),
+    /// The load's text fields that are still on the stage redraw
+    /// (`UpdateGraphics`); display only.
+    RedrawTextFields,
     /// `JSAudio.UpdateGlobalVolume()`; sound only.
     UpdateGlobalVolume,
     /// `HUD.CreateAlertScreen(LAST_ERROR)` after a level that did not

@@ -38,17 +38,28 @@ thread_local! {
 pub(crate) fn is_missing(output: &Output) -> std::io::Result<bool> {
     let missing = output.status.code() == Some(NO_EVIDENCE);
     if missing {
-        let message = String::from_utf8_lossy(&output.stderr);
-        eprint!("{message}");
-        SKIPPED.with(|skipped| skipped.set(true));
-        let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join(SKIPPED_FOLDER);
-        fs::create_dir_all(&folder)?;
-        let thread = std::thread::current();
-        let test = thread.name().unwrap_or(UNNAMED_TEST).replace("::", "-");
-        let file = format!("{}--{test}.txt", env!("CARGO_CRATE_NAME"));
-        fs::write(folder.join(file), message.as_bytes())?;
+        record(&String::from_utf8_lossy(&output.stderr))?;
     }
     Ok(missing)
+}
+
+/// Prints `message`, marks the running test as skipped and writes the
+/// message where `tools/ci.sh` lists it: the reader's message, or
+/// `<test> skipped: missing <file>` where a local file a test needs,
+/// such as a recording, is missing.
+///
+/// # Errors
+///
+/// The record of the skipped test cannot be written.
+pub(crate) fn record(message: &str) -> std::io::Result<()> {
+    eprint!("{message}");
+    SKIPPED.with(|skipped| skipped.set(true));
+    let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join(SKIPPED_FOLDER);
+    fs::create_dir_all(&folder)?;
+    let thread = std::thread::current();
+    let test = thread.name().unwrap_or(UNNAMED_TEST).replace("::", "-");
+    let file = format!("{}--{test}.txt", env!("CARGO_CRATE_NAME"));
+    fs::write(folder.join(file), message.as_bytes())
 }
 
 /// Whether the running test was skipped for missing evidence, so that a

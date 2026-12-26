@@ -78,6 +78,21 @@
       "notes": []
     },
     {
+      "item": "Layout::inner_size",
+      "kind": "field",
+      "original": [
+        {
+          "description": "read by `window.onresize`",
+          "file": "game/scripts/main.js",
+          "lines": "859–896",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "DECLARED_RENDER_SCALE",
       "kind": "const",
       "original": [

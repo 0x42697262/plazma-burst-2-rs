@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/esc_menu.rs",
+  "items": [
+    {
+      "item": "AUTHOR_LOGIN",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `HUD.$IAI0Mр`",
+          "file": "game/scripts/screens/EscMenu.js",
+          "lines": "239",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOGIN_SEPARATOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `HUD.$IAI0Mр`",
+          "file": "game/scripts/screens/EscMenu.js",
+          "lines": "239",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "VARIABLES_LOOP_DELAY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `HUD.$IAI0Mр`",
+          "file": "game/scripts/screens/EscMenu.js",
+          "lines": "361–364",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "EscMenu",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "declaration in the settings screen block",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "5",
+          "note": ""
+        },
+        {
+          "description": "declaration",
+          "file": "game/scripts/screens/HUD.js",
+          "lines": "68",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SettingsKind",
+      "kind": "enum",
+      "original": [
+        {
+          "description": "`CreateSettings` kinds",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "24–48",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "create_menu_panel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.$IAI0Mр`",
+          "file": "game/scripts/screens/EscMenu.js",
+          "lines": "5–284",
+          "note": ""
+        },
+        {
+          "description": "block in `HUD.$IAI0Mр`",
+          "file": "game/scripts/screens/EscMenu.js",
+          "lines": "369–381",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "on_open",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`mc.$oAcTсе` in `HUD.$IAI0Mр`",
+          "file": "game/scripts/screens/EscMenu.js",
+          "lines": "286–367",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "variables_loop",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`f` in `HUD.$IAI0Mр`",
+          "file": "game/scripts/screens/EscMenu.js",
+          "lines": "295–362",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "pause_timeout",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$рOcT0o`",
+          "file": "game/scripts/frame2.js",
+          "lines": "42144–42151",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "close_menu",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$еOpcl`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26102–26117",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "escape",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26228–26267",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "close_logs",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.$AcМ1Оc`",
+          "file": "game/scripts/screens/MPLogs.js",
+          "lines": "84–98",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "dispose_settings",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`HUD.DisposeSettings`",
+          "file": "game/scripts/screens/Settings.js",
+          "lines": "777–798",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

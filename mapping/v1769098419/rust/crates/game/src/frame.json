@@ -319,13 +319,13 @@
       "incomplete": [
         {
           "file": "game/scripts/frame2.js",
-          "lines": "38276–38281, 38354–38389, 38768–38774, 38776–40147, 41104, 42075–42104"
+          "lines": "38276–38281, 38354–38389, 38768–38774, 41104, 42075–42104"
         }
       ],
       "notes": [
         "Run one frame of the game. `clock` is `getTimer()` (which is\n`Date.now()`, flash.js:3625): it is called once per read of the\noriginal, in source order; [`player_logic`] and [`physics`], which take\nthe time as a value, get one call each. `None` where the original would\nthrow outside its `try`, or reaches code not translated yet.",
         "- the anti-tamper checks of multiplayer, frame2.js:38031–38122 (in\n  [`var_change_prevent_start`]), and the stack test of its getter,\n  16725–16726;",
-        "- in `door_logic` ([`crate::door_logic::door_logic`]), a door's\n  trigger and, for a level with attachments, their resolution after\n  loading (12957–12991);",
+        "- in `door_logic` ([`crate::door_logic::door_logic`]), a door's\n  trigger;",
         "- in `bullet_logic` ([`crate::bullet_logic::bullet_logic`]), a\n  door's `onshot` trigger (`exec_trigger`, called at 29312) and the\n  retry of a refused hit in `apply_limb_damage_to_player`\n  (32403–32413);",
         "- in the gun loop ([`crate::gun_loop::update_guns`]), the remaking of\n  an unheld gun in a multiplayer app (`$еАеО1`, 8574–9134), a gun's\n  `onreload` trigger, a gun hung on the body, and the gun frame\n  scripts of [`crate::gun_frame`] not translated;",
         "`getTimer()` and `Date.now()` are one clock in the page\n(game/scripts/flash.js:3625): `handle_respawn_and_level_end` reads\nboth from `clock`."

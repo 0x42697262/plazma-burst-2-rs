@@ -23,6 +23,7 @@ pub mod cursor;
 pub mod input;
 pub mod main_loop;
 pub mod pointer;
+pub mod quick_load;
 pub mod settings;
 
 use crate::atom::World;
@@ -68,6 +69,43 @@ pub struct LevelStart {
 }
 
 impl Page {
+    /// Run the timeouts due at `now` on the timer clock, each as its own
+    /// task, in the order they were set.
+    ///
+    /// # Errors
+    /// As [`Page::run_timeout`].
+    pub fn run_page_timeouts(
+        &mut self,
+        now: f64,
+        host: &mut impl PageHost,
+    ) -> Result<(), PageStop> {
+        while let Some(index) = self
+            .game
+            .timeouts
+            .iter()
+            .position(|pending| pending.due <= now)
+        {
+            self.run_timeout(index, host)?;
+        }
+        Ok(())
+    }
+
+    /// Run the pending timeout at `index` as its own task: the quick
+    /// load ([`quick_load::load_now`]) or the game's own.
+    ///
+    /// # Errors
+    /// What the task returns.
+    pub fn run_timeout(&mut self, index: usize, host: &mut impl PageHost) -> Result<(), PageStop> {
+        let Some(pending) = self.game.timeouts.get(index).copied() else {
+            return Ok(());
+        };
+        if pending.call == PageTimeoutCall::QuickLoad {
+            self.game.timeouts.remove(index);
+            return quick_load::load_now(self, host);
+        }
+        self.game.run_timeout(index, host)
+    }
+
     /// Start the page and a level on it: the page's declarations, the
     /// settings loaded from the save (once where the game's script runs
     /// and once where the page starts), the window's size, the loop's
@@ -167,6 +205,8 @@ pub enum PageStop {
     Frame(Events),
     /// The key handler of this key code returned `None`, with its events.
     KeyHandler(u32, Events),
+    /// The mouse down handler returned `None`.
+    MouseHandler,
     /// A character or a gun could not be placed for drawing.
     Render,
 }
@@ -201,9 +241,18 @@ impl Game {
         Ok(())
     }
 
-    /// Move the timeouts the game set into the list, due their delay from
-    /// now on the timer clock.
+    /// Drop the pending timeouts the game cleared, then move the timeouts
+    /// it set into the list, due their delay from now on the timer clock.
     pub fn take_timeouts(&mut self, host: &mut impl PageHost) {
+        for cleared in core::mem::take(&mut self.state.main_timeline.cleared_timeouts) {
+            if let Some(index) = self
+                .timeouts
+                .iter()
+                .position(|pending| pending.call == cleared)
+            {
+                self.timeouts.remove(index);
+            }
+        }
         if self.state.main_timeline.page_timeouts.is_empty() {
             return;
         }
@@ -217,31 +266,16 @@ impl Game {
         }
     }
 
-    /// Run the timeouts due at `now` on the timer clock, each as its own
-    /// task, in the order they were set.
-    ///
-    /// # Errors
-    /// As [`Game::run_timeout`].
-    pub fn run_page_timeouts(
-        &mut self,
-        now: f64,
-        host: &mut impl PageHost,
-    ) -> Result<(), PageStop> {
-        while let Some(index) = self.timeouts.iter().position(|pending| pending.due <= now) {
-            self.run_timeout(index, host)?;
-        }
-        Ok(())
-    }
-
     /// Run the pending timeout at `index` as its own task. A task that
     /// throws (`None` with the exception recorded, such as the badge
     /// timer's sound on a stranded channel) ends there: the page reports
-    /// the error and goes on.
+    /// the error and goes on. The quick load, which reaches the page, is
+    /// [`Page::run_timeout`]'s.
     ///
     /// # Errors
     /// [`PageStop::Timeout`] where it returns `None` without an
-    /// exception.
-    pub fn run_timeout(&mut self, index: usize, host: &mut impl PageHost) -> Result<(), PageStop> {
+    /// exception, and for the quick load.
+    fn run_timeout(&mut self, index: usize, host: &mut impl PageHost) -> Result<(), PageStop> {
         if index >= self.timeouts.len() {
             return Ok(());
         }
@@ -284,6 +318,10 @@ impl Game {
                 let timer = || (shared.borrow_mut())();
                 crate::badge::award_level_badge(state, &mut events, &timer)
             }
+            PageTimeoutCall::QuickSave => {
+                crate::quick_save::save_now(state, world, level, &mut events, clock)
+            }
+            PageTimeoutCall::QuickLoad => None,
         };
         let is_page_error = ran.is_none() && crate::thrown::catch(state).is_some();
         if ran.is_none() && !is_page_error {

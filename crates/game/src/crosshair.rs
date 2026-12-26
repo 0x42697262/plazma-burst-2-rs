@@ -237,6 +237,13 @@ fn show_line(crosshair: &mut Crosshair, frame: f64, shown: bool) {
     }
 }
 
+/// The `alpha` setter of `myCursor`: the cursor keeps the opacity in
+/// `cursor_alpha` and its clip takes it.
+pub fn set_cursor_alpha(crosshair: &mut Crosshair, alpha: f64) {
+    crosshair.alpha = alpha;
+    crosshair.sprite.alpha = alpha;
+}
+
 /// The `alpha` setter of `ch1`, `ch3` or `ch4`: the clip's opacity is the
 /// line's times the cursor's.
 fn set_sprite_alpha(crosshair: &mut Crosshair, alpha: f64) {
