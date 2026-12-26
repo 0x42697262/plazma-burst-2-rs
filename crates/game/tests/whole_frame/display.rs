@@ -10,6 +10,7 @@ use pb2_game::limb_bone::{LimbBones, Placement};
 use pb2_game::map_load::events::MapEvent;
 use pb2_game::map_load::level::ClipRef;
 use pb2_game::projectile::ClipLayer;
+use pb2_game::screenshot::ScreenshotEvent;
 use pb2_game::trigger::events::{SpriteLayer, TriggerEvent};
 use pb2_game::vehicle_kinds::NameColor;
 use serde_json::{Map, Value};
@@ -97,6 +98,9 @@ pub(crate) fn apply_display(
                 place_new_active(actual, horizontal, vertical);
             }
             Event::ShowNewActive => show_new_active(actual),
+            Event::Trigger(TriggerEvent::HudAlpha(alpha)) => fade_hud(actual, alpha),
+            Event::Screenshot(ScreenshotEvent::HideLabels) => hide_labels(actual),
+            Event::Screenshot(ScreenshotEvent::RestoreLabels) => restore_labels(actual, input),
             Event::BarrelFrame(barrel, frame, _) => show_barrel_frame(actual, barrel, frame),
             Event::VehicleVisible(vehicle, shown) => show_vehicle(actual, vehicle, shown),
             Event::VehicleRotation(vehicle, rotation) => turn_vehicle(actual, vehicle, rotation),
@@ -917,6 +921,148 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
             }
         }
     }
+}
+
+/// `upload_screenshot` hides the characters' and vehicles' labels
+/// (`gui.visible`) and the hand holders (vehicles of kind 6).
+fn hide_labels(actual: &mut Value) {
+    let hide = |fields: &mut Map<String, Value>| {
+        for key in ["visible", "_visible"] {
+            if fields.contains_key(key) {
+                fields.insert(key.to_owned(), Value::Bool(false));
+            }
+        }
+    };
+    for list in ["mens", "vehicles"] {
+        let Some(elements) = actual.get_mut(list).and_then(Value::as_array_mut) else {
+            continue;
+        };
+        for element in elements.iter_mut().filter_map(Value::as_object_mut) {
+            if let Some(gui) = element.get_mut("gui").and_then(Value::as_object_mut) {
+                hide(gui);
+            }
+            let is_holder = list == "vehicles"
+                && element.get("typ").and_then(Value::as_str) == Some(HAND_HOLDER_KIND);
+            if is_holder {
+                hide(element);
+            }
+        }
+    }
+}
+
+/// The kind of a hand holder as the samples record it, 6.
+const HAND_HOLDER_KIND: &str = "4018000000000000";
+
+/// `upload_screenshot` puts back what [`hide_labels`] kept: the values
+/// before the call.
+fn restore_labels(actual: &mut Value, input: &Map<String, Value>) {
+    for list in ["mens", "vehicles"] {
+        let Some(before) = input.get(list).and_then(Value::as_array) else {
+            continue;
+        };
+        let Some(elements) = actual.get_mut(list).and_then(Value::as_array_mut) else {
+            continue;
+        };
+        for (element, kept) in elements.iter_mut().zip(before) {
+            let (Some(fields), Some(kept)) = (element.as_object_mut(), kept.as_object()) else {
+                continue;
+            };
+            for key in ["visible", "_visible"] {
+                if let Some(value) = kept.get(key) {
+                    fields.insert(key.to_owned(), value.clone());
+                }
+            }
+            let kept_gui = kept.get("gui").and_then(Value::as_object);
+            let gui = fields.get_mut("gui").and_then(Value::as_object_mut);
+            if let (Some(gui), Some(kept_gui)) = (gui, kept_gui) {
+                for key in ["visible", "_visible"] {
+                    if let Some(value) = kept_gui.get(key) {
+                        gui.insert(key.to_owned(), value.clone());
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The HUD clips `set_hud_alpha` fades, by the names the samples give.
+const HUD_CLIPS: [&str; 8] = [
+    "hp_box",
+    "vehhp",
+    "@weapon_bar",
+    "nrg",
+    "@sound_button",
+    "@quality_button",
+    "@music_button",
+    "@hud_layer_crosshair",
+];
+
+/// `set_hud_alpha(alpha)`: each HUD clip takes the opacity.
+fn fade_hud(actual: &mut Value, alpha: f64) {
+    for name in HUD_CLIPS {
+        if let Some(fields) = actual.get_mut(name).and_then(Value::as_object_mut) {
+            fields.insert("alpha".to_owned(), hex(alpha));
+        }
+    }
+}
+
+/// The masks cases 293 gave decorations, after the call: each masked
+/// decoration's `mask` is the dumped decoration it names, or `undefined`,
+/// in the global lists and their copies on `globalThis` and `root`.
+pub(crate) fn apply_decor_masks(events: &Events, actual: &mut Value) {
+    let masks: Vec<(usize, Option<usize>)> = events
+        .0
+        .iter()
+        .filter_map(|event| match event {
+            Event::Trigger(TriggerEvent::DecorMask(masked, mask)) => Some((*masked, *mask)),
+            _ => None,
+        })
+        .collect();
+    if masks.is_empty() {
+        return;
+    }
+    for (masked, _) in &masks {
+        for decors in decor_lists(actual) {
+            if let Some(fields) = decors.get_mut(*masked).and_then(Value::as_object_mut) {
+                fields.insert("mask".to_owned(), serde_json::json!(["undefined"]));
+            }
+        }
+    }
+    for (masked, mask) in &masks {
+        let Some(mask) = mask else {
+            continue;
+        };
+        for decors in decor_lists(actual) {
+            let Some(value) = decors.get(*mask).cloned() else {
+                continue;
+            };
+            if let Some(fields) = decors.get_mut(*masked).and_then(Value::as_object_mut) {
+                fields.insert("mask".to_owned(), value);
+            }
+        }
+    }
+}
+
+/// The decoration lists of `actual`: `decors` and its copies on
+/// `globalThis` and `root`.
+fn decor_lists(actual: &mut Value) -> Vec<&mut Vec<Value>> {
+    let Some(fields) = actual.as_object_mut() else {
+        return Vec::new();
+    };
+    let mut lists = Vec::new();
+    for (key, value) in fields.iter_mut() {
+        match key.as_str() {
+            "decors" => lists.extend(value.as_array_mut()),
+            "globalThis" | "root" => lists.extend(
+                value
+                    .as_object_mut()
+                    .and_then(|holder| holder.get_mut("decors"))
+                    .and_then(Value::as_array_mut),
+            ),
+            _ => {}
+        }
+    }
+    lists
 }
 
 /// `new_active.visible=true; new_active.gotoAndPlay(1)`: the banner shows

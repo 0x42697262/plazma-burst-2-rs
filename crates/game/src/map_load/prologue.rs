@@ -90,7 +90,7 @@ pub(crate) fn start(
     level.dm_slots_on_spawn = Vec::new();
     level.dm_max_guns_on_spawn = 3.0;
     level.user_says_trigger = -1.0;
-    level.on_user_connected_trigger = -1.0;
+    level.on_user_connected_trigger = crate::level_variables::VariableValue::Number(-1.0);
     if state.mp_mode && state.mp_app {
         level.multiplayer_repsawn_timer_speed = 1.5;
     } else {

@@ -275,9 +275,11 @@ pub mod respawn;
 #[cfg(feature = "physics")]
 pub mod screen_edges;
 
+#[cfg(feature = "physics")]
+pub mod screenshot;
+
 pub mod script_text;
 
-#[cfg(feature = "physics")]
 pub mod script_value;
 
 #[cfg(feature = "physics")]

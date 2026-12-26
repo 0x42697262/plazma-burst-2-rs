@@ -1,6 +1,7 @@
-//! Case 508 of the trigger runner in a match, on a hand-built trigger:
-//! the dates map (target/custom-trigger87) plays outside a match, where
-//! `slots_total` is 0 and the loop over the match's slots never runs; a
+//! Cases 508, 157 and 158 of the trigger runner in a match, on hand-built
+//! triggers: the dates map (target/custom-trigger87) plays outside a
+//! match, where `slots_total` is 0 and the loop over the match's slots
+//! never runs, and only a match's chat gives `user_says_id` a text; a
 //! capture cannot join a match.
 
 use pb2_game::atom::World;
@@ -110,4 +111,76 @@ fn a_slot_without_a_character_throws() {
         Some(VariableValue::Text("0".to_owned()))
     );
     assert_eq!(state.i4.to_bits(), 1.0_f64.to_bits());
+}
+
+/// Run case 157 into variable `l` with this `user_says_id` and two
+/// characters, the second with the login `proxy`.
+fn speaker_login(id: VariableValue) -> Option<VariableValue> {
+    let text = |value: &str| ActionTarget::Text(MapText::Text(value.to_owned()));
+    let mut state = State {
+        main_timeline_frame: FrameLabel::Gaming.frame(),
+        performance_reads: std::iter::repeat_n(0.0, STANDING_READS).collect(),
+        user_says_id: id,
+        ..State::default()
+    };
+    let mut world = World {
+        triggers: vec![Some(Trigger {
+            enabledd: true,
+            maxcalls: -1.0,
+            region_call_flag: None,
+        })],
+        mens: vec![Player::default(), Player::default()],
+        ..World::default()
+    };
+    let mut level = Level {
+        triggers: vec![TriggerRecord {
+            actions_total: 1.0,
+            actions_type: vec![157.0],
+            actions_target_a: vec![text("l")],
+            actions_target_b: vec![text("0")],
+            uid: MapText::Text("#t".to_owned()),
+            ..TriggerRecord::default()
+        }],
+        characters: vec![
+            CharacterRecord::default(),
+            CharacterRecord {
+                login_name: "proxy".to_owned(),
+                ..CharacterRecord::default()
+            },
+        ],
+        ..Level::default()
+    };
+    let mut events = Events::default();
+    let ran = exec_trigger(
+        &mut Game {
+            state: &mut state,
+            world: &mut world,
+            level: &mut level,
+            events: &mut events,
+            clock: Clock(&|| 0.0),
+        },
+        &UseTarget::Index(0.0),
+    );
+    assert_eq!(ran, Some(true));
+    read_variable(&state.level_variables, "l")
+}
+
+/// A `user_says_id` that is a text, which only a match's chat gives: the
+/// text of an index names the character, `length` the characters' count
+/// and an inherited name a function, neither of which has a login
+/// (`undefined`), and any other text nobody. No capture joins a match.
+#[test]
+fn a_text_speaker_id_is_a_key_of_the_arrays() {
+    let text = |value: &str| VariableValue::Text(value.to_owned());
+    assert_eq!(speaker_login(text("1")), Some(text("proxy")));
+    assert_eq!(
+        speaker_login(text("length")),
+        Some(VariableValue::Undefined)
+    );
+    assert_eq!(
+        speaker_login(text("toString")),
+        Some(VariableValue::Undefined)
+    );
+    assert_eq!(speaker_login(text("zzz")), Some(text(".nobody")));
+    assert_eq!(speaker_login(text("01")), Some(text(".nobody")));
 }

@@ -88,6 +88,10 @@
       ],
       "manual": [
         {
+          "what": "Every action type but the five that read the page and the chat (50, 229, 422, 463 and 510, left to the page layer) is translated and replayed (replay_trigger_runner)",
+          "done": true
+        },
+        {
           "what": "Every action type the sample of custom maps uses is translated and replayed",
           "done": false
         },

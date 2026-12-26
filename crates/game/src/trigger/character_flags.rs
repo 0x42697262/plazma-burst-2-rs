@@ -130,7 +130,11 @@ pub(crate) enum SwordOwner {
 
 /// Cases 452 and 554: a character's `sword_life` becomes `Number` (the
 /// runner's `parseFloat`) of variable B. The character is read before
-/// the variable; one that does not exist throws at the write.
+/// the variable; one that does not exist throws at the write. A key of
+/// case 452 that names the array's `length` (a number, which the
+/// sloppy store leaves alone) or a property every array inherits (an
+/// object no game code reads `sword_life` of) changes nothing the game
+/// reads ([`crate::trigger::array_keys`]).
 pub(crate) fn set_sword_life_by_variable(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
@@ -144,7 +148,15 @@ pub(crate) fn set_sword_life_by_variable(
     let owner_slot = match owner {
         SwordOwner::VariableKey => {
             let key = variable_of(game, first, line)?;
-            variable_key_slot(&key, line)?
+            match crate::trigger::array_keys::of_value(&key, &game.state.level_variables.arrays) {
+                crate::trigger::array_keys::ArrayKey::Index(at) => Some(at),
+                crate::trigger::array_keys::ArrayKey::Length
+                | crate::trigger::array_keys::ArrayKey::Inherited => {
+                    variable_of(game, second, line)?;
+                    return Ok(());
+                }
+                crate::trigger::array_keys::ArrayKey::Missing => None,
+            }
         }
         SwordOwner::FlooredVariable => crate::atom::slot(floored_variable(game, first, line)?),
     };
@@ -155,26 +167,6 @@ pub(crate) fn set_sword_life_by_variable(
         .ok_or(Stop::Thrown(line))?
         .sword_life = sword_life;
     Ok(())
-}
-
-/// The element of `mens` a variable's value names as a key: a number
-/// that is an index, or the canonical text of one; `None` where the
-/// lookup reads `undefined`. A text that names no index names a property
-/// of the array, and an array its joined text: not modeled, they stop at
-/// `line`. A plain object names `"[object Object]"`, which no array has.
-fn variable_key_slot(value: &VariableValue, line: Site) -> Result<Option<usize>, Stop> {
-    match value {
-        VariableValue::Undefined | VariableValue::Object(_) => Ok(None),
-        VariableValue::Number(number) => Ok(crate::atom::slot(*number)),
-        VariableValue::Text(text) => {
-            let key = TargetValue::Text(text.clone());
-            if key.slot().is_none() {
-                return Err(Stop::Untranslated(line));
-            }
-            Ok(key.slot())
-        }
-        VariableValue::Array(_) => Err(Stop::Untranslated(line)),
-    }
 }
 
 /// Case 325: variable A takes the text of variable B with the level's

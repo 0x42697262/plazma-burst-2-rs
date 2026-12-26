@@ -483,6 +483,24 @@
       "rust": "crates/game/src/trigger/variable_math.rs",
       "description": "In `angle_of_variables` (`crates/game/src/trigger/variable_math.rs`): given to `variable_number`."
     },
+    "AnswerMapUrlRequest1": {
+      "script": "triggers",
+      "line": 2719,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
+    "AnswerMapUrlRequest2": {
+      "script": "triggers",
+      "line": 2724,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
+    "AnswerMapUrlRequest3": {
+      "script": "triggers",
+      "line": 2734,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
     "AppendVariable1": {
       "script": "triggers",
       "line": 2593,
@@ -854,6 +872,12 @@
       "line": 28390,
       "rust": "apps/desktop/src/desktop/game/tick.rs",
       "description": "In `locate` (`apps/desktop/src/desktop/game/tick.rs`): the first line of the callee a stop names."
+    },
+    "CallMissingMask": {
+      "script": "triggers",
+      "line": 4858,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
     },
     "CallMissingStyle": {
       "script": "triggers",
@@ -2181,6 +2205,30 @@
       "rust": "crates/game/src/map_load/prologue.rs",
       "description": "In `fade_edges` (`crates/game/src/map_load/prologue.rs`): where the original throws."
     },
+    "FadeHud1": {
+      "script": "triggers",
+      "line": 4184,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
+    "FadeHud2": {
+      "script": "triggers",
+      "line": 4185,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
+    "FadeHud3": {
+      "script": "triggers",
+      "line": 4187,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
+    "FadeHudByVariables": {
+      "script": "triggers",
+      "line": 4198,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
     "FadeTick1": {
       "script": "game",
       "line": 912,
@@ -2192,6 +2240,12 @@
       "line": 397,
       "rust": "crates/game/src/trigger/messages.rs",
       "description": "In `fail_mission` (`crates/game/src/trigger/messages.rs`): given to `read`."
+    },
+    "FillFromDecorImage": {
+      "script": "triggers",
+      "line": 4870,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
     },
     "FindCustomImageObject": {
       "script": "game",
@@ -4557,6 +4611,12 @@
       "rust": "crates/game/src/map_load/vehicle/kinds.rs",
       "description": "In `make_walker` (`crates/game/src/map_load/vehicle/kinds.rs`)."
     },
+    "MaskDecor": {
+      "script": "triggers",
+      "line": 3851,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
     "MirrorAlive1": {
       "script": "triggers",
       "line": 6281,
@@ -6189,6 +6249,30 @@
       "rust": "crates/game/src/map_load/first_pass/custom_image.rs",
       "description": "In `request_custom_image` (`crates/game/src/map_load/first_pass/custom_image.rs`): where the original throws."
     },
+    "RequestMapUrl1": {
+      "script": "triggers",
+      "line": 2707,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
+    "RequestMapUrl2": {
+      "script": "triggers",
+      "line": 2738,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
+    "RequestMapUrl3": {
+      "script": "triggers",
+      "line": 2747,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
+    "RequestMapUrl4": {
+      "script": "triggers",
+      "line": 2772,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
     "ResetCounts": {
       "script": "level_start",
       "line": 263,
@@ -6536,6 +6620,12 @@
       "line": 181,
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `scale_vehicle_health` (`crates/game/src/trigger/characters.rs`): where the original throws."
+    },
+    "ScreenshotRegion": {
+      "script": "triggers",
+      "line": 3341,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
     },
     "Set1": {
       "script": "triggers",
@@ -10995,6 +11085,30 @@
       "rust": "apps/desktop/src/desktop/game/stop.rs",
       "description": "`TIMER_LISTS_LINE` (`apps/desktop/src/desktop/game/stop.rs`): The place of the stage's listener of the game's timer lists."
     },
+    "TintGun1": {
+      "script": "triggers",
+      "line": 4566,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
+    "TintGun2": {
+      "script": "triggers",
+      "line": 4580,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
+    "TintSky": {
+      "script": "triggers",
+      "line": 2945,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
+    "TintWater": {
+      "script": "triggers",
+      "line": 4804,
+      "rust": "crates/game/src/trigger/display_actions.rs",
+      "description": "where it throws or writes"
+    },
     "Trace": {
       "script": "game",
       "line": 5737,
@@ -11204,6 +11318,36 @@
       "line": 38655,
       "rust": "apps/desktop/src/desktop/game/tick.rs",
       "description": "In `locate_systems` (`apps/desktop/src/desktop/game/tick.rs`): the first line of the callee a stop names."
+    },
+    "UploadScreenshot1": {
+      "script": "level_start",
+      "line": 1541,
+      "rust": "crates/game/src/screenshot.rs",
+      "description": "where it throws"
+    },
+    "UploadScreenshot2": {
+      "script": "level_start",
+      "line": 1557,
+      "rust": "crates/game/src/screenshot.rs",
+      "description": "where it throws"
+    },
+    "UploadScreenshot3": {
+      "script": "level_start",
+      "line": 1570,
+      "rust": "crates/game/src/screenshot.rs",
+      "description": "where it throws"
+    },
+    "UploadScreenshot4": {
+      "script": "level_start",
+      "line": 1593,
+      "rust": "crates/game/src/screenshot.rs",
+      "description": "where it throws"
+    },
+    "UploadScreenshot5": {
+      "script": "level_start",
+      "line": 1546,
+      "rust": "crates/game/src/screenshot.rs",
+      "description": "where it throws"
     },
     "VariableAtom1": {
       "script": "triggers",

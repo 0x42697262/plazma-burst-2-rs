@@ -1045,7 +1045,7 @@ fn modeled(state: &State, world: &World, level: &Level) -> BTreeMap<&'static str
     put("user_says_trigger", hex(level.user_says_trigger));
     put(
         "on_user_connected_trigger",
-        hex(level.on_user_connected_trigger),
+        scale_json(&level.on_user_connected_trigger),
     );
     put(
         "multiplayer_repsawn_timer_speed",

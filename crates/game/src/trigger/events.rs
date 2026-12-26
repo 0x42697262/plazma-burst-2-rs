@@ -45,6 +45,34 @@ pub enum TriggerEvent {
     SendDoorTrigger(f64, f64),
     /// `trace(text)`: debug output.
     DebugText(&'static str),
+    /// `sky.transform.colorTransform=new ColorTransform(r,g,b)` with these
+    /// multipliers as the level variables held them (cases 195 to 197);
+    /// display only.
+    SkyMultipliers([crate::level_variables::VariableValue; 3]),
+    /// `decors[index].mask=decors[mask]` (case 293), `None` for
+    /// `undefined`; display only.
+    DecorMask(usize, Option<usize>),
+    /// `set_hud_alpha(alpha)`: the HUD's health box, vehicle health bar,
+    /// weapon bar, energy bar, sound, quality and music buttons and the
+    /// crosshair layer take this opacity; display only.
+    HudAlpha(f64),
+    /// Case 169's loader posts to the map URL request page: the variable
+    /// that takes the answer ([`crate::trigger::answer_map_url_request`]),
+    /// the URL asked for, the map's id, the login and whether a guest asks;
+    /// the host adds the password, which the state does not keep. Network
+    /// only.
+    MapUrlRequest {
+        /// The level variable the answer goes to.
+        variable: String,
+        /// The URL, as the level variable held it.
+        url: crate::level_variables::VariableValue,
+        /// `map_id`, `MP_map_name`.
+        map_id: String,
+        /// `login`, `def_login`.
+        login: String,
+        /// `as_guest` is `"1"`, not `""`.
+        as_guest: bool,
+    },
     /// `trace(text)` of a text an action built, such as the speech call
     /// of cases 202 and 203: debug output.
     TraceText(String),

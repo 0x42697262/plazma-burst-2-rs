@@ -61,9 +61,10 @@ fn stop_for(case: u32) -> Option<(Option<u32>, Site)> {
 }
 
 /// The first line of each untranslated label: where an unlisted label
-/// stops. A label no case has runs the `default` and does not stop.
+/// stops. A label no case has runs the `default` and does not stop. Every
+/// label with a case is translated now: none stops.
 #[test]
-fn every_untranslated_case_stops_at_its_line() {
+fn every_case_label_is_translated() {
     let mut untranslated_stops = 0;
     for case in 0..=LAST_CASE {
         let stop = stop_for(case);
@@ -84,5 +85,5 @@ fn every_untranslated_case_stops_at_its_line() {
             assert_eq!(stop, None, "label {case} has no case");
         }
     }
-    assert!(untranslated_stops > 0);
+    assert_eq!(untranslated_stops, 0);
 }

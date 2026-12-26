@@ -555,7 +555,7 @@ pub struct Level {
     /// `user_says_trigger`.
     pub user_says_trigger: f64,
     /// `on_user_connected_trigger`.
-    pub on_user_connected_trigger: f64,
+    pub on_user_connected_trigger: crate::level_variables::VariableValue,
     /// `multiplayer_repsawn_timer_speed`.
     pub multiplayer_repsawn_timer_speed: f64,
     /// `enable_level_logic_errors`.
