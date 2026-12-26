@@ -36,6 +36,7 @@ mod characters;
 mod decor_looks;
 mod decors;
 mod doors;
+mod game_values;
 mod gun_moves;
 mod guns;
 mod key_binds;
@@ -454,7 +455,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::carried`]); 133 to 136, 204 to 206, 327 and 328
 /// ([`crate::trigger::variable_math`]); 138, 140, 182, 183, 235, 236,
 /// 263 to 266, 277, 278, 369, 397 and 436
-/// ([`crate::trigger::variable_reads`]); 8, 17, the conversions alone.
+/// ([`crate::trigger::variable_reads`]); 194, 207, 208, 228, 454, 468,
+/// 544 and 552 ([`crate::trigger::game_values`]); 471, 472, 474 and 509
+/// (the guns' module); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -855,6 +858,23 @@ fn run_action(
         435 => speeds::read_speed_length(game, targets, speeds::Owner::Variable),
         444 | 486 => guns::set_custom_flight(game, targets, case),
         559 => region_teleport::move_by_variable(game, targets),
+        194 => game_values::set_respawn_speed(game, action),
+        207 | 208 => {
+            game_values::set_anonymous(game, case);
+            Ok(())
+        }
+        228 => game_values::set_connect_trigger(game, action),
+        468 => {
+            game_values::set_limb_breaking(game, targets);
+            Ok(())
+        }
+        454 => game_values::read_timer_ticks(game, targets),
+        544 => game_values::read_character_state(game, targets, game_values::CharacterState::Dying),
+        552 => game_values::read_character_state(game, targets, game_values::CharacterState::Gun),
+        471 => guns::read_gun_look(game, targets, guns::GunLook::Rotation),
+        472 => guns::read_gun_look(game, targets, guns::GunLook::ScaleAcross),
+        474 => guns::read_gun_look(game, targets, guns::GunLook::ScaleDown),
+        509 => guns::read_gun_length(game, targets),
         133 => variable_math::power_by_variable(game, action),
         134 => variable_math::power_by_number(game, action),
         135 => variable_math::set_wave(game, action, variable_math::Wave::Sine),

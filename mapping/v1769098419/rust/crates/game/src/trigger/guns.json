@@ -763,6 +763,48 @@
       "notes": [
         "Cases 470 and 473: the clip of gun A takes variable B as it is for\nits `scaleX` (470) or `scaleY` (473): a text stays a text, which the\ntests of a scale read as a number. A and B are the values the runner\nread before the `switch`, A not converted, so a text that is not an\nindex names no gun and throws."
       ]
+    },
+    {
+      "item": "read_gun_look",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5213–5215",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5216–5218",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5222–5224",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "read_gun_length",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5570–5572",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

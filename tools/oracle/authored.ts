@@ -113,6 +113,7 @@ export const maps = [
   "gun_stats",
   "carried",
   "maths",
+  "reads",
 ];
 
 /**

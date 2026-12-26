@@ -4449,6 +4449,18 @@
       "rust": "crates/game/src/trigger/variable_reads.rs",
       "description": "In `read_bot_skill` (`crates/game/src/trigger/variable_reads.rs`): given to `set_first`."
     },
+    "ReadCharacterState1": {
+      "script": "triggers",
+      "line": 6123,
+      "rust": "crates/game/src/trigger/game_values.rs",
+      "description": "In `read_character_state` (`crates/game/src/trigger/game_values.rs`): given to `variable_of`."
+    },
+    "ReadCharacterState2": {
+      "script": "triggers",
+      "line": 6195,
+      "rust": "crates/game/src/trigger/game_values.rs",
+      "description": "In `read_character_state` (`crates/game/src/trigger/game_values.rs`): given to `variable_of`."
+    },
     "ReadEnergy": {
       "script": "triggers",
       "line": 3522,
@@ -4460,6 +4472,30 @@
       "line": 4671,
       "rust": "crates/game/src/trigger/variable_reads.rs",
       "description": "In `read_fire_held` (`crates/game/src/trigger/variable_reads.rs`): given to `set_target`."
+    },
+    "ReadGunLength": {
+      "script": "triggers",
+      "line": 5571,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `read_gun_length` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
+    "ReadGunLook1": {
+      "script": "triggers",
+      "line": 5214,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `read_gun_look` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
+    "ReadGunLook2": {
+      "script": "triggers",
+      "line": 5217,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `read_gun_look` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
+    "ReadGunLook3": {
+      "script": "triggers",
+      "line": 5223,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `read_gun_look` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
     },
     "ReadImagesReady": {
       "script": "triggers",
@@ -4520,6 +4556,12 @@
       "line": 4931,
       "rust": "crates/game/src/trigger/speeds.rs",
       "description": "In `read_speed_length` (`crates/game/src/trigger/speeds.rs`)."
+    },
+    "ReadTimerTicks": {
+      "script": "triggers",
+      "line": 5014,
+      "rust": "crates/game/src/trigger/game_values.rs",
+      "description": "In `read_timer_ticks` (`crates/game/src/trigger/game_values.rs`): given to `element_slot`."
     },
     "ReadZoomPercent": {
       "script": "triggers",
@@ -5955,6 +5997,12 @@
       "rust": "crates/game/src/map_load/top_edges.rs",
       "description": "In `set_column` (`crates/game/src/map_load/top_edges.rs`): where the original writes a value the types cannot hold."
     },
+    "SetConnectTrigger": {
+      "script": "triggers",
+      "line": 3193,
+      "rust": "crates/game/src/trigger/game_values.rs",
+      "description": "In `set_connect_trigger` (`crates/game/src/trigger/game_values.rs`): given to `read`."
+    },
     "SetCustomFlight1": {
       "script": "triggers",
       "line": 4980,
@@ -7160,6 +7208,12 @@
       "line": 4173,
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `set_replaced_text` (`crates/game/src/trigger/variables.rs`)."
+    },
+    "SetRespawnSpeed": {
+      "script": "triggers",
+      "line": 2942,
+      "rust": "crates/game/src/trigger/game_values.rs",
+      "description": "In `set_respawn_speed` (`crates/game/src/trigger/game_values.rs`): given to `read`."
     },
     "SetRoomName": {
       "script": "triggers",
