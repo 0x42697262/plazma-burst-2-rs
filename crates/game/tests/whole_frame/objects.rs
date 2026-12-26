@@ -832,7 +832,7 @@ fn with_field(recorded: &Value, key: &str, value: Value) -> ReplayResult<Value> 
 
 /// The properties of a character that [`CharacterRecord`] holds: its
 /// login `login_name` and name `nick`, recorded as `login` and
-/// `nickname`.
+/// `nickname`, and where the map put it, `startx` and `starty`.
 fn character_record(element: &Value) -> ReplayResult<CharacterRecord> {
     let recorded_text = |key: &str| -> ReplayResult<String> {
         Ok(field(element, key)?
@@ -856,6 +856,14 @@ fn character_record(element: &Value) -> ReplayResult<CharacterRecord> {
         ..CharacterRecord::default()
     };
     for (key, kept) in record_constraints(&mut record) {
+        if let Some(recorded) = element.get(key) {
+            *kept = number(recorded)?;
+        }
+    }
+    for (key, kept) in [
+        ("startx", &mut record.startx),
+        ("starty", &mut record.starty),
+    ] {
         if let Some(recorded) = element.get(key) {
             *kept = number(recorded)?;
         }

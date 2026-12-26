@@ -721,3 +721,53 @@ fn a_lamp_switch_gives_the_light_map_up_and_then_throws() {
     assert_eq!(game.0.lamps_power2, vec![1.0]);
     assert!(game.0.exception.is_none());
 }
+
+/// Case 307 ends the level with a restart: the death screen shows at
+/// full opacity and `level_end_force` becomes `"restart"`. No capture
+/// holds it: the main loop restarts the level on the same tick, which the
+/// sampler cannot follow (the switches map replays the other flags).
+#[test]
+fn case_307_restarts_the_level() {
+    let mut game = game_with(vec![record(&[(307.0, number(0.0), number(0.0))])]);
+    game.0.level_end_force = LevelEnd::Continue;
+    let (ran, _) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert!(game.0.darkness_visible);
+    assert_eq!(game.0.darkness_alpha.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(game.0.level_end_force, LevelEnd::Restart);
+}
+
+/// Cases 275 and 276 skip the rest of the trigger while fewer custom
+/// images finished loading (275) or are ready to draw (276) than were
+/// requested: the next action, switching timer 0 off, does not run. No
+/// capture requests custom images (the switches map runs them with none).
+#[test]
+fn custom_images_still_loading_skip_the_rest() {
+    for (kind, finished, ready, is_skipped) in [
+        (275.0, 1.0, 5.0, true),
+        (275.0, 2.0, 0.0, false),
+        (276.0, 5.0, 1.0, true),
+        (276.0, 0.0, 2.0, false),
+    ] {
+        let mut game = game_with(vec![record(&[
+            (kind, number(0.0), number(0.0)),
+            (26.0, number(0.0), number(-1.0)),
+        ])]);
+        game.2.custom_images_requested = 2.0;
+        game.0.main_timeline.level_start.images_finished_loading = finished;
+        game.0.main_timeline.level_start.images_ready_to_render = ready;
+        if let Some(Some(timer)) = game.1.timers.first_mut() {
+            timer.enabledd = true;
+        }
+        let (ran, _) = run(&mut game, 0.0);
+        assert_eq!(ran, Some(true));
+        let enabled = game
+            .1
+            .timers
+            .first()
+            .cloned()
+            .flatten()
+            .map(|timer| timer.enabledd);
+        assert_eq!(enabled, Some(is_skipped), "{kind} {finished} {ready}");
+    }
+}

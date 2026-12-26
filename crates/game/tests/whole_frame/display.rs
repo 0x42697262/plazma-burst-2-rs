@@ -101,6 +101,7 @@ pub(crate) fn apply_display(
             }
             Event::ChatLineText(line, ref text) => show_chat_text(actual, line, text),
             Event::ClearViewInterpolation => clear_view_interpolation(actual),
+            Event::Trigger(TriggerEvent::EnergyBarShown(shown)) => show_energy_bar(actual, shown),
             Event::Trigger(TriggerEvent::GuiAlpha(character, alpha)) => {
                 fade_gui(actual, character, alpha);
             }
@@ -177,6 +178,18 @@ fn color_nick(actual: &mut Value, character: f64, color: &str) {
         && label.contains_key("color")
     {
         label.insert("color".to_owned(), Value::String(color.to_owned()));
+    }
+}
+
+/// `nrg.visible=shown`, recorded as `visible` and its field `_visible`.
+fn show_energy_bar(actual: &mut Value, shown: bool) {
+    let bar = actual.get_mut("nrg").and_then(Value::as_object_mut);
+    if let Some(bar) = bar {
+        for key in ["visible", "_visible"] {
+            if bar.contains_key(key) {
+                bar.insert(key.to_owned(), Value::Bool(shown));
+            }
+        }
     }
 }
 

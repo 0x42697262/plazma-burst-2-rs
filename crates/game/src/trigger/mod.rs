@@ -30,6 +30,7 @@ pub mod events;
 pub mod filters;
 
 mod carried;
+mod character_flags;
 mod character_hits;
 mod character_looks;
 mod characters;
@@ -42,6 +43,7 @@ mod guns;
 mod key_binds;
 mod lamps;
 mod level_end;
+mod level_flags;
 mod messages;
 mod models;
 mod pushers;
@@ -461,7 +463,10 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// (the guns' module); 382 to 391, 413 to 415, 418, 419, 433 and 443
 /// ([`crate::trigger::sprites`]); 399 and 405 (the variable arrays'
 /// module); 446 to 449 (the characters' looks); 478 (the decorations'
-/// looks); 8, 17, the conversions alone.
+/// looks); 240 to 242, 250, 251, 261, 262, 285, 307, 338 to 341, 381,
+/// 441, 450 and 477 ([`crate::trigger::level_flags`]); 249, 275, 276,
+/// 325, 366, 367, 400 to 402, 452, 545 to 548 and 554
+/// ([`crate::trigger::character_flags`]); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -862,6 +867,100 @@ fn run_action(
         435 => speeds::read_speed_length(game, targets, speeds::Owner::Variable),
         444 | 486 => guns::set_custom_flight(game, targets, case),
         559 => region_teleport::move_by_variable(game, targets),
+        240 => {
+            level_flags::set_projectile_speed_mult(game, action, level_flags::Projectile::Rocket)
+        }
+        241 => {
+            level_flags::set_projectile_speed_mult(game, action, level_flags::Projectile::Grenade)
+        }
+        242 => {
+            level_flags::set_projectile_speed_mult(game, action, level_flags::Projectile::Plasma)
+        }
+        250 | 251 => {
+            level_flags::set_level_switch(
+                game,
+                level_flags::LevelSwitch::KineticModule,
+                case == 250,
+            );
+            Ok(())
+        }
+        261 | 262 => {
+            level_flags::set_level_switch(game, level_flags::LevelSwitch::Timeshift, case == 261);
+            Ok(())
+        }
+        338 | 339 => {
+            level_flags::set_level_switch(game, level_flags::LevelSwitch::HearDead, case == 339);
+            Ok(())
+        }
+        340 | 341 => {
+            level_flags::set_level_switch(
+                game,
+                level_flags::LevelSwitch::LeaderboardDetails,
+                case == 341,
+            );
+            Ok(())
+        }
+        441 => {
+            level_flags::set_kinetic_through_walls(game, targets);
+            Ok(())
+        }
+        477 => {
+            level_flags::set_fall_impact_stability(game, targets);
+            Ok(())
+        }
+        450 => {
+            level_flags::set_reflect_distance(game, targets);
+            Ok(())
+        }
+        381 => level_flags::set_max_guns_on_spawn(game, targets),
+        285 => {
+            level_flags::level_done(game);
+            Ok(())
+        }
+        307 => {
+            level_flags::restart_level(game);
+            Ok(())
+        }
+        249 => character_flags::read_fire_key(game, action),
+        400 | 401 => character_flags::set_ghost_by_variable(game, targets, case == 400),
+        402 => character_flags::move_to_start(game, targets),
+        545 | 546 => character_flags::set_character_switch(
+            game,
+            targets,
+            character_flags::CharacterSwitch::Hittable,
+            case == 546,
+        ),
+        547 | 548 => character_flags::set_character_switch(
+            game,
+            targets,
+            character_flags::CharacterSwitch::DropsGuns,
+            case == 548,
+        ),
+        452 => character_flags::set_sword_life_by_variable(
+            game,
+            targets,
+            character_flags::SwordOwner::VariableKey,
+        ),
+        554 => character_flags::set_sword_life_by_variable(
+            game,
+            targets,
+            character_flags::SwordOwner::FlooredVariable,
+        ),
+        325 => character_flags::write_in_variables(game, action),
+        275 => character_flags::skip_until_images(
+            game,
+            runner,
+            action,
+            character_flags::ImageCount::Finished,
+        ),
+        276 => character_flags::skip_until_images(
+            game,
+            runner,
+            action,
+            character_flags::ImageCount::Ready,
+        ),
+        366 => character_flags::set_door_speed_by_variable(game, targets),
+        367 => character_flags::set_timer_delay_by_variable(game, targets),
         399 => variable_arrays::split_by_variable(game, targets),
         405 => variable_arrays::join_variable(game, targets),
         446 => character_looks::set_gui_alpha(game, targets, character_looks::GuiSource::Targets),

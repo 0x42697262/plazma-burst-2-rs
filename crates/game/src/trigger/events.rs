@@ -121,6 +121,9 @@ pub enum TriggerEvent {
     /// drawn through the filter [`crate::contact::State::color_filter`]
     /// holds now; display only.
     GunColorFilter(f64),
+    /// `nrg.visible`: the time shift energy bar shows or hides (cases 261
+    /// and 262); display only.
+    EnergyBarShown(bool),
     /// `mens[index].gui.alpha=alpha`: the character's label and bars fade;
     /// display only.
     GuiAlpha(f64, f64),

@@ -115,6 +115,7 @@ export const maps = [
   "reads",
   "sprites",
   "blends",
+  "switches",
 ];
 
 /**
