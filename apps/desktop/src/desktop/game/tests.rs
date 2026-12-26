@@ -190,3 +190,37 @@ fn a_map_runs_and_draws_with_the_assets() -> Result<(), String> {
     assert!(frame.pixels().iter().any(|pixel| pixel.alpha() > 0));
     Ok(())
 }
+
+/// The game's own keys reach its handler with the browser's key codes,
+/// with or without Ctrl: F1 to F4 (screenshots), F5 and F9 (quick save
+/// and load) and Escape (the menu); the window's buttons take only
+/// Ctrl+1 to Ctrl+5 and Ctrl+Q, which a browser keeps for itself.
+#[test]
+fn the_games_keys_reach_its_handler() {
+    use crate::desktop::game::input::key_code;
+    use crate::desktop::game::{Shortcut, shortcut};
+    use winit::keyboard::KeyCode;
+    let game_keys = [
+        (KeyCode::F1, 112),
+        (KeyCode::F2, 113),
+        (KeyCode::F3, 114),
+        (KeyCode::F4, 115),
+        (KeyCode::F5, 116),
+        (KeyCode::F9, 120),
+        (KeyCode::Escape, 27),
+        (KeyCode::Tab, 9),
+    ];
+    for (key, code) in game_keys {
+        assert_eq!(key_code(key), Some(code), "{key:?}");
+        assert_eq!(shortcut(key, false), None, "{key:?}");
+        assert_eq!(shortcut(key, true), None, "{key:?} with Ctrl");
+    }
+    assert_eq!(shortcut(KeyCode::Digit1, false), None);
+    assert_eq!(
+        shortcut(KeyCode::Digit2, true),
+        Some(Shortcut::Framerate(2.0))
+    );
+    assert_eq!(shortcut(KeyCode::Digit4, true), Some(Shortcut::Physics));
+    assert_eq!(shortcut(KeyCode::Digit5, true), Some(Shortcut::Refresh));
+    assert_eq!(shortcut(KeyCode::KeyQ, true), Some(Shortcut::Quit));
+}

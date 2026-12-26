@@ -15,10 +15,13 @@
 //! shows the original line it reached ([`tick`]). The window draws no
 //! mission failed screen: a click on it is a click on its retry button.
 //!
-//! The window has no settings screen: F1, F2 and F3 press its frame rate
-//! buttons (20, 30, 60), F4 its physics quality button (high, low), F5 its
-//! screen refresh button; each change is saved as the screen's closing
-//! saves it.
+//! The window has no settings screen: Ctrl+1, Ctrl+2 and Ctrl+3 press its
+//! frame rate buttons (20, 30, 60), Ctrl+4 its physics quality button
+//! (high, low), Ctrl+5 its screen refresh button; each change is saved as
+//! the screen's closing saves it. Ctrl+Q closes the window. A browser keeps
+//! these combinations for its tabs and itself, so the game never sees
+//! them; every other key, F1 to F12 and Escape among them, reaches the
+//! game's handlers ([`shortcut`]).
 mod draw;
 mod draws;
 mod host;
@@ -57,15 +60,47 @@ use winit::{
 
 /// The level `PB2_MAP` names when it is not set: campaign level 25.
 const DEFAULT_MAP: &str = "maps/campaign/c24a.map";
-const TITLE: &str =
-    "Plazma Burst 2 • pb2_game   |   F1–F3 20, 30, 60 FPS   F4 physics   F5 refresh   |   Esc exit";
+const TITLE: &str = "Plazma Burst 2 • pb2_game   |   Ctrl+1–3 20, 30, 60 FPS   Ctrl+4 physics   Ctrl+5 refresh   |   Ctrl+Q exit";
 const STATUS_TOP: usize = 4;
 const STOP_TOP: usize = 16;
 const RENDER_ERROR: &str = "Cannot draw the frame";
 
 /// The frame rate buttons' values.
-const FRAMERATES: [(KeyCode, f64); 3] =
-    [(KeyCode::F1, 1.0), (KeyCode::F2, 2.0), (KeyCode::F3, 3.0)];
+const FRAMERATES: [(KeyCode, f64); 3] = [
+    (KeyCode::Digit1, 1.0),
+    (KeyCode::Digit2, 2.0),
+    (KeyCode::Digit3, 3.0),
+];
+
+/// A button of the window's own, pressed with Ctrl and a key.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Shortcut {
+    /// A frame rate button (1 for 20, 2 for 30, 3 for 60).
+    Framerate(f64),
+    /// The physics quality button.
+    Physics,
+    /// The screen refresh button.
+    Refresh,
+    /// Close the window.
+    Quit,
+}
+
+/// The window's button `key` presses with Ctrl held, if any; every other
+/// key goes to the game.
+fn shortcut(key: KeyCode, is_ctrl_held: bool) -> Option<Shortcut> {
+    if !is_ctrl_held {
+        return None;
+    }
+    if let Some((_, framerate)) = FRAMERATES.iter().find(|(each, _)| *each == key) {
+        return Some(Shortcut::Framerate(*framerate));
+    }
+    match key {
+        KeyCode::Digit4 => Some(Shortcut::Physics),
+        KeyCode::Digit5 => Some(Shortcut::Refresh),
+        KeyCode::KeyQ => Some(Shortcut::Quit),
+        _ => None,
+    }
+}
 
 /// Milliseconds in a second.
 const SECOND: f64 = 1000.0;
@@ -95,6 +130,7 @@ struct Session {
     save: SaveFile,
     visibility: Visibility,
     scale_factor: f64,
+    is_ctrl_held: bool,
     frame: Pixmap,
     assets: Assets,
 }
@@ -121,6 +157,7 @@ impl Session {
             save,
             visibility: Visibility::Visible,
             scale_factor: 1.0,
+            is_ctrl_held: false,
             frame: Pixmap::new(WIDTH, HEIGHT).ok_or(RENDER_ERROR)?,
             assets,
         };
@@ -209,40 +246,43 @@ impl Session {
     }
 
     fn key(&mut self, key: KeyCode, pressed: bool) {
-        if let Some((_, framerate)) = FRAMERATES.iter().find(|(each, _)| *each == key) {
-            if pressed && let Some(page) = self.running() {
-                pb2_game::page::settings::choose_framerate(&mut page.settings, *framerate);
-                self.store_settings();
-            }
-            return;
-        }
-        if key == KeyCode::F4 {
-            if pressed && let Some(page) = self.running() {
-                let is_low = !page.game.state.lite_phys;
-                let game = &mut page.game;
-                if pb2_game::page::settings::choose_lite_phys(
-                    &mut game.state,
-                    &mut game.world,
-                    is_low,
-                )
-                .is_none()
-                {
-                    self.stop = Some(Stop::Render);
+        match shortcut(key, self.is_ctrl_held) {
+            Some(Shortcut::Framerate(framerate)) => {
+                if pressed && let Some(page) = self.running() {
+                    pb2_game::page::settings::choose_framerate(&mut page.settings, framerate);
+                    self.store_settings();
                 }
-                self.store_settings();
+                return;
             }
-            return;
-        }
-        if key == KeyCode::F5 {
-            if pressed && let Some(page) = self.running() {
-                let is_unlimited = !page.game.state.unlimited_screen_refresh_rate;
-                pb2_game::page::settings::choose_unlimited_screen_refresh_rate(
-                    &mut page.game.state,
-                    is_unlimited,
-                );
-                self.store_settings();
+            Some(Shortcut::Physics) => {
+                if pressed && let Some(page) = self.running() {
+                    let is_low = !page.game.state.lite_phys;
+                    let game = &mut page.game;
+                    if pb2_game::page::settings::choose_lite_phys(
+                        &mut game.state,
+                        &mut game.world,
+                        is_low,
+                    )
+                    .is_none()
+                    {
+                        self.stop = Some(Stop::Render);
+                    }
+                    self.store_settings();
+                }
+                return;
             }
-            return;
+            Some(Shortcut::Refresh) => {
+                if pressed && let Some(page) = self.running() {
+                    let is_unlimited = !page.game.state.unlimited_screen_refresh_rate;
+                    pb2_game::page::settings::choose_unlimited_screen_refresh_rate(
+                        &mut page.game.state,
+                        is_unlimited,
+                    );
+                    self.store_settings();
+                }
+                return;
+            }
+            Some(Shortcut::Quit) | None => {}
         }
         let Some(code) = input::key_code(key) else {
             return;
@@ -448,12 +488,15 @@ impl App {
             }
             WindowEvent::KeyboardInput { event, .. } => {
                 if let PhysicalKey::Code(key) = event.physical_key {
-                    if key == KeyCode::Escape {
+                    if shortcut(key, self.session.is_ctrl_held) == Some(Shortcut::Quit) {
                         events.exit();
                     } else {
                         self.session.key(key, event.state == ElementState::Pressed);
                     }
                 }
+            }
+            WindowEvent::ModifiersChanged(modifiers) => {
+                self.session.is_ctrl_held = modifiers.state().control_key();
             }
             WindowEvent::RedrawRequested => {
                 self.session.run_timers();
