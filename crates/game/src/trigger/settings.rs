@@ -340,6 +340,42 @@ pub(crate) fn set_zoom_percent_for(
     Ok(())
 }
 
+/// The bounds of the zoom case 222 sets.
+const ZOOM_BOUNDS: (f64, f64) = (0.01, 15.0);
+
+/// The zoom case 222 sets where B is no number.
+const DEFAULT_ZOOM: f64 = 1.0;
+
+/// Case 222: where A, converted by `parse_integer`, is strictly the local
+/// player `mp_myid`, the zoom `game_scale` becomes `parseFloat(B)/100`,
+/// 1 for NaN, kept from 0.01 to 15. Both targets are converted (B by
+/// `parseFloat`) and written back.
+#[expect(clippy::float_cmp, reason = "The original compares strictly")]
+pub(crate) fn set_zoom_for(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first =
+        crate::trigger::target::parse_integer(game.level, action, Side::First, Site::SetZoomFor1)?;
+    let second = parse_number(game.level, action, Side::Second, Site::SetZoomFor2)?;
+    let is_local = matches!(
+        first,
+        crate::trigger::target::TargetValue::Number(index) if index == game.state.mp_myid
+    );
+    if is_local {
+        let (lowest, highest) = ZOOM_BOUNDS;
+        game.state.game_scale =
+            pb2_js_number::parse_float_of_number(second) / VARIABLE_ZOOM_PERCENT;
+        if game.state.game_scale.is_nan() {
+            game.state.game_scale = DEFAULT_ZOOM;
+        }
+        if game.state.game_scale < lowest {
+            game.state.game_scale = lowest;
+        }
+        if game.state.game_scale > highest {
+            game.state.game_scale = highest;
+        }
+    }
+    Ok(())
+}
+
 /// Cases 291 and 292: `FREEZE_OFFSCREEN_ENTITIES` becomes false (291) or
 /// true (292).
 pub(crate) fn set_freeze_offscreen(game: &mut Game, case: u32) {

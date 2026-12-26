@@ -452,6 +452,72 @@ pub(crate) fn set_scale_axis_by_variable(
     run_on_move(game, index, move_line)
 }
 
+/// Case 462: the global `mcc` takes decoration `Math.floor(A)`, which
+/// takes the place `x`, `y` and turn `rotation` of barrel `Math.floor(B)`
+/// (the runner's `target_b` becomes that number), then its `on_move`
+/// runs. A barrel that does not exist throws where its `x` is read, a
+/// decoration that does not exist at the write; `mcc` is set before.
+pub(crate) fn move_to_barrel(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = floored(first);
+    let at = crate::atom::slot(index).filter(|at| game.level.decors.get(*at).is_some());
+    game.state.mcc = at.map(crate::contact::Subject::Decor);
+    let barrel_index = floored(second);
+    let barrel = |game: &Game, line: Site| {
+        crate::atom::slot(barrel_index)
+            .and_then(|found| game.world.barrels.get(found))
+            .map(|found| {
+                (
+                    found.position_horizontal,
+                    found.position_vertical,
+                    found.rotation,
+                )
+            })
+            .ok_or(Stop::Thrown(line))
+    };
+    let (horizontal, _, _) = barrel(game, Site::MoveToBarrel1)?;
+    decor_mut(game, index, Site::MoveToBarrel1)?.position_horizontal = horizontal;
+    let (_, vertical, _) = barrel(game, Site::MoveToBarrel2)?;
+    decor_mut(game, index, Site::MoveToBarrel2)?.position_vertical = vertical;
+    let (_, _, rotation) = barrel(game, Site::MoveToBarrel3)?;
+    decor_mut(game, index, Site::MoveToBarrel3)?.rotation = VariableValue::Number(rotation);
+    run_on_move(game, index, Site::MoveToBarrel4)
+}
+
+/// Case 257: decoration `parse_integer(A)`, the case's `let` local,
+/// turns to variable B, read as radians: `value/Math.PI*180` degrees;
+/// then its `on_move` runs. A is converted and not written back; a
+/// decoration that does not exist throws at the write.
+pub(crate) fn turn_by_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, Site::TurnByVariable1)?
+        .parse_integer()
+        .to_number();
+    let value =
+        crate::trigger::variables::variable_at(game, action, Side::Second, Site::TurnByVariable2)?;
+    let degrees =
+        value.to_number(&game.state.level_variables.arrays) / core::f64::consts::PI * HALF_TURN;
+    decor_mut(game, index, Site::TurnByVariable2)?.rotation = VariableValue::Number(degrees);
+    run_on_move(game, index, Site::TurnByVariable3)
+}
+
+/// Case 258: decoration `parse_integer(A)` turns to `parseFloat(B)`
+/// radians, as case 257 does; neither target is written back.
+pub(crate) fn turn_by_radians(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, Site::TurnByRadians1)?
+        .parse_integer()
+        .to_number();
+    let radians = read(game.level, action, Side::Second, Site::TurnByRadians2)?.parse_float();
+    let degrees = radians / core::f64::consts::PI * HALF_TURN;
+    decor_mut(game, index, Site::TurnByRadians2)?.rotation = VariableValue::Number(degrees);
+    run_on_move(game, index, Site::TurnByRadians3)
+}
+
+/// Degrees in half a turn.
+const HALF_TURN: f64 = 180.0;
+
 /// The labels of case 343's `switch`: the view's middle, top left, top
 /// right, bottom right and bottom left.
 const VIEW_PLACES: [f64; 5] = [0.0, 1.0, 2.0, 3.0, 4.0];

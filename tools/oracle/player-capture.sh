@@ -144,6 +144,10 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         statuses) scene_run statuses statuses entry 11 ;;
         motions) scene_run motions motions entry 10 ;;
         labels) scene_run labels labels entry 15 ;;
+        barrels) scene_run barrels barrels entry 13 ;;
+        teleports) scene_run teleports teleports entry 11 ;;
+        loadout) scene_run loadout loadout entry 14 ;;
+        areas) scene_run areas areas entry 12 ;;
         c[0-9]a | c[123][0-9]a | c4[01]a)
             export PB2_CAMPAIGN_PLAY=1
             scene_run "$scene" "$scene" entry "${PB2_CAMPAIGN_TICKS:-60}"

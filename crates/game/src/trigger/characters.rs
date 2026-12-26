@@ -151,6 +151,411 @@ pub(crate) fn damage_in_region(game: &mut Game, action: Action) -> Result<(), St
     Ok(())
 }
 
+/// Case 11: every character in play of another team than character A
+/// that stands in region B dies, its health 0. A character down on the
+/// floor is tested by its toe. The loop index is the global
+/// `action_loop_index`; a character A or a region B that does not exist
+/// throws in the loop.
+#[expect(clippy::float_cmp, reason = "The original compares exactly")]
+pub(crate) fn kill_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, Site::KillInRegion1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::KillInRegion2)?;
+    game.state.action_loop_index = 0.0;
+    while game.state.action_loop_index < game.state.playerstotal {
+        let current = looped(game.state, &mut game.world.mens, Site::KillInRegion3)?.clone();
+        if current.io {
+            let other = character(game, &first, Site::KillInRegion4)?;
+            if current.team != other.team {
+                let (horizontal, vertical, is_standing) = standing_point(game, &current);
+                let (test_line, write_line) = if is_standing {
+                    (Site::KillInRegion5, Site::KillInRegion6)
+                } else {
+                    (Site::KillInRegion7, Site::KillInRegion8)
+                };
+                let place = region(game, &second, test_line)?;
+                if is_inside(horizontal, vertical, &place) {
+                    looped(game.state, &mut game.world.mens, write_line)?.hea = 0.0;
+                }
+            }
+        }
+        game.state.action_loop_index += 1.0;
+    }
+    Ok(())
+}
+
+/// Case 512: as case 11 with character A `to_int` of variable A and
+/// region `to_int(B)`, the runner's locals floored in place.
+#[expect(clippy::float_cmp, reason = "The original compares exactly")]
+pub(crate) fn kill_in_region_by_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let value = crate::trigger::variables::variable_of(game, first, Site::KillInRegionByVariable1)?;
+    let first = TargetValue::Number(pb2_js_number::js_floor(
+        value.to_number(&game.state.level_variables.arrays),
+    ));
+    let second = TargetValue::Number(pb2_js_number::js_floor(second.to_number()));
+    game.state.action_loop_index = 0.0;
+    while game.state.action_loop_index < game.state.playerstotal {
+        let current = looped(
+            game.state,
+            &mut game.world.mens,
+            Site::KillInRegionByVariable2,
+        )?
+        .clone();
+        if current.io {
+            let other = character(game, &first, Site::KillInRegionByVariable3)?;
+            if current.team != other.team {
+                let (horizontal, vertical, is_standing) = standing_point(game, &current);
+                let (test_line, write_line) = if is_standing {
+                    (Site::KillInRegionByVariable4, Site::KillInRegionByVariable5)
+                } else {
+                    (Site::KillInRegionByVariable6, Site::KillInRegionByVariable7)
+                };
+                let place = region(game, &second, test_line)?;
+                if is_inside(horizontal, vertical, &place) {
+                    looped(game.state, &mut game.world.mens, write_line)?.hea = 0.0;
+                }
+            }
+        }
+        game.state.action_loop_index += 1.0;
+    }
+    Ok(())
+}
+
+/// Case 505: character `to_int(A)` joins team `to_int` of variable B, as
+/// case 507 with the targets the other way round.
+pub(crate) fn set_team_from_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let index = pb2_js_number::js_floor(targets.0.to_number());
+    let arrays = &game.state.level_variables.arrays;
+    let team = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(game, &targets.1, Site::SetTeamFromVariable1)?
+            .to_number(arrays),
+    );
+    join_team(
+        game,
+        (index, team),
+        [
+            Site::SetTeamFromVariable2,
+            Site::SetTeamFromVariable3,
+            Site::SetTeamFromVariable4,
+            Site::SetTeamFromVariable5,
+            Site::SetTeamFromVariable6,
+        ],
+    )
+}
+
+/// Case 256: as case 255, with the gain variable B as it is, the
+/// runner's `var` local `parsed_number`: `hea+value` adds a number, joins
+/// a text or an array's text to the health's text, and gives NaN for
+/// `undefined`; `Math.min` reads the result as a number, and the gain is
+/// compared with 0 as a number. A is converted and not written back.
+#[expect(clippy::collapsible_if, reason = "Keep the original nested tests")]
+pub(crate) fn heal_by_variable_value(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = read(game.level, action, Side::First, Site::HealByVariableValue1)?.parse_integer();
+    let at = first
+        .slot()
+        .filter(|at| game.world.mens.get(*at).is_some())
+        .ok_or(Stop::Thrown(Site::HealByVariableValue2))?;
+    let target = game
+        .world
+        .mens
+        .get(at)
+        .ok_or(Stop::Thrown(Site::HealByVariableValue2))?;
+    if is_healable(target) {
+        let value = crate::trigger::variables::variable_at(
+            game,
+            action,
+            Side::Second,
+            Site::HealByVariableValue3,
+        )?;
+        let arrays = &game.state.level_variables.arrays;
+        let health = game
+            .world
+            .mens
+            .get(at)
+            .ok_or(Stop::Thrown(Site::HealByVariableValue4))?
+            .hea;
+        let total = match &value {
+            crate::level_variables::VariableValue::Number(number) => health + number,
+            crate::level_variables::VariableValue::Undefined => health + value.to_number(arrays),
+            crate::level_variables::VariableValue::Text(_)
+            | crate::level_variables::VariableValue::Array(_) => {
+                let mut joined = crate::number_text::number_to_string(health);
+                joined.push_str(&value.to_text(arrays));
+                crate::script_value::string_to_number(&joined)
+            }
+        };
+        let gain = value.to_number(arrays);
+        let target = game
+            .world
+            .mens
+            .get_mut(at)
+            .ok_or(Stop::Thrown(Site::HealByVariableValue4))?;
+        target.hea = crate::contact::js_min(total, target.hmax);
+        if gain > 0.0 {
+            if target.hea >= DYING_RECOVERY_HEALTH {
+                target.dying = false;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// `value==target` for a number against a target: a text compares as its
+/// number, `undefined` and a method never equal.
+#[expect(clippy::float_cmp, reason = "The original compares loosely")]
+fn loosely_equals_target(value: f64, target: &TargetValue) -> bool {
+    match target {
+        TargetValue::Number(number) => value == *number,
+        TargetValue::Text(text) => value == crate::script_value::string_to_number(text),
+        TargetValue::Undefined | TargetValue::Method => false,
+    }
+}
+
+/// The weapon in hand a gun gives case 485.
+const NO_WEAPON: f64 = -1.0;
+
+/// Case 485: each gun in play, held by A (loosely, A as it is) and not
+/// a vehicle's, of weapon `to_int(B)` becomes the weapon in hand `curwea`
+/// of character A, where it is not already, and the local player
+/// `mp_myid` changes gun (`changed_gun`); then where `to_int(B)` is -1,
+/// character `to_int(A)` holds nothing and its psi blade is redrawn. The
+/// runner's `var` locals `gun_index_485` and `gun_485` hold the loop. A
+/// character that does not exist throws where its weapon is read.
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    reason = "Keep the original loose comparisons and nested tests"
+)]
+pub(crate) fn hold_gun_of_weapon(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+    sites: [Site; 5],
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let [loop_line, holder_line, change_line, none_line, redraw_line] = sites;
+    let mut gun_index = 0.0;
+    while gun_index < game.state.gunstotal {
+        let gun = slot(gun_index)
+            .and_then(|at| game.world.guns.get(at))
+            .ok_or(Stop::Thrown(loop_line))?;
+        if gun.io {
+            if loosely_equals_target(gun.picken_by, first) && !gun.forcars {
+                if gun.wep == pb2_js_number::js_floor(second.to_number()) {
+                    let holder = first
+                        .slot()
+                        .and_then(|at| game.world.mens.get_mut(at))
+                        .ok_or(Stop::Thrown(holder_line))?;
+                    if holder.curwea != gun_index {
+                        holder.curwea = gun_index;
+                        let local = game.state.mp_myid;
+                        crate::weapon::changed_gun(game.state, game.world, game.events, local)
+                            .ok_or(Stop::Untranslated(change_line))?;
+                    }
+                }
+            }
+        }
+        gun_index += 1.0;
+    }
+    let weapon = pb2_js_number::js_floor(second.to_number());
+    if weapon == NO_WEAPON {
+        let index = pb2_js_number::js_floor(first.to_number());
+        slot(index)
+            .and_then(|at| game.world.mens.get_mut(at))
+            .ok_or(Stop::Thrown(none_line))?
+            .curwea = weapon;
+        crate::weapon::redraw_psi(game.state, game.world, game.events, index)
+            .ok_or(Stop::Untranslated(redraw_line))?;
+    }
+    Ok(())
+}
+
+/// The lines of case 485.
+pub(crate) const HOLD_GUN_LINES: [Site; 5] = [
+    Site::HoldGunOfWeapon1,
+    Site::HoldGunOfWeapon2,
+    Site::HoldGunOfWeapon3,
+    Site::HoldGunOfWeapon4,
+    Site::HoldGunOfWeapon5,
+];
+
+/// Case 551: case 485 with A the runner's local `target_a` set to
+/// `to_int` of variable A first, a number.
+pub(crate) fn hold_gun_of_weapon_by_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let value =
+        crate::trigger::variables::variable_of(game, &targets.0, Site::HoldGunOfWeaponByVariable1)?;
+    let first = TargetValue::Number(pb2_js_number::js_floor(
+        value.to_number(&game.state.level_variables.arrays),
+    ));
+    hold_gun_of_weapon(
+        game,
+        &(first, targets.1.clone()),
+        [
+            Site::HoldGunOfWeaponByVariable2,
+            Site::HoldGunOfWeaponByVariable3,
+            Site::HoldGunOfWeaponByVariable4,
+            Site::HoldGunOfWeaponByVariable5,
+            Site::HoldGunOfWeaponByVariable6,
+        ],
+    )
+}
+
+/// Case 57: every character in play standing in region B has its vertical
+/// speed `toy` doubled and turned, `*=-2`; one down on the floor is tested
+/// by its toe. Both targets are converted and written back; the loop
+/// index is the global `action_loop_index`.
+pub(crate) fn bounce_in_region(game: &mut Game, action: Action) -> Result<(), Stop> {
+    parse_integer(game.level, action, Side::First, Site::BounceInRegion1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::BounceInRegion2)?;
+    game.state.action_loop_index = 0.0;
+    while game.state.action_loop_index < game.state.playerstotal {
+        let current = looped(game.state, &mut game.world.mens, Site::BounceInRegion3)?.clone();
+        if current.io {
+            let (horizontal, vertical, is_standing) = standing_point(game, &current);
+            let (test_line, write_line) = if is_standing {
+                (Site::BounceInRegion4, Site::BounceInRegion5)
+            } else {
+                (Site::BounceInRegion6, Site::BounceInRegion7)
+            };
+            let place = region(game, &second, test_line)?;
+            if is_inside(horizontal, vertical, &place) {
+                looped(game.state, &mut game.world.mens, write_line)?.toy *= BOUNCE;
+            }
+        }
+        game.state.action_loop_index += 1.0;
+    }
+    Ok(())
+}
+
+/// The factor case 57 multiplies the vertical speed by.
+const BOUNCE: f64 = -2.0;
+
+/// Case 506: case 505 with the character `to_int` of variable A and the
+/// team `to_int` of variable B.
+pub(crate) fn set_team_from_variables(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let arrays = &game.state.level_variables.arrays;
+    let index = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(game, &targets.0, Site::SetTeamFromVariables1)?
+            .to_number(arrays),
+    );
+    let arrays = &game.state.level_variables.arrays;
+    let team = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(game, &targets.1, Site::SetTeamFromVariables2)?
+            .to_number(arrays),
+    );
+    join_team(
+        game,
+        (index, team),
+        [
+            Site::SetTeamFromVariables3,
+            Site::SetTeamFromVariables4,
+            Site::SetTeamFromVariables5,
+            Site::SetTeamFromVariables6,
+            Site::SetTeamFromVariables7,
+        ],
+    )
+}
+
+/// `mens[index].team=team`, its character properties again, spawned at
+/// once, and the team color of every character in play by the global
+/// `i4`: the body of cases 505 and 506. A character that does not exist
+/// throws where its team is written.
+fn join_team(game: &mut Game, (index, team): (f64, f64), sites: [Site; 5]) -> Result<(), Stop> {
+    let [write_line, props_line, spawn_line, loop_line, color_line] = sites;
+    let at = slot(index)
+        .filter(|at| game.world.mens.get(*at).is_some())
+        .ok_or(Stop::Thrown(write_line))?;
+    game.world
+        .mens
+        .get_mut(at)
+        .ok_or(Stop::Thrown(write_line))?
+        .team = team;
+    respawn_on_team(game, at, (props_line, spawn_line))?;
+    game.state.i4 = 0.0;
+    while game.state.i4 < game.state.playerstotal {
+        let index = game.state.i4;
+        let listed = slot(index)
+            .and_then(|at| game.world.mens.get(at))
+            .ok_or(Stop::Thrown(loop_line))?;
+        if listed.io {
+            crate::spawn::update_team_color(game.state, game.world, game.events, index)
+                .ok_or(Stop::Untranslated(color_line))?;
+        }
+        game.state.i4 += 1.0;
+    }
+    Ok(())
+}
+
+/// Case 316: variable A becomes 0 where there is no killer
+/// (`trigger_player_killer` strictly -1), else 1 where the killer is
+/// dying and 0 where not. A killer that does not exist throws.
+pub(crate) fn read_killer_dying(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let killer = game.state.trigger_player_killer;
+    let value = if killer == NO_KILLER {
+        0.0
+    } else {
+        let dying = slot(killer)
+            .and_then(|at| game.world.mens.get(at))
+            .ok_or(Stop::Thrown(Site::ReadKillerDying))?
+            .dying;
+        f64::from(u8::from(dying))
+    };
+    crate::trigger::variables::set_first(
+        game,
+        action,
+        crate::level_variables::VariableValue::Number(value),
+        Site::ReadKillerDying,
+    )
+}
+
+/// `trigger_player_killer` with no killer.
+const NO_KILLER: f64 = -1.0;
+
+/// Case 317: the character that started the trigger,
+/// `trigger_player_initiator`, joins team B: its character properties
+/// again, spawned at once, and the team color of every character in play
+/// by the global `i4`. B is converted and written back; a starter that
+/// does not exist throws where its team is written, a team that is no
+/// number is not translated.
+pub(crate) fn set_starter_team(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let second = parse_integer(game.level, action, Side::Second, Site::SetStarterTeam1)?;
+    let index = game.state.trigger_player_initiator;
+    let at = slot(index)
+        .filter(|at| game.world.mens.get(*at).is_some())
+        .ok_or(Stop::Thrown(Site::SetStarterTeam2))?;
+    let team = second.to_held_number(Site::SetStarterTeam2)?;
+    game.world
+        .mens
+        .get_mut(at)
+        .ok_or(Stop::Thrown(Site::SetStarterTeam2))?
+        .team = team;
+    respawn_on_team(game, at, (Site::SetStarterTeam3, Site::SetStarterTeam4))?;
+    game.state.i4 = 0.0;
+    while game.state.i4 < game.state.playerstotal {
+        let index = game.state.i4;
+        let listed = slot(index)
+            .and_then(|at| game.world.mens.get(at))
+            .ok_or(Stop::Thrown(Site::SetStarterTeam5))?;
+        if listed.io {
+            crate::spawn::update_team_color(game.state, game.world, game.events, index)
+                .ok_or(Stop::Untranslated(Site::SetStarterTeam6))?;
+        }
+        game.state.i4 += 1.0;
+    }
+    Ok(())
+}
+
 /// Case 23: character A's health becomes B.
 pub(crate) fn set_health(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, Site::SetHealth1)?;

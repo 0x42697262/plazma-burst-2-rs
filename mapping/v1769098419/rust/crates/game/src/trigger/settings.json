@@ -479,6 +479,21 @@
       "notes": []
     },
     {
+      "item": "set_zoom_for",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3090–3106",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "set_freeze_offscreen",
       "kind": "fn",
       "original": [

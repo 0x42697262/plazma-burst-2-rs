@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/spawn_texts.rs",
+  "items": [
+    {
+      "item": "show_text_over",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5278–5282",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6160–6164",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

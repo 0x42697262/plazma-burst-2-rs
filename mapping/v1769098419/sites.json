@@ -549,6 +549,150 @@
       "rust": "crates/game/src/map_load/second_pass.rs",
       "description": "`ATTRIBUTES_LINE` (`crates/game/src/map_load/second_pass.rs`): The line of the second pass that calls an element's `attributes` method."
     },
+    "BarrelAtom1": {
+      "script": "triggers",
+      "line": 623,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom10": {
+      "script": "triggers",
+      "line": 634,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom11": {
+      "script": "triggers",
+      "line": 635,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom12": {
+      "script": "triggers",
+      "line": 636,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom13": {
+      "script": "triggers",
+      "line": 638,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom14": {
+      "script": "triggers",
+      "line": 639,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom15": {
+      "script": "triggers",
+      "line": 640,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom16": {
+      "script": "triggers",
+      "line": 641,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom17": {
+      "script": "triggers",
+      "line": 643,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom18": {
+      "script": "triggers",
+      "line": 644,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom19": {
+      "script": "triggers",
+      "line": 645,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom2": {
+      "script": "triggers",
+      "line": 624,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom20": {
+      "script": "triggers",
+      "line": 646,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom21": {
+      "script": "triggers",
+      "line": 648,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom22": {
+      "script": "triggers",
+      "line": 649,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom23": {
+      "script": "triggers",
+      "line": 650,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom24": {
+      "script": "triggers",
+      "line": 651,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom3": {
+      "script": "triggers",
+      "line": 625,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom4": {
+      "script": "triggers",
+      "line": 626,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom5": {
+      "script": "triggers",
+      "line": 628,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom6": {
+      "script": "triggers",
+      "line": 629,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom7": {
+      "script": "triggers",
+      "line": 630,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom8": {
+      "script": "triggers",
+      "line": 631,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "BarrelAtom9": {
+      "script": "triggers",
+      "line": 633,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
     "BeatGame1": {
       "script": "triggers",
       "line": 1362,
@@ -626,6 +770,48 @@
       "line": 3820,
       "rust": "crates/game/src/trigger/key_binds.rs",
       "description": "In `bind_key` (`crates/game/src/trigger/key_binds.rs`)."
+    },
+    "BounceInRegion1": {
+      "script": "triggers",
+      "line": 1492,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `bounce_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "BounceInRegion2": {
+      "script": "triggers",
+      "line": 1493,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `bounce_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "BounceInRegion3": {
+      "script": "triggers",
+      "line": 1496,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `bounce_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "BounceInRegion4": {
+      "script": "triggers",
+      "line": 1500,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `bounce_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "BounceInRegion5": {
+      "script": "triggers",
+      "line": 1505,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `bounce_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "BounceInRegion6": {
+      "script": "triggers",
+      "line": 1510,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `bounce_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "BounceInRegion7": {
+      "script": "triggers",
+      "line": 1515,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `bounce_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
     },
     "BulletLogicStart": {
       "script": "game",
@@ -860,6 +1046,30 @@
       "line": 665,
       "rust": "crates/game/src/trigger/doors.rs",
       "description": "In `center_region` (`crates/game/src/trigger/doors.rs`): given to `region`."
+    },
+    "CenterRegionOnDoor1": {
+      "script": "triggers",
+      "line": 2260,
+      "rust": "crates/game/src/trigger/doors.rs",
+      "description": "In `center_region_on_door` (`crates/game/src/trigger/doors.rs`): where it throws or reads."
+    },
+    "CenterRegionOnDoor2": {
+      "script": "triggers",
+      "line": 2261,
+      "rust": "crates/game/src/trigger/doors.rs",
+      "description": "In `center_region_on_door` (`crates/game/src/trigger/doors.rs`): where it throws or reads."
+    },
+    "CenterRegionOnDoor3": {
+      "script": "triggers",
+      "line": 2263,
+      "rust": "crates/game/src/trigger/doors.rs",
+      "description": "In `center_region_on_door` (`crates/game/src/trigger/doors.rs`): where it throws or reads."
+    },
+    "CenterRegionOnDoor4": {
+      "script": "triggers",
+      "line": 2264,
+      "rust": "crates/game/src/trigger/doors.rs",
+      "description": "In `center_region_on_door` (`crates/game/src/trigger/doors.rs`): where it throws or reads."
     },
     "CenterRegionOnStarter1": {
       "script": "triggers",
@@ -1407,6 +1617,36 @@
       "rust": "crates/game/src/map_load/third_pass.rs",
       "description": "In `decode_trigger` (`crates/game/src/map_load/third_pass.rs`): where the original writes a value the types cannot hold."
     },
+    "DestroyVehiclesInRegion1": {
+      "script": "triggers",
+      "line": 466,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `destroy_vehicles_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "DestroyVehiclesInRegion2": {
+      "script": "triggers",
+      "line": 467,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `destroy_vehicles_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "DestroyVehiclesInRegion3": {
+      "script": "triggers",
+      "line": 470,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `destroy_vehicles_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "DestroyVehiclesInRegion4": {
+      "script": "triggers",
+      "line": 472,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `destroy_vehicles_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "DestroyVehiclesInRegion5": {
+      "script": "triggers",
+      "line": 477,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `destroy_vehicles_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
     "DisableTrigger1": {
       "script": "triggers",
       "line": 668,
@@ -1815,6 +2055,30 @@
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `floor_variable` (`crates/game/src/trigger/variables.rs`): given to `variable_at`."
     },
+    "FlowInRegion1": {
+      "script": "triggers",
+      "line": 3750,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `flow_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "FlowInRegion2": {
+      "script": "triggers",
+      "line": 3751,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `flow_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "FlowInRegion3": {
+      "script": "triggers",
+      "line": 3753,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `flow_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "FlowInRegion4": {
+      "script": "triggers",
+      "line": 3755,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `flow_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
     "FollowGun1": {
       "script": "triggers",
       "line": 3917,
@@ -1934,6 +2198,30 @@
       "line": 3431,
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `heal` (`crates/game/src/trigger/characters.rs`): where the original throws."
+    },
+    "HealByVariableValue1": {
+      "script": "triggers",
+      "line": 3443,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `heal_by_variable_value` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "HealByVariableValue2": {
+      "script": "triggers",
+      "line": 3444,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `heal_by_variable_value` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "HealByVariableValue3": {
+      "script": "triggers",
+      "line": 3446,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `heal_by_variable_value` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "HealByVariableValue4": {
+      "script": "triggers",
+      "line": 3447,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `heal_by_variable_value` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
     },
     "HealByVariables": {
       "script": "triggers",
@@ -2090,6 +2378,72 @@
       "line": 2528,
       "rust": "crates/game/src/trigger/character_hits.rs",
       "description": "In `hit_line` (`crates/game/src/trigger/character_hits.rs`)."
+    },
+    "HoldGunOfWeapon1": {
+      "script": "triggers",
+      "line": 5312,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `hold_gun_of_weapon` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "HoldGunOfWeapon2": {
+      "script": "triggers",
+      "line": 5316,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `hold_gun_of_weapon` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "HoldGunOfWeapon3": {
+      "script": "triggers",
+      "line": 5318,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `hold_gun_of_weapon` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "HoldGunOfWeapon4": {
+      "script": "triggers",
+      "line": 5326,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `hold_gun_of_weapon` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "HoldGunOfWeapon5": {
+      "script": "triggers",
+      "line": 5327,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `hold_gun_of_weapon` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "HoldGunOfWeaponByVariable1": {
+      "script": "triggers",
+      "line": 6166,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `hold_gun_of_weapon_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "HoldGunOfWeaponByVariable2": {
+      "script": "triggers",
+      "line": 6170,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `hold_gun_of_weapon_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "HoldGunOfWeaponByVariable3": {
+      "script": "triggers",
+      "line": 6177,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `hold_gun_of_weapon_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "HoldGunOfWeaponByVariable4": {
+      "script": "triggers",
+      "line": 6180,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `hold_gun_of_weapon_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "HoldGunOfWeaponByVariable5": {
+      "script": "triggers",
+      "line": 6189,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `hold_gun_of_weapon_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "HoldGunOfWeaponByVariable6": {
+      "script": "triggers",
+      "line": 6190,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `hold_gun_of_weapon_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
     },
     "HuntInRegion1": {
       "script": "triggers",
@@ -2288,6 +2642,96 @@
       "line": 276,
       "rust": "crates/game/src/trigger/level_end.rs",
       "description": "In `keep_guns` (`crates/game/src/trigger/level_end.rs`): where the original throws."
+    },
+    "KillInRegion1": {
+      "script": "triggers",
+      "line": 436,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegion2": {
+      "script": "triggers",
+      "line": 437,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegion3": {
+      "script": "triggers",
+      "line": 440,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegion4": {
+      "script": "triggers",
+      "line": 441,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegion5": {
+      "script": "triggers",
+      "line": 445,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegion6": {
+      "script": "triggers",
+      "line": 450,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegion7": {
+      "script": "triggers",
+      "line": 455,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegion8": {
+      "script": "triggers",
+      "line": 460,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegionByVariable1": {
+      "script": "triggers",
+      "line": 5592,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegionByVariable2": {
+      "script": "triggers",
+      "line": 5597,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegionByVariable3": {
+      "script": "triggers",
+      "line": 5599,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegionByVariable4": {
+      "script": "triggers",
+      "line": 5603,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegionByVariable5": {
+      "script": "triggers",
+      "line": 5611,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegionByVariable6": {
+      "script": "triggers",
+      "line": 5617,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "KillInRegionByVariable7": {
+      "script": "triggers",
+      "line": 5625,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `kill_in_region_by_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
     },
     "Lamp": {
       "script": "game",
@@ -2606,6 +3050,24 @@
       "line": 2853,
       "rust": "crates/game/src/trigger/variable_values.rs",
       "description": "In `list_held_guns` (`crates/game/src/trigger/variable_values.rs`): given to `set_first`."
+    },
+    "ListHeldGunsByVariable1": {
+      "script": "triggers",
+      "line": 5980,
+      "rust": "crates/game/src/trigger/variable_values.rs",
+      "description": "In `list_held_guns_by_variable` (`crates/game/src/trigger/variable_values.rs`): where it throws or reads."
+    },
+    "ListHeldGunsByVariable2": {
+      "script": "triggers",
+      "line": 5985,
+      "rust": "crates/game/src/trigger/variable_values.rs",
+      "description": "In `list_held_guns_by_variable` (`crates/game/src/trigger/variable_values.rs`): where it throws or reads."
+    },
+    "ListHeldGunsByVariable3": {
+      "script": "triggers",
+      "line": 6001,
+      "rust": "crates/game/src/trigger/variable_values.rs",
+      "description": "In `list_held_guns_by_variable` (`crates/game/src/trigger/variable_values.rs`): where it throws or reads."
     },
     "LoadMapCheckpointAfterBoxEdges": {
       "script": "game",
@@ -3885,6 +4347,90 @@
       "rust": "crates/game/src/trigger/region_teleport.rs",
       "description": "In `move_alive_by_variable` (`crates/game/src/trigger/region_teleport.rs`): where the original throws."
     },
+    "MoveAliveShown1": {
+      "script": "triggers",
+      "line": 6340,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_alive_shown` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "MoveAliveShown2": {
+      "script": "triggers",
+      "line": 6341,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_alive_shown` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "MoveAliveShown3": {
+      "script": "triggers",
+      "line": 6363,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_alive_shown` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "MoveAliveShown4": {
+      "script": "triggers",
+      "line": 6364,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_alive_shown` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "MoveAliveShown5": {
+      "script": "triggers",
+      "line": 6366,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_alive_shown` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "MoveAliveShown6": {
+      "script": "triggers",
+      "line": 6370,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_alive_shown` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "MoveAliveShown7": {
+      "script": "triggers",
+      "line": 6382,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_alive_shown` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "MoveAliveShown8": {
+      "script": "triggers",
+      "line": 6384,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_alive_shown` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "MoveBarrelToRegion1": {
+      "script": "triggers",
+      "line": 613,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "MoveBarrelToRegion2": {
+      "script": "triggers",
+      "line": 614,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "MoveBarrelToRegion3": {
+      "script": "triggers",
+      "line": 617,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "MoveBarrelToRegion4": {
+      "script": "triggers",
+      "line": 619,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "MoveBarrelToRegion5": {
+      "script": "triggers",
+      "line": 620,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "MoveBarrelToRegion6": {
+      "script": "triggers",
+      "line": 623,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `move_barrel_to_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
     "MoveByVariable1": {
       "script": "triggers",
       "line": 5273,
@@ -4172,6 +4718,42 @@
       "line": 2087,
       "rust": "crates/game/src/trigger/region_moves.rs",
       "description": "In `move_right` (`crates/game/src/trigger/region_moves.rs`): given to `region_mut`."
+    },
+    "MoveShownByVariable1": {
+      "script": "triggers",
+      "line": 6333,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_shown_by_variable` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "MoveShownByVariable2": {
+      "script": "triggers",
+      "line": 6335,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_shown_by_variable` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "MoveToBarrel1": {
+      "script": "triggers",
+      "line": 5098,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `move_to_barrel` (`crates/game/src/trigger/decor_looks.rs`): where it throws or reads."
+    },
+    "MoveToBarrel2": {
+      "script": "triggers",
+      "line": 5099,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `move_to_barrel` (`crates/game/src/trigger/decor_looks.rs`): where it throws or reads."
+    },
+    "MoveToBarrel3": {
+      "script": "triggers",
+      "line": 5100,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `move_to_barrel` (`crates/game/src/trigger/decor_looks.rs`): where it throws or reads."
+    },
+    "MoveToBarrel4": {
+      "script": "triggers",
+      "line": 5101,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `move_to_barrel` (`crates/game/src/trigger/decor_looks.rs`): where it throws or reads."
     },
     "MoveToRegion1": {
       "script": "triggers",
@@ -4742,6 +5324,12 @@
       "line": 3687,
       "rust": "crates/game/src/trigger/variable_reads.rs",
       "description": "In `read_images_requested` (`crates/game/src/trigger/variable_reads.rs`): given to `set_first`."
+    },
+    "ReadKillerDying": {
+      "script": "triggers",
+      "line": 4070,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `read_killer_dying` (`crates/game/src/trigger/characters.rs`): where it throws, reads or stores."
     },
     "ReadMapId": {
       "script": "triggers",
@@ -5432,6 +6020,18 @@
       "line": 3961,
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_back_reach` (`crates/game/src/trigger/guns.rs`): given to `read`."
+    },
+    "SetBarrelHealth1": {
+      "script": "triggers",
+      "line": 5070,
+      "rust": "crates/game/src/trigger/barrel_actions.rs",
+      "description": "In `set_barrel_health` (`crates/game/src/trigger/barrel_actions.rs`): where it throws or reads."
+    },
+    "SetBarrelHealth2": {
+      "script": "triggers",
+      "line": 5071,
+      "rust": "crates/game/src/trigger/barrel_actions.rs",
+      "description": "In `set_barrel_health` (`crates/game/src/trigger/barrel_actions.rs`): where it throws or reads."
     },
     "SetBitmapImage1": {
       "script": "triggers",
@@ -7335,6 +7935,30 @@
       "rust": "crates/game/src/trigger/decor_looks.rs",
       "description": "In `set_opacity_from_variable` (`crates/game/src/trigger/decor_looks.rs`)."
     },
+    "SetOwnNoPsi1": {
+      "script": "triggers",
+      "line": 5031,
+      "rust": "crates/game/src/trigger/barrel_actions.rs",
+      "description": "In `set_own_no_psi` (`crates/game/src/trigger/barrel_actions.rs`): where it throws or reads."
+    },
+    "SetOwnNoPsi2": {
+      "script": "triggers",
+      "line": 5034,
+      "rust": "crates/game/src/trigger/barrel_actions.rs",
+      "description": "In `set_own_no_psi` (`crates/game/src/trigger/barrel_actions.rs`): where it throws or reads."
+    },
+    "SetOwnNoPsi3": {
+      "script": "triggers",
+      "line": 5052,
+      "rust": "crates/game/src/trigger/barrel_actions.rs",
+      "description": "In `set_own_no_psi` (`crates/game/src/trigger/barrel_actions.rs`): where it throws or reads."
+    },
+    "SetOwnNoPsi4": {
+      "script": "triggers",
+      "line": 5055,
+      "rust": "crates/game/src/trigger/barrel_actions.rs",
+      "description": "In `set_own_no_psi` (`crates/game/src/trigger/barrel_actions.rs`): where it throws or reads."
+    },
     "SetPalette1": {
       "script": "triggers",
       "line": 2695,
@@ -7370,6 +7994,24 @@
       "line": 4436,
       "rust": "crates/game/src/trigger/models.rs",
       "description": "In `set_palette_by_variables` (`crates/game/src/trigger/models.rs`): where the original throws."
+    },
+    "SetPaletteFloored1": {
+      "script": "triggers",
+      "line": 3826,
+      "rust": "crates/game/src/trigger/models.rs",
+      "description": "In `set_palette_floored` (`crates/game/src/trigger/models.rs`): where it throws, reads or stores."
+    },
+    "SetPaletteFloored2": {
+      "script": "triggers",
+      "line": 3828,
+      "rust": "crates/game/src/trigger/models.rs",
+      "description": "In `set_palette_floored` (`crates/game/src/trigger/models.rs`): where it throws, reads or stores."
+    },
+    "SetPaletteFloored3": {
+      "script": "triggers",
+      "line": 3829,
+      "rust": "crates/game/src/trigger/models.rs",
+      "description": "In `set_palette_floored` (`crates/game/src/trigger/models.rs`): where it throws, reads or stores."
     },
     "SetPower1": {
       "script": "triggers",
@@ -8091,6 +8733,42 @@
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `set_stability_of` (`crates/game/src/trigger/variables.rs`): where the original throws."
     },
+    "SetStarterTeam1": {
+      "script": "triggers",
+      "line": 4075,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_starter_team` (`crates/game/src/trigger/characters.rs`): where it throws, reads or stores."
+    },
+    "SetStarterTeam2": {
+      "script": "triggers",
+      "line": 4077,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_starter_team` (`crates/game/src/trigger/characters.rs`): where it throws, reads or stores."
+    },
+    "SetStarterTeam3": {
+      "script": "triggers",
+      "line": 4079,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_starter_team` (`crates/game/src/trigger/characters.rs`): where it throws, reads or stores."
+    },
+    "SetStarterTeam4": {
+      "script": "triggers",
+      "line": 4081,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_starter_team` (`crates/game/src/trigger/characters.rs`): where it throws, reads or stores."
+    },
+    "SetStarterTeam5": {
+      "script": "triggers",
+      "line": 4084,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_starter_team` (`crates/game/src/trigger/characters.rs`): where it throws, reads or stores."
+    },
+    "SetStarterTeam6": {
+      "script": "triggers",
+      "line": 4085,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_starter_team` (`crates/game/src/trigger/characters.rs`): where it throws, reads or stores."
+    },
     "SetStroke": {
       "script": "triggers",
       "line": 4641,
@@ -8198,6 +8876,84 @@
       "line": 5553,
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `set_team_by_variable` (`crates/game/src/trigger/characters.rs`): where the translation ends."
+    },
+    "SetTeamFromVariable1": {
+      "script": "triggers",
+      "line": 5512,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_team_from_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "SetTeamFromVariable2": {
+      "script": "triggers",
+      "line": 5513,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_team_from_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "SetTeamFromVariable3": {
+      "script": "triggers",
+      "line": 5514,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_team_from_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "SetTeamFromVariable4": {
+      "script": "triggers",
+      "line": 5515,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_team_from_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "SetTeamFromVariable5": {
+      "script": "triggers",
+      "line": 5519,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_team_from_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "SetTeamFromVariable6": {
+      "script": "triggers",
+      "line": 5521,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_team_from_variable` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "SetTeamFromVariables1": {
+      "script": "triggers",
+      "line": 5527,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_team_from_variables` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "SetTeamFromVariables2": {
+      "script": "triggers",
+      "line": 5528,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_team_from_variables` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "SetTeamFromVariables3": {
+      "script": "triggers",
+      "line": 5529,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_team_from_variables` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "SetTeamFromVariables4": {
+      "script": "triggers",
+      "line": 5530,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_team_from_variables` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "SetTeamFromVariables5": {
+      "script": "triggers",
+      "line": 5531,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_team_from_variables` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "SetTeamFromVariables6": {
+      "script": "triggers",
+      "line": 5535,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_team_from_variables` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
+    },
+    "SetTeamFromVariables7": {
+      "script": "triggers",
+      "line": 5537,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_team_from_variables` (`crates/game/src/trigger/characters.rs`): where it throws or reads."
     },
     "SetTeamVariable": {
       "script": "triggers",
@@ -8517,6 +9273,18 @@
       "rust": "crates/game/src/trigger/settings.rs",
       "description": "In `set_zoom_by_variable` (`crates/game/src/trigger/settings.rs`): given to `variable_of`."
     },
+    "SetZoomFor1": {
+      "script": "triggers",
+      "line": 3092,
+      "rust": "crates/game/src/trigger/settings.rs",
+      "description": "In `set_zoom_for` (`crates/game/src/trigger/settings.rs`): where it throws or reads."
+    },
+    "SetZoomFor2": {
+      "script": "triggers",
+      "line": 3093,
+      "rust": "crates/game/src/trigger/settings.rs",
+      "description": "In `set_zoom_for` (`crates/game/src/trigger/settings.rs`): where it throws or reads."
+    },
     "SetZoomPercentFor1": {
       "script": "triggers",
       "line": 4487,
@@ -8643,6 +9411,18 @@
       "rust": "apps/desktop/src/desktop/game/tick.rs",
       "description": "In `locate_tail` (`apps/desktop/src/desktop/game/tick.rs`): the first line of the callee a stop names."
     },
+    "ShowTextOver1": {
+      "script": "triggers",
+      "line": 5281,
+      "rust": "crates/game/src/trigger/spawn_texts.rs",
+      "description": "In `show_text_over` (`crates/game/src/trigger/spawn_texts.rs`): case 482's effect line, where it throws."
+    },
+    "ShowTextOver2": {
+      "script": "triggers",
+      "line": 6163,
+      "rust": "crates/game/src/trigger/spawn_texts.rs",
+      "description": "In `show_text_over` (`crates/game/src/trigger/spawn_texts.rs`): case 550's effect line, where it throws."
+    },
     "ShowVehicle": {
       "script": "triggers",
       "line": 4957,
@@ -8660,6 +9440,36 @@
       "line": 13007,
       "rust": "crates/game/src/map_load/surfaces.rs",
       "description": "In `show_water` (`crates/game/src/map_load/surfaces.rs`): where the original throws."
+    },
+    "ShownAtom1": {
+      "script": "triggers",
+      "line": 6352,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_alive_shown` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "ShownAtom2": {
+      "script": "triggers",
+      "line": 6353,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_alive_shown` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "ShownAtom3": {
+      "script": "triggers",
+      "line": 6356,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_alive_shown` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "ShownAtom4": {
+      "script": "triggers",
+      "line": 6357,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_alive_shown` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
+    },
+    "ShownAtom5": {
+      "script": "triggers",
+      "line": 6359,
+      "rust": "crates/game/src/trigger/region_teleport.rs",
+      "description": "In `move_alive_shown` (`crates/game/src/trigger/region_teleport.rs`): where it throws or stores."
     },
     "SizeGrid1": {
       "script": "game",
@@ -9380,6 +10190,84 @@
       "line": 351,
       "rust": "crates/game/src/projectile.rs",
       "description": "`TRACKED_THROW_LINE` (`crates/game/src/projectile.rs`): The line where a guarded property's setter throws."
+    },
+    "TurnBackInRegion1": {
+      "script": "triggers",
+      "line": 1463,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `turn_back_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "TurnBackInRegion2": {
+      "script": "triggers",
+      "line": 1464,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `turn_back_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "TurnBackInRegion3": {
+      "script": "triggers",
+      "line": 1467,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `turn_back_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "TurnBackInRegion4": {
+      "script": "triggers",
+      "line": 1471,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `turn_back_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "TurnBackInRegion5": {
+      "script": "triggers",
+      "line": 1476,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `turn_back_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "TurnBackInRegion6": {
+      "script": "triggers",
+      "line": 1481,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `turn_back_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "TurnBackInRegion7": {
+      "script": "triggers",
+      "line": 1486,
+      "rust": "crates/game/src/trigger/region_actions.rs",
+      "description": "In `turn_back_in_region` (`crates/game/src/trigger/region_actions.rs`): where it throws, reads or stores."
+    },
+    "TurnByRadians1": {
+      "script": "triggers",
+      "line": 3470,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `turn_by_radians` (`crates/game/src/trigger/decor_looks.rs`): where it throws, reads or stores."
+    },
+    "TurnByRadians2": {
+      "script": "triggers",
+      "line": 3472,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `turn_by_radians` (`crates/game/src/trigger/decor_looks.rs`): where it throws, reads or stores."
+    },
+    "TurnByRadians3": {
+      "script": "triggers",
+      "line": 3474,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `turn_by_radians` (`crates/game/src/trigger/decor_looks.rs`): where it throws, reads or stores."
+    },
+    "TurnByVariable1": {
+      "script": "triggers",
+      "line": 3460,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `turn_by_variable` (`crates/game/src/trigger/decor_looks.rs`): where it throws or reads."
+    },
+    "TurnByVariable2": {
+      "script": "triggers",
+      "line": 3462,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `turn_by_variable` (`crates/game/src/trigger/decor_looks.rs`): where it throws or reads."
+    },
+    "TurnByVariable3": {
+      "script": "triggers",
+      "line": 3464,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `turn_by_variable` (`crates/game/src/trigger/decor_looks.rs`): where it throws or reads."
     },
     "Unlisted": {
       "script": "audio",

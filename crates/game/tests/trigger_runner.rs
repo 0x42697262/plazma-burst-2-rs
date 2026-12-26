@@ -614,6 +614,86 @@ fn a_character_moves_by_variable() {
     assert_eq!(moved_character(&game.1).0, (1048.0, 520.0));
 }
 
+/// Case 558, where no capture reaches: under light physics the atoms'
+/// last places `lax` and `lay` move with them and their horizontal speed
+/// changes sign; the vehicles of kinds 5 and 6 the character drives lose
+/// it, one of kind 1 keeps it; in a vehicle it calls `remove_vehicle`,
+/// which no script defines, and throws into the runner's `catch` after
+/// the move. The test maps have no vehicles and play without light
+/// physics.
+#[test]
+fn a_character_moves_shown_by_variable_in_light_physics() {
+    let mut game = regions_with_character(558.0, (100.0, 100.0));
+    if let Some(trigger) = game.2.triggers.first_mut() {
+        trigger.actions_target_a = vec![text("v")];
+        trigger.actions_target_b = vec![number(1.5)];
+    }
+    game.0.level_variables = pb2_game::level_variables::LevelVariables::loaded(vec![(
+        "v".to_owned(),
+        pb2_game::level_variables::VariableValue::Number(0.25),
+    )]);
+    game.0.lite_phys = true;
+    game.0.vehiclestotal = 3.0;
+    for kind in [5.0, 6.0, 1.0] {
+        game.1.vehicles.push(pb2_game::atom::Vehicle {
+            io: true,
+            typ: kind,
+            master: 0.0,
+            ..pb2_game::atom::Vehicle::default()
+        });
+    }
+    if let Some(character) = game.1.mens.first_mut() {
+        character.incar = 2.0;
+    }
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert_eq!(moved_character(&game.1).0, (1048.0, 520.0));
+    assert_eq!(game.1.atoms.ax, vec![1050.0, 7.0]);
+    assert_eq!(game.1.atoms.lax, vec![1050.0, 7.0]);
+    assert_eq!(game.1.atoms.lay, vec![550.0, 8.0]);
+    assert_eq!(game.1.atoms.atox, vec![-2.0, 1.0]);
+    let masters: Vec<f64> = game
+        .1
+        .vehicles
+        .iter()
+        .map(|vehicle| vehicle.master)
+        .collect();
+    assert_eq!(masters, vec![-1.0, -1.0, 0.0]);
+    assert!(events.0.iter().any(|event| matches!(
+        event,
+        Event::Trigger(TriggerEvent::ActionError(_, _, Site::MoveAliveShown8))
+    )));
+}
+
+/// Case 316 with a killer, which no capture reaches (a trigger a death
+/// starts): variable `k` becomes 1 where the killer is dying, 0 where
+/// not; a killer that does not exist throws into the runner's `catch`.
+#[test]
+fn the_killers_dying_is_read() {
+    for (dying, expected) in [(true, 1.0), (false, 0.0)] {
+        let mut game = game_with(vec![record(&[(316.0, text("k"), number(0.0))])]);
+        game.0.trigger_player_killer = 0.0;
+        game.1.mens.push(pb2_game::contact::Player {
+            dying,
+            ..pb2_game::contact::Player::default()
+        });
+        let (ran, _) = run(&mut game, 0.0);
+        assert_eq!(ran, Some(true));
+        assert_eq!(
+            pb2_game::level_variables::read_variable(&game.0.level_variables, "k"),
+            Some(pb2_game::level_variables::VariableValue::Number(expected))
+        );
+    }
+    let mut game = game_with(vec![record(&[(316.0, text("k"), number(0.0))])]);
+    game.0.trigger_player_killer = 3.0;
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert!(events.0.iter().any(|event| matches!(
+        event,
+        Event::Trigger(TriggerEvent::ActionError(_, _, Site::ReadKillerDying))
+    )));
+}
+
 /// Cases 309 to 311 end the level: the death screen shows at full
 /// opacity, `level_end_force` becomes `"exit"` and a match is left. 309
 /// does it for anyone; 310 only where the local player started the

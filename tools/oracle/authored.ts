@@ -122,6 +122,10 @@ export const maps = [
   "motions",
   "labels",
   "casual_ally",
+  "barrels",
+  "teleports",
+  "loadout",
+  "areas",
 ];
 
 /**

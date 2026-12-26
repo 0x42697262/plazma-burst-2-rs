@@ -29,6 +29,7 @@ use alloc::vec::Vec;
 pub mod events;
 pub mod filters;
 
+mod barrel_actions;
 mod carried;
 mod character_flags;
 mod character_hits;
@@ -49,6 +50,7 @@ mod level_flags;
 mod messages;
 mod models;
 mod pushers;
+mod region_actions;
 mod region_moves;
 mod region_teleport;
 mod revive;
@@ -56,6 +58,7 @@ mod settings;
 mod sight;
 mod sounds;
 mod spawn;
+mod spawn_texts;
 mod speeds;
 mod sprites;
 mod status_effects;
@@ -478,7 +481,16 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// module); 176 and 555 (the guns' module); 270 and 271 (the character
 /// values' module); 520, 526 and 534 (the characters' module); 438 to
 /// 440, 455, 456, 476, 499, 502 to 504 and 518
-/// ([`crate::trigger::labels`]); 8, 17, the conversions alone.
+/// ([`crate::trigger::labels`]); 98 (the doors' module); 11 (the
+/// characters' module); 558 (the region teleports' module); 482 and 550
+/// ([`crate::trigger::spawn_texts`]); 256, 505 and 512 (the characters'
+/// module); 257 (the decorations' looks); 222 (the settings' module); 57,
+/// 485, 506 and 551 (the characters' module); 269, whose body is empty;
+/// 12, 16, 56 and 283 ([`crate::trigger::region_actions`]); 316 and 317
+/// (the characters' module); 258 (the decorations' looks); 290 (the
+/// models' module); 531 (the variable values' module); 458, 459, 549
+/// and 460 ([`crate::trigger::barrel_actions`]); 462 (the decorations'
+/// looks); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -1045,6 +1057,58 @@ fn run_action(
             character_values::Antigravity::Radius,
         ),
         520 => characters::scale_speed_by_variables(game, targets),
+        98 => doors::center_region_on_door(game, action),
+        11 => characters::kill_in_region(game, action),
+        512 => characters::kill_in_region_by_variable(game, targets),
+        505 => characters::set_team_from_variable(game, targets),
+        256 => characters::heal_by_variable_value(game, action),
+        257 => decor_looks::turn_by_variable(game, action),
+        222 => settings::set_zoom_for(game, action),
+        485 => characters::hold_gun_of_weapon(game, targets, characters::HOLD_GUN_LINES),
+        551 => characters::hold_gun_of_weapon_by_variable(game, targets),
+        57 => characters::bounce_in_region(game, action),
+        269 => Ok(()),
+        12 => region_actions::destroy_vehicles_in_region(game, action),
+        56 => region_actions::turn_back_in_region(game, action),
+        16 => region_actions::move_barrel_to_region(game, action),
+        283 => region_actions::flow_in_region(game, action),
+        316 => characters::read_killer_dying(game, action),
+        317 => characters::set_starter_team(game, action),
+        258 => decor_looks::turn_by_radians(game, action),
+        290 => models::set_palette_floored(game, action),
+        506 => characters::set_team_from_variables(game, targets),
+        531 => variable_values::list_held_guns_by_variable(game, targets),
+        482 => spawn_texts::show_text_over(
+            game,
+            targets,
+            spawn_texts::TextTarget::Target,
+            Site::ShowTextOver1,
+        ),
+        550 => spawn_texts::show_text_over(
+            game,
+            targets,
+            spawn_texts::TextTarget::Variable,
+            Site::ShowTextOver2,
+        ),
+        558 => region_teleport::move_shown_by_variable(game, targets),
+        458 => barrel_actions::set_own_no_psi(
+            game,
+            targets,
+            barrel_actions::CharacterSource::Target,
+            (Site::SetOwnNoPsi1, Site::SetOwnNoPsi2),
+        ),
+        459 | 549 => barrel_actions::set_own_no_psi(
+            game,
+            targets,
+            barrel_actions::CharacterSource::Variable,
+            (Site::SetOwnNoPsi3, Site::SetOwnNoPsi4),
+        ),
+        460 => barrel_actions::set_barrel_health(
+            game,
+            targets,
+            (Site::SetBarrelHealth1, Site::SetBarrelHealth2),
+        ),
+        462 => decor_looks::move_to_barrel(game, targets),
         502 => labels::set_trigger_flag(
             game,
             targets,

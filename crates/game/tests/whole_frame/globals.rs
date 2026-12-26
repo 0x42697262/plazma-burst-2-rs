@@ -553,6 +553,41 @@ const SKY: &str = "sky";
 /// A clip's `currentFrame` as the samples name it.
 const CURRENT_FRAME: &str = "current_frame";
 
+/// `character_text`, the pending text of the spawn text effect and its
+/// character: `[text or -1, character or -1]`.
+const CHARACTER_TEXT: &str = "@character_text";
+
+/// The value `character_text` holds for "none".
+const NO_CHARACTER_TEXT: f64 = -1.0;
+
+/// Load `character_text` into [`State::spawn_text`] and
+/// [`State::spawn_text_target`].
+fn load_character_text(state: &mut State, value: &Value) -> ReplayResult<()> {
+    let entries = value.as_array().ok_or("character_text is not a list")?;
+    let text = entries.first().ok_or("character_text[0]")?;
+    state.spawn_text = match text {
+        found if crate::whole_frame::values::is_number(found) => {
+            if number(found)?.to_bits() != NO_CHARACTER_TEXT.to_bits() {
+                return Err("character_text[0] is a number other than -1".into());
+            }
+            None
+        }
+        Value::String(found) => Some(found.clone()),
+        _ => return Err(format!("character_text[0] is {text}").into()),
+    };
+    state.spawn_text_target = number(entries.get(1).ok_or("character_text[1]")?)?;
+    Ok(())
+}
+
+/// `character_text` as the sampler records it.
+fn dump_character_text(state: &State) -> Value {
+    let text = state.spawn_text.as_ref().map_or_else(
+        || hex(NO_CHARACTER_TEXT),
+        |found| Value::String(found.clone()),
+    );
+    Value::Array(vec![text, hex(state.spawn_text_target)])
+}
+
 pub(crate) fn load_global(
     game: &mut Game,
     key: &str,
@@ -568,6 +603,10 @@ pub(crate) fn load_global(
     }
     if key == GLOBAL_THIS || key == ROOT {
         load_global_this(game, value, input)?;
+    }
+    if key == CHARACTER_TEXT {
+        load_character_text(&mut game.state, value)?;
+        return Ok(true);
     }
     if key == LIGHTMAP_CACHE {
         game.state.lightmap_cache = !value.is_null();
@@ -826,6 +865,9 @@ pub(crate) fn dump_global(
     }
     if key == ACTION_TIMES {
         return Ok(Some(dump_action_times(&game.state.action_times)));
+    }
+    if key == CHARACTER_TEXT {
+        return Ok(Some(dump_character_text(&game.state)));
     }
     if let Some(binds) = key_binds(&mut game.state, key) {
         return Ok(Some(dump_key_binds(binds)));

@@ -276,3 +276,57 @@ pub(crate) fn set_horizontal_input(game: &mut Game, action: Action) -> Result<()
         Site::SetHorizontalInput2,
     )
 }
+
+/// Case 531: variable A lists the guns of the character `to_int` of
+/// variable B holds, as case 178 does, comparing the holder loosely; B's
+/// number goes to the global `action_player_loop`, the loop index to
+/// `action_loop_index`; `weapon_list_text` is a `var` local of the
+/// runner. A and B are the values the runner read before the `switch`.
+#[expect(
+    clippy::float_cmp,
+    clippy::collapsible_if,
+    reason = "Keep the original loose comparison and nested tests"
+)]
+pub(crate) fn list_held_guns_by_variable(
+    game: &mut Game,
+    targets: &(
+        crate::trigger::target::TargetValue,
+        crate::trigger::target::TargetValue,
+    ),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let name = name_of(second, Site::ListHeldGunsByVariable1)?;
+    let holder = variable(game, &name, Site::ListHeldGunsByVariable1)?
+        .to_number(&game.state.level_variables.arrays);
+    game.state.action_player_loop = pb2_js_number::js_floor(holder);
+    let mut listed = String::new();
+    game.state.action_loop_index = 0.0;
+    while game.state.action_loop_index < game.state.gunstotal {
+        let gun = crate::atom::slot(game.state.action_loop_index)
+            .and_then(|at| game.world.guns.get(at))
+            .ok_or(Stop::Thrown(Site::ListHeldGunsByVariable2))?;
+        if gun.io {
+            if gun.picken_by == game.state.action_player_loop {
+                if !gun.forcars {
+                    if !listed.is_empty() {
+                        listed.push_str(GUN_SEPARATOR);
+                    }
+                    listed.push_str(&gun.model);
+                    listed.push_str(PART_SEPARATOR);
+                    listed.push_str(&number_to_string(gun.clip.upg));
+                    listed.push_str(PART_SEPARATOR);
+                    listed.push_str(&number_to_string(gun.command));
+                }
+            }
+        }
+        game.state.action_loop_index += 1.0;
+    }
+    let name = name_of(first, Site::ListHeldGunsByVariable3)?;
+    crate::level_variables::write_variable(
+        game.state,
+        Site::ListHeldGunsByVariable3,
+        name,
+        VariableValue::Text(listed),
+    );
+    Ok(())
+}

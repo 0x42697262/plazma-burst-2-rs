@@ -46,9 +46,27 @@ fn effect_class(kind: f64) -> ReplayResult<EffectClass> {
 }
 
 /// Properties of a recorded clip this loader does not read yet: a color
-/// transform, a spawn text's text clip, and the child `expl`. A clip that
-/// has one fails to load rather than lose it.
-const NOT_LOADED: [&str; 3] = ["transform", "msgtext", "expl"];
+/// transform and the child `expl`. A clip that has one fails to load
+/// rather than lose it.
+const NOT_LOADED: [&str; 2] = ["transform", "expl"];
+
+/// A spawn text's text clip, of which its text `_htmlText` and its
+/// `alpha` are loaded.
+const TEXT_CLIP: &str = "msgtext";
+
+/// The text and alpha of a spawn text's text clip, `None` and 1 where
+/// the clip has none.
+fn text_clip(recorded: &Value) -> ReplayResult<(Option<String>, f64)> {
+    let Some(text_clip) = recorded.get(TEXT_CLIP) else {
+        return Ok((None, 1.0));
+    };
+    let text = text_clip
+        .get("_htmlText")
+        .and_then(Value::as_str)
+        .map(str::to_owned);
+    let alpha = number(field(text_clip, "alpha")?)?;
+    Ok((text, alpha))
+}
 
 /// An optional number property of a recorded clip.
 fn clip_number(recorded: &Value, key: &str) -> ReplayResult<Option<f64>> {
@@ -74,6 +92,7 @@ pub(crate) fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
             format!("{class:?} records {total_frames} frames, its part has {assembled}").into(),
         );
     }
+    let (text, text_alpha) = text_clip(recorded)?;
     Ok(Some(EffectClip {
         class,
         typ: number(field(recorded, "typ")?)?,
@@ -96,8 +115,8 @@ pub(crate) fn load_clip(recorded: &Value) -> ReplayResult<Option<EffectClip>> {
         toang: clip_number(recorded, "toang")?,
         total_frames,
         attached: clip_number(recorded, "attached")?,
-        text: None,
-        text_alpha: 1.0,
+        text,
+        text_alpha,
         visible: flag(field(recorded, "visible")?)?,
         current_frame: number(field(recorded, "current_frame")?)?,
         has_expl: false,
@@ -151,6 +170,12 @@ fn clip_json(clip: &EffectClip, base: Option<&Value>) -> Value {
             None => {
                 fields.remove(key);
             }
+        }
+    }
+    if let Some(text_clip) = fields.get_mut(TEXT_CLIP).and_then(Value::as_object_mut) {
+        text_clip.insert("alpha".to_owned(), hex(clip.text_alpha));
+        if let Some(text) = &clip.text {
+            text_clip.insert("_htmlText".to_owned(), Value::String(text.clone()));
         }
     }
     Value::Object(fields)
