@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/trigger/sprites.rs",
+  "items": [
+    {
+      "item": "FALLBACK_COLOR",
+      "kind": "const",
+      "original": [
+        {
+          "description": "default of `TextField.AsHexColor`",
+          "file": "game/scripts/flash.js",
+          "lines": "1864",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "WORLD_LAYER_MOST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4614",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "GAME_LAYER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4616",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "PERCENT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4925",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "as_hex_color",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`TextField.AsHexColor`",
+          "file": "game/scripts/flash.js",
+          "lines": "1864–1872",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "draw_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4605–4608",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "make_sprite",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4609–4622",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "sprite_layer",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "part of `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4614–4620",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "pick_sprite",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4623–4625",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "begin_fill",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4626–4629",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "call_sprite",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4630–4632",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4636–4638",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "draw_circle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4633–4635",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "draw_rectangle",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4846–4853",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_stroke",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4639–4642",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "draw_to_region",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4643–4645",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4646–4648",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "call_missing_style",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4976–4978",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_sprite_property",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4829–4831",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4832–4834",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4835–4837",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4854–4856",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4924–4926",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

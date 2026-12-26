@@ -1,0 +1,347 @@
+//! Actions that make sprites by name (`trigger_sprites`), pick the one
+//! the drawing actions draw into (`overlay_sprite_made`), draw lines,
+//! fills and circles between regions, and place, turn, scale and fade a
+//! sprite. What a sprite draws is display
+//! ([`TriggerEvent::SpriteDrawn`]); a sprite's place, turn, scale and
+//! opacity are kept ([`crate::map_load::level::TriggerSprite`]).
+use crate::contact::Event;
+use crate::level_variables::{is_inherited_name, replace_with_variables};
+use crate::map_load::level::TriggerSprite;
+use crate::site::Site;
+use crate::trigger::characters::region;
+use crate::trigger::events::{SpriteDrawing, SpriteLayer, TriggerEvent};
+use crate::trigger::target::TargetValue;
+use crate::trigger::variables::variable_of;
+use crate::trigger::{Game, Stop};
+use alloc::string::String;
+use pb2_js_number::js_floor;
+
+/// The color `TextField.AsHexColor` falls back to.
+const FALLBACK_COLOR: &str = "#000000";
+
+/// The highest floored B that adds a sprite to `graphics_3d`.
+const WORLD_LAYER_MOST: f64 = 1.0;
+
+/// The floored B that adds a sprite to `game`.
+const GAME_LAYER: f64 = 2.0;
+
+/// Case 433 gives the opacity in percent.
+const PERCENT: f64 = 100.0;
+
+/// The runner's targets A and B as it read them before the `switch`.
+type Targets = (TargetValue, TargetValue);
+
+/// `replace_with_variables(A)`: the key of a sprite. A method stops at
+/// `line`.
+fn key_of(game: &Game, value: &TargetValue, line: Site) -> Result<String, Stop> {
+    let text = value.to_text().ok_or(Stop::Untranslated(line))?;
+    Ok(replace_with_variables(&game.state.level_variables, &text))
+}
+
+/// `trigger_sprites[key]`: the sprite the object owns under `key`, or
+/// `None` for `undefined`. A name the object inherits from
+/// `Object.prototype`, which is no sprite, stops at `line`.
+fn sprite_named(game: &Game, key: &str, line: Site) -> Result<Option<usize>, Stop> {
+    if let Some((_, sprite)) = game
+        .level
+        .trigger_sprites
+        .iter()
+        .find(|(name, _)| name == key)
+    {
+        return Ok(Some(*sprite));
+    }
+    if is_inherited_name(key) {
+        return Err(Stop::Untranslated(line));
+    }
+    Ok(None)
+}
+
+/// `trigger_sprites[replace_with_variables(A)]`, which must exist: a
+/// missing one is `undefined`, and reading or writing its property
+/// throws at `line`.
+fn existing_sprite(game: &Game, value: &TargetValue, line: Site) -> Result<usize, Stop> {
+    let key = key_of(game, value, line)?;
+    sprite_named(game, &key, line)?.ok_or(Stop::Thrown(line))
+}
+
+/// `overlay_sprite_made.graphics`: `undefined` throws at `line`.
+fn overlay(game: &Game, line: Site) -> Result<usize, Stop> {
+    game.level.overlay_sprite_made.ok_or(Stop::Thrown(line))
+}
+
+/// `TextField.AsHexColor(v)`: `v` where it is a six-digit hex color
+/// (`#rrggbb`), else black. `v` that is no text has no `startsWith` and
+/// throws at `line`.
+fn as_hex_color(value: &TargetValue, line: Site) -> Result<String, Stop> {
+    let TargetValue::Text(text) = value else {
+        return Err(Stop::Thrown(line));
+    };
+    if crate::trigger::character_looks::is_six_digit_hex_code(text) {
+        return Ok(text.clone());
+    }
+    Ok(String::from(FALLBACK_COLOR))
+}
+
+/// `regions[v].x` and `regions[v].y`; a region that does not exist
+/// throws at `line`.
+fn region_corner(game: &Game, value: &TargetValue, line: Site) -> Result<(f64, f64), Stop> {
+    let found = region(game, value, line)?;
+    Ok((found.position_horizontal, found.position_vertical))
+}
+
+/// The drawing call `drawing` on sprite `sprite`.
+fn draw(game: &mut Game, sprite: usize, drawing: SpriteDrawing) {
+    game.events
+        .push(Event::Trigger(TriggerEvent::SpriteDrawn(sprite, drawing)));
+}
+
+/// Case 382: a line from the corner of region A to that of region B into
+/// `overlay_sprite_made`.
+pub(crate) fn draw_line(game: &mut Game, targets: &Targets) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let sprite = overlay(game, Site::DrawLine1)?;
+    let (horizontal, vertical) = region_corner(game, first, Site::DrawLine1)?;
+    draw(game, sprite, SpriteDrawing::MoveTo(horizontal, vertical));
+    let sprite = overlay(game, Site::DrawLine2)?;
+    let (horizontal, vertical) = region_corner(game, second, Site::DrawLine2)?;
+    draw(game, sprite, SpriteDrawing::LineTo(horizontal, vertical));
+    Ok(())
+}
+
+/// Case 383: where `trigger_sprites` does not own A, a new sprite goes
+/// under `replace_with_variables(A)` (replacing one there) and on the
+/// layer `Math.floor(B)` names: 1 or less the world, 2 the game, else the
+/// front.
+///
+/// # Quirk
+/// The test reads A as it is and the key has the variables written in.
+///
+/// # Incomplete
+/// The key `__proto__` would make the sprite the object's prototype: it
+/// stops.
+pub(crate) fn make_sprite(game: &mut Game, targets: &Targets) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let tested = first
+        .to_text()
+        .ok_or(Stop::Untranslated(Site::MakeSprite))?;
+    let is_owned = game
+        .level
+        .trigger_sprites
+        .iter()
+        .any(|(name, _)| *name == tested);
+    if !is_owned {
+        let key = key_of(game, first, Site::MakeSprite)?;
+        if key == crate::level_variables::PROTOTYPE_KEY {
+            return Err(Stop::Untranslated(Site::MakeSprite));
+        }
+        game.level.sprites.push(TriggerSprite::default());
+        let sprite = game.level.sprites.len().saturating_sub(1);
+        match game
+            .level
+            .trigger_sprites
+            .iter_mut()
+            .find(|(name, _)| *name == key)
+        {
+            Some(entry) => entry.1 = sprite,
+            None => game.level.trigger_sprites.push((key, sprite)),
+        }
+        let layer = sprite_layer(js_floor(second.to_number()));
+        game.events
+            .push(Event::Trigger(TriggerEvent::SpriteAdded(sprite, layer)));
+    }
+    Ok(())
+}
+
+/// The layer of a floored B: 1 or less the world, 2 the game, anything
+/// else (NaN included) the front.
+fn sprite_layer(number: f64) -> SpriteLayer {
+    if number <= WORLD_LAYER_MOST {
+        return SpriteLayer::World;
+    }
+    if number == GAME_LAYER {
+        return SpriteLayer::Game;
+    }
+    SpriteLayer::Front
+}
+
+/// Case 384: `overlay_sprite_made` becomes
+/// `trigger_sprites[replace_with_variables(A)]`, `undefined` where there
+/// is none.
+pub(crate) fn pick_sprite(game: &mut Game, targets: &Targets) -> Result<(), Stop> {
+    let key = key_of(game, &targets.0, Site::PickSprite)?;
+    game.level.overlay_sprite_made = sprite_named(game, &key, Site::PickSprite)?;
+    Ok(())
+}
+
+/// Case 385: sprite A begins a fill of color B (`AsHexColor`).
+pub(crate) fn begin_fill(game: &mut Game, targets: &Targets) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let sprite = existing_sprite(game, first, Site::BeginFill)?;
+    let color = as_hex_color(second, Site::BeginFill)?;
+    draw(game, sprite, SpriteDrawing::BeginFill(color));
+    Ok(())
+}
+
+/// Which call without arguments cases 386 and 388 make on sprite A.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SpriteCall {
+    /// Case 386, `endFill()`.
+    EndFill,
+    /// Case 388, `clear()`.
+    Clear,
+}
+
+/// Cases 386 and 388: sprite A ends its fill, or clears what it drew.
+pub(crate) fn call_sprite(
+    game: &mut Game,
+    targets: &Targets,
+    call: SpriteCall,
+) -> Result<(), Stop> {
+    let line = match call {
+        SpriteCall::EndFill => Site::CallSprite1,
+        SpriteCall::Clear => Site::CallSprite2,
+    };
+    let sprite = existing_sprite(game, &targets.0, line)?;
+    let drawing = match call {
+        SpriteCall::EndFill => SpriteDrawing::EndFill,
+        SpriteCall::Clear => SpriteDrawing::Clear,
+    };
+    draw(game, sprite, drawing);
+    Ok(())
+}
+
+/// Case 387: a circle at the corner of region A, of radius `Number(B)`
+/// (the runner's `parseFloat`), into `overlay_sprite_made`.
+pub(crate) fn draw_circle(game: &mut Game, targets: &Targets) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let sprite = overlay(game, Site::DrawCircle)?;
+    let (horizontal, vertical) = region_corner(game, first, Site::DrawCircle)?;
+    let radius = second.parse_float();
+    draw(
+        game,
+        sprite,
+        SpriteDrawing::DrawCircle(horizontal, vertical, radius),
+    );
+    Ok(())
+}
+
+/// Case 418: a rectangle into `overlay_sprite_made` from the corner of
+/// region `Math.floor(A)` as wide and high as the distances to the
+/// corner of region `Math.floor(B)` (`Math.abs`).
+pub(crate) fn draw_rectangle(game: &mut Game, targets: &Targets) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let sprite = overlay(game, Site::DrawRectangle)?;
+    let from = TargetValue::Number(js_floor(first.to_number()));
+    let to = TargetValue::Number(js_floor(second.to_number()));
+    let (horizontal, vertical) = region_corner(game, &from, Site::DrawRectangle)?;
+    let (far_horizontal, far_vertical) = region_corner(game, &to, Site::DrawRectangle)?;
+    let width = (horizontal - far_horizontal).abs();
+    let height = (vertical - far_vertical).abs();
+    draw(
+        game,
+        sprite,
+        SpriteDrawing::DrawRect(horizontal, vertical, width, height),
+    );
+    Ok(())
+}
+
+/// Case 389: `overlay_sprite_made` draws its lines `Number(A)` wide
+/// (`parseFloat`) in color B (`AsHexColor`).
+pub(crate) fn set_stroke(game: &mut Game, targets: &Targets) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let sprite = overlay(game, Site::SetStroke)?;
+    let width = first.parse_float();
+    let color = as_hex_color(second, Site::SetStroke)?;
+    draw(game, sprite, SpriteDrawing::StrokeStyle(width, color));
+    Ok(())
+}
+
+/// Where the pen of cases 390 and 391 goes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Pen {
+    /// Case 390, `moveTo`.
+    Move,
+    /// Case 391, `lineTo`.
+    Line,
+}
+
+/// Cases 390 and 391: sprite A moves its pen to (390), or draws a line
+/// to (391), the corner of region B.
+pub(crate) fn draw_to_region(game: &mut Game, targets: &Targets, pen: Pen) -> Result<(), Stop> {
+    let line = match pen {
+        Pen::Move => Site::DrawToRegion1,
+        Pen::Line => Site::DrawToRegion2,
+    };
+    let (first, second) = targets;
+    let sprite = existing_sprite(game, first, line)?;
+    let (horizontal, vertical) = region_corner(game, second, line)?;
+    let drawing = match pen {
+        Pen::Move => SpriteDrawing::MoveTo(horizontal, vertical),
+        Pen::Line => SpriteDrawing::LineTo(horizontal, vertical),
+    };
+    draw(game, sprite, drawing);
+    Ok(())
+}
+
+/// Case 443: `overlay_sprite_made.graphics` has no method of the name the
+/// case calls, so the call throws after its arguments: `Number` of
+/// variable A and the color from variable B's `substr(1)`, which throws
+/// first where B holds no text.
+pub(crate) fn call_missing_style(game: &mut Game, targets: &Targets) -> Result<(), Stop> {
+    let (first, second) = targets;
+    overlay(game, Site::CallMissingStyle)?;
+    variable_of(game, first, Site::CallMissingStyle)?;
+    variable_of(game, second, Site::CallMissingStyle)?;
+    Err(Stop::Thrown(Site::CallMissingStyle))
+}
+
+/// Which property of sprite A cases 413 to 415, 419 and 433 set.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SpriteProperty {
+    /// Case 413, `x`.
+    Horizontal,
+    /// Case 414, `y`.
+    Vertical,
+    /// Case 415, `rotation`.
+    Rotation,
+    /// Case 419, `scaleX` and `scaleY`.
+    Scale,
+    /// Case 433, `alpha`, from percent.
+    Opacity,
+}
+
+/// Cases 413 to 415, 419 and 433: a property of sprite A takes `Number`
+/// (the runner's `parseFloat`) of variable B, the opacity divided by 100.
+/// The sprite is read first, then the variable, and a sprite that does
+/// not exist throws at the write.
+pub(crate) fn set_sprite_property(
+    game: &mut Game,
+    targets: &Targets,
+    property: SpriteProperty,
+) -> Result<(), Stop> {
+    let line = match property {
+        SpriteProperty::Horizontal => Site::SetSpriteProperty1,
+        SpriteProperty::Vertical => Site::SetSpriteProperty2,
+        SpriteProperty::Rotation => Site::SetSpriteProperty3,
+        SpriteProperty::Scale => Site::SetSpriteProperty4,
+        SpriteProperty::Opacity => Site::SetSpriteProperty5,
+    };
+    let (first, second) = targets;
+    let key = key_of(game, first, line)?;
+    let found = sprite_named(game, &key, line)?;
+    let number = variable_of(game, second, line)?.parse_float(&game.state.level_variables.arrays);
+    let sprite = found
+        .and_then(|at| game.level.sprites.get_mut(at))
+        .ok_or(Stop::Thrown(line))?;
+    match property {
+        SpriteProperty::Horizontal => sprite.position_horizontal = number,
+        SpriteProperty::Vertical => sprite.position_vertical = number,
+        SpriteProperty::Rotation => sprite.rotation = number,
+        SpriteProperty::Scale => {
+            sprite.scale_y = number;
+            sprite.scale_x = number;
+        }
+        SpriteProperty::Opacity => sprite.alpha = number / PERCENT,
+    }
+    Ok(())
+}

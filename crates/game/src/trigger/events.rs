@@ -121,4 +121,42 @@ pub enum TriggerEvent {
     /// drawn through the filter [`crate::contact::State::color_filter`]
     /// holds now; display only.
     GunColorFilter(f64),
+    /// A sprite of [`crate::map_load::level::Level::sprites`] is added to
+    /// a layer (case 383); display only.
+    SpriteAdded(usize, SpriteLayer),
+    /// A drawing call on the `graphics` of a sprite of
+    /// [`crate::map_load::level::Level::sprites`]; display only.
+    SpriteDrawn(usize, SpriteDrawing),
+}
+
+/// The layer case 383 adds a sprite to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SpriteLayer {
+    /// `graphics_3d`: B floors to 1 or less.
+    World,
+    /// `game`: B floors to 2.
+    Game,
+    /// `graphics_3d_front`: anything else, NaN included.
+    Front,
+}
+
+/// A call on a sprite's `graphics`, with its arguments.
+#[derive(Debug, Clone, PartialEq)]
+pub enum SpriteDrawing {
+    /// `moveTo(x, y)`.
+    MoveTo(f64, f64),
+    /// `lineTo(x, y)`.
+    LineTo(f64, f64),
+    /// `beginFill(color)`.
+    BeginFill(String),
+    /// `endFill()`.
+    EndFill,
+    /// `clear()`.
+    Clear,
+    /// `drawRect(x, y, width, height)`.
+    DrawRect(f64, f64, f64, f64),
+    /// `drawCircle(x, y, radius)`.
+    DrawCircle(f64, f64, f64),
+    /// `setStokeStyle(width, color)`.
+    StrokeStyle(f64, String),
 }

@@ -113,6 +113,7 @@ export const maps = [
   "carried",
   "maths",
   "reads",
+  "sprites",
 ];
 
 /**
