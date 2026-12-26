@@ -118,6 +118,7 @@ export const maps = [
   "switches",
   "bodies",
   "statuses",
+  "motions",
 ];
 
 /**

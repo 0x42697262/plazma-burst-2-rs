@@ -822,6 +822,27 @@
       "notes": []
     },
     {
+      "item": "read_held_model_of",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4807–4810",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6212–6218",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "read_gun_readiness",
       "kind": "fn",
       "original": [
@@ -865,6 +886,36 @@
           "description": "literal in `$pАTIТ`",
           "file": "game/scripts/actions.js",
           "lines": "4246",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_projectile_from_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2828–2834",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "read_held_model_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6212–6218",
           "note": ""
         }
       ],

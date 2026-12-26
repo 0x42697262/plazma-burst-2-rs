@@ -919,21 +919,33 @@ pub(crate) fn read_held_model(
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let index = pb2_js_number::js_floor(second.to_number());
+    read_held_model_of(game, first, index, Site::ReadHeldModel)
+}
+
+/// Variable `name` takes the model of the gun character `index` holds,
+/// where it holds one; a character or a held gun that does not exist
+/// throws at `line`.
+fn read_held_model_of(
+    game: &mut Game,
+    name: &TargetValue,
+    index: f64,
+    line: Site,
+) -> Result<(), Stop> {
     let held = crate::atom::slot(index)
         .and_then(|at| game.world.mens.get(at))
-        .ok_or(Stop::Thrown(Site::ReadHeldModel))?
+        .ok_or(Stop::Thrown(line))?
         .curwea;
     if held != crate::gun_pickup::NOBODY {
         let gun = crate::atom::slot(held)
             .and_then(|at| game.world.guns.get(at))
-            .ok_or(Stop::Thrown(Site::ReadHeldModel))?;
+            .ok_or(Stop::Thrown(line))?;
         let model = if gun.plain_object.is_some() {
             VariableValue::Undefined
         } else {
             VariableValue::Text(gun.model.clone())
         };
-        let name = crate::trigger::variables::name_of(first, Site::ReadHeldModel)?;
-        crate::level_variables::write_variable(game.state, Site::ReadHeldModel, name, model);
+        let key = crate::trigger::variables::name_of(name, line)?;
+        crate::level_variables::write_variable(game.state, line, key, model);
     }
     Ok(())
 }
@@ -990,3 +1002,45 @@ fn readiness_value(readiness: GunReadiness, is_ready: bool, (total, frame): (f64
 
 /// What case 334 takes from a gun's `floatframe`.
 const FRAMES_BEFORE_READY: f64 = 2.0;
+
+/// Case 176: gun A's projectile frame `stat_bullets` becomes variable B as
+/// it is, the runner's `var` local `bullets`. A is converted and written
+/// back, and the gun goes to the global `mcc` first; a gun that does not
+/// exist throws at the write.
+///
+/// # Incomplete
+/// A variable that is no number, which the frame cannot hold, stops at
+/// the write.
+pub(crate) fn set_projectile_from_variable(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(
+        game.level,
+        action,
+        Side::First,
+        Site::SetProjectileFromVariable1,
+    )?;
+    let second = read(
+        game.level,
+        action,
+        Side::Second,
+        Site::SetProjectileFromVariable2,
+    )?;
+    let bullets = variable(game, &second, Site::SetProjectileFromVariable2)?;
+    take_gun(game, &first);
+    gun_mut(game, &first, Site::SetProjectileFromVariable3)?;
+    let frame = held_number(&bullets, Site::SetProjectileFromVariable3)?;
+    gun_mut(game, &first, Site::SetProjectileFromVariable3)?.stat_bullets = frame;
+    Ok(())
+}
+
+/// Case 555: the runner's local B becomes `Math.floor` of variable B;
+/// where character `Math.floor(B)` holds a gun (`curwea` is not -1),
+/// variable A takes that gun's `model`, as case 410 does.
+pub(crate) fn read_held_model_by_variable(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let value = crate::trigger::variables::variable_of(game, second, Site::ReadHeldModel2)?;
+    let index = pb2_js_number::js_floor(value.to_number(&game.state.level_variables.arrays));
+    read_held_model_of(game, first, index, Site::ReadHeldModel2)
+}

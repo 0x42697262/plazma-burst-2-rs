@@ -474,7 +474,9 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// and 539 ([`crate::trigger::status_effects`]); 346 (the characters'
 /// looks); 408 (the filters' module); 334, 335 and 410 (the guns'
 /// module); 395 (the waters' module); 416 and 417 (the region moves'
-/// module); 8, 17, the conversions alone.
+/// module); 176 and 555 (the guns' module); 270 and 271 (the character
+/// values' module); 520, 526 and 534 (the characters' module); 8, 17,
+/// the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -1028,6 +1030,21 @@ fn run_action(
             targets,
             region_moves::CharacterPoint::Target,
         ),
+        176 => guns::set_projectile_from_variable(game, action),
+        555 => guns::read_held_model_by_variable(game, targets),
+        270 => character_values::set_antigravity_from_targets(
+            game,
+            action,
+            character_values::Antigravity::Strength,
+        ),
+        271 => character_values::set_antigravity_from_targets(
+            game,
+            action,
+            character_values::Antigravity::Radius,
+        ),
+        520 => characters::scale_speed_by_variables(game, targets),
+        526 => characters::set_hunt_by_variables(game, targets),
+        534 => characters::heal_by_variables(game, targets),
         399 => variable_arrays::split_by_variable(game, targets),
         405 => variable_arrays::join_variable(game, targets),
         446 => character_looks::set_gui_alpha(game, targets, character_looks::GuiSource::Targets),

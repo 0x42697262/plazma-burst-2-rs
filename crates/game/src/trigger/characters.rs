@@ -886,3 +886,115 @@ pub(crate) fn set_weapon_in_hand(game: &mut Game, action: Action) -> Result<(), 
     crate::weapon::redraw_psi(game.state, game.world, game.events, index)
         .ok_or(Stop::Untranslated(Site::SetWeaponInHand2))
 }
+
+/// Case 520: character `Math.floor` of variable A, in play, moves
+/// `Number` (the runner's `parseFloat`) of variable B times as fast, as
+/// case 61 does; the character goes to the global `mcc` first. A
+/// character that does not exist throws where `io` is read.
+#[expect(clippy::float_cmp, reason = "The original compares loosely")]
+pub(crate) fn scale_speed_by_variables(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let arrays = &game.state.level_variables.arrays;
+    let index = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(game, first, Site::ScaleSpeedByVariables1)?
+            .to_number(arrays),
+    );
+    let factor =
+        crate::trigger::variables::variable_of(game, second, Site::ScaleSpeedByVariables1)?
+            .parse_float(&game.state.level_variables.arrays);
+    let at = crate::atom::slot(index)
+        .filter(|at| game.world.mens.get(*at).is_some())
+        .ok_or(Stop::Thrown(Site::ScaleSpeedByVariables1))?;
+    let target = game
+        .world
+        .mens
+        .get_mut(at)
+        .ok_or(Stop::Thrown(Site::ScaleSpeedByVariables1))?;
+    if target.io {
+        game.state.mcc = Some(crate::contact::Subject::Character(at));
+        target.tox *= factor;
+        target.toy *= factor;
+        game.state.i4 = 0.0;
+        while game.state.i4 < game.state.atotal {
+            let owns = crate::atom::element(&game.world.atoms.aof, game.state.i4)
+                .unwrap_or(crate::script_value::UNDEFINED_NUMBER)
+                == index;
+            if owns {
+                scale_atom_speed(
+                    game,
+                    factor,
+                    (Site::ScaleSpeedByVariables2, Site::ScaleSpeedByVariables3),
+                )?;
+            }
+            game.state.i4 += 1.0;
+        }
+    }
+    Ok(())
+}
+
+/// Case 526: where `Math.floor` of variable B is a character's slot (0 to
+/// `playerstotal`), character `Math.floor` of variable A hunts that
+/// character's `idd`. A hunter that does not exist throws.
+pub(crate) fn set_hunt_by_variables(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let arrays = &game.state.level_variables.arrays;
+    let seeker = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(game, first, Site::SetHuntByVariables)?
+            .to_number(arrays),
+    );
+    let quarry = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(game, second, Site::SetHuntByVariables)?
+            .to_number(&game.state.level_variables.arrays),
+    );
+    if quarry >= 0.0 && quarry < game.state.playerstotal {
+        let idd = crate::atom::slot(quarry)
+            .and_then(|at| game.world.mens.get(at))
+            .ok_or(Stop::Thrown(Site::SetHuntByVariables))?
+            .idd;
+        crate::atom::slot(seeker)
+            .and_then(|at| game.world.mens.get_mut(at))
+            .ok_or(Stop::Thrown(Site::SetHuntByVariables))?
+            .hunt = idd;
+    }
+    Ok(())
+}
+
+/// Case 534: the global `mcc` becomes character `Math.floor` of variable
+/// A, which, in play, alive and below its most health, gains `Number`
+/// (the runner's `parseFloat`) of variable B health as case 255 does. A
+/// character that does not exist throws where `io` is read.
+pub(crate) fn heal_by_variables(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(game, first, Site::HealByVariables)?
+            .to_number(&game.state.level_variables.arrays),
+    );
+    let at = crate::atom::slot(index).filter(|at| game.world.mens.get(*at).is_some());
+    game.state.mcc = at.map(crate::contact::Subject::Character);
+    let at = at.ok_or(Stop::Thrown(Site::HealByVariables))?;
+    let target = game
+        .world
+        .mens
+        .get(at)
+        .ok_or(Stop::Thrown(Site::HealByVariables))?;
+    if is_healable(target) {
+        let amount = crate::trigger::variables::variable_of(game, second, Site::HealByVariables)?
+            .parse_float(&game.state.level_variables.arrays);
+        let target = game
+            .world
+            .mens
+            .get_mut(at)
+            .ok_or(Stop::Thrown(Site::HealByVariables))?;
+        heal_living(target, amount);
+    }
+    Ok(())
+}

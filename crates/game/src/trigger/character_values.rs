@@ -166,3 +166,35 @@ pub(crate) fn set_antigravity(
     }
     Ok(())
 }
+
+/// Cases 270 and 271: character `parse_integer(A)` takes `parseFloat(B)`
+/// as its antigravity or its antigravity's radius; both targets are
+/// converted and written back. A character that does not exist throws.
+pub(crate) fn set_antigravity_from_targets(
+    game: &mut Game,
+    action: crate::trigger::Action,
+    antigravity: Antigravity,
+) -> Result<(), Stop> {
+    let line = match antigravity {
+        Antigravity::Strength => Site::SetAntigravityFromTargets1,
+        Antigravity::Radius => Site::SetAntigravityFromTargets2,
+    };
+    let first = crate::trigger::target::parse_integer(
+        game.level,
+        action,
+        crate::trigger::target::Side::First,
+        line,
+    )?;
+    let value = crate::trigger::target::parse_number(
+        game.level,
+        action,
+        crate::trigger::target::Side::Second,
+        line,
+    )?;
+    let character = character_mut(game, first.to_number(), line)?;
+    match antigravity {
+        Antigravity::Strength => character.antigravity = value,
+        Antigravity::Radius => character.antigravity_radius = value,
+    }
+    Ok(())
+}

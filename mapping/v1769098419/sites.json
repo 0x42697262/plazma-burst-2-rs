@@ -1929,6 +1929,12 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `heal` (`crates/game/src/trigger/characters.rs`): where the original throws."
     },
+    "HealByVariables": {
+      "script": "triggers",
+      "line": 6046,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `heal_by_variables` (`crates/game/src/trigger/characters.rs`): given to `variable_of`."
+    },
     "HealStarter1": {
       "script": "triggers",
       "line": 3412,
@@ -4707,6 +4713,12 @@
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `read_held_model` (`crates/game/src/trigger/guns.rs`): given to `slot`."
     },
+    "ReadHeldModel2": {
+      "script": "triggers",
+      "line": 6214,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `read_held_model_by_variable` (`crates/game/src/trigger/guns.rs`): given to `variable_of`."
+    },
     "ReadImagesReady": {
       "script": "triggers",
       "line": 3682,
@@ -5151,6 +5163,24 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `scale_speed` (`crates/game/src/trigger/characters.rs`)."
     },
+    "ScaleSpeedByVariables1": {
+      "script": "triggers",
+      "line": 5902,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `scale_speed_by_variables` (`crates/game/src/trigger/characters.rs`): given to `variable_of`."
+    },
+    "ScaleSpeedByVariables2": {
+      "script": "triggers",
+      "line": 5910,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `scale_speed_by_variables` (`crates/game/src/trigger/characters.rs`): given to `scale_atom_speed`."
+    },
+    "ScaleSpeedByVariables3": {
+      "script": "triggers",
+      "line": 5911,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `scale_speed_by_variables` (`crates/game/src/trigger/characters.rs`): given to `scale_atom_speed`."
+    },
     "ScaleSpeedInRegion1": {
       "script": "triggers",
       "line": 1917,
@@ -5318,6 +5348,18 @@
       "line": 6070,
       "rust": "crates/game/src/trigger/character_values.rs",
       "description": "In `set_antigravity` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
+    },
+    "SetAntigravityFromTargets1": {
+      "script": "triggers",
+      "line": 3586,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `set_antigravity_from_targets` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
+    },
+    "SetAntigravityFromTargets2": {
+      "script": "triggers",
+      "line": 3597,
+      "rust": "crates/game/src/trigger/character_values.rs",
+      "description": "In `set_antigravity_from_targets` (`crates/game/src/trigger/character_values.rs`): given to `character_mut`."
     },
     "SetArmModels1": {
       "script": "triggers",
@@ -6915,6 +6957,12 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `set_hunt` (`crates/game/src/trigger/characters.rs`): where the original throws."
     },
+    "SetHuntByVariables": {
+      "script": "triggers",
+      "line": 5951,
+      "rust": "crates/game/src/trigger/characters.rs",
+      "description": "In `set_hunt_by_variables` (`crates/game/src/trigger/characters.rs`): given to `variable_of`."
+    },
     "SetInMatch": {
       "script": "triggers",
       "line": 2503,
@@ -7328,6 +7376,24 @@
       "line": 2825,
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_projectile` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
+    "SetProjectileFromVariable1": {
+      "script": "triggers",
+      "line": 2829,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_projectile_from_variable` (`crates/game/src/trigger/guns.rs`): given to `parse_integer`."
+    },
+    "SetProjectileFromVariable2": {
+      "script": "triggers",
+      "line": 2830,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_projectile_from_variable` (`crates/game/src/trigger/guns.rs`): given to `read`."
+    },
+    "SetProjectileFromVariable3": {
+      "script": "triggers",
+      "line": 2833,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `set_projectile_from_variable` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
     },
     "SetProjectilePower": {
       "script": "triggers",

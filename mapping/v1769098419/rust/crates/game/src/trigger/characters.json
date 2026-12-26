@@ -589,6 +589,51 @@
         "Case 312: character `$eАеА0(A)`'s weapon in hand `curwea` becomes\n`$eАеА0(B)`, as it is: no gun is taken or let go. Then its psi blade is\nredrawn ([`crate::weapon::redraw_psi`]). Neither target is written\nback; A is converted at each read. A character that does not exist\nthrows at the write.",
         "A second `case 312` (actions.js:5330–5345) follows in the same\n`switch`; the first label matches, so it never runs."
       ]
+    },
+    {
+      "item": "scale_speed_by_variables",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5897–5916",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "set_hunt_by_variables",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5944–5954",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "heal_by_variables",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "6045–6059",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }
