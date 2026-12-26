@@ -452,6 +452,41 @@ pub(crate) fn set_scale_axis_by_variable(
     run_on_move(game, index, move_line)
 }
 
+/// Case 462: the global `mcc` takes decoration `Math.floor(A)`, which
+/// takes the place `x`, `y` and turn `rotation` of barrel `Math.floor(B)`
+/// (the runner's `target_b` becomes that number), then its `on_move`
+/// runs. A barrel that does not exist throws where its `x` is read, a
+/// decoration that does not exist at the write; `mcc` is set before.
+pub(crate) fn move_to_barrel(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = floored(first);
+    let at = crate::atom::slot(index).filter(|at| game.level.decors.get(*at).is_some());
+    game.state.mcc = at.map(crate::contact::Subject::Decor);
+    let barrel_index = floored(second);
+    let barrel = |game: &Game, line: Site| {
+        crate::atom::slot(barrel_index)
+            .and_then(|found| game.world.barrels.get(found))
+            .map(|found| {
+                (
+                    found.position_horizontal,
+                    found.position_vertical,
+                    found.rotation,
+                )
+            })
+            .ok_or(Stop::Thrown(line))
+    };
+    let (horizontal, _, _) = barrel(game, Site::MoveToBarrel1)?;
+    decor_mut(game, index, Site::MoveToBarrel1)?.position_horizontal = horizontal;
+    let (_, vertical, _) = barrel(game, Site::MoveToBarrel2)?;
+    decor_mut(game, index, Site::MoveToBarrel2)?.position_vertical = vertical;
+    let (_, _, rotation) = barrel(game, Site::MoveToBarrel3)?;
+    decor_mut(game, index, Site::MoveToBarrel3)?.rotation = VariableValue::Number(rotation);
+    run_on_move(game, index, Site::MoveToBarrel4)
+}
+
 /// The labels of case 343's `switch`: the view's middle, top left, top
 /// right, bottom right and bottom left.
 const VIEW_PLACES: [f64; 5] = [0.0, 1.0, 2.0, 3.0, 4.0];

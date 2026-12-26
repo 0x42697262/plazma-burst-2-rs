@@ -126,6 +126,35 @@ pub(crate) fn center_region(game: &mut Game, action: Action) -> Result<(), Stop>
     Ok(())
 }
 
+/// Case 98: region A moves so that its middle is door B's middle. Both
+/// targets are converted and written back; a door or a region that does
+/// not exist throws.
+pub(crate) fn center_region_on_door(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let first = parse_integer(game.level, action, Side::First, Site::CenterRegionOnDoor1)?;
+    let second = parse_integer(game.level, action, Side::Second, Site::CenterRegionOnDoor2)?;
+    let at = door(game, &second, Site::CenterRegionOnDoor3)?;
+    let target = game
+        .state
+        .doors
+        .get(at)
+        .cloned()
+        .ok_or(Stop::Thrown(Site::CenterRegionOnDoor3))?;
+    let moved = region(game, &first, Site::CenterRegionOnDoor3)?;
+    region_mut(game, &first, Site::CenterRegionOnDoor3)?.position_horizontal =
+        target.position_horizontal + target.width / 2.0 - moved.width / 2.0;
+    let at = door(game, &second, Site::CenterRegionOnDoor4)?;
+    let target = game
+        .state
+        .doors
+        .get(at)
+        .cloned()
+        .ok_or(Stop::Thrown(Site::CenterRegionOnDoor4))?;
+    let moved = region(game, &first, Site::CenterRegionOnDoor4)?;
+    region_mut(game, &first, Site::CenterRegionOnDoor4)?.position_vertical =
+        target.position_vertical + target.height / 2.0 - moved.height / 2.0;
+    Ok(())
+}
+
 /// Case 79: region A moves so that its middle is at the character that
 /// started the trigger, `trigger_player_initiator`, which the global loop
 /// index `action_loop_index` takes. Both targets are converted and

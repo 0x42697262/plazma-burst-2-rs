@@ -861,6 +861,30 @@
       "rust": "crates/game/src/trigger/doors.rs",
       "description": "In `center_region` (`crates/game/src/trigger/doors.rs`): given to `region`."
     },
+    "CenterRegionOnDoor1": {
+      "script": "triggers",
+      "line": 2260,
+      "rust": "crates/game/src/trigger/doors.rs",
+      "description": "In `center_region_on_door` (`crates/game/src/trigger/doors.rs`): where it throws or reads."
+    },
+    "CenterRegionOnDoor2": {
+      "script": "triggers",
+      "line": 2261,
+      "rust": "crates/game/src/trigger/doors.rs",
+      "description": "In `center_region_on_door` (`crates/game/src/trigger/doors.rs`): where it throws or reads."
+    },
+    "CenterRegionOnDoor3": {
+      "script": "triggers",
+      "line": 2263,
+      "rust": "crates/game/src/trigger/doors.rs",
+      "description": "In `center_region_on_door` (`crates/game/src/trigger/doors.rs`): where it throws or reads."
+    },
+    "CenterRegionOnDoor4": {
+      "script": "triggers",
+      "line": 2264,
+      "rust": "crates/game/src/trigger/doors.rs",
+      "description": "In `center_region_on_door` (`crates/game/src/trigger/doors.rs`): where it throws or reads."
+    },
     "CenterRegionOnStarter1": {
       "script": "triggers",
       "line": 2052,
@@ -4167,6 +4191,30 @@
       "rust": "crates/game/src/trigger/region_moves.rs",
       "description": "In `move_right` (`crates/game/src/trigger/region_moves.rs`): given to `region_mut`."
     },
+    "MoveToBarrel1": {
+      "script": "triggers",
+      "line": 5098,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `move_to_barrel` (`crates/game/src/trigger/decor_looks.rs`): where it throws or reads."
+    },
+    "MoveToBarrel2": {
+      "script": "triggers",
+      "line": 5099,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `move_to_barrel` (`crates/game/src/trigger/decor_looks.rs`): where it throws or reads."
+    },
+    "MoveToBarrel3": {
+      "script": "triggers",
+      "line": 5100,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `move_to_barrel` (`crates/game/src/trigger/decor_looks.rs`): where it throws or reads."
+    },
+    "MoveToBarrel4": {
+      "script": "triggers",
+      "line": 5101,
+      "rust": "crates/game/src/trigger/decor_looks.rs",
+      "description": "In `move_to_barrel` (`crates/game/src/trigger/decor_looks.rs`): where it throws or reads."
+    },
     "MoveToRegion1": {
       "script": "triggers",
       "line": 4343,
@@ -5420,6 +5468,18 @@
       "line": 3961,
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_back_reach` (`crates/game/src/trigger/guns.rs`): given to `read`."
+    },
+    "SetBarrelHealth1": {
+      "script": "triggers",
+      "line": 5070,
+      "rust": "crates/game/src/trigger/barrel_actions.rs",
+      "description": "In `set_barrel_health` (`crates/game/src/trigger/barrel_actions.rs`): where it throws or reads."
+    },
+    "SetBarrelHealth2": {
+      "script": "triggers",
+      "line": 5071,
+      "rust": "crates/game/src/trigger/barrel_actions.rs",
+      "description": "In `set_barrel_health` (`crates/game/src/trigger/barrel_actions.rs`): where it throws or reads."
     },
     "SetBitmapImage1": {
       "script": "triggers",
@@ -7322,6 +7382,30 @@
       "line": 3908,
       "rust": "crates/game/src/trigger/decor_looks.rs",
       "description": "In `set_opacity_from_variable` (`crates/game/src/trigger/decor_looks.rs`)."
+    },
+    "SetOwnNoPsi1": {
+      "script": "triggers",
+      "line": 5031,
+      "rust": "crates/game/src/trigger/barrel_actions.rs",
+      "description": "In `set_own_no_psi` (`crates/game/src/trigger/barrel_actions.rs`): where it throws or reads."
+    },
+    "SetOwnNoPsi2": {
+      "script": "triggers",
+      "line": 5034,
+      "rust": "crates/game/src/trigger/barrel_actions.rs",
+      "description": "In `set_own_no_psi` (`crates/game/src/trigger/barrel_actions.rs`): where it throws or reads."
+    },
+    "SetOwnNoPsi3": {
+      "script": "triggers",
+      "line": 5052,
+      "rust": "crates/game/src/trigger/barrel_actions.rs",
+      "description": "In `set_own_no_psi` (`crates/game/src/trigger/barrel_actions.rs`): where it throws or reads."
+    },
+    "SetOwnNoPsi4": {
+      "script": "triggers",
+      "line": 5055,
+      "rust": "crates/game/src/trigger/barrel_actions.rs",
+      "description": "In `set_own_no_psi` (`crates/game/src/trigger/barrel_actions.rs`): where it throws or reads."
     },
     "SetPalette1": {
       "script": "triggers",

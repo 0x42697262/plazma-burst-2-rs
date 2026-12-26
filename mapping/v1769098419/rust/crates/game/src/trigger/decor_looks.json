@@ -384,6 +384,21 @@
       ]
     },
     {
+      "item": "move_to_barrel",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5095–5103",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "VIEW_PLACES",
       "kind": "const",
       "original": [

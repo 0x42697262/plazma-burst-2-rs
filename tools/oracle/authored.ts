@@ -120,6 +120,7 @@ export const maps = [
   "statuses",
   "motions",
   "labels",
+  "barrels",
 ];
 
 /**

@@ -63,6 +63,21 @@
       "notes": []
     },
     {
+      "item": "center_region_on_door",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "2259–2265",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "center_region_on_starter",
       "kind": "fn",
       "original": [
