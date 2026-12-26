@@ -96,6 +96,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         page_values) scene_run page_values page_values chat_open 20 ;;
         songs) scene_run songs songs entry 40 ;;
         songs_none) scene_run songs_none songs_none entry 8 ;;
+        next_map) scene_run next_map next_map entry 30 ;;
         spread) scene_run spread spread entry 10 ;;
         jump_nan) scene_run jump_nan jump_nan jump_nan 40 ;;
         nan_moves) scene_run nan_moves nan_moves entry 8 ;;

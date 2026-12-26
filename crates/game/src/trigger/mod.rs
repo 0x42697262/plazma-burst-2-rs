@@ -512,7 +512,8 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// ([`crate::trigger::match_values`]); 469 ([`crate::trigger::gun_turns`]);
 /// 280 and 281 ([`crate::trigger::hunted`]); 422
 /// ([`crate::trigger::character_chat`]); 463 and 510
-/// ([`crate::trigger::page_values`]); 229 ([`crate::trigger::songs`]);
+/// ([`crate::trigger::page_values`]); 229 ([`crate::trigger::songs`]); 50
+/// (the level end's module);
 /// 13 and 320
 /// ([`crate::trigger::seats`]); 516, 540 and 542
 /// ([`crate::trigger::character_variables`]); 371 and 556
@@ -1340,6 +1341,7 @@ fn run_action(
         469 => gun_turns::set_gun_rotation(game, targets),
         280 => hunted::read_danger(game, action),
         281 => hunted::add_starter_damage_over_time(game, action),
+        50 => level_end::load_next_map(game, action),
         229 => songs::play_song(game, action),
         422 => character_chat::say_as_character(game, targets),
         463 => page_values::read_chat_input(game, targets),

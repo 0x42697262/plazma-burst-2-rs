@@ -73,6 +73,7 @@ fn floor_level(host: &mut Host) -> Result<Page, String> {
         nickname: "Player".into(),
         save: SaveData::new(),
         window: (1600.0, 800.0),
+        cached_maps: Vec::new(),
     };
     Page::start(start, host).map_err(text)
 }

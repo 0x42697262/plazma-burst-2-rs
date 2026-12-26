@@ -66,6 +66,9 @@ pub struct LevelStart {
     pub save: SaveData,
     /// The window's inner width and height.
     pub window: (f64, f64),
+    /// The maps the page's script holds by name, `cached_maps`: the
+    /// campaign's levels, each the text the script gives it.
+    pub cached_maps: Vec<(String, String)>,
 }
 
 impl Page {
@@ -129,6 +132,7 @@ impl Page {
             &mut || host.date_now(),
         )
         .ok_or(PageStop::Draws)?;
+        page.game.state.cached_maps = start.cached_maps;
         settings::load_settings(&mut page.save, &mut page.game.state, &mut page.settings);
         settings::load_settings(&mut page.save, &mut page.game.state, &mut page.settings);
         let (width, height) = start.window;

@@ -151,6 +151,7 @@ fn declare_settings(state: &mut State, level: &mut Level, clock: &mut dyn FnMut(
     state.wspeed = 0.5;
     state.frame_rate.mp_fps = 30.0;
     state.mp_app = false;
+    state.chat_lastid = crate::next_map::NO_CHAT_LINE;
 }
 
 /// The declarations of the world, the physics and the effects.
@@ -310,4 +311,6 @@ fn declare_level(state: &mut State, world: &mut World, level: &mut Level) {
     state.fun_time_spend = 0.0;
     state.fun_eliminated = 0.0;
     state.force_custom_map = false;
+    state.cached_maps = alloc::vec::Vec::new();
+    state.next_map_temp = None;
 }

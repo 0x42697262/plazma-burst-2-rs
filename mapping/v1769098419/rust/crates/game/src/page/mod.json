@@ -3,6 +3,21 @@
   "file": "crates/game/src/page/mod.rs",
   "items": [
     {
+      "item": "LevelStart::cached_maps",
+      "kind": "field",
+      "original": [
+        {
+          "description": "the values of `$poToНA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19859–19949",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Page::start",
       "kind": "fn",
       "original": [

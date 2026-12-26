@@ -584,6 +584,10 @@ pub enum Event {
     /// a trigger has a sound of size 0 ([`crate::custom_song::fade_tick`]);
     /// it writes only the error list `error_log` the error screen reads.
     SongSizeZero,
+    /// `loader.load(request)` of `goto_map`: the page asks the server for
+    /// the map of this name (`rq=cmap`, with the saved login); its answer
+    /// is a task of the page.
+    MapRequest(String),
     /// `talkerch.stop()`: the talker's sound channel stops; only sound
     /// code reads it.
     StopTalker,
@@ -2157,6 +2161,16 @@ pub struct State {
     pub render_frame_starts: VecDeque<f64>,
     /// The global `current_song` and the intervals of `custom_song_play`.
     pub song_player: crate::custom_song::SongPlayer,
+    /// `cached_maps`: the maps the page holds, by name (the campaign's
+    /// levels), which `goto_map` takes without a request. An array with
+    /// named properties only: its texts are the host's, as the page's
+    /// script gives them.
+    pub cached_maps: Vec<(String, String)>,
+    /// `next_map_temp`: the name `goto_map` was last given, `None` for
+    /// `undefined` where it is declared.
+    pub next_map_temp: Option<String>,
+    /// `chat_lastid`: the last chat line of the match seen, -1 for none.
+    pub chat_lastid: f64,
     /// The globals of the main timeline's frame change and its callees.
     pub main_timeline: crate::main_timeline::MainTimeline,
     /// Damage the local player made, `fun_damage_made`, Flash

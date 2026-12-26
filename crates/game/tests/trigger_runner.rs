@@ -200,12 +200,12 @@ fn unknown_and_untranslated_types() {
         .filter(|event| matches!(event, Event::Trigger(TriggerEvent::UnknownAction(_))))
         .count();
     assert_eq!(traced, 1);
-    let mut game = game_with(vec![record(&[(50.0, number(0.0), text("a"))])]);
+    let mut game = game_with(vec![record(&[(169.0, number(0.0), text("a"))])]);
     let (ran, events) = run(&mut game, 0.0);
     assert_eq!(ran, None);
     assert_eq!(
         pb2_game::trigger::stop_of(&events),
-        Some((Some(50), Site::Case50))
+        Some((Some(169), Site::Case169))
     );
 }
 

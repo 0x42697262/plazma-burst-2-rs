@@ -1778,6 +1778,21 @@
       "notes": []
     },
     {
+      "item": "Event::MapRequest",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "`$TcpеТ.load($eАОо)`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19982–20002",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "Event::StopTalker",
       "kind": "variant",
       "original": [],
@@ -4280,6 +4295,51 @@
           "description": "`$oМoe1`",
           "file": "game/scripts/frame2.js",
           "lines": "873",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "State::cached_maps",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$poToНA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19857–19949",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "State::next_map_temp",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$АcММp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4888",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "State::chat_lastid",
+      "kind": "field",
+      "original": [
+        {
+          "description": "`$оepТA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2471",
           "note": ""
         }
       ],

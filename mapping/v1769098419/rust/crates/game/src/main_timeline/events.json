@@ -238,6 +238,36 @@
       ]
     },
     {
+      "item": "ScreenEvent::ShowLevelTitle",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "19972",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ScreenEvent::PlayLevelTitle",
+      "kind": "variant",
+      "original": [
+        {
+          "description": "",
+          "file": "game/scripts/frame2.js",
+          "lines": "19973",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "ScreenEvent::StageQualityHigh",
       "kind": "variant",
       "original": [],

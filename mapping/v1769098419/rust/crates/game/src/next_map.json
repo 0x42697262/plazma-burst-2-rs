@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/next_map.rs",
+  "items": [
+    {
+      "item": "CUSTOM_MAP_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal `$ТcрМА`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19961",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEVEL_NAME",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal `$MlTO1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19966",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRST_CHARACTER",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ОTТрcI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20075",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LOADED_FPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ОTТрcI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20076",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "NO_CHAT_LINE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal of `$оepТA`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2471",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FULL_DARKNESS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$ОTТрcI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20081",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FORCED_TRACE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal `$0ol1О`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19994",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_array_property",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$poToНA[$ОoAоl]!=undefined` on an array",
+          "file": "game/scripts/frame2.js",
+          "lines": "19975",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "cached_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$poToНA[$ОoAоl]`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19975",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "goto_map",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$TO1eH`",
+          "file": "game/scripts/frame2.js",
+          "lines": "19956–20005",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "20000–20001"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "use_loaded_map_data",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОTТрcI`",
+          "file": "game/scripts/frame2.js",
+          "lines": "20068–20091",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

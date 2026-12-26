@@ -3465,6 +3465,24 @@
       "rust": "crates/game/tests/replay_load_map.rs",
       "description": "Where the observer samples `LoadMap` for the checkpoint `Vehicles` (`crates/game/tests/replay_load_map.rs`)."
     },
+    "LoadNextMap1": {
+      "script": "triggers",
+      "line": 1418,
+      "rust": "crates/game/src/trigger/level_end.rs",
+      "description": "In `load_next_map` (`crates/game/src/trigger/level_end.rs`): in a match, where the connection closes (not translated)."
+    },
+    "LoadNextMap2": {
+      "script": "triggers",
+      "line": 1429,
+      "rust": "crates/game/src/trigger/level_end.rs",
+      "description": "In `load_next_map` (`crates/game/src/trigger/level_end.rs`): where the mission sound throws."
+    },
+    "LoadNextMap3": {
+      "script": "triggers",
+      "line": 1431,
+      "rust": "crates/game/src/trigger/level_end.rs",
+      "description": "In `load_next_map` (`crates/game/src/trigger/level_end.rs`): the call of `goto_map` with A."
+    },
     "LocalCharacter1": {
       "script": "game",
       "line": 12338,

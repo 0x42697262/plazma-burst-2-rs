@@ -82,6 +82,12 @@ pub enum ScreenEvent {
     /// `mission_failed_clip.ttt.gotoAndStop(1)`, the banner's animation;
     /// display only.
     RewindLevelTitle,
+    /// `mission_failed_clip.visible=true`, the level title banner of
+    /// `goto_map`; display only.
+    ShowLevelTitle,
+    /// `mission_failed_clip.ttt.gotoAndPlay(1)`, the banner's animation
+    /// from its start; display only.
+    PlayLevelTitle,
     /// `stage.quality="HIGH"`: a property of the stage clip nothing
     /// reads.
     StageQualityHigh,

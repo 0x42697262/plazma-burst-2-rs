@@ -131,6 +131,9 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
     if !errors.is_empty() {
         return Err(errors.join("\n    ").into());
     }
+    if input.contains_key(CACHED_MAPS) {
+        game.state.cached_maps.clone_from(campaign_maps()?);
+    }
     filters::load(game, input)?;
     attachments::load(game, input)?;
     crate::whole_frame::objects::settle_gun_owners(&mut game.world);
@@ -140,6 +143,35 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
     game.world.atom_hash.keys_hold_doubles = holds_doubles(input.get("atom_hash_keys"));
     Ok(kept)
 }
+
+/// The page's held maps, `cached_maps`: an array with named properties
+/// only, which the sample records as `[]` (decoding keeps an array's
+/// elements). Its texts are the campaign's levels the page's script
+/// gives, which `maps/campaign` holds (`tools/fetch_campaign --check`
+/// compares them with the pinned build).
+const CACHED_MAPS: &str = "cached_maps";
+
+/// The campaign's levels, `c0a` to `c41a`, read once.
+fn campaign_maps() -> ReplayResult<&'static Vec<(String, String)>> {
+    static MAPS: std::sync::OnceLock<Result<Vec<(String, String)>, String>> =
+        std::sync::OnceLock::new();
+    MAPS.get_or_init(|| {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../maps/campaign");
+        (0..CAMPAIGN_LEVELS)
+            .map(|level| {
+                let name = format!("c{level}a");
+                let text = std::fs::read_to_string(root.join(format!("{name}.map")))
+                    .map_err(|error| format!("{name}: {error}"))?;
+                Ok((name, text))
+            })
+            .collect()
+    })
+    .as_ref()
+    .map_err(|error| error.clone().into())
+}
+
+/// The campaign's levels.
+const CAMPAIGN_LEVELS: u32 = 42;
 
 /// Whether a recorded array holds a number V8 cannot keep as a small
 /// integer ([`pb2_game::atom_hash::is_small_integer`]), so that it keeps

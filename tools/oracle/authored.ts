@@ -101,6 +101,7 @@ export const maps = [
   "page_values",
   "songs",
   "songs_none",
+  "next_map",
   "plain_rebuild",
   "starters",
   "lamps",

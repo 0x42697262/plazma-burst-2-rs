@@ -162,6 +162,12 @@ PB2_SCOPE=whole PB2_PLAYER_SCENES=c2a PB2_CAMPAIGN_TICKS=24 \
 At rest for 180 ticks, only c31a, c34a, c37a, c40a and c41a call the
 runner (target/campaign-survey).
 
+A trigger that loads the next map (case 50) restarts the level within its
+tick, after which the stage is on `loading` and the tick counter, which
+lives in play, cannot be read: `PB2_END_AT_LEAVE=1` ends the scene at that
+tick, keeping its samples and marking the trace `leftPlay` with fewer ticks
+than asked (`check-recording.ts` accepts that).
+
 A tick may hold NaN: the trace records any number's bits and refuses only
 a value that is no number. The game loop catches what its `try` body
 throws (frame2.js:42075–42079) and the dispatch counts as any other; an

@@ -78,7 +78,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$THIeА` | `net_code_error` | NetCodeError | frame2.js:20401 | MainTimeline.as:18782 | automatic | — |
 | `$TIМope` | `var_change_cache` | VarChangeCache | frame2.js:37996 | MainTimeline.as:33949 | automatic | crates/game/src/var_change_cache.rs::var_change_cache |
 | `$TMOср` | `p_alert` | PAlert | frame2.js:17934 | MainTimeline.as:17097 | automatic | crates/game/src/alert.rs::ALERT_RANGE, crates/game/src/alert.rs::ALERT_EYE_HEIGHT, crates/game/src/alert.rs::ALERTED_ACTION, crates/game/src/alert.rs::p_alert |
-| `$TO1eH` | `goto_map` | GotoMap | frame2.js:19956 | MainTimeline.as:18412 | automatic | — |
+| `$TO1eH` | `goto_map` | GotoMap | frame2.js:19956 | MainTimeline.as:18412 | automatic | crates/game/src/next_map.rs::goto_map |
 | `$TTМсcН` | `morph_with_time_scale` | MorphWithTimeScale | frame2.js:23593 | MainTimeline.as:21900 | automatic | crates/game/src/bone.rs::morph_with_time_scale |
 | `$TepоA` | `custom_song_register` | CustomSongRegister | frame2.js:721 | MainTimeline.as:5400 | manual | crates/game/src/map_load/song.rs::MAX_SONGS, crates/game/src/map_load/song.rs::VOLUME_BOUNDS, crates/game/src/map_load/song.rs::custom_song_register |
 | `$TlTе1` | `apply_lowered_hp` | ApplyLoweredHP | frame2.js:2228 | MainTimeline.as:6945 | automatic | crates/game/src/heal.rs::apply_lowered_hp |
@@ -166,7 +166,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$ОHe1AO` | `verift_mp` | VeriftMP | frame2.js:17682 | MainTimeline.as:16952 | automatic | crates/game/src/bone.rs::verift_mp |
 | `$ОOAlАT` | `maybe_info_update_for` | MaybeInfoUpdateFor | frame2.js:44530 | MainTimeline.as:39270 | automatic | — |
 | `$ОOАTрА` | `turn_bone` | TurnBone | frame2.js:17783 | MainTimeline.as:17003 | automatic | crates/game/src/bone.rs::turn_bone |
-| `$ОTТрcI` | `use_loaded_map_data` | UseLoadedMapData | frame2.js:20068 | MainTimeline.as:18488 | automatic | — |
+| `$ОTТрcI` | `use_loaded_map_data` | UseLoadedMapData | frame2.js:20068 | MainTimeline.as:18488 | automatic | crates/game/src/next_map.rs::FIRST_CHARACTER, crates/game/src/next_map.rs::LOADED_FPS, crates/game/src/next_map.rs::FULL_DARKNESS, crates/game/src/next_map.rs::use_loaded_map_data |
 | `$ОTсcО` | `update_team_color` | UpdateTeamColor | frame2.js:24108 | MainTimeline.as:22299 | automatic | crates/game/src/spawn.rs::TEAM_COLOR_READ_LINE, crates/game/src/spawn.rs::update_team_color |
 | `$Оoеe1` | `trace_bg` | TraceBg | frame2.js:9146 | MainTimeline.as:10839 | automatic | crates/game/src/gravitator_sound.rs::trace_bg |
 | `$ОpOc0` | `exp_task` | ExpTask | frame2.js:44146 | MainTimeline.as:38985 | automatic | crates/game/src/limb_break.rs::exp_task |
@@ -552,7 +552,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$peccс` | `wind_base` | wind_base | frame2.js:4100 | MainTimeline.as:1455 | automatic | — |
 | `$peс1e` | `custom_songs` | custom_songs | frame2.js:393 | MainTimeline.as:863 | automatic | — |
 | `$poAрl` | `y4` | y4 | frame2.js:4814 | MainTimeline.as:2491 | automatic | — |
-| `$poToНA` | `cached_maps` | CACHED_MAPS | frame2.js:19857 | MainTimeline.as:2761 | automatic | — |
+| `$poToНA` | `cached_maps` | CACHED_MAPS | frame2.js:19857 | MainTimeline.as:2761 | automatic | crates/game/src/contact.rs::State::cached_maps, crates/game/src/page/mod.rs::LevelStart::cached_maps |
 | `$pМTроO` | `get_tries` | GET_TRIES | frame2.js:19955 | MainTimeline.as:2765 | automatic | — |
 | `$pНАMA` | `hup` | hup | frame2.js:4730 | MainTimeline.as:2427 | automatic | — |
 | `$pОA0М` | `cwp` | cwp | frame2.js:4119 | MainTimeline.as:1489 | automatic | — |
@@ -575,7 +575,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$АTIo1` | `pitimer` | PITIMER | frame2.js:1344 | MainTimeline.as:1043 | automatic | — |
 | `$АTO10` | `psychoblood_mode` | PSYCHOBLOOD_MODE | frame2.js:1137 | MainTimeline.as:961 | automatic | — |
 | `$АTсре` | `fun_damage_made` | FUN_DAMAGE_MADE | frame2.js:43632 | MainTimeline.as:2897 | automatic | — |
-| `$АcММp` | `next_map_temp` | NextMapTemp | frame2.js:4888 | MainTimeline.as:2593 | automatic | — |
+| `$АcММp` | `next_map_temp` | NextMapTemp | frame2.js:4888 | MainTimeline.as:2593 | automatic | crates/game/src/contact.rs::State::next_map_temp |
 | `$АeMАН` | `a_int` | a_int | frame2.js:1003 | MainTimeline.as:891 | automatic | — |
 | `$АeTAO` | `force_snow` | FORCE_SNOW | frame2.js:5720 | MainTimeline.as:2607 | automatic | — |
 | `$АelHl` | `ch_names` | ch_names | frame2.js:2466 | MainTimeline.as:1277 | automatic | — |
@@ -700,7 +700,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$оToТс` | `mp_kills_in_a_row` | MP_kills_in_a_row | frame2.js:2388 | MainTimeline.as:1175 | automatic | — |
 | `$оTО10T` | `mouse_y` | mouse_y | frame2.js:38262 | MainTimeline.as:2857 | automatic | — |
 | `$оcMlO` | `amat` | amat | frame2.js:4625 | MainTimeline.as:2295 | automatic | — |
-| `$оepТA` | `chat_lastid` | chat_lastid | frame2.js:2471 | MainTimeline.as:1289 | automatic | — |
+| `$оepТA` | `chat_lastid` | chat_lastid | frame2.js:2471 | MainTimeline.as:1289 | automatic | crates/game/src/contact.rs::State::chat_lastid, crates/game/src/next_map.rs::NO_CHAT_LINE |
 | `$оoМHН` | `str3` | str3 | frame2.js:4039 | MainTimeline.as:1395 | automatic | — |
 | `$оpeМH` | `bad_words` | BAD_WORDS | frame2.js:1224 | MainTimeline.as:997 | automatic | — |
 | `$оpl1Т` | `g_maxy` | g_maxy | frame2.js:4129 | MainTimeline.as:1505 | automatic | — |

@@ -19,4 +19,7 @@ assert.equal(trace.initial.rate, rates.indexOf(rate) + 1);
 assert.ok(["full", "lite"].includes(mode));
 assert.equal(trace.initial.lite, mode === "lite");
 assert.equal(trace.count, trace.ticks.length);
-assert.equal(trace.count, Number(length) + (trace.neutralTicks ?? 0));
+// A scene that ended where the stage left the level (PB2_END_AT_LEAVE)
+// holds fewer ticks.
+if (trace.leftPlay) assert.ok(trace.count < Number(length) + (trace.neutralTicks ?? 0));
+else assert.equal(trace.count, Number(length) + (trace.neutralTicks ?? 0));

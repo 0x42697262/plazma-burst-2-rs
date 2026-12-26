@@ -74,6 +74,12 @@ export async function record(
     !initial.grounded,
   );
   let neutralTicks = 0;
+  // PB2_END_AT_LEAVE=1 ends the scene at the tick after which the stage
+  // has left the level (a trigger that loads the next map restarts the
+  // level within its tick, frame2.js:20079 and 42163): that tick's samples
+  // are kept, its state is not read (the tick counter lives only in play).
+  const endsAtLeave = process.env.PB2_END_AT_LEAVE === "1";
+  let leftPlay = false;
   const policy = map ? "pauseIfNetworkFetchesPending" : "advance";
   for (let poll = 0; ticks.length - neutralTicks < count; poll++) {
     if (poll > count * 100) throw Error("Clock stalled at tick " + ticks.length + " of the scene " + (ticks.length - neutralTicks));
@@ -123,6 +129,11 @@ export async function record(
         y: 0,
       });
     await advance(session, interval, policy, Boolean(map), Boolean(snapshots));
+    if (endsAtLeave && (await page.evaluate(() => currentLabel)) !== "gaming") {
+      await snapshots?.afterTick?.();
+      leftPlay = true;
+      break;
+    }
     if (move) await move;
     if (button) await button;
     budget += interval;
@@ -190,6 +201,7 @@ export async function record(
     initial,
     count: ticks.length,
     neutralTicks: map && neutralTicks,
+    ...(leftPlay ? { leftPlay } : {}),
     keyClocks,
     ticks,
   };
