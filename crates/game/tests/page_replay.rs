@@ -511,13 +511,14 @@ struct Tally {
 fn the_page_replays_a_recording() -> ReplayResult<()> {
     let recording = path_of("PB2_PAGE_RECORDING", RECORDING);
     let samples_root = path_of("PB2_PAGE_SAMPLES", SAMPLES);
-    if !recording.exists() || !samples_root.exists() {
-        eprintln!(
-            "the_page_replays_a_recording skipped: {} or {} is missing",
-            recording.display(),
-            samples_root.display()
-        );
-        return Ok(());
+    for required in [&recording, &samples_root] {
+        if !required.exists() {
+            evidence::record(&format!(
+                "the_page_replays_a_recording skipped: missing {}\n",
+                required.display()
+            ))?;
+            return Ok(());
+        }
     }
     let tasks = tasks(&recording)?;
     let mut samples = Samples::new(segments(&samples_root)?);

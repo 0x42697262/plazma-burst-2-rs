@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { frameFunctions, frameScripts, onmadeReferences } from "#oracle/gun-scripts";
+import { frameFunctions, frameScripts, frameTexts, onmadeReferences } from "#oracle/gun-scripts";
 import { readModule } from "#mapping/mapping";
 
 /** The citations of `game/scripts/guns.js` the mapping gives a Rust file, as `description lines`. */
@@ -56,4 +56,15 @@ test("the onmade scripts write only properties of their own clip", { skip: !hasS
   assert.ok(properties.includes("riflestatus") && properties.includes("ray"));
   assert.ok(!properties.includes("addChild") && !properties.includes("gotoAndStop"));
   assert.equal(computed.length, 1);
+});
+
+test("no frame text is empty, so the compiler's fallback for one never runs", { skip: !hasSource }, () => {
+  const texts = frameTexts();
+  assert.ok(texts.length > 100);
+  assert.deepEqual(texts.filter(entry => entry.text.length === 0).map(entry => entry.gun + " " + entry.frame), []);
+});
+
+test("the frame texts declare only the three functions the compiler makes methods", { skip: !hasSource }, () => {
+  const names = new Set(frameFunctions().map(entry => entry.name));
+  assert.deepEqual([...names].sort(), ["$clО0Aр", "$lOMO1I", "$ATрIeО"].sort());
 });
