@@ -2,9 +2,8 @@
 //! a date written as `year,month,day`, in milliseconds since 1970 as
 //! `Date.prototype.getTime` gives them.
 //!
-//! The local time zone is taken to be UTC, the zone of the host the
-//! oracle runs on: a date is made in local time, so another zone moves it
-//! by its offset.
+//! A date is made in local time: the page's time zone
+//! ([`crate::contact::State::local_time_zone`]) moves it by its offset.
 use crate::level_variables::{VariableValue, write_variable};
 use crate::script_value::string_to_number;
 use crate::site::Site;
@@ -184,24 +183,31 @@ fn full_year(year: f64) -> f64 {
     year
 }
 
-/// `new Date(year, month, day).getTime()` in a UTC time zone: a year of 0
-/// to 99 is 1900 to 1999; a part that is NaN or the date out of range
-/// gives NaN.
+/// `new Date(year, month, day).getTime()` in the time zone `zone`: a year
+/// of 0 to 99 is 1900 to 1999; the local date becomes a time by the
+/// zone's offset there; a part that is NaN or the date out of range gives
+/// NaN.
 ///
 /// Original: ECMA-262 the `Date` constructor, `MakeDate` and `UTC`
 #[must_use]
-pub(crate) fn date_time(year: f64, month: f64, day: f64) -> f64 {
+pub(crate) fn date_time(
+    zone: &crate::local_time::LocalTimeZone,
+    year: f64,
+    month: f64,
+    day: f64,
+) -> f64 {
     let day_number = make_day(full_year(year), month, day);
-    let time = if day_number.is_finite() {
+    let local = if day_number.is_finite() {
         day_number * MS_PER_DAY
     } else {
         f64::NAN
     };
-    time_clip(time)
+    time_clip(zone.to_utc(local))
 }
 
 /// Case 394: variable A takes the time of the date variable B holds,
-/// `year,month,day` with the spaces taken out, the month from 0:
+/// `year,month,day` with the spaces taken out, the month from 0, in the
+/// page's local time zone:
 /// `new Date(parts[0],parts[1],parts[2]).getTime()`, each part `Number`ed
 /// (a missing one NaN). A and B are the values the runner read before the
 /// `switch`; B is split once for each part. A value that is no text
@@ -220,7 +226,7 @@ pub(crate) fn set_date_time(
         *number = part_number(&parts, index);
     }
     let [year, month, day] = numbers;
-    let time = date_time(year, month, day);
+    let time = date_time(&game.state.local_time_zone, year, month, day);
     write_variable(
         game.state,
         Site::SetDateTime,
