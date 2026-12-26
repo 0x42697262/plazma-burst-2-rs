@@ -6201,6 +6201,12 @@
       "rust": "crates/game/src/main_timeline/start_game/reset.rs",
       "description": "In `reset_projectile_slots` (`crates/game/src/main_timeline/start_game/reset.rs`): where the original writes a value the types cannot hold."
     },
+    "Reskin": {
+      "script": "game",
+      "line": 26507,
+      "rust": "crates/game/src/chat_input.rs",
+      "description": "In `reskin` (`crates/game/src/chat_input.rs`): where the original throws (a character that does not exist)."
+    },
     "RestartTimer1": {
       "script": "triggers",
       "line": 1330,

@@ -91,6 +91,66 @@
       ]
     },
     {
+      "item": "FULL_LIST_UPGRADE",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal",
+          "file": "game/scripts/frame2.js",
+          "lines": "2527",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "FIRST_FULL_LIST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$OpАеM` calls",
+          "file": "game/scripts/frame2.js",
+          "lines": "2527–2548",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "SECOND_FULL_LIST",
+      "kind": "const",
+      "original": [
+        {
+          "description": "`$oIH1H` calls",
+          "file": "game/scripts/frame2.js",
+          "lines": "2553–2573",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "declare_inventories",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the heroes' lists and the full lists",
+          "file": "game/scripts/frame2.js",
+          "lines": "2485–2573",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "declare_settings",
       "kind": "fn",
       "original": [

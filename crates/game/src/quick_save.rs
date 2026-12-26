@@ -355,6 +355,10 @@ fn keep_unreached(state: &mut State, world: &mut World, level: &mut Level, kept:
         .song_player
         .fades
         .clone_from(&before.song_player.fades);
+    state
+        .chat_input
+        .clipboard_calls
+        .clone_from(&before.chat_input.clipboard_calls);
     state.song_player.next_handle = before.song_player.next_handle;
     state
         .interpolated_decors

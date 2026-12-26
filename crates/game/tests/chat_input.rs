@@ -115,3 +115,66 @@ fn render_0_hides_the_game() {
     assert!(!game.0.main_timeline.game_visible);
     assert!(!game.0.main_timeline.level_start.mp_chat_input);
 }
+
+/// Press a key with Ctrl held.
+fn press_ctrl(game: &mut (State, World, Level), code: u32, key: &str) -> Option<Events> {
+    let (state, world, level) = game;
+    let mut events = Events::default();
+    let press = KeyPress {
+        code,
+        key: Some(key.to_owned()),
+        ctrl: true,
+    };
+    key_down(state, world, level, &mut events, &press, &mut || 0.0)?;
+    Some(events)
+}
+
+/// Ctrl+C and Ctrl+X write the line, Ctrl+V reads; each `then` runs when
+/// the page settles the call: a cut empties the line, a paste adds the
+/// text, a refused call does nothing.
+#[test]
+fn the_clipboard_keys_settle_later() {
+    use pb2_game::chat_input::{
+        ClipboardCall, ClipboardResult, clipboard_settled, take_clipboard_calls,
+    };
+    let mut game = level();
+    press(&mut game, ENTER, "Enter").expect("enter");
+    press(&mut game, 65, "a").expect("a");
+    press_ctrl(&mut game, 67, "c").expect("copy");
+    press_ctrl(&mut game, 86, "v").expect("paste");
+    let calls = take_clipboard_calls(&mut game.0);
+    assert_eq!(
+        calls,
+        vec![ClipboardCall::Copy("a".to_owned()), ClipboardCall::Paste]
+    );
+    let line =
+        |game: &(State, World, Level)| game.0.main_timeline.level_start.gamechat_input_text.clone();
+    assert_eq!(
+        line(&game),
+        "a",
+        "nothing changes before the promise settles"
+    );
+    let mut events = Events::default();
+    for call in &calls {
+        clipboard_settled(
+            &mut game.0,
+            &mut events,
+            call,
+            ClipboardResult::Done("a".to_owned()),
+        );
+    }
+    assert_eq!(line(&game), "aa");
+    press_ctrl(&mut game, 88, "x").expect("cut");
+    let cut = take_clipboard_calls(&mut game.0);
+    assert_eq!(cut, vec![ClipboardCall::Cut("aa".to_owned())]);
+    let first = cut.first().expect("a cut");
+    clipboard_settled(&mut game.0, &mut events, first, ClipboardResult::Refused);
+    assert_eq!(line(&game), "aa");
+    clipboard_settled(
+        &mut game.0,
+        &mut events,
+        first,
+        ClipboardResult::Done(String::new()),
+    );
+    assert_eq!(line(&game), "");
+}

@@ -70,7 +70,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$OM1МеА` | `trace_line_no_doors` | TraceLine_no_doors | frame2.js:19154 | MainTimeline.as:17606 | automatic | crates/game/src/trace_no_doors.rs::VERTICAL_EPSILON, crates/game/src/trace_no_doors.rs::trace_line_no_doors |
 | `$OOcoA` | `ignore_gun_pick_temp` | IgnoreGunPickTemp | frame2.js:2193 | MainTimeline.as:6908 | manual | crates/game/src/gun_drop.rs::ignore_gun_pick_temp |
 | `$OcАe1` | `put_in_car` | PutInCar | frame2.js:14742 | MainTimeline.as:15378 | automatic | crates/game/src/vehicle_kinds/seat.rs::DRIVING_ZOOM, crates/game/src/vehicle_kinds/seat.rs::put_in_car |
-| `$OpАеM` | `add_item_to_hero3` | AddItemToHero3 | frame2.js:2511 | MainTimeline.as:7078 | automatic | — |
+| `$OpАеM` | `add_item_to_hero3` | AddItemToHero3 | frame2.js:2511 | MainTimeline.as:7078 | automatic | crates/game/src/campaign.rs::add_item_to_hero3, crates/game/src/main_timeline/page.rs::FIRST_FULL_LIST |
 | `$OАeMcI` | `walk_objects` | — | — | — | manual | — |
 | `$OМoMА` | `redraw_character` | — | frame2.js:7891 | — | manual | crates/game/src/character_redraw.rs::LEG_FULL_PHASE, crates/game/src/character_redraw.rs::LEG_LENGTH, crates/game/src/character_redraw.rs::ARM_FULL_PHASE, crates/game/src/character_redraw.rs::ARM_LENGTH, crates/game/src/character_redraw.rs::LEAST_PHASE, crates/game/src/character_redraw.rs::BENT_LEG_MODEL, crates/game/src/character_redraw.rs::bend_limbs, crates/game/src/character_redraw.rs::redraw_character |
 | `$OОМHН` | `add_item_to_hero2` | AddItemToHero2 | frame2.js:2504 | MainTimeline.as:7070 | automatic | crates/game/src/campaign.rs::add_item_to_hero2 |
@@ -106,7 +106,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$lTHМTM` | `create_vehicle` | create_vehicle | frame2.js:15158 | MainTimeline.as:15685 | manual | crates/game/src/map_load/vehicle/kinds.rs::HAND_HOLDER_HEALTH, crates/game/src/map_load/vehicle/kinds.rs::ROPE_ATOMS, crates/game/src/map_load/vehicle/kinds.rs::make_jeep, crates/game/src/map_load/vehicle/kinds.rs::make_walker, crates/game/src/map_load/vehicle/kinds.rs::make_capsule, crates/game/src/map_load/vehicle/kinds.rs::make_crate, crates/game/src/map_load/vehicle/kinds.rs::make_drone, crates/game/src/map_load/vehicle/kinds.rs::make_rope, crates/game/src/map_load/vehicle/kinds.rs::make_hand_holder, crates/game/src/map_load/vehicle/kinds.rs::make_corvette, crates/game/src/map_load/vehicle/mod.rs::JEEP, crates/game/src/map_load/vehicle/mod.rs::WALKER, crates/game/src/map_load/vehicle/mod.rs::CAPSULE, crates/game/src/map_load/vehicle/mod.rs::CRATE, crates/game/src/map_load/vehicle/mod.rs::DRONE, crates/game/src/map_load/vehicle/mod.rs::ROPE, crates/game/src/map_load/vehicle/mod.rs::HAND_HOLDER, crates/game/src/map_load/vehicle/mod.rs::CORVETTE, crates/game/src/map_load/vehicle/mod.rs::create_vehicle_from_clip, crates/game/src/map_load/vehicle/mod.rs::NO_GUN, crates/game/src/map_load/vehicle/mod.rs::NO_MASTER, crates/game/src/map_load/vehicle/mod.rs::FIRST_FRAME |
 | `$loсАТ` | `re_connect` | ReConnect | frame2.js:7191 | MainTimeline.as:9692 | automatic | crates/game/src/reconnect.rs::FULL_STIFFNESS, crates/game/src/reconnect.rs::re_connect_undefined, crates/game/src/reconnect.rs::re_connect |
 | `$o0MIс` | `changed_gun` | ChangedGun | frame2.js:19739 | MainTimeline.as:18257 | automatic | crates/game/src/weapon.rs::changed_gun |
-| `$oIH1H` | `add_item_to_hero4` | AddItemToHero4 | frame2.js:2518 | MainTimeline.as:7086 | automatic | — |
+| `$oIH1H` | `add_item_to_hero4` | AddItemToHero4 | frame2.js:2518 | MainTimeline.as:7086 | automatic | crates/game/src/campaign.rs::add_item_to_hero4, crates/game/src/main_timeline/page.rs::SECOND_FULL_LIST |
 | `$oIo1Н` | `mp_s_connect_handler` | MP_s_connectHandler | frame2.js:1370 | MainTimeline.as:5891 | automatic | — |
 | `$ooloе` | `unlag_fps` | UnlagFPS | frame2.js:1043 | MainTimeline.as:5670 | automatic | — |
 | `$oМMТр` | `water_trace` | WaterTrace | frame2.js:5751 | MainTimeline.as:8743 | automatic | crates/game/src/flakes.rs::water_trace |
@@ -712,7 +712,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$оТТAe` | `pushh` | pushh | frame2.js:4522 | MainTimeline.as:2255 | automatic | — |
 | `$ооeep` | `lamps_y` | lamps_y | frame2.js:4845 | MainTimeline.as:2523 | automatic | — |
 | `$ооlIOo` | `near_box_bsp_empty` | NearBoxBSP_empty | frame2.js:10288 | MainTimeline.as:2655 | automatic | — |
-| `$ооlcl` | `inventory_c` | inventoryC | frame2.js:2487 | MainTimeline.as:1309 | automatic | — |
+| `$ооlcl` | `inventory_c` | inventoryC | frame2.js:2487 | MainTimeline.as:1309 | automatic | crates/game/src/campaign.rs::Campaign::inventory_c |
 | `$орcMА` | `pushstab` | pushstab | frame2.js:35967 | MainTimeline.as:32156 | manual | — |
 | `$орeМo` | `triggerstotal` | triggerstotal | frame2.js:4708 | MainTimeline.as:2373 | automatic | — |
 | `$орpТcо` | `m_shape` | mShape | frame2.js:10053 | MainTimeline.as:2637 | automatic | — |
@@ -728,7 +728,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$рcAeH` | `bgh` | bgh | frame2.js:4508 | MainTimeline.as:2237 | automatic | — |
 | `$рcpоНА` | `phys_stress` | phys_stress | frame2.js:25001 | MainTimeline.as:2831 | automatic | — |
 | `$рeМрp` | `ablood` | ablood | frame2.js:4629 | MainTimeline.as:2303 | automatic | — |
-| `$рlААН` | `inventory_d` | inventoryD | frame2.js:2488 | MainTimeline.as:1311 | automatic | — |
+| `$рlААН` | `inventory_d` | inventoryD | frame2.js:2488 | MainTimeline.as:1311 | automatic | crates/game/src/campaign.rs::Campaign::inventory_d |
 | `$рpТcо` | `mp_real_deaths` | MP_real_deaths | frame2.js:1106 | MainTimeline.as:31422 | manual | — |
 | `$рАIpН` | `vc_fresh` | vc_fresh | frame2.js:8561 | MainTimeline.as:2851 | automatic | — |
 | `$рАНlI` | `i5` | i5 | frame2.js:1090 | MainTimeline.as:907 | automatic | — |
