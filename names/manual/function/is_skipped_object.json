@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$сА0Мр1",
+  "rust": "is_skipped_object",
+  "flash": "",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: the test of quicksave.js:41–60 that leaves canvas contexts, the window size and the sound objects out of the quick save"
+}

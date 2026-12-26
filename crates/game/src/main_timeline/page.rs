@@ -276,6 +276,7 @@ fn declare_level(state: &mut State, world: &mut World, level: &mut Level) {
     level.mxnds3 = 0.0;
     level.tnds = 10.0;
     level.trigger_flag = true;
+    level.quick_save = true;
     state.fall_impact_height = 1.0;
     state.kinetic_through_walls = false;
     state.kinetic_range = 0.0;

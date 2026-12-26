@@ -121,6 +121,7 @@ export const maps = [
   "statuses",
   "motions",
   "labels",
+  "casual_ally",
 ];
 
 /**

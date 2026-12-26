@@ -43,7 +43,7 @@ export async function observe(page: Page) {
     const records: { value: number; stack: string }[] = [];
     const limit = 200000;
     let drawCounter = 0;
-    let tally: { counter: number; last: number; seen: number } | undefined;
+    let tally: { counter: number; last: number; seen: number; base?: number; paused?: number } | undefined;
     Math.random = Object.assign(
       function random() {
         const value = original();
@@ -79,14 +79,25 @@ export async function observe(page: Page) {
          * exists it is the count. After, every dispatch still logs
          * `[t2, dt]` in `$оОOрpp` and sets `$срlАop` to t2 (main.js:105–110),
          * keeping one second, and the entries newer than the last read
-         * continue the count. A read must come within that second.
+         * continue the count. A read must come within that second. The
+         * counter counts only dispatches while the game runs
+         * (`system_non_stop`): the dispatches of a pause (Escape's menu,
+         * P) are the log's entries since the last read that it did not
+         * count, added to the count.
          */
         dispatches() {
           const log: [number, number][] = $оОOрpp;
           const last: number = $срlАop;
           const atLast = log.filter(([time]) => time === last).length;
           if ($e1lOco) {
-            tally = { counter: $e1lOco[2], last, seen: atLast };
+            let paused = tally?.paused ?? 0;
+            if (tally?.base !== undefined) {
+              const previous = tally.last;
+              const kept = log.filter(([time]) => time === previous).length;
+              const added = log.filter(([time]) => time > previous).length + Math.max(0, kept - tally.seen);
+              paused += Math.max(0, added - ($e1lOco[2] - tally.base));
+            }
+            tally = { counter: $e1lOco[2] + paused, last, seen: atLast, base: $e1lOco[2], paused };
             return tally.counter;
           }
           if (!tally) return undefined;

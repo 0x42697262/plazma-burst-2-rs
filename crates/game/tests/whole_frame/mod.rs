@@ -47,7 +47,7 @@ use serde_json::{Map, Value};
 pub(crate) use values::{ReplayResult, field, flag, is_number, number, object};
 
 /// One sample's game state.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub(crate) struct Game {
     pub(crate) state: State,
     pub(crate) world: World,

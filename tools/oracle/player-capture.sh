@@ -88,6 +88,10 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         controls) scene_run controls controls entry 10 ;;
         held) scene_run held held entry 10 ;;
         kinds) scene_run kinds kinds entry 10 ;;
+        menu) scene_run menu corridor menu 40 ;;
+        quicksave) scene_run quicksave corridor quicksave 75 ;;
+        quicksave_gun) scene_run quicksave_gun gun quicksave 75 ;;
+        casual_tab) scene_run casual_tab casual_ally tab 12 ;;
         spread) scene_run spread spread entry 10 ;;
         jump_nan) scene_run jump_nan jump_nan jump_nan 40 ;;
         nan_moves) scene_run nan_moves nan_moves entry 8 ;;

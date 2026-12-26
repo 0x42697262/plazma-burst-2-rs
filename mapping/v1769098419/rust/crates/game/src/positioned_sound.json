@@ -240,6 +240,42 @@
       ]
     },
     {
+      "item": "place_ears",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the ear volumes in `$оp0Нc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3662–3663",
+          "note": ""
+        },
+        {
+          "description": "the ear volumes in `$MрТ1o`",
+          "file": "game/scripts/frame2.js",
+          "lines": "6824–6825",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ears",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "expressions in `$оp0Нc`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3662–3663",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "gain_throw_line",
       "kind": "fn",
       "original": [

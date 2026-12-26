@@ -1,0 +1,10 @@
+{
+  "kind": "property",
+  "obfuscated": "$АlМрОМ",
+  "rust": "kept_objects",
+  "flash": "",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: the static Set of objects the quick save walk leaves out, filled at class setup (quicksave.js:17–25) and tested at 90 and 104"
+}

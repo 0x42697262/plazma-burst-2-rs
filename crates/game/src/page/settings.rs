@@ -311,6 +311,11 @@ pub fn load_settings(save: &mut SaveData, state: &mut State, page: &mut PageSett
         page.is_new_save = true;
         for setting in &SETTINGS {
             save.insert(String::from(setting.key), setting.default.to_save());
+            if setting.target == SettingTarget::CursorSensitivity {
+                for index in 0..state.badges.badge_stat.len() {
+                    save.insert(badge_key(index), BADGE_STAT_DEFAULT.to_save());
+                }
+            }
         }
     } else {
         page.is_new_save = false;
@@ -327,8 +332,61 @@ pub fn load_settings(save: &mut SaveData, state: &mut State, page: &mut PageSett
             AfterLoad::Nothing => {}
             AfterLoad::CountPlay => count_play(save),
         }
+        if setting.target == SettingTarget::CursorSensitivity {
+            load_badge_stats(save, state);
+        }
     }
 }
+
+/// The saved setting `bdg<i>` of each badge, registered after
+/// `CURSOR_SENSITIVITY`: the badge's count `badge_stat[i]`, 0 by default;
+/// after it loads, the badge is reached where its count reaches its
+/// `badge_stat_max`.
+fn load_badge_stats(save: &SaveData, state: &mut State) {
+    let badges = &mut state.badges;
+    for index in 0..badges.badge_stat.len() {
+        let value = match save.get(&badge_key(index)) {
+            None => BADGE_STAT_DEFAULT.to_save(),
+            Some(value) => coerce(value, BADGE_STAT_DEFAULT),
+        };
+        if let Some(stat) = badges.badge_stat.get_mut(index) {
+            *stat = number_of(&value);
+        }
+        let reached = match (
+            badges.badge_stat.get(index),
+            badges.badge_stat_max.get(index),
+        ) {
+            (Some(stat), Some(most)) => *stat >= *most,
+            _ => false,
+        };
+        if let Some(flag) = badges.badge_reached.get_mut(index) {
+            *flag = reached;
+        }
+    }
+}
+
+/// The badges' counts written into the save, after `CURSOR_SENSITIVITY`.
+fn store_badge_stats(save: &mut SaveData, state: &State) {
+    for (index, stat) in state.badges.badge_stat.iter().enumerate() {
+        save.insert(badge_key(index), SaveValue::Number(*stat));
+        save.remove(EMPTY_KEY);
+    }
+}
+
+/// The save's key of badge `index`: `bdg` and the index.
+fn badge_key(index: usize) -> String {
+    let mut key = String::from(BADGE_KEY_PREFIX);
+    key.push_str(&crate::number_text::number_to_string(
+        crate::atom::index_value(index).unwrap_or(f64::NAN),
+    ));
+    key
+}
+
+/// The start of a badge's key in the save.
+const BADGE_KEY_PREFIX: &str = "bdg";
+
+/// A badge count's default, which also gives its type.
+const BADGE_STAT_DEFAULT: SettingDefault = SettingDefault::Number(0.0);
 
 /// A saved value of another type than its default, converted: a number
 /// setting takes `parseFloat(value)`, a boolean one whether the value is
@@ -420,6 +478,9 @@ pub fn store_settings(save: &mut SaveData, state: &State, page: &PageSettings) {
             save.insert(String::from(setting.key), value);
         }
         save.remove(EMPTY_KEY);
+        if setting.target == SettingTarget::CursorSensitivity {
+            store_badge_stats(save, state);
+        }
     }
 }
 

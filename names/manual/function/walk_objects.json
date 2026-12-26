@@ -1,0 +1,10 @@
+{
+  "kind": "function",
+  "obfuscated": "$OАeMcI",
+  "rust": "walk_objects",
+  "flash": "",
+  "script_line": null,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: the quick save walk of quicksave.js:62–205, called with the register mode at 25 and the save mode at 254"
+}

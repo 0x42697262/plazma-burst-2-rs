@@ -35,7 +35,8 @@ const CHARACTER_PARTS: [&str; 11] = [
 /// writes: the layers' position from [`Event::PlaceLayers`], a clip's
 /// `interpolation_data` whose newest sample has the time of an
 /// interpolation event, a surface link's position from
-/// [`Event::PlaceSurfaceLink`], a character's parts after its redraw or
+/// [`Event::PlaceSurfaceLink`], the team switch banner's position from
+/// [`Event::PlaceNewActive`] while it shows, a character's parts after its redraw or
 /// the skin and part models a spawn shows ([`Event::SpawnDisplay`]) or
 /// the scales `redraw_psi` sets ([`Event::RedrawClipScales`]), a
 /// vehicle's visibility from [`Event::VehicleVisible`], a barrel's
@@ -80,6 +81,9 @@ pub(crate) fn apply_display(
             Event::PlaceSurfaceLink(link, horizontal, vertical, time) => {
                 times.push(time);
                 place_surface_link(actual, link, horizontal, vertical);
+            }
+            Event::PlaceNewActive(horizontal, vertical) => {
+                place_new_active(actual, horizontal, vertical);
             }
             Event::BarrelFrame(barrel, frame, _) => show_barrel_frame(actual, barrel, frame),
             Event::VehicleVisible(vehicle, shown) => show_vehicle(actual, vehicle, shown),
@@ -899,4 +903,22 @@ fn count_children(events: &Events, input: &Map<String, Value>, actual: &mut Valu
             }
         }
     }
+}
+
+/// `new_active` takes the stage position the view gives it, where the
+/// banner shows.
+fn place_new_active(actual: &mut Value, horizontal: f64, vertical: f64) {
+    let Some(fields) = actual.get_mut("new_active").and_then(Value::as_object_mut) else {
+        return;
+    };
+    let is_shown = fields
+        .get("visible")
+        .or_else(|| fields.get("_visible"))
+        .and_then(Value::as_bool)
+        == Some(true);
+    if !is_shown {
+        return;
+    }
+    fields.insert("position_horizontal".to_owned(), hex(horizontal));
+    fields.insert("position_vertical".to_owned(), hex(vertical));
 }

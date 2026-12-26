@@ -144,6 +144,25 @@ Capture both snapshot scopes into new directories with
 `PB2_PLAYER_SCENES="bot death gun pool barrel" sh tools/oracle/player-capture.sh "$PWD/target/scenes-player"`
 and the same with `PB2_SCOPE=physics` into `target/scenes-physics`.
 
+## Keys of the page: the menu, quick saves and Tab
+
+Three scenes of `tools/oracle/input.ts` press the keys the page's key
+handler takes between ticks (frame2.js:26125–27620), each after settling:
+
+| Scene (map) | Keys | Reaches |
+|---|---|---|
+| menu (corridor), 40 ticks | D from step 2 to 35; Escape at steps 5 and 20 | Escape opens the menu and pauses (26228–26255), Escape closes it and restarts the frame clock (26256–26266, 26102–26117); the paused ticks run the frame handler with `system_non_stop` false |
+| quicksave (corridor and gun), 75 ticks | F5 at 3 and 22; D from 5 to 20 and 24 to 30; F9 at 32, 36 and 60 | Two quick saves (quicksave.js:211–277), the load of F9 pressed twice within 500 ms (the earlier save, quicksave.js:278–514), then of the last save; on `gun` the player picks the pistol up between the saves, so each load runs the gun's `picken_by` setter (frame2.js:8863) |
+| tab (casual_ally), 12 ticks | Tab at 5 | Casual rules (the `casual` mark) hand the control to the ally (26307–26338) |
+
+`casual_ally` is the corridor with an idle ally of team 0 at x 120 and an
+`inf` element with the mark `casual`. Captured every tick into
+`target/frame-whole-keys` with
+`PB2_TIMER_RUNS=1 PB2_BADGE_TIMER=1 PB2_SCOPE=whole PB2_PLAYER_SCENES="menu quicksave quicksave_gun casual_tab" PB2_SAMPLE_RANGE=0-120 PB2_SIDE_EFFECT_CHECK=0 sh tools/oracle/player-capture.sh "$PWD/target/frame-whole-keys" 30 full`;
+`replay_on_enter_frame` replays each tick and `the_page_replays_the_key_scenes`
+(crates/game/tests/page_replay.rs) runs the scenes through the page's key
+handlers and timers on its own state from the first tick on.
+
 ## Trigger actions
 
 These maps run trigger actions custom maps use (milestone "Custom maps",

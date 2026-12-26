@@ -11,6 +11,7 @@ import { checkNames, identifier } from "#oracle/names";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { build } from "#oracle/source";
 import { setTimeout } from "node:timers/promises";
+import { readSaveOrder } from "#oracle/quicksave-order";
 
 import type { Request } from "playwright-core";
 
@@ -318,6 +319,10 @@ try {
       snapshots,
     );
     await snapshots?.finish();
+    if (process.env.PB2_TIMER_RUNS === "1" && readLoad)
+      Object.assign(trace, { timerRuns: readLoad.timerRuns() });
+    if (process.env.PB2_QUICKSAVE_ORDER === "1")
+      await writeFile(output + "/quicksave-order.json", JSON.stringify(await readSaveOrder(page), null, 1) + "\n", { flag: "wx" });
     if (map) {
       const hashes = projection(trace);
       const reference = process.argv[8];

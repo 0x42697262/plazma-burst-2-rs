@@ -675,6 +675,29 @@ which the stage's first frame listener and every drawing set from the
 mouse (the tooltip reads it), and the region buttons' animation, which
 the test carries from the harness's display model.
 
+### Keys between ticks
+
+The key scenes of `maps/test/README.md` (`menu`, `quicksave`, `tab`) press
+keys whose handlers run between ticks: the trace notes the clock when keys
+go down or up (`keyClocks`), and two switches of `whole.ts` note what the
+page does between ticks. `PB2_BADGE_TIMER=1` notes the clock where the
+level start sets the level badge's timer (`start.loaded.badgeTimerClock`,
+frame2.js:10597); `PB2_TIMER_RUNS=1` notes, for each run of the timers of the
+quick save, the quick load and the level badge, the clock and the dispatch
+count when its body starts (`timerRuns`): under virtual time a timer may run
+past its due time (a 0 ms timer set by a key ran after the next frame; the
+badge's timer, due at a frame's clock, ran after the following frame when a
+key came before it). The breakpoints of these notes resume themselves; the
+sampler leaves them alone (`foreignBreakpoints` of boundary.ts). The
+dispatch count of `sample.ts` counts the dispatches of a pause too (the
+game's own counter counts only while `system_non_stop`).
+`PB2_QUICKSAVE_ORDER=1` writes `quicksave-order.json`: where the objects of
+`mens` and `guns`, `globalThis`, `stage`, `game` and `myCursor` are in the
+last quick save's Map, the order the load writes them back
+(target/quicksave-order-gun: `globalThis` 0, `stage` 11, `game` 222, the
+player 680, the pistol 1751 of 8729). `PB2_WHOLE_ROOTS=<root>,…` makes
+`replay-values.ts on_enter_frame whole` read only those roots.
+
 ### Recordings as input scripts
 
 Before version 5 an exact replay of a player's recording was blocked

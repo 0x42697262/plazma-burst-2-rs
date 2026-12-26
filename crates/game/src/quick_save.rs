@@ -290,16 +290,25 @@ struct Kept {
 /// ([`crate::gun_pickup::set_picken_by`]) with `QuickSave.loading` set,
 /// after the characters took their saved weapon slots.
 ///
+/// The load writes the copies back in the order the walk met the objects,
+/// depth first from `globalThis`: its own properties (the globals) first,
+/// then `stage` and the display tree, where `game`'s children hold the
+/// characters' clips before the guns', which the loader adds at the end of
+/// `game`: every character is written back before a
+/// gun's setter runs (target/quicksave-order-gun: the player at 680, the
+/// pistol at 1751 of 8729 objects).
+///
 /// # Incomplete
-/// The order in which the original's walk meets the objects, and so
-/// whether a gun's setter writes into its owner before or after the
-/// owner's own copy is written back, is the order of `globalThis`'s
-/// properties and the stage's children: here every character is written
-/// back first, then the guns' setters run in the guns' order. A value
-/// a `strict` write cannot change (an accessor without a setter, a
-/// property that cannot be deleted) records the first such error in
-/// the original, whose load then says "Game loaded ( with error: … )";
-/// no value of this crate is one, so the load says "Game loaded".
+/// The walk is not translated object by object: this crate's state is not
+/// a graph of the original's objects. A global whose saved value is
+/// `undefined` keeps its value in the original (a property of `globalThis`
+/// is never deleted), which this restores from the save; a gun or a
+/// character made after the characters' clips (by a trigger) is met in its
+/// place in `game`'s children, here as if the map made it. A value a
+/// `strict` write cannot change (an accessor without a setter, a property
+/// that cannot be deleted) records the first such error in the original,
+/// whose load then says "Game loaded ( with error: … )"; no value of this
+/// crate is one, so the load says "Game loaded".
 ///
 /// `None` where a gun's setter stops.
 pub fn restore(
