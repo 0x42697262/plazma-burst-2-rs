@@ -665,6 +665,35 @@ fn a_character_moves_shown_by_variable_in_light_physics() {
     )));
 }
 
+/// Case 316 with a killer, which no capture reaches (a trigger a death
+/// starts): variable `k` becomes 1 where the killer is dying, 0 where
+/// not; a killer that does not exist throws into the runner's `catch`.
+#[test]
+fn the_killers_dying_is_read() {
+    for (dying, expected) in [(true, 1.0), (false, 0.0)] {
+        let mut game = game_with(vec![record(&[(316.0, text("k"), number(0.0))])]);
+        game.0.trigger_player_killer = 0.0;
+        game.1.mens.push(pb2_game::contact::Player {
+            dying,
+            ..pb2_game::contact::Player::default()
+        });
+        let (ran, _) = run(&mut game, 0.0);
+        assert_eq!(ran, Some(true));
+        assert_eq!(
+            pb2_game::level_variables::read_variable(&game.0.level_variables, "k"),
+            Some(pb2_game::level_variables::VariableValue::Number(expected))
+        );
+    }
+    let mut game = game_with(vec![record(&[(316.0, text("k"), number(0.0))])]);
+    game.0.trigger_player_killer = 3.0;
+    let (ran, events) = run(&mut game, 0.0);
+    assert_eq!(ran, Some(true));
+    assert!(events.0.iter().any(|event| matches!(
+        event,
+        Event::Trigger(TriggerEvent::ActionError(_, _, Site::ReadKillerDying))
+    )));
+}
+
 /// Cases 309 to 311 end the level: the death screen shows at full
 /// opacity, `level_end_force` becomes `"exit"` and a match is left. 309
 /// does it for anyone; 310 only where the local player started the

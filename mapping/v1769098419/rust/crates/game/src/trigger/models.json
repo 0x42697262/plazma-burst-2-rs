@@ -123,6 +123,21 @@
       ]
     },
     {
+      "item": "set_palette_floored",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3824–3835",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "set_palette_by_variables",
       "kind": "fn",
       "original": [

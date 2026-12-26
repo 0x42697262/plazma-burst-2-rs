@@ -497,6 +497,65 @@ fn join_team(game: &mut Game, (index, team): (f64, f64), sites: [Site; 5]) -> Re
     Ok(())
 }
 
+/// Case 316: variable A becomes 0 where there is no killer
+/// (`trigger_player_killer` strictly -1), else 1 where the killer is
+/// dying and 0 where not. A killer that does not exist throws.
+pub(crate) fn read_killer_dying(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let killer = game.state.trigger_player_killer;
+    let value = if killer == NO_KILLER {
+        0.0
+    } else {
+        let dying = slot(killer)
+            .and_then(|at| game.world.mens.get(at))
+            .ok_or(Stop::Thrown(Site::ReadKillerDying))?
+            .dying;
+        f64::from(u8::from(dying))
+    };
+    crate::trigger::variables::set_first(
+        game,
+        action,
+        crate::level_variables::VariableValue::Number(value),
+        Site::ReadKillerDying,
+    )
+}
+
+/// `trigger_player_killer` with no killer.
+const NO_KILLER: f64 = -1.0;
+
+/// Case 317: the character that started the trigger,
+/// `trigger_player_initiator`, joins team B: its character properties
+/// again, spawned at once, and the team color of every character in play
+/// by the global `i4`. B is converted and written back; a starter that
+/// does not exist throws where its team is written, a team that is no
+/// number is not translated.
+pub(crate) fn set_starter_team(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let second = parse_integer(game.level, action, Side::Second, Site::SetStarterTeam1)?;
+    let index = game.state.trigger_player_initiator;
+    let at = slot(index)
+        .filter(|at| game.world.mens.get(*at).is_some())
+        .ok_or(Stop::Thrown(Site::SetStarterTeam2))?;
+    let team = second.to_held_number(Site::SetStarterTeam2)?;
+    game.world
+        .mens
+        .get_mut(at)
+        .ok_or(Stop::Thrown(Site::SetStarterTeam2))?
+        .team = team;
+    respawn_on_team(game, at, (Site::SetStarterTeam3, Site::SetStarterTeam4))?;
+    game.state.i4 = 0.0;
+    while game.state.i4 < game.state.playerstotal {
+        let index = game.state.i4;
+        let listed = slot(index)
+            .and_then(|at| game.world.mens.get(at))
+            .ok_or(Stop::Thrown(Site::SetStarterTeam5))?;
+        if listed.io {
+            crate::spawn::update_team_color(game.state, game.world, game.events, index)
+                .ok_or(Stop::Untranslated(Site::SetStarterTeam6))?;
+        }
+        game.state.i4 += 1.0;
+    }
+    Ok(())
+}
+
 /// Case 23: character A's health becomes B.
 pub(crate) fn set_health(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, Site::SetHealth1)?;

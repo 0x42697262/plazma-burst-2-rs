@@ -50,6 +50,7 @@ mod level_flags;
 mod messages;
 mod models;
 mod pushers;
+mod region_actions;
 mod region_moves;
 mod region_teleport;
 mod revive;
@@ -484,7 +485,10 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// characters' module); 558 (the region teleports' module); 482 and 550
 /// ([`crate::trigger::spawn_texts`]); 256, 505 and 512 (the characters'
 /// module); 257 (the decorations' looks); 222 (the settings' module); 57,
-/// 485, 506 and 551 (the characters' module); 531 (the variable values' module); 458, 459, 549
+/// 485, 506 and 551 (the characters' module); 269, whose body is empty;
+/// 12, 16, 56 and 283 ([`crate::trigger::region_actions`]); 316 and 317
+/// (the characters' module); 258 (the decorations' looks); 290 (the
+/// models' module); 531 (the variable values' module); 458, 459, 549
 /// and 460 ([`crate::trigger::barrel_actions`]); 462 (the decorations'
 /// looks); 8, 17, the conversions alone.
 ///
@@ -1063,6 +1067,15 @@ fn run_action(
         485 => characters::hold_gun_of_weapon(game, targets, characters::HOLD_GUN_LINES),
         551 => characters::hold_gun_of_weapon_by_variable(game, targets),
         57 => characters::bounce_in_region(game, action),
+        269 => Ok(()),
+        12 => region_actions::destroy_vehicles_in_region(game, action),
+        56 => region_actions::turn_back_in_region(game, action),
+        16 => region_actions::move_barrel_to_region(game, action),
+        283 => region_actions::flow_in_region(game, action),
+        316 => characters::read_killer_dying(game, action),
+        317 => characters::set_starter_team(game, action),
+        258 => decor_looks::turn_by_radians(game, action),
+        290 => models::set_palette_floored(game, action),
         506 => characters::set_team_from_variables(game, targets),
         531 => variable_values::list_held_guns_by_variable(game, targets),
         482 => spawn_texts::show_text_over(

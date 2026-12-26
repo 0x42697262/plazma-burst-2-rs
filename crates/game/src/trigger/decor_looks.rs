@@ -503,6 +503,18 @@ pub(crate) fn turn_by_variable(game: &mut Game, action: Action) -> Result<(), St
     run_on_move(game, index, Site::TurnByVariable3)
 }
 
+/// Case 258: decoration `parse_integer(A)` turns to `parseFloat(B)`
+/// radians, as case 257 does; neither target is written back.
+pub(crate) fn turn_by_radians(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index = read(game.level, action, Side::First, Site::TurnByRadians1)?
+        .parse_integer()
+        .to_number();
+    let radians = read(game.level, action, Side::Second, Site::TurnByRadians2)?.parse_float();
+    let degrees = radians / core::f64::consts::PI * HALF_TURN;
+    decor_mut(game, index, Site::TurnByRadians2)?.rotation = VariableValue::Number(degrees);
+    run_on_move(game, index, Site::TurnByRadians3)
+}
+
 /// Degrees in half a turn.
 const HALF_TURN: f64 = 180.0;
 

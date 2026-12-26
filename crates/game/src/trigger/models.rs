@@ -219,6 +219,59 @@ pub(crate) fn set_palette(game: &mut Game, action: Action) -> Result<(), Stop> {
     Ok(())
 }
 
+/// Case 290: A becomes `Math.floor(A)`, written back; character A, the
+/// case's `let` local `mc`, takes the first four UTF-16 code units of
+/// variable B's text (the runner's `var` local `palette`) as its
+/// palette, and its part clips the colors
+/// ([`TriggerEvent::PlayerColors`]). A character that does not exist
+/// throws.
+///
+/// # Quirk
+/// A lone surrogate cannot be held by a Rust [`String`] and becomes
+/// U+FFFD.
+pub(crate) fn set_palette_floored(game: &mut Game, action: Action) -> Result<(), Stop> {
+    let index =
+        js_floor(read(game.level, action, Side::First, Site::SetPaletteFloored1)?.to_number());
+    write(
+        game.level,
+        action,
+        Side::First,
+        TargetValue::Number(index),
+        Site::SetPaletteFloored1,
+    )?;
+    let text = crate::trigger::variables::variable_at(
+        game,
+        action,
+        Side::Second,
+        Site::SetPaletteFloored2,
+    )?
+    .to_text(&game.state.level_variables.arrays);
+    let at = crate::atom::slot(index).ok_or(Stop::Thrown(Site::SetPaletteFloored3))?;
+    game.world
+        .mens
+        .get(at)
+        .ok_or(Stop::Thrown(Site::SetPaletteFloored3))?;
+    let units: alloc::vec::Vec<u16> = text.encode_utf16().collect();
+    let record = game
+        .level
+        .characters
+        .get_mut(at)
+        .ok_or(Stop::Untranslated(Site::SetPaletteFloored3))?;
+    for entry in 0..PALETTE_ENTRIES {
+        let character = units
+            .get(entry)
+            .map(|unit| String::from_utf16_lossy(&[*unit]))
+            .unwrap_or_default();
+        *record
+            .palette
+            .get_mut(entry)
+            .ok_or(Stop::Untranslated(Site::SetPaletteFloored3))? = character;
+    }
+    game.events
+        .push(Event::Trigger(TriggerEvent::PlayerColors(index)));
+    Ok(())
+}
+
 /// Case 359: the character variable A names, floored, takes the first four
 /// UTF-16 code units of variable B's text as its palette, as case 168 does,
 /// and its part clips the colors ([`TriggerEvent::PlayerColors`]). A and B

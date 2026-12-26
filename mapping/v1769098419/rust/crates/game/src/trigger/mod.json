@@ -258,6 +258,12 @@
           "file": "game/scripts/actions.js",
           "lines": "137–138, 6450–6456",
           "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "3562–3577",
+          "note": ""
         }
       ],
       "flash": [],
