@@ -135,6 +135,7 @@ export const maps = [
   "objects",
   "displays",
   "screens",
+  "keys",
 ];
 
 /**

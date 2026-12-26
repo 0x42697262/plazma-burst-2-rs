@@ -31,15 +31,17 @@ pub(crate) fn set_anonymous(game: &mut Game, case: u32) {
 }
 
 /// Case 228: `on_user_connected_trigger`, the trigger a player joining
-/// the match runs, becomes `parse_integer(A)`; A is not written back.
-///
-/// # Incomplete
-/// A that is `undefined` or a method, which the global would hold as it
-/// is, stops.
+/// the match runs, becomes `parse_integer(A)`, a number or `undefined`;
+/// A is not written back. A method, which no action target holds (the
+/// loader reads each target by a name no element's method has), stops.
 pub(crate) fn set_connect_trigger(game: &mut Game, action: Action) -> Result<(), Stop> {
-    let trigger = read(game.level, action, Side::First, Site::SetConnectTrigger)?
-        .parse_integer()
-        .to_held_number(Site::SetConnectTrigger)?;
+    let trigger =
+        match read(game.level, action, Side::First, Site::SetConnectTrigger)?.parse_integer() {
+            TargetValue::Number(number) => VariableValue::Number(number),
+            TargetValue::Undefined => VariableValue::Undefined,
+            TargetValue::Text(text) => VariableValue::Text(text),
+            TargetValue::Method => return Err(Stop::Untranslated(Site::SetConnectTrigger)),
+        };
     game.level.on_user_connected_trigger = trigger;
     Ok(())
 }
@@ -53,42 +55,35 @@ pub(crate) fn set_limb_breaking(game: &mut Game, targets: &(TargetValue, TargetV
     game.state.limb_breaking_allowed = targets.0.loosely_equals_text(FALSE_TEXT);
 }
 
-/// `list[key]` for a key the runner read: the element of an index, or of
-/// the canonical text of one; `None` where the lookup reads `undefined`.
-/// A text that names no index names a property of the array, which is not
-/// modeled, and stops at `line`.
-fn element_slot(key: &TargetValue, line: Site) -> Result<Option<usize>, Stop> {
-    if let TargetValue::Text(_) = key
-        && key.slot().is_none()
-    {
-        return Err(Stop::Untranslated(line));
-    }
-    Ok(key.slot())
-}
-
 /// Case 454: variable A takes `ticknew`, the ticks counted, of timer B;
-/// A and B are the values the runner read before the `switch`. A timer
+/// A and B are the values the runner read before the `switch`. A text B
+/// that names the array's `length` (a number) or a property every array
+/// inherits (an object) has no `ticknew`: A takes `undefined`. A timer
 /// that does not exist throws.
-///
-/// # Incomplete
-/// B that is a text naming no index stops ([`element_slot`]).
 pub(crate) fn read_timer_ticks(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
 ) -> Result<(), Stop> {
     let (first, second) = targets;
-    let ticks = element_slot(second, Site::ReadTimerTicks)?
-        .and_then(|at| game.world.timers.get(at))
-        .and_then(Option::as_ref)
-        .ok_or(Stop::Thrown(Site::ReadTimerTicks))?
-        .ticknew;
+    let key = crate::trigger::array_keys::of_target(second)
+        .ok_or(Stop::Untranslated(Site::ReadTimerTicks))?;
+    let ticks = match key {
+        crate::trigger::array_keys::ArrayKey::Index(at) => VariableValue::Number(
+            game.world
+                .timers
+                .get(at)
+                .and_then(Option::as_ref)
+                .ok_or(Stop::Thrown(Site::ReadTimerTicks))?
+                .ticknew,
+        ),
+        crate::trigger::array_keys::ArrayKey::Length
+        | crate::trigger::array_keys::ArrayKey::Inherited => VariableValue::Undefined,
+        crate::trigger::array_keys::ArrayKey::Missing => {
+            return Err(Stop::Thrown(Site::ReadTimerTicks));
+        }
+    };
     let name = name_of(first, Site::ReadTimerTicks)?;
-    write_variable(
-        game.state,
-        Site::ReadTimerTicks,
-        name,
-        VariableValue::Number(ticks),
-    );
+    write_variable(game.state, Site::ReadTimerTicks, name, ticks);
     Ok(())
 }
 

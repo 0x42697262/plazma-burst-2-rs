@@ -274,7 +274,7 @@ fn scalar_slots<'game>(
         "u2" => vec![Slot::Number(&mut state.u2)],
         "dying_after" => vec![Slot::Number(&mut state.dying_after)],
         "spawn_text_for" => vec![Slot::Number(&mut state.spawn_text_for)],
-        "on_user_connected_trigger" => vec![Slot::Number(&mut level.on_user_connected_trigger)],
+        "on_user_connected_trigger" => vec![Slot::Plain(&mut level.on_user_connected_trigger)],
         "mp_myspecials_total" => vec![Slot::Number(&mut state.mp_myspecials_total)],
         "effcolor" => vec![Slot::MaybeNumber(&mut state.effcolor)],
         "aof" => vec![Slot::Numbers(&mut world.atoms.aof)],

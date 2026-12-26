@@ -954,34 +954,42 @@ pub(crate) fn set_health_of(game: &mut Game, action: Action) -> Result<(), Stop>
 enum Speaker {
     /// Neither holds one: `undefined`.
     Nobody,
-    /// The stand-in of a multiplayer slot, which has no login or name.
+    /// The stand-in of a multiplayer slot, or another value that has no
+    /// login or name.
     StandIn,
     /// The character at this slot.
     Character(usize),
 }
 
-/// `placeholder_players[user_says_id]||mens[user_says_id]`. A
-/// `user_says_id` that is a text or an array, which only a chat line of
-/// a match gives, stops at `line`.
-fn speaker(game: &Game, line: Site) -> Result<Speaker, Stop> {
-    let at = match &game.state.user_says_id {
-        VariableValue::Undefined => None,
-        VariableValue::Number(number) => crate::atom::slot(*number),
-        VariableValue::Text(_) | VariableValue::Array(_) | VariableValue::Object(_) => {
-            return Err(Stop::Untranslated(line));
-        }
-    };
-    let Some(at) = at else {
-        return Ok(Speaker::Nobody);
-    };
+/// `placeholder_players[user_says_id]||mens[user_says_id]`, the id as a
+/// key on both arrays ([`crate::trigger::array_keys`]): an index names a
+/// stand-in or a character; `length` names a number, true where the
+/// array is not empty, and a property every array inherits an object,
+/// which have no login or name, like a stand-in; anything else names
+/// nothing.
+fn speaker(game: &Game) -> Speaker {
+    use crate::trigger::array_keys::ArrayKey;
     let placeholders = &game.state.main_timeline.level_start.placeholder_players;
-    if placeholders.get(at).copied().unwrap_or(false) {
-        return Ok(Speaker::StandIn);
+    let key = crate::trigger::array_keys::of_value(
+        &game.state.user_says_id,
+        &game.state.level_variables.arrays,
+    );
+    match key {
+        ArrayKey::Index(at) => {
+            if placeholders.get(at).copied().unwrap_or(false) {
+                return Speaker::StandIn;
+            }
+            if game.world.mens.get(at).is_some() {
+                return Speaker::Character(at);
+            }
+            Speaker::Nobody
+        }
+        ArrayKey::Length if placeholders.is_empty() && game.world.mens.is_empty() => {
+            Speaker::Nobody
+        }
+        ArrayKey::Length | ArrayKey::Inherited => Speaker::StandIn,
+        ArrayKey::Missing => Speaker::Nobody,
     }
-    if game.world.mens.get(at).is_some() {
-        return Ok(Speaker::Character(at));
-    }
-    Ok(Speaker::Nobody)
 }
 
 /// What case 157 stores where nobody said the line,
@@ -1007,7 +1015,7 @@ pub(crate) fn set_speaker_name(game: &mut Game, action: Action, case: u32) -> Re
     } else {
         Site::SetSpeakerName2
     };
-    let value = match speaker(game, line)? {
+    let value = match speaker(game) {
         Speaker::Nobody => {
             let text = if is_login {
                 NOBODY_LOGIN
