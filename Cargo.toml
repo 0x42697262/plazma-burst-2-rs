@@ -40,3 +40,10 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 pb2_game = { path = "crates/game", default-features = false }
 tiny-skia = "0.11"
 num-traits = "0.2"
+
+# Line tables keep backtraces with file and line and drop the variable and
+# type debug information, most of the build folder; incremental artifacts
+# did not make a rebuild of pb2_game's tests faster on this host.
+[profile.dev]
+debug = "line-tables-only"
+incremental = false
