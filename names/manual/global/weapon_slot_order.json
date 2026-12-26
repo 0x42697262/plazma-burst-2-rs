@@ -1,0 +1,10 @@
+{
+  "kind": "global",
+  "obfuscated": "$OНАo1",
+  "rust": "weapon_slot_order",
+  "flash": "",
+  "script_line": 4136,
+  "flash_line": null,
+  "source": "manual",
+  "evidence": "HTML5-only: the weapon slots in the order the local player last chose them, [0] at page load (frame2.js:4136), which remember_slot moves a slot to the front of (4137–4147) and the Q key walks (27318–27325)"
+}

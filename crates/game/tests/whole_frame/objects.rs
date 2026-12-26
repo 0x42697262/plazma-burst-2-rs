@@ -1308,6 +1308,7 @@ pub(crate) fn load_object_global(
             game.level.custom_songs.clear();
         }
         "vc_cache" => game.state.vc_cache = list(value, cached_value)?,
+        "weapon_slot_order" => game.state.weapon_slot_order = list(value, number)?,
         "level_variables" => {
             game.state.level_variables = crate::whole_frame::variables::load(
                 value,
@@ -1567,6 +1568,13 @@ pub(crate) fn dump_object_global(
         }
         "timers" => crate::whole_frame::triggers::dump_timers(game, before, after)?,
         "flakes" => crate::whole_frame::flakes::dump_flakes(game, before, after)?,
+        "weapon_slot_order" => Value::Array(
+            game.state
+                .weapon_slot_order
+                .iter()
+                .map(|slot| hex(*slot))
+                .collect(),
+        ),
         "vc_cache" => Value::Array(
             game.state
                 .vc_cache

@@ -6,7 +6,7 @@ Each obfuscated identifier of `game/scripts/frame2.js` and the Rust name it gets
 name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks HTML5-only code.
 "In Rust" lists the Rust items `mapping/` maps to the identifier, as `<file>::<item>`.
 
-1283 identifiers.
+1284 identifiers.
 
 ## Functions (220)
 
@@ -233,7 +233,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `mouseMoveHandler` | `mouse_move_handler` | mouseMoveHandler | frame2.js:3808 | MainTimeline.as:7941 | automatic | crates/game/src/key_handlers.rs::mouse_move, crates/game/src/main_timeline/mod.rs::mouse_move_handler |
 | `replace` | `replace` | replace | frame2.js:3633 | MainTimeline.as:7812 | automatic | — |
 
-## Globals (558)
+## Globals (559)
 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
@@ -419,6 +419,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$OМMО` | `mp_map_name` | MP_map_name | frame2.js:2170 | MainTimeline.as:1097 | automatic | — |
 | `$OН1оc` | `grenades_total` | grenades_total | frame2.js:4115 | MainTimeline.as:1483 | automatic | — |
 | `$OНOНpe` | `gravitator_transform` | gravitatorTransform | frame2.js:43099 | MainTimeline.as:2865 | automatic | — |
+| `$OНАo1` | `weapon_slot_order` | — | frame2.js:4136 | — | manual | — |
 | `$OНсIс` | `g_maxx` | g_maxx | frame2.js:4129 | MainTimeline.as:1503 | automatic | — |
 | `$OОHMp` | `effcolor` | effcolor | frame2.js:4836 | MainTimeline.as:2513 | automatic | — |
 | `$OОоНo` | `decorstotal` | decorstotal | frame2.js:4721 | MainTimeline.as:2397 | automatic | — |

@@ -32,16 +32,17 @@
 //! game's `mouseX` and `mouseY` are the recorded ones, that it used every
 //! recorded draw, and that every global the sample holds is equal.
 //!
-//! One input is read from state no sample holds: Q (with
+//! One input is read from state the page samples do not hold: Q (with
 //! `Q_KEY_ACTION` 1) goes back through the weapon slots the player chose
-//! last, a list the page keeps from its first level on and the frame never
-//! reads. The recorded page had played a level before the recording, so
-//! that list is unknown at its first tick. A tick after a Q press that
-//! differs is listed apart and loads the next sample; any other
-//! difference fails. `PB2_PAGE_SLOT_ORDER=7,0` gives the list at the first
-//! tick: for 2026-12-24_03-12-08_c7a, whose first level saw the key 7 and
-//! no Q, the list is then `[7, 0]` if the player held a gun in slot 7, and
-//! with it every tick after a Q matches too.
+//! last, a page global the page keeps from page load on (`[0]` then) and
+//! the frame never reads. The recorded page had played a level before the
+//! recording's first tick, whose ticks have no samples, so that list at
+//! the first tick comes from a sample that records it
+//! ([`SLOT_SAMPLES`]: the oracle's replay from page load, which plays
+//! that level too, sampled at the first tick). Without it, a tick after a
+//! Q press that differs is listed apart and loads the next sample; any
+//! other difference fails. Each later reload of the game from a sample
+//! takes the list that sample holds, if it holds one.
 #![cfg(all(feature = "physics", not(target_family = "wasm")))]
 
 #[expect(dead_code, reason = "The reader here is spawned, not waited on")]
@@ -71,6 +72,13 @@ const RECORDING: &str = "inventory/recordings/pb2ml/2026-12-24_03-12-08_c7a.pb2m
 
 /// Its samples without `PB2_PAGE_SAMPLES`.
 const SAMPLES: &str = "target/pb2ml-v8/c7a-samples";
+
+/// Samples of the recording that record the weapon slot order, which the
+/// samples of [`SAMPLES`] were taken before the sampler read, without
+/// `PB2_PAGE_SLOT_SAMPLES`: a replay from page load sampled at its first
+/// tick (`PB2_SCOPE=whole PB2_SNAPSHOTS=1 PB2_SAMPLE_RANGE=0-1
+/// tools/oracle/replay-load.ts`).
+const SLOT_SAMPLES: &str = "target/pb2ml-slot-order/c7a";
 
 /// The heap `replay-values.ts` gets for one segment of samples.
 const SCRIPT_HEAP: &str = "--max-old-space-size=16384";
@@ -385,6 +393,31 @@ fn load_game(page: &mut Page, sample: &Value) -> ReplayResult<()> {
     Ok(())
 }
 
+/// The weapon slot order the page held at `tick`, from a sample of
+/// [`SLOT_SAMPLES`] that records it; `None` where none does.
+fn slot_order(tick: u64) -> ReplayResult<Option<Vec<f64>>> {
+    let root = path_of("PB2_PAGE_SLOT_SAMPLES", SLOT_SAMPLES);
+    if !root.exists() {
+        return Ok(None);
+    }
+    let mut samples = Samples::new(segments(&root)?);
+    let Some(found) = samples.take(tick)? else {
+        return Ok(None);
+    };
+    let input = object(field(field(&found, "input")?, "globals")?)?;
+    input
+        .get("weapon_slot_order")
+        .map(|order| {
+            order
+                .as_array()
+                .ok_or("weapon_slot_order")?
+                .iter()
+                .map(number)
+                .collect::<ReplayResult<Vec<f64>>>()
+        })
+        .transpose()
+}
+
 /// The recorded draws and `performance.now()` reads of `sample`.
 fn draws_of(sample: &Value) -> ReplayResult<(VecDeque<f64>, VecDeque<f64>)> {
     let draws = field(sample, "draws")?
@@ -561,11 +594,8 @@ fn the_page_replays_a_recording() -> ReplayResult<()> {
                     if !is_playing || is_reloaded {
                         load_game(&mut page, &found)?;
                         if !is_playing {
-                            if let Ok(order) = std::env::var("PB2_PAGE_SLOT_ORDER") {
-                                page.game.state.weapon_slot_order = order
-                                    .split(',')
-                                    .filter_map(|each| each.parse().ok())
-                                    .collect();
+                            if let Some(order) = slot_order(tick)? {
+                                page.game.state.weapon_slot_order = order;
                             }
                             page.game.timeouts.push(PendingTimeout {
                                 due: f64::INFINITY,
