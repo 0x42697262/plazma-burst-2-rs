@@ -6,7 +6,7 @@ Each obfuscated identifier of `game/scripts/frame2.js` and the Rust name it gets
 name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks HTML5-only code.
 "In Rust" lists the Rust items `mapping/` maps to the identifier, as `<file>::<item>`.
 
-1279 identifiers.
+1281 identifiers.
 
 ## Functions (220)
 
@@ -794,7 +794,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `x3` | `x3` | x3 | frame2.js:4814 | MainTimeline.as:2485 | automatic | — |
 | `x4` | `x4` | x4 | frame2.js:4814 | MainTimeline.as:2489 | automatic | — |
 
-## Properties (503)
+## Properties (505)
 
 | Obfuscated | Rust | Flash | HTML5 | Flash line | Source | In Rust |
 |---|---|---|---|---|---|---|
@@ -851,6 +851,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$Ae0lTр` | `resttim` | resttim | — | — | automatic | — |
 | `$Alр10` | `blood_red` | blood_red | — | — | automatic | — |
 | `$AolОо` | `sword_life` | sword_life | frame2.js:35873 | MainTimeline.as:32073 | manual | — |
+| `$Ap0АА` | `bottom_offset` | — | — | — | manual | — |
 | `$ApОoТo` | `parentish` | parentish | — | — | automatic | — |
 | `$AА11с` | `idle_phase` | idle_phase | — | — | automatic | — |
 | `$AААH1` | `mdl_leg1_upper` | mdl_leg1_upper | — | — | automatic | — |
@@ -1022,6 +1023,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$АО1OоА` | `ch_right2` | ch_right2 | — | — | manual | — |
 | `$АТHММ` | `rand2` | rand2 | — | — | automatic | — |
 | `$АеlОА` | `notspawned` | notspawned | — | — | automatic | — |
+| `$АрAеoН` | `right_offset` | — | — | — | manual | — |
 | `$Арс0ce` | `b_rt` | b_rt | — | — | automatic | — |
 | `$АсIее` | `arm1` | arm1 | — | — | automatic | — |
 | `$АсТOе` | `tox` | tox | — | — | automatic | — |

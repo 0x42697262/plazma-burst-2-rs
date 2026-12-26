@@ -107,6 +107,7 @@ export const maps = [
   "skills",
   "hands",
   "speakers",
+  "attach",
 ];
 
 /**
@@ -119,7 +120,8 @@ export const maps = [
  * 12887–12902), counted by flarestotal, declared at 4526. A door and a
  * region are counted by doorstotal and regionstotal, declared at 4710 and
  * 4707 (frame2.js:11122–11264). An `inf` element is a map setting
- * (11949–12199), such as the `snow` mark (12051–12054); it has no counter.
+ * (11949–12199), such as the `snow` mark (12051–12054); it has no counter,
+ * and neither has a `bg` element, a background (10787–10946).
  * A trigger and a timer are counted by triggerstotal and timerstotal,
  * declared at 4708 and 4709 (11265–11322). A decoration is counted by
  * decorstotal, declared at 4721 (11683–11848).
@@ -137,7 +139,7 @@ const counters = {
   timer: "$p0lIе",
   decor: "$OОоНo",
 };
-const elements = ["box", "player", "inf", ...Object.keys(counters)];
+const elements = ["box", "player", "inf", "bg", ...Object.keys(counters)];
 
 export async function authored(name: string) {
   if (/^c(?:[0-9]|[123][0-9]|4[01])a$/.test(name)) {

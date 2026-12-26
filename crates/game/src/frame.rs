@@ -117,8 +117,7 @@ pub struct FrameInput {
 ///   and the stack test of its getter, 16725–16726;
 /// - the lag display of multiplayer, 38354–38389;
 /// - in `door_logic` ([`crate::door_logic::door_logic`]), a door's
-///   trigger and, for a level with attachments, their resolution after
-///   loading;
+///   trigger;
 /// - in `bullet_logic` ([`crate::bullet_logic::bullet_logic`]), a
 ///   door's `onshot` trigger (`exec_trigger`, called at 29312) and the
 ///   retry of a refused hit in `apply_limb_damage_to_player`;

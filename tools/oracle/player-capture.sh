@@ -67,6 +67,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         fire_heal) scene_run fire_heal fire_heal blade 30 ;;
         flare) scene_run flare flare walk "$duration" ;;
         door) scene_run door door entry 40 ;;
+        attach) scene_run attach attach entry 40 ;;
         snow) scene_run snow snow walk "$duration" ;;
         variables) scene_run variables variables entry 12 ;;
         models) scene_run models models entry 12 ;;

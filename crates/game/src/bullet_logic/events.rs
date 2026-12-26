@@ -84,7 +84,8 @@ pub enum BulletEvent {
     AttachmentClipFollows(f64, f64, f64, f64),
     /// The water clip of a water attached to a moving door takes this
     /// `x` and `y`: the attachment's index in `attachments` and the
-    /// position; display only.
+    /// position, which [`crate::map_load::level::Level::water_clips`]
+    /// keeps; the page shows it.
     AttachmentClipPlaced(f64, f64, f64),
     /// `protected_copy(array, key)`: the integrity check's copy of a
     /// protected array takes the array's element at this key; only the

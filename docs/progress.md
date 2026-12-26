@@ -9,7 +9,7 @@ fails when it is stale.
 | Measure | Value |
 |---|---:|
 | Original lines translated (all game scripts) | 48422 of 93111 (52.0%) |
-| Functions checked against the original | 87 of 3694 |
+| Functions checked against the original | 88 of 3694 |
 
 ## Milestones
 
@@ -185,6 +185,7 @@ Scripts with the most translated lines first; the rest are not started.
 | `push_atom_interpolation_sample` | `$АIcОоТ` frame2.js:25779–25809 | replay_push_atom_interpolation_sample (1616 snapshots); the canonical NaN of a new sample after a teleport into a NaN place (replay_on_enter_frame, target/frame-whole-nans) |
 | `physics2` | `$АIрIОе` frame2.js:25835–26076 | replay_physics2 (234 snapshots) |
 | `door_logic` | `$O11cоc` frame2.js:28196–28272 | replay_on_enter_frame (11 whole-frame samples of the door scene, maps/test/door.xml: the door steps, wakes and pushes the barrel and the player, stops with its sound and tests the region of use rule 5; both copies of the door checked to agree); V8 coverage of target/frame-whole-door-snow/20-full/door: 39 of 40 lines ran, all but the trigger call 28238, which needs a region with a trigger and the untranslated trigger runner $pАTIТ (tools/oracle/function-coverage.ts frame2.js 28196 28272) |
+| `?` | `$оМoОНI` frame2.js:28307–28385 | replay_on_enter_frame (7 whole-frame samples of the attach test map, maps/test/attach.xml, target/frame-whole-attach: a moving door that a door, two regions, a switch clip, a stone and a hakase decoration, a pusher, a water and a background follow, every global bitwise); V8 coverage of that capture: 41 of 48 lines ran, all but the door branch's atom tests 28323-28330 (no atom slept) and clearMCInterpolationData 28350-28351 (tools/oracle/function-coverage.ts frame2.js 28307 28385) |
 | `bullet_logic` | `$еНcОсI` frame2.js:28390–31026 | replay_bullet_logic (35 samples of the fire and fire_gl scenes, every global bitwise); V8 coverage of those two captures: 193 of 1365 lines ran, the bullet flight, wall hits and grenades (tools/oracle/function-coverage.ts frame2.js 28390 31026); replay_on_enter_frame on the nan_bullets map (target/frame-whole-nan-bullets, 11 ticks): a bullet of NaN speed throws at its x setter (TrackNaNProperty, libs/tools.js:351 from 28739) into the game loop's catch on every tick, as PB2_EXCEPTIONS lists (27 throws) |
 | `global_atom_id_toplayer_local_atom_id` | `$сMIeАН` frame2.js:31028–31052 | replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks) |
 | `player_local_atom_id_toglobal_atom_id` | `$M0eIТО` frame2.js:31053–31077 | replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks) |

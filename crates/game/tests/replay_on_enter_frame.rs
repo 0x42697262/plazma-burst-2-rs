@@ -272,7 +272,8 @@ impl RecordedClock {
 /// Every complete sample passes bit for bit: 179 samples of
 /// `target/frame-whole-probe` (floor), `target/frame-whole` (barrel,
 /// death, floor, gun, walk), `target/frame-whole-door-snow` (door,
-/// snow: a moving door and 300 flakes), `target/frame-whole-gravitator2`,
+/// snow: a moving door and 300 flakes), `target/frame-whole-attach` (a
+/// moving door and what is attached to it), `target/frame-whole-gravitator2`,
 /// `target/frame-whole-jump-nan` (every tick of the `jump_nan` scene: a NaN
 /// jump, after which physics throws into the frame's `catch` on every
 /// tick) and `target/frame-whole-tracked`

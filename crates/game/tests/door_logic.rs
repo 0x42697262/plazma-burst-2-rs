@@ -271,7 +271,7 @@ fn a_missing_trigger_is_reported() {
 }
 
 #[test]
-fn attachments_of_a_moving_door_are_not_translated() {
+fn an_unresolved_attachment_of_a_moving_door_stops() {
     let (mut state, mut world, mut level) = moving_door();
     level.attachments = vec![Attachment {
         parent: MapText::Text("door".into()),
@@ -304,5 +304,85 @@ fn attachments_of_a_moving_door_are_not_translated() {
             TIME
         ),
         Some(())
+    );
+}
+
+#[test]
+fn an_attached_door_and_decoration_follow_the_moving_door() {
+    let (mut state, mut world, mut level) = moving_door();
+    state.doorstotal = 2.0;
+    state.doors.push(Door {
+        position_horizontal: 100.0,
+        position_vertical: 7.0,
+        moving: true,
+        ..Door::default()
+    });
+    level.doors.push(DoorClip {
+        position_horizontal: 100.0,
+        position_vertical: 7.0,
+        moving: true,
+        ..DoorClip::default()
+    });
+    level.decors = vec![pb2_game::map_load::decor::DecorRecord {
+        label: "hakase".into(),
+        on_move: true,
+        ..Default::default()
+    }];
+    let resolved = |horizontal: f64, vertical: f64| AttachmentResolved {
+        parent: Some(ClipRef::Door(0)),
+        dx: Some(horizontal),
+        dy: Some(vertical),
+        width_offset: None,
+        height_offset: None,
+    };
+    level.attachments = vec![
+        Attachment {
+            parent: MapText::Text("#door*1".into()),
+            child: AttachmentChild::Clip(ClipRef::Door(1)),
+            kind: 0.0,
+            id: None,
+            foreground: None,
+            resolved: resolved(100.0, 7.0),
+        },
+        Attachment {
+            parent: MapText::Text("#door*1".into()),
+            child: AttachmentChild::Clip(ClipRef::Decor(0)),
+            kind: 2.0,
+            id: None,
+            foreground: None,
+            resolved: resolved(-10.0, -20.0),
+        },
+    ];
+    let mut events = Events::default();
+    assert_eq!(
+        door_logic(
+            &mut state,
+            &mut world,
+            &mut level,
+            &mut events,
+            &|| 0.0,
+            TIME
+        ),
+        Some(())
+    );
+    let parent = state.doors[0].clone();
+    let attached = &state.doors[1];
+    assert!(!attached.moving && !level.doors[1].moving);
+    assert_eq!(
+        attached.position_horizontal,
+        parent.position_horizontal + 100.0
+    );
+    assert_eq!(attached.position_vertical, parent.position_vertical + 7.0);
+    assert_eq!(attached.tox, parent.tox);
+    assert_eq!(
+        level.doors[1].position_horizontal,
+        attached.position_horizontal
+    );
+    let decor = &level.decors[0];
+    assert_eq!(decor.position_horizontal, parent.position_horizontal - 10.0);
+    assert_eq!(decor.position_vertical, parent.position_vertical - 20.0);
+    assert_eq!(
+        decor.moved_position,
+        Some((decor.position_horizontal, decor.position_vertical))
     );
 }

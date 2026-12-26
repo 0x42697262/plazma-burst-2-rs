@@ -9,6 +9,7 @@
 //! fails the comparison.
 
 mod array_keys;
+mod attachments;
 mod backgrounds;
 mod barrels;
 mod box_debris;
@@ -91,7 +92,8 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
         if FRAME_LOCALS.contains(&key.as_str()) {
             continue;
         }
-        if key == filters::COLOR_FILTER || key == filters::ALIAS {
+        if key == filters::COLOR_FILTER || key == filters::ALIAS || key == attachments::ATTACHMENTS
+        {
             continue;
         }
         if key == water_clips::WATER_CLIPS {
@@ -118,6 +120,7 @@ pub(crate) fn load(game: &mut Game, input: &Map<String, Value>) -> ReplayResult<
         return Err(errors.join("\n    ").into());
     }
     filters::load(game, input)?;
+    attachments::load(game, input)?;
     crate::whole_frame::objects::settle_gun_owners(&mut game.world);
     crate::whole_frame::screens::settle_frame_change(&mut game.state);
     game.state.sound_mix.stranded_callback =
@@ -156,6 +159,9 @@ pub(crate) fn dump(
             actual.insert(key.clone(), water_clips::dump(game, before)?);
             continue;
         }
+        if key == attachments::ATTACHMENTS {
+            continue;
+        }
         let after = expected.get(key).unwrap_or(before);
         let dumped = globals::dump_global(game, key, before, after, events)
             .map_err(|error| format!("global {key}: {error}"))?;
@@ -165,6 +171,7 @@ pub(crate) fn dump(
     crate::whole_frame::subjects::dump_camera_lock(&game.state, &mut actual);
     crate::whole_frame::decors::apply_decor_frames(game, input, &mut actual)?;
     globals::dump_gravitator_decors(game, &mut actual);
+    attachments::dump(game, input, events, &mut actual)?;
     share_global_object(&mut actual);
     read_nan_key(&mut actual);
     read_undefined_key(game, &mut actual);
