@@ -556,6 +556,44 @@ pub(crate) fn set_starter_team(game: &mut Game, action: Action) -> Result<(), St
     Ok(())
 }
 
+/// Case 511: the runner's locals become `to_int` of variables A and B;
+/// unless the match forces the health, character A, not dead, has B
+/// percent of its most health. A character that does not exist throws
+/// where `dead` is read.
+pub(crate) fn set_health_percent_by_variables(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let arrays = &game.state.level_variables.arrays;
+    let index = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(
+            game,
+            &targets.0,
+            Site::SetHealthPercentByVariables1,
+        )?
+        .to_number(arrays),
+    );
+    let arrays = &game.state.level_variables.arrays;
+    let percent = pb2_js_number::js_floor(
+        crate::trigger::variables::variable_of(
+            game,
+            &targets.1,
+            Site::SetHealthPercentByVariables2,
+        )?
+        .to_number(arrays),
+    );
+    if !may_set_health(game.state, Site::SetHealthPercentByVariables3)? {
+        return Ok(());
+    }
+    let target = slot(index)
+        .and_then(|at| game.world.mens.get_mut(at))
+        .ok_or(Stop::Thrown(Site::SetHealthPercentByVariables4))?;
+    if !target.dead {
+        target.hea = target.hmax / 100.0 * percent;
+    }
+    Ok(())
+}
+
 /// Case 23: character A's health becomes B.
 pub(crate) fn set_health(game: &mut Game, action: Action) -> Result<(), Stop> {
     let first = parse_integer(game.level, action, Side::First, Site::SetHealth1)?;

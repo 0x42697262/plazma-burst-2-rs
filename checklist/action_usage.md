@@ -5,16 +5,16 @@ where `<custom maps>` is a folder of custom maps kept outside the repository: pe
 type, its uses (actions of that type in all triggers), the number of maps using it and
 whether `pb2_game::trigger` translates its case. Ids and counts only.
 
-353 maps, 515 action types, 366676 uses; 515 types with a case of the 550 labels, 366676 uses; translated: 490 types, 366433 uses (494 labels in all)
+354 maps, 523 action types, 366745 uses; 523 types with a case of the 550 labels, 366745 uses; translated: 498 types, 366502 uses (502 labels in all)
 
 | Type | Uses | Maps | Translated |
 |---:|---:|---:|---|
-| 123 | 59342 | 125 | yes |
+| 123 | 59364 | 126 | yes |
 | 58 | 29945 | 18 | yes |
-| 102 | 26584 | 139 | yes |
-| 100 | 25210 | 141 | yes |
+| 102 | 26585 | 140 | yes |
+| 100 | 25221 | 142 | yes |
 | 125 | 20503 | 52 | yes |
-| 99 | 11442 | 163 | yes |
+| 99 | 11464 | 164 | yes |
 | 104 | 11195 | 35 | yes |
 | 25 | 10491 | 127 | yes |
 | 103 | 8553 | 33 | yes |
@@ -53,7 +53,7 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 84 | 1171 | 49 | yes |
 | 62 | 1152 | 52 | yes |
 | 81 | 1120 | 41 | yes |
-| 101 | 1015 | 87 | yes |
+| 101 | 1016 | 88 | yes |
 | 71 | 1002 | 25 | yes |
 | 303 | 991 | 18 | yes |
 | 24 | 983 | 62 | yes |
@@ -471,8 +471,12 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 441 | 2 | 1 | yes |
 | 471 | 2 | 1 | yes |
 | 476 | 2 | 1 | yes |
+| 487 | 2 | 1 | yes |
+| 488 | 2 | 1 | yes |
+| 491 | 2 | 1 | yes |
 | 502 | 2 | 1 | yes |
 | 504 | 2 | 1 | yes |
+| 511 | 2 | 1 | yes |
 | 527 | 2 | 2 | yes |
 | 528 | 2 | 2 | yes |
 | 545 | 2 | 2 | yes |
@@ -503,6 +507,8 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 381 | 1 | 1 | yes |
 | 386 | 1 | 1 | yes |
 | 402 | 1 | 1 | yes |
+| 406 | 1 | 1 | yes |
+| 407 | 1 | 1 | yes |
 | 408 | 1 | 1 | yes |
 | 414 | 1 | 1 | yes |
 | 418 | 1 | 1 | yes |
@@ -516,6 +522,8 @@ whether `pb2_game::trigger` translates its case. Ids and counts only.
 | 474 | 1 | 1 | yes |
 | 479 | 1 | 1 | yes |
 | 483 | 1 | 1 | no |
+| 492 | 1 | 1 | yes |
+| 493 | 1 | 1 | yes |
 | 509 | 1 | 1 | yes |
 | 517 | 1 | 1 | yes |
 | 529 | 1 | 1 | yes |

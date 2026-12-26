@@ -124,6 +124,7 @@ export const maps = [
   "teleports",
   "loadout",
   "areas",
+  "shots",
 ];
 
 /**

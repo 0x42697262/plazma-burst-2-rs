@@ -249,6 +249,21 @@
       "notes": []
     },
     {
+      "item": "set_health_percent_by_variables",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5578–5590",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "set_health",
       "kind": "fn",
       "original": [

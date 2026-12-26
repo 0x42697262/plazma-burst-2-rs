@@ -49,6 +49,7 @@ mod level_end;
 mod level_flags;
 mod messages;
 mod models;
+mod projectile_regions;
 mod pushers;
 mod region_actions;
 mod region_moves;
@@ -488,7 +489,8 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// 485, 506 and 551 (the characters' module); 269, whose body is empty;
 /// 12, 16, 56 and 283 ([`crate::trigger::region_actions`]); 316 and 317
 /// (the characters' module); 258 (the decorations' looks); 290 (the
-/// models' module); 531 (the variable values' module); 458, 459, 549
+/// models' module); 511 (the characters' module); 406, 407, 487, 488 and
+/// 491 to 493 ([`crate::trigger::projectile_regions`]); 531 (the variable values' module); 458, 459, 549
 /// and 460 ([`crate::trigger::barrel_actions`]); 462 (the decorations'
 /// looks); 8, 17, the conversions alone.
 ///
@@ -1068,6 +1070,36 @@ fn run_action(
         551 => characters::hold_gun_of_weapon_by_variable(game, targets),
         57 => characters::bounce_in_region(game, action),
         269 => Ok(()),
+        511 => characters::set_health_percent_by_variables(game, targets),
+        487 => projectile_regions::change_projectiles_in_region(
+            game,
+            targets,
+            projectile_regions::ProjectileChange::Stop,
+            (
+                Site::StopProjectilesInRegion1,
+                Site::StopProjectilesInRegion2,
+            ),
+        ),
+        488 => projectile_regions::change_projectiles_in_region(
+            game,
+            targets,
+            projectile_regions::ProjectileChange::Move,
+            (
+                Site::MoveProjectilesInRegion1,
+                Site::MoveProjectilesInRegion2,
+            ),
+        ),
+        491 => projectile_regions::change_projectiles_in_region(
+            game,
+            targets,
+            projectile_regions::ProjectileChange::Speed,
+            (
+                Site::SpeedProjectilesInRegion1,
+                Site::SpeedProjectilesInRegion2,
+            ),
+        ),
+        492 | 493 => projectile_regions::skip_by_projectiles(game, runner, (action, kind), targets),
+        406 | 407 => projectile_regions::regions_see_each_other(Site::RegionsSeeEachOther),
         12 => region_actions::destroy_vehicles_in_region(game, action),
         56 => region_actions::turn_back_in_region(game, action),
         16 => region_actions::move_barrel_to_region(game, action),
