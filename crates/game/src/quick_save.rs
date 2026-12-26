@@ -290,6 +290,9 @@ struct Kept {
 /// ([`crate::gun_pickup::set_picken_by`]) with `QuickSave.loading` set,
 /// after the characters took their saved weapon slots.
 ///
+/// A global whose saved value is `undefined` keeps the value it has
+/// ([`keep_undefined_globals`]).
+///
 /// The load writes the copies back in the order the walk met the objects,
 /// depth first from `globalThis`: its own properties (the globals) first,
 /// then `stage` and the display tree, where `game`'s children hold the
@@ -302,7 +305,10 @@ struct Kept {
 /// The walk is not translated object by object: this crate's state is not
 /// a graph of the original's objects. A global whose saved value is
 /// `undefined` keeps its value in the original (a property of `globalThis`
-/// is never deleted), which this restores from the save; a gun or a
+/// is never deleted): of the globals this crate holds as `Option`s or
+/// script values that keep it, the ones [`keep_undefined_globals`] lists;
+/// a global this crate holds as a number before its first assignment is
+/// restored from the save. A gun or a
 /// character made after the characters' clips (by a trigger) is met in its
 /// place in `game`'s children, here as if the map made it. A value a
 /// `strict` write cannot change (an accessor without a setter, a property
@@ -351,6 +357,7 @@ fn keep_unreached(state: &mut State, world: &mut World, level: &mut Level, kept:
         .clone_from(&before.light_map.lightmap_cache_key);
     level.protected_arrays_open = kept.level.protected_arrays_open;
     keep_channels(state, level, kept);
+    keep_undefined_globals(state, before);
     keep_inputs(state, before);
     for (index, record) in level.characters.iter_mut().enumerate() {
         if let Some(earlier) = kept.level.characters.get(index) {
@@ -364,6 +371,37 @@ fn keep_unreached(state: &mut State, world: &mut World, level: &mut Level, kept:
             gun.clip.owner = earlier.clip.owner;
             gun.clip.owner_slot = earlier.clip.owner_slot;
         }
+    }
+}
+
+/// The globals whose saved value is `undefined`: the load leaves a
+/// property of `globalThis` it would delete as it is, so each keeps the
+/// value it has now.
+fn keep_undefined_globals(state: &mut State, before: &State) {
+    keep_if_undefined(&mut state.trans, before.trans.as_ref());
+    keep_if_undefined(&mut state.minus_trans, before.minus_trans.as_ref());
+    keep_if_undefined(&mut state.offset_balance, before.offset_balance.as_ref());
+    keep_if_undefined(&mut state.temp_coef, before.temp_coef.as_ref());
+    keep_if_undefined(&mut state.atom_near_boxes, before.atom_near_boxes.as_ref());
+    keep_if_undefined(&mut state.str_value, before.str_value.as_ref());
+    keep_if_undefined(&mut state.color_filter, before.color_filter.as_ref());
+    keep_if_undefined(&mut state.sound_mix.smod, before.sound_mix.smod.as_ref());
+    keep_if_undefined(&mut state.sound_mix.smod2, before.sound_mix.smod2.as_ref());
+    if state.action_atom_index == crate::script_value::ScriptValue::Undefined {
+        state.action_atom_index = before.action_atom_index;
+    }
+    if state.user_says_id == crate::level_variables::VariableValue::Undefined {
+        state.user_says_id = before.user_says_id.clone();
+    }
+    if state.user_says_text == crate::level_variables::VariableValue::Undefined {
+        state.user_says_text = before.user_says_text.clone();
+    }
+}
+
+/// A global restored as `undefined` keeps its value from before the load.
+fn keep_if_undefined<Value: Clone>(restored: &mut Option<Value>, before: Option<&Value>) {
+    if restored.is_none() {
+        *restored = before.cloned();
     }
 }
 

@@ -229,6 +229,36 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "keep_undefined_globals",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the `undefined` branch of the load walk",
+          "file": "game/scripts/quicksave.js",
+          "lines": "420–430",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "keep_if_undefined",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "the `undefined` branch of the load walk",
+          "file": "game/scripts/quicksave.js",
+          "lines": "420–430",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

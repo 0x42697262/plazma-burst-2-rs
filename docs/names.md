@@ -33,7 +33,7 @@ name comes from `flash/pb2_re34_fla/MainTimeline.as`; an empty Flash name marks 
 | `$1еTАIM` | `turn_bone3` | TurnBone3 | frame2.js:17918 | MainTimeline.as:17084 | automatic | crates/game/src/bone.rs::turn_bone3 |
 | `$A0eAcM` | `draw_debug_line` | — | — | — | manual | — |
 | `$A1IТMe` | `turn_bone2` | TurnBone2 | frame2.js:17882 | MainTimeline.as:17048 | automatic | — |
-| `$AH01cр` | `user_says` | UserSays | frame2.js:10476 | MainTimeline.as:12228 | automatic | — |
+| `$AH01cр` | `user_says` | UserSays | frame2.js:10476 | MainTimeline.as:12228 | automatic | crates/game/src/chat_input.rs::user_says |
 | `$AMТНI` | `add_badge` | addBadge | frame2.js:1253 | MainTimeline.as:5788 | automatic | crates/game/src/badge.rs::Badges::add_badge |
 | `$AOIoTO` | `check_cross_simple` | CheckCrossSimple | frame2.js:19551 | MainTimeline.as:18002 | automatic | crates/game/src/trace.rs::check_cross_simple, crates/game/src/trace.rs::cross_segments |
 | `$AOеоО` | `spawn_player_immediately` | SpawnPlayerImmediately | frame2.js:24126 | MainTimeline.as:22322 | automatic | crates/game/src/part_clip.rs::show_models, crates/game/src/spawn.rs::NO_SKIN, crates/game/src/spawn.rs::FIRST_SKIN_CHARACTER, crates/game/src/spawn.rs::FIRST_SKIN, crates/game/src/spawn.rs::SECOND_SKIN_CHARACTER, crates/game/src/spawn.rs::SECOND_SKIN, crates/game/src/spawn.rs::spawn_player_immediately |

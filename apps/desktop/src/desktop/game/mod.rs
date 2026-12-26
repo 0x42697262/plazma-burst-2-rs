@@ -245,7 +245,7 @@ impl Session {
         self.follow(result);
     }
 
-    fn key(&mut self, key: KeyCode, pressed: bool) {
+    fn key(&mut self, key: KeyCode, pressed: bool, text: String) {
         match shortcut(key, self.is_ctrl_held) {
             Some(Shortcut::Framerate(framerate)) => {
                 if pressed && let Some(page) = self.running() {
@@ -287,8 +287,14 @@ impl Session {
         let Some(code) = input::key_code(key) else {
             return;
         };
+        let is_ctrl_held = self.is_ctrl_held;
         let result = if pressed {
-            self.with_host(|page, host| pb2_game::page::input::key_down(page, host, code))
+            let press = pb2_game::chat_input::KeyPress {
+                code,
+                key: Some(text),
+                ctrl: is_ctrl_held,
+            };
+            self.with_host(|page, host| pb2_game::page::input::key_press(page, host, &press))
         } else {
             self.with_host(|page, host| pb2_game::page::input::key_up(page, host, code))
         };
@@ -511,7 +517,9 @@ impl App {
                     if shortcut(key, self.session.is_ctrl_held) == Some(Shortcut::Quit) {
                         events.exit();
                     } else {
-                        self.session.key(key, event.state == ElementState::Pressed);
+                        let text = input::key_text(&event.logical_key);
+                        self.session
+                            .key(key, event.state == ElementState::Pressed, text);
                     }
                 }
             }

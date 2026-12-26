@@ -1,0 +1,530 @@
+{
+  "schema_version": 1,
+  "file": "crates/game/src/chat_input.rs",
+  "items": [
+    {
+      "item": "T_KEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26345",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ENTER_KEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26346",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "BACKSPACE_KEY",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27136",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CLIPBOARD_KEYS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27144–27170",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OPENS_CHAT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26362–26374",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "OPENS_TEAM_CHAT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literals in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26365–26375",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHAT_MODE_ALL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "declaration of `$рlpТe`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4081",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHAT_MODE_TEAM",
+      "kind": "const",
+      "original": [
+        {
+          "description": "declaration of `$еееА0`",
+          "file": "game/scripts/frame2.js",
+          "lines": "4082",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHAT_PROMPT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "declaration of `$АА0OO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "24",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "CHAT_CHARACTERS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "declaration of `$AHTТe`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2075",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "LEVELS_TOTAL",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27121",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "DEFAULT_FPS",
+      "kind": "const",
+      "original": [
+        {
+          "description": "the getter `default_fps`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2443–2451",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "ChatInput",
+      "kind": "struct",
+      "original": [
+        {
+          "description": "declarations",
+          "file": "game/scripts/frame2.js",
+          "lines": "4084",
+          "note": ""
+        },
+        {
+          "description": "declaration of `dev_mode`",
+          "file": "game/scripts/libs/errors.js",
+          "lines": "4",
+          "note": ""
+        },
+        {
+          "description": "the settings",
+          "file": "game/scripts/frame2.js",
+          "lines": "3010–3011",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "chat_actions",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26345–26376",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "enter",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26378–26386",
+          "note": ""
+        },
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27116–27132",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "send_line",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26387–26398",
+          "note": ""
+        },
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26817",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "26856–27115"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "user_says",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$AH01cр`",
+          "file": "game/scripts/frame2.js",
+          "lines": "10476–10484",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_command",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26399–26816",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "26772–26797"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "scale_player",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26427–26451",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "scale_enemies",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26453–26481",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "give_gun",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26483–26496",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "skin_commands",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26498–26561",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "26500–26560"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "hero_skin_commands",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26573–26586",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "empty_commands",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26588–26618",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "headshot",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26648–26663",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "team_commands",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26665–26696",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "run_map_commands",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "26819–26853",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "show_no_achievements",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$ОlcТе`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3624–3631",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "open_chat",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$НоHA1`",
+          "file": "game/scripts/frame2.js",
+          "lines": "3935–3950",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "type_key",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "block in `$M10eAо`",
+          "file": "game/scripts/frame2.js",
+          "lines": "27134–27183",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [
+        {
+          "file": "game/scripts/frame2.js",
+          "lines": "27144–27170"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "item": "update_input_text",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$0eoТO`",
+          "file": "game/scripts/frame2.js",
+          "lines": "1216–1219",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "is_chat_character",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$lМcеp`",
+          "file": "game/scripts/frame2.js",
+          "lines": "2078–2129",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    }
+  ]
+}

@@ -2116,6 +2116,8 @@ pub struct State {
     pub esc_menu: crate::esc_menu::EscMenu,
     /// The quick saves and their keys' variables.
     pub quick_save: crate::quick_save::QuickSave,
+    /// The chat input's globals.
+    pub chat_input: crate::chat_input::ChatInput,
     /// The globals of the main timeline's frame change and its callees.
     pub main_timeline: crate::main_timeline::MainTimeline,
     /// Damage the local player made, `fun_damage_made`, Flash

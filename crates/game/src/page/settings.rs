@@ -146,6 +146,10 @@ pub enum SettingTarget {
     Tooltips,
     /// `RENDER_RESOLUTION`.
     RenderResolution,
+    /// `ENTER_KEY_ACTION`.
+    EnterKeyAction,
+    /// `T_KEY_ACTION`.
+    TKeyAction,
     /// `Q_KEY_ACTION`.
     QKeyAction,
 }
@@ -193,7 +197,7 @@ impl SettingDefault {
 
 /// The saved settings this crate reads, in the order the page registers
 /// them.
-pub const SETTINGS: [Setting; 15] = [
+pub const SETTINGS: [Setting; 17] = [
     Setting {
         key: "plays",
         default: SettingDefault::Number(1.0),
@@ -276,6 +280,18 @@ pub const SETTINGS: [Setting; 15] = [
         key: "RENDER_RESOLUTION",
         default: SettingDefault::Number(2.0),
         target: SettingTarget::RenderResolution,
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "ENTER_KEY_ACTION",
+        default: SettingDefault::Number(3.0),
+        target: SettingTarget::EnterKeyAction,
+        after_load: AfterLoad::Nothing,
+    },
+    Setting {
+        key: "T_KEY_ACTION",
+        default: SettingDefault::Number(2.0),
+        target: SettingTarget::TKeyAction,
         after_load: AfterLoad::Nothing,
     },
     Setting {
@@ -437,6 +453,8 @@ fn assign(target: SettingTarget, value: &SaveValue, state: &mut State, page: &mu
         SettingTarget::Hints => state.hints = boolean_of(value),
         SettingTarget::Tooltips => state.tooltips = boolean_of(value),
         SettingTarget::RenderResolution => page.render_resolution = number_of(value),
+        SettingTarget::EnterKeyAction => state.chat_input.enter_key_action = number_of(value),
+        SettingTarget::TKeyAction => state.chat_input.t_key_action = number_of(value),
         SettingTarget::QKeyAction => state.q_key_action = number_of(value),
     }
 }
@@ -460,6 +478,8 @@ fn read_target(target: SettingTarget, state: &State, page: &PageSettings) -> Opt
         SettingTarget::Hints => SaveValue::Boolean(state.hints),
         SettingTarget::Tooltips => SaveValue::Boolean(state.tooltips),
         SettingTarget::RenderResolution => SaveValue::Number(page.render_resolution),
+        SettingTarget::EnterKeyAction => SaveValue::Number(state.chat_input.enter_key_action),
+        SettingTarget::TKeyAction => SaveValue::Number(state.chat_input.t_key_action),
         SettingTarget::QKeyAction => SaveValue::Number(state.q_key_action),
     };
     Some(value)

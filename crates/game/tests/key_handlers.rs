@@ -78,7 +78,14 @@ fn curwea(game: &(State, World, Level)) -> Option<f64> {
 fn press(game: &mut (State, World, Level), code: u32, time: f64) -> Option<()> {
     let (state, world, level) = game;
     let mut events = Events::default();
-    key_down(state, world, level, &mut events, code, &mut || time)
+    key_down(
+        state,
+        world,
+        level,
+        &mut events,
+        &pb2_game::chat_input::KeyPress::code(code),
+        &mut || time,
+    )
 }
 
 /// Release `code`.

@@ -92,6 +92,7 @@ for scene in ${PB2_PLAYER_SCENES:-floor walk jump limp blade wall}; do
         quicksave) scene_run quicksave corridor quicksave 75 ;;
         quicksave_gun) scene_run quicksave_gun gun quicksave 75 ;;
         casual_tab) scene_run casual_tab casual_ally tab 12 ;;
+        chat) scene_run chat corridor chat 30 ;;
         spread) scene_run spread spread entry 10 ;;
         jump_nan) scene_run jump_nan jump_nan jump_nan 40 ;;
         nan_moves) scene_run nan_moves nan_moves entry 8 ;;

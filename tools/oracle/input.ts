@@ -20,6 +20,7 @@ export const scenarios = [
   "menu",
   "quicksave",
   "tab",
+  "chat",
 ];
 export function held(scene: string, step: number, count: number) {
   const phase = Math.floor((step * 6) / count);
@@ -73,6 +74,10 @@ export function held(scene: string, step: number, count: number) {
     return keys;
   }
   if (scene === "tab" && step === 5) return ["Tab"];
+  if (scene === "chat") {
+    const typed: Record<number, string> = { 5: "Enter", 7: "K", 9: "I", 11: "L", 13: "L", 15: "Enter" };
+    return typed[step] ? [typed[step]] : [];
+  }
   if (scene === "wall") {
     if (phase < 4) return ["D"];
     return ["W"];

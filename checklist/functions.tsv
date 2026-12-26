@@ -480,7 +480,7 @@ game/scripts/frame2.js	1073	0	1076	$AeМHI	update_framerate	names/map.jsonl auto
 game/scripts/frame2.js	1158	0	1173	decode	decode	names/map.jsonl automatic	crates/game/src/censor.rs::decode				
 game/scripts/frame2.js	1174	0	1185	encode							
 game/scripts/frame2.js	1190	0	1215	$HT1lН	censored	names/map.jsonl automatic	crates/game/src/censor.rs::censored				
-game/scripts/frame2.js	1216	0	1219	$0eoТO							
+game/scripts/frame2.js	1216	0	1219	$0eoТO			crates/game/src/chat_input.rs::update_input_text				
 game/scripts/frame2.js	1230	0	1252	$оTpТо							
 game/scripts/frame2.js	1253	0	1261	$AMТНI	add_badge	names/map.jsonl automatic	crates/game/src/badge.rs::Badges::add_badge				
 game/scripts/frame2.js	1262	0	1283	$роHlс	inc_badge	names/map.jsonl automatic	crates/game/src/badge.rs::inc_badge		trigger_runner a_level_completes and the_game_is_beaten (hand-built triggers): a badge counted, reached at the clock's time and said in the chat; player_death a_sword_kill_of_an_enemy_awards_its_badges (hand-built kill): six badges counted in order, one reached at the clock's time, each saving the game		
@@ -499,7 +499,7 @@ game/scripts/frame2.js	1917	14	1921	$1OMoН
 game/scripts/frame2.js	1923	23	1939								
 game/scripts/frame2.js	1948	64	1951								
 game/scripts/frame2.js	2020	0	2049	$IIHc1							
-game/scripts/frame2.js	2078	0	2129	$lМcеp							
+game/scripts/frame2.js	2078	0	2129	$lМcеp			crates/game/src/chat_input.rs::is_chat_character				
 game/scripts/frame2.js	2193	0	2206	$OOcoA	ignore_gun_pick_temp	names/map.jsonl manual	crates/game/src/gun_drop.rs::ignore_gun_pick_temp				
 game/scripts/frame2.js	2207	0	2220	$pНОoM	ignore_gun_pick_temp_can_i	names/map.jsonl automatic	crates/game/src/gun_pickup.rs::ignore_gun_pick_temp_can_i		gun_callees::a_dropped_gun_waits_a_second (hand-built; no captured scene picks up a dropped gun)		
 game/scripts/frame2.js	2228	0	2255	$TlTе1	apply_lowered_hp	names/map.jsonl automatic	crates/game/src/heal.rs::apply_lowered_hp				
@@ -533,7 +533,7 @@ game/scripts/frame2.js	3418	53	3419
 game/scripts/frame2.js	3424	48	3428								
 game/scripts/frame2.js	3434	0	3598	$IеOАT	save_game	names/map.jsonl automatic					
 game/scripts/frame2.js	3587	18	3591								
-game/scripts/frame2.js	3624	0	3631	$ОlcТе							
+game/scripts/frame2.js	3624	0	3631	$ОlcТе			crates/game/src/chat_input.rs::show_no_achievements				
 game/scripts/frame2.js	3633	0	3638	replace	replace	names/map.jsonl automatic					
 game/scripts/frame2.js	3642	0	3645	$0р1AH	dist3_dm	names/map.jsonl automatic	crates/game/src/explosion.rs::dist3_dm		replay_hurt_barrel (1 call of barrel_break holding 11 nested breaks), the screen shake		
 game/scripts/frame2.js	3652	0	3722	$оp0Нc	play_sound	names/map.jsonl automatic					
@@ -546,7 +546,7 @@ game/scripts/frame2.js	3808	0	3811	mouseMoveHandler	mouse_move_handler	names/map
 game/scripts/frame2.js	3857	0	3869	$А0llo							
 game/scripts/frame2.js	3871	0	3874	$АHAАp							
 game/scripts/frame2.js	3876	41	3933								
-game/scripts/frame2.js	3935	0	3950	$НоHA1							
+game/scripts/frame2.js	3935	0	3950	$НоHA1			crates/game/src/chat_input.rs::open_chat				
 game/scripts/frame2.js	3951	0	3963	$oIТ10							
 game/scripts/frame2.js	4054	0	4057								
 game/scripts/frame2.js	4058	0	4062								
@@ -654,7 +654,7 @@ game/scripts/frame2.js	10413	0	10420	$рlТеlO	push_synonym	names/map.jsonl aut
 game/scripts/frame2.js	10421	0	10442	$cIсA1	decode_uid	names/map.jsonl automatic	crates/game/src/map_load/uid.rs::decode_uid		replay_load_map (37 maps at frame2.js:12770: every region, trigger action, timer and character target, through load_map)		
 game/scripts/frame2.js	10444	0	10457	$1НО1c	has_frame_label	names/map.jsonl manual					
 game/scripts/frame2.js	10458	0	10472	$Мс01HН	number_limited	names/map.jsonl automatic					
-game/scripts/frame2.js	10476	0	10484	$AH01cр	user_says	names/map.jsonl automatic					
+game/scripts/frame2.js	10476	0	10484	$AH01cр	user_says	names/map.jsonl automatic	crates/game/src/chat_input.rs::user_says				
 game/scripts/frame2.js	10515	0	14565	$ееААT	load_map	names/map.jsonl automatic			replay_load_map (41 maps: the 36 test maps and c0a, c6a, c17a, c24a, c40a, every value bit for bit); V8 coverage of the 37 target/load-map captures: 1070 of 2105 lines ran (tools/oracle/function-coverage.ts frame2.js 10515 14565)		
 game/scripts/frame2.js	10554	0	10556	$еАT1ее							
 game/scripts/frame2.js	10597	11	10607								

@@ -897,6 +897,12 @@
       "rust": "crates/game/src/trigger/level_end.rs",
       "description": "In `character_number` (`crates/game/src/trigger/level_end.rs`): where the original throws."
     },
+    "ChatCharacter": {
+      "script": "game",
+      "line": 2101,
+      "rust": "crates/game/src/chat_input.rs",
+      "description": "the chat's character test reads the undeclared code"
+    },
     "Clear": {
       "script": "game",
       "line": 19158,

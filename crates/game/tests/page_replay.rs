@@ -389,6 +389,8 @@ fn load_game_on(page: &mut Page, sample: &Value, base: whole_frame::Game) -> Rep
     whole_frame::hud::load_trail(&mut loaded.state, input)?;
     let timeouts = std::mem::take(&mut page.game.timeouts);
     loaded.state.quick_save = std::mem::take(&mut page.game.state.quick_save);
+    let is_first = page.game.world.mens.is_empty();
+    keep_chat_trigger(&mut loaded.level, (!is_first).then_some(&page.game.level));
     keep_unsampled_panels(&mut loaded.state, &page.game.state, input);
     loaded.state.main_timeline.page_guard_restarted =
         page.game.state.main_timeline.page_guard_restarted;
@@ -424,6 +426,20 @@ fn keep_unsampled_panels(
         loaded.esc_menu.hud_root_shown = page.esc_menu.hud_root_shown;
     }
 }
+
+/// The level's chat trigger `user_says_trigger`, which no sample of the
+/// frame holds and only a chat line reads: the page's value, or before
+/// the first tick the one `LoadMap` sets (-1, no trigger), which the key
+/// scenes' maps leave.
+fn keep_chat_trigger(
+    loaded: &mut pb2_game::map_load::level::Level,
+    page: Option<&pb2_game::map_load::level::Level>,
+) {
+    loaded.user_says_trigger = page.map_or(NO_CHAT_TRIGGER, |level| level.user_says_trigger);
+}
+
+/// `user_says_trigger` as `LoadMap` sets it.
+const NO_CHAT_TRIGGER: f64 = -1.0;
 
 /// The weapon slot order the page held at `tick`, from a sample of
 /// [`SLOT_SAMPLES`] that records it; `None` where none does.
@@ -791,6 +807,17 @@ fn key_code(name: &str) -> ReplayResult<u32> {
     Ok(code)
 }
 
+/// The `key` of each key name the scenes press, as the oracle sends it
+/// (`tools/oracle/input.ts` `transition`): a letter in lower case, a space
+/// for `Space`, else the name.
+fn key_text(name: &str) -> String {
+    match name {
+        "Space" => " ".to_owned(),
+        letter if letter.len() == 1 => letter.to_lowercase(),
+        other => other.to_owned(),
+    }
+}
+
 /// The host of a key scene: the clock the test sets, the tick's recorded
 /// draws, and the state the frame handler starts on, compared with the
 /// sample's input.
@@ -1033,7 +1060,8 @@ const DECLARATION_DRAWS: usize = 64;
 /// One key scene: the game is loaded from its first tick's sample (with
 /// the level badge's timer pending, which the level start set before it);
 /// from then on, before each tick, the keys the capture pressed or let go
-/// reach the page's handlers at the clock the capture noted, each tick runs
+/// reach the page's handlers at the clock the capture noted (the sample
+/// records their draws with the tick's: they take the first), each tick runs
 /// through
 /// the page's tick callback on the tick's recorded clock and draws, then
 /// its drawing callback at the same moment, as one animation frame, and
@@ -1088,6 +1116,7 @@ fn replay_key_scene(directory: &Path) -> ReplayResult<(u64, Vec<String>)> {
         } else {
             if let Some(at) = clocks.get(&tick) {
                 host.now = *at;
+                host.armed = Some(draws_of(sample)?);
                 let before = held
                     .get(usize::try_from(tick - 1)?)
                     .cloned()
@@ -1101,14 +1130,21 @@ fn replay_key_scene(directory: &Path) -> ReplayResult<(u64, Vec<String>)> {
                         .map_err(|stop| format!("tick {tick}: key up {name}: {stop:?}"))?;
                 }
                 for name in after.iter().filter(|name| !before.contains(name)) {
-                    pb2_game::page::input::key_down(&mut page, &mut host, key_code(name)?)
+                    let press = pb2_game::chat_input::KeyPress {
+                        code: key_code(name)?,
+                        key: Some(key_text(name)),
+                        ctrl: false,
+                    };
+                    pb2_game::page::input::key_press(&mut page, &mut host, &press)
                         .map_err(|stop| format!("tick {tick}: key down {name}: {stop:?}"))?;
                 }
             }
             host.entry = Some(sample.clone());
         }
         host.now = clock;
-        host.armed = Some(draws_of(sample)?);
+        if host.armed.is_none() && !clocks.contains_key(&tick) {
+            host.armed = Some(draws_of(sample)?);
+        }
         page.main_loop.next_tick = f64::NEG_INFINITY;
         if let Err(stop) = tick_frame(&mut page, &mut host) {
             failures.push(format!("tick {tick}: the page stopped: {stop:?}"));

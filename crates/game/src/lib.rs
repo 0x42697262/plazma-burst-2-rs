@@ -65,6 +65,9 @@ pub mod character_scale;
 pub mod chat;
 
 #[cfg(feature = "physics")]
+pub mod chat_input;
+
+#[cfg(feature = "physics")]
 pub mod chat_message;
 
 #[cfg(feature = "physics")]

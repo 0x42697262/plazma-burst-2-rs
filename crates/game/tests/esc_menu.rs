@@ -56,7 +56,15 @@ fn level() -> (State, World, Level) {
 fn escape(game: &mut (State, World, Level)) -> Events {
     let (state, world, level) = game;
     let mut events = Events::default();
-    key_down(state, world, level, &mut events, ESCAPE, &mut || NOW).expect("escape");
+    key_down(
+        state,
+        world,
+        level,
+        &mut events,
+        &pb2_game::chat_input::KeyPress::code(ESCAPE),
+        &mut || NOW,
+    )
+    .expect("escape");
     events
 }
 
@@ -152,7 +160,17 @@ fn escape_without_a_log_panel_stops() {
     game.0.main_timeline.mp_logs_shown = None;
     let (state, world, level) = &mut game;
     let mut events = Events::default();
-    assert!(key_down(state, world, level, &mut events, ESCAPE, &mut || NOW).is_none());
+    assert!(
+        key_down(
+            state,
+            world,
+            level,
+            &mut events,
+            &pb2_game::chat_input::KeyPress::code(ESCAPE),
+            &mut || NOW
+        )
+        .is_none()
+    );
 }
 
 #[test]

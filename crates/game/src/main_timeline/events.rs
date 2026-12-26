@@ -205,6 +205,15 @@ pub enum ScreenEvent {
     /// update their page elements; display only. Its flag is
     /// [`crate::esc_menu::EscMenu::confirm_shown`].
     CloseConfirm,
+    /// The chat input box's text field shows this text (emojis replaced);
+    /// display only. The text is
+    /// [`crate::main_timeline::level_start::LevelStart::gamechat_input_text`].
+    ChatInputText(alloc::string::String),
+    /// The chat input box's mode clip goes to the frame of this
+    /// `chat_mode`; display only.
+    ChatInputMode(f64),
+    /// `sky.visible` takes this value; display only.
+    SkyVisible(bool),
     /// The load's text fields that are still on the stage redraw
     /// (`UpdateGraphics`); display only.
     RedrawTextFields,
