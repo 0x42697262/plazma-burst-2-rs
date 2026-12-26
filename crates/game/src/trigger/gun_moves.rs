@@ -348,8 +348,17 @@ pub(crate) fn drop_all_guns(
     Ok(())
 }
 
-/// Case 553: where gun `Math.floor(B)` is held by the character variable
-/// A names, floored, it is let go through the `picken_by` setter, and the
+/// Where cases 411 and 553 read the character that lets go.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum HolderSource {
+    /// Case 411: `Math.floor(A)`.
+    Target,
+    /// Case 553: `Math.floor` of variable A.
+    Variable,
+}
+
+/// Cases 411 and 553: where gun `Math.floor(B)` is held by character
+/// `Math.floor(A)` (411) or the one variable A names, floored (553), it is let go through the `picken_by` setter, and the
 /// character's `curwea` becomes -1 where it was that gun. A and B are the
 /// values the runner read before the `switch`, A written back floored. A
 /// gun that does not exist throws at its `picken_by`, a character that
@@ -362,11 +371,18 @@ pub(crate) fn drop_all_guns(
 pub(crate) fn let_go_of_gun(
     game: &mut Game,
     targets: &(TargetValue, TargetValue),
+    source: HolderSource,
 ) -> Result<(), Stop> {
     let (first, second) = targets;
     let arrays = &game.state.level_variables.arrays;
-    let value = crate::trigger::variables::variable_of(game, first, Site::LetGoOfGun1)?;
-    let holder = pb2_js_number::js_floor(value.to_number(arrays));
+    let holder_number = match source {
+        HolderSource::Variable => {
+            crate::trigger::variables::variable_of(game, first, Site::LetGoOfGun1)?
+                .to_number(arrays)
+        }
+        HolderSource::Target => first.to_number(),
+    };
+    let holder = pb2_js_number::js_floor(holder_number);
     let gun_index = pb2_js_number::js_floor(second.to_number());
     let at = slot(gun_index)
         .filter(|at| game.world.guns.get(*at).is_some())
@@ -386,6 +402,52 @@ pub(crate) fn let_go_of_gun(
         if character.curwea == gun_index {
             character.curwea = -1.0;
         }
+    }
+    Ok(())
+}
+
+/// Cases 313 and 543: where character A (313: `parse_integer(A)`, not
+/// written back; 543: `Math.floor` of variable A) holds a gun (`curwea`
+/// is not -1), the gun is let go (`picken_by=-1`, through the setter; a
+/// data property on the plain object a thrown grenade leaves) and
+/// `curwea` becomes -1. A character that does not exist throws, and so
+/// does a gun that does not exist at its `curwea`.
+pub(crate) fn drop_held_gun(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+    source: HolderSource,
+) -> Result<(), Stop> {
+    let (first, _) = targets;
+    let line = match source {
+        HolderSource::Target => Site::DropHeldGun1,
+        HolderSource::Variable => Site::DropHeldGun2,
+    };
+    let holder = match source {
+        HolderSource::Target => first.clone().parse_integer().to_number(),
+        HolderSource::Variable => {
+            let value = crate::trigger::variables::variable_of(game, first, line)?;
+            pb2_js_number::js_floor(value.to_number(&game.state.level_variables.arrays))
+        }
+    };
+    let character = slot(holder)
+        .and_then(|at| game.world.mens.get(at))
+        .ok_or(Stop::Thrown(line))?;
+    let held = character.curwea;
+    if held != NOBODY {
+        let at = slot(held)
+            .filter(|at| game.world.guns.get(*at).is_some())
+            .ok_or(Stop::Thrown(line))?;
+        let gun = game.world.guns.get_mut(at).ok_or(Stop::Thrown(line))?;
+        if let Some(plain) = gun.plain_object.as_mut() {
+            plain.picken_by = Some(NOBODY);
+        } else {
+            set_picken_by(game.state, game.world, game.events, at, NOBODY)
+                .ok_or(Stop::Untranslated(line))?;
+        }
+        slot(holder)
+            .and_then(|at| game.world.mens.get_mut(at))
+            .ok_or(Stop::Thrown(line))?
+            .curwea = NOBODY;
     }
     Ok(())
 }

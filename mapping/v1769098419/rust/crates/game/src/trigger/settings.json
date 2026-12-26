@@ -125,6 +125,21 @@
       "notes": []
     },
     {
+      "item": "set_frame_rate_by_variable",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "5490–5495",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
       "item": "set_casual_mode",
       "kind": "fn",
       "original": [

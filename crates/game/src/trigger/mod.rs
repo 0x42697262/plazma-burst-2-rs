@@ -33,6 +33,7 @@ mod carried;
 mod character_flags;
 mod character_hits;
 mod character_looks;
+mod character_values;
 mod characters;
 mod decor_looks;
 mod decors;
@@ -466,7 +467,10 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// looks); 240 to 242, 250, 251, 261, 262, 285, 307, 338 to 341, 381,
 /// 441, 450 and 477 ([`crate::trigger::level_flags`]); 249, 275, 276,
 /// 325, 366, 367, 400 to 402, 452, 545 to 548 and 554
-/// ([`crate::trigger::character_flags`]); 8, 17, the conversions alone.
+/// ([`crate::trigger::character_flags`]); 513, 517, 522, 525, 527 to
+/// 530, 535 and 536 ([`crate::trigger::character_values`]); 500 (the
+/// settings' module); 313, 411 and 543 (the gun moves' module); 8, 17,
+/// the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -621,7 +625,10 @@ fn run_action(
         97 => characters::set_hunt(game, action),
         60 => gun_moves::drop_all_guns(game, action, targets, gun_moves::DropSource::Target),
         519 => gun_moves::drop_all_guns(game, action, targets, gun_moves::DropSource::Variable),
-        553 => gun_moves::let_go_of_gun(game, targets),
+        553 => gun_moves::let_go_of_gun(game, targets, gun_moves::HolderSource::Variable),
+        411 => gun_moves::let_go_of_gun(game, targets, gun_moves::HolderSource::Target),
+        313 => gun_moves::drop_held_gun(game, targets, gun_moves::HolderSource::Target),
+        543 => gun_moves::drop_held_gun(game, targets, gun_moves::HolderSource::Variable),
         466 => {
             decor_looks::set_scale_axis_by_variable(game, targets, decor_looks::DecorScale::Across)
         }
@@ -961,6 +968,43 @@ fn run_action(
         ),
         366 => character_flags::set_door_speed_by_variable(game, targets),
         367 => character_flags::set_timer_delay_by_variable(game, targets),
+        513 => character_values::set_character_number(
+            game,
+            targets,
+            character_values::CharacterNumber::Health,
+        ),
+        517 => character_values::set_character_number(
+            game,
+            targets,
+            character_values::CharacterNumber::BotAction,
+        ),
+        522 => character_values::set_character_number(
+            game,
+            targets,
+            character_values::CharacterNumber::Armor,
+        ),
+        525 => character_values::aim_into_region_randomly(game, targets),
+        527 => {
+            character_values::hurt_part_by_variables(game, targets, character_hits::HitPart::Head)
+        }
+        528 => {
+            character_values::hurt_part_by_variables(game, targets, character_hits::HitPart::Arms)
+        }
+        529 => {
+            character_values::hurt_part_by_variables(game, targets, character_hits::HitPart::Body)
+        }
+        530 => {
+            character_values::hurt_part_by_variables(game, targets, character_hits::HitPart::Legs)
+        }
+        535 => character_values::set_antigravity(
+            game,
+            targets,
+            character_values::Antigravity::Strength,
+        ),
+        536 => {
+            character_values::set_antigravity(game, targets, character_values::Antigravity::Radius)
+        }
+        500 => settings::set_frame_rate_by_variable(game, targets),
         399 => variable_arrays::split_by_variable(game, targets),
         405 => variable_arrays::join_variable(game, targets),
         446 => character_looks::set_gui_alpha(game, targets, character_looks::GuiSource::Targets),
