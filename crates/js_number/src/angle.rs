@@ -5,7 +5,7 @@ use core::f64::consts::PI;
 
 /// High part and rounding residual of a finite value.
 #[derive(Clone, Copy)]
-struct Pair(f64, f64);
+pub(crate) struct Pair(pub(crate) f64, pub(crate) f64);
 
 /// Nearest binary64 value of pi minus its high part, stored by bits.
 const CIRCLE_HALF: Pair = Pair(PI, f64::from_bits(0x3ca1_a626_3314_5c07));
@@ -15,29 +15,29 @@ const QUARTER: f64 = 0.25;
 const TERMS: u32 = 50;
 
 impl Pair {
-    fn sum(left: f64, right: f64) -> Self {
+    pub(crate) fn sum(left: f64, right: f64) -> Self {
         let high = left + right;
         let part = high - left;
         Self(high, (left - (high - part)) + (right - part))
     }
-    fn add(self, other: Self) -> Self {
+    pub(crate) fn add(self, other: Self) -> Self {
         let total = Self::sum(self.0, other.0);
         Self::sum(total.0, total.1 + (self.1 + other.1))
     }
-    fn neg(self) -> Self {
+    pub(crate) fn neg(self) -> Self {
         Self(-self.0, -self.1)
     }
-    fn mul(self, other: Self) -> Self {
+    pub(crate) fn mul(self, other: Self) -> Self {
         let high = self.0 * other.0;
         let low = libm::fma(self.0, other.0, -high);
         Self::sum(high, low + (self.0 * other.1 + self.1 * other.0))
     }
-    fn div(self, other: Self) -> Self {
+    pub(crate) fn div(self, other: Self) -> Self {
         let high = self.0 / other.0;
         let residual = libm::fma(-high, other.0, self.0) + (self.1 - high * other.1);
         Self::sum(high, residual / other.0)
     }
-    fn scale(self, factor: f64) -> Self {
+    pub(crate) fn scale(self, factor: f64) -> Self {
         Self(self.0 * factor, self.1 * factor)
     }
     fn series(self) -> Self {

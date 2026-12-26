@@ -41,3 +41,15 @@ hexadecimal binary64 words. The inputs are signed zeros, the branch bounds of
 fdlibm's `__ieee754_asin` and `__ieee754_acos` (one half, 2^-26, 2^-57, one and
 its neighbors), subnormals, infinities, NaN, 600 xorshift draws in [-1, 1),
 200 just below one and 200 below 2^-20. Trigger actions 204 and 205 call them.
+Node's V8 computes them with fdlibm; the pinned browser does not (below).
+
+browser-asin-acos.txt was recorded in Chrome for Testing 156.0.8078.4 on Linux
+x86_64 by `tools/oracle/browser-arcs.ts`, for the inputs of node-asin-acos.txt,
+in the same schema, from a blank page whose functions ran 20,000 times first;
+called cold on a new page the out-of-domain rows give the same NaN. Out of
+[-1, 1] and for NaN it gives `7ff8000000000000` where Node gives
+`7ff4000000000000`, and 78 finite results differ from Node's by one unit in
+the last place: every finite result is the correctly rounded one (checked
+against an 80-digit `decimal` evaluation in Python), which glibc 2.44's
+`asin` misses on 2 of them. `pb2_js_number::js_asin` and `js_acos` match all
+rows (`arc_functions_match_browser_bits`).

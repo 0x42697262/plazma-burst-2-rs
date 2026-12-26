@@ -6,6 +6,9 @@
 mod angle;
 
 #[cfg(feature = "number-semantics")]
+mod arc;
+
+#[cfg(feature = "number-semantics")]
 mod constants;
 
 #[cfg(feature = "number-semantics")]
