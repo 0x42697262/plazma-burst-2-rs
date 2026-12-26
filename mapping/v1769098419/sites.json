@@ -129,6 +129,12 @@
       "rust": "crates/game/src/map_load/second_pass.rs",
       "description": "In `add_character` (`crates/game/src/map_load/second_pass.rs`): given to `character_at`."
     },
+    "AddDamageOverTime": {
+      "script": "triggers",
+      "line": 6079,
+      "rust": "crates/game/src/trigger/status_effects.rs",
+      "description": "In `add_damage_over_time` (`crates/game/src/trigger/status_effects.rs`): given to `effects_of`."
+    },
     "AddDecor1": {
       "script": "game",
       "line": 11687,
@@ -771,6 +777,18 @@
       "rust": "crates/game/src/trigger/region_moves.rs",
       "description": "In `center_on_character_aim` (`crates/game/src/trigger/region_moves.rs`): given to `looped_point`."
     },
+    "CenterOnCharacterPoint1": {
+      "script": "triggers",
+      "line": 4839,
+      "rust": "crates/game/src/trigger/region_moves.rs",
+      "description": "In `center_on_character_point` (`crates/game/src/trigger/region_moves.rs`): given to `slot`."
+    },
+    "CenterOnCharacterPoint2": {
+      "script": "triggers",
+      "line": 4843,
+      "rust": "crates/game/src/trigger/region_moves.rs",
+      "description": "In `center_on_character_point` (`crates/game/src/trigger/region_moves.rs`): given to `slot`."
+    },
     "CenterOnGun1": {
       "script": "triggers",
       "line": 4153,
@@ -884,6 +902,18 @@
       "line": 19158,
       "rust": "crates/game/src/map_load/ledges.rs",
       "description": "In `clear` (`crates/game/src/map_load/ledges.rs`): where the original writes a value the types cannot hold."
+    },
+    "ClearEffects": {
+      "script": "triggers",
+      "line": 6086,
+      "rust": "crates/game/src/trigger/status_effects.rs",
+      "description": "In `clear_effects` (`crates/game/src/trigger/status_effects.rs`): given to `effects_of`."
+    },
+    "ClearStarterEffects": {
+      "script": "triggers",
+      "line": 3745,
+      "rust": "crates/game/src/trigger/status_effects.rs",
+      "description": "In `clear_starter_effects` (`crates/game/src/trigger/status_effects.rs`): given to `effects_of`."
     },
     "CloseFrameStart": {
       "script": "game",
@@ -4659,6 +4689,24 @@
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `read_gun_look` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
     },
+    "ReadGunReadiness1": {
+      "script": "triggers",
+      "line": 4246,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `read_gun_readiness` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
+    "ReadGunReadiness2": {
+      "script": "triggers",
+      "line": 4254,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `read_gun_readiness` (`crates/game/src/trigger/guns.rs`): given to `gun_mut`."
+    },
+    "ReadHeldModel": {
+      "script": "triggers",
+      "line": 4808,
+      "rust": "crates/game/src/trigger/guns.rs",
+      "description": "In `read_held_model` (`crates/game/src/trigger/guns.rs`): given to `slot`."
+    },
     "ReadImagesReady": {
       "script": "triggers",
       "line": 3682,
@@ -6224,6 +6272,18 @@
       "line": 5341,
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `set_custom_flight` (`crates/game/src/trigger/guns.rs`)."
+    },
+    "SetDecorFilter1": {
+      "script": "triggers",
+      "line": 4796,
+      "rust": "crates/game/src/trigger/filters.rs",
+      "description": "In `set_decor_filter` (`crates/game/src/trigger/filters.rs`): given to `variable_of`."
+    },
+    "SetDecorFilter2": {
+      "script": "triggers",
+      "line": 4797,
+      "rust": "crates/game/src/trigger/filters.rs",
+      "description": "In `set_decor_filter` (`crates/game/src/trigger/filters.rs`): given to `slot`."
     },
     "SetDecorHeight1": {
       "script": "triggers",
@@ -8271,6 +8331,12 @@
       "rust": "crates/game/src/trigger/characters.rs",
       "description": "In `set_walk` (`crates/game/src/trigger/characters.rs`)."
     },
+    "SetWaterDamage": {
+      "script": "triggers",
+      "line": 4664,
+      "rust": "crates/game/src/trigger/water_moves.rs",
+      "description": "In `set_water_damage` (`crates/game/src/trigger/water_moves.rs`): given to `slot`."
+    },
     "SetWave1": {
       "script": "triggers",
       "line": 2494,
@@ -8420,6 +8486,12 @@
       "line": 1780,
       "rust": "crates/game/src/trigger/guns.rs",
       "description": "In `SHOT_KINDS` (`crates/game/src/trigger/guns.rs`)."
+    },
+    "ShowLabel": {
+      "script": "triggers",
+      "line": 4347,
+      "rust": "crates/game/src/trigger/character_looks.rs",
+      "description": "In `show_label` (`crates/game/src/trigger/character_looks.rs`): given to `slot`."
     },
     "ShowLevel": {
       "script": "level_start",

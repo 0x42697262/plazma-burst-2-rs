@@ -310,6 +310,27 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "center_on_character_point",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4838–4841",
+          "note": ""
+        },
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4842–4845",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

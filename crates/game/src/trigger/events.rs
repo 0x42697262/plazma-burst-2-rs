@@ -121,6 +121,13 @@ pub enum TriggerEvent {
     /// drawn through the filter [`crate::contact::State::color_filter`]
     /// holds now; display only.
     GunColorFilter(f64),
+    /// `mens[index].gui.txt1.visible`: the character's label shows or
+    /// hides (case 346); display only.
+    NickLabelShown(f64, bool),
+    /// `decors[index].filters=new Array(color_filter)`: the decoration is
+    /// drawn through the filter [`crate::contact::State::color_filter`]
+    /// holds now (case 408); display only.
+    DecorColorFilter(f64),
     /// `nrg.visible`: the time shift energy bar shows or hides (cases 261
     /// and 262); display only.
     EnergyBarShown(bool),

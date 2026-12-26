@@ -311,6 +311,36 @@
       "flash": [],
       "incomplete": [],
       "notes": []
+    },
+    {
+      "item": "show_label",
+      "kind": "fn",
+      "original": [
+        {
+          "description": "`$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4346–4348",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
+    },
+    {
+      "item": "TRUE_TEXT",
+      "kind": "const",
+      "original": [
+        {
+          "description": "literal of `$pАTIТ`",
+          "file": "game/scripts/actions.js",
+          "lines": "4347",
+          "note": ""
+        }
+      ],
+      "flash": [],
+      "incomplete": [],
+      "notes": []
     }
   ]
 }

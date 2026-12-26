@@ -117,6 +117,7 @@ export const maps = [
   "blends",
   "switches",
   "bodies",
+  "statuses",
 ];
 
 /**

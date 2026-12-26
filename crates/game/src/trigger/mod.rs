@@ -57,6 +57,7 @@ mod sounds;
 mod spawn;
 mod speeds;
 mod sprites;
+mod status_effects;
 mod switches;
 mod target;
 mod translated;
@@ -469,8 +470,11 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// 325, 366, 367, 400 to 402, 452, 545 to 548 and 554
 /// ([`crate::trigger::character_flags`]); 513, 517, 522, 525, 527 to
 /// 530, 535 and 536 ([`crate::trigger::character_values`]); 500 (the
-/// settings' module); 313, 411 and 543 (the gun moves' module); 8, 17,
-/// the conversions alone.
+/// settings' module); 313, 411 and 543 (the gun moves' module); 282, 538
+/// and 539 ([`crate::trigger::status_effects`]); 346 (the characters'
+/// looks); 408 (the filters' module); 334, 335 and 410 (the guns'
+/// module); 395 (the waters' module); 416 and 417 (the region moves'
+/// module); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -1005,6 +1009,25 @@ fn run_action(
             character_values::set_antigravity(game, targets, character_values::Antigravity::Radius)
         }
         500 => settings::set_frame_rate_by_variable(game, targets),
+        282 => status_effects::clear_starter_effects(game),
+        538 => status_effects::add_damage_over_time(game, targets),
+        539 => status_effects::clear_effects(game, targets),
+        346 => character_looks::show_label(game, targets),
+        408 => filters::set_decor_filter(game, targets),
+        410 => guns::read_held_model(game, targets),
+        334 => guns::read_gun_readiness(game, action, guns::GunReadiness::Frames),
+        335 => guns::read_gun_readiness(game, action, guns::GunReadiness::Ready),
+        395 => water_moves::set_water_damage(game, targets),
+        416 => region_moves::center_on_character_point(
+            game,
+            targets,
+            region_moves::CharacterPoint::Place,
+        ),
+        417 => region_moves::center_on_character_point(
+            game,
+            targets,
+            region_moves::CharacterPoint::Target,
+        ),
         399 => variable_arrays::split_by_variable(game, targets),
         405 => variable_arrays::join_variable(game, targets),
         446 => character_looks::set_gui_alpha(game, targets, character_looks::GuiSource::Targets),

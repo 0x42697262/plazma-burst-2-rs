@@ -102,6 +102,9 @@ pub(crate) fn apply_display(
             Event::ChatLineText(line, ref text) => show_chat_text(actual, line, text),
             Event::ClearViewInterpolation => clear_view_interpolation(actual),
             Event::Trigger(TriggerEvent::EnergyBarShown(shown)) => show_energy_bar(actual, shown),
+            Event::Trigger(TriggerEvent::NickLabelShown(character, shown)) => {
+                show_label(actual, character, shown);
+            }
             Event::Trigger(TriggerEvent::GuiAlpha(character, alpha)) => {
                 fade_gui(actual, character, alpha);
             }
@@ -188,6 +191,27 @@ fn show_energy_bar(actual: &mut Value, shown: bool) {
         for key in ["visible", "_visible"] {
             if bar.contains_key(key) {
                 bar.insert(key.to_owned(), Value::Bool(shown));
+            }
+        }
+    }
+}
+
+/// `mens[character].gui.txt1.visible=shown`, recorded as `visible` and
+/// its field `_visible`.
+fn show_label(actual: &mut Value, character: f64, shown: bool) {
+    let Some(slot) = pb2_game::atom::slot(character) else {
+        return;
+    };
+    let label = actual
+        .get_mut("mens")
+        .and_then(|list| list.get_mut(slot))
+        .and_then(|found| found.get_mut("gui"))
+        .and_then(|gui| gui.get_mut("txt1"))
+        .and_then(Value::as_object_mut);
+    if let Some(label) = label {
+        for key in ["visible", "_visible"] {
+            if label.contains_key(key) {
+                label.insert(key.to_owned(), Value::Bool(shown));
             }
         }
     }

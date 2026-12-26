@@ -908,3 +908,85 @@ pub(crate) fn read_gun_length(
     crate::level_variables::write_variable(game.state, Site::ReadGunLength, name, value);
     Ok(())
 }
+
+/// Case 410: where character `Math.floor(B)` holds a gun (`curwea` is not
+/// -1), variable A takes that gun's `model` (`undefined` on the plain
+/// object a thrown grenade leaves). A character or a held gun that does
+/// not exist throws.
+pub(crate) fn read_held_model(
+    game: &mut Game,
+    targets: &(TargetValue, TargetValue),
+) -> Result<(), Stop> {
+    let (first, second) = targets;
+    let index = pb2_js_number::js_floor(second.to_number());
+    let held = crate::atom::slot(index)
+        .and_then(|at| game.world.mens.get(at))
+        .ok_or(Stop::Thrown(Site::ReadHeldModel))?
+        .curwea;
+    if held != crate::gun_pickup::NOBODY {
+        let gun = crate::atom::slot(held)
+            .and_then(|at| game.world.guns.get(at))
+            .ok_or(Stop::Thrown(Site::ReadHeldModel))?;
+        let model = if gun.plain_object.is_some() {
+            VariableValue::Undefined
+        } else {
+            VariableValue::Text(gun.model.clone())
+        };
+        let name = crate::trigger::variables::name_of(first, Site::ReadHeldModel)?;
+        crate::level_variables::write_variable(game.state, Site::ReadHeldModel, name, model);
+    }
+    Ok(())
+}
+
+/// What cases 334 and 335 read of gun B.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum GunReadiness {
+    /// Case 334: `totalFrames` while it is ready, else
+    /// `Math.max(0, floatframe-2)`, the reload frames left.
+    Frames,
+    /// Case 335: 1 while it is ready, else 0.
+    Ready,
+}
+
+/// Cases 334 and 335: variable A takes how ready gun B is; A is written
+/// back as it is, B converted (`parse_integer`) and written back. The
+/// plain object a thrown grenade leaves is not ready and has no
+/// `floatframe`; a gun that does not exist throws.
+pub(crate) fn read_gun_readiness(
+    game: &mut Game,
+    action: Action,
+    readiness: GunReadiness,
+) -> Result<(), Stop> {
+    let line = match readiness {
+        GunReadiness::Frames => Site::ReadGunReadiness1,
+        GunReadiness::Ready => Site::ReadGunReadiness2,
+    };
+    let first = read(game.level, action, Side::First, line)?;
+    crate::trigger::target::write(game.level, action, Side::First, first.clone(), line)?;
+    let second = parse_integer(game.level, action, Side::Second, line)?;
+    let gun = gun_mut(game, &second, line)?;
+    let is_ready = gun.plain_object.is_none() && gun.ready;
+    let frame = if gun.plain_object.is_some() {
+        crate::script_value::UNDEFINED_NUMBER
+    } else {
+        gun.floatframe
+    };
+    let value = readiness_value(readiness, is_ready, (gun.total_frames, frame));
+    let name = crate::trigger::variables::name_of(&first, line)?;
+    crate::level_variables::write_variable(game.state, line, name, VariableValue::Number(value));
+    Ok(())
+}
+
+/// The number cases 334 and 335 store for a gun that is ready or not,
+/// of its `totalFrames` and `floatframe`.
+fn readiness_value(readiness: GunReadiness, is_ready: bool, (total, frame): (f64, f64)) -> f64 {
+    match readiness {
+        GunReadiness::Frames if is_ready => total,
+        GunReadiness::Frames => crate::contact::js_max(0.0, frame - FRAMES_BEFORE_READY),
+        GunReadiness::Ready if is_ready => 1.0,
+        GunReadiness::Ready => 0.0,
+    }
+}
+
+/// What case 334 takes from a gun's `floatframe`.
+const FRAMES_BEFORE_READY: f64 = 2.0;

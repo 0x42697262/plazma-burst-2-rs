@@ -1142,6 +1142,60 @@ fn load_weapon_slots(character: &mut Player, recorded: &Value) -> ReplayResult<(
     Ok(())
 }
 
+/// The status effects `effects` of a character, where the sample records
+/// them: each `{type, power, duration}`, of type `DOT`.
+fn load_effects(character: &mut Player, recorded: &Value) -> ReplayResult<()> {
+    let Some(effects) = recorded.get(EFFECTS) else {
+        return Ok(());
+    };
+    character.effects = list(effects, |effect| {
+        let kind = field(effect, "type")?.as_str().ok_or("effect type")?;
+        if kind != DOT {
+            return Err(format!("an effect of type {kind}").into());
+        }
+        Ok(pb2_game::contact::StatusEffect {
+            kind: pb2_game::contact::EffectKind::Dot,
+            power: number(field(effect, "power")?)?,
+            duration: number(field(effect, "duration")?)?,
+        })
+    })?;
+    Ok(())
+}
+
+/// The dumped characters with their status effects, where recorded.
+fn with_effects(mut dumped: Value, characters: &[Player]) -> Value {
+    let Some(elements) = dumped.as_array_mut() else {
+        return dumped;
+    };
+    for (element, character) in elements.iter_mut().zip(characters) {
+        let Some(fields) = element.as_object_mut() else {
+            continue;
+        };
+        if !fields.contains_key(EFFECTS) {
+            continue;
+        }
+        let effects: Vec<Value> = character
+            .effects
+            .iter()
+            .map(|effect| {
+                serde_json::json!({
+                    "duration": hex(effect.duration),
+                    "power": hex(effect.power),
+                    "type": DOT,
+                })
+            })
+            .collect();
+        fields.insert(EFFECTS.to_owned(), Value::Array(effects));
+    }
+    dumped
+}
+
+/// A character's status effects.
+const EFFECTS: &str = "effects";
+
+/// The type of every status effect the game makes.
+const DOT: &str = "DOT";
+
 /// The gun a weapon slot holds: `None` for `-1`.
 fn slot_gun(idd: f64) -> Option<f64> {
     if idd == NO_GUN {
@@ -1275,6 +1329,7 @@ pub(crate) fn load_object_global(
                 load_voice(character, recorded)?;
                 load_models(character, recorded)?;
                 load_name_color(character, recorded)?;
+                load_effects(character, recorded)?;
             }
             game.level.characters = list(value, character_record)?;
         }
@@ -1514,22 +1569,25 @@ pub(crate) fn dump_object_global(
 ) -> ReplayResult<Option<Value>> {
     let world = &mut game.world;
     Ok(Some(match key {
-        "mens" => with_name_colors(
-            with_weapon_slots(
-                with_voices(
-                    with_models(
-                        with_psi(
-                            with_records(
-                                dump_elements(&mut world.mens, before, after, player_slot)?,
-                                &game.level.characters,
-                            )?,
+        "mens" => with_effects(
+            with_name_colors(
+                with_weapon_slots(
+                    with_voices(
+                        with_models(
+                            with_psi(
+                                with_records(
+                                    dump_elements(&mut world.mens, before, after, player_slot)?,
+                                    &game.level.characters,
+                                )?,
+                                &world.mens,
+                            ),
                             &world.mens,
                         ),
                         &world.mens,
-                    ),
+                        after,
+                    )?,
                     &world.mens,
-                    after,
-                )?,
+                ),
                 &world.mens,
             ),
             &world.mens,
