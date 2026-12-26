@@ -29,6 +29,7 @@ use alloc::vec::Vec;
 pub mod events;
 pub mod filters;
 
+mod carried;
 mod character_hits;
 mod character_looks;
 mod characters;
@@ -447,8 +448,8 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// settings' module); 286 (the level end's module); 312 (the characters'
 /// module); 157 and 158 (the variables' module); 128, 129 and 219 (the
 /// guns' module); 139 (the variables' module); 308 to 311 (the level
-/// end's module); 453 (the settings' module); 8, 17, the conversions
-/// alone.
+/// end's module); 453 (the settings' module); 161 to 163 and 230
+/// ([`crate::trigger::carried`]); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -849,6 +850,13 @@ fn run_action(
         435 => speeds::read_speed_length(game, targets, speeds::Owner::Variable),
         444 | 486 => guns::set_custom_flight(game, targets, case),
         559 => region_teleport::move_by_variable(game, targets),
+        161 => {
+            carried::forget_carried(game);
+            Ok(())
+        }
+        162 => carried::carry_value(game, action),
+        163 => carried::take_carried_value(game, action),
+        230 => carried::skip_unless_carried_from(game, runner, action),
         128 => guns::set_bullet_count_from_variable(game, action),
         129 => guns::set_spread_from_variable(game, action),
         219 => guns::set_knockback_from_variable(game, action),

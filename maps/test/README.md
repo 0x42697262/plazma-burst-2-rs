@@ -211,6 +211,7 @@ which reads every own key of the level's variables (physics-scope.ts
 | darkness | entry, 6 ticks | Corridor, the player; trigger 1 calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Case 308 hides the death screen and sets `level_end_force` to `""`; 310 and 311 started by the timer (no starter, no killer) do nothing. 309 and the other branch of 310 and 311 end the level on the same tick, which the sampler cannot follow: pinned on hand-built triggers (trigger_runner) |
 | flags | entry, 6 ticks | Corridor, the player; trigger 1 calls triggers 2 to 4 one a tick (timer `maxcalls` 4) | Case 139 stores 0 (no spectator); 453 with `false`, `true` and `1` sets `global_collision` false, true, false |
 | gun_stats | entry, 7 ticks | Corridor, the player and `gun_pistol` `#gun*1`; trigger 1 calls triggers 2 to 5 one a tick (timer `maxcalls` 5) | Cases 128 and 129 give the gun the bullet count `3.5` and the spread 45 degrees from variables, 219 the knockback 2.5, 128 a missing variable (NaN); 219, 128 and 129 on gun 9 throw through the catch after `mcc` is set |
+| carried | entry, 8 ticks | Corridor, the player; trigger 1 calls triggers 2 to 6 one a tick (timer `maxcalls` 6) | Case 162 keeps the number 2.5, the text `abc`, a NaN and a missing variable under `k1`, `k2`, `k4` and `k5` with the map id (`observer-carried` in the oracle), `__proto__` left alone; 163 reads them back (`k3` undefined), the NaN's bits as V8 stores them; 230 with `X,`, `ABC`, `a,UNDEFINED` (a name never kept) and no B, which throws through the catch; 161 empties both objects |
 
 The timer's first call runs on the tick the level loads, before the first
 sample. The models map is captured the same way into `target/custom-trigger4`,
@@ -276,7 +277,7 @@ the camera map into `target/custom-trigger56` and with the whole scope into
 `target/custom-trigger62`, the nudges map into `target/custom-trigger63`, the recast map into
 `target/custom-trigger64`, the chat map into `target/custom-trigger65`, the plain_rebuild map into
 `target/custom-trigger66`, the starters map into `target/custom-trigger67`, the lamps, filters, voices and waters maps into
-`target/custom-trigger68`, the skills, hands and speakers maps into `target/custom-trigger69`, the darkness, flags and gun_stats maps into `target/custom-trigger70`. Where a computed
+`target/custom-trigger68`, the skills, hands and speakers maps into `target/custom-trigger69`, the darkness, flags and gun_stats maps into `target/custom-trigger70`, the carried map into `target/custom-trigger71` (with every own key of `carried_values` and `carried_value_maps`). Where a computed
 key of the runner is NaN (`action_loop_index` after case 559 by a missing
 variable), the sampler reads the global object at it, the global `NaN`,
 which the replay adds (`read_nan_key`). A

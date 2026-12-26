@@ -615,6 +615,18 @@
       "rust": "crates/game/src/trigger/switches.rs",
       "description": "In `call_trigger` (`crates/game/src/trigger/switches.rs`): where the translation ends."
     },
+    "CarryValue1": {
+      "script": "triggers",
+      "line": 2644,
+      "rust": "crates/game/src/trigger/carried.rs",
+      "description": "In `carry_value` (`crates/game/src/trigger/carried.rs`): given to `read` and `store_property`."
+    },
+    "CarryValue2": {
+      "script": "triggers",
+      "line": 2645,
+      "rust": "crates/game/src/trigger/carried.rs",
+      "description": "In `carry_value` (`crates/game/src/trigger/carried.rs`): given to `read` and `store_property`, and where the translation ends."
+    },
     "CellLength": {
       "script": "game",
       "line": 29127,
@@ -7989,6 +8001,24 @@
       "rust": "crates/game/src/trigger/variables.rs",
       "description": "In `skip_if_texts_equal` (`crates/game/src/trigger/variables.rs`): given to `variable_of`."
     },
+    "SkipUnlessCarriedFrom1": {
+      "script": "triggers",
+      "line": 3206,
+      "rust": "crates/game/src/trigger/carried.rs",
+      "description": "In `skip_unless_carried_from` (`crates/game/src/trigger/carried.rs`): given to `read`, where the original throws."
+    },
+    "SkipUnlessCarriedFrom2": {
+      "script": "triggers",
+      "line": 3208,
+      "rust": "crates/game/src/trigger/carried.rs",
+      "description": "In `skip_unless_carried_from` (`crates/game/src/trigger/carried.rs`): given to `read`."
+    },
+    "SkipUnlessCarriedFrom3": {
+      "script": "triggers",
+      "line": 3209,
+      "rust": "crates/game/src/trigger/carried.rs",
+      "description": "In `skip_unless_carried_from` (`crates/game/src/trigger/carried.rs`): given to `skip_rest`."
+    },
     "SkipUnlessTextEquals": {
       "script": "triggers",
       "line": 2415,
@@ -8378,6 +8408,12 @@
       "line": 3128,
       "rust": "crates/game/src/trigger/var_sync.rs",
       "description": "In `SYNC_KINDS` (`crates/game/src/trigger/var_sync.rs`)."
+    },
+    "TakeCarriedValue": {
+      "script": "triggers",
+      "line": 2648,
+      "rust": "crates/game/src/trigger/carried.rs",
+      "description": "In `take_carried_value` (`crates/game/src/trigger/carried.rs`): given to `read` and `write_variable`."
     },
     "TakeElement": {
       "script": "triggers",

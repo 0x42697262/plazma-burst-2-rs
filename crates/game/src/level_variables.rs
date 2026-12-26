@@ -232,6 +232,24 @@ const CANONICAL_NAN: u64 = 0x7FF8_0000_0000_0000;
 /// element, which V8 keeps as any value, and a dictionary keeps any value
 /// too.
 pub fn write_variable(state: &mut State, site: Site, name: String, value: VariableValue) {
+    store_property(
+        &mut state.variable_store_caches,
+        &mut state.level_variables,
+        (site, name),
+        value,
+    );
+}
+
+/// `object[name]=value` by the keyed store at `site` into a plain object
+/// kept as [`LevelVariables`] are, with the store sites' caches `caches`:
+/// [`write_variable`] on any such object, such as the carried values of
+/// [`crate::contact::State::carried_values`].
+pub fn store_property(
+    caches: &mut StoreCaches,
+    variables: &mut LevelVariables,
+    (site, name): (Site, String),
+    value: VariableValue,
+) {
     if name == PROTOTYPE_NAME {
         return;
     }
@@ -241,10 +259,7 @@ pub fn write_variable(state: &mut State, site: Site, name: String, value: Variab
     } else {
         Some(name.clone())
     };
-    let is_hit = state
-        .variable_store_caches
-        .look_up(site, key, state.level_variables.map);
-    let variables = &mut state.level_variables;
+    let is_hit = caches.look_up(site, key, variables.map);
     let fields = variables
         .properties
         .iter()
@@ -262,7 +277,7 @@ pub fn write_variable(state: &mut State, site: Site, name: String, value: Variab
         let (held, is_deprecated) = field.store(value, is_hit);
         found.value = held;
         if is_deprecated {
-            variables.map = state.variable_store_caches.new_map();
+            variables.map = caches.new_map();
         }
         return;
     }
@@ -276,7 +291,7 @@ pub fn write_variable(state: &mut State, site: Site, name: String, value: Variab
     }
     if !variables.is_dictionary && too_many_fast_properties(fields) {
         variables.is_dictionary = true;
-        variables.map = state.variable_store_caches.new_map();
+        variables.map = caches.new_map();
         for property in &mut variables.properties {
             property.field = None;
         }
@@ -299,7 +314,7 @@ pub fn write_variable(state: &mut State, site: Site, name: String, value: Variab
             constness: Constness::Const,
         }),
     });
-    variables.map = state.variable_store_caches.new_map();
+    variables.map = caches.new_map();
 }
 
 /// The most maps a store site's cache holds for one name.

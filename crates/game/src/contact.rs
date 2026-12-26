@@ -1491,6 +1491,16 @@ pub struct State {
     /// have cached, which decides whether V8 keeps a NaN's bits there;
     /// kept for the whole page.
     pub variable_store_caches: crate::level_variables::StoreCaches,
+    /// `carried_values`, the values trigger case 162 keeps by name for a
+    /// later map of the page, a plain object kept as the level's variables
+    /// are; made once with the page, emptied by case 161 only.
+    pub carried_values: crate::level_variables::LevelVariables,
+    /// `carried_value_maps`, the map id each carried value was kept on, by
+    /// its name; made and emptied with [`State::carried_values`].
+    pub carried_value_maps: crate::level_variables::LevelVariables,
+    /// `map_id`, the id of the custom map the page was asked to play, `""`
+    /// where none was.
+    pub map_id: alloc::string::String,
     /// The trigger runner's keyed store sites that stored into the atom
     /// arrays, which decides whether V8 keeps a NaN's bits there; kept
     /// for the whole page.
