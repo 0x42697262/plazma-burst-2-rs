@@ -34,3 +34,10 @@ results near overflow and underflow, and 400 powers where fdlibm's `pow`
 (the `libm` crate) differs from the browser by one bit. Node 26 gives the same
 bits for all of them and for 400,000 more inputs. The power appears at
 game/scripts/frame2.js:23595 (`morph_with_time_scale`), 24811 and 24862.
+
+node-asin-acos.txt was recorded with Node 26 (V8 14.6.202.34): `asin` and
+`acos` rows give an input and `Math.asin(value)` or `Math.acos(value)` as
+hexadecimal binary64 words. The inputs are signed zeros, the branch bounds of
+fdlibm's `__ieee754_asin` and `__ieee754_acos` (one half, 2^-26, 2^-57, one and
+its neighbors), subnormals, infinities, NaN, 600 xorshift draws in [-1, 1),
+200 just below one and 200 below 2^-20. Trigger actions 204 and 205 call them.

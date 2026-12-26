@@ -3,10 +3,13 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
-use pb2_js_number::{js_pow, parse_int_of_number};
+use pb2_js_number::{js_acos, js_asin, js_pow, parse_int_of_number};
 
 const SAMPLES: &str = include_str!("fixtures/node-pow-parse.txt");
 const BROWSER_POWERS: &str = include_str!("fixtures/browser-pow.txt");
+const ARC_SAMPLES: &str = include_str!("fixtures/node-asin-acos.txt");
+const ARC_SINE: &str = "asin";
+const ARC_COSINE: &str = "acos";
 const HEADER: &str = "schema_version 1";
 const POWER: &str = "pow";
 const PARSE: &str = "parse";
@@ -95,5 +98,26 @@ fn integers_parse_like_node() -> Result<(), usize> {
         count = count.saturating_add(1);
     }
     assert!(count > 0);
+    Ok(())
+}
+
+/// A recorded kind and the port it checks.
+type ArcFunction = (&'static str, fn(f64) -> f64);
+
+#[test]
+fn arc_functions_match_node_bits() -> Result<(), usize> {
+    let mut count = 0_usize;
+    let functions: [ArcFunction; 2] = [(ARC_SINE, js_asin), (ARC_COSINE, js_acos)];
+    for (kind, function) in functions {
+        for (line, mut fields) in rows_of(ARC_SAMPLES, kind) {
+            let input = number(fields.next()).ok_or(line)?;
+            let expected = number(fields.next()).ok_or(line)?;
+            if function(input).to_bits() != expected.to_bits() {
+                return Err(line);
+            }
+            count = count.saturating_add(1);
+        }
+    }
+    assert_eq!(count, 2060);
     Ok(())
 }

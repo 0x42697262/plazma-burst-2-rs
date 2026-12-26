@@ -57,6 +57,8 @@ mod target;
 mod translated;
 mod var_sync;
 mod variable_arrays;
+mod variable_math;
+mod variable_reads;
 mod variable_values;
 mod variables;
 mod water_moves;
@@ -449,7 +451,10 @@ fn step(game: &mut Game, runner: &mut Runner) -> Result<(), Stop> {
 /// module); 157 and 158 (the variables' module); 128, 129 and 219 (the
 /// guns' module); 139 (the variables' module); 308 to 311 (the level
 /// end's module); 453 (the settings' module); 161 to 163 and 230
-/// ([`crate::trigger::carried`]); 8, 17, the conversions alone.
+/// ([`crate::trigger::carried`]); 133 to 136, 204 to 206, 327 and 328
+/// ([`crate::trigger::variable_math`]); 138, 140, 182, 183, 235, 236,
+/// 263 to 266, 277, 278, 369, 397 and 436
+/// ([`crate::trigger::variable_reads`]); 8, 17, the conversions alone.
 ///
 /// `targets` are the runner's `let` locals `target_a` and `target_b`,
 /// the two targets as they were before the `switch`, which the later
@@ -850,6 +855,29 @@ fn run_action(
         435 => speeds::read_speed_length(game, targets, speeds::Owner::Variable),
         444 | 486 => guns::set_custom_flight(game, targets, case),
         559 => region_teleport::move_by_variable(game, targets),
+        133 => variable_math::power_by_variable(game, action),
+        134 => variable_math::power_by_number(game, action),
+        135 => variable_math::set_wave(game, action, variable_math::Wave::Sine),
+        136 => variable_math::set_wave(game, action, variable_math::Wave::Cosine),
+        204 => variable_math::set_wave(game, action, variable_math::Wave::ArcSine),
+        205 => variable_math::set_wave(game, action, variable_math::Wave::ArcCosine),
+        206 => variable_math::angle_of_variables(game, action),
+        327 => variable_math::random_by_variable(game, action),
+        328 => variable_math::random_integer_by_variable(game, action),
+        138 => variable_reads::set_in_match(game, action),
+        140 => variable_reads::set_light_physics(game, action),
+        182 | 183 => variable_reads::set_killer_name(game, action, case),
+        235 => variable_reads::set_projectile_power(game, action),
+        236 => variable_reads::subtract_projectile_power(game, action),
+        263 => variable_reads::read_energy(game, action),
+        264 => variable_reads::set_energy(game, action),
+        265 => variable_reads::set_energy_max(game, action),
+        266 => variable_reads::read_bot_skill(game, action),
+        277 => variable_reads::read_images_ready(game, action),
+        278 => variable_reads::read_images_requested(game, action),
+        369 => variable_reads::read_zoom_percent(game, targets),
+        397 => variable_reads::read_fire_held(game, targets),
+        436 => variable_reads::read_map_id(game, targets),
         161 => {
             carried::forget_carried(game);
             Ok(())
